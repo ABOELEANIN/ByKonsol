@@ -1947,7 +1947,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: narrow ? '1fr 1fr' : 'repeat(4, minmax(0, 1fr))',
+            gridTemplateColumns: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
             gap: 8,
             padding: 10,
             borderRadius: 9,
