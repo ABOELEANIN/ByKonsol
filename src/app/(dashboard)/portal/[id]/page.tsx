@@ -1,0 +1,14 @@
+import { redirect } from 'next/navigation'
+import { getMe } from '@/lib/me'
+import StepDetailClient from './StepDetailClient'
+
+export default async function PortalStepPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ as?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
+  const me = await getMe()
+  if (!me) redirect('/login')
+  const actingAs = me.isPlatformAdmin && searchParams.as ? searchParams.as : null
+  return <StepDetailClient shipmentStepId={params.id} actingAs={actingAs} />
+}

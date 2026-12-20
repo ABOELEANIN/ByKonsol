@@ -1,0 +1,200 @@
+'use client'
+/** Excel form for purchase and sales orders: two tabs, Header and Detail. Runs in the browser. */
+
+export type OrderKind = 'PO' | 'SO'
+export const KIND_LABEL: Record<OrderKind, { one: string; many: string; no: string; date: string; party: string; file: string }> = {
+  PO: { one: 'Purchase order', many: 'Purchase orders', no: 'Purchase Order Number', date: 'Purchase Order Date', party: 'Supplier', file: 'Purchase_Orders' },
+  SO: { one: 'Sales order', many: 'Sales orders', no: 'Sales Order Number', date: 'Sales Order Date', party: 'Customer', file: 'Sales_Orders' },
+}
+
+export interface OrderLineIn { line_no: number; item_code: string; description_ar: string; description_en: string; uom: string; qty: number; hs_code: string; unit_price: number }
+export interface OrderIn {
+  id?: string; stakeholder_id?: string; partner_key?: string; stakeholder?: { tax_id: string; name: string; country: string; category?: string }
+  order_no: string; order_date: string; incoterm: string; currency: string; notes?: string; lines: OrderLineIn[]
+}
+
+const HEADER_COLS = (k: OrderKind) => [
+  { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Your order number. Detail rows use the same number.' },
+  { key: 'order_date', label: `${KIND_LABEL[k].date} *`, width: 20, note: 'A date, for example 2026-12-01.' },
+  { key: 'tax_id', label: 'Partner Tax ID *', width: 26, note: 'The tax ID of the partner. An unknown tax ID asks the Logistics Manager to approve a new partner.' },
+  { key: 'name', label: 'Partner Name', width: 32, note: 'Needed only for a new partner.' },
+  { key: 'country', label: 'Partner Country', width: 18, note: 'Two letters, for example EG, CN, TR. Empty means EG.' },
+  { key: 'incoterm', label: 'Incoterm', width: 12, note: 'Optional. Pick from the list.' },
+  { key: 'currency', label: 'Currency', width: 12, note: 'Optional, for example USD, EUR, EGP.' },
+]
+const DETAIL_COLS = (k: OrderKind) => [
+  { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Must match an order number on the Header tab.' },
+  { key: 'line_no', label: 'Item No *', width: 10, note: '1, 2, 3 … within each order.' },
+  { key: 'item_code', label: 'Internal Item Code *', width: 22 },
+  { key: 'description_ar', label: 'Item Description (Arabic)', width: 34, note: 'Arabic or English description is required.' },
+  { key: 'description_en', label: 'Item Description (English)', width: 34 },
+  { key: 'uom', label: 'Item UOM *', width: 12, note: 'Pick from the list.' },
+  { key: 'qty', label: 'Item QTY *', width: 12 },
+  { key: 'hs_code', label: 'Item HS Code', width: 16 },
+  { key: 'unit_price', label: 'Item Unit Price *', width: 16 },
+  { key: 'total', label: 'Total Item Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
+]
+
+async function loadExcel(): Promise<any> {
+  // The browser build avoids Node-only modules
+  const mod: any = await import('exceljs/dist/exceljs.min.js')
+  return mod.default || mod
+}
+
+function styleHead(ws: any, cols: { label: string; width: number; note?: string }[], color: string) {
+  ws.columns = cols.map(c => ({ header: c.label, width: c.width }))
+  const row = ws.getRow(1)
+  row.height = 30
+  row.eachCell((cell: any, i: number) => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } }
+    cell.alignment = { vertical: 'middle', wrapText: true }
+    const note = cols[i - 1]?.note
+    if (note) cell.note = note
+  })
+  ws.views = [{ state: 'frozen', ySplit: 1 }]
+}
+
+export interface OrderOut extends OrderIn { stakeholder_tax: string; stakeholder_name: string; stakeholder_country: string }
+
+/** Builds the form. With orders it is an export the same shape as the form. */
+export async function buildOrderWorkbook(kind: OrderKind, incoterms: string[], uoms: string[], orders: OrderOut[] = []) {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  wb.creator = 'ByKonsol'
+  const hc = HEADER_COLS(kind), dc = DETAIL_COLS(kind)
+  const h = wb.addWorksheet('Header'), d = wb.addWorksheet('Detail')
+  styleHead(h, hc, 'FF1E3A8A'); styleHead(d, dc, 'FF0F766E')
+
+  for (const o of orders) {
+    h.addRow([o.order_no, o.order_date ? new Date(`${o.order_date}T00:00:00Z`) : '', o.stakeholder_tax, o.stakeholder_name, o.stakeholder_country, o.incoterm, o.currency || ''])
+    for (const l of o.lines) d.addRow([o.order_no, l.line_no, l.item_code, l.description_ar, l.description_en, l.uom, l.qty, l.hs_code, l.unit_price, null])
+  }
+  const hRows = Math.max(200, h.rowCount + 50), dRows = Math.max(1000, d.rowCount + 200)
+  const list = (items: string[]) => `"${items.join(',')}"`
+  for (let r = 2; r <= hRows; r++) {
+    h.getCell(r, 2).numFmt = 'yyyy-mm-dd'
+    h.getCell(r, 2).dataValidation = { type: 'date', operator: 'greaterThan', allowBlank: true, formulae: [new Date('2000-01-01')], showErrorMessage: true, errorTitle: 'Date', error: 'Type a date, for example 2026-12-01' }
+    if (incoterms.length) h.getCell(r, 6).dataValidation = { type: 'list', allowBlank: true, formulae: [list(incoterms)], showErrorMessage: true, errorTitle: 'Incoterm', error: 'Pick an Incoterm from the list' }
+    h.getCell(r, 3).numFmt = '@'
+  }
+  for (let r = 2; r <= dRows; r++) {
+    if (uoms.length && list(uoms).length < 255) d.getCell(r, 6).dataValidation = { type: 'list', allowBlank: true, formulae: [list(uoms)], showErrorMessage: true, errorTitle: 'UOM', error: 'Pick a UOM from the list' }
+    d.getCell(r, 2).dataValidation = { type: 'whole', operator: 'greaterThan', allowBlank: true, formulae: [0], showErrorMessage: true, error: 'Item No is a whole number from 1' }
+    d.getCell(r, 7).dataValidation = { type: 'decimal', operator: 'greaterThan', allowBlank: true, formulae: [0], showErrorMessage: true, error: 'QTY must be above 0' }
+    d.getCell(r, 9).dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', allowBlank: true, formulae: [0], showErrorMessage: true, error: 'Unit price must be 0 or more' }
+    d.getCell(r, 8).numFmt = '@'
+    d.getCell(r, 4).alignment = { horizontal: 'right', readingOrder: 'rtl' }
+    d.getCell(r, 7).numFmt = '#,##0.####'
+    d.getCell(r, 9).numFmt = '#,##0.00##'
+    d.getCell(r, 10).value = { formula: `IF(AND(ISNUMBER(G${r}),ISNUMBER(I${r})),ROUND(G${r}*I${r},2),"")` }
+    d.getCell(r, 10).numFmt = '#,##0.00'
+    d.getCell(r, 10).font = { color: { argb: 'FF475569' } }
+  }
+  const buf = await wb.xlsx.writeBuffer()
+  return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+}
+
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a'); a.href = url; a.download = name
+  document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
+const text = (v: any): string => {
+  if (v == null) return ''
+  if (typeof v === 'object') {
+    if (v instanceof Date) return v.toISOString().slice(0, 10)
+    if ('result' in v) return text(v.result)
+    if ('text' in v) return String(v.text)
+    if ('richText' in v) return (v.richText as any[]).map(t => t.text).join('')
+  }
+  return String(v).trim()
+}
+const num = (v: any): number => {
+  const t = text(v).replace(/,/g, '')
+  return t === '' ? NaN : Number(t)
+}
+function dateOf(v: any): string {
+  if (v instanceof Date) return v.toISOString().slice(0, 10)
+  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10)
+  const t = text(v)
+  let m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`
+  m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/) // day/month/year
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+  return ''
+}
+
+export interface ParsedOrder extends OrderIn { problems: string[]; row: number }
+
+/** Reads a filled form. Columns are matched by their titles, so their order can change. */
+export async function parseOrderWorkbook(file: File, kind: OrderKind): Promise<{ orders: ParsedOrder[]; problems: string[] }> {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(await file.arrayBuffer())
+  const find = (n: string) => wb.worksheets.find((w: any) => w.name.trim().toLowerCase() === n)
+  const h = find('header'), d = find('detail')
+  const problems: string[] = []
+  if (!h || !d) return { orders: [], problems: ['The file needs two tabs named Header and Detail. Download the form and fill that in.'] }
+
+  const colMap = (ws: any, cols: { key: string; label: string }[]) => {
+    const m: Record<string, number> = {}
+    ws.getRow(1).eachCell((c: any, i: number) => {
+      const t = text(c.value).replace(/\*/g, '').trim().toLowerCase()
+      const hit = cols.find(x => x.label.replace(/\*/g, '').trim().toLowerCase() === t)
+      if (hit) m[hit.key] = i
+    })
+    return m
+  }
+  const hm = colMap(h, HEADER_COLS(kind)), dm = colMap(d, DETAIL_COLS(kind))
+  for (const k of ['order_no', 'order_date', 'tax_id']) if (!hm[k]) problems.push(`Header tab: the column "${HEADER_COLS(kind).find(c => c.key === k)!.label.replace(' *', '')}" is missing`)
+  for (const k of ['order_no', 'line_no', 'item_code', 'uom', 'qty', 'unit_price']) if (!dm[k]) problems.push(`Detail tab: the column "${DETAIL_COLS(kind).find(c => c.key === k)!.label.replace(' *', '')}" is missing`)
+  if (problems.length) return { orders: [], problems }
+
+  const orders: ParsedOrder[] = []
+  const byNo = new Map<string, ParsedOrder>()
+  h.eachRow((row: any, r: number) => {
+    if (r === 1) return
+    const g = (k: string) => (hm[k] ? row.getCell(hm[k]).value : null)
+    const no = text(g('order_no'))
+    if (!no && !text(g('tax_id'))) return
+    const o: ParsedOrder = {
+      row: r, problems: [], order_no: no, order_date: dateOf(g('order_date')), incoterm: text(g('incoterm')).toUpperCase(), currency: text(g('currency')).toUpperCase(),
+      stakeholder: { tax_id: text(g('tax_id')), name: text(g('name')), country: (text(g('country')) || 'EG').toUpperCase() }, lines: [],
+    }
+    if (!no) o.problems.push(`Header row ${r}: order number is empty`)
+    if (!o.order_date) o.problems.push('Order date is missing or not a date')
+    if (!o.stakeholder!.tax_id) o.problems.push('Partner tax ID is empty')
+    const key = no.toUpperCase()
+    if (byNo.has(key)) o.problems.push(`Order number ${no} appears twice on the Header tab`)
+    else byNo.set(key, o)
+    orders.push(o)
+  })
+  d.eachRow((row: any, r: number) => {
+    if (r === 1) return
+    const g = (k: string) => (dm[k] ? row.getCell(dm[k]).value : null)
+    const no = text(g('order_no'))
+    const code = text(g('item_code'))
+    if (!no && !code) return
+    const o = byNo.get(no.toUpperCase())
+    if (!o) { problems.push(`Detail row ${r}: order number "${no}" is not on the Header tab`); return }
+    const l: OrderLineIn = {
+      line_no: num(g('line_no')), item_code: code, description_ar: text(g('description_ar')), description_en: text(g('description_en')),
+      uom: text(g('uom')).toUpperCase(), qty: num(g('qty')), hs_code: text(g('hs_code')), unit_price: num(g('unit_price')),
+    }
+    const bad: string[] = []
+    if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('item number')
+    if (!l.item_code) bad.push('item code')
+    if (!l.description_ar && !l.description_en) bad.push('description')
+    if (!l.uom) bad.push('UOM')
+    if (!(l.qty > 0)) bad.push('QTY above 0')
+    if (!(l.unit_price >= 0)) bad.push('unit price')
+    if (bad.length) o.problems.push(`Detail row ${r}: check ${bad.join(', ')}`)
+    if (o.lines.some(x => x.line_no === l.line_no)) o.problems.push(`Item No ${l.line_no} is used twice`)
+    o.lines.push(l)
+  })
+  for (const o of orders) if (!o.lines.length) o.problems.push('No items on the Detail tab')
+  return { orders, problems }
+}

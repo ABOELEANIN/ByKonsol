@@ -1,0 +1,16 @@
+// /document-settings: header, footer, stamp and watermark of the company's generated documents
+// Logistics Manager only (owner 16 Dec 2026); a Director or admin gets it while acting as the LM. The database checks every call.
+import { redirect } from 'next/navigation'
+import { getMe } from '@/lib/me'
+import DocSettingsClient from './DocSettingsClient'
+
+export const dynamic = 'force-dynamic'
+
+export default async function DocumentSettingsPage() {
+  const me = await getMe()
+  if (!me) redirect('/login')
+  const m = me as any
+  const ok = String(m.portal_role) === 'logistics_manager'
+  if (!ok) redirect('/home')
+  return <DocSettingsClient />
+}

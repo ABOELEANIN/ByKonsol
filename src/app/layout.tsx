@@ -1,0 +1,48 @@
+import type { Metadata, Viewport } from 'next'
+import './globals.css'
+import { readSiteTab } from '@/lib/siteTab'
+import { getLocale, dirOf } from '@/lib/i18n/server'
+import { I18nProvider } from '@/lib/i18n/client'
+import BCacheGate from '@/components/BCacheGate'
+
+// Every page shows the same tab: the title and icon the Portal Super Admin sets in the website editor
+export async function generateMetadata(): Promise<Metadata> {
+  const tab = await readSiteTab()
+  return {
+    title: { absolute: tab.title },
+    description: 'End-to-end logistics orchestration: FIN · FOU · LIN · LOU · CDZ',
+    icons: { icon: `/api/site-icon?v=${tab.version}`, shortcut: `/api/site-icon?v=${tab.version}`, apple: `/api/site-icon?v=${tab.version}` },
+    openGraph: { title: tab.title, description: 'End-to-end logistics orchestration: FIN · FOU · LIN · LOU · CDZ', siteName: tab.title },
+  }
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#06080D',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = getLocale()
+  return (
+    <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
+      <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="apple-touch-icon" href="/pwa/apple-180.png" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="ByKONSOL" />
+        <script dangerouslySetInnerHTML={{ __html: "window.__bykInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bykInstall=e;window.dispatchEvent(new Event('byk-install'))})" }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {locale === 'ar' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap" />}
+        {locale === 'zh-CN' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" />}
+        <meta name="theme-color" content="#06080D" />
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('byk-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }} />
+      </head>
+      <body style={{ background: 'var(--byk-bg)', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
+        <I18nProvider locale={locale}><BCacheGate />{children}</I18nProvider>
+      </body>
+    </html>
+  )
+}

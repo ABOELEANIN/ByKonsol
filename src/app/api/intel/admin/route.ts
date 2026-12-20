@@ -1,0 +1,49 @@
+import { NextResponse } from 'next/server'
+import { getMe } from '@/lib/me'
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+
+export const dynamic = 'force-dynamic'
+
+/**
+ * POST /api/intel/admin  (Portal Admins only)
+ *  {action:"enable", code, enabled, override?}       switch a provider on/off (licence check in fn_intel_set_enabled)
+ *  {action:"job", job_key, enabled?, minutes?}        switch a sync job on/off or change its interval
+ *  {action:"check_credentials"}                       marks each credential CONFIGURED/MISSING from env var presence (values never read out)
+ */
+export async function POST(req: Request) {
+  const me = await getMe()
+  if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+  if (!me.isPlatformAdmin) return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
+  const b = await req.json().catch(() => ({}))
+  const supabase = await createClient()
+
+  if (b.action === 'enable') {
+    const { error } = await supabase.rpc('fn_intel_set_enabled', { p_code: String(b.code || ''), p_enabled: !!b.enabled, p_override: !!b.override })
+    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+  }
+
+  if (b.action === 'all') {
+    const { error } = await supabase.rpc('fn_intel_set_all', { p_enabled: !!b.enabled })
+    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+  }
+
+  if (b.action === 'job') {
+    const { error } = await supabase.rpc('fn_intel_set_job', {
+      p_job_key: String(b.job_key || ''), p_enabled: typeof b.enabled === 'boolean' ? b.enabled : null,
+      p_minutes: Number.isFinite(Number(b.minutes)) ? Number(b.minutes) : null,
+    })
+    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+  }
+
+  if (b.action === 'check_credentials') {
+    const admin = createAdminClient() as any
+    const { data: names, error } = await admin.rpc('fn_intel_credential_env_names')
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    const present = ((names || []) as string[]).filter(n => !!process.env[n])
+    const { error: e2 } = await admin.rpc('fn_intel_mark_credentials', { p_present: present })
+    return e2 ? NextResponse.json({ error: e2.message }, { status: 500 }) : NextResponse.json({ ok: true, configured: present.length, checked: (names || []).length })
+  }
+
+  return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
+}

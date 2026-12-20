@@ -1,0 +1,13 @@
+// /admin/items/recipes: Recipes (BOM) and item types of the company (owner 16 Dec 2026). The database checks every call.
+import { redirect } from 'next/navigation'
+import { getMe } from '@/lib/me'
+import RecipesClient from '@/components/items/RecipesClient'
+
+export const dynamic = 'force-dynamic'
+
+export default async function RecipesPage(props: { searchParams?: Promise<{ company?: string }> }) {
+  const searchParams = await props.searchParams;
+  const me = await getMe()
+  if (!me) redirect('/login')
+  return <RecipesClient isPlatformAdmin={!!me.isPlatformAdmin} initialCompany={me.isPlatformAdmin ? searchParams?.company : undefined} />
+}

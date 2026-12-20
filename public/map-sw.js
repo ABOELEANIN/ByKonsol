@@ -1,0 +1,91 @@
+// ByKonsol My MAP storage (service worker). It keeps the map engine, world shapes and NASA satellite pictures in this
+// browser, so My MAP opens fast and only fetches what it has not seen. It only touches these public map files;
+// every other request of the app goes to the network as before. (v2, 17 Dec: 2 GB, full engine files)
+const LIB = 'bykmap-lib-1'      // map engine + world shapes (never change: versioned URLs)
+const KEEP = 'bykmap-keep-1'    // whole world at low detail + the home country (downloaded in the background)
+const SEEN = 'bykmap-seen-1'    // every other picture looked at, oldest removed first
+const ALL = [LIB, KEEP, SEEN]
+const LIMIT = 2048 * 1024 * 1024 // storage this site may use (2 GB); above it the oldest SEEN pictures are removed
+const CDN = 'https://cdn.jsdelivr.net/npm/'
+const LIBS = ['cesium@1.148.1/', 'world-atlas@2.0.2/', 'three@0.159.0/', 'leaflet@1.9.4/'].map(p => CDN + p)
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
+
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('bykmap-') && !ALL.includes(k)) await caches.delete(k)
+  await self.clients.claim()
+})()))
+
+const isLib = u => LIBS.some(p => u.startsWith(p))
+const isTile = u => u.startsWith(GIBS)
+const good = r => r && r.ok && r.type !== 'opaque' && r.status === 200
+
+let puts = 0, trimming = null
+async function trim() {
+  if (trimming) return trimming
+  trimming = (async () => {
+    try {
+      const est = await navigator.storage.estimate()
+      if (!est.usage || est.usage < LIMIT) return
+      const c = await caches.open(SEEN)
+      const keys = await c.keys()  // oldest first
+      let over = est.usage - LIMIT * 0.9, i = 0
+      while (over > 0 && i < keys.length) {
+        const r = await c.match(keys[i]); const n = r ? Number(r.headers.get('x-byk-n') || 40000) : 0
+        await c.delete(keys[i]); over -= n; i++
+      }
+    } catch (_) { } finally { trimming = null }
+  })()
+  return trimming
+}
+
+async function store(name, req, res) {
+  const b = await res.blob()
+  const h = new Headers(res.headers); h.set('x-byk-n', String(b.size))
+  const c = await caches.open(name)
+  await c.put(req, new Response(b, { status: 200, statusText: 'OK', headers: h }))
+  if (name === SEEN && ++puts % 40 === 0) trim()
+}
+
+async function serve(e, name) {
+  const hit = await caches.match(e.request.url, { ignoreVary: true, ignoreSearch: false })
+  if (hit) return hit
+  const res = await fetch(e.request)
+  if (good(res)) e.waitUntil(store(name, e.request.url, res.clone()).catch(() => { }))
+  return res
+}
+
+self.addEventListener('fetch', e => {
+  const r = e.request
+  if (r.method !== 'GET') return
+  const u = r.url
+  if (isLib(u)) e.respondWith(serve(e, LIB))
+  else if (isTile(u)) e.respondWith(serve(e, SEEN))
+})
+
+// background download asked by the page: { t: 'warm', key, urls }
+const done = new Set()
+async function warm(key, urls, lib) {
+  if (done.has(key)) return
+  const c = await caches.open(lib ? LIB : KEEP)
+  const mark = 'https://bykmap.local/done/' + key
+  if (await c.match(mark)) { done.add(key); return }
+  let i = 0, fails = 0
+  const work = async () => {
+    while (i < urls.length && fails < 40) {
+      const u = urls[i++]
+      if (navigator.connection && navigator.connection.saveData) return
+      if (await caches.match(u, { ignoreVary: true })) continue
+      try {
+        const res = await fetch(u, { mode: 'cors', credentials: 'omit' })
+        if (good(res)) await store(lib ? LIB : KEEP, u, res); else if (res.status !== 404) fails++
+      } catch (_) { fails++ }
+    }
+  }
+  await Promise.all([work(), work(), work(), work()])
+  if (i >= urls.length && fails < 40) { await c.put(mark, new Response('1')); done.add(key) }
+}
+self.addEventListener('message', e => {
+  const d = e.data || {}
+  if (d.t === 'warm' && Array.isArray(d.urls)) e.waitUntil(warm(String(d.key), d.urls, !!d.lib))
+})

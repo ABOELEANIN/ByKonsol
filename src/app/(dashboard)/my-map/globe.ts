@@ -1,0 +1,508 @@
+// My MAP satellite globe: a round Earth with real satellite pictures, next to the drawn 3D map.
+// Engine: CesiumJS (Apache-2.0) from the jsDelivr CDN, no Cesium ion and no keys.
+// Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
+// It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
+import type { W3Carrier, W3Place, W3Port, W3Pick } from './world3d'
+function pinPx(k: string, r?: number) {
+  return k === 'S' ? (r === 1 ? 30 : r === 2 ? 25 : r === 3 ? 21 : r === 4 ? 18 : 16) : k === 'A' ? (r === 1 ? 26 : 18) : k === 'D' ? 20 : k === 'B' ? 17 : 15
+}
+function pinHtml(st: { bg: string; svg: string }, k: string, r: number | undefined, shadow: string) {
+  const s = pinPx(k, r), m = (18 - s) / 2, ic = Math.round(s * 0.56)
+  return '<span style="display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:' + s + 'px;height:' + s + 'px;margin:' + m + 'px 0 ' + m + 'px ' + m + 'px;border-radius:50%;background:' + st.bg + ';border:2px solid #fff;box-shadow:' + shadow + '">'
+    + st.svg.replace('width="10" height="10"', 'width="' + ic + '" height="' + ic + '"') + '</span>'
+}
+
+function twinHtml(st: { bg: string; svg: string }, r: number | undefined, shadow: string) {
+  const one = pinHtml(st, 'B', r, shadow), s = pinPx('B', r), m = (18 - s) / 2, mg = 'margin:' + m + 'px 0 ' + m + 'px ' + m + 'px'
+  return one.replace(mg, 'margin:' + m + 'px 0 ' + m + 'px ' + (5 - s) + 'px')
+    + one.replace(mg, 'margin:' + m + 'px 0 ' + m + 'px 0').replace('background:' + st.bg, 'background:#7F1D1D').replace('<span style=', '<span data-nb="1" style=')
+}
+const CZ = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/'
+const CZ_JS_SRI = 'sha384-NjnfFmgGsZtIySUfjWCAj8vyIDsmBcVTfQir26MMRe9pYb7nAJQbnclZdJ0QaMSp'
+const CZ_CSS_SRI = 'sha384-ghEeMdcWWzRv/BPeUcX835vcKDGrxvROXisl/Btpv3GeekBUXTSPVcFJpI1Tcrgp'
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
+const BASE_URL = GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'
+const DETAIL_URL = GIBS + 'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-01-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpeg'
+/** metres of camera height for one unit of the drawn map's camera distance */
+const K = 110000
+const D2R = Math.PI / 180
+
+let czP: Promise<any> | null = null
+/** load CesiumJS once (script + widget styles, both checked with SRI) */
+export function loadCesium(): Promise<any> {
+  const w = window as any
+  if (w.Cesium) return Promise.resolve(w.Cesium)
+  if (czP) return czP
+  czP = new Promise((res, rej) => {
+    w.CESIUM_BASE_URL = CZ
+    const l = document.createElement('link')
+    l.rel = 'stylesheet'; l.href = CZ + 'Widgets/widgets.css'; l.integrity = CZ_CSS_SRI; l.crossOrigin = 'anonymous'
+    document.head.appendChild(l)
+    const s = document.createElement('script')
+    s.src = CZ + 'Cesium.js'; s.integrity = CZ_JS_SRI; s.crossOrigin = 'anonymous'; s.async = true
+    s.onload = () => { if (w.Cesium) res(w.Cesium); else { czP = null; rej(new Error('Cesium missing')) } }
+    s.onerror = () => { czP = null; s.remove(); rej(new Error('Cesium failed to load')) }
+    document.head.appendChild(s)
+  })
+  return czP
+}
+
+type SatInfo = {
+  carriers: W3Carrier[]; places: W3Place[]; selKey: string
+  ports: W3Port[]; kinds?: string[] | null; homeFit: [number, number][] | null; homeCc: string
+  shapes: Record<string, [number, number][][]>
+  labels: { code: string; en: string; lon: number; lat: number; size: number }[]
+  route: W3Carrier | null; flows: boolean; track: { lat: number; lon: number }[] | null
+  pins: Record<string, { bg: string; tx: string; svg: string }>
+  cname: (code: string, en: string, lang: string) => string
+  view: { lat: number; lon: number; dist: number }
+  pick: (p: W3Pick) => void
+  compass: () => HTMLElement | null
+}
+type Src = { satInfo(): SatInfo; onZoomIn: ((p: W3Pick) => void) | null; onPortInfo: ((p: W3Port) => void) | null }
+type Mark = { el: HTMLDivElement; pos: any; on: boolean; w: number }
+
+const ICON: Record<string, string> = {
+  VESSEL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 6v9l-3 5-3-5V8z"/></svg>',
+  FLIGHT: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.8 0 1.3.7 1.3 1.6V9l8 5v2l-8-2.4V19l2.2 1.6V22L12 21l-3.5 1v-1.4L10.7 19v-5.4l-8 2.4v-2l8-5V3.6C10.7 2.7 11.2 2 12 2z"/></svg>',
+  TRUCK: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="14" rx="1"/><rect x="8.5" y="17" width="7" height="5" rx="1.2"/></svg>',
+}
+
+export class EarthGlobe {
+  private Cz: any
+  private src: Src
+  private el: HTMLElement
+  private widget: any
+  private scene: any
+  private layer: HTMLDivElement
+  private credit: HTMLDivElement
+  private lines: any
+  private homeLines: any
+  private routeLines: any
+  private flowLines: any
+  private trackLines: any
+  private cMarks: (Mark & { code: string; en: string; size: number })[] = []
+  private pMarks: (Mark & { p: W3Port })[] = []
+  private kinds: Set<string> | null = null
+  private carriers: Record<string, Mark & { c: W3Carrier }> = {}
+  private places: Record<string, Mark & { p: W3Place }> = {}
+  private selKey = ''
+  private flowsOn = true
+  private flowSig = ''
+  private lastCarriers: W3Carrier[] = []
+  private marked: W3Port | null = null
+  private mo: MutationObserver
+  private ro: any
+  private alive = true
+  private occ: any
+  private sc: any
+
+  constructor(el: HTMLElement, Cz: any, src: Src) {
+    this.Cz = Cz; this.src = src; this.el = el
+    const info = src.satInfo()
+    const base = new Cz.ImageryLayer(new Cz.UrlTemplateImageryProvider({ url: BASE_URL, maximumLevel: 8, credit: new Cz.Credit('Imagery: NASA GIBS · Blue Marble · Landsat WELD', true) }))
+    this.credit = document.createElement('div')
+    this.credit.style.cssText = 'position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;font:10px/1.2 sans-serif;color:#fff;text-shadow:0 0 3px #000;pointer-events:auto;white-space:nowrap'
+    const host = document.createElement('div')
+    host.style.cssText = 'position:absolute;inset:0'
+    el.appendChild(host)
+    el.appendChild(this.credit)
+    this.widget = new Cz.CesiumWidget(host, {
+      baseLayer: base,
+      terrainProvider: new Cz.EllipsoidTerrainProvider(),
+      creditContainer: this.credit,
+      requestRenderMode: true,
+      maximumRenderTimeChange: Infinity,
+      scene3DOnly: true,
+      shouldAnimate: false,
+    })
+    const scene = this.scene = this.widget.scene
+    // close up: Landsat 30 m pictures; black (no data, open sea) lets Blue Marble show through
+    const detail = new Cz.ImageryLayer(new Cz.UrlTemplateImageryProvider({ url: DETAIL_URL, maximumLevel: 12, credit: new Cz.Credit('Landsat WELD: NASA / USGS', false) }), { minimumTerrainLevel: 6, colorToAlpha: Cz.Color.BLACK, colorToAlphaThreshold: 0.035 })
+    scene.imageryLayers.add(detail)
+    scene.globe.baseColor = Cz.Color.fromCssColorString('#0B2545')
+    scene.globe.showGroundAtmosphere = true
+    scene.globe.enableLighting = false
+    scene.globe.maximumScreenSpaceError = 1.5
+    scene.highDynamicRange = false
+    const ctl = scene.screenSpaceCameraController
+    ctl.minimumZoomDistance = 1500
+    ctl.maximumZoomDistance = 40000000
+    this.occ = new Cz.EllipsoidalOccluder(Cz.Ellipsoid.WGS84, Cz.Cartesian3.ZERO)
+    this.sc = new Cz.Cartesian2()
+    this.lines = scene.primitives.add(new Cz.PolylineCollection())
+    this.homeLines = scene.primitives.add(new Cz.PolylineCollection())
+    this.flowLines = scene.primitives.add(new Cz.PolylineCollection())
+    this.trackLines = scene.primitives.add(new Cz.PolylineCollection())
+    this.routeLines = scene.primitives.add(new Cz.PolylineCollection())
+    // HTML layer on top: country names, port pins, sites, shipments (same look as the drawn map)
+    const layer = this.layer = document.createElement('div')
+    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2'
+    layer.setAttribute('translate', 'no')
+    el.appendChild(layer)
+    this.buildBorders(info)
+    this.buildCountryNames(info)
+    this.setHome()
+    this.flowsOn = info.flows
+    this.setData(info.carriers, info.places, info.selKey)
+    this.setRoute(info.route)
+    this.setTrack(info.track)
+    scene.postRender.addEventListener(this.place)
+    this.mo = new MutationObserver(() => this.nameCountries())
+    this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    const RO = (window as any).ResizeObserver
+    if (RO) { this.ro = new RO(() => scene.requestRender()); this.ro.observe(el) }
+    // start where the drawn map was looking
+    const v = info.view
+    this.look(v.lat, v.lon, Math.max(3, v.dist) * K, 0, -Math.PI / 2, 0)
+  }
+
+  dispose() {
+    this.alive = false
+    try { this.scene.postRender.removeEventListener(this.place) } catch { /* gone */ }
+    this.mo.disconnect()
+    if (this.ro) this.ro.disconnect()
+    try { this.widget.destroy() } catch { /* already gone */ }
+    this.el.innerHTML = ''
+  }
+
+  // ---------- camera ----------
+  private cart(lat: number, lon: number, h = 0) { return this.Cz.Cartesian3.fromDegrees(lon, lat, h) }
+  /** the point on the ground in the middle of the view (or under the camera) */
+  private center() {
+    const Cz = this.Cz, cv = this.scene.canvas
+    const p = this.scene.camera.pickEllipsoid(new Cz.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2))
+    if (p) return p
+    const c = this.scene.camera.positionCartographic
+    return Cz.Cartesian3.fromRadians(c.longitude, c.latitude, 0)
+  }
+  private look(lat: number, lon: number, range: number, heading: number, pitch: number, dur = 1.1) {
+    const Cz = this.Cz
+    this.scene.camera.flyToBoundingSphere(new Cz.BoundingSphere(this.cart(lat, lon), 0), {
+      offset: new Cz.HeadingPitchRange(heading, pitch, range), duration: dur,
+    })
+    this.scene.requestRender()
+  }
+  private lookAt(c: any, heading: number, pitch: number, range: number, dur = 0.45) {
+    const Cz = this.Cz
+    this.scene.camera.flyToBoundingSphere(new Cz.BoundingSphere(c, 0), { offset: new Cz.HeadingPitchRange(heading, pitch, range), duration: dur })
+    this.scene.requestRender()
+  }
+  private range(c: any) { return this.Cz.Cartesian3.distance(this.scene.camera.positionWC, c) }
+  /** where the globe is looking, in the drawn map's terms (to go back to the same place) */
+  view() {
+    const Cz = this.Cz
+    const c = Cz.Cartographic.fromCartesian(this.center())
+    return { lat: c.latitude / D2R, lon: c.longitude / D2R, dist: Math.max(3, Math.min(320, this.range(this.center()) / K)) }
+  }
+  flyTo(lat: number, lon: number, dist?: number) {
+    const cam = this.scene.camera
+    this.look(lat, lon, dist == null ? this.range(this.center()) : Math.max(3, dist) * K, cam.heading, cam.pitch)
+  }
+  fitPoints(pts: [number, number][], maxDist = 320, minDist = 22, pad = 1.2, north = false) {
+    if (!pts.length) return
+    const Cz = this.Cz
+    const bs = Cz.BoundingSphere.fromPoints(pts.map(p => this.cart(p[0], p[1])))
+    const fr = this.scene.camera.frustum
+    const cv = this.scene.canvas
+    const asp = cv.clientWidth / Math.max(1, cv.clientHeight)
+    const half = Math.min(fr.fovy || fr.fov, 2 * Math.atan(Math.tan((fr.fovy || fr.fov) / 2) * asp)) / 2
+    const r = Math.max(minDist * K, Math.min(maxDist * K, bs.radius * pad / Math.sin(half)))
+    const surf = Cz.Ellipsoid.WGS84.scaleToGeodeticSurface(bs.center, new Cz.Cartesian3()) || bs.center
+    const cam = this.scene.camera
+    this.lookAt(surf, north ? 0 : cam.heading, north ? -Math.PI / 2 : cam.pitch, r, 1.1)
+  }
+  fitHome() {
+    const f = this.src.satInfo().homeFit
+    if (!f) return false
+    this.fitPoints(f, 320, 10, 1.04, true)
+    return true
+  }
+  zoomBy(f: number) {
+    const c = this.center(), cam = this.scene.camera
+    this.lookAt(c, cam.heading, cam.pitch, Math.max(1500, Math.min(40000000, this.range(c) * f)), 0.35)
+  }
+  tiltBy(deg: number) {
+    const c = this.center(), cam = this.scene.camera
+    const p = Math.max(-Math.PI / 2 + 0.001, Math.min(-10 * D2R, cam.pitch - deg * D2R))
+    this.lookAt(c, cam.heading, p, this.range(c))
+  }
+  turnBy(deg: number) {
+    const c = this.center(), cam = this.scene.camera
+    this.lookAt(c, cam.heading + deg * D2R, cam.pitch, this.range(c))
+  }
+  resetView() {
+    const c = this.center()
+    this.lookAt(c, 0, -Math.PI / 2, this.range(c), 0.6)
+  }
+
+  // ---------- borders and names ----------
+  private line(coll: any, pts: [number, number][], color: string, width: number, h = 0, dash = false) {
+    const Cz = this.Cz
+    // dense points so long lines follow the round Earth
+    const out: number[] = []
+    for (let i = 0; i < pts.length; i++) {
+      const [lat, lon] = pts[i]
+      if (i) {
+        const [la0, lo0] = pts[i - 1]
+        let dl = lon - lo0
+        if (dl > 180) dl -= 360; if (dl < -180) dl += 360
+        const n = Math.min(64, Math.ceil(Math.max(Math.abs(lat - la0), Math.abs(dl)) / 1.5))
+        for (let k = 1; k < n; k++) out.push(lo0 + dl * k / n, la0 + (lat - la0) * k / n, h)
+      }
+      out.push(lon, lat, h)
+    }
+    if (out.length < 6) return
+    const material = dash
+      ? Cz.Material.fromType('PolylineDash', { color: Cz.Color.fromCssColorString(color), dashLength: 14 })
+      : Cz.Material.fromType('Color', { color: Cz.Color.fromCssColorString(color) })
+    coll.add({ positions: Cz.Cartesian3.fromDegreesArrayHeights(out), width, material })
+  }
+  private buildBorders(info: SatInfo) {
+    Object.keys(info.shapes).forEach(code => {
+      info.shapes[code].forEach(r => this.line(this.lines, r.map(p => [p[1], p[0]] as [number, number]).concat([[r[0][1], r[0][0]]]), 'rgba(253,230,138,0.75)', 1.2, 200))
+    })
+  }
+  private buildCountryNames(info: SatInfo) {
+    const big = info.labels.length ? info.labels[Math.min(14, info.labels.length - 1)].size : 0
+    this.cMarks = info.labels.map(c => {
+      const el = document.createElement('div')
+      const major = c.size >= big
+      el.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;display:none;will-change:transform;font:${major ? '700 12px' : '600 10.5px'}/1.15 'Poppins',sans-serif;`
+        + `letter-spacing:${major ? '0.12em' : '0.06em'};text-transform:uppercase;color:#fff;text-shadow:0 0 2px #000,0 0 4px rgba(0,0,0,.85)`
+      this.layer.appendChild(el)
+      return { el, pos: this.cart(c.lat, c.lon), on: false, w: 0, code: c.code, en: c.en, size: c.size }
+    })
+    this.nameCountries()
+  }
+  private nameCountries() {
+    const info = this.src.satInfo(), lang = document.documentElement.lang || 'en'
+    this.cMarks.forEach(c => { c.el.lang = lang; c.el.textContent = info.cname(c.code, c.en, lang); c.w = 0 })
+    this.scene.requestRender()
+  }
+
+  // ---------- the chosen country: outline + port pins ----------
+  setPortKinds(k: string[] | null) { this.kinds = k ? new Set(k) : null; this.scene.requestRender() }
+  setHome() {
+    const info = this.src.satInfo()
+    this.kinds = info.kinds ? new Set(info.kinds) : null
+    this.homeLines.removeAll()
+    this.pMarks.forEach(m => m.el.remove())
+    this.pMarks = []
+    this.marked = null
+    const shp = info.homeCc ? info.shapes[info.homeCc] : null
+    if (shp) shp.forEach(r => {
+      const pts = r.map(p => [p[1], p[0]] as [number, number]).concat([[r[0][1], r[0][0]]])
+      this.line(this.homeLines, pts, '#FFFFFF', 5, 400)
+      this.line(this.homeLines, pts, '#0EA5E9', 2.6, 500)
+    })
+    const anchor = this.layer.querySelector('[data-k="site"]')
+    info.ports.slice().sort((p, q) => (p.rank || 9) - (q.rank || 9)).forEach(p => {
+      const st = info.pins[p.kind] || info.pins.M
+      const el = document.createElement('div')
+      el.title = p.name + (p.code ? ' (' + p.code + ')' : '') + (p.nb ? ' ⇄ ' + (p.nb.name || p.nb.cc) + (p.nb.code ? ' (' + p.nb.code + ')' : '') : '')
+      el.style.cssText = 'position:absolute;left:0;top:0;display:none;align-items:center;gap:4px;pointer-events:auto;cursor:pointer;user-select:none;white-space:nowrap;will-change:transform;'
+      el.innerHTML = (p.nb ? twinHtml(st, p.rank, '0 1px 3px rgba(0,0,0,.5)') : pinHtml(st, p.kind, p.rank, '0 1px 3px rgba(0,0,0,.5)'))
+        + `<span style="font:600 10.5px/1.1 'Poppins',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px rgba(0,0,0,.8)"></span>`
+      ;(el.lastChild as HTMLElement).textContent = p.nb ? p.code + ' ⇄ ' + (p.nb.code || p.nb.cc) : (p.code || p.name)
+      let last = 0
+      el.addEventListener('click', e => {
+        e.stopPropagation()
+        const t = Date.now()
+        if (t - last < 450) { last = 0; this.markPort(p); if (this.src.onPortInfo) this.src.onPortInfo(p) } else last = t
+      })
+      el.addEventListener('dblclick', e => e.stopPropagation())
+      if (anchor) this.layer.insertBefore(el, anchor); else this.layer.appendChild(el)
+      this.pMarks.push({ el, pos: this.cart(p.lat, p.lon), on: false, w: 0, p })
+    })
+    this.scene.requestRender()
+  }
+  markPort(p: W3Port | null) {
+    this.marked = p
+    this.pMarks.forEach(m => {
+      const d = m.el.firstChild as HTMLElement
+      d.style.boxShadow = p && m.p.kind === p.kind && m.p.code === p.code ? '0 0 0 3px #F59E0B,0 1px 3px rgba(0,0,0,.5)' : '0 1px 3px rgba(0,0,0,.5)'
+    })
+  }
+
+  // ---------- shipments and sites ----------
+  private tap(el: HTMLElement, pick: W3Pick) {
+    let last = 0
+    el.addEventListener('click', e => {
+      e.stopPropagation()
+      const t = Date.now()
+      if (t - last < 450) { last = 0; if (this.src.onZoomIn) this.src.onZoomIn(pick) } else { last = t; this.src.satInfo().pick(pick) }
+    })
+    el.addEventListener('dblclick', e => e.stopPropagation())
+  }
+  setData(carriers: W3Carrier[], places: W3Place[], selKey: string) {
+    if (!this.alive) return
+    this.selKey = selKey
+    this.lastCarriers = carriers
+    const seenP: Record<string, boolean> = {}
+    places.forEach(p => {
+      seenP[p.key] = true
+      let m = this.places[p.key]
+      if (!m) {
+        const el = document.createElement('div')
+        el.dataset.k = 'site'
+        el.style.cssText = 'position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;'
+        el.innerHTML = '<span style="width:13px;height:13px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6)"></span><span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000"></span>'
+        this.tap(el, { type: 'place', key: p.key })
+        this.layer.appendChild(el)
+        m = this.places[p.key] = { el, pos: null, on: false, w: 0, p }
+      }
+      m.p = p
+      m.pos = this.cart(p.lat, p.lon)
+      const gem = m.el.firstChild as HTMLElement
+      gem.style.background = p.color
+      gem.style.outline = p.key === selKey ? '3px solid #22C55E' : ''
+      ;(m.el.lastChild as HTMLElement).textContent = p.name + (p.count > 1 ? ' · ' + p.count : '')
+      m.el.style.opacity = p.active ? '1' : '0.6'
+      m.w = 0
+    })
+    Object.keys(this.places).forEach(k => { if (!seenP[k]) { this.places[k].el.remove(); delete this.places[k] } })
+    const seenC: Record<string, boolean> = {}
+    carriers.forEach(c => {
+      seenC[c.key] = true
+      let m = this.carriers[c.key]
+      if (!m) {
+        const el = document.createElement('div')
+        el.style.cssText = 'position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;z-index:2'
+        el.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6)"><span style="display:flex">${ICON[c.kind] || ICON.VESSEL}</span></span>`
+          + '<span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;background:rgba(15,23,42,.72);padding:2px 6px;border-radius:5px"></span>'
+        this.tap(el, { type: 'carrier', key: c.key })
+        this.layer.appendChild(el)
+        m = this.carriers[c.key] = { el, pos: null, on: false, w: 0, c }
+      }
+      m.c = c
+      m.pos = this.cart(c.lat, c.lon)
+      const dot = m.el.firstChild as HTMLElement
+      dot.style.background = c.color
+      dot.style.boxShadow = c.key === selKey ? '0 0 0 4px #22C55E,0 1px 5px rgba(0,0,0,.6)' : '0 1px 5px rgba(0,0,0,.6)'
+      ;(dot.firstChild as HTMLElement).style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
+      ;(m.el.lastChild as HTMLElement).textContent = c.name
+      m.el.style.opacity = c.active ? '1' : '0.6'
+      m.w = 0
+    })
+    Object.keys(this.carriers).forEach(k => { if (!seenC[k]) { this.carriers[k].el.remove(); delete this.carriers[k] } })
+    this.drawFlows()
+    this.scene.requestRender()
+  }
+  private routePts(c: W3Carrier) {
+    const r = c.route || []
+    const tot = r.length ? r[r.length - 1][2] || 1 : 1
+    const pts = r.map(p => ({ lat: p[0], lon: p[1], f: p[2] / tot }))
+    if (c.leg === 'B') { pts.reverse(); pts.forEach(p => { p.f = 1 - p.f }) }
+    return pts
+  }
+  setRoute(c: W3Carrier | null) {
+    if (!this.alive) return
+    this.routeLines.removeAll()
+    if (c && c.route && c.route.length > 1) {
+      const pts = this.routePts(c)
+      const f = c.state === 'UNDERWAY' && c.progress != null ? c.progress : 0
+      const done: [number, number][] = [], rest: [number, number][] = []
+      pts.forEach(p => { if (p.f <= f) done.push([p.lat, p.lon]); else rest.push([p.lat, p.lon]) })
+      if (f > 0) { done.push([c.lat, c.lon]); rest.unshift([c.lat, c.lon]) }
+      const h = c.kind === 'FLIGHT' ? 3000 : 800
+      if (done.length > 1) this.line(this.routeLines, done, '#0EA5E9', 4, h)
+      if (rest.length > 1) this.line(this.routeLines, rest, '#E0F2FE', 3, h, true)
+    }
+    this.scene.requestRender()
+  }
+  setFlowsVisible(on: boolean) { this.flowsOn = on; this.flowSig = ''; this.drawFlows(); this.scene.requestRender() }
+  private drawFlows() {
+    const list = this.flowsOn ? this.lastCarriers.filter(c => c.route && c.route.length > 1) : []
+    const sig = list.map(c => c.key + ':' + (c.route as any[]).length + ':' + c.leg + ':' + (c.flowColor || c.color)).join('|')
+    if (sig === this.flowSig) return
+    this.flowSig = sig
+    this.flowLines.removeAll()
+    list.forEach(c => this.line(this.flowLines, this.routePts(c).map(p => [p.lat, p.lon] as [number, number]), c.flowColor || c.color, 1.6, 600))
+  }
+  setTrack(list: { lat: number; lon: number }[] | null) {
+    if (!this.alive) return
+    this.trackLines.removeAll()
+    if (list && list.length > 1) this.line(this.trackLines, list.map(p => [p.lat, p.lon] as [number, number]), '#F59E0B', 3, 700)
+    this.scene.requestRender()
+  }
+
+  // ---------- every rendered frame: move the HTML marks ----------
+  private place = () => {
+    if (!this.alive) return
+    const Cz = this.Cz, scene = this.scene, cam = scene.camera
+    const W = this.el.clientWidth, H = this.el.clientHeight
+    this.occ.cameraPosition = cam.positionWC
+    const h = cam.positionCartographic.height
+    const d = h / K
+    const comp = this.src.satInfo().compass()
+    if (comp) comp.style.transform = `rotate(${(-cam.heading).toFixed(4)}rad)`
+    const sc = this.sc
+    const at = (pos: any) => {
+      if (!pos || !this.occ.isPointVisible(pos)) return null
+      const s = Cz.SceneTransforms.worldToWindowCoordinates(scene, pos, sc)
+      if (!s || s.x < -40 || s.y < -40 || s.x > W + 40 || s.y > H + 40) return null
+      return s
+    }
+    const taken: number[][] = []
+    const hit = (r: number[]) => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])
+    const measure = (m: Mark) => { if (!m.w) { m.el.style.visibility = 'hidden'; m.el.style.display = 'flex'; m.w = m.el.offsetWidth; if (!m.on) m.el.style.display = 'none'; m.el.style.visibility = '' } }
+    const show = (m: Mark, on: boolean, x = 0, y = 0) => {
+      if (on !== m.on) { m.el.style.display = on ? 'flex' : 'none'; m.on = on }
+      if (on) m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+    }
+    // shipments first (always shown), then sites, then ports, then country names in the space left
+    Object.keys(this.carriers).forEach(k => {
+      const m = this.carriers[k], s = at(m.pos)
+      const lab = m.el.lastChild as HTMLElement
+      const wantLab = k === this.selKey || d < 40
+      if (lab.style.display !== (wantLab ? '' : 'none')) { lab.style.display = wantLab ? '' : 'none'; m.w = 0 }
+      if (!s) { show(m, false); return }
+      measure(m)
+      taken.push([s.x - 14, s.y - 14, s.x - 14 + m.w, s.y + 14])
+      show(m, true, s.x - 14, s.y - 14)
+    })
+    Object.keys(this.places).forEach(k => {
+      const m = this.places[k], s = at(m.pos)
+      const lab = m.el.lastChild as HTMLElement
+      const wantLab = k === this.selKey || d < 80
+      if (lab.style.display !== (wantLab ? '' : 'none')) { lab.style.display = wantLab ? '' : 'none'; m.w = 0 }
+      if (!s) { show(m, false); return }
+      measure(m)
+      taken.push([s.x - 9, s.y - 9, s.x - 9 + m.w, s.y + 9])
+      show(m, true, s.x - 9, s.y - 9)
+    })
+    const maxRank = d > 45 ? 4 : d > 25 ? 6 : 99
+    const near = d < 60
+    this.pMarks.forEach(m => {
+      const p = m.p
+      const s = (p.rank || 9) <= maxRank && (!this.kinds || this.kinds.has(p.kind)) ? at(m.pos) : null
+      if (!s) { show(m, false); return }
+      const lab = m.el.lastChild as HTMLElement
+      const wantLab = near || (p.rank || 9) <= 3 || !!p.nb
+      if (lab.style.display !== (wantLab ? '' : 'none')) { lab.style.display = wantLab ? '' : 'none'; m.w = 0 }
+      measure(m)
+      let r = [s.x - 11, s.y - 11, s.x - 11 + m.w + 2, s.y + 11]
+      if (hit(r) && lab.style.display !== 'none') {
+        lab.style.display = 'none'; m.w = 0; measure(m)
+        r = [s.x - 11, s.y - 11, s.x - 11 + m.w + 2, s.y + 11]
+      }
+      if (hit(r) && !(this.marked && this.marked.code === p.code && this.marked.kind === p.kind)) { show(m, false); return }
+      taken.push(r)
+      show(m, true, s.x - 11, s.y - 11)
+    })
+    // country names: only when not too close, biggest first, never on top of anything else
+    let n = 0
+    this.cMarks.forEach(c => {
+      const s = d > 4 && d < 700 && n < 70 ? at(c.pos) : null
+      if (!s) { show(c, false); return }
+      if (d > 260 && c.size < 6) { show(c, false); return }
+      measure(c)
+      const hh = 14
+      const r = [s.x - c.w / 2 - 4, s.y - hh / 2, s.x + c.w / 2 + 4, s.y + hh / 2]
+      if (hit(r)) { show(c, false); return }
+      taken.push(r); n++
+      show(c, true, s.x - c.w / 2, s.y - hh / 2)
+    })
+  }
+}

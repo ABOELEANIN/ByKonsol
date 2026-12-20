@@ -1,0 +1,109 @@
+'use client'
+// Two-step sign-in settings (2026-12-17): turn an authenticator app (TOTP) on or off for your own account.
+import { useEffect, useState, type CSSProperties } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+const F = "'Poppins',sans-serif"
+const ACCENT = '#38BDF8'
+const btn = (primary: boolean): CSSProperties => ({
+  background: primary ? ACCENT : 'transparent', color: primary ? 'var(--byk-bg)' : 'var(--byk-sub)',
+  border: primary ? 'none' : '1px solid var(--byk-muted)', borderRadius: 6, padding: '9px 18px',
+  fontFamily: F, fontWeight: 700, fontSize: 12, letterSpacing: '0.03em', cursor: 'pointer',
+})
+const txt: CSSProperties = { fontSize: 13, color: 'var(--byk-sub)', lineHeight: 1.6 }
+
+export default function SecurityPage() {
+  const [supabase] = useState(() => createClient())
+  const [loaded, setLoaded] = useState(false)
+  const [factor, setFactor] = useState<string | null>(null)
+  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null)
+  const [code, setCode] = useState('')
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [confirmOff, setConfirmOff] = useState(false)
+
+  async function load() {
+    const { data } = await supabase.auth.mfa.listFactors()
+    const v = (data?.totp || []).find((x: any) => x.status === 'verified')
+    setFactor(v ? v.id : null)
+    setLoaded(true)
+  }
+  useEffect(() => { load() }, [])
+
+  async function start() {
+    setBusy(true); setErr(''); setMsg('')
+    const { data: all } = await supabase.auth.mfa.listFactors()
+    for (const f of ((all as any)?.all || []) as any[]) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'ByKONSOL ' + new Date().toISOString().slice(0, 16) })
+    setBusy(false)
+    if (error || !data) { setErr(error?.message || 'Error'); return }
+    setEnroll({ id: data.id, qr: (data as any).totp.qr_code, secret: (data as any).totp.secret })
+  }
+  async function confirm(e: React.FormEvent) {
+    e.preventDefault()
+    if (!enroll) return
+    setBusy(true); setErr('')
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: enroll.id, code: code.replace(/\s/g, '') })
+    setBusy(false)
+    if (error) { setErr('That code did not work. Try again with the newest code.'); setCode(''); return }
+    setEnroll(null); setCode(''); setMsg('Two-step sign-in is now on. You will be asked for a code at each sign-in.')
+    try { sessionStorage.removeItem('byk_mfa_later') } catch {}
+    load()
+  }
+  async function cancel() {
+    if (enroll) await supabase.auth.mfa.unenroll({ factorId: enroll.id })
+    setEnroll(null); setCode(''); setErr('')
+  }
+  async function off() {
+    if (!factor) return
+    setBusy(true); setErr('')
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: factor })
+    setBusy(false); setConfirmOff(false)
+    if (error) { setErr(error.message); return }
+    setMsg('Two-step sign-in is now off.')
+    load()
+  }
+
+  return (
+    <div style={{ padding: '28px 32px', fontFamily: F, maxWidth: 640 }}>
+      <div style={{ fontWeight: 900, fontSize: 20, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>TWO-STEP SIGN-IN</div>
+      <div style={{ ...txt, marginTop: 8 }}>Each sign-in will ask for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy or 1Password).</div>
+      <div style={{ marginTop: 22, background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 12, padding: 22 }}>
+        {!loaded ? <div style={txt}>…</div> : enroll ? (
+          <form onSubmit={confirm} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={txt}>Scan this QR code with your authenticator app, then enter the 6-digit code it shows.</div>
+            <div style={{ background: '#fff', borderRadius: 8, padding: 10, alignSelf: 'flex-start' }}><img src={enroll.qr} alt="QR" width={180} height={180} /></div>
+            <div style={txt}><span>Can't scan? Type this key into the app:</span> <code style={{ color: 'var(--byk-text)', wordBreak: 'break-all' }}>{enroll.secret}</code></div>
+            <input value={code} onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))} inputMode="numeric" autoComplete="one-time-code" maxLength={7} required
+              style={{ width: 180, background: 'var(--byk-bg)', border: '1px solid var(--byk-border)', borderRadius: 6, color: 'var(--byk-text)', padding: '10px 14px', fontFamily: F, fontSize: 18, letterSpacing: '0.3em', textAlign: 'center' }} />
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="submit" disabled={busy} style={btn(true)}>VERIFY</button>
+              <button type="button" disabled={busy} style={btn(false)} onClick={cancel}>CANCEL</button>
+            </div>
+          </form>
+        ) : factor ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ fontSize: 14, color: '#34D399', fontWeight: 600 }}>Two-step sign-in is on for your account.</div>
+            {!confirmOff ? <div><button type="button" style={btn(false)} onClick={() => setConfirmOff(true)}>TURN OFF</button></div> : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={txt}>Turn off two-step sign-in? Your account will be protected by your password only.</div>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" disabled={busy} style={{ ...btn(true), background: '#F87171' }} onClick={off}>YES, TURN OFF</button>
+                  <button type="button" style={btn(false)} onClick={() => setConfirmOff(false)}>CANCEL</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ fontSize: 14, color: '#FBBF24', fontWeight: 600 }}>Two-step sign-in is off for your account.</div>
+            <div><button type="button" disabled={busy} style={btn(true)} onClick={start}>TURN ON</button></div>
+          </div>
+        )}
+        {msg && <div style={{ marginTop: 14, fontSize: 13, color: '#34D399' }}>{msg}</div>}
+        {err && <div style={{ marginTop: 14, fontSize: 12, color: '#F87171' }}>{err}</div>}
+      </div>
+    </div>
+  )
+}

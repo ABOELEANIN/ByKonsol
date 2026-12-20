@@ -1,0 +1,12 @@
+import { redirect } from 'next/navigation'
+import { getMe } from '@/lib/me'
+import ProfileClient from './ProfileClient'
+
+export const dynamic = 'force-dynamic'
+
+// MY PROFILE (20 Dec 2026): every signed-in user, every role.
+export default async function ProfilePage() {
+  const me = await getMe()
+  if (!me) redirect('/login')
+  return <ProfileClient />
+}

@@ -1,0 +1,122 @@
+'use client'
+// Session limit + automation check (2026-12-15). Mounted once in the dashboard layout.
+// Registers this sign-in as a phone or computer-browser session, keeps it alive every minute,
+// and signs out when the server says the session was ended (limit, admin, idle, automation).
+import { useEffect, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+const MSG: Record<string, string> = {
+  limit: 'You were signed out of all sessions because your account was opened on more devices than allowed (one phone and one computer browser). Sign in again.',
+  bot: 'You were signed out of all sessions because automated (non-human) use of your account was detected. Sign in again.',
+  admin: 'An administrator signed you out of all sessions. Sign in again.',
+  replaced: 'You signed in again on this device, so this older session was closed.',
+  idle: 'Your session ended after a period of no activity. Sign in again.',
+  signed_out: 'Your session has ended. Sign in again.',
+}
+
+function deviceClass(): 'mobile' | 'browser' {
+  const n: any = navigator
+  const ua = navigator.userAgent || ''
+  if (n.userAgentData && typeof n.userAgentData.mobile === 'boolean' && n.userAgentData.mobile) return 'mobile'
+  if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)) return 'mobile'
+  if (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1) return 'mobile' // iPadOS
+  return 'browser'
+}
+
+function deviceId(): string {
+  try {
+    let id = localStorage.getItem('byk_dev')
+    if (!id) {
+      id = (crypto as any).randomUUID ? (crypto as any).randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
+      localStorage.setItem('byk_dev', id as string)
+    }
+    return id as string
+  } catch { return '' }
+}
+
+// Clear signs that a tool, script or AI agent is driving this browser
+function hardSignal(): string {
+  const n: any = navigator, w: any = window, d: any = document
+  if (n.webdriver === true) return 'webdriver'
+  const ua = navigator.userAgent || ''
+  const m = ua.match(/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Electron/i)
+  if (m) return 'user agent: ' + m[0]
+  const globals = ['__playwright__binding__', '__pwInitScripts', '_phantom', 'callPhantom', '__nightmare', 'domAutomation', 'domAutomationController',
+    '__webdriver_evaluate', '__selenium_evaluate', '__webdriver_script_fn', '__driver_evaluate', '__selenium_unwrapped', '__fxdriver_unwrapped', '_Selenium_IDE_Recorder', '__lastWatirAlert']
+  for (const g of globals) if (g in w) return 'automation object: ' + g
+  try { for (const k of Object.keys(d)) if (/^\$?cdc_|^\$wdc_/.test(k)) return 'chromedriver marker' } catch {}
+  return ''
+}
+
+export default function SessionGuard() {
+  const ended = useRef(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.self !== window.top) return // the mobile-view frame shares the parent's session
+    const supabase: any = createClient()
+    const dev = deviceClass()
+    const did = deviceId()
+
+    async function leave(reason: string) {
+      if (ended.current) return
+      ended.current = true
+      try { await supabase.auth.signOut({ scope: 'local' }) } catch {}
+      window.location.href = '/login?error=' + encodeURIComponent(MSG[reason] || MSG.signed_out)
+    }
+    async function touch() {
+      if (ended.current) return
+      try {
+        const { data, error } = await supabase.rpc('fn_session_touch', { p_device: dev, p_device_id: did, p_user_agent: navigator.userAgent })
+        if (!error && data && data.ok === false) leave(data.reason || 'signed_out')
+      } catch {}
+    }
+    async function flag(signal: string) {
+      if (ended.current) return
+      try {
+        const { data, error } = await supabase.rpc('fn_session_flag_bot', { p_signal: signal })
+        if (!error && data && data.ok === false) leave('bot')
+      } catch {}
+    }
+
+    touch()
+    const iv = setInterval(touch, 60000)
+    const onVis = () => { if (document.visibilityState === 'visible') touch() }
+    document.addEventListener('visibilitychange', onVis)
+
+    // Automation check (off for the Portal Super Admin when the Super Admin setting exempts them)
+    const offs: (() => void)[] = []
+    supabase.rpc('fn_session_policy').then(({ data }: any) => {
+      if (!data || !data.bot_check || ended.current) return
+      const hard = hardSignal()
+      if (hard) { flag(hard); return }
+      let lastTrusted = 0, lastMove: { x: number; y: number; t: number } | null = null
+      let jumps = 0, fakeClicks = 0, fakeTyping = 0
+      const on = (type: string, fn: (e: any) => void) => { window.addEventListener(type, fn, true); offs.push(() => window.removeEventListener(type, fn, true)) }
+      const isField = (el: any) => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')
+      on('pointermove', (e: PointerEvent) => { if (e.isTrusted) lastMove = { x: e.clientX, y: e.clientY, t: Date.now() } })
+      for (const t of ['keydown', 'pointerdown', 'touchstart', 'paste', 'wheel', 'compositionstart']) on(t, (e: Event) => { if (e.isTrusted) lastTrusted = Date.now() })
+      // A mouse that presses on a spot it never moved to (the cursor jumps), again and again
+      on('pointerdown', (e: PointerEvent) => {
+        if (!e.isTrusted || e.pointerType !== 'mouse') return
+        const far = !lastMove || Math.abs(lastMove.x - e.clientX) > 3 || Math.abs(lastMove.y - e.clientY) > 3
+        if (far) { if (++jumps >= 3) flag('mouse jumps onto targets without moving') } else jumps = Math.max(0, jumps - 1)
+      })
+      // Clicks and typing made by a script, with no real key, tap or mouse press just before
+      on('click', (e: MouseEvent) => {
+        if (e.isTrusted || Date.now() - lastTrusted < 1500) return
+        const el: any = e.target
+        // the app itself clicks hidden download links and file pickers after a real click
+        if (!el || !el.isConnected || el.offsetParent === null || (el.tagName === 'A' && (el.hasAttribute('download') || /^(blob|data):/.test(el.href || ''))) || (el.tagName === 'INPUT' && el.type === 'file')) return
+        if (++fakeClicks >= 2) flag('clicks injected by a script')
+      })
+      on('input', (e: Event) => {
+        if (e.isTrusted || !isField(e.target) || Date.now() - lastTrusted < 1500) return
+        if (++fakeTyping >= 2) flag('text typed by a script')
+      })
+    }).catch(() => {})
+
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', onVis); offs.forEach(f => f()) }
+  }, [])
+
+  return null
+}

@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentcolor); }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+:root {
+  /* ByKONSOL Design System v1.0 */
+  --byk-bg: #06080D;
+  --byk-surface: #0A0D18;
+  --byk-border: #0E1420;
+  --byk-muted: #1E293B;
+  --byk-dim: #334155;
+  --byk-sub: #94A3B8;
+  --byk-text: #F1F5F9;
+  --byk-dim2: #475569;
+  --byk-line: #1E2A3A;
+  --byk-faint: #4A5A6A;
+  --byk-faint2: #3A4A5A;
+  --byk-faint3: #2A3A4A;
+  --byk-text2: #E0E8F0;
+  --byk-text3: #C0CCD8;
+  --byk-sub2: #8A9AAA;
+  color-scheme: dark;
+  --byk-white: #FFFFFF;
+  --byk-sky: #38BDF8;
+  --byk-indigo: #6366F1;
+  --byk-violet: #A855F7;
+  --byk-gradient: linear-gradient(90deg, #38BDF8, #6366F1, #A855F7);
+  --byk-font-mark: 'Orbitron', sans-serif;
+  --byk-font-ui: 'Poppins', sans-serif;
+  --byk-font-mono: 'Poppins', sans-serif;
+  /* Module accents */
+  --byk-fou: #38BDF8;
+  --byk-fin: #A855F7;
+  --byk-lou: #22C55E;
+  --byk-lin: #F97316;
+  --byk-tad: #FBBF24;
+  --byk-drw: #60A5FA;
+  --byk-fzn: #34D399;
+  --byk-scz: #C084FC;
+  --byk-edf: #FB7185;
+}
+
+
+/* Light mode — same accents, inverted neutrals */
+html[data-theme="light"] {
+  --byk-bg: #F4F6FA;
+  --byk-surface: #FFFFFF;
+  --byk-border: #E2E8F0;
+  --byk-muted: #CBD5E1;
+  --byk-dim: #64748B;
+  --byk-dim2: #64748B;
+  --byk-sub: #475569;
+  --byk-text: #0F172A;
+  --byk-line: #E2E8F0;
+  --byk-faint: #64748B;
+  --byk-faint2: #64748B;
+  --byk-faint3: #CBD5E1;
+  --byk-text2: #1E293B;
+  --byk-text3: #334155;
+  --byk-sub2: #475569;
+  color-scheme: light;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea { color-scheme: light; }
+
+body, aside, main, input, select, textarea, button {
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+* { box-sizing: border-box; padding: 0; margin: 0; }
+
+html, body {
+  background: var(--byk-bg);
+  color: var(--byk-text);
+  font-family: var(--byk-font-ui);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--byk-bg); }
+::-webkit-scrollbar-thumb { background: var(--byk-muted); border-radius: 2px; }
+
+/* Selection */
+::selection { background: rgba(56,189,248,0.25); color: var(--byk-text); }
+
+/* Focus ring */
+*:focus-visible { outline: 1px solid var(--byk-sky); outline-offset: 2px; }
+
+/* ───────────── Responsive / mobile ───────────── */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-height: 1.5; overflow-x: hidden; }
+img, video { max-width: 100%; height: auto; }
+.byk-main { min-width: 0; }
+
+/* Forms and side panels open at 80% of the page width (full width on phones) */
+.byk-drawer { width: 80vw !important; max-width: 100vw; }
+
+/* Mobile top bar and slide-in menu (hidden on desktop) */
+.byk-topbar, .byk-scrim { display: none; }
+
+@media (max-width: 768px) {
+  .byk-drawer { width: 100vw !important; }
+
+  /* Navigation: slide-in menu opened from a compact top bar */
+  .byk-topbar { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 60; align-items: center; gap: 10px;
+    padding: 0 8px; background: var(--byk-surface); border-bottom: 1px solid var(--byk-border); }
+  .byk-side-wrap { width: 0 !important; }
+  .byk-side { position: fixed !important; top: 0; left: 0; height: 100dvh !important; width: min(300px, 86vw) !important; z-index: 80;
+    transform: translateX(-104%); transition: transform .22s ease !important; }
+  .byk-side.is-open { transform: none; box-shadow: 10px 0 30px rgba(0,0,0,.45) !important; }
+  .byk-side nav a { min-height: 48px; font-size: 13px !important; }
+  .byk-side-pin { display: none !important; }
+  .byk-scrim.is-open { display: block; position: fixed; inset: 0; z-index: 75; background: rgba(0,0,0,.5); }
+  .byk-main { padding-top: 56px; }
+
+  /* Readable inputs (16px stops iOS/Android zoom-on-focus) and thumb-sized targets */
+  input, select, textarea { font-size: 16px !important; }
+  button, select, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]) { min-height: 48px; }
+  input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+  label { line-height: 1.6; }
+
+  /* Page padding and headers */
+  .byk-main [style*="padding:24px 32px"], .byk-main [style*="padding: 24px 32px"],
+  .byk-main [style*="padding:32px"], .byk-main [style*="padding: 32px"] { padding: 16px 14px !important; }
+  .byk-pagehead { flex-direction: column; align-items: stretch !important; }
+  .byk-pagehead > :last-child { max-width: 100%; }
+  .byk-pagehead h1 { font-size: 17px !important; }
+
+  /* Multi-column layouts collapse to one column; fixed widths never exceed the screen */
+  .byk-main [style*="grid-template-columns"]:not(.byk-fgrid):not(.byk-keepgrid) { grid-template-columns: minmax(0, 1fr) !important; }
+  .byk-main [style*="width"] { max-width: 100%; }
+  .byk-split { flex-direction: column !important; height: auto !important; overflow: visible !important; }
+  .byk-split > * { width: 100% !important; max-width: 100% !important; flex: none !important; min-height: auto !important; border-right: none !important; }
+  .byk-split > aside, .byk-split > div:first-child:not(:only-child) { max-height: 46vh; overflow-y: auto !important; border-bottom: 1px solid var(--byk-border); }
+  .byk-main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .byk-main [style*="display: flex"], .byk-main [style*="display:flex"] { min-width: 0; }
+  .byk-fb-head { flex-wrap: wrap; }
+}
+
+@media (max-width: 900px) { .byk-search { padding: 8px 14px !important; } }
+
+/* Readable type (Dec 2026): one family, and form controls use it too */
+input, select, textarea, button { font-family: inherit; }
+
+/* three cards per row, fewer on small screens */
+@media (max-width: 1100px) { .byk-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 700px) { .byk-grid3 { grid-template-columns: 1fr !important; } }
+
+/* ── Right-to-left (Arabic) ───────────────────────────────────────────── */
+html[dir="rtl"] body, html[dir="rtl"] input, html[dir="rtl"] select, html[dir="rtl"] textarea, html[dir="rtl"] button {
+  font-family: 'Noto Sans Arabic', 'Poppins', sans-serif !important;
+}
+html[lang="zh-CN"] body, html[lang="zh-CN"] input, html[lang="zh-CN"] select, html[lang="zh-CN"] textarea, html[lang="zh-CN"] button {
+  font-family: 'Poppins', 'Noto Sans SC', sans-serif !important;
+}
+/* inline left/right alignment mirrors */
+html[dir="rtl"] [style*="text-align: left"] { text-align: right !important; }
+html[dir="rtl"] [style*="text-align: right"] { text-align: left !important; }
+html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+/* drawers slide from the left edge */
+html[dir="rtl"] [style*="justify-content: flex-end"][style*="position: fixed"] { justify-content: flex-start !important; }
+/* numbers, codes and tax IDs stay left-to-right inside Arabic text */
+html[dir="rtl"] .byk-ltr, html[dir="rtl"] [data-ltr] { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+/* letter spacing breaks Arabic joining */
+html[dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* _dk.js: dark mode readability (20 Dec 2026). Light mode unchanged. */
+html:not([data-theme=light]){--byk-dim:#8b9bb0;--byk-dim2:#94a3b8;--byk-sub:#b6c2d1;--byk-sub2:#a9b6c4;--byk-faint:#8292a4;--byk-faint2:#738497}
+html:not([data-theme=light]) [style^="color:#334155" i],html:not([data-theme=light]) [style*=";color:#334155" i],html:not([data-theme=light]) [style^="color: rgb(51, 65, 85)"],html:not([data-theme=light]) [style*="; color: rgb(51, 65, 85)"]{color:#8b9bb0!important}
+html:not([data-theme=light]) [style^="color:#475569" i],html:not([data-theme=light]) [style*=";color:#475569" i],html:not([data-theme=light]) [style^="color: rgb(71, 85, 105)"],html:not([data-theme=light]) [style*="; color: rgb(71, 85, 105)"]{color:#94a3b8!important}
+html:not([data-theme=light]) [style^="color:#3a4a5a" i],html:not([data-theme=light]) [style*=";color:#3a4a5a" i],html:not([data-theme=light]) [style^="color: rgb(58, 74, 90)"],html:not([data-theme=light]) [style*="; color: rgb(58, 74, 90)"]{color:#738497!important}
+html:not([data-theme=light]) [style^="color:#4a5a6a" i],html:not([data-theme=light]) [style*=";color:#4a5a6a" i],html:not([data-theme=light]) [style^="color: rgb(74, 90, 106)"],html:not([data-theme=light]) [style*="; color: rgb(74, 90, 106)"]{color:#8292a4!important}
+html:not([data-theme=light]) [style^="color:#64748b" i],html:not([data-theme=light]) [style*=";color:#64748b" i],html:not([data-theme=light]) [style^="color: rgb(100, 116, 139)"],html:not([data-theme=light]) [style*="; color: rgb(100, 116, 139)"]{color:#9aa8ba!important}
+html:not([data-theme=light]) [style^="color:var(--byk-muted)"],html:not([data-theme=light]) [style*=";color:var(--byk-muted)"],html:not([data-theme=light]) [style^="color: var(--byk-muted)"],html:not([data-theme=light]) [style*="; color: var(--byk-muted)"]{color:#8292a4!important}
+html:not([data-theme=light]) .byk-mark-bg{stroke:#38bdf8;stroke-opacity:.7;stroke-width:4px}
+
+/* _pwa.js: top bar Refresh / Install buttons: icons only on narrow screens */
+@media (max-width: 1100px){.byk-apprefresh-wrap button span:not([aria-hidden]){display:none}}
+
+/* _ph.js: phone layout (20 Dec 2026) */
+@media (max-width: 719px) {
+  .byk-mfa-nudge { left: 10px !important; right: 10px !important; transform: none !important; flex-wrap: wrap; gap: 8px 10px !important; max-width: none !important; }
+  .byk-mfa-nudge > span { flex: 1 1 100%; }
+}
+@media (max-width: 520px) {
+  .byk-topbar .byk-tb-opt { display: none !important; }
+}
+@media (max-width: 768px) {
+  .byk-search .byk-apprefresh-wrap { display: none !important; }
+  .byk-search input[role=combobox] ~ span { display: none !important; }
+  .byk-search input[role=combobox] { padding-right: 12px !important; text-overflow: ellipsis; }
+  .byk-search input[role=combobox] ~ div[aria-hidden], .byk-search div[aria-hidden] { padding-right: 12px !important; }
+}

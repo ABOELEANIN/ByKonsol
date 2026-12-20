@@ -1,0 +1,10 @@
+import { redirect } from 'next/navigation'
+import { getMe } from '@/lib/me'
+import EmailSetupClient from './EmailSetupClient'
+
+export default async function EmailSetupPage() {
+  const me = await getMe()
+  if (!me) redirect('/login')
+  const isCompanyAdmin = me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'
+  return <EmailSetupClient companyId={me.tenant_id} companyName={me.company_name} isCompanyAdmin={isCompanyAdmin} myEmail={me.email} />
+}

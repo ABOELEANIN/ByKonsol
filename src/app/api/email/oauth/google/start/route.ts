@@ -1,0 +1,36 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'crypto'
+import { createClient } from '@/lib/supabase/server'
+import { GOOGLE_SCOPES, googleClient, redirectUri } from '@/lib/email/google'
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+
+/** Sends the user to Google to connect a Gmail mailbox (personal, or a function's shared mailbox). */
+export async function GET(req: NextRequest) {
+  const origin = req.nextUrl.origin
+  const back = (q: string) => NextResponse.redirect(`${origin}/email-setup?${q}`)
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.redirect(`${origin}/login`)
+
+  const kind = req.nextUrl.searchParams.get('kind') === 'shared' ? 'shared' : 'personal'
+  const fn = req.nextUrl.searchParams.get('function') || ''
+  if (kind === 'shared' && !/^[0-9a-f-]{36}$/i.test(fn)) return back('google_error=' + encodeURIComponent('Choose the function first'))
+
+  const c = await googleClient()
+  if (!c) return back('google_error=' + encodeURIComponent('Google sign-in is not set up yet. The Portal Super Admin adds it at the top of Email Setup.'))
+
+  const state = randomBytes(24).toString('hex')
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth')
+  url.search = new URLSearchParams({
+    client_id: c.client_id, redirect_uri: redirectUri(origin), response_type: 'code', scope: GOOGLE_SCOPES.join(' '),
+    access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', state,
+    ...(user.email ? { login_hint: user.email } : {}),
+  }).toString()
+  const res = NextResponse.redirect(url.toString())
+  res.cookies.set('byk_g_oauth', JSON.stringify({ state, kind, fn, uid: user.id }), {
+    httpOnly: true, secure: true, sameSite: 'lax', path: '/api/email/oauth/google', maxAge: 600,
+  })
+  return res
+}

@@ -1,0 +1,215 @@
+'use client'
+/** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
+import type { OrderLineIn, ParsedOrder } from './orders-excel'
+
+export type FieldKey =
+  | 'order_no' | 'order_date' | 'stakeholder_name' | 'stakeholder_tax_id' | 'stakeholder_country' | 'incoterm' | 'currency'
+  | 'line_no' | 'item_code' | 'description' | 'description_ar' | 'description_en' | 'uom' | 'qty' | 'hs_code' | 'unit_price' | 'total_price'
+export type Source = { col?: number; fixed?: string }
+export type Mapping = {
+  fields: Partial<Record<FieldKey, Source>>
+  uom: Record<string, string>          // source UOM text (upper case) -> portal code
+  skipNoItemCode: boolean
+  headerRow: boolean
+}
+export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: string }[] = [
+  { key: 'order_no', label: 'Order number', required: true },
+  { key: 'order_date', label: 'Order date', required: true },
+  { key: 'stakeholder_name', label: 'Partner name', required: true },
+  { key: 'stakeholder_tax_id', label: 'Partner tax ID', hint: 'Empty gives a temporary ID until verified' },
+  { key: 'stakeholder_country', label: 'Partner country', hint: 'Two letters; empty means EG' },
+  { key: 'incoterm', label: 'Incoterm' },
+  { key: 'currency', label: 'Currency' },
+  { key: 'line_no', label: 'Item number', hint: 'Empty numbers items 1, 2, 3 within each order' },
+  { key: 'item_code', label: 'Internal item code', required: true },
+  { key: 'description', label: 'Description (Arabic or English, detected)' },
+  { key: 'description_ar', label: 'Description (Arabic)' },
+  { key: 'description_en', label: 'Description (English)' },
+  { key: 'uom', label: 'UOM', required: true },
+  { key: 'qty', label: 'Quantity', required: true },
+  { key: 'hs_code', label: 'HS code' },
+  { key: 'unit_price', label: 'Unit price', hint: 'If empty, total ÷ quantity' },
+  { key: 'total_price', label: 'Line total' },
+]
+
+// ---------- reading ----------
+/** RFC 4180 CSV parser (quotes, commas and line breaks inside quotes). Detects ; and tab separators. */
+export function parseCsv(text: string): string[][] {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
+  const first = text.slice(0, text.indexOf('\n') > 0 ? text.indexOf('\n') : text.length)
+  const sep = [',', ';', '\t'].map(s => [s, first.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0]
+  const rows: string[][] = []
+  let row: string[] = [], cell = '', q = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++ } else q = false }
+      else cell += ch
+    } else if (ch === '"') q = true
+    else if (ch === sep) { row.push(cell.trim()); cell = '' }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++
+      row.push(cell.trim()); cell = ''
+      if (row.some(c => c !== '')) rows.push(row)
+      row = []
+    } else cell += ch
+  }
+  row.push(cell.trim())
+  if (row.some(c => c !== '')) rows.push(row)
+  return rows
+}
+
+/** A first row that is all text, mostly distinct and not like the rows under it is a header row. */
+export function looksLikeHeader(rows: string[][]) {
+  if (rows.length < 2) return false
+  const h = rows[0].filter(Boolean)
+  if (h.length < 2) return false
+  const textish = h.filter(v => !/^[-\d.,/: ]+$/.test(v) && !/^\d{1,2}-[A-Za-z]{3}-\d{2,4}$/.test(v)).length
+  return textish / h.length > 0.8 && new Set(h.map(v => v.toLowerCase())).size === h.length
+}
+export const colName = (i: number) => { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26) } return s }
+export const signatureOf = (rows: string[][], header: boolean) => {
+  const n = Math.max(...rows.slice(0, 50).map(r => r.length))
+  return header ? `${n}|${rows[0].map(v => v.trim().toLowerCase()).join('|')}`.slice(0, 2000) : `${n}|noheader`
+}
+
+// ---------- suggestions from column titles ----------
+const SYN: Partial<Record<FieldKey, RegExp>> = {
+  order_no: /^(po|so|purchase order|sales order|order)[ _.#-]*(no|num|number|#)?$|^po_num$|^رقم (أمر|امر)/i,
+  order_date: /(po|order|so)[ _]*(issuance|issue|creation)?[ _]*date|^date$|تاريخ (أمر|امر)/i,
+  stakeholder_name: /(vendor|supplier|customer|client|partner|stakeholder)[ _]*name|^(vendor|supplier|customer|client|partner)$|(المورد|العميل)/i,
+  stakeholder_tax_id: /tax|vat|registration|رقم ضريبي|البطاقة الضريبية/i,
+  stakeholder_country: /country|الدولة/i,
+  incoterm: /incoterm|delivery term|شروط التسليم/i,
+  currency: /^curr|currency|العملة/i,
+  line_no: /^(po )?line[ _]*(no|num|number)?$|^item no$|^line$/i,
+  item_code: /item[ _]*(number|code|no)|sku|part[ _]*(no|number)|material|كود الصنف/i,
+  description: /^item[ _]*description$|^description$|الوصف|البيان/i,
+  uom: /^uom$|unit of measure|^unit$|الوحدة/i,
+  qty: /(po )?quantity$|^qty|الكمية/i,
+  hs_code: /hs|tariff|البند الجمركي/i,
+  unit_price: /^unit[ _]*price$|^price$|سعر الوحدة/i,
+  total_price: /^total[ _]*price$|^amount$|^line total$|الإجمالي/i,
+}
+export function suggestFromHeader(header: string[]): Mapping['fields'] {
+  const out: Mapping['fields'] = {}
+  const used = new Set<number>()
+  for (const f of FIELDS) {
+    const re = SYN[f.key]
+    if (!re) continue
+    const i = header.findIndex((h, k) => !used.has(k) && re.test(h.trim()))
+    if (i >= 0) { out[f.key] = { col: i }; used.add(i) }
+  }
+  return out
+}
+
+// ---------- UOM ----------
+// Report unit text -> portal codes to try, best first (Master Data UOM codes first, older short codes after)
+const UOM_SYN: Record<string, string[]> = {}
+const syn = (codes: string[], ...names: string[]) => { for (const n of names) UOM_SYN[n] = codes }
+syn(['PCS', 'PC'], 'EACH', 'EA', 'PC', 'PCS', 'PIECE', 'PIECES', 'NOS', 'NO', 'UNIT', 'UNITS', 'قطعة')
+syn(['HUR', 'PCS'], 'HOUR', 'HOURS', 'HR', 'HRS', 'HUR')
+syn(['LS', 'PCS'], 'LE', 'EGP', 'LOT', 'JOB', 'SERVICE', 'LUMP SUM', 'LS')
+syn(['KGM', 'KG'], 'KILOGRAM', 'KILOGRAMS', 'KG', 'KGS', 'KILO', 'كيلو')
+syn(['GRM', 'KGM', 'KG'], 'GRM', 'GRAM', 'GRAMS', 'G', 'GR')
+syn(['TNE', 'TON'], 'TON', 'TONS', 'TONNE', 'MT', 'METRIC TON')
+syn(['MTR', 'M'], 'METER', 'METERS', 'METRE', 'M', 'MTR', 'متر', 'MILLIMETER', 'MM')
+syn(['CMT', 'MTR'], 'CENTIMETER', 'CENTIMETRE', 'CM', 'CMT')
+syn(['CMK', 'MTK'], 'CM2', 'CMK', 'SQUARE CENTIMETER')
+syn(['MTK'], 'M2', 'SQM', 'SQUARE METER', 'SQUARE METRE')
+syn(['LTR'], 'LITER', 'LITRE', 'LITERS', 'L', 'LT', 'LTR')
+syn(['GLN', 'LTR'], 'GALON', 'GALLON', 'GAL', 'GLN')
+syn(['CMQ', 'CBM'], 'CM3', 'CMQ', 'CUBIC CENTIMETER')
+syn(['CBM'], 'METER CUBE', 'M3', 'CUBIC', 'CBM')
+syn(['BOX', 'CTN'], 'BOX', 'BOXES', 'BOX-100', 'BOX-1000')
+syn(['CTN'], 'CARTON', 'CARTONS', 'CTN')
+syn(['ROL'], 'ROLL', 'ROLLS', 'ROL')
+syn(['PLT'], 'PALLET', 'PALLETS', 'PLT')
+syn(['SET'], 'SET', 'SETS')
+syn(['PAR'], 'PAIR', 'PAIRS', 'PR')
+syn(['PK', 'CTN'], 'PACK', 'PACKET', 'PK')
+export function suggestUom(v: string, codes: string[]): string {
+  const k = v.trim().toUpperCase()
+  const strip = k.replace(/[^A-Z0-9]/g, '')
+  for (const c of [...(UOM_SYN[k] || []), ...(UOM_SYN[strip] || [])]) if (codes.includes(c)) return c
+  if (codes.includes(k)) return k
+  if (codes.includes(strip)) return strip
+  return ''
+}
+
+// ---------- values ----------
+const MON: Record<string, number> = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 }
+const pad = (n: number) => String(n).padStart(2, '0')
+export function toIsoDate(v: string): string {
+  const t = (v || '').trim()
+  if (!t) return ''
+  let m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
+  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`
+  m = t.match(/^(\d{1,2})[-/ ]([A-Za-z]{3})[A-Za-z]*[-/ ](\d{2,4})/)
+  if (m && MON[m[2].toUpperCase()]) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(MON[m[2].toUpperCase()])}-${pad(+m[1])}` }
+  m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/) // day first (Egypt, Europe)
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}` }
+  if (/^\d{5}(\.\d+)?$/.test(t)) return new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
+  return ''
+}
+const num = (v: string) => { const t = (v || '').replace(/[,\s]/g, ''); return t === '' ? NaN : Number(t) }
+const ARABIC = /[؀-ۿ]/
+
+export type ApplyResult = { orders: ParsedOrder[]; stats: { rows: number; noOrder: number; noItem: number; duplicates: number; lines: number } }
+
+/** Turns every row into order lines with the mapping. Rows without an order number are counted and left out. */
+export function applyMapping(rows: string[][], map: Mapping): ApplyResult {
+  const get = (r: string[], k: FieldKey) => { const s = map.fields[k]; if (!s) return ''; if (s.fixed != null && s.fixed !== '') return s.fixed; return s.col != null ? (r[s.col] ?? '').trim() : '' }
+  const body = map.headerRow ? rows.slice(1) : rows
+  const orders = new Map<string, ParsedOrder>()
+  const seen = new Set<string>()
+  const stats = { rows: body.length, noOrder: 0, noItem: 0, duplicates: 0, lines: 0 }
+  let n = 0
+  for (const r of body) {
+    const no = get(r, 'order_no')
+    if (!no) { stats.noOrder++; continue }
+    const code = get(r, 'item_code')
+    if (!code && map.skipNoItemCode) { stats.noItem++; continue }
+    const party = get(r, 'stakeholder_name'), tax = get(r, 'stakeholder_tax_id')
+    let ar = get(r, 'description_ar'), en = get(r, 'description_en')
+    const d = get(r, 'description')
+    if (d) { if (ARABIC.test(d)) ar = ar || d; else en = en || d }
+    const rawUom = get(r, 'uom')
+    const qty = num(get(r, 'qty'))
+    let price = num(get(r, 'unit_price'))
+    const total = num(get(r, 'total_price'))
+    if (!(price >= 0) && total >= 0 && qty > 0) price = Math.round((total / qty) * 10000) / 10000
+    const line: OrderLineIn = {
+      line_no: Number.parseInt(get(r, 'line_no'), 10) || 0, item_code: code, description_ar: ar, description_en: en,
+      uom: map.uom[rawUom.toUpperCase()] ?? rawUom.toUpperCase(), qty, hs_code: get(r, 'hs_code'), unit_price: price,
+    }
+    const key = `${no.toUpperCase()}|${(tax || party).toUpperCase()}`
+    const fp = `${key}|${line.line_no}|${code}|${ar}|${en}|${line.uom}|${qty}|${price}`
+    if (seen.has(fp)) { stats.duplicates++; continue }
+    seen.add(fp)
+    let o = orders.get(key)
+    if (!o) {
+      o = { row: ++n, problems: [], order_no: no, order_date: toIsoDate(get(r, 'order_date')), incoterm: get(r, 'incoterm').toUpperCase(),
+        currency: get(r, 'currency').toUpperCase().slice(0, 3), stakeholder: { tax_id: tax, name: party, country: (get(r, 'stakeholder_country') || 'EG').toUpperCase().slice(0, 2) }, lines: [] }
+      orders.set(key, o)
+    }
+    if (!o.order_date) o.order_date = toIsoDate(get(r, 'order_date'))
+    o.lines.push(line)
+    stats.lines++
+  }
+  for (const o of Array.from(orders.values())) {
+    const nums = o.lines.map(l => l.line_no)
+    if (nums.some(x => !x) || new Set(nums).size !== nums.length) o.lines.forEach((l, i) => { l.line_no = i + 1 })
+    o.lines.sort((a, b) => a.line_no - b.line_no)
+  }
+  return { orders: Array.from(orders.values()), stats }
+}
+
+/** Distinct UOM texts in the mapped column, most used first. */
+export function distinctUoms(rows: string[][], map: Mapping) {
+  const s = map.fields.uom
+  if (!s || s.col == null) return [] as { value: string; count: number }[]
+  const c = new Map<string, number>()
+  for (const r of map.headerRow ? rows.slice(1) : rows) { const v = (r[s.col] || '').trim().toUpperCase(); if (v) c.set(v, (c.get(v) || 0) + 1) }
+  return Array.from(c.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count)
+}

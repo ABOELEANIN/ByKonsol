@@ -1,0 +1,33 @@
+import { createClient } from '@/lib/supabase/server'
+import BLCheckForm from './BLCheckForm'
+import Link from 'next/link'
+
+export default async function BLCheckPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const supabase = await createClient()
+  const { data: shipment } = await supabase
+    .from('v_shipments')
+    .select('id, reference, module_code')
+    .eq('id', params.id)
+    .single()
+  const { data: existing } = await supabase
+    .from('bl_checks')
+    .select('*')
+    .eq('shipment_id', params.id)
+    .maybeSingle()
+
+  return (
+    <div style={{ padding: '28px 32px', maxWidth: 800 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+        <Link href={`/shipments/${params.id}`} style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', textDecoration: 'none' }}>← SHIPMENT</Link>
+        <span style={{ color: 'var(--byk-border)' }}>/</span>
+        <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 18, color: '#38BDF8', letterSpacing: '0.03em' }}>B/L CHECKER</div>
+        {shipment?.reference && (
+          <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-dim)' }}>{shipment.reference}</span>
+        )}
+      </div>
+      <div style={{ height: 1, background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)', marginBottom: 24, opacity: 0.4 }} />
+      <BLCheckForm shipmentId={params.id} existing={existing} />
+    </div>
+  )
+}
