@@ -2,14 +2,15 @@
 import { useEffect } from 'react'
 import { MESSAGES, type Locale } from './messages'
 import { SB_URL, SB_KEY } from './name-source'
+import { loadBuiltinDict } from './dict'
 
 /*
- * Translates every screen's interface text in the browser, from the shared dictionary in auto-dict.ts.
+ * Translates every screen's interface text in the browser, from the built-in dictionary of the viewer's language (dict/<lang>.json)
+ * plus translations held in the database.
  * English is the base: text with no translation stays English. Data (names, codes, numbers) is left alone
  * because only exact dictionary matches change. Mark an element translate="no" to keep it untouched.
  */
 
-const ORDER: Exclude<Locale, 'en'>[] = ['ar', 'tr', 'fr', 'es', 'zh-CN', 'de', 'hi', 'pt', 'ja', 'ru', 'ko']
 const LATIN = new Set(['tr', 'fr', 'es', 'de', 'pt', 'ru'])
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'KBD'])
 const ATTRS = ['placeholder', 'title', 'aria-label']
@@ -26,8 +27,7 @@ const split = (s: string) => {
   return { pre, core: rest.slice(0, rest.length - suf.length), suf }
 }
 
-function buildDict(locale: Locale, auto: Record<string, string[]>): Dict {
-  const i = ORDER.indexOf(locale as Exclude<Locale, 'en'>)
+function buildDict(locale: Locale, builtin: Record<string, string>): Dict {
   const m: Dict = new Map()
   const put = (en: string, tr?: string) => {
     if (!tr) return
@@ -36,7 +36,7 @@ function buildDict(locale: Locale, auto: Record<string, string[]>): Dict {
     if (k && !m.has(k)) m.set(k, t)
   }
   for (const [en, tr] of Object.entries(MESSAGES[locale] || {})) put(en, tr)
-  for (const [en, row] of Object.entries(auto)) put(en, row[i])
+  for (const [en, tr] of Object.entries(builtin)) put(en, tr)
   return m
 }
 
@@ -98,10 +98,10 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
     const texts = new Map<Text, { o: string; t: string }>()
     const attrs = new Map<Element, Record<string, { o: string; t: string }>>()
 
-    import('./auto-dict').then(({ AUTO }) => {
+    loadBuiltinDict(locale).then(builtin => {
       if (!alive) return
       LANG = locale
-      const m = buildDict(locale, AUTO)
+      const m = buildDict(locale, builtin)
 
       const doText = (n: Text) => {
         const v = n.nodeValue || ''

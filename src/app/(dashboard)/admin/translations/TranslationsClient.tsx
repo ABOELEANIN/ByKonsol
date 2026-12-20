@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { loadAllBuiltinRows } from '@/lib/i18n/dict'
 
 const LANGS = [
   { k: 'ar', label: 'ARABIC', rtl: true },
@@ -56,8 +57,8 @@ export default function TranslationsClient() {
       db.push(...(d.rows || []))
       if (!d.rows || d.rows.length < 500) break
     }
-    let auto: Record<string, string[]> = {}
-    try { auto = (await import('@/lib/i18n/auto-dict')).AUTO } catch {}
+    let auto: Record<string, (string | undefined)[]> = {}
+    try { auto = await loadAllBuiltinRows() } catch {}
     const seen = new Map<string, any>()
     for (const r of db) {
       const b = auto[r.en] || null
