@@ -20,7 +20,7 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public retryable: boolean) { super(message) }
 }
 
-export type RequestOpts = {
+type RequestOpts = {
   provider: string
   endpoint: string
   url: string
@@ -42,7 +42,7 @@ const UA = 'ByKonsol-Intel/1.0 (+https://bykonsol.vercel.app)'
 const defaultSleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 /** 2^attempt backoff with full jitter, capped. */
-export function backoffMs(attempt: number, base = 1000, cap = 30000, rnd = Math.random) {
+function backoffMs(attempt: number, base = 1000, cap = 30000, rnd = Math.random) {
   return Math.min(cap, Math.round(base * Math.pow(2, attempt) * (0.5 + rnd() / 2)))
 }
 
@@ -114,7 +114,7 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
 
 function numOrNull(v: string | null) { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null }
 
-export function retryAfterMs(h: Headers, extra?: string): number | null {
+function retryAfterMs(h: Headers, extra?: string): number | null {
   const s = (extra && h.get(extra)) || h.get('Retry-After')
   if (!s) return null
   const n = Number(s)

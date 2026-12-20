@@ -140,7 +140,7 @@ export function suggestUom(v: string, codes: string[]): string {
 // ---------- values ----------
 const MON: Record<string, number> = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 }
 const pad = (n: number) => String(n).padStart(2, '0')
-export function toIsoDate(v: string): string {
+function toIsoDate(v: string): string {
   const t = (v || '').trim()
   if (!t) return ''
   let m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)

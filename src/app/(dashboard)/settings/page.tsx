@@ -3,7 +3,11 @@ import ComplianceSettings from '@/components/customs/Compliance'
 import OrderEntrySettings, { SettingsCollapse } from '@/components/orders/OrderEntry'
 import { createClient } from '@/lib/supabase/server'
 
-async function SettingsPage() {
+// Two-column card grid. The first <div> holds the built-in cards and is flattened into the grid
+// (display: contents); its first card (the page title) spans both columns.
+const GRID_CSS = ".byk-set2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;padding:24px 32px;max-width:1280px}.byk-set2>div:first-of-type{display:contents}.byk-set2>div:first-of-type>*{margin-bottom:24px}.byk-set2>div:first-of-type>*:first-child{grid-column:1/-1}@media (max-width:900px){.byk-set2{grid-template-columns:minmax(0,1fr);padding:16px}}"
+
+export default async function SettingsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -48,7 +52,9 @@ async function SettingsPage() {
   }
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 800 }}>
+    <div className="byk-set2">
+      <style>{GRID_CSS}</style>
+      <div>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ margin: '0 0 4px', fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 20, color: 'var(--byk-text)', letterSpacing: '0.01em' }}>SETTINGS</h1>
         <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>ACCOUNT & SYSTEM CONFIGURATION</div>
@@ -112,21 +118,11 @@ async function SettingsPage() {
           </div>
         </div>
       </div>
-    </div>
-  )
-}
-
-export default function SettingsWithOrderEntry(props: any) {
-  const Orig: any = SettingsPage
-  return (
-    <div className="byk-set2">
-      <style>{".byk-set2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;padding:24px 32px;max-width:1280px}.byk-set2>div:first-of-type{display:contents}.byk-set2>div:first-of-type>*{margin-bottom:24px}.byk-set2>div:first-of-type>*:first-child{grid-column:1/-1}@media (max-width:900px){.byk-set2{grid-template-columns:minmax(0,1fr);padding:16px}}"}</style>
-      <Orig /* @next-codemod-ignore 'props' is used with spread syntax (...). Any asynchronous properties of 'props' must be awaited when accessed. */
-      {...props} />
+      </div>
       <OrderEntrySettings />
       <ComplianceSettings />
       <FeatureSettings />
       <SettingsCollapse />
     </div>
-  );
+  )
 }

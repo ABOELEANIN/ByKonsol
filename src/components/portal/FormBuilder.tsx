@@ -8,10 +8,8 @@ import {
   FIELD_TYPES, FieldInput, FieldType, FormFieldDef, TYPE_LABEL, evalFormula, formulaRefs, initialValues, listOptions, useCurrencies,
 } from './FieldInput'
 
-export type { FieldType }
-export { TYPE_LABEL }
 
-export interface BuilderField {
+interface BuilderField {
   uid: string
   field_key: string
   label: string
@@ -39,7 +37,7 @@ function startProps(t: FieldType): Record<string, any> {
   }
 }
 
-export function toDef(f: BuilderField): FormFieldDef {
+function toDef(f: BuilderField): FormFieldDef {
   return {
     field_key: f.field_key, label: f.label, field_type: f.field_type, is_required: f.is_required, default_value: f.default_value,
     options: f.field_type === 'DROPDOWN' ? f.options : f.field_type === 'MASTER_DATA' ? f.lookup : f.props,

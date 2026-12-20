@@ -7,17 +7,17 @@ import type { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
-export type NavGroupDef = { key: string; label: string; color: string; items: NavLink[] }
+type NavGroupDef = { key: string; label: string; color: string; items: NavLink[] }
 export type LayoutRow = {
   id: string; parent_id: string | null; kind: 'group' | 'link'; href: string | null; group_key: string | null
   label: string | null; color: string | null; sort_order: number; hidden: boolean
 }
-export type TreeNode =
+type TreeNode =
   | { type: 'link'; item: NavLink }
   | { type: 'group'; key: string; label: string; color: string; children: TreeNode[] }
 
 const CACHE = 'byk-nav-layout'
-export const NAV_EVENT = 'byk-nav-layout'
+const NAV_EVENT = 'byk-nav-layout'
 
 /** The saved layout (null = built-in menu). Cached in the browser so the menu does not jump. */
 export function useNavLayout(): LayoutRow[] | null {
@@ -44,7 +44,7 @@ export function storeNavLayout(rows: LayoutRow[] | null) {
   try { window.dispatchEvent(new Event(NAV_EVENT)) } catch {}
 }
 
-export const rgbaOf = (hex: string, a = 0.08) => {
+const rgbaOf = (hex: string, a = 0.08) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
   if (!m) return `rgba(56,189,248,${a})`
   const n = parseInt(m[1], 16)
@@ -101,7 +101,7 @@ export function buildTree(rows: LayoutRow[], top: NavLink[], groups: NavGroupDef
   return prune([...looseTop, ...root, ...extra])
 }
 
-export const countLinks = (n: TreeNode): number => n.type === 'link' ? 1 : n.children.reduce((s, c) => s + countLinks(c), 0)
+const countLinks = (n: TreeNode): number => n.type === 'link' ? 1 : n.children.reduce((s, c) => s + countLinks(c), 0)
 const hasActiveIn = (n: TreeNode, act: (href: string) => boolean): boolean =>
   n.type === 'link' ? act(n.item.href) : n.children.some(c => hasActiveIn(c, act))
 

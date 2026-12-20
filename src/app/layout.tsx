@@ -22,8 +22,8 @@ export const viewport: Viewport = {
   themeColor: '#06080D',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = getLocale()
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale()
   return (
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
       <head>

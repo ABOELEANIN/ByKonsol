@@ -1,14 +1,14 @@
-import { cookies, headers, type UnsafeUnwrappedCookies, type UnsafeUnwrappedHeaders } from 'next/headers';
+import { cookies, headers } from 'next/headers'
 import { isLocale, LOCALES, RTL, type Locale } from './messages'
 
-export const LANG_COOKIE = 'byk_lang'
+const LANG_COOKIE = 'byk_lang'
 
 /** Language order: the user's saved choice (cookie, set from their profile) → browser → English */
-export function getLocale(): Locale {
+export async function getLocale(): Promise<Locale> {
   try {
-    const c = (cookies() as unknown as UnsafeUnwrappedCookies).get(LANG_COOKIE)?.value
+    const c = (await cookies()).get(LANG_COOKIE)?.value
     if (isLocale(c)) return c
-    const al = (headers() as unknown as UnsafeUnwrappedHeaders).get('accept-language') || ''
+    const al = (await headers()).get('accept-language') || ''
     for (const part of al.split(',')) {
       const tag = part.split(';')[0].trim()
       if (isLocale(tag)) return tag

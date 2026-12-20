@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/components/ui/kit'
 
-export const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
-export type CCol = { id?: string; col_key: string; label: string; col_type: 'text' | 'number' | 'date' | 'yesno' | 'list'; options: string[]; is_required: boolean; position: number }
+const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
+type CCol = { id?: string; col_key: string; label: string; col_type: 'text' | 'number' | 'date' | 'yesno' | 'list'; options: string[]; is_required: boolean; position: number }
 export const blankV = (v: any) => v === null || v === undefined || v === ''
 const TYPES: { v: CCol['col_type']; l: string }[] = [
   { v: 'text', l: 'Text' }, { v: 'number', l: 'Number' }, { v: 'date', l: 'Date' }, { v: 'yesno', l: 'Yes / No' }, { v: 'list', l: 'List' },

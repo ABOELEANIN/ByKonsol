@@ -1,12 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 
-const actionColor: Record<string, string> = {
-  CREATE: '#22C55E', UPDATE: '#38BDF8', DELETE: '#FB7185',
-  ACTIVATE: '#6366F1', COMPLETE: '#22C55E', CANCEL: '#FB7185',
-  TRANSITION: '#FBBF24', LOGIN: 'var(--byk-sub)',
-}
-
 export default async function ChangeLogPage() {
   const supabase = await createClient()
   const { data: logs } = await supabase

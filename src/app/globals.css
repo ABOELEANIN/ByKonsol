@@ -171,7 +171,7 @@ html[dir="rtl"] .byk-ltr, html[dir="rtl"] [data-ltr] { direction: ltr; unicode-b
 /* letter spacing breaks Arabic joining */
 html[dir="rtl"] * { letter-spacing: 0 !important; }
 
-/* _dk.js: dark mode readability (20 Dec 2026). Light mode unchanged. */
+/* Dark mode readability: lift low-contrast grey text colours used in inline styles. Light mode unchanged. */
 html:not([data-theme=light]){--byk-dim:#8b9bb0;--byk-dim2:#94a3b8;--byk-sub:#b6c2d1;--byk-sub2:#a9b6c4;--byk-faint:#8292a4;--byk-faint2:#738497}
 html:not([data-theme=light]) [style^="color:#334155" i],html:not([data-theme=light]) [style*=";color:#334155" i],html:not([data-theme=light]) [style^="color: rgb(51, 65, 85)"],html:not([data-theme=light]) [style*="; color: rgb(51, 65, 85)"]{color:#8b9bb0!important}
 html:not([data-theme=light]) [style^="color:#475569" i],html:not([data-theme=light]) [style*=";color:#475569" i],html:not([data-theme=light]) [style^="color: rgb(71, 85, 105)"],html:not([data-theme=light]) [style*="; color: rgb(71, 85, 105)"]{color:#94a3b8!important}
@@ -181,10 +181,10 @@ html:not([data-theme=light]) [style^="color:#64748b" i],html:not([data-theme=lig
 html:not([data-theme=light]) [style^="color:var(--byk-muted)"],html:not([data-theme=light]) [style*=";color:var(--byk-muted)"],html:not([data-theme=light]) [style^="color: var(--byk-muted)"],html:not([data-theme=light]) [style*="; color: var(--byk-muted)"]{color:#8292a4!important}
 html:not([data-theme=light]) .byk-mark-bg{stroke:#38bdf8;stroke-opacity:.7;stroke-width:4px}
 
-/* _pwa.js: top bar Refresh / Install buttons: icons only on narrow screens */
+/* Top bar Refresh / Install buttons: icons only on narrow screens */
 @media (max-width: 1100px){.byk-apprefresh-wrap button span:not([aria-hidden]){display:none}}
 
-/* _ph.js: phone layout (20 Dec 2026) */
+/* Phone layout */
 @media (max-width: 719px) {
   .byk-mfa-nudge { left: 10px !important; right: 10px !important; transform: none !important; flex-wrap: wrap; gap: 8px 10px !important; max-width: none !important; }
   .byk-mfa-nudge > span { flex: 1 1 100%; }

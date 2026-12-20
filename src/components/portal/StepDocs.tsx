@@ -6,7 +6,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { C } from '@/components/ui/kit'
 
-export type StepDoc = { key: string; label: string; required?: boolean }
+type StepDoc = { key: string; label: string; required?: boolean }
 
 export default function StepDocs({ nodeId, value, set, readOnly }: { nodeId: string; value: StepDoc[]; set: (v: StepDoc[]) => void; readOnly?: boolean }) {
   const [types, setTypes] = useState<{ key: string; label: string }[]>([])

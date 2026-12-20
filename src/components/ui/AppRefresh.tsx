@@ -1,5 +1,5 @@
 'use client'
-// _pwa.js (20 Dec 2026): Refresh button for the top bar (the installed app window has no browser reload)
+// Refresh button for the top bar (the installed app window has no browser reload)
 // + "Install app" button shown only when Chrome/Edge offer installation and the app is not installed yet.
 import { useEffect, useState, type CSSProperties } from 'react'
 

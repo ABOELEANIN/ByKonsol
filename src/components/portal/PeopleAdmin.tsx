@@ -16,7 +16,7 @@ const ROLE_COLOR: Record<Role, string> = {
 }
 
 export interface Person { id: string; full_name: string; username: string | null; email: string; national_id: string | null; passport_number: string | null; nationality: string | null; phone: string | null; portal_role: Role | null; department_id: string | null; manager_id: string | null; function_ids: string[] | null; is_active: boolean; is_protected: boolean; removed_at: string | null }
-export interface Invite { id: string; full_name: string; username: string | null; national_id: string | null; passport_number: string | null; nationality: string | null; portal_role: Role; department_id: string | null; accepted_at: string | null }
+interface Invite { id: string; full_name: string; username: string | null; national_id: string | null; passport_number: string | null; nationality: string | null; portal_role: Role; department_id: string | null; accepted_at: string | null }
 type Item = { id: string; name: string }
 type DeptSel = Record<string, string[]>
 
@@ -33,7 +33,7 @@ function IdFields({ v, set }: { v: Record<string, string>; set: (k: string, val:
   )
 }
 
-export function ChipPick({ items, value, onChange, empty }: { items: Item[]; value: string[]; onChange: (v: string[]) => void; empty: string }) {
+function ChipPick({ items, value, onChange, empty }: { items: Item[]; value: string[]; onChange: (v: string[]) => void; empty: string }) {
   if (items.length === 0) return <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{empty}</div>
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

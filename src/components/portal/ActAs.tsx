@@ -7,16 +7,16 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Btn, C, Input, mono, exo, errMsg } from '@/components/ui/kit'
 import { InternalUserList, InternalBanner, INT_COLOR } from '@/components/portal/InternalAs'
 
-export type ActAsState = { manager_client_id?: string | null; manager_client_name?: string | null; manager_names?: string | null; types: string[]; active: boolean; as_admin?: boolean; platform?: boolean; client_id?: string | null; client_name?: string | null; company_id?: string | null; party_type?: string | null; name?: string | null; prt_code?: string | null; started_at?: string | null }
-export const ACT_TYPE: Record<string, string> = { CUS: 'Customer', VND: 'Vendor', LSP: 'LSP' }
-export const ACT_COLOR = '#F59E0B'
+type ActAsState = { manager_client_id?: string | null; manager_client_name?: string | null; manager_names?: string | null; types: string[]; active: boolean; as_admin?: boolean; platform?: boolean; client_id?: string | null; client_name?: string | null; company_id?: string | null; party_type?: string | null; name?: string | null; prt_code?: string | null; started_at?: string | null }
+const ACT_TYPE: Record<string, string> = { CUS: 'Customer', VND: 'Vendor', LSP: 'LSP' }
+const ACT_COLOR = '#F59E0B'
 const ACT_SEARCH: Record<string, string> = { INT: 'Search name, username or department', CUS: 'Search customer name or code', VND: 'Search vendor name or code', LSP: 'Search LSP name or code' }
 const ACT_NONE: Record<string, string> = { CUS: 'No customer partners found.', VND: 'No vendor partners found.', LSP: 'No LSP partners found.' }
 const ACT_PORTAL: Record<string, string> = { CUS: 'CUSTOMER PORTAL', VND: 'VENDOR PORTAL', LSP: 'LSP PORTAL' }
-export const ACT_EVENT = 'bykonsol-act-as'
-export const ACT_OPEN = 'bykonsol-act-as-open'
+const ACT_EVENT = 'bykonsol-act-as'
+const ACT_OPEN = 'bykonsol-act-as-open'
 
-export function useActAs(): [ActAsState | null, () => void] {
+function useActAs(): [ActAsState | null, () => void] {
   const [supabase] = useState(() => createClient())
   const [st, setSt] = useState<ActAsState | null>(null)
   const load = useCallback(() => {

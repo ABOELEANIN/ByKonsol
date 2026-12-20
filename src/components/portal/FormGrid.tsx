@@ -4,11 +4,11 @@ import { C, mono } from '@/components/ui/kit'
 
 /** Position of a field on a 12-column form grid (x, w in columns; y, h in rows) */
 export interface Lay { x: number; y: number; w: number; h: number }
-export const COLS = 12
+const COLS = 12
 const ROW = 30      // px per grid row (rows grow if the content needs more)
 const GAP = 10
 
-export function defaultH(type: string): number {
+function defaultH(type: string): number {
   switch (type) {
     case 'LONG_TEXT': case 'TABLE': return 4
     case 'ATTACHMENT': return 3
@@ -17,10 +17,10 @@ export function defaultH(type: string): number {
   }
 }
 
-export function validLay(l: any): l is Lay {
+function validLay(l: any): l is Lay {
   return l && [l.x, l.y, l.w, l.h].every((n: any) => Number.isFinite(n))
 }
-export function clampLay(l: Lay): Lay {
+function clampLay(l: Lay): Lay {
   const w = Math.max(1, Math.min(COLS, Math.round(l.w)))
   return { w, h: Math.max(1, Math.min(24, Math.round(l.h))), x: Math.max(0, Math.min(COLS - w, Math.round(l.x))), y: Math.max(0, Math.round(l.y)) }
 }
@@ -36,7 +36,7 @@ export function withLayouts<T extends { id: string; type: string; layout?: Lay |
 }
 
 /** Push overlapping items down so nothing sits on top of anything else; the moved item keeps its place */
-export function resolve(lays: Record<string, Lay>, fixed: string | null): Record<string, Lay> {
+function resolve(lays: Record<string, Lay>, fixed: string | null): Record<string, Lay> {
   const ids = Object.keys(lays).sort((a, b) => (a === fixed ? -1 : b === fixed ? 1 : lays[a].y - lays[b].y || lays[a].x - lays[b].x))
   const placed: Lay[] = []
   const out: Record<string, Lay> = {}

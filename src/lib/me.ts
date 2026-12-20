@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 
-export interface Me {
+interface Me {
   id: string
   email: string
   full_name: string
@@ -30,27 +30,6 @@ export const ROLE_LABELS: Record<PortalRole, string> = {
   logistics_manager: 'LOGISTICS MANAGER',
   stakeholder_admin: 'EXTERNAL ADMIN',
   stakeholder_user: 'INTERNAL USER',
-}
-
-export const ROLE_COLORS: Record<PortalRole, string> = {
-  ...({ logistics_director: '#EAB308' } as any),
-  super_admin: '#A855F7',
-  portal_admin: '#38BDF8',
-  logistics_manager: '#22C55E',
-  stakeholder_admin: '#F97316',
-  stakeholder_user: '#FBBF24',
-}
-
-/**
- * A Stakeholder User is shown relative to whoever is looking:
- * someone from the viewer's own company is an INTERNAL USER, anyone else an EXTERNAL USER.
- */
-export const EXTERNAL_USER_COLOR = '#2DD4BF'
-export function roleLabelFor(role: PortalRole, sameCompany: boolean) {
-  return role === 'stakeholder_user' && !sameCompany ? 'EXTERNAL USER' : ROLE_LABELS[role]
-}
-export function roleColorFor(role: PortalRole, sameCompany: boolean) {
-  return role === 'stakeholder_user' && !sameCompany ? EXTERNAL_USER_COLOR : ROLE_COLORS[role]
 }
 
 /** The signed-in user's portal profile, or null if not signed in / not provisioned. */
@@ -117,4 +96,4 @@ export async function getMe(): Promise<Me | null> {
   return out
 }
 
-export { LOGIN_DOMAIN, usernameToEmail } from '@/lib/login'
+export { usernameToEmail } from '@/lib/login'

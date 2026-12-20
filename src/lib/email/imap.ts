@@ -26,7 +26,7 @@ const MAX_SOURCE_BYTES = 15 * 1024 * 1024
 const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024
 
 /** Sign-in for a mailbox: a password, or a Google access token (Gmail connected with "Sign in with Google"). */
-export type MailAuth = { host: string; port: number; secure: boolean; user: string; password?: string | null; accessToken?: string | null }
+type MailAuth = { host: string; port: number; secure: boolean; user: string; password?: string | null; accessToken?: string | null }
 
 export function imapClient(o: MailAuth) {
   return new ImapFlow({

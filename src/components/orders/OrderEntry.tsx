@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, exo, mono, useToast } from '@/components/ui/kit'
 
-export type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
+type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 
 /** Orders screens: which ways of entering orders are allowed for this company. */
 export function useOrderEntryMode(company: string, kind: string) {

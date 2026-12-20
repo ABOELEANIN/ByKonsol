@@ -10,11 +10,11 @@ import type { ConnectorCtx, SyncResult } from './types'
 
 type Db = { rpc: (fn: string, args?: Record<string, any>) => PromiseLike<{ data: any; error: any }> }
 
-export type JobOutcome = { job_key: string; ok: boolean; fetched: number; inserted: number; updated: number; error?: string }
+type JobOutcome = { job_key: string; ok: boolean; fetched: number; inserted: number; updated: number; error?: string }
 
 const CHUNK = 500
 
-export function dbLogger(db: Db): Logger {
+function dbLogger(db: Db): Logger {
   return async l => {
     await db.rpc('fn_intel_log_call', {
       p_provider: l.provider, p_endpoint: l.endpoint, p_status: l.status, p_ms: l.ms,

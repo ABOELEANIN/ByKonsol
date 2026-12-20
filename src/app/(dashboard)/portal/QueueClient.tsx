@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Badge, C, Empty, Input, PageHeader, Panel, STATUS_COLORS, Select, Td, Th, errMsg, mono, orb, useToast } from '@/components/ui/kit'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
-export interface QueueRow {
+interface QueueRow {
   shipment_step_id: string; status: string; due_at: string | null; started_at: string | null; completed_at: string | null
   step_id: string; step_name: string; step_description: string | null; phase_name: string; process_name: string
   shipment_id: string; shipment_reference: string; client_company_id: string; client_company: string

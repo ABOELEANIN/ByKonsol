@@ -19,7 +19,7 @@ export type DocSettings = { paper?: Paper; orient?: Orient; pageNo?: boolean; pr
 /** Document types (owner 16 Dec 2026): each can have its own paper size, orientation and design. Keys are stable, labels are English (translated by the app). */
 export type DocType = { key: string; label: string }
 /** Built-in list; a company that added, renamed or removed types keeps its own list in settings.docTypes. */
-export const DOC_TYPES: DocType[] = [
+const DOC_TYPES: DocType[] = [
   { key: 'commercial_invoice', label: 'Commercial Invoice' }, { key: 'proforma_invoice', label: 'Proforma Invoice' },
   { key: 'packing_list', label: 'Packing List' }, { key: 'customs_declaration', label: 'Customs Declaration' },
   { key: 'bill_of_lading', label: 'Bill of Lading' }, { key: 'air_waybill', label: 'Air Waybill' },
@@ -43,7 +43,6 @@ export const sigFontsUrl = (list: string[]) => 'https://fonts.googleapis.com/css
 
 /** The document types of a company (its own list once it changed one, else the built-in list). */
 export const docTypesOf = (s?: DocSettings | null): DocType[] => (Array.isArray(s?.docTypes) ? (s!.docTypes as DocType[]) : DOC_TYPES)
-export const docTypeLabel = (key?: string | null, s?: DocSettings | null) => docTypesOf(s).find(t => t.key === key)?.label || DOC_TYPES.find(t => t.key === key)?.label || ''
 
 /** The settings one document type really uses: company default + that type's paper, orientation and own parts. */
 export function resolveDocSettings(s: DocSettings | null | undefined, docType?: string | null): DocSettings {
@@ -90,10 +89,9 @@ export function paperPx(paper?: Paper, orient?: Orient): [number, number] {
   const px: [number, number] = [Math.round(w * 96 / 25.4), Math.round(h * 96 / 25.4)]
   return orient === 'landscape' ? [px[1], px[0]] : px
 }
-export const PAPER_PX: Record<'A4' | 'Letter', [number, number]> = { A4: [794, 1123], Letter: [816, 1056] }
 
 /** Print date and time with the time zone, e.g. "16 Dec 2026, 01:32 (Africa/Cairo, UTC+02:00)". */
-export function printStamp(lang?: string, d: Date = new Date()): string {
+function printStamp(lang?: string, d: Date = new Date()): string {
   const off = -d.getTimezoneOffset(), a = Math.abs(off)
   const utc = `UTC${off >= 0 ? '+' : '-'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
   let tz = '', when = ''
@@ -198,17 +196,5 @@ export async function currentUserName(supabase: any): Promise<string> {
 }
 
 /** Reads the document settings of a company (default: the company the user works in now). */
-export async function loadDocSettings(supabase: any, companyId?: string | null): Promise<DocSettings> {
-  const { data, error } = await supabase.rpc('fn_doc_settings_get', { p_company: companyId || null })
-  if (error || !data) return {}
-  return ((data as any).settings || {}) as DocSettings
-}
 
 /** Any generated document: wraps the body in the company's header, footer, stamp and watermark and prints it. */
-export async function printCompanyDocument(supabase: any, opt: { title?: string; bodyHtml: string; companyId?: string | null; docType?: string | null; printedBy?: string; labels?: { page?: string; of?: string; printed?: string; by?: string } }): Promise<boolean> {
-  const by = opt.printedBy ?? await currentUserName(supabase)
-  const all = await loadDocSettings(supabase, opt.companyId)
-  const s = resolveDocSettings(all, opt.docType)
-  const title = opt.title ?? (opt.docType ? (all.types?.[opt.docType]?.title || docTypeLabel(opt.docType, all).toUpperCase()) : undefined)
-  return printHtml(renderDocument(s, { title, bodyHtml: opt.bodyHtml, lang: typeof document !== 'undefined' ? document.documentElement.lang : 'en', labels: opt.labels, printedBy: by }))
-}

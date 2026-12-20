@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { C, mono, useToast } from '@/components/ui/kit'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
-export type FeatMap = Record<string, boolean>
+type FeatMap = Record<string, boolean>
 
 const NAMES: Record<string, string> = { DOC: 'DOCUMENT SETTINGS', MAIL: 'MAIL', MAIL_P: 'Personal mailbox', MAIL_S: 'Shared mailbox', MAIL_W: 'WhatsApp' }
 
@@ -32,7 +32,7 @@ export function useFeatures(): FeatMap {
 }
 
 /** The switch that governs a menu link or page, by its address. */
-export function featureForHref(href: string): string | null {
+function featureForHref(href: string): string | null {
   const p = (href || '').split('?')[0]
   const has = (b: string) => p === b || p.startsWith(b + '/')
   if (has('/document-settings')) return 'DOC'

@@ -32,7 +32,6 @@ const when = (t: string | null | undefined) => (t ? new Date(t).toLocaleString()
 const day = (t: string | null | undefined) => (t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 const daysTo = (d: string) => Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '—')
-const title = (r: Any) => r.title_en || r.title_ar || r.title_fr || r.inst_id || '—'
 
 function Stat({ label, value, note, color = C.text }: { label: string; value: string | number; note?: string; color?: string }) {
   return (

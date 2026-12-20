@@ -16,7 +16,7 @@ export function redirectUri(origin: string) { return `${origin.replace(/\/$/, ''
 const cache = new Map<string, { token: string; exp: number }>()
 
 /** Turns a stored refresh token into a short-lived access token (cached for its lifetime). */
-export async function googleAccessToken(refreshToken: string): Promise<string> {
+async function googleAccessToken(refreshToken: string): Promise<string> {
   const hit = cache.get(refreshToken)
   if (hit && hit.exp > Date.now() + 60_000) return hit.token
   const c = await googleClient()
@@ -50,7 +50,7 @@ export async function microsoftClient(): Promise<{ client_id: string; client_sec
 export function msRedirectUri(origin: string) { return `${origin.replace(/\/$/, '')}/api/email/oauth/microsoft/callback` }
 
 /** Microsoft issues a new refresh token on each refresh; the newest is saved so access never lapses. */
-export async function microsoftAccessToken(refreshToken: string): Promise<string> {
+async function microsoftAccessToken(refreshToken: string): Promise<string> {
   const hit = cache.get(refreshToken)
   if (hit && hit.exp > Date.now() + 60_000) return hit.token
   const c = await microsoftClient()

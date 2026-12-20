@@ -9,7 +9,7 @@ import type { AirportRow, Connector } from '../types'
 const URL_AIRPORTS = 'https://davidmegginson.github.io/ourairports-data/airports.csv'
 
 /** RFC 4180 CSV parser (quoted fields, doubled quotes, newlines inside quotes). */
-export function parseCsv(text: string): string[][] {
+function parseCsv(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = [], field = '', q = false
   for (let i = 0; i < text.length; i++) {
@@ -30,7 +30,7 @@ export function parseCsv(text: string): string[][] {
   return rows
 }
 
-export function mapAirports(csv: string, types: string[] = ['large_airport', 'medium_airport']): AirportRow[] {
+function mapAirports(csv: string, types: string[] = ['large_airport', 'medium_airport']): AirportRow[] {
   const [head, ...rows] = parseCsv(csv)
   if (!head) return []
   const ix = (name: string) => head.indexOf(name)

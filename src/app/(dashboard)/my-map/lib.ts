@@ -40,7 +40,7 @@ export const KIND_LABEL: Record<string, string> = { VESSEL: 'Vessel', FLIGHT: 'F
 export const KIND_COLOR: Record<string, string> = { VESSEL: '#38BDF8', FLIGHT: '#A855F7', TRUCK: '#F59E0B' }
 
 /** One clear colour per state of a shipment: on time, delayed, at customs, delivered. */
-export type Cat = 'ONTIME' | 'DELAYED' | 'CUSTOMS' | 'DELIVERED'
+type Cat = 'ONTIME' | 'DELAYED' | 'CUSTOMS' | 'DELIVERED'
 export const CAT: Record<Cat, { label: string; color: string }> = {
   ONTIME: { label: 'On time', color: '#22C55E' },
   DELAYED: { label: 'Delayed', color: '#EF4444' },

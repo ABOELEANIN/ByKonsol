@@ -219,9 +219,6 @@ function NavIcon({ href, glyph, active, fallback, fs }: { href: string; glyph: s
     </span>
   )
 }
-const moduleAccents: Record<string, string> = {
-  FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316',
-}
 
 type Role = 'logistics_director' | 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 type NavItem = { href: string; label: string; icon: string; roles: Role[] }
@@ -390,9 +387,6 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
       {open && t(item.label)}
     </Link>
   )
-  const heading = (text: string, color: string, margin: string) => open
-    ? <div style={{ margin, fontFamily: "'Poppins',sans-serif", fontSize: 12, color, letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>{text}</div>
-    : <div style={{ height: 1, background: 'var(--byk-border)', margin: '10px 12px' }} />
 
   const allItems = [...platformVisible, ...navVisible, ...adminVisible]
   const current = allItems.filter(i => path === i.href || path.startsWith(i.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]

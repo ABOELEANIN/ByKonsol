@@ -7,4 +7,3 @@ export const REPORT_VIEWS = [
   { key: 'forwarders', label: 'FORWARDERS & RATES', icon: '⚓', title: 'Forwarders and rates', hint: 'Quotations received, how often each provider was chosen, and their rates.' },
   { key: 'tools', label: 'TOOL RESULTS', icon: '◎', title: 'Tool results', hint: 'Checks run with the system tools and their verdicts.' },
 ] as const
-export type ReportView = typeof REPORT_VIEWS[number]['key']

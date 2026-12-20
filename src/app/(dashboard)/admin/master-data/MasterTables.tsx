@@ -6,16 +6,16 @@ import { Chevron } from '@/components/ui/Collapse'
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from '@/components/master/CompanyColumns'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-export type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'
-export interface Col { n: string; t: ColType; ref?: string; list?: string[]; req?: boolean; cx?: boolean; label?: string }
-export interface Tbl {
+type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'
+interface Col { n: string; t: ColType; ref?: string; list?: string[]; req?: boolean; cx?: boolean; label?: string }
+interface Tbl {
   id: string; code: string; title: string; grp: string; kind: string; descr: string | null
   cols: Col[]; key_cols: string[]; scope: 'portal' | 'company'; tenant_id: string | null; position: number; source: string
   access: Access
 }
-export type Level = 'F' | 'R' | 'O' | 'RO' | 'A' | 'N'
-export interface Access { lm: Level; int: Level; ext: Level }
-export interface Row { tenant_id: string; row_key: string; data: Record<string, any>; updated_at: string; assigned_tenants: string[]; assigned_departments: string[] }
+type Level = 'F' | 'R' | 'O' | 'RO' | 'A' | 'N'
+interface Access { lm: Level; int: Level; ext: Level }
+interface Row { tenant_id: string; row_key: string; data: Record<string, any>; updated_at: string; assigned_tenants: string[]; assigned_departments: string[] }
 interface Me { tenant_id: string; company_name: string; role: string | null; isSuperAdmin: boolean; isPlatformAdmin: boolean }
 
 const PLATFORM = 'a1000000-0000-0000-0000-000000000001'
@@ -40,8 +40,8 @@ const ROLE_COLS: { k: keyof Access; label: string }[] = [
   { k: 'lm', label: 'Logistics Manager' }, { k: 'int', label: 'Portal Client Internal User' }, { k: 'ext', label: 'External User' },
 ]
 const isCompanyAccess = (a: Access) => Object.values(a || {}).some(v => v === 'O' || v === 'RO' || v === 'A')
-export const blank = (v: any) => v === null || v === undefined || v === ''
-export const keyOf = (t: Tbl, d: Record<string, any>) => {
+const blank = (v: any) => v === null || v === undefined || v === ''
+const keyOf = (t: Tbl, d: Record<string, any>) => {
   const k = (t.key_cols.length ? t.key_cols : [t.cols[0]?.n]).filter(Boolean)
   return k.map(c => String(d[c] ?? '').trim()).join('|')
 }
@@ -308,7 +308,7 @@ export default function MasterTables({ me, only, initial, initialQ }: { me: Me; 
 }
 
 // ─── Row drawer ─────────────────────────────────────────────────────────────
-export function RowDrawer({ t, tables, supabase, editRow, setEditRow, canWrite, companies, showCompany, assignable, myTenant, isAdmin, onSave, onDelete }: {
+function RowDrawer({ t, tables, supabase, editRow, setEditRow, canWrite, companies, showCompany, assignable, myTenant, isAdmin, onSave, onDelete }: {
   t: Tbl; tables: Tbl[]; supabase: any; editRow: { row: Row | null; data: Record<string, any>; tenant: string; at?: string[]; ad?: string[] }
   setEditRow: (v: any) => void; canWrite: boolean; companies: { id: string; name: string }[]; showCompany: boolean
   assignable: boolean; myTenant: string; isAdmin: boolean

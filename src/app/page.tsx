@@ -27,7 +27,7 @@ export default async function Landing() {
   let chosen: string | undefined
   let seen = false
   try { chosen = (await cookies()).get('byk_lang')?.value; seen = (await cookies()).get('byk_gate')?.value === '1' } catch {}
-  if (!isLocale(chosen) || !seen) return (<><link rel="stylesheet" href={FONTS} /><style>{'body { margin: 0 }'}</style><LanguageGate theme={c.theme} suggested={getLocale()} /></>)
+  if (!isLocale(chosen) || !seen) return (<><link rel="stylesheet" href={FONTS} /><style>{'body { margin: 0 }'}</style><LanguageGate theme={c.theme} suggested={await getLocale()} /></>)
   return (
     <>
       <link rel="stylesheet" href={FONTS} />

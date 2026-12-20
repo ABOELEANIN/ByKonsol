@@ -10,13 +10,13 @@ import type { Connector, ConnectorCtx, WeatherRow } from '../types'
 const BASE = 'https://aviationweather.gov/api/data'
 const ICAO = /^[A-Z0-9]{4}$/
 
-export function cleanIds(ids: string | string[] | undefined, max = 40): string[] {
+function cleanIds(ids: string | string[] | undefined, max = 40): string[] {
   const list = (Array.isArray(ids) ? ids : String(ids || '').split(/[\s,]+/)).map(s => s.trim().toUpperCase()).filter(s => ICAO.test(s))
   return Array.from(new Set(list)).slice(0, max)
 }
 
 /** DDHHMMZ group -> ISO time, choosing the month that puts it closest to `now`. */
-export function dayTimeToIso(group: string, now = new Date()): string | null {
+function dayTimeToIso(group: string, now = new Date()): string | null {
   const m = /^(\d{2})(\d{2})(\d{2})Z$/.exec(group)
   if (!m) return null
   const [d, h, mi] = [Number(m[1]), Number(m[2]), Number(m[3])]
@@ -31,7 +31,7 @@ export function dayTimeToIso(group: string, now = new Date()): string | null {
 }
 
 /** Parse one raw METAR line into a weather row (station, time, wind, visibility, temperature, category). */
-export function parseMetar(line: string, now = new Date()): WeatherRow | null {
+function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const raw = line.trim().replace(/\s+/g, ' ')
   if (!raw) return null
   const tok = raw.split(' ')
@@ -60,7 +60,7 @@ export function parseMetar(line: string, now = new Date()): WeatherRow | null {
 }
 
 /** FAA flight category from ceiling (lowest BKN/OVC/VV) and visibility. */
-export function flightCategory(raw: string): string | null {
+function flightCategory(raw: string): string | null {
   let visSm: number | null = null
   if (/\sCAVOK(\s|$)/.test(raw)) visSm = 10
   const m = raw.match(/\s(\d{4})(?:NDV)?\s/)
@@ -79,7 +79,7 @@ export function flightCategory(raw: string): string | null {
 }
 
 /** One raw TAF (whole response for one station). */
-export function parseTaf(text: string, station: string, now = new Date()): WeatherRow | null {
+function parseTaf(text: string, station: string, now = new Date()): WeatherRow | null {
   const raw = text.trim().replace(/\s+/g, ' ')
   if (!raw) return null
   const issued = raw.match(/\b(\d{6}Z)\b/)

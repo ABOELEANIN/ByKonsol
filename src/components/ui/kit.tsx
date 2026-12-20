@@ -80,7 +80,7 @@ export function Badge({ children, color = C.sec }: { children: ReactNode; color?
   )
 }
 
-export function Label({ children, required }: { children: ReactNode; required?: boolean }) {
+function Label({ children, required }: { children: ReactNode; required?: boolean }) {
   return (
     <label style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em', display: 'block', marginBottom: 6 }}>
       {children}{required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}

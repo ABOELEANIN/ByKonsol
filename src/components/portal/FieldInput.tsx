@@ -34,9 +34,9 @@ export const TYPE_LABEL: Record<FieldType, string> = {
 
 /** A field as the form renders it */
 export interface FormFieldDef { field_key: string; label: string; field_type: string; is_required: boolean; default_value?: string | null; options?: any; master_data_table?: string | null; layout?: any }
-export interface FileRef { path: string; name: string; size: number; type: string }
+interface FileRef { path: string; name: string; size: number; type: string }
 
-export const props = (f: FormFieldDef): Record<string, any> =>
+const props = (f: FormFieldDef): Record<string, any> =>
   f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? f.options : {}
 export function listOptions(options: any): string[] {
   if (!options) return []
@@ -136,7 +136,7 @@ export function formulaRefs(expr: string): string[] {
 }
 
 /** Value of every field as it will be stored, Calculated fields included */
-export function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, any> {
+function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, any> {
   const out: Record<string, any> = {}
   const byKey = new Map(fields.map(f => [f.field_key, f]))
   const seen = new Set<string>()

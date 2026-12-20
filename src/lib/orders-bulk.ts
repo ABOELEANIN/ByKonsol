@@ -43,7 +43,7 @@ function splitLines(lines: string[], keep = 3): Chunk[] {
   return out
 }
 
-export function isOurForm(wb: any) {
+function isOurForm(wb: any) {
   const names = wb.worksheets.map((w: any) => w.name.trim().toLowerCase())
   return names.includes('header') && names.includes('detail')
 }

@@ -13,7 +13,7 @@ const TOKEN_URL = 'https://auth.opensky-network.org/auth/realms/opensky-network/
 
 let cached: { token: string; exp: number; id: string } | null = null
 
-export function resetTokenCache() { cached = null }
+function resetTokenCache() { cached = null }
 
 async function token(ctx: ConnectorCtx): Promise<string | null> {
   const id = ctx.env.OPENSKY_CLIENT_ID, secret = ctx.env.OPENSKY_CLIENT_SECRET
@@ -30,7 +30,7 @@ async function token(ctx: ConnectorCtx): Promise<string | null> {
 }
 
 /** Credits one /states/all call costs for a box (documented table). */
-export function statesCredits(b?: { lamin: number; lomin: number; lamax: number; lomax: number }) {
+function statesCredits(b?: { lamin: number; lomin: number; lamax: number; lomax: number }) {
   if (!b) return 4
   const area = Math.abs(b.lamax - b.lamin) * Math.abs(b.lomax - b.lomin)
   return area <= 25 ? 1 : area <= 100 ? 2 : area <= 400 ? 3 : 4
@@ -41,7 +41,7 @@ const n = (v: any) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const iso = (sec: any) => (typeof sec === 'number' && sec > 0 ? new Date(sec * 1000).toISOString() : null)
 
 /** Map one documented state vector (array by index) to a normalized row. Invalid rows return null. */
-export function mapState(v: any[]): AviationRow | null {
+function mapState(v: any[]): AviationRow | null {
   if (!Array.isArray(v) || typeof v[0] !== 'string' || !/^[0-9a-f]{6}$/i.test(v[0])) return null
   const lat = n(v[6]), lon = n(v[5])
   if (lat != null && (lat < -90 || lat > 90)) return null

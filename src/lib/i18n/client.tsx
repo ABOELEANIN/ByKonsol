@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, type ReactNode } from 'react'
-import { translate, type Locale, RTL } from './messages'
+import { translate, type Locale } from './messages'
 import AutoTranslate from './AutoTranslate'
 
 const Ctx = createContext<Locale>('en')
@@ -16,5 +16,3 @@ export function useT() {
 const locale = useContext(Ctx)
 return useCallback((key: string, vars?: Record<string, string | number>) => translate(locale, key, vars), [locale])
 }
-
-export const isRtlLocale = (l: Locale) => RTL.includes(l)

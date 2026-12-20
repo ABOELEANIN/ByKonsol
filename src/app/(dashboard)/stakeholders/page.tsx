@@ -4,7 +4,6 @@ import { createClient } from '@/lib/supabase/server'
 import PartnersClient from './PartnersClient'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).
-// The previous Master Data version (StakeholdersClient.tsx) is kept in the code base as a fallback but no longer rendered.
 export default async function StakeholdersPage(props: { searchParams?: Promise<{ q?: string }> }) {
   const searchParams = await props.searchParams;
   const me = await getMe()

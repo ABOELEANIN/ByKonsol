@@ -21,7 +21,7 @@ export type W3CargoItem = { ref: string; color: string; label: string; units: nu
 /** What the close-up shows: one carrier or place and the cargo on it. Places use PORT, AIRPORT, CUSTOMS, FACTORY, OFFICE or WAREHOUSE. */
 export type W3CloseUp = { type: 'carrier' | 'place'; key: string; kind: string; name: string; sub?: string; state?: string | null; cargo: W3CargoItem[]; seed?: number; vtype?: string | null }
 /** One item in a crowded spot, for the hover list. */
-export type W3Item = { type: 'carrier' | 'place'; key: string; kind: string; name: string; count: number; ring: string }
+type W3Item = { type: 'carrier' | 'place'; key: string; kind: string; name: string; count: number; ring: string }
 
 const THREE_JS = 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'
 const THREE_SRI = 'sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT'
@@ -90,7 +90,6 @@ const DESERTS: [number, number, number, number][] = [ // lon, lat, radius lon, r
   [8, 23, 22, 8], [28, 24, 10, 7], [45, 23, 12, 8], [58, 28, 8, 5], [65, 32, 6, 4], [103, 42, 13, 4], [84, 40, 8, 3],
   [132, -25, 12, 6], [20, -24, 5, 4], [-113, 33, 6, 4], [-70, -23, 2, 7], [-5, 19, 9, 5], [70, 27, 4, 3],
 ]
-const inEllipse = (lon: number, lat: number, e: [number, number, number, number]) => ((lon - e[0]) / e[2]) ** 2 + ((lat - e[1]) / e[3]) ** 2 < 1
 
 // ---------- small geometry helpers ----------
 function part(T: any, g: any, color: string, m?: any) {
@@ -301,7 +300,7 @@ function shade(hex: string, f: number) {
 const BOX_COLORS = ['#2F5F8A', '#A63A2B', '#2E6B4F', '#C29A2E', '#7D848C', '#D8D3C4', '#C8682A', '#4F4A7A', '#3F7FA6', '#8C2F39']
 const HULLS = [['#1F2F46', '#7A2A22'], ['#22262B', '#8A2E24'], ['#2B3B2E', '#6E2B26'], ['#5A1F1F', '#3A3F45']]
 /** Vessel type from AIS-style text: container, bulk / general cargo, tanker or ro-ro. */
-export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' | 'RORO' {
+function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' | 'RORO' {
   const x = (t || '').toLowerCase()
   if (/tank|lng|lpg|oil|chemical/.test(x)) return 'TANKER'
   if (/ro-?ro|vehicle|car carrier|pctc/.test(x)) return 'RORO'
@@ -1134,7 +1133,6 @@ export class World3D {
 
   // ---------- country borders and names ----------
   private buildCountries(topo: any) {
-    const T = this.T
     const { borders, labels, shapes } = countryData(topo)
     this.cShapes = shapes
     // each border segment is a flat ribbon; its width is set every frame so it stays the same number of pixels at any zoom

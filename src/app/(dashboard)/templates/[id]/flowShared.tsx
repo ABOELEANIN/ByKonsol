@@ -42,15 +42,15 @@ export const KIND: Record<Kind, { label: string; color: string; icon: string; hi
 export const AI_PALETTE: Kind[] = ['AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'AI_GUARD', 'SUBFLOW']
 export const PALETTE: Kind[] = ['TASK', 'DECISION', 'APPROVAL', 'CONDITION', 'WAIT', 'EMAIL', 'WEBHOOK', 'NOTIFY', 'END']
 export const NOTE_COLORS: Record<string, string> = { amber: '#FBBF24', blue: '#38BDF8', green: '#22C55E', pink: '#F472B6', purple: '#A855F7', grey: '#94A3B8' }
-export const OPS: { v: string; l: string; needs: boolean }[] = [
+const OPS: { v: string; l: string; needs: boolean }[] = [
   { v: 'eq', l: 'is', needs: true }, { v: 'neq', l: 'is not', needs: true }, { v: 'contains', l: 'contains', needs: true },
   { v: 'gt', l: 'is more than', needs: true }, { v: 'gte', l: 'is at least', needs: true }, { v: 'lt', l: 'is less than', needs: true }, { v: 'lte', l: 'is at most', needs: true },
   { v: 'is_yes', l: 'is Yes', needs: false }, { v: 'is_no', l: 'is No', needs: false },
   { v: 'empty', l: 'is empty', needs: false }, { v: 'not_empty', l: 'is filled in', needs: false },
 ]
-export const RULE_SKIP = ['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD']
+const RULE_SKIP = ['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD']
 export const branchLabel = (from: WNode | undefined, b: 'YES' | 'NO') => from?.kind === 'APPROVAL' ? (b === 'YES' ? 'APPROVED' : 'REJECTED') : from?.kind === 'AI_GUARD' ? (b === 'YES' ? 'SAFE' : 'BLOCKED') : b
-export const areaStyle = (font: string) => ({ width: '100%', boxSizing: 'border-box' as const, background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: 8, fontFamily: font, fontSize: 14 })
+const areaStyle = (font: string) => ({ width: '100%', boxSizing: 'border-box' as const, background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: 8, fontFamily: font, fontSize: 14 })
 
 export function ruleText(rules: Rule[], match: string, fields: FField[]) {
   return rules.map((r, i) => {

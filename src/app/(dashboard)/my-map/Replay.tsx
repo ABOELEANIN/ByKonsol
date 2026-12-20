@@ -67,8 +67,8 @@ export function trackUntil(rp: ReplayData, key: string, t: number) {
   return out
 }
 
-export const REPLAY_RANGES: [number, string][] = [[24, '24 h'], [72, '3 days'], [168, '7 days']]
-export const REPLAY_SPEEDS: [number, string][] = [[1, '1 h/s'], [4, '4 h/s'], [12, '12 h/s']]
+const REPLAY_RANGES: [number, string][] = [[24, '24 h'], [72, '3 days'], [168, '7 days']]
+const REPLAY_SPEEDS: [number, string][] = [[1, '1 h/s'], [4, '4 h/s'], [12, '12 h/s']]
 
 export function ReplayBar({ rp, t, playing, hours, speed, loading, err, narrow, pad, onT, onPlay, onHours, onSpeed, onClose }: {
   rp: ReplayData | null; t: number; playing: boolean; hours: number; speed: number; loading: boolean; err: string; narrow: boolean

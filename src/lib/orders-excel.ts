@@ -8,7 +8,7 @@ export const KIND_LABEL: Record<OrderKind, { one: string; many: string; no: stri
 }
 
 export interface OrderLineIn { line_no: number; item_code: string; description_ar: string; description_en: string; uom: string; qty: number; hs_code: string; unit_price: number }
-export interface OrderIn {
+interface OrderIn {
   id?: string; stakeholder_id?: string; partner_key?: string; stakeholder?: { tax_id: string; name: string; country: string; category?: string }
   order_no: string; order_date: string; incoterm: string; currency: string; notes?: string; lines: OrderLineIn[]
 }
@@ -55,7 +55,7 @@ function styleHead(ws: any, cols: { label: string; width: number; note?: string 
   ws.views = [{ state: 'frozen', ySplit: 1 }]
 }
 
-export interface OrderOut extends OrderIn { stakeholder_tax: string; stakeholder_name: string; stakeholder_country: string }
+interface OrderOut extends OrderIn { stakeholder_tax: string; stakeholder_name: string; stakeholder_country: string }
 
 /** Builds the form. With orders it is an export the same shape as the form. */
 export async function buildOrderWorkbook(kind: OrderKind, incoterms: string[], uoms: string[], orders: OrderOut[] = []) {
