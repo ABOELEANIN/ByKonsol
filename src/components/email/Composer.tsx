@@ -6,6 +6,7 @@ import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, Drawer, exo, mono } from '@/components/ui/kit'
+import { escapeHtml, formatSize } from '@/lib/format'
 
 export type ComposeMailbox = { kind: 'shared' | 'personal'; id: string; email: string; label: string }
 export type ComposeSource = {
@@ -16,17 +17,15 @@ export type ComposeSource = {
 type Mode = 'new' | 'reply' | 'reply_all' | 'forward'
 type Upload = { path: string; name: string; mime: string; size: number }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const split = (s: string) => s.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean)
-const kb = (n: number) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
 
 function quoted(src: ComposeSource, forward: boolean) {
   const l = src.last
   const when = l.sent_at ? new Date(l.sent_at).toLocaleString() : ''
-  const body = l.html || `<p>${esc(l.text || '').replace(/\n/g, '<br>')}</p>`
+  const body = l.html || `<p>${escapeHtml(l.text || '').replace(/\n/g, '<br>')}</p>`
   const head = forward
-    ? `<p>---------- Forwarded message ----------<br>From: ${esc(l.from_name ? `${l.from_name} <${l.from}>` : l.from)}<br>Date: ${esc(when)}<br>Subject: ${esc(src.subject)}<br>To: ${esc(l.to.join(', '))}</p>`
-    : `<p>On ${esc(when)}, ${esc(l.from_name || l.from)} wrote:</p>`
+    ? `<p>---------- Forwarded message ----------<br>From: ${escapeHtml(l.from_name ? `${l.from_name} <${l.from}>` : l.from)}<br>Date: ${escapeHtml(when)}<br>Subject: ${escapeHtml(src.subject)}<br>To: ${escapeHtml(l.to.join(', '))}</p>`
+    : `<p>On ${escapeHtml(when)}, ${escapeHtml(l.from_name || l.from)} wrote:</p>`
   return `<p></p><p></p>${head}<blockquote>${body}</blockquote>`
 }
 
@@ -188,12 +187,12 @@ export default function Composer({ mailbox, source, mode = 'new', companyId, onC
         {source && mode === 'forward' && source.last.attachments.map((a, i) => (
           <label key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: exo, fontSize: 13, color: C.sec }}>
             <input type="checkbox" checked={fwd.includes(i)} onChange={e => setFwd(v => e.target.checked ? [...v, i] : v.filter(x => x !== i))} />
-            📎 {a.name} <span style={{ color: C.faint }}>({kb(a.size)}, from the original)</span>
+            📎 {a.name} <span style={{ color: C.faint }}>({formatSize(a.size)}, from the original)</span>
           </label>
         ))}
         {uploads.map(u => (
           <div key={u.path} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: exo, fontSize: 13, color: C.sec }}>
-            📎 {u.name} <span style={{ color: C.faint }}>({kb(u.size)})</span>
+            📎 {u.name} <span style={{ color: C.faint }}>({formatSize(u.size)})</span>
             <button type="button" onClick={() => removeUpload(u)} style={{ background: 'none', border: 'none', color: C.red, cursor: 'pointer', fontSize: 13 }}>remove</button>
           </div>
         ))}

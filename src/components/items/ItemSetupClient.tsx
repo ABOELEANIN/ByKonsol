@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PageHeader, Panel, Select, Td, Th, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { todayIso } from '@/lib/format'
 
 // Item setup (owner 17-18 Dec 2026): one item.item table + optional side tables item.item_manfacture, item.item_trade, item.item_service;
 // categories (item.item_category), price lists (item.price_list, item.sales_price), stock (item.site, item.stock_move, item.stock_balance),
@@ -13,7 +14,6 @@ type Tab = 'details' | 'categories' | 'prices' | 'stock' | 'variants' | 'routing
 const s = (v: any) => (v === null || v === undefined ? '' : String(v))
 const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
 const fmt = (v: any) => { const n = Number(v); return v !== null && v !== '' && isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : s(v) }
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const codeOf = (v: string, max = 40) => v.toUpperCase().replace(/[^A-Z0-9._/-]/g, '').slice(0, max)
 const BILLING = ['FIXED', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'PER_SHIPMENT', 'PER_KM', 'PER_KG', 'PER_CBM', 'PER_CONTAINER', 'PER_UNIT', 'PERCENT']
 const BILLING_LABEL: Record<string, string> = { FIXED: 'Fixed price', HOUR: 'Per hour', DAY: 'Per day', WEEK: 'Per week', MONTH: 'Per month', PER_SHIPMENT: 'Per shipment',
@@ -361,7 +361,7 @@ function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initia
             </tr>)}</tbody></table>}
         </Section>
 
-        <Section title="SUBSTITUTE ITEMS" sub="ITEMS THAT CAN REPLACE THIS ONE" right={w && <Btn small onClick={() => setSubs(c => [...c, { code: '', name: '', priority: String(c.length + 1), ratio: '1', from: today(), to: '', note: '' }])}>+ ADD</Btn>}>
+        <Section title="SUBSTITUTE ITEMS" sub="ITEMS THAT CAN REPLACE THIS ONE" right={w && <Btn small onClick={() => setSubs(c => [...c, { code: '', name: '', priority: String(c.length + 1), ratio: '1', from: todayIso(), to: '', note: '' }])}>+ ADD</Btn>}>
           {subs.length === 0 ? <div style={lab}>NONE</div> : <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead><tr><Th>SUBSTITUTE</Th><Th>PRIORITY</Th><Th>QTY PER 1</Th><Th>FROM</Th><Th>TO</Th><Th>NOTE</Th><Th /></tr></thead>
             <tbody>{subs.map((c, k) => <tr key={k}>
@@ -538,7 +538,7 @@ function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       </Section>
       {cur && <Section title={`PRICES · ${cur.code}`} sub={cur.name}
         right={<><Input value={q} onChange={(e: any) => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
-          {w && <Btn onClick={() => setEditPrice({ list: cur.code, from: today(), min_qty: '0', per_qty: '1' })}>+ ADD PRICE</Btn>}</>}>
+          {w && <Btn onClick={() => setEditPrice({ list: cur.code, from: todayIso(), min_qty: '0', per_qty: '1' })}>+ ADD PRICE</Btn>}</>}>
         {rows.length === 0 ? <Empty>NO PRICES</Empty> : <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <thead><tr><Th>ITEM</Th><Th>DESCRIPTION</Th><Th>CUSTOMER</Th><Th>FROM QTY</Th><Th>PRICE</Th><Th>PER</Th><Th>FROM</Th><Th>TO</Th></tr></thead>
           <tbody>{rows.map(r => <tr key={r.id} onClick={() => w && setEditPrice({ ...r, list: cur.code })} style={{ cursor: w ? 'pointer' : 'default' }}>
@@ -596,7 +596,7 @@ function PriceListDrawer({ row, meta, supabase, tenant, flash, onClose, onSaved 
 function PriceDrawer({ row, cur, supabase, tenant, flash, onClose, onSaved }: { row: Any; cur: Any; supabase: any; tenant: string | null; flash: (m: string, ok?: boolean) => void; onClose: () => void; onSaved: () => void }) {
   const isNew = !row.id
   const [f, setF] = useState<Any>({ id: row.id || null, list: row.list, item_code: s(row.item_code), item_name: s(row.item_name), partner_uid: s(row.partner_uid), partner_name: s(row.partner_name),
-    min_qty: s(row.min_qty), price: s(row.price), per_qty: s(row.per_qty) || '1', from: s(row.from) || today(), to: s(row.to) })
+    min_qty: s(row.min_qty), price: s(row.price), per_qty: s(row.per_qty) || '1', from: s(row.from) || todayIso(), to: s(row.to) })
   const [busy, setBusy] = useState(false)
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
@@ -680,7 +680,7 @@ function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           <tbody>{(data.balances as Any[]).map((r, k) => <tr key={k}>
             <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td><Td style={{ fontFamily: exo, maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.item_name}</Td>
             <Td style={{ fontFamily: mono }}>{r.site}</Td><Td style={{ fontFamily: mono }}>{r.bin || '—'}</Td><Td style={{ fontFamily: mono }}>{r.lot || '—'}</Td>
-            <Td style={{ fontFamily: mono, color: r.expiry && r.expiry < today() ? '#FB7185' : undefined }}>{r.expiry || '—'}</Td>
+            <Td style={{ fontFamily: mono, color: r.expiry && r.expiry < todayIso() ? '#FB7185' : undefined }}>{r.expiry || '—'}</Td>
             <Td style={{ fontFamily: mono, color: Number(r.qty) < 0 ? '#FB7185' : C.text }}>{fmt(r.qty)} {r.uom}</Td><Td style={{ fontFamily: mono }}>{r.last ? new Date(r.last).toLocaleDateString() : ''}</Td></tr>)}</tbody></table>}
       </Section>
       <Section title="LATEST STOCK MOVES" sub="ITEM.STOCK_MOVE · NEVER EDITED, CORRECT WITH A NEW MOVE">

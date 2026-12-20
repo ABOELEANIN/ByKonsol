@@ -2,8 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import QuotationForm from './QuotationForm'
+import { MODULE_COLORS } from '@/lib/modules'
 
-const moduleColors: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
 
 export default async function QuotationsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -21,7 +21,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
     .eq('shipment_id', params.id)
     .order('submitted_at', { ascending: false })
 
-  const accent = moduleColors[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>

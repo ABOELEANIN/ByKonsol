@@ -6,8 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import FlowBuilder from './FlowBuilder'
 import { PlusBox } from '@/components/ui/Collapse'
+import { MODULE_COLORS } from '@/lib/modules'
 
-const moduleColors: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
 
 type Step = {
   id: string
@@ -49,7 +49,7 @@ export default function TemplateEditor({
 }) {
   const supabase = createClient()
   const router = useRouter()
-  const accent = moduleColors[(initialTemplate.modules?.code) || ''] || '#38BDF8'
+  const accent = MODULE_COLORS[(initialTemplate.modules?.code) || ''] || '#38BDF8'
   const moduleCode = initialTemplate.modules?.code || 'N/A'
 
   const [template, setTemplate] = useState(initialTemplate)

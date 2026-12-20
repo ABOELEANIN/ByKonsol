@@ -20,7 +20,7 @@ interface Invite { id: string; full_name: string; username: string | null; natio
 type Item = { id: string; name: string }
 type DeptSel = Record<string, string[]>
 
-function IdFields({ v, set }: { v: Record<string, string>; set: (k: string, val: string) => void }) {
+export function IdFields({ v, set }: { v: Record<string, string>; set: (k: string, val: string) => void }) {
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: '130px 90px 1fr', gap: 10 }}>

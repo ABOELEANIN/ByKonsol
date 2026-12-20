@@ -4,6 +4,7 @@ import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'
+import { escapeHtml } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -14,7 +15,6 @@ export const maxDuration = 60
  * Rules enforced in the database: shared mailboxes only, sent to that same mailbox, one follow-up per 24h unless approved.
  */
 const AUTO_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const toText = (html: string) => html
   .replace(/<(br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '• ')
   .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
@@ -59,8 +59,8 @@ export async function POST(req: NextRequest) {
 
       const due = j.expires_at ? new Date(j.expires_at).toUTCString().replace(' GMT', ' UTC') : null
       const banner = `<div style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:6px;padding:8px 12px;margin:0 0 14px;font:13px Arial,sans-serif;color:#3730a3">` +
-        `🤖 Sent by ByKonsol AI · ${esc(human(j.intent))}${j.kind === 'follow_up' ? ' · follow-up' : ''}<br>` +
-        `<span style="color:#4b5563">Reply to this email with your decision${due ? ` before ${esc(due)}` : ''}. Anyone in this team can answer.</span></div>`
+        `🤖 Sent by ByKonsol AI · ${escapeHtml(human(j.intent))}${j.kind === 'follow_up' ? ' · follow-up' : ''}<br>` +
+        `<span style="color:#4b5563">Reply to this email with your decision${due ? ` before ${escapeHtml(due)}` : ''}. Anyone in this team can answer.</span></div>`
       const html = banner + j.body_html
       const domain = own.split('@')[1] || 'bykonsol.app'
       const messageId = `<agent.${randomUUID()}@${domain}>`

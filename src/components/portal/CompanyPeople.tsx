@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import CompanyFunctions from '@/components/portal/CompanyFunctions'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, Select, Td, Th, errMsg, mono, useToast } from '@/components/ui/kit'
+import { IdFields } from '@/components/portal/PeopleAdmin'
 
 type Role = 'logistics_director' | 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 const ROLE_LABEL: Record<Role, string> = {
@@ -22,18 +23,6 @@ type DeptSel = Record<string, string[]>
 type SortKey = 'name' | 'username' | 'role' | 'departments' | 'functions' | 'manager' | 'status'
 
 /** A person is identified by the country that issued their ID plus the ID number (National ID or passport). */
-function IdFields({ v, set }: { v: Record<string, string>; set: (k: string, val: string) => void }) {
-  return (
-    <>
-      <div style={{ display: 'grid', gridTemplateColumns: '130px 90px 1fr', gap: 10 }}>
-        <Field label="ID TYPE"><Select value={v.id_type || 'NID'} onChange={x => set('id_type', x)} options={[{ value: 'NID', label: 'National ID' }, { value: 'PASSPORT', label: 'Passport' }]} /></Field>
-        <Field label="ISSUED IN"><Input maxLength={2} value={v.id_country || ''} onChange={e => set('id_country', e.target.value.toUpperCase())} placeholder="EG" /></Field>
-        <Field label="NUMBER"><Input value={v.id_number || ''} onChange={e => set('id_number', e.target.value)} placeholder={v.id_type === 'PASSPORT' ? 'A12345678' : '14 digits'} /></Field>
-      </div>
-      <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em', marginTop: -6 }}>ONE PERSON PER COUNTRY + ID NUMBER ACROSS THE WHOLE PORTAL</div>
-    </>
-  )
-}
 
 /** Pick-one-or-more chips: departments, or functions from the company's Functions list. */
 function ChipPick({ items, value, onChange, empty }: { items: { id: string; name: string }[]; value: string[]; onChange: (v: string[]) => void; empty: string }) {

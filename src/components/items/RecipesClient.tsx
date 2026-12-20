@@ -1,10 +1,11 @@
 'use client'
 
-const __bykNm = (x: any): string => { const d = (x && x.description) || ''; try { const m = typeof document !== 'undefined' ? document.cookie.match(/(?:^|; )byk_lang=([^;]+)/) : null; const l = m ? decodeURIComponent(m[1]) : 'en'; return (x && x.names && x.names[l]) || d } catch { return d } }
+import { itemDisplayName } from '@/lib/item-name'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PageHeader, Panel, Select, Td, Th, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { todayIso } from '@/lib/format'
 
 // Recipes (BOM) and item types (owner 16 Dec 2026). Schema item: recipe, recipe_line, recipe_line_loss, item_type.
 // A recipe belongs to one made item; each line points to another item, which can have its own recipe (multi-level BOM).
@@ -24,7 +25,6 @@ const KIND_COLOR: Record<string, string> = { FINISHED: '#22C55E', SEMI: '#38BDF8
 const LOSS_LABEL: Record<string, string> = { EVAPORATE: 'Evaporate', NON_SALEABLE: 'Non-saleable', REUSABLE: 'Reusable', SALEABLE: 'Saleable' }
 const num = (v: any) => { const n = Number(v); return isFinite(n) ? n : 0 }
 const fmt = (v: any) => { const n = Number(v); return isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : s(v) }
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 export default function RecipesClient({ isPlatformAdmin, initialCompany }: { isPlatformAdmin: boolean; initialCompany?: string }) {
   const supabase = useMemo(() => createClient(), [])
@@ -106,7 +106,7 @@ export default function RecipesClient({ isPlatformAdmin, initialCompany }: { isP
                         onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                         <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
-                        <Td style={{ fontFamily: exo, color: C.sec, maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{__bykNm(r)}</Td>
+                        <Td style={{ fontFamily: exo, color: C.sec, maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemDisplayName(r)}</Td>
                         <Td><Badge color={KIND_COLOR[r.kind] || C.muted}>{r.type_code}</Badge></Td>
                         <Td style={{ fontFamily: mono, whiteSpace: 'nowrap' }}>{fmt(r.base_qty)} {r.uom}</Td>
                         <Td style={{ fontFamily: mono }}>{r.alternative}</Td>
@@ -249,7 +249,7 @@ function ItemPick({ supabase, tenant, value, onPick, disabled, madeOnly }: {
             <div key={h.item_code} onMouseDown={() => { onPick(h); setQ(h.item_code); setShow(false) }}
               style={{ padding: '6px 10px', cursor: 'pointer', borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 8, alignItems: 'center' }}>
               <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.item_code}</span>
-              <span style={{ fontFamily: exo, color: C.sec, fontSize: 12, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{__bykNm(h)}</span>
+              <span style={{ fontFamily: exo, color: C.sec, fontSize: 12, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemDisplayName(h)}</span>
               <Badge color={KIND_COLOR[h.kind] || C.muted}>{h.type_code}</Badge>
               {h.has_recipe && <span style={{ ...lab, color: '#22C55E' }}>HAS BILL OF MATERIAL</span>}
             </div>
@@ -267,13 +267,13 @@ function RecipeDrawer({ id, startItem, meta, supabase, flash, tenant, onClose, o
   id: number | null; startItem?: Any; meta: Meta; supabase: any; flash: (m: string, ok?: boolean) => void; tenant: string | null
   onClose: () => void; onChanged: (id?: number | null) => void
 }) {
-  const [h, setH] = useState<Any>(() => ({ item_code: s(startItem?.item_code), description: s(startItem?.description), uom: '', base_qty: '1', alternative: '1', effective_from: today(), effective_to: '', note: '', status: 'DRAFT', version: '' }))
+  const [h, setH] = useState<Any>(() => ({ item_code: s(startItem?.item_code), description: s(startItem?.description), uom: '', base_qty: '1', alternative: '1', effective_from: todayIso(), effective_to: '', note: '', status: 'DRAFT', version: '' }))
   const [lines, setLines] = useState<Line[]>(() => [blankLine()])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(id === null)
   const [ex, setEx] = useState<Any | null>(null)
   const [exQty, setExQty] = useState('1')
-  const [exDate, setExDate] = useState(today())
+  const [exDate, setExDate] = useState(todayIso())
   const flashRef = useRef(flash)
   flashRef.current = flash
 
@@ -376,7 +376,7 @@ function RecipeDrawer({ id, startItem, meta, supabase, flash, tenant, onClose, o
         <Field label="ITEM MADE" required>
           {id === null && edit ? <ItemPick supabase={supabase} tenant={tenant} value={h.item_code} madeOnly onPick={it => up({ item_code: it.item_code, description: it.description, uom: it.base_uom })} />
             : <Input value={h.item_code} disabled />}
-          <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 4 }}>{__bykNm(h)}</div>
+          <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 4 }}>{itemDisplayName(h)}</div>
         </Field>
         <Field label="MAKES (BASE QTY)" required>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Input value={h.base_qty} disabled={!edit} inputMode="decimal" onChange={(e: any) => up({ base_qty: e.target.value })} /><span style={lab}>{h.uom}</span></div>
@@ -401,7 +401,7 @@ function RecipeDrawer({ id, startItem, meta, supabase, flash, tenant, onClose, o
                   {edit ? <ItemPick supabase={supabase} tenant={tenant} value={l.component_code}
                     onPick={it => setLine(i, { component_code: it.item_code, description: s(it.description), type_code: s(it.type_code), kind: s(it.kind), uom: s(it.base_uom), has_recipe: !!it.has_recipe })} />
                     : <span style={{ fontFamily: mono, color: C.text }}>{l.component_code}</span>}
-                  <div style={{ fontFamily: exo, fontSize: 11, color: C.faint, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{__bykNm(l)}</div>
+                  <div style={{ fontFamily: exo, fontSize: 11, color: C.faint, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemDisplayName(l)}</div>
                   {l.has_recipe && <div style={{ ...lab, color: '#22C55E' }}>HAS BILL OF MATERIAL · NEXT LEVEL</div>}
                 </td>
                 <td style={cell}>{l.type_code && <Badge color={KIND_COLOR[l.kind] || C.muted}>{l.type_code}</Badge>}</td>
@@ -461,7 +461,7 @@ function RecipeDrawer({ id, startItem, meta, supabase, flash, tenant, onClose, o
                     {(ex.rows as Any[]).map((r, i) => (
                       <tr key={i}>
                         <Td style={{ whiteSpace: 'nowrap' }}><span style={{ paddingLeft: r.depth * 18, fontFamily: mono, color: C.text }}>{r.depth ? '└ ' : ''}{r.item_code}</span>
-                          <span style={{ fontFamily: exo, fontSize: 11, color: C.faint, marginLeft: 8 }}>{__bykNm(r)}</span></Td>
+                          <span style={{ fontFamily: exo, fontSize: 11, color: C.faint, marginLeft: 8 }}>{itemDisplayName(r)}</span></Td>
                         <Td><Badge color={KIND_COLOR[r.kind] || C.muted}>{r.type_code}</Badge></Td>
                         <Td style={{ fontFamily: mono, textAlign: 'right', whiteSpace: 'nowrap' }}>{fmt(r.qty)} {r.uom}</Td>
                         <Td style={{ fontFamily: mono, fontSize: 11, whiteSpace: 'nowrap' }}>{((r.losses || []) as Any[]).map(x => `${LOSS_LABEL[x.loss_class] || x.loss_class} ${fmt(x.loss_pct)}%`).join(' + ')}</Td>
@@ -477,7 +477,7 @@ function RecipeDrawer({ id, startItem, meta, supabase, flash, tenant, onClose, o
                   <tbody>
                     {(ex.buy as Any[]).map(b => (
                       <tr key={b.item_code}>
-                        <Td style={{ fontFamily: mono, color: C.text }}>{b.item_code}<div style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{__bykNm(b)}</div></Td>
+                        <Td style={{ fontFamily: mono, color: C.text }}>{b.item_code}<div style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{itemDisplayName(b)}</div></Td>
                         <Td><Badge color={KIND_COLOR[b.kind] || C.muted}>{b.type_code}</Badge></Td>
                         <Td style={{ fontFamily: mono, textAlign: 'right', whiteSpace: 'nowrap' }}>{fmt(b.qty)} {b.uom}</Td>
                       </tr>

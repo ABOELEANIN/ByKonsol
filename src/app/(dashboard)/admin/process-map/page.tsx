@@ -2,8 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getMe } from '@/lib/me'
+import { MODULE_COLORS } from '@/lib/modules'
 
-const moduleColors: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
 
 export default async function ProcessMapPage() {
   const me = await getMe()
@@ -33,7 +33,7 @@ export default async function ProcessMapPage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 24 }}>
         {['FOU','FIN','LOU','LIN'].map(mod => {
           const count = all.filter((t: any) => t.modules?.code === mod).length
-          const accent = moduleColors[mod]
+          const accent = MODULE_COLORS[mod]
           return (
             <div key={mod} style={{ background: 'var(--byk-surface)', border: `1px solid ${accent}`, borderRadius: 10, padding: '16px', textAlign: 'center' }}>
               <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 18, color: accent, marginBottom: 4 }}>{mod}</div>
@@ -47,7 +47,7 @@ export default async function ProcessMapPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {all.map((t: any) => {
           const moduleCode = t.modules?.code || 'N/A'
-          const accent = moduleColors[moduleCode] || '#38BDF8'
+          const accent = MODULE_COLORS[moduleCode] || '#38BDF8'
           const phaseCount = Array.isArray(t.phases) ? t.phases.length : 0
           const stepCount = Array.isArray(t.phases)
             ? t.phases.reduce((s: number, p: any) => s + (Array.isArray(p.steps) ? p.steps.length : 0), 0)

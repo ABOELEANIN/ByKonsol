@@ -2,8 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import RateComparisonActions from './RateComparisonActions'
+import { MODULE_COLORS } from '@/lib/modules'
 
-const moduleColors: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
 
 export default async function RateComparisonPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -21,7 +21,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
     .eq('shipment_id', params.id)
     .order('total_amount', { ascending: true })
 
-  const accent = moduleColors[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
   const allQuotes: any[] = quotations || []
   const minTotal = allQuotes.length ? Math.min(...allQuotes.map((q: any) => parseFloat(q.total_amount || 0))) : 0
 

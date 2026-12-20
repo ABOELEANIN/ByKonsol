@@ -1,6 +1,6 @@
 'use client'
 
-const __bykNm = (x: any): string => { const d = (x && x.description) || ''; try { const m = typeof document !== 'undefined' ? document.cookie.match(/(?:^|; )byk_lang=([^;]+)/) : null; const l = m ? decodeURIComponent(m[1]) : 'en'; return (x && x.names && x.names[l]) || d } catch { return d } }
+import { itemDisplayName } from '@/lib/item-name'
 import CompanyColumnsButton from '@/components/master/CompanyColumns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -131,7 +131,7 @@ export default function ItemsClient({ isPlatformAdmin, initialQ, initialCompany 
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                     {allView && <Td style={{ whiteSpace: 'nowrap' }}>{r.company_name}</Td>}
                     <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
-                    <Td style={{ fontFamily: exo, color: C.sec, maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{__bykNm(r)}</Td>
+                    <Td style={{ fontFamily: exo, color: C.sec, maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemDisplayName(r)}</Td>
                     <Td style={{ whiteSpace: 'nowrap' }}>{r.type_name || r.type_code}</Td>
                     <Td style={{ fontFamily: mono }}>{r.base_uom}</Td>
                     <Td style={{ fontFamily: mono, whiteSpace: 'nowrap' }}><span title={s(r.hs_desc)}>{s(r.hs_code)}</span></Td>

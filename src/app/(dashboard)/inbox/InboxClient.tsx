@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, exo, mono, PageHeader, useToast, errMsg } from '@/components/ui/kit'
 import Composer, { type ComposeMailbox, type ComposeSource } from '@/components/email/Composer'
+import { escapeHtml, formatSize } from '@/lib/format'
 
 type Box = { kind: 'shared' | 'personal'; mailbox_id: string; function_name: string | null; email_address: string; is_active: boolean; last_synced_at: string | null }
 type Thread = { id: string; mailbox_id: string | null; user_mailbox_id: string | null; subject: string | null; from_address: string | null; snippet: string | null
@@ -30,18 +31,16 @@ function agentState(a: Agent): { icon: string; label: string; color: string; you
 }
 const intentText = (i: string | null) => (i || 'request').replace(/_/g, ' ')
 
-const kb = (n: number) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
 function when(s: string | null) {
   if (!s) return ''
   const d = new Date(s), now = new Date()
   return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' })
 }
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** Email bodies are shown in a sandboxed frame: no scripts, links open in a new tab. */
 function Body({ m }: { m: Msg }) {
   const [h, setH] = useState(120)
-  const html = m.body_html || `<pre style="white-space:pre-wrap;font-family:inherit">${esc(m.body_text || '')}</pre>`
+  const html = m.body_html || `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(m.body_text || '')}</pre>`
   const doc = `<!doctype html><html><head><base target="_blank"><meta charset="utf-8"><style>body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;background:#fff;word-wrap:break-word}img{max-width:100%;height:auto}blockquote{margin:0 0 0 8px;padding-left:10px;border-left:3px solid #d1d5db;color:#4b5563}</style></head><body>${html}</body></html>`
   return <iframe title="message" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin" srcDoc={doc}
     onLoad={e => { try { const b = (e.target as HTMLIFrameElement).contentDocument?.body; if (b) setH(Math.min(2400, b.scrollHeight + 24)) } catch {} }}
@@ -576,7 +575,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
                     {!!m.attachments?.length && (
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                         {m.attachments.map((a, i) => (
-                          <button key={i} onClick={() => download(a)} style={{ ...chip(false), fontFamily: exo, fontSize: 13, letterSpacing: 0 }}>📎 {a.name} · {kb(a.size)}</button>
+                          <button key={i} onClick={() => download(a)} style={{ ...chip(false), fontFamily: exo, fontSize: 13, letterSpacing: 0 }}>📎 {a.name} · {formatSize(a.size)}</button>
                         ))}
                       </div>
                     )}

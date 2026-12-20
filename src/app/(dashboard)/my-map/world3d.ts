@@ -1,6 +1,7 @@
 // My MAP 3D world: a stylised, game-like world map drawn with three.js (loaded from a CDN as window.THREE).
 // Land shapes, country borders and country positions come from Natural Earth (world-atlas land-110m and countries-110m, public domain).
 // Country names are shown in the page language by the browser (Intl.DisplayNames). All models are built here from simple shapes.
+import { pinHtml, twinHtml } from './pins'
 
 export type W3Kind = 'VESSEL' | 'FLIGHT' | 'TRUCK'
 export type W3Carrier = {
@@ -843,19 +844,6 @@ function countryData(topo: any): { borders: [number, number][][]; labels: Countr
   return { borders, labels, shapes }
 }
 /** A country's name in the page language, from the browser; the map's English name when the browser has none. */
-function pinPx(k: string, r?: number) {
-  return k === 'S' ? (r === 1 ? 30 : r === 2 ? 25 : r === 3 ? 21 : r === 4 ? 18 : 16) : k === 'A' ? (r === 1 ? 26 : 18) : k === 'D' ? 20 : k === 'B' ? 17 : 15
-}
-function pinHtml(st: { bg: string; svg: string }, k: string, r: number | undefined, shadow: string) {
-  const s = pinPx(k, r), m = (18 - s) / 2, ic = Math.round(s * 0.56)
-  return '<span style="display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:' + s + 'px;height:' + s + 'px;margin:' + m + 'px 0 ' + m + 'px ' + m + 'px;border-radius:50%;background:' + st.bg + ';border:2px solid #fff;box-shadow:' + shadow + '">'
-    + st.svg.replace('width="10" height="10"', 'width="' + ic + '" height="' + ic + '"') + '</span>'
-}
-function twinHtml(st: { bg: string; svg: string }, r: number | undefined, shadow: string) {
-  const one = pinHtml(st, 'B', r, shadow), s = pinPx('B', r), m = (18 - s) / 2, mg = 'margin:' + m + 'px 0 ' + m + 'px ' + m + 'px'
-  return one.replace(mg, 'margin:' + m + 'px 0 ' + m + 'px ' + (5 - s) + 'px')
-    + one.replace(mg, 'margin:' + m + 'px 0 ' + m + 'px 0').replace('background:' + st.bg, 'background:#7F1D1D').replace('<span style=', '<span data-nb="1" style=')
-}
 const PORT_PIN: Record<string, { bg: string; tx: string; svg: string }> = {
   S: { bg: '#1D4ED8', tx: '#1E40AF', svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 12H3a9 9 0 0 0 18 0h-2M8 11h8"/></svg>' },
   A: { bg: '#16A34A', tx: '#166534', svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>' },

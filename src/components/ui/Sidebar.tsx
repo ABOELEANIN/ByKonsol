@@ -1,10 +1,9 @@
 // v4 - role-aware sidebar
 'use client'
 import AppRefresh from './AppRefresh'
-import { useId as __useId } from 'react'
 import Link from 'next/link'
 import { useNavLayout, buildTree, NavTree } from './NavLayout'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import LanguageSwitch from './LanguageSwitch'
 import { useT } from '@/lib/i18n/client'
@@ -38,18 +37,18 @@ function SocialLinks() {
 }
 
 const BykMark = ({ size = 32 }: { size?: number }) => {
-  const __g = 'bykG' + __useId().replace(/[^a-zA-Z0-9]/g, '')
+  const gradId = 'bykG' + useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
   <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id={__g} x1="0" y1="0" x2="1" y2="1">
+      <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#38BDF8" />
         <stop offset="50%" stopColor="#6366F1" />
         <stop offset="100%" stopColor="#A855F7" />
       </linearGradient>
     </defs>
     <rect className="byk-mark-bg" width="80" height="80" rx="10" fill="#06080D" />
-    <text x="20" y="63" fontFamily="Orbitron,sans-serif" fontWeight="900" fontSize="76" fill={`url(#${__g})`}>K</text>
+    <text x="20" y="63" fontFamily="Orbitron,sans-serif" fontWeight="900" fontSize="76" fill={`url(#${gradId})`}>K</text>
     <text x="3" y="73" fontFamily="Orbitron,sans-serif" fontWeight="900" fontSize="15" fill="#FFFFFF" letterSpacing="2" className="notranslate">By</text>
   </svg>
   )
@@ -328,16 +327,16 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
   const t = useT()
   const role: Role = me.portal_role || 'stakeholder_user'
   const actingCo = useActingClient()
-  const __cst = useCustomsOn()
-  const __ft = useFeatures()
+  const customsOn = useCustomsOn()
+  const features = useFeatures()
   useModuleBadgeSplit()
   useAppearance()
-  const can = (i: NavItem) => (i.roles.includes(role) || (!!actingCo && ['/templates', '/assignments', '/admin/process-map'].includes(i.href))) && (!i.href.startsWith('/customs') || __cst) && featureAllows(i.href, __ft)
+  const can = (i: NavItem) => (i.roles.includes(role) || (!!actingCo && ['/templates', '/assignments', '/admin/process-map'].includes(i.href))) && (!i.href.startsWith('/customs') || customsOn) && featureAllows(i.href, features)
   const navVisible = navItems.filter(can)
   const topVisible = TOP.filter(can)
   const groupsVisible = GROUPS.map(g => ({ ...g, label: g.key === 'data' && (role === 'super_admin' || role === 'portal_admin') ? 'ALL COMPANIES DATA' : g.label, items: g.items.filter(can) })).filter(g => g.items.length > 0)
-  const __nl = useNavLayout()
-  const __nt = __nl ? buildTree(__nl, topVisible as any, groupsVisible as any, GROUPS as any) : null
+  const navLayout = useNavLayout()
+  const navTree = navLayout ? buildTree(navLayout, topVisible as any, groupsVisible as any, GROUPS as any) : null
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const toggleGroup = (k: string, now: boolean) => {
     const next = { ...openGroups, [k]: !now }
@@ -458,7 +457,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
 
         {/* Nav: loose top items, then groups that open and close */}
         <nav style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '8px 0' }}>
-          {__nt ? <NavTree tree={__nt} path={path} open={open} link={link as any} PlusBox={PlusBox} t={t as any} isActive={isActive} openGroups={openGroups} toggleGroup={toggleGroup} /> : <>
+          {navTree ? <NavTree tree={navTree} path={path} open={open} link={link as any} PlusBox={PlusBox} t={t as any} isActive={isActive} openGroups={openGroups} toggleGroup={toggleGroup} /> : <>
           {topVisible.map(item => link(item, isActive(path, item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px', 14))}
           {groupsVisible.map(g => {
             const hasActive = g.items.some(i => isActive(path, i.href))

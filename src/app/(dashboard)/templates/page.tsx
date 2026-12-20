@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { getMe } from '@/lib/me'
 import { redirect } from 'next/navigation'
 import NewTemplate from './NewTemplate'
+import { MODULE_COLORS } from '@/lib/modules'
 
-const moduleColors: Record<string, string> = { FOU: '#38BDF8', FIN: '#A855F7', LOU: '#22C55E', LIN: '#F97316' }
 
 export default async function TemplatesPage() {
   const supabase = await createClient()
@@ -43,7 +43,7 @@ export default async function TemplatesPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 14 }}>
           {all.map((t: any) => {
             const moduleCode = t.modules?.code || 'N/A'
-            const accent = moduleColors[moduleCode] || '#38BDF8'
+            const accent = MODULE_COLORS[moduleCode] || '#38BDF8'
             const phaseCount = Array.isArray(t.phases) ? t.phases.length : 0
             const stepCount = Array.isArray(t.phases)
               ? t.phases.reduce((sum: number, p: any) => sum + (Array.isArray(p.steps) ? p.steps.length : 0), 0)

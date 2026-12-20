@@ -54,7 +54,7 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | Order['status']>('')
-  const [__orig, __setOrig] = useState<string>('')
+  const [originFilter, setOriginFilter] = useState<string>('')
   const [openRow, setOpenRow] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // Orders other companies on the portal made with this company, and links between orders
@@ -100,12 +100,12 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
   const companyLabel = (id: string) => (id === myCompany ? companyName : companies.find(c => c.id === id)?.name || '')
   const totalOf = (o: { lines: Line[] }) => o.lines.reduce((s, l) => s + (l.total_price ?? Math.round(l.qty * l.unit_price * 100) / 100), 0)
   const needle = q.trim().toLowerCase()
-  const shown = orders.filter(o => (!__orig || (__orig === 'NONE' ? !(o as any).entry_source : (o as any).entry_source === __orig)) && src !== 'shared' && (!status || o.status === status) && (!needle || [o.order_no, o.stakeholders?.name, o.stakeholders?.tax_id, o.incoterm, ...o.lines.map(l => `${l.item_code} ${l.description_en} ${l.description_ar} ${l.hs_code}`)].join(' ').toLowerCase().includes(needle)))
+  const shown = orders.filter(o => (!originFilter || (originFilter === 'NONE' ? !(o as any).entry_source : (o as any).entry_source === originFilter)) && src !== 'shared' && (!status || o.status === status) && (!needle || [o.order_no, o.stakeholders?.name, o.stakeholders?.tax_id, o.incoterm, ...o.lines.map(l => `${l.item_code} ${l.description_en} ${l.description_ar} ${l.hs_code}`)].join(' ').toLowerCase().includes(needle)))
   const shownShared = src === 'ours' ? [] : shared.filter(o => (!status || o.status === status) && (!needle || [o.order_no, o.company, o.company_tax, o.incoterm, ...o.lines.map(l => `${l.item_code} ${l.description_en}`)].join(' ').toLowerCase().includes(needle)))
   const linksOf = (orderId: string) => links.filter(k => k.order_id === orderId)
   const pending = parties.filter(p => p.approval === 'pending')
   const editable = canEdit && !!company
-  const __em = useOrderEntryMode(company, kind)
+  const entryMode = useOrderEntryMode(company, kind)
   const bulk = isManager && !!company
   const temps = parties.filter(p => !p.verified && p.approval !== 'rejected')
 
@@ -426,11 +426,11 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
         sub={`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}${shared.length ? ` · ${shared.length} FROM ${T.who}S ON THE PORTAL` : ''}${pending.length ? ` · ${pending.length} PARTNER${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL` : ''}`}
         right={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Btn variant="ghost" color={C.sec} onClick={downloadForm} title="Excel form with a Header tab and a Detail tab">DOWNLOAD FORM</Btn>
-          {editable && __em.source && <Btn variant="ghost" color={C.blue} disabled={!!reading} onClick={() => fileRef.current?.click()}
+          {editable && entryMode.source && <Btn variant="ghost" color={C.blue} disabled={!!reading} onClick={() => fileRef.current?.click()}
             title={bulk ? 'Any file: Excel (also old .xls), CSV, text, Word, PDF or a picture. Reports are matched column by column; documents are read by AI.' : 'The filled-in order form'}>{bulk ? 'BULK UPLOAD (ANY FORMAT)' : 'UPLOAD FILLED FORM'}</Btn>}
           {orders.length > 0 && <Btn variant="ghost" color={C.sec} onClick={() => exportShown('xlsx')} title="The orders on screen, in the form layout">DOWNLOAD EXCEL</Btn>}
           {orders.length > 0 && <Btn variant="ghost" color={C.sec} onClick={() => exportShown('csv')} title="One row per item">DOWNLOAD CSV</Btn>}
-          {editable && __em.manual && <Btn onClick={startNew}>NEW {kind}</Btn>}
+          {editable && entryMode.manual && <Btn onClick={startNew}>NEW {kind}</Btn>}
           <input ref={fileRef} type="file" hidden accept={bulk ? '.xlsx,.xlsm,.csv,.tsv,.txt,.json,.xml,.docx,.pdf,.png,.jpg,.jpeg,.webp,.gif,.xls,.doc' : '.xlsx'} onChange={e => e.target.files?.[0] && readFile(e.target.files[0])} />
         </div>} />
 
@@ -450,7 +450,7 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
         </div>
       )}
 
-      {!!company && <OrderEntryNote mode={__em.mode} kind={kind} />}
+      {!!company && <OrderEntryNote mode={entryMode.mode} kind={kind} />}
 
       {reading && (
         <div role="status" style={{ background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.35)', borderRadius: 10, padding: '10px 16px', marginBottom: 14, fontFamily: exo, fontSize: 14, color: C.blue }}>{reading}</div>
@@ -502,7 +502,7 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
           <option value="">All statuses</option>
           {(Object.keys(STATUS) as Order['status'][]).map(s => <option key={s} value={s}>{STATUS[s].label}</option>)}
         </select>
-        <select aria-label="Origin" value={__orig} onChange={e => __setOrig(e.target.value)} style={sel}>
+        <select aria-label="Origin" value={originFilter} onChange={e => setOriginFilter(e.target.value)} style={sel}>
           <option value="">All origins</option>
           <option value="MANUAL">Manual entry</option>
           <option value="SOURCE">From a source</option>
@@ -545,7 +545,7 @@ export default function OrdersClient({ kind, canEdit, isManager, isPlatform, myC
                           : tag(`LINKED · ${k.company.toUpperCase()} ${k.their_kind} ${k.their_order_no}${k.diffs ? ` · ${k.diffs} DIFF` : ''}`, k.diffs ? C.amber : C.green)}</div>)}
                       </td>
                       <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
-                        {editable && __em.manual && o.status !== 'cancelled' && <Btn small variant="ghost" color={C.blue} onClick={() => startEdit(o)}>EDIT</Btn>}
+                        {editable && entryMode.manual && o.status !== 'cancelled' && <Btn small variant="ghost" color={C.blue} onClick={() => startEdit(o)}>EDIT</Btn>}
                         {editable && <span style={{ marginLeft: 6 }}><Btn small variant="ghost" color={o.status === 'cancelled' ? C.green : C.red} disabled={busy} onClick={() => cancelOrder(o, o.status !== 'cancelled')}>{o.status === 'cancelled' ? 'REOPEN' : 'CANCEL'}</Btn></span>}
                       </td>
                     </tr>

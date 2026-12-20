@@ -164,19 +164,19 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           walk(document.body)
         }
       }
-      let __nv: number | null = null
-      try { const c = JSON.parse(localStorage.getItem('byk_names4') || 'null'); if (c && c.col === col && Array.isArray(c.rows)) { __nv = typeof c.v === 'number' ? c.v : null; addNames(c.rows) } } catch {}
+      let cachedVersion: number | null = null
+      try { const c = JSON.parse(localStorage.getItem('byk_names4') || 'null'); if (c && c.col === col && Array.isArray(c.rows)) { cachedVersion = typeof c.v === 'number' ? c.v : null; addNames(c.rows) } } catch {}
       if (SB_URL && SB_KEY) {
-        const __h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+        const rpcHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
         ;(async () => {
           // the database says which version of the translations it holds: fetch them again only when that changed
           let v: number | null = null
-          try { const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', { method: 'POST', body: '{}', headers: __h }); if (r.ok) { const n = Number(await r.json()); if (Number.isFinite(n)) v = n } } catch {}
-          if (v !== null && v === __nv) return
+          try { const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', { method: 'POST', body: '{}', headers: rpcHeaders }); if (r.ok) { const n = Number(await r.json()); if (Number.isFinite(n)) v = n } } catch {}
+          if (v !== null && v === cachedVersion) return
           const page = async (sel: string) => {
             let all: any[] = []
             for (let off = 0; off < 50000; off += 1000) {
-              const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_x?' + sel + 'order=en&limit=1000&offset=' + off, { method: 'POST', body: '{}', headers: __h })
+              const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_x?' + sel + 'order=en&limit=1000&offset=' + off, { method: 'POST', body: '{}', headers: rpcHeaders })
               if (!r.ok) return null
               const rows = await r.json(); if (!Array.isArray(rows)) return null
               all = all.concat(rows); if (rows.length < 1000) break

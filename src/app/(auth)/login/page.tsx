@@ -94,7 +94,7 @@ export default function LoginPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email: loginToEmail(email), password })
     if (error) { setError(error.message); setLoading(false); return }
-    router.push(await (async () => { try { const { data: __sp } = await createClient().rpc('fn_nav_start_page'); if (typeof __sp === 'string' && /^\/[A-Za-z0-9]/.test(__sp)) return __sp } catch {} return '/home' })()); router.refresh()
+    router.push(await (async () => { try { const { data: startPage } = await createClient().rpc('fn_nav_start_page'); if (typeof startPage === 'string' && /^\/[A-Za-z0-9]/.test(startPage)) return startPage } catch {} return '/home' })()); router.refresh()
   }
 
   const inp: React.CSSProperties = {
