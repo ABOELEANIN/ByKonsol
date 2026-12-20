@@ -18,7 +18,11 @@ export async function GET(req: NextRequest) {
   if (p.get('error')) {
     const d = (p.get('error_description') || p.get('error') || '').replace(/\+/g, ' ')
     if (linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
-    return toLogin(/provider is not enabled/i.test(d) ? 'That sign-in option is not switched on yet.' : `Sign-in did not complete: ${d}`)
+    return toLogin(
+      /provider is not enabled/i.test(d)
+        ? 'That sign-in option is not switched on yet.'
+        : `Sign-in did not complete: ${d}`,
+    )
   }
   const code = p.get('code')
   if (!code) return toLogin('Sign-in did not complete. Please try again.')
@@ -38,12 +42,21 @@ export async function GET(req: NextRequest) {
     const { data: target } = email ? await admin.rpc('fn_auth_login_for_email', { p_email: email }) : { data: null }
     await supabase.auth.signOut()
     await admin.auth.admin.deleteUser(u.id).catch(() => {})
-    if (!target) return toLogin(`Your company sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your company admin to create your login with this email.`)
-    const { data: prof } = await admin.from('users').select('*').eq('id', target as string).maybeSingle()
-    if ((prof as any)?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your company admin.')
+    if (!target)
+      return toLogin(
+        `Your company sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your company admin to create your login with this email.`,
+      )
+    const { data: prof } = await admin
+      .from('users')
+      .select('*')
+      .eq('id', target as string)
+      .maybeSingle()
+    if ((prof as any)?.is_active === false)
+      return toLogin('This ByKonsol account is switched off. Ask your company admin.')
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
     const token_hash = link?.properties?.hashed_token
-    if (linkErr || !token_hash) return toLogin(`Company sign-in could not be completed: ${linkErr?.message || 'no session'}`)
+    if (linkErr || !token_hash)
+      return toLogin(`Company sign-in could not be completed: ${linkErr?.message || 'no session'}`)
     const { error: otpErr } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash })
     if (otpErr) return toLogin(`Company sign-in could not be completed: ${otpErr.message}`)
     return NextResponse.redirect(`${origin}/home`)
@@ -53,12 +66,18 @@ export async function GET(req: NextRequest) {
   if (!profile || (profile as any).is_active === false) {
     await supabase.auth.signOut()
     // Remove the empty sign-in record Supabase just created for an unknown LinkedIn account.
-    const onlySocial = (u.identities || []).length > 0 && (u.identities || []).every(i => i.provider === 'linkedin_oidc' || i.provider === 'google')
+    const onlySocial =
+      (u.identities || []).length > 0 &&
+      (u.identities || []).every(i => i.provider === 'linkedin_oidc' || i.provider === 'google')
     const fresh = Date.now() - new Date(u.created_at).getTime() < 10 * 60_000
     if (!profile && onlySocial && fresh) await admin.auth.admin.deleteUser(u.id).catch(() => {})
-    return toLogin(profile
-      ? 'This ByKonsol account is switched off. Ask your company admin.'
-      : `No ByKonsol account uses ${u.email || 'that email'}. Sign in with your username and password, then use “Link Google” or “Link LinkedIn” at the bottom of the menu, or ask your admin to set your login email to that address.`)
+    return toLogin(
+      profile
+        ? 'This ByKonsol account is switched off. Ask your company admin.'
+        : `No ByKonsol account uses ${u.email || 'that email'}. Sign in with your username and password, then use “Link Google” or “Link LinkedIn” at the bottom of the menu, or ask your admin to set your login email to that address.`,
+    )
   }
-  return NextResponse.redirect(`${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/home'}`)
+  return NextResponse.redirect(
+    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/home'}`,
+  )
 }

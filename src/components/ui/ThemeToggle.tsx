@@ -15,7 +15,9 @@ export default function ThemeToggle({ floating = false }: { floating?: boolean }
   function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
-    try { localStorage.setItem('byk-theme', next) } catch {}
+    try {
+      localStorage.setItem('byk-theme', next)
+    } catch {}
     setTheme(next)
   }
 
@@ -27,10 +29,18 @@ export default function ThemeToggle({ floating = false }: { floating?: boolean }
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6,
-        background: 'var(--byk-surface)', border: '1px solid var(--byk-muted)', borderRadius: 999,
-        padding: '3px 9px', cursor: 'pointer', color: 'var(--byk-sub)',
-        fontFamily: "'Poppins',sans-serif", fontSize: 12, letterSpacing: '0.03em',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        background: 'var(--byk-surface)',
+        border: '1px solid var(--byk-muted)',
+        borderRadius: 999,
+        padding: '3px 9px',
+        cursor: 'pointer',
+        color: 'var(--byk-sub)',
+        fontFamily: "'Poppins',sans-serif",
+        fontSize: 12,
+        letterSpacing: '0.03em',
         ...(floating ? { position: 'fixed', top: 14, right: 14, zIndex: 50 } : {}),
       }}
     >

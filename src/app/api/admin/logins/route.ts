@@ -16,14 +16,20 @@ function personId(body: any) {
   return {
     national_id: passport ? null : num,
     passport_number: passport ? num : null,
-    nationality: String(body.id_country || 'EG').trim().toUpperCase().slice(0, 2),
+    nationality: String(body.id_country || 'EG')
+      .trim()
+      .toUpperCase()
+      .slice(0, 2),
   }
 }
 
 /** One or more departments of the person's company. */
 function deptFields(body: any) {
-  const ids: string[] = Array.isArray(body.department_ids) ? body.department_ids.filter((x: any) => typeof x === 'string' && x)
-    : body.department_id ? [String(body.department_id)] : []
+  const ids: string[] = Array.isArray(body.department_ids)
+    ? body.department_ids.filter((x: any) => typeof x === 'string' && x)
+    : body.department_id
+      ? [String(body.department_id)]
+      : []
   const uniq = Array.from(new Set(ids))
   return { department_ids: uniq.length ? uniq : null, department_id: uniq[0] || null }
 }
@@ -66,7 +72,11 @@ export async function POST(req: Request) {
 
   // Permission check
   const role = invite.portal_role as PortalRole
-  const { data: company } = await admin.from('companies').select('id, company_type').eq('id', invite.company_id).maybeSingle()
+  const { data: company } = await admin
+    .from('companies')
+    .select('id, company_type')
+    .eq('id', invite.company_id)
+    .maybeSingle()
   if (!company) return NextResponse.json({ error: 'Company not found' }, { status: 404 })
 
   let allowed = false
@@ -75,7 +85,8 @@ export async function POST(req: Request) {
   else if ((role as string) === 'logistics_director') allowed = me.isSuperAdmin && company.company_type === 'client'
   else if (role === 'logistics_manager') allowed = me.isPlatformAdmin && company.company_type === 'client'
   else if (me.isPlatformAdmin) allowed = true
-  else if (me.portal_role === 'stakeholder_admin') allowed = role === 'stakeholder_user' && invite.company_id === me.tenant_id
+  else if (me.portal_role === 'stakeholder_admin')
+    allowed = role === 'stakeholder_user' && invite.company_id === me.tenant_id
   else if (me.portal_role === 'logistics_manager') {
     if (invite.company_id === me.tenant_id) allowed = role === 'stakeholder_user'
     else {
@@ -89,30 +100,48 @@ export async function POST(req: Request) {
 
   // The person's ID (country + number) must not belong to someone else
   if (!body.invite_id && (invite.national_id || invite.passport_number)) {
-    if (!/^[A-Z]{2}$/.test(invite.nationality || '')) return NextResponse.json({ error: 'Choose the country that issued the ID (2 letters, e.g. EG)' }, { status: 400 })
-    const { data: owner } = await supabase.rpc('fn_person_id_owner', { p_country: invite.nationality, p_national_id: invite.national_id, p_passport: invite.passport_number })
+    if (!/^[A-Z]{2}$/.test(invite.nationality || ''))
+      return NextResponse.json({ error: 'Choose the country that issued the ID (2 letters, e.g. EG)' }, { status: 400 })
+    const { data: owner } = await supabase.rpc('fn_person_id_owner', {
+      p_country: invite.nationality,
+      p_national_id: invite.national_id,
+      p_passport: invite.passport_number,
+    })
     if (owner) return NextResponse.json({ error: `This ID already belongs to ${owner}` }, { status: 409 })
   }
 
   // Departments must belong to the person's company
   if (invite.department_ids?.length) {
-    const { data: ok } = await admin.from('departments').select('id').eq('company_id', invite.company_id).in('id', invite.department_ids)
-    if ((ok || []).length !== invite.department_ids.length) return NextResponse.json({ error: 'A chosen department belongs to another company' }, { status: 400 })
+    const { data: ok } = await admin
+      .from('departments')
+      .select('id')
+      .eq('company_id', invite.company_id)
+      .in('id', invite.department_ids)
+    if ((ok || []).length !== invite.department_ids.length)
+      return NextResponse.json({ error: 'A chosen department belongs to another company' }, { status: 400 })
   }
 
   // The person's function(s), from the company's Functions list
   if (!body.invite_id) {
-    const want: string[] = Array.isArray(body.function_ids) ? Array.from(new Set(body.function_ids.filter((x: any) => typeof x === 'string' && x))) as string[] : []
+    const want: string[] = Array.isArray(body.function_ids)
+      ? (Array.from(new Set(body.function_ids.filter((x: any) => typeof x === 'string' && x))) as string[])
+      : []
     if (want.length) {
       const { data: ok } = await admin.from('functions').select('id').eq('company_id', invite.company_id).in('id', want)
-      if ((ok || []).length !== want.length) return NextResponse.json({ error: 'A chosen function belongs to another company' }, { status: 400 })
+      if ((ok || []).length !== want.length)
+        return NextResponse.json({ error: 'A chosen function belongs to another company' }, { status: 400 })
     }
     invite.function_ids = want.length ? want : null
   }
 
   // The manager must work in the same company
   if (invite.manager_id) {
-    const { data: m } = await admin.from('users').select('id').eq('id', invite.manager_id).eq('tenant_id', invite.company_id).maybeSingle()
+    const { data: m } = await admin
+      .from('users')
+      .select('id')
+      .eq('id', invite.manager_id)
+      .eq('tenant_id', invite.company_id)
+      .maybeSingle()
     if (!m) return NextResponse.json({ error: 'The manager must work in the same company' }, { status: 400 })
   }
 
@@ -122,8 +151,11 @@ export async function POST(req: Request) {
 
   const email = usernameToEmail(username)
   if (createdInvite === false && !body.invite_id) {
-    const { data, error } = await admin.from('portal_invites')
-      .insert({ ...invite, email, username, invited_by: me.id }).select('*').single()
+    const { data, error } = await admin
+      .from('portal_invites')
+      .insert({ ...invite, email, username, invited_by: me.id })
+      .select('*')
+      .single()
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
     invite = data
     createdInvite = true
@@ -133,7 +165,9 @@ export async function POST(req: Request) {
   }
 
   const { data: created, error: authErr } = await admin.auth.admin.createUser({
-    email, password, email_confirm: true,
+    email,
+    password,
+    email_confirm: true,
     user_metadata: { full_name: invite.full_name, username },
   })
   if (authErr || !created?.user) {
@@ -152,13 +186,19 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isPlatformAdmin) return NextResponse.json({ error: 'Only a Portal Admin can change usernames and roles' }, { status: 403 })
+  if (!me.isPlatformAdmin)
+    return NextResponse.json({ error: 'Only a Portal Admin can change usernames and roles' }, { status: 403 })
 
   const body = await req.json().catch(() => ({}))
   const admin = createAdminClient()
-  const { data: u } = await admin.from('users').select('id, tenant_id, username, portal_role, is_protected').eq('id', body.user_id).maybeSingle()
+  const { data: u } = await admin
+    .from('users')
+    .select('id, tenant_id, username, portal_role, is_protected')
+    .eq('id', body.user_id)
+    .maybeSingle()
   if (!u) return NextResponse.json({ error: 'User not found' }, { status: 404 })
-  if (u.is_protected && u.id !== me.id) return NextResponse.json({ error: 'The Super Admin account cannot be changed by other users' }, { status: 403 })
+  if (u.is_protected && u.id !== me.id)
+    return NextResponse.json({ error: 'The Super Admin account cannot be changed by other users' }, { status: 403 })
 
   const patch: Record<string, any> = {}
 
@@ -166,7 +206,12 @@ export async function PATCH(req: Request) {
     const username = String(body.username).trim()
     if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
       return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
-    const { data: taken } = await admin.from('users').select('id').ilike('username', username).neq('id', u.id).maybeSingle()
+    const { data: taken } = await admin
+      .from('users')
+      .select('id')
+      .ilike('username', username)
+      .neq('id', u.id)
+      .maybeSingle()
     if (taken) return NextResponse.json({ error: 'That username is already in use' }, { status: 409 })
     patch.username = username
     patch.email = usernameToEmail(username)
@@ -181,7 +226,10 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Use MAKE LM to appoint or replace a Logistics Manager' }, { status: 400 })
     if ((to === 'portal_admin' || u.portal_role === 'portal_admin') && !me.isSuperAdmin)
       return NextResponse.json({ error: 'Only the Super Admin can add or remove Portal Admins' }, { status: 403 })
-    const okFor = company?.company_type === 'client' ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])] : ['stakeholder_admin', 'stakeholder_user']
+    const okFor =
+      company?.company_type === 'client'
+        ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
+        : ['stakeholder_admin', 'stakeholder_user']
     if (!okFor.includes(to)) return NextResponse.json({ error: 'That role does not fit this company' }, { status: 400 })
     patch.portal_role = to
     patch.role = to === 'stakeholder_user' ? 'OPERATOR' : 'ADMIN'
@@ -190,12 +238,17 @@ export async function PATCH(req: Request) {
   if (Object.keys(patch).length === 0) return NextResponse.json({ ok: true })
 
   if (patch.email) {
-    const { error } = await admin.auth.admin.updateUserById(u.id, { email: patch.email, email_confirm: true, user_metadata: { username: patch.username } })
+    const { error } = await admin.auth.admin.updateUserById(u.id, {
+      email: patch.email,
+      email_confirm: true,
+      user_metadata: { username: patch.username },
+    })
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   }
   const { error } = await admin.from('users').update(patch).eq('id', u.id)
   if (error) {
-    if (patch.email && u.username) await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })
+    if (patch.email && u.username)
+      await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
   return NextResponse.json({ ok: true })

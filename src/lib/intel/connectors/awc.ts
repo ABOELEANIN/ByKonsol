@@ -11,7 +11,9 @@ const BASE = 'https://aviationweather.gov/api/data'
 const ICAO = /^[A-Z0-9]{4}$/
 
 function cleanIds(ids: string | string[] | undefined, max = 40): string[] {
-  const list = (Array.isArray(ids) ? ids : String(ids || '').split(/[\s,]+/)).map(s => s.trim().toUpperCase()).filter(s => ICAO.test(s))
+  const list = (Array.isArray(ids) ? ids : String(ids || '').split(/[\s,]+/))
+    .map(s => s.trim().toUpperCase())
+    .filter(s => ICAO.test(s))
   return Array.from(new Set(list)).slice(0, max)
 }
 
@@ -40,7 +42,13 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const station = tok[i++]
   if (!station || !ICAO.test(station)) return null
   const observed = dayTimeToIso(tok[i] || '', now)
-  const row: WeatherRow = { station_icao: station, report_type: 'METAR', observed_at: observed, raw_text: raw, raw_payload: raw }
+  const row: WeatherRow = {
+    station_icao: station,
+    report_type: 'METAR',
+    observed_at: observed,
+    raw_text: raw,
+    raw_payload: raw,
+  }
 
   const wind = raw.match(/\s(VRB|\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/)
   if (wind) {
@@ -50,7 +58,7 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   }
   const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
   if (temp) row.temp_c = Number(temp[1].replace('M', '-'))
-  const visM = raw.match(/\s(\d{4})(?:NDV)?\s/)               // metres, e.g. 9999
+  const visM = raw.match(/\s(\d{4})(?:NDV)?\s/) // metres, e.g. 9999
   const visSm = raw.match(/\s(P?\d+(?:\/\d+)?|\d+\s\d\/\d)SM\s/) // statute miles
   if (/\sCAVOK(\s|$)/.test(raw)) row.visibility = 'CAVOK'
   else if (visSm) row.visibility = visSm[1] + 'SM'
@@ -68,10 +76,15 @@ function flightCategory(raw: string): string | null {
   const sm = raw.match(/\s(P)?(\d+)(?:\/(\d+))?SM\s/)
   if (visSm == null && sm) visSm = sm[3] ? Number(sm[2]) / Number(sm[3]) : Number(sm[2])
   let ceil: number | null = null
-  const cre = /\s(BKN|OVC|VV)(\d{3})/g; let c: RegExpExecArray | null
-  while ((c = cre.exec(raw)) !== null) { const ft = Number(c[2]) * 100; if (ceil == null || ft < ceil) ceil = ft }
+  const cre = /\s(BKN|OVC|VV)(\d{3})/g
+  let c: RegExpExecArray | null
+  while ((c = cre.exec(raw)) !== null) {
+    const ft = Number(c[2]) * 100
+    if (ceil == null || ft < ceil) ceil = ft
+  }
   if (visSm == null && ceil == null) return null
-  const v = visSm ?? 99, cl = ceil ?? 99999
+  const v = visSm ?? 99,
+    cl = ceil ?? 99999
   if (cl < 500 || v < 1) return 'LIFR'
   if (cl < 1000 || v < 3) return 'IFR'
   if (cl <= 3000 || v <= 5) return 'MVFR'
@@ -83,7 +96,13 @@ function parseTaf(text: string, station: string, now = new Date()): WeatherRow |
   const raw = text.trim().replace(/\s+/g, ' ')
   if (!raw) return null
   const issued = raw.match(/\b(\d{6}Z)\b/)
-  return { station_icao: station, report_type: 'TAF', observed_at: issued ? dayTimeToIso(issued[1], now) : null, raw_text: raw, raw_payload: raw }
+  return {
+    station_icao: station,
+    report_type: 'TAF',
+    observed_at: issued ? dayTimeToIso(issued[1], now) : null,
+    raw_text: raw,
+    raw_payload: raw,
+  }
 }
 
 export const awc: Connector = {
@@ -93,16 +112,30 @@ export const awc: Connector = {
   async run(endpoint, params, ctx: ConnectorCtx) {
     const ids = cleanIds(params.ids)
     if (!ids.length) throw new Error('No valid ICAO station ids in job params')
-    const common = { provider: 'NOAA_AWC', log: ctx.log, fetchImpl: ctx.fetchImpl, sleep: ctx.sleep, expect: 'text' as const }
+    const common = {
+      provider: 'NOAA_AWC',
+      log: ctx.log,
+      fetchImpl: ctx.fetchImpl,
+      sleep: ctx.sleep,
+      expect: 'text' as const,
+    }
 
     if (endpoint === 'metar') {
-      const { data } = await request<string>({ ...common, endpoint: 'metar', url: `${BASE}/metar?ids=${ids.join(',')}&format=raw` })
-      const rows = String(data).split(/\r?\n/).map(l => parseMetar(l)).filter((r): r is WeatherRow => !!r)
+      const { data } = await request<string>({
+        ...common,
+        endpoint: 'metar',
+        url: `${BASE}/metar?ids=${ids.join(',')}&format=raw`,
+      })
+      const rows = String(data)
+        .split(/\r?\n/)
+        .map(l => parseMetar(l))
+        .filter((r): r is WeatherRow => !!r)
       return { fetched: rows.length, weather: rows }
     }
     if (endpoint === 'taf') {
       const rows: WeatherRow[] = []
-      for (const id of ids) {                    // one station per call keeps each TAF whole; well under 100/min
+      for (const id of ids) {
+        // one station per call keeps each TAF whole; well under 100/min
         const { data } = await request<string>({ ...common, endpoint: 'taf', url: `${BASE}/taf?ids=${id}&format=raw` })
         const r = parseTaf(String(data), id)
         if (r) rows.push(r)
@@ -113,8 +146,18 @@ export const awc: Connector = {
   },
 
   async test(ctx) {
-    const { data } = await request<string>({ provider: 'NOAA_AWC', endpoint: 'metar', url: `${BASE}/metar?ids=HECA&format=raw`, expect: 'text', retries: 0, log: ctx.log, fetchImpl: ctx.fetchImpl })
+    const { data } = await request<string>({
+      provider: 'NOAA_AWC',
+      endpoint: 'metar',
+      url: `${BASE}/metar?ids=HECA&format=raw`,
+      expect: 'text',
+      retries: 0,
+      log: ctx.log,
+      fetchImpl: ctx.fetchImpl,
+    })
     const r = parseMetar(String(data).split(/\r?\n/)[0] || '')
-    return r ? { ok: true, detail: `METAR received for ${r.station_icao} at ${r.observed_at}` } : { ok: false, detail: 'Response had no METAR line' }
+    return r
+      ? { ok: true, detail: `METAR received for ${r.station_icao} at ${r.observed_at}` }
+      : { ok: false, detail: 'Response had no METAR line' }
   },
 }

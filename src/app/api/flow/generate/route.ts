@@ -28,7 +28,8 @@ Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {..
 
 export async function POST(req: NextRequest) {
   const { templateId, prompt } = await req.json().catch(() => ({}))
-  if (!templateId || !prompt || String(prompt).trim().length < 8) return NextResponse.json({ ok: false, error: 'Describe the workflow in a sentence or two' }, { status: 400 })
+  if (!templateId || !prompt || String(prompt).trim().length < 8)
+    return NextResponse.json({ ok: false, error: 'Describe the workflow in a sentence or two' }, { status: 400 })
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
@@ -36,24 +37,79 @@ export async function POST(req: NextRequest) {
   const { error: permErr } = await supabase.rpc('fn_flow_snapshot', { p_template: templateId })
   if (permErr) return NextResponse.json({ ok: false, error: permErr.message }, { status: 403 })
   const admin = createAdminClient()
-  const [{ data: key }, { data: st }] = await Promise.all([admin.rpc('fn_flow_ai_key'), supabase.rpc('fn_flow_ai_status')])
-  if (!key) return NextResponse.json({ ok: false, error: 'No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.' }, { status: 400 })
+  const [{ data: key }, { data: st }] = await Promise.all([
+    admin.rpc('fn_flow_ai_key'),
+    supabase.rpc('fn_flow_ai_status'),
+  ])
+  if (!key)
+    return NextResponse.json(
+      { ok: false, error: 'No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.' },
+      { status: 400 },
+    )
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: (st as any)?.model || 'claude-sonnet-5-5', max_tokens: 4000, system: GUIDE,
+      model: (st as any)?.model || 'claude-sonnet-5-5',
+      max_tokens: 4000,
+      system: GUIDE,
       messages: [{ role: 'user', content: String(prompt).slice(0, 4000) }],
-      tools: [{ name: 'build', description: 'The workflow to draw', input_schema: { type: 'object', properties: {
-        nodes: { type: 'array', items: { type: 'object', properties: { key: { type: 'string' }, kind: { type: 'string' }, label: { type: 'string' }, description: { type: 'string' }, sla_hours: { type: 'number' }, config: { type: 'object' }, fields: { type: 'array', items: { type: 'object' } } }, required: ['key', 'kind'] } },
-        edges: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, branch: { type: 'string' }, config: { type: 'object' } }, required: ['from', 'to'] } },
-        summary: { type: 'string', description: 'One sentence describing what was built' } }, required: ['nodes', 'edges', 'summary'] } }],
+      tools: [
+        {
+          name: 'build',
+          description: 'The workflow to draw',
+          input_schema: {
+            type: 'object',
+            properties: {
+              nodes: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    key: { type: 'string' },
+                    kind: { type: 'string' },
+                    label: { type: 'string' },
+                    description: { type: 'string' },
+                    sla_hours: { type: 'number' },
+                    config: { type: 'object' },
+                    fields: { type: 'array', items: { type: 'object' } },
+                  },
+                  required: ['key', 'kind'],
+                },
+              },
+              edges: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    from: { type: 'string' },
+                    to: { type: 'string' },
+                    branch: { type: 'string' },
+                    config: { type: 'object' },
+                  },
+                  required: ['from', 'to'],
+                },
+              },
+              summary: { type: 'string', description: 'One sentence describing what was built' },
+            },
+            required: ['nodes', 'edges', 'summary'],
+          },
+        },
+      ],
       tool_choice: { type: 'tool', name: 'build' },
     }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) return NextResponse.json({ ok: false, error: j?.error?.message || `The AI service answered ${r.status}` }, { status: 502 })
+  if (!r.ok)
+    return NextResponse.json(
+      { ok: false, error: j?.error?.message || `The AI service answered ${r.status}` },
+      { status: 502 },
+    )
   const spec = j.content?.find((c: any) => c.type === 'tool_use')?.input
-  if (!spec?.nodes?.length) return NextResponse.json({ ok: false, error: 'The AI did not return a workflow. Try describing it differently.' }, { status: 502 })
+  if (!spec?.nodes?.length)
+    return NextResponse.json(
+      { ok: false, error: 'The AI did not return a workflow. Try describing it differently.' },
+      { status: 502 },
+    )
   return NextResponse.json({ ok: true, spec })
 }

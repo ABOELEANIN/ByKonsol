@@ -14,12 +14,17 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isPlatformAdmin) return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
+  if (!me.isPlatformAdmin)
+    return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
   const b = await req.json().catch(() => ({}))
   const supabase = await createClient()
 
   if (b.action === 'enable') {
-    const { error } = await supabase.rpc('fn_intel_set_enabled', { p_code: String(b.code || ''), p_enabled: !!b.enabled, p_override: !!b.override })
+    const { error } = await supabase.rpc('fn_intel_set_enabled', {
+      p_code: String(b.code || ''),
+      p_enabled: !!b.enabled,
+      p_override: !!b.override,
+    })
     return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
   }
 
@@ -30,7 +35,8 @@ export async function POST(req: Request) {
 
   if (b.action === 'job') {
     const { error } = await supabase.rpc('fn_intel_set_job', {
-      p_job_key: String(b.job_key || ''), p_enabled: typeof b.enabled === 'boolean' ? b.enabled : null,
+      p_job_key: String(b.job_key || ''),
+      p_enabled: typeof b.enabled === 'boolean' ? b.enabled : null,
       p_minutes: Number.isFinite(Number(b.minutes)) ? Number(b.minutes) : null,
     })
     return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
@@ -42,7 +48,9 @@ export async function POST(req: Request) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     const present = ((names || []) as string[]).filter(n => !!process.env[n])
     const { error: e2 } = await admin.rpc('fn_intel_mark_credentials', { p_present: present })
-    return e2 ? NextResponse.json({ error: e2.message }, { status: 500 }) : NextResponse.json({ ok: true, configured: present.length, checked: (names || []).length })
+    return e2
+      ? NextResponse.json({ error: e2.message }, { status: 500 })
+      : NextResponse.json({ ok: true, configured: present.length, checked: (names || []).length })
   }
 
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 })

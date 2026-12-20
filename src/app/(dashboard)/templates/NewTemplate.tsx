@@ -5,13 +5,39 @@ import { createClient } from '@/lib/supabase/client'
 import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/components/ui/kit'
 import { RECIPES } from './[id]/FlowAI'
 
-interface Company { id: string; name: string; company_type: string | null; is_platform: boolean }
-interface Module { id: string; code: string; name: string }
-interface Tpl { id: string; name: string; tenant_id: string; is_default: boolean; module_code: string; company: string }
+interface Company {
+  id: string
+  name: string
+  company_type: string | null
+  is_platform: boolean
+}
+interface Module {
+  id: string
+  code: string
+  name: string
+}
+interface Tpl {
+  id: string
+  name: string
+  tenant_id: string
+  is_default: boolean
+  module_code: string
+  company: string
+}
 
 /** "+ NEW TEMPLATE": start a process map from scratch, or as a copy of an existing template. */
-export default function NewTemplate({ companies, modules, templates, myCompany, isPlatformAdmin }: {
-  companies: Company[]; modules: Module[]; templates: Tpl[]; myCompany: string; isPlatformAdmin: boolean
+export default function NewTemplate({
+  companies,
+  modules,
+  templates,
+  myCompany,
+  isPlatformAdmin,
+}: {
+  companies: Company[]
+  modules: Module[]
+  templates: Tpl[]
+  myCompany: string
+  isPlatformAdmin: boolean
 }) {
   const supabase = createClient()
   const router = useRouter()
@@ -27,32 +53,66 @@ export default function NewTemplate({ companies, modules, templates, myCompany, 
   const [desc, setDesc] = useState('')
 
   // You can copy the standard templates, or any template of the company the new one belongs to
-  const copyable = useMemo(() => templates.filter(t => isPlatformAdmin || t.is_default || t.tenant_id === company), [templates, company, isPlatformAdmin])
+  const copyable = useMemo(
+    () => templates.filter(t => isPlatformAdmin || t.is_default || t.tenant_id === company),
+    [templates, company, isPlatformAdmin],
+  )
   const source = templates.find(t => t.id === copyFrom)
 
-  function reset() { setStart('blank'); setCopyFrom(''); setModule(''); setName(''); setDesc(''); setCompany(myCompany) }
+  function reset() {
+    setStart('blank')
+    setCopyFrom('')
+    setModule('')
+    setName('')
+    setDesc('')
+    setCompany(myCompany)
+  }
 
   async function create() {
     setBusy(true)
     const { data, error } = await supabase.rpc('fn_template_create', {
-      p_company: company, p_module: start === 'copy' && !module ? null : module || null, p_name: name.trim(),
-      p_description: desc.trim() || null, p_copy_from: start === 'copy' ? copyFrom || null : null,
+      p_company: company,
+      p_module: start === 'copy' && !module ? null : module || null,
+      p_name: name.trim(),
+      p_description: desc.trim() || null,
+      p_copy_from: start === 'copy' ? copyFrom || null : null,
     })
     if (!error && start === 'recipe') {
       const r = RECIPES.find(x => x.id === recipe)!
-      const b = await supabase.rpc('fn_flow_build', { p_template: data, p_spec: r.spec, p_replace: true, p_summary: `started from the ready-made “${r.name}” workflow` })
+      const b = await supabase.rpc('fn_flow_build', {
+        p_template: data,
+        p_spec: r.spec,
+        p_replace: true,
+        p_summary: `started from the ready-made “${r.name}” workflow`,
+      })
       if (b.error) flash(errMsg(b.error), false)
     }
     setBusy(false)
-    if (error) { flash(errMsg(error), false); return }
-    setOpen(false); reset()
+    if (error) {
+      flash(errMsg(error), false)
+      return
+    }
+    setOpen(false)
+    reset()
     router.push(`/templates/${data}`)
   }
 
   const ready = name.trim() && company && (start === 'copy' ? !!copyFrom : !!module)
   const chip = (on: boolean, label: string, hint: string, click: () => void) => (
-    <button type="button" aria-pressed={on} onClick={click}
-      style={{ flex: 1, textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: 6, border: `1px solid ${on ? C.blue : C.border}`, background: on ? `${C.blue}18` : 'transparent' }}>
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={click}
+      style={{
+        flex: 1,
+        textAlign: 'left',
+        cursor: 'pointer',
+        padding: '10px 12px',
+        borderRadius: 6,
+        border: `1px solid ${on ? C.blue : C.border}`,
+        background: on ? `${C.blue}18` : 'transparent',
+      }}
+    >
       <div style={{ fontSize: 14, color: on ? C.text : C.sec, fontWeight: 600 }}>{label}</div>
       <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>{hint}</div>
     </button>
@@ -61,46 +121,109 @@ export default function NewTemplate({ companies, modules, templates, myCompany, 
   return (
     <>
       {node}
-      <Btn onClick={() => { reset(); setOpen(true) }}>+ NEW TEMPLATE</Btn>
-      <Drawer open={open} onClose={() => setOpen(false)} kicker="PROCESS TEMPLATES" title="NEW TEMPLATE"
-        footer={<><Btn variant="ghost" color={C.muted} onClick={() => setOpen(false)}>CANCEL</Btn><Btn disabled={busy || !ready} onClick={create}>{busy ? 'CREATING…' : 'CREATE AND OPEN'}</Btn></>}>
+      <Btn
+        onClick={() => {
+          reset()
+          setOpen(true)
+        }}
+      >
+        + NEW TEMPLATE
+      </Btn>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        kicker="PROCESS TEMPLATES"
+        title="NEW TEMPLATE"
+        footer={
+          <>
+            <Btn variant="ghost" color={C.muted} onClick={() => setOpen(false)}>
+              CANCEL
+            </Btn>
+            <Btn disabled={busy || !ready} onClick={create}>
+              {busy ? 'CREATING…' : 'CREATE AND OPEN'}
+            </Btn>
+          </>
+        }
+      >
         {isPlatformAdmin && (
           <Field label="COMPANY" required>
-            <Select value={company} onChange={v => { setCompany(v); setCopyFrom('') }}
-              options={companies.map(c => ({ value: c.id, label: c.name, group: c.is_platform ? 'PLATFORM' : c.company_type === 'client' ? 'CLIENTS' : 'PARTNERS' }))} />
+            <Select
+              value={company}
+              onChange={v => {
+                setCompany(v)
+                setCopyFrom('')
+              }}
+              options={companies.map(c => ({
+                value: c.id,
+                label: c.name,
+                group: c.is_platform ? 'PLATFORM' : c.company_type === 'client' ? 'CLIENTS' : 'PARTNERS',
+              }))}
+            />
           </Field>
         )}
         <Field label="START FROM">
           <div style={{ display: 'flex', gap: 8 }}>
             {chip(start === 'blank', 'Blank', 'Empty map; add phases and steps yourself', () => setStart('blank'))}
-            {chip(start === 'copy', 'Copy a template', 'Phases, steps, forms and links are copied', () => setStart('copy'))}
-            {chip(start === 'recipe', 'Ready-made workflow', 'Invoice approval, import clearance, RFQ, triage…', () => setStart('recipe'))}
+            {chip(start === 'copy', 'Copy a template', 'Phases, steps, forms and links are copied', () =>
+              setStart('copy'),
+            )}
+            {chip(start === 'recipe', 'Ready-made workflow', 'Invoice approval, import clearance, RFQ, triage…', () =>
+              setStart('recipe'),
+            )}
           </div>
         </Field>
         {start === 'recipe' && (
           <Field label="READY-MADE WORKFLOW" required>
-            <Select value={recipe} onChange={v => { setRecipe(v); const r = RECIPES.find(x => x.id === v); if (r && !name.trim()) setName(r.name) }}
-              options={RECIPES.map(r => ({ value: r.id, label: `${r.name}${r.ai ? ' (AI)' : ''}` }))} />
+            <Select
+              value={recipe}
+              onChange={v => {
+                setRecipe(v)
+                const r = RECIPES.find(x => x.id === v)
+                if (r && !name.trim()) setName(r.name)
+              }}
+              options={RECIPES.map(r => ({ value: r.id, label: `${r.name}${r.ai ? ' (AI)' : ''}` }))}
+            />
             <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{RECIPES.find(r => r.id === recipe)?.hint}</div>
           </Field>
         )}
         {start === 'copy' && (
           <Field label="TEMPLATE TO COPY" required>
-            <Select value={copyFrom} placeholder="Choose a template…" onChange={v => {
-              setCopyFrom(v); const t = templates.find(x => x.id === v)
-              if (t && !name.trim()) setName(`${t.name} (copy)`)
-              if (t) setModule(modules.find(m => m.code === t.module_code)?.id || '')
-            }}
-              options={copyable.map(t => ({ value: t.id, label: `${t.module_code} · ${t.name}`, group: t.is_default ? 'STANDARD' : t.company.toUpperCase() }))} />
+            <Select
+              value={copyFrom}
+              placeholder="Choose a template…"
+              onChange={v => {
+                setCopyFrom(v)
+                const t = templates.find(x => x.id === v)
+                if (t && !name.trim()) setName(`${t.name} (copy)`)
+                if (t) setModule(modules.find(m => m.code === t.module_code)?.id || '')
+              }}
+              options={copyable.map(t => ({
+                value: t.id,
+                label: `${t.module_code} · ${t.name}`,
+                group: t.is_default ? 'STANDARD' : t.company.toUpperCase(),
+              }))}
+            />
           </Field>
         )}
         <Field label="MODULE" required={start !== 'copy'}>
-          <Select value={module} placeholder={start === 'copy' && source ? `Same as copied template (${source.module_code})` : 'Choose a module…'} onChange={setModule}
-            options={modules.map(m => ({ value: m.id, label: `${m.code} · ${m.name}` }))} />
+          <Select
+            value={module}
+            placeholder={
+              start === 'copy' && source ? `Same as copied template (${source.module_code})` : 'Choose a module…'
+            }
+            onChange={setModule}
+            options={modules.map(m => ({ value: m.id, label: `${m.code} · ${m.name}` }))}
+          />
         </Field>
-        <Field label="NAME" required><Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard Foreign Inbound — Sea" /></Field>
-        <Field label="DESCRIPTION"><Input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Optional" /></Field>
-        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>AFTER CREATING, THE TEMPLATE OPENS SO YOU CAN BUILD ITS PHASES AND STEPS.</div>
+        <Field label="NAME" required>
+          <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard Foreign Inbound — Sea" />
+        </Field>
+        <Field label="DESCRIPTION">
+          <Input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Optional" />
+        </Field>
+        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
+          AFTER CREATING, THE TEMPLATE OPENS SO YOU CAN BUILD ITS PHASES AND STEPS.
+        </div>
       </Drawer>
     </>
   )

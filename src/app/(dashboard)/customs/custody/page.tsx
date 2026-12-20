@@ -9,10 +9,23 @@ export const dynamic = 'force-dynamic'
 export default async function CustodyPage() {
   const me = await getMe()
   if (!me) redirect('/login')
-  const ok = me.isPlatformAdmin || me.portal_role === 'logistics_manager' || me.portal_role === 'portal_admin' || me.portal_role === 'super_admin'
+  const ok =
+    me.isPlatformAdmin ||
+    me.portal_role === 'logistics_manager' ||
+    me.portal_role === 'portal_admin' ||
+    me.portal_role === 'super_admin'
   if (!ok) {
     return (
-      <div style={{ padding: '48px 32px', fontFamily: "'Poppins',sans-serif", color: 'var(--byk-sub)', fontSize: 15, maxWidth: 560, lineHeight: 1.6 }}>
+      <div
+        style={{
+          padding: '48px 32px',
+          fontFamily: "'Poppins',sans-serif",
+          color: 'var(--byk-sub)',
+          fontSize: 15,
+          maxWidth: 560,
+          lineHeight: 1.6,
+        }}
+      >
         This page is for the Logistics Manager and admins.
       </div>
     )

@@ -4,29 +4,84 @@ import { usePathname } from 'next/navigation'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
 export const C = {
-  bg: 'var(--byk-bg)', surface: 'var(--byk-surface)', border: 'var(--byk-border)', line: 'var(--byk-muted)',
-  text: 'var(--byk-text)', sec: 'var(--byk-sub)', muted: 'var(--byk-dim2)', faint: 'var(--byk-dim)',
-  blue: '#38BDF8', indigo: '#6366F1', purple: '#A855F7', green: '#22C55E',
-  amber: '#FBBF24', orange: '#F97316', red: '#EF4444',
+  bg: 'var(--byk-bg)',
+  surface: 'var(--byk-surface)',
+  border: 'var(--byk-border)',
+  line: 'var(--byk-muted)',
+  text: 'var(--byk-text)',
+  sec: 'var(--byk-sub)',
+  muted: 'var(--byk-dim2)',
+  faint: 'var(--byk-dim)',
+  blue: '#38BDF8',
+  indigo: '#6366F1',
+  purple: '#A855F7',
+  green: '#22C55E',
+  amber: '#FBBF24',
+  orange: '#F97316',
+  red: '#EF4444',
 }
 export const mono = "'Poppins',sans-serif"
 export const orb = "'Poppins',sans-serif"
 export const exo = "'Poppins',sans-serif"
 
-export function PageHeader({ kicker, title, sub, right }: { kicker?: string; title: string; sub?: string; right?: ReactNode }) {
+export function PageHeader({
+  kicker,
+  title,
+  sub,
+  right,
+}: {
+  kicker?: string
+  title: string
+  sub?: string
+  right?: ReactNode
+}) {
   return (
-    <div className="byk-pagehead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 22, flexWrap: 'wrap' }}>
+    <div
+      className="byk-pagehead"
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
+        gap: 16,
+        marginBottom: 22,
+        flexWrap: 'wrap',
+      }}
+    >
       <div>
-        {kicker && <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginBottom: 4 }}>{kicker}</div>}
-        <h1 style={{ margin: 0, fontFamily: orb, fontWeight: 700, fontSize: 20, color: C.text, letterSpacing: '0.01em' }}>{title}</h1>
-        {sub && <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 4 }}>{sub}</div>}
+        {kicker && (
+          <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginBottom: 4 }}>
+            {kicker}
+          </div>
+        )}
+        <h1
+          style={{ margin: 0, fontFamily: orb, fontWeight: 700, fontSize: 20, color: C.text, letterSpacing: '0.01em' }}
+        >
+          {title}
+        </h1>
+        {sub && (
+          <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 4 }}>
+            {sub}
+          </div>
+        )}
       </div>
       {right}
     </div>
   )
 }
 
-export function Panel({ children, style, title, right, id }: { children: ReactNode; style?: CSSProperties; title?: string; right?: ReactNode; id?: string }) {
+export function Panel({
+  children,
+  style,
+  title,
+  right,
+  id,
+}: {
+  children: ReactNode
+  style?: CSSProperties
+  title?: string
+  right?: ReactNode
+  id?: string
+}) {
   const path = usePathname() || ''
   const kids = Children.toArray(children)
   // Titled panels collapse to their title bar; untitled ones to their first block (their own header).
@@ -34,112 +89,334 @@ export function Panel({ children, style, title, right, id }: { children: ReactNo
   const key = collapsible ? path + '#' + (id || (title ? title.split(' · ')[0] : 'panel')) : null
   const [collapsed, setCollapsed] = useCollapsed(id || title ? key : null, collapsible)
   return (
-    <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', ...style }}>
+    <div
+      style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', ...style }}
+    >
       {title && (
-        <div onClick={collapsible ? () => setCollapsed(!collapsed) : undefined}
-          style={{ padding: '10px 16px', borderBottom: collapsed ? 'none' : `1px solid ${C.border}`, background: C.bg, display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: collapsible ? 'pointer' : undefined, userSelect: 'none' }}>
+        <div
+          onClick={collapsible ? () => setCollapsed(!collapsed) : undefined}
+          style={{
+            padding: '10px 16px',
+            borderBottom: collapsed ? 'none' : `1px solid ${C.border}`,
+            background: C.bg,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: collapsible ? 'pointer' : undefined,
+            userSelect: 'none',
+          }}
+        >
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {collapsible && <Chevron collapsed={collapsed} onClick={() => setCollapsed(!collapsed)} color={C.faint} size={10} />}
+            {collapsible && (
+              <Chevron collapsed={collapsed} onClick={() => setCollapsed(!collapsed)} color={C.faint} size={10} />
+            )}
             <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{title}</span>
           </span>
           <span onClick={e => e.stopPropagation()}>{right}</span>
         </div>
       )}
-      {title ? (!collapsed && children) : (collapsed ? kids[0] : children)}
+      {title ? !collapsed && children : collapsed ? kids[0] : children}
       {!title && collapsible && (
-        <button type="button" onClick={() => setCollapsed(!collapsed)}
-          style={{ display: 'block', width: '100%', background: C.bg, border: 'none', borderTop: `1px solid ${C.border}`, cursor: 'pointer',
-            color: C.faint, fontFamily: mono, fontSize: 11, letterSpacing: '0.03em', padding: '3px 0' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><PlusBox open={!collapsed} size={12} />{collapsed ? 'EXPAND' : 'COLLAPSE'}</span>
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          style={{
+            display: 'block',
+            width: '100%',
+            background: C.bg,
+            border: 'none',
+            borderTop: `1px solid ${C.border}`,
+            cursor: 'pointer',
+            color: C.faint,
+            fontFamily: mono,
+            fontSize: 11,
+            letterSpacing: '0.03em',
+            padding: '3px 0',
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <PlusBox open={!collapsed} size={12} />
+            {collapsed ? 'EXPAND' : 'COLLAPSE'}
+          </span>
         </button>
       )}
     </div>
   )
 }
 
-export function Btn({ children, onClick, color = C.blue, variant = 'solid', disabled, type = 'button', small, title }: {
-  children: ReactNode; onClick?: () => void; color?: string; variant?: 'solid' | 'ghost'; disabled?: boolean
-  type?: 'button' | 'submit'; small?: boolean; title?: string
+export function Btn({
+  children,
+  onClick,
+  color = C.blue,
+  variant = 'solid',
+  disabled,
+  type = 'button',
+  small,
+  title,
+}: {
+  children: ReactNode
+  onClick?: () => void
+  color?: string
+  variant?: 'solid' | 'ghost'
+  disabled?: boolean
+  type?: 'button' | 'submit'
+  small?: boolean
+  title?: string
 }) {
   const solid = variant === 'solid'
   return (
-    <button type={type} onClick={onClick} disabled={disabled} title={title}
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
       style={{
-        background: solid ? color : 'transparent', color: solid ? 'var(--byk-bg)' : color,
-        border: `1px solid ${solid ? color : color + '66'}`, borderRadius: 6,
-        padding: small ? '4px 10px' : '8px 16px', cursor: disabled ? 'not-allowed' : 'pointer',
-        fontFamily: solid ? orb : mono, fontWeight: solid ? 700 : 400, fontSize: small ? 9 : 10,
-        letterSpacing: '0.03em', opacity: disabled ? 0.45 : 1, whiteSpace: 'nowrap',
-      }}>{children}</button>
+        background: solid ? color : 'transparent',
+        color: solid ? 'var(--byk-bg)' : color,
+        border: `1px solid ${solid ? color : color + '66'}`,
+        borderRadius: 6,
+        padding: small ? '4px 10px' : '8px 16px',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        fontFamily: solid ? orb : mono,
+        fontWeight: solid ? 700 : 400,
+        fontSize: small ? 9 : 10,
+        letterSpacing: '0.03em',
+        opacity: disabled ? 0.45 : 1,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </button>
   )
 }
 
 export function Badge({ children, color = C.sec }: { children: ReactNode; color?: string }) {
   return (
-    <span style={{ fontFamily: mono, fontSize: 11, color, border: `1px solid ${color}44`, background: `${color}10`, borderRadius: 3, padding: '2px 6px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>{children}</span>
+    <span
+      style={{
+        fontFamily: mono,
+        fontSize: 11,
+        color,
+        border: `1px solid ${color}44`,
+        background: `${color}10`,
+        borderRadius: 3,
+        padding: '2px 6px',
+        letterSpacing: '0.03em',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </span>
   )
 }
 
 function Label({ children, required }: { children: ReactNode; required?: boolean }) {
   return (
-    <label style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em', display: 'block', marginBottom: 6 }}>
-      {children}{required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
+    <label
+      style={{
+        fontFamily: mono,
+        fontSize: 12,
+        color: C.muted,
+        letterSpacing: '0.03em',
+        display: 'block',
+        marginBottom: 6,
+      }}
+    >
+      {children}
+      {required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
     </label>
   )
 }
 
 const inputStyle: CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 6,
-  padding: '9px 12px', color: C.text, fontFamily: exo, fontSize: 14, outline: 'none',
+  width: '100%',
+  boxSizing: 'border-box',
+  background: C.bg,
+  border: `1px solid ${C.border}`,
+  borderRadius: 6,
+  padding: '9px 12px',
+  color: C.text,
+  fontFamily: exo,
+  fontSize: 14,
+  outline: 'none',
 }
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} style={{ ...inputStyle, ...(props.style || {}) }} />
 }
 
-export function Select({ value, onChange, options, placeholder, style }: {
-  value: string; onChange: (v: string) => void; options: { value: string; label: string; group?: string }[]; placeholder?: string; style?: CSSProperties
+export function Select({
+  value,
+  onChange,
+  options,
+  placeholder,
+  style,
+}: {
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string; group?: string }[]
+  placeholder?: string
+  style?: CSSProperties
 }) {
   const groups = Array.from(new Set(options.map(o => o.group || '')))
   return (
     <select value={value} onChange={e => onChange(e.target.value)} style={{ ...inputStyle, ...style }}>
       {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {groups.map(g => g
-        ? <optgroup key={g} label={g}>{options.filter(o => o.group === g).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
-        : options.filter(o => !o.group).map(o => <option key={o.value} value={o.value}>{o.label}</option>))}
+      {groups.map(g =>
+        g ? (
+          <optgroup key={g} label={g}>
+            {options
+              .filter(o => o.group === g)
+              .map(o => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+          </optgroup>
+        ) : (
+          options
+            .filter(o => !o.group)
+            .map(o => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))
+        ),
+      )}
     </select>
   )
 }
 
 export function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
-  return <div><Label required={required}>{label}</Label>{children}</div>
+  return (
+    <div>
+      <Label required={required}>{label}</Label>
+      {children}
+    </div>
+  )
 }
 
 export function Th({ children }: { children?: ReactNode }) {
-  return <th style={{ padding: '9px 14px', textAlign: 'left', fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em', fontWeight: 400, borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' }}>{children}</th>
+  return (
+    <th
+      style={{
+        padding: '9px 14px',
+        textAlign: 'left',
+        fontFamily: mono,
+        fontSize: 11,
+        color: C.faint,
+        letterSpacing: '0.03em',
+        fontWeight: 400,
+        borderBottom: `1px solid ${C.border}`,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </th>
+  )
 }
 export function Td({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
-  return <td style={{ padding: '10px 14px', fontFamily: exo, fontSize: 13, color: C.sec, borderBottom: `1px solid ${C.border}`, verticalAlign: 'middle', ...style }}>{children}</td>
+  return (
+    <td
+      style={{
+        padding: '10px 14px',
+        fontFamily: exo,
+        fontSize: 13,
+        color: C.sec,
+        borderBottom: `1px solid ${C.border}`,
+        verticalAlign: 'middle',
+        ...style,
+      }}
+    >
+      {children}
+    </td>
+  )
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div style={{ padding: '36px 20px', textAlign: 'center', fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{children}</div>
+  return (
+    <div
+      style={{
+        padding: '36px 20px',
+        textAlign: 'center',
+        fontFamily: mono,
+        fontSize: 12,
+        color: C.faint,
+        letterSpacing: '0.03em',
+      }}
+    >
+      {children}
+    </div>
+  )
 }
 
-export function Drawer({ open, onClose, title, kicker, children, footer, width = 440 }: {
-  open: boolean; onClose: () => void; title: string; kicker?: string; children: ReactNode; footer?: ReactNode; width?: number
+export function Drawer({
+  open,
+  onClose,
+  title,
+  kicker,
+  children,
+  footer,
+  width = 440,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  kicker?: string
+  children: ReactNode
+  footer?: ReactNode
+  width?: number
 }) {
   if (!open) return null
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', justifyContent: 'flex-end' }}>
       <div onClick={onClose} style={{ flex: 1, background: 'rgba(0,0,0,0.55)' }} />
-      <div className="byk-drawer" role="dialog" aria-modal="true" aria-label={title} style={{ width: '80vw', background: C.surface, borderLeft: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column' }}>
+      <div
+        className="byk-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        style={{
+          width: '80vw',
+          background: C.surface,
+          borderLeft: `1px solid ${C.border}`,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <div style={{ padding: '18px 24px', borderBottom: `1px solid ${C.border}` }}>
-          {kicker && <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em', marginBottom: 4 }}>{kicker}</div>}
+          {kicker && (
+            <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em', marginBottom: 4 }}>
+              {kicker}
+            </div>
+          )}
           <div style={{ fontFamily: orb, fontWeight: 700, fontSize: 14, color: C.text }}>{title}</div>
         </div>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>{children}</div>
-        {footer && <div style={{ padding: '14px 24px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 10, justifyContent: 'flex-end' }}>{footer}</div>}
+        <div
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            padding: '20px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+          }}
+        >
+          {children}
+        </div>
+        {footer && (
+          <div
+            style={{
+              padding: '14px 24px',
+              borderTop: `1px solid ${C.border}`,
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'flex-end',
+            }}
+          >
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -147,11 +424,28 @@ export function Drawer({ open, onClose, title, kicker, children, footer, width =
 
 export function useToast() {
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
-  const flash = (msg: string, ok = true) => { setToast({ msg, ok }); setTimeout(() => setToast(null), 3800) }
+  const flash = (msg: string, ok = true) => {
+    setToast({ msg, ok })
+    setTimeout(() => setToast(null), 3800)
+  }
   const node = toast ? (
-    <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 100, maxWidth: 460,
-      background: toast.ok ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', border: `1px solid ${toast.ok ? C.green : C.red}`,
-      borderRadius: 8, padding: '10px 18px', fontFamily: mono, fontSize: 13, letterSpacing: '0.03em', color: toast.ok ? C.green : C.red }}>
+    <div
+      style={{
+        position: 'fixed',
+        bottom: 24,
+        right: 24,
+        zIndex: 100,
+        maxWidth: 460,
+        background: toast.ok ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+        border: `1px solid ${toast.ok ? C.green : C.red}`,
+        borderRadius: 8,
+        padding: '10px 18px',
+        fontFamily: mono,
+        fontSize: 13,
+        letterSpacing: '0.03em',
+        color: toast.ok ? C.green : C.red,
+      }}
+    >
       {toast.ok ? '✓' : '✗'} {toast.msg}
     </div>
   ) : null
@@ -164,5 +458,10 @@ export function errMsg(e: any): string {
 }
 
 export const STATUS_COLORS: Record<string, string> = {
-  PENDING: C.muted, IN_PROGRESS: C.blue, WAITING_EXTERNAL: C.amber, COMPLETED: C.green, SKIPPED: C.faint, BLOCKED: C.red,
+  PENDING: C.muted,
+  IN_PROGRESS: C.blue,
+  WAITING_EXTERNAL: C.amber,
+  COMPLETED: C.green,
+  SKIPPED: C.faint,
+  BLOCKED: C.red,
 }

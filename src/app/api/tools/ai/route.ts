@@ -23,28 +23,80 @@ A tool is used on a shipment step. Return its definition:
 - icon: one symbol character; color: a hex colour
 Keep it to what was asked. Do not invent legal limits or figures you are not sure of; phrase such rules as "matches the ..." instead.`
 
-const DRAFT_SCHEMA = { type: 'object', properties: {
-  name: { type: 'string' }, code: { type: 'string' }, description: { type: 'string' },
-  kind: { type: 'string', enum: ['FORM', 'CHECKLIST', 'AI', 'LINK'] }, url: { type: 'string' }, instructions: { type: 'string' },
-  icon: { type: 'string' }, color: { type: 'string' }, modules: { type: 'array', items: { type: 'string', enum: ['FOU', 'FIN', 'LOU', 'LIN'] } },
-  fields: { type: 'array', items: { type: 'object', properties: { key: { type: 'string' }, label: { type: 'string' }, type: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, required: { type: 'boolean' } }, required: ['key', 'label', 'type'] } },
-  checks: { type: 'array', items: { type: 'object', properties: { category: { type: 'string' }, rule: { type: 'string' } }, required: ['category', 'rule'] } },
-  summary: { type: 'string', description: 'One sentence on what was drafted' },
-}, required: ['name', 'code', 'description', 'kind', 'fields', 'checks', 'summary'] }
+const DRAFT_SCHEMA = {
+  type: 'object',
+  properties: {
+    name: { type: 'string' },
+    code: { type: 'string' },
+    description: { type: 'string' },
+    kind: { type: 'string', enum: ['FORM', 'CHECKLIST', 'AI', 'LINK'] },
+    url: { type: 'string' },
+    instructions: { type: 'string' },
+    icon: { type: 'string' },
+    color: { type: 'string' },
+    modules: { type: 'array', items: { type: 'string', enum: ['FOU', 'FIN', 'LOU', 'LIN'] } },
+    fields: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          label: { type: 'string' },
+          type: { type: 'string' },
+          options: { type: 'array', items: { type: 'string' } },
+          required: { type: 'boolean' },
+        },
+        required: ['key', 'label', 'type'],
+      },
+    },
+    checks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { category: { type: 'string' }, rule: { type: 'string' } },
+        required: ['category', 'rule'],
+      },
+    },
+    summary: { type: 'string', description: 'One sentence on what was drafted' },
+  },
+  required: ['name', 'code', 'description', 'kind', 'fields', 'checks', 'summary'],
+}
 
-const RUN_SCHEMA = { type: 'object', properties: {
-  checks: { type: 'array', items: { type: 'object', properties: { category: { type: 'string' }, rule: { type: 'string' }, result: { type: 'string', enum: ['PASS', 'FAIL', 'NA'] }, note: { type: 'string' } }, required: ['category', 'rule', 'result'] } },
-  verdict: { type: 'string', enum: ['PASS', 'FAIL', 'REVIEW'] },
-  summary: { type: 'string' },
-  extracted: { type: 'object', description: 'Values picked out of the text, if the instructions ask for them' },
-}, required: ['checks', 'verdict', 'summary'] }
+const RUN_SCHEMA = {
+  type: 'object',
+  properties: {
+    checks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          category: { type: 'string' },
+          rule: { type: 'string' },
+          result: { type: 'string', enum: ['PASS', 'FAIL', 'NA'] },
+          note: { type: 'string' },
+        },
+        required: ['category', 'rule', 'result'],
+      },
+    },
+    verdict: { type: 'string', enum: ['PASS', 'FAIL', 'REVIEW'] },
+    summary: { type: 'string' },
+    extracted: { type: 'object', description: 'Values picked out of the text, if the instructions ask for them' },
+  },
+  required: ['checks', 'verdict', 'summary'],
+}
 
 async function ask(key: string, model: string, system: string, user: string, name: string, schema: any) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 3000, system, messages: [{ role: 'user', content: user }],
-      tools: [{ name, description: 'Your answer', input_schema: schema }], tool_choice: { type: 'tool', name } }),
+    body: JSON.stringify({
+      model,
+      max_tokens: 3000,
+      system,
+      messages: [{ role: 'user', content: user }],
+      tools: [{ name, description: 'Your answer', input_schema: schema }],
+      tool_choice: { type: 'tool', name },
+    }),
   })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j?.error?.message || `The AI service answered ${r.status}`)
@@ -58,19 +110,37 @@ export async function POST(req: NextRequest) {
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
 
   const admin = createAdminClient()
-  const [{ data: key }, { data: st }] = await Promise.all([admin.rpc('fn_flow_ai_key'), supabase.rpc('fn_flow_ai_status')])
-  if (!key) return NextResponse.json({ ok: false, error: 'No AI key is saved yet. The Portal Super Admin can add it in AI Logistics Manager › AI KEY.' }, { status: 400 })
+  const [{ data: key }, { data: st }] = await Promise.all([
+    admin.rpc('fn_flow_ai_key'),
+    supabase.rpc('fn_flow_ai_status'),
+  ])
+  if (!key)
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'No AI key is saved yet. The Portal Super Admin can add it in AI Logistics Manager › AI KEY.',
+      },
+      { status: 400 },
+    )
   const model = (st as any)?.model || 'claude-sonnet-5-5'
 
   try {
     if (body.mode === 'draft') {
       const { data: isSA } = await supabase.rpc('is_super_admin')
-      if (!isSA) return NextResponse.json({ ok: false, error: 'Only the Portal Super Admin can design tools' }, { status: 403 })
+      if (!isSA)
+        return NextResponse.json({ ok: false, error: 'Only the Portal Super Admin can design tools' }, { status: 403 })
       const prompt = String(body.prompt || '').trim()
-      if (prompt.length < 8) return NextResponse.json({ ok: false, error: 'Describe the tool in a sentence or two' }, { status: 400 })
-      const current = body.current ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(body.current).slice(0, 8000)}` : ''
+      if (prompt.length < 8)
+        return NextResponse.json({ ok: false, error: 'Describe the tool in a sentence or two' }, { status: 400 })
+      const current = body.current
+        ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(body.current).slice(0, 8000)}`
+        : ''
       const spec = await ask(key as string, model, DRAFT_GUIDE, prompt.slice(0, 4000) + current, 'tool', DRAFT_SCHEMA)
-      if (!spec?.name) return NextResponse.json({ ok: false, error: 'The AI did not return a tool. Try describing it differently.' }, { status: 502 })
+      if (!spec?.name)
+        return NextResponse.json(
+          { ok: false, error: 'The AI did not return a tool. Try describing it differently.' },
+          { status: 502 },
+        )
       return NextResponse.json({ ok: true, spec })
     }
 

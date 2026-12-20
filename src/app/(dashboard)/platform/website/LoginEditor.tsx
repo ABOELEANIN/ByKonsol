@@ -8,51 +8,142 @@ const DRAFT = 'byk-login-draft'
 const same = (a: any, b: any) => JSON.stringify(a) === JSON.stringify(b)
 
 function readFile(f: File): Promise<string> {
-  return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result || '')); r.onerror = () => bad(r.error); r.readAsDataURL(f) })
+  return new Promise((ok, bad) => {
+    const r = new FileReader()
+    r.onload = () => ok(String(r.result || ''))
+    r.onerror = () => bad(r.error)
+    r.readAsDataURL(f)
+  })
 }
 /** Makes a photo small enough to load fast on the sign-in page: at most 1920 px wide, JPEG */
 async function shrinkPhoto(f: File): Promise<string> {
   const src = await readFile(f)
   const im = new Image()
-  await new Promise<void>((ok, bad) => { im.onload = () => ok(); im.onerror = () => bad(new Error('bad image')); im.src = src })
+  await new Promise<void>((ok, bad) => {
+    im.onload = () => ok()
+    im.onerror = () => bad(new Error('bad image'))
+    im.src = src
+  })
   const k = Math.min(1, 1920 / Math.max(1, im.naturalWidth))
   const cv = document.createElement('canvas')
-  cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k))
+  cv.width = Math.max(1, Math.round(im.naturalWidth * k))
+  cv.height = Math.max(1, Math.round(im.naturalHeight * k))
   cv.getContext('2d')!.drawImage(im, 0, 0, cv.width, cv.height)
   return cv.toDataURL('image/jpeg', 0.8)
 }
 
 const Mark = () => (
   <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs><linearGradient id="leGL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#38BDF8" /><stop offset="50%" stopColor="#6366F1" /><stop offset="100%" stopColor="#A855F7" /></linearGradient></defs>
+    <defs>
+      <linearGradient id="leGL" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#38BDF8" />
+        <stop offset="50%" stopColor="#6366F1" />
+        <stop offset="100%" stopColor="#A855F7" />
+      </linearGradient>
+    </defs>
     <rect width="80" height="80" rx="10" fill="#06080D" stroke="#0E1420" strokeWidth="1" />
-    <text x="20" y="63" fontFamily="'Poppins',sans-serif" fontWeight="900" fontSize="76" fill="url(#leGL)">K</text>
-    <text x="3" y="73" fontFamily="'Poppins',sans-serif" fontWeight="900" fontSize="15" fill="#FFFFFF" letterSpacing="2" className="notranslate">By</text>
+    <text x="20" y="63" fontFamily="'Poppins',sans-serif" fontWeight="900" fontSize="76" fill="url(#leGL)">
+      K
+    </text>
+    <text
+      x="3"
+      y="73"
+      fontFamily="'Poppins',sans-serif"
+      fontWeight="900"
+      fontSize="15"
+      fill="#FFFFFF"
+      letterSpacing="2"
+      className="notranslate"
+    >
+      By
+    </text>
   </svg>
 )
 
 /** What /login looks like with these words and pictures (the sign-in buttons below the form are left out) */
 function Preview({ c }: { c: LoginContent }) {
-  const box: React.CSSProperties = { width: '100%', background: 'var(--byk-bg)', border: '1px solid var(--byk-border)', borderRadius: 6, color: 'var(--byk-dim)', padding: '10px 14px', fontSize: 14 }
-  const lab: React.CSSProperties = { display: 'block', fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em', marginBottom: 6 }
+  const box: React.CSSProperties = {
+    width: '100%',
+    background: 'var(--byk-bg)',
+    border: '1px solid var(--byk-border)',
+    borderRadius: 6,
+    color: 'var(--byk-dim)',
+    padding: '10px 14px',
+    fontSize: 14,
+  }
+  const lab: React.CSSProperties = {
+    display: 'block',
+    fontSize: 12,
+    color: 'var(--byk-sub)',
+    letterSpacing: '0.03em',
+    marginBottom: 6,
+  }
   return (
     <div className="le-prev" style={{ background: loginBackground(c) }}>
       <div className="le-card">
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-            {c.logo ? <img src={c.logo} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} /> : <Mark />}
+            {c.logo ? (
+              <img src={c.logo} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} />
+            ) : (
+              <Mark />
+            )}
           </div>
-          {c.brand && <div style={{ fontWeight: 900, fontSize: 22, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>{c.brand}</div>}
-          {c.tagline && <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginTop: 4 }}>{c.tagline}</div>}
-          {c.note && <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 12, whiteSpace: 'pre-line' }}>{c.note}</div>}
+          {c.brand && (
+            <div style={{ fontWeight: 900, fontSize: 22, color: 'var(--byk-text)', letterSpacing: '0.03em' }}>
+              {c.brand}
+            </div>
+          )}
+          {c.tagline && (
+            <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginTop: 4 }}>
+              {c.tagline}
+            </div>
+          )}
+          {c.note && (
+            <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 12, whiteSpace: 'pre-line' }}>{c.note}</div>
+          )}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div><span style={lab}>{c.userLabel}</span><div style={box}>{c.userPlaceholder || ' '}</div></div>
-          <div><span style={lab}>{c.passLabel}</span><div style={box}>••••••••</div></div>
-          <div style={{ background: '#38BDF8', color: '#06080D', borderRadius: 6, padding: '11px 24px', fontWeight: 700, fontSize: 13, letterSpacing: '0.03em', textAlign: 'center', marginTop: 4 }}>{c.signIn}</div>
+          <div>
+            <span style={lab}>{c.userLabel}</span>
+            <div style={box}>{c.userPlaceholder || ' '}</div>
+          </div>
+          <div>
+            <span style={lab}>{c.passLabel}</span>
+            <div style={box}>••••••••</div>
+          </div>
+          <div
+            style={{
+              background: '#38BDF8',
+              color: '#06080D',
+              borderRadius: 6,
+              padding: '11px 24px',
+              fontWeight: 700,
+              fontSize: 13,
+              letterSpacing: '0.03em',
+              textAlign: 'center',
+              marginTop: 4,
+            }}
+          >
+            {c.signIn}
+          </div>
         </div>
-        <div style={{ margin: '16px 0 0', fontSize: 12, color: 'var(--byk-dim)', textAlign: 'center' }}>Google · LinkedIn · company SSO</div>
-        {c.footer && <div style={{ marginTop: 20, textAlign: 'center', fontSize: 12, color: 'var(--byk-muted)', letterSpacing: '0.03em' }}>{c.footer}</div>}
+        <div style={{ margin: '16px 0 0', fontSize: 12, color: 'var(--byk-dim)', textAlign: 'center' }}>
+          Google · LinkedIn · company SSO
+        </div>
+        {c.footer && (
+          <div
+            style={{
+              marginTop: 20,
+              textAlign: 'center',
+              fontSize: 12,
+              color: 'var(--byk-muted)',
+              letterSpacing: '0.03em',
+            }}
+          >
+            {c.footer}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -68,30 +159,47 @@ export default function LoginEditor() {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null)
 
-  function flash(text: string, ok = true) { setNote({ text, ok }); window.setTimeout(() => setNote(n => (n?.text === text ? null : n)), 6000) }
+  function flash(text: string, ok = true) {
+    setNote({ text, ok })
+    window.setTimeout(() => setNote(n => (n?.text === text ? null : n)), 6000)
+  }
 
   useEffect(() => {
     let off = false
     ;(async () => {
-      const { data, error } = await supabase.from('site_content').select('content, updated_at').eq('key', 'login').maybeSingle()
+      const { data, error } = await supabase
+        .from('site_content')
+        .select('content, updated_at')
+        .eq('key', 'login')
+        .maybeSingle()
       if (off) return
       if (error) flash(`Could not load the sign-in page: ${error.message}`, false)
       const live = normalizeLogin(data?.content ?? null)
-      setPublished(live); setHasRow(!!data); setAt(data?.updated_at ?? null); setC(live)
+      setPublished(live)
+      setHasRow(!!data)
+      setAt(data?.updated_at ?? null)
+      setC(live)
       try {
         const d = JSON.parse(localStorage.getItem(DRAFT) || 'null')
         if (d && d.base === (data?.updated_at ?? null) && d.c) {
           const dc = normalizeLogin(d.c)
-          if (!same(dc, live)) { setC(dc); flash('Your unpublished changes from last time are back. Publish them or discard them.') }
+          if (!same(dc, live)) {
+            setC(dc)
+            flash('Your unpublished changes from last time are back. Publish them or discard them.')
+          }
         } else localStorage.removeItem(DRAFT)
       } catch {}
       setLoaded(true)
     })()
-    return () => { off = true }
+    return () => {
+      off = true
+    }
   }, [supabase])
   useEffect(() => {
     if (!loaded) return
-    try { same(c, published) ? localStorage.removeItem(DRAFT) : localStorage.setItem(DRAFT, JSON.stringify({ base: at, c })) } catch {}
+    try {
+      same(c, published) ? localStorage.removeItem(DRAFT) : localStorage.setItem(DRAFT, JSON.stringify({ base: at, c }))
+    } catch {}
   }, [c, published, at, loaded])
 
   const dirty = !same(c, published)
@@ -101,40 +209,83 @@ export default function LoginEditor() {
     setBusy(true)
     const { data, error } = await supabase.rpc('fn_publish_site', { p_key: 'login', p_content: c })
     setBusy(false)
-    if (error) { flash(`Not published: ${error.message}`, false); return }
-    setPublished(c); setHasRow(true); setAt(String(data))
-    try { localStorage.removeItem(DRAFT); localStorage.removeItem('byk-login-content') } catch {}
-    flash('Published. The sign-in page shows these changes now. New words are translated into every language within a few minutes.')
+    if (error) {
+      flash(`Not published: ${error.message}`, false)
+      return
+    }
+    setPublished(c)
+    setHasRow(true)
+    setAt(String(data))
+    try {
+      localStorage.removeItem(DRAFT)
+      localStorage.removeItem('byk-login-content')
+    } catch {}
+    flash(
+      'Published. The sign-in page shows these changes now. New words are translated into every language within a few minutes.',
+    )
   }
   function discard() {
     if (!window.confirm('Throw away all changes since the last publish?')) return
     setC(published)
   }
   function restore() {
-    if (!window.confirm('Put back the original words and pictures of the sign-in page? Nothing changes on the website until you publish.')) return
+    if (
+      !window.confirm(
+        'Put back the original words and pictures of the sign-in page? Nothing changes on the website until you publish.',
+      )
+    )
+      return
     setC(DEFAULT_LOGIN)
   }
   async function pickLogo(f?: File) {
     if (!f) return
-    if (!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)) { flash('Use a PNG, SVG, JPG or WebP picture for the logo.', false); return }
-    if (f.size > 150 * 1024) { flash('The logo must be 150 KB or smaller.', false); return }
+    if (!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)) {
+      flash('Use a PNG, SVG, JPG or WebP picture for the logo.', false)
+      return
+    }
+    if (f.size > 150 * 1024) {
+      flash('The logo must be 150 KB or smaller.', false)
+      return
+    }
     put('logo', await readFile(f))
   }
   async function pickPhoto(f?: File) {
     if (!f) return
-    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { flash('Use a JPG, PNG or WebP picture for the background.', false); return }
-    if (f.size > 15 * 1024 * 1024) { flash('The background picture must be 15 MB or smaller.', false); return }
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) {
+      flash('Use a JPG, PNG or WebP picture for the background.', false)
+      return
+    }
+    if (f.size > 15 * 1024 * 1024) {
+      flash('The background picture must be 15 MB or smaller.', false)
+      return
+    }
     try {
       const v = await shrinkPhoto(f)
-      if (v.length > 900 * 1024) { flash('This picture is still too large after resizing. Try a simpler or smaller picture.', false); return }
+      if (v.length > 900 * 1024) {
+        flash('This picture is still too large after resizing. Try a simpler or smaller picture.', false)
+        return
+      }
       put('image', v)
-    } catch { flash('Could not read this picture.', false) }
+    } catch {
+      flash('Could not read this picture.', false)
+    }
   }
 
   const when = at ? new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
-  const text = (k: 'brand' | 'tagline' | 'userLabel' | 'userPlaceholder' | 'passLabel' | 'signIn' | 'footer', label: string, max = 80) => (
-    <label className="le-field">{label}
-      <input type="text" maxLength={max} value={c[k]} placeholder={DEFAULT_LOGIN[k]} onChange={e => put(k, e.target.value)} />
+  const text = (
+    k: 'brand' | 'tagline' | 'userLabel' | 'userPlaceholder' | 'passLabel' | 'signIn' | 'footer',
+    label: string,
+    max = 80,
+  ) => (
+    <label className="le-field">
+      {label}
+      <input
+        type="text"
+        maxLength={max}
+        value={c[k]}
+        placeholder={DEFAULT_LOGIN[k]}
+        onChange={e => put(k, e.target.value)}
+      />
     </label>
   )
 
@@ -144,30 +295,69 @@ export default function LoginEditor() {
       <div className="le-bar" role="toolbar" aria-label="Sign-in page editor">
         <div className="le-title">
           <strong>Sign-in page</strong>
-          <span>{!loaded ? 'Loading…' : dirty ? 'Unpublished changes' : hasRow && when ? `Published ${when}` : 'Showing the original design'}</span>
+          <span>
+            {!loaded
+              ? 'Loading…'
+              : dirty
+                ? 'Unpublished changes'
+                : hasRow && when
+                  ? `Published ${when}`
+                  : 'Showing the original design'}
+          </span>
         </div>
         <div className="le-spacer" />
-        <a className="le-btn" href="/login" target="_blank" rel="noopener noreferrer">View sign-in page</a>
-        <button type="button" className="le-btn le-quiet" onClick={discard} disabled={!dirty}>Discard</button>
-        <button type="button" className="le-btn le-primary" onClick={publish} disabled={!dirty || busy || !loaded}>{busy ? 'Publishing…' : 'Publish'}</button>
+        <a className="le-btn" href="/login" target="_blank" rel="noopener noreferrer">
+          View sign-in page
+        </a>
+        <button type="button" className="le-btn le-quiet" onClick={discard} disabled={!dirty}>
+          Discard
+        </button>
+        <button type="button" className="le-btn le-primary" onClick={publish} disabled={!dirty || busy || !loaded}>
+          {busy ? 'Publishing…' : 'Publish'}
+        </button>
       </div>
-      {note && <div className={`le-note ${note.ok ? '' : 'bad'}`} role="status">{note.text}</div>}
-      <p className="le-help">Change the words and pictures of the sign-in page. Empty boxes are left out of the page. Nothing changes on the website until you press Publish.</p>
+      {note && (
+        <div className={`le-note ${note.ok ? '' : 'bad'}`} role="status">
+          {note.text}
+        </div>
+      )}
+      <p className="le-help">
+        Change the words and pictures of the sign-in page. Empty boxes are left out of the page. Nothing changes on the
+        website until you press Publish.
+      </p>
       <div className="le-cols">
         <div className="le-form">
           <h3>Logo</h3>
           <div className="le-row">
             <span className="le-logo">{c.logo ? <img src={c.logo} alt="" /> : <Mark />}</span>
-            <label className="le-btn le-upload">Upload logo
-              <input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; pickLogo(f) }} />
+            <label className="le-btn le-upload">
+              Upload logo
+              <input
+                type="file"
+                accept="image/png,image/svg+xml,image/jpeg,image/webp"
+                onChange={e => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  pickLogo(f)
+                }}
+              />
             </label>
-            <button type="button" className="le-btn le-quiet" disabled={!c.logo} onClick={() => put('logo', '')}>Use the ByK mark</button>
+            <button type="button" className="le-btn le-quiet" disabled={!c.logo} onClick={() => put('logo', '')}>
+              Use the ByK mark
+            </button>
           </div>
           <h3>Words</h3>
           {text('brand', 'Name under the logo', 40)}
           {text('tagline', 'Line under the name')}
-          <label className="le-field">Message under the name (optional)
-            <textarea rows={2} maxLength={300} value={c.note} onChange={e => put('note', e.target.value)} placeholder="For example: The portal will be offline on Friday from 22:00 to 23:00." />
+          <label className="le-field">
+            Message under the name (optional)
+            <textarea
+              rows={2}
+              maxLength={300}
+              value={c.note}
+              onChange={e => put('note', e.target.value)}
+              placeholder="For example: The portal will be offline on Friday from 22:00 to 23:00."
+            />
           </label>
           {text('userLabel', 'Username box title', 40)}
           {text('userPlaceholder', 'Example shown in the username box')}
@@ -176,18 +366,41 @@ export default function LoginEditor() {
           {text('footer', 'Line at the bottom of the box')}
           <h3>Background picture</h3>
           <div className="le-row">
-            <label className="le-btn le-upload">{c.image ? 'Change picture' : 'Upload picture'}
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; pickPhoto(f) }} />
+            <label className="le-btn le-upload">
+              {c.image ? 'Change picture' : 'Upload picture'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={e => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  pickPhoto(f)
+                }}
+              />
             </label>
-            <button type="button" className="le-btn le-quiet" disabled={!c.image} onClick={() => put('image', '')}>Remove picture</button>
+            <button type="button" className="le-btn le-quiet" disabled={!c.image} onClick={() => put('image', '')}>
+              Remove picture
+            </button>
           </div>
           {c.image && (
-            <label className="le-field">Darken the picture: {c.dim}%
-              <input type="range" min={0} max={90} step={5} value={c.dim} onChange={e => put('dim', Number(e.target.value))} />
+            <label className="le-field">
+              Darken the picture: {c.dim}%
+              <input
+                type="range"
+                min={0}
+                max={90}
+                step={5}
+                value={c.dim}
+                onChange={e => put('dim', Number(e.target.value))}
+              />
             </label>
           )}
           <h3>Start over</h3>
-          <div><button type="button" className="le-btn le-quiet" onClick={restore}>Restore the original design</button></div>
+          <div>
+            <button type="button" className="le-btn le-quiet" onClick={restore}>
+              Restore the original design
+            </button>
+          </div>
         </div>
         <div className="le-side">
           <h3>Preview</h3>

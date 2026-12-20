@@ -10,11 +10,19 @@ export type SearchHit = { type: string; id: string; title: string; sub?: string;
 export async function GET(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isPlatformAdmin) return NextResponse.json({ error: 'Portal search is for the Portal Super Admin and Portal Admins' }, { status: 403 })
+  if (!me.isPlatformAdmin)
+    return NextResponse.json(
+      { error: 'Portal search is for the Portal Super Admin and Portal Admins' },
+      { status: 403 },
+    )
 
   // Keep only characters that are safe inside a PostgREST or() filter
   const raw = new URL(req.url).searchParams.get('q') || ''
-  const q = raw.replace(/[,()*%\\"']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
+  const q = raw
+    .replace(/[,()*%\\"']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60)
   if (q.length < 2) return NextResponse.json({ hits: [] })
   const like = `%${q}%`
   const or = (cols: string[]) => cols.map(c => `${c}.ilike.${like}`).join(',')
@@ -23,25 +31,67 @@ export async function GET(req: Request) {
 
   // Items, Locations and Parties live in Master Data
   const { data: mdt } = await db.from('mdx_tables').select('id,code').in('code', ['ITM', 'LOC', 'PRT'])
-  const tid = (c: string) => ((mdt || []) as any[]).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
-  const md = (code: string, cols: string[]) => db.from('mdx_rows').select('row_key,data,tenant_id').eq('table_id', tid(code))
-    .or([`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(',')).limit(N)
+  const tid = (c: string) =>
+    ((mdt || []) as any[]).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
+  const md = (code: string, cols: string[]) =>
+    db
+      .from('mdx_rows')
+      .select('row_key,data,tenant_id')
+      .eq('table_id', tid(code))
+      .or([`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(','))
+      .limit(N)
 
-  const [companies, users, invites, ships, stake, partners, locs, items, tpls, depts, mails, pos, sos] = await Promise.all([
-    db.from('companies').select('id,name,tax_id,company_type,is_platform').neq('account_type', 'none').or(or(['name', 'tax_id'])).limit(N),
-    db.from('users').select('id,full_name,username,email,portal_role,tenant_id,removed_at').or(or(['full_name', 'username', 'email'])).limit(N),
-    db.from('portal_invites').select('id,full_name,company_id,portal_role').is('accepted_at', null).ilike('full_name', like).limit(N),
-    db.from('shipments').select('id,reference,description,status,tenant_id').or(or(['reference', 'description'])).limit(N),
-    Promise.resolve({ data: [] as any[] }),
-    md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
-    md('LOC', ['LOC_NAME', 'CITY']),
-    md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
-    db.from('templates').select('id,name,description').or(or(['name', 'description'])).limit(N),
-    db.from('departments').select('id,name,company_id').ilike('name', like).limit(N),
-    db.from('email_threads').select('id,subject,from_address').or(or(['subject', 'from_address'])).order('last_message_at', { ascending: false }).limit(N),
-    db.from('purchase_orders').select('id,order_no,order_date,tenant_id,stakeholders:companies!purchase_orders_party_company_id_fkey(name)').ilike('order_no', like).limit(N),
-    db.from('sales_orders').select('id,order_no,order_date,tenant_id,stakeholders:companies!sales_orders_party_company_id_fkey(name)').ilike('order_no', like).limit(N),
-  ])
+  const [companies, users, invites, ships, stake, partners, locs, items, tpls, depts, mails, pos, sos] =
+    await Promise.all([
+      db
+        .from('companies')
+        .select('id,name,tax_id,company_type,is_platform')
+        .neq('account_type', 'none')
+        .or(or(['name', 'tax_id']))
+        .limit(N),
+      db
+        .from('users')
+        .select('id,full_name,username,email,portal_role,tenant_id,removed_at')
+        .or(or(['full_name', 'username', 'email']))
+        .limit(N),
+      db
+        .from('portal_invites')
+        .select('id,full_name,company_id,portal_role')
+        .is('accepted_at', null)
+        .ilike('full_name', like)
+        .limit(N),
+      db
+        .from('shipments')
+        .select('id,reference,description,status,tenant_id')
+        .or(or(['reference', 'description']))
+        .limit(N),
+      Promise.resolve({ data: [] as any[] }),
+      md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
+      md('LOC', ['LOC_NAME', 'CITY']),
+      md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
+      db
+        .from('templates')
+        .select('id,name,description')
+        .or(or(['name', 'description']))
+        .limit(N),
+      db.from('departments').select('id,name,company_id').ilike('name', like).limit(N),
+      db
+        .from('email_threads')
+        .select('id,subject,from_address')
+        .or(or(['subject', 'from_address']))
+        .order('last_message_at', { ascending: false })
+        .limit(N),
+      db
+        .from('purchase_orders')
+        .select('id,order_no,order_date,tenant_id,stakeholders:companies!purchase_orders_party_company_id_fkey(name)')
+        .ilike('order_no', like)
+        .limit(N),
+      db
+        .from('sales_orders')
+        .select('id,order_no,order_date,tenant_id,stakeholders:companies!sales_orders_party_company_id_fkey(name)')
+        .ilike('order_no', like)
+        .limit(N),
+    ])
 
   // Company names for people, invites, shipments and departments
   const ids = new Set<string>()
@@ -61,19 +111,105 @@ export async function GET(req: Request) {
   const join = (...p: (string | null | undefined)[]) => p.filter(Boolean).join(' · ')
 
   const hits: SearchHit[] = [
-    ...((companies.data || []) as any[]).map(c => ({ type: 'Company', id: c.id, title: c.name, sub: join(c.is_platform ? 'PLATFORM' : String(c.company_type || '').toUpperCase(), c.tax_id), href: `/platform/companies?company=${c.id}` })),
-    ...((users.data || []) as any[]).map(u => ({ type: 'Person', id: u.id, title: u.full_name, sub: join(role(u.portal_role), co(u.tenant_id), u.username || u.email, u.removed_at ? 'REMOVED' : ''), href: `/admin/access?user=${u.id}` })),
-    ...((invites.data || []) as any[]).map(i => ({ type: 'Person', id: `i-${i.id}`, title: i.full_name, sub: join(role(i.portal_role), co(i.company_id), 'AWAITING LOGIN'), href: `/admin/access?company=${i.company_id}&q=${encodeURIComponent(i.full_name)}` })),
-    ...((ships.data || []) as any[]).map(s => ({ type: 'Shipment', id: s.id, title: s.reference || 'Shipment', sub: join(s.description, co(s.tenant_id), s.status), href: `/shipments/${s.id}` })),
-    ...((pos.data || []) as any[]).map(o => ({ type: 'Purchase order', id: o.id, title: o.order_no, sub: join((Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name, co(o.tenant_id), o.order_date), href: `/orders/purchase?q=${encodeURIComponent(o.order_no)}` })),
-    ...((sos.data || []) as any[]).map(o => ({ type: 'Sales order', id: o.id, title: o.order_no, sub: join((Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name, co(o.tenant_id), o.order_date), href: `/orders/sales?q=${encodeURIComponent(o.order_no)}` })),
-    ...((stake.data || []) as any[]).map(s => ({ type: 'Partner', id: s.id, title: s.name, sub: join(s.category, s.country_code, s.tax_id), href: `/stakeholders/${s.id}` })),
-    ...((partners.data || []) as any[]).map(p => ({ type: 'Partner', id: `prt-${p.tenant_id}-${p.row_key}`, title: p.data?.PRT_NAME || p.row_key, sub: join(p.row_key, co(p.tenant_id), p.data?.PRT_TYPE, p.data?.CNT_CODE, p.data?.TAX_ID), href: `/stakeholders?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key)}` })),
-    ...((locs.data || []) as any[]).map(l => ({ type: 'Location', id: `loc-${l.row_key}`, title: l.data?.LOC_NAME || l.row_key, sub: join(l.row_key, l.data?.CITY, l.data?.CNT_CODE), href: `/admin/locations?t=LOC&q=${encodeURIComponent(l.row_key)}` })),
-    ...((items.data || []) as any[]).map(i => ({ type: 'Item', id: `itm-${i.row_key}`, title: i.data?.ITM_DESC || i.row_key, sub: join(i.row_key, i.data?.HSC_CODE && `HS ${i.data.HSC_CODE}`, i.data?.BASE_UOM), href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key)}` })),
-    ...((tpls.data || []) as any[]).map(t => ({ type: 'Process', id: t.id, title: t.name, sub: t.description || undefined, href: `/templates/${t.id}` })),
-    ...((depts.data || []) as any[]).map(d => ({ type: 'Department', id: d.id, title: d.name, sub: co(d.company_id), href: `/organisation#${d.id}` })),
-    ...((mails.data || []) as any[]).map(m => ({ type: 'Email', id: m.id, title: m.subject || '(no subject)', sub: m.from_address || undefined, href: `/inbox?thread=${m.id}` })),
+    ...((companies.data || []) as any[]).map(c => ({
+      type: 'Company',
+      id: c.id,
+      title: c.name,
+      sub: join(c.is_platform ? 'PLATFORM' : String(c.company_type || '').toUpperCase(), c.tax_id),
+      href: `/platform/companies?company=${c.id}`,
+    })),
+    ...((users.data || []) as any[]).map(u => ({
+      type: 'Person',
+      id: u.id,
+      title: u.full_name,
+      sub: join(role(u.portal_role), co(u.tenant_id), u.username || u.email, u.removed_at ? 'REMOVED' : ''),
+      href: `/admin/access?user=${u.id}`,
+    })),
+    ...((invites.data || []) as any[]).map(i => ({
+      type: 'Person',
+      id: `i-${i.id}`,
+      title: i.full_name,
+      sub: join(role(i.portal_role), co(i.company_id), 'AWAITING LOGIN'),
+      href: `/admin/access?company=${i.company_id}&q=${encodeURIComponent(i.full_name)}`,
+    })),
+    ...((ships.data || []) as any[]).map(s => ({
+      type: 'Shipment',
+      id: s.id,
+      title: s.reference || 'Shipment',
+      sub: join(s.description, co(s.tenant_id), s.status),
+      href: `/shipments/${s.id}`,
+    })),
+    ...((pos.data || []) as any[]).map(o => ({
+      type: 'Purchase order',
+      id: o.id,
+      title: o.order_no,
+      sub: join(
+        (Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name,
+        co(o.tenant_id),
+        o.order_date,
+      ),
+      href: `/orders/purchase?q=${encodeURIComponent(o.order_no)}`,
+    })),
+    ...((sos.data || []) as any[]).map(o => ({
+      type: 'Sales order',
+      id: o.id,
+      title: o.order_no,
+      sub: join(
+        (Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name,
+        co(o.tenant_id),
+        o.order_date,
+      ),
+      href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
+    })),
+    ...((stake.data || []) as any[]).map(s => ({
+      type: 'Partner',
+      id: s.id,
+      title: s.name,
+      sub: join(s.category, s.country_code, s.tax_id),
+      href: `/stakeholders/${s.id}`,
+    })),
+    ...((partners.data || []) as any[]).map(p => ({
+      type: 'Partner',
+      id: `prt-${p.tenant_id}-${p.row_key}`,
+      title: p.data?.PRT_NAME || p.row_key,
+      sub: join(p.row_key, co(p.tenant_id), p.data?.PRT_TYPE, p.data?.CNT_CODE, p.data?.TAX_ID),
+      href: `/stakeholders?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key)}`,
+    })),
+    ...((locs.data || []) as any[]).map(l => ({
+      type: 'Location',
+      id: `loc-${l.row_key}`,
+      title: l.data?.LOC_NAME || l.row_key,
+      sub: join(l.row_key, l.data?.CITY, l.data?.CNT_CODE),
+      href: `/admin/locations?t=LOC&q=${encodeURIComponent(l.row_key)}`,
+    })),
+    ...((items.data || []) as any[]).map(i => ({
+      type: 'Item',
+      id: `itm-${i.row_key}`,
+      title: i.data?.ITM_DESC || i.row_key,
+      sub: join(i.row_key, i.data?.HSC_CODE && `HS ${i.data.HSC_CODE}`, i.data?.BASE_UOM),
+      href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key)}`,
+    })),
+    ...((tpls.data || []) as any[]).map(t => ({
+      type: 'Process',
+      id: t.id,
+      title: t.name,
+      sub: t.description || undefined,
+      href: `/templates/${t.id}`,
+    })),
+    ...((depts.data || []) as any[]).map(d => ({
+      type: 'Department',
+      id: d.id,
+      title: d.name,
+      sub: co(d.company_id),
+      href: `/organisation#${d.id}`,
+    })),
+    ...((mails.data || []) as any[]).map(m => ({
+      type: 'Email',
+      id: m.id,
+      title: m.subject || '(no subject)',
+      sub: m.from_address || undefined,
+      href: `/inbox?thread=${m.id}`,
+    })),
   ]
   return NextResponse.json({ hits })
 }

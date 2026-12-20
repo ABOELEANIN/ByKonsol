@@ -1,28 +1,100 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
 export type Cx = {
-  steps: string[]; step: number; docs: { code: string; state: 'OK' | 'MISSING' | 'PENDING' }[]; hold: boolean
-  duty_rate: number; duty: number; vat: number; total: number; currency: string; paid: boolean; sample?: boolean
+  steps: string[]
+  step: number
+  docs: { code: string; state: 'OK' | 'MISSING' | 'PENDING' }[]
+  hold: boolean
+  duty_rate: number
+  duty: number
+  vat: number
+  total: number
+  currency: string
+  paid: boolean
+  sample?: boolean
 }
 export type Ship = {
-  id: string; company_id: string; company: string | null; acid: string | null; reference: string; shipment_id?: string | null
-  direction: 'IMPORT' | 'EXPORT' | 'LOCAL'; module: string | null; mode: 'SEA' | 'AIR' | 'LAND'; status: string; status_at: string | null
-  carrier_key: string | null; carrier_kind: 'VESSEL' | 'FLIGHT' | 'TRUCK' | null; carrier_name: string | null; carrier_ident: string | null
-  voyage: string | null; bl_awb: string | null; containers: string[] | null
-  origin_code: string | null; origin: string | null; origin_country: string | null; dest_code: string | null; dest: string | null; dest_country: string | null
-  customs: string | null; customs_code?: string | null; place_code: string | null; place: string | null; place_kind: string | null
-  lat: number | null; lon: number | null; shipper: string | null; consignee: string | null; goods: string | null; hs_code: string | null
-  packages: number | null; gross_kg: number | null; cbm: number | null; incoterm: string | null; value: number | null; currency: string | null
-  etd: string | null; eta: string | null; is_sample: boolean; lsp?: string | null; cx?: Cx | null
+  id: string
+  company_id: string
+  company: string | null
+  acid: string | null
+  reference: string
+  shipment_id?: string | null
+  direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
+  module: string | null
+  mode: 'SEA' | 'AIR' | 'LAND'
+  status: string
+  status_at: string | null
+  carrier_key: string | null
+  carrier_kind: 'VESSEL' | 'FLIGHT' | 'TRUCK' | null
+  carrier_name: string | null
+  carrier_ident: string | null
+  voyage: string | null
+  bl_awb: string | null
+  containers: string[] | null
+  origin_code: string | null
+  origin: string | null
+  origin_country: string | null
+  dest_code: string | null
+  dest: string | null
+  dest_country: string | null
+  customs: string | null
+  customs_code?: string | null
+  place_code: string | null
+  place: string | null
+  place_kind: string | null
+  lat: number | null
+  lon: number | null
+  shipper: string | null
+  consignee: string | null
+  goods: string | null
+  hs_code: string | null
+  packages: number | null
+  gross_kg: number | null
+  cbm: number | null
+  incoterm: string | null
+  value: number | null
+  currency: string | null
+  etd: string | null
+  eta: string | null
+  is_sample: boolean
+  lsp?: string | null
+  cx?: Cx | null
 }
 export type Carrier = {
-  key: string; kind: 'VESSEL' | 'FLIGHT' | 'TRUCK'; name: string; ident: string | null; operator: string | null; vessel_type?: string | null
-  lat: number; lon: number; heading: number | null; speed_kmh: number | null; altitude_m: number | null
-  nav: string | null; state: string | null; leg: string | null; progress: number | null
-  from_code: string | null; from: string | null; to_code: string | null; to: string | null; eta: string | null; position_at: string | null
-  route: [number, number, number][] | null; trail: [number, number][] | null; is_sample: boolean
+  key: string
+  kind: 'VESSEL' | 'FLIGHT' | 'TRUCK'
+  name: string
+  ident: string | null
+  operator: string | null
+  vessel_type?: string | null
+  lat: number
+  lon: number
+  heading: number | null
+  speed_kmh: number | null
+  altitude_m: number | null
+  nav: string | null
+  state: string | null
+  leg: string | null
+  progress: number | null
+  from_code: string | null
+  from: string | null
+  to_code: string | null
+  to: string | null
+  eta: string | null
+  position_at: string | null
+  route: [number, number, number][] | null
+  trail: [number, number][] | null
+  is_sample: boolean
 }
-export type MapData = { is_admin: boolean; is_director?: boolean; now: string; shipments: Ship[]; carriers: Carrier[]; companies: { id: string; name: string }[] | null }
+export type MapData = {
+  is_admin: boolean
+  is_director?: boolean
+  now: string
+  shipments: Ship[]
+  carriers: Carrier[]
+  companies: { id: string; name: string }[] | null
+}
 
 export const STATUS: Record<string, { label: string; color: string }> = {
   BOOKED: { label: 'Booked', color: '#94A3B8' },
@@ -53,7 +125,8 @@ export function catOf(s: Ship, now: number): Cat {
   if (s.status === 'DELIVERED') return 'DELIVERED'
   if (s.cx?.hold) return 'DELAYED'
   const eta = s.eta ? Date.parse(s.eta) : NaN
-  if (!isNaN(eta) && eta < now - H && ['BOOKED', 'LOADING', 'IN_TRANSIT', 'EXPORT_CUSTOMS'].indexOf(s.status) >= 0) return 'DELAYED'
+  if (!isNaN(eta) && eta < now - H && ['BOOKED', 'LOADING', 'IN_TRANSIT', 'EXPORT_CUSTOMS'].indexOf(s.status) >= 0)
+    return 'DELAYED'
   if (s.status === 'AT_CUSTOMS' && s.status_at && now - Date.parse(s.status_at) > 72 * H) return 'DELAYED'
   if (s.status === 'AT_CUSTOMS' || s.status === 'EXPORT_CUSTOMS') return 'CUSTOMS'
   return 'ONTIME'
@@ -61,48 +134,98 @@ export function catOf(s: Ship, now: number): Cat {
 /** The most urgent state among several shipments (delayed beats customs beats on time beats delivered). */
 export function worstCat(list: Ship[], now: number): Cat {
   let best = 3
-  list.forEach(s => { const i = CAT_ORDER.indexOf(catOf(s, now)); if (i < best) best = i })
+  list.forEach(s => {
+    const i = CAT_ORDER.indexOf(catOf(s, now))
+    if (i < best) best = i
+  })
   return list.length ? CAT_ORDER[best] : 'ONTIME'
 }
 
 export const DOC_LABEL: Record<string, string> = {
-  CI: 'Commercial invoice', PL: 'Packing list', BL: 'Bill of lading', AWB: 'Air waybill', CO: 'Certificate of origin',
-  ACID: 'ACID registration', INS: 'Insurance certificate', DEC: 'Customs declaration', REL: 'Release order', EXD: 'Export declaration', DN: 'Delivery note',
+  CI: 'Commercial invoice',
+  PL: 'Packing list',
+  BL: 'Bill of lading',
+  AWB: 'Air waybill',
+  CO: 'Certificate of origin',
+  ACID: 'ACID registration',
+  INS: 'Insurance certificate',
+  DEC: 'Customs declaration',
+  REL: 'Release order',
+  EXD: 'Export declaration',
+  DN: 'Delivery note',
 }
 export const CX_STEP: Record<string, string> = {
-  ACID: 'ACID', MANIFEST: 'Manifest', DECLARATION: 'Declaration', INSPECTION: 'Inspection', DUTIES: 'Duties paid', RELEASE: 'Release',
-  BOOKING: 'Booking', EXPORT_DECLARATION: 'Export declaration', LOADED: 'Loaded', DISPATCH: 'Dispatch', DELIVERY: 'Delivery',
+  ACID: 'ACID',
+  MANIFEST: 'Manifest',
+  DECLARATION: 'Declaration',
+  INSPECTION: 'Inspection',
+  DUTIES: 'Duties paid',
+  RELEASE: 'Release',
+  BOOKING: 'Booking',
+  EXPORT_DECLARATION: 'Export declaration',
+  LOADED: 'Loaded',
+  DISPATCH: 'Dispatch',
+  DELIVERY: 'Delivery',
 }
 /** What has to happen next for a shipment in this state. */
 export function nextStep(s: Ship): string {
   if (s.cx?.hold) return 'Upload the missing documents to release the hold'
   switch (s.status) {
-    case 'BOOKED': return s.direction === 'EXPORT' ? 'Prepare the export documents' : 'Waiting for loading at origin'
-    case 'EXPORT_CUSTOMS': return 'Export declaration and inspection'
-    case 'LOADING': return 'Loading on the carrier'
-    case 'IN_TRANSIT': return s.direction === 'IMPORT' ? 'Prepare the customs declaration before arrival' : 'On the way to the destination'
-    case 'ARRIVED': return s.direction === 'IMPORT' ? 'Submit the customs declaration' : 'Hand over to the consignee'
-    case 'AT_CUSTOMS': return 'Customs inspection and duty payment'
-    case 'CLEARED': return 'Arrange delivery to the site'
-    case 'DELIVERED': return 'Close the shipment'
+    case 'BOOKED':
+      return s.direction === 'EXPORT' ? 'Prepare the export documents' : 'Waiting for loading at origin'
+    case 'EXPORT_CUSTOMS':
+      return 'Export declaration and inspection'
+    case 'LOADING':
+      return 'Loading on the carrier'
+    case 'IN_TRANSIT':
+      return s.direction === 'IMPORT'
+        ? 'Prepare the customs declaration before arrival'
+        : 'On the way to the destination'
+    case 'ARRIVED':
+      return s.direction === 'IMPORT' ? 'Submit the customs declaration' : 'Hand over to the consignee'
+    case 'AT_CUSTOMS':
+      return 'Customs inspection and duty payment'
+    case 'CLEARED':
+      return 'Arrange delivery to the site'
+    case 'DELIVERED':
+      return 'Close the shipment'
   }
   return ''
 }
 export function journeySteps(s: Ship): string[] {
-  return s.direction === 'IMPORT' ? ['LOADING', 'IN_TRANSIT', 'ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
-    : s.direction === 'EXPORT' ? ['BOOKED', 'EXPORT_CUSTOMS', 'LOADING', 'IN_TRANSIT', 'ARRIVED', 'DELIVERED'] : ['BOOKED', 'LOADING', 'IN_TRANSIT', 'DELIVERED']
+  return s.direction === 'IMPORT'
+    ? ['LOADING', 'IN_TRANSIT', 'ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED']
+    : s.direction === 'EXPORT'
+      ? ['BOOKED', 'EXPORT_CUSTOMS', 'LOADING', 'IN_TRANSIT', 'ARRIVED', 'DELIVERED']
+      : ['BOOKED', 'LOADING', 'IN_TRANSIT', 'DELIVERED']
 }
 
 /** Colours that tell one company from another in the director view. */
-export const COMPANY_COLORS = ['#0EA5E9', '#F97316', '#A855F7', '#10B981', '#EC4899', '#EAB308', '#6366F1', '#14B8A6', '#EF4444', '#84CC16']
+export const COMPANY_COLORS = [
+  '#0EA5E9',
+  '#F97316',
+  '#A855F7',
+  '#10B981',
+  '#EC4899',
+  '#EAB308',
+  '#6366F1',
+  '#14B8A6',
+  '#EF4444',
+  '#84CC16',
+]
 
 export const font = "'Poppins',sans-serif"
 export const mono = "'JetBrains Mono','Roboto Mono',ui-monospace,monospace"
 export const lang = () => (typeof document !== 'undefined' && document.documentElement.lang) || 'en'
-export const fmtDate = (t?: string | number | null) => t ? new Date(t).toLocaleString(lang(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
-export const fmtNum = (n?: number | null, d = 0) => n == null ? '—' : Number(n).toLocaleString(lang(), { maximumFractionDigits: d })
+export const fmtDate = (t?: string | number | null) =>
+  t ? new Date(t).toLocaleString(lang(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+export const fmtNum = (n?: number | null, d = 0) =>
+  n == null ? '—' : Number(n).toLocaleString(lang(), { maximumFractionDigits: d })
 /** "2 d 4 h", "5 h 10 min" or "12 min" */
 export function fmtSpan(ms: number) {
-  const m = Math.round(Math.abs(ms) / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60
+  const m = Math.round(Math.abs(ms) / 60000),
+    d = Math.floor(m / 1440),
+    h = Math.floor((m % 1440) / 60),
+    mm = m % 60
   return d ? `${d} d ${h} h` : h ? `${h} h ${mm} min` : `${mm} min`
 }

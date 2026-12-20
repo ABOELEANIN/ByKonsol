@@ -4,7 +4,14 @@ import { BYK_ICON_SVG, DEFAULT_TAB_TITLE } from '@/lib/siteTab'
 import AssistantPanel from './AssistantPanel'
 import { createClient } from '@/lib/supabase/client'
 import LandingView, { EditApi } from '@/components/landing/LandingView'
-import { DEFAULT_CONTENT, LandingContent, Link, SectionType, blankSection, normalize } from '@/components/landing/content'
+import {
+  DEFAULT_CONTENT,
+  LandingContent,
+  Link,
+  SectionType,
+  blankSection,
+  normalize,
+} from '@/components/landing/content'
 
 const DRAFT_KEY = 'byk-landing-draft'
 const same = (a: any, b: any) => JSON.stringify(a) === JSON.stringify(b)
@@ -23,9 +30,22 @@ const SECTION_TYPES: { type: SectionType; name: string; hint: string }[] = [
   { type: 'cta', name: 'Closing call to action', hint: 'Headline and two buttons' },
 ]
 
-interface LinkEdit { get: (c: LandingContent) => Link; put: (c: LandingContent, l: Link) => LandingContent; x: number; y: number }
+interface LinkEdit {
+  get: (c: LandingContent) => Link
+  put: (c: LandingContent, l: Link) => LandingContent
+  x: number
+  y: number
+}
 
-export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { initial: any; publishedAt: string | null; publishedBy: string | null }) {
+export default function WebsiteEditor({
+  initial,
+  publishedAt,
+  publishedBy,
+}: {
+  initial: any
+  publishedAt: string | null
+  publishedBy: string | null
+}) {
   const supabase = createClient()
   const published0 = useMemo(() => normalize(initial), [initial])
   const [published, setPublished] = useState<LandingContent>(published0)
@@ -46,60 +66,110 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { i
   useEffect(() => {
     let off = false
     ;(async () => {
-      let live = published0, at = publishedAt
+      let live = published0,
+        at = publishedAt
       try {
-        const { data } = await supabase.from('site_content').select('content, updated_at').eq('key', 'landing').maybeSingle()
-        if (data) { live = normalize(data.content); at = data.updated_at }
+        const { data } = await supabase
+          .from('site_content')
+          .select('content, updated_at')
+          .eq('key', 'landing')
+          .maybeSingle()
+        if (data) {
+          live = normalize(data.content)
+          at = data.updated_at
+        }
       } catch {}
       if (off) return
-      if (!same(live, published0) || at !== publishedAt) { setPublished(live); setMeta(m => ({ at, by: at === publishedAt ? m.by : null })); setC(live); setPast([]); setFuture([]) }
+      if (!same(live, published0) || at !== publishedAt) {
+        setPublished(live)
+        setMeta(m => ({ at, by: at === publishedAt ? m.by : null }))
+        setC(live)
+        setPast([])
+        setFuture([])
+      }
       try {
         const raw = localStorage.getItem(DRAFT_KEY)
         if (raw) {
           const d = JSON.parse(raw)
           if (d && d.base === (at ?? null) && d.c) {
             const dc = normalize(d.c)
-            if (!same(dc, live)) { setC(dc); restored.current = true; flash('Your unpublished changes from last time are back. Publish them or discard them.', true) }
+            if (!same(dc, live)) {
+              setC(dc)
+              restored.current = true
+              flash('Your unpublished changes from last time are back. Publish them or discard them.', true)
+            }
           } else localStorage.removeItem(DRAFT_KEY)
         }
       } catch {}
       ready.current = true
     })()
-    return () => { off = true }
+    return () => {
+      off = true
+    }
   }, [])
   useEffect(() => {
     if (!ready.current) return
-    try { same(c, published) ? localStorage.removeItem(DRAFT_KEY) : localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: meta.at ?? null, c })) } catch {}
+    try {
+      same(c, published)
+        ? localStorage.removeItem(DRAFT_KEY)
+        : localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: meta.at ?? null, c }))
+    } catch {}
   }, [c, published, meta.at])
 
-  function flash(text: string, ok = true) { setNote({ text, ok }); window.setTimeout(() => setNote(n => (n?.text === text ? null : n)), 5000) }
+  function flash(text: string, ok = true) {
+    setNote({ text, ok })
+    window.setTimeout(() => setNote(n => (n?.text === text ? null : n)), 5000)
+  }
 
   const set = useCallback((fn: (x: LandingContent) => LandingContent) => {
     setC(cur => {
       const next = fn(cur)
       if (same(next, cur)) return cur
-      setPast(p => [...p.slice(-99), cur]); setFuture([])
+      setPast(p => [...p.slice(-99), cur])
+      setFuture([])
       return next
     })
   }, [])
-  const undo = () => { if (!past.length) return; setFuture(f => [c, ...f]); setC(past[past.length - 1]); setPast(p => p.slice(0, -1)) }
-  const redo = () => { if (!future.length) return; setPast(p => [...p, c]); setC(future[0]); setFuture(f => f.slice(1)) }
+  const undo = () => {
+    if (!past.length) return
+    setFuture(f => [c, ...f])
+    setC(past[past.length - 1])
+    setPast(p => p.slice(0, -1))
+  }
+  const redo = () => {
+    if (!future.length) return
+    setPast(p => [...p, c])
+    setC(future[0])
+    setFuture(f => f.slice(1))
+  }
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo() }
-      if (e.key === 'Escape') { setPanel(null); setLink(null) }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        e.shiftKey ? redo() : undo()
+      }
+      if (e.key === 'Escape') {
+        setPanel(null)
+        setLink(null)
+      }
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   })
 
-  const edit: EditApi = useMemo(() => ({
-    set,
-    editLink: (get, put, r) => { setPanel(null); setLink({ get, put, x: Math.min(r.left, window.innerWidth - 360), y: r.bottom + 8 }) },
-  }), [set])
+  const edit: EditApi = useMemo(
+    () => ({
+      set,
+      editLink: (get, put, r) => {
+        setPanel(null)
+        setLink({ get, put, x: Math.min(r.left, window.innerWidth - 360), y: r.bottom + 8 })
+      },
+    }),
+    [set],
+  )
 
   const dirty = !same(c, published)
 
@@ -108,22 +178,45 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { i
     try {
       const { data: cur } = await supabase.from('site_content').select('updated_at').eq('key', 'landing').maybeSingle()
       const liveAt = cur?.updated_at ?? null
-      if (liveAt && liveAt !== meta.at && !window.confirm('The website was published again (from another tab or device) after you opened this editor. Publishing now replaces that version with what you see here. Continue?')) { setBusy(false); return }
+      if (
+        liveAt &&
+        liveAt !== meta.at &&
+        !window.confirm(
+          'The website was published again (from another tab or device) after you opened this editor. Publishing now replaces that version with what you see here. Continue?',
+        )
+      ) {
+        setBusy(false)
+        return
+      }
     } catch {}
     const { data, error } = await supabase.rpc('fn_publish_site', { p_key: 'landing', p_content: c })
     setBusy(false)
-    if (error) { flash(`Not published: ${error.message}`, false); return }
-    setPublished(c); setMeta({ at: String(data), by: 'you' })
-    try { localStorage.removeItem(DRAFT_KEY) } catch {}
+    if (error) {
+      flash(`Not published: ${error.message}`, false)
+      return
+    }
+    setPublished(c)
+    setMeta({ at: String(data), by: 'you' })
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+    } catch {}
     flash('Published. The website shows these changes now.')
   }
   function discard() {
     if (!window.confirm('Throw away all changes since the last publish?')) return
-    setPast(p => [...p, c]); setFuture([]); setC(published)
+    setPast(p => [...p, c])
+    setFuture([])
+    setC(published)
   }
   function resetToOriginal() {
-    if (!window.confirm('Replace the whole page with the original ByKONSOL design? You can still undo, and nothing changes on the website until you publish.')) return
-    set(() => DEFAULT_CONTENT); setPanel(null)
+    if (
+      !window.confirm(
+        'Replace the whole page with the original ByKONSOL design? You can still undo, and nothing changes on the website until you publish.',
+      )
+    )
+      return
+    set(() => DEFAULT_CONTENT)
+    setPanel(null)
   }
 
   const when = meta.at ? new Date(meta.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
@@ -134,76 +227,197 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { i
       <div className="we-bar" role="toolbar" aria-label="Website editor">
         <div className="we-title">
           <strong>Website home page</strong>
-          <span>{dirty ? 'Unpublished changes' : when ? `Published ${when}${meta.by ? ` by ${meta.by}` : ''}` : 'Showing the original design'}</span>
+          <span>
+            {dirty
+              ? 'Unpublished changes'
+              : when
+                ? `Published ${when}${meta.by ? ` by ${meta.by}` : ''}`
+                : 'Showing the original design'}
+          </span>
         </div>
         <div className="we-seg" role="group" aria-label="Preview width">
-          <button type="button" aria-pressed={view === 'desktop'} onClick={() => setView('desktop')}>Desktop</button>
-          <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>Phone</button>
+          <button type="button" aria-pressed={view === 'desktop'} onClick={() => setView('desktop')}>
+            Desktop
+          </button>
+          <button type="button" aria-pressed={view === 'phone'} onClick={() => setView('phone')}>
+            Phone
+          </button>
         </div>
         <div className="we-group">
-          <button type="button" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">Undo</button>
-          <button type="button" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button type="button" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">
+            Undo
+          </button>
+          <button type="button" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Shift+Z)">
+            Redo
+          </button>
         </div>
         <div className="we-group">
-          <button type="button" aria-expanded={panel === 'style'} onClick={() => { setLink(null); setPanel(panel === 'style' ? null : 'style') }}>Style</button>
-          <button type="button" aria-expanded={panel === 'add'} onClick={() => { setLink(null); setPanel(panel === 'add' ? null : 'add') }}>Add section</button>
-          <button type="button" aria-expanded={panel === 'assistant'} onClick={() => { setLink(null); setPanel(panel === 'assistant' ? null : 'assistant') }}>Assistant</button>
+          <button
+            type="button"
+            aria-expanded={panel === 'style'}
+            onClick={() => {
+              setLink(null)
+              setPanel(panel === 'style' ? null : 'style')
+            }}
+          >
+            Style
+          </button>
+          <button
+            type="button"
+            aria-expanded={panel === 'add'}
+            onClick={() => {
+              setLink(null)
+              setPanel(panel === 'add' ? null : 'add')
+            }}
+          >
+            Add section
+          </button>
+          <button
+            type="button"
+            aria-expanded={panel === 'assistant'}
+            onClick={() => {
+              setLink(null)
+              setPanel(panel === 'assistant' ? null : 'assistant')
+            }}
+          >
+            Assistant
+          </button>
         </div>
         <div className="we-spacer" />
-        <a className="we-link" href="/" target="_blank" rel="noopener noreferrer">View website</a>
-        <button type="button" className="we-quiet" onClick={discard} disabled={!dirty}>Discard</button>
-        <button type="button" className="we-primary" onClick={publish} disabled={!dirty || busy}>{busy ? 'Publishing…' : 'Publish'}</button>
+        <a className="we-link" href="/" target="_blank" rel="noopener noreferrer">
+          View website
+        </a>
+        <button type="button" className="we-quiet" onClick={discard} disabled={!dirty}>
+          Discard
+        </button>
+        <button type="button" className="we-primary" onClick={publish} disabled={!dirty || busy}>
+          {busy ? 'Publishing…' : 'Publish'}
+        </button>
       </div>
 
-      {note && <div className={`we-note ${note.ok ? '' : 'bad'}`} role="status">{note.text}</div>}
+      {note && (
+        <div className={`we-note ${note.ok ? '' : 'bad'}`} role="status">
+          {note.text}
+        </div>
+      )}
 
       {panel === 'style' && (
         <div className="we-panel" role="dialog" aria-label="Style and settings">
           <h3>Colours</h3>
           <div className="we-presets">
             {PRESETS.map(p => (
-              <button key={p.name} type="button" className={same(p.theme, c.theme) ? 'on' : ''} onClick={() => set(x => ({ ...x, theme: p.theme }))}>
-                <span className="we-chips" style={{ background: p.theme.bg }}>{[p.theme.a1, p.theme.a2, p.theme.a3].map(col => <i key={col} style={{ background: col }} />)}</span>
+              <button
+                key={p.name}
+                type="button"
+                className={same(p.theme, c.theme) ? 'on' : ''}
+                onClick={() => set(x => ({ ...x, theme: p.theme }))}
+              >
+                <span className="we-chips" style={{ background: p.theme.bg }}>
+                  {[p.theme.a1, p.theme.a2, p.theme.a3].map(col => (
+                    <i key={col} style={{ background: col }} />
+                  ))}
+                </span>
                 {p.name}
               </button>
             ))}
           </div>
           <div className="we-colors">
-            {([['bg', 'Background'], ['a1', 'Main accent'], ['a2', 'Second accent'], ['a3', 'Third accent']] as const).map(([k, label]) => (
+            {(
+              [
+                ['bg', 'Background'],
+                ['a1', 'Main accent'],
+                ['a2', 'Second accent'],
+                ['a3', 'Third accent'],
+              ] as const
+            ).map(([k, label]) => (
               <label key={k}>
-                <input type="color" value={c.theme[k]} onChange={e => { const v = e.target.value; set(x => ({ ...x, theme: { ...x.theme, [k]: v } })) }} />
+                <input
+                  type="color"
+                  value={c.theme[k]}
+                  onChange={e => {
+                    const v = e.target.value
+                    set(x => ({ ...x, theme: { ...x.theme, [k]: v } }))
+                  }}
+                />
                 {label}
               </label>
             ))}
           </div>
           <h3>Contact</h3>
-          <label className="we-field">Email that receives demo requests
-            <input type="email" value={c.contact.email} onChange={e => { const v = e.target.value; set(x => ({ ...x, contact: { email: v } })) }} />
+          <label className="we-field">
+            Email that receives demo requests
+            <input
+              type="email"
+              value={c.contact.email}
+              onChange={e => {
+                const v = e.target.value
+                set(x => ({ ...x, contact: { email: v } }))
+              }}
+            />
           </label>
           <h3>Browser tab</h3>
-          <p className="we-hint">What every page of the portal and the website shows in the browser tab. Changes go live when you press Publish.</p>
+          <p className="we-hint">
+            What every page of the portal and the website shows in the browser tab. Changes go live when you press
+            Publish.
+          </p>
           <div className="we-tabprev" aria-label="Tab preview">
-            <img src={c.tab.icon || `data:image/svg+xml;utf8,${encodeURIComponent(BYK_ICON_SVG)}`} alt="" width={16} height={16} />
+            <img
+              src={c.tab.icon || `data:image/svg+xml;utf8,${encodeURIComponent(BYK_ICON_SVG)}`}
+              alt=""
+              width={16}
+              height={16}
+            />
             <span>{c.tab.title.trim() || DEFAULT_TAB_TITLE}</span>
           </div>
-          <label className="we-field">Tab title
-            <input type="text" maxLength={40} value={c.tab.title} placeholder={DEFAULT_TAB_TITLE} onChange={e => { const v = e.target.value; set(x => ({ ...x, tab: { ...x.tab, title: v } })) }} />
+          <label className="we-field">
+            Tab title
+            <input
+              type="text"
+              maxLength={40}
+              value={c.tab.title}
+              placeholder={DEFAULT_TAB_TITLE}
+              onChange={e => {
+                const v = e.target.value
+                set(x => ({ ...x, tab: { ...x.tab, title: v } }))
+              }}
+            />
           </label>
           <div className="we-iconrow">
-            <label className="we-upload">Upload tab icon
-              <input type="file" accept="image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp" onChange={e => {
-                const f = e.target.files?.[0]; e.target.value = ''
-                if (!f) return
-                if (f.size > 100 * 1024) { flash('The icon must be 100 KB or smaller. A square PNG or SVG of 64 × 64 px works best.', false); return }
-                const r = new FileReader()
-                r.onload = () => { const v = String(r.result || ''); set(x => ({ ...x, tab: { ...x.tab, icon: v } })) }
-                r.readAsDataURL(f)
-              }} />
+            <label className="we-upload">
+              Upload tab icon
+              <input
+                type="file"
+                accept="image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp"
+                onChange={e => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!f) return
+                  if (f.size > 100 * 1024) {
+                    flash('The icon must be 100 KB or smaller. A square PNG or SVG of 64 × 64 px works best.', false)
+                    return
+                  }
+                  const r = new FileReader()
+                  r.onload = () => {
+                    const v = String(r.result || '')
+                    set(x => ({ ...x, tab: { ...x.tab, icon: v } }))
+                  }
+                  r.readAsDataURL(f)
+                }}
+              />
             </label>
-            <button type="button" className="we-quiet" disabled={!c.tab.icon} onClick={() => set(x => ({ ...x, tab: { ...x.tab, icon: '' } }))}>Use the ByK mark</button>
+            <button
+              type="button"
+              className="we-quiet"
+              disabled={!c.tab.icon}
+              onClick={() => set(x => ({ ...x, tab: { ...x.tab, icon: '' } }))}
+            >
+              Use the ByK mark
+            </button>
           </div>
           <h3>Start over</h3>
-          <button type="button" className="we-quiet" onClick={resetToOriginal}>Restore the original design</button>
+          <button type="button" className="we-quiet" onClick={resetToOriginal}>
+            Restore the original design
+          </button>
         </div>
       )}
 
@@ -214,22 +428,49 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { i
           <h3>Add a section to the end of the page</h3>
           <div className="we-types">
             {SECTION_TYPES.map(t => (
-              <button key={t.type} type="button" onClick={() => {
-                const s = blankSection(t.type)
-                set(x => { const at = x.sections.findIndex(q => q.type === 'cta'); const secs = [...x.sections]; t.type !== 'cta' && at >= 0 ? secs.splice(at, 0, s) : secs.push(s); return { ...x, sections: secs } })
-                setPanel(null)
-                setTimeout(() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
-              }}>
-                <strong>{t.name}</strong><span>{t.hint}</span>
+              <button
+                key={t.type}
+                type="button"
+                onClick={() => {
+                  const s = blankSection(t.type)
+                  set(x => {
+                    const at = x.sections.findIndex(q => q.type === 'cta')
+                    const secs = [...x.sections]
+                    t.type !== 'cta' && at >= 0 ? secs.splice(at, 0, s) : secs.push(s)
+                    return { ...x, sections: secs }
+                  })
+                  setPanel(null)
+                  setTimeout(
+                    () => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+                    50,
+                  )
+                }}
+              >
+                <strong>{t.name}</strong>
+                <span>{t.hint}</span>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {link && <LinkEditor key={`${link.x}-${link.y}`} at={link} c={c} onClose={() => setLink(null)} onSave={l => { set(x => link.put(x, l)); setLink(null) }} />}
+      {link && (
+        <LinkEditor
+          key={`${link.x}-${link.y}`}
+          at={link}
+          c={c}
+          onClose={() => setLink(null)}
+          onSave={l => {
+            set(x => link.put(x, l))
+            setLink(null)
+          }}
+        />
+      )}
 
-      <p className="we-help">Click any text to change it. Hover a card or section for its tools. Click a button to change its words or where it goes. Nothing changes on the website until you press Publish.</p>
+      <p className="we-help">
+        Click any text to change it. Hover a card or section for its tools. Click a button to change its words or where
+        it goes. Nothing changes on the website until you press Publish.
+      </p>
 
       <div className={`we-stage ${view}`}>
         <div className="we-frame">
@@ -240,40 +481,88 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: { i
   )
 }
 
-function LinkEditor({ at, c, onClose, onSave }: { at: LinkEdit; c: LandingContent; onClose: () => void; onSave: (l: Link) => void }) {
+function LinkEditor({
+  at,
+  c,
+  onClose,
+  onSave,
+}: {
+  at: LinkEdit
+  c: LandingContent
+  onClose: () => void
+  onSave: (l: Link) => void
+}) {
   const cur = at.get(c)
   const demo = `mailto:${c.contact.email}?subject=ByKONSOL%20demo%20request`
   const sections = c.sections.filter(s => s.show)
-  const kindOf = (h: string) => h === '/login' ? 'login' : h.startsWith('mailto:') ? 'email' : h.startsWith('#') ? 'section' : 'web'
+  const kindOf = (h: string) =>
+    h === '/login' ? 'login' : h.startsWith('mailto:') ? 'email' : h.startsWith('#') ? 'section' : 'web'
   const [label, setLabel] = useState(cur.label)
   const [kind, setKind] = useState(kindOf(cur.href))
   const [section, setSection] = useState(cur.href.startsWith('#') ? cur.href.slice(1) : sections[0]?.id || '')
   const [web, setWeb] = useState(kindOf(cur.href) === 'web' ? cur.href : 'https://')
   const first = useRef<HTMLInputElement>(null)
-  useEffect(() => { first.current?.focus(); first.current?.select() }, [])
+  useEffect(() => {
+    first.current?.focus()
+    first.current?.select()
+  }, [])
   const href = kind === 'login' ? '/login' : kind === 'email' ? demo : kind === 'section' ? `#${section}` : web.trim()
   const ok = label.trim() && (kind !== 'web' || /^(https?:\/\/|\/)\S+/.test(web.trim()))
   return (
     <div className="we-pop" role="dialog" aria-label="Edit button" style={{ left: Math.max(8, at.x), top: at.y }}>
-      <label className="we-field">Button text
-        <input ref={first} value={label} onChange={e => setLabel(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && ok) onSave({ label: label.trim(), href }) }} />
+      <label className="we-field">
+        Button text
+        <input
+          ref={first}
+          value={label}
+          onChange={e => setLabel(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && ok) onSave({ label: label.trim(), href })
+          }}
+        />
       </label>
       <fieldset>
         <legend>When clicked, go to</legend>
-        <label><input type="radio" name="dest" checked={kind === 'login'} onChange={() => setKind('login')} /> The sign-in page</label>
-        <label><input type="radio" name="dest" checked={kind === 'email'} onChange={() => setKind('email')} /> A demo-request email to {c.contact.email}</label>
-        <label><input type="radio" name="dest" checked={kind === 'section'} onChange={() => setKind('section')} /> A section of this page</label>
+        <label>
+          <input type="radio" name="dest" checked={kind === 'login'} onChange={() => setKind('login')} /> The sign-in
+          page
+        </label>
+        <label>
+          <input type="radio" name="dest" checked={kind === 'email'} onChange={() => setKind('email')} /> A demo-request
+          email to {c.contact.email}
+        </label>
+        <label>
+          <input type="radio" name="dest" checked={kind === 'section'} onChange={() => setKind('section')} /> A section
+          of this page
+        </label>
         {kind === 'section' && (
           <select aria-label="Section" value={section} onChange={e => setSection(e.target.value)}>
-            {sections.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
+            {sections.map(s => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
           </select>
         )}
-        <label><input type="radio" name="dest" checked={kind === 'web'} onChange={() => setKind('web')} /> Another web page</label>
-        {kind === 'web' && <input aria-label="Web address" value={web} onChange={e => setWeb(e.target.value)} placeholder="https://…" />}
+        <label>
+          <input type="radio" name="dest" checked={kind === 'web'} onChange={() => setKind('web')} /> Another web page
+        </label>
+        {kind === 'web' && (
+          <input aria-label="Web address" value={web} onChange={e => setWeb(e.target.value)} placeholder="https://…" />
+        )}
       </fieldset>
       <div className="we-pop-actions">
-        <button type="button" className="we-quiet" onClick={onClose}>Cancel</button>
-        <button type="button" className="we-primary" disabled={!ok} onClick={() => onSave({ label: label.trim(), href })}>Apply</button>
+        <button type="button" className="we-quiet" onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="we-primary"
+          disabled={!ok}
+          onClick={() => onSave({ label: label.trim(), href })}
+        >
+          Apply
+        </button>
       </div>
     </div>
   )

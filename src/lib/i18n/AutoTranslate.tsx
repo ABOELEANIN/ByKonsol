@@ -44,23 +44,34 @@ function look(m: Dict, core: string, depth = 0): string | undefined {
   const hit = m.get(key(core))
   if (hit !== undefined) return hit
   const nums: string[] = []
-  const pat = core.replace(NUM, d => { nums.push(d); return '{n}' })
+  const pat = core.replace(NUM, d => {
+    nums.push(d)
+    return '{n}'
+  })
   if (nums.length) {
     const t = m.get(key(pat))
-    if (t !== undefined) { let k = 0; return t.replace(/\{n\}/g, () => nums[k++] ?? '') }
+    if (t !== undefined) {
+      let k = 0
+      return t.replace(/\{n\}/g, () => nums[k++] ?? '')
+    }
   }
   const eg = /^e\.g\.\s+/i.exec(core)
   if (eg && depth < 2) {
     const p = m.get('E.G')
     if (p) return p + ' ' + tr(m, core.slice(eg[0].length), '', depth + 1)
   }
-  if (depth < 2) for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
-    if (!core.includes(sep)) continue
-    const parts = core.split(sep)
-    let changed = false
-    const out = parts.map(p => { const r = tr(m, p, '', depth + 1); if (r !== p) changed = true; return r })
-    if (changed) return out.join(sep)
-  }
+  if (depth < 2)
+    for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
+      if (!core.includes(sep)) continue
+      const parts = core.split(sep)
+      let changed = false
+      const out = parts.map(p => {
+        const r = tr(m, p, '', depth + 1)
+        if (r !== p) changed = true
+        return r
+      })
+      if (changed) return out.join(sep)
+    }
   return undefined
 }
 
@@ -98,119 +109,188 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
     const texts = new Map<Text, { o: string; t: string }>()
     const attrs = new Map<Element, Record<string, { o: string; t: string }>>()
 
-    loadBuiltinDict(locale).then(builtin => {
-      if (!alive) return
-      LANG = locale
-      const m = buildDict(locale, builtin)
+    loadBuiltinDict(locale)
+      .then(builtin => {
+        if (!alive) return
+        LANG = locale
+        const m = buildDict(locale, builtin)
 
-      const doText = (n: Text) => {
-        const v = n.nodeValue || ''
-        const rec = texts.get(n)
-        if (rec && v === rec.t) return
-        if (skipped(n.parentElement)) return
-        const t = tr(m, v)
-        if (t !== v) { texts.set(n, { o: v, t }); n.nodeValue = t }
-        else if (rec) texts.delete(n)
-      }
-      const doAttr = (el: Element, a: string) => {
-        const v = el.getAttribute(a)
-        if (!v) return
-        const rec = attrs.get(el)?.[a]
-        if (rec && v === rec.t) return
-        const t = tr(m, v)
-        if (t !== v) {
-          const r = attrs.get(el) || {}
-          r[a] = { o: v, t }
-          attrs.set(el, r)
-          el.setAttribute(a, t)
+        const doText = (n: Text) => {
+          const v = n.nodeValue || ''
+          const rec = texts.get(n)
+          if (rec && v === rec.t) return
+          if (skipped(n.parentElement)) return
+          const t = tr(m, v)
+          if (t !== v) {
+            texts.set(n, { o: v, t })
+            n.nodeValue = t
+          } else if (rec) texts.delete(n)
         }
-      }
-      const doEl = (el: Element) => {
-        if (skipped(el)) return
-        for (const a of ATTRS) if (el.hasAttribute(a)) doAttr(el, a)
-        if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type)) doAttr(el, 'value')
-      }
-      const walk = (root: Node) => {
-        if (root.nodeType === 3) { doText(root as Text); return }
-        if (root.nodeType !== 1) return
-        const el = root as Element
-        if (skipped(el)) return
-        doEl(el)
-        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
-        let n = w.nextNode()
-        while (n) {
-          if (n.nodeType === 3) doText(n as Text)
-          else doEl(n as Element)
-          n = w.nextNode()
+        const doAttr = (el: Element, a: string) => {
+          const v = el.getAttribute(a)
+          if (!v) return
+          const rec = attrs.get(el)?.[a]
+          if (rec && v === rec.t) return
+          const t = tr(m, v)
+          if (t !== v) {
+            const r = attrs.get(el) || {}
+            r[a] = { o: v, t }
+            attrs.set(el, r)
+            el.setAttribute(a, t)
+          }
         }
-      }
+        const doEl = (el: Element) => {
+          if (skipped(el)) return
+          for (const a of ATTRS) if (el.hasAttribute(a)) doAttr(el, a)
+          if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type))
+            doAttr(el, 'value')
+        }
+        const walk = (root: Node) => {
+          if (root.nodeType === 3) {
+            doText(root as Text)
+            return
+          }
+          if (root.nodeType !== 1) return
+          const el = root as Element
+          if (skipped(el)) return
+          doEl(el)
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+          let n = w.nextNode()
+          while (n) {
+            if (n.nodeType === 3) doText(n as Text)
+            else doEl(n as Element)
+            n = w.nextNode()
+          }
+        }
 
-      walk(document.body)
+        walk(document.body)
 
-      // Names people create (departments, functions, ...) are translated in the database: add them too.
-      const col = locale === 'zh-CN' ? 'zh_cn' : locale
-      const addNames = (rows: any[]) => {
-        let added = 0
-        for (const r of rows || []) {
-          const t = r && r[col]
-          if (!r || !r.en || !t) continue
-          const k = key(split(r.en).core)
-          if (k && m.get(k) !== t) { m.set(k, t); added++ }
-        }
-        if (added && alive) {
-          // corrections from the database also replace texts already shown from the built-in dictionary
-          texts.forEach((r, n) => { if (n.isConnected && n.nodeValue === r.t) { const t = tr(m, r.o); if (t !== r.t) { r.t = t; n.nodeValue = t } } })
-          attrs.forEach((rec, el) => { for (const [a, v] of Object.entries(rec)) if (el.getAttribute(a) === v.t) { const t = tr(m, v.o); if (t !== v.t) { v.t = t; el.setAttribute(a, t) } } })
-          walk(document.body)
-        }
-      }
-      let cachedVersion: number | null = null
-      try { const c = JSON.parse(localStorage.getItem('byk_names4') || 'null'); if (c && c.col === col && Array.isArray(c.rows)) { cachedVersion = typeof c.v === 'number' ? c.v : null; addNames(c.rows) } } catch {}
-      if (SB_URL && SB_KEY) {
-        const rpcHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
-        ;(async () => {
-          // the database says which version of the translations it holds: fetch them again only when that changed
-          let v: number | null = null
-          try { const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', { method: 'POST', body: '{}', headers: rpcHeaders }); if (r.ok) { const n = Number(await r.json()); if (Number.isFinite(n)) v = n } } catch {}
-          if (v !== null && v === cachedVersion) return
-          const page = async (sel: string) => {
-            let all: any[] = []
-            for (let off = 0; off < 50000; off += 1000) {
-              const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_x?' + sel + 'order=en&limit=1000&offset=' + off, { method: 'POST', body: '{}', headers: rpcHeaders })
-              if (!r.ok) return null
-              const rows = await r.json(); if (!Array.isArray(rows)) return null
-              all = all.concat(rows); if (rows.length < 1000) break
+        // Names people create (departments, functions, ...) are translated in the database: add them too.
+        const col = locale === 'zh-CN' ? 'zh_cn' : locale
+        const addNames = (rows: any[]) => {
+          let added = 0
+          for (const r of rows || []) {
+            const t = r && r[col]
+            if (!r || !r.en || !t) continue
+            const k = key(split(r.en).core)
+            if (k && m.get(k) !== t) {
+              m.set(k, t)
+              added++
             }
-            return all
           }
-          const rows = (await page('select=en,' + col + '&')) || (await page(''))
-          if (!rows) return
-          const mine = rows.filter((r: any) => r && r.en && r[col]).map((r: any) => ({ en: r.en, [col]: r[col] }))
-          try { localStorage.setItem('byk_names4', JSON.stringify({ v, col, rows: mine })) } catch {}
-          try { sessionStorage.removeItem('byk_names3') } catch {}
-          if (alive) addNames(mine)
-        })().catch(() => {})
-      }
-      obs = new MutationObserver(list => {
-        for (const mu of list) {
-          if (mu.type === 'characterData') doText(mu.target as Text)
-          else if (mu.type === 'attributes' && mu.attributeName) {
-            const el = mu.target as Element
-            if (mu.attributeName === 'value' && !(el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type))) continue
-            if (!skipped(el)) doAttr(el, mu.attributeName)
+          if (added && alive) {
+            // corrections from the database also replace texts already shown from the built-in dictionary
+            texts.forEach((r, n) => {
+              if (n.isConnected && n.nodeValue === r.t) {
+                const t = tr(m, r.o)
+                if (t !== r.t) {
+                  r.t = t
+                  n.nodeValue = t
+                }
+              }
+            })
+            attrs.forEach((rec, el) => {
+              for (const [a, v] of Object.entries(rec))
+                if (el.getAttribute(a) === v.t) {
+                  const t = tr(m, v.o)
+                  if (t !== v.t) {
+                    v.t = t
+                    el.setAttribute(a, t)
+                  }
+                }
+            })
+            walk(document.body)
           }
-          else mu.addedNodes.forEach(walk)
         }
-        if (texts.size > 20000) texts.forEach((_, n) => { if (!n.isConnected) texts.delete(n) })
+        let cachedVersion: number | null = null
+        try {
+          const c = JSON.parse(localStorage.getItem('byk_names4') || 'null')
+          if (c && c.col === col && Array.isArray(c.rows)) {
+            cachedVersion = typeof c.v === 'number' ? c.v : null
+            addNames(c.rows)
+          }
+        } catch {}
+        if (SB_URL && SB_KEY) {
+          const rpcHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+          ;(async () => {
+            // the database says which version of the translations it holds: fetch them again only when that changed
+            let v: number | null = null
+            try {
+              const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', {
+                method: 'POST',
+                body: '{}',
+                headers: rpcHeaders,
+              })
+              if (r.ok) {
+                const n = Number(await r.json())
+                if (Number.isFinite(n)) v = n
+              }
+            } catch {}
+            if (v !== null && v === cachedVersion) return
+            const page = async (sel: string) => {
+              let all: any[] = []
+              for (let off = 0; off < 50000; off += 1000) {
+                const r = await fetch(
+                  SB_URL + '/rest/v1/rpc/fn_name_translations_x?' + sel + 'order=en&limit=1000&offset=' + off,
+                  { method: 'POST', body: '{}', headers: rpcHeaders },
+                )
+                if (!r.ok) return null
+                const rows = await r.json()
+                if (!Array.isArray(rows)) return null
+                all = all.concat(rows)
+                if (rows.length < 1000) break
+              }
+              return all
+            }
+            const rows = (await page('select=en,' + col + '&')) || (await page(''))
+            if (!rows) return
+            const mine = rows.filter((r: any) => r && r.en && r[col]).map((r: any) => ({ en: r.en, [col]: r[col] }))
+            try {
+              localStorage.setItem('byk_names4', JSON.stringify({ v, col, rows: mine }))
+            } catch {}
+            try {
+              sessionStorage.removeItem('byk_names3')
+            } catch {}
+            if (alive) addNames(mine)
+          })().catch(() => {})
+        }
+        obs = new MutationObserver(list => {
+          for (const mu of list) {
+            if (mu.type === 'characterData') doText(mu.target as Text)
+            else if (mu.type === 'attributes' && mu.attributeName) {
+              const el = mu.target as Element
+              if (
+                mu.attributeName === 'value' &&
+                !(el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type))
+              )
+                continue
+              if (!skipped(el)) doAttr(el, mu.attributeName)
+            } else mu.addedNodes.forEach(walk)
+          }
+          if (texts.size > 20000)
+            texts.forEach((_, n) => {
+              if (!n.isConnected) texts.delete(n)
+            })
+        })
+        obs.observe(document.body, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: [...ATTRS, 'value'],
+        })
       })
-      obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS, 'value'] })
-    }).catch(() => {})
+      .catch(() => {})
 
     return () => {
       alive = false
       obs?.disconnect()
-      texts.forEach((r, n) => { if (n.isConnected && n.nodeValue === r.t) n.nodeValue = r.o })
-      attrs.forEach((r, el) => { for (const [a, v] of Object.entries(r)) if (el.getAttribute(a) === v.t) el.setAttribute(a, v.o) })
+      texts.forEach((r, n) => {
+        if (n.isConnected && n.nodeValue === r.t) n.nodeValue = r.o
+      })
+      attrs.forEach((r, el) => {
+        for (const [a, v] of Object.entries(r)) if (el.getAttribute(a) === v.t) el.setAttribute(a, v.o)
+      })
       LANG = 'en'
     }
   }, [locale])

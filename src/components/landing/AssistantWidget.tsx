@@ -15,25 +15,54 @@ export default function AssistantWidget({ title, greeting, theme }: { title: str
   const input = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    try { session.current = sessionStorage.getItem('byk-as') || ''; if (!session.current) { session.current = crypto.randomUUID(); sessionStorage.setItem('byk-as', session.current) } }
-    catch { session.current = Math.random().toString(36).slice(2) }
+    try {
+      session.current = sessionStorage.getItem('byk-as') || ''
+      if (!session.current) {
+        session.current = crypto.randomUUID()
+        sessionStorage.setItem('byk-as', session.current)
+      }
+    } catch {
+      session.current = Math.random().toString(36).slice(2)
+    }
   }, [])
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy])
-  useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 50) }, [open])
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' })
+  }, [msgs, busy])
+  useEffect(() => {
+    if (open) setTimeout(() => input.current?.focus(), 50)
+  }, [open])
 
   async function send() {
     const text = q.trim()
     if (!text || busy) return
-    const history = msgs.slice(1).filter(m => !m.tone).map(({ role, content }) => ({ role, content }))
-    setMsgs(m => [...m, { role: 'user', content: text }]); setQ(''); setBusy(true)
+    const history = msgs
+      .slice(1)
+      .filter(m => !m.tone)
+      .map(({ role, content }) => ({ role, content }))
+    setMsgs(m => [...m, { role: 'user', content: text }])
+    setQ('')
+    setBusy(true)
     try {
-      const r = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ q: text, session: session.current, history, page: location.pathname + location.hash }) })
+      const r = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: text, session: session.current, history, page: location.pathname + location.hash }),
+      })
       const j = await r.json().catch(() => ({}))
       const reply = j.reply || j.error || 'Something went wrong. Please try again.'
-      setMsgs(m => [...m, { role: 'assistant', content: reply, tone: j.verdict && j.verdict !== 'answer' ? 'muted' : undefined }])
+      setMsgs(m => [
+        ...m,
+        { role: 'assistant', content: reply, tone: j.verdict && j.verdict !== 'answer' ? 'muted' : undefined },
+      ])
     } catch {
-      setMsgs(m => [...m, { role: 'assistant', content: 'The assistant could not be reached. Check the connection and try again.', tone: 'muted' }])
+      setMsgs(m => [
+        ...m,
+        {
+          role: 'assistant',
+          content: 'The assistant could not be reached. Check the connection and try again.',
+          tone: 'muted',
+        },
+      ])
     }
     setBusy(false)
   }
@@ -65,23 +94,45 @@ export default function AssistantWidget({ title, greeting, theme }: { title: str
       <style dangerouslySetInnerHTML={{ __html: css }} />
       {!open ? (
         <button type="button" className="byk-as-btn" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          <span className="byk-as-dot" aria-hidden="true" />{title}
+          <span className="byk-as-dot" aria-hidden="true" />
+          {title}
         </button>
       ) : (
         <div className="byk-as" role="dialog" aria-label={title}>
           <div className="byk-as-head">
             <span className="byk-as-dot" aria-hidden="true" />
             <strong>{title}</strong>
-            <button type="button" className="byk-as-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
+            <button type="button" className="byk-as-x" onClick={() => setOpen(false)} aria-label="Close">
+              ×
+            </button>
           </div>
           <div className="byk-as-list" ref={list} aria-live="polite">
-            {msgs.map((m, i) => <div key={i} className={`byk-as-m ${m.role === 'user' ? 'u' : 'a'} ${m.tone || ''}`}>{m.content}</div>)}
+            {msgs.map((m, i) => (
+              <div key={i} className={`byk-as-m ${m.role === 'user' ? 'u' : 'a'} ${m.tone || ''}`}>
+                {m.content}
+              </div>
+            ))}
             {busy && <div className="byk-as-typing">Writing an answer…</div>}
           </div>
           <div className="byk-as-foot">
-            <textarea ref={input} value={q} maxLength={600} rows={1} placeholder="Ask how ByKONSOL works…" aria-label="Your question"
-              onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
-            <button type="button" className="byk-as-send" onClick={send} disabled={busy || !q.trim()}>Send</button>
+            <textarea
+              ref={input}
+              value={q}
+              maxLength={600}
+              rows={1}
+              placeholder="Ask how ByKONSOL works…"
+              aria-label="Your question"
+              onChange={e => setQ(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+            />
+            <button type="button" className="byk-as-send" onClick={send} disabled={busy || !q.trim()}>
+              Send
+            </button>
           </div>
           <div className="byk-as-note">Answers cover ByKONSOL only. Questions are kept to improve the service.</div>
         </div>

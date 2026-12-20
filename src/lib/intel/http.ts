@@ -17,7 +17,13 @@ export type CallLog = {
 export type Logger = (l: CallLog) => Promise<void> | void
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public retryable: boolean) { super(message) }
+  constructor(
+    message: string,
+    public status: number,
+    public retryable: boolean,
+  ) {
+    super(message)
+  }
 }
 
 type RequestOpts = {
@@ -26,13 +32,13 @@ type RequestOpts = {
   url: string
   init?: RequestInit
   expect?: 'json' | 'text'
-  retries?: number               // extra attempts after the first (default 3)
-  baseDelayMs?: number           // first backoff delay (default 1000)
-  maxDelayMs?: number            // cap per wait (default 30000)
-  timeoutMs?: number             // per attempt (default 20000)
-  consumed?: number              // quota units one call costs (default 1)
-  quotaHeader?: string           // response header with remaining quota
-  retryAfterHeader?: string      // extra header with seconds to wait (besides Retry-After)
+  retries?: number // extra attempts after the first (default 3)
+  baseDelayMs?: number // first backoff delay (default 1000)
+  maxDelayMs?: number // cap per wait (default 30000)
+  timeoutMs?: number // per attempt (default 20000)
+  consumed?: number // quota units one call costs (default 1)
+  quotaHeader?: string // response header with remaining quota
+  retryAfterHeader?: string // extra header with seconds to wait (besides Retry-After)
   log?: Logger
   fetchImpl?: typeof fetch
   sleep?: (ms: number) => Promise<void>
@@ -61,7 +67,11 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
     try {
       const res = await f(o.url, {
         ...o.init,
-        headers: { 'User-Agent': UA, Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json', ...(o.init?.headers || {}) },
+        headers: {
+          'User-Agent': UA,
+          Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json',
+          ...(o.init?.headers || {}),
+        },
         signal: ctrl.signal,
         cache: 'no-store',
       })
@@ -74,7 +84,9 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       if (res.ok) {
         let data: any = body
         if ((o.expect ?? 'json') === 'json') {
-          try { data = body.length ? JSON.parse(body) : null } catch {
+          try {
+            data = body.length ? JSON.parse(body) : null
+          } catch {
             const e = new ApiError(`Invalid JSON from ${o.provider}/${o.endpoint}`, status, false)
             await safeLog(o, { status, ms, quotaRemaining: quota, error: e.message })
             throw e
@@ -90,8 +102,11 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       lastErr = new ApiError(msg, status, retryable)
       if (!retryable || attempt === retries) throw lastErr
 
-      const wait = retryAfterMs(res.headers, o.retryAfterHeader) ?? backoffMs(attempt, o.baseDelayMs ?? 1000, o.maxDelayMs ?? 30000)
-      if (wait > (o.maxDelayMs ?? 30000)) throw new ApiError(msg + ` (retry after ${Math.round(wait / 1000)} s)`, status, false) // stop; the job backs off
+      const wait =
+        retryAfterMs(res.headers, o.retryAfterHeader) ??
+        backoffMs(attempt, o.baseDelayMs ?? 1000, o.maxDelayMs ?? 30000)
+      if (wait > (o.maxDelayMs ?? 30000))
+        throw new ApiError(msg + ` (retry after ${Math.round(wait / 1000)} s)`, status, false) // stop; the job backs off
       await sleep(wait)
     } catch (e: any) {
       if (e instanceof ApiError) {
@@ -100,7 +115,10 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       }
       // network error or timeout
       const ms = Date.now() - started
-      const msg = e?.name === 'AbortError' ? `Timeout calling ${o.provider}/${o.endpoint}` : `Network error calling ${o.provider}/${o.endpoint}: ${e?.message || e}`
+      const msg =
+        e?.name === 'AbortError'
+          ? `Timeout calling ${o.provider}/${o.endpoint}`
+          : `Network error calling ${o.provider}/${o.endpoint}: ${e?.message || e}`
       await safeLog(o, { status: status || 0, ms, error: msg })
       lastErr = new ApiError(msg, 0, true)
       if (attempt === retries) throw lastErr
@@ -112,7 +130,11 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
   throw lastErr || new ApiError('Request failed', 0, false)
 }
 
-function numOrNull(v: string | null) { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null }
+function numOrNull(v: string | null) {
+  if (v == null || v === '') return null
+  const n = Number(v)
+  return Number.isFinite(n) ? n : null
+}
 
 function retryAfterMs(h: Headers, extra?: string): number | null {
   const s = (extra && h.get(extra)) || h.get('Retry-After')
@@ -125,10 +147,16 @@ function retryAfterMs(h: Headers, extra?: string): number | null {
 
 async function safeLog(o: RequestOpts, p: Omit<CallLog, 'provider' | 'endpoint'>) {
   if (!o.log) return
-  try { await o.log({ provider: o.provider, endpoint: o.endpoint, consumed: o.consumed ?? 1, ...p }) } catch { /* logging must never break a sync */ }
+  try {
+    await o.log({ provider: o.provider, endpoint: o.endpoint, consumed: o.consumed ?? 1, ...p })
+  } catch {
+    /* logging must never break a sync */
+  }
 }
 
 /** Mask anything that looks like a secret before it is shown or stored. */
 export function redact(s: string) {
-  return s.replace(/(access_key|api_key|apikey|token|client_secret|key)=([^&\s]+)/gi, '$1=***').replace(/Bearer\s+[A-Za-z0-9._-]+/g, 'Bearer ***')
+  return s
+    .replace(/(access_key|api_key|apikey|token|client_secret|key)=([^&\s]+)/gi, '$1=***')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/g, 'Bearer ***')
 }

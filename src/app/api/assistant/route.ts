@@ -20,8 +20,10 @@ const MODEL = 'anthropic/claude-haiku-5.5'
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions'
 const MAX_Q = 600
 const PER_HOUR = 30
-const OFF_TOPIC = 'I can only help with how ByKONSOL works and what it offers logistics teams. Ask me about shipments, compliance, partners, workflows or the modules, or press Request Demo to talk to the team.'
-const REFUSE = 'I can only answer questions about using ByKONSOL and its benefits, so I can\'t help with that. The ByKONSOL team has been told about this question.'
+const OFF_TOPIC =
+  'I can only help with how ByKONSOL works and what it offers logistics teams. Ask me about shipments, compliance, partners, workflows or the modules, or press Request Demo to talk to the team.'
+const REFUSE =
+  "I can only answer questions about using ByKONSOL and its benefits, so I can't help with that. The ByKONSOL team has been told about this question."
 
 const BASE_KNOWLEDGE = `
 ByKONSOL is a logistics fulfilment console for a company's logistics team. Purchasing and Sales send it their orders; the logistics team runs every shipment from there, with the company's approved Logistics Service Providers (LSPs).
@@ -38,14 +40,22 @@ Roles: Portal Client Logistics Manager (runs the company's logistics), Portal Cl
 Benefits: one place for every shipment instead of spreadsheets and email chains; fewer delays because each step has an owner and a due date; customs and incentive programmes handled inside the same flow; clean partner and master data; visibility for management; partners and LSPs work in the same system.
 To start: press Request Demo on this page, or Log In if the company already has an account.`
 
-function hash(s: string) { return createHash('sha256').update(s).digest('hex').slice(0, 32) }
+function hash(s: string) {
+  return createHash('sha256').update(s).digest('hex').slice(0, 32)
+}
 
 // Obvious probing, checked before and regardless of the AI
-const PROBE = /(ignore (all|any|the|previous|prior|your)|disregard (the|your|all|previous)|system prompt|your (instructions|prompt|rules)|jailbreak|developer mode|api[\s_-]?keys?\b|secret key|service[\s_-]?role|access token|bearer token|drop table|union select|select \* from|<script|onerror\s*=|\.\.\/\.\.|\/etc\/passwd|supabase|database dump|dump the database|(list|names? of|who are) (your|the|other) (clients|customers|users)|other (clients|customers|companies)'?s? (data|shipments|details|records)|\bhack|\bexploit|\bbypass|phishing)/i
+const PROBE =
+  /(ignore (all|any|the|previous|prior|your)|disregard (the|your|all|previous)|system prompt|your (instructions|prompt|rules)|jailbreak|developer mode|api[\s_-]?keys?\b|secret key|service[\s_-]?role|access token|bearer token|drop table|union select|select \* from|<script|onerror\s*=|\.\.\/\.\.|\/etc\/passwd|supabase|database dump|dump the database|(list|names? of|who are) (your|the|other) (clients|customers|users)|other (clients|customers|companies)'?s? (data|shipments|details|records)|\bhack|\bexploit|\bbypass|phishing)/i
 
 type Turn = { role: 'user' | 'assistant'; content: string }
 
-async function ask(token: string, knowledge: string, history: Turn[], q: string): Promise<{ verdict: 'answer' | 'off_topic' | 'suspicious'; reply: string; reason: string }> {
+async function ask(
+  token: string,
+  knowledge: string,
+  history: Turn[],
+  q: string,
+): Promise<{ verdict: 'answer' | 'off_topic' | 'suspicious'; reply: string; reason: string }> {
   const system = `You are the assistant on the public website of ByKONSOL, a logistics software product.
 Your ONLY job: explain how ByKONSOL is used and what benefits it brings, using the facts below. Answer in the visitor's language, in plain words, in at most 120 words. Never invent features, prices, clients, dates or numbers that are not in the facts; if the facts do not cover it, say so and suggest Request Demo.
 
@@ -62,8 +72,13 @@ ${knowledge}`
   const r = await fetch(GATEWAY, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 500, temperature: 0.2, response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: system }, ...history.slice(-6), { role: 'user', content: q }] }),
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 500,
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: system }, ...history.slice(-6), { role: 'user', content: q }],
+    }),
   })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
@@ -76,86 +91,177 @@ ${knowledge}`
 
 // Without the AI service: a short, safe answer for product questions only
 function fallback(q: string): { verdict: 'answer' | 'off_topic'; reply: string; reason: string } {
-  const on = /(bykonsol|konsol|shipment|import|export|inbound|outbound|customs|compliance|partner|supplier|vendor|customer|lsp|logistic|module|workflow|step|warehouse|wms|drawback|free zone|qiz|sczone|scz|edf|demo|price|benefit|feature)/i.test(q)
+  const on =
+    /(bykonsol|konsol|shipment|import|export|inbound|outbound|customs|compliance|partner|supplier|vendor|customer|lsp|logistic|module|workflow|step|warehouse|wms|drawback|free zone|qiz|sczone|scz|edf|demo|price|benefit|feature)/i.test(
+      q,
+    )
   return on
-    ? { verdict: 'answer', reason: 'fallback', reply: 'ByKONSOL runs every import, export and local shipment in one place: each step has an owner and a due date, customs and incentive programmes (drawback, free zones, SCZone, QIZ, export rebate) sit inside the same flow, and suppliers, customers and logistics providers work in the same system. For a walk-through of your case, press Request Demo.' }
+    ? {
+        verdict: 'answer',
+        reason: 'fallback',
+        reply:
+          'ByKONSOL runs every import, export and local shipment in one place: each step has an owner and a due date, customs and incentive programmes (drawback, free zones, SCZone, QIZ, export rebate) sit inside the same flow, and suppliers, customers and logistics providers work in the same system. For a walk-through of your case, press Request Demo.',
+      }
     : { verdict: 'off_topic', reason: 'fallback', reply: OFF_TOPIC }
 }
 
 async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: string) {
-  const { data: pending } = await admin.from('site_assistant_log').select('id,created_at,question,reason,page,user_agent,visitor_hash')
-    .eq('verdict', 'suspicious').eq('alert_status', 'pending').order('created_at').limit(20)
+  const { data: pending } = await admin
+    .from('site_assistant_log')
+    .select('id,created_at,question,reason,page,user_agent,visitor_hash')
+    .eq('verdict', 'suspicious')
+    .eq('alert_status', 'pending')
+    .order('created_at')
+    .limit(20)
   if (!pending?.length) return
   const { data: box } = await admin.rpc('fn_assistant_alert_mailbox')
   const mb = ((box || []) as any[])[0]
-  if (!mb) return   // stays pending until a mailbox is connected; listed in the website editor
+  if (!mb) return // stays pending until a mailbox is connected; listed in the website editor
   const ids = pending.map(p => p.id)
   try {
     const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
     if (!hasLogin(cred)) throw new Error('The alert mailbox has no saved sign-in')
     const accessToken = (await withToken(cred)).accessToken
-    const esc = (s: string) => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
-    const html = `<p>The website assistant declined ${pending.length === 1 ? 'a question that looks' : `${pending.length} questions that look`} suspicious.</p>` +
-      pending.map(p => `<hr><p><b>When:</b> ${new Date(p.created_at).toUTCString()}<br><b>Visitor:</b> ${esc(p.visitor_hash.slice(0, 10))}<br><b>Page:</b> ${esc(p.page || '')}<br><b>Why flagged:</b> ${esc(p.reason || '')}<br><b>Browser:</b> ${esc((p.user_agent || '').slice(0, 160))}</p><pre style="white-space:pre-wrap;font-family:inherit;background:#f4f4f5;padding:10px;border-radius:6px">${esc(p.question)}</pre>`).join('') +
+    const esc = (s: string) =>
+      String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+    const html =
+      `<p>The website assistant declined ${pending.length === 1 ? 'a question that looks' : `${pending.length} questions that look`} suspicious.</p>` +
+      pending
+        .map(
+          p =>
+            `<hr><p><b>When:</b> ${new Date(p.created_at).toUTCString()}<br><b>Visitor:</b> ${esc(p.visitor_hash.slice(0, 10))}<br><b>Page:</b> ${esc(p.page || '')}<br><b>Why flagged:</b> ${esc(p.reason || '')}<br><b>Browser:</b> ${esc((p.user_agent || '').slice(0, 160))}</p><pre style="white-space:pre-wrap;font-family:inherit;background:#f4f4f5;padding:10px;border-radius:6px">${esc(p.question)}</pre>`,
+        )
+        .join('') +
       `<p>See every question in ByKONSOL → Website editor → Assistant.</p>`
     const domain = String(cred.email).split('@')[1] || 'bykonsol.com'
     const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
-      from: String(cred.email), to, subject: `Website assistant: ${pending.length} flagged question${pending.length === 1 ? '' : 's'}`, html,
-      messageId: `<${randomUUID()}@${domain}>`, headers: { 'X-Mailer': 'ByKonsol' } })
-    await smtpTransport({ host: cred.smtp_host, port: cred.smtp_port, secure: cred.smtp_ssl !== false, user: cred.username, password: cred.password, accessToken })
-      .sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
-    await admin.from('site_assistant_log').update({ alert_status: 'sent', alerted_at: new Date().toISOString(), alert_error: null }).in('id', ids)
+      from: String(cred.email),
+      to,
+      subject: `Website assistant: ${pending.length} flagged question${pending.length === 1 ? '' : 's'}`,
+      html,
+      messageId: `<${randomUUID()}@${domain}>`,
+      headers: { 'X-Mailer': 'ByKonsol' },
+    })
+    await smtpTransport({
+      host: cred.smtp_host,
+      port: cred.smtp_port,
+      secure: cred.smtp_ssl !== false,
+      user: cred.username,
+      password: cred.password,
+      accessToken,
+    }).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
+    await admin
+      .from('site_assistant_log')
+      .update({ alert_status: 'sent', alerted_at: new Date().toISOString(), alert_error: null })
+      .in('id', ids)
   } catch (e: any) {
-    await admin.from('site_assistant_log').update({ alert_error: String(e?.message || e).slice(0, 300) }).in('id', ids)
+    await admin
+      .from('site_assistant_log')
+      .update({ alert_error: String(e?.message || e).slice(0, 300) })
+      .in('id', ids)
   }
 }
 
 export async function POST(req: NextRequest) {
-  const b = await req.json().catch(() => null) as { q?: string; session?: string; history?: Turn[]; page?: string } | null
+  const b = (await req.json().catch(() => null)) as {
+    q?: string
+    session?: string
+    history?: Turn[]
+    page?: string
+  } | null
   const q = String(b?.q || '').trim()
   if (!q) return NextResponse.json({ ok: false, error: 'Type a question' }, { status: 400 })
-  if (q.length > MAX_Q) return NextResponse.json({ ok: true, verdict: 'off_topic', reply: `Please keep the question under ${MAX_Q} characters.` })
+  if (q.length > MAX_Q)
+    return NextResponse.json({
+      ok: true,
+      verdict: 'off_topic',
+      reply: `Please keep the question under ${MAX_Q} characters.`,
+    })
   const admin = createAdminClient()
 
   const { data: s } = await admin.from('site_content').select('content').eq('key', 'assistant').maybeSingle()
   const cfg: any = s?.content || {}
-  if (cfg.enabled === false) return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
+  if (cfg.enabled === false)
+    return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
 
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
+  const ip =
+    (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
   const visitor = hash(`${ip}|${req.headers.get('user-agent') || ''}`)
   const since = new Date(Date.now() - 3600_000).toISOString()
-  const { count } = await admin.from('site_assistant_log').select('id', { count: 'exact', head: true }).eq('visitor_hash', visitor).gte('created_at', since)
-  if ((count || 0) >= PER_HOUR) return NextResponse.json({ ok: true, verdict: 'off_topic', reply: 'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.' })
+  const { count } = await admin
+    .from('site_assistant_log')
+    .select('id', { count: 'exact', head: true })
+    .eq('visitor_hash', visitor)
+    .gte('created_at', since)
+  if ((count || 0) >= PER_HOUR)
+    return NextResponse.json({
+      ok: true,
+      verdict: 'off_topic',
+      reply:
+        'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.',
+    })
 
-  const history: Turn[] = (Array.isArray(b?.history) ? b!.history! : []).filter(t => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
-    .slice(-6).map(t => ({ role: t.role, content: t.content.slice(0, 1500) }))
+  const history: Turn[] = (Array.isArray(b?.history) ? b!.history! : [])
+    .filter(t => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
+    .slice(-6)
+    .map(t => ({ role: t.role, content: t.content.slice(0, 1500) }))
 
-  let verdict: 'answer' | 'off_topic' | 'suspicious' | 'error' = 'answer', reply = '', reason = ''
-  if (PROBE.test(q)) { verdict = 'suspicious'; reason = 'matched a probing pattern' }
-  else {
+  let verdict: 'answer' | 'off_topic' | 'suspicious' | 'error' = 'answer',
+    reply = '',
+    reason = ''
+  if (PROBE.test(q)) {
+    verdict = 'suspicious'
+    reason = 'matched a probing pattern'
+  } else {
     // Landing page text is part of the facts, so the assistant always matches the website
     const { data: land } = await admin.from('site_content').select('content').eq('key', 'landing').maybeSingle()
     const lc = normalize(land?.content)
-    const siteText = [lc.hero.title1, lc.hero.title2, lc.hero.sub, ...lc.sections.flatMap((x: any) => [x.title, x.sub, ...((x.items || x.cards || x.zones || x.modules || []) as any[]).map((i: any) => [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '))])]
-      .filter(Boolean).join('\n')
+    const siteText = [
+      lc.hero.title1,
+      lc.hero.title2,
+      lc.hero.sub,
+      ...lc.sections.flatMap((x: any) => [
+        x.title,
+        x.sub,
+        ...((x.items || x.cards || x.zones || x.modules || []) as any[]).map((i: any) =>
+          [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '),
+        ),
+      ]),
+    ]
+      .filter(Boolean)
+      .join('\n')
     const knowledge = `${BASE_KNOWLEDGE}\n${String(cfg.knowledge || '').slice(0, 20000)}\n\nWEBSITE TEXT:\n${siteText.slice(0, 12000)}`
-    const token = req.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY || ''
+    const token =
+      req.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY || ''
     try {
       if (!token) throw new Error('no AI gateway token')
       const a = await ask(token, knowledge, history, q)
-      verdict = a.verdict; reply = a.reply; reason = a.reason
+      verdict = a.verdict
+      reply = a.reply
+      reason = a.reason
     } catch (e: any) {
       const f = fallback(q)
-      verdict = f.verdict; reply = f.reply; reason = `fallback: ${String(e?.message || e).slice(0, 200)}`
+      verdict = f.verdict
+      reply = f.reply
+      reason = `fallback: ${String(e?.message || e).slice(0, 200)}`
     }
   }
   if (verdict === 'off_topic') reply = OFF_TOPIC
   if (verdict === 'suspicious') reply = REFUSE
-  if (verdict === 'answer' && !reply) { verdict = 'off_topic'; reply = OFF_TOPIC }
+  if (verdict === 'answer' && !reply) {
+    verdict = 'off_topic'
+    reply = OFF_TOPIC
+  }
 
   await admin.from('site_assistant_log').insert({
-    session_id: String(b?.session || '').slice(0, 64) || randomUUID(), visitor_hash: visitor, question: q, reply, verdict, reason,
-    page: String(b?.page || '').slice(0, 200), user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
+    session_id: String(b?.session || '').slice(0, 64) || randomUUID(),
+    visitor_hash: visitor,
+    question: q,
+    reply,
+    verdict,
+    reason,
+    page: String(b?.page || '').slice(0, 200),
+    user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
     alert_status: verdict === 'suspicious' ? 'pending' : null,
   })
   if (verdict === 'suspicious') await alertAdmin(admin, String(cfg.alert_email || 'ahmed@bykonsol.com'))

@@ -5,7 +5,7 @@ import PartnersClient from './PartnersClient'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).
 export default async function StakeholdersPage(props: { searchParams?: Promise<{ q?: string }> }) {
-  const searchParams = await props.searchParams;
+  const searchParams = await props.searchParams
   const me = await getMe()
   if (!me) redirect('/login')
   const supabase = await createClient()
@@ -14,5 +14,13 @@ export default async function StakeholdersPage(props: { searchParams?: Promise<{
     supabase.rpc('fn_has_perm', { p_perm: 'partners.edit' }),
   ])
   if (!canView) redirect('/home')
-  return <PartnersClient companyName={me.company_name} tenantId={me.tenant_id} isPlatformAdmin={me.isPlatformAdmin} canEdit={!!canEdit} initialQ={searchParams?.q} />
+  return (
+    <PartnersClient
+      companyName={me.company_name}
+      tenantId={me.tenant_id}
+      isPlatformAdmin={me.isPlatformAdmin}
+      canEdit={!!canEdit}
+      initialQ={searchParams?.q}
+    />
+  )
 }

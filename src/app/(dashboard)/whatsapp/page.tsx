@@ -5,6 +5,11 @@ import WhatsAppClient from './WhatsAppClient'
 export default async function WhatsAppPage() {
   const me = await getMe()
   if (!me) redirect('/login')
-  return <WhatsAppClient myId={me.id} isPlatformAdmin={me.isPlatformAdmin}
-    isManager={me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'} />
+  return (
+    <WhatsAppClient
+      myId={me.id}
+      isPlatformAdmin={me.isPlatformAdmin}
+      isManager={me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'}
+    />
+  )
 }

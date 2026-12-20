@@ -4,7 +4,7 @@ import { getMe } from '@/lib/me'
 import TemplateEditor from './TemplateEditor'
 
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {
-  const params = await props.params;
+  const params = await props.params
   const me = await getMe()
   if (!me?.isPlatformAdmin && !me?.actingAsManager) redirect('/home')
   const supabase = await createClient()
@@ -18,7 +18,9 @@ export default async function TemplatePage(props: { params: Promise<{ id: string
 
   const { data: phases } = await supabase
     .from('phases')
-    .select('id, name, description, position, steps(id, name, description, position, is_optional, is_external, is_milestone, sla_hours, sender_party, lsp_role)')
+    .select(
+      'id, name, description, position, steps(id, name, description, position, is_optional, is_external, is_milestone, sla_hours, sender_party, lsp_role)',
+    )
     .eq('template_id', params.id)
     .order('position')
 

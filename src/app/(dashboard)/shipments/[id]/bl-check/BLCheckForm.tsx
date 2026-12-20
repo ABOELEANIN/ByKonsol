@@ -66,7 +66,11 @@ export default function BLCheckForm({ shipmentId, existing }: { shipmentId: stri
   const router = useRouter()
   const initValues = () => {
     const v: Record<string, boolean> = {}
-    BL_SECTIONS.forEach(s => s.checks.forEach(c => { v[c.key] = existing?.[c.key] ?? false }))
+    BL_SECTIONS.forEach(s =>
+      s.checks.forEach(c => {
+        v[c.key] = existing?.[c.key] ?? false
+      }),
+    )
     return v
   }
   const [values, setValues] = useState<Record<string, boolean>>(initValues)
@@ -93,36 +97,119 @@ export default function BLCheckForm({ shipmentId, existing }: { shipmentId: stri
   return (
     <div>
       {/* Score bar */}
-      <div style={{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 10, padding: '20px 24px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 20 }}>
+      <div
+        style={{
+          background: 'var(--byk-surface)',
+          border: '1px solid var(--byk-border)',
+          borderRadius: 10,
+          padding: '20px 24px',
+          marginBottom: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 20,
+        }}
+      >
         <div>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginBottom: 6 }}>COMPLIANCE SCORE</div>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 36, color: pct === 100 ? '#22C55E' : pct >= 80 ? '#38BDF8' : '#FB7185' }}>{pct}%</div>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-sub)', marginTop: 4 }}>{passed}/{all.length} CHECKS PASSED</div>
+          <div
+            style={{
+              fontFamily: "'Poppins',sans-serif",
+              fontSize: 12,
+              color: 'var(--byk-dim)',
+              letterSpacing: '0.03em',
+              marginBottom: 6,
+            }}
+          >
+            COMPLIANCE SCORE
+          </div>
+          <div
+            style={{
+              fontFamily: "'Poppins',sans-serif",
+              fontWeight: 900,
+              fontSize: 36,
+              color: pct === 100 ? '#22C55E' : pct >= 80 ? '#38BDF8' : '#FB7185',
+            }}
+          >
+            {pct}%
+          </div>
+          <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-sub)', marginTop: 4 }}>
+            {passed}/{all.length} CHECKS PASSED
+          </div>
         </div>
         <div style={{ flex: 1, height: 6, background: 'var(--byk-bg)', borderRadius: 3, overflow: 'hidden' }}>
-          <div style={{ width: `${pct}%`, height: '100%', background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#38BDF8,#6366F1)', transition: 'width 0.3s' }} />
+          <div
+            style={{
+              width: `${pct}%`,
+              height: '100%',
+              background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#38BDF8,#6366F1)',
+              transition: 'width 0.3s',
+            }}
+          />
         </div>
       </div>
 
       {/* Sections */}
       {BL_SECTIONS.map(section => (
-        <div key={section.section} style={{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 10, padding: '16px 20px', marginBottom: 12 }}>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12, color: '#6366F1', letterSpacing: '0.03em', marginBottom: 12 }}>{section.section}</div>
+        <div
+          key={section.section}
+          style={{
+            background: 'var(--byk-surface)',
+            border: '1px solid var(--byk-border)',
+            borderRadius: 10,
+            padding: '16px 20px',
+            marginBottom: 12,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "'Poppins',sans-serif",
+              fontWeight: 700,
+              fontSize: 12,
+              color: '#6366F1',
+              letterSpacing: '0.03em',
+              marginBottom: 12,
+            }}
+          >
+            {section.section}
+          </div>
           {section.checks.map(check => (
-            <label key={check.key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--byk-bg)', cursor: 'pointer' }}>
+            <label
+              key={check.key}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '8px 0',
+                borderBottom: '1px solid var(--byk-bg)',
+                cursor: 'pointer',
+              }}
+            >
               <div
                 onClick={() => setValues(v => ({ ...v, [check.key]: !v[check.key] }))}
                 style={{
-                  width: 18, height: 18, borderRadius: 4, flexShrink: 0,
+                  width: 18,
+                  height: 18,
+                  borderRadius: 4,
+                  flexShrink: 0,
                   border: `1px solid ${values[check.key] ? '#22C55E' : 'var(--byk-border)'}`,
                   background: values[check.key] ? '#22C55E22' : 'var(--byk-bg)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', transition: 'all 0.15s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
                 }}
               >
                 {values[check.key] && <span style={{ color: '#22C55E', fontSize: 13, lineHeight: 1 }}>✓</span>}
               </div>
-              <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: values[check.key] ? 'var(--byk-sub)' : 'var(--byk-text)', textDecoration: values[check.key] ? 'line-through' : 'none', transition: 'all 0.15s' }}>
+              <span
+                style={{
+                  fontFamily: "'Poppins',sans-serif",
+                  fontSize: 14,
+                  color: values[check.key] ? 'var(--byk-sub)' : 'var(--byk-text)',
+                  textDecoration: values[check.key] ? 'line-through' : 'none',
+                  transition: 'all 0.15s',
+                }}
+              >
                 {check.label}
               </span>
             </label>
@@ -131,26 +218,65 @@ export default function BLCheckForm({ shipmentId, existing }: { shipmentId: stri
       ))}
 
       {/* Remarks */}
-      <div style={{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 10, padding: '16px 20px', marginBottom: 20 }}>
-        <label style={{ display: 'block', fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginBottom: 8 }}>REMARKS / DISCREPANCIES</label>
+      <div
+        style={{
+          background: 'var(--byk-surface)',
+          border: '1px solid var(--byk-border)',
+          borderRadius: 10,
+          padding: '16px 20px',
+          marginBottom: 20,
+        }}
+      >
+        <label
+          style={{
+            display: 'block',
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 12,
+            color: 'var(--byk-dim)',
+            letterSpacing: '0.03em',
+            marginBottom: 8,
+          }}
+        >
+          REMARKS / DISCREPANCIES
+        </label>
         <textarea
           value={remarks}
           onChange={e => setRemarks(e.target.value)}
           placeholder="Note any discrepancies or issues found..."
           style={{
-            width: '100%', height: 80, background: 'var(--byk-bg)', border: '1px solid var(--byk-border)',
-            borderRadius: 6, color: 'var(--byk-text)', padding: '10px 12px', resize: 'vertical',
-            fontFamily: "'Poppins',sans-serif", fontSize: 14, outline: 'none',
+            width: '100%',
+            height: 80,
+            background: 'var(--byk-bg)',
+            border: '1px solid var(--byk-border)',
+            borderRadius: 6,
+            color: 'var(--byk-text)',
+            padding: '10px 12px',
+            resize: 'vertical',
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 14,
+            outline: 'none',
           }}
         />
       </div>
 
-      <button onClick={save} disabled={saving} style={{
-        background: saving ? 'var(--byk-muted)' : '#38BDF8', color: 'var(--byk-bg)',
-        border: 'none', borderRadius: 6, padding: '10px 24px',
-        fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 13,
-        letterSpacing: '0.03em', cursor: saving ? 'not-allowed' : 'pointer',
-      }}>{saving ? 'SAVING...' : 'SAVE B/L CHECK'}</button>
+      <button
+        onClick={save}
+        disabled={saving}
+        style={{
+          background: saving ? 'var(--byk-muted)' : '#38BDF8',
+          color: 'var(--byk-bg)',
+          border: 'none',
+          borderRadius: 6,
+          padding: '10px 24px',
+          fontFamily: "'Poppins',sans-serif",
+          fontWeight: 700,
+          fontSize: 13,
+          letterSpacing: '0.03em',
+          cursor: saving ? 'not-allowed' : 'pointer',
+        }}
+      >
+        {saving ? 'SAVING...' : 'SAVE B/L CHECK'}
+      </button>
     </div>
   )
 }

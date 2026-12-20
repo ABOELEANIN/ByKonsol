@@ -79,17 +79,38 @@ export function useLoginContent(): { c: LoginContent; ready: boolean } {
       const raw = localStorage.getItem(CACHE)
       if (raw) setState({ c: normalizeLogin(JSON.parse(raw)), ready: true })
     } catch {}
-    const t = window.setTimeout(() => { if (!done) setState(s => ({ ...s, ready: true })) }, 1500)
-    createClient().from('site_content').select('content').eq('key', 'login').maybeSingle()
-      .then(({ data, error }: any) => {
-        done = true
-        window.clearTimeout(t)
-        if (error) { setState(s => ({ ...s, ready: true })); return }
-        const c = normalizeLogin(data?.content ?? null)
-        setState({ c, ready: true })
-        try { data?.content ? localStorage.setItem(CACHE, JSON.stringify(c)) : localStorage.removeItem(CACHE) } catch {}
-      }, () => { done = true; window.clearTimeout(t); setState(s => ({ ...s, ready: true })) })
-    return () => { done = true; window.clearTimeout(t) }
+    const t = window.setTimeout(() => {
+      if (!done) setState(s => ({ ...s, ready: true }))
+    }, 1500)
+    createClient()
+      .from('site_content')
+      .select('content')
+      .eq('key', 'login')
+      .maybeSingle()
+      .then(
+        ({ data, error }: any) => {
+          done = true
+          window.clearTimeout(t)
+          if (error) {
+            setState(s => ({ ...s, ready: true }))
+            return
+          }
+          const c = normalizeLogin(data?.content ?? null)
+          setState({ c, ready: true })
+          try {
+            data?.content ? localStorage.setItem(CACHE, JSON.stringify(c)) : localStorage.removeItem(CACHE)
+          } catch {}
+        },
+        () => {
+          done = true
+          window.clearTimeout(t)
+          setState(s => ({ ...s, ready: true }))
+        },
+      )
+    return () => {
+      done = true
+      window.clearTimeout(t)
+    }
   }, [])
   return state
 }

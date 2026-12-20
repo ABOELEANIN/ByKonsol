@@ -2,10 +2,12 @@
 export const DEFAULT_TAB_TITLE = 'ByKONSOL'
 
 export async function readSiteTab(): Promise<{ title: string; icon: string; version: string }> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
+    key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   try {
     const res = await fetch(`${url}/rest/v1/site_content?key=eq.landing&select=tab:content->tab,updated_at`, {
-      headers: { apikey: key!, Authorization: `Bearer ${key}` }, next: { revalidate: 60 },
+      headers: { apikey: key!, Authorization: `Bearer ${key}` },
+      next: { revalidate: 60 },
     })
     const row = res.ok ? ((await res.json()) as any[])[0] : null
     const tab = row?.tab || {}

@@ -13,18 +13,40 @@
  * (partners, items and the partner list are removed); fn_my_profile is shared like the other "who am I" answers.
  */
 
-type Me = { ctx: string; uid: string; tenant: string | null; tenant_org?: string | null; item_company: string | null; all: boolean; v: Record<string, number> }
+type Me = {
+  ctx: string
+  uid: string
+  tenant: string | null
+  tenant_org?: string | null
+  item_company: string | null
+  all: boolean
+  v: Record<string, number>
+}
 type Entry = { ver: number; data: any }
 
-const DB = 'byk-cache', STORE = 'kv', META = '__meta'
-const RECHECK_MS = 60_000            // re-ask the versions at most once a minute before a local answer
-const FAIL_MS = 10 * 60_000          // after a list fails to load, wait 10 minutes before asking for it again (20 Dec: stops repeat heavy calls)
+const DB = 'byk-cache',
+  STORE = 'kv',
+  META = '__meta'
+const RECHECK_MS = 60_000 // re-ask the versions at most once a minute before a local answer
+const FAIL_MS = 10 * 60_000 // after a list fails to load, wait 10 minutes before asking for it again (20 Dec: stops repeat heavy calls)
 const FAIL_KEY = 'byk-cache-fail'
-function failGet(): Record<string, number> { try { return JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{}') || {} } catch { return {} } }
-function failSet(k: string, t: number | null) {
-  try { const f = failGet(); if (t == null) delete f[k]; else f[k] = t; sessionStorage.setItem(FAIL_KEY, JSON.stringify(f)) } catch {}
+function failGet(): Record<string, number> {
+  try {
+    return JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{}') || {}
+  } catch {
+    return {}
+  }
 }
-const WRITE_RE = /(save|create|upsert|insert|update|delete|remove|import|merge|approve|decide|new_version|_start|_stop|cancel|restore|set_|_set)/i
+function failSet(k: string, t: number | null) {
+  try {
+    const f = failGet()
+    if (t == null) delete f[k]
+    else f[k] = t
+    sessionStorage.setItem(FAIL_KEY, JSON.stringify(f))
+  } catch {}
+}
+const WRITE_RE =
+  /(save|create|upsert|insert|update|delete|remove|import|merge|approve|decide|new_version|_start|_stop|cancel|restore|set_|_set)/i
 
 let rawRpc: ((fn: string, args?: any, opts?: any) => any) | null = null
 let clientRef: any = null
@@ -44,23 +66,44 @@ function idb(): Promise<IDBDatabase | null> {
       r.onupgradeneeded = () => r.result.createObjectStore(STORE)
       r.onsuccess = () => res(r.result)
       r.onerror = () => res(null)
-    } catch { res(null) }
+    } catch {
+      res(null)
+    }
   })
 }
 async function idbDo<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest | void): Promise<T | undefined> {
-  const db = await idb(); if (!db) return undefined
+  const db = await idb()
+  if (!db) return undefined
   return new Promise(res => {
     try {
-      const tx = db.transaction(STORE, mode); const rq = f(tx.objectStore(STORE))
-      tx.oncomplete = () => { res(rq ? (rq as IDBRequest).result : undefined); db.close() }
-      tx.onerror = tx.onabort = () => { res(undefined); db.close() }
-    } catch { res(undefined) }
+      const tx = db.transaction(STORE, mode)
+      const rq = f(tx.objectStore(STORE))
+      tx.oncomplete = () => {
+        res(rq ? (rq as IDBRequest).result : undefined)
+        db.close()
+      }
+      tx.onerror = tx.onabort = () => {
+        res(undefined)
+        db.close()
+      }
+    } catch {
+      res(undefined)
+    }
   })
 }
 const idbGet = (k: string) => idbDo<any>('readonly', s => s.get(k))
-const idbPut = (k: string, v: any) => idbDo('readwrite', s => { s.put(v, k) })
-const idbClear = () => idbDo('readwrite', s => { s.clear() })
-const idbDel = (k: string) => idbDo('readwrite', s => { s.delete(k) })
+const idbPut = (k: string, v: any) =>
+  idbDo('readwrite', s => {
+    s.put(v, k)
+  })
+const idbClear = () =>
+  idbDo('readwrite', s => {
+    s.clear()
+  })
+const idbDel = (k: string) =>
+  idbDo('readwrite', s => {
+    s.delete(k)
+  })
 const idbKeys = () => idbDo<IDBValidKey[]>('readonly', s => s.getAllKeys())
 // kept after sign-out: shared reference lists and page settings (not company partners / items)
 const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY)$|master:|set:)/
@@ -69,7 +112,11 @@ const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY)$|master:|set:)/
 type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<any> }
 const MDX = ['CUR', 'CNT', 'UOM', 'INC', 'DTY']
 function lists(m: Me): ListDef[] {
-  const out: ListDef[] = MDX.map(c => ({ key: 'mdx:' + c, ver: x => x.v['mdx:' + c], load: () => call('fn_cache_mdx', { p_code: c }) }))
+  const out: ListDef[] = MDX.map(c => ({
+    key: 'mdx:' + c,
+    ver: x => x.v['mdx:' + c],
+    load: () => call('fn_cache_mdx', { p_code: c }),
+  }))
   out.push({ key: 'master:uoms', ver: x => x.v['mdx:UOM'], load: () => call('fn_master_uoms') })
   out.push({ key: 'master:incoterms', ver: x => x.v['mdx:INC'], load: () => call('fn_master_incoterms') })
   const pk = m.all ? 'partners:ANY' : Object.keys(m.v).find(k => k.startsWith('partners:') && k !== 'partners:ANY')
@@ -77,7 +124,12 @@ function lists(m: Me): ListDef[] {
     out.push({ key: 'partners', ver: x => x.v[pk], load: () => call('fn_partner_list_v2') })
     out.push({ key: 'mdx:PRT', ver: x => x.v[pk], load: () => call('fn_cache_mdx', { p_code: 'PRT' }) })
   }
-  if (m.item_company) out.push({ key: 'items:' + lang, ver: x => x.v['items:' + x.item_company], load: () => call('fn_cache_items', { p_lang: lang }) })
+  if (m.item_company)
+    out.push({
+      key: 'items:' + lang,
+      ver: x => x.v['items:' + x.item_company],
+      load: () => call('fn_cache_items', { p_lang: lang }),
+    })
   return out
 }
 async function call(fn: string, args?: any) {
@@ -88,15 +140,29 @@ async function call(fn: string, args?: any) {
 }
 
 /* ---------- sync ---------- */
-function emit(p: { busy: boolean; done: number; total: number; first: boolean }) { listeners.forEach(f => { try { f(p) } catch {} }) }
-export function onProgress(f: (p: { busy: boolean; done: number; total: number; first: boolean }) => void) { listeners.add(f); return () => { listeners.delete(f) } }
-
+function emit(p: { busy: boolean; done: number; total: number; first: boolean }) {
+  listeners.forEach(f => {
+    try {
+      f(p)
+    } catch {}
+  })
+}
+export function onProgress(f: (p: { busy: boolean; done: number; total: number; first: boolean }) => void) {
+  listeners.add(f)
+  return () => {
+    listeners.delete(f)
+  }
+}
 
 /** Sign-out (and no session): forget the company's partners and items, keep reference lists and settings for the next sign-in.
  *  A different person signing in next still gets an empty cache (sync() compares the user and context). */
 export async function clearCache() {
-  shared.clear(); me = null; checkedAt = 0
-  try { sessionStorage.removeItem(FAIL_KEY) } catch {}
+  shared.clear()
+  me = null
+  checkedAt = 0
+  try {
+    sessionStorage.removeItem(FAIL_KEY)
+  } catch {}
   for (const k of Array.from(mem.keys())) if (!KEEP_RE.test(k)) mem.delete(k)
   const ks = (await idbKeys()) || []
   for (const k of ks) if (typeof k === 'string' && !KEEP_RE.test(k)) await idbDel(k)
@@ -106,7 +172,12 @@ export async function clearCache() {
 type SetEntry = { ver: number | null; uid: string; ctx: string | null; data: any }
 const setBusy = new Map<string, Promise<any>>()
 async function sessionUid(): Promise<string | null> {
-  try { const r = await (clientRef as any)?.auth?.getSession?.(); return r?.data?.session?.user?.id || null } catch { return null }
+  try {
+    const r = await (clientRef as any)?.auth?.getSession?.()
+    return r?.data?.session?.user?.id || null
+  } catch {
+    return null
+  }
 }
 async function clearSettings() {
   for (const k of Array.from(mem.keys())) if (k.startsWith('set:')) mem.delete(k)
@@ -114,27 +185,43 @@ async function clearSettings() {
   for (const k of ks) if (typeof k === 'string' && k.startsWith('set:')) await idbDel(k)
 }
 function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean; data: any }>): Promise<any> {
-  const busy = setBusy.get(key); if (busy) return busy
+  const busy = setBusy.get(key)
+  if (busy) return busy
   const p = (async () => {
     const r = await load()
-    if (r.ok) { const e: SetEntry = { ver: me?.v?.['settings'] ?? null, uid, ctx: me?.ctx ?? null, data: r.data }; (mem as any).set(key, e); await idbPut(key, e) }
+    if (r.ok) {
+      const e: SetEntry = { ver: me?.v?.['settings'] ?? null, uid, ctx: me?.ctx ?? null, data: r.data }
+      ;(mem as any).set(key, e)
+      await idbPut(key, e)
+    }
     return r.data
   })().finally(() => setBusy.delete(key))
   setBusy.set(key, p)
   return p
 }
 /** answer from the kept copy when it belongs to this person (and context), otherwise wait for the database */
-async function setGet(key: string, load: () => Promise<{ ok: boolean; data: any }>): Promise<{ hit: boolean; data: any }> {
+async function setGet(
+  key: string,
+  load: () => Promise<{ ok: boolean; data: any }>,
+): Promise<{ hit: boolean; data: any }> {
   const uid = await sessionUid()
   if (!uid) return { hit: false, data: (await load()).data }
   let e = mem.get(key) as unknown as SetEntry | undefined
-  if (!e) { e = await idbGet(key); if (e) (mem as any).set(key, e) }
+  if (!e) {
+    e = await idbGet(key)
+    if (e) (mem as any).set(key, e)
+  }
   const usable = !!e && e.uid === uid && (!me || me.uid !== uid || e.ctx == null || e.ctx === me.ctx)
   if (usable) {
     const cur = me && me.uid === uid ? me.v?.['settings'] : undefined
     if (cur === undefined || e!.ver !== cur) {
       // version unknown yet or changed: answer now, refresh behind (the next page gets the new copy)
-      sync().then(() => { const c2 = me?.v?.['settings']; if (c2 === undefined || e!.ver !== c2) setRefresh(key, uid, load).catch(() => {}) }).catch(() => {})
+      sync()
+        .then(() => {
+          const c2 = me?.v?.['settings']
+          if (c2 === undefined || e!.ver !== c2) setRefresh(key, uid, load).catch(() => {})
+        })
+        .catch(() => {})
     }
     return { hit: true, data: e!.data }
   }
@@ -147,43 +234,67 @@ export function sync(force = false): Promise<boolean> {
   if (!force && !dirty && me && Date.now() - checkedAt < RECHECK_MS) return Promise.resolve(true)
   syncing = (async () => {
     try {
-      if (typeof document !== 'undefined') lang = (document.documentElement.lang || 'en')
+      if (typeof document !== 'undefined') lang = document.documentElement.lang || 'en'
       const m: Me | null = await call('fn_cache_versions')
-      if (!m) { await clearCache(); return false }
+      if (!m) {
+        await clearCache()
+        return false
+      }
       const meta = await idbGet(META)
-      if (!meta || meta.ctx !== m.ctx || meta.uid !== m.uid) { mem.clear(); await idbClear(); await idbPut(META, { ctx: m.ctx, uid: m.uid }) }
-      me = m; dirty = false
+      if (!meta || meta.ctx !== m.ctx || meta.uid !== m.uid) {
+        mem.clear()
+        await idbClear()
+        await idbPut(META, { ctx: m.ctx, uid: m.uid })
+      }
+      me = m
+      dirty = false
       const defs = lists(m)
       const need: ListDef[] = []
-      const failed = failGet(), now = Date.now()
+      const failed = failGet(),
+        now = Date.now()
       for (const d of defs) {
         if (failed[d.key] && now - failed[d.key] < FAIL_MS) continue
         const want = d.ver(m) ?? 0
         let e = mem.get(d.key)
-        if (!e) { e = await idbGet(d.key); if (e) mem.set(d.key, e) }
+        if (!e) {
+          e = await idbGet(d.key)
+          if (e) mem.set(d.key, e)
+        }
         if (!e || e.ver !== want) need.push(d)
       }
       const first = need.length > 0 && need.length === defs.length
       let done = 0
       if (need.length) emit({ busy: true, done, total: need.length, first })
-      await Promise.all(need.map(async d => {
-        try {
-          const data = await d.load()
-          const e = { ver: d.ver(m) ?? 0, data }
-          mem.set(d.key, e); await idbPut(d.key, e); failSet(d.key, null)
-        } catch { mem.delete(d.key); failSet(d.key, Date.now()) }
-        done++; emit({ busy: done < need.length, done, total: need.length, first })
-      }))
+      await Promise.all(
+        need.map(async d => {
+          try {
+            const data = await d.load()
+            const e = { ver: d.ver(m) ?? 0, data }
+            mem.set(d.key, e)
+            await idbPut(d.key, e)
+            failSet(d.key, null)
+          } catch {
+            mem.delete(d.key)
+            failSet(d.key, Date.now())
+          }
+          done++
+          emit({ busy: done < need.length, done, total: need.length, first })
+        }),
+      )
       checkedAt = Date.now()
       return true
-    } catch { return false } finally { syncing = null }
+    } catch {
+      return false
+    } finally {
+      syncing = null
+    }
   })()
   return syncing
 }
 
 /* ---------- local answers ---------- */
 const coll = typeof Intl !== 'undefined' ? new Intl.Collator('en') : null
-const cmp = (a: string, b: string) => coll ? coll.compare(a ?? '', b ?? '') : (a < b ? -1 : a > b ? 1 : 0)
+const cmp = (a: string, b: string) => (coll ? coll.compare(a ?? '', b ?? '') : a < b ? -1 : a > b ? 1 : 0)
 const lc = (s: any) => (s == null ? '' : String(s)).toLowerCase()
 
 // jsonb::text as Postgres prints it (keys by length then bytes, ", " and ": "), for the r.data::text ilike test
@@ -196,25 +307,31 @@ function pgText(v: any): string {
   }
   return JSON.stringify(v)
 }
-const txt = (v: any) => (v === null || v === undefined) ? null : typeof v === 'object' ? pgText(v) : String(v)
+const txt = (v: any) => (v === null || v === undefined ? null : typeof v === 'object' ? pgText(v) : String(v))
 
 function mdxLookup(code: string, a: any) {
-  const e = mem.get('mdx:' + code); if (!e?.data) return undefined
+  const e = mem.get('mdx:' + code)
+  if (!e?.data) return undefined
   const keyCol: string | null = e.data.key_col
   const rows: [string, any][] = e.data.rows || []
   const q = (a?.p_q ?? '').toString().trim() || null
   const key = a?.p_key ?? null
-  const fc = a?.p_filter_col || null, fv = a?.p_filter_val || null
+  const fc = a?.p_filter_col || null,
+    fv = a?.p_filter_val || null
   const lim = Math.min(Math.max(Number(a?.p_limit ?? 30) || 30, 1), 100)
   const ql = q ? q.toLowerCase() : ''
-  let out = rows.filter(([rk, d]) =>
-    (key == null || rk === key || (keyCol != null && txt(d?.[keyCol]) === key)) &&
-    (fc == null || fv == null || txt(d?.[fc]) === fv) &&
-    (q == null || lc(rk).includes(ql) || lc(pgText(d)).includes(ql)))
+  let out = rows.filter(
+    ([rk, d]) =>
+      (key == null || rk === key || (keyCol != null && txt(d?.[keyCol]) === key)) &&
+      (fc == null || fv == null || txt(d?.[fc]) === fv) &&
+      (q == null || lc(rk).includes(ql) || lc(pgText(d)).includes(ql)),
+  )
   if (q) {
     const up = q.toUpperCase()
-    out = out.map((r, i) => ({ r, i, s: (r[0].toUpperCase() === up ? 2 : 0) + (lc(r[0]).startsWith(ql) ? 1 : 0) }))
-      .sort((x, y) => y.s - x.s || cmp(x.r[0], y.r[0])).map(x => x.r)
+    out = out
+      .map((r, i) => ({ r, i, s: (r[0].toUpperCase() === up ? 2 : 0) + (lc(r[0]).startsWith(ql) ? 1 : 0) }))
+      .sort((x, y) => y.s - x.s || cmp(x.r[0], y.r[0]))
+      .map(x => x.r)
   }
   return out.slice(0, lim).map(([row_key, data]) => ({ row_key, data }))
 }
@@ -222,41 +339,96 @@ function mdxLookup(code: string, a: any) {
 const norm = (s: string) => s.replace(/\*/g, 'X').replace(/ /g, '-').trim().toUpperCase()
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 function itemSearch(a: any, max: number, shape: 'order' | 'bom') {
-  const e = mem.get('items:' + lang); if (!e?.data?.rows) return undefined
+  const e = mem.get('items:' + lang)
+  if (!e?.data?.rows) return undefined
   const q = (a?.p_q ?? '').toString().trim()
   if (!q) return []
-  const n = norm(q), ql = q.toLowerCase()
+  const n = norm(q),
+    ql = q.toLowerCase()
   const lim = Math.min(Math.max(Number(a?.p_limit ?? (shape === 'order' ? 8 : 12)) || 8, 1), 30)
-  const hit = (e.data.rows as any[]).filter(r => r[0].startsWith(n) || lc(r[0]).includes(ql) || lc(r[1]).includes(ql) || lc(r[2]).includes(ql) || r[7] === q)
-  hit.sort((x, y) => (+(y[0] === n) - +(x[0] === n)) || (+y[0].startsWith(n) - +x[0].startsWith(n)) || (+(y[6] === 'ACTIVE') - +(x[6] === 'ACTIVE')) || cmp(x[0], y[0]))
-  return hit.slice(0, lim).map(r => shape === 'order'
-    ? { item_code: r[0], description: r[1], description_ar: r[2], base_uom: r[3], hs_code: r[4], type_code: r[5], status: r[6], exact: r[0] === n }
-    : { item_code: r[0], description: r[1], names: r[8], base_uom: r[3], type_code: r[5], kind: r[9], status: r[6], is_manufacturable: r[10], has_recipe: r[11] })
+  const hit = (e.data.rows as any[]).filter(
+    r => r[0].startsWith(n) || lc(r[0]).includes(ql) || lc(r[1]).includes(ql) || lc(r[2]).includes(ql) || r[7] === q,
+  )
+  hit.sort(
+    (x, y) =>
+      +(y[0] === n) - +(x[0] === n) ||
+      +y[0].startsWith(n) - +x[0].startsWith(n) ||
+      +(y[6] === 'ACTIVE') - +(x[6] === 'ACTIVE') ||
+      cmp(x[0], y[0]),
+  )
+  return hit
+    .slice(0, lim)
+    .map(r =>
+      shape === 'order'
+        ? {
+            item_code: r[0],
+            description: r[1],
+            description_ar: r[2],
+            base_uom: r[3],
+            hs_code: r[4],
+            type_code: r[5],
+            status: r[6],
+            exact: r[0] === n,
+          }
+        : {
+            item_code: r[0],
+            description: r[1],
+            names: r[8],
+            base_uom: r[3],
+            type_code: r[5],
+            kind: r[9],
+            status: r[6],
+            is_manufacturable: r[10],
+            has_recipe: r[11],
+          },
+    )
 }
 
-const ownItems = (a: any) => !!me?.item_company && (a?.p_tenant == null || (a.p_tenant === me.tenant && me.tenant_org === me.item_company))
+const ownItems = (a: any) =>
+  !!me?.item_company && (a?.p_tenant == null || (a.p_tenant === me.tenant && me.tenant_org === me.item_company))
 const emptyArgs = (a: any) => !a || Object.keys(a).every(k => a[k] == null)
 
 function answer(fn: string, a: any): any | undefined {
   if (!me) return undefined
   switch (fn) {
-    case 'mdx_lookup': { const c = String(a?.p_code || '').toUpperCase(); return (MDX.includes(c) || c === 'PRT') ? mdxLookup(c, a) : undefined }
-    case 'fn_master_uoms': return emptyArgs(a) ? mem.get('master:uoms')?.data : undefined
-    case 'fn_master_incoterms': return emptyArgs(a) ? mem.get('master:incoterms')?.data : undefined
-    case 'fn_partner_list_v2': return (emptyArgs(a) || (!me.all && a?.p_company === me.tenant)) ? mem.get('partners')?.data : undefined
-    case 'fn_order_item_search': return ownItems(a) ? itemSearch(a, 30, 'order') : undefined
-    case 'fn_bom_item_search': return ownItems(a) ? itemSearch(a, 30, 'bom') : undefined
+    case 'mdx_lookup': {
+      const c = String(a?.p_code || '').toUpperCase()
+      return MDX.includes(c) || c === 'PRT' ? mdxLookup(c, a) : undefined
+    }
+    case 'fn_master_uoms':
+      return emptyArgs(a) ? mem.get('master:uoms')?.data : undefined
+    case 'fn_master_incoterms':
+      return emptyArgs(a) ? mem.get('master:incoterms')?.data : undefined
+    case 'fn_partner_list_v2':
+      return emptyArgs(a) || (!me.all && a?.p_company === me.tenant) ? mem.get('partners')?.data : undefined
+    case 'fn_order_item_search':
+      return ownItems(a) ? itemSearch(a, 30, 'order') : undefined
+    case 'fn_bom_item_search':
+      return ownItems(a) ? itemSearch(a, 30, 'bom') : undefined
   }
   return undefined
 }
-const LOCAL = new Set(['mdx_lookup', 'fn_master_uoms', 'fn_master_incoterms', 'fn_partner_list_v2', 'fn_order_item_search', 'fn_bom_item_search'])
+const LOCAL = new Set([
+  'mdx_lookup',
+  'fn_master_uoms',
+  'fn_master_incoterms',
+  'fn_partner_list_v2',
+  'fn_order_item_search',
+  'fn_bom_item_search',
+])
 
 /* ---------- shared identity answers (20 Dec 2026, owner "go for 1") ----------
  * Many parts of one page ask the database the same "who am I" questions at the same moment
  * (act-as state, internal act-as, session policy, upgrade status). One answer is now shared by all of
  * them for 30 seconds in this tab. Any change (act-as start/stop, saves, sign-in/out) forgets it at once.
  */
-const SHARE = new Set(['fn_act_as_current', 'fn_act_as_internal_me', 'fn_session_policy', 'fn_upgrade_status', 'fn_my_profile'])
+const SHARE = new Set([
+  'fn_act_as_current',
+  'fn_act_as_internal_me',
+  'fn_session_policy',
+  'fn_upgrade_status',
+  'fn_my_profile',
+])
 // page settings kept in the browser (20 Dec)
 const SET_RPC = new Set(['fn_modules_get', 'fn_features_get', 'fn_nav_menu_get'])
 const SET_TABLE_RE = /\/rest\/v1\/(ui_table_layouts|ui_table_layout_defaults)(\?|$)/
@@ -266,10 +438,27 @@ const shared = new Map<string, { t: number; p: Promise<any> }>()
 /* ---------- the wrapper around supabase.rpc ---------- */
 class Local<T> implements PromiseLike<T> {
   constructor(private p: Promise<T>) {}
-  then<A = T, B = never>(ok?: ((v: T) => A | PromiseLike<A>) | null, no?: ((e: any) => B | PromiseLike<B>) | null) { return this.p.then(ok, no) as any }
-  catch(no: any) { return this.p.catch(no) }
-  finally(f: any) { return this.p.finally(f) }
-  abortSignal() { return this } throwOnError() { return this } returns() { return this } overrideTypes() { return this }
+  then<A = T, B = never>(ok?: ((v: T) => A | PromiseLike<A>) | null, no?: ((e: any) => B | PromiseLike<B>) | null) {
+    return this.p.then(ok, no) as any
+  }
+  catch(no: any) {
+    return this.p.catch(no)
+  }
+  finally(f: any) {
+    return this.p.finally(f)
+  }
+  abortSignal() {
+    return this
+  }
+  throwOnError() {
+    return this
+  }
+  returns() {
+    return this
+  }
+  overrideTypes() {
+    return this
+  }
 }
 
 export function wrapClient<C extends { rpc: any }>(client: C): C {
@@ -284,72 +473,109 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
     if (rest && typeof rest.fetch === 'function') {
       const of = rest.fetch
       rest.fetch = (input: any, init?: any) => {
-        const url = typeof input === 'string' ? input : (input?.url || String(input))
+        const url = typeof input === 'string' ? input : input?.url || String(input)
         const method = String(init?.method || (typeof input === 'object' && input?.method) || 'GET').toUpperCase()
         if (!SET_TABLE_RE.test(url)) return of(input, init)
-        if (method !== 'GET') { dirty = true; return clearSettings().then(() => of(input, init)) }
+        if (method !== 'GET') {
+          dirty = true
+          return clearSettings().then(() => of(input, init))
+        }
         const h = new Headers(init?.headers || undefined)
         const key = 'set:get:' + (h.get('Accept') || '') + '|' + url.replace(/^https?:\/\/[^/]+/, '')
         return setGet(key, async () => {
           const r: Response = await of(input, init)
           const body = await r.text()
-          return { ok: r.status === 200 || r.status === 206, data: { status: r.status, cr: r.headers.get('content-range'), ct: r.headers.get('content-type'), body } }
-        }).then(({ data: d }) => {
-          const hd: Record<string, string> = { 'content-type': d.ct || 'application/json' }
-          if (d.cr) hd['content-range'] = d.cr
-          return new Response(d.body, { status: d.status, headers: hd })
-        }).catch(() => of(input, init))
+          return {
+            ok: r.status === 200 || r.status === 206,
+            data: { status: r.status, cr: r.headers.get('content-range'), ct: r.headers.get('content-type'), body },
+          }
+        })
+          .then(({ data: d }) => {
+            const hd: Record<string, string> = { 'content-type': d.ct || 'application/json' }
+            if (d.cr) hd['content-range'] = d.cr
+            return new Response(d.body, { status: d.status, headers: hd })
+          })
+          .catch(() => of(input, init))
       }
     }
   } catch {}
   try {
-    (client as any).auth?.onAuthStateChange?.((ev: string) => { if (ev !== 'TOKEN_REFRESHED' && ev !== 'INITIAL_SESSION') shared.clear() })
+    ;(client as any).auth?.onAuthStateChange?.((ev: string) => {
+      if (ev !== 'TOKEN_REFRESHED' && ev !== 'INITIAL_SESSION') shared.clear()
+    })
   } catch {}
   ;(client as any).rpc = (fn: string, args?: any, opts?: any) => {
     // a signed-out tab has nothing to keep alive: do not call the database (it would only answer "permission denied")
     if (fn === 'fn_session_touch') {
-      return new Local((async () => {
-        try {
-          const s = await (client as any).auth?.getSession?.()
-          if (s && s.data && !s.data.session) return { data: { ok: true, tracked: false }, error: null, count: null, status: 200, statusText: 'OK (signed out)' }
-        } catch {}
-        return await orig(fn, args, opts)
-      })())
+      return new Local(
+        (async () => {
+          try {
+            const s = await (client as any).auth?.getSession?.()
+            if (s && s.data && !s.data.session)
+              return {
+                data: { ok: true, tracked: false },
+                error: null,
+                count: null,
+                status: 200,
+                statusText: 'OK (signed out)',
+              }
+          } catch {}
+          return await orig(fn, args, opts)
+        })(),
+      )
     }
     if (SHARE.has(fn) && !opts && emptyArgs(args)) {
       const h = shared.get(fn)
       if (h && Date.now() - h.t < SHARE_MS) return new Local(h.p)
       const p: Promise<any> = Promise.resolve(orig(fn, args)).then(
-        (r: any) => { if (!r || r.error) shared.delete(fn); return r },
-        (e: any) => { shared.delete(fn); throw e })
+        (r: any) => {
+          if (!r || r.error) shared.delete(fn)
+          return r
+        },
+        (e: any) => {
+          shared.delete(fn)
+          throw e
+        },
+      )
       shared.set(fn, { t: Date.now(), p })
       return new Local(p)
     }
     if (SET_RPC.has(fn) && !opts && emptyArgs(args)) {
       const key = 'set:rpc:' + fn
-      return new Local((async () => {
-        try {
-          const { data } = await setGet(key, async () => {
-            const r: any = await orig(fn, args)
-            return { ok: !!r && !r.error, data: r }
-          })
-          if (data && typeof data === 'object' && 'error' in data && 'data' in data) return data
-          return { data, error: null, count: null, status: 200, statusText: 'OK (cache)' }
-        } catch {}
-        return await orig(fn, args)
-      })())
+      return new Local(
+        (async () => {
+          try {
+            const { data } = await setGet(key, async () => {
+              const r: any = await orig(fn, args)
+              return { ok: !!r && !r.error, data: r }
+            })
+            if (data && typeof data === 'object' && 'error' in data && 'data' in data) return data
+            return { data, error: null, count: null, status: 200, statusText: 'OK (cache)' }
+          } catch {}
+          return await orig(fn, args)
+        })(),
+      )
     }
     if (!LOCAL.has(fn) || opts) {
-      if (WRITE_RE.test(fn) && !fn.startsWith('fn_cache_')) { dirty = true; shared.clear(); clearSettings().catch(() => {}) }
+      if (WRITE_RE.test(fn) && !fn.startsWith('fn_cache_')) {
+        dirty = true
+        shared.clear()
+        clearSettings().catch(() => {})
+      }
       return orig(fn, args, opts)
     }
-    return new Local((async () => {
-      try {
-        const ok = await Promise.race([sync(), new Promise<boolean>(r => setTimeout(() => r(false), 4000))])
-        if (ok) { const d = answer(fn, args); if (d !== undefined) return { data: d, error: null, count: null, status: 200, statusText: 'OK (cache)' } }
-      } catch {}
-      return await orig(fn, args)
-    })())
+    return new Local(
+      (async () => {
+        try {
+          const ok = await Promise.race([sync(), new Promise<boolean>(r => setTimeout(() => r(false), 4000))])
+          if (ok) {
+            const d = answer(fn, args)
+            if (d !== undefined) return { data: d, error: null, count: null, status: 200, statusText: 'OK (cache)' }
+          }
+        } catch {}
+        return await orig(fn, args)
+      })(),
+    )
   }
   return client
 }

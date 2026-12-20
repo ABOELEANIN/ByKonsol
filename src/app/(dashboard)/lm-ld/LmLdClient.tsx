@@ -12,11 +12,38 @@ const GREEN = '#22C55E'
 type P = { id: string; full_name: string; username?: string | null; director?: boolean }
 type Row = { id: string; name: string; managers: P[]; director_lm: P[]; directors: P[]; i_am_lm: boolean }
 type Person = { id: string; full_name: string; username: string | null; portal_role: string | null; is_active: boolean }
-const lab: CSSProperties = { fontFamily: "'Poppins',sans-serif", fontSize: 11, letterSpacing: '0.08em', color: C.sec, textTransform: 'uppercase' }
+const lab: CSSProperties = {
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 11,
+  letterSpacing: '0.08em',
+  color: C.sec,
+  textTransform: 'uppercase',
+}
 const card: CSSProperties = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: 16 }
-const th: CSSProperties = { ...lab, textAlign: 'start', padding: '8px 10px', borderBottom: `1px solid ${C.border}`, whiteSpace: 'nowrap' }
-const td: CSSProperties = { fontFamily: exo, fontSize: 13, color: C.text, padding: '8px 10px', borderBottom: `1px solid ${C.border}`, verticalAlign: 'top' }
-const selS: CSSProperties = { background: C.bg, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: '6px 10px', fontFamily: exo, fontSize: 13 }
+const th: CSSProperties = {
+  ...lab,
+  textAlign: 'start',
+  padding: '8px 10px',
+  borderBottom: `1px solid ${C.border}`,
+  whiteSpace: 'nowrap',
+}
+const td: CSSProperties = {
+  fontFamily: exo,
+  fontSize: 13,
+  color: C.text,
+  padding: '8px 10px',
+  borderBottom: `1px solid ${C.border}`,
+  verticalAlign: 'top',
+}
+const selS: CSSProperties = {
+  background: C.bg,
+  color: C.text,
+  border: `1px solid ${C.border}`,
+  borderRadius: 6,
+  padding: '6px 10px',
+  fontFamily: exo,
+  fontSize: 13,
+}
 
 export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'director' }) {
   const [supabase] = useState(() => createClient())
@@ -26,26 +53,47 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   const [busy, setBusy] = useState(false)
   const [pick, setPick] = useState<{ co: string; mode: 'assign' | 'me'; people: Person[]; user: string } | null>(null)
   const load = useCallback(() => {
-    supabase.rpc('fn_lmld_overview').then(({ data, error }: any) => { if (error) setMsg(errMsg(error)); setRows((data || []) as Row[]) })
+    supabase.rpc('fn_lmld_overview').then(({ data, error }: any) => {
+      if (error) setMsg(errMsg(error))
+      setRows((data || []) as Row[])
+    })
   }, [supabase])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
   async function openAssign(co: string) {
-    setMsg(''); setOk('')
+    setMsg('')
+    setOk('')
     const { data, error } = await supabase.rpc('fn_director_people', { p_company: co })
-    if (error) { setMsg(errMsg(error)); return }
-    const people = ((data || []) as Person[]).filter(p => p.is_active && !['logistics_manager', 'logistics_director', 'super_admin', 'portal_admin'].includes(p.portal_role || ''))
+    if (error) {
+      setMsg(errMsg(error))
+      return
+    }
+    const people = ((data || []) as Person[]).filter(
+      p =>
+        p.is_active &&
+        !['logistics_manager', 'logistics_director', 'super_admin', 'portal_admin'].includes(p.portal_role || ''),
+    )
     setPick({ co, mode: 'assign', people, user: '' })
   }
   async function confirm() {
     if (!pick) return
-    setBusy(true); setMsg(''); setOk('')
-    const { error } = pick.mode === 'me'
-      ? await supabase.rpc('fn_director_take_lm', { p_company: pick.co })
-      : await supabase.rpc('fn_set_logistics_manager', { p_company: pick.co, p_user: pick.user })
+    setBusy(true)
+    setMsg('')
+    setOk('')
+    const { error } =
+      pick.mode === 'me'
+        ? await supabase.rpc('fn_director_take_lm', { p_company: pick.co })
+        : await supabase.rpc('fn_set_logistics_manager', { p_company: pick.co, p_user: pick.user })
     setBusy(false)
-    if (error) { setMsg(errMsg(error)); return }
-    setPick(null); setOk('Logistics Manager set'); load()
+    if (error) {
+      setMsg(errMsg(error))
+      return
+    }
+    setPick(null)
+    setOk('Logistics Manager set')
+    load()
   }
   const who = (p: P) => (
     <div key={p.id} style={{ display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>
@@ -59,12 +107,16 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
     <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1200 }}>
       <div>
         <div style={{ ...lab, color: GOLD }}>{view === 'director' ? 'DIRECTOR' : 'PLATFORM'}</div>
-        <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>LD/LM Management</div>
+        <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>
+          LD/LM Management
+        </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6, maxWidth: 860 }}>
           <span>LM = Logistics Manager of one company. LD = Logistics Director over several companies.</span>{' '}
-          {view === 'director'
-            ? <span>Choose the Logistics Manager of each of your companies, or take the seat yourself.</span>
-            : <span>Choose the Logistics Manager of each Portal Client company here.</span>}{' '}
+          {view === 'director' ? (
+            <span>Choose the Logistics Manager of each of your companies, or take the seat yourself.</span>
+          ) : (
+            <span>Choose the Logistics Manager of each Portal Client company here.</span>
+          )}{' '}
           {view === 'super' && <span>Below, make Logistics Directors and tick the companies each one directs.</span>}
         </div>
       </div>
@@ -73,46 +125,107 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
 
       <div style={card}>
         <div style={{ ...lab, color: GREEN, marginBottom: 10 }}>LOGISTICS MANAGERS</div>
-        {!rows ? <div style={lab}>LOADING…</div> : rows.length === 0 ? (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>No companies are linked to you yet. Ask the Portal Super Admin to add your companies.</div>
+        {!rows ? (
+          <div style={lab}>LOADING…</div>
+        ) : rows.length === 0 ? (
+          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
+            No companies are linked to you yet. Ask the Portal Super Admin to add your companies.
+          </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={th}>COMPANY</th><th style={th}>LOGISTICS MANAGER</th><th style={th}>LOGISTICS DIRECTORS</th><th style={th}></th></tr></thead>
-              <tbody>{rows.map(r => {
-                const lms = [...(r.managers || []), ...(r.director_lm || [])]
-                return (
-                  <tr key={r.id}>
-                    <td style={{ ...td, fontWeight: 700 }}>{r.name}</td>
-                    <td style={td}>{lms.length ? lms.map(who) : <span style={{ color: C.red }}>No Logistics Manager</span>}
-                      {r.i_am_lm && <div style={{ ...lab, color: GOLD, marginTop: 4 }}>YOU ARE ITS LOGISTICS MANAGER</div>}</td>
-                    <td style={td}>{(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}</td>
-                    <td style={{ ...td, minWidth: 280 }}>
-                      {pick && pick.co === r.id ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                          {pick.mode === 'assign' && (
-                            <select aria-label="Choose a person" value={pick.user} onChange={e => setPick({ ...pick, user: e.target.value })} style={selS}>
-                              <option value="">Choose a person</option>
-                              {pick.people.map(p => <option key={p.id} value={p.id}>{p.full_name}{p.username ? ` (${p.username})` : ''}</option>)}
-                            </select>
-                          )}
-                          {pick.mode === 'assign' && pick.people.length === 0 && <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>This company has no other active people yet. Add them in Users &amp; Logins.</span>}
-                          <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>The current Logistics Manager becomes an internal user, and what they own moves to the new one.</span>
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <Btn small color={GREEN} disabled={busy || (pick.mode === 'assign' && !pick.user)} onClick={confirm}>CONFIRM</Btn>
-                            <Btn small variant="ghost" color={C.sec} onClick={() => setPick(null)}>CANCEL</Btn>
+              <thead>
+                <tr>
+                  <th style={th}>COMPANY</th>
+                  <th style={th}>LOGISTICS MANAGER</th>
+                  <th style={th}>LOGISTICS DIRECTORS</th>
+                  <th style={th}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(r => {
+                  const lms = [...(r.managers || []), ...(r.director_lm || [])]
+                  return (
+                    <tr key={r.id}>
+                      <td style={{ ...td, fontWeight: 700 }}>{r.name}</td>
+                      <td style={td}>
+                        {lms.length ? lms.map(who) : <span style={{ color: C.red }}>No Logistics Manager</span>}
+                        {r.i_am_lm && (
+                          <div style={{ ...lab, color: GOLD, marginTop: 4 }}>YOU ARE ITS LOGISTICS MANAGER</div>
+                        )}
+                      </td>
+                      <td style={td}>
+                        {(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}
+                      </td>
+                      <td style={{ ...td, minWidth: 280 }}>
+                        {pick && pick.co === r.id ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {pick.mode === 'assign' && (
+                              <select
+                                aria-label="Choose a person"
+                                value={pick.user}
+                                onChange={e => setPick({ ...pick, user: e.target.value })}
+                                style={selS}
+                              >
+                                <option value="">Choose a person</option>
+                                {pick.people.map(p => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.full_name}
+                                    {p.username ? ` (${p.username})` : ''}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                            {pick.mode === 'assign' && pick.people.length === 0 && (
+                              <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
+                                This company has no other active people yet. Add them in Users &amp; Logins.
+                              </span>
+                            )}
+                            <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
+                              The current Logistics Manager becomes an internal user, and what they own moves to the new
+                              one.
+                            </span>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                              <Btn
+                                small
+                                color={GREEN}
+                                disabled={busy || (pick.mode === 'assign' && !pick.user)}
+                                onClick={confirm}
+                              >
+                                CONFIRM
+                              </Btn>
+                              <Btn small variant="ghost" color={C.sec} onClick={() => setPick(null)}>
+                                CANCEL
+                              </Btn>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                          <Btn small variant="ghost" color={GREEN} disabled={busy} onClick={() => openAssign(r.id)}>{lms.length ? 'CHANGE LM' : 'SET LM'}</Btn>
-                          {view === 'director' && !r.i_am_lm && <Btn small variant="ghost" color={GOLD} disabled={busy} onClick={() => { setMsg(''); setOk(''); setPick({ co: r.id, mode: 'me', people: [], user: '' }) }}>MAKE ME ITS LOGISTICS MANAGER</Btn>}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}</tbody>
+                        ) : (
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <Btn small variant="ghost" color={GREEN} disabled={busy} onClick={() => openAssign(r.id)}>
+                              {lms.length ? 'CHANGE LM' : 'SET LM'}
+                            </Btn>
+                            {view === 'director' && !r.i_am_lm && (
+                              <Btn
+                                small
+                                variant="ghost"
+                                color={GOLD}
+                                disabled={busy}
+                                onClick={() => {
+                                  setMsg('')
+                                  setOk('')
+                                  setPick({ co: r.id, mode: 'me', people: [], user: '' })
+                                }}
+                              >
+                                MAKE ME ITS LOGISTICS MANAGER
+                              </Btn>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
             </table>
           </div>
         )}

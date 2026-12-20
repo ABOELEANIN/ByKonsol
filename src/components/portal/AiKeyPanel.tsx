@@ -13,14 +13,18 @@ export function AiKeyPanel({ supabase, flash }: { supabase: any; flash: (m: stri
     const { data } = await supabase.rpc('fn_flow_ai_status')
     if (data) setSt(data as St)
   }, [supabase])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
   if (!st) return null
   const save = async (clear = false) => {
     setBusy(true)
     const { error } = await supabase.rpc('fn_set_ai_key', { p_key: clear ? '' : key.trim(), p_model: null })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    setKey(''); flash(clear ? 'AI key removed' : 'AI key saved — email learning starts on its next pass'); load()
+    setKey('')
+    flash(clear ? 'AI key removed' : 'AI key saved — email learning starts on its next pass')
+    load()
   }
   return (
     <Panel id="ai-key" title={`AI KEY · ${st.connected ? 'SAVED' : 'NOT SAVED'}`}>
@@ -34,14 +38,36 @@ export function AiKeyPanel({ supabase, flash }: { supabase: any; flash: (m: stri
           </span>
         </div>
         {st.can_set && (
-          <form onSubmit={e => { e.preventDefault(); if (key.trim()) save() }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Input type="password" autoComplete="off" spellCheck={false} value={key} onChange={e => setKey(e.target.value)}
-              placeholder={st.connected ? 'Paste a new key to replace the saved one' : 'sk-ant-…'} aria-label="Anthropic API key" style={{ flex: '1 1 320px' }} />
-            <Btn type="submit" disabled={busy || !key.trim()}>{busy ? 'SAVING…' : st.connected ? 'REPLACE KEY' : 'SAVE KEY'}</Btn>
-            {st.connected && <Btn variant="ghost" onClick={() => save(true)} disabled={busy}>REMOVE KEY</Btn>}
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              if (key.trim()) save()
+            }}
+            style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
+          >
+            <Input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={key}
+              onChange={e => setKey(e.target.value)}
+              placeholder={st.connected ? 'Paste a new key to replace the saved one' : 'sk-ant-…'}
+              aria-label="Anthropic API key"
+              style={{ flex: '1 1 320px' }}
+            />
+            <Btn type="submit" disabled={busy || !key.trim()}>
+              {busy ? 'SAVING…' : st.connected ? 'REPLACE KEY' : 'SAVE KEY'}
+            </Btn>
+            {st.connected && (
+              <Btn variant="ghost" onClick={() => save(true)} disabled={busy}>
+                REMOVE KEY
+              </Btn>
+            )}
           </form>
         )}
-        <div style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>Stored encrypted in the database vault. It is never shown again, not even here.</div>
+        <div style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>
+          Stored encrypted in the database vault. It is never shown again, not even here.
+        </div>
       </div>
     </Panel>
   )

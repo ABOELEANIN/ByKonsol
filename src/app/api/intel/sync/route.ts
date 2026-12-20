@@ -21,7 +21,8 @@ export async function POST(req: Request) {
   if (!fromCron) {
     const me = await getMe()
     if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-    if (!me.isPlatformAdmin) return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
+    if (!me.isPlatformAdmin)
+      return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
     const body = await req.json().catch(() => ({}))
     jobKey = typeof body?.job_key === 'string' ? body.job_key.slice(0, 80) : undefined
     if (!jobKey) return NextResponse.json({ error: 'job_key is required' }, { status: 400 })
@@ -29,7 +30,11 @@ export async function POST(req: Request) {
 
   try {
     const results = await runDueJobs(createAdminClient() as any, process.env, { jobKey, limit: fromCron ? 4 : 1 })
-    if (jobKey && !results.length) return NextResponse.json({ error: 'Job not run: this API or all APIs are switched off, or it is already running' }, { status: 409 })
+    if (jobKey && !results.length)
+      return NextResponse.json(
+        { error: 'Job not run: this API or all APIs are switched off, or it is already running' },
+        { status: 409 },
+      )
     return NextResponse.json({ results })
   } catch (e: any) {
     return NextResponse.json({ error: String(e?.message || e).slice(0, 300) }, { status: 500 })

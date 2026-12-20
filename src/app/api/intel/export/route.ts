@@ -12,7 +12,7 @@ function toCsv(rows: Record<string, any>[]) {
   const cell = (v: any) => {
     if (v == null) return ''
     const s = typeof v === 'object' ? JSON.stringify(v) : String(v)
-    const safe = /^[=+\-@]/.test(s) ? "'" + s : s                      // no spreadsheet formulas
+    const safe = /^[=+\-@]/.test(s) ? "'" + s : s // no spreadsheet formulas
     return /[",\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe
   }
   return [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n')
@@ -34,12 +34,22 @@ export async function GET(req: Request) {
     if (error) return new Response(error.message, { status: 400 })
     rows = data || []
   } else if ((KINDS as readonly string[]).includes(what)) {
-    const { data, error } = await supabase.rpc('fn_intel_search', { p_kind: what, p_q: q, p_since: since && !isNaN(Date.parse(since)) ? since : null, p_limit: 2000 })
+    const { data, error } = await supabase.rpc('fn_intel_search', {
+      p_kind: what,
+      p_q: q,
+      p_since: since && !isNaN(Date.parse(since)) ? since : null,
+      p_limit: 2000,
+    })
     if (error) return new Response(error.message, { status: 400 })
     rows = data || []
   } else return new Response('Unknown export', { status: 400 })
 
   const name = `bykonsol_${what.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.${fmt}`
   const body = fmt === 'json' ? JSON.stringify(rows, null, 2) : toCsv(rows)
-  return new Response(body, { headers: { 'Content-Type': fmt === 'json' ? 'application/json' : 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"` } })
+  return new Response(body, {
+    headers: {
+      'Content-Type': fmt === 'json' ? 'application/json' : 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${name}"`,
+    },
+  })
 }

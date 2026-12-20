@@ -3,18 +3,31 @@ import { getMe } from '@/lib/me'
 import { notFound } from 'next/navigation'
 import StakeholderForm from '../../StakeholderForm'
 
-
 export default async function EditStakeholderPage(props: { params: Promise<{ id: string }> }) {
-  const params = await props.params;
+  const params = await props.params
   const supabase = await createClient()
   const me = await getMe()
   const TENANT_ID = me?.tenant_id || ''
-  const { data: stakeholder } = await supabase.from('companies').select('id, name, tax_id, country_code, contact_email, contact_phone, is_active').eq('id', params.id).single()
+  const { data: stakeholder } = await supabase
+    .from('companies')
+    .select('id, name, tax_id, country_code, contact_email, contact_phone, is_active')
+    .eq('id', params.id)
+    .single()
   if (!stakeholder) notFound()
   if (!me?.isPlatformAdmin) {
     return (
-      <div style={{ padding: '48px 32px', fontFamily: "'Poppins',sans-serif", color: 'var(--byk-sub)', fontSize: 15, maxWidth: 560, lineHeight: 1.6 }}>
-        This is the shared record of {stakeholder.name}, used by every company that works with it, so only a Portal Admin can change it. Use EDIT in your Stakeholders list to change how it appears for your company.
+      <div
+        style={{
+          padding: '48px 32px',
+          fontFamily: "'Poppins',sans-serif",
+          color: 'var(--byk-sub)',
+          fontSize: 15,
+          maxWidth: 560,
+          lineHeight: 1.6,
+        }}
+      >
+        This is the shared record of {stakeholder.name}, used by every company that works with it, so only a Portal
+        Admin can change it. Use EDIT in your Stakeholders list to change how it appears for your company.
       </div>
     )
   }
@@ -22,8 +35,23 @@ export default async function EditStakeholderPage(props: { params: Promise<{ id:
   return (
     <div style={{ padding: '24px 32px', maxWidth: 800 }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ margin: '0 0 4px', fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 20, color: 'var(--byk-text)', letterSpacing: '0.01em' }}>EDIT PARTNER</h1>
-        <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>{stakeholder.name}</div>
+        <h1
+          style={{
+            margin: '0 0 4px',
+            fontFamily: "'Poppins',sans-serif",
+            fontWeight: 700,
+            fontSize: 20,
+            color: 'var(--byk-text)',
+            letterSpacing: '0.01em',
+          }}
+        >
+          EDIT PARTNER
+        </h1>
+        <div
+          style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}
+        >
+          {stakeholder.name}
+        </div>
       </div>
       <StakeholderForm stakeholder={stakeholder} tenantId={TENANT_ID} />
     </div>

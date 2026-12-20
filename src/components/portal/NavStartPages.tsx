@@ -25,46 +25,109 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
   const [busy, setBusy] = useState(false)
   const load = async () => {
     const { data, error } = await createClient().rpc('fn_nav_start_get')
-    if (error) { flash(errMsg(error), false); return }
+    if (error) {
+      flash(errMsg(error), false)
+      return
+    }
     const v: Record<string, string> = {}
-    ;(Array.isArray(data) ? data : []).forEach((r: any) => { if (r?.scope && r?.href) v[r.scope] = r.href })
-    setVal(v); setSaved(v)
+    ;(Array.isArray(data) ? data : []).forEach((r: any) => {
+      if (r?.scope && r?.href) v[r.scope] = r.href
+    })
+    setVal(v)
+    setSaved(v)
   }
-  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    load()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (!val) return null
   const dirty = JSON.stringify(val) !== JSON.stringify(saved)
   const save = async () => {
     setBusy(true)
-    const rows = Object.entries(val).filter(([, h]) => !!h).map(([scope, href]) => ({ scope, href }))
+    const rows = Object.entries(val)
+      .filter(([, h]) => !!h)
+      .map(([scope, href]) => ({ scope, href }))
     const { error } = await createClient().rpc('fn_nav_start_save', { p_rows: rows })
     setBusy(false)
-    if (error) { flash(errMsg(error), false); return }
+    if (error) {
+      flash(errMsg(error), false)
+      return
+    }
     flash(t('Start pages saved. They apply from the next sign-in.'))
     await load()
   }
-  const sel: CSSProperties = { background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 4, fontFamily: exo, fontSize: 13, padding: '5px 8px', minWidth: 260, maxWidth: 360 }
-  const opts = (scope: string) => items.filter(i => scope === '*' || i.roles.includes(scope as any) || (scope === 'super_admin' && i.roles.length > 0))
+  const sel: CSSProperties = {
+    background: 'transparent',
+    color: C.text,
+    border: `1px solid ${C.border}`,
+    borderRadius: 4,
+    fontFamily: exo,
+    fontSize: 13,
+    padding: '5px 8px',
+    minWidth: 260,
+    maxWidth: 360,
+  }
+  const opts = (scope: string) =>
+    items.filter(
+      i => scope === '*' || i.roles.includes(scope as any) || (scope === 'super_admin' && i.roles.length > 0),
+    )
   return (
     <div style={{ marginTop: 20 }}>
       <Panel>
-        <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 14, color: C.text, marginBottom: 6 }}>{t('START PAGE AFTER SIGN-IN')}</div>
-        <div style={{ fontFamily: exo, fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.6, maxWidth: 820 }}>
-          {t('Pick the page each role opens first after signing in. A role without its own choice uses the Everyone choice. If a person may not open the chosen page, they get the usual start page.')}
+        <div
+          style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 14, color: C.text, marginBottom: 6 }}
+        >
+          {t('START PAGE AFTER SIGN-IN')}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(160px,220px) 1fr', gap: '8px 16px', alignItems: 'center', maxWidth: 640 }}>
+        <div
+          style={{ fontFamily: exo, fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.6, maxWidth: 820 }}
+        >
+          {t(
+            'Pick the page each role opens first after signing in. A role without its own choice uses the Everyone choice. If a person may not open the chosen page, they get the usual start page.',
+          )}
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(160px,220px) 1fr',
+            gap: '8px 16px',
+            alignItems: 'center',
+            maxWidth: 640,
+          }}
+        >
           {SCOPES.map(s => (
             <div key={s.scope} style={{ display: 'contents' }}>
-              <span style={{ fontFamily: exo, fontSize: 13, color: s.scope === '*' ? C.text : C.muted, fontWeight: s.scope === '*' ? 700 : 400 }}>{t(s.label)}</span>
-              <select style={sel} value={val[s.scope] || ''} onChange={e => setVal({ ...val, [s.scope]: e.target.value })}>
+              <span
+                style={{
+                  fontFamily: exo,
+                  fontSize: 13,
+                  color: s.scope === '*' ? C.text : C.muted,
+                  fontWeight: s.scope === '*' ? 700 : 400,
+                }}
+              >
+                {t(s.label)}
+              </span>
+              <select
+                style={sel}
+                value={val[s.scope] || ''}
+                onChange={e => setVal({ ...val, [s.scope]: e.target.value })}
+              >
                 <option value="">{s.scope === '*' ? t('Usual start page') : t('Same as Everyone')}</option>
-                {opts(s.scope).map(i => <option key={i.href} value={i.href}>{t(i.label)}</option>)}
+                {opts(s.scope).map(i => (
+                  <option key={i.href} value={i.href}>
+                    {t(i.label)}
+                  </option>
+                ))}
               </select>
             </div>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <Btn onClick={save} disabled={busy || !dirty}>{t('SAVE START PAGES')}</Btn>
-          <Btn variant="ghost" color={C.muted} disabled={!dirty} onClick={() => setVal(saved)}>{t('UNDO CHANGES')}</Btn>
+          <Btn onClick={save} disabled={busy || !dirty}>
+            {t('SAVE START PAGES')}
+          </Btn>
+          <Btn variant="ghost" color={C.muted} disabled={!dirty} onClick={() => setVal(saved)}>
+            {t('UNDO CHANGES')}
+          </Btn>
         </div>
       </Panel>
     </div>

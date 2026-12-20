@@ -27,10 +27,18 @@ const DEFAULT_W = 140
 const MIN_W = 48
 
 function loadPrefs(): Record<string, Pref> {
-  try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {} } catch { return {} }
+  try {
+    return JSON.parse(localStorage.getItem(STORE) || '{}') || {}
+  } catch {
+    return {}
+  }
 }
 function savePrefs(p: Record<string, Pref>) {
-  try { localStorage.setItem(STORE, JSON.stringify(p)) } catch { /* storage unavailable: choices last for this visit */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify(p))
+  } catch {
+    /* storage unavailable: choices last for this visit */
+  }
 }
 function hash(s: string) {
   let h = 5381
@@ -38,7 +46,11 @@ function hash(s: string) {
   return 't' + (h >>> 0).toString(36)
 }
 function cleanLabel(t: string) {
-  return t.replace(/[▲▼↑↓⇅🔑]/g, '').replace(/\s*\(\d[\d,]*\)\s*$/, '').replace(/\s+/g, ' ').trim()
+  return t
+    .replace(/[▲▼↑↓⇅🔑]/g, '')
+    .replace(/\s*\(\d[\d,]*\)\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 function headerCells(t: HTMLTableElement): HTMLTableCellElement[] | null {
   const head = t.tHead
@@ -92,7 +104,9 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
     setOwn(cached)
     let gone = false
     ;(async () => {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (gone || !user) return
       uidRef.current = user.id
       const [mine, defs] = await Promise.all([
@@ -100,70 +114,112 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
         supabase.from('ui_table_layout_defaults').select('table_key,pref'),
       ])
       if (gone) return
-      if (!defs.error) setDefaults(Object.fromEntries((defs.data || []).map(r => [r.table_key, (r.pref || {}) as Pref])))
+      if (!defs.error)
+        setDefaults(Object.fromEntries((defs.data || []).map(r => [r.table_key, (r.pref || {}) as Pref])))
       if (mine.error) return
-      const saved: Record<string, Pref> = Object.fromEntries((mine.data || []).map(r => [r.table_key, (r.pref || {}) as Pref]))
+      const saved: Record<string, Pref> = Object.fromEntries(
+        (mine.data || []).map(r => [r.table_key, (r.pref || {}) as Pref]),
+      )
       // First visit after this change: move the layouts kept in this browser to the account.
       const toMove = Object.entries(cached).filter(([k]) => !(k in saved))
       if (toMove.length) {
-        await supabase.from('ui_table_layouts').upsert(toMove.map(([k, p]) => ({ user_id: user.id, table_key: k, pref: p, updated_at: new Date().toISOString() })))
-        toMove.forEach(([k, p]) => { saved[k] = p })
+        await supabase
+          .from('ui_table_layouts')
+          .upsert(
+            toMove.map(([k, p]) => ({ user_id: user.id, table_key: k, pref: p, updated_at: new Date().toISOString() })),
+          )
+        toMove.forEach(([k, p]) => {
+          saved[k] = p
+        })
       }
       if (gone) return
       setOwn(saved)
       savePrefs(saved)
     })()
-    return () => { gone = true }
+    return () => {
+      gone = true
+    }
   }, [supabase])
 
-  const persist = useCallback((h: string, p: Pref | null) => {
-    const t = pending.current.get(h)
-    if (t) clearTimeout(t)
-    pending.current.set(h, setTimeout(async () => {
-      pending.current.delete(h)
-      const uid = uidRef.current
-      if (!uid) return
-      if (p === null) await supabase.from('ui_table_layouts').delete().eq('table_key', h)
-      else await supabase.from('ui_table_layouts').upsert({ user_id: uid, table_key: h, pref: p, updated_at: new Date().toISOString() })
-    }, 600))
-  }, [supabase])
+  const persist = useCallback(
+    (h: string, p: Pref | null) => {
+      const t = pending.current.get(h)
+      if (t) clearTimeout(t)
+      pending.current.set(
+        h,
+        setTimeout(async () => {
+          pending.current.delete(h)
+          const uid = uidRef.current
+          if (!uid) return
+          if (p === null) await supabase.from('ui_table_layouts').delete().eq('table_key', h)
+          else
+            await supabase
+              .from('ui_table_layouts')
+              .upsert({ user_id: uid, table_key: h, pref: p, updated_at: new Date().toISOString() })
+        }, 600),
+      )
+    },
+    [supabase],
+  )
 
-  const update = useCallback((h: string, fn: (p: Pref) => Pref) => {
-    setOwn(prev => {
-      const base = prev[h] || prefsRef.current[h] || {}
-      const next = { ...prev, [h]: fn(base) }
-      savePrefs(next)
-      persist(h, next[h])
-      return next
-    })
-  }, [persist])
+  const update = useCallback(
+    (h: string, fn: (p: Pref) => Pref) => {
+      setOwn(prev => {
+        const base = prev[h] || prefsRef.current[h] || {}
+        const next = { ...prev, [h]: fn(base) }
+        savePrefs(next)
+        persist(h, next[h])
+        return next
+      })
+    },
+    [persist],
+  )
 
   // Back to the default layout (or the plain table when there is none)
-  const resetOne = useCallback((h: string) => {
-    setOwn(prev => {
-      const next = { ...prev }
-      delete next[h]
-      savePrefs(next)
-      persist(h, null)
-      return next
-    })
-  }, [persist])
+  const resetOne = useCallback(
+    (h: string) => {
+      setOwn(prev => {
+        const next = { ...prev }
+        delete next[h]
+        savePrefs(next)
+        persist(h, null)
+        return next
+      })
+    },
+    [persist],
+  )
 
-  const flash = (t: string) => { setNote(t); setTimeout(() => setNote(''), 3500) }
+  const flash = (t: string) => {
+    setNote(t)
+    setTimeout(() => setNote(''), 3500)
+  }
 
   const setDefault = async (h: string, p: Pref | null) => {
     const { error } = await supabase.rpc('fn_layout_set_default', { p_table_key: h, p_pref: p || {} })
-    if (error) { flash(error.message); return }
-    setDefaults(d => { const n = { ...d }; if (p && Object.keys(p).length) n[h] = p; else delete n[h]; return n })
+    if (error) {
+      flash(error.message)
+      return
+    }
+    setDefaults(d => {
+      const n = { ...d }
+      if (p && Object.keys(p).length) n[h] = p
+      else delete n[h]
+      return n
+    })
     flash(p ? 'Default saved for every company' : 'Default cleared')
   }
 
   const resetEveryone = async () => {
     const { data, error } = await supabase.rpc('fn_layouts_reset_all')
     setConfirmReset(false)
-    if (error) { flash(error.message); return }
-    pending.current.forEach(t => clearTimeout(t)); pending.current.clear()
-    setOwn({}); savePrefs({})
+    if (error) {
+      flash(error.message)
+      return
+    }
+    pending.current.forEach(t => clearTimeout(t))
+    pending.current.clear()
+    setOwn({})
+    savePrefs({})
     flash(`Reset done: ${data ?? 0} saved layout(s) removed. Everyone now sees the defaults.`)
   }
 
@@ -184,7 +240,9 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   useEffect(() => {
     const root = document.querySelector('.byk-main')
     if (!root) return
-    const norm = path.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id').replace(/\/\d+(?=\/|$)/g, '/:n')
+    const norm = path
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id')
+      .replace(/\/\d+(?=\/|$)/g, '/:n')
     let timer: ReturnType<typeof setTimeout> | null = null
 
     const bindHeader = (t: HTMLTableElement) => {
@@ -194,7 +252,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
         if (bound.current.has(th)) return
         bound.current.add(th)
         th.setAttribute('draggable', 'true')
-        const nearEdge = (x: number) => { const r = th.getBoundingClientRect(); return r.right - x <= EDGE && r.right - x >= -2 }
+        const nearEdge = (x: number) => {
+          const r = th.getBoundingClientRect()
+          return r.right - x <= EDGE && r.right - x >= -2
+        }
 
         th.addEventListener('pointermove', e => {
           if (nearEdge(e.clientX)) th.setAttribute('data-tk-edge', '')
@@ -208,7 +269,8 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
           const h = table?.getAttribute('data-tk')
           const meta = h ? metaRef.current.get(h) : undefined
           if (!table || !h || !meta) return
-          e.preventDefault(); e.stopPropagation()
+          e.preventDefault()
+          e.stopPropagation()
           const idx = (headerCells(table) || []).indexOf(th)
           const label = meta.labels[idx]
           const base = snapshot(table, h, meta.labels)
@@ -221,7 +283,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
             const w = Math.max(MIN_W, Math.round(startW + ev.clientX - startX))
             update(h, p => ({ ...p, widths: { ...(p.widths || {}), [label]: w } }))
           }
-          const stopClick = (ev: MouseEvent) => { ev.stopPropagation(); ev.preventDefault() }
+          const stopClick = (ev: MouseEvent) => {
+            ev.stopPropagation()
+            ev.preventDefault()
+          }
           const up = () => {
             window.removeEventListener('pointermove', move)
             window.removeEventListener('pointerup', up)
@@ -236,7 +301,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
         })
 
         th.addEventListener('dragstart', e => {
-          if (th.hasAttribute('data-tk-edge')) { e.preventDefault(); return }
+          if (th.hasAttribute('data-tk-edge')) {
+            e.preventDefault()
+            return
+          }
           const table = th.closest('table') as HTMLTableElement | null
           const h = table?.getAttribute('data-tk')
           const meta = h ? metaRef.current.get(h) : undefined
@@ -264,7 +332,11 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
           const h = table?.getAttribute('data-tk')
           const meta = h ? metaRef.current.get(h) : undefined
           let from: { h: string; label: string }
-          try { from = JSON.parse(raw) } catch { return }
+          try {
+            from = JSON.parse(raw)
+          } catch {
+            return
+          }
           if (!table || !h || !meta || from.h !== h) return
           const target = meta.labels[(headerCells(table) || []).indexOf(th)]
           if (!target || target === from.label) return
@@ -285,7 +357,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       root.querySelectorAll('table').forEach(el => {
         const t = el as HTMLTableElement
         const cells = headerCells(t)
-        if (!cells) { t.removeAttribute('data-tk'); return }
+        if (!cells) {
+          t.removeAttribute('data-tk')
+          return
+        }
         const labels = labelsOf(cells)
         const base = norm + '|' + labels.join('¦')
         counts[base] = (counts[base] || 0) + 1
@@ -300,7 +375,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       metaRef.current = map
       if (!same) setMetas(found)
     }
-    const schedule = () => { if (timer) clearTimeout(timer); timer = setTimeout(scan, 120) }
+    const schedule = () => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(scan, 120)
+    }
     scan()
     const mo = new MutationObserver(schedule)
     mo.observe(root, { childList: true, subtree: true })
@@ -315,8 +393,12 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
         const last = lastTable.current
         if (last) {
           const r = last.getBoundingClientRect()
-          const out = e.clientX < r.left - 30 || e.clientX > r.right + 30 || e.clientY < r.top - 40 || e.clientY > r.bottom + 30
-          if (out || !last.isConnected) { lastTable.current = null; setActive(null) }
+          const out =
+            e.clientX < r.left - 30 || e.clientX > r.right + 30 || e.clientY < r.top - 40 || e.clientY > r.bottom + 30
+          if (out || !last.isConnected) {
+            lastTable.current = null
+            setActive(null)
+          }
         }
         return
       }
@@ -324,11 +406,17 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       const r = t.getBoundingClientRect()
       const box = (t.parentElement || t).getBoundingClientRect()
       setActive(a => {
-        const next = { h: t.getAttribute('data-tk') || '', top: Math.max(r.top, box.top, 0), right: Math.min(r.right, box.right, window.innerWidth) }
+        const next = {
+          h: t.getAttribute('data-tk') || '',
+          top: Math.max(r.top, box.top, 0),
+          right: Math.min(r.right, box.right, window.innerWidth),
+        }
         return a && a.h === next.h && a.top === next.top && a.right === next.right ? a : next
       })
     }
-    const onScroll = () => { if (!openRef.current) setActive(null) }
+    const onScroll = () => {
+      if (!openRef.current) setActive(null)
+    }
     const onDown = (e: PointerEvent) => {
       if (openRef.current && !(e.target as Element | null)?.closest?.('[data-tk-ui]')) setOpen(false)
     }
@@ -336,14 +424,18 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
     document.addEventListener('pointermove', onMove)
     window.addEventListener('scroll', onScroll, true)
     return () => {
-      mo.disconnect(); if (timer) clearTimeout(timer)
+      mo.disconnect()
+      if (timer) clearTimeout(timer)
       document.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerdown', onDown)
       window.removeEventListener('scroll', onScroll, true)
     }
   }, [path, snapshot, update])
 
-  useEffect(() => { setActive(null); setOpen(false) }, [path])
+  useEffect(() => {
+    setActive(null)
+    setOpen(false)
+  }, [path])
 
   const css = useMemo(() => {
     let s = `table[data-tk] > thead > tr > th[data-tk-edge]{cursor:col-resize!important}
@@ -386,7 +478,8 @@ ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-ove
     const widths = table ? snapshot(table, meta.h, meta.labels) : {}
     update(meta.h, p => {
       const o = effectiveOrder(meta.labels, p)
-      const i = o.indexOf(label), j = i + dir
+      const i = o.indexOf(label),
+        j = i + dir
       if (j < 0 || j >= o.length) return p
       ;[o[i], o[j]] = [o[j], o[i]]
       return { ...p, order: o, widths: { ...widths, ...(p.widths || {}) } }
@@ -403,59 +496,184 @@ ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-ove
   }
 
   const btn: React.CSSProperties = {
-    background: 'var(--byk-surface)', color: 'var(--byk-sub)', border: '1px solid var(--byk-border)', borderRadius: 5,
-    fontFamily: "'Poppins',sans-serif", fontSize: 12, letterSpacing: '0.03em', cursor: 'pointer', padding: '3px 7px',
+    background: 'var(--byk-surface)',
+    color: 'var(--byk-sub)',
+    border: '1px solid var(--byk-border)',
+    borderRadius: 5,
+    fontFamily: "'Poppins',sans-serif",
+    fontSize: 12,
+    letterSpacing: '0.03em',
+    cursor: 'pointer',
+    padding: '3px 7px',
   }
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       {active && meta && (
-        <div data-tk-ui="" style={{ position: 'fixed', top: Math.max(active.top - 24, 2), right: Math.max(window.innerWidth - active.right, 2), zIndex: 60 }}>
-          <button type="button" style={{ ...btn, whiteSpace: 'nowrap', opacity: open ? 1 : 0.92 }}
-            onClick={() => setOpen(o => !o)} title="Show, hide and order columns. Drag a header to move it; drag its right edge to resize.">
-            ⚙ COLUMNS{meta && !own[meta.h] && defaults[meta.h] ? ' · DEFAULT' : ''}{pref?.hidden?.length ? ` (${meta.labels.length - pref.hidden.length}/${meta.labels.length})` : ''}
+        <div
+          data-tk-ui=""
+          style={{
+            position: 'fixed',
+            top: Math.max(active.top - 24, 2),
+            right: Math.max(window.innerWidth - active.right, 2),
+            zIndex: 60,
+          }}
+        >
+          <button
+            type="button"
+            style={{ ...btn, whiteSpace: 'nowrap', opacity: open ? 1 : 0.92 }}
+            onClick={() => setOpen(o => !o)}
+            title="Show, hide and order columns. Drag a header to move it; drag its right edge to resize."
+          >
+            ⚙ COLUMNS{meta && !own[meta.h] && defaults[meta.h] ? ' · DEFAULT' : ''}
+            {pref?.hidden?.length ? ` (${meta.labels.length - pref.hidden.length}/${meta.labels.length})` : ''}
           </button>
           {open && (
-            <div style={{
-              position: 'absolute', top: 26, right: 0, width: 270, maxHeight: '60vh', overflow: 'auto',
-              background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 8,
-              boxShadow: '0 10px 30px rgba(0,0,0,0.35)', padding: 10, fontFamily: "'Poppins',sans-serif",
-            }}>
-              <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em', marginBottom: 8, lineHeight: 1.5 }}>
+            <div
+              style={{
+                position: 'absolute',
+                top: 26,
+                right: 0,
+                width: 270,
+                maxHeight: '60vh',
+                overflow: 'auto',
+                background: 'var(--byk-surface)',
+                border: '1px solid var(--byk-border)',
+                borderRadius: 8,
+                boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+                padding: 10,
+                fontFamily: "'Poppins',sans-serif",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 12,
+                  color: 'var(--byk-dim)',
+                  letterSpacing: '0.03em',
+                  marginBottom: 8,
+                  lineHeight: 1.5,
+                }}
+              >
                 TICK TO SHOW. ↑ ↓ OR DRAG A HEADER TO MOVE. DRAG A HEADER&apos;S RIGHT EDGE TO RESIZE.
               </div>
               {order.map((l, i) => (
-                <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 0', borderBottom: '1px solid var(--byk-muted)' }}>
-                  <input type="checkbox" checked={!hidden.has(l)} onChange={() => toggle(l)}
-                    disabled={!hidden.has(l) && meta.labels.length - hidden.size <= 1} aria-label={`Show ${l}`} />
-                  <span style={{ flex: 1, fontSize: 13, color: hidden.has(l) ? 'var(--byk-dim)' : 'var(--byk-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l}>{l}</span>
-                  <button type="button" style={{ ...btn, padding: '1px 6px' }} disabled={i === 0} onClick={() => move(l, -1)} aria-label={`Move ${l} left`}>↑</button>
-                  <button type="button" style={{ ...btn, padding: '1px 6px' }} disabled={i === order.length - 1} onClick={() => move(l, 1)} aria-label={`Move ${l} right`}>↓</button>
+                <div
+                  key={l}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '3px 0',
+                    borderBottom: '1px solid var(--byk-muted)',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={!hidden.has(l)}
+                    onChange={() => toggle(l)}
+                    disabled={!hidden.has(l) && meta.labels.length - hidden.size <= 1}
+                    aria-label={`Show ${l}`}
+                  />
+                  <span
+                    style={{
+                      flex: 1,
+                      fontSize: 13,
+                      color: hidden.has(l) ? 'var(--byk-dim)' : 'var(--byk-text)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title={l}
+                  >
+                    {l}
+                  </span>
+                  <button
+                    type="button"
+                    style={{ ...btn, padding: '1px 6px' }}
+                    disabled={i === 0}
+                    onClick={() => move(l, -1)}
+                    aria-label={`Move ${l} left`}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    style={{ ...btn, padding: '1px 6px' }}
+                    disabled={i === order.length - 1}
+                    onClick={() => move(l, 1)}
+                    aria-label={`Move ${l} right`}
+                  >
+                    ↓
+                  </button>
                 </div>
               ))}
               <div style={{ display: 'flex', gap: 6, marginTop: 10, justifyContent: 'space-between' }}>
-                <button type="button" style={btn} onClick={() => resetOne(meta.h)}
-                  title={defaults[meta.h] ? 'Go back to the default layout' : 'Go back to the plain table'}>RESET TABLE</button>
-                <button type="button" style={btn} onClick={() => setOpen(false)}>DONE</button>
+                <button
+                  type="button"
+                  style={btn}
+                  onClick={() => resetOne(meta.h)}
+                  title={defaults[meta.h] ? 'Go back to the default layout' : 'Go back to the plain table'}
+                >
+                  RESET TABLE
+                </button>
+                <button type="button" style={btn} onClick={() => setOpen(false)}>
+                  DONE
+                </button>
               </div>
               {isSuperAdmin && (
-                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--byk-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>DEFAULT LAYOUT FOR ALL COMPANIES</div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <button type="button" style={{ ...btn, color: '#38BDF8', borderColor: '#38BDF8' }}
-                      onClick={() => setDefault(meta.h, prefs[meta.h] || {})}
-                      title="Everyone who has not changed this table sees it laid out as it is now">SET AS DEFAULT</button>
-                    {defaults[meta.h] && <button type="button" style={btn} onClick={() => setDefault(meta.h, null)}>CLEAR DEFAULT</button>}
+                <div
+                  style={{
+                    marginTop: 10,
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--byk-border)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>
+                    DEFAULT LAYOUT FOR ALL COMPANIES
                   </div>
-                  {!confirmReset
-                    ? <button type="button" style={{ ...btn, color: '#F87171', borderColor: '#F87171' }} onClick={() => setConfirmReset(true)}
-                        title="Removes every person's saved layouts, on every table, so everyone sees the defaults">RESET ALL USERS TO DEFAULT</button>
-                    : <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 12, color: '#F87171' }}>Every user, every table. Sure?</span>
-                        <button type="button" style={{ ...btn, color: '#fff', background: '#DC2626', borderColor: '#DC2626' }} onClick={resetEveryone}>YES, RESET ALL</button>
-                        <button type="button" style={btn} onClick={() => setConfirmReset(false)}>CANCEL</button>
-                      </div>}
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      style={{ ...btn, color: '#38BDF8', borderColor: '#38BDF8' }}
+                      onClick={() => setDefault(meta.h, prefs[meta.h] || {})}
+                      title="Everyone who has not changed this table sees it laid out as it is now"
+                    >
+                      SET AS DEFAULT
+                    </button>
+                    {defaults[meta.h] && (
+                      <button type="button" style={btn} onClick={() => setDefault(meta.h, null)}>
+                        CLEAR DEFAULT
+                      </button>
+                    )}
+                  </div>
+                  {!confirmReset ? (
+                    <button
+                      type="button"
+                      style={{ ...btn, color: '#F87171', borderColor: '#F87171' }}
+                      onClick={() => setConfirmReset(true)}
+                      title="Removes every person's saved layouts, on every table, so everyone sees the defaults"
+                    >
+                      RESET ALL USERS TO DEFAULT
+                    </button>
+                  ) : (
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 12, color: '#F87171' }}>Every user, every table. Sure?</span>
+                      <button
+                        type="button"
+                        style={{ ...btn, color: '#fff', background: '#DC2626', borderColor: '#DC2626' }}
+                        onClick={resetEveryone}
+                      >
+                        YES, RESET ALL
+                      </button>
+                      <button type="button" style={btn} onClick={() => setConfirmReset(false)}>
+                        CANCEL
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
               {note && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--byk-sub)' }}>{note}</div>}

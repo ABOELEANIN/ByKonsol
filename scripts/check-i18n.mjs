@@ -3,7 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 
 const dir = new URL('../src/lib/i18n/dict/', import.meta.url)
-const langs = readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))
+const langs = readdirSync(dir)
+  .filter(f => f.endsWith('.json'))
+  .map(f => f.slice(0, -5))
 const dicts = Object.fromEntries(langs.map(l => [l, JSON.parse(readFileSync(new URL(l + '.json', dir), 'utf8'))]))
 const all = new Set(langs.flatMap(l => Object.keys(dicts[l])))
 

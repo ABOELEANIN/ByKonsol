@@ -8,8 +8,18 @@ export default async function PartnerDataPage() {
   if (!me) redirect('/login')
   if (me.portal_role !== 'stakeholder_admin' || me.company_type !== 'stakeholder') {
     return (
-      <div style={{ padding: '48px 32px', fontFamily: "'Poppins',sans-serif", color: 'var(--byk-sub)', fontSize: 15, maxWidth: 560, lineHeight: 1.6 }}>
-        This page is for the portal admin of a partner company. It is where a partner keeps its own branches, departments and contact people for the companies it works with.
+      <div
+        style={{
+          padding: '48px 32px',
+          fontFamily: "'Poppins',sans-serif",
+          color: 'var(--byk-sub)',
+          fontSize: 15,
+          maxWidth: 560,
+          lineHeight: 1.6,
+        }}
+      >
+        This page is for the portal admin of a partner company. It is where a partner keeps its own branches,
+        departments and contact people for the companies it works with.
       </div>
     )
   }

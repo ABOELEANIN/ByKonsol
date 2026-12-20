@@ -7,10 +7,22 @@ import CustomsClient from './CustomsClient'
 export default async function CustomsPage() {
   const me = await getMe()
   if (!me) redirect('/login')
-  const ok = me.isPlatformAdmin || me.portal_role === 'logistics_manager' || (me.portal_role === 'stakeholder_user' && me.company_type === 'client')
+  const ok =
+    me.isPlatformAdmin ||
+    me.portal_role === 'logistics_manager' ||
+    (me.portal_role === 'stakeholder_user' && me.company_type === 'client')
   if (!ok) {
     return (
-      <div style={{ padding: '48px 32px', fontFamily: "'Poppins',sans-serif", color: 'var(--byk-sub)', fontSize: 15, maxWidth: 560, lineHeight: 1.6 }}>
+      <div
+        style={{
+          padding: '48px 32px',
+          fontFamily: "'Poppins',sans-serif",
+          color: 'var(--byk-sub)',
+          fontSize: 15,
+          maxWidth: 560,
+          lineHeight: 1.6,
+        }}
+      >
         This page is for the Logistics Manager and the internal users of a client company.
       </div>
     )

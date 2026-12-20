@@ -4,16 +4,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-type Port = { code: string; name: string; country: string; country_name: string; seaport: boolean; airport: boolean; dryport: boolean }
+type Port = {
+  code: string
+  name: string
+  country: string
+  country_name: string
+  seaport: boolean
+  airport: boolean
+  dryport: boolean
+}
 
 const box: React.CSSProperties = {
-  background: 'var(--byk-bg)', border: '1px solid var(--byk-border)', borderRadius: 6,
-  padding: '10px 14px', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif", fontSize: 14,
-  outline: 'none', width: '100%', boxSizing: 'border-box',
+  background: 'var(--byk-bg)',
+  border: '1px solid var(--byk-border)',
+  borderRadius: 6,
+  padding: '10px 14px',
+  color: 'var(--byk-text)',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 14,
+  outline: 'none',
+  width: '100%',
+  boxSizing: 'border-box',
 }
 const kindOf = (p: Port) => [p.seaport && 'SEA', p.airport && 'AIR', p.dryport && 'DRY'].filter(Boolean).join(' · ')
 
-export default function PortPicker({ value, onChange, placeholder }: { value: string; onChange: (code: string) => void; placeholder?: string }) {
+export default function PortPicker({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string
+  onChange: (code: string) => void
+  placeholder?: string
+}) {
   const supabase = useRef(createClient()).current
   const [q, setQ] = useState('')
   const [label, setLabel] = useState('')
@@ -25,59 +48,150 @@ export default function PortPicker({ value, onChange, placeholder }: { value: st
   // show the place name of a code that is already set
   useEffect(() => {
     let off = false
-    if (!value) { setLabel(''); return }
+    if (!value) {
+      setLabel('')
+      return
+    }
     supabase.rpc('fn_unlocode_search', { p_q: value, p_limit: 1 }).then(({ data }: any) => {
       const p = ((data || []) as Port[]).find(x => x.code === value)
       if (!off) setLabel(p ? `${p.code} · ${p.name} (${p.country_name || p.country})` : value)
     })
-    return () => { off = true }
+    return () => {
+      off = true
+    }
   }, [value, supabase])
 
   useEffect(() => {
     const t = q.trim()
-    if (t.length < 2) { setList([]); return }
+    if (t.length < 2) {
+      setList([])
+      return
+    }
     let off = false
     setBusy(true)
     const h = setTimeout(async () => {
       const { data } = await supabase.rpc('fn_unlocode_search', { p_q: t, p_limit: 20 })
-      if (!off) { setList((data || []) as Port[]); setBusy(false) }
+      if (!off) {
+        setList((data || []) as Port[])
+        setBusy(false)
+      }
     }, 250)
-    return () => { off = true; clearTimeout(h) }
+    return () => {
+      off = true
+      clearTimeout(h)
+    }
   }, [q, supabase])
 
   useEffect(() => {
-    const close = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false) }
+    const close = (e: MouseEvent) => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false)
+    }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
   }, [])
 
-  const pick = (p: Port) => { onChange(p.code); setLabel(`${p.code} · ${p.name} (${p.country_name || p.country})`); setQ(''); setOpen(false) }
+  const pick = (p: Port) => {
+    onChange(p.code)
+    setLabel(`${p.code} · ${p.name} (${p.country_name || p.country})`)
+    setQ('')
+    setOpen(false)
+  }
 
   return (
     <div ref={wrap} style={{ position: 'relative' }}>
       {value && !open ? (
         <div style={{ ...box, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label || value}</span>
-          <button type="button" onClick={() => { setOpen(true); setQ('') }} title="Change port"
-            style={{ background: 'none', border: 'none', color: 'var(--byk-dim)', cursor: 'pointer', fontSize: 12 }}>Change</button>
-          <button type="button" onClick={() => { onChange(''); setLabel('') }} title="Clear"
-            style={{ background: 'none', border: 'none', color: 'var(--byk-dim)', cursor: 'pointer', fontSize: 14 }}>×</button>
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {label || value}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true)
+              setQ('')
+            }}
+            title="Change port"
+            style={{ background: 'none', border: 'none', color: 'var(--byk-dim)', cursor: 'pointer', fontSize: 12 }}
+          >
+            Change
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onChange('')
+              setLabel('')
+            }}
+            title="Clear"
+            style={{ background: 'none', border: 'none', color: 'var(--byk-dim)', cursor: 'pointer', fontSize: 14 }}
+          >
+            ×
+          </button>
         </div>
       ) : (
-        <input style={box} autoFocus={open} value={q} placeholder={placeholder || 'Search port, city or UN/LOCODE'}
-          onFocus={() => setOpen(true)} onChange={e => { setQ(e.target.value); setOpen(true) }} />
+        <input
+          style={box}
+          autoFocus={open}
+          value={q}
+          placeholder={placeholder || 'Search port, city or UN/LOCODE'}
+          onFocus={() => setOpen(true)}
+          onChange={e => {
+            setQ(e.target.value)
+            setOpen(true)
+          }}
+        />
       )}
       {open && q.trim().length >= 2 && (
-        <div role="listbox" style={{ position: 'absolute', left: 0, right: 0, top: 'calc(100% + 4px)', zIndex: 50, background: 'var(--byk-surface, var(--byk-bg))',
-          border: '1px solid var(--byk-border)', borderRadius: 8, boxShadow: '0 12px 30px rgba(0,0,0,0.3)', maxHeight: 280, overflowY: 'auto' }}>
-          {busy && !list.length && <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>Searching…</div>}
-          {!busy && !list.length && <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>No matching port in UN/LOCODE</div>}
+        <div
+          role="listbox"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 'calc(100% + 4px)',
+            zIndex: 50,
+            background: 'var(--byk-surface, var(--byk-bg))',
+            border: '1px solid var(--byk-border)',
+            borderRadius: 8,
+            boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
+            maxHeight: 280,
+            overflowY: 'auto',
+          }}
+        >
+          {busy && !list.length && (
+            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>Searching…</div>
+          )}
+          {!busy && !list.length && (
+            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>
+              No matching port in UN/LOCODE
+            </div>
+          )}
           {list.map(p => (
-            <button type="button" key={p.code} role="option" onClick={() => pick(p)}
-              style={{ display: 'flex', width: '100%', gap: 10, alignItems: 'baseline', textAlign: 'left', background: 'none', border: 'none',
-                borderBottom: '1px solid var(--byk-border)', padding: '8px 14px', cursor: 'pointer', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>{p.code}</span>
-              <span style={{ flex: 1, fontSize: 14 }}>{p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span></span>
+            <button
+              type="button"
+              key={p.code}
+              role="option"
+              onClick={() => pick(p)}
+              style={{
+                display: 'flex',
+                width: '100%',
+                gap: 10,
+                alignItems: 'baseline',
+                textAlign: 'left',
+                background: 'none',
+                border: 'none',
+                borderBottom: '1px solid var(--byk-border)',
+                padding: '8px 14px',
+                cursor: 'pointer',
+                color: 'var(--byk-text)',
+                fontFamily: "'Poppins',sans-serif",
+              }}
+            >
+              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>
+                {p.code}
+              </span>
+              <span style={{ flex: 1, fontSize: 14 }}>
+                {p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span>
+              </span>
               <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{kindOf(p)}</span>
             </button>
           ))}

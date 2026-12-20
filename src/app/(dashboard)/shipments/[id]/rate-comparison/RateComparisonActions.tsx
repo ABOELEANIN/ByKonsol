@@ -3,7 +3,15 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
-export default function RateComparisonActions({ quotationId, shipmentId, isSelected }: { quotationId: string; shipmentId: string; isSelected: boolean }) {
+export default function RateComparisonActions({
+  quotationId,
+  shipmentId,
+  isSelected,
+}: {
+  quotationId: string
+  shipmentId: string
+  isSelected: boolean
+}) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
@@ -19,16 +27,43 @@ export default function RateComparisonActions({ quotationId, shipmentId, isSelec
 
   if (isSelected) {
     return (
-      <span style={{ background: 'rgba(34,197,94,0.15)', color: '#22C55E', borderRadius: 5, padding: '5px 12px', fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12, letterSpacing: '0.03em', border: '1px solid #22C55E' }}>✓ SELECTED</span>
+      <span
+        style={{
+          background: 'rgba(34,197,94,0.15)',
+          color: '#22C55E',
+          borderRadius: 5,
+          padding: '5px 12px',
+          fontFamily: "'Poppins',sans-serif",
+          fontWeight: 700,
+          fontSize: 12,
+          letterSpacing: '0.03em',
+          border: '1px solid #22C55E',
+        }}
+      >
+        ✓ SELECTED
+      </span>
     )
   }
 
   return (
-    <button onClick={selectQuotation} disabled={loading} style={{
-      background: 'transparent', border: '1px solid #6366F1', borderRadius: 5,
-      color: '#6366F1', padding: '5px 12px', cursor: loading ? 'not-allowed' : 'pointer',
-      fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12, letterSpacing: '0.03em',
-      opacity: loading ? 0.6 : 1,
-    }}>{loading ? '...' : 'SELECT'}</button>
+    <button
+      onClick={selectQuotation}
+      disabled={loading}
+      style={{
+        background: 'transparent',
+        border: '1px solid #6366F1',
+        borderRadius: 5,
+        color: '#6366F1',
+        padding: '5px 12px',
+        cursor: loading ? 'not-allowed' : 'pointer',
+        fontFamily: "'Poppins',sans-serif",
+        fontWeight: 700,
+        fontSize: 12,
+        letterSpacing: '0.03em',
+        opacity: loading ? 0.6 : 1,
+      }}
+    >
+      {loading ? '...' : 'SELECT'}
+    </button>
   )
 }

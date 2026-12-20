@@ -1,0 +1,4 @@
+src/lib/i18n/dict/*.json
+package-lock.json
+.next
+node_modules

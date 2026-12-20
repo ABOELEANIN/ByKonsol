@@ -11,23 +11,44 @@ export const maxDuration = 60
 
 async function run() {
   const db = createAdminClient()
-  const { data: queued } = await db.from('wa_messages').select('id, phone, body, payload, created_at')
-    .eq('status', 'queued').eq('direction', 'out').order('created_at').limit(40)
+  const { data: queued } = await db
+    .from('wa_messages')
+    .select('id, phone, body, payload, created_at')
+    .eq('status', 'queued')
+    .eq('direction', 'out')
+    .order('created_at')
+    .limit(40)
   if (!queued?.length) return { sent: 0 }
   if (!waReady()) {
-    await db.from('wa_messages').update({ status: 'waiting_setup', error: 'WhatsApp is not connected yet' }).in('id', queued.map(q => q.id))
+    await db
+      .from('wa_messages')
+      .update({ status: 'waiting_setup', error: 'WhatsApp is not connected yet' })
+      .in(
+        'id',
+        queued.map(q => q.id),
+      )
     return { sent: 0, waiting_setup: queued.length }
   }
-  let sent = 0, failed = 0
+  let sent = 0,
+    failed = 0
   const windowOpen: Record<string, boolean> = {}
   for (const q of queued) {
     // claim it, so two runs never send the same alert
-    const { data: claimed } = await db.from('wa_messages').update({ status: 'sending' }).eq('id', q.id).eq('status', 'queued').select('id')
+    const { data: claimed } = await db
+      .from('wa_messages')
+      .update({ status: 'sending' })
+      .eq('id', q.id)
+      .eq('status', 'queued')
+      .select('id')
     if (!claimed?.length) continue
     if (windowOpen[q.phone] === undefined) {
       const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { count } = await db.from('wa_messages').select('id', { count: 'exact', head: true })
-        .eq('phone', q.phone).eq('direction', 'in').gte('created_at', since)
+      const { count } = await db
+        .from('wa_messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('phone', q.phone)
+        .eq('direction', 'in')
+        .gte('created_at', since)
       windowOpen[q.phone] = (count || 0) > 0
     }
     const p: any = q.payload || {}
@@ -39,13 +60,28 @@ async function run() {
     } else {
       r = await sendTemplate(q.phone, p.template || 'byk_notice', p.params || [q.body || ''], p.buttons || [])
     }
-    if (r.id) { sent++; await db.from('wa_messages').update({ status: 'sent', wa_id: r.id, sent_at: new Date().toISOString(), error: null }).eq('id', q.id) }
-    else { failed++; await db.from('wa_messages').update({ status: 'failed', error: r.error || 'Not sent' }).eq('id', q.id) }
+    if (r.id) {
+      sent++
+      await db
+        .from('wa_messages')
+        .update({ status: 'sent', wa_id: r.id, sent_at: new Date().toISOString(), error: null })
+        .eq('id', q.id)
+    } else {
+      failed++
+      await db
+        .from('wa_messages')
+        .update({ status: 'failed', error: r.error || 'Not sent' })
+        .eq('id', q.id)
+    }
   }
   return { sent, failed }
 }
 
 export async function POST() {
-  try { return NextResponse.json(await run()) } catch (e: any) { return NextResponse.json({ error: e?.message || 'failed' }, { status: 500 }) }
+  try {
+    return NextResponse.json(await run())
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || 'failed' }, { status: 500 })
+  }
 }
 export const GET = POST

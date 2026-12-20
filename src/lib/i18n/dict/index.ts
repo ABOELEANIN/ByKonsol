@@ -4,7 +4,7 @@
 // Check for gaps with: npm run i18n:check
 
 export const BUILTIN_LANGS = ['ar', 'tr', 'fr', 'es', 'zh-CN'] as const
-export type BuiltinLang = typeof BUILTIN_LANGS[number]
+export type BuiltinLang = (typeof BUILTIN_LANGS)[number]
 
 const LOADERS: Record<BuiltinLang, () => Promise<{ default: Record<string, string> }>> = {
   ar: () => import('./ar.json'),

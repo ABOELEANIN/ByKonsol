@@ -16,9 +16,25 @@ const SCHEMA = {
     classification: {
       type: 'object',
       properties: {
-        category: { type: 'string', enum: ['booking', 'documents', 'customs', 'payment', 'eta_update', 'delay_or_issue', 'quotation', 'approval', 'general'] },
+        category: {
+          type: 'string',
+          enum: [
+            'booking',
+            'documents',
+            'customs',
+            'payment',
+            'eta_update',
+            'delay_or_issue',
+            'quotation',
+            'approval',
+            'general',
+          ],
+        },
         direction: { type: 'string', enum: ['inbound', 'outbound', 'internal', 'mixed'] },
-        counterparty_role: { type: 'string', enum: ['supplier', 'client', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'] },
+        counterparty_role: {
+          type: 'string',
+          enum: ['supplier', 'client', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'],
+        },
         sentiment: { type: 'string', enum: ['positive', 'neutral', 'concerned', 'negative'] },
         urgency: { type: 'string', enum: ['low', 'normal', 'high'] },
         confidence: { type: 'number' },
@@ -28,9 +44,30 @@ const SCHEMA = {
     entities: {
       type: 'object',
       properties: {
-        commitments: { type: 'array', items: { type: 'object', properties: { by: { type: 'string' }, what: { type: 'string' }, due: { type: 'string' } }, required: ['what'] } },
-        dates: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, date: { type: 'string' } }, required: ['kind', 'date'] } },
-        references: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, value: { type: 'string' } }, required: ['kind', 'value'] } },
+        commitments: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { by: { type: 'string' }, what: { type: 'string' }, due: { type: 'string' } },
+            required: ['what'],
+          },
+        },
+        dates: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { kind: { type: 'string' }, date: { type: 'string' } },
+            required: ['kind', 'date'],
+          },
+        },
+        references: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { kind: { type: 'string' }, value: { type: 'string' } },
+            required: ['kind', 'value'],
+          },
+        },
         issues: { type: 'array', items: { type: 'string' } },
       },
       required: ['commitments', 'dates', 'references', 'issues'],
@@ -51,12 +88,15 @@ export async function POST(req: NextRequest) {
   for (const job of jobs) {
     if (Date.now() - started > 45_000) break
     try {
-      const thread = (job.messages || []).map((m: any) => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`).join('\n\n-----\n\n')
+      const thread = (job.messages || [])
+        .map((m: any) => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
+        .join('\n\n-----\n\n')
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': data.api_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
         body: JSON.stringify({
-          model: data.model, max_tokens: 1200,
+          model: data.model,
+          max_tokens: 1200,
           system: `You read logistics email threads for ${job.company} (mailbox ${job.mailbox}) and record facts. Only record what the emails say; never invent dates, references or commitments. Dates in ISO format when possible.`,
           messages: [{ role: 'user', content: `Subject: ${job.subject || ''}\n\n${thread.slice(0, 30000)}` }],
           tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
@@ -70,7 +110,12 @@ export async function POST(req: NextRequest) {
       await admin.rpc('fn_learn_email_done', { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++
     } catch (e: any) {
-      await admin.rpc('fn_learn_email_done', { p_secret: secret, p_id: job.id, p_result: null, p_error: String(e?.message || e).slice(0, 300) })
+      await admin.rpc('fn_learn_email_done', {
+        p_secret: secret,
+        p_id: job.id,
+        p_result: null,
+        p_error: String(e?.message || e).slice(0, 300),
+      })
     }
   }
   return NextResponse.json({ ok: true, done, jobs: jobs.length })

@@ -6,8 +6,13 @@ import RecipesClient from '@/components/items/RecipesClient'
 export const dynamic = 'force-dynamic'
 
 export default async function RecipesPage(props: { searchParams?: Promise<{ company?: string }> }) {
-  const searchParams = await props.searchParams;
+  const searchParams = await props.searchParams
   const me = await getMe()
   if (!me) redirect('/login')
-  return <RecipesClient isPlatformAdmin={!!me.isPlatformAdmin} initialCompany={me.isPlatformAdmin ? searchParams?.company : undefined} />
+  return (
+    <RecipesClient
+      isPlatformAdmin={!!me.isPlatformAdmin}
+      initialCompany={me.isPlatformAdmin ? searchParams?.company : undefined}
+    />
+  )
 }
