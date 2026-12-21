@@ -14,6 +14,8 @@ tries as 11 kinds of people (manager, director, internal user, partner, removed 
 | `03_functions.sql` | call every function the person may call, with B's ids                               |
 | `04_verdict.sql`   | compares what got through with `reviewed.txt`, and checks that the test still works |
 
+It runs twice: with every column filled, and with the optional links empty (nobody assigned, no approver).
+
 New tables and functions are tested without any work: the lists come from the database.
 
 **It fails with `GAP`.** Somebody can reach data that is not theirs. Fix the policy or the function. Only when the data is meant
@@ -23,3 +25,19 @@ for everybody, add a line with the reason to `reviewed.txt`; a reviewer has to a
 
 **Writing an access check:** answer true or false, never null. `if not check(...) then raise` lets a null through. End with
 `coalesce(..., false)`.
+
+## Business processes (`npm run test:process`)
+
+A small world (`process/01_world.sql`): a client with a manager, a purchaser, a seller and a warehouse person, its vendor, and
+an organization that must see nothing. The tests act as these people, with the functions that the screens call:
+
+| File                  | What it checks                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `02_orders.sql`       | orders by hand and from Excel, new partners, connections, order links                         |
+| `03_shipments.sql`    | a process step by step, forms, documents, WhatsApp alerts, pause and cancel                   |
+| `04_customs_mail.sql` | invoices, ICD and ECD declarations, e-mails with a fake sender, registration                  |
+| `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
+| `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
+
+Nothing is sent: the fake sender only confirms. Add a check with `t.ok(area, what, true or false)`, or with
+`t.refused(area, what, sql, message)` for something that must be stopped.

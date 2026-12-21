@@ -14,9 +14,10 @@
     "db:rebuild": "scripts/db/rebuild.sh",
     "db:drift": "node scripts/db/drift.mjs",
     "test:tenant": "scripts/db/test-tenant.sh",
+    "test:process": "scripts/db/test-process.sh",
     "test:smoke": "playwright test",
     "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
-    "test": "vitest run"
+    "test": "vitest run --coverage"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -45,6 +46,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",
     "eslint-plugin-security": "^4.2.1",

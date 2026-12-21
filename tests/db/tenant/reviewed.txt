@@ -41,6 +41,7 @@ read | fn_app_docs_list(text) | member | in-app help
 # Functions that answer with the lists above
 read | fn_form_save_targets() | account | names of shipment fields
 read | fn_intel_providers(text,text,text,text) | account | list of data services, no keys
+read | fn_nav_menu_get() | account | second pass: the menu, whose top entries have no parent
 read | fn_name_translations() | visitor | translated words, also used by the sign-in page
 read | fn_name_translations_x() | visitor | translated words, also used by the sign-in page
 read | fn_schema_fingerprint() | visitor | one md5 per group of database objects, no data

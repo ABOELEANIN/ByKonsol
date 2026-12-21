@@ -105,6 +105,9 @@ begin
     foreach tt in array array['A', 'B'] loop
       v := '{}';
       for a in select attname, atttypid, atttypmod, attnotnull from pg_attribute where attrelid = c.oid and attnum > 0 and not attisdropped and attgenerated = '' loop
+        -- the second pass: optional links are empty. "x = me" is then neither true nor false, which has let people through.
+        if current_setting('test.empty_links', true) = 'on' and not a.attnotnull and a.atttypid = 'uuid'::regtype
+          and a.attname is distinct from tcol then continue; end if;
         -- "this ended" columns stay empty, so that a row counts as current
         if not a.attnotnull and a.attname ~ '(deleted|removed|ended|archived|revoked|expired|expires|cancelled|closed|valid_to|until)' then continue; end if;
         v := v || jsonb_build_object(a.attname, test.val(tt, a.attname::text, a.atttypid, a.atttypmod));

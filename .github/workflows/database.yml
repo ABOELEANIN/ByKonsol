@@ -1,5 +1,5 @@
 # Database: builds the whole database from the files in supabase/ on an empty PostgreSQL 17.
-#   rebuild  on every push that touches the database files or tests, and every night; then the tenant access test
+#   rebuild  on every push that touches the database files or tests, and every night; then the tenant access and business-process tests
 #   drift    every night: is the live database still what the repository says? A failed run e-mails the owner.
 # Nothing here has a password of the live database. See supabase/README.md.
 name: Database
@@ -38,6 +38,8 @@ jobs:
         run: scripts/db/rebuild.sh
       - name: Nobody can reach another organization
         run: scripts/db/test-tenant.sh
+      - name: Orders, shipments, customs and messages work as described
+        run: scripts/db/test-process.sh
       - name: The live database is still the same
         if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: node scripts/db/drift.mjs

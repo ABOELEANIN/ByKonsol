@@ -10,7 +10,14 @@ case "${PGHOST:-localhost}" in
   *) echo "Refusing: PGHOST is ${PGHOST}. This script fills a database with test data, on this machine only." >&2; exit 2 ;;
 esac
 COPY="${DB}_tenant"
-psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "drop database if exists \"$COPY\"" -c "create database \"$COPY\" template \"$DB\""
-for f in tests/db/tenant/*.sql; do
-  psql -X -q -v ON_ERROR_STOP=1 -d "$COPY" -f "$f"
+# Two passes: rows with every column filled, then rows whose optional links are empty (nobody assigned, no approver, ...)
+result=0
+for empty in off on; do
+  psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "drop database if exists \"$COPY\"" -c "create database \"$COPY\" template \"$DB\"" \
+    -c "alter database \"$COPY\" set test.empty_links = '$empty'"
+  [ "$empty" = off ] && echo "All columns filled:" || echo "Optional links empty:"
+  for f in tests/db/tenant/*.sql; do
+    psql -X -q -v ON_ERROR_STOP=1 -d "$COPY" -f "$f" || { result=1; break; }
+  done
 done
+exit $result

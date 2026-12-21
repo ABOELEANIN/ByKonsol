@@ -21,7 +21,8 @@ left join test.reviewed r on r.object = f.object
 where r.object is null or f.width > array_position(array['admin', 'member', 'account', 'visitor'], r.audience)
 union all
 select 'OUT OF DATE in reviewed.txt: ' || r.action || ' | ' || r.object
-from test.reviewed r where not exists (select 1 from test.found f where f.action = r.action and f.object = r.object)
+from test.reviewed r where current_setting('test.empty_links', true) is distinct from 'on' and r.why not like 'second pass: %'
+  and not exists (select 1 from test.found f where f.action = r.action and f.object = r.object)
 union all
 select 'NO REASON in reviewed.txt: ' || object from test.reviewed where why = '' or audience not in ('admin', 'member', 'account', 'visitor')
 union all

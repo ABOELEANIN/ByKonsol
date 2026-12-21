@@ -8,6 +8,24 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'json-summary'],
+      // The code where a mistake costs an order or opens a door. Screens are covered by the browser tests, business rules in
+      // the database by tests/db/process. Raise a limit when the coverage grows; never lower one.
+      include: [
+        'src/features/orders/lib/**',
+        'src/features/signup/lib/**',
+        'src/infra/http/**',
+        'src/shared/lib/{format,password,cssSafe}.ts',
+        'src/middleware.ts',
+      ],
+      thresholds: {
+        'src/features/orders/lib/**': { lines: 80, functions: 80 },
+        'src/features/signup/lib/**': { lines: 65, functions: 75 },
+        'src/infra/http/**': { lines: 80, functions: 75 },
+      },
+    },
     env: { NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'dummy' },
   },
 })

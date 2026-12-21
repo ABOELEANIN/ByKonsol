@@ -40,3 +40,4 @@ sbom.cdx.json
 
 # Python
 __pycache__/
+/coverage
