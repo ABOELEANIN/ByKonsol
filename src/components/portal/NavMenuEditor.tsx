@@ -307,7 +307,9 @@ export default function NavMenuEditor() {
             else moveTo(drag, n.parent, n.cid)
             setDrag(null)
           }}
+          className="byk-nav-row"
           style={{
+            ['--d' as string]: depth,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
@@ -329,6 +331,7 @@ export default function NavMenuEditor() {
                 value={n.label || ''}
                 onChange={e => update(n.cid, { label: e.target.value.toUpperCase() })}
                 aria-label={t('Group name')}
+                className="byk-nav-name"
                 style={{ ...sel, fontWeight: 700, minWidth: 180, color: n.color || C.text, letterSpacing: '0.03em' }}
               />
               <input
@@ -353,18 +356,27 @@ export default function NavMenuEditor() {
           ) : (
             <>
               <span style={{ width: 16, textAlign: 'center', color: C.muted }}>{item?.icon || '·'}</span>
-              <span style={{ fontFamily: exo, fontWeight: 600, fontSize: 13, color: C.text, minWidth: 160 }}>
+              <span
+                className="byk-nav-name"
+                style={{ fontFamily: exo, fontWeight: 600, fontSize: 13, color: C.text, minWidth: 160 }}
+              >
                 {item ? t(item.label) : n.href}
               </span>
-              <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>{n.href}</span>
+              <span className="byk-nav-href" style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
+                {n.href}
+              </span>
               {item && item.roles.length < 5 && (
-                <span title={t('Only these roles see it')} style={{ fontFamily: mono, fontSize: 10, color: C.faint }}>
+                <span
+                  className="byk-nav-roles"
+                  title={t('Only these roles see it')}
+                  style={{ fontFamily: mono, fontSize: 10, color: C.faint }}
+                >
                   ({item.roles.map(r => r.replace(/_/g, ' ')).join(', ')})
                 </span>
               )}
             </>
           )}
-          <span style={{ flex: 1 }} />
+          <span className="byk-nav-gap" style={{ flex: 1 }} />
           {iconBtn('▲', 'Move up', () => step(n.cid, -1), i <= 0)}
           {iconBtn('▼', 'Move down', () => step(n.cid, 1), i >= sib.length - 1)}
           <select
@@ -372,6 +384,7 @@ export default function NavMenuEditor() {
             title={t('Move to')}
             value={n.parent || ''}
             onChange={e => moveTo(n.cid, e.target.value || null)}
+            className="byk-nav-move"
             style={sel}
           >
             <option value="">{t('Top level')}</option>

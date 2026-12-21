@@ -133,7 +133,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="byk-stack-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
                   <th style={th}>COMPANY</th>
@@ -147,17 +147,25 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
                   const lms = [...(r.managers || []), ...(r.director_lm || [])]
                   return (
                     <tr key={r.id}>
-                      <td style={{ ...td, fontWeight: 700 }}>{r.name}</td>
+                      <td className="byk-st-title" style={{ ...td, fontWeight: 700 }}>
+                        {r.name}
+                      </td>
                       <td style={td}>
+                        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
+                          LOGISTICS MANAGER
+                        </div>
                         {lms.length ? lms.map(who) : <span style={{ color: C.red }}>No Logistics Manager</span>}
                         {r.i_am_lm && (
                           <div style={{ ...lab, color: GOLD, marginTop: 4 }}>YOU ARE ITS LOGISTICS MANAGER</div>
                         )}
                       </td>
                       <td style={td}>
+                        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
+                          LOGISTICS DIRECTORS
+                        </div>
                         {(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}
                       </td>
-                      <td style={{ ...td, minWidth: 280 }}>
+                      <td className="byk-st-actions" style={{ ...td, minWidth: 280 }}>
                         {pick && pick.co === r.id ? (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             {pick.mode === 'assign' && (
