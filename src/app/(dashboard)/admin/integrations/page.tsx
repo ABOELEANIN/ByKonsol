@@ -1,5 +1,5 @@
 import { getMe } from '@/infra/session/me'
-import IntegrationsClient from './IntegrationsClient'
+import { IntegrationsClient } from '@/features/admin/integrations'
 
 export const dynamic = 'force-dynamic'
 

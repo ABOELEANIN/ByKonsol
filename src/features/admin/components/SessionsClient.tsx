@@ -2,6 +2,7 @@
 // Sessions (2026-12-15): open sessions per user (phone / computer browser), forced sign-outs, and the Super Admin settings.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { sessionAdminEnd, sessionAdminList } from '../data/admin'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Sess = {
@@ -108,7 +109,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_session_admin_list')
+    const { data, error } = await sessionAdminList(supabase)
     setLoading(false)
     if (error) {
       flash(errMsg(error), false)
@@ -126,7 +127,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
 
   async function endAll(u: U) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_session_admin_end', { p_user: u.user_id })
+    const { error } = await sessionAdminEnd(supabase, { p_user: u.user_id })
     setBusy(false)
     setConfirm(null)
     if (error) {

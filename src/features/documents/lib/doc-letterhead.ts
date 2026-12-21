@@ -1,3 +1,4 @@
+import { userNames } from '../data/reads'
 // Company document frame (owner 15 Dec 2026): header, footer, stamp and watermark that every generated
 // document of a company uses. Settings are kept per company (rpc fn_doc_settings_get / fn_doc_settings_save)
 // and edited by the Logistics Manager or Logistics Director on /document-settings.
@@ -418,7 +419,7 @@ export async function currentUserName(supabase: any): Promise<string> {
     const { data: a } = await supabase.auth.getUser()
     const u = a?.user
     if (!u) return ''
-    const { data } = await supabase.from('users').select('full_name, username, email').eq('id', u.id).maybeSingle()
+    const { data } = await userNames(supabase, u.id)
     return String(
       data?.full_name || data?.username || u.user_metadata?.full_name || data?.email || u.email || '',
     ).trim()

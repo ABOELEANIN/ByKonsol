@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import DOMPurify from 'isomorphic-dompurify'
 import { createClient } from '@/infra/supabase/client'
+import { appDocGet, appDocLiveMap, appDocPublish, appDocWatchRunNow, appDocsList } from '../data/documents'
 
 // Doc section bodies are admin-authored HTML; sanitize before rendering so a stored
 // <script>/onerror/javascript: payload cannot run in a reader's session.
@@ -73,16 +74,14 @@ function LiveMap() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   useEffect(() => {
-    createClient()
-      .rpc('fn_app_doc_live_map')
-      .then(({ data, error }: any) => {
-        if (error) {
-          setErr(errMsg(error))
-          setRels([])
-          return
-        }
-        setRels((data || []) as LiveRel[])
-      })
+    appDocLiveMap(createClient()).then(({ data, error }: any) => {
+      if (error) {
+        setErr(errMsg(error))
+        setRels([])
+        return
+      }
+      setRels((data || []) as LiveRel[])
+    })
   }, [])
   if (!rels) return <div style={{ padding: 24, fontFamily: exo, color: C.muted }}>{t('Loading…')}</div>
   if (err) return <div style={{ padding: 24, fontFamily: exo, color: C.red }}>{err}</div>
@@ -369,7 +368,7 @@ export default function DocsLibrary() {
   const body = useRef<HTMLDivElement>(null)
 
   const load = async () => {
-    const { data, error } = await createClient().rpc('fn_app_docs_list', { p_lang: locale })
+    const { data, error } = await appDocsList(createClient(), { p_lang: locale })
     if (error) {
       flash(errMsg(error), false)
       setDocs([])
@@ -393,16 +392,14 @@ export default function DocsLibrary() {
     }
     let live = true
     setFull(null)
-    createClient()
-      .rpc('fn_app_doc_get', { p_code: code, p_lang: locale })
-      .then(({ data, error }: any) => {
-        if (!live) return
-        if (error) {
-          flash(errMsg(error), false)
-          return
-        }
-        setFull(data as Full)
-      })
+    appDocGet(createClient(), { p_code: code, p_lang: locale }).then(({ data, error }: any) => {
+      if (!live) return
+      if (error) {
+        flash(errMsg(error), false)
+        return
+      }
+      setFull(data as Full)
+    })
     try {
       const u = new URL(window.location.href)
       u.searchParams.set('doc', code)
@@ -438,7 +435,7 @@ export default function DocsLibrary() {
   const publish = async (ids: string[], aud: Aud, on: boolean) => {
     if (!ids.length) return
     setBusy(true)
-    const { error } = await createClient().rpc('fn_app_doc_publish', { p_section_ids: ids, p_audience: aud, p_on: on })
+    const { error } = await appDocPublish(createClient(), { p_section_ids: ids, p_audience: aud, p_on: on })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -454,7 +451,7 @@ export default function DocsLibrary() {
 
   const checkNow = async () => {
     setBusy(true)
-    const { data, error } = await createClient().rpc('fn_app_doc_watch_run_now')
+    const { data, error } = await appDocWatchRunNow(createClient())
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

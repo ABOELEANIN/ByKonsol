@@ -1,5 +1,5 @@
 import { getMe } from '@/infra/session/me'
-import SuperSettingsClient from './SuperSettingsClient'
+import { SuperSettingsClient } from '@/features/admin/settings'
 
 export const dynamic = 'force-dynamic'
 

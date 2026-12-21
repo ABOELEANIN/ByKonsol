@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { trAuditList12, trAuditSave12 } from '../data/admin'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { loadAllBuiltinRows } from '@/infra/i18n/dict'
 
@@ -65,7 +66,7 @@ export default function TranslationsClient() {
     setLoading(true)
     const db: any[] = []
     for (let off = 0; off < 50000; off += 500) {
-      const { data, error } = await supabase.rpc('fn_tr_audit_list12', { p_limit: 500, p_offset: off })
+      const { data, error } = await trAuditList12(supabase, { p_limit: 500, p_offset: off })
       if (error) {
         flashRef.current(errMsg(error), false)
         break
@@ -158,7 +159,7 @@ export default function TranslationsClient() {
   const save = async (r: any, reviewed: boolean, vals?: Record<LangKey, string>) => {
     const v = vals || draft
     setBusy(r.en)
-    const { error } = await supabase.rpc('fn_tr_audit_save12', { p_en: r.en, p_vals: v, p_reviewed: reviewed })
+    const { error } = await trAuditSave12(supabase, { p_en: r.en, p_vals: v, p_reviewed: reviewed })
     setBusy('')
     if (error) {
       flashRef.current(errMsg(error), false)

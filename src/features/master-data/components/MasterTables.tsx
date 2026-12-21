@@ -2,6 +2,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import {
+  allMdxTables,
+  deleteMdxRow,
+  deleteMdxTable,
+  departmentNames,
+  findMdxRow,
+  insertMdxTable,
+  updateMdxTable,
+} from '../data/tables'
+import {
+  mdxAccessDefaults,
+  mdxCounts,
+  mdxImport,
+  mdxMyLevels,
+  mdxPage,
+  mdxUpsertRow,
+  myPartnerCompaniesJ,
+} from '../data/masterData'
+import {
   C,
   mono,
   orb,
@@ -196,9 +214,9 @@ export default function MasterTables({
 
   const loadTables = useCallback(async () => {
     const [{ data: t }, { data: c }, { data: l }] = await Promise.all([
-      supabase.from('mdx_tables').select('*').order('position').order('code'),
-      supabase.rpc('mdx_counts'),
-      supabase.rpc('mdx_my_levels'),
+      allMdxTables(supabase),
+      mdxCounts(supabase),
+      mdxMyLevels(supabase),
     ])
     let list = (await withCompanyCols(supabase, (t || []) as unknown as Tbl[], me.tenant_id)) as Tbl[]
     if (only?.length)
@@ -234,7 +252,7 @@ export default function MasterTables({
       return
     }
     setLoading(true)
-    const { data, error } = await supabase.rpc('mdx_page', {
+    const { data, error } = await mdxPage(supabase, {
       p_table: selId,
       p_q: q.trim(),
       p_offset: offset,
@@ -301,24 +319,13 @@ export default function MasterTables({
     const tenant = editRow.tenant
     if (!tenant) return flash('Choose the company this row belongs to', false)
     if (editRow.row && editRow.row.row_key !== key) {
-      const { error } = await supabase
-        .from('mdx_rows')
-        .delete()
-        .eq('table_id', sel.id)
-        .eq('tenant_id', editRow.row.tenant_id)
-        .eq('row_key', editRow.row.row_key)
+      const { error } = await deleteMdxRow(supabase, sel.id, editRow.row.tenant_id, editRow.row.row_key)
       if (error) return flash(errMsg(error), false)
     } else if (!editRow.row) {
-      const { data: exists } = await supabase
-        .from('mdx_rows')
-        .select('row_key')
-        .eq('table_id', sel.id)
-        .eq('tenant_id', tenant)
-        .eq('row_key', key)
-        .maybeSingle()
+      const { data: exists } = await findMdxRow(supabase, sel.id, tenant, key)
       if (exists) return flash(`${key} already exists`, false)
     }
-    const { error } = await supabase.rpc('mdx_upsert_row', {
+    const { error } = await mdxUpsertRow(supabase, {
       p_row: {
         table_id: sel.id,
         tenant_id: tenant,
@@ -338,12 +345,7 @@ export default function MasterTables({
   async function deleteRow() {
     if (!sel || !editRow?.row) return
     if (!window.confirm(`Delete ${editRow.row.row_key} from ${sel.title}?`)) return
-    const { error } = await supabase
-      .from('mdx_rows')
-      .delete()
-      .eq('table_id', sel.id)
-      .eq('tenant_id', editRow.row.tenant_id)
-      .eq('row_key', editRow.row.row_key)
+    const { error } = await deleteMdxRow(supabase, sel.id, editRow.row.tenant_id, editRow.row.row_key)
     if (error) return flash(errMsg(error), false)
     flash('Deleted')
     setEditRow(null)
@@ -791,17 +793,10 @@ function RowDrawer({
   useEffect(() => {
     if (!assignable || !owner) return
     // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
-    supabase
-      .rpc('fn_my_partner_companies_j', { p_company: owner, p_with_users: true })
-      .then(({ data }: any) =>
-        setExtCos(((data || []) as any[]).map((r: any) => ({ id: r.company_id as string, name: r.name as string }))),
-      )
-    supabase
-      .from('departments')
-      .select('id, name')
-      .eq('company_id', owner)
-      .order('name')
-      .then(({ data }: any) => setDepts(data || []))
+    myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }: any) =>
+      setExtCos(((data || []) as any[]).map((r: any) => ({ id: r.company_id as string, name: r.name as string }))),
+    )
+    departmentNames(supabase, owner).then(({ data }: any) => setDepts(data || []))
   }, [assignable, owner, supabase])
   const toggle = (k: 'at' | 'ad', id: string) => {
     const cur = new Set(editRow[k] || [])
@@ -815,7 +810,7 @@ function RowDrawer({
     refs.forEach(async code => {
       const rt = tables.find(x => x.code === code)
       if (!rt) return
-      const { data } = await supabase.rpc('mdx_page', { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
+      const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
       setRefKeys(k => ({ ...k, [code]: ((data || []) as any[]).map(r => r.row_key) }))
     })
   }, [t, tables, supabase])
@@ -1022,19 +1017,17 @@ function TableDesigner({
       updated_at: new Date().toISOString(),
     }
     const res = isNew
-      ? await supabase
-          .from('mdx_tables')
-          .insert({ ...rec, source: 'custom' })
+      ? await insertMdxTable(supabase, { ...rec, source: 'custom' })
           .select('id')
           .single()
-      : await supabase.from('mdx_tables').update(rec).eq('id', t.id).select('id').single()
+      : await updateMdxTable(supabase, t.id, rec).select('id').single()
     if (res.error) return flash(errMsg(res.error), false)
     flash(isNew ? `Table ${code} created` : `Table ${code} saved`)
     onSaved(res.data.id)
   }
   async function remove() {
     if (!window.confirm(`Delete table ${t.code} and ALL its rows? This cannot be undone.`)) return
-    const { error } = await supabase.from('mdx_tables').delete().eq('id', t.id)
+    const { error } = await deleteMdxTable(supabase, t.id)
     if (error) return flash(errMsg(error), false)
     flash(`Table ${t.code} deleted`)
     onSaved(null)
@@ -1332,11 +1325,9 @@ function ImportDrawer({
   const [owner, setOwner] = useState('')
   const [matrix, setMatrix] = useState<Record<string, Access>>({})
   useEffect(() => {
-    supabase
-      .rpc('mdx_access_defaults')
-      .then(({ data }: any) =>
-        setMatrix(Object.fromEntries(((data || []) as any[]).map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }]))),
-      )
+    mdxAccessDefaults(supabase).then(({ data }: any) =>
+      setMatrix(Object.fromEntries(((data || []) as any[]).map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }]))),
+    )
   }, [supabase])
   const [busy, setBusy] = useState(false)
   const [prog, setProg] = useState('')
@@ -1440,11 +1431,11 @@ function ImportDrawer({
           .filter(x => x.k.replace(/\|/g, ''))
         const p_tenant = perCo(p) ? owner : null
         if (!recs.length) {
-          const { error } = await supabase.rpc('mdx_import', { p_def: def, p_rows: [], p_tenant })
+          const { error } = await mdxImport(supabase, { p_def: def, p_rows: [], p_tenant })
           if (error) throw error
         }
         for (let i = 0; i < recs.length; i += 500) {
-          const { error } = await supabase.rpc('mdx_import', { p_def: def, p_rows: recs.slice(i, i + 500), p_tenant })
+          const { error } = await mdxImport(supabase, { p_def: def, p_rows: recs.slice(i, i + 500), p_tenant })
           if (error) throw new Error(`${p.code}: ${error.message}`)
           done += Math.min(500, recs.length - i)
           setProg(
