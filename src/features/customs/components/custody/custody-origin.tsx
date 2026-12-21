@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { cmpOriginCheck, cmpOriginItemCheck, cmpOriginMeta } from '../../data/customs'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { Any, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
 import { numTd, monoTd, note, rulesTable, contentTable, allocTable } from './custody-tables'
@@ -29,7 +30,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   const [ires, setIres] = useState<Any>(null)
   const [isel, setIsel] = useState('')
   async function loadOrigin() {
-    const { data, error } = await supabase.rpc('fn_cmp_origin_meta', { p_tenant: null })
+    const { data, error } = await cmpOriginMeta(supabase, { p_tenant: null })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -42,7 +43,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cmp_origin_item_check', {
+    const { data, error } = await cmpOriginItemCheck(supabase, {
       p_tenant: null,
       p_item: ic.item_code,
       p_qty: Number(ic.qty),
@@ -67,7 +68,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cmp_origin_check', {
+    const { data, error } = await cmpOriginCheck(supabase, {
       p_tenant: null,
       p_consumption_id: Number(oc.consumption_id),
       p_scheme: oc.scheme_code,

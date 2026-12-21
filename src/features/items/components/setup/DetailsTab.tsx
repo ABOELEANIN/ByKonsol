@@ -1,4 +1,6 @@
 // Item setup: DETAILS tab (item.item + side tables) and the item files section.
+import { itemFileUrl, removeItemFile, uploadItemFile } from '../../data/files'
+import { itemxFileAdd, itemxFileRemove, itemxGet, itemxSave } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
@@ -110,7 +112,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
         setD(null)
         return
       }
-      const { data, error } = await supabase.rpc('fn_itemx_get', { p_tenant: tenant, p_item: c })
+      const { data, error } = await itemxGet(supabase, { p_tenant: tenant, p_item: c })
       if (error) {
         flashRef.current(errMsg(error), false)
         setD(null)
@@ -128,7 +130,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
   async function save() {
     setBusy(true)
     const { manufacturer_name, ...item } = it
-    const { data, error } = await supabase.rpc('fn_itemx_save', {
+    const { data, error } = await itemxSave(supabase, {
       p_tenant: tenant,
       p_item: code,
       p_data: {
@@ -1123,12 +1125,12 @@ function FilesSection({
   async function upload(f: File) {
     setBusy(true)
     const path = `${meta.tenant_id}/items/${code}/${Date.now()}_${f.name.replace(/[^A-Za-z0-9._-]/g, '_')}`
-    const { error: e1 } = await supabase.storage.from('documents').upload(path, f, { contentType: f.type || undefined })
+    const { error: e1 } = await uploadItemFile(supabase, path, f)
     if (e1) {
       setBusy(false)
       return flash(errMsg(e1), false)
     }
-    const { error } = await supabase.rpc('fn_itemx_file_add', {
+    const { error } = await itemxFileAdd(supabase, {
       p_tenant: tenant,
       p_item: code,
       p_file: {
@@ -1146,14 +1148,14 @@ function FilesSection({
     onChanged()
   }
   async function open(x: Any) {
-    const { data, error } = await supabase.storage.from('documents').createSignedUrl(x.storage_path, 300)
+    const { data, error } = await itemFileUrl(supabase, x.storage_path)
     if (error) return flash(errMsg(error), false)
     window.open(data.signedUrl, '_blank')
   }
   async function remove(x: Any) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_file_remove', { p_tenant: tenant, p_id: x.id })
-    if (!error) await supabase.storage.from('documents').remove([x.storage_path])
+    const { error } = await itemxFileRemove(supabase, { p_tenant: tenant, p_id: x.id })
+    if (!error) await removeItemFile(supabase, x.storage_path)
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('File removed')

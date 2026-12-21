@@ -1,4 +1,11 @@
 // Item setup: PRICES tab (item.price_list, item.sales_price).
+import {
+  itemxPriceListRemove,
+  itemxPriceListSave,
+  itemxPriceRemove,
+  itemxPriceSave,
+  itemxPrices,
+} from '../../data/items'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
@@ -21,7 +28,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       setRows([])
       return
     }
-    const { data, error } = await supabase.rpc('fn_itemx_prices', {
+    const { data, error } = await itemxPrices(supabase, {
       p_tenant: tenant,
       p_list: list,
       p_q: q || null,
@@ -212,7 +219,7 @@ function PriceListDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_price_list_save', { p_tenant: tenant, p_pl: f, p_is_new: isNew })
+    const { error } = await itemxPriceListSave(supabase, { p_tenant: tenant, p_pl: f, p_is_new: isNew })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(isNew ? 'Price list added' : 'Price list saved')
@@ -220,7 +227,7 @@ function PriceListDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_price_list_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemxPriceListRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Price list removed')
@@ -312,7 +319,7 @@ function PriceDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_price_save', { p_tenant: tenant, p_price: f })
+    const { error } = await itemxPriceSave(supabase, { p_tenant: tenant, p_price: f })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Price saved')
@@ -320,7 +327,7 @@ function PriceDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_price_remove', { p_tenant: tenant, p_id: row.id })
+    const { error } = await itemxPriceRemove(supabase, { p_tenant: tenant, p_id: row.id })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Price removed')

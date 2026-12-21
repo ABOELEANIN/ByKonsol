@@ -1,4 +1,5 @@
 // Item setup: ROUTINGS tab (item.routing).
+import { itemxRoutingRemove, itemxRoutingSave } from '../../data/items'
 import { useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
@@ -92,7 +93,7 @@ function RoutingDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_routing_save', {
+    const { error } = await itemxRoutingSave(supabase, {
       p_tenant: tenant,
       p_r: { ...f, steps },
       p_is_new: isNew,
@@ -104,7 +105,7 @@ function RoutingDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_routing_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemxRoutingRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Routing removed')

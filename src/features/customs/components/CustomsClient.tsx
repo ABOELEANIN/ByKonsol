@@ -6,6 +6,15 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import {
+  cstDeclarationGet,
+  cstDeclarationSave,
+  cstHome,
+  hsSearch,
+  invoiceGet,
+  invoiceSave,
+  unlocodeSearch,
+} from '../data/customs'
+import {
   Badge,
   Btn,
   C,
@@ -211,7 +220,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
   const [ports, setPorts] = useState<Opt[]>([])
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_cst_home')
+    const { data, error } = await cstHome(supabase)
     if (error) {
       flash(errMsg(error), false)
       return
@@ -228,12 +237,12 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
 
   async function findHs(q: string) {
     if (q.replace(/\D/g, '').length < 2 && q.length < 3) return
-    const { data } = await supabase.rpc('fn_hs_search', { p_q: q })
+    const { data } = await hsSearch(supabase, { p_q: q })
     setHs((data || []).map((h: any) => ({ value: h.code, label: `${h.code} · ${h.description || ''}` })))
   }
   async function findPort(q: string) {
     if (q.length < 2) return
-    const { data } = await supabase.rpc('fn_unlocode_search', { p_q: q, p_limit: 20 })
+    const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
     setPorts(
       (data || []).map((p: any) => ({ value: p.code, label: `${p.code} · ${p.name}, ${p.country_name || p.country}` })),
     )
@@ -253,7 +262,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       })
       return
     }
-    const { data, error } = await supabase.rpc('fn_cst_declaration_get', { p_id: id })
+    const { data, error } = await cstDeclarationGet(supabase, { p_id: id })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -277,7 +286,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cst_declaration_save', { p: dec })
+    const { data, error } = await cstDeclarationSave(supabase, { p: dec })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -294,7 +303,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       setInv({ direction: 'PURCHASE', currency: 'USD', lines: [{ quantity: '' }] })
       return
     }
-    const { data, error } = await supabase.rpc('fn_invoice_get', { p_id: id })
+    const { data, error } = await invoiceGet(supabase, { p_id: id })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -308,7 +317,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_invoice_save', { p: inv })
+    const { data, error } = await invoiceSave(supabase, { p: inv })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

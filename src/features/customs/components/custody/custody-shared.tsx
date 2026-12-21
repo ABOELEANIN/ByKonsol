@@ -1,4 +1,5 @@
 'use client'
+import { callRpc } from '../../data/customs'
 import { useEffect, useState } from 'react'
 import { C, Input, exo } from '@/shared/ui/kit'
 
@@ -150,7 +151,7 @@ export function Search({
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc(rpc, { p_tenant: null, p_q: q.trim(), p_limit: 15 })
+      const { data } = await callRpc(supabase, rpc, { p_tenant: null, p_q: q.trim(), p_limit: 15 })
       setHits(Array.isArray(data) ? data : [])
     }, 250)
     return () => clearTimeout(t)

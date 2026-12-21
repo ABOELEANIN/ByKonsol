@@ -2,6 +2,15 @@
 import type { RpcName } from '@/infra/supabase/database.types'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { callRpc } from '../../data/customs'
+import {
+  cmpConsumptionGet,
+  cmpHome,
+  cmpIcdHome,
+  cmpIcdReceive,
+  exportConsumptionBuild,
+  exportConsumptionReverse,
+} from '../../data/customs'
 import {
   Badge,
   Btn,
@@ -75,7 +84,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
   const [recv, setRecv] = useState<Any>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_cmp_home', { p_tenant: null })
+    const { data, error } = await cmpHome(supabase, { p_tenant: null })
     if (error) {
       setErr(errMsg(error))
       return
@@ -95,7 +104,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
 
   async function call(fn: RpcName, args: Any, ok: string) {
     setBusy(true)
-    const { data, error } = await supabase.rpc(fn, { p_tenant: null, ...args })
+    const { data, error } = await callRpc(supabase, fn, { p_tenant: null, ...args })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -169,7 +178,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     </button>
   )
   async function loadIcd() {
-    const { data, error } = await supabase.rpc('fn_cmp_icd_home', { p_tenant: null })
+    const { data, error } = await cmpIcdHome(supabase, { p_tenant: null })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -182,7 +191,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cmp_icd_receive', {
+    const { data, error } = await cmpIcdReceive(supabase, {
       p_tenant: null,
       p_declaration_id: recv.declaration_id,
       p_site_code: recv.site_code,
@@ -210,7 +219,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
       if (k && k.trim() && v.length) choices[k.trim().toUpperCase()] = v.join('=').trim()
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_export_consumption_build', {
+    const { data, error } = await exportConsumptionBuild(supabase, {
       p_tenant: null,
       p_item: ex.item_code,
       p_qty: Number(ex.qty),
@@ -236,7 +245,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     }
   }
   async function openView(id: number) {
-    const { data, error } = await supabase.rpc('fn_cmp_consumption_get', { p_tenant: null, p_consumption_id: id })
+    const { data, error } = await cmpConsumptionGet(supabase, { p_tenant: null, p_consumption_id: id })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -246,7 +255,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
   async function reverse(id: number) {
     if (!window.confirm('Reverse this export consumption? The custody comes back to the lots.')) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_export_consumption_reverse', { p_tenant: null, p_consumption_id: id })
+    const { error } = await exportConsumptionReverse(supabase, { p_tenant: null, p_consumption_id: id })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { itemxMeta } from '../data/items'
 import { C, Empty, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { type Any, type Tab, s } from './setup/shared'
 import { DetailsTab } from './setup/DetailsTab'
@@ -41,7 +42,7 @@ export default function ItemSetupClient({
   const tenant = company || null
 
   const loadMeta = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_itemx_meta', { p_tenant: tenant })
+    const { data, error } = await itemxMeta(supabase, { p_tenant: tenant })
     if (error) {
       flashRef.current(errMsg(error), false)
       return

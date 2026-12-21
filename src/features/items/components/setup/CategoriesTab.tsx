@@ -1,4 +1,5 @@
 // Item setup: CATEGORIES tab (item.item_category).
+import { itemxCategoryRemove, itemxCategorySave } from '../../data/items'
 import { useMemo, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
@@ -106,7 +107,7 @@ function CategoryDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_category_save', { p_tenant: tenant, p_cat: f, p_is_new: isNew })
+    const { error } = await itemxCategorySave(supabase, { p_tenant: tenant, p_cat: f, p_is_new: isNew })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(isNew ? 'Category added' : 'Category saved')
@@ -114,7 +115,7 @@ function CategoryDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_category_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemxCategoryRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Category removed')
