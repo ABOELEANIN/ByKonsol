@@ -22,3 +22,13 @@ feature folder; code not yet moved into `features/` is not checked until its are
 A database change touches one folder per area, and data functions can get unit tests without a browser.
 Screens still own loading state and messages. The rule makes moving an area slightly larger, because its
 calls move into `data/` in the same step or the one after.
+
+## Update, 21 Dec 2026 (step 15)
+
+The rule now covers all of `src/`, not only `features/`. Besides `src/features/<area>/data/`, two places may
+talk to the database: `src/shared/data/` (shared pickers and table layouts, used by `src/shared/ui`) and
+`src/infra/` (clients and session). URL pages read through a feature's `pages.ts` entry and API routes through
+its `api.ts` entry (server side only; data functions there take `AnyDb`, any typed client including the service
+role). API routes start a table or storage query from a named handle such as `waMessagesTable(db)`, so each
+area's tables are listed in one file. The sign-in and access screens (login, auth callback, security, act as,
+internal as, session guard, mobile preview) are listed as exceptions in `eslint.config.mjs` until they move.

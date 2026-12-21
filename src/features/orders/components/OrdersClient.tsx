@@ -14,7 +14,7 @@ import CompanyColumnsButton, {
   CompanyValues,
   blankV,
   useCompanyCols,
-} from '@/components/master/CompanyColumns'
+} from '@/features/master-data/companyColumns'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { LinkCompare, LinkPicker, tagStyle, theirLabel, type LinkInfo, type SharedOrder } from './OrderLinks'
 import { companyMap } from '@/infra/session/companies'

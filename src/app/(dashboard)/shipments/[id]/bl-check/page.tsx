@@ -1,16 +1,13 @@
 import { createClient } from '@/infra/supabase/server'
 import { BLCheckForm } from '@/features/shipments/blCheck'
 import Link from 'next/link'
+import { blCheckOf, shipmentView } from '@/features/shipments/pages'
 
 export default async function BLCheckPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
   const supabase = await createClient()
-  const { data: shipment } = await supabase
-    .from('v_shipments')
-    .select('id, reference, module_code, tenant_id')
-    .eq('id', params.id)
-    .single()
-  const { data: existing } = await supabase.from('bl_checks').select('*').eq('shipment_id', params.id).maybeSingle()
+  const { data: shipment } = await shipmentView(supabase, params.id).single()
+  const { data: existing } = await blCheckOf(supabase, params.id)
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: 800 }}>

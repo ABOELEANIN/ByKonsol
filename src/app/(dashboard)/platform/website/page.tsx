@@ -1,6 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { LoginEditor, SitePages, WebsiteEditor } from '@/features/platform'
+import { landingWithAuthor, userFullName } from '@/features/platform/pages'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -23,14 +24,10 @@ export default async function WebsitePage() {
     )
   }
   const supabase = await createClient()
-  const { data } = await supabase
-    .from('site_content')
-    .select('content, updated_at, updated_by')
-    .eq('key', 'landing')
-    .maybeSingle()
+  const { data } = await landingWithAuthor(supabase)
   let by: string | null = null
   if (data?.updated_by) {
-    const { data: u } = await supabase.from('users').select('full_name').eq('id', data.updated_by).maybeSingle()
+    const { data: u } = await userFullName(supabase, data.updated_by)
     by = u?.full_name || null
   }
   return (

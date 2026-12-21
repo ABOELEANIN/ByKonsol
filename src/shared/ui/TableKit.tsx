@@ -17,6 +17,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import {
+  deleteLayout,
+  layoutDefaults,
+  layoutSetDefault,
+  layoutsResetAll,
+  myLayouts,
+  saveLayouts,
+} from '@/shared/data/layouts'
 import { cssNum } from '@/shared/lib/cssSafe'
 
 type Pref = { order?: string[]; hidden?: string[]; widths?: Record<string, number> }
@@ -110,10 +118,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       } = await supabase.auth.getUser()
       if (gone || !user) return
       uidRef.current = user.id
-      const [mine, defs] = await Promise.all([
-        supabase.from('ui_table_layouts').select('table_key,pref'),
-        supabase.from('ui_table_layout_defaults').select('table_key,pref'),
-      ])
+      const [mine, defs] = await Promise.all([myLayouts(supabase), layoutDefaults(supabase)])
       if (gone) return
       if (!defs.error)
         setDefaults(Object.fromEntries((defs.data || []).map(r => [r.table_key, (r.pref || {}) as Pref])))
@@ -124,11 +129,10 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       // First visit after this change: move the layouts kept in this browser to the account.
       const toMove = Object.entries(cached).filter(([k]) => !(k in saved))
       if (toMove.length) {
-        await supabase
-          .from('ui_table_layouts')
-          .upsert(
-            toMove.map(([k, p]) => ({ user_id: user.id, table_key: k, pref: p, updated_at: new Date().toISOString() })),
-          )
+        await saveLayouts(
+          supabase,
+          toMove.map(([k, p]) => ({ user_id: user.id, table_key: k, pref: p, updated_at: new Date().toISOString() })),
+        )
         toMove.forEach(([k, p]) => {
           saved[k] = p
         })
@@ -152,11 +156,9 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
           pending.current.delete(h)
           const uid = uidRef.current
           if (!uid) return
-          if (p === null) await supabase.from('ui_table_layouts').delete().eq('table_key', h)
+          if (p === null) await deleteLayout(supabase, h)
           else
-            await supabase
-              .from('ui_table_layouts')
-              .upsert({ user_id: uid, table_key: h, pref: p, updated_at: new Date().toISOString() })
+            await saveLayouts(supabase, [{ user_id: uid, table_key: h, pref: p, updated_at: new Date().toISOString() }])
         }, 600),
       )
     },
@@ -196,7 +198,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   }
 
   const setDefault = async (h: string, p: Pref | null) => {
-    const { error } = await supabase.rpc('fn_layout_set_default', { p_table_key: h, p_pref: p || {} })
+    const { error } = await layoutSetDefault(supabase, { p_table_key: h, p_pref: p || {} })
     if (error) {
       flash(error.message)
       return
@@ -211,7 +213,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   }
 
   const resetEveryone = async () => {
-    const { data, error } = await supabase.rpc('fn_layouts_reset_all')
+    const { data, error } = await layoutsResetAll(supabase)
     setConfirmReset(false)
     if (error) {
       flash(error.message)

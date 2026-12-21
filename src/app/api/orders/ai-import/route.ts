@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import {
+  canBulkOrders,
+  flowAiKey,
+  flowAiStatus,
+  masterIncoterms,
+  masterUoms,
+  myPartnerCompaniesJ,
+} from '@/features/orders/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -64,7 +72,7 @@ export async function POST(req: NextRequest) {
   if (kind !== 'PO' && kind !== 'SO') return NextResponse.json({ error: 'Unknown order type' }, { status: 400 })
 
   const supabase = await createClient()
-  const { data: allowed, error: permErr } = await supabase.rpc('fn_can_bulk_orders', { p_company: company })
+  const { data: allowed, error: permErr } = await canBulkOrders(supabase, { p_company: company })
   if (permErr || !allowed)
     return NextResponse.json(
       { error: 'Only the Logistics Manager can upload files in any format. Others can use the order form.' },
@@ -73,11 +81,11 @@ export async function POST(req: NextRequest) {
 
   const admin = createAdminClient()
   const [{ data: key }, { data: st }, inc, uom, parties] = await Promise.all([
-    admin.rpc('fn_flow_ai_key'),
-    supabase.rpc('fn_flow_ai_status'),
-    admin.rpc('fn_master_incoterms'),
-    admin.rpc('fn_master_uoms'),
-    supabase.rpc('fn_my_partner_companies_j', { p_company: company, p_types: kind === 'PO' ? ['VND'] : ['CUS'] }),
+    flowAiKey(admin),
+    flowAiStatus(supabase),
+    masterIncoterms(admin),
+    masterUoms(admin),
+    myPartnerCompaniesJ(supabase, { p_company: company, p_types: kind === 'PO' ? ['VND'] : ['CUS'] }),
   ])
   if (!key)
     return NextResponse.json(

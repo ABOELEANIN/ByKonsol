@@ -6,6 +6,7 @@ import { normalize } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
+import { assistantAlertMailbox, emailSmtpCreds, siteAssistantLogTable, siteContentTable } from '@/features/platform/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -107,20 +108,19 @@ function fallback(q: string): { verdict: 'answer' | 'off_topic'; reply: string; 
 }
 
 async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: string) {
-  const { data: pending } = await admin
-    .from('site_assistant_log')
+  const { data: pending } = await siteAssistantLogTable(admin)
     .select('id,created_at,question,reason,page,user_agent,visitor_hash')
     .eq('verdict', 'suspicious')
     .eq('alert_status', 'pending')
     .order('created_at')
     .limit(20)
   if (!pending?.length) return
-  const { data: box } = await admin.rpc('fn_assistant_alert_mailbox')
+  const { data: box } = await assistantAlertMailbox(admin)
   const mb = ((box || []) as any[])[0]
   if (!mb) return // stays pending until a mailbox is connected; listed in the website editor
   const ids = pending.map(p => p.id)
   try {
-    const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
+    const { data: cred } = await emailSmtpCreds(admin, { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
     if (!hasLogin(cred)) throw new Error('The alert mailbox has no saved sign-in')
     const accessToken = (await withToken(cred)).accessToken
     const esc = (s: string) =>
@@ -151,13 +151,11 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
       password: cred.password,
       accessToken,
     }).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
-    await admin
-      .from('site_assistant_log')
+    await siteAssistantLogTable(admin)
       .update({ alert_status: 'sent', alerted_at: new Date().toISOString(), alert_error: null })
       .in('id', ids)
   } catch (e: any) {
-    await admin
-      .from('site_assistant_log')
+    await siteAssistantLogTable(admin)
       .update({ alert_error: String(e?.message || e).slice(0, 300) })
       .in('id', ids)
   }
@@ -180,7 +178,7 @@ export async function POST(req: NextRequest) {
     })
   const admin = createAdminClient()
 
-  const { data: s } = await admin.from('site_content').select('content').eq('key', 'assistant').maybeSingle()
+  const { data: s } = await siteContentTable(admin).select('content').eq('key', 'assistant').maybeSingle()
   const cfg: any = s?.content || {}
   if (cfg.enabled === false)
     return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
@@ -190,8 +188,7 @@ export async function POST(req: NextRequest) {
   // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
   const visitor = hash(ip)
   const since = new Date(Date.now() - 3600_000).toISOString()
-  const { count } = await admin
-    .from('site_assistant_log')
+  const { count } = await siteAssistantLogTable(admin)
     .select('id', { count: 'exact', head: true })
     .eq('visitor_hash', visitor)
     .gte('created_at', since)
@@ -216,7 +213,7 @@ export async function POST(req: NextRequest) {
     reason = 'matched a probing pattern'
   } else {
     // Landing page text is part of the facts, so the assistant always matches the website
-    const { data: land } = await admin.from('site_content').select('content').eq('key', 'landing').maybeSingle()
+    const { data: land } = await siteContentTable(admin).select('content').eq('key', 'landing').maybeSingle()
     const lc = normalize(land?.content)
     const siteText = [
       lc.hero.title1,
@@ -255,7 +252,7 @@ export async function POST(req: NextRequest) {
     reply = OFF_TOPIC
   }
 
-  await admin.from('site_assistant_log').insert({
+  await siteAssistantLogTable(admin).insert({
     session_id: String(b?.session || '').slice(0, 64) || randomUUID(),
     visitor_hash: visitor,
     question: q,

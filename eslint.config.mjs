@@ -43,16 +43,35 @@ const layerRules = [
     rules: { 'no-restricted-imports': ['error', { patterns: [featureInternals(area)] }] },
   })),
   {
-    // Data access (ADR 0006): inside a feature only its data/ folder talks to the database or storage.
-    files: ['src/features/**'],
-    ignores: ['src/features/*/data/**'],
+    // Data access (ADR 0006): only data/ folders talk to the database or storage: a feature's own data/,
+    // src/shared/data (shared pickers, table layouts) or src/infra (clients, session).
+    files: ['src/**'],
+    ignores: [
+      'src/features/*/data/**',
+      'src/shared/data/**',
+      'src/infra/**',
+      // Sign-in and access screens: moved in the next step, after the sign-up change lands.
+      'src/app/(auth)/login/page.tsx',
+      'src/app/(dashboard)/security/page.tsx',
+      'src/app/account/password/page.tsx',
+      'src/app/auth/callback/route.ts',
+      'src/app/api/account/**',
+      'src/app/api/admin/signups/**',
+      'src/app/page.tsx',
+      'src/components/landing/LanguageGate.tsx',
+      'src/components/login/loginContent.ts',
+      'src/components/portal/**',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',
         ...[
           ["CallExpression[callee.property.name='rpc']", '.rpc()'],
           ["CallExpression[callee.property.name='from']:not([callee.object.name=/^[A-Z]/])", '.from()'],
-          ["MemberExpression[property.name='storage'][object.type!='ThisExpression']", '.storage'],
+          [
+            "MemberExpression[property.name='storage'][object.type!='ThisExpression'][object.name!='navigator']",
+            '.storage',
+          ],
         ].map(([selector, what]) => ({
           selector,
           message: `Use ${what} only in this feature's data/ folder and import the function from there (docs/adr/0006-data-access.md).`,

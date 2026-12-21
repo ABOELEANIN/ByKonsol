@@ -3,7 +3,8 @@ import { errorText } from '@/shared/lib/format'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/shared/ui/kit'
-import { suggestLookup } from './lookup-suggest'
+import { suggestLookup } from '../lib/lookup-suggest'
+import { formSaveTargets, saveStepForm, stepFormFields } from '../data/forms'
 import {
   FIELD_TYPES,
   FieldInput,
@@ -118,13 +119,7 @@ export default function FormBuilder({
 
   useEffect(() => {
     ;(async () => {
-      const { data, error } = await supabase
-        .from('step_form_fields')
-        .select(
-          'field_key,label,field_type,is_required,section_name,default_value,options,position,master_data_table,layout,save_to',
-        )
-        .eq('step_id', stepId)
-        .order('position')
+      const { data, error } = await stepFormFields(supabase, stepId)
       if (error) setError(errMsg(error))
       setFields(
         ((data || []) as any[]).map(f => {
@@ -297,7 +292,7 @@ export default function FormBuilder({
       layout: f.layout || null,
       save_to: f.save_to || null,
     }))
-    const { data, error } = await supabase.rpc('fn_save_step_form', { p_step: stepId, p_fields: payload })
+    const { data, error } = await saveStepForm(supabase, { p_step: stepId, p_fields: payload })
     setSaving(false)
     if (error) {
       setError(errMsg(error))
@@ -1230,12 +1225,10 @@ function useSaveTargets() {
   const [list, setList] = useState<SaveTarget[]>(targetCache || [])
   useEffect(() => {
     if (targetCache) return
-    createClient()
-      .rpc('fn_form_save_targets')
-      .then(({ data }) => {
-        targetCache = ((data || []) as SaveTarget[]).filter(t => t.std_field !== 'none')
-        setList(targetCache)
-      })
+    formSaveTargets(createClient()).then(({ data }) => {
+      targetCache = ((data || []) as SaveTarget[]).filter(t => t.std_field !== 'none')
+      setList(targetCache)
+    })
   }, [])
   return list
 }

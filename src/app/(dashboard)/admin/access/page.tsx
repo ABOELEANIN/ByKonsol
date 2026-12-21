@@ -3,6 +3,7 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { UsersLoginsClient, type ULCompany, type ULInvite, type ULUser } from '@/features/company/access'
 import { companyRows } from '@/infra/session/companies'
+import { allUsers, departmentNames, openInvites } from '@/features/company/pages'
 
 export default async function AccessPage() {
   const me = await getMe()
@@ -58,18 +59,9 @@ export default async function AccessPage() {
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name'),
-    supabase
-      .from('users')
-      .select(
-        'id, full_name, username, email, tenant_id, portal_role, is_active, is_protected, must_change_password, removed_at, department_id',
-      )
-      .order('full_name'),
-    supabase
-      .from('portal_invites')
-      .select('id, full_name, company_id, portal_role, email, username')
-      .is('accepted_at', null)
-      .order('full_name'),
-    supabase.from('departments').select('id, name'),
+    allUsers(supabase),
+    openInvites(supabase),
+    departmentNames(supabase),
   ])
   const users = (u.data || []) as ULUser[]
   const invites = (i.data || []) as ULInvite[]

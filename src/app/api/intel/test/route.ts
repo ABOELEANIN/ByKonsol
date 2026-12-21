@@ -4,6 +4,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { testProvider } from '@/features/intel'
 import { jsonBody } from '@/infra/http/body'
+import { intelAllGet, intelProvider } from '@/features/intel/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -20,9 +21,9 @@ export async function POST(req: Request) {
     .replace(/[^A-Z0-9_]/g, '')
     .slice(0, 30)
   const supabase = await createClient()
-  const { data: p, error } = await supabase.rpc('fn_intel_provider', { p_code: code })
+  const { data: p, error } = await intelProvider(supabase, { p_code: code })
   if (error || !p) return NextResponse.json({ ok: false, detail: 'Unknown provider' }, { status: 404 })
-  const { data: allOn } = await supabase.rpc('fn_intel_all_get')
+  const { data: allOn } = await intelAllGet(supabase)
   if (allOn === false) return NextResponse.json({ ok: false, detail: 'All APIs are switched off' }, { status: 409 })
   if (!p.enabled) return NextResponse.json({ ok: false, detail: 'This API is switched off' }, { status: 409 })
   if (!p.connector_key) return NextResponse.json({ ok: false, detail: 'This provider has no connector yet' })

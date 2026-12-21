@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { flowAiKey, flowAiStatus, isSuperAdmin, systemToolsTable, vShipmentsTable } from '@/features/shipments/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -112,10 +113,7 @@ export async function POST(req: NextRequest) {
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
 
   const admin = createAdminClient()
-  const [{ data: key }, { data: st }] = await Promise.all([
-    admin.rpc('fn_flow_ai_key'),
-    supabase.rpc('fn_flow_ai_status'),
-  ])
+  const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
     return NextResponse.json(
       {
@@ -128,7 +126,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (body.mode === 'draft') {
-      const { data: isSA } = await supabase.rpc('is_super_admin')
+      const { data: isSA } = await isSuperAdmin(supabase)
       if (!isSA)
         return NextResponse.json({ ok: false, error: 'Only the Portal Super Admin can design tools' }, { status: 403 })
       const prompt = String(body.prompt || '').trim()
@@ -147,9 +145,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.mode === 'run') {
-      const { data: tool } = await supabase.from('system_tools').select('*').eq('id', body.toolId).maybeSingle()
+      const { data: tool } = await systemToolsTable(supabase).select('*').eq('id', body.toolId).maybeSingle()
       if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
-      const { data: ship } = await supabase.from('v_shipments').select('*').eq('id', body.shipmentId).maybeSingle()
+      const { data: ship } = await vShipmentsTable(supabase).select('*').eq('id', body.shipmentId).maybeSingle()
       if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
       const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as any[]).map((c: any) => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`

@@ -1,10 +1,11 @@
 import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
+import { changeLog } from '@/features/admin/pages'
 
 export default async function ChangeLogPage() {
   const supabase = await createClient()
   // The audit trail lives in audit.change_log; public.fn_change_log gives the newest rows to admins.
-  const { data: logs } = await supabase.rpc('fn_change_log', { p_limit: 100 })
+  const { data: logs } = await changeLog(supabase, { p_limit: 100 })
 
   const all: any[] = Array.isArray(logs) ? logs : []
 

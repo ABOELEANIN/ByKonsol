@@ -46,7 +46,7 @@ import {
   flowStats,
   flowValidate,
 } from '../data/flow'
-import FormBuilder from '@/components/portal/FormBuilder'
+import FormBuilder from './FormBuilder'
 import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { AddDrawer, EdgeDrawer, NodeDrawer } from './FlowDrawers'
 import FlowHistory from './FlowHistory'

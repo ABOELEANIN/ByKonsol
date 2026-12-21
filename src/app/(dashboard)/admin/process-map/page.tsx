@@ -3,15 +3,13 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { MODULE_COLORS } from '@/shared/lib/modules'
+import { processMapTemplates } from '@/features/flows/pages'
 
 export default async function ProcessMapPage() {
   const me = await getMe()
   if (!me?.canBuildProcesses) redirect('/home')
   const supabase = await createClient()
-  const { data: templates } = await supabase
-    .from('templates')
-    .select('id, name, description, is_default, module_id, modules(code, name), phases(id, steps(id))')
-    .order('name')
+  const { data: templates } = await processMapTemplates(supabase)
 
   const all = templates || []
 

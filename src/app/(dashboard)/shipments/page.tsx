@@ -1,6 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import Link from 'next/link'
+import { recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
 
 const moduleColor: Record<string, string> = {
   FOU: '#38BDF8',
@@ -22,13 +23,8 @@ export default async function ShipmentsPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
-  const { data: shipments } = await supabase
-    .from('v_shipments')
-    .select('id, reference, module_code, status, counterparty_name, due_at, created_at')
-    .eq('tenant_id', TENANT)
-    .order('created_at', { ascending: false })
-    .limit(50)
-  const { data: sharedWithMe } = await supabase.rpc('fn_shipments_shared_with_me')
+  const { data: shipments } = await recentShipments(supabase, TENANT)
+  const { data: sharedWithMe } = await shipmentsSharedWithMe(supabase)
 
   return (
     <div style={{ padding: '28px 32px' }}>

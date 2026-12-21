@@ -3,23 +3,19 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ToolRunForm } from '@/features/shipments/tool'
 import { toolHref, type SystemTool } from '@/lib/tools'
+import { shipmentView, systemTool, toolRun } from '@/features/shipments/pages'
 
 export default async function ToolRunPage(props: { params: Promise<{ id: string; code: string }> }) {
   const params = await props.params
   const supabase = await createClient()
   const [{ data: shipment }, { data: tool }] = await Promise.all([
-    supabase.from('v_shipments').select('id, reference').eq('id', params.id).maybeSingle(),
-    supabase.from('system_tools').select('*').eq('code', decodeURIComponent(params.code).toUpperCase()).maybeSingle(),
+    shipmentView(supabase, params.id).maybeSingle(),
+    systemTool(supabase, decodeURIComponent(params.code).toUpperCase()),
   ])
   if (!shipment || !tool) notFound()
   const t = tool as unknown as SystemTool
   if (t.kind === 'BUILT_IN' || t.kind === 'LINK') redirect(toolHref(t, params.id, shipment.reference))
-  const { data: run } = await supabase
-    .from('tool_runs')
-    .select('*')
-    .eq('tool_id', t.id)
-    .eq('shipment_id', params.id)
-    .maybeSingle()
+  const { data: run } = await toolRun(supabase, t.id, params.id)
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: 860 }}>

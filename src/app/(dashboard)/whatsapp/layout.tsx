@@ -1,4 +1,4 @@
-import { FeatureGate } from '@/components/settings/Features'
+import { FeatureGate } from '@/features/company/features'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <FeatureGate code="MAIL_W">{children}</FeatureGate>

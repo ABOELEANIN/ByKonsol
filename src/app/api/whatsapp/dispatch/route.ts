@@ -2,6 +2,7 @@ import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/features/messaging/whatsappServer'
+import { emailSecretOk, waMessagesTable } from '@/features/messaging/api'
 
 /**
  * Sends queued WhatsApp alerts. Called by the database when alerts are queued (and every 2 minutes).
@@ -13,8 +14,7 @@ export const maxDuration = 60
 
 async function run() {
   const db = createAdminClient()
-  const { data: queued } = await db
-    .from('wa_messages')
+  const { data: queued } = await waMessagesTable(db)
     .select('id, phone, body, payload, created_at')
     .eq('status', 'queued')
     .eq('direction', 'out')
@@ -22,8 +22,7 @@ async function run() {
     .limit(40)
   if (!queued?.length) return { sent: 0 }
   if (!waReady()) {
-    await db
-      .from('wa_messages')
+    await waMessagesTable(db)
       .update({ status: 'waiting_setup', error: 'WhatsApp is not connected yet' })
       .in(
         'id',
@@ -36,8 +35,7 @@ async function run() {
   const windowOpen: Record<string, boolean> = {}
   for (const q of queued) {
     // claim it, so two runs never send the same alert
-    const { data: claimed } = await db
-      .from('wa_messages')
+    const { data: claimed } = await waMessagesTable(db)
       .update({ status: 'sending' })
       .eq('id', q.id)
       .eq('status', 'queued')
@@ -45,8 +43,7 @@ async function run() {
     if (!claimed?.length) continue
     if (windowOpen[q.phone] === undefined) {
       const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { count } = await db
-        .from('wa_messages')
+      const { count } = await waMessagesTable(db)
         .select('id', { count: 'exact', head: true })
         .eq('phone', q.phone)
         .eq('direction', 'in')
@@ -64,14 +61,12 @@ async function run() {
     }
     if (r.id) {
       sent++
-      await db
-        .from('wa_messages')
+      await waMessagesTable(db)
         .update({ status: 'sent', wa_id: r.id, sent_at: new Date().toISOString(), error: null })
         .eq('id', q.id)
     } else {
       failed++
-      await db
-        .from('wa_messages')
+      await waMessagesTable(db)
         .update({ status: 'failed', error: r.error || 'Not sent' })
         .eq('id', q.id)
     }
@@ -82,7 +77,7 @@ async function run() {
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
-  const { data: ok } = await createAdminClient().rpc('fn_email_secret_ok', { p_secret: secret })
+  const { data: ok } = await emailSecretOk(createAdminClient(), { p_secret: secret })
   if (ok !== true) return NextResponse.json({ ok: false }, { status: 401 })
   try {
     return NextResponse.json(await run())

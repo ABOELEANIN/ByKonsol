@@ -3,7 +3,7 @@ import type { Enums } from '@/infra/supabase/database.types'
 import Link from 'next/link'
 
 import { useState, useEffect, useCallback } from 'react'
-import FormBuilder from '@/components/portal/FormBuilder'
+import FormBuilder from './FormBuilder'
 import { createClient } from '@/infra/supabase/client'
 import { editorPhases } from '../data/reads'
 import {

@@ -12,7 +12,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { createClient } from '@/infra/supabase/client'
 import { useCustomsOn } from '@/features/customs/settings'
-import { useFeatures, featureAllows, useModuleBadgeSplit } from '@/components/settings/Features'
+import { useFeatures, featureAllows, useModuleBadgeSplit } from '@/features/company/features'
 import { useAppearance } from '@/features/appearance'
 import { ActAsButton, UpgradeButton } from '@/components/portal/ActAs'
 

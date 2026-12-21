@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
+import { featureSave, featuresGet, modulesGet } from '../data/features'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
 type FeatMap = Record<string, boolean>
@@ -25,14 +26,12 @@ export function useFeatures(): FeatMap {
   useEffect(() => {
     let off = false
     const read = () =>
-      createClient()
-        .rpc('fn_features_get', { p_company: null })
-        .then(({ data }) => {
-          if (off || !data) return
-          const m: FeatMap = {}
-          for (const f of (data.features || []) as Feat[]) m[f.code] = !!f.on
-          setMap(m)
-        })
+      featuresGet(createClient()).then(({ data }) => {
+        if (off || !data) return
+        const m: FeatMap = {}
+        for (const f of (data.features || []) as Feat[]) m[f.code] = !!f.on
+        setMap(m)
+      })
     read()
     window.addEventListener('byk-features-changed', read)
     return () => {
@@ -85,7 +84,7 @@ export default function FeatureSettings() {
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState('')
   useEffect(() => {
-    supabase.rpc('fn_features_get', { p_company: null }).then(({ data }) => {
+    featuresGet(supabase).then(({ data }) => {
       if (!data) return
       setFeats(data.features || [])
       setCanEdit(!!data.can_edit)
@@ -101,7 +100,7 @@ export default function FeatureSettings() {
       return
     }
     setBusy(f.code)
-    const { data, error } = await supabase.rpc('fn_feature_save', { p_code: f.code, p_on: !f.saved })
+    const { data, error } = await featureSave(supabase, { p_code: f.code, p_on: !f.saved })
     setBusy('')
     if (error) {
       flash(error.message, false)
@@ -323,29 +322,27 @@ export function useModuleBadgeSplit() {
       lastRead = 0
     const read = () => {
       lastRead = Date.now()
-      createClient()
-        .rpc('fn_modules_get', { p_company: null })
-        .then(
-          ({ data, error }: any) => {
-            if (error || !data || !Array.isArray(data.modules)) {
-              console.log('byk-badges read failed', error?.message || 'no data')
-              if (!off && tries++ < 6) setTimeout(read, 1500)
-              return
-            }
-            tries = 0
-            const mods = data.modules as { code: string; name: string; enabled: boolean }[]
-            const cst = mods.find(m => m.code === 'CST' && m.enabled)
-            on = cst ? [cst, ...mods.filter(m => m.code !== 'CST' && m.enabled)] : []
-            ;(window as any).__bykModsOn = on
-            console.log('byk-badges', on.map(m => m.code).join(',') || 'none on')
-            document.querySelectorAll('[data-byk-mb-done]').forEach(n => ((n as HTMLElement).dataset.bykMbDone = '-'))
-            apply()
-          },
-          e => {
-            console.log('byk-badges read error', String(e))
+      modulesGet(createClient()).then(
+        ({ data, error }: any) => {
+          if (error || !data || !Array.isArray(data.modules)) {
+            console.log('byk-badges read failed', error?.message || 'no data')
             if (!off && tries++ < 6) setTimeout(read, 1500)
-          },
-        )
+            return
+          }
+          tries = 0
+          const mods = data.modules as { code: string; name: string; enabled: boolean }[]
+          const cst = mods.find(m => m.code === 'CST' && m.enabled)
+          on = cst ? [cst, ...mods.filter(m => m.code !== 'CST' && m.enabled)] : []
+          ;(window as any).__bykModsOn = on
+          console.log('byk-badges', on.map(m => m.code).join(',') || 'none on')
+          document.querySelectorAll('[data-byk-mb-done]').forEach(n => ((n as HTMLElement).dataset.bykMbDone = '-'))
+          apply()
+        },
+        e => {
+          console.log('byk-badges read error', String(e))
+          if (!off && tries++ < 6) setTimeout(read, 1500)
+        },
+      )
     }
     if ((window as any).__bykModsOn) on = (window as any).__bykModsOn
     read()

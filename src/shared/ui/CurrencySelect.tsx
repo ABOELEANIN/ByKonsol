@@ -2,6 +2,7 @@
 // ISO 4217 currency picker (ISO work, 15 Dec 2026): lists Master Data currencies; the database only accepts these codes.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { currencies } from '@/shared/data/reference'
 
 type Cur = { code: string; name: string }
 const COMMON = ['EGP', 'USD', 'EUR', 'GBP', 'CNY', 'TRY', 'AED', 'SAR', 'CHF', 'JPY']
@@ -19,14 +20,10 @@ export default function CurrencySelect({
   const [list, setList] = useState<Cur[]>(cache || [])
   useEffect(() => {
     if (cache) return
-    createClient()
-      .from('currencies')
-      .select('code,name')
-      .order('code')
-      .then(({ data }: any) => {
-        cache = ((data || []) as any[]).map(c => ({ code: String(c.code).trim(), name: c.name || '' }))
-        setList(cache)
-      })
+    currencies(createClient()).then(({ data }: any) => {
+      cache = ((data || []) as any[]).map(c => ({ code: String(c.code).trim(), name: c.name || '' }))
+      setList(cache)
+    })
   }, [])
   const common = COMMON.map(c => list.find(x => x.code === c)).filter(Boolean) as Cur[]
   const rest = list.filter(x => !COMMON.includes(x.code))

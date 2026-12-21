@@ -6,6 +6,14 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { companyRows } from '@/infra/session/companies'
 import { jsonBody } from '@/infra/http/body'
+import {
+  canManagePartnerCompany,
+  departmentsTable,
+  functionsTable,
+  personIdOwner,
+  portalInvitesTable,
+  usersTable,
+} from '@/features/company/api'
 
 /**
  * Create a sign-in for a person: either an existing pending invite (invite_id)
@@ -57,7 +65,7 @@ export async function POST(req: Request) {
   let invite: any = null
   let createdInvite = false
   if (body.invite_id) {
-    const { data } = await admin.from('portal_invites').select('*').eq('id', body.invite_id).maybeSingle()
+    const { data } = await portalInvitesTable(admin).select('*').eq('id', body.invite_id).maybeSingle()
     if (!data) return NextResponse.json({ error: 'Invite not found' }, { status: 404 })
     if (data.accepted_at) return NextResponse.json({ error: 'This person already has a login' }, { status: 409 })
     invite = data
@@ -95,7 +103,7 @@ export async function POST(req: Request) {
     else {
       // A partner-only company this manager approved, and only until it has its own partner admin.
       // A company that runs on the portal itself (a client) is never managed from outside.
-      const { data: ok } = await supabase.rpc('fn_can_manage_partner_company', { p_company: invite.company_id })
+      const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.company_id })
       allowed = ok === true
     }
   }
@@ -105,7 +113,7 @@ export async function POST(req: Request) {
   if (!body.invite_id && (invite.national_id || invite.passport_number)) {
     if (!/^[A-Z]{2}$/.test(invite.nationality || ''))
       return NextResponse.json({ error: 'Choose the country that issued the ID (2 letters, e.g. EG)' }, { status: 400 })
-    const { data: owner } = await supabase.rpc('fn_person_id_owner', {
+    const { data: owner } = await personIdOwner(supabase, {
       p_country: invite.nationality,
       p_national_id: invite.national_id,
       p_passport: invite.passport_number,
@@ -115,8 +123,7 @@ export async function POST(req: Request) {
 
   // Departments must belong to the person's company
   if (invite.department_ids?.length) {
-    const { data: ok } = await admin
-      .from('departments')
+    const { data: ok } = await departmentsTable(admin)
       .select('id')
       .eq('company_id', invite.company_id)
       .in('id', invite.department_ids)
@@ -130,7 +137,7 @@ export async function POST(req: Request) {
       ? (Array.from(new Set(body.function_ids.filter((x: any) => typeof x === 'string' && x))) as string[])
       : []
     if (want.length) {
-      const { data: ok } = await admin.from('functions').select('id').eq('company_id', invite.company_id).in('id', want)
+      const { data: ok } = await functionsTable(admin).select('id').eq('company_id', invite.company_id).in('id', want)
       if ((ok || []).length !== want.length)
         return NextResponse.json({ error: 'A chosen function belongs to another company' }, { status: 400 })
     }
@@ -139,8 +146,7 @@ export async function POST(req: Request) {
 
   // The manager must work in the same company
   if (invite.manager_id) {
-    const { data: m } = await admin
-      .from('users')
+    const { data: m } = await usersTable(admin)
       .select('id')
       .eq('id', invite.manager_id)
       .eq('tenant_id', invite.company_id)
@@ -149,13 +155,12 @@ export async function POST(req: Request) {
   }
 
   // Username must be free
-  const { data: taken } = await admin.from('users').select('id').eq('username', username).maybeSingle()
+  const { data: taken } = await usersTable(admin).select('id').eq('username', username).maybeSingle()
   if (taken) return NextResponse.json({ error: 'That username is already in use' }, { status: 409 })
 
   const email = usernameToEmail(username)
   if (createdInvite === false && !body.invite_id) {
-    const { data, error } = await admin
-      .from('portal_invites')
+    const { data, error } = await portalInvitesTable(admin)
       .insert({ ...invite, email, username, invited_by: me.id })
       .select('*')
       .single()
@@ -163,7 +168,7 @@ export async function POST(req: Request) {
     invite = data
     createdInvite = true
   } else {
-    const { error } = await admin.from('portal_invites').update({ email, username }).eq('id', invite.id)
+    const { error } = await portalInvitesTable(admin).update({ email, username }).eq('id', invite.id)
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
@@ -174,8 +179,8 @@ export async function POST(req: Request) {
     user_metadata: { full_name: invite.full_name, username },
   })
   if (authErr || !created?.user) {
-    if (createdInvite) await admin.from('portal_invites').delete().eq('id', invite.id)
-    else await admin.from('portal_invites').update({ email: null }).eq('id', invite.id)
+    if (createdInvite) await portalInvitesTable(admin).delete().eq('id', invite.id)
+    else await portalInvitesTable(admin).update({ email: null }).eq('id', invite.id)
     return NextResponse.json({ error: authErr?.message || 'Could not create the login' }, { status: 400 })
   }
 
@@ -194,8 +199,7 @@ export async function PATCH(req: Request) {
 
   const body = await jsonBody(req)
   const admin = createAdminClient()
-  const { data: u } = await admin
-    .from('users')
+  const { data: u } = await usersTable(admin)
     .select('id, tenant_id, username, portal_role, is_protected')
     .eq('id', body.user_id)
     .maybeSingle()
@@ -209,8 +213,7 @@ export async function PATCH(req: Request) {
     const username = String(body.username).trim()
     if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
       return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
-    const { data: taken } = await admin
-      .from('users')
+    const { data: taken } = await usersTable(admin)
       .select('id')
       .ilike('username', username)
       .neq('id', u.id)
@@ -251,7 +254,7 @@ export async function PATCH(req: Request) {
     })
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   }
-  const { error } = await admin.from('users').update(patch).eq('id', u.id)
+  const { error } = await usersTable(admin).update(patch).eq('id', u.id)
   if (error) {
     if (patch.email && u.username)
       await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })

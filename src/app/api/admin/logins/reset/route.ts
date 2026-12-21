@@ -3,6 +3,7 @@ import { getMe } from '@/infra/session/me'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody } from '@/infra/http/body'
+import { usersTable } from '@/features/company/api'
 
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.
@@ -19,8 +20,7 @@ export async function POST(req: Request) {
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })
 
   const admin = createAdminClient()
-  const { data: u } = await admin
-    .from('users')
+  const { data: u } = await usersTable(admin)
     .select('id, full_name, username, tenant_id, portal_role, is_protected, is_active, removed_at')
     .eq('id', body.user_id)
     .maybeSingle()
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
 
   const { error } = await admin.auth.admin.updateUserById(u.id, { password })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-  const { error: e2 } = await admin.from('users').update({ must_change_password: true }).eq('id', u.id)
+  const { error: e2 } = await usersTable(admin).update({ must_change_password: true }).eq('id', u.id)
   if (e2)
     return NextResponse.json(
       { error: `Password reset, but could not require a new one: ${e2.message}` },

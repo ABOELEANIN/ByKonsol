@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { MS_AUTH, MS_SCOPES, idTokenClaims, microsoftClient, msRedirectUri } from '@/features/messaging/mailServer'
+import { emailSaveMicrosoft } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -66,7 +67,7 @@ export async function GET(req: NextRequest) {
   const email = String(claims.email || claims.preferred_username || '').toLowerCase()
   if (!email.includes('@')) return fail('Microsoft did not share the email address')
 
-  const { error } = await supabase.rpc('fn_email_save_microsoft', {
+  const { error } = await emailSaveMicrosoft(supabase, {
     p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
     p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
     p_email: email,

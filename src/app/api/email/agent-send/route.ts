@@ -5,6 +5,13 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { escapeHtml, errorText } from '@/shared/lib/format'
+import {
+  agentEmailJobs,
+  agentEmailSent,
+  agentEmailThreadsTable,
+  emailMessagesTable,
+  emailSmtpCreds,
+} from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -46,7 +53,7 @@ export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
   const admin = createAdminClient()
-  const { data: jobs, error } = await admin.rpc('fn_agent_email_jobs', { p_secret: secret, p_limit: 10 })
+  const { data: jobs, error } = await agentEmailJobs(admin, { p_secret: secret, p_limit: 10 })
   if (error)
     return NextResponse.json(
       { ok: false, error: error.message },
@@ -56,7 +63,7 @@ export async function POST(req: NextRequest) {
   const results: { id: string; status: string; error?: string }[] = []
   for (const j of (jobs || []) as Job[]) {
     const fail = async (msg: string) => {
-      const { data } = await admin.rpc('fn_agent_email_sent', {
+      const { data } = await agentEmailSent(admin, {
         p_secret: secret,
         p_outbox: j.id,
         p_msg: null,
@@ -65,7 +72,7 @@ export async function POST(req: NextRequest) {
       results.push({ id: j.id, status: data?.status || 'queued', error: msg })
     }
     try {
-      const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: 'shared', p_mailbox: j.mailbox_id })
+      const { data: cred } = await emailSmtpCreds(admin, { p_kind: 'shared', p_mailbox: j.mailbox_id })
       if (!hasLogin(cred)) {
         await fail('The shared mailbox has no saved sign-in')
         continue
@@ -83,14 +90,12 @@ export async function POST(req: NextRequest) {
       let inReplyTo: string | null = null
       let references: string[] = []
       if (j.kind === 'follow_up' && j.agent_thread_id) {
-        const { data: at } = await admin
-          .from('agent_email_threads')
+        const { data: at } = await agentEmailThreadsTable(admin)
           .select('thread_id')
           .eq('id', j.agent_thread_id)
           .maybeSingle()
         if (at?.thread_id) {
-          const { data: last } = await admin
-            .from('email_messages')
+          const { data: last } = await emailMessagesTable(admin)
             .select('message_id_header,references_ids')
             .eq('thread_id', at.thread_id)
             .order('sent_at', { ascending: false })
@@ -169,7 +174,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const { data: rec, error: rErr } = await admin.rpc('fn_agent_email_sent', {
+      const { data: rec, error: rErr } = await agentEmailSent(admin, {
         p_secret: secret,
         p_outbox: j.id,
         p_error: null,

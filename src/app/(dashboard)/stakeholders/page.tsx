@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { PartnersClient } from '@/features/partners'
+import { hasPerm } from '@/shared/data/access'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).
 export default async function StakeholdersPage(props: { searchParams?: Promise<{ q?: string }> }) {
@@ -10,8 +11,8 @@ export default async function StakeholdersPage(props: { searchParams?: Promise<{
   if (!me) redirect('/login')
   const supabase = await createClient()
   const [{ data: canView }, { data: canEdit }] = await Promise.all([
-    supabase.rpc('fn_has_perm', { p_perm: 'partners.view' }),
-    supabase.rpc('fn_has_perm', { p_perm: 'partners.edit' }),
+    hasPerm(supabase, 'partners.view'),
+    hasPerm(supabase, 'partners.edit'),
   ])
   if (!canView) redirect('/home')
   return (

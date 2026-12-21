@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
+import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
 type CCol = {
@@ -26,13 +27,7 @@ const CO = '#6366F1'
 
 async function fetchCols(supabase: any, tenant?: string | null, target?: string): Promise<CCol[]> {
   try {
-    let q = supabase
-      .from('company_columns')
-      .select('id,target,col_key,label,col_type,options,is_required,position')
-      .eq('archived', false)
-    if (tenant) q = q.eq('tenant_id', tenant)
-    if (target) q = q.eq('target', target)
-    const { data, error } = await q.order('position').order('label')
+    const { data, error } = await companyColumns(supabase, tenant, target)
     if (error) return []
     return ((data || []) as any[]).map(r => ({ ...r, options: Array.isArray(r.options) ? r.options.map(String) : [] }))
   } catch {
@@ -245,7 +240,7 @@ export default function CompanyColumnsButton({
   const target = code.toUpperCase()
   const load = useCallback(async () => {
     if (!CC_TARGETS.includes(target)) return
-    const { data, error } = await supabase.rpc('fn_table_columns', { p_target: target })
+    const { data, error } = await tableColumns(supabase, { p_target: target })
     if (!error && data) setInfo(data)
   }, [supabase, target])
   useEffect(() => {
@@ -271,7 +266,7 @@ export default function CompanyColumnsButton({
       return
     }
     setBusy(true)
-    const { error } = await supabase.rpc('fn_table_column_save', {
+    const { error } = await tableColumnSave(supabase, {
       p_target: target,
       p_label: f.label.trim(),
       p_type: f.type,
@@ -298,7 +293,7 @@ export default function CompanyColumnsButton({
     )
       return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_table_column_remove', { p_id: c.id })
+    const { error } = await tableColumnRemove(supabase, { p_id: c.id })
     setBusy(false)
     if (error) {
       setMsg({ t: errMsg(error), ok: false })

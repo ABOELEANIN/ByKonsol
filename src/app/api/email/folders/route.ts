@@ -6,6 +6,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
+import { emailFoldersTable, emailMessagesTable, emailSmtpCreds, emailThreadsTable } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -49,7 +50,7 @@ async function withImap<T>(
   run: (c: ReturnType<typeof imapClient>, gmail: boolean) => Promise<T>,
 ) {
   const admin = createAdminClient()
-  const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: kind, p_mailbox: id })
+  const { data: cred } = await emailSmtpCreds(admin, { p_kind: kind, p_mailbox: id })
   const c0 = cred as Cred | null
   if (!hasLogin(c0) || !c0?.imap_host) throw new Error('This mailbox has no saved sign-in')
   const { accessToken } = await withToken(c0)
@@ -147,7 +148,7 @@ async function mirrorMove(
 }
 
 async function threadIds(db: any, threadId: string) {
-  const { data } = await db.from('email_messages').select('message_id_header,is_sent').eq('thread_id', threadId)
+  const { data } = await emailMessagesTable(db).select('message_id_header,is_sent').eq('thread_id', threadId)
   const rows = (data || []) as { message_id_header: string | null; is_sent: boolean }[]
   return {
     received: rows.filter(r => !r.is_sent && r.message_id_header).map(r => r.message_id_header as string),
@@ -165,10 +166,10 @@ export async function POST(req: NextRequest) {
   const b = await jsonBody(req, { fallback: null })
   if (!b?.action) return NextResponse.json({ ok: false, error: 'Bad request' }, { status: 400 })
   const getFolder = async (id: string) =>
-    (await db.from('email_folders').select('id,name,mailbox_id,user_mailbox_id,imap_path').eq('id', id).maybeSingle())
+    (await emailFoldersTable(db).select('id,name,mailbox_id,user_mailbox_id,imap_path').eq('id', id).maybeSingle())
       .data as Folder | null
   const note = async (id: string, patch: TablesUpdate<'email_folders'>) => {
-    await admin.from('email_folders').update(patch).eq('id', id)
+    await emailFoldersTable(admin).update(patch).eq('id', id)
   }
 
   try {
@@ -181,8 +182,7 @@ export async function POST(req: NextRequest) {
       const row = (
         b.kind === 'personal' ? { user_mailbox_id: b.mailbox_id, name } : { mailbox_id: b.mailbox_id, name }
       ) as TablesInsert<'email_folders'>
-      const { data, error } = await db
-        .from('email_folders')
+      const { data, error } = await emailFoldersTable(db)
         .insert(row)
         .select('id,name,mailbox_id,user_mailbox_id,imap_path')
         .single()
@@ -212,7 +212,7 @@ export async function POST(req: NextRequest) {
       const name = String(b.name || '').trim()
       if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
       if (!name || name === f.name) return NextResponse.json({ ok: true })
-      const { error } = await db.from('email_folders').update({ name }).eq('id', f.id)
+      const { error } = await emailFoldersTable(db).update({ name }).eq('id', f.id)
       if (error)
         return NextResponse.json(
           { ok: false, error: dup(error.message) ? `There is already a folder called "${name}"` : error.message },
@@ -237,7 +237,7 @@ export async function POST(req: NextRequest) {
     if (b.action === 'delete') {
       const f = await getFolder(String(b.id))
       if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
-      const { data: ts } = await db.from('email_threads').select('id').eq('folder_id', f.id)
+      const { data: ts } = await emailThreadsTable(db).select('id').eq('folder_id', f.id)
       let warning: string | undefined
       if (f.imap_path) {
         try {
@@ -262,7 +262,7 @@ export async function POST(req: NextRequest) {
           warning = `Deleted in ByKonsol. On the mail server: ${friendlyError(e)}`
         }
       }
-      const { error } = await db.from('email_folders').delete().eq('id', f.id)
+      const { error } = await emailFoldersTable(db).delete().eq('id', f.id)
       if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true, warning })
     }
@@ -270,8 +270,7 @@ export async function POST(req: NextRequest) {
     if (b.action === 'move') {
       const threadId = String(b.thread_id)
       const target = b.folder_id ? String(b.folder_id) : null
-      const { data: t } = await db
-        .from('email_threads')
+      const { data: t } = await emailThreadsTable(db)
         .select('id,folder_id,mailbox_id,user_mailbox_id')
         .eq('id', threadId)
         .maybeSingle()
@@ -280,7 +279,7 @@ export async function POST(req: NextRequest) {
       const from = t.folder_id ? await getFolder(t.folder_id) : null
       const to = target ? await getFolder(target) : null
       if (target && !to) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
-      const { error } = await db.from('email_threads').update({ folder_id: target }).eq('id', threadId)
+      const { error } = await emailThreadsTable(db).update({ folder_id: target }).eq('id', threadId)
       if (error)
         return NextResponse.json(
           {

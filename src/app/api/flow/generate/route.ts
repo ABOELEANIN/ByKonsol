@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { flowAiKey, flowAiStatus, flowSnapshot } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -35,13 +36,10 @@ export async function POST(req: NextRequest) {
   const { data: auth } = await supabase.auth.getUser()
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
   // Only people who can change this template may use it
-  const { error: permErr } = await supabase.rpc('fn_flow_snapshot', { p_template: templateId })
+  const { error: permErr } = await flowSnapshot(supabase, { p_template: templateId })
   if (permErr) return NextResponse.json({ ok: false, error: permErr.message }, { status: 403 })
   const admin = createAdminClient()
-  const [{ data: key }, { data: st }] = await Promise.all([
-    admin.rpc('fn_flow_ai_key'),
-    supabase.rpc('fn_flow_ai_status'),
-  ])
+  const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
     return NextResponse.json(
       { ok: false, error: 'No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.' },

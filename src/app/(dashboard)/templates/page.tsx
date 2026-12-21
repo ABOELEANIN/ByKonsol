@@ -5,24 +5,20 @@ import { redirect } from 'next/navigation'
 import { NewTemplate } from '@/features/flows/list'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { companyRows } from '@/infra/session/companies'
+import { moduleList, templateList } from '@/features/flows/pages'
 
 export default async function TemplatesPage() {
   const supabase = await createClient()
   const me = await getMe()
   if (!me?.canBuildProcesses) redirect('/home')
   const [{ data: templates }, { data: companies }, { data: modules }] = await Promise.all([
-    supabase
-      .from('templates')
-      .select(
-        'id, name, description, is_default, tenant_id, module_id, flow_version, flow_dirty, modules(code, name), phases(id, steps(id))',
-      )
-      .order('name'),
+    templateList(supabase),
     companyRows(supabase)
       .select('id, name, company_type, is_platform')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name'),
-    supabase.from('modules').select('id, code, name').order('code'),
+    moduleList(supabase),
   ])
 
   // Company name of each template (companies live in core.organizations)

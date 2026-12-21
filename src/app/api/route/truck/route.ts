@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { jsonBody } from '@/infra/http/body'
+import { truckRouteLog, truckRoutePoints } from '@/features/my-map/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     to = clean(b?.to)
   if (!from || !to) return NextResponse.json({ error: 'Pick a FROM and a TO place' }, { status: 400 })
   const supabase = await createClient()
-  const { data: pts, error } = await supabase.rpc('fn_truck_route_points', { p_from: from, p_to: to })
+  const { data: pts, error } = await truckRoutePoints(supabase, { p_from: from, p_to: to })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   if (!pts?.on)
     return NextResponse.json(
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
   } catch (e: any) {
     err = e?.name === 'AbortError' ? 'Routing server did not answer in 20 s' : String(e?.message || e)
   }
-  await supabase.rpc('fn_truck_route_log', { p_status: status, p_ms: Date.now() - t0, p_error: err }).then(
+  await truckRouteLog(supabase, { p_status: status, p_ms: Date.now() - t0, p_error: err }).then(
     () => null,
     () => null,
   )

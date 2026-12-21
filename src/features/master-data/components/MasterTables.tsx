@@ -37,7 +37,7 @@ import {
   errMsg,
 } from '@/shared/ui/kit'
 import { Chevron } from '@/shared/ui/Collapse'
-import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from '@/components/master/CompanyColumns'
+import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from './CompanyColumns'
 import { companyRows } from '@/infra/session/companies'
 
 // ─── Types ──────────────────────────────────────────────────────────────────

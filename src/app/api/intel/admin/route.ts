@@ -3,6 +3,13 @@ import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody } from '@/infra/http/body'
+import {
+  intelCredentialEnvNames,
+  intelMarkCredentials,
+  intelSetAll,
+  intelSetEnabled,
+  intelSetJob,
+} from '@/features/intel/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +28,7 @@ export async function POST(req: Request) {
   const supabase = await createClient()
 
   if (b.action === 'enable') {
-    const { error } = await supabase.rpc('fn_intel_set_enabled', {
+    const { error } = await intelSetEnabled(supabase, {
       p_code: String(b.code || ''),
       p_enabled: !!b.enabled,
       p_override: !!b.override,
@@ -30,12 +37,12 @@ export async function POST(req: Request) {
   }
 
   if (b.action === 'all') {
-    const { error } = await supabase.rpc('fn_intel_set_all', { p_enabled: !!b.enabled })
+    const { error } = await intelSetAll(supabase, { p_enabled: !!b.enabled })
     return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
   }
 
   if (b.action === 'job') {
-    const { error } = await supabase.rpc('fn_intel_set_job', {
+    const { error } = await intelSetJob(supabase, {
       p_job_key: String(b.job_key || ''),
       p_enabled: typeof b.enabled === 'boolean' ? b.enabled : null,
       p_minutes: Number.isFinite(Number(b.minutes)) ? Number(b.minutes) : null,
@@ -45,10 +52,10 @@ export async function POST(req: Request) {
 
   if (b.action === 'check_credentials') {
     const admin = createAdminClient()
-    const { data: names, error } = await admin.rpc('fn_intel_credential_env_names')
+    const { data: names, error } = await intelCredentialEnvNames(admin)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     const present = ((names || []) as string[]).filter(n => !!process.env[n])
-    const { error: e2 } = await admin.rpc('fn_intel_mark_credentials', { p_present: present })
+    const { error: e2 } = await intelMarkCredentials(admin, { p_present: present })
     return e2
       ? NextResponse.json({ error: e2.message }, { status: 500 })
       : NextResponse.json({ ok: true, configured: present.length, checked: (names || []).length })

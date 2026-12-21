@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { googleClient, redirectUri } from '@/features/messaging/mailServer'
+import { emailSaveGoogle } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
   const info = await ui.json().catch(() => ({}))
   if (!info.email) return fail('Google did not share the email address')
 
-  const { error } = await supabase.rpc('fn_email_save_google', {
+  const { error } = await emailSaveGoogle(supabase, {
     p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
     p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
     p_email: String(info.email),

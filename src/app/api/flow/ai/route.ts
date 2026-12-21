@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 import { fetchPublic } from '@/infra/http/fetchPublic'
+import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -329,7 +330,7 @@ async function useTool(
           ? 'lookup_shipment'
           : 'search_knowledge'
   const args = def.type === 'notify' ? { ...input, department_ids: def.department_ids || [] } : input
-  const { data, error } = await admin.rpc('fn_flow_ai_tool', {
+  const { data, error } = await flowAiTool(admin, {
     p_secret: secret,
     p_ship: ship,
     p_node: node,
@@ -486,7 +487,7 @@ export async function POST(req: NextRequest) {
   const { ship, node } = await jsonBody(req, { max: BODY_MAX_LARGE })
   if (!secret || !ship || !node) return NextResponse.json({ ok: false }, { status: 400 })
   const admin = createAdminClient()
-  const { data: job, error } = await admin.rpc('fn_flow_ai_job', { p_secret: secret, p_ship: ship, p_node: node })
+  const { data: job, error } = await flowAiJob(admin, { p_secret: secret, p_ship: ship, p_node: node })
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
   const j = job as Job
   if (j.skip) return NextResponse.json({ ok: true, skipped: true })
@@ -505,7 +506,7 @@ export async function POST(req: NextRequest) {
               ? await runGuard(j, usage)
               : await runAgent(j, admin, secret, ship, node, usage)
     if (r.pause) {
-      await admin.rpc('fn_flow_ai_pause', {
+      await flowAiPause(admin, {
         p_secret: secret,
         p_ship: ship,
         p_node: node,
@@ -533,7 +534,7 @@ export async function POST(req: NextRequest) {
       ai: { steps: [{ note: msg }], usage, cost_usd: cost(j.model, usage), model: j.model },
     }
   }
-  const { error: e2 } = await admin.rpc('fn_flow_ai_done', {
+  const { error: e2 } = await flowAiDone(admin, {
     p_secret: secret,
     p_ship: ship,
     p_node: node,

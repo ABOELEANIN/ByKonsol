@@ -1,13 +1,14 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { NewShipmentForm } from '@/features/shipments/new'
+import { myPartnerCompanies } from '@/features/shipments/pages'
 
 export default async function NewShipmentPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
   // Counterparties = this company's approved partners; the name comes from the partner's company record
-  const { data: links } = await supabase.rpc('fn_my_partner_companies_j', {
+  const { data: links } = await myPartnerCompanies(supabase, {
     p_company: TENANT || null,
     p_types: ['VND', 'CUS'],
   })

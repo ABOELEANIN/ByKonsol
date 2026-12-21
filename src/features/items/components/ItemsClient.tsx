@@ -1,7 +1,7 @@
 'use client'
 
 import { itemDisplayName } from '@/shared/lib/itemName'
-import CompanyColumnsButton from '@/components/master/CompanyColumns'
+import CompanyColumnsButton from '@/features/master-data/companyColumns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'

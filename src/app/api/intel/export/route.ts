@@ -1,5 +1,6 @@
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
+import { intelProviders, intelSearch } from '@/features/intel/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,11 +31,11 @@ export async function GET(req: Request) {
   const supabase = await createClient()
   let rows: any[] = []
   if (what === 'PROVIDERS') {
-    const { data, error } = await supabase.rpc('fn_intel_providers', { p_q: q })
+    const { data, error } = await intelProviders(supabase, { p_q: q })
     if (error) return new Response(error.message, { status: 400 })
     rows = data || []
   } else if ((KINDS as readonly string[]).includes(what)) {
-    const { data, error } = await supabase.rpc('fn_intel_search', {
+    const { data, error } = await intelSearch(supabase, {
       p_kind: what,
       p_q: q,
       p_since: since && !isNaN(Date.parse(since)) ? since : null,

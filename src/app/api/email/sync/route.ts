@@ -3,6 +3,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/features/messaging/mailServer'
 import { withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
+import { emailAttachmentsBucket, emailSetAttachments, emailSyncJobs, emailSyncSave } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
   const started = Date.now()
   const deadline = started + 48_000
 
-  const { data: jobs, error } = await admin.rpc('fn_email_sync_jobs', {
+  const { data: jobs, error } = await emailSyncJobs(admin, {
     p_secret: secret,
     p_limit: 10,
     p_only: body?.only || null,
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     const save = async (batch: OutMessage[], cursor: ImapJob['cursor'], final = false, err: string | null = null) => {
       const files = new Map(batch.map(m => [m.key, m._files || []]))
       const clean = batch.map(({ _files, ...m }) => m)
-      const { data, error } = await admin.rpc('fn_email_sync_save', {
+      const { data, error } = await emailSyncSave(admin, {
         p_secret: secret,
         p_kind: job.kind,
         p_mailbox: job.id,
@@ -56,12 +57,10 @@ export async function POST(req: NextRequest) {
           const f = list[i]
           const safe = f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120) || 'file'
           const path = `${job.company_id}/${s.thread}/${s.message}/${i}-${safe}`
-          const up = await admin.storage
-            .from('email-attachments')
-            .upload(path, f.content, { contentType: f.mime, upsert: true })
+          const up = await emailAttachmentsBucket(admin).upload(path, f.content, { contentType: f.mime, upsert: true })
           meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
         }
-        await admin.rpc('fn_email_set_attachments', { p_secret: secret, p_message: s.message, p_attachments: meta })
+        await emailSetAttachments(admin, { p_secret: secret, p_message: s.message, p_attachments: meta })
       }
     }
     try {
@@ -71,7 +70,7 @@ export async function POST(req: NextRequest) {
       report.push({ mailbox: job.id, kind: job.kind, saved, agent_replies: replies, ok: true })
     } catch (e) {
       const msg = friendlyError(e, 'IMAP')
-      await admin.rpc('fn_email_sync_save', {
+      await emailSyncSave(admin, {
         p_secret: secret,
         p_kind: job.kind,
         p_mailbox: job.id,

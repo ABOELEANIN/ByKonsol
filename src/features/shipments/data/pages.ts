@@ -1,0 +1,60 @@
+// Reads the shipment URL pages (server components) make before they render: the list, one shipment,
+// its steps, tools, quotations and checks. Pages call these instead of .from()/.rpc()
+// (docs/adr/0006-data-access.md). Each returns the query unchanged.
+import type { Db, RpcArgs } from '@/infra/supabase/types'
+
+/** The latest 50 shipments of a company (public.v_shipments). */
+export const recentShipments = (db: Db, tenantId: string) =>
+  db
+    .from('v_shipments')
+    .select('id, reference, module_code, status, counterparty_name, due_at, created_at')
+    .eq('tenant_id', tenantId)
+    .order('created_at', { ascending: false })
+    .limit(50)
+
+/** public.fn_shipments_shared_with_me */
+export const shipmentsSharedWithMe = (db: Db) => db.rpc('fn_shipments_shared_with_me')
+
+/** One shipment from public.v_shipments (all columns). */
+export const shipmentView = (db: Db, id: string) => db.from('v_shipments').select('*').eq('id', id)
+
+/** Transport and B/L details of one shipment (public.shipments). */
+export const shipmentDetail = (db: Db, id: string) =>
+  db
+    .from('shipments')
+    .select('port_of_loading, port_of_discharge, incoterm, bl_type, bl_originals, description, tenant_id')
+    .eq('id', id)
+    .single()
+
+/** Steps of one shipment with their template step and phase. */
+export const shipmentSteps = (db: Db, id: string) =>
+  db
+    .from('shipment_steps')
+    .select(
+      'id, status, notes, step_id, steps(id, name, position, is_external, sla_hours, tool_type, phase_id, phases(id, name, position))',
+    )
+    .eq('shipment_id', id)
+
+/** Super Admin tools (public.system_tools), all or one by code. */
+export const systemTools = (db: Db) => db.from('system_tools').select('*').order('sort').order('name')
+export const systemTool = (db: Db, code: string) => db.from('system_tools').select('*').eq('code', code).maybeSingle()
+
+/** The saved run of one tool on one shipment (public.tool_runs). */
+export const toolRun = (db: Db, toolId: string, shipmentId: string) =>
+  db.from('tool_runs').select('*').eq('tool_id', toolId).eq('shipment_id', shipmentId).maybeSingle()
+
+/** Quotations of one shipment (public.quotations), newest first or cheapest first. */
+export const shipmentQuotations = (db: Db, shipmentId: string, by: 'submitted_at' | 'total_rate') =>
+  db
+    .from('quotations')
+    .select('*')
+    .eq('shipment_id', shipmentId)
+    .order(by, { ascending: by === 'total_rate' })
+
+/** The B/L check of one shipment, if any (public.bl_checks). */
+export const blCheckOf = (db: Db, shipmentId: string) =>
+  db.from('bl_checks').select('*').eq('shipment_id', shipmentId).maybeSingle()
+
+/** public.fn_my_partner_companies_j */
+export const myPartnerCompanies = (db: Db, args: RpcArgs<'fn_my_partner_companies_j'>) =>
+  db.rpc('fn_my_partner_companies_j', args)

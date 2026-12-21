@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { flowTriggerWebhook, shipmentsTable } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
     (payload.idempotency_key as string) ||
     (payload.id != null ? String(payload.id) : '')
   const admin = createAdminClient()
-  const { data, error } = await admin.rpc('fn_flow_trigger_webhook', {
+  const { data, error } = await flowTriggerWebhook(admin, {
     p_token: params.token,
     p_key: key || null,
     p_payload: payload,
@@ -34,8 +35,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
     const unknown = /unknown or unpublished/i.test(error.message)
     return NextResponse.json({ ok: false, error: error.message }, { status: unknown ? 404 : 500 })
   }
-  const { data: sh } = await admin
-    .from('shipments')
+  const { data: sh } = await shipmentsTable(admin)
     .select('reference, created_at, trigger_key')
     .eq('id', data as string)
     .maybeSingle()

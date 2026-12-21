@@ -3,6 +3,7 @@
 // accepts codes from Master Data (md.unl). Search by code, place name or country.
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { unlocodeSearch } from '@/shared/data/reference'
 
 type Port = {
   code: string
@@ -52,7 +53,7 @@ export default function PortPicker({
       setLabel('')
       return
     }
-    supabase.rpc('fn_unlocode_search', { p_q: value, p_limit: 1 }).then(({ data }: any) => {
+    unlocodeSearch(supabase, { p_q: value, p_limit: 1 }).then(({ data }: any) => {
       const p = ((data || []) as Port[]).find(x => x.code === value)
       if (!off) setLabel(p ? `${p.code} · ${p.name} (${p.country_name || p.country})` : value)
     })
@@ -70,7 +71,7 @@ export default function PortPicker({
     let off = false
     setBusy(true)
     const h = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_unlocode_search', { p_q: t, p_limit: 20 })
+      const { data } = await unlocodeSearch(supabase, { p_q: t, p_limit: 20 })
       if (!off) {
         setList((data || []) as Port[])
         setBusy(false)

@@ -13,6 +13,7 @@ import {
 } from '@/features/shipments'
 import { getMe } from '@/infra/session/me'
 import { toolHref, type SystemTool } from '@/lib/tools'
+import { getShared, shipmentDetail, shipmentSteps, shipmentView, systemTools } from '@/features/shipments/pages'
 
 const moduleColor: Record<string, string> = {
   FOU: '#38BDF8',
@@ -33,11 +34,11 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   const supabase = await createClient()
 
   // Fetch shipment with module code
-  const { data: shipment } = await supabase.from('v_shipments').select('*').eq('id', params.id).maybeSingle()
+  const { data: shipment } = await shipmentView(supabase, params.id).maybeSingle()
 
   // Shared shipment: the companies on it and the common milestones (no private steps or documents)
   const me = await getMe()
-  const { data: sharedRaw } = await supabase.rpc('fn_shipment_shared', { p_shipment: params.id })
+  const { data: sharedRaw } = await getShared(supabase, params.id)
   const shared = (sharedRaw || null) as Shared | null
   const isLM = me?.portal_role === 'logistics_manager' || !!me?.isPlatformAdmin
 
@@ -84,7 +85,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   }
 
   // Tools to offer on this shipment
-  const { data: toolRows } = await supabase.from('system_tools').select('*').order('sort').order('name')
+  const { data: toolRows } = await systemTools(supabase)
   const allTools = (toolRows || []) as unknown as SystemTool[]
   const modCode = shipment.module_code as string | undefined
   const shipTools = allTools.filter(
@@ -93,20 +94,10 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   )
 
   // Fetch extra detail fields from shipments table
-  const { data: detail } = await supabase
-    .from('shipments')
-    .select('port_of_loading, port_of_discharge, incoterm, bl_type, bl_originals, description, tenant_id')
-    .eq('id', params.id)
-    .single()
+  const { data: detail } = await shipmentDetail(supabase, params.id)
 
   // Fetch steps grouped by phase
-  const { data: stepsRaw } = await supabase
-    .from('shipment_steps')
-    .select(
-      'id, status, notes, step_id, steps(id, name, position, is_external, sla_hours, tool_type, phase_id, phases(id, name, position))',
-    )
-    .eq('shipment_id', params.id)
-    .order('step_id')
+  const { data: stepsRaw } = await shipmentSteps(supabase, params.id).order('step_id')
 
   // Group steps by phase
   const phaseMap = new Map<string, { phase: any; steps: any[] }>()

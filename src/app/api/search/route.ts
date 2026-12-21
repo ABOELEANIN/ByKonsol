@@ -2,6 +2,18 @@ import { NextResponse } from 'next/server'
 import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { companyRows } from '@/infra/session/companies'
+import {
+  departmentsTable,
+  emailThreadsTable,
+  mdxRowsTable,
+  mdxTablesTable,
+  portalInvitesTable,
+  purchaseOrdersTable,
+  salesOrdersTable,
+  shipmentsTable,
+  templatesTable,
+  usersTable,
+} from '@/features/navigation/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,11 +43,10 @@ export async function GET(req: Request) {
   const N = 6
 
   // Items, Locations and Parties live in Master Data
-  const { data: mdt } = await db.from('mdx_tables').select('id,code').in('code', ['ITM', 'LOC', 'PRT'])
+  const { data: mdt } = await mdxTablesTable(db).select('id,code').in('code', ['ITM', 'LOC', 'PRT'])
   const tid = (c: string) => (mdt || []).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
   const md = (code: string, cols: string[]) =>
-    db
-      .from('mdx_rows')
+    mdxRowsTable(db)
       .select('row_key,data,tenant_id')
       .eq('table_id', tid(code))
       .or([`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(','))
@@ -48,19 +59,16 @@ export async function GET(req: Request) {
         .neq('account_type', 'none')
         .or(or(['name', 'tax_id']))
         .limit(N),
-      db
-        .from('users')
+      usersTable(db)
         .select('id,full_name,username,email,portal_role,tenant_id,removed_at')
         .or(or(['full_name', 'username', 'email']))
         .limit(N),
-      db
-        .from('portal_invites')
+      portalInvitesTable(db)
         .select('id,full_name,company_id,portal_role')
         .is('accepted_at', null)
         .ilike('full_name', like)
         .limit(N),
-      db
-        .from('shipments')
+      shipmentsTable(db)
         .select('id,reference,description,status,tenant_id')
         .or(or(['reference', 'description']))
         .limit(N),
@@ -68,28 +76,21 @@ export async function GET(req: Request) {
       md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
       md('LOC', ['LOC_NAME', 'CITY']),
       md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
-      db
-        .from('templates')
+      templatesTable(db)
         .select('id,name,description')
         .or(or(['name', 'description']))
         .limit(N),
-      db.from('departments').select('id,name,company_id').ilike('name', like).limit(N),
-      db
-        .from('email_threads')
+      departmentsTable(db).select('id,name,company_id').ilike('name', like).limit(N),
+      emailThreadsTable(db)
         .select('id,subject,from_address')
         .or(or(['subject', 'from_address']))
         .order('last_message_at', { ascending: false })
         .limit(N),
-      db
-        .from('purchase_orders')
+      purchaseOrdersTable(db)
         .select('id,order_no,order_date,tenant_id,party_company_id')
         .ilike('order_no', like)
         .limit(N),
-      db
-        .from('sales_orders')
-        .select('id,order_no,order_date,tenant_id,party_company_id')
-        .ilike('order_no', like)
-        .limit(N),
+      salesOrdersTable(db).select('id,order_no,order_date,tenant_id,party_company_id').ilike('order_no', like).limit(N),
     ])
 
   // Company names for people, invites, shipments and departments

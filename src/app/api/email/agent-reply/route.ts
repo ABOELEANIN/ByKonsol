@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { agentReplyJobs, agentReplyResult } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
   const admin = createAdminClient()
-  const { data, error } = await admin.rpc('fn_agent_reply_jobs', { p_secret: secret, p_limit: 5 })
+  const { data, error } = await agentReplyJobs(admin, { p_secret: secret, p_limit: 5 })
   if (error)
     return NextResponse.json(
       { ok: false, error: error.message },
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
       if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
       const out = j.content?.find((c: any) => c.type === 'tool_use')?.input
       if (!out) throw new Error('No structured answer')
-      const { data: res } = await admin.rpc('fn_agent_reply_result', {
+      const { data: res } = await agentReplyResult(admin, {
         p_secret: secret,
         p_id: job.id,
         p_parsed: out,
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
       })
       results.push({ id: job.id, ...res })
     } catch (e: any) {
-      const { data: res } = await admin.rpc('fn_agent_reply_result', {
+      const { data: res } = await agentReplyResult(admin, {
         p_secret: secret,
         p_id: job.id,
         p_parsed: null,

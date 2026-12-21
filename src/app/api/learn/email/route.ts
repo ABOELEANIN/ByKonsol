@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { learnEmailDone, learnEmailJobs } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
   const admin = createAdminClient()
-  const { data, error } = await admin.rpc('fn_learn_email_jobs', { p_secret: secret, p_limit: 5 })
+  const { data, error } = await learnEmailJobs(admin, { p_secret: secret, p_limit: 5 })
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
   const jobs: any[] = data?.jobs || []
   const started = Date.now()
@@ -108,10 +109,10 @@ export async function POST(req: NextRequest) {
       if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
       const out = j.content?.find((c: any) => c.type === 'tool_use')?.input
       if (!out) throw new Error('No structured answer')
-      await admin.rpc('fn_learn_email_done', { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
+      await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++
     } catch (e) {
-      await admin.rpc('fn_learn_email_done', {
+      await learnEmailDone(admin, {
         p_secret: secret,
         p_id: job.id,
         p_result: null,

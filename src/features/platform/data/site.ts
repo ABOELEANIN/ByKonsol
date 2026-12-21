@@ -26,3 +26,10 @@ export const markAssistantReviewed = (db: Db, id: string) =>
 
 /** A document sent to the legal registry inbox. */
 export const uploadLegalFile = (db: Db, path: string, file: File) => db.storage.from('legal-inbox').upload(path, file)
+
+/** The landing page content with who last published it. */
+export const landingWithAuthor = (db: Db) =>
+  db.from('site_content').select('content, updated_at, updated_by').eq('key', 'landing').maybeSingle()
+
+/** A user's full name (public.users). */
+export const userFullName = (db: Db, id: string) => db.from('users').select('full_name').eq('id', id).maybeSingle()

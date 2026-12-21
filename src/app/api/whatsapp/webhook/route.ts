@@ -2,6 +2,17 @@ import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { fetchMedia, sendText, validSignature, waEnv } from '@/features/messaging/whatsappServer'
+import {
+  shipmentStepsTable,
+  shipmentsTable,
+  waConfirmLink,
+  waMatchShipment,
+  waMessagesTable,
+  waOpenShipments,
+  waStepAction,
+  waUserByPhone,
+  whatsappMediaBucket,
+} from '@/features/messaging/api'
 
 /**
  * Meta calls this for every message people send to the ByKonsol number, every button tap,
@@ -38,8 +49,7 @@ export async function POST(req: NextRequest) {
     for (const change of entry?.changes || []) {
       const v = change?.value || {}
       for (const s of v.statuses || []) {
-        await db
-          .from('wa_messages')
+        await waMessagesTable(db)
           .update({ status: s.status, error: s.errors?.[0]?.title || null })
           .eq('wa_id', s.id)
       }
@@ -56,7 +66,7 @@ export async function POST(req: NextRequest) {
 
 async function reply(db: any, to: string, text: string, who: Who | null, replyTo?: string, shipment?: string | null) {
   const r = await sendText(to, text, replyTo)
-  await db.from('wa_messages').insert({
+  await waMessagesTable(db).insert({
     direction: 'out',
     company_id: who?.company_id || null,
     user_id: who?.user_id || null,
@@ -74,7 +84,7 @@ async function reply(db: any, to: string, text: string, who: Who | null, replyTo
 async function handle(db: any, m: any) {
   const from: string = String(m.from || '').replace(/[^0-9]/g, '')
   if (!from || !m.id) return
-  const { count } = await db.from('wa_messages').select('id', { count: 'exact', head: true }).eq('wa_id', m.id)
+  const { count } = await waMessagesTable(db).select('id', { count: 'exact', head: true }).eq('wa_id', m.id)
   if (count) return // Meta can deliver the same message twice
 
   const type: string = m.type
@@ -93,16 +103,19 @@ async function handle(db: any, m: any) {
   // 1. Linking: "LINK 123456" sent from the profile's link button
   const link = /^\s*LINK\s+(\d{6})\s*$/i.exec(m.text?.body || '')
   if (link) {
-    const { data: r } = await db.rpc('fn_wa_confirm_link', { p_phone: from, p_code: link[1] })
+    const { data: r } = await waConfirmLink(db, { p_phone: from, p_code: link[1] })
     const ok = r?.ok
     const who: Who | null = ok ? { user_id: r.user_id, name: r.name, company_id: '', company: r.company } : null
     if (ok) {
-      const { data: w } = await db.rpc('fn_wa_user_by_phone', { p_phone: from })
+      const { data: w } = await waUserByPhone(db, { p_phone: from })
       if (w) who!.company_id = w.company_id
     }
-    await db
-      .from('wa_messages')
-      .insert({ ...row, event: 'link', company_id: who?.company_id || null, user_id: who?.user_id || null })
+    await waMessagesTable(db).insert({
+      ...row,
+      event: 'link',
+      company_id: who?.company_id || null,
+      user_id: who?.user_id || null,
+    })
     await reply(
       db,
       from,
@@ -116,10 +129,10 @@ async function handle(db: any, m: any) {
   }
 
   // 2. Who is this?
-  const { data: w } = await db.rpc('fn_wa_user_by_phone', { p_phone: from })
+  const { data: w } = await waUserByPhone(db, { p_phone: from })
   const who = w as Who | null
   if (!who) {
-    await db.from('wa_messages').insert({ ...row, event: 'unknown' })
+    await waMessagesTable(db).insert({ ...row, event: 'unknown' })
     await reply(
       db,
       from,
@@ -137,17 +150,17 @@ async function handle(db: any, m: any) {
     ss: string | null = null
   if (payload.startsWith('ss:')) {
     const [, ssId, act] = payload.split(':')
-    const { data: st } = await db.from('shipment_steps').select('id, shipment_id').eq('id', ssId).maybeSingle()
+    const { data: st } = await shipmentStepsTable(db).select('id, shipment_id').eq('id', ssId).maybeSingle()
     shipment = st?.shipment_id || null
     ss = st?.id || null
     if (act === 'done' && ss) {
-      const { data: r } = await db.rpc('fn_wa_step_action', {
+      const { data: r } = await waStepAction(db, {
         p_user: who.user_id,
         p_ss: ss,
         p_status: 'COMPLETED',
         p_outcome: null,
       })
-      await db.from('wa_messages').insert({ ...row, event: 'step_done', shipment_id: shipment, shipment_step_id: ss })
+      await waMessagesTable(db).insert({ ...row, event: 'step_done', shipment_id: shipment, shipment_step_id: ss })
       await reply(
         db,
         from,
@@ -161,7 +174,7 @@ async function handle(db: any, m: any) {
       return
     }
     if (act === 'help' && ss) {
-      await db.from('wa_messages').insert({ ...row, event: 'help', shipment_id: shipment, shipment_step_id: ss })
+      await waMessagesTable(db).insert({ ...row, event: 'help', shipment_id: shipment, shipment_step_id: ss })
       await reply(
         db,
         from,
@@ -174,8 +187,7 @@ async function handle(db: any, m: any) {
     }
   }
   if (!shipment && row.context_wa_id) {
-    const { data: orig } = await db
-      .from('wa_messages')
+    const { data: orig } = await waMessagesTable(db)
       .select('shipment_id, shipment_step_id')
       .eq('wa_id', row.context_wa_id)
       .maybeSingle()
@@ -183,14 +195,13 @@ async function handle(db: any, m: any) {
     ss = orig?.shipment_step_id || null
   }
   if (!shipment && text) {
-    const { data: hit } = await db.rpc('fn_wa_match_shipment', { p_company: who.company_id, p_text: text })
+    const { data: hit } = await waMatchShipment(db, { p_company: who.company_id, p_text: text })
     shipment = hit || null
   }
   if (!shipment) {
     // within 30 minutes of a previous message filed on a shipment, keep filing there
     const since = new Date(Date.now() - 30 * 60 * 1000).toISOString()
-    const { data: last } = await db
-      .from('wa_messages')
+    const { data: last } = await waMessagesTable(db)
       .select('shipment_id')
       .eq('phone', from)
       .eq('direction', 'in')
@@ -213,20 +224,18 @@ async function handle(db: any, m: any) {
         .replace(/[^A-Za-z0-9._-]+/g, '_')
         .slice(0, 80)
       const path = `${who.company_id}/${shipment || 'unfiled'}/${Date.now()}-${safe}`
-      const up = await db.storage
-        .from('whatsapp-media')
-        .upload(path, file.data, { contentType: file.mime, upsert: false })
+      const up = await whatsappMediaBucket(db).upload(path, file.data, { contentType: file.mime, upsert: false })
       if (!up.error) row.media_path = path
     }
   }
-  await db.from('wa_messages').insert({ ...row, event: 'message', shipment_id: shipment, shipment_step_id: ss })
+  await waMessagesTable(db).insert({ ...row, event: 'message', shipment_id: shipment, shipment_step_id: ss })
 
   if (shipment) {
-    const { data: s } = await db.from('shipments').select('reference').eq('id', shipment).maybeSingle()
+    const { data: s } = await shipmentsTable(db).select('reference').eq('id', shipment).maybeSingle()
     if (MEDIA.includes(type))
       await reply(db, from, `✓ Filed on ${s?.reference || 'the shipment'}.`, who, m.id, shipment)
   } else {
-    const { data: open } = await db.rpc('fn_wa_open_shipments', { p_company: who.company_id })
+    const { data: open } = await waOpenShipments(db, { p_company: who.company_id })
     const refs = ((open as any[]) || []).map(o => o.reference).filter(Boolean)
     await reply(
       db,

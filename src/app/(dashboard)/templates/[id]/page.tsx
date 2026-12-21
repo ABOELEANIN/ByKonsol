@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { TemplateEditor } from '@/features/flows'
+import { templateById, templatePhases } from '@/features/flows/pages'
 
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -9,20 +10,10 @@ export default async function TemplatePage(props: { params: Promise<{ id: string
   if (!me?.canBuildProcesses) redirect('/home')
   const supabase = await createClient()
 
-  const { data: template } = await supabase
-    .from('templates')
-    .select('id, name, description, is_default, tenant_id, module_id, modules(code, name)')
-    .eq('id', params.id)
-    .single()
+  const { data: template } = await templateById(supabase, params.id)
   if (!template) notFound()
 
-  const { data: phases } = await supabase
-    .from('phases')
-    .select(
-      'id, name, description, position, steps(id, name, description, position, is_optional, is_external, is_milestone, sla_hours, sender_party, lsp_role)',
-    )
-    .eq('template_id', params.id)
-    .order('position')
+  const { data: phases } = await templatePhases(supabase, params.id)
 
   const allPhases = (phases || []).map(p => ({
     ...p,

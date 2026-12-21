@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { setMyLanguage } from '@/shared/data/reference'
 import { LOCALES, LOCALE_NAMES, type Locale } from '@/infra/i18n/messages'
 import { useLocale, useT } from '@/infra/i18n/client'
 
@@ -15,7 +16,7 @@ export default function LanguageSwitch({ compact }: { compact?: boolean }) {
     setBusy(true)
     document.cookie = `byk_lang=${l}; path=/; max-age=31536000; samesite=lax`
     try {
-      await createClient().rpc('fn_set_my_language', { p_lang: l })
+      await setMyLanguage(createClient(), { p_lang: l })
     } catch {}
     router.refresh()
     setBusy(false)

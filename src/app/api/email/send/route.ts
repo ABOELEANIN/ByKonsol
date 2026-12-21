@@ -7,6 +7,14 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import {
+  emailAttachmentsBucket,
+  emailMessagesTable,
+  emailMyMailboxes,
+  emailRecordSent,
+  emailSmtpCreds,
+  emailThreadsTable,
+} from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -71,7 +79,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Up to 50 recipients per email' }, { status: 400 })
 
   // 1. may this person send from this mailbox? (shared = their function, personal = their own)
-  const { data: mine } = await supabase.rpc('fn_email_my_mailboxes')
+  const { data: mine } = await emailMyMailboxes(supabase)
   const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
   if (!box) return NextResponse.json({ ok: false, error: 'You cannot send from this mailbox' }, { status: 403 })
 
@@ -80,8 +88,7 @@ export async function POST(req: NextRequest) {
     references: string[] = []
   let thread: any = null
   if (b.thread_id) {
-    const { data: t } = await supabase
-      .from('email_threads')
+    const { data: t } = await emailThreadsTable(supabase)
       .select('id,mailbox_id,user_mailbox_id')
       .eq('id', b.thread_id)
       .maybeSingle()
@@ -90,8 +97,7 @@ export async function POST(req: NextRequest) {
     }
     thread = t
     if (b.mode !== 'forward') {
-      const { data: last } = await supabase
-        .from('email_messages')
+      const { data: last } = await emailMessagesTable(supabase)
         .select('message_id_header,references_ids')
         .eq('thread_id', t.id)
         .order('sent_at', { ascending: false })
@@ -105,7 +111,7 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = createAdminClient()
-  const { data: cred, error: cErr } = await admin.rpc('fn_email_smtp_creds', {
+  const { data: cred, error: cErr } = await emailSmtpCreds(admin, {
     p_kind: b.kind,
     p_mailbox: b.mailbox_id,
   })
@@ -127,7 +133,7 @@ export async function POST(req: NextRequest) {
   for (const a of b.attachments || []) {
     if (!a.path?.startsWith(outboxPrefix))
       return NextResponse.json({ ok: false, error: 'Attachment not found' }, { status: 400 })
-    const { data, error } = await admin.storage.from('email-attachments').download(a.path)
+    const { data, error } = await emailAttachmentsBucket(admin).download(a.path)
     if (error || !data) return NextResponse.json({ ok: false, error: `Could not read ${a.name}` }, { status: 400 })
     files.push({
       name: a.name,
@@ -137,14 +143,13 @@ export async function POST(req: NextRequest) {
     })
   }
   for (const f of b.forward_files || []) {
-    const { data: m } = await supabase
-      .from('email_messages')
+    const { data: m } = await emailMessagesTable(supabase)
       .select('attachments,thread_id')
       .eq('id', f.message_id)
       .maybeSingle() // RLS: must see it
     const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
     if (!att?.storage_path) continue
-    const { data } = await admin.storage.from('email-attachments').download(att.storage_path)
+    const { data } = await emailAttachmentsBucket(admin).download(att.storage_path)
     if (data)
       files.push({
         name: att.name || 'attachment',
@@ -219,7 +224,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 5. record it in ByKonsol and move the attachments next to the conversation
-  const { data: rec, error: rErr } = await admin.rpc('fn_email_record_sent', {
+  const { data: rec, error: rErr } = await emailRecordSent(admin, {
     p_kind: b.kind,
     p_mailbox: b.mailbox_id,
     p_thread: thread?.id || null,
@@ -245,13 +250,11 @@ export async function POST(req: NextRequest) {
     for (let i = 0; i < files.length; i++) {
       const f = files[i]
       const path = `${rec.company}/${rec.thread}/${rec.message}/${i}-${f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120)}`
-      const up = await admin.storage
-        .from('email-attachments')
-        .upload(path, f.content, { contentType: f.mime, upsert: true })
+      const up = await emailAttachmentsBucket(admin).upload(path, f.content, { contentType: f.mime, upsert: true })
       meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
-      if (f.from) await admin.storage.from('email-attachments').remove([f.from])
+      if (f.from) await emailAttachmentsBucket(admin).remove([f.from])
     }
-    await admin.from('email_messages').update({ attachments: meta }).eq('id', rec.message)
+    await emailMessagesTable(admin).update({ attachments: meta }).eq('id', rec.message)
   }
   return NextResponse.json({ ok: true, thread_id: rec?.thread, message_id: rec?.message, filed_in_sent: filed })
 }

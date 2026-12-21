@@ -1,4 +1,4 @@
-import FeatureSettings from '@/components/settings/Features'
+import { FeatureSettings } from '@/features/company/features'
 import { ComplianceSettings } from '@/features/customs/settings'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
 import { createClient } from '@/infra/supabase/server'
