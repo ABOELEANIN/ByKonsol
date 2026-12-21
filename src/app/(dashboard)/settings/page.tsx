@@ -2,6 +2,7 @@ import FeatureSettings from '@/components/settings/Features'
 import ComplianceSettings from '@/components/customs/Compliance'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
 import { createClient } from '@/infra/supabase/server'
+import { AppearanceCard } from '@/features/appearance'
 
 // Two-column card grid. The first <div> holds the built-in cards and is flattened into the grid
 // (display: contents); its first card (the page title) spans both columns.
@@ -148,33 +149,8 @@ export default async function SettingsPage() {
             </span>
           </div>
         </div>
-
-        {/* Appearance section */}
-        <div style={section('Appearance')}>
-          <div style={sectionHeader}>APPEARANCE</div>
-          <div style={row}>
-            <span style={label}>THEME</span>
-            <span style={{ ...value, color: '#38BDF8' }}>VOID DARK (DEFAULT)</span>
-          </div>
-          <div style={{ ...row, borderBottom: 'none' }}>
-            <span style={label}>COLOR SCHEME</span>
-            <div style={{ display: 'flex', gap: 6 }}>
-              {['var(--byk-bg)', '#38BDF8', '#6366F1', '#A855F7'].map(c => (
-                <div
-                  key={c}
-                  style={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: 3,
-                    background: c,
-                    border: '1px solid var(--byk-border)',
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
+      <AppearanceCard />
       <OrderEntrySettings />
       <ComplianceSettings />
       <FeatureSettings />
