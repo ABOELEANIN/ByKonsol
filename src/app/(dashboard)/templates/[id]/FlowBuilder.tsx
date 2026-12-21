@@ -783,16 +783,14 @@ export default function FlowBuilder({
     if (!name?.trim()) return
     const ok = await run(
       () =>
-        supabase
-          .from('workflow_annotations')
-          .insert({
-            template_id: templateId,
-            kind: 'GROUP',
-            text: name.trim(),
-            color: 'blue',
-            node_ids: ids,
-            collapsed: true,
-          }),
+        supabase.from('workflow_annotations').insert({
+          template_id: templateId,
+          kind: 'GROUP',
+          text: name.trim(),
+          color: 'blue',
+          node_ids: ids,
+          collapsed: true,
+        }),
       `Folder “${name.trim()}” made · click it to open`,
     )
     if (ok) setSel(new Set())

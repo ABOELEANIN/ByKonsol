@@ -447,13 +447,11 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
         steps.push({ thought, tool: u.name, input: u.input, note: 'waiting for permission' })
         const partial = [
           ...results,
-          ...uses
-            .slice(i + 1)
-            .map((x: any) => ({
-              type: 'tool_result',
-              tool_use_id: x.id,
-              content: 'Not run: an earlier action is waiting for permission. Ask again if it is still needed.',
-            })),
+          ...uses.slice(i + 1).map((x: any) => ({
+            type: 'tool_result',
+            tool_use_id: x.id,
+            content: 'Not run: an earlier action is waiting for permission. Ask again if it is still needed.',
+          })),
         ]
         return {
           pause: {
