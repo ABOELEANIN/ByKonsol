@@ -4,6 +4,7 @@
  *   mdx_lookup for CUR, CNT, UOM, INC, DTY, PRT  (pickers that search on every key press)
  *   fn_master_uoms, fn_master_incoterms, fn_partner_list_v2 (own company)
  *   fn_order_item_search, fn_bom_item_search      (item pickers, own company)
+ *   fn_unlocode_search, fn_hs_search              (port and HS pickers; lists loaded behind the page, 21 Dec)
  * Every copy is fetched AS THE USER through the same database checks the screens use, and is kept per
  * user + company + role + act-as (+ language for items). public.fn_cache_versions() says who the user is
  * now and which lists changed; anything changed is fetched again before a local answer is given.
@@ -11,7 +12,10 @@
  * 20 Dec 2026 (owner "fix all 4"): page settings (modules, features, side menu, table layouts) are kept too and shown
  * at once, then checked against the 'settings' version; signing out keeps only the shared reference lists and settings
  * (partners, items and the partner list are removed); fn_my_profile is shared like the other "who am I" answers.
+ * 21 Dec 2026 (owner "utilize the maximum browser memory"): partners and items are kept after sign-out too (see KEEP_RE),
+ * ports and HS codes are kept and searched locally.
  */
+import { lastClear } from '@/lib/lastSeen'
 
 type Me = {
   ctx: string
@@ -105,11 +109,14 @@ const idbDel = (k: string) =>
     s.delete(k)
   })
 const idbKeys = () => idbDo<IDBValidKey[]>('readonly', s => s.getAllKeys())
-// kept after sign-out: shared reference lists and page settings (not company partners / items)
-const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY)$|master:|set:)/
+// kept after sign-out (21 Dec, owner "utilize the maximum browser memory"): reference lists, ports, HS codes,
+// page settings, and the company's partners and items. A different person or context signing in next still
+// starts empty: sync() compares the user and context before any of it is used.
+const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
 
 /* ---------- lists ---------- */
-type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<any> }
+// bg: loaded after the others without the "preparing" screen (big lists the first pages do not need)
+type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<any>; bg?: boolean }
 const MDX = ['CUR', 'CNT', 'UOM', 'INC', 'DTY']
 function lists(m: Me): ListDef[] {
   const out: ListDef[] = MDX.map(c => ({
@@ -124,6 +131,8 @@ function lists(m: Me): ListDef[] {
     out.push({ key: 'partners', ver: x => x.v[pk], load: () => call('fn_partner_list_v2') })
     out.push({ key: 'mdx:PRT', ver: x => x.v[pk], load: () => call('fn_cache_mdx', { p_code: 'PRT' }) })
   }
+  out.push({ key: 'ports', ver: x => x.v['mdx:UNL'], load: () => call('fn_cache_ports'), bg: true })
+  out.push({ key: 'hs', ver: x => x.v['mdx:HSC'], load: () => call('fn_cache_hs'), bg: true })
   if (m.item_company)
     out.push({
       key: 'items:' + lang,
@@ -140,6 +149,7 @@ async function call(fn: string, args?: any) {
 }
 
 /* ---------- sync ---------- */
+const bgBusy = new Set<string>()
 function emit(p: { busy: boolean; done: number; total: number; first: boolean }) {
   listeners.forEach(f => {
     try {
@@ -154,10 +164,11 @@ export function onProgress(f: (p: { busy: boolean; done: number; total: number; 
   }
 }
 
-/** Sign-out (and no session): forget the company's partners and items, keep reference lists and settings for the next sign-in.
+/** Sign-out (and no session): keep the lists in KEEP_RE for the next sign-in, forget the rest and the last-seen pages.
  *  A different person signing in next still gets an empty cache (sync() compares the user and context). */
 export async function clearCache() {
   shared.clear()
+  lastClear().catch(() => {})
   me = null
   checkedAt = 0
   try {
@@ -262,25 +273,40 @@ export function sync(force = false): Promise<boolean> {
         }
         if (!e || e.ver !== want) need.push(d)
       }
-      const first = need.length > 0 && need.length === defs.length
+      const fetchOne = async (d: ListDef) => {
+        try {
+          const data = await d.load()
+          const e = { ver: d.ver(m) ?? 0, data }
+          mem.set(d.key, e)
+          await idbPut(d.key, e)
+          failSet(d.key, null)
+        } catch {
+          mem.delete(d.key)
+          failSet(d.key, Date.now())
+        }
+      }
+      const later = need.filter(d => d.bg && !bgBusy.has(d.key))
+      const now1 = need.filter(d => !d.bg)
+      const first = now1.length > 0 && now1.length === defs.filter(d => !d.bg).length
       let done = 0
-      if (need.length) emit({ busy: true, done, total: need.length, first })
+      if (now1.length) emit({ busy: true, done, total: now1.length, first })
       await Promise.all(
-        need.map(async d => {
-          try {
-            const data = await d.load()
-            const e = { ver: d.ver(m) ?? 0, data }
-            mem.set(d.key, e)
-            await idbPut(d.key, e)
-            failSet(d.key, null)
-          } catch {
-            mem.delete(d.key)
-            failSet(d.key, Date.now())
-          }
+        now1.map(async d => {
+          await fetchOne(d)
           done++
-          emit({ busy: done < need.length, done, total: need.length, first })
+          emit({ busy: done < now1.length, done, total: now1.length, first })
         }),
       )
+      // big lists: one at a time, behind the page
+      if (later.length) {
+        later.forEach(d => bgBusy.add(d.key))
+        ;(async () => {
+          for (const d of later) {
+            await fetchOne(d)
+            bgBusy.delete(d.key)
+          }
+        })().catch(() => later.forEach(d => bgBusy.delete(d.key)))
+      }
       checkedAt = Date.now()
       return true
     } catch {
@@ -382,6 +408,49 @@ function itemSearch(a: any, max: number, shape: 'order' | 'bom') {
   )
 }
 
+// ports row: [code, name, country, country_name, seaport, airport, dryport] (same answer as public.fn_unlocode_search)
+function portSearch(a: any) {
+  const e = mem.get('ports')
+  if (!Array.isArray(e?.data)) return undefined
+  const t = (a?.p_q ?? '').toString().trim()
+  if (t.length < 2) return []
+  const u = t.toUpperCase(),
+    tl = t.toLowerCase()
+  const lim = Math.min(Math.max(Number(a?.p_limit ?? 20) || 20, 1), 50)
+  const hit = (e.data as any[]).filter(
+    r => String(r[0]).startsWith(u) || lc(r[1]).includes(tl) || lc(r[3]).startsWith(tl),
+  )
+  hit.sort(
+    (x, y) =>
+      +(y[0] === u) - +(x[0] === u) ||
+      +lc(y[1]).startsWith(tl) - +lc(x[1]).startsWith(tl) ||
+      +(y[4] || y[5]) - +(x[4] || x[5]) ||
+      cmp(x[1], y[1]),
+  )
+  return hit.slice(0, lim).map(r => ({
+    code: r[0],
+    name: r[1],
+    country: r[2],
+    country_name: r[3],
+    seaport: !!r[4],
+    airport: !!r[5],
+    dryport: !!r[6],
+  }))
+}
+// HS row: [code, description] (same answer as public.fn_hs_search)
+function hsSearch(a: any) {
+  const e = mem.get('hs')
+  if (!Array.isArray(e?.data)) return undefined
+  const q = a?.p_q
+  if (q == null) return []
+  const ql = String(q).toLowerCase()
+  const d = String(q).replace(/[^0-9]/g, '')
+  return (e.data as any[])
+    .filter(r => (d !== '' && String(r[0]).startsWith(d)) || lc(r[1]).includes(ql))
+    .slice(0, 30)
+    .map(r => ({ code: r[0], description: r[1] }))
+}
+
 const ownItems = (a: any) =>
   !!me?.item_company && (a?.p_tenant == null || (a.p_tenant === me.tenant && me.tenant_org === me.item_company))
 const emptyArgs = (a: any) => !a || Object.keys(a).every(k => a[k] == null)
@@ -403,6 +472,10 @@ function answer(fn: string, a: any): any | undefined {
       return ownItems(a) ? itemSearch(a, 30, 'order') : undefined
     case 'fn_bom_item_search':
       return ownItems(a) ? itemSearch(a, 30, 'bom') : undefined
+    case 'fn_unlocode_search':
+      return portSearch(a)
+    case 'fn_hs_search':
+      return hsSearch(a)
   }
   return undefined
 }
@@ -413,6 +486,8 @@ const LOCAL = new Set([
   'fn_partner_list_v2',
   'fn_order_item_search',
   'fn_bom_item_search',
+  'fn_unlocode_search',
+  'fn_hs_search',
 ])
 
 /* ---------- shared identity answers (20 Dec 2026, owner "go for 1") ----------

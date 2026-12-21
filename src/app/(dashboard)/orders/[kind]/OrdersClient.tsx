@@ -2,6 +2,7 @@
 import CurrencySelect from '@/components/ui/CurrencySelect'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { lastGet, lastPut } from '@/lib/lastSeen'
 import { Btn, C, Drawer, Empty, Field, Input, PageHeader, exo, mono, useToast } from '@/components/ui/kit'
 import {
   KIND_LABEL,
@@ -163,7 +164,14 @@ export default function OrdersClient({
   }, [loadLinks])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    // show the list seen last time at once, then reload it
+    const lk = `orders:${kind}:${company || 'all'}`
+    const seen = await lastGet<{ orders: Order[]; parties: Party[] }>(supabase, lk)
+    if (seen) {
+      setOrders(seen.orders)
+      setParties(seen.parties)
+      setLoading(false)
+    } else setLoading(true)
     let oq = supabase
       .from(ht)
       .select(
@@ -183,33 +191,32 @@ export default function OrdersClient({
       supabase,
       orderRows.map(x => x.party_company_id),
     )
-    setOrders(
-      orderRows.map(x => ({
-        ...x,
-        stakeholders: partyCos.get(x.party_company_id) || null,
-        lines: (x.lines || []).sort((a: Line, b: Line) => a.line_no - b.line_no),
-      })),
-    )
+    const nextOrders: Order[] = orderRows.map(x => ({
+      ...x,
+      stakeholders: partyCos.get(x.party_company_id) || null,
+      lines: (x.lines || []).sort((a: Line, b: Line) => a.line_no - b.line_no),
+    }))
+    setOrders(nextOrders)
     if ((p as any).error) flash((p as any).error.message, false)
     // Master Data PARTNERS: a partner not used yet counts as approved and verified
-    setParties(
-      (((p as any).data || []) as any[]).map(x => ({
-        id: x.stakeholder_id || '',
-        key: x.key,
-        active: x.active !== false,
-        name: x.name,
-        tax_id: x.tax_id || '',
-        country_code: x.country || 'EG',
-        category: x.type || '',
-        verified: x.stakeholder_id ? x.verified !== false : true,
-        approval: x.approval || 'approved',
-        requested_by: x.requested_by,
-        requested_at: x.requested_at,
-      })),
-    )
+    const nextParties: Party[] = (((p as any).data || []) as any[]).map(x => ({
+      id: x.stakeholder_id || '',
+      key: x.key,
+      active: x.active !== false,
+      name: x.name,
+      tax_id: x.tax_id || '',
+      country_code: x.country || 'EG',
+      category: x.type || '',
+      verified: x.stakeholder_id ? x.verified !== false : true,
+      approval: x.approval || 'approved',
+      requested_by: x.requested_by,
+      requested_at: x.requested_at,
+    }))
+    setParties(nextParties)
     setLoading(false)
+    if (!(o as any).error && !(p as any).error) lastPut(supabase, lk, { orders: nextOrders, parties: nextParties })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, ht, lt])
+  }, [company, ht, lt, kind])
   useEffect(() => {
     load()
   }, [load])

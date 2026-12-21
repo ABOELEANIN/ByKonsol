@@ -3,6 +3,7 @@ import './globals.css'
 import { readSiteTab } from '@/lib/siteTab'
 import { getLocale, dirOf } from '@/lib/i18n/server'
 import { I18nProvider } from '@/lib/i18n/client'
+import RefreshOnReturn from '@/components/RefreshOnReturn'
 import BCacheGate from '@/components/BCacheGate'
 
 // Every page shows the same tab: the title and icon the Portal Super Admin sets in the website editor
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body style={{ background: 'var(--byk-bg)', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
         <I18nProvider locale={locale}>
           <BCacheGate />
+          <RefreshOnReturn />
           {children}
         </I18nProvider>
       </body>

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { companyRows } from '@/lib/companies'
 
@@ -33,8 +34,11 @@ export const ROLE_LABELS: Record<PortalRole, string> = {
   stakeholder_user: 'INTERNAL USER',
 }
 
-/** The signed-in user's portal profile, or null if not signed in / not provisioned. */
-export async function getMe(): Promise<Me | null> {
+/** The signed-in user's portal profile, or null if not signed in / not provisioned.
+ *  Asked once per server request (React cache): the layout and the page share one answer instead of each
+ *  reading users, companies and act-as sessions again (21 Dec 2026). */
+export const getMe = cache(loadMe)
+async function loadMe(): Promise<Me | null> {
   const supabase = await createClient()
   const {
     data: { user },

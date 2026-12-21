@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { lastGet, lastPut } from '@/lib/lastSeen'
 import { Btn, C, exo, mono, PageHeader, useToast, errMsg } from '@/components/ui/kit'
 import Composer, { type ComposeMailbox, type ComposeSource } from '@/components/email/Composer'
 import { escapeHtml, formatSize } from '@/lib/format'
@@ -234,7 +235,13 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
 
   const load = useCallback(async () => {
     if (!scope) return
-    setLoading(true)
+    // show the list seen last time at once, then reload it
+    const lk = `inbox:${scope}:${folder}`
+    const seen = await lastGet<Thread[]>(supabase, lk)
+    if (seen) {
+      setThreads(seen)
+      setLoading(false)
+    } else setLoading(true)
     const cols =
       'id,mailbox_id,user_mailbox_id,subject,from_address,snippet,last_message_at,message_count,has_attachments,is_read,is_archived,folder_id,initiated_by_agent'
     let tq = supabase
@@ -267,6 +274,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
       if (!ids.length) {
         setThreads([])
         setLoading(false)
+        lastPut(supabase, lk, [])
         return
       }
       tq = tq.in('id', ids.slice(0, 300))
@@ -281,6 +289,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     const list = (data || []) as Thread[]
     setThreads(list)
     setLoading(false)
+    if (!error) lastPut(supabase, lk, list)
     if (list.length) {
       const ids = list.map(t => t.id)
       const [{ data: l }, { data: ag }] = await Promise.all([
