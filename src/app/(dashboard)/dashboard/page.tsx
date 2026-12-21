@@ -1,6 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { CollapseCard } from '@/shared/ui/Collapse'
+import { getDashboardSummary } from '@/features/dashboard'
 
 const moduleConfig = [
   { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },
@@ -13,23 +14,18 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
-  const { data: shipments } = await supabase
-    .from('v_shipments')
-    .select('id, module_code, status, created_at')
-    .eq('tenant_id', TENANT)
-    .order('created_at', { ascending: false })
-    .limit(100)
+  const sum = TENANT ? await getDashboardSummary(supabase, TENANT) : null
 
-  const total = shipments?.length ?? 0
-  const active = shipments?.filter(s => !['COMPLETED', 'CANCELLED'].includes(s.status ?? '')).length ?? 0
-  const completed = shipments?.filter(s => s.status === 'COMPLETED').length ?? 0
+  const total = sum?.total ?? 0
+  const active = sum?.active ?? 0
+  const completed = sum?.completed ?? 0
 
   const byModule = moduleConfig.map(m => ({
     ...m,
-    count: shipments?.filter(s => s.module_code === m.code).length ?? 0,
+    count: sum?.by_module?.[m.code] ?? 0,
   }))
 
-  const recent = shipments?.slice(0, 8) ?? []
+  const recent = sum?.recent ?? []
 
   const card: React.CSSProperties = {
     background: 'var(--byk-surface)',

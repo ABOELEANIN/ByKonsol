@@ -6,7 +6,7 @@ import { TemplateEditor } from '@/features/flows'
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
   const me = await getMe()
-  if (!me?.isPlatformAdmin && !me?.actingAsManager) redirect('/home')
+  if (!me?.canBuildProcesses) redirect('/home')
   const supabase = await createClient()
 
   const { data: template } = await supabase

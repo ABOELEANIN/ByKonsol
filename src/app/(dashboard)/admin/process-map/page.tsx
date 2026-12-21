@@ -6,7 +6,7 @@ import { MODULE_COLORS } from '@/shared/lib/modules'
 
 export default async function ProcessMapPage() {
   const me = await getMe()
-  if (!me?.isPlatformAdmin && !me?.actingAsManager) redirect('/home')
+  if (!me?.canBuildProcesses) redirect('/home')
   const supabase = await createClient()
   const { data: templates } = await supabase
     .from('templates')

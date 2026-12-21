@@ -1,10 +1,11 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
-import { runReport } from '../data/reports'
+import { getReport, REGISTER_PAGE } from '../data/reports'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Select, Td, Th, errMsg, mono } from '@/shared/ui/kit'
 import { REPORT_VIEWS } from '../lib/reports'
+import { useT } from '@/infra/i18n/client'
 
 type Rep = {
   summary: { total: number; open: number; completed: number; cancelled: number; avg_days: number | null; late: number }
@@ -43,6 +44,7 @@ type Rep = {
     avg_transit: number | null
   }[]
   tools: { tool: string; code: string; runs: number; pass: number; fail: number; review: number }[]
+  shipments_total?: number | null
   shipments: {
     id: string
     reference: string | null
@@ -152,19 +154,23 @@ export default function ReportsClient({ view }: { view: string }) {
     return { from: iso(d), to: null }
   }, [range, from, to])
 
+  const args = useMemo(
+    () => ({ p_from: dates.from, p_to: dates.to, p_module: mod || null, p_test: test }),
+    [dates.from, dates.to, mod, test],
+  )
+
   const load = useCallback(async () => {
     setLoading(true)
     setErr('')
-    const { data, error } = await runReport(supabase, {
-      p_from: dates.from,
-      p_to: dates.to,
-      p_module: mod || null,
-      p_test: test,
+    const { data, error } = await getReport(supabase, {
+      ...args,
+      p_section: view,
+      p_limit: REGISTER_PAGE,
     })
     if (error) setErr(errMsg(error))
     else setRep(data as Rep)
     setLoading(false)
-  }, [dates.from, dates.to, mod, test]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [args, view]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     load()
   }, [load])
@@ -249,7 +255,7 @@ export default function ReportsClient({ view }: { view: string }) {
       ) : view === 'overview' ? (
         <Overview rep={rep} test={test} />
       ) : view === 'shipments' ? (
-        <Register rep={rep} />
+        <Register rep={rep} args={args} />
       ) : view === 'steps' ? (
         <Steps rep={rep} />
       ) : view === 'overdue' ? (
@@ -441,18 +447,62 @@ function Overview({ rep, test }: { rep: Rep; test: boolean }) {
   )
 }
 
-function Register({ rep }: { rep: Rep }) {
+type ReportArgs = { p_from: string | null; p_to: string | null; p_module: string | null; p_test: boolean }
+
+/** Shipment register: searched and paged in the database (public.fn_reports, section 'shipments'). */
+function Register({ rep, args }: { rep: Rep; args: ReportArgs }) {
+  const supabase = createClient()
+  const t = useT()
   const [q, setQ] = useState('')
-  const rows = rep.shipments.filter(
-    s => !q || `${s.reference} ${s.pol} ${s.pod} ${s.status}`.toLowerCase().includes(q.toLowerCase()),
+  const [rows, setRows] = useState(rep.shipments)
+  const [total, setTotal] = useState(rep.shipments_total ?? rep.shipments.length)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    setRows(rep.shipments)
+    setTotal(rep.shipments_total ?? rep.shipments.length)
+  }, [rep])
+  const fetchPage = useCallback(
+    async (offset: number, search: string) => {
+      setBusy(true)
+      const { data } = await getReport(supabase, {
+        ...args,
+        p_section: 'shipments',
+        p_q: search.trim() || null,
+        p_limit: REGISTER_PAGE,
+        p_offset: offset,
+      })
+      setBusy(false)
+      return data as Rep | null
+    },
+    [args], // eslint-disable-line react-hooks/exhaustive-deps
   )
+  // search in the database, a moment after typing stops
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const h = setTimeout(async () => {
+      const d = await fetchPage(0, q)
+      if (d) {
+        setRows(d.shipments)
+        setTotal(d.shipments_total ?? d.shipments.length)
+      }
+    }, 300)
+    return () => clearTimeout(h)
+  }, [q, fetchPage])
+  const more = async () => {
+    const d = await fetchPage(rows.length, q)
+    if (d) setRows(r => [...r, ...d.shipments])
+  }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ maxWidth: 320 }}>
         <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search reference, port or status" />
       </div>
       <TableCard
-        title={`SHIPMENTS (${rows.length})`}
+        title={`SHIPMENTS (${total})`}
         csvName="shipment-register"
         rows={rows.map(({ id, ...r }) => r)}
         empty="NO SHIPMENTS IN THIS PERIOD"
@@ -518,6 +568,13 @@ function Register({ rep }: { rep: Rep }) {
           ))}
         </tbody>
       </TableCard>
+      {rows.length < total && (
+        <div>
+          <Btn onClick={more} disabled={busy}>
+            {busy ? t('Loading…') : t('Load more')}
+          </Btn>
+        </div>
+      )}
     </div>
   )
 }

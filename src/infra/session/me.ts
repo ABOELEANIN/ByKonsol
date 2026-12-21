@@ -21,6 +21,11 @@ interface Me {
   isDirector?: boolean
   /** Portal admin acting as a Portal Client's Logistics Manager: shown that manager's pages */
   actingAsManager?: boolean
+  /** May open the process builder (processes, phases, steps, flow, step assignment, process map).
+   *  Only a Portal Super Admin or Portal Admin, also while acting as a client's Logistics Manager.
+   *  Portal Clients, their users and Logistics Directors never may (owner rule 21 Dec 2026;
+   *  the database enforces the same rule in public.fn_can_build_processes). */
+  canBuildProcesses: boolean
   /** Portal admin acting as a partner company's External Admin */
   actingAsExternal?: boolean
 }
@@ -68,6 +73,7 @@ async function loadMe(): Promise<Me | null> {
     isPlatformAdmin: role === 'super_admin' || role === 'portal_admin',
     isSuperAdmin: role === 'super_admin',
     isDirector: (role as string) === 'logistics_director',
+    canBuildProcesses: role === 'super_admin' || role === 'portal_admin',
   }
   // 2FA gate: after the grace deadline (see public.fn_aal2_ok), a platform admin whose
   // session is not aal2 is no longer treated as an admin by the server. During the grace
@@ -77,6 +83,7 @@ async function loadMe(): Promise<Me | null> {
     if (aalOk === false) {
       out.isPlatformAdmin = false
       out.isSuperAdmin = false
+      out.canBuildProcesses = false
     }
   }
   if (
@@ -100,6 +107,7 @@ async function loadMe(): Promise<Me | null> {
         isPlatformAdmin: false,
         isSuperAdmin: false,
         isDirector: false,
+        canBuildProcesses: false,
         actingAsInternal: true,
       } as Me
     }
@@ -127,6 +135,7 @@ async function loadMe(): Promise<Me | null> {
         isSuperAdmin: false,
         actingAsExternal: true,
         isDirector: false,
+        canBuildProcesses: false,
       }
     }
   }
@@ -164,6 +173,8 @@ async function loadMe(): Promise<Me | null> {
         isSuperAdmin: false,
         actingAsManager: true,
         isDirector: false,
+        // a real Portal Super Admin / Portal Admin keeps the builder; a Logistics Director does not
+        canBuildProcesses: out.canBuildProcesses,
       }
     }
   }

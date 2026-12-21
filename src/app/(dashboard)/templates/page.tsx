@@ -9,7 +9,7 @@ import { companyRows } from '@/infra/session/companies'
 export default async function TemplatesPage() {
   const supabase = await createClient()
   const me = await getMe()
-  if (!me?.isPlatformAdmin && !me?.actingAsManager) redirect('/home')
+  if (!me?.canBuildProcesses) redirect('/home')
   const [{ data: templates }, { data: companies }, { data: modules }] = await Promise.all([
     supabase
       .from('templates')
@@ -37,7 +37,7 @@ export default async function TemplatesPage() {
       (a.tenants?.name || '').localeCompare(b.tenants?.name || '') ||
       a.name.localeCompare(b.name),
   )
-  const canCreate = !!me && (me.isPlatformAdmin || me.portal_role === 'logistics_manager')
+  const canCreate = me.canBuildProcesses
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
