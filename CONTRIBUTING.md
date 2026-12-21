@@ -33,6 +33,17 @@ Optional body: why, and anything a reviewer must know.
 my-map, ...), or `app`, `i18n`, `db-types` for cross-cutting changes. Example:
 `fix(orders): keep the supplier when an Excel row has no incoterm`.
 
+Checked on every pull request by `.github/workflows/commits.yml` (`node scripts/check-commits.mjs origin/main`
+runs the same check locally). For now a wrong message only gives a warning; it will become an error once the
+branches opened before this rule are merged.
+
+## Versions and changelog (Semantic Versioning 2.0)
+
+- A release is a git tag `vMAJOR.MINOR.PATCH` on `main`, made at go-live: `feat` raises MINOR, `fix` and `perf`
+  raise PATCH, a `!` after the type (a breaking change, such as a removed page or URL) raises MAJOR.
+- `node scripts/changelog.mjs` prints the changes since the last tag, grouped by type; paste it at the top of
+  `CHANGELOG.md` with the new version.
+
 ## Before you open a pull request
 
 - [ ] `npx tsc --noEmit -p .` shows no errors
