@@ -1,4 +1,16 @@
 // Item setup: VARIANTS tab (item.variant_scale, item.variant_axis, item.size_pack, size quantities).
+import { callRpc } from '../../data/items'
+import {
+  itemxGet,
+  itemxPackRemove,
+  itemxPackSave,
+  itemxPacks,
+  itemxScaleRemove,
+  itemxScaleSave,
+  itemxSizeQtyGet,
+  itemxSizeQtySave,
+  recipeList,
+} from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -26,9 +38,9 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         return
       }
       const [g, pk, rl] = await Promise.all([
-        supabase.rpc('fn_itemx_get', { p_tenant: tenant, p_item: c }),
-        supabase.rpc('fn_itemx_packs', { p_tenant: tenant, p_parent: c }),
-        supabase.rpc('fn_recipe_list', { p_tenant: tenant, p_q: c }),
+        itemxGet(supabase, { p_tenant: tenant, p_item: c }),
+        itemxPacks(supabase, { p_tenant: tenant, p_parent: c }),
+        recipeList(supabase, { p_tenant: tenant, p_q: c }),
       ])
       if (g.error) {
         flashRef.current(errMsg(g.error), false)
@@ -57,7 +69,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
 
   async function call(fn: string, args: Any, ok: string) {
     setBusy(true)
-    const { data, error } = await supabase.rpc(fn, { p_tenant: tenant, ...args })
+    const { data, error } = await callRpc(supabase, fn, { p_tenant: tenant, ...args })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -467,7 +479,7 @@ function SizeQtySection({
       setD(null)
       return
     }
-    supabase.rpc('fn_itemx_size_qty_get', { p_tenant: tenant, p_recipe_id: recipeId }).then(({ data, error }: any) => {
+    itemxSizeQtyGet(supabase, { p_tenant: tenant, p_recipe_id: recipeId }).then(({ data, error }: any) => {
       if (error) {
         flashRef.current(errMsg(error), false)
         return
@@ -485,7 +497,7 @@ function SizeQtySection({
   const w = !!meta.can_write && d?.status === 'DRAFT'
   async function save() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_itemx_size_qty_save', {
+    const { data, error } = await itemxSizeQtySave(supabase, {
       p_tenant: tenant,
       p_recipe_id: recipeId,
       p_lines: lines
@@ -636,7 +648,7 @@ function ScaleDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_scale_save', {
+    const { error } = await itemxScaleSave(supabase, {
       p_tenant: tenant,
       p_s: { ...f, values: vals.map((v, k) => ({ ...v, sort_order: k + 1 })) },
       p_is_new: isNew,
@@ -648,7 +660,7 @@ function ScaleDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_scale_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemxScaleRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('List removed')
@@ -855,7 +867,7 @@ function PackDrawer({
   const total = Object.values(qty).reduce((a, b) => a + (Number(b) || 0), 0)
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_pack_save', {
+    const { error } = await itemxPackSave(supabase, {
       p_tenant: tenant,
       p_pack: {
         ...f,
@@ -872,7 +884,7 @@ function PackDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_pack_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemxPackRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Pack removed')

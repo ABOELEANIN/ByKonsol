@@ -4,6 +4,7 @@
 // Data: public.company_module_settings via fn_modules_get / fn_module_save.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { moduleSave, modulesGet } from '../data/customs'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
@@ -14,12 +15,10 @@ export function useCustomsOn() {
   useEffect(() => {
     let off = false
     const read = () =>
-      createClient()
-        .rpc('fn_modules_get', { p_company: null })
-        .then(({ data }) => {
-          if (off || !data) return
-          setOn(!!(data.modules || []).find((m: Mod) => m.code === 'CST' && m.enabled))
-        })
+      modulesGet(createClient(), { p_company: null }).then(({ data }) => {
+        if (off || !data) return
+        setOn(!!(data.modules || []).find((m: Mod) => m.code === 'CST' && m.enabled))
+      })
     read()
     window.addEventListener('byk-modules-changed', read)
     return () => {
@@ -38,7 +37,7 @@ export default function ComplianceSettings() {
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState('')
   useEffect(() => {
-    supabase.rpc('fn_modules_get', { p_company: null }).then(({ data }) => {
+    modulesGet(supabase, { p_company: null }).then(({ data }) => {
       if (!data) return
       setMods(data.modules || [])
       setCanEdit(!!data.can_edit)
@@ -54,7 +53,7 @@ export default function ComplianceSettings() {
       return
     }
     setBusy(m.code)
-    const { data, error } = await supabase.rpc('fn_module_save', { p_code: m.code, p_on: !m.enabled })
+    const { data, error } = await moduleSave(supabase, { p_code: m.code, p_on: !m.enabled })
     setBusy('')
     if (error) {
       flash(error.message, false)

@@ -5,6 +5,7 @@ import CompanyColumnsButton from '@/components/master/CompanyColumns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { hsSearch, itemMeta, itemSave, itemsPage } from '../data/items'
 import {
   Badge,
   Btn,
@@ -112,7 +113,7 @@ export default function ItemsClient({
     async (tenant: string | null): Promise<Meta | null> => {
       const k = tenant || '_'
       if (metaCache.current[k]) return metaCache.current[k]
-      const { data, error } = await supabase.rpc('fn_item_meta', { p_tenant: tenant })
+      const { data, error } = await itemMeta(supabase, { p_tenant: tenant })
       if (error) {
         flashRef.current(errMsg(error), false)
         return null
@@ -136,7 +137,7 @@ export default function ItemsClient({
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase.rpc('fn_items_page', {
+    const { data, error } = await itemsPage(supabase, {
       p_tenant: tenantArg,
       p_q: qx || null,
       p_type: type || null,
@@ -455,7 +456,7 @@ function ItemDrawer({
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_hs_search', { p_q: hsQ.trim() })
+      const { data } = await hsSearch(supabase, { p_q: hsQ.trim() })
       setHsList(data || [])
     }, 300)
     return () => clearTimeout(t)
@@ -496,7 +497,7 @@ function ItemDrawer({
     const legacy: Any = {}
     for (const k of LEGACY) if (s(leg[k]) !== s(row?.legacy?.[k])) legacy[k] = s(leg[k])
     setBusy(true)
-    const { error } = await supabase.rpc('fn_item_save', {
+    const { error } = await itemSave(supabase, {
       p_tenant: tenant,
       p_item: item,
       p_is_new: isNew,

@@ -1,5 +1,5 @@
 import FeatureSettings from '@/components/settings/Features'
-import ComplianceSettings from '@/components/customs/Compliance'
+import { ComplianceSettings } from '@/features/customs/settings'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
 import { createClient } from '@/infra/supabase/server'
 import { AppearanceCard } from '@/features/appearance'

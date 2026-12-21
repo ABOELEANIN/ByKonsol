@@ -1,4 +1,5 @@
 // Item setup: STOCK tab (item.site, item.stock_move, item.stock_balance).
+import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
@@ -16,7 +17,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const flashRef = useRef(flash)
   flashRef.current = flash
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_itemx_stock', {
+    const { data, error } = await itemxStock(supabase, {
       p_tenant: tenant,
       p_q: q || null,
       p_site: site || null,
@@ -256,7 +257,7 @@ function SiteDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_site_save', { p_tenant: tenant, p_site: f, p_is_new: isNew })
+    const { error } = await itemxSiteSave(supabase, { p_tenant: tenant, p_site: f, p_is_new: isNew })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(isNew ? 'Site added' : 'Site saved')
@@ -351,7 +352,7 @@ function MoveDrawer({
   const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_itemx_stock_post', { p_tenant: tenant, p_move: f })
+    const { error } = await itemxStockPost(supabase, { p_tenant: tenant, p_move: f })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Stock move posted')

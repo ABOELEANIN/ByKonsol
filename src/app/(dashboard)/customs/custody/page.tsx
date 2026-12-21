@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import CustodyClient from './CustodyClient'
+import { CustodyClient } from '@/features/customs/custody'
 
 export const dynamic = 'force-dynamic'
 

@@ -5,6 +5,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import {
+  bomExplode,
+  bomItemSearch,
+  bomMeta,
+  itemTypeRemove,
+  itemTypeSave,
+  recipeGet,
+  recipeList,
+  recipeNewVersion,
+  recipeSave,
+  recipeStatus,
+} from '../data/items'
+import {
   Badge,
   Btn,
   C,
@@ -97,7 +109,7 @@ export default function RecipesClient({
   const tenant = company || null
 
   const loadMeta = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_bom_meta', { p_tenant: tenant })
+    const { data, error } = await bomMeta(supabase, { p_tenant: tenant })
     if (error) {
       flashRef.current(errMsg(error), false)
       return
@@ -114,7 +126,7 @@ export default function RecipesClient({
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase.rpc('fn_recipe_list', { p_tenant: tenant, p_q: qx || null })
+    const { data, error } = await recipeList(supabase, { p_tenant: tenant, p_q: qx || null })
     setLoading(false)
     if (error) {
       flashRef.current(errMsg(error), false)
@@ -417,7 +429,7 @@ function TypeDrawer({
   const up = (p: Any) => setF((x: Any) => ({ ...x, ...p }))
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_item_type_save', { p_tenant: tenant, p_type: f, p_is_new: isNew })
+    const { error } = await itemTypeSave(supabase, { p_tenant: tenant, p_type: f, p_is_new: isNew })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(isNew ? 'Item type added' : 'Item type saved')
@@ -425,7 +437,7 @@ function TypeDrawer({
   }
   async function remove() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_item_type_remove', { p_tenant: tenant, p_code: row.code })
+    const { error } = await itemTypeRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Item type removed')
@@ -535,7 +547,7 @@ function ItemPick({
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_bom_item_search', { p_tenant: tenant, p_q: q.trim(), p_limit: 12 })
+      const { data } = await bomItemSearch(supabase, { p_tenant: tenant, p_q: q.trim(), p_limit: 12 })
       setHits(((data || []) as Any[]).filter(h => !madeOnly || h.is_manufacturable))
     }, 250)
     return () => clearTimeout(t)
@@ -691,7 +703,7 @@ function RecipeDrawer({
   useEffect(() => {
     if (id === null) return
     let on = true
-    supabase.rpc('fn_recipe_get', { p_tenant: tenant, p_recipe_id: id }).then(({ data, error }: any) => {
+    recipeGet(supabase, { p_tenant: tenant, p_recipe_id: id }).then(({ data, error }: any) => {
       if (!on) return
       if (error) {
         flashRef.current(errMsg(error), false)
@@ -780,14 +792,14 @@ function RecipeDrawer({
     const bad = check()
     if (bad) return flash(bad, false)
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_recipe_save', { p_tenant: tenant, p_recipe: payload() })
+    const { data, error } = await recipeSave(supabase, { p_tenant: tenant, p_recipe: payload() })
     if (error) {
       setBusy(false)
       return flash(errMsg(error), false)
     }
     const rid = Number((data as Any)?.recipe_id)
     if (then === 'APPROVE') {
-      const r2 = await supabase.rpc('fn_recipe_status', { p_tenant: tenant, p_recipe_id: rid, p_action: 'APPROVE' })
+      const r2 = await recipeStatus(supabase, { p_tenant: tenant, p_recipe_id: rid, p_action: 'APPROVE' })
       setBusy(false)
       if (r2.error) {
         flash(errMsg(r2.error), false)
@@ -803,7 +815,7 @@ function RecipeDrawer({
   }
   async function act(action: 'RETIRE' | 'DELETE') {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_recipe_status', { p_tenant: tenant, p_recipe_id: id, p_action: action })
+    const { error } = await recipeStatus(supabase, { p_tenant: tenant, p_recipe_id: id, p_action: action })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(action === 'DELETE' ? 'Draft deleted' : 'Bill of material retired')
@@ -811,14 +823,14 @@ function RecipeDrawer({
   }
   async function newVersion() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_recipe_new_version', { p_tenant: tenant, p_recipe_id: id })
+    const { data, error } = await recipeNewVersion(supabase, { p_tenant: tenant, p_recipe_id: id })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('New draft version made')
     onChanged(Number((data as Any)?.recipe_id))
   }
   async function explode() {
-    const { data, error } = await supabase.rpc('fn_bom_explode', {
+    const { data, error } = await bomExplode(supabase, {
       p_tenant: tenant,
       p_item: h.item_code,
       p_qty: num(exQty) || 1,

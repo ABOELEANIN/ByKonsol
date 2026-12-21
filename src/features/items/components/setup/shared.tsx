@@ -1,4 +1,5 @@
 // Item setup: shared types, lists and small building blocks used by every tab.
+import { callRpc } from '../../data/items'
 import { useEffect, useState } from 'react'
 import { C, Panel, mono } from '@/shared/ui/kit'
 
@@ -184,7 +185,7 @@ export function Search({
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc(rpc, { p_tenant: tenant, p_q: q.trim() || null, p_limit: 15 })
+      const { data } = await callRpc(supabase, rpc, { p_tenant: tenant, p_q: q.trim() || null, p_limit: 15 })
       setHits((data || []) as Any[])
     }, 250)
     return () => clearTimeout(t)
