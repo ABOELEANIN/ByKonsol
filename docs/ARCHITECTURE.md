@@ -1,0 +1,103 @@
+# ByKonsol architecture
+
+This file describes the ByKonsol app the way ISO/IEC/IEEE 42010 asks an architecture description to:
+who cares about it, what they worry about, and one view per concern. Decisions with lasting effect are
+recorded separately in [`docs/adr/`](adr/README.md).
+
+Status: the folder layout is being moved from "grouped by file type" to "grouped by business area"
+(see [ADR 0002](adr/0002-feature-folders.md)). The **Module view** below shows the target and a table
+of which areas have moved.
+
+## 1. Stakeholders and concerns
+
+| Stakeholder                                      | Main concerns                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------- |
+| Portal owner / Super Admin                       | Every client's data is separate; changes reach production only on "go live" |
+| Logistics Director / Logistics Manager (LD / LM) | Shipments, orders and flows work in their language; pages load fast         |
+| Internal and external users (partners, LSPs)     | See only their own company's and shared shipments                           |
+| Developers (people and AI threads)               | Find the code for an area quickly; change one area without breaking others  |
+
+Quality goals follow ISO/IEC 25010 maintainability: modularity, reusability, analysability,
+modifiability and testability. Each is measured in CI or in the quality report (section 6).
+
+## 2. Context view
+
+```
+  Browser / installed PWA  ──HTTPS──►  Next.js app on Vercel (region dub1)
+      │  IndexedDB cache                 │  pages (server components) + API routes
+      │  map service worker              ▼
+      └──────────────────────────►  Supabase (eu-west-1): Postgres, Auth, Storage
+                                         │  row level security + fn_* functions
+                                         ▼
+       External services: e-mail (IMAP/SMTP, Google, Microsoft), WhatsApp Business API,
+       AI Gateway, aviation/maritime data APIs, Valhalla truck routing
+```
+
+- The browser talks to Supabase directly with the public key; **the database decides what each user may
+  see and do** (row level security and `fn_*` functions). Hiding a button is never a security control
+  ([ADR 0003](adr/0003-database-enforces-access.md)).
+- Server-only work (mail sync, WhatsApp webhooks, AI calls, intel sync) runs in `src/app/api/**` route
+  handlers with server-side secrets.
+
+## 3. Module view (target)
+
+```
+src/
+  app/                    URLs only: thin page.tsx / layout.tsx / route.ts
+  features/<area>/        One folder per business area
+    components/           Screen parts (PascalCase.tsx)
+    data/                 Every .from() / .rpc() call of the area
+    lib/                  Rules with no screen
+    index.ts              The only entry other areas may import
+  shared/ui/  shared/lib/ Look and small helpers used everywhere
+  infra/                  supabase/ (clients, generated types), i18n/, cache/
+```
+
+Dependency rule (enforced by ESLint once the move is finished):
+
+1. `app/` may import `features/`, `shared/` and `infra/`.
+2. A feature may import `shared/`, `infra/`, and another feature only through its `index.ts`.
+3. `shared/` and `infra/` never import `features/` or `app/`.
+
+| Area                                       | Holds                                                  | Moved |
+| ------------------------------------------ | ------------------------------------------------------ | ----- |
+| orders                                     | PO/SO entry, import, Excel, mapping                    | no    |
+| shipments                                  | Shipment pages, steps, documents, shared shipment card | no    |
+| flows                                      | Process templates, flow builder, flow AI               | no    |
+| partners                                   | Stakeholders, parties, partner data                    | no    |
+| customs                                    | Customs, custody, compliance, COO                      | no    |
+| items                                      | Item master, setup tabs, recipes (BOM)                 | no    |
+| my-map                                     | Map, globe, pins, map cache                            | no    |
+| messaging                                  | E-mail, inbox, WhatsApp                                | no    |
+| company                                    | Organisation, departments, people, functions, act-as   | no    |
+| access                                     | Users, sessions, security, sign-in, MFA                | no    |
+| platform                                   | Super Admin: companies, website, menu, learning, docs  | no    |
+| intel                                      | Aviation and maritime data connectors                  | no    |
+| reports, documents, master-data, dashboard | Smaller areas                                          | no    |
+
+Until an area is moved, its code is where the [README folder guide](../README.md#folder-guide) says.
+
+## 4. Data-access view
+
+- Clients: `createClient()` for the browser and the server, both typed with
+  `src/lib/supabase/database.types.ts` (generated from `scripts/db-types/`, see its README).
+- Target: every table or function call of an area lives in `features/<area>/data/`, so a database change
+  touches one folder and can be tested without a screen.
+- Browser cache: lists that rarely change (items, partners, reference lists) are kept in IndexedDB
+  (`bcache`) and refreshed in the background; map tiles are kept by `public/map-sw.js`.
+
+## 5. Languages view
+
+12 languages ([ADR 0004](adr/0004-twelve-languages.md)): English text in code is the key. ar, tr, fr,
+es and zh-CN come from `src/lib/i18n/dict/*.json` (checked by `npm run i18n:check`); de, hi, pt, ja,
+ru and ko and all user-typed names come from `public.name_translations`.
+
+## 6. Quality measures (ISO/IEC 25010 maintainability)
+
+| Sub-characteristic | Measure                                                 | Where checked          |
+| ------------------ | ------------------------------------------------------- | ---------------------- |
+| Modularity         | Imports that break the dependency rule (target 0)       | ESLint                 |
+| Reusability        | Duplicated code (target under 3%)                       | quality report (jscpd) |
+| Analysability      | Files over 1,000 lines (target falling each release)    | quality report         |
+| Modifiability      | Files that call the database outside `data/` (target 0) | ESLint                 |
+| Testability        | Smoke tests and unit tests passing; coverage of `data/` | CI                     |

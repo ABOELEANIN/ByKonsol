@@ -56,6 +56,12 @@ Rules of thumb:
 - The database does the access checks (row level security and `fn_*` functions). The app never relies on
   hiding a button for security.
 
+## Architecture and how to contribute
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): context, modules, data access, languages and quality measures.
+- [`docs/adr/`](docs/adr/README.md): the decisions behind the structure, one file each.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, commit message format, the checklist before a pull request.
+
 ## Languages (12)
 
 English is the key. Every interface text is written in English in the code and translated at run time:
