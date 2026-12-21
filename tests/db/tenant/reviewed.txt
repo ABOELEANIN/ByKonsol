@@ -1,0 +1,62 @@
+# What people may reach outside their own organization, reviewed one by one. Anything else is a gap and fails the test.
+# action | object | widest audience | why this is right
+# Audience, from narrow to wide: admin (a portal admin acting as manager) < member (active users) < account (signed in,
+# also without an active account) < visitor (not signed in). A line that no longer applies fails too: remove it.
+
+# Reference lists: the same for every organization, no organization's data in them
+read | cities | account | world list of cities
+read | core.org_role_type | account | the kinds of organization roles
+read | intel.airports | account | world list of airports
+read | intel.api_endpoints | account | list of data services, no keys
+read | intel.api_providers | account | list of data services, no keys
+read | intel.aviation_data | account | public flight data
+read | intel.aviation_weather | account | public weather data
+read | intel.maritime_data | account | public vessel data
+read | item.duty_rate | account | customs tariff
+read | item.entitlement_scheme | account | customs schemes
+read | item.origin_group_country | account | trade agreements
+read | item.origin_rule | account | trade agreements
+read | item.origin_scheme | account | trade agreements
+read | languages | visitor | the language list on the sign-in page
+read | map_places | account | places on the map
+read | map_sim_carriers | account | sample carriers of the map simulator
+read | nav_menu_nodes | account | the menu
+read | ops.field_alias | account | names of shipment fields
+read | ops.field_dictionary | account | names of shipment fields
+read | permissions | account | the list of permissions
+read | portal_roles | account | the list of roles
+read | role_permissions | account | which role has which permission
+read | site_content | visitor | texts of the public pages
+read | system_tools | account | list of tools
+read | ui_table_layout_defaults | account | standard column layouts
+read | unit_types | account | transport units
+read | workflow_settings | account | platform-wide workflow settings
+
+# The in-app help, for every active user
+read | app_docs | member | in-app help
+read | app_doc_sections | member | in-app help
+read | app_doc_section_i18n | member | in-app help
+read | fn_app_docs_list(text) | member | in-app help
+
+# Functions that answer with the lists above
+read | fn_form_save_targets() | account | names of shipment fields
+read | fn_intel_providers(text,text,text,text) | account | list of data services, no keys
+read | fn_name_translations() | visitor | translated words, also used by the sign-in page
+read | fn_name_translations_x() | visitor | translated words, also used by the sign-in page
+read | fn_schema_fingerprint() | visitor | one md5 per group of database objects, no data
+
+# Writing
+change | fn_cache_items(text) | member | the person's own organization's cached list; the test text is its language code
+change | fn_my_profile_save(text,text) | account | only the person's own name and phone; the test text is the new name
+change | fn_name_i18n(text) | account | puts a word without a translation on the translation list
+change | fn_act_as_manager_start(uuid) | admin | a portal admin may act for every client, and it is logged
+read | fn_act_as_manager_start(uuid) | admin | a portal admin may act for every client, and it is logged
+hand over | workflow_annotations | admin | a portal admin may edit the templates of every client
+
+# What switched-off and removed users still see of their old organization: the shared lists above, and
+read old company | core.tax_id_formats | account | how tax numbers look in each country
+read old company | modules | account | the list of modules
+read old company | nav_start_pages | account | the start page of each role
+read old company | fn_nav_start_get() | account | the start page of each role
+read old company | fn_nav_start_page() | account | the start page of each role
+read old company | fn_my_profile() | account | the person's own profile

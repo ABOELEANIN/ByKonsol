@@ -1,0 +1,47 @@
+# Database: builds the whole database from the files in supabase/ on an empty PostgreSQL 17.
+#   rebuild  on every push that touches the database files or tests, and every night; then the tenant access test
+#   drift    every night: is the live database still what the repository says? A failed run e-mails the owner.
+# Nothing here has a password of the live database. See supabase/README.md.
+name: Database
+
+on:
+  push:
+    paths: ['supabase/**', 'scripts/db/**', 'tests/db/**', '.github/workflows/database.yml']
+  schedule:
+    - cron: '20 2 * * *' # after the live list is made (01:40 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      pg:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the database from nothing
+        run: scripts/db/rebuild.sh
+      - name: Nobody can reach another organization
+        run: scripts/db/test-tenant.sh
+      - name: The live database is still the same
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+        run: node scripts/db/drift.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ffbdbvfbcayxmemqddxd.supabase.co
+          # The public key every browser gets with the sign-in page; it is not a secret
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_MsaAzreLC_PoebPZLTCGPw_V30xY3-q' # gitleaks:allow

@@ -59,7 +59,8 @@ branches opened before this rule are merged.
 - [ ] `npm test` (unit tests) passes; new rules in `lib/` or `data/` get a test in `tests/unit/`
 - [ ] The build passes:
       `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy npx next build`
-- [ ] Database changes, if any, are in the pull request description with their SQL
+- [ ] Database changes, if any, are files in `supabase/migrations/` ([how](supabase/README.md)) and are listed in the
+      pull request description
 - [ ] If the change adds a table, function, API route or kind of data, `docs/security/framework.md` and the
       affected page in `docs/compliance/` are updated
 

@@ -11,6 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:types": "node scripts/gen-db-types.mjs && prettier --write src/infra/supabase/database.types.ts",
+    "db:rebuild": "scripts/db/rebuild.sh",
+    "db:drift": "node scripts/db/drift.mjs",
+    "test:tenant": "scripts/db/test-tenant.sh",
     "test:smoke": "playwright test",
     "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
     "test": "vitest run"

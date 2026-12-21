@@ -4,14 +4,15 @@ One short file per decision that shapes the code for a long time (format: Michae
 Number them in order, never reuse a number, and do not edit an accepted record: write a new one that
 supersedes it.
 
-| No.                                      | Decision                                           | Status   |
-| ---------------------------------------- | -------------------------------------------------- | -------- |
-| [0001](0001-record-decisions.md)         | Record architecture decisions                      | Accepted |
-| [0002](0002-feature-folders.md)          | Group code by business area (feature folders)      | Accepted |
-| [0003](0003-database-enforces-access.md) | The database enforces access, not the screens      | Accepted |
-| [0004](0004-twelve-languages.md)         | Every interface text in 12 languages               | Accepted |
-| [0005](0005-test-site-then-go-live.md)   | One repository, test site first, live on "go live" | Accepted |
-| [0006](0006-data-access.md)              | Each feature calls the database only from data/    | Accepted |
-| [0007](0007-standards-baseline.md)       | Follow six software standards, self-assessed       | Accepted |
+| No.                                        | Decision                                           | Status   |
+| ------------------------------------------ | -------------------------------------------------- | -------- |
+| [0001](0001-record-decisions.md)           | Record architecture decisions                      | Accepted |
+| [0002](0002-feature-folders.md)            | Group code by business area (feature folders)      | Accepted |
+| [0003](0003-database-enforces-access.md)   | The database enforces access, not the screens      | Accepted |
+| [0004](0004-twelve-languages.md)           | Every interface text in 12 languages               | Accepted |
+| [0005](0005-test-site-then-go-live.md)     | One repository, test site first, live on "go live" | Accepted |
+| [0006](0006-data-access.md)                | Each feature calls the database only from data/    | Accepted |
+| [0007](0007-standards-baseline.md)         | Follow six software standards, self-assessed       | Accepted |
+| [0008](0008-database-in-the-repository.md) | The database structure lives in this repository    | Accepted |
 
 Template: copy [`template.md`](template.md).
