@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/lib/whatsapp'
 
 /**
  * Sends queued WhatsApp alerts. Called by the database when alerts are queued (and every 2 minutes).
  * Takes no input: it only ever sends what the portal itself queued.
+ * Only the database may call it: it sends the shared worker secret (x-email-secret, vault email_sync_secret).
  */
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -77,11 +78,14 @@ async function run() {
   return { sent, failed }
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  const secret = req.headers.get('x-email-secret') || ''
+  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  const { data: ok } = await createAdminClient().rpc('fn_email_secret_ok', { p_secret: secret })
+  if (ok !== true) return NextResponse.json({ ok: false }, { status: 401 })
   try {
     return NextResponse.json(await run())
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || 'failed' }, { status: 500 })
   }
 }
-export const GET = POST

@@ -1,7 +1,9 @@
 'use client'
 // Two-step sign-in settings (2026-12-17): turn an authenticator app (TOTP) on or off for your own account.
+// Since 2026-12-21 it is required for the roles in MFA_ROLES: they cannot turn it off.
 import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { MFA_ROLES } from '@/components/portal/SecurityGuard'
 
 const F = "'Poppins',sans-serif"
 const ACCENT = '#38BDF8'
@@ -29,6 +31,7 @@ export default function SecurityPage() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmOff, setConfirmOff] = useState(false)
+  const [required, setRequired] = useState(false)
 
   async function load() {
     const { data } = await supabase.auth.mfa.listFactors()
@@ -38,6 +41,7 @@ export default function SecurityPage() {
   }
   useEffect(() => {
     load()
+    supabase.rpc('me_role').then(({ data }) => setRequired(MFA_ROLES.includes(String(data || ''))))
   }, [])
 
   async function start() {
@@ -108,6 +112,11 @@ export default function SecurityPage() {
         Each sign-in will ask for a 6-digit code from an authenticator app on your phone (Google Authenticator,
         Microsoft Authenticator, Authy or 1Password).
       </div>
+      {required && !factor && loaded && (
+        <div style={{ marginTop: 14, fontSize: 13, color: '#FBBF24', fontWeight: 600 }}>
+          Two-step sign-in is required for your role. Set it up to continue.
+        </div>
+      )}
       <div
         style={{
           marginTop: 22,
@@ -163,7 +172,9 @@ export default function SecurityPage() {
             <div style={{ fontSize: 14, color: '#34D399', fontWeight: 600 }}>
               Two-step sign-in is on for your account.
             </div>
-            {!confirmOff ? (
+            {required ? (
+              <div style={txt}>Your role requires two-step sign-in, so it cannot be turned off.</div>
+            ) : !confirmOff ? (
               <div>
                 <button type="button" style={btn(false)} onClick={() => setConfirmOff(true)}>
                   TURN OFF
