@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
-import { testImap, testSmtp } from '@/lib/email/imap'
+import { testImap, testSmtp } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'

@@ -1,7 +1,17 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import Composer, { type ComposeMailbox } from '@/components/email/Composer'
+import { companyDepartments, companyFunctions, companyMailboxes, myMailbox } from '../data/reads'
+import {
+  amIPlatformAdmin,
+  emailDisconnect,
+  emailSaveImap,
+  emailSyncNow,
+  googleOauthStatus,
+  microsoftOauthStatus,
+  setOauthClient,
+} from '../data/messaging'
+import Composer, { type ComposeMailbox } from './Composer'
 import {
   Badge,
   Btn,
@@ -128,9 +138,9 @@ export default function EmailSetupClient({
   const [platformAdmin, setPlatformAdmin] = useState(false)
   const loadGoogle = useCallback(async () => {
     const [{ data: g }, { data: ms }, { data: pa }] = await Promise.all([
-      supabase.rpc('fn_google_oauth_status'),
-      supabase.rpc('fn_microsoft_oauth_status'),
-      supabase.rpc('is_platform_admin'),
+      googleOauthStatus(supabase),
+      microsoftOauthStatus(supabase),
+      amIPlatformAdmin(supabase),
     ])
     setGoogle({ ready: !!g?.ready, client_id: g?.client_id || null })
     setMicrosoft({ ready: !!ms?.ready, client_id: ms?.client_id || null })
@@ -151,29 +161,14 @@ export default function EmailSetupClient({
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const cols =
-    'id,email_address,display_name,provider,imap_host,imap_port,imap_use_ssl,smtp_host,smtp_port,smtp_use_ssl,username,sync_status,sync_error,last_synced_at,is_active'
   const load = useCallback(async () => {
-    const p = await supabase.from('user_mailboxes').select(cols).maybeSingle()
+    const p = await myMailbox(supabase)
     setPersonal((p.data as any) || null)
     if (isCompanyAdmin) {
       const [m, d, f] = await Promise.all([
-        supabase
-          .from('company_mailboxes')
-          .select(cols + ',function_id')
-          .eq('company_id', companyId),
-        supabase
-          .from('departments')
-          .select('id,name,display_order,is_active')
-          .eq('company_id', companyId)
-          .order('display_order')
-          .order('name'),
-        supabase
-          .from('functions')
-          .select('id,name,module_code,department_id,display_order,is_active')
-          .eq('company_id', companyId)
-          .order('display_order')
-          .order('name'),
+        companyMailboxes(supabase, companyId),
+        companyDepartments(supabase, companyId),
+        companyFunctions(supabase, companyId),
       ])
       setShared((m.data as any) || [])
       setDepts(d.data || [])
@@ -193,7 +188,7 @@ export default function EmailSetupClient({
   }, [personal, shared, load])
 
   const syncNow = async (kind: Kind, id: string) => {
-    const { error } = await supabase.rpc('fn_email_sync_now', { p_kind: kind, p_mailbox: id })
+    const { error } = await emailSyncNow(supabase, { p_kind: kind, p_mailbox: id })
     if (error) flash(errMsg(error), false)
     else {
       flash('Sync started. New mail appears within a minute.')
@@ -202,7 +197,7 @@ export default function EmailSetupClient({
   }
   const disconnect = async (kind: Kind, id: string) => {
     setConfirmOff(null)
-    const { error } = await supabase.rpc('fn_email_disconnect', { p_kind: kind, p_mailbox: id })
+    const { error } = await emailDisconnect(supabase, { p_kind: kind, p_mailbox: id })
     if (error) flash(errMsg(error), false)
     else {
       flash('Mailbox disconnected')
@@ -490,7 +485,7 @@ function OAuthSetup({
   const redirect = typeof window === 'undefined' ? '' : `${window.location.origin}/api/email/oauth/${provider}/callback`
   const save = async () => {
     setBusy(true)
-    const { error } = await supabase.rpc(g ? 'fn_set_google_oauth' : 'fn_set_microsoft_oauth', {
+    const { error } = await setOauthClient(supabase, provider, {
       p_client_id: id.trim(),
       p_client_secret: secret.trim() || null,
     })
@@ -761,7 +756,7 @@ function ConnectDrawer({
     setErr('')
     setBusy('save')
     const b = body()
-    const { data, error } = await supabase.rpc('fn_email_save_imap', {
+    const { data, error } = await emailSaveImap(supabase, {
       p_kind: kind,
       p_function: func?.id || null,
       p_email: b.email,
@@ -780,7 +775,7 @@ function ConnectDrawer({
       setBusy('')
       return
     }
-    await supabase.rpc('fn_email_sync_now', { p_kind: kind, p_mailbox: data })
+    await emailSyncNow(supabase, { p_kind: kind, p_mailbox: data })
     setBusy('')
     onSaved()
   }

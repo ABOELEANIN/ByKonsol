@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/infra/supabase/admin'
+import { emailRotateRefresh, googleOauthClient, microsoftOauthClient } from '../data/mailAuth'
 
 /** Server-only helpers for Gmail mailboxes connected with "Sign in with Google". */
 
@@ -6,7 +7,7 @@ export const GOOGLE_SCOPES = ['https://mail.google.com/', 'openid', 'email', 'pr
 
 export async function googleClient(): Promise<{ client_id: string; client_secret: string } | null> {
   const admin = createAdminClient()
-  const { data } = await admin.rpc('fn_google_oauth_client')
+  const { data } = await googleOauthClient(admin)
   const c = data as { client_id?: string; client_secret?: string } | null
   return c?.client_id && c?.client_secret ? { client_id: c.client_id, client_secret: c.client_secret } : null
 }
@@ -59,7 +60,7 @@ export const MS_AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0'
 
 export async function microsoftClient(): Promise<{ client_id: string; client_secret: string } | null> {
   const admin = createAdminClient()
-  const { data } = await admin.rpc('fn_microsoft_oauth_client')
+  const { data } = await microsoftOauthClient(admin)
   const c = data as { client_id?: string; client_secret?: string } | null
   return c?.client_id && c?.client_secret ? { client_id: c.client_id, client_secret: c.client_secret } : null
 }
@@ -96,7 +97,7 @@ async function microsoftAccessToken(refreshToken: string): Promise<string> {
   cache.set(refreshToken, { token: j.access_token, exp })
   if (j.refresh_token && j.refresh_token !== refreshToken) {
     cache.set(j.refresh_token, { token: j.access_token, exp })
-    await createAdminClient().rpc('fn_email_rotate_refresh', { p_old: refreshToken, p_new: j.refresh_token })
+    await emailRotateRefresh(createAdminClient(), { p_old: refreshToken, p_new: j.refresh_token })
   }
   return j.access_token
 }

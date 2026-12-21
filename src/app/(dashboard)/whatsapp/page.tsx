@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import WhatsAppClient from './WhatsAppClient'
+import { WhatsAppClient } from '@/features/messaging/whatsapp'
 
 export default async function WhatsAppPage() {
   const me = await getMe()

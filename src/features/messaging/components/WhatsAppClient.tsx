@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { myWhatsApp, waLinkStart, waSetAlerts, waUnlink, whatsAppMediaUrl, whatsAppMessages } from '../data/whatsapp'
 import {
   Badge,
   Btn,
@@ -102,22 +103,12 @@ export default function WhatsAppClient({
   const [q, setQ] = useState('')
 
   const loadMine = useCallback(async () => {
-    const { data } = await supabase
-      .from('user_whatsapp')
-      .select('phone, verified_at, alerts')
-      .eq('user_id', myId)
-      .maybeSingle()
+    const { data } = await myWhatsApp(supabase, myId)
     setMine((data as any) || null)
     return data
   }, [supabase, myId])
   const loadMsgs = useCallback(async () => {
-    const { data } = await supabase
-      .from('wa_messages')
-      .select(
-        'id, direction, kind, body, status, event, created_at, phone, media_name, media_path, shipment_id, user_id, shipments(reference), users(full_name)',
-      )
-      .order('created_at', { ascending: false })
-      .limit(300)
+    const { data } = await whatsAppMessages(supabase)
     setMsgs((data || []) as any)
   }, [supabase])
 
@@ -146,7 +137,7 @@ export default function WhatsAppClient({
 
   const start = async () => {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_wa_link_start', { p_phone: phone })
+    const { data, error } = await waLinkStart(supabase, { p_phone: phone })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -156,7 +147,7 @@ export default function WhatsAppClient({
   }
   const unlink = async () => {
     if (!window.confirm('Unlink this WhatsApp? Alerts stop until it is linked again.')) return
-    const { error } = await supabase.rpc('fn_wa_unlink')
+    const { error } = await waUnlink(supabase)
     if (error) flash(errMsg(error), false)
     else {
       setMine(null)
@@ -167,14 +158,14 @@ export default function WhatsAppClient({
     if (!mine) return
     const next = { ...mine.alerts, [key]: on }
     setMine({ ...mine, alerts: next })
-    const { error } = await supabase.rpc('fn_wa_set_alerts', { p_alerts: next })
+    const { error } = await waSetAlerts(supabase, { p_alerts: next })
     if (error) {
       flash(errMsg(error), false)
       loadMine()
     }
   }
   const openFile = async (path: string) => {
-    const { data, error } = await supabase.storage.from('whatsapp-media').createSignedUrl(path, 300)
+    const { data, error } = await whatsAppMediaUrl(supabase, path)
     if (error || !data) flash('This file cannot be opened', false)
     else window.open(data.signedUrl, '_blank', 'noopener')
   }

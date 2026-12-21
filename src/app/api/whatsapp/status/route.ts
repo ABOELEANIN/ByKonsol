@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
-import { SITE, waEnv, waReady } from '@/lib/whatsapp'
+import { SITE, waEnv, waReady } from '@/features/messaging/whatsappServer'
 
 /** Whether WhatsApp is switched on, and the number people message. Setup details only for platform admins. */
 export const dynamic = 'force-dynamic'
