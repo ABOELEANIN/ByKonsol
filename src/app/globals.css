@@ -618,3 +618,79 @@ html:not([data-theme='light']) .byk-mark-bg {
     max-width: 100vw;
   }
 }
+
+/* Phone fixes v3 (<= 640 px): Documentation list above the text, stacked table rows, menu editor rows */
+@media (max-width: 640px) {
+  .byk-docs-split {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .byk-docs-nav {
+    width: 100% !important;
+    position: static !important;
+    max-height: 40vh !important;
+  }
+  .byk-docs-body {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .byk-main table.byk-stack-table {
+    display: block;
+    overflow: visible;
+  }
+  .byk-stack-table thead {
+    display: none;
+  }
+  .byk-stack-table tbody,
+  .byk-stack-table tr,
+  .byk-stack-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .byk-stack-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--byk-line, rgba(148, 163, 184, 0.2));
+  }
+  .byk-stack-table td {
+    border: 0 !important;
+    padding: 4px 0 !important;
+    min-width: 0 !important;
+  }
+  .byk-stack-table .byk-st-title {
+    font-size: 15px;
+  }
+  .byk-stack-table .byk-st-lab {
+    display: block !important;
+    margin-bottom: 2px;
+  }
+  .byk-nav-row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-left: calc(var(--d, 0) * 10px) !important;
+    padding: 8px 6px !important;
+  }
+  .byk-nav-row .byk-nav-name {
+    min-width: 0 !important;
+    flex: 1 1 120px;
+  }
+  .byk-nav-row .byk-nav-href,
+  .byk-nav-row .byk-nav-roles {
+    flex-basis: 100%;
+    order: 1;
+    padding-left: 22px;
+  }
+  .byk-nav-row .byk-nav-gap {
+    flex-basis: 100%;
+    height: 0;
+    order: 2;
+  }
+  .byk-nav-row .byk-nav-gap ~ * {
+    order: 3;
+  }
+  .byk-nav-row .byk-nav-move {
+    flex: 1 1 120px;
+    min-width: 0;
+    max-width: 100%;
+  }
+}

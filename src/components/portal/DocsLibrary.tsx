@@ -552,8 +552,12 @@ export default function DocsLibrary() {
           </div>
         </Panel>
       ) : (
-        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div
+          className="byk-docs-split"
+          style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}
+        >
           <div
+            className="byk-docs-nav"
             style={{
               ...card,
               width: 280,
@@ -661,7 +665,7 @@ export default function DocsLibrary() {
             )}
           </div>
 
-          <div ref={body} style={{ flex: 1, minWidth: 320 }}>
+          <div ref={body} className="byk-docs-body" style={{ flex: 1, minWidth: 320 }}>
             {!full ? (
               <div style={{ padding: 32, fontFamily: exo, color: C.muted }}>{t('Loading…')}</div>
             ) : (
