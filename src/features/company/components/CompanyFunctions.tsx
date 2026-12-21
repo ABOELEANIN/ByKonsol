@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { functionDelete, functionSave } from '../data/structure'
+import { companyFunctions } from '../data/reads'
 
 interface Fn {
   id: string
@@ -35,7 +37,7 @@ export default function CompanyFunctions({
   const [shut, setShut] = useState(false)
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('functions').select('id,name').eq('company_id', companyId).order('name')
+    const { data } = await companyFunctions(supabase, companyId)
     setFns((data || []) as Fn[])
     setLoading(false)
   }, [companyId, supabase])
@@ -48,7 +50,7 @@ export default function CompanyFunctions({
   async function save() {
     if (!name.trim()) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_function_save', {
+    const { error } = await functionSave(supabase, {
       p_company: companyId,
       p_name: name.trim(),
       p_id: edit?.id || null,
@@ -65,7 +67,7 @@ export default function CompanyFunctions({
   }
   async function remove(f: Fn) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_function_delete', { p_id: f.id })
+    const { error } = await functionDelete(supabase, { p_id: f.id })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

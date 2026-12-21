@@ -5,7 +5,8 @@ import { Btn, C, Empty, exo, mono, orb, useToast } from '@/shared/ui/kit'
 import type { PortalRole } from '@/infra/session/me'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { createClient as _ulClient } from '@/infra/supabase/client'
-import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
+import ResetPasswordDrawer from './ResetPasswordDrawer'
+import { directorMake, setLogisticsManager } from '../data/people'
 
 const ROLE_LABELS: Record<PortalRole, string> = {
   ...{ logistics_director: 'LOGISTICS DIRECTOR' },
@@ -105,8 +106,8 @@ export default function UsersLoginsClient({
     const sb: any = _ulClient()
     const { error } =
       to === 'lm'
-        ? await sb.rpc('fn_set_logistics_manager', { p_company: company, p_user: u.id })
-        : await sb.rpc('fn_director_make', { p_user: u.id, p_on: true })
+        ? await setLogisticsManager(sb, { p_company: company, p_user: u.id })
+        : await directorMake(sb, { p_user: u.id, p_on: true })
     setBusy(false)
     setPendRole(null)
     if (error) {
