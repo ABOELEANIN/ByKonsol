@@ -4,6 +4,7 @@
 const LIB = 'bykmap-lib-1' // map engine + world shapes (never change: versioned URLs)
 const KEEP = 'bykmap-keep-1' // whole world at low detail + the home country (downloaded in the background)
 const SEEN = 'bykmap-seen-1' // every other picture looked at, oldest removed first
+const APP = 'bykapp-files-1' // the app's own built files (/_next/static: names change with every release) + fonts + icons
 const ALL = [LIB, KEEP, SEEN]
 const LIMIT = 4096 * 1024 * 1024 // storage this site may use (4 GB); above it the oldest SEEN pictures are removed
 const CDN = 'https://cdn.jsdelivr.net/npm/'
@@ -14,7 +15,8 @@ self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e =>
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k.startsWith('bykmap-') && !ALL.includes(k)) await caches.delete(k)
+      for (const k of await caches.keys())
+        if ((k.startsWith('bykmap-') && !ALL.includes(k)) || (k.startsWith('bykapp-') && k !== APP)) await caches.delete(k)
       await self.clients.claim()
     })(),
   ),
@@ -22,6 +24,13 @@ self.addEventListener('activate', e =>
 
 const isLib = u => LIBS.some(p => u.startsWith(p))
 const isTile = u => u.startsWith(GIBS)
+// app files that never change under the same address: Next.js build files (hashed names), Google fonts, PWA icons
+const isApp = u =>
+  (u.startsWith(self.location.origin + '/_next/static/') ||
+    u.startsWith(self.location.origin + '/pwa/') ||
+    u.startsWith('https://fonts.gstatic.com/')) &&
+  !u.includes('/_next/static/development/')
+const APP_MAX = 3000 // files kept; older releases' files are removed first
 const good = r => r && r.ok && r.type !== 'opaque' && r.status === 200
 
 let puts = 0,
@@ -58,6 +67,15 @@ async function store(name, req, res) {
   const c = await caches.open(name)
   await c.put(req, new Response(b, { status: 200, statusText: 'OK', headers: h }))
   if (name === SEEN && ++puts % 40 === 0) trim()
+  if (name === APP && ++appPuts % 50 === 0) trimApp()
+}
+let appPuts = 0
+async function trimApp() {
+  try {
+    const c = await caches.open(APP)
+    const keys = await c.keys() // oldest first
+    for (let i = 0; i < keys.length - APP_MAX; i++) await c.delete(keys[i])
+  } catch (_) {}
 }
 
 async function serve(e, name) {
@@ -74,6 +92,7 @@ self.addEventListener('fetch', e => {
   const u = r.url
   if (isLib(u)) e.respondWith(serve(e, LIB))
   else if (isTile(u)) e.respondWith(serve(e, SEEN))
+  else if (isApp(u)) e.respondWith(serve(e, APP))
 })
 
 // background download asked by the page: { t: 'warm', key, urls }
