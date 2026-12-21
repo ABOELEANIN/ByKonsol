@@ -406,9 +406,6 @@ export default function UsersLoginsClient({
                   }}
                 >
                   <PlusBox open={open} color={C.faint} />
-                  <span style={{ fontFamily: orb, fontWeight: 700, fontSize: 14, letterSpacing: '0.01em' }}>
-                    {c.name}
-                  </span>
                   <span
                     style={{
                       fontFamily: mono,
@@ -420,6 +417,9 @@ export default function UsersLoginsClient({
                     }}
                   >
                     {t.toUpperCase()}
+                  </span>
+                  <span style={{ fontFamily: orb, fontWeight: 700, fontSize: 14, letterSpacing: '0.01em' }}>
+                    {c.name}
                   </span>
                   {c.is_active === false && (
                     <span style={{ fontFamily: mono, fontSize: 11, color: C.red }}>INACTIVE</span>
