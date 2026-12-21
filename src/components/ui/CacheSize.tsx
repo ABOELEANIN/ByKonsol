@@ -7,6 +7,7 @@ const installed = () =>
   ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
     m => window.matchMedia?.(`(display-mode: ${m})`).matches,
   )
+const LIMIT = 4 * 1073741824 // the map storage cap in public/map-sw.js
 const size = (n: number) =>
   n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : `${Math.max(0, Math.round(n / 1048576))} MB`
 
@@ -25,20 +26,38 @@ export default function CacheSize() {
     return () => clearInterval(id)
   }, [])
   if (used === null) return null
+  // same look as the "PREPARING YOUR DATA" bar: grey track, green fill, percent of the 4 GB the app may keep
+  const pct = Math.min(100, Math.round((used / LIMIT) * 100))
   return (
-    <div
-      title={t('Saved on this device')}
-      style={{
-        fontFamily: "'Poppins',sans-serif",
-        fontSize: 10,
-        color: 'var(--byk-sub)',
-        marginTop: 2,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-      }}
-    >
-      {t('Saved on this device')}: <b style={{ color: '#38BDF8', direction: 'ltr' }}>{size(used)}</b>
+    <div title={t('Saved on this device')} style={{ marginTop: 4, fontFamily: "'Poppins',sans-serif" }}>
+      <div
+        style={{
+          fontSize: 10,
+          color: 'var(--byk-sub)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {t('Saved on this device')}
+      </div>
+      <div
+        style={{
+          height: 6,
+          borderRadius: 3,
+          background: '#334155',
+          overflow: 'hidden',
+          direction: 'ltr',
+          marginTop: 3,
+        }}
+      >
+        <div
+          style={{ width: Math.max(pct, 2) + '%', height: '100%', background: '#22C55E', transition: 'width .2s' }}
+        />
+      </div>
+      <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--byk-text)', marginTop: 2, direction: 'ltr' }}>
+        {size(used)} / 4 GB · {pct}%
+      </div>
     </div>
   )
 }
