@@ -22,6 +22,18 @@ ISO/IEC 25012 (data quality model) and ISO 8000-8/-110 (master data quality). Ve
 | Purchase / sales order line                  | item, quantity, unit, price                                                     |
 | Declaration line (`cst.declaration_line`)    | HS code, origin country, quantity, customs value                                |
 
+## Where a field counts
+
+Since 2026-12-21 a rule counts only the rows where the field applies (`supabase/sql/dqgaps/02_objects.sql`):
+
+- Incoterm: customers and vendors only.
+- Payment terms: every partner role except banks, embassies, authorities and NGOs.
+- HS code: every item except semi-finished items that are not sold. Services pass.
+- Identifier: every organization except those that are only an embassy, authority or NGO.
+- Change logging: all tables in `core`, `item`, `ops` and `cst`. Four job and history tables stay without it.
+
+Scores measured before that date used all rows, so they are not directly comparable.
+
 ## Score
 
 A nightly job computes each rule per client and stores the result, so the trend can be shown. The score of a table is the share of rows that pass all its rules (0-100). Portal Admins see all clients; a client's LD/LM sees its own. The first measured values are recorded in [docs/compliance/records](../compliance/records/).
