@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   if (!me.isPlatformAdmin)
     return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
-  const b = await req.json().catch(() => ({}))
+  const b = await jsonBody(req)
   const supabase = await createClient()
 
   if (b.action === 'enable') {

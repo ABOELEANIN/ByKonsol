@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -48,7 +49,7 @@ const ROW = {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null)
+  const body = await jsonBody(req, { max: BODY_MAX_LARGE, fallback: null })
   if (!body) return NextResponse.json({ error: 'Nothing was sent' }, { status: 400 })
   const { kind, company, text, file, mediaType, fileName, part, parts } = body as {
     kind: 'PO' | 'SO'

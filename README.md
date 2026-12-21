@@ -69,6 +69,10 @@ Rules of thumb:
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): context, modules, data access, languages and quality measures.
 - [`docs/adr/`](docs/adr/README.md): the decisions behind the structure, one file each.
+- [`docs/compliance/`](docs/compliance/README.md): how ByKonsol follows ISO/IEC 25010, 12207, 5055, 27034,
+  NIST SSDF and OWASP ASVS 5.0 (self-assessed), with the evidence.
+- [`SECURITY.md`](SECURITY.md) and [`docs/security/`](docs/security/framework.md): reporting a weakness, security
+  controls and threat model.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, commit message format, the checklist before a pull request.
 
 ## Languages (12)

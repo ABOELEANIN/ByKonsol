@@ -2,6 +2,7 @@ import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -105,7 +106,7 @@ async function ask(key: string, model: string, system: string, user: string, nam
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req, { max: BODY_MAX_LARGE })
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })

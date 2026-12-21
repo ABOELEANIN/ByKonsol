@@ -26,6 +26,8 @@ jobs:
         run: npm run format:check
       - name: Code checks (ESLint)
         run: npm run lint
+      - name: Unit tests (Vitest)
+        run: npm test
       - name: Build
         run: npm run build
         env:

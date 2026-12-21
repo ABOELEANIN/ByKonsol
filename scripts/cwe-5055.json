@@ -1,0 +1,36 @@
+{
+  "_about": "CWE ids per ISO/IEC 5055:2021 characteristic, taken from the CISQ Automated Source Code Quality Measures that ISO/IEC 5055 adopted. Used by scripts/cwe-report.mjs to group findings. A CWE may count in more than one characteristic. Check against the standard's annex before quoting exact figures.",
+  "security": [
+    22, 23, 36, 77, 78, 79, 88, 89, 90, 91, 99, 120, 129, 134, 252, 404, 424, 434, 477, 480, 502, 570, 571, 606, 611,
+    643, 652, 662, 665, 667, 672, 681, 732, 772, 775, 778, 783, 789, 798, 835, 917, 1057
+  ],
+  "reliability": [
+    120, 123, 125, 130, 131, 170, 194, 195, 196, 197, 248, 252, 366, 369, 390, 391, 394, 401, 404, 415, 416, 424, 456,
+    457, 459, 476, 480, 484, 562, 563, 567, 595, 597, 662, 665, 667, 672, 681, 682, 703, 704, 758, 764, 772, 775, 786,
+    787, 788, 825, 833, 835, 908, 1045, 1051, 1058, 1062, 1066, 1070, 1077, 1079, 1082, 1083, 1087, 1088, 1096, 1097,
+    1098
+  ],
+  "performanceEfficiency": [
+    401, 404, 424, 772, 775, 1042, 1043, 1046, 1049, 1050, 1057, 1060, 1067, 1072, 1073, 1089, 1091, 1094
+  ],
+  "maintainability": [
+    407, 478, 480, 484, 561, 570, 571, 783, 1041, 1045, 1047, 1048, 1051, 1052, 1054, 1055, 1062, 1064, 1074, 1075,
+    1079, 1080, 1084, 1085, 1086, 1087, 1090, 1095, 1121
+  ],
+  "eslintRuleCwe": {
+    "security/detect-eval-with-expression": 95,
+    "security/detect-child-process": 78,
+    "security/detect-non-literal-fs-filename": 22,
+    "security/detect-non-literal-regexp": 1333,
+    "security/detect-unsafe-regex": 1333,
+    "security/detect-possible-timing-attacks": 208,
+    "security/detect-pseudoRandomBytes": 338,
+    "security/detect-buffer-noassert": 119,
+    "security/detect-new-buffer": 119,
+    "security/detect-bidi-characters": 1007,
+    "no-eval": 95,
+    "no-implied-eval": 95,
+    "no-new-func": 95,
+    "react/no-danger": 79
+  }
+}

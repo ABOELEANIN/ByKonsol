@@ -43,6 +43,10 @@ branches opened before this rule are merged.
   raise PATCH, a `!` after the type (a breaking change, such as a removed page or URL) raises MAJOR.
 - `node scripts/changelog.mjs` prints the changes since the last tag, grouped by type; paste it at the top of
   `CHANGELOG.md` with the new version.
+- At go-live, run the **Release** workflow (`.github/workflows/release.yml`) with the version and the Vercel
+  deployment id: it tags `main`, and attaches the release notes, a CycloneDX SBOM and SHA-256 checksums.
+- `npm run security:check` runs the security lint, `npm audit` and the ISO/IEC 5055 CWE report locally
+  (Semgrep runs in CI).
 
 ## Before you open a pull request
 
@@ -52,9 +56,31 @@ branches opened before this rule are merged.
       `public.name_translations` (12 languages, [ADR 0004](docs/adr/0004-twelve-languages.md))
 - [ ] A new table, view or function used with `.from()` / `.rpc()` has its line in `scripts/db-types/`
       and `npm run db:types` was run
+- [ ] `npm test` (unit tests) passes; new rules in `lib/` or `data/` get a test in `tests/unit/`
 - [ ] The build passes:
       `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy npx next build`
 - [ ] Database changes, if any, are in the pull request description with their SQL
+- [ ] If the change adds a table, function, API route or kind of data, `docs/security/framework.md` and the
+      affected page in `docs/compliance/` are updated
+
+## Secure coding
+
+These rules apply to every change ([ADR 0003](docs/adr/0003-database-enforces-access.md),
+[security framework](docs/security/framework.md)):
+
+- **Access lives in the database.** A new table gets row level security and a policy in the same change; a
+  new `SECURITY DEFINER` function checks the caller, sets `search_path`, and is not granted to `anon` unless
+  it must be.
+- **No raw HTML from data.** Do not use `dangerouslySetInnerHTML` with text that came from the database or a
+  user unless it passes through DOMPurify first. Inline scripts carry the CSP nonce.
+- **Secrets stay on the server.** Only `NEXT_PUBLIC_SUPABASE_URL` and the anon key may reach the browser.
+  Never commit a secret; never log one.
+- **Check input at the edge.** API routes check who is calling (user, role or shared secret) before
+  anything else, and check the shape of the request body.
+- **Handle errors.** Check the `error` of every Supabase call; never show a stack trace or SQL to a user.
+- **Dependencies.** Add a package only when needed, pin it in `package-lock.json`, and keep `npm audit` at 0.
+- **Fixing a weakness.** Say the root cause and how it was verified in the pull request; follow
+  [SECURITY.md](SECURITY.md).
 
 ## Naming
 
@@ -69,5 +95,6 @@ branches opened before this rule are merged.
 
 ## Shipping
 
-Test site first, live only after the owner says "go live"
+Before go-live, run `scripts/rls/persona-check.sql` (read-only) and save the result in
+`docs/compliance/records/`. Test site first, live only after the owner says "go live"
 ([ADR 0005](docs/adr/0005-test-site-then-go-live.md)).

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -25,7 +26,7 @@ const clean = (v: any) =>
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  const b = await req.json().catch(() => ({}))
+  const b = await jsonBody(req)
   const from = clean(b?.from),
     to = clean(b?.to)
   if (!from || !to) return NextResponse.json({ error: 'Pick a FROM and a TO place' }, { status: 400 })

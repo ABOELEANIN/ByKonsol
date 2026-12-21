@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -161,7 +162,7 @@ export async function POST(req: NextRequest) {
   } = await db.auth.getUser()
   if (!user) return NextResponse.json({ ok: false, error: 'Sign in again' }, { status: 401 })
   const admin = createAdminClient()
-  const b = await req.json().catch(() => null)
+  const b = await jsonBody(req, { fallback: null })
   if (!b?.action) return NextResponse.json({ ok: false, error: 'Bad request' }, { status: 400 })
   const getFolder = async (id: string) =>
     (await db.from('email_folders').select('id,name,mailbox_id,user_mailbox_id,imap_path').eq('id', id).maybeSingle())

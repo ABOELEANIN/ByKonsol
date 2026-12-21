@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -27,7 +28,7 @@ Box kinds (field "kind"):
 Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {...}}. Several plain arrows out of one box run in parallel. Use short, clear labels in the user's language. Give every box a unique "key". Keep it to what was asked; do not add extra steps.`
 
 export async function POST(req: NextRequest) {
-  const { templateId, prompt } = await req.json().catch(() => ({}))
+  const { templateId, prompt } = await jsonBody(req, { max: BODY_MAX_LARGE })
   if (!templateId || !prompt || String(prompt).trim().length < 8)
     return NextResponse.json({ ok: false, error: 'Describe the workflow in a sentence or two' }, { status: 400 })
   const supabase = await createClient()

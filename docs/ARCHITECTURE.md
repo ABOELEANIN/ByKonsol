@@ -115,3 +115,10 @@ ru and ko and all user-typed names come from `public.name_translations`.
 | Analysability      | Files over 1,000 lines (target falling each release)    | quality report         |
 | Modifiability      | Files that call the database outside `data/` (target 0) | ESLint                 |
 | Testability        | Smoke tests and unit tests passing; coverage of `data/` | CI                     |
+
+## 7. Standards and security
+
+ByKonsol follows ISO/IEC 25010, ISO/IEC/IEEE 12207, ISO/IEC 5055, ISO/IEC 27034, NIST SP 800-218 and
+OWASP ASVS 5.0 Level 2, self-assessed ([ADR 0007](adr/0007-standards-baseline.md)). The evidence per
+standard is in [docs/compliance/](compliance/README.md); the security controls and threat model are in
+[docs/security/](security/framework.md).

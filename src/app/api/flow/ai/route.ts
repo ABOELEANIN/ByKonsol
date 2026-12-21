@@ -1,6 +1,8 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { fetchPublic } from '@/infra/http/fetchPublic'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -116,22 +118,16 @@ async function runExtract(job: Job, usage: any) {
     }
   props.confidence = { type: 'number', description: '0 to 1: how sure you are that the values are right' }
   const content: any[] = []
-  const url = (job.text.match(/https?:\/\/\S+\.pdf(\?\S*)?/i) || [])[0]
+  // A PDF link in the step text is read as the document: public https hosts only, 10 MB at most.
+  const url = (job.text.match(/https:\/\/[^\s?#]{1,2000}?\.pdf(\?[^\s]{0,2000})?/i) || [])[0]
   if (url) {
-    try {
-      const r = await fetch(url)
-      if (r.ok)
-        content.push({
-          type: 'document',
-          source: {
-            type: 'base64',
-            media_type: 'application/pdf',
-            data: Buffer.from(await r.arrayBuffer()).toString('base64'),
-          },
-        })
-    } catch {
-      /* fall back to the text */
-    }
+    const pdf = await fetchPublic(url, { maxBytes: 10_000_000 })
+    if (pdf)
+      content.push({
+        type: 'document',
+        source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(pdf).toString('base64') },
+      })
+    /* otherwise fall back to the text */
   }
   content.push({
     type: 'text',
@@ -487,7 +483,7 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
-  const { ship, node } = await req.json().catch(() => ({}))
+  const { ship, node } = await jsonBody(req, { max: BODY_MAX_LARGE })
   if (!secret || !ship || !node) return NextResponse.json({ ok: false }, { status: 400 })
   const admin = createAdminClient()
   const { data: job, error } = await admin.rpc('fn_flow_ai_job', { p_secret: secret, p_ship: ship, p_node: node })

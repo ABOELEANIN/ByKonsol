@@ -1,11 +1,27 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { cssColor } from '@/shared/lib/cssSafe'
 
 /** The website assistant: a small chat that answers questions about using ByKONSOL and its benefits only. */
 type Msg = { role: 'user' | 'assistant'; content: string; tone?: 'muted' }
 type Theme = { bg: string; a1: string; a2: string; a3: string }
 
-export default function AssistantWidget({ title, greeting, theme }: { title: string; greeting: string; theme: Theme }) {
+export default function AssistantWidget({
+  title,
+  greeting,
+  theme: raw,
+}: {
+  title: string
+  greeting: string
+  theme: Theme
+}) {
+  // Admin-edited colours go into <style> text: keep only real colour values.
+  const theme: Theme = {
+    bg: cssColor(raw.bg, '#0B1220'),
+    a1: cssColor(raw.a1, '#38BDF8'),
+    a2: cssColor(raw.a2, '#818CF8'),
+    a3: cssColor(raw.a3, '#34D399'),
+  }
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([{ role: 'assistant', content: greeting }])
   const [q, setQ] = useState('')

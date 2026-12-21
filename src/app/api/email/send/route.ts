@@ -6,6 +6,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
+import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ ok: false, error: 'Please sign in again' }, { status: 401 })
-  const b = (await req.json().catch(() => null)) as Body | null
+  const b = (await jsonBody(req, { max: BODY_MAX_LARGE, fallback: null })) as Body | null
   if (!b || !b.mailbox_id || !['shared', 'personal'].includes(b.kind))
     return NextResponse.json({ ok: false, error: 'Choose a mailbox' }, { status: 400 })
 

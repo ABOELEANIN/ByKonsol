@@ -11,7 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:types": "node scripts/gen-db-types.mjs && prettier --write src/infra/supabase/database.types.ts",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -42,15 +44,17 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",
+    "eslint-plugin-security": "^4.2.1",
     "postcss": "8.5.35",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "postcss": "$postcss",
+    "postcss": "8.5.35",
     "uuid": "^11.1.1",
     "unzipper": "0.12.5",
     "glob": "^15.0.9"

@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { companyRows } from '@/infra/session/companies'
+import { jsonBody } from '@/infra/http/body'
 
 /**
  * Create a sign-in for a person: either an existing pending invite (invite_id)
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req)
   const username = String(body.username || '').trim()
   const password = String(body.password || '')
   if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
@@ -191,7 +192,7 @@ export async function PATCH(req: Request) {
   if (!me.isPlatformAdmin)
     return NextResponse.json({ error: 'Only a Portal Admin can change usernames and roles' }, { status: 403 })
 
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req)
   const admin = createAdminClient()
   const { data: u } = await admin
     .from('users')

@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { cssNum } from '@/shared/lib/cssSafe'
 
 type Pref = { order?: string[]; hidden?: string[]; widths?: Record<string, number> }
 type Meta = { h: string; labels: string[] }
@@ -453,14 +454,16 @@ table[data-tk] > thead > tr > th[data-tk-drop="r"]{box-shadow:inset -3px 0 0 #38
       })
       if (!isFlex(p)) continue
       const order = effectiveOrder(m.labels, p)
-      const total = m.labels.filter(l => !hidden.has(l)).reduce((a, l) => a + (p.widths?.[l] || DEFAULT_W), 0)
+      const total = m.labels
+        .filter(l => !hidden.has(l))
+        .reduce((a, l) => a + (cssNum(p.widths?.[l], 0) || DEFAULT_W), 0)
       s += `${sel}{display:block!important;width:${total}px!important;min-width:0!important;max-width:none!important;table-layout:fixed}
 ${sel} > thead, ${sel} > tbody, ${sel} > tfoot{display:block}
 ${sel} > * > tr{display:flex!important;width:${total}px}
 ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;min-width:0}
 `
       m.labels.forEach((l, i) => {
-        s += `${sel} > * > tr > :nth-child(${i + 1}){width:${p.widths?.[l] || DEFAULT_W}px;order:${order.indexOf(l)}}\n`
+        s += `${sel} > * > tr > :nth-child(${i + 1}){width:${cssNum(p.widths?.[l], 0) || DEFAULT_W}px;order:${order.indexOf(l)}}\n`
       })
       s += `${sel} > * > tr > [colspan]:not([colspan="1"]){flex:1 1 auto!important;width:auto!important;order:0!important;display:block!important}\n`
     }

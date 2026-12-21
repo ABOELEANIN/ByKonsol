@@ -1,0 +1,119 @@
+{
+  "_about": "Findings reviewed by a person and judged safe, with the reason (docs/compliance/iso-5055.md). Matched by file and rule. scripts/cwe-report.mjs counts them as 'reviewed', not as weaknesses. Re-review an entry whenever its file changes the flagged code.",
+  "reviewed": [
+    {
+      "file": "src/app/layout.tsx",
+      "rule": "react/no-danger",
+      "reason": "Three fixed inline scripts, each with the per-request CSP nonce; no data in them.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/components/landing/LanguageGate.tsx",
+      "rule": "react/no-danger",
+      "reason": "Fixed inline script with the CSP nonce; only a constant is interpolated.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/components/landing/LandingView.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string and built-in SVG icons chosen by key from a fixed map.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/components/landing/AssistantWidget.tsx",
+      "rule": "react/no-danger",
+      "reason": "CSS text; admin colours pass cssColor() first.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/shared/ui/TableKit.tsx",
+      "rule": "react/no-danger",
+      "reason": "CSS text built from numbers (cssNum) and hashed table ids; client-only.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/documents/components/DocsLibrary.tsx",
+      "rule": "react/no-danger",
+      "reason": "Document bodies pass DOMPurify (cleanHtml) first.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/work/components/FormGrid.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/platform/components/website/LoginEditor.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/platform/components/website/WebsiteEditor.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/platform/components/legal/LegalEngine.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/platform/components/legal/LegalClient.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/platform/components/learning/LearningClient.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/company/components/OrganisationClient.tsx",
+      "rule": "react/no-danger",
+      "reason": "Constant CSS string.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/app/api/flow/ai/route.ts",
+      "rule": "security/detect-unsafe-regex",
+      "reason": "Lengths bounded ({1,2000}); only finds a PDF link, then fetchPublic() limits the fetch.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/messaging/components/Composer.tsx",
+      "rule": "security/detect-unsafe-regex",
+      "reason": "Anchored prefix strip on a subject line, runs in the user's own browser.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/orders/lib/ordersMapping.ts",
+      "rule": "security/detect-unsafe-regex",
+      "reason": "Anchored, linear (digits then optional fraction); runs in the browser.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/infra/i18n/AutoTranslate.tsx",
+      "rule": "security/detect-unsafe-regex",
+      "reason": "Linear number pattern on short interface texts, in the browser.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/features/intel/lib/connectors/awc.ts",
+      "rule": "security/detect-unsafe-regex",
+      "reason": "Short METAR weather lines from aviationweather.gov; patterns are anchored by spaces and bounded.",
+      "date": "2026-12-21"
+    },
+    {
+      "file": "src/components/landing/AssistantWidget.tsx",
+      "rule": "typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml",
+      "reason": "Semgrep view of the same CSS text as the eslint entry above; admin colours pass cssColor() first.",
+      "date": "2026-12-21"
+    }
+  ]
+}

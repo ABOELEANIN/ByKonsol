@@ -5,6 +5,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { normalize } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -163,7 +164,7 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
 }
 
 export async function POST(req: NextRequest) {
-  const b = (await req.json().catch(() => null)) as {
+  const b = (await jsonBody(req, { max: 64_000, fallback: null })) as {
     q?: string
     session?: string
     history?: Turn[]

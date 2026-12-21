@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { jsonBody } from '@/infra/http/body'
 
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.
@@ -12,7 +13,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req)
   const password = String(body.password || '')
   const weak = tempPasswordProblem(password)
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })

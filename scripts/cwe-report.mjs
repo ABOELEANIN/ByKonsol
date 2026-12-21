@@ -1,0 +1,115 @@
+// Groups static-analysis findings by CWE into the four ISO/IEC 5055 characteristics.
+// Inputs (any may be missing): reports/semgrep.json, reports/eslint-security.json, reports/npm-audit.json
+// Output: reports/cwe-report.json and reports/cwe-report.md (also appended to the GitHub job summary).
+// Run: node scripts/cwe-report.mjs   (see docs/compliance/iso-5055.md)
+import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs'
+
+const map = JSON.parse(readFileSync(new URL('./cwe-5055.json', import.meta.url), 'utf8'))
+const CHARS = ['security', 'reliability', 'performanceEfficiency', 'maintainability']
+const read = f => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null)
+const cweNum = s => Number(String(s).match(/CWE-(\d+)/i)?.[1] ?? s)
+
+const baseline = read(new URL('./cwe-baseline.json', import.meta.url).pathname)?.reviewed ?? []
+const isReviewed = f => baseline.some(b => b.rule === f.rule && f.file?.endsWith(b.file))
+
+const findings = []
+const semgrep = read('reports/semgrep.json')
+for (const r of semgrep?.results ?? []) {
+  const cwes = []
+    .concat(r.extra?.metadata?.cwe ?? [])
+    .map(cweNum)
+    .filter(Boolean)
+  findings.push({ tool: 'semgrep', rule: r.check_id, file: r.path, line: r.start?.line, cwes })
+}
+const eslint = read('reports/eslint-security.json')
+for (const f of eslint ?? []) {
+  for (const m of f.messages) {
+    const cwe = map.eslintRuleCwe[m.ruleId]
+    if (!cwe) continue
+    findings.push({
+      tool: 'eslint',
+      rule: m.ruleId,
+      file: f.filePath.replace(process.cwd() + '/', ''),
+      line: m.line,
+      cwes: [cwe],
+    })
+  }
+}
+const audit = read('reports/npm-audit.json')
+for (const [name, v] of Object.entries(audit?.vulnerabilities ?? {})) {
+  for (const via of v.via ?? []) {
+    if (typeof via !== 'object') continue
+    findings.push({
+      tool: 'npm-audit',
+      rule: via.title,
+      file: name,
+      line: null,
+      cwes: (via.cwe ?? []).map(cweNum),
+      severity: via.severity,
+    })
+  }
+}
+
+const sets = Object.fromEntries(CHARS.map(c => [c, new Set(map[c])]))
+const totals = Object.fromEntries([...CHARS, 'other', 'reviewed'].map(c => [c, 0]))
+const byCwe = {}
+for (const f of findings) {
+  f.reviewed = isReviewed(f)
+  if (f.reviewed) {
+    totals.reviewed += 1
+    continue
+  }
+  let placed = false
+  for (const c of CHARS) {
+    if (f.cwes.some(n => sets[c].has(n))) {
+      totals[c] += 1
+      placed = true
+    }
+  }
+  if (!placed) totals.other += 1
+  for (const n of f.cwes.length ? f.cwes : ['none']) byCwe[n] = (byCwe[n] ?? 0) + 1
+}
+
+const report = { date: new Date().toISOString(), commit: process.env.GITHUB_SHA ?? null, totals, byCwe, findings }
+mkdirSync('reports', { recursive: true })
+writeFileSync('reports/cwe-report.json', JSON.stringify(report, null, 2))
+const md = [
+  '## ISO/IEC 5055 weakness count',
+  '',
+  '| Characteristic | Findings |',
+  '| --- | --- |',
+  ...CHARS.map(c => `| ${c} | ${totals[c]} |`),
+  `| other (CWE not in the 5055 lists) | ${totals.other} |`,
+  `| reviewed and judged safe (scripts/cwe-baseline.json) | ${totals.reviewed} |`,
+  '',
+  '| CWE | Findings |',
+  '| --- | --- |',
+  ...Object.entries(byCwe)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `| ${k === 'none' ? 'no CWE' : `CWE-${k}`} | ${v} |`),
+  '',
+].join('\n')
+writeFileSync('reports/cwe-report.md', md)
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md)
+console.log(md)
+if (process.env.GITHUB_ACTIONS) {
+  // Each open finding as a warning on its line (GitHub shows the first 10 per step).
+  for (const f of findings.filter(x => !x.reviewed))
+    console.log(
+      `::warning file=${f.file},line=${f.line ?? 1},title=${f.tool} ${f.rule}::CWE ${f.cwes.join(', ') || 'none'}`,
+    )
+  // One annotation with the totals, so the count shows on the pull request without opening the artifact.
+  const tools = [...new Set(findings.map(f => f.tool))].join(', ') || 'none'
+  const top = Object.entries(byCwe)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([k, v]) => `${k === 'none' ? 'no CWE' : `CWE-${k}`}: ${v}`)
+    .join('; ')
+  console.log(
+    `::notice title=ISO/IEC 5055 weakness count::${CHARS.map(c => `${c} ${totals[c]}`).join(', ')}, other ${totals.other}, reviewed ${totals.reviewed} (tools: ${tools}). Top: ${top}`,
+  )
+}
+if (process.env.CWE_STRICT === '1' && totals.security + totals.reliability > 0) {
+  console.error('Security or reliability weaknesses found (CWE_STRICT=1).')
+  process.exit(1)
+}

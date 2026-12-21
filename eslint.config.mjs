@@ -34,7 +34,8 @@ const layerRules = [
     },
   },
   {
-    files: ['src/app/**', 'src/components/**', 'src/lib/**', 'tests/**'],
+    // tests/unit may import a feature's internals: a unit test checks one file on its own.
+    files: ['src/app/**', 'src/components/**', 'src/lib/**', 'tests/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [featureInternals(null)] }] },
   },
   ...FEATURES.map(area => ({

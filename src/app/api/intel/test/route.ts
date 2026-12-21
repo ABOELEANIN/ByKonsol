@@ -3,6 +3,7 @@ import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { testProvider } from '@/features/intel'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   if (!me.isPlatformAdmin)
     return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req)
   const code = String(body?.code || '')
     .toUpperCase()
     .replace(/[^A-Z0-9_]/g, '')

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/features/messaging/mailServer'
 import { withToken } from '@/features/messaging/mailServer'
+import { jsonBody } from '@/infra/http/body'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -14,7 +15,7 @@ export const maxDuration = 60
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req)
   const admin = createAdminClient()
   const started = Date.now()
   const deadline = started + 48_000
