@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
-import { loginToEmail } from '@/lib/login'
+import { loginToEmail } from '@/infra/session/login'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'

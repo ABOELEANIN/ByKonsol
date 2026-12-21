@@ -1,7 +1,46 @@
 // Code checks (ESLint). Run: npm run lint
+import { readdirSync } from 'node:fs'
 import { FlatCompat } from '@eslint/eslintrc'
 
 const compat = new FlatCompat({ baseDirectory: import.meta.dirname })
+
+// Layer rule (docs/ARCHITECTURE.md, ADR 0002):
+// 1. src/shared and src/infra never import business code (features, app, components, lib).
+// 2. A feature imports another feature only through its index.ts.
+// 3. Code outside src/features imports a feature only through its index.ts.
+const FEATURES = readdirSync(new URL('./src/features', import.meta.url), { withFileTypes: true })
+  .filter(d => d.isDirectory())
+  .map(d => d.name)
+const featureInternals = except => ({
+  regex: `^@/features/(?!${except ? `${except}/` : '$^'})[^/]+/.+`,
+  message: 'Import another business area only through its index.ts: @/features/<area>.',
+})
+const layerRules = [
+  {
+    files: ['src/shared/**', 'src/infra/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(features|app|components|lib)(/|$)',
+              message: 'src/shared and src/infra must not depend on business code (see docs/ARCHITECTURE.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/**', 'src/components/**', 'src/lib/**', 'tests/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [featureInternals(null)] }] },
+  },
+  ...FEATURES.map(area => ({
+    files: [`src/features/${area}/**`],
+    rules: { 'no-restricted-imports': ['error', { patterns: [featureInternals(area)] }] },
+  })),
+]
 
 const config = [
   { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts'] },
@@ -35,6 +74,7 @@ const config = [
     files: ['src/app/api/**'],
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
+  ...layerRules,
 ]
 
 export default config

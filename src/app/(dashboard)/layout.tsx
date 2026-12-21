@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
-import Sidebar from '@/shared/ui/Sidebar'
+import { Sidebar } from '@/features/navigation'
 import SecurityGuard from '@/components/portal/SecurityGuard'
 import SessionGuard from '@/components/portal/SessionGuard'
 import MobilePreview from '@/components/portal/MobilePreview'
