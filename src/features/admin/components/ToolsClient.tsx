@@ -2,6 +2,8 @@
 import { errorText } from '@/shared/lib/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { deleteSystemTool, insertSystemTool, systemTools, updateSystemTool } from '../data/tables'
+import { toolUsage } from '../data/admin'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PageHeader, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import {
   FIELD_TYPES,
@@ -57,10 +59,7 @@ export default function ToolsClient() {
   const [aiOpen, setAiOpen] = useState(false)
 
   const load = useCallback(async () => {
-    const [t, u] = await Promise.all([
-      supabase.from('system_tools').select('*').order('sort').order('name'),
-      supabase.rpc('fn_tool_usage'),
-    ])
+    const [t, u] = await Promise.all([systemTools(supabase), toolUsage(supabase)])
     if (t.error) flash(errMsg(t.error), false)
     setTools((t.data || []) as unknown as SystemTool[])
     setUsage(Object.fromEntries(((u.data || []) as Usage[]).map(x => [x.code, x])))
@@ -87,7 +86,7 @@ export default function ToolsClient() {
         ? `\n\nIt is used by ${u.steps} step(s) in ${u.templates} workflow(s) and has ${u.runs} saved result(s). Those steps will no longer show a tool, and the saved results are deleted.`
         : ''
     if (!window.confirm(`Delete the tool "${t.name}"?${where}\n\nThis cannot be undone.`)) return
-    const { error } = await supabase.from('system_tools').delete().eq('id', t.id)
+    const { error } = await deleteSystemTool(supabase, t.id)
     if (error) {
       flash(errMsg(error), false)
       return
@@ -96,7 +95,7 @@ export default function ToolsClient() {
     load()
   }
   async function setStatus(t: SystemTool, status: SystemTool['status']) {
-    const { error } = await supabase.from('system_tools').update({ status }).eq('id', t.id)
+    const { error } = await updateSystemTool(supabase, t.id, { status })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -410,9 +409,7 @@ function ToolDrawer({
       return
     }
     setBusy(true)
-    const { error } = isNew
-      ? await supabase.from('system_tools').insert(row)
-      : await supabase.from('system_tools').update(row).eq('id', tool.id!)
+    const { error } = isNew ? await insertSystemTool(supabase, row) : await updateSystemTool(supabase, tool.id!, row)
     setBusy(false)
     if (error) {
       flash(/duplicate key/.test(error.message) ? 'Another tool already has this code' : errMsg(error), false)

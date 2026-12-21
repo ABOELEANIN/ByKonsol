@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getMe } from '@/infra/session/me'
-import MasterTables from '@/app/(dashboard)/admin/master-data/MasterTables'
+import MasterTables from './MasterTables'
 
 /** A page that shows a chosen set of Master Data tables (Items, Locations, Parties, or all of Master Data). */
 export default async function MasterView({

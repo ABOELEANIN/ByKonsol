@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { runReport } from '../data/reports'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Select, Td, Th, errMsg, mono } from '@/shared/ui/kit'
-import { REPORT_VIEWS } from '@/lib/reports'
+import { REPORT_VIEWS } from '../lib/reports'
 
 type Rep = {
   summary: { total: number; open: number; completed: number; cancelled: number; avg_days: number | null; late: number }
@@ -154,7 +155,7 @@ export default function ReportsClient({ view }: { view: string }) {
   const load = useCallback(async () => {
     setLoading(true)
     setErr('')
-    const { data, error } = await supabase.rpc('fn_reports', {
+    const { data, error } = await runReport(supabase, {
       p_from: dates.from,
       p_to: dates.to,
       p_module: mod || null,

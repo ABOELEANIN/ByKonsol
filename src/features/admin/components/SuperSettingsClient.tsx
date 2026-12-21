@@ -3,6 +3,8 @@
 // First section: sign-in security (session limit per user, AI agent / automation check).
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { sessionLimits } from '../data/tables'
+import { sessionLimitsSave } from '../data/admin'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Lim = {
@@ -34,7 +36,7 @@ export default function SuperSettingsClient() {
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('session_limits').select('*').eq('id', 1).maybeSingle()
+    const { data, error } = await sessionLimits(supabase)
     if (error) {
       flash(errMsg(error), false)
       return
@@ -49,7 +51,7 @@ export default function SuperSettingsClient() {
   async function save() {
     if (!d) return
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_session_limits_save', {
+    const { data, error } = await sessionLimitsSave(supabase, {
       p_enabled: d.enabled,
       p_max_mobile: Number(d.max_mobile),
       p_max_browser: Number(d.max_browser),

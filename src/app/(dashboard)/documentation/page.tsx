@@ -1,5 +1,5 @@
 import { getMe } from '@/infra/session/me'
-import DocsLibrary from '@/components/portal/DocsLibrary'
+import { DocsLibrary } from '@/features/documents'
 
 export const dynamic = 'force-dynamic'
 

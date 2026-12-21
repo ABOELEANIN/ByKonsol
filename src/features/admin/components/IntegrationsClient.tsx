@@ -1,6 +1,7 @@
 'use client'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../data/admin'
 import { Badge, Btn, C, Drawer, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Tab = 'REGISTRY' | 'CONNECTIONS' | 'DATA' | 'MONITORING'
@@ -174,7 +175,7 @@ export default function IntegrationsClient() {
 
   const loadProviders = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase.rpc('fn_intel_providers', {
+    const { data, error } = await intelProviders(supabase, {
       p_q: q || null,
       p_industry: industry || null,
       p_category: category || null,
@@ -186,14 +187,14 @@ export default function IntegrationsClient() {
   }, [supabase, q, industry, category, free, flash])
 
   const loadMonitor = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_intel_monitor')
+    const { data, error } = await intelMonitor(supabase)
     if (error) flash(errMsg(error), false)
     setMonitor(data || null)
   }, [supabase, flash])
 
   const openProvider = useCallback(
     async (code: string) => {
-      const { data, error } = await supabase.rpc('fn_intel_provider', { p_code: code })
+      const { data, error } = await intelProvider(supabase, { p_code: code })
       if (error) {
         flash(errMsg(error), false)
         return
@@ -216,14 +217,14 @@ export default function IntegrationsClient() {
       p_limit: 500,
     }
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
-    const { data, error } = await supabase.rpc('fn_intel_search', args)
+    const { data, error } = await intelSearch(supabase, args)
     if (error) flash(errMsg(error), false)
     setRows(data || [])
     setDataLoading(false)
   }, [supabase, kind, dq, box, since, flash])
 
   const loadAll = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_intel_all_get')
+    const { data, error } = await intelAllGet(supabase)
     if (!error) setAllOn(data !== false)
   }, [supabase])
   useEffect(() => {

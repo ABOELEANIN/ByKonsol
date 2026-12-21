@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
-import ReportsClient from '../ReportsClient'
-import { REPORT_VIEWS } from '@/lib/reports'
+import { ReportsClient } from '@/features/reports'
+import { REPORT_VIEWS } from '@/features/reports'
 
 export default async function ReportPage(props: { params: Promise<{ view: string }> }) {
   const params = await props.params

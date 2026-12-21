@@ -5,6 +5,7 @@
 import { errorText } from '@/shared/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { docSettingsCompanies, docSettingsCopy, docSettingsGet, docSettingsSave, uiQueue } from '../data/documents'
 import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
 import {
   renderDocument,
@@ -26,7 +27,7 @@ import {
   type DocPart,
   type Paper,
   type Orient,
-} from '@/lib/doc-letterhead'
+} from '../lib/doc-letterhead'
 
 const ACC = '#0EA5E9'
 const lab: CSSProperties = {
@@ -315,7 +316,7 @@ export default function DocSettingsClient() {
   const [boxW, setBoxW] = useState(560)
 
   useEffect(() => {
-    supabase.rpc('fn_doc_settings_companies').then(({ data, error }: any) => {
+    docSettingsCompanies(supabase).then(({ data, error }: any) => {
       if (error) {
         setMsg(errMsg(error))
         setCos([])
@@ -331,7 +332,7 @@ export default function DocSettingsClient() {
     async (id: string) => {
       setMsg('')
       setOk('')
-      const { data, error } = await supabase.rpc('fn_doc_settings_get', { p_company: id })
+      const { data, error } = await docSettingsGet(supabase, { p_company: id })
       if (error) {
         setMsg(errMsg(error))
         return
@@ -515,7 +516,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
     setBusy(true)
     setMsg('')
     setOk('')
-    const { data, error } = await supabase.rpc('fn_doc_settings_save', { p_company: got.company_id, p_settings: s })
+    const { data, error } = await docSettingsSave(supabase, { p_company: got.company_id, p_settings: s })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -529,7 +530,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
       .map(t => t.label)
       .filter(l => !DEFAULT_LABELS.has(l))
     if (names.length)
-      supabase.rpc('fn_ui_queue', { p_texts: names }).then(
+      uiQueue(supabase, { p_texts: names }).then(
         () => undefined,
         () => undefined,
       )
@@ -543,7 +544,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
     setBusy(true)
     setMsg('')
     setOk('')
-    const { data, error } = await supabase.rpc('fn_doc_settings_copy', {
+    const { data, error } = await docSettingsCopy(supabase, {
       p_from: got.company_id,
       p_to: Array.from(copyTo),
     })

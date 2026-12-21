@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import MasterView from '@/components/master/MasterView'
+import { MasterView } from '@/features/master-data'
 import { ItemsClient } from '@/features/items'
 
 // Items: the item master runs on the new data layer (ItemsClient).
