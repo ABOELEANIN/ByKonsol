@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
-import { googleClient, redirectUri } from '@/lib/email/google'
+import { googleClient, redirectUri } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'

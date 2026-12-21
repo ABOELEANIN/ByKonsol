@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import InboxClient from '../InboxClient'
+import { InboxClient } from '@/features/messaging'
 
 export default async function InboxPersonalPage() {
   const me = await getMe()

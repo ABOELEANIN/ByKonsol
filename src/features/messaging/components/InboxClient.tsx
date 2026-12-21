@@ -1,9 +1,33 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { attachmentUrl } from '../data/files'
+import { archiveThread, markThreadRead } from '../data/tables'
+import {
+  agentThreadOf,
+  agentThreadsOf,
+  emailFolders,
+  linkedThreads,
+  openThreads,
+  pendingAgentMail,
+  recentMessageThreads,
+  recentShipments,
+  shipmentRefs,
+  threadById,
+  threadMessages,
+  threadShipmentLinks,
+} from '../data/reads'
+import {
+  agentEmailApprove,
+  agentEmailTakeOver,
+  emailLinkShipments,
+  emailMyMailboxes,
+  emailSyncNow,
+  emailUnlinkShipment,
+} from '../data/messaging'
 import { lastGet, lastPut } from '@/infra/cache/lastSeen'
 import { Btn, C, exo, mono, PageHeader, useToast, errMsg } from '@/shared/ui/kit'
-import Composer, { type ComposeMailbox, type ComposeSource } from '@/components/email/Composer'
+import Composer, { type ComposeMailbox, type ComposeSource } from './Composer'
 import { escapeHtml, formatSize } from '@/shared/lib/format'
 
 type Box = {
@@ -192,7 +216,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
   })
 
   useEffect(() => {
-    supabase.rpc('fn_email_my_mailboxes').then(({ data }) => {
+    emailMyMailboxes(supabase).then(({ data }) => {
       const list = ((data || []) as Box[]).filter(b => b.is_active)
       setBoxes(list)
       // Landing tab: the last one used, else the first shared mailbox, else My Inbox.
@@ -222,11 +246,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     })
   }, [supabase, kind])
   const loadFolders = useCallback(async () => {
-    const { data } = await supabase
-      .from('email_folders')
-      .select('id,name,mailbox_id,user_mailbox_id,display_order')
-      .order('display_order')
-      .order('name')
+    const { data } = await emailFolders(supabase)
     setFolders((data || []) as UFolder[])
   }, [supabase])
   useEffect(() => {
@@ -242,19 +262,12 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
       setThreads(seen)
       setLoading(false)
     } else setLoading(true)
-    const cols =
-      'id,mailbox_id,user_mailbox_id,subject,from_address,snippet,last_message_at,message_count,has_attachments,is_read,is_archived,folder_id,initiated_by_agent'
-    let tq = supabase
-      .from('email_threads')
-      .select(cols)
-      .eq('is_archived', false)
-      .order('last_message_at', { ascending: false })
-      .limit(300)
+    let tq = openThreads(supabase)
     if (folder === 'inbox' || folder === 'sent') {
       // A thread is in Sent when one of its messages was sent from the mailbox; Inbox when one was received.
       // Mail you send to yourself is shown in both Inbox and Sent, as Gmail does. Threads moved to a folder leave the Inbox.
       const own = Array.from(new Set(boxes.map(b => (b.email_address || '').toLowerCase()).filter(Boolean)))
-      let mq = supabase.from('email_messages').select('thread_id').order('sent_at', { ascending: false }).limit(1000)
+      let mq = recentMessageThreads(supabase)
       if (folder === 'sent') mq = mq.eq('is_sent', true)
       else
         mq = mq.or(
@@ -293,13 +306,8 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     if (list.length) {
       const ids = list.map(t => t.id)
       const [{ data: l }, { data: ag }] = await Promise.all([
-        supabase.from('shipment_email_links').select('thread_id').in('thread_id', ids),
-        supabase
-          .from('agent_email_threads')
-          .select(
-            'id,thread_id,status,intent,shipment_id,sent_at,expires_at,follow_up_count,escalation_reason,reply_parsed,taken_over_at',
-          )
-          .in('thread_id', ids),
+        linkedThreads(supabase, ids),
+        agentThreadsOf(supabase, ids),
       ])
       setLinked(new Set((l || []).map(r => r.thread_id)))
       const am = new Map<string, Agent>(((ag || []) as Agent[]).map(a => [a.thread_id, a]))
@@ -313,14 +321,8 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         ),
       ) as string[]
       const [{ data: pd }, { data: sh }] = await Promise.all([
-        aids.length
-          ? supabase
-              .from('agent_email_outbox')
-              .select('id,agent_thread_id,subject,body_html,created_at')
-              .eq('status', 'needs_approval')
-              .in('agent_thread_id', aids)
-          : Promise.resolve({ data: [] }),
-        sids.length ? supabase.from('shipments').select('id,reference').in('id', sids) : Promise.resolve({ data: [] }),
+        aids.length ? pendingAgentMail(supabase, aids) : Promise.resolve({ data: [] }),
+        sids.length ? shipmentRefs(supabase, sids) : Promise.resolve({ data: [] }),
       ])
       setPending(new Map(((pd || []) as Pending[]).map(p => [p.agent_thread_id, p])))
       setRefs(new Map((sh || []).map(r => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()])))
@@ -340,44 +342,28 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     const id = new URLSearchParams(window.location.search).get('thread')
     if (!id) return
     deepLinked.current = true
-    supabase
-      .from('email_threads')
-      .select(
-        'id,mailbox_id,user_mailbox_id,subject,from_address,snippet,last_message_at,message_count,has_attachments,is_read,is_archived,folder_id,initiated_by_agent',
-      )
-      .eq('id', id)
-      .maybeSingle()
-      .then(async ({ data }) => {
-        if (!data) {
-          flashRef.current('That email is not in a mailbox you can open', false)
-          return
-        }
-        const t = data as Thread
-        setScopeRaw(t.user_mailbox_id ? 'personal' : t.mailbox_id || '')
-        const { data: ag } = await supabase
-          .from('agent_email_threads')
-          .select(
-            'id,thread_id,status,intent,shipment_id,sent_at,expires_at,follow_up_count,escalation_reason,reply_parsed,taken_over_at',
-          )
-          .eq('thread_id', t.id)
-          .maybeSingle()
-        if (ag)
-          setAgents(m => {
-            const n = new Map(m)
-            n.set(t.id, ag as Agent)
-            return n
-          })
-        openThread(t)
-      })
+    threadById(supabase, id).then(async ({ data }) => {
+      if (!data) {
+        flashRef.current('That email is not in a mailbox you can open', false)
+        return
+      }
+      const t = data as Thread
+      setScopeRaw(t.user_mailbox_id ? 'personal' : t.mailbox_id || '')
+      const { data: ag } = await agentThreadOf(supabase, t.id)
+      if (ag)
+        setAgents(m => {
+          const n = new Map(m)
+          n.set(t.id, ag as Agent)
+          return n
+        })
+      openThread(t)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boxes, supabase])
 
   const loadShipLinks = useCallback(
     async (threadId: string) => {
-      const { data } = await supabase
-        .from('shipment_email_links')
-        .select('id,shipment_id,linked_by_agent_id,via_link_id')
-        .eq('thread_id', threadId)
+      const { data } = await threadShipmentLinks(supabase, threadId)
       const ls = (data || []) as {
         id: string
         shipment_id: string
@@ -385,13 +371,10 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         via_link_id: string | null
       }[]
       const { data: sh } = ls.length
-        ? await supabase
-            .from('shipments')
-            .select('id,reference')
-            .in(
-              'id',
-              ls.map(l => l.shipment_id),
-            )
+        ? await shipmentRefs(
+            supabase,
+            ls.map(l => l.shipment_id),
+          )
         : { data: [] }
       const rm = new Map((sh || []).map(r => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()]))
       setShipLinks(ls.map(l => ({ ...l, reference: rm.get(l.shipment_id) || 'Shipment' })))
@@ -404,16 +387,10 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     setShipLinks([])
     setShipPick(null)
     loadShipLinks(t.id)
-    const { data } = await supabase
-      .from('email_messages')
-      .select(
-        'id,from_address,from_name,to_addresses,cc_addresses,subject,body_html,body_text,sent_at,is_sent,sent_by_agent,message_id_header,attachments',
-      )
-      .eq('thread_id', t.id)
-      .order('sent_at', { ascending: true })
+    const { data } = await threadMessages(supabase, t.id)
     setMsgs((data || []) as Msg[])
     if (!t.is_read) {
-      await supabase.from('email_threads').update({ is_read: true }).eq('id', t.id)
+      await markThreadRead(supabase, t.id)
       setThreads(ts => ts.map(x => (x.id === t.id ? { ...x, is_read: true } : x)))
     }
   }
@@ -423,9 +400,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
       toast('This attachment was not stored', 'error')
       return
     }
-    const { data, error } = await supabase.storage
-      .from('email-attachments')
-      .createSignedUrl(a.storage_path, 300, { download: a.name })
+    const { data, error } = await attachmentUrl(supabase, a.storage_path, a.name)
     if (error || !data) {
       toast(errMsg(error), 'error')
       return
@@ -583,7 +558,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         : scope === 'personal'
           ? boxes.filter(b => b.kind === 'personal')
           : boxes.filter(b => b.mailbox_id === scope)
-    for (const b of targets) await supabase.rpc('fn_email_sync_now', { p_kind: b.kind, p_mailbox: b.mailbox_id })
+    for (const b of targets) await emailSyncNow(supabase, { p_kind: b.kind, p_mailbox: b.mailbox_id })
     toast('Checking for new mail — it appears within a minute', 'success')
     setTimeout(() => {
       load()
@@ -600,7 +575,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         (filter === 'linked' && linked.has(t.id))),
   )
   const archive = async (t: Thread) => {
-    const { error } = await supabase.from('email_threads').update({ is_archived: true }).eq('id', t.id)
+    const { error } = await archiveThread(supabase, t.id)
     if (error) {
       toast(errMsg(error), 'error')
       return
@@ -611,7 +586,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
   }
   const takeOver = async (a: Agent) => {
     setBusy(a.id)
-    const { error } = await supabase.rpc('fn_agent_email_take_over', { p_agent_thread: a.id })
+    const { error } = await agentEmailTakeOver(supabase, { p_agent_thread: a.id })
     setBusy(null)
     if (error) {
       toast(errMsg(error), 'error')
@@ -631,7 +606,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
   }
   const decide = async (p: Pending, approve: boolean) => {
     setBusy(p.id)
-    const { error } = await supabase.rpc('fn_agent_email_approve', { p_outbox: p.id, p_approve: approve })
+    const { error } = await agentEmailApprove(supabase, { p_outbox: p.id, p_approve: approve })
     setBusy(null)
     if (error) {
       toast(errMsg(error), 'error')
@@ -647,11 +622,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
   useEffect(() => {
     if (!shipPick) return
     const h = setTimeout(async () => {
-      let qq = supabase
-        .from('v_shipments')
-        .select('id,reference,module_code,counterparty_name')
-        .order('created_at', { ascending: false })
-        .limit(10)
+      let qq = recentShipments(supabase)
       const v = shipPick.q.trim().replace(/[%,()]/g, ' ')
       if (v) qq = qq.or(`reference.ilike.%${v}%,counterparty_name.ilike.%${v}%`)
       const { data } = await qq
@@ -664,7 +635,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     if (!open) return
     const { data: u } = await supabase.auth.getUser()
     void u
-    const { error } = await supabase.rpc('fn_email_link_shipments', { p_thread: open.id, p_shipments: [shipmentId] })
+    const { error } = await emailLinkShipments(supabase, { p_thread: open.id, p_shipments: [shipmentId] })
     if (error) {
       toast(errMsg(error), 'error')
       return
@@ -677,7 +648,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
     if (!open) return
     const sl = shipLinks.find(l => l.id === id)
     if (!sl) return
-    const { error, data: n } = await supabase.rpc('fn_email_unlink_shipment', {
+    const { error, data: n } = await emailUnlinkShipment(supabase, {
       p_thread: open.id,
       p_shipment: sl.shipment_id,
     })

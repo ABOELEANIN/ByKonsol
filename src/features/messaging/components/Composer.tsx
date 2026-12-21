@@ -5,6 +5,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import { createClient } from '@/infra/supabase/client'
+import { removeAttachments, uploadAttachment } from '../data/files'
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 import { escapeHtml, formatSize, errorText } from '@/shared/lib/format'
 
@@ -134,9 +135,7 @@ export default function Composer({
         continue
       }
       const path = `${companyId}/outbox/${user?.id}/${Date.now()}-${f.name.replace(/[^\w.\-() ]+/g, '_')}`
-      const { error } = await supabase.storage
-        .from('email-attachments')
-        .upload(path, f, { contentType: f.type || undefined })
+      const { error } = await uploadAttachment(supabase, path, f)
       if (error) setErr(`Could not upload ${f.name}: ${error.message}`)
       else setUploads(u => [...u, { path, name: f.name, mime: f.type || 'application/octet-stream', size: f.size }])
     }
@@ -158,10 +157,14 @@ export default function Composer({
   }, [])
   const removeUpload = async (u: Upload) => {
     setUploads(list => list.filter(x => x.path !== u.path))
-    await supabase.storage.from('email-attachments').remove([u.path])
+    await removeAttachments(supabase, [u.path])
   }
   const discard = async () => {
-    if (uploads.length) await supabase.storage.from('email-attachments').remove(uploads.map(u => u.path))
+    if (uploads.length)
+      await removeAttachments(
+        supabase,
+        uploads.map(u => u.path),
+      )
     onClose()
   }
 
