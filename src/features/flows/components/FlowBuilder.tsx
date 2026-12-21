@@ -2,6 +2,50 @@
 import { PointerEvent as RPE, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import {
+  assignedSteps,
+  builderPhases,
+  departments,
+  draftEdges,
+  draftNodes,
+  formFields,
+  getNode,
+  jobFunctions,
+  knowledgeTitles,
+  listAnnotations,
+  otherTemplates,
+  runEdges,
+  runFlow,
+  runShipment,
+  templateState,
+  versionEdges,
+  versionNodes,
+} from '../data/reads'
+import {
+  deleteAnnotation,
+  deleteEdge,
+  insertAnnotation,
+  insertEdge,
+  updateAnnotation,
+  updateEdge,
+  updateNode,
+} from '../data/tables'
+import {
+  flowAdd,
+  flowAiStatus,
+  flowAutolayout,
+  flowDeleteNode,
+  flowDiscard,
+  flowInit,
+  flowLoad,
+  flowLock,
+  flowPaste,
+  flowPublish,
+  flowSnapshot,
+  flowStartManual,
+  flowStats,
+  flowValidate,
+} from '../data/flow'
 import FormBuilder from '@/components/portal/FormBuilder'
 import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { AddDrawer, EdgeDrawer, NodeDrawer } from './FlowDrawers'
@@ -162,34 +206,11 @@ export default function FlowBuilder({
 
   const load = useCallback(async () => {
     const [n, e, ph, t, an] = await Promise.all([
-      supabase
-        .from('workflow_nodes')
-        .select('id,kind,label,step_id,config,pos_x,pos_y')
-        .eq('template_id', templateId)
-        .eq('version', 0),
-      supabase
-        .from('workflow_edges')
-        .select('id,from_node,to_node,branch,config,created_at')
-        .eq('template_id', templateId)
-        .eq('version', 0)
-        .order('created_at'),
-      supabase
-        .from('phases')
-        .select(
-          'id,name,position,steps(id,name,description,phase_id,sla_hours,is_optional,is_external,dependency_mode,tool_type)',
-        )
-        .eq('template_id', templateId)
-        .order('position'),
-      supabase
-        .from('templates')
-        .select('tenant_id,flow_version,flow_dirty,flow_published_at,name')
-        .eq('id', templateId)
-        .maybeSingle(),
-      supabase
-        .from('workflow_annotations')
-        .select('id,kind,text,color,pos_x,pos_y,width,node_ids,collapsed')
-        .eq('template_id', templateId)
-        .order('created_at'),
+      draftNodes(supabase, templateId),
+      draftEdges(supabase, templateId),
+      builderPhases(supabase, templateId),
+      templateState(supabase, templateId),
+      listAnnotations(supabase, templateId),
     ])
     const phs = (ph.data || []) as any[]
     const st = phs.flatMap(p => p.steps || []) as Step[]
@@ -202,40 +223,23 @@ export default function FlowBuilder({
     const company = t.data?.tenant_id
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([
       st.length
-        ? supabase
-            .from('step_form_fields')
-            .select('step_id,field_key,label,field_type')
-            .in(
-              'step_id',
-              st.map(s => s.id),
-            )
-            .order('position')
+        ? formFields(
+            supabase,
+            st.map(s => s.id),
+          )
         : Promise.resolve({ data: [] }),
-      company
-        ? supabase.from('departments').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] }),
-      company
-        ? supabase.from('functions').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] }),
+      company ? departments(supabase, company) : Promise.resolve({ data: [] }),
+      company ? jobFunctions(supabase, company) : Promise.resolve({ data: [] }),
       st.length
-        ? supabase
-            .from('step_assignments')
-            .select('step_id')
-            .in(
-              'step_id',
-              st.map(s => s.id),
-            )
+        ? assignedSteps(
+            supabase,
+            st.map(s => s.id),
+          )
         : Promise.resolve({ data: [] }),
-      (n.data || []).length
-        ? supabase.rpc('fn_flow_validate', { p_template: templateId })
-        : Promise.resolve({ data: [] }),
-      company
-        ? supabase.from('templates').select('id,name').eq('tenant_id', company).neq('id', templateId).order('name')
-        : Promise.resolve({ data: [] }),
-      company
-        ? supabase.from('workflow_knowledge').select('id,title').eq('tenant_id', company).order('title')
-        : Promise.resolve({ data: [] }),
-      supabase.rpc('fn_flow_ai_status'),
+      (n.data || []).length ? flowValidate(supabase, { p_template: templateId }) : Promise.resolve({ data: [] }),
+      company ? otherTemplates(supabase, company, templateId) : Promise.resolve({ data: [] }),
+      company ? knowledgeTitles(supabase, company) : Promise.resolve({ data: [] }),
+      flowAiStatus(supabase),
     ])
     setTplList(tl.data || [])
     setKb(kn.data || [])
@@ -256,7 +260,7 @@ export default function FlowBuilder({
     let alive = true,
       mine = false
     const take = async (action = 'take') => {
-      const { data } = await supabase.rpc('fn_flow_lock', { p_template: templateId, p_action: action })
+      const { data } = await flowLock(supabase, { p_template: templateId, p_action: action })
       if (!alive || !data) return
       const was = mine
       mine = !!(data as Lock).mine
@@ -266,7 +270,7 @@ export default function FlowBuilder({
     take()
     const iv = setInterval(() => take(), 30000)
     const release = () => {
-      if (mine) supabase.rpc('fn_flow_lock', { p_template: templateId, p_action: 'release' })
+      if (mine) flowLock(supabase, { p_template: templateId, p_action: 'release' })
     }
     window.addEventListener('beforeunload', release)
     return () => {
@@ -279,7 +283,7 @@ export default function FlowBuilder({
   async function takeOver() {
     if (!window.confirm(`Take over editing from ${lock?.by || 'the other person'}? Their next change will be refused.`))
       return
-    const { data, error } = await supabase.rpc('fn_flow_lock', { p_template: templateId, p_action: 'force' })
+    const { data, error } = await flowLock(supabase, { p_template: templateId, p_action: 'force' })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -330,7 +334,7 @@ export default function FlowBuilder({
 
   // ── Undo / redo (whole-draft snapshots kept in this browser tab) ────────
   async function checkpoint() {
-    const { data, error } = await supabase.rpc('fn_flow_snapshot', { p_template: templateId })
+    const { data, error } = await flowSnapshot(supabase, { p_template: templateId })
     if (error || !data) return
     undoS.current.push(data)
     if (undoS.current.length > 40) undoS.current.shift()
@@ -340,9 +344,9 @@ export default function FlowBuilder({
   async function swap(from: React.MutableRefObject<any[]>, to: React.MutableRefObject<any[]>, word: string) {
     if (ro || busy || !from.current.length) return
     setBusy(true)
-    const cur = (await supabase.rpc('fn_flow_snapshot', { p_template: templateId })).data
+    const cur = (await flowSnapshot(supabase, { p_template: templateId })).data
     const snap = from.current.pop()
-    const { error } = await supabase.rpc('fn_flow_load', {
+    const { error } = await flowLoad(supabase, {
       p_template: templateId,
       p_snap: snap,
       p_summary: word === 'Undone' ? 'undid a change' : 'redid a change',
@@ -525,7 +529,7 @@ export default function FlowBuilder({
     await Promise.all(
       ids.map(id => {
         const n = cur.find(x => x.id === id)
-        return n ? supabase.from('workflow_nodes').update({ pos_x: n.pos_x, pos_y: n.pos_y }).eq('id', id) : null
+        return n ? updateNode(supabase, id, { pos_x: n.pos_x, pos_y: n.pos_y }) : null
       }),
     )
   }
@@ -594,7 +598,7 @@ export default function FlowBuilder({
       const a = notesRef.current.find(x => x.id === d.id)
       if (a) {
         await checkpoint()
-        await supabase.from('workflow_annotations').update({ pos_x: a.pos_x, pos_y: a.pos_y }).eq('id', a.id)
+        await updateAnnotation(supabase, a.id, { pos_x: a.pos_x, pos_y: a.pos_y })
       }
       return
     }
@@ -609,9 +613,7 @@ export default function FlowBuilder({
       if (to && to !== d.id && !to.startsWith('g:'))
         await run(
           () =>
-            supabase
-              .from('workflow_edges')
-              .insert({ template_id: templateId, from_node: d.id!, to_node: to, branch: d.branch || null }),
+            insertEdge(supabase, { template_id: templateId, from_node: d.id!, to_node: to, branch: d.branch || null }),
           'Arrow added',
         )
       else if (!to && d.moved) {
@@ -724,7 +726,7 @@ export default function FlowBuilder({
     const dx = offset ? offset.x : Math.round((c.x - clip.x) / 10) * 10,
       dy = offset ? offset.y : Math.round((c.y - clip.y - 100) / 10) * 10
     const ids = await run<string[]>(() =>
-      supabase.rpc('fn_flow_paste', { p_template: templateId, p_nodes: clip!.ids, p_dx: dx, p_dy: dy }),
+      flowPaste(supabase, { p_template: templateId, p_nodes: clip!.ids, p_dx: dx, p_dy: dy }),
     )
     if (Array.isArray(ids)) {
       setSel(new Set(ids))
@@ -747,7 +749,7 @@ export default function FlowBuilder({
     setBusy(true)
     await checkpoint()
     for (const id of ids) {
-      const { error } = await supabase.rpc('fn_flow_delete_node', { p_node: id })
+      const { error } = await flowDeleteNode(supabase, { p_node: id })
       if (error) {
         flash(errMsg(error), false)
         break
@@ -786,7 +788,7 @@ export default function FlowBuilder({
     if (!name?.trim()) return
     const ok = await run(
       () =>
-        supabase.from('workflow_annotations').insert({
+        insertAnnotation(supabase, {
           template_id: templateId,
           kind: 'GROUP',
           text: name.trim(),
@@ -800,18 +802,14 @@ export default function FlowBuilder({
   }
   async function toggleGroup(g: Ann) {
     setNotes(as => as.map(a => (a.id === g.id ? { ...a, collapsed: !a.collapsed } : a)))
-    if (!ro) await supabase.from('workflow_annotations').update({ collapsed: !g.collapsed }).eq('id', g.id)
+    if (!ro) await updateAnnotation(supabase, g.id, { collapsed: !g.collapsed })
   }
   async function renameGroup(g: Ann) {
     const name = window.prompt('Folder name', g.text)
     if (!name?.trim() || name.trim() === g.text) return
-    await run(
-      () => supabase.from('workflow_annotations').update({ text: name.trim() }).eq('id', g.id),
-      'Folder renamed',
-    )
+    await run(() => updateAnnotation(supabase, g.id, { text: name.trim() }), 'Folder renamed')
   }
-  const ungroup = (g: Ann) =>
-    run(() => supabase.from('workflow_annotations').delete().eq('id', g.id), 'Folder removed · its boxes stay')
+  const ungroup = (g: Ann) => run(() => deleteAnnotation(supabase, g.id), 'Folder removed · its boxes stay')
 
   // ── Sticky notes ────────────────────────────────────────────────────────
   async function addNote(x?: number, y?: number) {
@@ -819,17 +817,15 @@ export default function FlowBuilder({
     const { data, error } = await (async () => {
       if (ro) return { data: null, error: { message: 'View only' } }
       await checkpoint()
-      return supabase
-        .from('workflow_annotations')
-        .insert({
-          template_id: templateId,
-          kind: 'NOTE',
-          text: '',
-          color: 'amber',
-          pos_x: x ?? c.x - 110,
-          pos_y: y ?? c.y - 40,
-          width: 220,
-        })
+      return insertAnnotation(supabase, {
+        template_id: templateId,
+        kind: 'NOTE',
+        text: '',
+        color: 'amber',
+        pos_x: x ?? c.x - 110,
+        pos_y: y ?? c.y - 40,
+        width: 220,
+      })
         .select('id')
         .maybeSingle()
     })()
@@ -851,7 +847,7 @@ export default function FlowBuilder({
     }
     await checkpoint()
     setNotes(as => as.map(x => (x.id === a.id ? { ...x, ...patch } : x)))
-    const { error } = await supabase.from('workflow_annotations').update(patch).eq('id', a.id)
+    const { error } = await updateAnnotation(supabase, a.id, patch)
     if (error) flash(errMsg(error), false)
     setNoteEdit(null)
   }
@@ -906,7 +902,7 @@ export default function FlowBuilder({
       setSpeed(null)
       return
     }
-    const { data, error } = await supabase.rpc('fn_flow_stats', { p_template: templateId })
+    const { data, error } = await flowStats(supabase, { p_template: templateId })
     if (error) {
       flash(errMsg(error), false)
       return
@@ -933,7 +929,7 @@ export default function FlowBuilder({
   }, [speed, nodes])
 
   async function check() {
-    const { data, error } = await supabase.rpc('fn_flow_validate', { p_template: templateId })
+    const { data, error } = await flowValidate(supabase, { p_template: templateId })
     if (error) {
       flash(errMsg(error), false)
       return null
@@ -951,17 +947,17 @@ export default function FlowBuilder({
       flash('Fix the mistakes marked in red first', false)
       return
     }
-    const v = await run<number>(() => supabase.rpc('fn_flow_publish', { p_template: templateId }), undefined, false)
+    const v = await run<number>(() => flowPublish(supabase, { p_template: templateId }), undefined, false)
     if (v) flash(`Published as version ${v}. New runs use it from now on.`)
   }
   async function discard() {
     if (!window.confirm('Throw away the changes since the last publish? (You can undo this with Ctrl+Z.)')) return
-    await run(() => supabase.rpc('fn_flow_discard', { p_template: templateId }), 'Back to the published version')
+    await run(() => flowDiscard(supabase, { p_template: templateId }), 'Back to the published version')
   }
   async function startRun() {
     const ref = window.prompt('Reference for this run (leave empty to number it automatically):', '')
     if (ref === null) return
-    const { data, error } = await supabase.rpc('fn_flow_start_manual', {
+    const { data, error } = await flowStartManual(supabase, {
       p_template: templateId,
       p_reference: ref || null,
     })
@@ -1049,12 +1045,9 @@ export default function FlowBuilder({
   }
   async function loadReplay(r: RunRow) {
     const [sh, fl, re] = await Promise.all([
-      supabase.from('shipments').select('flow_status,reference').eq('id', r.id).maybeSingle(),
-      supabase
-        .from('shipment_flow')
-        .select('node_id,status,outcome,entered_at,done_at,attempts,last_error,data')
-        .eq('shipment_id', r.id),
-      supabase.from('workflow_run_edges').select('edge_id,fired').eq('shipment_id', r.id),
+      runShipment(supabase, r.id),
+      runFlow(supabase, r.id),
+      runEdges(supabase, r.id),
     ])
     const toDraft: Record<string, string> = {},
       edgeToDraft: Record<string, string> = {}
@@ -1067,16 +1060,8 @@ export default function FlowBuilder({
       })
     } else {
       const [vn, ve] = await Promise.all([
-        supabase
-          .from('workflow_nodes')
-          .select('id,kind,label,step_id')
-          .eq('template_id', templateId)
-          .eq('version', r.flow_version),
-        supabase
-          .from('workflow_edges')
-          .select('id,from_node,to_node,branch')
-          .eq('template_id', templateId)
-          .eq('version', r.flow_version),
+        versionNodes(supabase, templateId, r.flow_version),
+        versionEdges(supabase, templateId, r.flow_version),
       ])
       const rk = keyed(vn.data || []),
         dk = keyed(nodes),
@@ -1147,9 +1132,7 @@ export default function FlowBuilder({
           </div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Btn
-              onClick={() =>
-                run(() => supabase.rpc('fn_flow_init', { p_template: templateId }), 'Workflow created', false)
-              }
+              onClick={() => run(() => flowInit(supabase, { p_template: templateId }), 'Workflow created', false)}
               disabled={busy || ro}
             >
               {busy ? 'CREATING…' : 'CREATE WORKFLOW'}
@@ -1355,7 +1338,7 @@ export default function FlowBuilder({
           color={C.sec}
           disabled={ro}
           onClick={async () => {
-            await run(() => supabase.rpc('fn_flow_autolayout', { p_template: templateId }), 'Tidied up')
+            await run(() => flowAutolayout(supabase, { p_template: templateId }), 'Tidied up')
             setTimeout(fit, 60)
           }}
         >
@@ -1710,7 +1693,7 @@ export default function FlowBuilder({
               setNoteText={setNoteText}
               saveNote={saveNote}
               onNoteDown={(e, id) => onDown(e, 'note', id)}
-              onRemove={id => run(() => supabase.from('workflow_annotations').delete().eq('id', id), 'Note removed')}
+              onRemove={id => run(() => deleteAnnotation(supabase, id), 'Note removed')}
             />
 
             {Object.values(gnodes).map(g => (
@@ -2347,7 +2330,7 @@ export default function FlowBuilder({
           onAdd={async (k, name, phase) => {
             const s = adding.slot
             const id = await run<string>(() =>
-              supabase.rpc('fn_flow_add', {
+              flowAdd(supabase, {
                 p_template: templateId,
                 p_kind: k,
                 p_label: name.trim() || null,
@@ -2361,13 +2344,7 @@ export default function FlowBuilder({
             )
             setAdding(null)
             if (typeof id === 'string' && k !== 'END') {
-              const fresh = (
-                await supabase
-                  .from('workflow_nodes')
-                  .select('id,kind,label,step_id,config,pos_x,pos_y')
-                  .eq('id', id)
-                  .maybeSingle()
-              ).data as WNode | null
+              const fresh = (await getNode(supabase, id)).data as WNode | null
               if (fresh) setEditing(fresh)
             }
           }}
@@ -2400,7 +2377,7 @@ export default function FlowBuilder({
           }}
           onDelete={async () => {
             const ok = await run(
-              () => supabase.rpc('fn_flow_delete_node', { p_node: editing.id }),
+              () => flowDeleteNode(supabase, { p_node: editing.id }),
               'Box removed · Ctrl+Z brings it back',
             )
             if (ok) setEditing(null)
@@ -2420,21 +2397,15 @@ export default function FlowBuilder({
           readOnly={ro}
           onClose={() => setEdgeEdit(null)}
           onSave={async cfg => {
-            const ok = await run(
-              () => supabase.from('workflow_edges').update({ config: cfg }).eq('id', edgeEdit.id),
-              'Arrow saved',
-            )
+            const ok = await run(() => updateEdge(supabase, edgeEdit.id, { config: cfg }), 'Arrow saved')
             if (ok) setEdgeEdit(null)
           }}
           onBranch={async b => {
-            const ok = await run(
-              () => supabase.from('workflow_edges').update({ branch: b }).eq('id', edgeEdit.id),
-              'Arrow saved',
-            )
+            const ok = await run(() => updateEdge(supabase, edgeEdit.id, { branch: b }), 'Arrow saved')
             if (ok) setEdgeEdit(null)
           }}
           onDelete={async () => {
-            const ok = await run(() => supabase.from('workflow_edges').delete().eq('id', edgeEdit.id), 'Arrow removed')
+            const ok = await run(() => deleteEdge(supabase, edgeEdit.id), 'Arrow removed')
             if (ok) setEdgeEdit(null)
           }}
         />

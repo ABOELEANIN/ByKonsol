@@ -5,6 +5,23 @@ import Link from 'next/link'
 import { useState, useEffect, useCallback } from 'react'
 import FormBuilder from '@/components/portal/FormBuilder'
 import { createClient } from '@/infra/supabase/client'
+import { editorPhases } from '../data/reads'
+import {
+  deletePhase as deletePhaseRow,
+  deleteStep as deleteStepRow,
+  deleteStepsOfPhase,
+  insertPhase,
+  insertStep,
+  updatePhase,
+  updateStep,
+  updateTemplate,
+} from '../data/tables'
+import {
+  reorderPhases as savePhaseOrder,
+  reorderSteps,
+  templateDelete,
+  templateStepAssignments,
+} from '../data/templates'
 import { useRouter } from 'next/navigation'
 import FlowBuilder from './FlowBuilder'
 import { PlusBox } from '@/shared/ui/Collapse'
@@ -59,13 +76,7 @@ export default function TemplateEditor({
   const [tab, setTab] = useState<'FLOW' | 'STEPS'>('FLOW')
   // The workflow tab can add, rename or move steps; keep this list in step with it
   const reloadPhases = useCallback(async () => {
-    const { data } = await supabase
-      .from('phases')
-      .select(
-        'id, name, description, position, steps(id, name, description, position, is_optional, is_external, is_milestone, sla_hours, sender_party, lsp_role)',
-      )
-      .eq('template_id', initialTemplate.id)
-      .order('position')
+    const { data } = await editorPhases(supabase, initialTemplate.id)
     setPhases(
       ((data || []) as any[]).map(p => ({
         ...p,
@@ -108,7 +119,7 @@ export default function TemplateEditor({
   // ── Assignment / form counts per step (delete guard + badges) ────────────
   const [counts, setCounts] = useState<Record<string, { departments: number; open: number; fields: number }>>({})
   const loadCounts = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_template_step_assignments', { p_template: initialTemplate.id })
+    const { data } = await templateStepAssignments(supabase, { p_template: initialTemplate.id })
     const c: Record<string, { departments: number; open: number; fields: number }> = {}
     ;((data || []) as any[]).forEach(r => {
       c[r.step_id] = { departments: Number(r.departments), open: Number(r.open_work), fields: Number(r.form_fields) }
@@ -152,7 +163,7 @@ export default function TemplateEditor({
     const before = phases
     const byId = new Map(phases.map(p => [p.id, p]))
     setPhases(ids.map((id, i) => ({ ...byId.get(id)!, position: i + 1 })))
-    const { error } = await supabase.rpc('fn_reorder_phases', { p_template: template.id, p_ids: ids })
+    const { error } = await savePhaseOrder(supabase, { p_template: template.id, p_ids: ids })
     if (error) {
       setPhases(before)
       flash(error.message, false)
@@ -201,7 +212,7 @@ export default function TemplateEditor({
         return p
       }),
     )
-    const { error } = await supabase.rpc('fn_reorder_steps', { p_phase: toPhase, p_ids: ids })
+    const { error } = await reorderSteps(supabase, { p_phase: toPhase, p_ids: ids })
     if (error) {
       setPhases(before)
       flash(error.message, false)
@@ -225,10 +236,7 @@ export default function TemplateEditor({
   // ── Template header edit ──────────────────────────────────────────────────
   const saveTemplate = async () => {
     setSaving(true)
-    const { error } = await supabase
-      .from('templates')
-      .update({ name: tName, description: tDesc || null })
-      .eq('id', template.id)
+    const { error } = await updateTemplate(supabase, template.id, { name: tName, description: tDesc || null })
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -247,7 +255,7 @@ export default function TemplateEditor({
     )
       return
     setSaving(true)
-    const { error } = await supabase.rpc('fn_template_delete', { p_id: template.id })
+    const { error } = await templateDelete(supabase, { p_id: template.id })
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -264,10 +272,10 @@ export default function TemplateEditor({
   }
   const savePhase = async (phaseId: string) => {
     setSaving(true)
-    const { error } = await supabase
-      .from('phases')
-      .update({ name: phaseDraft.name, description: phaseDraft.description || null })
-      .eq('id', phaseId)
+    const { error } = await updatePhase(supabase, phaseId, {
+      name: phaseDraft.name,
+      description: phaseDraft.description || null,
+    })
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -295,8 +303,8 @@ export default function TemplateEditor({
     }
     if (!confirm('Delete this phase and ALL its steps?')) return
     setSaving(true)
-    await supabase.from('steps').delete().eq('phase_id', phaseId)
-    const { error } = await supabase.from('phases').delete().eq('id', phaseId)
+    await deleteStepsOfPhase(supabase, phaseId)
+    const { error } = await deletePhaseRow(supabase, phaseId)
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -309,16 +317,14 @@ export default function TemplateEditor({
     if (!newPhase.name.trim()) return
     const nextPos = Math.max(0, ...phases.map(p => p.position || 0)) + 1
     setSaving(true)
-    const { data, error } = await supabase
-      .from('phases')
-      .insert({
-        template_id: template.id,
-        tenant_id: template.tenant_id,
-        name: newPhase.name,
-        description: newPhase.description || null,
-        position: nextPos,
-        is_active: true,
-      })
+    const { data, error } = await insertPhase(supabase, {
+      template_id: template.id,
+      tenant_id: template.tenant_id,
+      name: newPhase.name,
+      description: newPhase.description || null,
+      position: nextPos,
+      is_active: true,
+    })
       .select('id, name, description, position')
       .single()
     setSaving(false)
@@ -339,20 +345,17 @@ export default function TemplateEditor({
   }
   const saveStep = async (phaseId: string, stepId: string) => {
     setSaving(true)
-    const { error } = await supabase
-      .from('steps')
-      .update({
-        name: stepDraft.name,
-        description: stepDraft.description || null,
-        position: stepDraft.position,
-        is_optional: stepDraft.is_optional,
-        is_external: stepDraft.is_external,
-        is_milestone: !!stepDraft.is_milestone,
-        sla_hours: stepDraft.sla_hours || null,
-        sender_party: (stepDraft.sender_party || null) as Enums<'party_code'> | null,
-        lsp_role: (stepDraft.lsp_role || null) as Enums<'lsp_role'> | null,
-      })
-      .eq('id', stepId)
+    const { error } = await updateStep(supabase, stepId, {
+      name: stepDraft.name,
+      description: stepDraft.description || null,
+      position: stepDraft.position,
+      is_optional: stepDraft.is_optional,
+      is_external: stepDraft.is_external,
+      is_milestone: !!stepDraft.is_milestone,
+      sla_hours: stepDraft.sla_hours || null,
+      sender_party: (stepDraft.sender_party || null) as Enums<'party_code'> | null,
+      lsp_role: (stepDraft.lsp_role || null) as Enums<'lsp_role'> | null,
+    })
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -379,7 +382,7 @@ export default function TemplateEditor({
     }
     if (!confirm('Delete this step?')) return
     setSaving(true)
-    const { error } = await supabase.from('steps').delete().eq('id', stepId)
+    const { error } = await deleteStepRow(supabase, stepId)
     setSaving(false)
     if (error) {
       flash(error.message, false)
@@ -393,22 +396,20 @@ export default function TemplateEditor({
     const phase = phases.find(p => p.id === phaseId)
     const nextPos = Math.max(0, ...(phase?.steps || []).map(s => s.position || 0)) + 1
     setSaving(true)
-    const { data, error } = await supabase
-      .from('steps')
-      .insert({
-        phase_id: phaseId,
-        tenant_id: template.tenant_id,
-        name: newStep.name,
-        description: newStep.description || null,
-        position: nextPos,
-        is_optional: newStep.is_optional,
-        is_external: newStep.is_external,
-        sla_hours: newStep.sla_hours ? parseInt(newStep.sla_hours) : null,
-        sender_party: (newStep.sender_party || null) as Enums<'party_code'> | null,
-        lsp_role: (newStep.lsp_role || null) as Enums<'lsp_role'> | null,
-        is_active: true,
-        dependency_mode: 'ALL',
-      })
+    const { data, error } = await insertStep(supabase, {
+      phase_id: phaseId,
+      tenant_id: template.tenant_id,
+      name: newStep.name,
+      description: newStep.description || null,
+      position: nextPos,
+      is_optional: newStep.is_optional,
+      is_external: newStep.is_external,
+      sla_hours: newStep.sla_hours ? parseInt(newStep.sla_hours) : null,
+      sender_party: (newStep.sender_party || null) as Enums<'party_code'> | null,
+      lsp_role: (newStep.lsp_role || null) as Enums<'lsp_role'> | null,
+      is_active: true,
+      dependency_mode: 'ALL',
+    })
       .select('id, name, description, position, is_optional, is_external, sla_hours, sender_party, lsp_role')
       .single()
     setSaving(false)

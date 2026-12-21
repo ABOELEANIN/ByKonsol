@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { systemTools } from '../data/reads'
+import { updateNode, updateStep } from '../data/tables'
 import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import {
   AI_PALETTE,
@@ -212,19 +214,14 @@ export function NodeDrawer({
   const [toolOpts, setToolOpts] = useState<{ value: string; label: string; group?: string }[]>([])
   useEffect(() => {
     if (!STEP_KINDS.includes(n.kind)) return
-    supabase
-      .from('system_tools')
-      .select('code,name,status')
-      .order('sort')
-      .order('name')
-      .then(({ data }) =>
-        setToolOpts(
-          (data || []).map(t => ({
-            value: t.code,
-            label: t.status === 'ACTIVE' ? t.name : `${t.name} (${t.status === 'OFF' ? 'off' : 'coming soon'})`,
-          })),
-        ),
-      )
+    systemTools(supabase).then(({ data }) =>
+      setToolOpts(
+        (data || []).map(t => ({
+          value: t.code,
+          label: t.status === 'ACTIVE' ? t.name : `${t.name} (${t.status === 'OFF' ? 'off' : 'coming soon'})`,
+        })),
+      ),
+    )
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [cfg, setCfg] = useState<any>({
     ...(n.config || {}),
@@ -295,25 +292,19 @@ export function NodeDrawer({
     await beforeSave()
     let error: any = null
     if (isStep && step) {
-      ;({ error } = await supabase
-        .from('steps')
-        .update({
-          name: s.name.trim(),
-          description: s.description.trim() || null,
-          phase_id: s.phase_id || step.phase_id,
-          sla_hours: s.sla ? Number(s.sla) : null,
-          is_optional: s.optional,
-          is_external: s.external,
-          dependency_mode: s.mode,
-          tool_type: s.tool || null,
-        })
-        .eq('id', step.id))
+      ;({ error } = await updateStep(supabase, step.id, {
+        name: s.name.trim(),
+        description: s.description.trim() || null,
+        phase_id: s.phase_id || step.phase_id,
+        sla_hours: s.sla ? Number(s.sla) : null,
+        is_optional: s.optional,
+        is_external: s.external,
+        dependency_mode: s.mode,
+        tool_type: s.tool || null,
+      }))
     }
     if (!error)
-      ({ error } = await supabase
-        .from('workflow_nodes')
-        .update({ label: isStep ? null : label.trim() || null, config: conf })
-        .eq('id', n.id))
+      ({ error } = await updateNode(supabase, n.id, { label: isStep ? null : label.trim() || null, config: conf }))
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

@@ -2,6 +2,8 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { flowBuild } from '../data/flow'
+import { templateCreate } from '../data/templates'
 import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { RECIPES } from './FlowAI'
 
@@ -70,7 +72,7 @@ export default function NewTemplate({
 
   async function create() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_template_create', {
+    const { data, error } = await templateCreate(supabase, {
       p_company: company,
       p_module: start === 'copy' && !module ? null : module || null,
       p_name: name.trim(),
@@ -79,7 +81,7 @@ export default function NewTemplate({
     })
     if (!error && start === 'recipe') {
       const r = RECIPES.find(x => x.id === recipe)!
-      const b = await supabase.rpc('fn_flow_build', {
+      const b = await flowBuild(supabase, {
         p_template: data,
         p_spec: r.spec,
         p_replace: true,

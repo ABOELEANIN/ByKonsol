@@ -4,6 +4,7 @@
 // The list to choose from is the company's document types (Document Settings, rpc fn_doc_types_list).
 import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { docTypes } from '../data/reads'
 import { C } from '@/shared/ui/kit'
 
 type StepDoc = { key: string; label: string; required?: boolean }
@@ -24,13 +25,11 @@ export default function StepDocs({
   const [pick, setPick] = useState('')
   useEffect(() => {
     let on = true
-    createClient()
-      .rpc('fn_doc_types_list', { p_node: nodeId })
-      .then(({ data, error }: any) => {
-        if (!on) return
-        if (error) setErr(error.message || 'Could not load the document types')
-        else setTypes(Array.isArray(data?.types) ? data.types : [])
-      })
+    docTypes(createClient(), nodeId).then(({ data, error }: any) => {
+      if (!on) return
+      if (error) setErr(error.message || 'Could not load the document types')
+      else setTypes(Array.isArray(data?.types) ? data.types : [])
+    })
     return () => {
       on = false
     }

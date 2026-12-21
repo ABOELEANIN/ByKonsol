@@ -37,6 +37,7 @@ src/
     navigation/             Side menu and menu layout
     orders/                 PO/SO screen, order entry, Excel/AI import (other code imports @/features/orders)
     shipments/              Shipment page parts: steps, process run, shared card, e-mails, WhatsApp, forms
+    flows/                  Process templates: editor, flow builder, AI, test runs, history
   components/               Screen parts of areas not moved to features/ yet
     portal/  items/  customs/  email/  settings/  landing/  login/  master/
   shared/

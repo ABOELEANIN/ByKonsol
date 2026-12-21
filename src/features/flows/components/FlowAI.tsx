@@ -1,6 +1,10 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { knowledgeDocs } from '../data/reads'
+import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
+import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
+import { setAiKey } from '../data/templates'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { KIND, Kind } from './flowShared'
 
@@ -450,11 +454,11 @@ export function GalleryDrawer({
       return
     setBusy(true)
     if (replace && hasBoxes)
-      await supabase.rpc('fn_flow_save_point', {
+      await flowSavePoint(supabase, {
         p_template: templateId,
         p_label: `Before using the “${r.name}” template`,
       })
-    const { error } = await supabase.rpc('fn_flow_build', {
+    const { error } = await flowBuild(supabase, {
       p_template: templateId,
       p_spec: r.spec,
       p_replace: replace,
@@ -569,8 +573,8 @@ export function DescribeDrawer({
   async function build(replace: boolean) {
     setBusy(true)
     if (replace && hasBoxes)
-      await supabase.rpc('fn_flow_save_point', { p_template: templateId, p_label: 'Before drawing from a description' })
-    const { error } = await supabase.rpc('fn_flow_build', {
+      await flowSavePoint(supabase, { p_template: templateId, p_label: 'Before drawing from a description' })
+    const { error } = await flowBuild(supabase, {
       p_template: templateId,
       p_spec: spec,
       p_replace: replace,
@@ -676,10 +680,7 @@ export function AiSettingsDrawer({
   const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
-    const [{ data: s }, { data: d }] = await Promise.all([
-      supabase.rpc('fn_flow_ai_status'),
-      supabase.from('workflow_knowledge').select('id,title,content,updated_at').eq('tenant_id', company).order('title'),
-    ])
+    const [{ data: s }, { data: d }] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
     setSt(s)
     setModel(s?.model || '')
     setDocs(d || [])
@@ -690,7 +691,7 @@ export function AiSettingsDrawer({
   async function saveKey(clear = false) {
     if (clear && !window.confirm('Remove the AI key? AI boxes will take their fallback arrows.')) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_set_ai_key', {
+    const { error } = await setAiKey(supabase, {
       p_key: clear ? '' : key.trim() || null,
       p_model: model || null,
     })
@@ -713,9 +714,7 @@ export function AiSettingsDrawer({
       content: edit.content,
       updated_at: new Date().toISOString(),
     }
-    const { error } = edit.id
-      ? await supabase.from('workflow_knowledge').update(row).eq('id', edit.id)
-      : await supabase.from('workflow_knowledge').insert(row)
+    const { error } = edit.id ? await updateKnowledge(supabase, edit.id, row) : await insertKnowledge(supabase, row)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -727,7 +726,7 @@ export function AiSettingsDrawer({
   }
   async function delDoc(id: string) {
     if (!window.confirm('Delete this document? AI boxes that use it will no longer see it.')) return
-    await supabase.from('workflow_knowledge').delete().eq('id', id)
+    await deleteKnowledge(supabase, id)
     load()
     onChanged()
   }

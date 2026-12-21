@@ -1,6 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { nodeEvents } from '../data/reads'
+import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
 import { Badge, Btn, C, Drawer, Field, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
 
@@ -122,7 +124,7 @@ export function TestDrawer({
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_flow_test_start', {
+    const { data, error } = await flowTestStart(supabase, {
       p_template: templateId,
       p_payload: p,
       p_opts: { auto, skip_waits: skipWaits, live_calls: live, answers },
@@ -250,7 +252,7 @@ export function RunPicker({
   const supabase = createClient()
   const [runs, setRuns] = useState<RunRow[] | null>(null)
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_flow_runs', { p_template: templateId })
+    const { data } = await flowRuns(supabase, { p_template: templateId })
     setRuns((data || []) as RunRow[])
   }, [supabase, templateId])
   useEffect(() => {
@@ -258,7 +260,7 @@ export function RunPicker({
   }, [load, templateId])
   async function clear() {
     if (!window.confirm('Delete all test runs of this workflow?')) return
-    await supabase.rpc('fn_flow_test_clear', { p_template: templateId })
+    await flowTestClear(supabase, { p_template: templateId })
     load()
   }
   return (
@@ -410,13 +412,7 @@ export function InspectDrawer({
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!runNodeId) return
-    supabase
-      .from('workflow_events')
-      .select('kind,detail,at')
-      .eq('shipment_id', run.id)
-      .eq('node_id', runNodeId)
-      .order('id')
-      .then(({ data }) => setEvents(data || []))
+    nodeEvents(supabase, run.id, runNodeId).then(({ data }) => setEvents(data || []))
   }, [run.id, runNodeId, row?.status, supabase])
   const k = KIND[node.kind]
   const waitingForPerson =
@@ -434,7 +430,7 @@ export function InspectDrawer({
       }
     }
     setBusy(true)
-    const { error } = await supabase.rpc('fn_flow_test_answer', {
+    const { error } = await flowTestAnswer(supabase, {
       p_ship: run.id,
       p_node: runNodeId ?? null,
       p_outcome: outcome,
@@ -450,7 +446,7 @@ export function InspectDrawer({
   }
   async function decide(approve: boolean) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_flow_ai_decide', {
+    const { error } = await flowAiDecide(supabase, {
       p_ship: run.id,
       p_node: runNodeId ?? null,
       p_approve: approve,
@@ -472,7 +468,7 @@ export function InspectDrawer({
           ? Object.fromEntries(Object.entries(out).filter(([x]) => x !== 'dry_run' && x !== 'pinned'))
           : null)
     const outcome = off ? null : out.outcome || row?.outcome || null
-    const { error } = await supabase.rpc('fn_flow_pin', { p_node: node.id, p_data: data, p_outcome: outcome })
+    const { error } = await flowPin(supabase, { p_node: node.id, p_data: data, p_outcome: outcome })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

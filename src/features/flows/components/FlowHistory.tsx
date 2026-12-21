@@ -1,6 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { savedPoint } from '../data/reads'
+import { flowHistory, flowRestore, flowSavePoint, flowSnapshot } from '../data/flow'
 import { Badge, Btn, C, Drawer, Empty, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { ago } from './flowShared'
 
@@ -33,7 +35,7 @@ export default function FlowHistory({
   const [filter, setFilter] = useState<'ALL' | 'VERSIONS'>('ALL')
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_flow_history', { p_template: templateId })
+    const { data, error } = await flowHistory(supabase, { p_template: templateId })
     if (error) {
       flash(errMsg(error), false)
       setRows([])
@@ -48,7 +50,7 @@ export default function FlowHistory({
   async function savePoint() {
     if (!name.trim()) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_flow_save_point', { p_template: templateId, p_label: name.trim() })
+    const { error } = await flowSavePoint(supabase, { p_template: templateId, p_label: name.trim() })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -67,8 +69,8 @@ export default function FlowHistory({
     )
       return
     setBusy(true)
-    const { error } = await supabase.rpc(
-      'fn_flow_restore',
+    const { error } = await flowRestore(
+      supabase,
       r.kind === 'PUBLISH'
         ? { p_template: templateId, p_version: Number(r.ref) }
         : { p_template: templateId, p_snapshot: r.ref },
@@ -84,8 +86,8 @@ export default function FlowHistory({
     setBusy(true)
     const res =
       r.kind === 'PUBLISH'
-        ? await supabase.rpc('fn_flow_snapshot', { p_template: templateId, p_version: Number(r.ref) })
-        : await supabase.from('workflow_snapshots').select('snapshot').eq('id', r.ref).maybeSingle()
+        ? await flowSnapshot(supabase, { p_template: templateId, p_version: Number(r.ref) })
+        : await savedPoint(supabase, r.ref)
     setBusy(false)
     if (res.error) {
       flash(errMsg(res.error), false)
