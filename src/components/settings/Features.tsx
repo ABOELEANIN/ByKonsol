@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { C, mono, useToast } from '@/components/ui/kit'
+import { C, mono, useToast, Switch } from '@/components/ui/kit'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
 type FeatMap = Record<string, boolean>
@@ -75,70 +75,6 @@ export function FeatureGate({ code, children }: { code: string; children: React.
     )
   }
   return <>{children}</>
-}
-
-function Switch({
-  on,
-  onClick,
-  label,
-  disabled,
-}: {
-  on: boolean
-  onClick: () => void
-  label: string
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={e => {
-        e.stopPropagation()
-        onClick()
-      }}
-      disabled={disabled}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        background: 'none',
-        border: 'none',
-        padding: 0,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        flexShrink: 0,
-        opacity: disabled ? 0.45 : 1,
-      }}
-    >
-      <span
-        style={{
-          position: 'relative',
-          width: 40,
-          height: 22,
-          borderRadius: 11,
-          background: on ? C.blue : 'var(--byk-border, rgba(255,255,255,0.15))',
-          transition: 'background .15s',
-        }}
-      >
-        <span
-          style={{
-            position: 'absolute',
-            top: 3,
-            left: on ? 21 : 3,
-            width: 16,
-            height: 16,
-            borderRadius: 8,
-            background: '#fff',
-            transition: 'left .15s',
-          }}
-        />
-      </span>
-      <span style={{ fontFamily: mono, fontSize: 11, color: on ? C.blue : C.faint, minWidth: 28 }}>
-        {on ? 'ON' : 'OFF'}
-      </span>
-    </button>
-  )
 }
 
 /** Settings page: DOCUMENT SETTINGS card + MAIL card. Only the company's Logistics Manager sees them. */
@@ -215,7 +151,13 @@ export default function FeatureSettings() {
     const dim = f.parent === 'MAIL' && !mailOn
     return (
       <div key={f.code} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-        <Switch on={f.saved} onClick={() => flip(f)} label={NAMES[f.code]} disabled={busy !== '' || dim} />
+        <Switch
+          stopPropagation
+          on={f.saved}
+          onClick={() => flip(f)}
+          label={NAMES[f.code]}
+          disabled={busy !== '' || dim}
+        />
         <span style={{ fontFamily: pop, fontSize: 13, color: dim ? 'var(--byk-dim)' : 'var(--byk-text)' }}>
           {NAMES[f.code]}
         </span>

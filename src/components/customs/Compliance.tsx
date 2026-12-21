@@ -4,7 +4,7 @@
 // Data: public.company_module_settings via fn_modules_get / fn_module_save.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { C, mono, useToast } from '@/components/ui/kit'
+import { C, mono, useToast, Switch } from '@/components/ui/kit'
 
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 
@@ -28,67 +28,6 @@ export function useCustomsOn() {
     }
   }, [])
   return on
-}
-
-function Switch({
-  on,
-  onClick,
-  label,
-  disabled,
-}: {
-  on: boolean
-  onClick: () => void
-  label: string
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        background: 'none',
-        border: 'none',
-        padding: 0,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        flexShrink: 0,
-        opacity: disabled ? 0.45 : 1,
-      }}
-    >
-      <span
-        style={{
-          position: 'relative',
-          width: 40,
-          height: 22,
-          borderRadius: 11,
-          background: on ? C.blue : 'var(--byk-border, rgba(255,255,255,0.15))',
-          transition: 'background .15s',
-        }}
-      >
-        <span
-          style={{
-            position: 'absolute',
-            top: 3,
-            left: on ? 21 : 3,
-            width: 16,
-            height: 16,
-            borderRadius: 8,
-            background: '#fff',
-            transition: 'left .15s',
-          }}
-        />
-      </span>
-      <span style={{ fontFamily: mono, fontSize: 11, color: on ? C.blue : C.faint, minWidth: 28 }}>
-        {on ? 'ON' : 'OFF'}
-      </span>
-    </button>
-  )
 }
 
 /** Settings page card. Only the company's Logistics Manager sees it. */

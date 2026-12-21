@@ -7,7 +7,7 @@
 // Set by the company's Logistics Manager on the Settings page; the Orders screens follow it.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, mono, useToast } from '@/components/ui/kit'
+import { Btn, C, exo, useToast, Switch } from '@/components/ui/kit'
 
 type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 
@@ -49,55 +49,6 @@ export function OrderEntryNote({ mode, kind }: { mode: EntryMode; kind: string }
 
 const toMode = (manual: boolean, source: boolean): EntryMode =>
   manual && source ? 'BOTH' : manual ? 'MANUAL' : 'SOURCE'
-
-function Switch({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        background: 'none',
-        border: 'none',
-        padding: 0,
-        cursor: 'pointer',
-        flexShrink: 0,
-      }}
-    >
-      <span
-        style={{
-          position: 'relative',
-          width: 40,
-          height: 22,
-          borderRadius: 11,
-          background: on ? C.blue : 'var(--byk-border, rgba(255,255,255,0.15))',
-          transition: 'background .15s',
-        }}
-      >
-        <span
-          style={{
-            position: 'absolute',
-            top: 3,
-            left: on ? 21 : 3,
-            width: 16,
-            height: 16,
-            borderRadius: 8,
-            background: '#fff',
-            transition: 'left .15s',
-          }}
-        />
-      </span>
-      <span style={{ fontFamily: mono, fontSize: 11, color: on ? C.blue : C.faint, minWidth: 28 }}>
-        {on ? 'ON' : 'OFF'}
-      </span>
-    </button>
-  )
-}
 
 /** Settings page section. Only the company's Logistics Manager sees it. */
 export default function OrderEntrySettings() {

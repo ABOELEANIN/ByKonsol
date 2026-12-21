@@ -1,10 +1,11 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Btn, C, Drawer, Empty, Field, Input, exo, mono, orb, useToast } from '@/components/ui/kit'
+import { Btn, C, Empty, exo, mono, orb, useToast } from '@/components/ui/kit'
 import type { PortalRole } from '@/lib/me'
 import { PlusBox } from '@/components/ui/Collapse'
 import { createClient as _ulClient } from '@/lib/supabase/client'
+import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 
 const ROLE_LABELS: Record<PortalRole, string> = {
   ...({ logistics_director: 'LOGISTICS DIRECTOR' } as any),
@@ -78,7 +79,6 @@ export default function UsersLoginsClient({
   invites,
   departments,
   viewerId,
-  viewerCompany,
 }: {
   companies: ULCompany[]
   users: ULUser[]
@@ -96,7 +96,6 @@ export default function UsersLoginsClient({
   const [closed, setClosed] = useState<Set<string>>(new Set())
   const [focusUser, setFocusUser] = useState<string | null>(null)
   const [resetting, setResetting] = useState<ULUser | null>(null)
-  const [rp, setRp] = useState({ a: '', b: '', show: false })
   const [busy, setBusy] = useState(false)
   const [tempIds, setTempIds] = useState<Set<string>>(new Set())
   const [pendRole, setPendRole] = useState<{ id: string; to: 'lm' | 'ld' } | null>(null)
@@ -204,27 +203,6 @@ export default function UsersLoginsClient({
     setStatus('')
     setCompany('')
     setFocusUser(null)
-  }
-
-  async function resetPassword() {
-    if (!resetting) return
-    setBusy(true)
-    try {
-      const res = await fetch('/api/admin/logins/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: resetting.id, password: rp.a }),
-      })
-      const j = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(j.error || 'Could not reset the password')
-      setTempIds(s => new Set(s).add(resetting.id))
-      flash(`Password reset. Give ${resetting.full_name} the temporary password; they choose their own at next sign-in`)
-      setResetting(null)
-    } catch (e: any) {
-      flash(e.message, false)
-    } finally {
-      setBusy(false)
-    }
   }
 
   const chip = (on: boolean, label: string, click: () => void, color = C.blue) => (
@@ -618,7 +596,6 @@ export default function UsersLoginsClient({
                                     variant="ghost"
                                     color={C.blue}
                                     onClick={() => {
-                                      setRp({ a: '', b: '', show: false })
                                       setResetting(u)
                                     }}
                                     title="Set a temporary password; they choose their own at next sign-in"
@@ -639,51 +616,12 @@ export default function UsersLoginsClient({
         })}
       </div>
 
-      <Drawer
-        open={!!resetting}
+      <ResetPasswordDrawer
+        person={resetting}
         onClose={() => setResetting(null)}
-        kicker="RESET PASSWORD"
-        title={(resetting?.full_name || '').toUpperCase()}
-        footer={
-          <>
-            <Btn variant="ghost" color={C.muted} onClick={() => setResetting(null)}>
-              CANCEL
-            </Btn>
-            <Btn disabled={busy || rp.a.length < 8 || rp.a !== rp.b} onClick={resetPassword}>
-              {busy ? 'RESETTING…' : 'RESET PASSWORD'}
-            </Btn>
-          </>
-        }
-      >
-        <div style={{ fontSize: 14, color: C.sec, lineHeight: 1.5, marginBottom: 12 }}>
-          Type a temporary password and give it to {resetting?.full_name} ({resetting?.username}). Their old password
-          stops working now, and ByKonsol asks them to choose their own the next time they sign in.
-        </div>
-        <Field label="TEMPORARY PASSWORD" required>
-          <Input
-            type={rp.show ? 'text' : 'password'}
-            autoComplete="new-password"
-            value={rp.a}
-            onChange={e => setRp(r => ({ ...r, a: e.target.value }))}
-            placeholder="At least 8 characters"
-          />
-        </Field>
-        <Field label="TYPE IT AGAIN" required>
-          <Input
-            type={rp.show ? 'text' : 'password'}
-            autoComplete="new-password"
-            value={rp.b}
-            onChange={e => setRp(r => ({ ...r, b: e.target.value }))}
-          />
-        </Field>
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec, cursor: 'pointer' }}>
-          <input type="checkbox" checked={rp.show} onChange={e => setRp(r => ({ ...r, show: e.target.checked }))} />{' '}
-          Show password
-        </label>
-        {rp.b && rp.a !== rp.b && (
-          <div style={{ color: C.red, fontSize: 13, marginTop: 8 }}>The two passwords do not match.</div>
-        )}
-      </Drawer>
+        onDone={id => setTempIds(s => new Set(s).add(id))}
+        flash={flash}
+      />
       {node}
     </div>
   )

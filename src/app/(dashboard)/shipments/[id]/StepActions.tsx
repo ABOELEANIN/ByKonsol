@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 
 export default function StepActions({
   step,
-  shipmentId,
 }: {
   step: { id: string; status: string; step_name?: string }
   shipmentId: string

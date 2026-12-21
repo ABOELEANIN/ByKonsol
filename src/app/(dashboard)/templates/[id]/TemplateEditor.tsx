@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { useState, useEffect, useCallback } from 'react'
 import FormBuilder from '@/components/portal/FormBuilder'
@@ -510,9 +511,9 @@ export default function TemplateEditor({
           letterSpacing: '0.03em',
         }}
       >
-        <a href="/templates" style={{ color: 'var(--byk-dim)', textDecoration: 'none' }}>
+        <Link href="/templates" style={{ color: 'var(--byk-dim)', textDecoration: 'none' }}>
           PROCESSES
-        </a>
+        </Link>
         <span>/</span>
         <span style={{ color: accent }}>{template.name}</span>
       </div>

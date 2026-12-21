@@ -256,7 +256,7 @@ export default function PartnersClient({
       setNext(d.next)
     },
     [supabase, tenant, role, country, q],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  )
   useEffect(() => {
     load(null)
   }, [load])

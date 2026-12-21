@@ -1,4 +1,5 @@
 'use client'
+import NextLink from 'next/link'
 import { CSSProperties, KeyboardEvent, ReactNode, useEffect, useRef } from 'react'
 import { ICONS, IconName, LandingContent, Link, Section, SWATCHES, newId } from './content'
 
@@ -350,7 +351,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
       <div className="gradient-bar" />
 
       <nav className="byk-nav" aria-label="Site">
-        <a
+        <NextLink
           href="/"
           className="byk-brand"
           aria-label={`${c.brand.name} home`}
@@ -369,7 +370,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
               })
             }
           />
-        </a>
+        </NextLink>
         <div className="nav-links">
           {navSections.map(s => (
             <a key={s.id} href={`#${s.id}`} className="nav-link">
