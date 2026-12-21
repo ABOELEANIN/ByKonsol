@@ -492,6 +492,7 @@ export default function ActAsBar() {
     <>
       {st.active && st.as_admin && (
         <div
+          className="byk-actbar"
           style={{
             position: 'fixed',
             top: 8,
@@ -510,7 +511,9 @@ export default function ActAsBar() {
             flexWrap: 'wrap',
           }}
         >
-          <span style={{ ...lab, color: ACT_COLOR }}>ACTING AS EXTERNAL ADMIN</span>
+          <span className="byk-actbar-lab" style={{ ...lab, color: ACT_COLOR }}>
+            ACTING AS EXTERNAL ADMIN
+          </span>
           <span translate="no" style={{ fontFamily: exo, fontSize: 13, fontWeight: 700, color: C.text }}>
             {st.name}
             {st.prt_code ? (
@@ -536,6 +539,7 @@ export default function ActAsBar() {
       )}
       {st.manager_client_id && !(st as any).internal_user_id && (
         <div
+          className="byk-actbar"
           style={{
             position: 'fixed',
             top: 8,
@@ -554,7 +558,9 @@ export default function ActAsBar() {
             flexWrap: 'wrap',
           }}
         >
-          <span style={{ ...lab, color: ACT_COLOR }}>ACTING AS LOGISTICS MANAGER</span>
+          <span className="byk-actbar-lab" style={{ ...lab, color: ACT_COLOR }}>
+            ACTING AS LOGISTICS MANAGER
+          </span>
           <span style={{ fontFamily: exo, fontSize: 13, fontWeight: 700, color: C.text }}>
             {st.manager_client_name}
             {st.manager_names ? <span style={{ fontWeight: 400, color: C.sec }}> · {st.manager_names}</span> : null}

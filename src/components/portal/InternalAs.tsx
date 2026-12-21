@@ -147,6 +147,7 @@ export function InternalBanner({ st, onSwitch }: { st: any; onSwitch: () => void
   }
   return (
     <div
+      className="byk-actbar"
       style={{
         position: 'fixed',
         top: 8,
@@ -165,7 +166,9 @@ export function InternalBanner({ st, onSwitch }: { st: any; onSwitch: () => void
         flexWrap: 'wrap',
       }}
     >
-      <span style={{ ...lab, color: INT_COLOR }}>ACTING AS INTERNAL USER</span>
+      <span className="byk-actbar-lab" style={{ ...lab, color: INT_COLOR }}>
+        ACTING AS INTERNAL USER
+      </span>
       <span style={{ fontFamily: exo, fontSize: 13, fontWeight: 700, color: C.text }}>
         <span translate="no">{st.internal_user_name}</span>
         <span style={{ fontWeight: 400, color: C.sec }}>
