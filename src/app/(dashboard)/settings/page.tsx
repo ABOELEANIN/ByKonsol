@@ -1,6 +1,6 @@
 import FeatureSettings from '@/components/settings/Features'
 import ComplianceSettings from '@/components/customs/Compliance'
-import OrderEntrySettings, { SettingsCollapse } from '@/components/orders/OrderEntry'
+import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
 import { createClient } from '@/infra/supabase/server'
 
 // Two-column card grid. The first <div> holds the built-in cards and is flattened into the grid

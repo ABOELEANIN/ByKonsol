@@ -48,7 +48,8 @@ src/
     components/           Screen parts (PascalCase.tsx)
     data/                 Every .from() / .rpc() call of the area
     lib/                  Rules with no screen
-    index.ts              The only entry other areas may import
+    index.ts              Public entry; other root files (e.g. settings.ts) are extra public entries
+    hooks/                React hooks of the area
   shared/ui/  shared/lib/ Look and small helpers used everywhere
   infra/                  supabase/ (clients, generated types), i18n/, cache/
 ```
@@ -56,13 +57,15 @@ src/
 Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.mjs`):
 
 1. `app/` may import `features/`, `shared/` and `infra/`.
-2. A feature may import `shared/`, `infra/`, and another feature only through its `index.ts`.
+2. A feature may import `shared/`, `infra/`, and another feature only through the files at that feature's root
+   (`index.ts`, or a small extra entry such as `settings.ts` so a page does not download the whole area).
+   Subfolders of a feature are private.
 3. `shared/` and `infra/` never import `features/`, `app/`, or the not-yet-moved `components/` and `lib/`.
 
 | Area                                       | Holds                                                  | Moved |
 | ------------------------------------------ | ------------------------------------------------------ | ----- |
 | navigation                                 | Side menu, menu layout (app shell)                     | yes   |
-| orders                                     | PO/SO entry, import, Excel, mapping                    | no    |
+| orders                                     | PO/SO entry, import, Excel, mapping                    | yes   |
 | shipments                                  | Shipment pages, steps, documents, shared shipment card | no    |
 | flows                                      | Process templates, flow builder, flow AI               | no    |
 | partners                                   | Stakeholders, parties, partner data                    | no    |

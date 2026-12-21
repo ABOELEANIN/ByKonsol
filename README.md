@@ -34,9 +34,10 @@ src/
     api/                    Server endpoints (email, WhatsApp, intel feeds, AI assistant, flows ...)
     layout.tsx  page.tsx    Root layout and the public landing page
   features/                 One folder per business area (being filled area by area, see docs/ARCHITECTURE.md)
-    navigation/             Side menu and menu layout; other code imports only @/features/navigation
+    navigation/             Side menu and menu layout
+    orders/                 PO/SO screen, order entry, Excel/AI import (other code imports @/features/orders)
   components/               Screen parts of areas not moved to features/ yet
-    portal/  items/  orders/  customs/  email/  settings/  landing/  login/  master/
+    portal/  items/  customs/  email/  settings/  landing/  login/  master/
   shared/
     ui/                     Shared look: kit.tsx (buttons, inputs, colours), tables, pickers, theme
     lib/                    Small helpers: format.ts, modules.ts, itemName.ts, password.ts

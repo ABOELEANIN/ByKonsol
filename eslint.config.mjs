@@ -6,14 +6,15 @@ const compat = new FlatCompat({ baseDirectory: import.meta.dirname })
 
 // Layer rule (docs/ARCHITECTURE.md, ADR 0002):
 // 1. src/shared and src/infra never import business code (features, app, components, lib).
-// 2. A feature imports another feature only through its index.ts.
-// 3. Code outside src/features imports a feature only through its index.ts.
+// 2. A feature's public entry points are the files at its root (index.ts, settings.ts ...);
+//    its subfolders (components/, data/, lib/, hooks/) are private to it.
+// 3. Other code imports a feature only through those root files.
 const FEATURES = readdirSync(new URL('./src/features', import.meta.url), { withFileTypes: true })
   .filter(d => d.isDirectory())
   .map(d => d.name)
 const featureInternals = except => ({
-  regex: `^@/features/(?!${except ? `${except}/` : '$^'})[^/]+/.+`,
-  message: 'Import another business area only through its index.ts: @/features/<area>.',
+  regex: `^@/features/(?!${except ? `${except}/` : '$^'})[^/]+/[^/]+/.+`,
+  message: 'Import another business area only through its root files: @/features/<area> or @/features/<area>/<entry>.',
 })
 const layerRules = [
   {

@@ -1,6 +1,6 @@
 'use client'
 /** Bulk upload in any format (sent to AI in parts) and CSV download for purchase and sales orders. */
-import type { OrderKind, ParsedOrder, OrderLineIn } from './orders-excel'
+import type { OrderKind, ParsedOrder, OrderLineIn } from './ordersExcel'
 
 export type Chunk = { text?: string; file?: string; mediaType?: string }
 export type AiRow = {

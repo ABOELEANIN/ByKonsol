@@ -14,8 +14,8 @@ import {
   type ApplyResult,
   type FieldKey,
   type Mapping,
-} from '@/lib/orders-mapping'
-import type { OrderKind } from '@/lib/orders-excel'
+} from '../lib/ordersMapping'
+import type { OrderKind } from '../lib/ordersExcel'
 
 /** Map a report's columns to order fields once; the mapping is saved for the company and reused for the same layout. */
 export default function ImportMapper({

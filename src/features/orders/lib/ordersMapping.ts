@@ -1,6 +1,6 @@
 'use client'
 /** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
-import type { OrderLineIn, ParsedOrder } from './orders-excel'
+import type { OrderLineIn, ParsedOrder } from './ordersExcel'
 
 export type FieldKey =
   | 'order_no'

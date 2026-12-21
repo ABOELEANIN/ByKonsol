@@ -4,10 +4,10 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { lastGet, lastPut } from '@/infra/cache/lastSeen'
 import { Btn, C, Drawer, Empty, Field, Input, PageHeader, exo, mono, useToast } from '@/shared/ui/kit'
-import { KIND_LABEL, type OrderKind } from '@/lib/orders-excel'
-import ImportMapper from '@/components/orders/ImportMapper'
-import { useOrderEntryMode, OrderEntryNote } from '@/components/orders/OrderEntry'
-import ItemCell, { isMissingItem } from '@/components/orders/ItemCell'
+import { KIND_LABEL, type OrderKind } from '../lib/ordersExcel'
+import ImportMapper from './ImportMapper'
+import { useOrderEntryMode, OrderEntryNote } from './OrderEntry'
+import ItemCell, { isMissingItem } from './ItemCell'
 import CompanyColumnsButton, {
   CompanyCellInput,
   CompanyFields,
@@ -16,17 +16,10 @@ import CompanyColumnsButton, {
   useCompanyCols,
 } from '@/components/master/CompanyColumns'
 import { PlusBox } from '@/shared/ui/Collapse'
-import {
-  LinkCompare,
-  LinkPicker,
-  tagStyle,
-  theirLabel,
-  type LinkInfo,
-  type SharedOrder,
-} from '@/components/orders/OrderLinks'
+import { LinkCompare, LinkPicker, tagStyle, theirLabel, type LinkInfo, type SharedOrder } from './OrderLinks'
 import { companyMap } from '@/infra/session/companies'
-import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from './orders-shared'
-import { useOrderImport } from './useOrderImport'
+import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from '../lib/ordersShared'
+import { useOrderImport } from '../hooks/useOrderImport'
 
 export default function OrdersClient({
   kind,

@@ -9,10 +9,10 @@ import {
   saveBlob,
   type OrderKind,
   type ParsedOrder,
-} from '@/lib/orders-excel'
-import { fileToChunks, ordersToCsv, rowsToOrders, type AiRow, type Chunk } from '@/lib/orders-bulk'
-import { parseCsv, type ApplyResult } from '@/lib/orders-mapping'
-import { Opt, Party, Order, today } from './orders-shared'
+} from '../lib/ordersExcel'
+import { fileToChunks, ordersToCsv, rowsToOrders, type AiRow, type Chunk } from '../lib/ordersBulk'
+import { parseCsv, type ApplyResult } from '../lib/ordersMapping'
+import { Opt, Party, Order, today } from '../lib/ordersShared'
 
 // Excel, CSV and any-format upload of orders: reading files, the preview and saving it.
 export function useOrderImport({
