@@ -4380,5 +4380,7 @@
  "Make partner organization": "设为合作伙伴组织",
  "Partner organization — receives step assignments": "合作伙伴组织——接收步骤分配",
  "No partner matches. Use + new organization for an organization that is not in any list yet.": "没有匹配的合作伙伴。对于尚未在任何列表中的组织，请使用“+ 新建组织”。",
- "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "创建后，打开该组织并添加其物流经理（客户）或外部管理员及登录账号。合作伙伴组织会自动获得默认的“销售”部门。"
+ "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "创建后，打开该组织并添加其物流经理（客户）或外部管理员及登录账号。合作伙伴组织会自动获得默认的“销售”部门。",
+ "This file is too large to convert. Split it into smaller files and try again.": "此文件太大，无法转换。请将其拆分为较小的文件后重试。",
+ "This spreadsheet has too many rows or columns. Delete the empty ones or split the file, then try again.": "此电子表格的行或列过多。请删除空行空列或拆分文件，然后重试。"
 }

@@ -4380,5 +4380,7 @@
  "Make partner organization": "جعلها مؤسسة شريكة",
  "Partner organization — receives step assignments": "مؤسسة شريكة — تستقبل إسناد الخطوات",
  "No partner matches. Use + new organization for an organization that is not in any list yet.": "لا يوجد شريك مطابق. استخدم + مؤسسة جديدة لمؤسسة غير موجودة في أي قائمة بعد.",
- "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "بعد الإنشاء، افتح المؤسسة وأضف مدير اللوجستيات (للعميل) أو المسؤول الخارجي مع بيانات دخول. تحصل المؤسسات الشريكة على إدارة “المبيعات” افتراضيًا تلقائيًا."
+ "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "بعد الإنشاء، افتح المؤسسة وأضف مدير اللوجستيات (للعميل) أو المسؤول الخارجي مع بيانات دخول. تحصل المؤسسات الشريكة على إدارة “المبيعات” افتراضيًا تلقائيًا.",
+ "This file is too large to convert. Split it into smaller files and try again.": "هذا الملف أكبر من أن يُحوَّل. قسّمه إلى ملفات أصغر وحاول مرة أخرى.",
+ "This spreadsheet has too many rows or columns. Delete the empty ones or split the file, then try again.": "يحتوي جدول البيانات هذا على عدد كبير جدًا من الصفوف أو الأعمدة. احذف الفارغ منها أو قسّم الملف، ثم حاول مرة أخرى."
 }

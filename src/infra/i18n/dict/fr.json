@@ -4380,5 +4380,7 @@
  "Make partner organization": "Définir comme organisation partenaire",
  "Partner organization — receives step assignments": "Organisation partenaire — reçoit des affectations d'étapes",
  "No partner matches. Use + new organization for an organization that is not in any list yet.": "Aucun partenaire ne correspond. Utilisez + Nouvelle organisation pour une organisation absente de toute liste.",
- "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Après la création, ouvrez l'organisation et ajoutez son responsable logistique (client) ou son administrateur externe avec un identifiant. Les organisations partenaires reçoivent automatiquement un service « Ventes » par défaut."
+ "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Après la création, ouvrez l'organisation et ajoutez son responsable logistique (client) ou son administrateur externe avec un identifiant. Les organisations partenaires reçoivent automatiquement un service « Ventes » par défaut.",
+ "This file is too large to convert. Split it into smaller files and try again.": "Ce fichier est trop volumineux pour être converti. Divisez-le en fichiers plus petits et réessayez.",
+ "This spreadsheet has too many rows or columns. Delete the empty ones or split the file, then try again.": "Cette feuille de calcul contient trop de lignes ou de colonnes. Supprimez celles qui sont vides ou divisez le fichier, puis réessayez."
 }

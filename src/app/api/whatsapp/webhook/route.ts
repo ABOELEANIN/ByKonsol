@@ -1,5 +1,6 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
+import { BODY_MAX_LARGE, textBody } from '@/infra/http/body'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { fetchMedia, sendText, validSignature, waEnv } from '@/features/messaging/whatsappServer'
 import {
@@ -35,7 +36,8 @@ type Who = { user_id: string; name: string; company_id: string; company: string 
 const MEDIA = ['image', 'document', 'video', 'audio', 'sticker']
 
 export async function POST(req: NextRequest) {
-  const raw = await req.text()
+  const raw = await textBody(req, BODY_MAX_LARGE)
+  if (raw === null) return new NextResponse('Too large', { status: 413 })
   if (!validSignature(raw, req.headers.get('x-hub-signature-256')))
     return new NextResponse('Bad signature', { status: 401 })
   let body: any

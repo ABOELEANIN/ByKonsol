@@ -4380,5 +4380,7 @@
  "Make partner organization": "Convertir en organización socia",
  "Partner organization — receives step assignments": "Organización socia — recibe asignaciones de pasos",
  "No partner matches. Use + new organization for an organization that is not in any list yet.": "Ningún socio coincide. Usa + Nueva organización para una organización que aún no está en ninguna lista.",
- "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Después de crearla, abre la organización y añade su gerente de logística (cliente) o su administrador externo con un acceso. Las organizaciones socias reciben automáticamente un departamento de “Ventas” predeterminado."
+ "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Después de crearla, abre la organización y añade su gerente de logística (cliente) o su administrador externo con un acceso. Las organizaciones socias reciben automáticamente un departamento de “Ventas” predeterminado.",
+ "This file is too large to convert. Split it into smaller files and try again.": "Este archivo es demasiado grande para convertirlo. Divídalo en archivos más pequeños e inténtelo de nuevo.",
+ "This spreadsheet has too many rows or columns. Delete the empty ones or split the file, then try again.": "Esta hoja de cálculo tiene demasiadas filas o columnas. Elimine las vacías o divida el archivo e inténtelo de nuevo."
 }

@@ -1,5 +1,9 @@
 // Server-side fetch of a URL that came from user data (ASVS V1/V15, CWE-918 server-side request forgery).
-// Only https to a public host name, no credentials in the URL, limited time and size.
+// Only https to a public host name that resolves to public addresses, no credentials in the URL, limited time and size.
+import type { IncomingMessage } from 'node:http'
+import { get } from 'node:https'
+import { publicLookup } from './publicAddress'
+import { readLimited } from './readLimited'
 
 function privateHost(host: string) {
   const h = host.toLowerCase()
@@ -26,19 +30,30 @@ export function publicHttpsUrl(raw: string): URL | null {
   return u
 }
 
-/** Fetches a public https URL with a time and size limit; null on any refusal or failure. */
+/**
+ * Fetches a public https URL with a time and size limit; null on any refusal or failure. Redirects are refused,
+ * and the connection goes only to an address that publicLookup has checked.
+ */
 export async function fetchPublic(
   raw: string,
   opts: { maxBytes: number; timeoutMs?: number },
-): Promise<ArrayBuffer | null> {
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const u = publicHttpsUrl(raw)
   if (!u) return null
   try {
-    const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000) })
-    if (!r.ok) return null
-    if (Number(r.headers.get('content-length') || 0) > opts.maxBytes) return null
-    const buf = await r.arrayBuffer()
-    return buf.byteLength > opts.maxBytes ? null : buf
+    const res = await new Promise<IncomingMessage>((resolve, reject) => {
+      get(
+        u,
+        { agent: false, lookup: publicLookup(), signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000) },
+        resolve,
+      ).on('error', reject)
+    })
+    const ok = res.statusCode! >= 200 && res.statusCode! < 300
+    if (!ok || Number(res.headers['content-length'] || 0) > opts.maxBytes) {
+      res.destroy()
+      return null
+    }
+    return await readLimited(res, opts.maxBytes)
   } catch {
     return null
   }

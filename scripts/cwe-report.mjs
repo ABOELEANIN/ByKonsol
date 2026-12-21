@@ -10,7 +10,14 @@ const read = f => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null)
 const cweNum = s => Number(String(s).match(/CWE-(\d+)/i)?.[1] ?? s)
 
 const baseline = read(new URL('./cwe-baseline.json', import.meta.url).pathname)?.reviewed ?? []
-const isReviewed = f => baseline.some(b => b.rule === f.rule && f.file?.endsWith(b.file))
+const seen = new Map()
+/** Reviewed as safe: at most `count` findings of that rule in that file, so a new one is not hidden. */
+const isReviewed = f => {
+  const entry = baseline.find(b => b.rule === f.rule && f.file?.endsWith(b.file))
+  if (!entry) return false
+  seen.set(entry, (seen.get(entry) ?? 0) + 1)
+  return seen.get(entry) <= entry.count
+}
 
 const findings = []
 const semgrep = read('reports/semgrep.json')
@@ -109,7 +116,15 @@ if (process.env.GITHUB_ACTIONS) {
     `::notice title=ISO/IEC 5055 weakness count::${CHARS.map(c => `${c} ${totals[c]}`).join(', ')}, other ${totals.other}, reviewed ${totals.reviewed} (tools: ${tools}). Top: ${top}`,
   )
 }
-if (process.env.CWE_STRICT === '1' && totals.security + totals.reliability > 0) {
-  console.error('Security or reliability weaknesses found (CWE_STRICT=1).')
-  process.exit(1)
+if (process.env.CWE_STRICT === '1') {
+  // npm audit has its own gate in security.yml (high or critical, production packages).
+  const open = findings.filter(f => !f.reviewed && f.tool !== 'npm-audit')
+  const missing = Object.entries({ semgrep, eslint }).filter(([, r]) => !r)
+  for (const [tool] of missing) console.error(`No ${tool} report: the scan did not run, so this check cannot pass.`)
+  for (const f of open) console.error(`${f.file}:${f.line ?? 1}  ${f.rule}`)
+  if (open.length)
+    console.error(
+      `${open.length} open code finding(s). Fix them, or add a reviewed entry to scripts/cwe-baseline.json with the reason.`,
+    )
+  if (open.length || missing.length) process.exit(1)
 }

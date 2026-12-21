@@ -4380,5 +4380,7 @@
  "Make partner organization": "İş ortağı kuruluş yap",
  "Partner organization — receives step assignments": "İş ortağı kuruluş — adım atamaları alır",
  "No partner matches. Use + new organization for an organization that is not in any list yet.": "Eşleşen iş ortağı yok. Henüz hiçbir listede olmayan bir kuruluş için + Yeni kuruluş'u kullanın.",
- "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Oluşturduktan sonra kuruluşu açın ve giriş bilgisiyle Lojistik Müdürünü (müşteri) veya Dış Yöneticiyi ekleyin. İş ortağı kuruluşlara otomatik olarak varsayılan “Satış” departmanı verilir."
+ "After creating, open the organization and add its Logistics Manager (client) or External Admin with a login. Partner organizations get a default “Sales” department automatically.": "Oluşturduktan sonra kuruluşu açın ve giriş bilgisiyle Lojistik Müdürünü (müşteri) veya Dış Yöneticiyi ekleyin. İş ortağı kuruluşlara otomatik olarak varsayılan “Satış” departmanı verilir.",
+ "This file is too large to convert. Split it into smaller files and try again.": "Bu dosya dönüştürmek için çok büyük. Daha küçük dosyalara bölüp tekrar deneyin.",
+ "This spreadsheet has too many rows or columns. Delete the empty ones or split the file, then try again.": "Bu elektronik tabloda çok fazla satır veya sütun var. Boş olanları silin veya dosyayı bölün, ardından tekrar deneyin."
 }

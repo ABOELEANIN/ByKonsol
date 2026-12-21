@@ -37,3 +37,6 @@ playwright-report/
 # Security scan output (CI artifact)
 reports/
 sbom.cdx.json
+
+# Python
+__pycache__/

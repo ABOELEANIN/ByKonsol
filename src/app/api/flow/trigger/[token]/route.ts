@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { textBody } from '@/infra/http/body'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { flowTriggerWebhook, shipmentsTable } from '@/features/flows/api'
 
@@ -11,7 +12,8 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest, props: { params: Promise<{ token: string }> }) {
   const params = await props.params
   let payload: Record<string, unknown> = {}
-  const text = await req.text()
+  const text = await textBody(req)
+  if (text === null) return NextResponse.json({ ok: false, error: 'The request body is over 1 MB' }, { status: 413 })
   if (text.trim()) {
     try {
       const parsed = JSON.parse(text)
