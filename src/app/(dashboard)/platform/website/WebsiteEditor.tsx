@@ -106,13 +106,13 @@ export default function WebsiteEditor({
     return () => {
       off = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load the draft once when the editor opens
   }, [])
   useEffect(() => {
     if (!ready.current) return
     try {
-      same(c, published)
-        ? localStorage.removeItem(DRAFT_KEY)
-        : localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: meta.at ?? null, c }))
+      if (same(c, published)) localStorage.removeItem(DRAFT_KEY)
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: meta.at ?? null, c }))
     } catch {}
   }, [c, published, meta.at])
 
@@ -149,7 +149,8 @@ export default function WebsiteEditor({
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
-        e.shiftKey ? redo() : undo()
+        if (e.shiftKey) redo()
+        else undo()
       }
       if (e.key === 'Escape') {
         setPanel(null)
@@ -436,7 +437,8 @@ export default function WebsiteEditor({
                   set(x => {
                     const at = x.sections.findIndex(q => q.type === 'cta')
                     const secs = [...x.sections]
-                    t.type !== 'cta' && at >= 0 ? secs.splice(at, 0, s) : secs.push(s)
+                    if (t.type !== 'cta' && at >= 0) secs.splice(at, 0, s)
+                    else secs.push(s)
                     return { ...x, sections: secs }
                   })
                   setPanel(null)

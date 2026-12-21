@@ -10,5 +10,5 @@ function __bykRawClient() {
 }
 
 export function createClient(...a: Parameters<typeof __bykRawClient>): ReturnType<typeof __bykRawClient> {
-  return wrapClient(__bykRawClient(...a) as any) as any
+  return wrapClient(__bykRawClient(...a))
 }

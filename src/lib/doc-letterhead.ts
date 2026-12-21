@@ -150,7 +150,7 @@ export function resolveDocSettings(s: DocSettings | null | undefined, docType?: 
   const t = docType ? s?.types?.[docType] : undefined
   if (!t) return base
   const out: DocSettings = { ...base, paper: t.paper || base.paper, orient: t.orient || base.orient }
-  for (const k of ['header', 'footer', 'stamp', 'watermark'] as DocPart[]) if (t[k]) (out as any)[k] = t[k]
+  for (const k of ['header', 'footer', 'stamp', 'watermark'] as DocPart[]) if (t[k]) out[k] = t[k]
   return out
 }
 
@@ -392,7 +392,7 @@ export function printHtml(html: string): boolean {
   const go = () => {
     if (done) return
     done = true
-    const f = (w.document as any).fonts
+    const f = w.document.fonts
     if (f?.ready) Promise.race([f.ready, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(fire, 100))
     else fire()
   }

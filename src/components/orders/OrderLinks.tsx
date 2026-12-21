@@ -13,7 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { Btn, C, Drawer, exo, mono } from '@/components/ui/kit'
 
 export type Kind = 'PO' | 'SO'
-export type SharedLink = {
+type SharedLink = {
   id: string
   status: 'linked' | 'rejected'
   note: string | null

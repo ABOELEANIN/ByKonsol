@@ -38,7 +38,7 @@ export default function NotificationsPanel() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [supabase])
 
   if (!notes.length) return null
   return (

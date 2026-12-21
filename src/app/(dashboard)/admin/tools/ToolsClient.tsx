@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -310,8 +311,8 @@ function AiDraft({ onClose, onDraft }: { onClose: () => void; onDraft: (s: Parti
     try {
       const j = await callAi({ mode: 'draft', prompt })
       onDraft(cleanSpec(j.spec))
-    } catch (e: any) {
-      setErr(e.message)
+    } catch (e) {
+      setErr(errorText(e))
     }
     setBusy(false)
   }
@@ -441,8 +442,8 @@ function ToolDrawer({
       setT(x => ({ ...x, ...s, code: isNew ? s.code : x.code }))
       setAiAsk('')
       flash('Draft updated. Review it, then save.')
-    } catch (e: any) {
-      flash(e.message, false)
+    } catch (e) {
+      flash(errorText(e), false)
     }
     setAiBusy(false)
   }

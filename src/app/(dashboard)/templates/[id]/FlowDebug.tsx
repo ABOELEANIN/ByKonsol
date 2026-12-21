@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Drawer, Field, errMsg, mono, useToast } from '@/components/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
@@ -249,13 +249,13 @@ export function RunPicker({
 }) {
   const supabase = createClient()
   const [runs, setRuns] = useState<RunRow[] | null>(null)
-  const load = async () => {
+  const load = useCallback(async () => {
     const { data } = await supabase.rpc('fn_flow_runs', { p_template: templateId })
     setRuns((data || []) as RunRow[])
-  }
+  }, [supabase, templateId])
   useEffect(() => {
     load()
-  }, [templateId])
+  }, [load, templateId])
   async function clear() {
     if (!window.confirm('Delete all test runs of this workflow?')) return
     await supabase.rpc('fn_flow_test_clear', { p_template: templateId })
@@ -416,8 +416,8 @@ export function InspectDrawer({
       .eq('shipment_id', run.id)
       .eq('node_id', runNodeId)
       .order('id')
-      .then(({ data }) => setEvents((data || []) as any[]))
-  }, [run.id, runNodeId, row?.status])
+      .then(({ data }) => setEvents(data || []))
+  }, [run.id, runNodeId, row?.status, supabase])
   const k = KIND[node.kind]
   const waitingForPerson =
     run.is_test && row?.status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)

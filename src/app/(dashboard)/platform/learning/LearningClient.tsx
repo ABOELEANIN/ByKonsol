@@ -658,7 +658,7 @@ function LegalDrawer({ d, onClose, onSaved }: { d: Dash; onClose: () => void; on
     })
     setBusy(false)
     if (error) setErr(errMsg(error))
-    else onSaved((data as any)?.flagged || 0)
+    else onSaved(data?.flagged || 0)
   }
   return (
     <Drawer
@@ -771,7 +771,7 @@ function FlagsDrawer({ u, onClose }: { u: Dash['legal'][number]; onClose: () => 
   >(null)
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('fn_learn_legal_flags', { p_update: u.id })
-    setRows((data as any) || [])
+    setRows(data || [])
   }, [supabase, u.id])
   useEffect(() => {
     load()

@@ -252,8 +252,8 @@ export default function CompanyPeople({
       .select('tenant_id')
       .eq('id', viewerId)
       .maybeSingle()
-      .then(({ data }) => setViewerCompany((data as any)?.tenant_id || null))
-  }, [viewerId])
+      .then(({ data }) => setViewerCompany(data?.tenant_id || null))
+  }, [supabase, viewerId])
   const internal = ownCompany || (viewerCompany !== null && viewerCompany === companyId)
   const roleLabel = (r: Role) =>
     r === 'stakeholder_user' ? (internal ? 'INTERNAL USER' : 'EXTERNAL USER') : ROLE_LABEL[r]
@@ -303,7 +303,7 @@ export default function CompanyPeople({
     const { data: fl } = await supabase.from('functions').select('id,name').eq('company_id', companyId).order('name')
     setFns((fl || []) as Fn[])
     setLoading(false)
-  }, [companyId])
+  }, [companyId, supabase])
 
   useEffect(() => {
     load()
@@ -382,7 +382,7 @@ export default function CompanyPeople({
   }
 
   async function makeDirector(userId: string) {
-    const { error } = await (supabase as any).rpc('fn_director_make', { p_user: userId, p_on: true })
+    const { error } = await supabase.rpc('fn_director_make', { p_user: userId, p_on: true })
     if (error) flash(errMsg(error), false)
     else {
       flash('Logistics Director set')
@@ -551,11 +551,10 @@ export default function CompanyPeople({
   const SortTh = ({ k, label }: { k: SortKey; label: string }) => {
     const on = sort.key === k
     return (
-      <Th>
+      <Th sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
         <button
           type="button"
           onClick={() => setSort(on ? { key: k, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: 'asc' })}
-          aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
           title={`Sort by ${label.toLowerCase()}`}
           style={{
             background: 'none',
@@ -806,7 +805,8 @@ export default function CompanyPeople({
           const toggle = (id: string) =>
             setFolded(f => {
               const n = new Set(f)
-              n.has(id) ? n.delete(id) : n.add(id)
+              if (n.has(id)) n.delete(id)
+              else n.add(id)
               return n
             })
           const Node = ({ p, depth }: { p: Person; depth: number }) => {

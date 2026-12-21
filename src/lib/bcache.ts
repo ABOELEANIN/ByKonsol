@@ -512,7 +512,7 @@ const shared = new Map<string, { t: number; p: Promise<any> }>()
 class Local<T> implements PromiseLike<T> {
   constructor(private p: Promise<T>) {}
   then<A = T, B = never>(ok?: ((v: T) => A | PromiseLike<A>) | null, no?: ((e: any) => B | PromiseLike<B>) | null) {
-    return this.p.then(ok, no) as any
+    return this.p.then(ok, no)
   }
   catch(no: any) {
     return this.p.catch(no)
@@ -577,7 +577,7 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
       if (ev !== 'TOKEN_REFRESHED' && ev !== 'INITIAL_SESSION') shared.clear()
     })
   } catch {}
-  ;(client as any).rpc = (fn: string, args?: any, opts?: any) => {
+  client.rpc = (fn: string, args?: any, opts?: any) => {
     // a signed-out tab has nothing to keep alive: do not call the database (it would only answer "permission denied")
     if (fn === 'fn_session_touch') {
       return new Local(
@@ -601,11 +601,11 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
       const h = shared.get(fn)
       if (h && Date.now() - h.t < SHARE_MS) return new Local(h.p)
       const p: Promise<any> = Promise.resolve(orig(fn, args)).then(
-        (r: any) => {
+        r => {
           if (!r || r.error) shared.delete(fn)
           return r
         },
-        (e: any) => {
+        e => {
           shared.delete(fn)
           throw e
         },

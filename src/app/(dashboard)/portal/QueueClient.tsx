@@ -115,7 +115,7 @@ export default function QueueClient({
           })),
         )
       })
-  }, [me.isPlatformAdmin])
+  }, [me.isPlatformAdmin, supabase])
 
   const viewRole: Role | null = actingAs ? people.find(p => p.id === actingAs)?.portal_role || null : me.portal_role
   const isAdminView = viewRole === 'stakeholder_admin' || viewRole === 'logistics_manager'
@@ -137,7 +137,7 @@ export default function QueueClient({
       })),
     )
     // The person's own departments; company admins get every department of their company
-    const role = (u as any)?.portal_role as Role | undefined
+    const role = u?.portal_role as Role | undefined
     let list: Dept[] = []
     if (role === 'logistics_manager' || role === 'stakeholder_admin') {
       const { data: d } = await supabase
@@ -151,7 +151,7 @@ export default function QueueClient({
         .from('user_departments')
         .select('department_id, departments(name)')
         .eq('user_id', uid)
-      list = ((ud || []) as any[])
+      list = (ud || [])
         .map(r => ({
           id: r.department_id,
           name: (Array.isArray(r.departments) ? r.departments[0] : r.departments)?.name || '?',
@@ -160,7 +160,7 @@ export default function QueueClient({
     }
     setMyDepts(list)
     setLoading(false)
-  }, [actingAs])
+  }, [actingAs, flash, me.id, supabase])
   useEffect(() => {
     load()
   }, [load])

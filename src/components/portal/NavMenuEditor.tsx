@@ -32,7 +32,7 @@ function catalog() {
   c.top.forEach((i: NavLink) => {
     if (!items.has(i.href)) items.set(i.href, { ...i, home: '' })
   })
-  c.groups.forEach((g: any) =>
+  c.groups.forEach(g =>
     g.items.forEach((i: NavLink) => {
       if (!items.has(i.href)) items.set(i.href, { ...i, home: g.key })
     }),

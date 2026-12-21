@@ -8,7 +8,7 @@ import { createClient as _ulClient } from '@/lib/supabase/client'
 import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 
 const ROLE_LABELS: Record<PortalRole, string> = {
-  ...({ logistics_director: 'LOGISTICS DIRECTOR' } as any),
+  ...{ logistics_director: 'LOGISTICS DIRECTOR' },
   super_admin: 'SUPER ADMIN',
   portal_admin: 'PORTAL ADMIN',
   logistics_manager: 'LOGISTICS MANAGER',
@@ -16,7 +16,7 @@ const ROLE_LABELS: Record<PortalRole, string> = {
   stakeholder_user: 'INTERNAL USER',
 }
 const ROLE_COLORS: Record<PortalRole, string> = {
-  ...({ logistics_director: '#EAB308' } as any),
+  ...{ logistics_director: '#EAB308' },
   super_admin: '#A855F7',
   portal_admin: '#38BDF8',
   logistics_manager: '#22C55E',
@@ -193,7 +193,8 @@ export default function UsersLoginsClient({
   const toggle = (id: string) =>
     setClosed(s => {
       const n = new Set(s)
-      n.has(id) ? n.delete(id) : n.add(id)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
       return n
     })
   const clear = () => {

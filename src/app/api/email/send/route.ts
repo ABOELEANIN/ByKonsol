@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   // 1. may this person send from this mailbox? (shared = their function, personal = their own)
   const { data: mine } = await supabase.rpc('fn_email_my_mailboxes')
-  const box = (mine || []).find((m: any) => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
+  const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
   if (!box) return NextResponse.json({ ok: false, error: 'You cannot send from this mailbox' }, { status: 403 })
 
   // 2. reply / forward: the thread must be visible to them and belong to this mailbox
@@ -115,8 +116,8 @@ export async function POST(req: NextRequest) {
   let accessToken: string | undefined
   try {
     accessToken = (await withToken(cred)).accessToken
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 400 })
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: errorText(e) }, { status: 400 })
   }
 
   // 3. attachments: the sender's own uploads + (forward) attachments of the original message

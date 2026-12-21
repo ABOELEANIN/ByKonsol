@@ -1,19 +1,10 @@
 'use client'
 import CurrencySelect from '@/components/ui/CurrencySelect'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { lastGet, lastPut } from '@/lib/lastSeen'
 import { Btn, C, Drawer, Empty, Field, Input, PageHeader, exo, mono, useToast } from '@/components/ui/kit'
-import {
-  KIND_LABEL,
-  buildOrderWorkbook,
-  parseOrderWorkbook,
-  saveBlob,
-  type OrderKind,
-  type ParsedOrder,
-} from '@/lib/orders-excel'
-import { fileToChunks, ordersToCsv, rowsToOrders, type AiRow, type Chunk } from '@/lib/orders-bulk'
-import { parseCsv, type ApplyResult } from '@/lib/orders-mapping'
+import { KIND_LABEL, type OrderKind } from '@/lib/orders-excel'
 import ImportMapper from '@/components/orders/ImportMapper'
 import { useOrderEntryMode, OrderEntryNote } from '@/components/orders/OrderEntry'
 import ItemCell, { isMissingItem } from '@/components/orders/ItemCell'
@@ -34,69 +25,8 @@ import {
   type SharedOrder,
 } from '@/components/orders/OrderLinks'
 import { companyMap } from '@/lib/companies'
-
-type Opt = { code: string; name: string }
-/** A Master Data partner. id is its stakeholder link, empty until the partner is first used. */
-type Party = {
-  id: string
-  key: string
-  active: boolean
-  name: string
-  tax_id: string
-  country_code: string
-  category: string
-  verified: boolean
-  approval: 'approved' | 'pending' | 'rejected'
-  requested_by?: string | null
-  requested_at?: string | null
-}
-type Line = {
-  line_no: number
-  item_code: string
-  description_ar: string
-  description_en: string
-  uom: string
-  qty: number
-  hs_code: string
-  unit_price: number
-  total_price?: number
-  line_key?: string
-  extra?: Record<string, any>
-}
-type Order = {
-  id: string
-  tenant_id: string
-  stakeholder_id: string
-  order_no: string
-  order_date: string
-  incoterm: string | null
-  currency: string | null
-  status: 'open' | 'awaiting_approval' | 'party_rejected' | 'cancelled'
-  notes: string | null
-  created_at: string
-  stakeholders: { name: string; tax_id: string; country_code: string } | null
-  lines: Line[]
-}
-const STATUS: Record<Order['status'], { label: string; color: string }> = {
-  open: { label: 'OPEN', color: C.green },
-  awaiting_approval: { label: 'PARTNER AWAITING APPROVAL', color: C.amber },
-  party_rejected: { label: 'PARTNER REJECTED', color: C.red },
-  cancelled: { label: 'CANCELLED', color: 'var(--byk-dim2)' },
-}
-const CATEGORIES = ['VENDOR', 'CLIENT', 'BROKER', 'FREIGHT_2PL', 'FREIGHT_3PL', 'PORT_AUTHORITY', 'GOVERNMENT', 'OTHER']
-const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const qtyFmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 4 })
-const today = () => new Date().toISOString().slice(0, 10)
-const blankLine = (n: number): Line => ({
-  line_no: n,
-  item_code: '',
-  description_ar: '',
-  description_en: '',
-  uom: '',
-  qty: 0,
-  hs_code: '',
-  unit_price: 0,
-})
+import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from './orders-shared'
+import { useOrderImport } from './useOrderImport'
 
 export default function OrdersClient({
   kind,
@@ -183,21 +113,21 @@ export default function OrdersClient({
     if (company) oq = oq.eq('tenant_id', company)
     const [o, p] = await Promise.all([
       oq,
-      company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] as any[] }),
+      company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] }),
     ])
-    if ((o as any).error) flash((o as any).error.message, false)
-    const orderRows = ((o as any).data || []) as any[]
+    if (o.error) flash(o.error.message, false)
+    const orderRows = (o.data || []) as unknown as (Omit<Order, 'stakeholders'> & { party_company_id: string | null })[]
     const partyCos = await companyMap(
       supabase,
       orderRows.map(x => x.party_company_id),
     )
     const nextOrders: Order[] = orderRows.map(x => ({
       ...x,
-      stakeholders: partyCos.get(x.party_company_id) || null,
+      stakeholders: partyCos.get(x.party_company_id || '') || null,
       lines: (x.lines || []).sort((a: Line, b: Line) => a.line_no - b.line_no),
     }))
     setOrders(nextOrders)
-    if ((p as any).error) flash((p as any).error.message, false)
+    if ('error' in p && p.error) flash(p.error.message, false)
     // Master Data PARTNERS: a partner not used yet counts as approved and verified
     const nextParties: Party[] = (((p as any).data || []) as any[]).map(x => ({
       id: x.stakeholder_id || '',
@@ -231,8 +161,7 @@ export default function OrdersClient({
   const needle = q.trim().toLowerCase()
   const shown = orders.filter(
     o =>
-      (!originFilter ||
-        (originFilter === 'NONE' ? !(o as any).entry_source : (o as any).entry_source === originFilter)) &&
+      (!originFilter || (originFilter === 'NONE' ? !o.entry_source : o.entry_source === originFilter)) &&
       src !== 'shared' &&
       (!status || o.status === status) &&
       (!needle ||
@@ -322,7 +251,7 @@ export default function OrdersClient({
       incoterm: o.incoterm || '',
       currency: o.currency || '',
       notes: o.notes || '',
-      extra: (o as any).extra || {},
+      extra: o.extra || {},
       lines: o.lines.map(l => ({
         ...l,
         description_ar: l.description_ar || '',
@@ -459,361 +388,39 @@ export default function OrdersClient({
   }
 
   // ---------- Excel, CSV and any-format upload ----------
-  const fileRef = useRef<HTMLInputElement>(null)
-  type Stats = ApplyResult['stats']
-  const [preview, setPreview] = useState<{
-    orders: ParsedOrder[]
-    problems: string[]
-    notes: string[]
-    file: string
-    ai: boolean
-    stats?: Stats
-    failures?: string[]
-  } | null>(null)
-  const [onExisting, setOnExisting] = useState<'skip' | 'update'>('skip')
-  const [onlyProblems, setOnlyProblems] = useState(false)
-  const [mapper, setMapper] = useState<{ rows: string[][]; fileName: string; note?: string } | null>(null)
-  const [reading, setReading] = useState<string>('')
-  const normTax = (t: string) => t.replace(/[^0-9a-z]/gi, '').toUpperCase()
-
-  async function downloadForm() {
-    try {
-      saveBlob(
-        await buildOrderWorkbook(
-          kind,
-          incoterms.map(i => i.code),
-          uoms.map(u => u.code),
-        ),
-        `${L.file}_Form.xlsx`,
-      )
-    } catch (e: any) {
-      flash(`Could not build the form: ${e.message}`, false)
-    }
-  }
-  const exportRows = () =>
-    shown.map(o => ({
-      ...o,
-      notes: o.notes || '',
-      incoterm: o.incoterm || '',
-      currency: o.currency || '',
-      stakeholder_tax: o.stakeholders?.tax_id || '',
-      stakeholder_name: o.stakeholders?.name || '',
-      stakeholder_country: o.stakeholders?.country_code || '',
-      lines: o.lines.map(l => ({
-        ...l,
-        description_ar: l.description_ar || '',
-        description_en: l.description_en || '',
-        hs_code: l.hs_code || '',
-      })),
-    }))
-  async function exportShown(format: 'xlsx' | 'csv') {
-    try {
-      const name = `${L.file}${company ? `_${companyLabel(company).replace(/\W+/g, '_')}` : ''}_${today()}`
-      if (format === 'csv') saveBlob(ordersToCsv(kind, exportRows()), `${name}.csv`)
-      else
-        saveBlob(
-          await buildOrderWorkbook(
-            kind,
-            incoterms.map(i => i.code),
-            uoms.map(u => u.code),
-            exportRows(),
-          ),
-          `${name}.xlsx`,
-        )
-    } catch (e: any) {
-      flash(`Could not export: ${e.message}`, false)
-    }
-  }
-
-  /** Checks every order and matches stakeholders the company already has. */
-  function validate(list: ParsedOrder[]): ParsedOrder[] {
-    // Match against every Master Data partner; active partners and linked stakeholders win ties
-    const ranked = [...parties].sort((a, b) => Number(b.active) - Number(a.active) || Number(!!b.id) - Number(!!a.id))
-    const byTax = new Map<string, Party>(),
-      byName = new Map<string, Party>()
-    for (const p of ranked) {
-      const t = normTax(p.tax_id),
-        n = p.name.trim().toLowerCase().replace(/\s+/g, ' ')
-      if (t && !byTax.has(t)) byTax.set(t, p)
-      if (n && !byName.has(n)) byName.set(n, p)
-    }
-    const seen = new Set<string>()
-    return list.map(o0 => {
-      const o: ParsedOrder = { ...o0, problems: [], stakeholder_id: undefined, partner_key: undefined }
-      const tax = normTax(o.stakeholder?.tax_id || '')
-      const p =
-        (tax && byTax.get(tax)) ||
-        (o.stakeholder?.name ? byName.get(o.stakeholder.name.trim().toLowerCase().replace(/\s+/g, ' ')) : undefined)
-      if (p) {
-        o.stakeholder_id = p.id || undefined
-        o.partner_key = p.key
-        if (p.approval === 'rejected') o.problems.push(`${p.name} was rejected as a partner`)
-      } else if (!o.stakeholder?.name && !tax) o.problems.push('No partner name or tax ID')
-      else if (tax && !o.stakeholder?.name) o.problems.push('New partner: add the name')
-      if (!o.order_no) o.problems.push('Order number is missing')
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(o.order_date || '')) o.problems.push('Order date is missing or not a date')
-      if (o.incoterm && !incoterms.some(i => i.code === o.incoterm)) o.problems.push(`Unknown Incoterm "${o.incoterm}"`)
-      if (!o.lines.length) o.problems.push('No items')
-      const nums = new Set<number>()
-      o.lines.forEach(l => {
-        const bad: string[] = []
-        if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('item number')
-        if (nums.has(l.line_no)) bad.push('repeated item number')
-        nums.add(l.line_no)
-        if (!l.item_code) bad.push('item code')
-        if (!l.description_ar && !l.description_en) bad.push('description')
-        if (!l.uom) bad.push('UOM')
-        else if (!uoms.some(u => u.code === l.uom)) bad.push(`UOM "${l.uom}"`)
-        if (!(l.qty > 0)) bad.push('QTY')
-        if (!(l.unit_price >= 0)) bad.push('unit price')
-        if (bad.length) o.problems.push(`Item ${l.line_no || '?'}: check ${bad.join(', ')}`)
-      })
-      const key = `${(o.partner_key || o.stakeholder_id || tax || o.stakeholder?.name || '').toUpperCase()}|${o.order_no.toUpperCase()}`
-      if (seen.has(key)) o.problems.push('This order appears twice in the file')
-      seen.add(key)
-      return o
-    })
-  }
-  const editPreview = (row: number, patch: Partial<ParsedOrder> | ((o: ParsedOrder) => Partial<ParsedOrder>)) =>
-    setPreview(
-      pv =>
-        pv && {
-          ...pv,
-          orders: validate(
-            pv.orders.map(o => (o.row === row ? { ...o, ...(typeof patch === 'function' ? patch(o) : patch) } : o)),
-          ),
-        },
-    )
-
-  /** Sends a big or old spreadsheet to the server converter and gets its rows back. */
-  async function convertOnServer(f: File, ext: string): Promise<{ rows: string[][]; atLimit: boolean }> {
-    if (typeof CompressionStream === 'undefined')
-      throw new Error('This browser is too old to convert the file; save it as CSV instead')
-    setReading(`Uploading ${(f.size / 1e6).toFixed(1)} MB…`)
-    const gz = await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob()
-    const path = `${company}/${crypto.randomUUID().replace(/-/g, '')}.${ext}.gz`
-    const up = await supabase.storage
-      .from('order-imports')
-      .upload(path, gz, { contentType: 'application/gzip', upsert: true })
-    if (up.error) throw new Error(`Upload failed: ${up.error.message}`)
-    setReading('Converting the spreadsheet on the server…')
-    const { data: sess } = await supabase.auth.getSession()
-    const res = await fetch('/api/xls2csv', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sess.session?.access_token || ''}` },
-      body: JSON.stringify({ path }),
-    })
-    const j = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      await supabase.storage.from('order-imports').remove([path])
-      throw new Error(j.error || `The converter answered ${res.status}`)
-    }
-    setReading(`Reading ${Number(j.rows || 0).toLocaleString()} rows…`)
-    const dl = await supabase.storage.from('order-imports').download(j.csv_path)
-    await supabase.storage.from('order-imports').remove([j.csv_path])
-    if (dl.error || !dl.data) throw new Error('The converted file could not be downloaded')
-    const text = await new Response(dl.data.stream().pipeThrough(new DecompressionStream('gzip'))).text()
-    return { rows: parseCsv(text), atLimit: !!j.at_row_limit }
-  }
-  /** Is this .xlsx the portal's own form (Header and Detail tabs)? Reads only the sheet list. */
-  async function isFormXlsx(f: File) {
-    const JSZip = (await import('jszip')).default
-    const zip = await JSZip.loadAsync(await f.arrayBuffer())
-    const xml = (await zip.file('xl/workbook.xml')?.async('string')) || ''
-    const names = Array.from(xml.matchAll(/<sheet [^>]*name="([^"]+)"/g)).map(m => m[1].trim().toLowerCase())
-    return names.includes('header') && names.includes('detail')
-  }
-  async function smallXlsxRows(f: File): Promise<string[][]> {
-    const mod: any = await import('exceljs/dist/exceljs.min.js')
-    const ExcelJS = mod.default || mod
-    const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(await f.arrayBuffer())
-    const ws = wb.worksheets.reduce((a: any, b: any) =>
-      b.rowCount * b.columnCount > a.rowCount * a.columnCount ? b : a,
-    )
-    const rows: string[][] = []
-    ws.eachRow({ includeEmpty: false }, (row: any) => {
-      const out: string[] = []
-      row.eachCell({ includeEmpty: true }, (c: any, i: number) => {
-        const v = c.value
-        out[i - 1] =
-          v == null
-            ? ''
-            : v instanceof Date
-              ? v.toISOString().slice(0, 10)
-              : typeof v === 'object'
-                ? String(v.result ?? v.text ?? (v.richText ? v.richText.map((t: any) => t.text).join('') : ''))
-                : String(v)
-      })
-      rows.push(Array.from(out, x => (x ?? '').trim()))
-    })
-    return rows
-  }
-
-  async function runAi(fileName: string, chunks: Chunk[]) {
-    const rows: AiRow[] = [],
-      notes: string[] = [],
-      errors: string[] = []
-    let done = 0
-    setReading(`Organising the data with AI… 0 of ${chunks.length}`)
-    const run = async (c: Chunk, i: number) => {
-      const res = await fetch('/api/orders/ai-import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, company, fileName, part: i + 1, parts: chunks.length, ...c }),
-      })
-      const j = await res.json().catch(() => ({}))
-      if (!res.ok) errors.push(j.error || `Part ${i + 1} could not be read`)
-      else {
-        rows.push(...(j.rows || []))
-        notes.push(...(j.notes || []))
-      }
-      done++
-      setReading(`Organising the data with AI… ${done} of ${chunks.length}`)
-    }
-    for (let i = 0; i < chunks.length; i += 3) await Promise.all(chunks.slice(i, i + 3).map((c, k) => run(c, i + k)))
-    if (!rows.length) {
-      flash(errors[0] || 'No order lines were found in that file', false)
-      return
-    }
-    setOnlyProblems(false)
-    setPreview({
-      orders: validate(rowsToOrders(rows)),
-      problems: Array.from(new Set(errors)),
-      notes: Array.from(new Set(notes)).slice(0, 20),
-      file: fileName,
-      ai: true,
-    })
-  }
-
-  async function readFile(f: File) {
-    const ext = f.name.toLowerCase().split('.').pop() || ''
-    try {
-      setReading('Reading the file…')
-      const tabular = ['xls', 'xlsx', 'xlsm', 'csv', 'tsv'].includes(ext)
-      // The portal's own form is read directly by everyone who can edit orders
-      if ((ext === 'xlsx' || ext === 'xlsm') && (await isFormXlsx(f))) {
-        const p = await parseOrderWorkbook(f, kind)
-        setOnlyProblems(false)
-        setPreview({ orders: validate(p.orders), problems: p.problems, notes: [], file: f.name, ai: false })
-        return
-      }
-      if (!bulk) {
-        flash('Use the order form (Download form), or ask the Logistics Manager to upload other files', false)
-        return
-      }
-      if (tabular) {
-        let rows: string[][] = [],
-          note = ''
-        if (ext === 'csv' || ext === 'tsv') rows = parseCsv(await f.text())
-        else if (ext === 'xls' || f.size > 4e6) {
-          const r = await convertOnServer(f, ext)
-          rows = r.rows
-          if (r.atLimit)
-            note =
-              'This file has 65,536 rows, the most an old .xls can hold, so the report was probably cut off. Export it again as .xlsx or CSV to get every row.'
-        } else rows = await smallXlsxRows(f)
-        if (!rows.length) {
-          flash('The file looks empty', false)
-          return
-        }
-        setMapper({ rows, fileName: f.name, note })
-        return
-      }
-      const r = await fileToChunks(f)
-      if (!r.chunks.length) {
-        flash('The file looks empty', false)
-        return
-      }
-      await runAi(f.name, r.chunks)
-    } catch (e: any) {
-      flash(`Could not read that file: ${e.message}`, false)
-    } finally {
-      setReading('')
-      if (fileRef.current) fileRef.current.value = ''
-    }
-  }
-  function mapperDone(r: ApplyResult) {
-    const name = mapper?.fileName || ''
-    setMapper(null)
-    if (!r.orders.length) {
-      flash('No order lines came out of that mapping. Check the order number column.', false)
-      return
-    }
-    setOnlyProblems(false)
-    setPreview({ orders: validate(r.orders), problems: [], notes: [], file: name, ai: false, stats: r.stats })
-  }
-  async function mapperAi() {
-    if (!mapper) return
-    const { rows, fileName } = mapper
-    setMapper(null)
-    const lines = rows.map(r => r.join('\t'))
-    const chunks: Chunk[] = []
-    for (let i = 0; i < lines.length; i += 60)
-      chunks.push({ text: [...(i ? lines.slice(0, 1) : []), ...lines.slice(i, i + 60)].join('\n') })
-    try {
-      await runAi(fileName, chunks)
-    } finally {
-      setReading('')
-    }
-  }
-  async function importPreview() {
-    if (!preview) return
-    const good = preview.orders.filter(o => !o.problems.length)
-    if (!good.length) return
-    setBusy(true)
-    const toPayload = (o: ParsedOrder) => ({
-      stakeholder_id: o.stakeholder_id,
-      partner_key: o.stakeholder_id ? undefined : o.partner_key,
-      stakeholder:
-        o.stakeholder_id || o.partner_key
-          ? undefined
-          : { ...o.stakeholder, category: kind === 'PO' ? 'VENDOR' : 'CLIENT' },
-      order_no: o.order_no,
-      order_date: o.order_date,
-      incoterm: o.incoterm,
-      currency: o.currency,
-      lines: o.lines,
-      on_existing: onExisting,
-    })
-    let saved = 0,
-      skipped = 0
-    const failures: string[] = []
-    const BATCH = 100
-    for (let i = 0; i < good.length; i += BATCH) {
-      setReading(`Importing… ${Math.min(i, good.length).toLocaleString()} of ${good.length.toLocaleString()} orders`)
-      const part = good.slice(i, i + BATCH)
-      const { data, error } = await supabase.rpc('fn_save_orders', {
-        p_kind: kind,
-        p_orders: part.map(toPayload),
-        p_company: company,
-      })
-      if (!error) {
-        saved += (data as any)?.saved?.length || 0
-        skipped += (data as any)?.skipped?.length || 0
-        continue
-      }
-      // One bad order stops its whole batch: save the rest one by one and keep the reasons
-      for (const o of part) {
-        const r = await supabase.rpc('fn_save_orders', { p_kind: kind, p_orders: [toPayload(o)], p_company: company })
-        if (r.error) failures.push(r.error.message)
-        else {
-          saved += (r.data as any)?.saved?.length || 0
-          skipped += (r.data as any)?.skipped?.length || 0
-        }
-      }
-    }
-    setReading('')
-    setBusy(false)
-    const temp = good.some(o => !o.stakeholder_id && !o.partner_key && !o.stakeholder?.tax_id)
-    flash(
-      `${saved.toLocaleString()} ${saved === 1 ? 'order' : 'orders'} ${onExisting === 'update' ? 'imported or updated' : 'imported'}${skipped ? `, ${skipped.toLocaleString()} already in the portal skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}${temp ? '. Partners without a tax ID got a temporary ID; verify them at the top of the page' : ''}`,
-      !failures.length,
-    )
-    if (failures.length) setPreview(pv => pv && { ...pv, orders: pv.orders.filter(o => o.problems.length), failures })
-    else setPreview(null)
-    load()
-  }
+  const {
+    downloadForm,
+    editPreview,
+    exportShown,
+    fileRef,
+    importPreview,
+    mapper,
+    mapperAi,
+    mapperDone,
+    onExisting,
+    onlyProblems,
+    preview,
+    readFile,
+    reading,
+    setMapper,
+    setOnExisting,
+    setOnlyProblems,
+    setPreview,
+  } = useOrderImport({
+    kind,
+    L,
+    bulk,
+    company,
+    companyLabel,
+    flash,
+    load,
+    parties,
+    incoterms,
+    uoms,
+    setBusy,
+    shown,
+    supabase,
+  })
 
   // ---------- Temporary stakeholder IDs ----------
   const [verify, setVerify] = useState<Record<string, { tax: string; country: string }>>({})
@@ -837,7 +444,7 @@ export default function OrdersClient({
       return
     }
     flash(
-      (data as any)?.merged
+      data?.merged
         ? `${p.name} matched an existing partner with that tax ID; its orders were moved there`
         : `${p.name} verified`,
     )
@@ -1138,7 +745,12 @@ export default function OrdersClient({
           aria-label="Filter orders"
           style={{ ...sel, flex: '1 1 320px' }}
         />
-        <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value as any)} style={sel}>
+        <select
+          aria-label="Status"
+          value={status}
+          onChange={e => setStatus(e.target.value as '' | Order['status'])}
+          style={sel}
+        >
           <option value="">All statuses</option>
           {(Object.keys(STATUS) as Order['status'][]).map(s => (
             <option key={s} value={s}>
@@ -1153,7 +765,12 @@ export default function OrdersClient({
           <option value="NONE">Not marked</option>
         </select>
         {shared.length > 0 && (
-          <select aria-label="Whose orders" value={src} onChange={e => setSrc(e.target.value as any)} style={sel}>
+          <select
+            aria-label="Whose orders"
+            value={src}
+            onChange={e => setSrc(e.target.value as 'all' | 'ours' | 'shared')}
+            style={sel}
+          >
             <option value="all">Ours and {T.who.toLowerCase()}s&apos;</option>
             <option value="ours">Ours only</option>
             <option value="shared">
@@ -1243,9 +860,9 @@ export default function OrdersClient({
                         </td>
                         <td style={td}>
                           {tag(STATUS[o.status].label, STATUS[o.status].color)}
-                          {(o as any).entry_source && (
+                          {o.entry_source && (
                             <span style={{ marginLeft: 6 }}>
-                              {tag((o as any).entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}
+                              {tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}
                             </span>
                           )}
                           {linksOf(o.id).map(k => (
@@ -1341,7 +958,7 @@ export default function OrdersClient({
                             {o.notes && (
                               <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>{o.notes}</div>
                             )}
-                            <CompanyValues cols={headCols} values={(o as any).extra} />
+                            <CompanyValues cols={headCols} values={o.extra} />
                             {linksOf(o.id).map(k => (
                               <div
                                 key={k.id}

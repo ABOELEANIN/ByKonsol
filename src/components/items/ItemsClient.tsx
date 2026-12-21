@@ -246,7 +246,7 @@ export default function ItemsClient({
         >
           <Input
             value={q}
-            onChange={(e: any) => setQ(e.target.value)}
+            onChange={e => setQ(e.target.value)}
             placeholder="Search code, description, barcode or HS…"
             style={{ width: 320 }}
           />
@@ -456,7 +456,7 @@ function ItemDrawer({
     }
     const t = setTimeout(async () => {
       const { data } = await supabase.rpc('fn_hs_search', { p_q: hsQ.trim() })
-      setHsList((data || []) as any[])
+      setHsList(data || [])
     }, 300)
     return () => clearTimeout(t)
   }, [hsQ, supabase])
@@ -534,20 +534,20 @@ function ItemDrawer({
         <Field label="ITEM CODE" required>
           <Input
             value={f.item_code}
-            onChange={(e: any) => up({ item_code: e.target.value.toUpperCase() })}
+            onChange={e => up({ item_code: e.target.value.toUpperCase() })}
             placeholder="e.g. RMFBRBRS010"
           />
         </Field>
       )}
       <Field label="DESCRIPTION" required>
-        <Input value={s(f.description)} disabled={!w} onChange={(e: any) => up({ description: e.target.value })} />
+        <Input value={s(f.description)} disabled={!w} onChange={e => up({ description: e.target.value })} />
       </Field>
       <Field label="DESCRIPTION (ARABIC)">
         <Input
           value={s(f.description_ar)}
           disabled={!w}
           dir="rtl"
-          onChange={(e: any) => up({ description_ar: e.target.value })}
+          onChange={e => up({ description_ar: e.target.value })}
         />
       </Field>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -580,7 +580,7 @@ function ItemDrawer({
             value={s(f.hs_code)}
             disabled={!w}
             style={{ width: 170, fontFamily: mono }}
-            onChange={(e: any) => {
+            onChange={e => {
               up({ hs_code: e.target.value })
               setHsQ(e.target.value)
             }}
@@ -589,7 +589,7 @@ function ItemDrawer({
           {w && (
             <Input
               value={hsQ}
-              onChange={(e: any) => setHsQ(e.target.value)}
+              onChange={e => setHsQ(e.target.value)}
               placeholder="…or search the HS list by words"
               style={{ flex: 1 }}
             />
@@ -632,7 +632,7 @@ function ItemDrawer({
             value={s(f.net_weight_kg)}
             disabled={!w}
             inputMode="decimal"
-            onChange={(e: any) => up({ net_weight_kg: e.target.value })}
+            onChange={e => up({ net_weight_kg: e.target.value })}
           />
         </Field>
         <Field label="GROSS WEIGHT KG">
@@ -640,7 +640,7 @@ function ItemDrawer({
             value={s(f.gross_weight_kg)}
             disabled={!w}
             inputMode="decimal"
-            onChange={(e: any) => up({ gross_weight_kg: e.target.value })}
+            onChange={e => up({ gross_weight_kg: e.target.value })}
           />
         </Field>
         <Field label="VOLUME M³">
@@ -648,12 +648,12 @@ function ItemDrawer({
             value={s(f.volume_m3)}
             disabled={!w}
             inputMode="decimal"
-            onChange={(e: any) => up({ volume_m3: e.target.value })}
+            onChange={e => up({ volume_m3: e.target.value })}
           />
         </Field>
       </div>
       <Field label="BARCODE">
-        <Input value={s(f.barcode)} disabled={!w} onChange={(e: any) => up({ barcode: e.target.value })} />
+        <Input value={s(f.barcode)} disabled={!w} onChange={e => up({ barcode: e.target.value })} />
       </Field>
       <div style={{ display: 'flex', gap: 18, margin: '4px 0 12px', flexWrap: 'wrap' }}>
         {(
@@ -717,7 +717,7 @@ function ItemDrawer({
                     disabled={!w}
                     type={c.type === 'date' ? 'date' : 'text'}
                     inputMode={c.type === 'number' ? 'decimal' : undefined}
-                    onChange={(e: any) => setAttr(c.key, e.target.value)}
+                    onChange={e => setAttr(c.key, e.target.value)}
                   />
                 )}
               </Field>
@@ -737,7 +737,7 @@ function ItemDrawer({
                 <Input
                   value={s(leg[k])}
                   disabled={!w}
-                  onChange={(e: any) => setLeg((x: Any) => ({ ...x, [k]: e.target.value }))}
+                  onChange={e => setLeg((x: Any) => ({ ...x, [k]: e.target.value }))}
                 />
               </Field>
             ))}

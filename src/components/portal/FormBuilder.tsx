@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/components/ui/kit'
@@ -139,7 +140,7 @@ export default function FormBuilder({
       )
       setLoading(false)
     })()
-  }, [stepId])
+  }, [stepId, supabase])
 
   const sel = fields.find(f => f.uid === selected) || null
   const defs = useMemo(() => fields.map(toDef), [fields])
@@ -872,8 +873,8 @@ function calcError(f: BuilderField, others: string[]): string {
   try {
     evalFormula(expr, () => 1)
     return ''
-  } catch (e: any) {
-    return e?.message || 'formula error'
+  } catch (e) {
+    return errorText(e) || 'formula error'
   }
 }
 

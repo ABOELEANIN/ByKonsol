@@ -288,7 +288,7 @@ export function CloseUpPanel({
 }
 
 // the details panel: a card on the right, or a sheet at the bottom on a phone (min: only its header shows)
-export function panelBox(narrow: boolean, min: boolean): React.CSSProperties {
+function panelBox(narrow: boolean, min: boolean): React.CSSProperties {
   const base: React.CSSProperties = {
     position: 'absolute',
     zIndex: 1001,
@@ -320,7 +320,7 @@ export function panelBox(narrow: boolean, min: boolean): React.CSSProperties {
     borderRadius: 10,
   }
 }
-export function Grip({ min, onMin, color }: { min: boolean; onMin: (m: boolean) => void; color: string }) {
+function Grip({ min, onMin, color }: { min: boolean; onMin: (m: boolean) => void; color: string }) {
   return (
     <button
       type="button"

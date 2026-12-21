@@ -6,7 +6,7 @@ import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, Drawer, exo, mono } from '@/components/ui/kit'
-import { escapeHtml, formatSize } from '@/lib/format'
+import { escapeHtml, formatSize, errorText } from '@/lib/format'
 
 export type ComposeMailbox = { kind: 'shared' | 'personal'; id: string; email: string; label: string }
 export type ComposeSource = {
@@ -194,8 +194,8 @@ export default function Composer({
       }
       setBusy('')
       onSent({ thread_id: j.thread_id })
-    } catch (e: any) {
-      setErr(String(e?.message || e))
+    } catch (e) {
+      setErr(String(errorText(e) || e))
       setBusy('')
     }
   }

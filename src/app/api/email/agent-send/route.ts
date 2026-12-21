@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'
-import { escapeHtml } from '@/lib/format'
+import { escapeHtml, errorText } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
         p_msg: null,
         p_error: msg,
       })
-      results.push({ id: j.id, status: (data as any)?.status || 'queued', error: msg })
+      results.push({ id: j.id, status: data?.status || 'queued', error: msg })
     }
     try {
       const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: 'shared', p_mailbox: j.mailbox_id })
@@ -73,8 +73,8 @@ export async function POST(req: NextRequest) {
       let accessToken: string | undefined
       try {
         accessToken = (await withToken(cred)).accessToken
-      } catch (e: any) {
-        await fail(e.message)
+      } catch (e) {
+        await fail(errorText(e))
         continue
       }
       const own = String(cred.email).toLowerCase()
@@ -188,9 +188,9 @@ export async function POST(req: NextRequest) {
         },
       })
       if (rErr) results.push({ id: j.id, status: 'sent', error: 'Sent, but not recorded: ' + rErr.message })
-      else results.push({ id: j.id, status: (rec as any)?.status || 'sent' })
-    } catch (e: any) {
-      await fail(String(e?.message || e))
+      else results.push({ id: j.id, status: rec?.status || 'sent' })
+    } catch (e) {
+      await fail(String(errorText(e) || e))
     }
   }
   return NextResponse.json({ ok: true, processed: results.length, results })

@@ -50,6 +50,7 @@ export default function BCacheGate() {
       window.removeEventListener('focus', onFocus)
       clearInterval(t)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only; later pages are handled by the path effect below
   }, [])
   useEffect(() => {
     if (!SKIP(path)) sync(true)

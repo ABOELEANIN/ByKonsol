@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   }
 
   if (b.action === 'check_credentials') {
-    const admin = createAdminClient() as any
+    const admin = createAdminClient()
     const { data: names, error } = await admin.rpc('fn_intel_credential_env_names')
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     const present = ((names || []) as string[]).filter(n => !!process.env[n])

@@ -83,8 +83,9 @@ Never commit `.env*` files with real values.
 
 ## Automatic checks
 
-Every push runs `.github/workflows/check.yml` on GitHub: database types up to date, type check, `i18n:check`, Prettier, ESLint and a
-build. A red cross on the commit means one of them failed; fix it before the change goes to the test site.
+Every push runs `.github/workflows/check.yml` on GitHub: database types up to date, type check, `i18n:check`, Prettier, ESLint, a
+build and the smoke tests in `tests/` (Playwright: sign-in page, home page, and that orders, My MAP, custody and workflows send a
+signed-out visitor to sign-in). Run them locally with `npm run build && npm run test:smoke`. A red cross on the commit means one of them failed; fix it before the change goes to the test site.
 
 ## Deploying
 

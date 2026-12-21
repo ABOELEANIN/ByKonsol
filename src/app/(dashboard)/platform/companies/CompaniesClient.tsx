@@ -96,7 +96,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
     setUsers((u.data || []) as UserRow[])
     setInvites((i.data || []) as InviteRow[])
     setDepts((d.data || []) as DeptRow[])
-  }, [])
+  }, [supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -136,7 +136,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       setCands((data || []) as Cand[])
     }, 250)
     return () => clearTimeout(t)
-  }, [mq, making])
+  }, [mq, making, supabase])
 
   function openMake(c?: Cand) {
     setMq(c ? c.name : '')

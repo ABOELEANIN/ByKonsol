@@ -62,6 +62,7 @@ export function LookupInput({
   const box = useRef<HTMLDivElement>(null)
   const needsFilter = !!cfg.filter?.col && !!cfg.filter?.field
   const blocked = needsFilter && !filterVal
+  const showKey = cfg.show.join(',')
 
   // label for the current value
   useEffect(() => {
@@ -77,7 +78,8 @@ export function LookupInput({
     return () => {
       live = false
     }
-  }, [value, cfg.table, cfg.show.join(',')])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the table and shown columns, not the cfg object
+  }, [value, cfg.table, showKey])
 
   // search
   useEffect(() => {
@@ -101,6 +103,7 @@ export function LookupInput({
       live = false
       clearTimeout(t)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the table and filter value, not the cfg object
   }, [q, open, cfg.table, filterVal, blocked])
 
   useEffect(() => {
@@ -290,7 +293,7 @@ export function LookupSettings({
         tableCache = (data || []) as MdxTable[]
         setTables(tableCache)
       })
-  }, [])
+  }, [supabase])
   const t = tables.find(x => x.code === cfg.table)
   const cols = (t?.cols || []).map(c => c.n)
   const colOpts = cols.map(c => ({ value: c, label: c }))

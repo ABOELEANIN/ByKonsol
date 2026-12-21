@@ -84,7 +84,7 @@ export default async function AccessPage() {
         companies={companies}
         users={users}
         invites={invites}
-        departments={(d.data || []) as any[]}
+        departments={d.data || []}
         viewerId={me.id}
         viewerCompany={me.tenant_id}
       />

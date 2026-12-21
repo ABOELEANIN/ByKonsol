@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
       const cursor = await syncImap(ready, deadline, (b, c) => save(b, c))
       await save([], cursor, true, null)
       report.push({ mailbox: job.id, kind: job.kind, saved, agent_replies: replies, ok: true })
-    } catch (e: any) {
+    } catch (e) {
       const msg = friendlyError(e, 'IMAP')
       await admin.rpc('fn_email_sync_save', {
         p_secret: secret,

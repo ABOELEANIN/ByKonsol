@@ -57,14 +57,16 @@ const PREFS: Opt[] = ['NONE', 'EUR1', 'EUR_MED', 'AGADIR', 'COMESA', 'GAFTA', 'Q
   label: v.replace('_', '-'),
 }))
 const CH_COLOR: Record<string, string> = { GREEN: '#22C55E', YELLOW: '#FBBF24', RED: '#EF4444' }
-const money = (n: any) =>
+// Numbers come from the DB as numbers and from the form fields as text.
+type Num = number | string | null
+const money = (n?: Num) =>
   (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const qty = (n: any) => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })
-const dt = (s: any) => (s ? String(s).slice(0, 10) : '')
+const qty = (n?: Num) => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })
+const dt = (s?: string | null) => (s ? String(s).slice(0, 10) : '')
 type Link = {
   invoice_line_id: string
-  quantity?: any
-  value?: any
+  quantity?: Num
+  value?: Num
   invoice_no?: string
   line_no?: number
   description?: string
@@ -75,12 +77,12 @@ type Line = {
   hs_code: string
   hs_desc?: string
   origin_country?: string
-  quantity?: any
+  quantity?: Num
   uom?: string
-  customs_value?: any
+  customs_value?: Num
   preference?: string
   preference_ref?: string
-  taxes?: any[]
+  taxes?: Tax[]
   invoice_links?: Link[]
 }
 type ILine = {
@@ -89,21 +91,119 @@ type ILine = {
   description?: string
   hs_code?: string
   origin_country?: string
-  quantity?: any
+  quantity?: Num
   uom?: string
-  unit_price?: any
-  line_value?: any
-  net_kg?: any
-  gross_kg?: any
+  unit_price?: Num
+  line_value?: Num
+  net_kg?: Num
+  gross_kg?: Num
+}
+// cst.declaration_tax
+type Tax = { tax_type: string; base?: Num; rate_pct?: Num; amount?: Num; is_estimate?: boolean }
+// cst.declaration + its lines (public.fn_cst_declaration_get)
+type Dec = {
+  id?: string
+  shipment_id?: string | null
+  acid_id?: string | null
+  acid_no?: string | null
+  country_code?: string
+  direction?: string
+  regime?: string
+  decl_type?: string | null
+  declaration_no?: string | null
+  ucr_no?: string | null
+  customs_office?: string | null
+  broker_org_uid?: string | null
+  currency?: string
+  fx_rate?: Num
+  channel?: string | null
+  status?: string
+  lodged_at?: string | null
+  assessed_at?: string | null
+  paid_at?: string | null
+  released_at?: string | null
+  remark?: string | null
+  lines: Line[]
+}
+// ops.commercial_invoice + its lines (public.fn_invoice_get)
+type Inv = {
+  id?: string
+  direction?: string
+  invoice_no?: string
+  invoice_date?: string | null
+  seller_org_uid?: string | null
+  buyer_org_uid?: string | null
+  currency?: string
+  incoterm?: string | null
+  shipment_id?: string | null
+  remark?: string | null
+  lines: ILine[]
+}
+// ops.v_invoice_line_pick
+type PickLine = ILine & {
+  id: string
+  direction: string
+  invoice_id: string
+  invoice_no: string
+  invoice_date: string | null
+  currency: string
+  line_no: number
+  declared_qty: Num
+}
+// public.fn_cst_home
+type Home = {
+  on: boolean
+  acid: {
+    id: string
+    acid_no: string
+    shipment_id: string | null
+    shipment_ref: string | null
+    status: string
+    origin_country: string | null
+    valid_until: string | null
+  }[]
+  declarations: {
+    id: string
+    shipment_ref: string | null
+    direction: string
+    regime: string
+    decl_type: string | null
+    declaration_no: string | null
+    acid_no: string | null
+    acid_status: string | null
+    customs_office: string | null
+    currency: string
+    channel: string | null
+    status: string
+    lodged_at: string | null
+    released_at: string | null
+    lines: number
+    customs_value: Num
+    duty: Num
+    taxes_total: Num
+    ucr_no: string | null
+  }[]
+  invoices: {
+    id: string
+    direction: string
+    invoice_no: string
+    invoice_date: string | null
+    currency: string
+    shipment_id: string | null
+    lines: number
+    value: Num
+  }[]
+  invoice_lines: PickLine[]
+  shipments: { id: string; reference: string }[]
 }
 
 export default function CustomsClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
-  const [home, setHome] = useState<any>(null)
+  const [home, setHome] = useState<Home | null>(null)
   const [tab, setTab] = useState<'DEC' | 'INV'>('DEC')
-  const [dec, setDec] = useState<any>(null)
-  const [inv, setInv] = useState<any>(null)
+  const [dec, setDec] = useState<Dec | null>(null)
+  const [inv, setInv] = useState<Inv | null>(null)
   const [open, setOpen] = useState<number | null>(null)
   const [fromInv, setFromInv] = useState('')
   const [busy, setBusy] = useState(false)
@@ -123,8 +223,8 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
     load()
   }, [load])
 
-  const shipOpts: Opt[] = (home?.shipments || []).map((s: any) => ({ value: s.id, label: s.reference }))
-  const shipRef = (id: string) => (home?.shipments || []).find((s: any) => s.id === id)?.reference || ''
+  const shipOpts: Opt[] = (home?.shipments || []).map(s => ({ value: s.id, label: s.reference }))
+  const shipRef = (id: string | null) => (home?.shipments || []).find(s => s.id === id)?.reference || ''
 
   async function findHs(q: string) {
     if (q.replace(/\D/g, '').length < 2 && q.length < 3) return
@@ -160,10 +260,10 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
     }
     setDec(fixDec(data))
   }
-  const fixDec = (data: any) => ({
+  const fixDec = (data: Dec) => ({
     ...data,
     decl_type: data.decl_type || (data.direction === 'EXPORT' ? 'ECD' : 'ICD'),
-    lines: (data.lines || []).map((l: any) => ({
+    lines: (data.lines || []).map(l => ({
       ...l,
       quantity: l.quantity ?? '',
       customs_value: l.customs_value ?? '',
@@ -246,27 +346,30 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
 
   const isEcd = dec?.decl_type === 'ECD'
   const invDir = isEcd ? 'SALE' : 'PURCHASE'
-  const pick: any[] = (home.invoice_lines || []).filter((v: any) => v.direction === invDir)
+  const pick = (home.invoice_lines || []).filter(v => v.direction === invDir)
   const invPick: Opt[] = (home.invoices || [])
-    .filter((i: any) => i.direction === invDir)
-    .map((i: any) => ({
+    .filter(i => i.direction === invDir)
+    .map(i => ({
       value: i.id,
       label: `${i.invoice_no} · ${dt(i.invoice_date)} · ${i.currency || ''} ${money(i.value)}`,
     }))
-  const acids: any[] = home.acid || []
+  const acids = home.acid || []
 
-  const setD = (k: string, v: any) => setDec((d: any) => ({ ...d, [k]: v }))
-  const setL = (i: number, k: keyof Line, v: any) =>
-    setDec((d: any) => ({ ...d, lines: d.lines.map((l: Line, j: number) => (j === i ? { ...l, [k]: v } : l)) }))
+  const setD = (k: keyof Dec, v: Dec[keyof Dec]) => setDec(d => d && { ...d, [k]: v })
+  const setL = (i: number, k: keyof Line, v: Line[keyof Line]) =>
+    setDec(d => d && { ...d, lines: d.lines.map((l: Line, j: number) => (j === i ? { ...l, [k]: v } : l)) })
   const setType = (t: string) =>
-    setDec((d: any) => ({
-      ...d,
-      decl_type: t,
-      regime: t === 'ECD' ? 'EXPORT' : 'HOME_USE',
-      lines: d.lines.map((l: Line) => ({ ...l, invoice_links: [] })),
-    }))
-  const tax = (l: Line, t: string) => (l.taxes || []).find((x: any) => x.tax_type === t)?.amount
-  const fromPick = (v: any): Line => ({
+    setDec(
+      d =>
+        d && {
+          ...d,
+          decl_type: t,
+          regime: t === 'ECD' ? 'EXPORT' : 'HOME_USE',
+          lines: d.lines.map((l: Line) => ({ ...l, invoice_links: [] })),
+        },
+    )
+  const tax = (l: Line, t: string) => (l.taxes || []).find(x => x.tax_type === t)?.amount
+  const fromPick = (v: PickLine): Line => ({
     hs_code: v.hs_code || '',
     item_code: v.item_code || '',
     description: v.description || '',
@@ -292,65 +395,77 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       flash('This invoice has no lines', false)
       return
     }
-    setDec((d: any) => ({
-      ...d,
-      lines: [
-        ...d.lines.filter((l: Line) => l.hs_code || l.description || (l.invoice_links || []).length),
-        ...rows.map(fromPick),
-      ],
-    }))
+    setDec(
+      d =>
+        d && {
+          ...d,
+          lines: [
+            ...d.lines.filter((l: Line) => l.hs_code || l.description || (l.invoice_links || []).length),
+            ...rows.map(fromPick),
+          ],
+        },
+    )
     setFromInv('')
   }
   function linkTo(i: number, id: string) {
     const v = pick.find(x => x.id === id)
     if (!v) return
-    setDec((d: any) => ({
-      ...d,
-      lines: d.lines.map((l: Line, j: number) => {
-        if (j !== i || (l.invoice_links || []).some(k => k.invoice_line_id === id)) return l
-        const left = Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
-        const n: Line = {
-          ...l,
-          invoice_links: [
-            ...(l.invoice_links || []),
-            {
-              invoice_line_id: v.id,
-              quantity: left || v.quantity,
-              value: v.line_value,
-              invoice_no: v.invoice_no,
-              line_no: v.line_no,
-              description: v.description,
-            },
-          ],
-        }
-        if (!n.hs_code && v.hs_code) n.hs_code = v.hs_code
-        if (!n.description && v.description) n.description = v.description
-        if (!n.origin_country && v.origin_country) n.origin_country = v.origin_country
-        if (!n.uom && v.uom) n.uom = v.uom
-        return n
-      }),
-    }))
+    setDec(
+      d =>
+        d && {
+          ...d,
+          lines: d.lines.map((l: Line, j: number) => {
+            if (j !== i || (l.invoice_links || []).some(k => k.invoice_line_id === id)) return l
+            const left = Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
+            const n: Line = {
+              ...l,
+              invoice_links: [
+                ...(l.invoice_links || []),
+                {
+                  invoice_line_id: v.id,
+                  quantity: left || v.quantity,
+                  value: v.line_value,
+                  invoice_no: v.invoice_no,
+                  line_no: v.line_no,
+                  description: v.description,
+                },
+              ],
+            }
+            if (!n.hs_code && v.hs_code) n.hs_code = v.hs_code
+            if (!n.description && v.description) n.description = v.description
+            if (!n.origin_country && v.origin_country) n.origin_country = v.origin_country
+            if (!n.uom && v.uom) n.uom = v.uom
+            return n
+          }),
+        },
+    )
   }
-  const setK = (i: number, x: number, k: 'quantity' | 'value', val: any) =>
-    setDec((d: any) => ({
-      ...d,
-      lines: d.lines.map((l: Line, j: number) =>
-        j !== i
-          ? l
-          : { ...l, invoice_links: (l.invoice_links || []).map((q, y) => (y === x ? { ...q, [k]: val } : q)) },
-      ),
-    }))
+  const setK = (i: number, x: number, k: 'quantity' | 'value', val: Num) =>
+    setDec(
+      d =>
+        d && {
+          ...d,
+          lines: d.lines.map((l: Line, j: number) =>
+            j !== i
+              ? l
+              : { ...l, invoice_links: (l.invoice_links || []).map((q, y) => (y === x ? { ...q, [k]: val } : q)) },
+          ),
+        },
+    )
   const unK = (i: number, x: number) =>
-    setDec((d: any) => ({
-      ...d,
-      lines: d.lines.map((l: Line, j: number) =>
-        j !== i ? l : { ...l, invoice_links: (l.invoice_links || []).filter((_, y) => y !== x) },
-      ),
-    }))
+    setDec(
+      d =>
+        d && {
+          ...d,
+          lines: d.lines.map((l: Line, j: number) =>
+            j !== i ? l : { ...l, invoice_links: (l.invoice_links || []).filter((_, y) => y !== x) },
+          ),
+        },
+    )
 
-  const setI = (k: string, v: any) => setInv((d: any) => ({ ...d, [k]: v }))
-  const setIL = (i: number, k: keyof ILine, v: any) =>
-    setInv((d: any) => ({ ...d, lines: d.lines.map((l: ILine, j: number) => (j === i ? { ...l, [k]: v } : l)) }))
+  const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
+  const setIL = (i: number, k: keyof ILine, v: ILine[keyof ILine]) =>
+    setInv(d => d && { ...d, lines: d.lines.map((l: ILine, j: number) => (j === i ? { ...l, [k]: v } : l)) })
   const lineVal = (l: ILine) =>
     l.line_value !== '' && l.line_value != null
       ? Number(l.line_value)
@@ -375,7 +490,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       {label} ({n})
     </button>
   )
-  const inp = (v: any, on: (s: string) => void, w = 110, ph = '', font = exo) => (
+  const inp = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo) => (
     <input
       value={v ?? ''}
       placeholder={ph}
@@ -392,7 +507,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       }}
     />
   )
-  const hsInp = (v: any, on: (s: string) => void, title = '') => (
+  const hsInp = (v: Num | undefined, on: (s: string) => void, title = '') => (
     <input
       list="byk-cst-hs"
       value={v ?? ''}
@@ -471,7 +586,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                   </tr>
                 </thead>
                 <tbody>
-                  {home.declarations.map((d: any) => (
+                  {home.declarations.map(d => (
                     <tr key={d.id} onClick={() => openDec(d.id)} style={{ cursor: 'pointer' }}>
                       <Td>
                         <Badge color={d.decl_type === 'ECD' ? C.blue : C.orange}>
@@ -510,7 +625,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                 </tr>
               </thead>
               <tbody>
-                {home.invoices.map((i: any) => (
+                {home.invoices.map(i => (
                   <tr key={i.id} onClick={() => openInv(i.id)} style={{ cursor: 'pointer' }}>
                     <Td style={{ fontFamily: mono, fontSize: 12 }}>{i.invoice_no}</Td>
                     <Td>
@@ -561,7 +676,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
               <Field label="TYPE" required>
-                <Select value={dec.decl_type} onChange={setType} options={TYPES} />
+                <Select value={dec.decl_type || ''} onChange={setType} options={TYPES} />
               </Field>
               {isEcd ? (
                 <Field label="UCR NO">
@@ -584,7 +699,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                     }}
                   />
                   <datalist id="byk-cst-acid">
-                    {acids.map((a: any) => (
+                    {acids.map(a => (
                       <option key={a.id} value={a.acid_no}>{`${a.acid_no} · ${a.shipment_ref || ''}`}</option>
                     ))}
                   </datalist>
@@ -594,10 +709,10 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                 <Input value={dec.declaration_no || ''} onChange={e => setD('declaration_no', e.target.value)} />
               </Field>
               <Field label="REGIME" required>
-                <Select value={dec.regime} onChange={(v: string) => setD('regime', v)} options={REGIMES} />
+                <Select value={dec.regime || ''} onChange={(v: string) => setD('regime', v)} options={REGIMES} />
               </Field>
               <Field label="STATUS">
-                <Select value={dec.status} onChange={(v: string) => setD('status', v)} options={D_STATUS} />
+                <Select value={dec.status || ''} onChange={(v: string) => setD('status', v)} options={D_STATUS} />
               </Field>
               <Field label="SHIPMENT">
                 <Select
@@ -747,7 +862,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                             color={C.red}
                             onClick={() => {
                               setOpen(null)
-                              setDec((d: any) => ({ ...d, lines: d.lines.filter((_: any, j: number) => j !== i) }))
+                              setDec(d => d && { ...d, lines: d.lines.filter((_, j) => j !== i) })
                             }}
                           >
                             ✕
@@ -833,10 +948,13 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                 variant="ghost"
                 color={C.blue}
                 onClick={() =>
-                  setDec((d: any) => ({
-                    ...d,
-                    lines: [...d.lines, { hs_code: '', preference: 'NONE', invoice_links: [] }],
-                  }))
+                  setDec(
+                    d =>
+                      d && {
+                        ...d,
+                        lines: [...d.lines, { hs_code: '', preference: 'NONE', invoice_links: [] }],
+                      },
+                  )
                 }
               >
                 + ADD LINE
@@ -872,7 +990,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
               <Field label="TYPE" required>
-                <Select value={inv.direction} onChange={(v: string) => setI('direction', v)} options={INV_DIRS} />
+                <Select value={inv.direction || ''} onChange={(v: string) => setI('direction', v)} options={INV_DIRS} />
               </Field>
               <Field label="INVOICE NO" required>
                 <Input value={inv.invoice_no || ''} onChange={e => setI('invoice_no', e.target.value)} />
@@ -958,9 +1076,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                           small
                           variant="ghost"
                           color={C.red}
-                          onClick={() =>
-                            setInv((d: any) => ({ ...d, lines: d.lines.filter((_: any, j: number) => j !== i) }))
-                          }
+                          onClick={() => setInv(d => d && { ...d, lines: d.lines.filter((_, j) => j !== i) })}
                         >
                           ✕
                         </Btn>
@@ -975,7 +1091,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                 small
                 variant="ghost"
                 color={C.blue}
-                onClick={() => setInv((d: any) => ({ ...d, lines: [...d.lines, { quantity: '' }] }))}
+                onClick={() => setInv(d => d && { ...d, lines: [...d.lines, { quantity: '' }] })}
               >
                 + ADD LINE
               </Btn>

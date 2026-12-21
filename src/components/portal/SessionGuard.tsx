@@ -28,9 +28,7 @@ function deviceId(): string {
   try {
     let id = localStorage.getItem('byk_dev')
     if (!id) {
-      id = (crypto as any).randomUUID
-        ? (crypto as any).randomUUID()
-        : String(Date.now()) + Math.random().toString(36).slice(2)
+      id = (crypto as any).randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
       localStorage.setItem('byk_dev', id as string)
     }
     return id as string

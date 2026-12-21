@@ -7,7 +7,7 @@ import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
 export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [edit, setEdit] = useState<Any | null>(null)
   const w = !!meta.can_write
-  const cats = (meta.categories || []) as Any[]
+  const cats = useMemo(() => (meta.categories || []) as Any[], [meta.categories])
   const rows = useMemo(() => {
     const out: { c: Any; depth: number }[] = []
     const walk = (parent: string | null, depth: number) =>
@@ -75,7 +75,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
   )
 }
 
-export function CategoryDrawer({
+function CategoryDrawer({
   row,
   meta,
   supabase,
@@ -147,11 +147,7 @@ export function CategoryDrawer({
     >
       {isNew && (
         <Field label="CATEGORY CODE" required>
-          <Input
-            value={f.code}
-            onChange={(e: any) => up({ code: codeOf(e.target.value) })}
-            placeholder="e.g. APPAREL"
-          />
+          <Input value={f.code} onChange={e => up({ code: codeOf(e.target.value) })} placeholder="e.g. APPAREL" />
         </Field>
       )}
       <Field label="INSIDE CATEGORY">
@@ -168,13 +164,13 @@ export function CategoryDrawer({
         />
       </Field>
       <Field label="NAME" required>
-        <Input value={f.name} disabled={!w} onChange={(e: any) => up({ name: e.target.value })} />
+        <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
       </Field>
       <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="SORT ORDER">
-        <Input type="number" value={f.sort} disabled={!w} onChange={(e: any) => up({ sort: e.target.value })} />
+        <Input type="number" value={f.sort} disabled={!w} onChange={e => up({ sort: e.target.value })} />
       </Field>
       <Check label="ACTIVE" checked={!!f.active} disabled={!w} onChange={v => up({ active: v })} />
     </Drawer>

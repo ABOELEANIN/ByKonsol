@@ -72,7 +72,7 @@ export default function TemplateEditor({
         steps: [...(p.steps || [])].sort((a: any, b: any) => (a.position || 0) - (b.position || 0)),
       })),
     )
-  }, [initialTemplate.id])
+  }, [initialTemplate.id, supabase])
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null)
 
   // editing state
@@ -114,7 +114,7 @@ export default function TemplateEditor({
       c[r.step_id] = { departments: Number(r.departments), open: Number(r.open_work), fields: Number(r.form_fields) }
     })
     setCounts(c)
-  }, [initialTemplate.id])
+  }, [initialTemplate.id, supabase])
   useEffect(() => {
     loadCounts()
   }, [loadCounts])
@@ -138,7 +138,8 @@ export default function TemplateEditor({
   }
   const toggleCollapse = (id: string) => {
     const next = new Set(collapsed)
-    next.has(id) ? next.delete(id) : next.add(id)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
     saveCollapsed(next)
   }
   const collapseAll = () => saveCollapsed(new Set(phases.map(p => p.id)))

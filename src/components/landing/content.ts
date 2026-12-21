@@ -5,7 +5,7 @@ export interface Link {
   href: string
 }
 
-export interface ModuleItem {
+interface ModuleItem {
   id: string
   code: string
   name: string
@@ -13,13 +13,13 @@ export interface ModuleItem {
   color: string
   features: string[]
 }
-export interface ZoneItem {
+interface ZoneItem {
   id: string
   code: string
   name: string
   color: string
 }
-export interface FeatureItem {
+interface FeatureItem {
   id: string
   icon: IconName
   title: string

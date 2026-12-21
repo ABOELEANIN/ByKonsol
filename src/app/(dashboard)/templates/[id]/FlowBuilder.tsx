@@ -9,7 +9,6 @@ import FlowHistory from './FlowHistory'
 import { FlowRow, InspectDrawer, RUN_COLOR, RUN_WORD, RunPicker, RunRow, TestDrawer, dur } from './FlowDebug'
 import {
   AI_KINDS,
-  AI_PALETTE,
   Ann,
   BRANCHING,
   FField,
@@ -18,13 +17,11 @@ import {
   KIND,
   Kind,
   NOTE_COLORS,
-  PALETTE,
   Phase,
   Rule,
   STEP_KINDS,
   Slot,
   Step,
-  VarGroup,
   W,
   WEdge,
   WNode,
@@ -33,10 +30,13 @@ import {
   ruleText,
 } from './flowShared'
 import { AiSettingsDrawer, DescribeDrawer, GalleryDrawer } from './FlowAI'
+import { FlowPalette } from './FlowPalette'
+import { aiFieldsOf, varsFor } from './flowVars'
+import { FlowStickies } from './FlowStickies'
 
 const CLIP = 'byk-flow-clip'
 type Pt = { x: number; y: number }
-type Drag = {
+export type Drag = {
   mode: 'node' | 'pan' | 'link' | 'note' | 'group' | 'marquee'
   id?: string
   branch?: 'YES' | 'NO' | null
@@ -198,8 +198,8 @@ export default function FlowBuilder({
     setNotes((an.data || []) as Ann[])
     setPhases(phs.map(p => ({ id: p.id, name: p.name, position: p.position })))
     setSteps(st)
-    setTpl(t.data as any)
-    const company = (t.data as any)?.tenant_id
+    setTpl(t.data)
+    const company = t.data?.tenant_id
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([
       st.length
         ? supabase
@@ -210,13 +210,13 @@ export default function FlowBuilder({
               st.map(s => s.id),
             )
             .order('position')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('departments').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('functions').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       st.length
         ? supabase
             .from('step_assignments')
@@ -225,28 +225,28 @@ export default function FlowBuilder({
               'step_id',
               st.map(s => s.id),
             )
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       (n.data || []).length
         ? supabase.rpc('fn_flow_validate', { p_template: templateId })
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('templates').select('id,name').eq('tenant_id', company).neq('id', templateId).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('workflow_knowledge').select('id,title').eq('tenant_id', company).order('title')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       supabase.rpc('fn_flow_ai_status'),
     ])
-    setTplList((tl.data || []) as any[])
-    setKb((kn.data || []) as any[])
-    setAi((as as any).data || null)
+    setTplList(tl.data || [])
+    setKb(kn.data || [])
+    setAi(as.data || null)
     setFields((ff.data || []) as FField[])
-    setDepts((dd.data || []) as any[])
-    setFns((fx.data || []) as any[])
-    setAssigned(new Set(((sa.data || []) as any[]).map(r => r.step_id)))
-    setIssues(((iv as any).data || []) as Issue[])
+    setDepts(dd.data || [])
+    setFns(fx.data || [])
+    setAssigned(new Set((sa.data || []).map(r => r.step_id)))
+    setIssues((iv.data || []) as Issue[])
     setLoading(false)
-  }, [templateId])
+  }, [supabase, templateId])
   useEffect(() => {
     load()
   }, [load])
@@ -275,7 +275,7 @@ export default function FlowBuilder({
       window.removeEventListener('beforeunload', release)
       release()
     }
-  }, [templateId])
+  }, [load, supabase, templateId])
   async function takeOver() {
     if (!window.confirm(`Take over editing from ${lock?.by || 'the other person'}? Their next change will be refused.`))
       return
@@ -309,6 +309,7 @@ export default function FlowBuilder({
   const stepOf = (n?: WNode | null) => steps.find(s => s.id === n?.step_id)
   const nodeById = (id: string) => nodes.find(n => n.id === id)
   const start = nodes.find(n => n.kind === 'START')
+  const started = !!start
   const issueFor = (id: string) => issues.filter(i => i.node_id === id)
   function triggerText(n: WNode) {
     const c = n.config || {}
@@ -435,6 +436,7 @@ export default function FlowBuilder({
         }
     }
     return m
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- groups and gbox are derived from notes and nodes
   }, [notes, nodes])
   const visId = (id: string) => (memberOf[id]?.collapsed ? 'g:' + memberOf[id].id : id)
   const anyNode = (id: string): WNode | undefined => (id.startsWith('g:') ? gnodes[id] : nodeById(id))
@@ -566,7 +568,8 @@ export default function FlowBuilder({
         if (d.add) {
           setSel(s => {
             const x = new Set(s)
-            x.has(d.id!) ? x.delete(d.id!) : x.add(d.id!)
+            if (x.has(d.id!)) x.delete(d.id!)
+            else x.add(d.id!)
             return x
           })
           return
@@ -639,7 +642,7 @@ export default function FlowBuilder({
     }
     el.addEventListener('wheel', stop, { passive: false })
     return () => el.removeEventListener('wheel', stop)
-  }, [loading, !!start])
+  }, [loading, started])
   function fit() {
     const all = [...visible, ...Object.values(gnodes)]
     if (!all.length || !boxRef.current) return
@@ -836,7 +839,7 @@ export default function FlowBuilder({
     }
     await load()
     if (data) {
-      setNoteEdit((data as any).id)
+      setNoteEdit(data.id)
       setNoteText('')
     }
   }
@@ -1075,12 +1078,12 @@ export default function FlowBuilder({
           .eq('template_id', templateId)
           .eq('version', r.flow_version),
       ])
-      const rk = keyed((vn.data || []) as any[]),
+      const rk = keyed(vn.data || []),
         dk = keyed(nodes),
         byKey: Record<string, string> = {}
       for (const [id, k] of Object.entries(dk)) byKey[k] = id
       for (const [id, k] of Object.entries(rk)) if (byKey[k]) toDraft[id] = byKey[k]
-      for (const e of (ve.data || []) as any[]) {
+      for (const e of ve.data || []) {
         const a = toDraft[e.from_node],
           b = toDraft[e.to_node]
         const d = edges.find(x => x.from_node === a && x.to_node === b && (x.branch || '') === (e.branch || ''))
@@ -1097,15 +1100,15 @@ export default function FlowBuilder({
         runNode[d] = row.node_id
       }
     }
-    for (const x of (re.data || []) as any[]) {
+    for (const x of re.data || []) {
       const d = edgeToDraft[x.edge_id]
       if (d) fired[d] = fired[d] || x.fired
     }
     setRmap({ flow, fired, runNode })
     setReplay({
       ...r,
-      flow_status: (sh.data as any)?.flow_status || r.flow_status,
-      reference: (sh.data as any)?.reference || r.reference,
+      flow_status: sh.data?.flow_status || r.flow_status,
+      reference: sh.data?.reference || r.reference,
       done: Object.values(flow).filter(x => x.status === 'DONE' || x.status === 'SKIPPED').length,
       total: Object.keys(flow).length,
     })
@@ -1114,100 +1117,13 @@ export default function FlowBuilder({
     if (!replay || replay.flow_status !== 'RUNNING') return
     const iv = setInterval(() => loadReplay(replay), 2500)
     return () => clearInterval(iv)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- poll keyed on the run, not on each replay update
   }, [replay?.id, replay?.flow_status, nodes, edges])
 
-  // ── Results of AI boxes and sub-workflows (usable as {{vars.…}} and in rules)
-  function aiFieldsOf(x: WNode): FField[] {
-    const key = x.config?.out_key || 'result',
-      t = title(x)
-    const mk = (f: string, l: string, ty = 'TEXT') => ({
-      step_id: 'vars',
-      field_key: `${key}.${f}`,
-      label: `${t} · ${l}`,
-      field_type: ty,
-    })
-    if (x.kind === 'AI_AGENT') return [mk('answer', 'Answer'), mk('confidence', 'Confidence', 'NUMBER')]
-    if (x.kind === 'AI_ROUTER')
-      return [mk('category', 'Category'), mk('confidence', 'Confidence', 'NUMBER'), mk('reason', 'Reason')]
-    if (x.kind === 'AI_EXTRACT')
-      return [
-        ...(x.config?.fields || [])
-          .filter((f: any) => f.key)
-          .map((f: any) => mk(f.key, f.label || f.key, f.type === 'number' ? 'NUMBER' : 'TEXT')),
-        mk('confidence', 'Confidence', 'NUMBER'),
-      ]
-    if (x.kind === 'AI_WRITE') return [mk('text', 'Text')]
-    if (x.kind === 'AI_GUARD') return [mk('safe', 'Safe (true/false)'), mk('reason', 'Reason')]
-    if (x.kind === 'SUBFLOW') return [mk('reference', 'Reference'), mk('status', 'Status')]
-    return []
-  }
-  const aiFields = nodes.filter(x => AI_KINDS.includes(x.kind) || x.kind === 'SUBFLOW').flatMap(aiFieldsOf)
+  const aiFields = nodes
+    .filter(x => AI_KINDS.includes(x.kind) || x.kind === 'SUBFLOW')
+    .flatMap(x => aiFieldsOf(x, title))
   const allFields = [...fields, ...aiFields]
-
-  // ── Data menu for a box: what is known at that point of the flow ───────
-  function varsFor(n: WNode | null): VarGroup[] {
-    const g: VarGroup[] = [
-      {
-        title: 'This shipment',
-        items: [
-          { token: 'shipment.reference', label: 'Reference' },
-          { token: 'shipment.status', label: 'Status' },
-          { token: 'shipment.created_at', label: 'Created on' },
-        ],
-      },
-      {
-        title: 'General',
-        items: [
-          { token: 'company', label: 'Company name' },
-          { token: 'created_by', label: 'Person who started it' },
-          { token: 'today', label: "Today's date" },
-        ],
-      },
-    ]
-    const sample = start?.config?.sample
-    const flat = (o: any, p = ''): string[] =>
-      o && typeof o === 'object' && !Array.isArray(o)
-        ? Object.keys(o).flatMap(k =>
-            typeof o[k] === 'object' && o[k] && !Array.isArray(o[k]) ? flat(o[k], p + k + '.') : [p + k],
-          )
-        : []
-    const tk = typeof sample === 'object' ? flat(sample) : []
-    g.push({
-      title: 'Starting data (trigger)',
-      items: (tk.length ? tk : ['reference']).map(k => ({ token: 'trigger.' + k, label: k.replace(/[._]/g, ' ') })),
-    })
-    const up = new Set<string>()
-    if (n) {
-      const q = [n.id]
-      while (q.length) {
-        const id = q.shift()!
-        for (const e of edges)
-          if (e.to_node === id && !up.has(e.from_node)) {
-            up.add(e.from_node)
-            q.push(e.from_node)
-          }
-      }
-    }
-    for (const x of nodes.filter(
-      x => (n ? up.has(x.id) : true) && (AI_KINDS.includes(x.kind) || x.kind === 'SUBFLOW'),
-    )) {
-      const items = aiFieldsOf(x).map(f => ({
-        token: `vars.${f.field_key}`,
-        label: f.label.split(' · ').pop() || f.field_key,
-      }))
-      if (items.length) g.push({ title: `${KIND[x.kind].label} · ${title(x)}`, items })
-    }
-    const upSteps = n ? nodes.filter(x => up.has(x.id) && x.step_id).map(x => x.step_id!) : steps.map(s => s.id)
-    for (const sid of Array.from(new Set(upSteps))) {
-      const fs = fields.filter(f => f.step_id === sid && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT'].includes(f.field_type))
-      if (fs.length)
-        g.push({
-          title: `Form · ${steps.find(s => s.id === sid)?.name || 'Step'}`,
-          items: fs.map(f => ({ token: 'form.' + f.field_key, label: f.label })),
-        })
-    }
-    return g
-  }
 
   if (loading)
     return (
@@ -1468,153 +1384,7 @@ export default function FlowBuilder({
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
         {!ro && (
-          <div style={{ width: 150, flex: '0 0 150px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
-              DRAG ONTO THE CANVAS
-            </div>
-            {PALETTE.map(k => (
-              <button
-                key={k}
-                type="button"
-                draggable
-                onDragStart={e => e.dataTransfer.setData('text/flow-kind', k)}
-                onClick={() => setAdding({ kind: k, slot: centreSlot() })}
-                title={KIND[k].hint}
-                style={{
-                  display: 'flex',
-                  gap: 8,
-                  alignItems: 'center',
-                  cursor: 'grab',
-                  textAlign: 'left',
-                  padding: '7px 8px',
-                  borderRadius: 8,
-                  border: `1px solid ${KIND[k].color}44`,
-                  background: `${KIND[k].color}10`,
-                  color: C.text,
-                }}
-              >
-                <span
-                  aria-hidden
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: '50%',
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: `${KIND[k].color}26`,
-                    color: KIND[k].color,
-                    fontSize: 13,
-                  }}
-                >
-                  {KIND[k].icon}
-                </span>
-                <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>{KIND[k].label}</span>
-              </button>
-            ))}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                fontFamily: mono,
-                fontSize: 12,
-                color: C.faint,
-                letterSpacing: '0.03em',
-                marginTop: 6,
-              }}
-            >
-              AI AND BUILDING BLOCKS{' '}
-              {ai && (
-                <span
-                  title={ai.connected ? 'AI connected' : 'No AI key yet: AI boxes take their fallback arrow'}
-                  style={{ width: 7, height: 7, borderRadius: '50%', background: ai.connected ? C.green : C.amber }}
-                />
-              )}
-            </div>
-            {AI_PALETTE.map(k => (
-              <button
-                key={k}
-                type="button"
-                draggable
-                onDragStart={e => e.dataTransfer.setData('text/flow-kind', k)}
-                onClick={() => setAdding({ kind: k, slot: centreSlot() })}
-                title={KIND[k].hint}
-                style={{
-                  display: 'flex',
-                  gap: 8,
-                  alignItems: 'center',
-                  cursor: 'grab',
-                  textAlign: 'left',
-                  padding: '7px 8px',
-                  borderRadius: 8,
-                  border: `1px solid ${KIND[k].color}44`,
-                  background: `${KIND[k].color}10`,
-                  color: C.text,
-                }}
-              >
-                <span
-                  aria-hidden
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: '50%',
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: `${KIND[k].color}26`,
-                    color: KIND[k].color,
-                    fontSize: 13,
-                  }}
-                >
-                  {KIND[k].icon}
-                </span>
-                <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>{KIND[k].label}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              draggable
-              onDragStart={e => e.dataTransfer.setData('text/flow-kind', 'NOTE')}
-              onClick={() => addNote()}
-              title="A coloured note to explain a path to your team"
-              style={{
-                display: 'flex',
-                gap: 8,
-                alignItems: 'center',
-                cursor: 'grab',
-                textAlign: 'left',
-                padding: '7px 8px',
-                borderRadius: 8,
-                border: `1px dashed ${C.amber}88`,
-                background: `${C.amber}0c`,
-                color: C.text,
-              }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: 4,
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: `${C.amber}30`,
-                  color: C.amber,
-                  fontSize: 13,
-                }}
-              >
-                ✎
-              </span>
-              <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>STICKY NOTE</span>
-            </button>
-            <div style={{ fontSize: 12, color: C.faint, lineHeight: 1.55, marginTop: 6 }}>
-              Drag a box's bottom dot onto another box to draw an arrow. Shift + click or Shift + drag selects several
-              boxes.
-              <br />
-              <br />
-              Ctrl+Z undo · Ctrl+Y redo · Ctrl+C / Ctrl+V copy and paste · Ctrl+D duplicate · Ctrl+G folder · Delete
-              removes · Ctrl + scroll zooms · 0 fits.
-            </div>
-          </div>
+          <FlowPalette ai={ai} onAdd={k => setAdding({ kind: k, slot: centreSlot() })} onNote={() => addNote()} />
         )}
 
         <div
@@ -1931,127 +1701,17 @@ export default function FlowBuilder({
                 )
               })}
 
-            {stickies.map(a => {
-              const col = NOTE_COLORS[a.color] || C.amber
-              const editingThis = noteEdit === a.id
-              return (
-                <div
-                  key={a.id}
-                  style={{
-                    position: 'absolute',
-                    left: a.pos_x,
-                    top: a.pos_y,
-                    width: a.width,
-                    minHeight: 70,
-                    boxSizing: 'border-box',
-                    borderRadius: 6,
-                    background: `color-mix(in srgb, ${col} 16%, ${'var(--byk-surface)'})`,
-                    border: `1px solid ${col}88`,
-                    boxShadow: '0 6px 16px rgba(0,0,0,0.2)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <div
-                    onPointerDown={e => onDown(e, 'note', a.id)}
-                    style={{
-                      display: 'flex',
-                      gap: 4,
-                      alignItems: 'center',
-                      padding: '4px 6px',
-                      cursor: ro ? 'default' : 'move',
-                      borderBottom: `1px solid ${col}44`,
-                    }}
-                  >
-                    {!ro &&
-                      Object.entries(NOTE_COLORS).map(([k, v]) => (
-                        <button
-                          key={k}
-                          type="button"
-                          aria-label={`${k} note`}
-                          onPointerDown={e => e.stopPropagation()}
-                          onClick={() => saveNote(a, { color: k })}
-                          style={{
-                            width: 10,
-                            height: 10,
-                            padding: 0,
-                            borderRadius: '50%',
-                            cursor: 'pointer',
-                            background: v,
-                            border: a.color === k ? `2px solid ${C.text}` : '1px solid transparent',
-                          }}
-                        />
-                      ))}
-                    <span style={{ flex: 1 }} />
-                    {!ro && (
-                      <button
-                        type="button"
-                        aria-label="Delete note"
-                        onPointerDown={e => e.stopPropagation()}
-                        onClick={() =>
-                          run(() => supabase.from('workflow_annotations').delete().eq('id', a.id), 'Note removed')
-                        }
-                        style={{
-                          cursor: 'pointer',
-                          border: 'none',
-                          background: 'none',
-                          color: C.muted,
-                          fontSize: 13,
-                          padding: 0,
-                        }}
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-                  {editingThis ? (
-                    <textarea
-                      autoFocus
-                      value={noteText}
-                      onChange={e => setNoteText(e.target.value)}
-                      onBlur={() => saveNote(a, { text: noteText })}
-                      onPointerDown={e => e.stopPropagation()}
-                      onKeyDown={e => {
-                        if (e.key === 'Escape') setNoteEdit(null)
-                      }}
-                      rows={4}
-                      placeholder="Why does this path exist?"
-                      style={{
-                        flex: 1,
-                        resize: 'none',
-                        border: 'none',
-                        outline: 'none',
-                        background: 'transparent',
-                        color: C.text,
-                        fontFamily: exo,
-                        fontSize: 13,
-                        padding: 8,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      onPointerDown={e => e.stopPropagation()}
-                      onClick={() => {
-                        if (!ro) {
-                          setNoteEdit(a.id)
-                          setNoteText(a.text)
-                        }
-                      }}
-                      style={{
-                        padding: 8,
-                        fontSize: 13,
-                        color: a.text ? C.text : C.faint,
-                        whiteSpace: 'pre-wrap',
-                        cursor: ro ? 'default' : 'text',
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      {a.text || 'Click to write a note'}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+            <FlowStickies
+              stickies={stickies}
+              ro={ro}
+              noteEdit={noteEdit}
+              setNoteEdit={setNoteEdit}
+              noteText={noteText}
+              setNoteText={setNoteText}
+              saveNote={saveNote}
+              onNoteDown={(e, id) => onDown(e, 'note', id)}
+              onRemove={id => run(() => supabase.from('workflow_annotations').delete().eq('id', id), 'Note removed')}
+            />
 
             {Object.values(gnodes).map(g => (
               <div
@@ -2727,7 +2387,7 @@ export default function FlowBuilder({
           templates={tplList}
           knowledge={kb}
           incoming={edges.filter(e => e.to_node === editing.id).length}
-          vars={varsFor(editing)}
+          vars={varsFor(editing, { start, nodes, edges, steps, fields, title })}
           readOnly={ro}
           beforeSave={checkpoint}
           onClose={() => setEditing(null)}

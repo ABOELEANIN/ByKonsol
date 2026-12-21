@@ -5,7 +5,7 @@
  * Never logs secrets: only provider, endpoint, status, time, quota and error text.
  */
 
-export type CallLog = {
+type CallLog = {
   provider: string
   endpoint: string
   status: number

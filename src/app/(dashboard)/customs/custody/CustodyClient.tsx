@@ -1,11 +1,4 @@
 'use client'
-// CUSTODY & DUTY RECOVERY (20 Dec 2026). Tabs: CUSTODY (sites, imported lots, balance, deadlines, releases),
-// LOSS RULES (how each scheme treats each loss class / line role), EXPORT CONSUMPTION (preview, freeze, reverse).
-// RPCs: fn_cmp_home, fn_cmp_site_save, fn_cmp_lot_save, fn_cmp_partner_search, fn_cmp_loss_rule_save, fn_cmp_release_save,
-// fn_cmp_release_reverse, fn_cmp_consumption_get, fn_export_consumption_build, fn_export_consumption_reverse, fn_bom_item_search,
-// fn_cmp_origin_meta, fn_cmp_origin_check (ORIGIN tab: certificate of origin check on a saved export consumption).
-// 21 Dec: ICD tab (fn_cmp_icd_home, fn_cmp_icd_receive: lot = import declaration line), hand-picked ICDs on export
-// (p_lot_first), per-item what-if origin check (fn_cmp_origin_item_check).
 import type { RpcName } from '@/lib/supabase/database.types'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -27,192 +20,30 @@ import {
   mono,
   useToast,
 } from '@/components/ui/kit'
-
-type Any = any
-type Opt = { value: string; label: string }
-type Tab = 'CUS' | 'ICD' | 'LOSS' | 'EXP' | 'ORG'
-const REGIMES: Opt[] = [
-  { value: 'TEMPORARY_ADMISSION', label: 'TEMPORARY ADMISSION' },
-  { value: 'DRAWBACK', label: 'DRAWBACK' },
-  { value: 'FREE_ZONE', label: 'FREE ZONE' },
-  { value: 'ECONOMIC_ZONE', label: 'ECONOMIC ZONE' },
-  { value: 'BONDED', label: 'BONDED' },
-  { value: 'QIZ', label: 'QIZ' },
-  { value: 'DOMESTIC', label: 'DOMESTIC' },
-]
-const BASIS: Opt[] = [
-  { value: 'CERTIFICATE', label: 'CERTIFICATE OF ORIGIN' },
-  { value: 'SUPPLIER_DECLARATION', label: 'SUPPLIER DECLARATION' },
-  { value: 'UNKNOWN', label: 'UNKNOWN' },
-]
-const REASONS: Opt[] = [
-  { value: 'LOCAL_USE_DUTY_PAID', label: 'LOCAL USE, DUTY PAID' },
-  { value: 'DESTROYED', label: 'DESTROYED UNDER CUSTOMS SUPERVISION' },
-  { value: 'RE_EXPORTED_AS_IS', label: 'RE-EXPORTED AS IS' },
-  { value: 'OTHER', label: 'OTHER' },
-]
-const SUBJECTS = ['EVAPORATE', 'NON_SALEABLE', 'REUSABLE', 'SALEABLE', 'SCRAP', 'BY_PRODUCT', 'CO_PRODUCT']
-const SUBJECT_LABEL: Record<string, string> = {
-  EVAPORATE: 'EVAPORATION LOSS',
-  NON_SALEABLE: 'NON-SALEABLE LOSS',
-  REUSABLE: 'REUSABLE LOSS',
-  SALEABLE: 'SALEABLE LOSS',
-  SCRAP: 'SCRAP LINE',
-  BY_PRODUCT: 'BY-PRODUCT LINE',
-  CO_PRODUCT: 'CO-PRODUCT LINE',
-}
-const TREATMENTS: Opt[] = [
-  { value: 'WRITE_OFF', label: 'WRITE OFF' },
-  { value: 'DUTY_PAYABLE', label: 'DUTY PAYABLE' },
-  { value: 'DEDUCT', label: 'DEDUCT' },
-  { value: 'IGNORE', label: 'IGNORE' },
-]
-const TR_LABEL: Record<string, string> = {
-  CONSUMED: 'CONSUMED',
-  WRITE_OFF: 'WRITE OFF',
-  DUTY_PAYABLE: 'DUTY PAYABLE',
-  DEDUCT: 'DEDUCT',
-  IGNORE: 'IGNORE',
-  UNSET: 'NOT SET',
-}
-const TR_COLOR: Record<string, string> = {
-  CONSUMED: '#38BDF8',
-  WRITE_OFF: '#22C55E',
-  DUTY_PAYABLE: '#EF4444',
-  DEDUCT: '#FBBF24',
-  IGNORE: '#94A3B8',
-  UNSET: '#A855F7',
-}
-const LEVEL_COLOR: Record<string, string> = { OVERDUE: '#EF4444', URGENT: '#F97316', SOON: '#FBBF24' }
-const LEVEL_LABEL: Record<string, string> = { OVERDUE: 'OVERDUE', URGENT: 'DUE IN 30 DAYS', SOON: 'DUE IN 60 DAYS' }
-const qty = (n: Any) =>
-  n === null || n === undefined || n === ''
-    ? ''
-    : (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })
-const dt = (s: Any) => (s ? String(s).slice(0, 10) : '')
-const today = () => new Date().toISOString().slice(0, 10)
-const regimeLabel = (v: string) => REGIMES.find(r => r.value === v)?.label || v
-const DECL_REGIME: Record<string, string> = {
-  HOME_USE: 'DUTY PAID',
-  TEMP_ADMISSION: 'TEMPORARY ADMISSION',
-  FREE_ZONE: 'FREE ZONE',
-  DRAWBACK: 'DRAWBACK',
-  QIZ: 'QIZ',
-  TRANSIT: 'TRANSIT',
-  RE_EXPORT: 'RE-EXPORT',
-  EXPORT: 'EXPORT',
-}
-function pickMap(t: string) {
-  const m: Record<string, string[]> = {}
-  for (const part of String(t || '').split(';')) {
-    const [k, ...v] = part.split('=')
-    if (k && k.trim() && v.length)
-      m[k.trim().toUpperCase()] = v
-        .join('=')
-        .split(/[,\s]+/)
-        .map(x => x.trim().toUpperCase())
-        .filter(Boolean)
-  }
-  return Object.keys(m).length ? m : null
-}
-
-function nameOf(row: Any) {
-  if (typeof document === 'undefined') return row?.description || ''
-  const lang = (document.documentElement.lang || 'en').toLowerCase()
-  const n = row?.names || {}
-  return n[lang] || n[lang.split('-')[0]] || (lang.startsWith('zh') ? n['zh-CN'] : '') || row?.description || ''
-}
-
-function Search({
-  rpc,
-  supabase,
-  value,
-  onPick,
-  placeholder,
-  render,
-  keyOf,
-  disabled,
-}: {
-  rpc: string
-  supabase: Any
-  value: string
-  onPick: (h: Any) => void
-  placeholder?: string
-  render: (h: Any) => string
-  keyOf: (h: Any) => string
-  disabled?: boolean
-}) {
-  const [q, setQ] = useState(value || '')
-  const [hits, setHits] = useState<Any[]>([])
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    setQ(value || '')
-  }, [value])
-  useEffect(() => {
-    if (!show || q.trim().length < 2) {
-      setHits([])
-      return
-    }
-    const t = setTimeout(async () => {
-      const { data } = await supabase.rpc(rpc, { p_tenant: null, p_q: q.trim(), p_limit: 15 })
-      setHits(Array.isArray(data) ? data : [])
-    }, 250)
-    return () => clearTimeout(t)
-  }, [q, show, supabase, rpc])
-  return (
-    <div style={{ position: 'relative' }}>
-      <Input
-        value={q}
-        placeholder={placeholder}
-        onChange={e => {
-          setQ(e.target.value)
-          setShow(true)
-        }}
-        onFocus={() => setShow(true)}
-        onBlur={() => setTimeout(() => setShow(false), 200)}
-        style={disabled ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-      />
-      {show && hits.length > 0 && (
-        <div
-          style={{
-            position: 'absolute',
-            zIndex: 30,
-            left: 0,
-            right: 0,
-            top: '100%',
-            marginTop: 2,
-            background: C.bg,
-            border: `1px solid ${C.border}`,
-            borderRadius: 6,
-            maxHeight: 260,
-            overflowY: 'auto',
-          }}
-        >
-          {hits.map(h => (
-            <div
-              key={keyOf(h)}
-              onMouseDown={() => {
-                onPick(h)
-                setQ(keyOf(h))
-                setShow(false)
-              }}
-              style={{
-                padding: '6px 10px',
-                cursor: 'pointer',
-                fontFamily: exo,
-                fontSize: 12,
-                color: C.text,
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              {render(h)}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
+import {
+  Any,
+  Tab,
+  REGIMES,
+  BASIS,
+  REASONS,
+  SUBJECTS,
+  SUBJECT_LABEL,
+  TREATMENTS,
+  TR_LABEL,
+  TR_COLOR,
+  LEVEL_COLOR,
+  LEVEL_LABEL,
+  qty,
+  dt,
+  today,
+  regimeLabel,
+  DECL_REGIME,
+  pickMap,
+  nameOf,
+  Search,
+} from './custody-shared'
+import { numTd, monoTd, note, tr, linesTable, allocTable } from './custody-tables'
+import { OriginTab } from './custody-origin'
 
 export default function CustodyClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
@@ -239,22 +70,9 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
   })
   const [res, setRes] = useState<Any>(null)
   const [view, setView] = useState<Any>(null)
-  const [om, setOm] = useState<Any>(null)
-  const [oc, setOc] = useState<Any>({ consumption_id: '', scheme_code: '', ex_works: '', reference: '' })
-  const [ores, setOres] = useState<Any>(null)
+  const [orgSeen, setOrgSeen] = useState(false)
   const [icd, setIcd] = useState<Any>(null)
   const [recv, setRecv] = useState<Any>(null)
-  const [omode, setOmode] = useState<'ITEM' | 'EXP'>('ITEM')
-  const [ic, setIc] = useState<Any>({
-    item_code: '',
-    qty: '1',
-    scheme_code: '',
-    ex_works: '',
-    as_of: today(),
-    pick: '',
-  })
-  const [ires, setIres] = useState<Any>(null)
-  const [isel, setIsel] = useState('')
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('fn_cmp_home', { p_tenant: null })
@@ -269,8 +87,8 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     load()
   }, [load])
   useEffect(() => {
-    if (tab === 'ORG' && !om) loadOrigin()
-  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (tab === 'ORG') setOrgSeen(true)
+  }, [tab])
   useEffect(() => {
     if (tab === 'ICD' && !icd) loadIcd()
   }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -350,27 +168,6 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
       {n !== undefined ? ` (${n})` : ''}
     </button>
   )
-  const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
-  const monoTd = { fontFamily: mono, fontSize: 12 }
-  const note = (t: string) => (
-    <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, lineHeight: 1.6, margin: '6px 0' }}>{t}</div>
-  )
-  const tr = (t: Any) => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-      {Object.entries(t || {}).map(([k, v]) => (
-        <Badge key={k} color={TR_COLOR[k] || C.muted}>{`${TR_LABEL[k] || k} ${qty(v)}`}</Badge>
-      ))}
-    </div>
-  )
-
-  async function loadOrigin() {
-    const { data, error } = await supabase.rpc('fn_cmp_origin_meta', { p_tenant: null })
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setOm(data)
-  }
   async function loadIcd() {
     const { data, error } = await supabase.rpc('fn_cmp_icd_home', { p_tenant: null })
     if (error) {
@@ -400,56 +197,6 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     setRecv(null)
     flash('Saved')
     load()
-  }
-  async function checkItem() {
-    if (!ic.item_code || !(Number(ic.qty) > 0)) {
-      flash('Pick the exported item and a quantity', false)
-      return
-    }
-    setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cmp_origin_item_check', {
-      p_tenant: null,
-      p_item: ic.item_code,
-      p_qty: Number(ic.qty),
-      p_scheme: ic.scheme_code || null,
-      p_ex_works: ic.ex_works === '' ? null : Number(ic.ex_works),
-      p_as_of: ic.as_of || today(),
-      p_choices: {},
-      p_lot_first: pickMap(ic.pick),
-    })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setIres(data)
-    const first = (data?.schemes || []).find((x: Any) => x.qualifies !== null) || (data?.schemes || [])[0]
-    setIsel(first ? first.scheme_code : '')
-  }
-  async function checkOrigin(save: boolean) {
-    if (!oc.consumption_id || !oc.scheme_code) {
-      flash('Pick an export and an agreement', false)
-      return
-    }
-    setBusy(true)
-    const { data, error } = await supabase.rpc('fn_cmp_origin_check', {
-      p_tenant: null,
-      p_consumption_id: Number(oc.consumption_id),
-      p_scheme: oc.scheme_code,
-      p_ex_works: oc.ex_works === '' ? null : Number(oc.ex_works),
-      p_save: save,
-      p_reference: oc.reference || null,
-    })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setOres(data)
-    if (save) {
-      flash('Saved')
-      loadOrigin()
-    }
   }
 
   async function build(commit: boolean) {
@@ -509,158 +256,6 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     setView(null)
     load()
   }
-
-  const rulesTable = (rows: Any[]) => (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            {['RULE SET', 'RULE', 'GROUP', 'LIMIT', 'ACTUAL', 'RESULT'].map(h => (
-              <Th key={h}>{h}</Th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {(rows || []).map((r: Any, i: number) => (
-            <tr key={i}>
-              <Td style={monoTd}>{r.rule_set === '*' ? 'ALL' : r.rule_set}</Td>
-              <Td style={monoTd}>
-                {r.rule_code === 'MADE_IN_REGIME' ? 'MADE IN REGIME' : r.rule_code}
-                {r.provisional ? (
-                  <>
-                    {' '}
-                    <Badge color="#A855F7">PROVISIONAL</Badge>
-                  </>
-                ) : null}
-              </Td>
-              <Td style={monoTd}>{r.group_code || ''}</Td>
-              <Td style={numTd}>
-                {r.threshold === null || r.threshold === undefined ? (
-                  ''
-                ) : (
-                  <>
-                    <span>{r.measure === 'MIN_PCT' ? 'AT LEAST' : 'AT MOST'}</span> {qty(r.threshold)}%
-                  </>
-                )}
-              </Td>
-              <Td style={numTd}>
-                {r.actual_pct === null || r.actual_pct === undefined ? '' : `${qty(r.actual_pct)}%`}
-              </Td>
-              <Td>
-                <Badge color={r.passed ? '#22C55E' : '#EF4444'}>{r.passed ? 'PASSED' : 'FAILED'}</Badge>
-              </Td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-  const contentTable = (rows: Any[]) => (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            {['GROUP', 'VALUE', 'SHARE'].map(h => (
-              <Th key={h}>{h}</Th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {(rows || []).map((c: Any, i: number) => (
-            <tr key={i}>
-              <Td style={monoTd}>{c.group_code}</Td>
-              <Td style={numTd}>{qty(c.value)}</Td>
-              <Td style={numTd}>{c.pct === null ? '' : `${qty(c.pct)}%`}</Td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-  const linesTable = (lines: Any[], withTreatment: boolean) => (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            {[
-              '#',
-              'LEVEL',
-              'ITEM',
-              'ROLE',
-              'NET',
-              'LOSSES',
-              'GROSS',
-              'UNIT',
-              'KG',
-              ...(withTreatment ? ['TREATMENT'] : []),
-            ].map(h => (
-              <Th key={h}>{h}</Th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l: Any) => (
-            <tr key={l.line_no}>
-              <Td style={monoTd}>{l.line_no}</Td>
-              <Td style={monoTd}>
-                {'· '.repeat(Math.max(0, (l.depth || 1) - 1))}
-                {l.depth}
-              </Td>
-              <Td>
-                <div style={monoTd}>{l.item_code}</div>
-                <div style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{nameOf(l)}</div>
-              </Td>
-              <Td>
-                <Badge color={l.line_role === 'INPUT' ? C.blue : C.orange}>{l.line_role}</Badge>
-                {l.leaf === false && (
-                  <span style={{ fontFamily: exo, fontSize: 11, color: C.faint }}> SUB-ASSEMBLY</span>
-                )}
-              </Td>
-              <Td style={numTd}>{qty(l.net_qty)}</Td>
-              <Td style={{ fontFamily: exo, fontSize: 11 }}>
-                {(l.losses || [])
-                  .map((x: Any) => `${SUBJECT_LABEL[x.loss_class] || x.loss_class} ${qty(x.loss_pct)}% = ${qty(x.qty)}`)
-                  .join(' · ')}
-              </Td>
-              <Td style={numTd}>{qty(l.gross_qty)}</Td>
-              <Td style={monoTd}>{l.uom}</Td>
-              <Td style={numTd}>{qty(l.qty_kg)}</Td>
-              {withTreatment && <Td>{tr(l.treatment)}</Td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-  const allocTable = (rows: Any[]) =>
-    rows.length === 0 ? (
-      note('No lot under customs custody was used.')
-    ) : (
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              {['LINE', 'ITEM', 'LOT', 'QTY', 'REGIME', 'ORIGIN', 'DEADLINE'].map(h => (
-                <Th key={h}>{h}</Th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((a: Any, i: number) => (
-              <tr key={i}>
-                <Td style={monoTd}>{a.line_no}</Td>
-                <Td style={monoTd}>{a.item_code}</Td>
-                <Td style={monoTd}>{a.lot_no}</Td>
-                <Td style={numTd}>{qty(a.qty)}</Td>
-                <Td>{regimeLabel(a.customs_regime)}</Td>
-                <Td style={monoTd}>{a.origin_country || ''}</Td>
-                <Td>{dt(a.deadline)}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -1329,321 +924,9 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
             )}
           </div>
         )}
-        {tab === 'ORG' && (
-          <div style={{ padding: 12 }}>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-              <Btn variant={omode === 'ITEM' ? undefined : 'ghost'} onClick={() => setOmode('ITEM')}>
-                PER ITEM
-              </Btn>
-              <Btn variant={omode === 'EXP' ? undefined : 'ghost'} onClick={() => setOmode('EXP')}>
-                PER SAVED EXPORT
-              </Btn>
-            </div>
-            {omode === 'ITEM' && (
-              <div>
-                {note(
-                  'What-if before you export: the item is broken down through its recipe (with losses), each input is taken from the import declarations (ICD) you hold now, nearest deadline first unless you hand-pick, and every agreement is checked. Nothing is saved and no ICD is deducted.',
-                )}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
-                  <Field label="EXPORTED ITEM" required>
-                    <Search
-                      rpc="fn_bom_item_search"
-                      supabase={supabase}
-                      value={ic.item_code}
-                      placeholder="Code or name"
-                      keyOf={h => h.item_code}
-                      render={h => `${h.item_code} · ${nameOf(h)}${h.has_recipe ? '' : ' · NO RECIPE'}`}
-                      onPick={h => {
-                        setIc((x: Any) => ({ ...x, item_code: h.item_code }))
-                        setIres(null)
-                      }}
-                    />
-                  </Field>
-                  <Field label="QUANTITY" required>
-                    <Input value={ic.qty} onChange={e => setIc((x: Any) => ({ ...x, qty: e.target.value }))} />
-                  </Field>
-                  <Field label="AGREEMENT">
-                    <Select
-                      value={ic.scheme_code}
-                      onChange={(v: string) => {
-                        setIc((x: Any) => ({ ...x, scheme_code: v }))
-                        setIres(null)
-                      }}
-                      options={[
-                        { value: '', label: 'ALL AGREEMENTS' },
-                        ...(om?.schemes || []).map((s: Any) => ({
-                          value: s.scheme_code,
-                          label: `${s.scheme_code} · ${s.name_en || ''}`,
-                        })),
-                      ]}
-                    />
-                  </Field>
-                  <Field label="EX-WORKS VALUE">
-                    <Input
-                      value={ic.ex_works}
-                      placeholder="Total, in company currency"
-                      onChange={e => setIc((x: Any) => ({ ...x, ex_works: e.target.value }))}
-                    />
-                  </Field>
-                  <Field label="EXPORT DATE">
-                    <Input
-                      type="date"
-                      value={ic.as_of}
-                      onChange={e => setIc((x: Any) => ({ ...x, as_of: e.target.value }))}
-                    />
-                  </Field>
-                  <div style={{ gridColumn: 'span 2' }}>
-                    <Field label="HAND-PICKED ICDS">
-                      <Input
-                        value={ic.pick}
-                        placeholder="ITEM=ICD/1, ICD/2; ITEM2=ICD/3"
-                        onChange={e => setIc((x: Any) => ({ ...x, pick: e.target.value }))}
-                      />
-                    </Field>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-                    <Btn disabled={busy} onClick={checkItem}>
-                      {busy ? 'WORKING…' : 'CHECK'}
-                    </Btn>
-                  </div>
-                </div>
-                {ires && (
-                  <div style={{ marginTop: 16 }}>
-                    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 6 }}>
-                      {ires.item_code}
-                      {ires.hs_code ? ` · HS ${ires.hs_code}` : ''} · {qty(ires.qty)} {ires.uom || ''} ·{' '}
-                      {dt(ires.as_of)}
-                    </div>
-                    {!ires.hs_code &&
-                      note(
-                        'This item has no HS code: agreements with rules by HS chapter (PEM) cannot be checked until it has one.',
-                      )}
-                    <div style={{ overflowX: 'auto' }}>
-                      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                        <thead>
-                          <tr>
-                            {['AGREEMENT', 'RESULT', ''].map(h => (
-                              <Th key={h}>{h}</Th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(ires.schemes || []).map((x: Any) => (
-                            <tr
-                              key={x.scheme_code}
-                              onClick={() => setIsel(x.scheme_code)}
-                              style={{
-                                cursor: 'pointer',
-                                background: isel === x.scheme_code ? 'rgba(249,115,22,0.08)' : undefined,
-                              }}
-                            >
-                              <Td style={monoTd}>{x.scheme_code}</Td>
-                              <Td>
-                                {x.qualifies === null || x.qualifies === undefined ? (
-                                  <Badge color={C.muted}>CANNOT CHECK</Badge>
-                                ) : (
-                                  <Badge color={x.qualifies ? '#22C55E' : '#EF4444'}>
-                                    {x.qualifies ? 'QUALIFIES' : 'DOES NOT QUALIFY'}
-                                  </Badge>
-                                )}
-                              </Td>
-                              <Td style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{x.error || ''}</Td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    {(() => {
-                      const x = (ires.schemes || []).find((y: Any) => y.scheme_code === isel)
-                      return x && !x.error ? (
-                        <>
-                          <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
-                            {x.scheme_code} · <span>RULES</span>
-                          </div>
-                          {rulesTable(x.rules)}
-                          <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
-                            ORIGIN SHARE
-                          </div>
-                          {contentTable(x.content)}
-                        </>
-                      ) : null
-                    })()}
-                    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
-                      ICDS THAT WOULD BE DEDUCTED
-                    </div>
-                    {allocTable(ires.allocations || [])}
-                    {(ires.not_in_custody || []).length > 0 && (
-                      <>
-                        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
-                          NOT IN CUSTODY (COUNTS AS NON-ORIGINATING)
-                        </div>
-                        {note(
-                          (ires.not_in_custody || [])
-                            .map((n: Any) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`)
-                            .join(' · '),
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-            {omode === 'EXP' && (
-              <div>
-                {note(
-                  'Checks whether a saved export qualifies for a preferential agreement: the inputs come from the export consumption (lots taken from custody, with their origin), the local and member-country share is compared with each rule of the agreement. Input not in custody counts as non-originating.',
-                )}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
-                  <Field label="EXPORT" required>
-                    <Select
-                      value={String(oc.consumption_id)}
-                      onChange={(v: string) => {
-                        setOc((x: Any) => ({ ...x, consumption_id: v }))
-                        setOres(null)
-                      }}
-                      options={[
-                        { value: '', label: '—' },
-                        ...(home.consumptions || [])
-                          .filter((c: Any) => c.kind !== 'REVERSAL' && !c.reversed)
-                          .map((c: Any) => ({
-                            value: String(c.consumption_id),
-                            label: `#${c.consumption_id} · ${c.output_item} · ${qty(c.qty)} ${c.uom} · ${dt(c.as_of)}`,
-                          })),
-                      ]}
-                    />
-                  </Field>
-                  <Field label="AGREEMENT" required>
-                    <Select
-                      value={oc.scheme_code}
-                      onChange={(v: string) => {
-                        setOc((x: Any) => ({ ...x, scheme_code: v }))
-                        setOres(null)
-                      }}
-                      options={[
-                        { value: '', label: '—' },
-                        ...(om?.schemes || []).map((s: Any) => ({
-                          value: s.scheme_code,
-                          label: `${s.scheme_code} · ${s.name_en || ''}`,
-                        })),
-                      ]}
-                    />
-                  </Field>
-                  <Field label="EX-WORKS VALUE">
-                    <Input
-                      value={oc.ex_works}
-                      placeholder="Total, in company currency"
-                      onChange={e => setOc((x: Any) => ({ ...x, ex_works: e.target.value }))}
-                    />
-                  </Field>
-                  <Field label="REFERENCE">
-                    <Input
-                      value={oc.reference}
-                      placeholder="Certificate or declaration no"
-                      onChange={e => setOc((x: Any) => ({ ...x, reference: e.target.value }))}
-                    />
-                  </Field>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-                    <Btn variant="ghost" disabled={busy} onClick={() => checkOrigin(false)}>
-                      {busy ? 'WORKING…' : 'CHECK'}
-                    </Btn>
-                    {canEdit && (
-                      <Btn disabled={busy || !ores} onClick={() => checkOrigin(true)}>
-                        SAVE RESULT
-                      </Btn>
-                    )}
-                  </div>
-                </div>
-
-                {ores && (
-                  <div style={{ marginTop: 16 }}>
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
-                      <Badge color={ores.qualifies ? '#22C55E' : '#EF4444'}>
-                        {ores.qualifies ? 'QUALIFIES' : 'DOES NOT QUALIFY'}
-                      </Badge>
-                      <span style={monoTd}>
-                        {ores.scheme_code} · {ores.item_code}
-                        {ores.hs_code ? ` · HS ${ores.hs_code}` : ''} · {qty(ores.qty)} {ores.uom} · {dt(ores.as_of)}
-                        {ores.determination_id ? ` · SAVED AS #${ores.determination_id}` : ''}
-                      </span>
-                    </div>
-                    {rulesTable(ores.rules)}
-                    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
-                      ORIGIN SHARE
-                    </div>
-                    {contentTable(ores.content)}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '24px 0 8px' }}>SAVED RESULTS</div>
-            {(om?.results || []).length === 0 ? (
-              <Empty>NO RESULTS SAVED YET</Empty>
-            ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>
-                      {['#', 'EXPORT', 'ITEM', 'AGREEMENT', 'DATE', 'EX-WORKS VALUE', 'REFERENCE', 'RESULT'].map(h => (
-                        <Th key={h}>{h}</Th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {om.results.map((d: Any) => (
-                      <tr key={d.id}>
-                        <Td style={monoTd}>{d.id}</Td>
-                        <Td style={monoTd}>{d.consumption_id ? `#${d.consumption_id}` : d.lot_no || ''}</Td>
-                        <Td style={monoTd}>{d.item_code}</Td>
-                        <Td style={monoTd}>{d.scheme_code}</Td>
-                        <Td>{dt(d.as_of)}</Td>
-                        <Td style={numTd}>{qty(d.ex_works)}</Td>
-                        <Td style={monoTd}>{d.reference || ''}</Td>
-                        <Td>
-                          <Badge color={d.qualifies ? '#22C55E' : '#EF4444'}>
-                            {d.qualifies ? 'QUALIFIES' : 'DOES NOT QUALIFY'}
-                          </Badge>
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '24px 0 8px' }}>
-              AGREEMENTS AND RULES
-            </div>
-            {(om?.schemes || []).map((s: Any) => (
-              <div key={s.scheme_code} style={{ marginBottom: 10 }}>
-                <div style={{ fontFamily: mono, fontSize: 12, color: C.text }}>
-                  {s.scheme_code} · {s.name_en || ''}
-                </div>
-                {(s.rules || []).map((r: Any, i: number) => (
-                  <div
-                    key={i}
-                    style={{
-                      fontFamily: exo,
-                      fontSize: 12,
-                      color: C.muted,
-                      display: 'flex',
-                      gap: 8,
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      marginLeft: 12,
-                    }}
-                  >
-                    <span style={monoTd}>
-                      {r.rule_set} · {r.rule_code}
-                      {r.hs_prefix ? ` · HS ${r.hs_prefix}` : ''} · {r.group_code}{' '}
-                      <span>{r.measure === 'MIN_PCT' ? 'AT LEAST' : 'AT MOST'}</span> {qty(r.pct)}%
-                    </span>
-                    {r.provisional && <Badge color="#A855F7">PROVISIONAL</Badge>}
-                    {r.source && <span style={{ color: C.faint }}>{r.source}</span>}
-                  </div>
-                ))}
-              </div>
-            ))}
+        {orgSeen && (
+          <div style={{ display: tab === 'ORG' ? undefined : 'none' }}>
+            <OriginTab supabase={supabase} flash={flash} home={home} canEdit={canEdit} />
           </div>
         )}
       </Panel>

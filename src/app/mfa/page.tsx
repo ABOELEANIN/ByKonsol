@@ -28,7 +28,7 @@ export default function MfaPage() {
         return
       }
       supabase.auth.mfa.listFactors().then(({ data: f }) => {
-        const v = (f?.totp || []).find((x: any) => x.status === 'verified')
+        const v = (f?.totp || []).find(x => x.status === 'verified')
         if (v) setFactorId(v.id)
         else window.location.href = '/home'
       })

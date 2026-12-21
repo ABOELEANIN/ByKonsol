@@ -145,7 +145,7 @@ export default function ItemCell({
     })
     if (!types.length) {
       const { data } = await supabase.rpc('fn_item_meta', { p_tenant: company })
-      const t = ((data as any)?.types || []) as { code: string; name: string }[]
+      const t = (data?.types || []) as { code: string; name: string }[]
       setTypes(t)
     }
   }
@@ -167,7 +167,7 @@ export default function ItemCell({
       setErr(error.message)
       return
     }
-    const it = data as any
+    const it = data
     pick({
       item_code: it.item_code,
       description: it.description,

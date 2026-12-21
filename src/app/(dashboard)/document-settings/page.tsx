@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 export default async function DocumentSettingsPage() {
   const me = await getMe()
   if (!me) redirect('/login')
-  const m = me as any
+  const m = me
   const ok = String(m.portal_role) === 'logistics_manager'
   if (!ok) redirect('/home')
   return <DocSettingsClient />

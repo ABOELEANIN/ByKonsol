@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/lib/whatsapp'
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
   if (ok !== true) return NextResponse.json({ ok: false }, { status: 401 })
   try {
     return NextResponse.json(await run())
-  } catch (e: any) {
-    return NextResponse.json({ error: e?.message || 'failed' }, { status: 500 })
+  } catch (e) {
+    return NextResponse.json({ error: errorText(e) || 'failed' }, { status: 500 })
   }
 }

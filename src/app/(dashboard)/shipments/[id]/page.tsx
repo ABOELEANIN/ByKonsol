@@ -83,7 +83,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   // Tools to offer on this shipment
   const { data: toolRows } = await supabase.from('system_tools').select('*').order('sort').order('name')
   const allTools = (toolRows || []) as unknown as SystemTool[]
-  const modCode = (shipment as any).module_code as string | undefined
+  const modCode = shipment.module_code as string | undefined
   const shipTools = allTools.filter(
     t =>
       t.status === 'ACTIVE' && t.show_on_shipment && (!t.modules?.length || (!!modCode && t.modules.includes(modCode))),
@@ -117,7 +117,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     phaseMap.get(key)!.steps.push({ ...ss, stepDef: step })
   }
   const phases = Array.from(phaseMap.values()).sort((a, b) => a.phase.position - b.phase.position)
-  for (const ph of phases) ph.steps.sort((a: any, b: any) => a.stepDef.position - b.stepDef.position)
+  for (const ph of phases) ph.steps.sort((a, b) => a.stepDef.position - b.stepDef.position)
 
   const color = moduleColor[shipment.module_code ?? ''] ?? '#38BDF8'
 
@@ -263,7 +263,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
             WORKFLOW PHASES
           </div>
           {phases.map(({ phase, steps }) => {
-            const done = steps.filter((s: any) => s.status === 'COMPLETED').length
+            const done = steps.filter(s => s.status === 'COMPLETED').length
             const total = steps.length
             return (
               <CollapseCard
@@ -359,7 +359,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
                         const ext = tl.kind === 'LINK'
                         return (
                           <Link
-                            href={toolHref(tl, params.id, (shipment as any).reference)}
+                            href={toolHref(tl, params.id, shipment.reference)}
                             target={ext ? '_blank' : undefined}
                             rel={ext ? 'noreferrer' : undefined}
                             style={{
@@ -429,7 +429,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       {shipTools.length > 0 && (
         <div style={{ display: 'flex', gap: 10, marginTop: 20, flexWrap: 'wrap' }}>
           {shipTools.map(t => {
-            const href = toolHref(t, params.id, (shipment as any).reference)
+            const href = toolHref(t, params.id, shipment.reference)
             const ext = t.kind === 'LINK'
             return (
               <Link

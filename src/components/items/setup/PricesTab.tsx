@@ -1,12 +1,12 @@
 // Item setup: PRICES tab (item.price_list, item.sales_price).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
 import { todayIso } from '@/lib/format'
 import { type Any, s, lab, fmt, codeOf, opt, grid, Section, Check, Search, type P } from './shared'
 
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
-  const lists = (meta.price_lists || []) as Any[]
+  const lists = useMemo(() => (meta.price_lists || []) as Any[], [meta.price_lists])
   const [list, setList] = useState<string>(s((lists.find(l => l.is_default) || lists[0])?.code))
   const [q, setQ] = useState('')
   const [rows, setRows] = useState<Any[]>([])
@@ -86,12 +86,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           sub={cur.name}
           right={
             <>
-              <Input
-                value={q}
-                onChange={(e: any) => setQ(e.target.value)}
-                placeholder="Search item…"
-                style={{ width: 240 }}
-              />
+              <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
               {w && (
                 <Btn onClick={() => setEditPrice({ list: cur.code, from: todayIso(), min_qty: '0', per_qty: '1' })}>
                   + ADD PRICE
@@ -186,7 +181,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function PriceListDrawer({
+function PriceListDrawer({
   row,
   meta,
   supabase,
@@ -256,18 +251,14 @@ export function PriceListDrawer({
     >
       {isNew && (
         <Field label="PRICE LIST CODE" required>
-          <Input
-            value={f.code}
-            onChange={(e: any) => up({ code: codeOf(e.target.value, 30) })}
-            placeholder="e.g. WHOLESALE"
-          />
+          <Input value={f.code} onChange={e => up({ code: codeOf(e.target.value, 30) })} placeholder="e.g. WHOLESALE" />
         </Field>
       )}
       <Field label="NAME" required>
-        <Input value={f.name} onChange={(e: any) => up({ name: e.target.value })} />
+        <Input value={f.name} onChange={e => up({ name: e.target.value })} />
       </Field>
       <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+        <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="CURRENCY" required>
         <Select
@@ -286,7 +277,7 @@ export function PriceListDrawer({
   )
 }
 
-export function PriceDrawer({
+function PriceDrawer({
   row,
   cur,
   supabase,
@@ -406,19 +397,19 @@ export function PriceDrawer({
       </Field>
       <div style={grid(3)}>
         <Field label={`PRICE (${cur?.currency || ''})`} required>
-          <Input type="number" value={f.price} onChange={(e: any) => up({ price: e.target.value })} />
+          <Input type="number" value={f.price} onChange={e => up({ price: e.target.value })} />
         </Field>
         <Field label="PER QTY">
-          <Input type="number" value={f.per_qty} onChange={(e: any) => up({ per_qty: e.target.value })} />
+          <Input type="number" value={f.per_qty} onChange={e => up({ per_qty: e.target.value })} />
         </Field>
         <Field label="FROM QTY">
-          <Input type="number" value={f.min_qty} onChange={(e: any) => up({ min_qty: e.target.value })} />
+          <Input type="number" value={f.min_qty} onChange={e => up({ min_qty: e.target.value })} />
         </Field>
         <Field label="FROM">
-          <Input type="date" value={f.from} onChange={(e: any) => up({ from: e.target.value })} />
+          <Input type="date" value={f.from} onChange={e => up({ from: e.target.value })} />
         </Field>
         <Field label="TO">
-          <Input type="date" value={f.to} onChange={(e: any) => up({ to: e.target.value })} />
+          <Input type="date" value={f.to} onChange={e => up({ to: e.target.value })} />
         </Field>
       </div>
       <div style={{ ...lab, marginTop: 8 }}>

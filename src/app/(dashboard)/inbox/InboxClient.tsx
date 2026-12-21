@@ -220,7 +220,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         )
       setLoading(false)
     })
-  }, [supabase])
+  }, [supabase, kind])
   const loadFolders = useCallback(async () => {
     const { data } = await supabase
       .from('email_folders')
@@ -270,7 +270,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         setLoading(false)
         return
       }
-      const ids = Array.from(new Set((m || []).map((r: any) => r.thread_id)))
+      const ids = Array.from(new Set((m || []).map(r => r.thread_id)))
       if (!ids.length) {
         setThreads([])
         setLoading(false)
@@ -301,7 +301,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
           )
           .in('thread_id', ids),
       ])
-      setLinked(new Set((l || []).map((r: any) => r.thread_id)))
+      setLinked(new Set((l || []).map(r => r.thread_id)))
       const am = new Map<string, Agent>(((ag || []) as Agent[]).map(a => [a.thread_id, a]))
       setAgents(am)
       const aids = Array.from(am.values()).map(a => a.id)
@@ -319,13 +319,11 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
               .select('id,agent_thread_id,subject,body_html,created_at')
               .eq('status', 'needs_approval')
               .in('agent_thread_id', aids)
-          : Promise.resolve({ data: [] as any[] }),
-        sids.length
-          ? supabase.from('shipments').select('id,reference').in('id', sids)
-          : Promise.resolve({ data: [] as any[] }),
+          : Promise.resolve({ data: [] }),
+        sids.length ? supabase.from('shipments').select('id,reference').in('id', sids) : Promise.resolve({ data: [] }),
       ])
       setPending(new Map(((pd || []) as Pending[]).map(p => [p.agent_thread_id, p])))
-      setRefs(new Map((sh || []).map((r: any) => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()])))
+      setRefs(new Map((sh || []).map(r => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()])))
     } else {
       setLinked(new Set())
       setAgents(new Map())
@@ -394,8 +392,8 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
               'id',
               ls.map(l => l.shipment_id),
             )
-        : { data: [] as any[] }
-      const rm = new Map((sh || []).map((r: any) => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()]))
+        : { data: [] }
+      const rm = new Map((sh || []).map(r => [r.id, r.reference || r.id.slice(0, 8).toUpperCase()]))
       setShipLinks(ls.map(l => ({ ...l, reference: rm.get(l.shipment_id) || 'Shipment' })))
     },
     [supabase],

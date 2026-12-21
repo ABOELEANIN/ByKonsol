@@ -22,8 +22,8 @@ export default async function Landing() {
   try {
     const supabase = await createClient()
     const { data } = await supabase.from('site_content').select('key, content').in('key', ['landing', 'assistant'])
-    content = (data || []).find((r: any) => r.key === 'landing')?.content ?? null
-    assistant = (data || []).find((r: any) => r.key === 'assistant')?.content ?? null
+    content = (data || []).find(r => r.key === 'landing')?.content ?? null
+    assistant = (data || []).find(r => r.key === 'assistant')?.content ?? null
   } catch {
     /* fall back to the original design */
   }

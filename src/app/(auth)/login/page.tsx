@@ -55,7 +55,7 @@ export default function LoginPage() {
       let name = login
       try {
         const { data: row } = await supabase.from('users').select('full_name').eq('id', u.id).maybeSingle()
-        if ((row as any)?.full_name) name = (row as any).full_name
+        if (row?.full_name) name = row.full_name
       } catch {}
       setCurrent({ name, login })
     })

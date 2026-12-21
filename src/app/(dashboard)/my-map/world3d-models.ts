@@ -430,7 +430,7 @@ export function monuKit(T: any, kind: string) {
 // Parts keep their own normals, so round parts shade smoothly and flat parts keep crisp edges.
 export type MK = 'paint' | 'metal' | 'glass' | 'dark' | 'shell'
 export const MKS: MK[] = ['paint', 'metal', 'glass', 'dark', 'shell']
-export class Kit {
+class Kit {
   T: any
   parts: Record<string, any[]> = {}
   constructor(T: any) {
@@ -464,7 +464,7 @@ export class Kit {
     return out
   }
 }
-export function mergeKeep(T: any, parts: any[]) {
+function mergeKeep(T: any, parts: any[]) {
   let n = 0
   parts.forEach(p => {
     n += p.attributes.position.count
@@ -488,7 +488,7 @@ export function mergeKeep(T: any, parts: any[]) {
   return g
 }
 /** A flat outline (x, -z) lifted into a solid of height h whose base is at y = y0. */
-export function slab(T: any, pts: [number, number][], h: number, bevel = 0, curve = 8) {
+function slab(T: any, pts: [number, number][], h: number, bevel = 0, curve = 8) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(p[0], p[1])
@@ -506,7 +506,7 @@ export function slab(T: any, pts: [number, number][], h: number, bevel = 0, curv
   return g
 }
 /** A profile (z, y) pushed sideways into a thin plate of thickness t centred on x = 0. */
-export function plate(T: any, pts: [number, number][], t: number, bevel = 0) {
+function plate(T: any, pts: [number, number][], t: number, bevel = 0) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(-p[0], p[1])
@@ -523,7 +523,7 @@ export function plate(T: any, pts: [number, number][], t: number, bevel = 0) {
   g.rotateY(Math.PI / 2)
   return g
 }
-export function shade(hex: string, f: number) {
+function shade(hex: string, f: number) {
   const n = parseInt(hex.slice(1), 16)
   const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)))
   const r = ch(n >> 16),
@@ -532,7 +532,7 @@ export function shade(hex: string, f: number) {
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)
 }
 
-export const BOX_COLORS = [
+const BOX_COLORS = [
   '#2F5F8A',
   '#A63A2B',
   '#2E6B4F',
@@ -544,7 +544,7 @@ export const BOX_COLORS = [
   '#3F7FA6',
   '#8C2F39',
 ]
-export const HULLS = [
+const HULLS = [
   ['#1F2F46', '#7A2A22'],
   ['#22262B', '#8A2E24'],
   ['#2B3B2E', '#6E2B26'],

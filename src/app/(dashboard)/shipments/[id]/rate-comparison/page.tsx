@@ -22,7 +22,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
 
   const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
   const allQuotes: any[] = quotations || []
-  const minTotal = allQuotes.length ? Math.min(...allQuotes.map((q: any) => parseFloat(q.total_rate || 0))) : 0
+  const minTotal = allQuotes.length ? Math.min(...allQuotes.map(q => parseFloat(q.total_rate || 0))) : 0
 
   const rateTypes = Array.from(
     new Set(allQuotes.flatMap((q: any) => (q.rate_lines || []).map((l: any) => l.type))),
@@ -130,7 +130,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                 >
                   LINE ITEM
                 </th>
-                {allQuotes.map((q: any) => (
+                {allQuotes.map(q => (
                   <th
                     key={q.id}
                     style={{
@@ -165,7 +165,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                   >
                     {type}
                   </td>
-                  {allQuotes.map((q: any) => {
+                  {allQuotes.map(q => {
                     const line = (q.rate_lines || []).find((l: any) => l.type === type)
                     return (
                       <td
@@ -199,7 +199,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                 >
                   TOTAL
                 </td>
-                {allQuotes.map((q: any) => {
+                {allQuotes.map(q => {
                   const total = parseFloat(q.total_rate || 0)
                   const isLowest = total === minTotal
                   return (
@@ -235,7 +235,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
               </tr>
               <tr>
                 <td style={{ padding: '10px 12px' }}></td>
-                {allQuotes.map((q: any) => (
+                {allQuotes.map(q => (
                   <td key={q.id} style={{ padding: '10px 12px', textAlign: 'right' }}>
                     <RateComparisonActions
                       quotationId={q.id}

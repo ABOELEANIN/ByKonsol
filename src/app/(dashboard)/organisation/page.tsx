@@ -14,7 +14,7 @@ export default async function OrganisationPage() {
       myCompanyType={me.company_type}
       isPlatformAdmin={me.isPlatformAdmin}
       isSuperAdmin={me.isSuperAdmin}
-      viewerRole={me.portal_role as any}
+      viewerRole={me.portal_role}
       viewerId={me.id}
     />
   )

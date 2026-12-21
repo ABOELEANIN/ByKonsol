@@ -20,7 +20,7 @@ export type FieldKey =
   | 'hs_code'
   | 'unit_price'
   | 'total_price'
-export type Source = { col?: number; fixed?: string }
+type Source = { col?: number; fixed?: string }
 export type Mapping = {
   fields: Partial<Record<FieldKey, Source>>
   uom: Record<string, string> // source UOM text (upper case) -> portal code

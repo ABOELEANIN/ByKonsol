@@ -25,6 +25,6 @@ export async function POST(req: Request) {
   if (allOn === false) return NextResponse.json({ ok: false, detail: 'All APIs are switched off' }, { status: 409 })
   if (!p.enabled) return NextResponse.json({ ok: false, detail: 'This API is switched off' }, { status: 409 })
   if (!p.connector_key) return NextResponse.json({ ok: false, detail: 'This provider has no connector yet' })
-  const r = await testProvider(createAdminClient() as any, process.env, p.connector_key)
+  const r = await testProvider(createAdminClient(), process.env, p.connector_key)
   return NextResponse.json(r)
 }

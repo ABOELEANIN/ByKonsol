@@ -32,8 +32,7 @@ export async function GET(req: Request) {
 
   // Items, Locations and Parties live in Master Data
   const { data: mdt } = await db.from('mdx_tables').select('id,code').in('code', ['ITM', 'LOC', 'PRT'])
-  const tid = (c: string) =>
-    ((mdt || []) as any[]).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
+  const tid = (c: string) => (mdt || []).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
   const md = (code: string, cols: string[]) =>
     db
       .from('mdx_rows')
@@ -184,21 +183,21 @@ export async function GET(req: Request) {
       sub: join(i.row_key, i.data?.HSC_CODE && `HS ${i.data.HSC_CODE}`, i.data?.BASE_UOM),
       href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key)}`,
     })),
-    ...((tpls.data || []) as any[]).map(t => ({
+    ...(tpls.data || []).map(t => ({
       type: 'Process',
       id: t.id,
       title: t.name,
       sub: t.description || undefined,
       href: `/templates/${t.id}`,
     })),
-    ...((depts.data || []) as any[]).map(d => ({
+    ...(depts.data || []).map(d => ({
       type: 'Department',
       id: d.id,
       title: d.name,
       sub: co(d.company_id),
       href: `/organisation#${d.id}`,
     })),
-    ...((mails.data || []) as any[]).map(m => ({
+    ...(mails.data || []).map(m => ({
       type: 'Email',
       id: m.id,
       title: m.subject || '(no subject)',

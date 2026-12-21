@@ -111,7 +111,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                   </Td>
                   {(['inventory_account', 'cogs_account', 'revenue_account', 'expense_account'] as const).map(c => (
                     <Td key={c}>
-                      <Input value={s(a[c])} disabled={!w} onChange={(e: any) => set({ [c]: e.target.value })} />
+                      <Input value={s(a[c])} disabled={!w} onChange={e => set({ [c]: e.target.value })} />
                     </Td>
                   ))}
                   <Td>
@@ -143,7 +143,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function TaxDrawer({
+function TaxDrawer({
   row,
   supabase,
   flash,
@@ -207,7 +207,7 @@ export function TaxDrawer({
           <Field label="TAX CODE" required>
             <Input
               value={f.tax_code}
-              onChange={(e: any) =>
+              onChange={e =>
                 up({
                   tax_code: e.target.value
                     .toUpperCase()
@@ -224,7 +224,7 @@ export function TaxDrawer({
         <Field label="COUNTRY" required>
           <Input
             value={f.country_code}
-            onChange={(e: any) =>
+            onChange={e =>
               up({
                 country_code: e.target.value
                   .toUpperCase()
@@ -242,23 +242,23 @@ export function TaxDrawer({
           />
         </Field>
         <Field label="RATE %" required>
-          <Input type="number" value={f.rate_pct} onChange={(e: any) => up({ rate_pct: e.target.value })} />
+          <Input type="number" value={f.rate_pct} onChange={e => up({ rate_pct: e.target.value })} />
         </Field>
         <Field label="NAME" required>
-          <Input value={f.name_en} onChange={(e: any) => up({ name_en: e.target.value })} />
+          <Input value={f.name_en} onChange={e => up({ name_en: e.target.value })} />
         </Field>
         <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+          <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
         <Field label="E-INVOICE TAX TYPE">
-          <Input value={f.einvoice_type} onChange={(e: any) => up({ einvoice_type: e.target.value })} />
+          <Input value={f.einvoice_type} onChange={e => up({ einvoice_type: e.target.value })} />
         </Field>
         <div />
         <Field label="FROM">
-          <Input type="date" value={f.effective_from} onChange={(e: any) => up({ effective_from: e.target.value })} />
+          <Input type="date" value={f.effective_from} onChange={e => up({ effective_from: e.target.value })} />
         </Field>
         <Field label="TO">
-          <Input type="date" value={f.effective_to} onChange={(e: any) => up({ effective_to: e.target.value })} />
+          <Input type="date" value={f.effective_to} onChange={e => up({ effective_to: e.target.value })} />
         </Field>
       </div>
       <Check label="ACTIVE" checked={!!f.active} onChange={v => up({ active: v })} />

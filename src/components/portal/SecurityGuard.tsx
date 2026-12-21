@@ -18,7 +18,7 @@ export default function SecurityGuard({ role }: { role?: string | null; k?: stri
     if (!role || !MFA_ROLES.includes(role) || pathname === '/security') return
     supabase.auth.mfa.listFactors().then(({ data, error }) => {
       if (error) return
-      if (!(data?.totp || []).some((f: any) => f.status === 'verified')) router.replace('/security?required=1')
+      if (!(data?.totp || []).some(f => f.status === 'verified')) router.replace('/security?required=1')
     })
   }, [supabase, router, role, pathname])
 

@@ -122,7 +122,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
       .eq('id', shipmentId)
       .maybeSingle()
     setRun(r as Run | null)
-    if (!r || !(r as any).flow_status) {
+    if (!r || !r.flow_status) {
       setLoading(false)
       return
     }
@@ -130,7 +130,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
       supabase
         .from('workflow_nodes')
         .select('id,kind,label,step_id')
-        .eq('template_id', (r as any).template_id)
+        .eq('template_id', r.template_id)
         .eq('version', (r as any).flow_version),
       supabase
         .from('shipment_flow')
@@ -151,15 +151,15 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
     const sids = ns.map(x => x.step_id).filter(Boolean) as string[]
     if (sids.length) {
       const { data: st } = await supabase.from('steps').select('id,name').in('id', sids)
-      setNames(Object.fromEntries(((st || []) as any[]).map(s => [s.id, s.name])))
+      setNames(Object.fromEntries((st || []).map(s => [s.id, s.name])))
     }
     const actors = Array.from(new Set(((ev.data || []) as Ev[]).map(e => e.actor).filter(Boolean))) as string[]
     if (actors.length) {
       const { data: us } = await supabase.from('users').select('id,full_name').in('id', actors)
-      setPeople(Object.fromEntries(((us || []) as any[]).map(u => [u.id, u.full_name])))
+      setPeople(Object.fromEntries((us || []).map(u => [u.id, u.full_name])))
     }
     setLoading(false)
-  }, [shipmentId])
+  }, [shipmentId, supabase])
   useEffect(() => {
     load()
   }, [load])

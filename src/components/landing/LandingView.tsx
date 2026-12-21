@@ -5,7 +5,7 @@ import { ICONS, IconName, LandingContent, Link, Section, SWATCHES, newId } from 
 
 /* ───────────────────────── editing plumbing ───────────────────────── */
 
-export type Update = (fn: (c: LandingContent) => LandingContent) => void
+type Update = (fn: (c: LandingContent) => LandingContent) => void
 export interface EditApi {
   set: Update
   /** open the button editor for the link at this path */

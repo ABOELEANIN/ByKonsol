@@ -1,7 +1,7 @@
 'use client'
 // Two-step sign-in settings (2026-12-17): turn an authenticator app (TOTP) on or off for your own account.
 // Since 2026-12-21 it is required for the roles in MFA_ROLES: they cannot turn it off.
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { MFA_ROLES } from '@/components/portal/SecurityGuard'
 
@@ -33,24 +33,23 @@ export default function SecurityPage() {
   const [confirmOff, setConfirmOff] = useState(false)
   const [required, setRequired] = useState(false)
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors()
-    const v = (data?.totp || []).find((x: any) => x.status === 'verified')
+    const v = (data?.totp || []).find(x => x.status === 'verified')
     setFactor(v ? v.id : null)
     setLoaded(true)
-  }
+  }, [supabase.auth.mfa])
   useEffect(() => {
     load()
     supabase.rpc('me_role').then(({ data }) => setRequired(MFA_ROLES.includes(String(data || ''))))
-  }, [])
+  }, [load, supabase])
 
   async function start() {
     setBusy(true)
     setErr('')
     setMsg('')
     const { data: all } = await supabase.auth.mfa.listFactors()
-    for (const f of ((all as any)?.all || []) as any[])
-      if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+    for (const f of all?.all || []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: 'ByKONSOL ' + new Date().toISOString().slice(0, 16),
@@ -60,7 +59,7 @@ export default function SecurityPage() {
       setErr(error?.message || 'Error')
       return
     }
-    setEnroll({ id: data.id, qr: (data as any).totp.qr_code, secret: (data as any).totp.secret })
+    setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
   }
   async function confirm(e: React.FormEvent) {
     e.preventDefault()

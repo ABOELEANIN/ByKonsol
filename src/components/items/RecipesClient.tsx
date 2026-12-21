@@ -204,7 +204,7 @@ export default function RecipesClient({
             >
               <Input
                 value={q}
-                onChange={(e: any) => setQ(e.target.value)}
+                onChange={e => setQ(e.target.value)}
                 placeholder="Search made item or component…"
                 style={{ width: 320 }}
               />
@@ -460,16 +460,16 @@ function TypeDrawer({
         <Field label="TYPE CODE" required>
           <Input
             value={f.code}
-            onChange={(e: any) => up({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })}
+            onChange={e => up({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })}
             placeholder="e.g. ASSEMBLY"
           />
         </Field>
       )}
       <Field label="NAME" required>
-        <Input value={f.name} disabled={!w} onChange={(e: any) => up({ name: e.target.value })} />
+        <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
       </Field>
       <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="KIND" required>
         {w ? (
@@ -486,7 +486,7 @@ function TypeDrawer({
         <Input
           value={f.prefix}
           disabled={!w}
-          onChange={(e: any) => up({ prefix: e.target.value.toUpperCase() })}
+          onChange={e => up({ prefix: e.target.value.toUpperCase() })}
           placeholder="e.g. ASM-"
         />
       </Field>
@@ -903,7 +903,7 @@ function RecipeDrawer({
               value={h.base_qty}
               disabled={!edit}
               inputMode="decimal"
-              onChange={(e: any) => up({ base_qty: e.target.value })}
+              onChange={e => up({ base_qty: e.target.value })}
             />
             <span style={lab}>{h.uom}</span>
           </div>
@@ -913,7 +913,7 @@ function RecipeDrawer({
             value={h.alternative}
             disabled={!edit || id !== null}
             inputMode="numeric"
-            onChange={(e: any) => up({ alternative: e.target.value })}
+            onChange={e => up({ alternative: e.target.value })}
           />
         </Field>
         <Field label="EFFECTIVE FROM" required>
@@ -921,7 +921,7 @@ function RecipeDrawer({
             type="date"
             value={h.effective_from}
             disabled={!edit}
-            onChange={(e: any) => up({ effective_from: e.target.value })}
+            onChange={e => up({ effective_from: e.target.value })}
           />
         </Field>
         <Field label="EFFECTIVE TO">
@@ -929,12 +929,12 @@ function RecipeDrawer({
             type="date"
             value={h.effective_to}
             disabled={!edit}
-            onChange={(e: any) => up({ effective_to: e.target.value })}
+            onChange={e => up({ effective_to: e.target.value })}
           />
         </Field>
       </div>
       <Field label="NOTE">
-        <Input value={h.note} disabled={!edit} onChange={(e: any) => up({ note: e.target.value })} />
+        <Input value={h.note} disabled={!edit} onChange={e => up({ note: e.target.value })} />
       </Field>
 
       <div style={{ ...lab, margin: '10px 0 6px' }}>LINES · WHAT GOES INTO THE BASE QTY</div>
@@ -1002,7 +1002,7 @@ function RecipeDrawer({
                     value={l.qty}
                     disabled={!edit}
                     inputMode="decimal"
-                    onChange={(e: any) => setLine(i, { qty: e.target.value })}
+                    onChange={e => setLine(i, { qty: e.target.value })}
                     style={{ width: 90 }}
                   />
                 </td>
@@ -1044,7 +1044,7 @@ function RecipeDrawer({
                         disabled={!edit}
                         inputMode="decimal"
                         style={{ width: 64 }}
-                        onChange={(e: any) =>
+                        onChange={e =>
                           setLine(i, {
                             losses: l.losses.map((y, j) => (j === k ? { ...y, loss_pct: e.target.value } : y)),
                           })
@@ -1104,7 +1104,7 @@ function RecipeDrawer({
                   <Input
                     value={l.alt_group}
                     disabled={!edit}
-                    onChange={(e: any) => setLine(i, { alt_group: e.target.value.toUpperCase() })}
+                    onChange={e => setLine(i, { alt_group: e.target.value.toUpperCase() })}
                     style={{ width: 100 }}
                   />
                 </td>
@@ -1113,7 +1113,7 @@ function RecipeDrawer({
                     value={l.alt_priority}
                     disabled={!edit || !l.alt_group}
                     inputMode="numeric"
-                    onChange={(e: any) => setLine(i, { alt_priority: e.target.value })}
+                    onChange={e => setLine(i, { alt_priority: e.target.value })}
                     style={{ width: 60 }}
                   />
                 </td>
@@ -1158,12 +1158,12 @@ function RecipeDrawer({
               <Input
                 value={exQty}
                 inputMode="decimal"
-                onChange={(e: any) => setExQty(e.target.value)}
+                onChange={e => setExQty(e.target.value)}
                 style={{ width: 110 }}
               />
             </Field>
             <Field label="ON DATE">
-              <Input type="date" value={exDate} onChange={(e: any) => setExDate(e.target.value)} />
+              <Input type="date" value={exDate} onChange={e => setExDate(e.target.value)} />
             </Field>
             <div style={{ marginBottom: 12 }}>
               <Btn small onClick={explode}>

@@ -181,7 +181,7 @@ export class EarthGlobe {
     scene.postRender.addEventListener(this.place)
     this.mo = new MutationObserver(() => this.nameCountries())
     this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
-    const RO = (window as any).ResizeObserver
+    const RO = window.ResizeObserver
     if (RO) {
       this.ro = new RO(() => scene.requestRender())
       this.ro.observe(el)

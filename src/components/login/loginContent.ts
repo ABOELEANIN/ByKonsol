@@ -98,7 +98,8 @@ export function useLoginContent(): { c: LoginContent; ready: boolean } {
           const c = normalizeLogin(data?.content ?? null)
           setState({ c, ready: true })
           try {
-            data?.content ? localStorage.setItem(CACHE, JSON.stringify(c)) : localStorage.removeItem(CACHE)
+            if (data?.content) localStorage.setItem(CACHE, JSON.stringify(c))
+            else localStorage.removeItem(CACHE)
           } catch {}
         },
         () => {

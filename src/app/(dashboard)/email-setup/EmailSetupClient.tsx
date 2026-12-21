@@ -132,8 +132,8 @@ export default function EmailSetupClient({
       supabase.rpc('fn_microsoft_oauth_status'),
       supabase.rpc('is_platform_admin'),
     ])
-    setGoogle({ ready: !!(g as any)?.ready, client_id: (g as any)?.client_id || null })
-    setMicrosoft({ ready: !!(ms as any)?.ready, client_id: (ms as any)?.client_id || null })
+    setGoogle({ ready: !!g?.ready, client_id: g?.client_id || null })
+    setMicrosoft({ ready: !!ms?.ready, client_id: ms?.client_id || null })
     setPlatformAdmin(!!pa)
   }, [supabase])
   useEffect(() => {
@@ -176,8 +176,8 @@ export default function EmailSetupClient({
           .order('name'),
       ])
       setShared((m.data as any) || [])
-      setDepts((d.data as any) || [])
-      setFuncs((f.data as any) || [])
+      setDepts(d.data || [])
+      setFuncs(f.data || [])
     }
     setLoading(false)
   }, [supabase, companyId, isCompanyAdmin])
