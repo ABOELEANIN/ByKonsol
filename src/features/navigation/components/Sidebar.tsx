@@ -14,7 +14,7 @@ import { createClient } from '@/infra/supabase/client'
 import { useCustomsOn } from '@/components/customs/Compliance'
 import { useFeatures, featureAllows, useModuleBadgeSplit } from '@/components/settings/Features'
 import { useAppearance } from '@/features/appearance'
-import { ActAsButton, UpgradeButton, useActingClient } from '@/components/portal/ActAs'
+import { ActAsButton, UpgradeButton } from '@/components/portal/ActAs'
 
 /** Lets someone who signs in with a username add Google or LinkedIn as another way in. */
 function SocialLinks() {
@@ -293,6 +293,9 @@ type Role =
 type NavItem = { href: string; label: string; icon: string; roles: Role[] }
 const ALL: Role[] = ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin', 'stakeholder_user']
 const ADMINS: Role[] = ['super_admin', 'portal_admin']
+/** Process builder pages: Portal Super Admin and Portal Admins only (also while acting as a client's
+ *  Logistics Manager), never Portal Clients, their users or Logistics Directors (owner rule 21 Dec 2026). */
+const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-map']
 const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
 const platformItems: NavItem[] = [
@@ -472,6 +475,7 @@ export interface SidebarMe {
   company_name: string
   portal_role: Role | null
   isPlatformAdmin: boolean
+  canBuildProcesses: boolean
 }
 
 const modules = [
@@ -485,13 +489,12 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
   const path = usePathname()
   const t = useT()
   const role: Role = me.portal_role || 'stakeholder_user'
-  const actingCo = useActingClient()
   const customsOn = useCustomsOn()
   const features = useFeatures()
   useModuleBadgeSplit()
   useAppearance()
   const can = (i: NavItem) =>
-    (i.roles.includes(role) || (!!actingCo && ['/templates', '/assignments', '/admin/process-map'].includes(i.href))) &&
+    (PROCESS_BUILDER.includes(i.href) ? me.canBuildProcesses : i.roles.includes(role)) &&
     (!i.href.startsWith('/customs') || customsOn) &&
     featureAllows(i.href, features)
   const navVisible = navItems.filter(can)
