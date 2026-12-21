@@ -505,7 +505,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
             )
           }
           setW3Ready(true)
-        } catch (e: any) {
+        } catch {
           setView('2D')
           setNote('The 3D map could not start on this device, so the 2D map is shown.')
         }
@@ -620,11 +620,11 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
   const baseShips = useMemo(
     () => (data?.shipments || []).filter(passBase),
     [data, dir, mode, fModule, fPartner, fLsp, fPort, cxLayer, q],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const ships = useMemo(
     () => baseShips.filter(s => (!status || s.status === status) && (!kpi || !kpiTest[kpi] || kpiTest[kpi](s))),
     [baseShips, status, kpi, nowMs],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const kpiCounts = useMemo(() => {
     const c: Record<string, number> = {}
     const list = baseShips.filter(s => !status || s.status === status)
@@ -671,7 +671,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     setCxLayer(false)
   }
   // per company, for the director view
-  const cxMissing = useMemo(() => (data?.shipments || []).filter(hasMissing).length, [data]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cxMissing = useMemo(() => (data?.shipments || []).filter(hasMissing).length, [data])
   const perCompany = useMemo(() => {
     if (!multi) return []
     const m: Record<
@@ -1248,7 +1248,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
       home.ports.map(p => [p.lat, p.lon]),
       { padding: [30, 30], maxZoom: 7 },
     )
-  }, [w3Ready, mapReady, view, home]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [w3Ready, mapReady, view, home])
   useEffect(() => {
     if (w3Ready) w3Ref.current?.setLive(!replayOn)
   }, [w3Ready, replayOn])
@@ -1285,7 +1285,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     selCarrier?.state,
     replayOn ? Math.round((selCarrier?.progress || 0) * 200) : selCarrier?.progress,
     routes,
-  ]) // eslint-disable-line react-hooks/exhaustive-deps
+  ])
 
   // one way to move either map
   const flyTo = (lat: number, lon: number, zoom: number) => {
@@ -1456,7 +1456,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
         g.dispose()
       } else w.satDone(null)
     }
-  }, [sat, w3Ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sat, w3Ready])
   const toggleSat = () =>
     setSat(v => {
       try {

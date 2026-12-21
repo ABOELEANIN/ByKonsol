@@ -354,7 +354,7 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
     usage.output = st.usage.output || 0
   }
   const mem = (job.memory || []).slice(-10)
-  let messages: any[] = st.messages || [
+  const messages: any[] = st.messages || [
     ...mem,
     {
       role: 'user',

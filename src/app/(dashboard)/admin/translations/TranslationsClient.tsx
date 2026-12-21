@@ -126,7 +126,7 @@ export default function TranslationsClient() {
       error: all.filter(r => r.last_error).length,
     }),
     [all],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const filtered = useMemo(
     () =>
       all.filter(
@@ -147,7 +147,7 @@ export default function TranslationsClient() {
           (!qq || [r.en, ...LANGS.map(l => r[l.k])].some(x => x && String(x).toLowerCase().includes(qq))),
       ),
     [all, kind, status, qq],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const total = filtered.length
   const rows = filtered.slice(page * PAGE, page * PAGE + PAGE)
 

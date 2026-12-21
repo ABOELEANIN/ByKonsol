@@ -68,8 +68,6 @@ export type W3CloseUp = {
 /** One item in a crowded spot, for the hover list. */
 type W3Item = { type: 'carrier' | 'place'; key: string; kind: string; name: string; count: number; ring: string }
 
-const THREE_JS = 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'
-const THREE_SRI = 'sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT'
 const LAND_JSON = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json'
 const LAND_SRI = 'sha384-5oFOGoMd0tkagYW08lVco4uAi7XDEDBwBxOdeKx+SA1ihbsHiR/aFAJGretluTzG'
 const COUNTRIES_JSON = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json'
@@ -92,19 +90,8 @@ export function loadWorldLibs(): Promise<{ THREE: any; land: any; countries: any
   if (w.__bykWorld) return w.__bykWorld
   const three: Promise<any> = w.THREE
     ? Promise.resolve(w.THREE)
-    : true
-      ? // @ts-ignore three ships no type file
-        import(/* webpackChunkName: "three" */ 'three').then((m: any) => (w.THREE = m))
-      : new Promise((resolve, reject) => {
-          const s = document.createElement('script')
-          s.src = THREE_JS
-          s.integrity = THREE_SRI
-          s.crossOrigin = 'anonymous'
-          s.async = true
-          s.onload = () => resolve(w.THREE)
-          s.onerror = () => reject(new Error('3D library could not be loaded'))
-          document.head.appendChild(s)
-        })
+    : // @ts-expect-error three ships no type file
+      import(/* webpackChunkName: "three" */ 'three').then((m: any) => (w.THREE = m))
   const land = fetch(LAND_JSON, { integrity: LAND_SRI, mode: 'cors' }).then(r => {
     if (!r.ok) throw new Error('World shapes could not be loaded')
     return r.json()
@@ -2899,9 +2886,9 @@ export class World3D {
   }
 
   private carrierPos(c: W3Carrier) {
-    let x = px(c.lon),
-      z = pz(c.lat),
-      y = c.kind === 'VESSEL' ? 0 : c.kind === 'TRUCK' ? LAND_TOP : LAND_TOP
+    const x = px(c.lon),
+      z = pz(c.lat)
+    let y = c.kind === 'VESSEL' ? 0 : c.kind === 'TRUCK' ? LAND_TOP : LAND_TOP
     let yaw = -(c.heading || 0) * D2R
     const moving = c.state === 'UNDERWAY'
     if (c.route && c.route.length > 1) {
@@ -2944,8 +2931,8 @@ export class World3D {
       const p = pts[i]
       if (i > 0) {
         const a = pts[i - 1]
-        let ax = px(a.lon),
-          bx = px(p.lon)
+        const ax = px(a.lon)
+        let bx = px(p.lon)
         if (bx - ax > 180) bx -= 360
         if (ax - bx > 180) bx += 360
         const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, pz(p.lat) - pz(a.lat)) / 1.5))
@@ -4081,8 +4068,8 @@ export class World3D {
         tg.el.style.display = 'none'
         return
       }
-      let x = ((v.x + 1) / 2) * w,
-        y = ((1 - v.y) / 2) * h
+      const x = ((v.x + 1) / 2) * w
+      let y = ((1 - v.y) / 2) * h
       for (let k = 0; k < 6 && pl.some(p => Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 24); k++) y -= 26
       pl.push({ x, y })
       tg.el.style.display = 'block'
@@ -4375,7 +4362,7 @@ export class World3D {
   private sCur = 0
   private foam: any = null
   private trail: any = null
-  private motionFx(t: number, s: number) {
+  private motionFx(t: number, _s: number) {
     const T = this.T
     if (!this.foam) {
       const fg = new T.CircleGeometry(1, 10)

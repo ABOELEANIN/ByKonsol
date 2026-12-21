@@ -78,7 +78,6 @@ export default function UsersLoginsClient({
   invites,
   departments,
   viewerId,
-  viewerCompany,
 }: {
   companies: ULCompany[]
   users: ULUser[]

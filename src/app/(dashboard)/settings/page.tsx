@@ -14,7 +14,7 @@ export default async function SettingsPage() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const section = (title: string) => ({
+  const section = (_title: string) => ({
     marginBottom: 24,
     background: 'var(--byk-surface)',
     border: '1px solid var(--byk-border)',

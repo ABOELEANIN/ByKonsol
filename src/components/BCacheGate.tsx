@@ -26,7 +26,6 @@ export default function BCacheGate() {
         clearMapData()
       }
     })
-    let t: any
     const run = (force = false) => {
       sb.auth.getSession().then(({ data: d }: any) => {
         if (d?.session) {
@@ -43,7 +42,7 @@ export default function BCacheGate() {
       if (!SKIP(location.pathname)) run()
     }
     window.addEventListener('focus', onFocus)
-    t = setInterval(() => {
+    const t = setInterval(() => {
       if (!SKIP(location.pathname) && document.visibilityState === 'visible') run(true)
     }, 5 * 60_000)
     return () => {

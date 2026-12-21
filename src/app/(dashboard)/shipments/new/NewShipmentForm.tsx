@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import PortPicker from '@/components/ui/PortPicker'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -294,7 +295,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
         >
           {saving ? 'CREATING…' : 'CREATE SHIPMENT'}
         </button>
-        <a
+        <Link
           href="/shipments"
           style={{
             display: 'inline-flex',
@@ -310,7 +311,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
           }}
         >
           CANCEL
-        </a>
+        </Link>
       </div>
     </form>
   )

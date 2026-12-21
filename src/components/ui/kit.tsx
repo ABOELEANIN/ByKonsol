@@ -357,7 +357,7 @@ export function Drawer({
   kicker,
   children,
   footer,
-  width = 440,
+  width: _width,
 }: {
   open: boolean
   onClose: () => void

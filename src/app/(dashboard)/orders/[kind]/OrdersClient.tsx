@@ -96,7 +96,6 @@ const blankLine = (n: number): Line => ({
   hs_code: '',
   unit_price: 0,
 })
-const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] || null : v)
 
 export default function OrdersClient({
   kind,
