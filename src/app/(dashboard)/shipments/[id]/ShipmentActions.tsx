@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 type StepStatus = Enums<'step_status'>
 
 // Match actual DB enum values
-const transitions: Record<string, { label: string; next: string; color: string }[]> = {
+const transitions: Record<string, { label: string; next: StepStatus; color: string }[]> = {
   DRAFT: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
   PENDING: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
   IN_PROGRESS: [
@@ -26,14 +26,10 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
   const router = useRouter()
   const [loading, setLoading] = useState('')
 
-  async function transition(next: string) {
+  async function transition(next: StepStatus) {
     setLoading(next)
     const supabase = createClient()
-    // ON_HOLD and CANCELLED are not step_status values yet: the database refuses them.
-    await supabase
-      .from('shipments')
-      .update({ status: next as StepStatus })
-      .eq('id', shipmentId)
+    await supabase.from('shipments').update({ status: next }).eq('id', shipmentId)
     router.refresh()
     setLoading('')
   }

@@ -42,6 +42,7 @@ fn_cache_versions()>jsonb
 fn_can_bulk_orders(p_company uuid DEFAULT NULL::uuid)>boolean
 fn_can_edit_orders(p_kind text, p_company uuid DEFAULT NULL::uuid)>boolean
 fn_can_manage_partner_company(p_company uuid)>boolean
+fn_change_log(p_limit integer DEFAULT 100)>jsonb
 fn_change_my_password(p_current text, p_new text, p_sign_out_others boolean DEFAULT true)>jsonb
 fn_cmp_consumption_get(p_tenant uuid, p_consumption_id bigint)>jsonb
 fn_cmp_home(p_tenant uuid DEFAULT NULL::uuid)>jsonb

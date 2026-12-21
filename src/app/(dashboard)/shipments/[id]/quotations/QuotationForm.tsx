@@ -1,5 +1,4 @@
 'use client'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -15,7 +14,7 @@ const rateTypes = [
   'OTHER',
 ]
 
-export default function QuotationForm({ shipmentId }: { shipmentId: string }) {
+export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: string; tenantId: string }) {
   const router = useRouter()
   const [lspName, setLspName] = useState('')
   const [lspRole, setLspRole] = useState('FORWARDER')
@@ -37,17 +36,15 @@ export default function QuotationForm({ shipmentId }: { shipmentId: string }) {
 
   async function save() {
     setSaving(true)
-    // KNOWN GAP: public.quotations has no lsp_name, lsp_role, currency_code or total_amount columns
-    // (it has lsp_id, currency, total_rate) and needs tenant_id + shipment_step_id, so this save
-    // fails today. Untyped until the form is rebuilt.
-    const supabase = createClient() as unknown as SupabaseClient
+    const supabase = createClient()
     await supabase.from('quotations').insert({
       shipment_id: shipmentId,
+      tenant_id: tenantId,
       lsp_name: lspName,
       lsp_role: lspRole,
-      currency_code: currency,
+      currency,
       rate_lines: lines,
-      total_amount: total,
+      total_rate: total,
       status: 'PENDING',
       submitted_at: new Date().toISOString(),
     })

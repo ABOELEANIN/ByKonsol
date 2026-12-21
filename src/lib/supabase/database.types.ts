@@ -230,7 +230,7 @@ export type Database = {
         Row: {
           id: string
           shipment_id: string
-          shipment_step_id: string
+          shipment_step_id: string | null
           tenant_id: string
           bl_file_path: string | null
           instruction_step_id: string | null
@@ -253,11 +253,12 @@ export type Database = {
           checked_at: string | null
           checked_by: string | null
           created_at: string
+          checks: Json
         }
         Insert: {
           id?: string
           shipment_id: string
-          shipment_step_id: string
+          shipment_step_id?: string | null
           tenant_id: string
           bl_file_path?: string | null
           instruction_step_id?: string | null
@@ -280,11 +281,12 @@ export type Database = {
           checked_at?: string | null
           checked_by?: string | null
           created_at?: string
+          checks?: JsonInput
         }
         Update: {
           id?: string
           shipment_id?: string
-          shipment_step_id?: string
+          shipment_step_id?: string | null
           tenant_id?: string
           bl_file_path?: string | null
           instruction_step_id?: string | null
@@ -307,6 +309,7 @@ export type Database = {
           checked_at?: string | null
           checked_by?: string | null
           created_at?: string
+          checks?: JsonInput
         }
         Relationships: []
       }
@@ -1217,10 +1220,10 @@ export type Database = {
         Row: {
           id: string
           shipment_id: string
-          shipment_step_id: string
+          shipment_step_id: string | null
           tenant_id: string
-          lsp_id: string
-          mode_of_transport: string
+          lsp_id: string | null
+          mode_of_transport: string | null
           carrier: string | null
           option_number: number
           transit_days: number | null
@@ -1233,14 +1236,16 @@ export type Database = {
           submitted_at: string | null
           created_at: string
           updated_at: string
+          lsp_name: string | null
+          lsp_role: string | null
         }
         Insert: {
           id?: string
           shipment_id: string
-          shipment_step_id: string
+          shipment_step_id?: string | null
           tenant_id: string
-          lsp_id: string
-          mode_of_transport: string
+          lsp_id?: string | null
+          mode_of_transport?: string | null
           carrier?: string | null
           option_number?: number
           transit_days?: number | null
@@ -1253,14 +1258,16 @@ export type Database = {
           submitted_at?: string | null
           created_at?: string
           updated_at?: string
+          lsp_name?: string | null
+          lsp_role?: string | null
         }
         Update: {
           id?: string
           shipment_id?: string
-          shipment_step_id?: string
+          shipment_step_id?: string | null
           tenant_id?: string
-          lsp_id?: string
-          mode_of_transport?: string
+          lsp_id?: string | null
+          mode_of_transport?: string | null
           carrier?: string | null
           option_number?: number
           transit_days?: number | null
@@ -1273,6 +1280,8 @@ export type Database = {
           submitted_at?: string | null
           created_at?: string
           updated_at?: string
+          lsp_name?: string | null
+          lsp_role?: string | null
         }
         Relationships: []
       }
@@ -3158,6 +3167,12 @@ export type Database = {
           p_company: string | null
         }
         Returns: boolean
+      }
+      fn_change_log: {
+        Args: {
+          p_limit?: number | null
+        }
+        Returns: JsonResult
       }
       fn_change_my_password: {
         Args: {
@@ -5560,7 +5575,8 @@ export type Database = {
       shipment_scope: 'LOCAL' | 'FOREIGN'
       stakeholder_category:
         'VENDOR' | 'CLIENT' | 'BROKER' | 'FREIGHT_2PL' | 'FREIGHT_3PL' | 'PORT_AUTHORITY' | 'GOVERNMENT' | 'OTHER'
-      step_status: 'PENDING' | 'IN_PROGRESS' | 'WAITING_EXTERNAL' | 'COMPLETED' | 'SKIPPED' | 'BLOCKED'
+      step_status:
+        'PENDING' | 'IN_PROGRESS' | 'WAITING_EXTERNAL' | 'COMPLETED' | 'SKIPPED' | 'BLOCKED' | 'ON_HOLD' | 'CANCELLED'
       tenant_role: 'ADMIN' | 'OPERATOR' | 'VIEWER' | 'EXTERNAL'
       wf_kind: 'START' | 'TASK' | 'DECISION' | 'CONDITION' | 'NOTIFY' | 'END'
     }
