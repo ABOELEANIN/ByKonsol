@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { assistantLog, assistantSettings, markAssistantReviewed, saveAssistantSettings } from '../../data/site'
 
 /** Website editor → Assistant: the Portal Super Admin's settings for the website assistant and what visitors asked */
 type Cfg = { enabled: boolean; title: string; greeting: string; alert_email: string; knowledge: string }
@@ -39,14 +40,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    const [{ data: s }, { data: l }] = await Promise.all([
-      supabase.from('site_content').select('content').eq('key', 'assistant').maybeSingle(),
-      supabase
-        .from('site_assistant_log')
-        .select('id,created_at,question,reply,verdict,reason,alert_status,alert_error,reviewed,visitor_hash')
-        .order('created_at', { ascending: false })
-        .limit(200),
-    ])
+    const [{ data: s }, { data: l }] = await Promise.all([assistantSettings(supabase), assistantLog(supabase)])
     const c = { ...DEF, ...((s?.content as any) || {}) }
     setCfg(c)
     setSaved(c)
@@ -61,14 +55,14 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
     if (cfg.alert_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.alert_email))
       return flash('Check the alert email address', false)
     setBusy(true)
-    const { error } = await supabase.from('site_content').upsert({ key: 'assistant', content: cfg })
+    const { error } = await saveAssistantSettings(supabase, cfg)
     setBusy(false)
     if (error) return flash(error.message, false)
     setSaved(cfg)
     flash('Assistant settings saved. They apply to the website straight away.')
   }
   async function markReviewed(id: string) {
-    const { error } = await supabase.from('site_assistant_log').update({ reviewed: true }).eq('id', id)
+    const { error } = await markAssistantReviewed(supabase, id)
     if (error) return flash(error.message, false)
     setLogs(ls => ls.map(l => (l.id === id ? { ...l, reviewed: true } : l)))
   }

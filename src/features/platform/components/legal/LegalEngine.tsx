@@ -1,4 +1,5 @@
 'use client'
+import { lexLive, runLegalAction } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { Any } from './legal-shared'
@@ -16,7 +17,7 @@ export function EngineCard({
   const [busy, setBusy] = useState(false)
   const prev = useRef<string | null>(null)
   const poll = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_lex_live')
+    const { data, error } = await lexLive(supabase)
     if (error) return
     setLive(data)
     if (prev.current === 'running' && data.state !== 'running') onRunEnded()
@@ -30,7 +31,7 @@ export function EngineCard({
   }, [poll, live?.state])
   const act = async (fn: string, ok: string) => {
     setBusy(true)
-    const { data, error } = await supabase.rpc(fn)
+    const { data, error } = await runLegalAction(supabase, fn)
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     setLive(data)

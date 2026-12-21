@@ -1,4 +1,5 @@
 'use client'
+import { lexQuerySave, lexSourceSave } from '../../data/platform'
 import { useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/shared/ui/kit'
 import { Any, TIER_COLOR, when, Row, Link } from './legal-shared'
@@ -54,7 +55,7 @@ function SourceDrawer({
     set('lang', f.lang.includes(l) ? f.lang.filter((x: string) => x !== l) : [...f.lang, l])
   const save = async () => {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_lex_source_save', {
+    const { error } = await lexSourceSave(supabase, {
       p_id: src?.id ?? null,
       p_name: f.name,
       p_url: f.url,
@@ -152,7 +153,7 @@ export function SourcesEditor({
 }) {
   const [edit, setEdit] = useState<Any | null | undefined>(undefined)
   const toggle = async (s: Any) => {
-    const { error } = await supabase.rpc('fn_lex_source_save', {
+    const { error } = await lexSourceSave(supabase, {
       p_id: s.id,
       p_name: s.name,
       p_url: s.url,
@@ -278,7 +279,7 @@ export function QueriesEditor({
   const [editText, setEditText] = useState('')
   const add = async () => {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_lex_query_save', {
+    const { error } = await lexQuerySave(supabase, {
       p_id: null,
       p_query: q,
       p_lang: lang,
@@ -293,7 +294,7 @@ export function QueriesEditor({
     onChanged()
   }
   const save = async (x: Any, patch: Any) => {
-    const { error } = await supabase.rpc('fn_lex_query_save', {
+    const { error } = await lexQuerySave(supabase, {
       p_id: x.id,
       p_query: patch.query ?? x.query,
       p_lang: x.lang,

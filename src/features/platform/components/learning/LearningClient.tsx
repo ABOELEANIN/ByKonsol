@@ -1,8 +1,17 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import {
+  aiManagerSet,
+  aiManagerStatus,
+  learnDashboard,
+  learnLegalAdd,
+  learnLegalFlags,
+  learnLegalReview,
+  learnSetPersonal,
+} from '../../data/platform'
 import { AiManagerTabs } from './AiManagerTabs'
-import { AiKeyPanel } from '@/components/portal/AiKeyPanel'
+import { AiKeyPanel } from './AiKeyPanel'
 import {
   Badge,
   Btn,
@@ -138,7 +147,7 @@ function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?
   const [a, setA] = useState<Ai | null>(null)
   const [cap, setCap] = useState('')
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_ai_manager_status')
+    const { data, error } = await aiManagerStatus(supabase)
     if (!error) {
       setA(data as Ai)
       setCap(String((data as Ai).email_cap))
@@ -149,7 +158,7 @@ function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?
   }, [load])
   if (!a) return null
   const save = async (all: boolean | null, c: number | null) => {
-    const { error } = await supabase.rpc('fn_ai_manager_set', { p_all_shared_email: all, p_email_cap: c })
+    const { error } = await aiManagerSet(supabase, { p_all_shared_email: all, p_email_cap: c })
     if (error) flash(errMsg(error), false)
     else {
       flash('Saved')
@@ -271,7 +280,7 @@ export default function LearningClient() {
   const [flagsFor, setFlagsFor] = useState<Dash['legal'][number] | null>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_learn_dashboard')
+    const { data, error } = await learnDashboard(supabase)
     if (error) setErr(errMsg(error))
     else {
       setD(data as Dash)
@@ -372,7 +381,7 @@ export default function LearningClient() {
                 type="checkbox"
                 checked={h.learn_personal_email}
                 onChange={async e => {
-                  const { error } = await supabase.rpc('fn_learn_set_personal', { p_on: e.target.checked })
+                  const { error } = await learnSetPersonal(supabase, { p_on: e.target.checked })
                   if (error) flash(errMsg(error), false)
                   else load()
                 }}
@@ -642,7 +651,7 @@ function LegalDrawer({ d, onClose, onSaved }: { d: Dash; onClose: () => void; on
   const save = async () => {
     setBusy(true)
     setErr('')
-    const { data, error } = await supabase.rpc('fn_learn_legal_add', {
+    const { data, error } = await learnLegalAdd(supabase, {
       p_title: f.title,
       p_authority: f.authority,
       p_reference: f.reference,
@@ -770,14 +779,14 @@ function FlagsDrawer({ u, onClose }: { u: Dash['legal'][number]; onClose: () => 
     { shipment_id: string; reference: string; company: string; status: string }[] | null
   >(null)
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_learn_legal_flags', { p_update: u.id })
+    const { data } = await learnLegalFlags(supabase, { p_update: u.id })
     setRows(data || [])
   }, [supabase, u.id])
   useEffect(() => {
     load()
   }, [load])
   const mark = async (s: string, reviewed: boolean) => {
-    await supabase.rpc('fn_learn_legal_review', { p_update: u.id, p_shipment: s, p_reviewed: reviewed })
+    await learnLegalReview(supabase, { p_update: u.id, p_shipment: s, p_reviewed: reviewed })
     load()
   }
   return (

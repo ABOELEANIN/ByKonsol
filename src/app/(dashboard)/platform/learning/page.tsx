@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import LearningClient from './LearningClient'
+import { LearningClient } from '@/features/platform/learning'
 
 export default async function LearningPage() {
   const me = await getMe()
