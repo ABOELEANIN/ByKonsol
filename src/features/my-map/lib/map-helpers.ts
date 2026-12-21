@@ -1,6 +1,6 @@
 // My MAP: constants and small helpers used by the map page (Leaflet loader, colours, labels, search).
-import type { Ship } from './lib'
-import { STATUS, DIR_LABEL, MODE_LABEL } from './lib'
+import type { Ship } from './mapLib'
+import { STATUS, DIR_LABEL, MODE_LABEL } from './mapLib'
 
 export type Sel =
   { type: 'carrier'; key: string } | { type: 'place'; key: string } | { type: 'ship'; id: string } | null

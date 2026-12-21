@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { testProvider } from '@/lib/intel/sync'
+import { testProvider } from '@/features/intel'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60

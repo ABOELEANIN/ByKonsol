@@ -2,11 +2,12 @@
 // My MAP: live world map of the company's shipments (vessels, flights, trucks, ports and customs).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { myMapReplay } from '../data/map'
 import { mapRpc } from '@/infra/cache/mapcache'
-import { World3D, loadWorldLibs, webglOk, seedOf } from './world3d'
-import { EarthGlobe, loadCesium } from './globe'
-import type { W3Carrier, W3Place, W3CloseUp, W3Port } from './world3d'
-import type { Ship, Carrier, MapData } from './lib'
+import { World3D, loadWorldLibs, webglOk, seedOf } from '../lib/world3d'
+import { EarthGlobe, loadCesium } from '../lib/globe'
+import type { W3Carrier, W3Place, W3CloseUp, W3Port } from '../lib/world3d'
+import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import {
   STATUS,
   DIR_LABEL,
@@ -21,7 +22,7 @@ import {
   lang,
   fmtDate,
   fmtNum,
-} from './lib'
+} from '../lib/mapLib'
 import { ReplayBar, snapshotAt, trackUntil } from './Replay'
 import type { ReplayData } from './Replay'
 import {
@@ -42,7 +43,7 @@ import {
   esc,
   splitRoute,
   matches,
-} from './map-helpers'
+} from '../lib/map-helpers'
 import { CloseUpPanel, Details } from './MapPanels'
 
 export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean; companyName: string }) {
@@ -235,26 +236,24 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     setRLoading(true)
     setRErr('')
     setRPlaying(false)
-    supabase
-      .rpc('fn_my_map_replay', {
-        p_company: company || null,
-        p_hours: rHours,
-        p_step_min: rHours <= 24 ? 10 : rHours <= 72 ? 30 : 60,
-      })
-      .then((res: { data: unknown; error: { message: string } | null }) => {
-        const { data: d, error } = res
-        if (gone) return
-        setRLoading(false)
-        if (error) {
-          setRErr(error.message)
-          return
-        }
-        const r = d as ReplayData
-        setRp(r)
-        rtRef.current = Date.parse(r.from)
-        setRt(rtRef.current)
-        setRPlaying(true)
-      })
+    myMapReplay(supabase, {
+      p_company: company || null,
+      p_hours: rHours,
+      p_step_min: rHours <= 24 ? 10 : rHours <= 72 ? 30 : 60,
+    }).then((res: { data: unknown; error: { message: string } | null }) => {
+      const { data: d, error } = res
+      if (gone) return
+      setRLoading(false)
+      if (error) {
+        setRErr(error.message)
+        return
+      }
+      const r = d as ReplayData
+      setRp(r)
+      rtRef.current = Date.parse(r.from)
+      setRt(rtRef.current)
+      setRPlaying(true)
+    })
     return () => {
       gone = true
     }

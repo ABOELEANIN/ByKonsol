@@ -3,6 +3,7 @@
 // RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { truckShipments, unlocodeSearch } from '../data/map'
 import { Badge, Btn, C, Empty, Field, Input, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 
 type Opt = { value: string; label: string }
@@ -34,7 +35,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   const [res, setRes] = useState<any>(null)
 
   useEffect(() => {
-    supabase.rpc('fn_truck_shipments').then(
+    truckShipments(supabase).then(
       ({ data }) => setShips(Array.isArray(data) ? data : []),
       () => setShips([]),
     )
@@ -42,7 +43,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
 
   async function findPort(q: string) {
     if (q.length < 2 || /^-?\d/.test(q)) return
-    const { data } = await supabase.rpc('fn_unlocode_search', { p_q: q, p_limit: 20 })
+    const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
     setPorts(
       (data || []).map((p: any) => ({
         value: p.code || p.unl_code,

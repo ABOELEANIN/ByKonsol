@@ -1,6 +1,5 @@
 import { errorText } from '@/shared/lib/format'
-import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '@/infra/supabase/database.types'
+import { intelClaimJobs, intelFinishJob, intelLogCall, intelUpsert, type AdminDb, type IntelUpsert } from '../data/jobs'
 /**
  * Sync runner: claims due jobs (public.fn_intel_claim_jobs), runs the provider
  * connector, upserts normalized rows (duplicates merge on record_key) and records
@@ -11,8 +10,7 @@ import { CONNECTORS, missingEnv } from './connectors'
 import { redact, type Logger } from './http'
 import type { ConnectorCtx, SyncResult } from './types'
 
-type Db = SupabaseClient<Database>
-type IntelUpsert = Extract<keyof Database['public']['Functions'], `fn_intel_upsert_${string}`>
+type Db = AdminDb
 
 type JobOutcome = { job_key: string; ok: boolean; fetched: number; inserted: number; updated: number; error?: string }
 
@@ -20,7 +18,7 @@ const CHUNK = 500
 
 function dbLogger(db: Db): Logger {
   return async l => {
-    await db.rpc('fn_intel_log_call', {
+    await intelLogCall(db, {
       p_provider: l.provider,
       p_endpoint: l.endpoint,
       p_status: l.status,
@@ -37,7 +35,7 @@ async function save(db: Db, provider: string, r: SyncResult) {
     updated = 0
   const put = async (fn: IntelUpsert, rows: any[] | undefined) => {
     for (let i = 0; rows && i < rows.length; i += CHUNK) {
-      const { data, error } = await db.rpc(fn, { p_provider: provider, p_rows: rows.slice(i, i + CHUNK) })
+      const { data, error } = await intelUpsert(db, fn, provider, rows.slice(i, i + CHUNK))
       if (error) throw new Error(`${fn}: ${error.message || error}`)
       inserted += Number(data?.inserted ?? 0)
       updated += Number(data?.updated ?? data?.changed ?? 0)
@@ -55,7 +53,7 @@ export async function runDueJobs(
   env: Record<string, string | undefined>,
   opts: { jobKey?: string; limit?: number; ctx?: Partial<ConnectorCtx> } = {},
 ): Promise<JobOutcome[]> {
-  const { data: jobs, error } = await db.rpc('fn_intel_claim_jobs', {
+  const { data: jobs, error } = await intelClaimJobs(db, {
     p_job_key: opts.jobKey ?? null,
     p_limit: opts.limit ?? 5,
   })
@@ -70,7 +68,7 @@ export async function runDueJobs(
       if (miss.length) throw new Error(`Missing environment variable(s): ${miss.join(', ')}`)
       const r = await c.run(job.endpoint, job.params || {}, ctx)
       const s = await save(db, job.provider, r)
-      await db.rpc('fn_intel_finish_job', {
+      await intelFinishJob(db, {
         p_job_id: job.id,
         p_ok: true,
         p_fetched: r.fetched,
@@ -81,7 +79,7 @@ export async function runDueJobs(
       out.push({ job_key: job.job_key, ok: true, fetched: r.fetched, ...s })
     } catch (e) {
       const msg = redact(String(errorText(e) || e)).slice(0, 1000)
-      await db.rpc('fn_intel_finish_job', {
+      await intelFinishJob(db, {
         p_job_id: job.id,
         p_ok: false,
         p_fetched: 0,
