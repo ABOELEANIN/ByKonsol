@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import CompaniesClient from './CompaniesClient'
+import { CompaniesClient } from '@/features/company/companies'
 
 export default async function CompaniesPage() {
   const me = await getMe()

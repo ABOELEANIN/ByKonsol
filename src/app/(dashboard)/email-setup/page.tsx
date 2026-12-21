@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import EmailSetupClient from './EmailSetupClient'
+import { EmailSetupClient } from '@/features/messaging/emailSetup'
 
 export default async function EmailSetupPage() {
   const me = await getMe()

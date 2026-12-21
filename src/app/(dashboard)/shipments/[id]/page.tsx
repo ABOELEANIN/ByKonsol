@@ -1,13 +1,16 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
-import ShipmentActions from './ShipmentActions'
-import StepActions from './StepActions'
 import Link from 'next/link'
 import { CollapseCard } from '@/shared/ui/Collapse'
-import RunPanel from '@/components/portal/RunPanel'
-import ShipmentEmails from '@/components/email/ShipmentEmails'
-import SharedShipmentCard, { type Shared } from '@/components/portal/SharedShipmentCard'
-import ShipmentWhatsApp from '@/components/portal/ShipmentWhatsApp'
+import {
+  RunPanel,
+  SharedShipmentCard,
+  ShipmentActions,
+  ShipmentEmails,
+  ShipmentWhatsApp,
+  StepActions,
+  type Shared,
+} from '@/features/shipments'
 import { getMe } from '@/infra/session/me'
 import { toolHref, type SystemTool } from '@/lib/tools'
 

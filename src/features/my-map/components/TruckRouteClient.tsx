@@ -1,0 +1,200 @@
+'use client'
+// TRUCK ROUTE screen (20 Dec 2026): truck distance, driving time and arrival estimate (Valhalla, OpenStreetMap).
+// RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
+import { useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { truckShipments, unlocodeSearch } from '../data/map'
+import { Badge, Btn, C, Empty, Field, Input, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
+
+type Opt = { value: string; label: string }
+const YESNO: Opt[] = [
+  { value: 'NO', label: 'NO' },
+  { value: 'YES', label: 'YES' },
+]
+const pad = (n: number) => String(n).padStart(2, '0')
+const localNow = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+const hm = (min: number) => `${Math.floor(min / 60)} h ${pad(min % 60)} min`
+
+export default function TruckRouteClient({ companyName }: { companyName: string }) {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [weight, setWeight] = useState('40')
+  const [height, setHeight] = useState('4')
+  const [length, setLength] = useState('16.5')
+  const [hazmat, setHazmat] = useState('NO')
+  const [depart, setDepart] = useState(localNow())
+  const [ports, setPorts] = useState<Opt[]>([])
+  const [ships, setShips] = useState<any[]>([])
+  const [ship, setShip] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [res, setRes] = useState<any>(null)
+
+  useEffect(() => {
+    truckShipments(supabase).then(
+      ({ data }) => setShips(Array.isArray(data) ? data : []),
+      () => setShips([]),
+    )
+  }, [supabase])
+
+  async function findPort(q: string) {
+    if (q.length < 2 || /^-?\d/.test(q)) return
+    const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
+    setPorts(
+      (data || []).map((p: any) => ({
+        value: p.code || p.unl_code,
+        label: `${p.code || p.unl_code} · ${p.name || p.unl_name || ''}`,
+      })),
+    )
+  }
+  function pickShip(id: string) {
+    setShip(id)
+    const s = ships.find(x => x.id === id)
+    if (s) {
+      if (s.from_code) setFrom(s.from_code)
+      if (s.to_code) setTo(s.to_code)
+    }
+  }
+  async function run() {
+    if (!from || !to) {
+      flash('Pick a FROM and a TO place', false)
+      return
+    }
+    setBusy(true)
+    setRes(null)
+    try {
+      const r = await fetch('/api/route/truck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from,
+          to,
+          weight_t: weight,
+          height_m: height,
+          length_m: length,
+          hazmat: hazmat === 'YES',
+        }),
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) flash(j?.error || 'Route failed', false)
+      else setRes(j)
+    } catch (e) {
+      flash(errMsg(e), false)
+    }
+    setBusy(false)
+  }
+  const eta = res ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
+  const shipOpts: Opt[] = ships.map(s => ({
+    value: s.id,
+    label: `${s.reference} · ${s.module_code} · ${s.from_code || '?'} → ${s.to_code || '?'}`,
+  }))
+  const place = (p: any) => (p ? `${p.code || ''} ${p.name ? '· ' + p.name : ''}`.trim() : '')
+
+  return (
+    <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
+      <PageHeader
+        kicker={companyName.toUpperCase()}
+        title="TRUCK ROUTE"
+        sub="TRUCK DISTANCE, DRIVING TIME AND ARRIVAL ESTIMATE"
+      />
+      <Panel>
+        <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
+          <Field label="SHIPMENT (LIN / LOU)">
+            <Select value={ship} onChange={(v: string) => pickShip(v)} placeholder="None" options={shipOpts} />
+          </Field>
+          <Field label="FROM" required>
+            <Input
+              list="byk-tr-ports"
+              value={from}
+              placeholder="EGALY or 30.04,31.23"
+              onChange={e => {
+                setFrom(e.target.value.toUpperCase().split(' ')[0])
+                findPort(e.target.value)
+              }}
+            />
+          </Field>
+          <Field label="TO" required>
+            <Input
+              list="byk-tr-ports"
+              value={to}
+              placeholder="EGCAI or 31.20,29.91"
+              onChange={e => {
+                setTo(e.target.value.toUpperCase().split(' ')[0])
+                findPort(e.target.value)
+              }}
+            />
+          </Field>
+          <datalist id="byk-tr-ports">
+            {ports.map(p => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </datalist>
+          <Field label="TRUCK WEIGHT (T)">
+            <Input value={weight} onChange={e => setWeight(e.target.value)} />
+          </Field>
+          <Field label="TRUCK HEIGHT (M)">
+            <Input value={height} onChange={e => setHeight(e.target.value)} />
+          </Field>
+          <Field label="TRUCK LENGTH (M)">
+            <Input value={length} onChange={e => setLength(e.target.value)} />
+          </Field>
+          <Field label="DANGEROUS GOODS">
+            <Select value={hazmat} onChange={(v: string) => setHazmat(v)} options={YESNO} />
+          </Field>
+          <Field label="DEPARTURE">
+            <Input type="datetime-local" value={depart} onChange={e => setDepart(e.target.value)} />
+          </Field>
+          <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+            <Btn disabled={busy} onClick={run}>
+              {busy ? 'CALCULATING…' : 'CALCULATE ROUTE'}
+            </Btn>
+          </div>
+        </div>
+      </Panel>
+      <div style={{ height: 16 }} />
+      <Panel>
+        {!res ? (
+          <Empty>PICK TWO PLACES AND PRESS CALCULATE ROUTE</Empty>
+        ) : (
+          <div style={{ padding: 16 }}>
+            <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
+              {place(res.from)} → {place(res.to)}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 11, color: C.muted }}>DISTANCE</div>
+                <div style={{ fontFamily: mono, fontSize: 22 }}>{res.km.toLocaleString()} km</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, color: C.muted }}>DRIVING TIME</div>
+                <div style={{ fontFamily: mono, fontSize: 22 }}>{hm(res.minutes)}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, color: C.muted }}>ESTIMATED ARRIVAL</div>
+                <div style={{ fontFamily: mono, fontSize: 22 }}>{eta ? eta.toLocaleString() : ''}</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+              {res.has_toll && <Badge color={'#FBBF24'}>TOLL ROAD</Badge>}
+              {res.has_highway && <Badge color={C.green}>HIGHWAY</Badge>}
+              {res.has_ferry && <Badge color={C.red}>FERRY</Badge>}
+            </div>
+            <div style={{ fontSize: 12, color: C.muted, marginTop: 12, lineHeight: 1.6 }}>
+              Driving time only. Add rest breaks, loading and border or customs waiting time.
+            </div>
+            <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+              Routing: Valhalla · Map data © OpenStreetMap contributors
+            </div>
+          </div>
+        )}
+      </Panel>
+      {node}
+    </div>
+  )
+}

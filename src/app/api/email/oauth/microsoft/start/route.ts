@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { createClient } from '@/infra/supabase/server'
-import { MS_AUTH, MS_SCOPES, microsoftClient, msRedirectUri } from '@/lib/email/google'
+import { MS_AUTH, MS_SCOPES, microsoftClient, msRedirectUri } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import OrganisationClient from './OrganisationClient'
+import { OrganisationClient } from '@/features/company'
 
 export default async function OrganisationPage() {
   const me = await getMe()

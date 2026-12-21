@@ -1,0 +1,12 @@
+// Database functions for My MAP and the truck route planner: replay, truck shipments, UN/LOCODE search.
+// Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
+import type { Db, RpcArgs } from '@/infra/supabase/types'
+
+/** public.fn_my_map_replay */
+export const myMapReplay = (db: Db, args: RpcArgs<'fn_my_map_replay'>) => db.rpc('fn_my_map_replay', args)
+
+/** public.fn_truck_shipments */
+export const truckShipments = (db: Db) => db.rpc('fn_truck_shipments')
+
+/** public.fn_unlocode_search */
+export const unlocodeSearch = (db: Db, args: RpcArgs<'fn_unlocode_search'>) => db.rpc('fn_unlocode_search', args)

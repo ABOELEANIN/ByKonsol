@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import PartnerDataClient from './PartnerDataClient'
+import { PartnerDataClient } from '@/features/partners/partnerData'
 
 // A partner company's portal admin keeps its branches, departments and users in each customer's Master Data
 export default async function PartnerDataPage() {

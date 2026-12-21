@@ -1,0 +1,37 @@
+// Database calls for shipments and their steps. Components call these instead of .rpc() / .from()
+// (docs/adr/0006-data-access.md). Each function returns the Supabase query unchanged.
+import type { Enums, TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
+import type { Db } from '@/infra/supabase/types'
+
+/** public.templates: the company's active process for a module, default first. */
+export const findCompanyTemplate = (db: Db, tenantId: string, moduleId: string) =>
+  db
+    .from('templates')
+    .select('id, is_default')
+    .eq('tenant_id', tenantId)
+    .eq('module_id', moduleId)
+    .eq('is_active', true)
+    .order('is_default', { ascending: false })
+    .limit(1)
+
+/** public.shipments: creates a shipment. */
+export const createShipment = (db: Db, row: TablesInsert<'shipments'>) =>
+  db.from('shipments').insert(row).select('id, template_id').single()
+
+/** public.fn_shipment_start: opens the first steps (or all steps when the process has no workflow). */
+export const startShipment = (db: Db, shipmentId: string) => db.rpc('fn_shipment_start', { p_shipment: shipmentId })
+
+/** public.shipments: sets the shipment status. */
+export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>
+  db.from('shipments').update({ status }).eq('id', shipmentId)
+
+/** public.shipment_steps: sets a step's status and its start / finish time. */
+export const setStepStatus = (db: Db, stepId: string, status: Enums<'step_status'>) =>
+  db
+    .from('shipment_steps')
+    .update({
+      status,
+      ...(status === 'IN_PROGRESS' ? { started_at: new Date().toISOString() } : {}),
+      ...(status === 'COMPLETED' ? { completed_at: new Date().toISOString() } : {}),
+    })
+    .eq('id', stepId)

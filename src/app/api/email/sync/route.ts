@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/lib/email/imap'
-import { withToken } from '@/lib/email/google'
+import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/features/messaging/mailServer'
+import { withToken } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'

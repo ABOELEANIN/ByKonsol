@@ -6,7 +6,7 @@ import SecurityGuard from '@/components/portal/SecurityGuard'
 import SessionGuard from '@/components/portal/SessionGuard'
 import MobilePreview from '@/components/portal/MobilePreview'
 import ActAsBar from '@/components/portal/ActAs'
-import DirectorHome from '@/components/portal/DirectorHome'
+import { DirectorHome } from '@/features/director/home'
 import GlobalSearch from '@/shared/ui/GlobalSearch'
 import TableKit from '@/shared/ui/TableKit'
 

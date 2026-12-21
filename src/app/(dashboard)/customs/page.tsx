@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import CustomsClient from './CustomsClient'
+import { CustomsClient } from '@/features/customs'
 
 // CUSTOMS (20 Dec 2026): import (ICD) and export (ECD) customs declarations + commercial invoices of the signed-in company.
 // Shown only while the company's Logistics Manager has Customs switched ON in Settings.

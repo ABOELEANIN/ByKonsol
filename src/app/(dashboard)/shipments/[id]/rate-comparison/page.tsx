@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import RateComparisonActions from './RateComparisonActions'
+import { RateComparisonActions } from '@/features/shipments/rateComparison'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 
 export default async function RateComparisonPage(props: { params: Promise<{ id: string }> }) {

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import QueueClient from './QueueClient'
+import { QueueClient } from '@/features/work'
 
 export default async function PortalPage() {
   const me = await getMe()

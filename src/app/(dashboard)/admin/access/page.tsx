@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
-import UsersLoginsClient, { type ULCompany, type ULInvite, type ULUser } from './UsersLoginsClient'
+import { UsersLoginsClient, type ULCompany, type ULInvite, type ULUser } from '@/features/company/access'
 import { companyRows } from '@/infra/session/companies'
 
 export default async function AccessPage() {

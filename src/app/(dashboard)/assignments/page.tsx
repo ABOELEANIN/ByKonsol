@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import AssignmentsClient from './AssignmentsClient'
+import { AssignmentsClient } from '@/features/flows/assignments'
 
 export default async function AssignmentsPage() {
   const me = await getMe()

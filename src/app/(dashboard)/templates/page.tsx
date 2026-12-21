@@ -2,7 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
 import { getMe } from '@/infra/session/me'
 import { redirect } from 'next/navigation'
-import NewTemplate from './NewTemplate'
+import { NewTemplate } from '@/features/flows/list'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { companyRows } from '@/infra/session/companies'
 

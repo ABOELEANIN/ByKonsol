@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { redirect } from 'next/navigation'
-import StakeholderForm from '../StakeholderForm'
+import { StakeholderForm } from '@/features/partners/form'
 
 export default async function NewStakeholderPage() {
   const supabase = await createClient()

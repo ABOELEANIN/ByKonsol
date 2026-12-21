@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import MasterView from '@/components/master/MasterView'
-import ItemsClient from '@/components/items/ItemsClient'
+import { MasterView } from '@/features/master-data'
+import { ItemsClient } from '@/features/items'
 
 // Items: the item master runs on the new data layer (ItemsClient).
 // Classifications, units, HS and duty classes stay in Master Data (?view=classes).

@@ -3,21 +3,25 @@ import { errorText } from '@/shared/lib/format'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/shared/ui/kit'
-import { LookupCfg, LookupSettings, lookupCfg } from './Lookup'
 import { suggestLookup } from './lookup-suggest'
-import { FormGrid, Lay, withLayouts } from './FormGrid'
 import {
   FIELD_TYPES,
   FieldInput,
   FieldType,
   FormFieldDef,
+  FormGrid,
+  Lay,
+  LookupCfg,
+  LookupSettings,
   TYPE_LABEL,
   evalFormula,
   formulaRefs,
   initialValues,
   listOptions,
+  lookupCfg,
   useCurrencies,
-} from './FieldInput'
+  withLayouts,
+} from '@/features/work/forms'
 
 interface BuilderField {
   uid: string

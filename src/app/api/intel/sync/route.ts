@@ -2,7 +2,7 @@ import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { runDueJobs } from '@/lib/intel/sync'
+import { runDueJobs } from '@/features/intel'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60

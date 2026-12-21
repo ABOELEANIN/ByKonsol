@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import TruckRouteClient from './TruckRouteClient'
+import { TruckRouteClient } from '@/features/my-map/truckRoute'
 
 // TRUCK ROUTE (20 Dec 2026): truck distance, driving time and arrival estimate between two places,
 // for local inbound / outbound (LIN / LOU) trucking. Uses the VALHALLA provider of API INTEGRATIONS.

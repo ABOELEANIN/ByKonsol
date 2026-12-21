@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import QuotationForm from './QuotationForm'
+import { QuotationForm } from '@/features/shipments/quotations'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 
 export default async function QuotationsPage(props: { params: Promise<{ id: string }> }) {

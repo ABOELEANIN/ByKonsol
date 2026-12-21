@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import TemplateEditor from './TemplateEditor'
+import { TemplateEditor } from '@/features/flows'
 
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params

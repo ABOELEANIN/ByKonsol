@@ -2,7 +2,7 @@
 // Logistics Manager only (owner 16 Dec 2026); a Director or admin gets it while acting as the LM. The database checks every call.
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import DocSettingsClient from './DocSettingsClient'
+import { DocSettingsClient } from '@/features/documents/settings'
 
 export const dynamic = 'force-dynamic'
 

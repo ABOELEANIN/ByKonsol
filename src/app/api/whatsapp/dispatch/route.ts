@@ -1,7 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/lib/whatsapp'
+import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/features/messaging/whatsappServer'
 
 /**
  * Sends queued WhatsApp alerts. Called by the database when alerts are queued (and every 2 minutes).

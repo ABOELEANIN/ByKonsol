@@ -1,4 +1,4 @@
-import MasterView from '@/components/master/MasterView'
+import { MasterView } from '@/features/master-data'
 
 // Locations come from Master Data only.
 export default async function LocationsPage(props: { searchParams?: Promise<{ t?: string; q?: string }> }) {

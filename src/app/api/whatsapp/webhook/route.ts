@@ -1,7 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { fetchMedia, sendText, validSignature, waEnv } from '@/lib/whatsapp'
+import { fetchMedia, sendText, validSignature, waEnv } from '@/features/messaging/whatsappServer'
 
 /**
  * Meta calls this for every message people send to the ByKonsol number, every button tap,
