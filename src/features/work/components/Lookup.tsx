@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { lookupTables } from '../data/reads'
+import { mdxLookup } from '../data/work'
 import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
 
 /** Settings of a "Data lookup" form field, stored in step_form_fields.options */
@@ -71,7 +73,7 @@ export function LookupInput({
       return
     }
     let live = true
-    supabase.rpc('mdx_lookup', { p_code: cfg.table, p_key: value, p_limit: 1 }).then(({ data }) => {
+    mdxLookup(supabase, { p_code: cfg.table, p_key: value, p_limit: 1 }).then(({ data }) => {
       const r = ((data || []) as LookupRow[])[0]
       if (live) setLabel(r ? labelOf(cfg, r) : '')
     })
@@ -87,7 +89,7 @@ export function LookupInput({
     let live = true
     setBusy(true)
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('mdx_lookup', {
+      const { data } = await mdxLookup(supabase, {
         p_code: cfg.table,
         p_q: q || null,
         p_filter_col: needsFilter ? cfg.filter!.col : null,
@@ -285,14 +287,10 @@ export function LookupSettings({
   const [tables, setTables] = useState<MdxTable[]>(tableCache || [])
   useEffect(() => {
     if (tableCache) return
-    supabase
-      .from('mdx_tables')
-      .select('id,code,title,grp,cols,key_cols,access')
-      .order('position')
-      .then(({ data }) => {
-        tableCache = (data || []) as MdxTable[]
-        setTables(tableCache)
-      })
+    lookupTables(supabase).then(({ data }) => {
+      tableCache = (data || []) as MdxTable[]
+      setTables(tableCache)
+    })
   }, [supabase])
   const t = tables.find(x => x.code === cfg.table)
   const cols = (t?.cols || []).map(c => c.n)

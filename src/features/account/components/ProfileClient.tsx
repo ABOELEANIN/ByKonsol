@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { changeMyPassword, myProfile, myProfileSave } from '../data/account'
 import { Badge, Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type P = {
@@ -87,7 +88,7 @@ export default function ProfileClient() {
   const [pwMsg, setPwMsg] = useState<[string, boolean] | null>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_my_profile')
+    const { data, error } = await myProfile(supabase)
     setLoading(false)
     if (error) {
       flash(errMsg(error), false)
@@ -109,7 +110,7 @@ export default function ProfileClient() {
   const dirty = !!p && (name.trim() !== (p.full_name || '') || phone.trim() !== (p.phone || ''))
   async function saveDetails() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_my_profile_save', { p_full_name: name, p_phone: phone })
+    const { data, error } = await myProfileSave(supabase, { p_full_name: name, p_phone: phone })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -140,7 +141,7 @@ export default function ProfileClient() {
     }
     setBusy(true)
     setPwMsg(null)
-    const { data, error } = await supabase.rpc('fn_change_my_password', {
+    const { data, error } = await changeMyPassword(supabase, {
       p_current: cur,
       p_new: nw,
       p_sign_out_others: others,

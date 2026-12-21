@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { recentNotifications } from '../data/reads'
 import { Badge, C, Panel, exo, mono } from '@/shared/ui/kit'
 
 interface Note {
@@ -25,12 +26,7 @@ export default function NotificationsPanel() {
     let alive = true
     ;(async () => {
       const { data: u } = await supabase.auth.getUser()
-      const { data } = await supabase
-        .from('workflow_notifications')
-        .select('id,title,message,created_at,shipment_id,link_ss,user_ids')
-        .gte('created_at', new Date(Date.now() - 14 * 86400000).toISOString())
-        .order('created_at', { ascending: false })
-        .limit(15)
+      const { data } = await recentNotifications(supabase)
       if (!alive) return
       setMe(u.user?.id || null)
       setNotes((data || []) as Note[])

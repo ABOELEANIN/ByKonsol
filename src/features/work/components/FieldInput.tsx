@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { formFileUrl, uploadFormFile } from '../data/files'
+import { mdxLookup } from '../data/work'
 import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { LookupInput, LookupRow, lookupCfg } from './Lookup'
 
@@ -382,7 +384,7 @@ export function displayValue(f: FormFieldDef | undefined, data: Record<string, a
 
 /* ---------------- Files ---------------- */
 async function openFile(path: string) {
-  const { data } = await createClient().storage.from('form-files').createSignedUrl(path, 300)
+  const { data } = await formFileUrl(createClient(), path)
   if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
 }
 function FileList({ files, onRemove }: { files: FileRef[]; onRemove?: (i: number) => void }) {
@@ -458,10 +460,7 @@ function FilePicker({
       setPreview('')
       return
     }
-    createClient()
-      .storage.from('form-files')
-      .createSignedUrl(first.path, 600)
-      .then(({ data }) => setPreview(data?.signedUrl || ''))
+    formFileUrl(createClient(), first.path, 600).then(({ data }) => setPreview(data?.signedUrl || ''))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sign only when the first file changes
   }, [single, firstPath])
 
@@ -478,7 +477,7 @@ function FilePicker({
       }
       const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80)
       const path = `${ssId}/${crypto.randomUUID()}-${safe}`
-      const { error } = await sb.storage.from('form-files').upload(path, file, { contentType: file.type || undefined })
+      const { error } = await uploadFormFile(sb, path, file)
       if (error) {
         setErr(error.message)
         continue
@@ -568,16 +567,14 @@ export function useCurrencies() {
   const [list, setList] = useState(curCache || [])
   useEffect(() => {
     if (curCache) return
-    createClient()
-      .rpc('mdx_lookup', { p_code: 'CUR', p_limit: 100 })
-      .then(({ data }) => {
-        curCache = ((data || []) as LookupRow[]).map(r => ({
-          value: r.row_key,
-          label: `${r.row_key} — ${r.data?.CUR_NAME ?? ''}`,
-        }))
-        if (!curCache.length) curCache = ['EGP', 'USD', 'EUR'].map(c => ({ value: c, label: c }))
-        setList(curCache)
-      })
+    mdxLookup(createClient(), { p_code: 'CUR', p_limit: 100 }).then(({ data }) => {
+      curCache = ((data || []) as LookupRow[]).map(r => ({
+        value: r.row_key,
+        label: `${r.row_key} — ${r.data?.CUR_NAME ?? ''}`,
+      }))
+      if (!curCache.length) curCache = ['EGP', 'USD', 'EUR'].map(c => ({ value: c, label: c }))
+      setList(curCache)
+    })
   }, [])
   return list
 }

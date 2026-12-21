@@ -1,4 +1,4 @@
-import type { LookupCfg } from './Lookup'
+import type { LookupCfg } from '@/features/work/forms'
 
 /**
  * Form fields whose answers already live in an app table. When a builder field's

@@ -5,6 +5,13 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import {
+  actAsCurrent,
+  actAsInternalStop,
+  actAsManagerStart,
+  actAsManagerStop,
+  directorOverview,
+} from '../data/director'
 
 const GOLD = '#EAB308',
   GREEN = '#22C55E',
@@ -38,10 +45,10 @@ export default function DirectorHome() {
     // the chooser shows on whatever page the sign-in lands on (/home is sent on to /inbox); the old redirect stays /home-only
     if (!home && picked()) return
     let live = true
-    supabase.rpc('fn_act_as_current').then(async ({ data }: any) => {
+    actAsCurrent(supabase).then(async ({ data }: any) => {
       if (!live || !data?.director) return
       if (!picked()) {
-        const { data: ov } = await supabase.rpc('fn_director_overview')
+        const { data: ov } = await directorOverview(supabase)
         const lm = ((ov || []) as Co[]).filter(c => c.i_am_lm)
         if (!live) return
         if (lm.length) {
@@ -61,8 +68,8 @@ export default function DirectorHome() {
   async function asDirector() {
     setBusy('ld')
     setErr('')
-    if (cur?.internal_user_id) await supabase.rpc('fn_act_as_internal_stop')
-    if (cur?.manager_client_id) await supabase.rpc('fn_act_as_manager_stop')
+    if (cur?.internal_user_id) await actAsInternalStop(supabase)
+    if (cur?.manager_client_id) await actAsManagerStop(supabase)
     setPicked()
     setSeats(null)
     window.dispatchEvent(new Event('bykonsol-act-as'))
@@ -72,8 +79,8 @@ export default function DirectorHome() {
   async function asManager(id: string) {
     setBusy(id)
     setErr('')
-    if (cur?.internal_user_id) await supabase.rpc('fn_act_as_internal_stop')
-    const { error } = await supabase.rpc('fn_act_as_manager_start', { p_client: id })
+    if (cur?.internal_user_id) await actAsInternalStop(supabase)
+    const { error } = await actAsManagerStart(supabase, { p_client: id })
     if (error) {
       setErr(error.message)
       setBusy('')

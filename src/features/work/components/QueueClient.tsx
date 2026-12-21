@@ -1,8 +1,10 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import NotificationsPanel from '@/components/portal/NotificationsPanel'
+import NotificationsPanel from './NotificationsPanel'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { companyDepartmentNames, queueUsers, userCompanyRole, userDepartmentNames } from '../data/reads'
+import { queue } from '../data/work'
 import {
   Badge,
   C,
@@ -94,27 +96,21 @@ export default function QueueClient({
 
   useEffect(() => {
     if (!me.isPlatformAdmin) return
-    supabase
-      .from('users')
-      .select('id,full_name,portal_role,tenant_id')
-      .in('portal_role', ['logistics_manager', 'stakeholder_admin', 'stakeholder_user'])
-      .eq('is_active', true)
-      .order('full_name')
-      .then(async ({ data }) => {
-        const rows = (data || []) as any[]
-        const names = await companyMap(
-          supabase,
-          rows.map(u => u.tenant_id),
-        )
-        setPeople(
-          rows.map(u => ({
-            id: u.id,
-            full_name: u.full_name,
-            portal_role: u.portal_role,
-            company: names.get(u.tenant_id)?.name || '',
-          })),
-        )
-      })
+    queueUsers(supabase).then(async ({ data }) => {
+      const rows = (data || []) as any[]
+      const names = await companyMap(
+        supabase,
+        rows.map(u => u.tenant_id),
+      )
+      setPeople(
+        rows.map(u => ({
+          id: u.id,
+          full_name: u.full_name,
+          portal_role: u.portal_role,
+          company: names.get(u.tenant_id)?.name || '',
+        })),
+      )
+    })
   }, [me.isPlatformAdmin, supabase])
 
   const viewRole: Role | null = actingAs ? people.find(p => p.id === actingAs)?.portal_role || null : me.portal_role
@@ -124,8 +120,8 @@ export default function QueueClient({
     setLoading(true)
     const uid = actingAs || me.id
     const [{ data, error }, { data: u }] = await Promise.all([
-      supabase.rpc('fn_queue', actingAs ? { p_user: actingAs } : {}),
-      supabase.from('users').select('tenant_id,portal_role').eq('id', uid).maybeSingle(),
+      queue(supabase, actingAs ? { p_user: actingAs } : {}),
+      userCompanyRole(supabase, uid),
     ])
     if (error) flash(errMsg(error), false)
     setRows(
@@ -140,17 +136,10 @@ export default function QueueClient({
     const role = u?.portal_role as Role | undefined
     let list: Dept[] = []
     if (role === 'logistics_manager' || role === 'stakeholder_admin') {
-      const { data: d } = await supabase
-        .from('departments')
-        .select('id,name')
-        .eq('company_id', (u as any).tenant_id)
-        .order('name')
+      const { data: d } = await companyDepartmentNames(supabase, (u as any).tenant_id)
       list = (d || []) as Dept[]
     } else {
-      const { data: ud } = await supabase
-        .from('user_departments')
-        .select('department_id, departments(name)')
-        .eq('user_id', uid)
+      const { data: ud } = await userDepartmentNames(supabase, uid)
       list = (ud || [])
         .map(r => ({
           id: r.department_id,

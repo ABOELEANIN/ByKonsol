@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import StepDetailClient from './StepDetailClient'
+import { StepDetailClient } from '@/features/work/step'
 
 export default async function PortalStepPage(props: {
   params: Promise<{ id: string }>

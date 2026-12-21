@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import ProfileClient from './ProfileClient'
+import { ProfileClient } from '@/features/account'
 
 export const dynamic = 'force-dynamic'
 
