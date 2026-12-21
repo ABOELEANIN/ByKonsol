@@ -356,32 +356,30 @@ function itemSearch(a: any, max: number, shape: 'order' | 'bom') {
       +(y[6] === 'ACTIVE') - +(x[6] === 'ACTIVE') ||
       cmp(x[0], y[0]),
   )
-  return hit
-    .slice(0, lim)
-    .map(r =>
-      shape === 'order'
-        ? {
-            item_code: r[0],
-            description: r[1],
-            description_ar: r[2],
-            base_uom: r[3],
-            hs_code: r[4],
-            type_code: r[5],
-            status: r[6],
-            exact: r[0] === n,
-          }
-        : {
-            item_code: r[0],
-            description: r[1],
-            names: r[8],
-            base_uom: r[3],
-            type_code: r[5],
-            kind: r[9],
-            status: r[6],
-            is_manufacturable: r[10],
-            has_recipe: r[11],
-          },
-    )
+  return hit.slice(0, lim).map(r =>
+    shape === 'order'
+      ? {
+          item_code: r[0],
+          description: r[1],
+          description_ar: r[2],
+          base_uom: r[3],
+          hs_code: r[4],
+          type_code: r[5],
+          status: r[6],
+          exact: r[0] === n,
+        }
+      : {
+          item_code: r[0],
+          description: r[1],
+          names: r[8],
+          base_uom: r[3],
+          type_code: r[5],
+          kind: r[9],
+          status: r[6],
+          is_manufacturable: r[10],
+          has_recipe: r[11],
+        },
+  )
 }
 
 const ownItems = (a: any) =>

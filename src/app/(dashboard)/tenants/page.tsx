@@ -1,9 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { companyRows } from '@/lib/companies'
 
 export default async function TenantsPage() {
   const supabase = await createClient()
-  const { data: tenants } = await supabase
-    .from('companies')
+  const { data: tenants } = await companyRows(supabase)
     .select('*')
     .neq('account_type', 'none')
     .order('is_platform', { ascending: false })

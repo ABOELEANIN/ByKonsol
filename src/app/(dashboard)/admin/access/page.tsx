@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMe } from '@/lib/me'
 import UsersLoginsClient, { type ULCompany, type ULInvite, type ULUser } from './UsersLoginsClient'
+import { companyRows } from '@/lib/companies'
 
 export default async function AccessPage() {
   const me = await getMe()
@@ -52,8 +53,7 @@ export default async function AccessPage() {
   // Platform admins: every company, with its people nested underneath
   const supabase = await createClient()
   const [c, u, i, d] = await Promise.all([
-    supabase
-      .from('companies')
+    companyRows(supabase)
       .select('id, name, company_type, is_platform, is_active, tax_id')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })

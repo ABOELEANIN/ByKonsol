@@ -4,6 +4,7 @@ import { getMe } from '@/lib/me'
 import { redirect } from 'next/navigation'
 import NewTemplate from './NewTemplate'
 import { MODULE_COLORS } from '@/lib/modules'
+import { companyRows } from '@/lib/companies'
 
 export default async function TemplatesPage() {
   const supabase = await createClient()
@@ -13,17 +14,21 @@ export default async function TemplatesPage() {
     supabase
       .from('templates')
       .select(
-        'id, name, description, is_default, tenant_id, module_id, flow_version, flow_dirty, modules(code, name), tenants:companies!templates_tenant_id_fkey(name), phases(id, steps(id))',
+        'id, name, description, is_default, tenant_id, module_id, flow_version, flow_dirty, modules(code, name), phases(id, steps(id))',
       )
       .order('name'),
-    supabase
-      .from('companies')
+    companyRows(supabase)
       .select('id, name, company_type, is_platform')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name'),
     supabase.from('modules').select('id, code, name').order('code'),
   ])
+
+  // Company name of each template (companies live in core.organizations)
+  const coName = new Map(((companies || []) as any[]).map(c => [c.id, c.name]))
+  for (const t of (templates || []) as any[])
+    t.tenants = t.tenant_id && coName.has(t.tenant_id) ? { name: coName.get(t.tenant_id) } : null
 
   // Standard templates first, then by company and name
   const all = (templates || []).sort(

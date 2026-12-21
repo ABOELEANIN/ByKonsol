@@ -19,6 +19,7 @@ import {
   orb,
   useToast,
 } from '@/components/ui/kit'
+import { companyMap } from '@/lib/companies'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface QueueRow {
@@ -95,20 +96,25 @@ export default function QueueClient({
     if (!me.isPlatformAdmin) return
     supabase
       .from('users')
-      .select('id,full_name,portal_role,tenants:companies!users_company_fkey(name)')
+      .select('id,full_name,portal_role,tenant_id')
       .in('portal_role', ['logistics_manager', 'stakeholder_admin', 'stakeholder_user'])
       .eq('is_active', true)
       .order('full_name')
-      .then(({ data }) =>
+      .then(async ({ data }) => {
+        const rows = (data || []) as any[]
+        const names = await companyMap(
+          supabase,
+          rows.map(u => u.tenant_id),
+        )
         setPeople(
-          ((data || []) as any[]).map(u => ({
+          rows.map(u => ({
             id: u.id,
             full_name: u.full_name,
             portal_role: u.portal_role,
-            company: (Array.isArray(u.tenants) ? u.tenants[0] : u.tenants)?.name || '',
+            company: names.get(u.tenant_id)?.name || '',
           })),
-        ),
-      )
+        )
+      })
   }, [me.isPlatformAdmin])
 
   const viewRole: Role | null = actingAs ? people.find(p => p.id === actingAs)?.portal_role || null : me.portal_role

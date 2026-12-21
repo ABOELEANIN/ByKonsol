@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, Input, exo, mono, errMsg } from '@/components/ui/kit'
+import { companyRows } from '@/lib/companies'
 
 const GOLD = '#EAB308'
 type Co = {
@@ -844,8 +845,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   }, [supabase, onChange])
   useEffect(() => {
     load()
-    ;(supabase as any)
-      .from('companies')
+    companyRows(supabase as any)
       .select('id, name')
       .eq('account_type', 'client')
       .order('name')

@@ -32,6 +32,7 @@ import {
   type LinkInfo,
   type SharedOrder,
 } from '@/components/orders/OrderLinks'
+import { companyMap } from '@/lib/companies'
 
 type Opt = { code: string; name: string }
 /** A Master Data partner. id is its stakeholder link, empty until the partner is first used. */
@@ -167,7 +168,7 @@ export default function OrdersClient({
     let oq = supabase
       .from(ht)
       .select(
-        `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,stakeholders:companies!${ht}_party_company_id_fkey(name,tax_id,country_code),lines:${lt}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
+        `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,party_company_id,lines:${lt}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
       )
       .order('order_date', { ascending: false })
       .order('order_no')
@@ -178,10 +179,15 @@ export default function OrdersClient({
       company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] as any[] }),
     ])
     if ((o as any).error) flash((o as any).error.message, false)
+    const orderRows = ((o as any).data || []) as any[]
+    const partyCos = await companyMap(
+      supabase,
+      orderRows.map(x => x.party_company_id),
+    )
     setOrders(
-      (((o as any).data || []) as any[]).map(x => ({
+      orderRows.map(x => ({
         ...x,
-        stakeholders: one(x.stakeholders),
+        stakeholders: partyCos.get(x.party_company_id) || null,
         lines: (x.lines || []).sort((a: Line, b: Line) => a.line_no - b.line_no),
       })),
     )

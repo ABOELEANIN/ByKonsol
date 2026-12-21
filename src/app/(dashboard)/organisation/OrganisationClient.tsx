@@ -26,6 +26,7 @@ import {
   useToast,
 } from '@/components/ui/kit'
 import { Chips, usePeopleAdmin, type Person, type Role } from '@/components/portal/PeopleAdmin'
+import { companyRows } from '@/lib/companies'
 
 type Dept = {
   id: string
@@ -149,13 +150,12 @@ export default function OrganisationClient({
 
   useEffect(() => {
     if (!isPlatformAdmin) return
-    supabase
-      .from('companies')
+    companyRows(supabase)
       .select('id,name,company_type,is_platform')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name')
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         const list = (data || []) as any[]
         setCompanies(list)
         // The platform company has no organisation of its own; start on the first client.

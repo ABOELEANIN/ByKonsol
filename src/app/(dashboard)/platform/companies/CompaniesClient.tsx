@@ -21,6 +21,7 @@ import {
   orb,
   useToast,
 } from '@/components/ui/kit'
+import { companyRows } from '@/lib/companies'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface Company {
@@ -82,8 +83,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
   const load = useCallback(async () => {
     const [c, u, i, d] = await Promise.all([
       // ByKonsol (the platform company) first, then A to Z
-      supabase
-        .from('companies')
+      companyRows(supabase)
         .select('id,name,tax_id,country_code,company_type,is_active')
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
@@ -171,17 +171,18 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
 
   async function createCompany() {
     setBusy(true)
-    const { error } = await supabase.from('companies').insert({
-      name: form.name?.trim(),
-      tax_id: form.tax_id?.trim(),
-      country_code: form.country_code || 'EG',
-      account_type: form.company_type === 'client' ? 'client' : 'partner',
-      is_active: true,
+    const { error } = await supabase.rpc('fn_company_create', {
+      p_name: form.name?.trim(),
+      p_tax: form.tax_id?.trim(),
+      p_country: form.country_code || 'EG',
+      p_type: form.company_type === 'client' ? 'client' : 'partner',
     })
     setBusy(false)
     if (error) {
       flash(
-        error.message.includes('companies_country_tax') ? 'A company with this Tax ID already exists' : errMsg(error),
+        error.code === '23505' || error.message.includes('already exists')
+          ? 'A company with this Tax ID already exists'
+          : errMsg(error),
         false,
       )
       return

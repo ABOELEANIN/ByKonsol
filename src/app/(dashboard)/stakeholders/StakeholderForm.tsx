@@ -21,23 +21,23 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     setForm(f => ({ ...f, [field]: value }))
   }
 
-  // A partner is a company record: edits go to companies, new partners go through the same request rule as the Stakeholders page
+  // A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the Stakeholders page
   async function save() {
     setSaving(true)
     setErr('')
     const supabase = createClient()
     const { error } = isEdit
-      ? await supabase
-          .from('companies')
-          .update({
+      ? await supabase.rpc('fn_company_update', {
+          p_id: stakeholder.id,
+          p: {
             name: form.name.trim(),
             country_code: form.country_code.trim().toUpperCase() || 'EG',
             tax_id: form.tax_id.trim(),
             contact_email: form.contact_email.trim() || null,
             contact_phone: form.contact_phone.trim() || null,
             is_active: form.is_active,
-          })
-          .eq('id', stakeholder.id)
+          },
+        })
       : await supabase.rpc('fn_request_stakeholder', {
           p_name: form.name.trim(),
           p_tax_id: form.tax_id.trim(),

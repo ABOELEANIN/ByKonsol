@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Select, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { companyRows } from '@/lib/companies'
 
 interface Tpl {
   id: string
@@ -86,7 +87,7 @@ export default function AssignmentsClient({
         .eq('template_id', tpl.id)
         .order('position'),
       supabase.rpc('fn_my_partner_companies_j', { p_company: owner, p_with_users: true }),
-      supabase.from('companies').select('id,name').neq('account_type', 'none'),
+      companyRows(supabase).select('id,name').neq('account_type', 'none'),
     ])
     const linkedIds = ((ts.data || []) as any[]).map((r: any) => r.company_id as string)
     const { data: d } = await supabase

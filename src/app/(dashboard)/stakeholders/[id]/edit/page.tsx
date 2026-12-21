@@ -2,17 +2,16 @@ import { createClient } from '@/lib/supabase/server'
 import { getMe } from '@/lib/me'
 import { notFound } from 'next/navigation'
 import StakeholderForm from '../../StakeholderForm'
+import { companyRows } from '@/lib/companies'
 
 export default async function EditStakeholderPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
   const supabase = await createClient()
   const me = await getMe()
   const TENANT_ID = me?.tenant_id || ''
-  const { data: stakeholder } = await supabase
-    .from('companies')
+  const { data: stakeholder } = await companyRows(supabase, [params.id])
     .select('id, name, tax_id, country_code, contact_email, contact_phone, is_active')
-    .eq('id', params.id)
-    .single()
+    .maybeSingle()
   if (!stakeholder) notFound()
   if (!me?.isPlatformAdmin) {
     return (

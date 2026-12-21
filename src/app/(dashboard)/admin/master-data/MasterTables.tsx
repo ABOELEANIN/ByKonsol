@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/kit'
 import { Chevron } from '@/components/ui/Collapse'
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from '@/components/master/CompanyColumns'
+import { companyRows } from '@/lib/companies'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'
@@ -217,13 +218,12 @@ export default function MasterTables({
       if (initialQ) setTimeout(() => setQ(initialQ), 0)
     })
     if (me.isPlatformAdmin)
-      supabase
-        .from('companies')
+      companyRows(supabase)
         .select('id, name')
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
-        .then(({ data }) => setCompanies((data || []) as any))
+        .then(({ data }: any) => setCompanies((data || []) as any))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

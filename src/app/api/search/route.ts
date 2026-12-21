@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getMe, ROLE_LABELS, type PortalRole } from '@/lib/me'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { companyRows } from '@/lib/companies'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,8 +44,7 @@ export async function GET(req: Request) {
 
   const [companies, users, invites, ships, stake, partners, locs, items, tpls, depts, mails, pos, sos] =
     await Promise.all([
-      db
-        .from('companies')
+      companyRows(db)
         .select('id,name,tax_id,company_type,is_platform')
         .neq('account_type', 'none')
         .or(or(['name', 'tax_id']))
@@ -83,12 +83,12 @@ export async function GET(req: Request) {
         .limit(N),
       db
         .from('purchase_orders')
-        .select('id,order_no,order_date,tenant_id,stakeholders:companies!purchase_orders_party_company_id_fkey(name)')
+        .select('id,order_no,order_date,tenant_id,party_company_id')
         .ilike('order_no', like)
         .limit(N),
       db
         .from('sales_orders')
-        .select('id,order_no,order_date,tenant_id,stakeholders:companies!sales_orders_party_company_id_fkey(name)')
+        .select('id,order_no,order_date,tenant_id,party_company_id')
         .ilike('order_no', like)
         .limit(N),
     ])
@@ -100,10 +100,13 @@ export async function GET(req: Request) {
   for (const r of (ships.data || []) as any[]) ids.add(r.tenant_id)
   for (const r of (depts.data || []) as any[]) ids.add(r.company_id)
   for (const r of (partners.data || []) as any[]) ids.add(r.tenant_id)
-  for (const r of [...((pos.data || []) as any[]), ...((sos.data || []) as any[])]) ids.add(r.tenant_id)
+  for (const r of [...((pos.data || []) as any[]), ...((sos.data || []) as any[])]) {
+    ids.add(r.tenant_id)
+    ids.add(r.party_company_id)
+  }
   const names = new Map<string, string>()
   if (ids.size) {
-    const { data } = await db.from('companies').select('id,name').in('id', Array.from(ids).filter(Boolean))
+    const { data } = await companyRows(db, Array.from(ids)).select('id,name')
     for (const t of data || []) names.set(t.id, t.name)
   }
   const co = (id: string) => names.get(id) || ''
@@ -143,22 +146,14 @@ export async function GET(req: Request) {
       type: 'Purchase order',
       id: o.id,
       title: o.order_no,
-      sub: join(
-        (Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name,
-        co(o.tenant_id),
-        o.order_date,
-      ),
+      sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
       href: `/orders/purchase?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...((sos.data || []) as any[]).map(o => ({
       type: 'Sales order',
       id: o.id,
       title: o.order_no,
-      sub: join(
-        (Array.isArray(o.stakeholders) ? o.stakeholders[0] : o.stakeholders)?.name,
-        co(o.tenant_id),
-        o.order_date,
-      ),
+      sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...((stake.data || []) as any[]).map(s => ({

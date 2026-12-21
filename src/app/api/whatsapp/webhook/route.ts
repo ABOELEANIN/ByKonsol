@@ -55,21 +55,19 @@ export async function POST(req: NextRequest) {
 
 async function reply(db: any, to: string, text: string, who: Who | null, replyTo?: string, shipment?: string | null) {
   const r = await sendText(to, text, replyTo)
-  await db
-    .from('wa_messages')
-    .insert({
-      direction: 'out',
-      company_id: who?.company_id || null,
-      user_id: who?.user_id || null,
-      phone: to,
-      kind: 'reply',
-      body: text,
-      wa_id: r.id || null,
-      shipment_id: shipment || null,
-      status: r.id ? 'sent' : 'failed',
-      error: r.error || null,
-      sent_at: r.id ? new Date().toISOString() : null,
-    })
+  await db.from('wa_messages').insert({
+    direction: 'out',
+    company_id: who?.company_id || null,
+    user_id: who?.user_id || null,
+    phone: to,
+    kind: 'reply',
+    body: text,
+    wa_id: r.id || null,
+    shipment_id: shipment || null,
+    status: r.id ? 'sent' : 'failed',
+    error: r.error || null,
+    sent_at: r.id ? new Date().toISOString() : null,
+  })
 }
 
 async function handle(db: any, m: any) {

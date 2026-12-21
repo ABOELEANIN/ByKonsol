@@ -20,6 +20,7 @@ import {
   useToast,
 } from '@/components/ui/kit'
 import { useLocale, useT } from '@/lib/i18n/client'
+import { companyMap } from '@/lib/companies'
 
 type ListRow = {
   id: string
@@ -206,14 +207,19 @@ export default function PartnersClient({
     if (isPlatformAdmin)
       supabase
         .from('tenants')
-        .select('id, companies!tenants_id_fkey(name)')
-        .then(({ data }) =>
+        .select('id')
+        .then(async ({ data }) => {
+          const rows = (data || []) as any[]
+          const names = await companyMap(
+            supabase,
+            rows.map(r => r.id),
+          )
           setTenants(
-            ((data || []) as any[])
-              .map(r => ({ id: r.id, name: r.companies?.name || r.id }))
+            rows
+              .map(r => ({ id: r.id, name: names.get(r.id)?.name || r.id }))
               .sort((a, b) => a.name.localeCompare(b.name)),
-          ),
-        )
+          )
+        })
   }, [supabase, isPlatformAdmin])
 
   const loadCounts = useCallback(() => {
@@ -819,14 +825,12 @@ function PartnerDrawer({
                 onClick={async () => {
                   if (
                     await run(() =>
-                      supabase
-                        .from('org_identifiers')
-                        .insert({
-                          org_id: d.org.id,
-                          id_type: newId.type,
-                          country_code: newId.country,
-                          value: newId.value.replace(/[^0-9A-Za-z]/g, ''),
-                        }),
+                      supabase.from('org_identifiers').insert({
+                        org_id: d.org.id,
+                        id_type: newId.type,
+                        country_code: newId.country,
+                        value: newId.value.replace(/[^0-9A-Za-z]/g, ''),
+                      }),
                     )
                   )
                     setNewId(null)

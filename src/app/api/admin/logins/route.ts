@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe, usernameToEmail, type PortalRole } from '@/lib/me'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { companyRows } from '@/lib/companies'
 
 /**
  * Create a sign-in for a person: either an existing pending invite (invite_id)
@@ -72,8 +73,7 @@ export async function POST(req: Request) {
 
   // Permission check
   const role = invite.portal_role as PortalRole
-  const { data: company } = await admin
-    .from('companies')
+  const { data: company } = await companyRows(admin, [invite.company_id])
     .select('id, company_type')
     .eq('id', invite.company_id)
     .maybeSingle()
@@ -219,7 +219,10 @@ export async function PATCH(req: Request) {
 
   if (body.portal_role && body.portal_role !== u.portal_role) {
     const to = body.portal_role as PortalRole
-    const { data: company } = await admin.from('companies').select('company_type').eq('id', u.tenant_id).maybeSingle()
+    const { data: company } = await companyRows(admin, [u.tenant_id])
+      .select('company_type')
+      .eq('id', u.tenant_id)
+      .maybeSingle()
     if (u.is_protected || u.portal_role === 'super_admin' || to === 'super_admin')
       return NextResponse.json({ error: 'The Super Admin role cannot be changed' }, { status: 403 })
     if (u.portal_role === 'logistics_manager' || to === 'logistics_manager')

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { companyRows } from '@/lib/companies'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 
@@ -41,13 +42,13 @@ export async function getMe(): Promise<Me | null> {
   if (!user) return null
   const { data } = await supabase
     .from('users')
-    .select(
-      'id, email, full_name, username, tenant_id, portal_role, department_id, must_change_password, tenants:companies!users_company_fkey(name, company_type)',
-    )
+    .select('id, email, full_name, username, tenant_id, portal_role, department_id, must_change_password')
     .eq('id', user.id)
     .maybeSingle()
   if (!data) return null
-  const t: any = Array.isArray((data as any).tenants) ? (data as any).tenants[0] : (data as any).tenants
+  const { data: t } = (await companyRows(supabase, [(data as any).tenant_id])
+    .select('name, company_type')
+    .maybeSingle()) as { data: any }
   const role = (data as any).portal_role as PortalRole | null
   const out: Me = {
     id: data.id as string,
@@ -100,7 +101,7 @@ export async function getMe(): Promise<Me | null> {
       .maybeSingle()
     const pid = (ex as any)?.party_company_id as string | undefined
     if (pid) {
-      const { data: pc } = await supabase.from('companies').select('name').eq('id', pid).maybeSingle()
+      const { data: pc } = await companyRows(supabase, [pid]).select('name').maybeSingle()
       return {
         ...out,
         department_id: null,
@@ -125,7 +126,7 @@ export async function getMe(): Promise<Me | null> {
     const cid = (am as any)?.client_id as string | undefined
     if (cid) {
       const [{ data: co }, { data: lm }] = await Promise.all([
-        supabase.from('companies').select('name').eq('id', cid).maybeSingle(),
+        companyRows(supabase, [cid]).select('name').maybeSingle(),
         supabase
           .from('users')
           .select('full_name, username')

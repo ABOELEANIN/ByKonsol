@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMe } from '@/lib/me'
 import OrdersClient from './OrdersClient'
+import { companyRows } from '@/lib/companies'
 
 export default async function OrdersPage(props: { params: Promise<{ kind: string }> }) {
   const params = await props.params
@@ -15,7 +16,7 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
     supabase.rpc('fn_master_incoterms'),
     supabase.rpc('fn_master_uoms'),
     me.isPlatformAdmin
-      ? supabase.from('companies').select('id,name,tax_id').in('account_type', ['client', 'partner']).order('name')
+      ? companyRows(supabase).select('id,name,tax_id').in('account_type', ['client', 'partner']).order('name')
       : Promise.resolve({ data: [] as any[] }),
   ])
   return (
