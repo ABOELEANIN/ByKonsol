@@ -16,9 +16,12 @@ const LIB = [
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json',
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json',
 ]
-const WORLD_LEVEL = 6 // whole Earth, levels 0-6: 5,461 pictures, about 100 MB
+const WORLD_LEVEL = 7 // whole Earth, levels 0-7: 21,845 pictures, about 400 MB (21 Dec: was 6, "we have space")
+// whole Earth in the close-up (Landsat) pictures too, levels 6-7: 20,480 pictures (open sea ones are tiny)
+const DETAIL_FROM = 6,
+  DETAIL_WORLD = 7
 // The installed app (desktop/phone app from the browser) keeps much more on first sign-in: the whole Earth at the
-// full Blue Marble detail (levels 7-8, 81,920 more pictures, about 1.5 GB) and a 5x bigger home country close-up.
+// full Blue Marble detail (level 8, 65,536 more pictures, about 1.2 GB) and a 5x bigger home country close-up.
 // Together with the pictures looked at, it stays under the 4 GB cap of public/map-sw.js.
 const WORLD_FULL = 8
 const installed = () =>
@@ -66,6 +69,12 @@ export function warmWorld() {
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) urls.push(BASE + z + '/' + y + '/' + x + '.jpeg')
     }
     send('world' + WORLD_LEVEL, urls)
+    const det: string[] = []
+    for (let z = DETAIL_FROM; z <= DETAIL_WORLD; z++) {
+      const n = 1 << z
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) det.push(DETAIL + z + '/' + y + '/' + x + '.jpeg')
+    }
+    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, det)
     if (installed()) {
       const more: string[] = []
       for (let z = WORLD_LEVEL + 1; z <= WORLD_FULL; z++) {
@@ -161,6 +170,45 @@ export function warmCountry(code: string, rings: [number, number][][] | undefine
     }
     send('home-' + code + '-' + HOME_TILES, urls)
   }, 3000)
+}
+
+/** every shipment, vessel, flight, truck and place on the map: close-up pictures around it (levels 8-12, 3 x 3 each),
+ *  so zooming in on your own cargo shows at once (21 Dec 2026, owner "put extra map layers/levels to speed my map") */
+const ptAsked = new Set<string>()
+export function warmPoints(pts: { lat: number; lon: number }[]) {
+  if (typeof window === 'undefined' || !pts?.length) return
+  const fresh = pts.filter(p => {
+    if (!Number.isFinite(p?.lat) || !Number.isFinite(p?.lon)) return false
+    const k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2)
+    if (ptAsked.has(k) || ptAsked.size > 2000) return false
+    ptAsked.add(k)
+    return true
+  })
+  if (!fresh.length) return
+  idle(() => {
+    const seen = new Set<string>()
+    const urls: string[] = []
+    for (const p of fresh)
+      for (let z = 8; z <= 12; z++) {
+        const n = 1 << z,
+          x0 = tx(p.lon, z),
+          y0 = ty(p.lat, z)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const y = y0 + dy,
+              x = (x0 + dx + n) % n
+            if (y < 0 || y >= n) continue
+            const k = z + '/' + y + '/' + x
+            if (seen.has(k)) continue
+            seen.add(k)
+            if (z <= 8) urls.push(BASE + k + '.jpeg')
+            urls.push(DETAIL + k + '.jpeg')
+          }
+      }
+    let h = 0
+    for (const u of urls) for (let i = u.length - 12; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) | 0
+    send('pts-' + urls.length + '-' + (h >>> 0).toString(36), urls)
+  }, 5000)
 }
 
 /* ---------- My MAP data kept in the browser ----------

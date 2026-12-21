@@ -1171,6 +1171,7 @@ export class World3D {
 
   setData(carriers: W3Carrier[], places: W3Place[], selKey: string) {
     const T = this.T
+    import('@/lib/mapcache').then(m => m.warmPoints([...carriers, ...places])).catch(() => {})
     if (selKey !== this.selKey && this.fan && selKey && this.fan.keys.indexOf(selKey) < 0) this.closeFan()
     this.selKey = selKey
     this.recvT = performance.now()
