@@ -182,8 +182,8 @@ export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?:
     try {
       if (sessionStorage.getItem('byk_gate_tab')) {
         setGate(false)
-        // The installed app has no website: language already chosen, go to sign-in
-        if (isStandalone()) window.location.replace('/login')
+        // The installed app skips the website unless the home icon on the sign-in page asked for it
+        if (isStandalone() && !sessionStorage.getItem('byk_site_tab')) window.location.replace('/login')
       }
     } catch {
       setGate(false)
@@ -201,7 +201,7 @@ export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?:
       <script
         nonce={nonce}
         dangerouslySetInnerHTML={{
-          __html: `try{if(sessionStorage.getItem('byk_gate_tab')){if(${STANDALONE_JS})location.replace('/login');else document.getElementById('byk-gate-ov').style.display='none'}}catch(e){}`,
+          __html: `try{if(sessionStorage.getItem('byk_gate_tab')){if(${STANDALONE_JS}&&!sessionStorage.getItem('byk_site_tab'))location.replace('/login');else document.getElementById('byk-gate-ov').style.display='none'}}catch(e){}`,
         }}
       />
     </>
