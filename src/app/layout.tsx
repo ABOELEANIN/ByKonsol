@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import './globals.css'
 import { readSiteTab } from '@/lib/siteTab'
 import { getLocale, dirOf } from '@/infra/i18n/server'
@@ -34,6 +35,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
+  const nonce = (await headers()).get('x-nonce') || undefined
   return (
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
       <head>
@@ -43,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="ByKONSOL" />
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "window.__bykInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bykInstall=e;window.dispatchEvent(new Event('byk-install'))})",
@@ -50,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         {/* Installed app: always start with the language chooser (also for apps installed when the start page was /home) */}
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `try{if(${STANDALONE_JS}&&!sessionStorage.getItem('byk_gate_tab')&&location.pathname!=='/'&&location.pathname.indexOf('/auth/')!==0)location.replace('/')}catch(e){}`,
           }}
@@ -70,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <meta name="theme-color" content="#06080D" />
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "try{var t=localStorage.getItem('byk-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",

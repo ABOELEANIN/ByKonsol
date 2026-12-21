@@ -3,7 +3,20 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
+  // Per-request nonce for a strict script-src. 'strict-dynamic' trusts scripts loaded by a
+  // nonced script (so Next.js's own chunks load), and ignores 'self'/https:/'unsafe-inline' in
+  // modern browsers while keeping them as a fallback for older ones. Any injected (XSS) inline
+  // script without this nonce is blocked. Only script-src is set here; framing, fonts, images,
+  // styles and API calls are left to vercel.json so maps, Google Fonts and Supabase keep working.
+  const nonce = btoa(crypto.randomUUID())
+  const csp = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https:; object-src 'none'; base-uri 'self';`
+
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-nonce', nonce)
+  // Next.js reads the nonce from this request header and stamps it onto the scripts it renders.
+  requestHeaders.set('content-security-policy', csp)
+
+  let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,7 +28,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
+          supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
           cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
         },
       },
@@ -32,11 +45,14 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublicPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
-    return NextResponse.redirect(url)
+    const redirect = NextResponse.redirect(url)
+    redirect.headers.set('content-security-policy', csp)
+    return redirect
   }
 
   // A signed-in visitor still sees /login: the page offers "Continue as …" or "Sign in as someone else".
 
+  supabaseResponse.headers.set('content-security-policy', csp)
   return supabaseResponse
 }
 

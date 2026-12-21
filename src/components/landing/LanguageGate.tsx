@@ -176,7 +176,7 @@ export default function LanguageGate({ theme, suggested }: { theme?: Theme; sugg
 }
 
 /** Small button on the landing page that shows the chosen language and opens the chooser again */
-export function LanguageChip({ locale, theme }: { locale: Locale; theme?: Theme }) {
+export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?: Theme; nonce?: string }) {
   const [gate, setGate] = useState(true)
   useEffect(() => {
     try {
@@ -199,6 +199,7 @@ export function LanguageChip({ locale, theme }: { locale: Locale; theme?: Theme 
         <LanguageGate theme={theme} suggested={locale} />
       </div>
       <script
+        nonce={nonce}
         dangerouslySetInnerHTML={{
           __html: `try{if(sessionStorage.getItem('byk_gate_tab')){if(${STANDALONE_JS})location.replace('/login');else document.getElementById('byk-gate-ov').style.display='none'}}catch(e){}`,
         }}

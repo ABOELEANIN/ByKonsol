@@ -4,7 +4,7 @@ import LandingView from '@/components/landing/LandingView'
 import { normalize } from '@/components/landing/content'
 import AssistantWidget from '@/components/landing/AssistantWidget'
 import LanguageGate, { LanguageChip } from '@/components/landing/LanguageGate'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { getLocale } from '@/infra/i18n/server'
 import { isLocale } from '@/infra/i18n/messages'
 
@@ -28,6 +28,7 @@ export default async function Landing() {
     /* fall back to the original design */
   }
   const c = normalize(content)
+  const nonce = (await headers()).get('x-nonce') || undefined
   let chosen: string | undefined
   let seen = false
   try {
@@ -49,7 +50,7 @@ export default async function Landing() {
         {'html { scroll-behavior: smooth } body { margin: 0 } .byk-land section[id] { scroll-margin-top: 72px }'}
       </style>
       <LandingView c={c} />
-      <LanguageChip locale={chosen} theme={c.theme} />
+      <LanguageChip locale={chosen} theme={c.theme} nonce={nonce} />
       {assistant?.enabled !== false && (
         <AssistantWidget
           title={assistant?.title || 'Ask about ByKONSOL'}
