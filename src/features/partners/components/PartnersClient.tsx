@@ -3,6 +3,20 @@
 // Shared company card (name, registration numbers, sites) vs private relationship data (code, roles, terms, contacts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { findCity, listRoleTypes, openReviewItems, tenantIds } from '../data/reads'
+import {
+  deleteContact,
+  deleteSite,
+  insertContact,
+  insertContactPoints,
+  insertIdentifier,
+  insertRole,
+  insertSite,
+  setReviewStatus,
+  updateContact,
+  updateRole,
+  updateSite,
+} from '../data/tables'
 import {
   Badge,
   Btn,
@@ -21,6 +35,15 @@ import {
 } from '@/shared/ui/kit'
 import { useLocale, useT } from '@/infra/i18n/client'
 import { companyMap } from '@/infra/session/companies'
+import {
+  orgLookupByIdentifier,
+  pv2Counts,
+  pv2Decide,
+  pv2Detail,
+  pv2List,
+  pv2RequestConnection,
+  pv2SavePartner,
+} from '../data/partners'
 
 type ListRow = {
   id: string
@@ -199,31 +222,24 @@ export default function PartnersClient({
     return () => clearTimeout(h)
   }, [qLive])
   useEffect(() => {
-    supabase
-      .from('role_types')
-      .select('code,name,portal_only')
-      .order('sort')
-      .then(({ data }) => setRoleTypes((data || []) as RoleType[]))
+    listRoleTypes(supabase).then(({ data }) => setRoleTypes((data || []) as RoleType[]))
     if (isPlatformAdmin)
-      supabase
-        .from('tenants')
-        .select('id')
-        .then(async ({ data }) => {
-          const rows = data || []
-          const names = await companyMap(
-            supabase,
-            rows.map(r => r.id),
-          )
-          setTenants(
-            rows
-              .map(r => ({ id: r.id, name: names.get(r.id)?.name || r.id }))
-              .sort((a, b) => a.name.localeCompare(b.name)),
-          )
-        })
+      tenantIds(supabase).then(async ({ data }) => {
+        const rows = data || []
+        const names = await companyMap(
+          supabase,
+          rows.map(r => r.id),
+        )
+        setTenants(
+          rows
+            .map(r => ({ id: r.id, name: names.get(r.id)?.name || r.id }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        )
+      })
   }, [supabase, isPlatformAdmin])
 
   const loadCounts = useCallback(() => {
-    supabase.rpc('fn_pv2_counts', { p_tenant: tenant, p_role: role || null }).then(({ data }) => {
+    pv2Counts(supabase, { p_tenant: tenant, p_role: role || null }).then(({ data }) => {
       const c = data as Counts
       setCounts(c)
       setCountry(cur => (cur && !(c?.countries || []).some(x => x.code === cur) ? '' : cur))
@@ -237,7 +253,7 @@ export default function PartnersClient({
     async (after: string | null) => {
       const my = ++reqId.current
       setLoading(true)
-      const { data, error } = await supabase.rpc('fn_pv2_list', {
+      const { data, error } = await pv2List(supabase, {
         p_tenant: tenant,
         p_role: role || null,
         p_country: country || null,
@@ -556,7 +572,7 @@ function PartnerDrawer({
   const [confirm, setConfirm] = useState<{ msg: string; run: () => Promise<void> } | null>(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_pv2_detail', { p_rel: id })
+    const { data, error } = await pv2Detail(supabase, { p_rel: id })
     if (error) {
       flash(errMsg(error), false)
       onClose()
@@ -607,7 +623,7 @@ function PartnerDrawer({
 
   const saveCard = () =>
     run(() =>
-      supabase.rpc('fn_pv2_save_partner', {
+      pv2SavePartner(supabase, {
         p: {
           rel_id: rel.id,
           name: d.can_edit_org ? card.name : undefined,
@@ -624,12 +640,7 @@ function PartnerDrawer({
     if (!site?.name?.trim()) return
     let city_id: string | null = null
     if (site.city_name?.trim() && site.country_code) {
-      const { data } = await supabase
-        .from('cities')
-        .select('id')
-        .eq('country_code', site.country_code)
-        .ilike('name', site.city_name.trim())
-        .maybeSingle()
+      const { data } = await findCity(supabase, site.country_code, site.city_name.trim())
       city_id = data?.id || null
     }
     const row = {
@@ -641,9 +652,7 @@ function PartnerDrawer({
       address: site.address || null,
       is_hq: !!site.is_hq,
     }
-    const okd = await run(() =>
-      site.id ? supabase.from('sites').update(row).eq('id', site.id) : supabase.from('sites').insert(row),
-    )
+    const okd = await run(() => (site.id ? updateSite(supabase, site.id, row) : insertSite(supabase, row)))
     if (okd) setSite(null)
   }
   const saveContact = async () => {
@@ -659,8 +668,8 @@ function PartnerDrawer({
     }
     setBusy(true)
     const res = contact.id
-      ? await supabase.from('partner_contacts').update(row).eq('id', contact.id).select('id').single()
-      : await supabase.from('partner_contacts').insert(row).select('id').single()
+      ? await updateContact(supabase, contact.id, row).select('id').single()
+      : await insertContact(supabase, row).select('id').single()
     if (res.error) {
       setBusy(false)
       flash(errMsg(res.error), false)
@@ -683,7 +692,7 @@ function PartnerDrawer({
         is_primary: true,
       },
     ].filter(Boolean)
-    if (pts.length) await supabase.from('contact_points').insert(pts as any[])
+    if (pts.length) await insertContactPoints(supabase, pts as any[])
     setBusy(false)
     flash(t('Saved'))
     setContact(null)
@@ -712,14 +721,14 @@ function PartnerDrawer({
               variant="ghost"
               color={C.red}
               disabled={busy}
-              onClick={() => run(() => supabase.rpc('fn_pv2_decide', { p_rel: rel.id, p_approve: false }))}
+              onClick={() => run(() => pv2Decide(supabase, { p_rel: rel.id, p_approve: false }))}
             >
               {t('Reject')}
             </Btn>
             <Btn
               color={C.green}
               disabled={busy}
-              onClick={() => run(() => supabase.rpc('fn_pv2_decide', { p_rel: rel.id, p_approve: true }))}
+              onClick={() => run(() => pv2Decide(supabase, { p_rel: rel.id, p_approve: true }))}
             >
               {t('Approve')}
             </Btn>
@@ -825,7 +834,7 @@ function PartnerDrawer({
                 onClick={async () => {
                   if (
                     await run(() =>
-                      supabase.from('org_identifiers').insert({
+                      insertIdentifier(supabase, {
                         org_id: d.org.id,
                         id_type: newId.type,
                         country_code: newId.country,
@@ -911,9 +920,7 @@ function PartnerDrawer({
                   onClick={async () => {
                     if (
                       await run(() =>
-                        supabase
-                          .from('relationship_roles')
-                          .insert({ relationship_id: rel.id, tenant_id: rel.tenant_id, role_type: addRole }),
+                        insertRole(supabase, { relationship_id: rel.id, tenant_id: rel.tenant_id, role_type: addRole }),
                       )
                     )
                       setAddRole('')
@@ -955,10 +962,10 @@ function PartnerDrawer({
                     title={t('Ends today. History is kept.')}
                     onClick={() =>
                       run(() =>
-                        supabase
-                          .from('relationship_roles')
-                          .update({ valid_to: new Date().toISOString().slice(0, 10), is_active: false })
-                          .eq('id', r.id),
+                        updateRole(supabase, r.id, {
+                          valid_to: new Date().toISOString().slice(0, 10),
+                          is_active: false,
+                        }),
                       )
                     }
                   >
@@ -1088,7 +1095,7 @@ function PartnerDrawer({
                     setConfirm({
                       msg: t('Delete this site?'),
                       run: async () => {
-                        await run(() => supabase.from('sites').delete().eq('id', s.id))
+                        await run(() => deleteSite(supabase, s.id))
                       },
                     })
                   }
@@ -1210,7 +1217,7 @@ function PartnerDrawer({
                     setConfirm({
                       msg: t('Delete this contact?'),
                       run: async () => {
-                        await run(() => supabase.from('partner_contacts').delete().eq('id', c.id))
+                        await run(() => deleteContact(supabase, c.id))
                       },
                     })
                   }
@@ -1249,11 +1256,7 @@ function PartnerDrawer({
             </Badge>
           ) : (
             d.can_edit && (
-              <Btn
-                small
-                disabled={busy}
-                onClick={() => run(() => supabase.rpc('fn_pv2_request_connection', { p_rel: rel.id }))}
-              >
+              <Btn small disabled={busy} onClick={() => run(() => pv2RequestConnection(supabase, { p_rel: rel.id }))}>
                 {t('Request connection')}
               </Btn>
             )
@@ -1329,7 +1332,7 @@ function AddPartner({
     setFound(null)
     if (f.tax.replace(/[^0-9A-Za-z]/g, '').length < 5 || f.country.length !== 2) return
     const h = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_org_lookup_by_identifier', {
+      const { data } = await orgLookupByIdentifier(supabase, {
         p_type: 'TAX',
         p_country: f.country,
         p_value: f.tax,
@@ -1345,7 +1348,7 @@ function AddPartner({
 
   const save = async () => {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_pv2_save_partner', {
+    const { data, error } = await pv2SavePartner(supabase, {
       p: {
         tenant_id: tenant,
         name: f.name,
@@ -1448,13 +1451,7 @@ function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m: string
     { id: string; legacy_prt_code: string; name: string; country_code: string | null; reason: string }[]
   >([])
   const load = useCallback(() => {
-    supabase
-      .from('partner_review_queue')
-      .select('id,legacy_prt_code,name,country_code,reason')
-      .eq('status', 'open')
-      .order('name')
-      .limit(500)
-      .then(({ data }) => setRows((data || []) as any[]))
+    openReviewItems(supabase).then(({ data }) => setRows((data || []) as any[]))
   }, [supabase])
   useEffect(() => {
     load()
@@ -1490,10 +1487,7 @@ function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m: string
                   variant="ghost"
                   color={C.green}
                   onClick={async () => {
-                    const { error } = await supabase
-                      .from('partner_review_queue')
-                      .update({ status: 'done' })
-                      .eq('id', r.id)
+                    const { error } = await setReviewStatus(supabase, r.id, 'done')
                     if (error) flash(errMsg(error), false)
                     else load()
                   }}

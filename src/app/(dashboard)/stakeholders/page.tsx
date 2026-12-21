@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
-import PartnersClient from './PartnersClient'
+import { PartnersClient } from '@/features/partners'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).
 export default async function StakeholdersPage(props: { searchParams?: Promise<{ q?: string }> }) {

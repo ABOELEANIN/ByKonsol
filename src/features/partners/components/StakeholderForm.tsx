@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
+import { companyUpdate, requestStakeholder } from '../data/partners'
 
 export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder?: any; tenantId: string }) {
   const router = useRouter()
@@ -27,7 +28,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     setErr('')
     const supabase = createClient()
     const { error } = isEdit
-      ? await supabase.rpc('fn_company_update', {
+      ? await companyUpdate(supabase, {
           p_id: stakeholder.id,
           p: {
             name: form.name.trim(),
@@ -38,7 +39,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
             is_active: form.is_active,
           },
         })
-      : await supabase.rpc('fn_request_stakeholder', {
+      : await requestStakeholder(supabase, {
           p_name: form.name.trim(),
           p_tax_id: form.tax_id.trim(),
           p_country: form.country_code.trim().toUpperCase() || 'EG',

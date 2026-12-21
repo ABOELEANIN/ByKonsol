@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { partnerDeleteRow, partnerMyCustomers, partnerRows, partnerSaveRow, partnerTables } from '../data/partnerData'
 import {
   Btn,
   C,
@@ -67,7 +68,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    Promise.all([supabase.rpc('fn_partner_my_customers'), supabase.rpc('fn_partner_tables')]).then(([c, t]) => {
+    Promise.all([partnerMyCustomers(supabase), partnerTables(supabase)]).then(([c, t]) => {
       const list = (c.data || []) as Customer[]
       setCustomers(list)
       setTables((t.data || []) as unknown as Tbl[])
@@ -80,7 +81,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     if (!cust) return
     setLoading(true)
     const res = await Promise.all(
-      (['PRB', 'PDP', 'PUS'] as Code[]).map(code => supabase.rpc('fn_partner_rows', { p_tenant: cust, p_code: code })),
+      (['PRB', 'PDP', 'PUS'] as Code[]).map(code => partnerRows(supabase, { p_tenant: cust, p_code: code })),
     )
     const err = res.find(r => r.error)?.error
     if (err) flash(errMsg(err), false)
@@ -124,7 +125,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
         if (!d[k]) delete d[k]
       }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_partner_save_row', {
+    const { data, error } = await partnerSaveRow(supabase, {
       p_tenant: cust,
       p_code: tab,
       p_key: edit.key,
@@ -143,7 +144,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     if (!edit?.key || !cust) return
     if (!window.confirm(`Delete ${edit.key}?`)) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_partner_delete_row', { p_tenant: cust, p_code: tab, p_key: edit.key })
+    const { error } = await partnerDeleteRow(supabase, { p_tenant: cust, p_code: tab, p_key: edit.key })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
