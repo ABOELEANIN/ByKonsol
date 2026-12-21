@@ -1,8 +1,6 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
-import WebsiteEditor from './WebsiteEditor'
-import SitePages from './SitePages'
-import LoginEditor from './LoginEditor'
+import { LoginEditor, SitePages, WebsiteEditor } from '@/features/platform'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0

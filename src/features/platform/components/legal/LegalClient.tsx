@@ -1,8 +1,9 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { lexDashboard, lexGlossary, lexMarkSeen, lexQuestionAdd } from '../../data/platform'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
-import { AiManagerTabs } from '../AiManagerTabs'
+import { AiManagerTabs } from '../learning/AiManagerTabs'
 import {
   PAGE,
   GRID,
@@ -35,7 +36,7 @@ export default function LegalClient() {
   const [glossary, setGlossary] = useState<Any[] | null>(null)
   const [ask, setAsk] = useState('')
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_lex_dashboard')
+    const { data, error } = await lexDashboard(supabase)
     if (error) flash(errMsg(error), false)
     else setD(data)
   }, [supabase]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -43,15 +44,15 @@ export default function LegalClient() {
     load()
   }, [load])
   const markSeen = async () => {
-    await supabase.rpc('fn_lex_mark_seen')
+    await lexMarkSeen(supabase)
     load()
   }
   const loadGlossary = async () => {
-    const { data } = await supabase.rpc('fn_lex_glossary')
+    const { data } = await lexGlossary(supabase)
     setGlossary(data || [])
   }
   const addQuestion = async () => {
-    const { error } = await supabase.rpc('fn_lex_question_add', { p_question: ask, p_would_answer: null })
+    const { error } = await lexQuestionAdd(supabase, { p_question: ask, p_would_answer: null })
     if (error) flash(errMsg(error), false)
     else {
       setAsk('')

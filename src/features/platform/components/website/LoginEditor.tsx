@@ -2,6 +2,8 @@
 // Website > Sign-in page: the Portal Super Admin changes the words and pictures of /login and publishes them.
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { siteContent } from '../../data/site'
+import { publishSite } from '../../data/platform'
 import { DEFAULT_LOGIN, LoginContent, loginBackground, normalizeLogin } from '@/components/login/loginContent'
 
 const DRAFT = 'byk-login-draft'
@@ -167,11 +169,7 @@ export default function LoginEditor() {
   useEffect(() => {
     let off = false
     ;(async () => {
-      const { data, error } = await supabase
-        .from('site_content')
-        .select('content, updated_at')
-        .eq('key', 'login')
-        .maybeSingle()
+      const { data, error } = await siteContent(supabase, 'login')
       if (off) return
       if (error) flash(`Could not load the sign-in page: ${error.message}`, false)
       const live = normalizeLogin(data?.content ?? null)
@@ -208,7 +206,7 @@ export default function LoginEditor() {
 
   async function publish() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_publish_site', { p_key: 'login', p_content: c })
+    const { data, error } = await publishSite(supabase, { p_key: 'login', p_content: c })
     setBusy(false)
     if (error) {
       flash(`Not published: ${error.message}`, false)

@@ -1,4 +1,5 @@
 'use client'
+import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { Any, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
@@ -18,7 +19,7 @@ export function Registry({
   const [domain, setDomain] = useState('')
   const [res, setRes] = useState<{ total: number; rows: Any[] }>({ total: 0, rows: [] })
   const run = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_lex_search', {
+    const { data, error } = await lexSearch(supabase, {
       p_q: q || null,
       p_year: year ? Number(year) : null,
       p_type: null,
@@ -127,7 +128,7 @@ export function Registry({
 export function Instrument({ supabase, id, onClose }: { supabase: any; id: string; onClose: () => void }) {
   const [d, setD] = useState<Any | null>(null)
   useEffect(() => {
-    supabase.rpc('fn_lex_instrument', { p_inst: id }).then(({ data }: any) => setD(data))
+    lexInstrument(supabase, { p_inst: id }).then(({ data }: any) => setD(data))
   }, [supabase, id])
   const i = d?.current
   return (

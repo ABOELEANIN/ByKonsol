@@ -5,10 +5,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { navMenuGet, navMenuReset, navMenuSave } from '../data/menuEditor'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
 import { NAV_CATALOG, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
-import NavStartPages from '@/components/portal/NavStartPages'
+import NavStartPages from './NavStartPages'
 
 type D = {
   cid: string
@@ -110,7 +111,7 @@ export default function NavMenuEditor() {
   const [drag, setDrag] = useState<string | null>(null)
 
   const load = async () => {
-    const { data, error } = await createClient().rpc('fn_nav_menu_get')
+    const { data, error } = await navMenuGet(createClient())
     if (error) {
       flash(errMsg(error), false)
       return
@@ -225,7 +226,7 @@ export default function NavMenuEditor() {
       })
     walk(null)
     setBusy(true)
-    const { error } = await createClient().rpc('fn_nav_menu_save', { p_nodes: out })
+    const { error } = await navMenuSave(createClient(), { p_nodes: out })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -237,7 +238,7 @@ export default function NavMenuEditor() {
   }
   const reset = async () => {
     setBusy(true)
-    const { error } = await createClient().rpc('fn_nav_menu_reset')
+    const { error } = await navMenuReset(createClient())
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

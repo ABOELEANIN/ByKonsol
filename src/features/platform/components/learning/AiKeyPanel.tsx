@@ -1,4 +1,5 @@
 'use client'
+import { flowAiStatus, setAiKey } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 
@@ -10,7 +11,7 @@ export function AiKeyPanel({ supabase, flash }: { supabase: any; flash: (m: stri
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_flow_ai_status')
+    const { data } = await flowAiStatus(supabase)
     if (data) setSt(data as St)
   }, [supabase])
   useEffect(() => {
@@ -19,7 +20,7 @@ export function AiKeyPanel({ supabase, flash }: { supabase: any; flash: (m: stri
   if (!st) return null
   const save = async (clear = false) => {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_set_ai_key', { p_key: clear ? '' : key.trim(), p_model: null })
+    const { error } = await setAiKey(supabase, { p_key: clear ? '' : key.trim(), p_model: null })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     setKey('')

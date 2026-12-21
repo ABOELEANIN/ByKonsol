@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { navStartGet, navStartSave } from '../data/menuEditor'
 import { Btn, C, Panel, errMsg, exo } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
 
@@ -24,7 +25,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
   const [saved, setSaved] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const load = async () => {
-    const { data, error } = await createClient().rpc('fn_nav_start_get')
+    const { data, error } = await navStartGet(createClient())
     if (error) {
       flash(errMsg(error), false)
       return
@@ -46,7 +47,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
     const rows = Object.entries(val)
       .filter(([, h]) => !!h)
       .map(([scope, href]) => ({ scope, href }))
-    const { error } = await createClient().rpc('fn_nav_start_save', { p_rows: rows })
+    const { error } = await navStartSave(createClient(), { p_rows: rows })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

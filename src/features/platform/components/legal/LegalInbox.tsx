@@ -1,4 +1,6 @@
 'use client'
+import { uploadLegalFile } from '../../data/site'
+import { lexInboxAdd, lexLinksAdd } from '../../data/platform'
 import { useState } from 'react'
 import { Badge, Btn, C, Input, Select, errMsg, exo, orb } from '@/shared/ui/kit'
 import { Any, day, Link } from './legal-shared'
@@ -23,13 +25,13 @@ export function Inbox({
     let path: string | null = null
     if (file) {
       path = `${Date.now()}-${file.name.replace(/[^\w.\-]+/g, '_')}`
-      const { error } = await supabase.storage.from('legal-inbox').upload(path, file)
+      const { error } = await uploadLegalFile(supabase, path, file)
       if (error) {
         setBusy(false)
         return flash(errMsg(error), false)
       }
     }
-    const { error } = await supabase.rpc('fn_lex_inbox_add', {
+    const { error } = await lexInboxAdd(supabase, {
       p_kind: file && kind === 'signal' ? 'document' : kind,
       p_title: t,
       p_content: text,
@@ -127,7 +129,7 @@ export function GiveLinks({
     .filter(Boolean)
   const send = async () => {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_lex_links_add', { p_urls: urls, p_note: note })
+    const { data, error } = await lexLinksAdd(supabase, { p_urls: urls, p_note: note })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(data ? `${data} link${data === 1 ? '' : 's'} sent — read on the next run` : 'Already waiting to be read')

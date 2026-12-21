@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BYK_ICON_SVG, DEFAULT_TAB_TITLE } from '@/lib/siteTab'
 import AssistantPanel from './AssistantPanel'
 import { createClient } from '@/infra/supabase/client'
+import { siteContent, siteContentUpdatedAt } from '../../data/site'
+import { publishSite } from '../../data/platform'
 import LandingView, { EditApi } from '@/components/landing/LandingView'
 import {
   DEFAULT_CONTENT,
@@ -69,11 +71,7 @@ export default function WebsiteEditor({
       let live = published0,
         at = publishedAt
       try {
-        const { data } = await supabase
-          .from('site_content')
-          .select('content, updated_at')
-          .eq('key', 'landing')
-          .maybeSingle()
+        const { data } = await siteContent(supabase, 'landing')
         if (data) {
           live = normalize(data.content)
           at = data.updated_at
@@ -177,7 +175,7 @@ export default function WebsiteEditor({
   async function publish() {
     setBusy(true)
     try {
-      const { data: cur } = await supabase.from('site_content').select('updated_at').eq('key', 'landing').maybeSingle()
+      const { data: cur } = await siteContentUpdatedAt(supabase, 'landing')
       const liveAt = cur?.updated_at ?? null
       if (
         liveAt &&
@@ -190,7 +188,7 @@ export default function WebsiteEditor({
         return
       }
     } catch {}
-    const { data, error } = await supabase.rpc('fn_publish_site', { p_key: 'landing', p_content: c })
+    const { data, error } = await publishSite(supabase, { p_key: 'landing', p_content: c })
     setBusy(false)
     if (error) {
       flash(`Not published: ${error.message}`, false)
