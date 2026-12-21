@@ -371,6 +371,7 @@
  "Assistant settings saved. They apply to the website straight away.": "助手设置已保存，立即在网站上生效。",
  "At (Cairo time)": "时间（开罗时间）",
  "At customs": "海关中",
+ "At least 10 characters, letters and numbers": "至少 10 个字符，包含字母和数字",
  "At least 8 characters": "至少 8 个字符",
  "At least 8 characters, with letters and numbers. Do not use your username.": "至少 8 个字符，包含字母和数字。不要使用您的用户名。",
  "At least one way of entering orders must stay on": "至少要保留一种订单录入方式处于开启状态",
@@ -3055,6 +3056,7 @@
  "Save this version": "保存此版本",
  "Saved": "已保存",
  "Saved mapping loaded": "已加载保存的映射",
+ "Saved on this device": "已保存在此设备上",
  "Saved. Custody written off.": "已保存。监管已核销。",
  "Saved. Duty and VAT estimated.": "已保存。已估算关税和增值税。",
  "Saved. Only your company sees these changes.": "已保存。只有贵公司能看到这些更改。",
@@ -3520,6 +3522,7 @@
  "The secret is stored encrypted and never shown again.": "密钥加密存储且不再显示。",
  "The sign-in page": "登录页面",
  "The start": "开始",
+ "The temporary password needs at least 10 characters, with both letters and numbers": "临时密码至少需要 10 个字符，并同时包含字母和数字",
  "The test runs the draft as it is now (no need to publish). It does not appear in shipment lists, queues or speed figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.": "测试按当前草稿运行（无需发布）。它不会出现在货运列表、队列或速度数据中，7 天后删除。带 📌 固定输出的方框会复用该输出而不运行。",
  "The tools steps can use on a shipment. Create, change, switch off or delete any of them.": "步骤可在货运上使用的工具。可创建、修改、关闭或删除。",
  "The translation audit is only for the Portal Super Admin.": "翻译审核仅供门户超级管理员使用。",
@@ -4094,6 +4097,5 @@
  "· SELL": "· 销售",
  "— (top level)": "—（顶层）",
  "— no filter —": "— 不筛选 —",
- "← ITEMS": "← 物料",
- "Saved on this device": "已保存在此设备上"
+ "← ITEMS": "← 物料"
 }

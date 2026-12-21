@@ -371,6 +371,7 @@
  "Assistant settings saved. They apply to the website straight away.": "Paramètres de l'assistant enregistrés. Ils s'appliquent immédiatement au site.",
  "At (Cairo time)": "À (heure du Caire)",
  "At customs": "En douane",
+ "At least 10 characters, letters and numbers": "Au moins 10 caractères, lettres et chiffres",
  "At least 8 characters": "Au moins 8 caractères",
  "At least 8 characters, with letters and numbers. Do not use your username.": "Au moins 8 caractères, avec des lettres et des chiffres. N’utilisez pas votre nom d’utilisateur.",
  "At least one way of entering orders must stay on": "Au moins un mode de saisie des commandes doit rester activé",
@@ -3055,6 +3056,7 @@
  "Save this version": "Enregistrer cette version",
  "Saved": "Enregistré",
  "Saved mapping loaded": "Mappage enregistré chargé",
+ "Saved on this device": "Enregistré sur cet appareil",
  "Saved. Custody written off.": "Enregistré. Garde apurée.",
  "Saved. Duty and VAT estimated.": "Enregistré. Droits et TVA estimés.",
  "Saved. Only your company sees these changes.": "Enregistré. Seule votre entreprise voit ces modifications.",
@@ -3520,6 +3522,7 @@
  "The secret is stored encrypted and never shown again.": "Le secret est stocké chiffré et n'est plus jamais affiché.",
  "The sign-in page": "La page de connexion",
  "The start": "Le début",
+ "The temporary password needs at least 10 characters, with both letters and numbers": "Le mot de passe temporaire doit contenir au moins 10 caractères, avec des lettres et des chiffres",
  "The test runs the draft as it is now (no need to publish). It does not appear in shipment lists, queues or speed figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.": "Le test exécute le brouillon tel quel (inutile de publier). Il n'apparaît ni dans les listes d'expéditions, ni dans les files, ni dans les chiffres de vitesse, et il est supprimé après 7 jours. Les blocs avec une sortie 📌 épinglée la réutilisent au lieu de s'exécuter.",
  "The tools steps can use on a shipment. Create, change, switch off or delete any of them.": "Les outils que les étapes peuvent utiliser sur une expédition. Créez, modifiez, désactivez ou supprimez-les.",
  "The translation audit is only for the Portal Super Admin.": "L'audit des traductions est réservé au Super Admin du portail.",
@@ -4094,6 +4097,5 @@
  "· SELL": "· VENDRE",
  "— (top level)": "— (niveau supérieur)",
  "— no filter —": "— aucun filtre —",
- "← ITEMS": "← ARTICLES",
- "Saved on this device": "Enregistré sur cet appareil"
+ "← ITEMS": "← ARTICLES"
 }

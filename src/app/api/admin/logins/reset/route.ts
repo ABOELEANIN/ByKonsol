@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/lib/me'
+import { tempPasswordProblem } from '@/lib/password'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 /**
@@ -13,8 +14,8 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   const body = await req.json().catch(() => ({}))
   const password = String(body.password || '')
-  if (password.length < 8)
-    return NextResponse.json({ error: 'The temporary password must be at least 8 characters' }, { status: 400 })
+  const weak = tempPasswordProblem(password)
+  if (weak) return NextResponse.json({ error: weak }, { status: 400 })
 
   const admin = createAdminClient()
   const { data: u } = await admin

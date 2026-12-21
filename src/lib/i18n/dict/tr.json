@@ -371,6 +371,7 @@
  "Assistant settings saved. They apply to the website straight away.": "Asistan ayarları kaydedildi. Web sitesinde hemen geçerli olur.",
  "At (Cairo time)": "Saat (Kahire saati)",
  "At customs": "Gümrükte",
+ "At least 10 characters, letters and numbers": "En az 10 karakter, harf ve rakam",
  "At least 8 characters": "En az 8 karakter",
  "At least 8 characters, with letters and numbers. Do not use your username.": "En az 8 karakter, harf ve rakam içermeli. Kullanıcı adınızı kullanmayın.",
  "At least one way of entering orders must stay on": "Sipariş girişi için en az bir yol açık kalmalıdır",
@@ -3055,6 +3056,7 @@
  "Save this version": "Bu sürümü kaydet",
  "Saved": "Kaydedildi",
  "Saved mapping loaded": "Kayıtlı eşleme yüklendi",
+ "Saved on this device": "Bu cihazda kayıtlı",
  "Saved. Custody written off.": "Kaydedildi. Gözetim düşüldü.",
  "Saved. Duty and VAT estimated.": "Kaydedildi. Gümrük vergisi ve KDV tahmin edildi.",
  "Saved. Only your company sees these changes.": "Kaydedildi. Bu değişiklikleri yalnızca şirketiniz görür.",
@@ -3520,6 +3522,7 @@
  "The secret is stored encrypted and never shown again.": "Gizli bilgi şifreli saklanır ve bir daha gösterilmez.",
  "The sign-in page": "Giriş sayfası",
  "The start": "Başlangıç",
+ "The temporary password needs at least 10 characters, with both letters and numbers": "Geçici parola en az 10 karakter olmalı ve hem harf hem rakam içermelidir",
  "The test runs the draft as it is now (no need to publish). It does not appear in shipment lists, queues or speed figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.": "Test, taslağı şu anki hâliyle çalıştırır (yayımlamaya gerek yok). Sevkiyat listelerinde, kuyruklarda veya hız verilerinde görünmez ve 7 gün sonra silinir. 📌 sabitlenmiş çıktısı olan kutular çalışmak yerine onu kullanır.",
  "The tools steps can use on a shipment. Create, change, switch off or delete any of them.": "Adımların bir sevkiyatta kullanabileceği araçlar. Herhangi birini oluşturun, değiştirin, kapatın veya silin.",
  "The translation audit is only for the Portal Super Admin.": "Çeviri denetimi yalnızca Portal Süper Yöneticisi içindir.",
@@ -4094,6 +4097,5 @@
  "· SELL": "· SAT",
  "— (top level)": "— (en üst seviye)",
  "— no filter —": "— filtre yok —",
- "← ITEMS": "← ÜRÜNLER",
- "Saved on this device": "Bu cihazda kayıtlı"
+ "← ITEMS": "← ÜRÜNLER"
 }

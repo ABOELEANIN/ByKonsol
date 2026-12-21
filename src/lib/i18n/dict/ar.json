@@ -371,6 +371,7 @@
  "Assistant settings saved. They apply to the website straight away.": "تم حفظ إعدادات المساعد. تُطبق على الموقع فورًا.",
  "At (Cairo time)": "في (بتوقيت القاهرة)",
  "At customs": "في الجمارك",
+ "At least 10 characters, letters and numbers": "10 أحرف على الأقل، حروف وأرقام",
  "At least 8 characters": "8 أحرف على الأقل",
  "At least 8 characters, with letters and numbers. Do not use your username.": "8 أحرف على الأقل، مع حروف وأرقام. لا تستخدم اسم المستخدم.",
  "At least one way of entering orders must stay on": "يجب أن تبقى طريقة واحدة على الأقل لإدخال الطلبات مفعّلة",
@@ -3055,6 +3056,7 @@
  "Save this version": "حفظ هذا الإصدار",
  "Saved": "تم الحفظ",
  "Saved mapping loaded": "تم تحميل المطابقة المحفوظة",
+ "Saved on this device": "محفوظ على هذا الجهاز",
  "Saved. Custody written off.": "تم الحفظ. خُصمت العهدة.",
  "Saved. Duty and VAT estimated.": "تم الحفظ. تم تقدير الرسوم وضريبة القيمة المضافة.",
  "Saved. Only your company sees these changes.": "تم الحفظ. لا يرى هذه التغييرات إلا شركتك.",
@@ -3520,6 +3522,7 @@
  "The secret is stored encrypted and never shown again.": "يُخزن السر مشفرًا ولا يُعرض مجددًا.",
  "The sign-in page": "صفحة تسجيل الدخول",
  "The start": "البداية",
+ "The temporary password needs at least 10 characters, with both letters and numbers": "كلمة المرور المؤقتة تحتاج إلى 10 أحرف على الأقل، تتضمن حروفًا وأرقامًا",
  "The test runs the draft as it is now (no need to publish). It does not appear in shipment lists, queues or speed figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.": "يشغّل الاختبار المسودة كما هي الآن (لا حاجة للنشر). لا يظهر في قوائم الشحنات أو الطوابير أو أرقام السرعة، ويُحذف بعد 7 أيام. المربعات ذات المخرجات المثبتة 📌 تعيد استخدامها بدل التشغيل.",
  "The tools steps can use on a shipment. Create, change, switch off or delete any of them.": "الأدوات التي يمكن للخطوات استخدامها على الشحنة. أنشئ أيًا منها أو غيّره أو أوقفه أو احذفه.",
  "The translation audit is only for the Portal Super Admin.": "تدقيق الترجمة متاح لمشرف البوابة الأعلى فقط.",
@@ -4094,6 +4097,5 @@
  "· SELL": "· بيع",
  "— (top level)": "— (المستوى الأعلى)",
  "— no filter —": "— بدون تصفية —",
- "← ITEMS": "→ الأصناف",
- "Saved on this device": "محفوظ على هذا الجهاز"
+ "← ITEMS": "→ الأصناف"
 }

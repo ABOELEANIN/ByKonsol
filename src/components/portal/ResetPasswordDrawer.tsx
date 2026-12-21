@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Btn, C, Drawer, Field, Input, errMsg } from '@/components/ui/kit'
+import { tempPasswordProblem } from '@/lib/password'
 
 /** Drawer where an admin sets a temporary password for a person (People, Company people, Users & logins). */
 export default function ResetPasswordDrawer({
@@ -23,7 +24,8 @@ export default function ResetPasswordDrawer({
 
   async function reset() {
     if (!person) return
-    if (rp.a.length < 8) return flash('Use at least 8 characters', false)
+    const weak = tempPasswordProblem(rp.a)
+    if (weak) return flash(weak, false)
     if (rp.a !== rp.b) return flash('The two passwords do not match', false)
     setBusy(true)
     try {
@@ -73,7 +75,7 @@ export default function ResetPasswordDrawer({
           autoComplete="new-password"
           value={rp.a}
           onChange={e => setRp(r => ({ ...r, a: e.target.value }))}
-          placeholder="At least 8 characters"
+          placeholder="At least 10 characters, letters and numbers"
         />
       </Field>
       <Field label="TYPE IT AGAIN" required>

@@ -371,6 +371,7 @@
  "Assistant settings saved. They apply to the website straight away.": "Ajustes del asistente guardados. Se aplican al sitio web de inmediato.",
  "At (Cairo time)": "A las (hora de El Cairo)",
  "At customs": "En aduana",
+ "At least 10 characters, letters and numbers": "Al menos 10 caracteres, letras y números",
  "At least 8 characters": "Al menos 8 caracteres",
  "At least 8 characters, with letters and numbers. Do not use your username.": "Al menos 8 caracteres, con letras y números. No uses tu nombre de usuario.",
  "At least one way of entering orders must stay on": "Al menos una forma de introducir pedidos debe permanecer activada",
@@ -3055,6 +3056,7 @@
  "Save this version": "Guardar esta versión",
  "Saved": "Guardado",
  "Saved mapping loaded": "Mapeo guardado cargado",
+ "Saved on this device": "Guardado en este dispositivo",
  "Saved. Custody written off.": "Guardado. Custodia descargada.",
  "Saved. Duty and VAT estimated.": "Guardado. Arancel e IVA estimados.",
  "Saved. Only your company sees these changes.": "Guardado. Solo tu empresa ve estos cambios.",
@@ -3520,6 +3522,7 @@
  "The secret is stored encrypted and never shown again.": "El secreto se guarda cifrado y no se vuelve a mostrar.",
  "The sign-in page": "La página de inicio de sesión",
  "The start": "El inicio",
+ "The temporary password needs at least 10 characters, with both letters and numbers": "La contraseña temporal necesita al menos 10 caracteres, con letras y números",
  "The test runs the draft as it is now (no need to publish). It does not appear in shipment lists, queues or speed figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.": "La prueba ejecuta el borrador tal como está (no hace falta publicar). No aparece en listas de envíos, colas ni cifras de velocidad, y se elimina a los 7 días. Los bloques con salida 📌 fijada la reutilizan en lugar de ejecutarse.",
  "The tools steps can use on a shipment. Create, change, switch off or delete any of them.": "Las herramientas que los pasos pueden usar en un envío. Crea, cambia, desactiva o elimina cualquiera.",
  "The translation audit is only for the Portal Super Admin.": "La auditoría de traducciones es solo para el Superadministrador del portal.",
@@ -4094,6 +4097,5 @@
  "· SELL": "· VENDER",
  "— (top level)": "— (nivel superior)",
  "— no filter —": "— sin filtro —",
- "← ITEMS": "← ARTÍCULOS",
- "Saved on this device": "Guardado en este dispositivo"
+ "← ITEMS": "← ARTÍCULOS"
 }

@@ -3,6 +3,7 @@ import type { TablesUpdate } from '@/lib/supabase/database.types'
 import { getMe, usernameToEmail, type PortalRole } from '@/lib/me'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { tempPasswordProblem } from '@/lib/password'
 import { companyRows } from '@/lib/companies'
 
 /**
@@ -45,8 +46,8 @@ export async function POST(req: Request) {
   const password = String(body.password || '')
   if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
     return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
-  if (password.length < 6)
-    return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
+  const weak = tempPasswordProblem(password)
+  if (weak) return NextResponse.json({ error: weak }, { status: 400 })
 
   const admin = createAdminClient()
   const supabase = await createClient()
