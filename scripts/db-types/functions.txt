@@ -64,6 +64,7 @@ fn_company_update(p_id uuid, p jsonb)>void
 fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
+fn_dashboard_summary(p_tenant uuid)>jsonb
 fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
 fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, client_company text)
 fn_director_item_add(p_companies uuid[], p_item jsonb)>jsonb
@@ -278,7 +279,7 @@ fn_recipe_status(p_tenant uuid, p_recipe_id bigint, p_action text)>jsonb
 fn_records(p_ss uuid)>TABLE(id uuid, data jsonb, submitted_at timestamp with time zone, submitted_by_name text)
 fn_reorder_phases(p_template uuid, p_ids uuid[])>void
 fn_reorder_steps(p_phase uuid, p_ids uuid[])>void
-fn_reports(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_module text DEFAULT NULL::text, p_test boolean DEFAULT false)>jsonb
+fn_reports(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_module text DEFAULT NULL::text, p_test boolean DEFAULT false, p_section text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 1000, p_offset integer DEFAULT 0)>jsonb
 fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_run_cancel(p_ship uuid, p_reason text DEFAULT NULL::text)>void
 fn_run_pause(p_ship uuid)>void

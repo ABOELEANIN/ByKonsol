@@ -3350,6 +3350,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_dashboard_summary: {
+        Args: {
+          p_tenant: string | null
+        }
+        Returns: JsonResult
+      }
       fn_decide_stakeholder: {
         Args: {
           p_stakeholder: string | null
@@ -4959,6 +4965,10 @@ export type Database = {
           p_to?: string | null
           p_module?: string | null
           p_test?: boolean | null
+          p_section?: string | null
+          p_q?: string | null
+          p_limit?: number | null
+          p_offset?: number | null
         }
         Returns: JsonResult
       }
