@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
-import ToolRunForm from './ToolRunForm'
+import { ToolRunForm } from '@/features/shipments/tool'
 import { toolHref, type SystemTool } from '@/lib/tools'
 
 export default async function ToolRunPage(props: { params: Promise<{ id: string; code: string }> }) {

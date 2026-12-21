@@ -1,5 +1,5 @@
 import { createClient } from '@/infra/supabase/server'
-import BLCheckForm from './BLCheckForm'
+import { BLCheckForm } from '@/features/shipments/blCheck'
 import Link from 'next/link'
 
 export default async function BLCheckPage(props: { params: Promise<{ id: string }> }) {
