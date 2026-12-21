@@ -12,7 +12,8 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { createClient } from '@/infra/supabase/client'
 import { useCustomsOn } from '@/components/customs/Compliance'
-import { useFeatures, featureAllows, useModuleBadgeSplit, useAppearance } from '@/components/settings/Features'
+import { useFeatures, featureAllows, useModuleBadgeSplit } from '@/components/settings/Features'
+import { useAppearance } from '@/features/appearance'
 import { ActAsButton, UpgradeButton, useActingClient } from '@/components/portal/ActAs'
 
 /** Lets someone who signs in with a username add Google or LinkedIn as another way in. */

@@ -77,7 +77,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('byk-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+              // theme base + the chosen theme's colours (features/appearance) before the first paint
+              "try{var t=localStorage.getItem('byk-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var c=localStorage.getItem('byk-theme-css');if(c){var s=document.createElement('style');s.id='byk-theme-css';s.textContent=c;document.head.appendChild(s)}}catch(e){}",
           }}
         />
       </head>
