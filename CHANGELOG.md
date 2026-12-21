@@ -5,6 +5,12 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ## Unreleased
 
+### Features
+
+- Company registration with onboarding (e-mail, Google or LinkedIn); the Portal Super Admin assigns LM or LD.
+- Forgot password with a verified recovery e-mail.
+- The Companies page and menu entry are now called Organizations, in 12 languages (same address).
+
 ### Documentation
 
 - Architecture description, decision records, contributing guide, commit-message check and changelog script.

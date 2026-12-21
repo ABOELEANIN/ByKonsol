@@ -463,6 +463,96 @@ export type Database = {
         }
         Relationships: []
       }
+      company_signups: {
+        Row: {
+          id: string
+          user_id: string | null
+          email: string
+          full_name: string
+          phone: string | null
+          job_title: string | null
+          language: string
+          company_name: string | null
+          company_name_local: string | null
+          country_code: string | null
+          tax_id: string | null
+          city: string | null
+          address: string | null
+          website: string | null
+          modules: string[]
+          status: string
+          hold_reason: string | null
+          match_company: string | null
+          company_id: string | null
+          joined_existing: boolean
+          reason: string | null
+          decided_by: string | null
+          decided_at: string | null
+          terms_at: string | null
+          submitted_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          email: string
+          full_name?: string
+          phone?: string | null
+          job_title?: string | null
+          language?: string
+          company_name?: string | null
+          company_name_local?: string | null
+          country_code?: string | null
+          tax_id?: string | null
+          city?: string | null
+          address?: string | null
+          website?: string | null
+          modules?: string[]
+          status?: string
+          hold_reason?: string | null
+          match_company?: string | null
+          company_id?: string | null
+          joined_existing?: boolean
+          reason?: string | null
+          decided_by?: string | null
+          decided_at?: string | null
+          terms_at?: string | null
+          submitted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          email?: string
+          full_name?: string
+          phone?: string | null
+          job_title?: string | null
+          language?: string
+          company_name?: string | null
+          company_name_local?: string | null
+          country_code?: string | null
+          tax_id?: string | null
+          city?: string | null
+          address?: string | null
+          website?: string | null
+          modules?: string[]
+          status?: string
+          hold_reason?: string | null
+          match_company?: string | null
+          company_id?: string | null
+          joined_existing?: boolean
+          reason?: string | null
+          decided_by?: string | null
+          decided_at?: string | null
+          terms_at?: string | null
+          submitted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_points: {
         Row: {
           id: string
@@ -2682,6 +2772,16 @@ export type Database = {
       }
     }
     Views: {
+      countries: {
+        Row: {
+          code: string | null
+          iso3: string | null
+          name: string | null
+          region: string | null
+          is_active: boolean | null
+        }
+        Relationships: []
+      }
       currencies: {
         Row: {
           id: string | null
@@ -3103,6 +3203,14 @@ export type Database = {
           p_email: string | null
         }
         Returns: string
+      }
+      fn_auth_rate_ok: {
+        Args: {
+          p_key: string | null
+          p_max: number | null
+          p_minutes: number | null
+        }
+        Returns: boolean
       }
       fn_bom_explode: {
         Args: {
@@ -4957,6 +5065,32 @@ export type Database = {
           submitted_by_name: string | null
         }[]
       }
+      fn_recovery_mine: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      fn_recovery_start: {
+        Args: {
+          p_user: string | null
+          p_password: string | null
+          p_email: string | null
+          p_code_hash: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_recovery_target: {
+        Args: {
+          p_login: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_recovery_verify: {
+        Args: {
+          p_user: string | null
+          p_code_hash: string | null
+        }
+        Returns: JsonResult
+      }
       fn_reorder_phases: {
         Args: {
           p_template: string | null
@@ -5218,6 +5352,32 @@ export type Database = {
           my_run: string | null
           created_at: string | null
         }[]
+      }
+      fn_signup_decide: {
+        Args: {
+          p_id: string | null
+          p_action: string | null
+          p_reason?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_signup_list: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_signup_me: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_signup_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
+      }
+      fn_signup_submit: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_step_flow: {
         Args: {

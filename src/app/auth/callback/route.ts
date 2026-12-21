@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Return point for "Sign in with Google / LinkedIn / company SSO" (and for linking either to an existing login).
- * ByKonsol accounts are created by admins only: a LinkedIn sign-in that matches no ByKonsol user is refused
- * and the stray sign-in record Supabase made for it is removed.
+ * A Google or LinkedIn sign-in that matches no ByKonsol user goes to /onboarding, where the person registers their
+ * company or says they already have a ByKonsol account.
  */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
@@ -21,7 +21,9 @@ export async function GET(req: NextRequest) {
     return toLogin(
       /provider is not enabled/i.test(d)
         ? 'That sign-in option is not switched on yet.'
-        : `Sign-in did not complete: ${d}`,
+        : /signups? not allowed/i.test(d)
+          ? 'New registrations are not open yet. If you already have a ByKonsol account, sign in with your username and password.'
+          : `Sign-in did not complete: ${d}`,
     )
   }
   const code = p.get('code')
@@ -62,19 +64,10 @@ export async function GET(req: NextRequest) {
   }
 
   const { data: profile } = await admin.from('users').select('*').eq('id', u.id).maybeSingle()
-  if (!profile || profile.is_active === false) {
+  if (!profile) return NextResponse.redirect(`${origin}/onboarding`)
+  if (profile.is_active === false) {
     await supabase.auth.signOut()
-    // Remove the empty sign-in record Supabase just created for an unknown LinkedIn account.
-    const onlySocial =
-      (u.identities || []).length > 0 &&
-      (u.identities || []).every(i => i.provider === 'linkedin_oidc' || i.provider === 'google')
-    const fresh = Date.now() - new Date(u.created_at).getTime() < 10 * 60_000
-    if (!profile && onlySocial && fresh) await admin.auth.admin.deleteUser(u.id).catch(() => {})
-    return toLogin(
-      profile
-        ? 'This ByKonsol account is switched off. Ask your company admin.'
-        : `No ByKonsol account uses ${u.email || 'that email'}. Sign in with your username and password, then use “Link Google” or “Link LinkedIn” at the bottom of the menu, or ask your admin to set your login email to that address.`,
-    )
+    return toLogin('This ByKonsol account is switched off. Ask your company admin.')
   }
   return NextResponse.redirect(
     `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/home'}`,

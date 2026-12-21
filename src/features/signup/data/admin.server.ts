@@ -1,0 +1,80 @@
+// Service-role calls of registration and forgot password. Server only.
+import { createAdminClient } from '@/infra/supabase/admin'
+
+type Admin = ReturnType<typeof createAdminClient>
+
+export interface RecoveryTarget {
+  user_id: string
+  /** The address the account signs in with (username accounts: name@portal.bykonsol.com) */
+  login: string
+  name: string
+  language: string | null
+  mail_to: string
+}
+
+/** public.fn_auth_rate_ok: false when the key was used too often */
+export async function rateOk(admin: Admin, key: string, max: number, minutes: number) {
+  const { data, error } = await admin.rpc('fn_auth_rate_ok', { p_key: key, p_max: max, p_minutes: minutes })
+  return !error && data === true
+}
+
+/** public.fn_recovery_target: the account behind a username, login e-mail or recovery e-mail */
+export async function recoveryTarget(admin: Admin, login: string) {
+  const { data, error } = await admin.rpc('fn_recovery_target', { p_login: login })
+  if (error) throw new Error(error.message)
+  return (data as unknown as RecoveryTarget | null) || null
+}
+
+/** public.fn_recovery_start: checks the current password and keeps a hashed code */
+export const recoveryStart = (admin: Admin, user: string, password: string, email: string, codeHash: string) =>
+  admin.rpc('fn_recovery_start', { p_user: user, p_password: password, p_email: email, p_code_hash: codeHash })
+
+/** public.fn_recovery_verify */
+export const recoveryVerify = (admin: Admin, user: string, codeHash: string) =>
+  admin.rpc('fn_recovery_verify', { p_user: user, p_code_hash: codeHash })
+
+/** public.users: does this sign-in belong to a company? */
+export async function hasProfile(admin: Admin, user: string) {
+  const { data, error } = await admin.from('users').select('id').eq('id', user).maybeSingle()
+  if (error) throw new Error(error.message)
+  return !!data
+}
+
+/** public.company_signups: removes an unfinished registration. False when it was already sent. */
+export async function dropDraft(admin: Admin, user: string) {
+  const { data, error } = await admin.from('company_signups').select('status').eq('user_id', user).maybeSingle()
+  if (error) throw new Error(error.message)
+  if (data && data.status !== 'DRAFT') return false
+  if (data) {
+    const { error: e } = await admin.from('company_signups').delete().eq('user_id', user).eq('status', 'DRAFT')
+    if (e) throw new Error(e.message)
+  }
+  return true
+}
+
+/** public.users: the Portal Super Admins with a real mailbox, for the "new registration" note */
+export async function superAdminMails(admin: Admin) {
+  const { data } = await admin
+    .from('users')
+    .select('email, language')
+    .eq('portal_role', 'super_admin')
+    .eq('is_active', true)
+  return (data || [])
+    .map(u => ({ email: String(u.email || ''), language: (u.language as string | null) || 'en' }))
+    .filter(u => u.email && !u.email.endsWith('@portal.bykonsol.com'))
+}
+
+/** public.countries: active country codes */
+export async function countryCodes(admin: Admin) {
+  const { data } = await admin.from('countries').select('code').eq('is_active', true).order('code')
+  return (data || []).map(c => String(c.code).trim())
+}
+
+/** The portal's own connected mailbox and its sign-in (public.fn_assistant_alert_mailbox, fn_email_smtp_creds) */
+export async function portalMailbox(admin: Admin) {
+  const { data: box } = await admin.rpc('fn_assistant_alert_mailbox')
+  const mb = ((box || []) as { kind: string; mailbox_id: string }[])[0]
+  if (!mb) return null
+  const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
+  return (cred as any) || null
+}

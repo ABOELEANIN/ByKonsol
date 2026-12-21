@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import CompanyPeople from './CompanyPeople'
 import { UpgradeRequests } from '@/components/portal/ActAs'
+import { NewRegistrations } from '@/features/signup'
 import CompanyDepartments from './CompanyDepartments'
 import {
   Badge,
@@ -183,13 +184,13 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
     if (error) {
       flash(
         error.code === '23505' || error.message.includes('already exists')
-          ? 'A company with this Tax ID already exists'
+          ? 'An organization with this Tax ID already exists'
           : errMsg(error),
         false,
       )
       return
     }
-    flash('Company created')
+    flash('Organization created')
     setCreating(false)
     setForm({ company_type: 'client', country_code: 'EG' })
     load()
@@ -199,17 +200,18 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
     <div style={{ padding: '24px 32px' }}>
       <PageHeader
         kicker="PLATFORM"
-        title="COMPANIES"
+        title="ORGANIZATIONS"
         sub={`${companies.filter(c => c.company_type === 'client').length} CLIENTS · ${companies.filter(c => c.company_type === 'stakeholder').length} PARTNERS`}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => openMake()}>
               FROM A PARTNER
             </Btn>
-            <Btn onClick={() => setCreating(true)}>+ NEW COMPANY</Btn>
+            <Btn onClick={() => setCreating(true)}>+ NEW ORGANIZATION</Btn>
           </div>
         }
       />
+      {viewerRole === 'super_admin' && <NewRegistrations onChanged={() => load()} />}
       <UpgradeRequests onChanged={() => load()} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 16, alignItems: 'start' }}>
@@ -239,7 +241,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             </div>
           </div>
           {shown.length === 0 ? (
-            <Empty>NO COMPANIES</Empty>
+            <Empty>NO ORGANIZATIONS</Empty>
           ) : (
             shown.map(c => {
               const lm = lmOf(c.id)
@@ -293,7 +295,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         <div>
           {!sel ? (
             <Panel>
-              <Empty>SELECT A COMPANY TO MANAGE ITS DEPARTMENTS, PEOPLE AND LOGINS</Empty>
+              <Empty>SELECT AN ORGANIZATION TO MANAGE ITS DEPARTMENTS, PEOPLE AND LOGINS</Empty>
             </Panel>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -375,7 +377,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         open={creating}
         onClose={() => setCreating(false)}
         kicker="PLATFORM"
-        title="NEW COMPANY"
+        title="NEW ORGANIZATION"
         footer={
           <>
             <Btn variant="ghost" color={C.muted} onClick={() => setCreating(false)}>
@@ -387,7 +389,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           </>
         }
       >
-        <Field label="COMPANY NAME" required>
+        <Field label="ORGANIZATION NAME" required>
           <Input value={form.name || ''} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
         </Field>
         <Field label="TAX ID" required>
@@ -415,15 +417,15 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           />
         </Field>
         <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-          AFTER CREATING, OPEN THE COMPANY AND ADD ITS LOGISTICS MANAGER (CLIENT) OR EXTERNAL ADMIN WITH A LOGIN.
-          PARTNER COMPANIES GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
+          AFTER CREATING, OPEN THE ORGANIZATION AND ADD ITS LOGISTICS MANAGER (CLIENT) OR EXTERNAL ADMIN WITH A LOGIN.
+          PARTNER ORGANIZATIONS GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
         </div>
       </Drawer>
       <Drawer
         open={making}
         onClose={() => setMaking(false)}
         kicker="PLATFORM"
-        title={pick?.account_type === 'partner' ? 'UPGRADE TO CLIENT' : 'MAKE A PORTAL COMPANY'}
+        title={pick?.account_type === 'partner' ? 'UPGRADE TO CLIENT' : 'MAKE A PORTAL ORGANIZATION'}
         footer={
           <>
             <Btn variant="ghost" color={C.muted} onClick={() => setMaking(false)}>
@@ -434,7 +436,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                 ? 'SAVING…'
                 : pick?.account_type === 'partner' || mtype === 'client'
                   ? 'MAKE PORTAL CLIENT'
-                  : 'MAKE PARTNER COMPANY'}
+                  : 'MAKE PARTNER ORGANIZATION'}
             </Btn>
           </>
         }
@@ -466,7 +468,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             <div style={{ padding: 14, fontFamily: exo, fontSize: 13, color: C.muted }}>
               {mq.trim().length < 2
                 ? 'Type a name or Tax ID to find a partner.'
-                : 'No partner matches. Use + NEW COMPANY for a business that is not in any list yet.'}
+                : 'No partner matches. Use + NEW ORGANIZATION for an organization that is not in any list yet.'}
             </div>
           ) : (
             cands.map(c => {
@@ -492,7 +494,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                     {c.tax_id} · {c.country || '—'} ·{' '}
                     {c.account_type === 'partner'
                       ? 'PARTNER ACCOUNT'
-                      : `PARTNER OF ${c.listed_by} ${c.listed_by === 1 ? 'COMPANY' : 'COMPANIES'}`}
+                      : `PARTNER OF ${c.listed_by} ${c.listed_by === 1 ? 'ORGANIZATION' : 'ORGANIZATIONS'}`}
                     {c.temporary && ' · TEMPORARY TAX ID'}
                   </div>
                 </button>
@@ -507,7 +509,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
               onChange={v => setMtype(v as 'client' | 'partner')}
               options={[
                 { value: 'client', label: 'Client — its own Logistics Manager, processes and orders' },
-                { value: 'partner', label: 'Partner company — receives step assignments' },
+                { value: 'partner', label: 'Partner organization — receives step assignments' },
               ]}
             />
           </Field>

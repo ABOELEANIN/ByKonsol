@@ -1,0 +1,65 @@
+// Database functions for company registration and the recovery e-mail.
+// Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
+import type { Db, RpcArgs } from '@/infra/supabase/types'
+
+export type SignupState = 'new' | 'draft' | 'info' | 'held' | 'rejected' | 'active' | 'done' | 'member'
+
+/** What public.fn_signup_me, fn_signup_save and fn_signup_submit answer */
+export interface SignupMe {
+  state: SignupState
+  awaiting_role: boolean
+  email: string | null
+  full_name: string
+  phone: string | null
+  job_title: string | null
+  language: string | null
+  company_name: string | null
+  company_name_local: string | null
+  country_code: string | null
+  tax_id: string | null
+  city: string | null
+  address: string | null
+  website: string | null
+  modules: string[]
+  reason: string | null
+}
+
+/** One row of public.fn_signup_list (Portal Super Admin only) */
+export interface Registration {
+  id: string
+  status: 'HELD' | 'ACTIVE'
+  hold_reason: 'TAX' | 'NAME' | 'LIMIT' | null
+  full_name: string
+  email: string
+  phone: string | null
+  job_title: string | null
+  language: string
+  company_name: string
+  company_name_local: string | null
+  country_code: string
+  tax_id: string
+  city: string | null
+  address: string | null
+  website: string | null
+  modules: string[]
+  company_id: string | null
+  joined_existing: boolean
+  submitted_at: string
+  match: { name: string; account: 'platform' | 'client' | 'partner' | 'none' } | null
+  manager: string | null
+}
+
+/** public.fn_signup_me: the signed-in person's own registration */
+export const signupMe = (db: Db) => db.rpc('fn_signup_me')
+
+/** public.fn_signup_save: keeps a draft after each step */
+export const signupSave = (db: Db, p: RpcArgs<'fn_signup_save'>['p']) => db.rpc('fn_signup_save', { p })
+
+/** public.fn_signup_list */
+export const signupList = (db: Db) => db.rpc('fn_signup_list')
+
+/** public.fn_recovery_mine: the signed-in person's verified recovery e-mail */
+export const recoveryMine = (db: Db) => db.rpc('fn_recovery_mine')
+
+/** public.fn_password_changed: clears "must change password" for the signed-in person */
+export const passwordChanged = (db: Db) => db.rpc('fn_password_changed')

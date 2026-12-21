@@ -2,38 +2,12 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { loginToEmail } from '@/infra/session/login'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'
-
-const BykMark = () => (
-  <svg width="64" height="64" viewBox="0 0 80 80" fill="none" direction="ltr" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="bykGL" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#38BDF8" />
-        <stop offset="50%" stopColor="#6366F1" />
-        <stop offset="100%" stopColor="#A855F7" />
-      </linearGradient>
-    </defs>
-    <rect width="80" height="80" rx="10" fill="#06080D" stroke="#0E1420" strokeWidth="1" />
-    <text x="20" y="63" fontFamily="'Poppins',sans-serif" fontWeight="900" fontSize="76" fill="url(#bykGL)">
-      K
-    </text>
-    <text
-      x="3"
-      y="73"
-      fontFamily="'Poppins',sans-serif"
-      fontWeight="900"
-      fontSize="15"
-      fill="#FFFFFF"
-      letterSpacing="2"
-      className="notranslate"
-    >
-      By
-    </text>
-  </svg>
-)
+import { BykMark } from '@/components/login/BykMark'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -359,6 +333,11 @@ export default function LoginPage() {
               style={inp}
               placeholder="••••••••"
             />
+            <div style={{ textAlign: 'end', marginTop: 8 }}>
+              <Link href="/forgot" style={{ color: '#38BDF8', fontSize: 13, textDecoration: 'none' }}>
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           {error && (
@@ -599,6 +578,22 @@ export default function LoginPage() {
               </div>
             </form>
           )}
+        </div>
+
+        <div
+          style={{
+            marginTop: 20,
+            paddingTop: 18,
+            borderTop: '1px solid var(--byk-border)',
+            textAlign: 'center',
+            fontSize: 14,
+            color: 'var(--byk-sub)',
+          }}
+        >
+          <span>New to ByKonsol?</span>{' '}
+          <Link href="/signup" style={{ color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }}>
+            Register your company
+          </Link>
         </div>
 
         <div

@@ -43,6 +43,7 @@ const T: Record<string, [string, string, string, string, string]> = {
     '所有公司数据',
   ],
   SETTINGS: ['الإعدادات', 'AYARLAR', 'PARAMÈTRES', 'AJUSTES', '设置'],
+  ORGANIZATIONS: ['المؤسسات', 'KURULUŞLAR', 'ORGANISATIONS', 'ORGANIZACIONES', '组织'],
   COMPANIES: ['الشركات', 'ŞİRKETLER', 'ENTREPRISES', 'EMPRESAS', '公司'],
   'USERS & LOGINS': [
     'المستخدمون وتسجيل الدخول',

@@ -33,3 +33,20 @@ for (const path of ['/orders/PO', '/orders/SO', '/my-map', '/customs/custody', '
     await expect(page.locator('input[type="password"]')).toBeVisible()
   })
 }
+
+for (const path of ['/signup', '/forgot', '/reset']) {
+  test(`${path} opens for a signed-out visitor`, async ({ page }) => {
+    const errors = watchErrors(page)
+    const res = await page.goto(path)
+    expect(res?.status()).toBe(200)
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(page.locator('main, form, h1').first()).toBeVisible()
+    expect(errors).toEqual([])
+  })
+}
+
+test('the sign-in page leads to registration and forgot password', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page.locator('a[href="/signup"]')).toBeVisible()
+  await expect(page.locator('a[href="/forgot"]')).toBeVisible()
+})

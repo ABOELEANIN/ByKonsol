@@ -918,7 +918,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
   )
 }
 
-// Platform > Companies: open upgrade requests for Portal Admins / Super Admin to approve or reject.
+// Platform > Organizations: open upgrade requests for Portal Admins / Super Admin to approve or reject.
 type UpReq = {
   id: string
   company_id: string

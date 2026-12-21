@@ -2,6 +2,9 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+/** Pages a signed-out visitor may open, besides /login */
+const PUBLIC_PAGES = new Set(['/', '/auth/callback', '/signup', '/forgot', '/reset'])
+
 export async function middleware(request: NextRequest) {
   // Per-request nonce for a strict script-src. 'strict-dynamic' trusts scripts loaded by a
   // nonced script (so Next.js's own chunks load), and ignores 'self'/https:/'unsafe-inline' in
@@ -39,8 +42,8 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login')
-  const isPublicPage = isAuthPage || request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/auth/callback'
+  const path = request.nextUrl.pathname
+  const isPublicPage = path.startsWith('/login') || PUBLIC_PAGES.has(path)
 
   if (!user && !isPublicPage) {
     const url = request.nextUrl.clone()

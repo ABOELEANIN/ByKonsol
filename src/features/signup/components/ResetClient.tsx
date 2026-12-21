@@ -1,0 +1,168 @@
+'use client'
+// Opened from the link in a registration or forgot-password e-mail. The link is used only when the person
+// presses the button, so a mail scanner that opens it does not spend it.
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { createClient } from '@/infra/supabase/client'
+import { passwordChanged } from '../data/signup'
+import AuthShell, { fieldStyle, Labelled, LINK, Notice, primaryBtn } from './AuthShell'
+import { newPasswordProblem } from '../lib/rules'
+
+type Stage = 'loading' | 'form' | 'code' | 'dead'
+
+export default function ResetClient() {
+  const [supabase] = useState(() => createClient())
+  const [token, setToken] = useState('')
+  const [stage, setStage] = useState<Stage>('loading')
+  const [pw, setPw] = useState('')
+  const [pw2, setPw2] = useState('')
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('token_hash') || ''
+    // Keep the token out of the address bar, the history and the referrer
+    if (t) window.history.replaceState(null, '', '/reset')
+    setToken(t)
+    setStage(t ? 'form' : 'dead')
+  }, [])
+
+  async function save() {
+    const { error } = await supabase.auth.updateUser({ password: pw })
+    if (error) {
+      setErr(
+        /different from the old/i.test(error.message)
+          ? 'Choose a password you have not used before'
+          : /weak|characters/i.test(error.message)
+            ? 'Use at least 8 characters, with letters and numbers'
+            : 'Something went wrong. Please try again',
+      )
+      return
+    }
+    await passwordChanged(supabase)
+    await supabase.auth.signOut({ scope: 'others' })
+    window.location.href = '/home'
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setErr('')
+    const problem = newPasswordProblem(pw, pw2)
+    if (problem) {
+      setErr(problem)
+      return
+    }
+    setBusy(true)
+    try {
+      if (token) {
+        const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: token })
+        if (error) {
+          setStage('dead')
+          return
+        }
+        setToken('')
+      }
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+        setStage('code')
+        return
+      }
+      await save()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault()
+    setErr('')
+    setBusy(true)
+    try {
+      const { data } = await supabase.auth.mfa.listFactors()
+      const factor = (data?.totp || []).find(f => f.status === 'verified')
+      const { error } = factor
+        ? await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
+        : { error: new Error('no factor') }
+      if (error) {
+        setCode('')
+        setErr('That code did not work. Try again with the newest code.')
+        return
+      }
+      setStage('form')
+      await save()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (stage === 'loading') return <AuthShell title="Choose your password">{null}</AuthShell>
+
+  if (stage === 'dead')
+    return (
+      <AuthShell title="This link no longer works">
+        <Notice tone="info">The link was already used or is older than one hour. Ask for a new one.</Notice>
+        <p style={{ margin: '22px 0 0', textAlign: 'center', fontSize: 14 }}>
+          <Link href="/forgot" style={LINK}>
+            Send me a new link
+          </Link>
+        </p>
+      </AuthShell>
+    )
+
+  if (stage === 'code')
+    return (
+      <AuthShell title="Two-step sign-in" sub="Enter the 6-digit code from your authenticator app.">
+        <form onSubmit={verifyCode} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Labelled label="Code">
+            <input
+              style={{ ...fieldStyle, textAlign: 'center', fontSize: 20, letterSpacing: '0.3em' }}
+              dir="ltr"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={7}
+              autoFocus
+              value={code}
+              onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
+              required
+            />
+          </Labelled>
+          {err && <Notice tone="bad">{err}</Notice>}
+          <button type="submit" disabled={busy} style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }}>
+            Continue
+          </button>
+        </form>
+      </AuthShell>
+    )
+
+  return (
+    <AuthShell title="Choose your password" sub="Use at least 8 characters, with letters and numbers.">
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Labelled label="New password">
+          <input
+            type="password"
+            autoComplete="new-password"
+            style={fieldStyle}
+            value={pw}
+            onChange={e => setPw(e.target.value)}
+            required
+          />
+        </Labelled>
+        <Labelled label="Confirm new password">
+          <input
+            type="password"
+            autoComplete="new-password"
+            style={fieldStyle}
+            value={pw2}
+            onChange={e => setPw2(e.target.value)}
+            required
+          />
+        </Labelled>
+        {err && <Notice tone="bad">{err}</Notice>}
+        <button type="submit" disabled={busy} style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }}>
+          Save and continue
+        </button>
+      </form>
+    </AuthShell>
+  )
+}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { changeMyPassword, myProfile, myProfileSave } from '../data/account'
+import { RecoveryEmailPanel } from '@/features/signup'
 import { Badge, Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type P = {
@@ -445,6 +446,8 @@ export default function ProfileClient() {
               </form>
             </div>
           </Panel>
+
+          <RecoveryEmailPanel disabled={ro} />
 
           <Panel>
             <div style={{ padding: '16px 18px' }}>

@@ -7,6 +7,7 @@ import SessionGuard from '@/components/portal/SessionGuard'
 import MobilePreview from '@/components/portal/MobilePreview'
 import ActAsBar from '@/components/portal/ActAs'
 import { DirectorHome } from '@/features/director/home'
+import { AwaitingRoleBanner } from '@/features/signup'
 import GlobalSearch from '@/shared/ui/GlobalSearch'
 import TableKit from '@/shared/ui/TableKit'
 
@@ -24,48 +25,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const me = await getMe()
   if (me?.must_change_password) redirect('/account/password')
 
-  if (!me) {
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          background: 'var(--byk-bg)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div
-          style={{
-            textAlign: 'center',
-            fontFamily: "'Poppins',sans-serif",
-            color: 'var(--byk-sub)',
-            fontSize: 13,
-            letterSpacing: '0.03em',
-          }}
-        >
-          YOUR SIGN-IN IS NOT LINKED TO A COMPANY YET.
-          <br />
-          ASK YOUR LOGISTICS MANAGER OR THE PORTAL ADMIN.
-          <form action="/auth/signout" method="post" style={{ marginTop: 18 }}>
-            <button
-              style={{
-                background: 'transparent',
-                border: '1px solid var(--byk-muted)',
-                color: 'var(--byk-sub)',
-                borderRadius: 6,
-                padding: '6px 14px',
-                fontFamily: 'inherit',
-                cursor: 'pointer',
-              }}
-            >
-              SIGN OUT
-            </button>
-          </form>
-        </div>
-      </div>
-    )
-  }
+  // Signed in but no company yet: register one, or say "I already have an account"
+  if (!me) redirect('/onboarding')
 
   return (
     <div className="byk-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--byk-bg)' }}>
@@ -82,6 +43,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <TableKit isSuperAdmin={me.portal_role === 'super_admin'} />
       <main className="byk-main" style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         {me.isPlatformAdmin && <GlobalSearch />}
+        {me.portal_role === 'stakeholder_user' && <AwaitingRoleBanner />}
         {children}
         <ActAsBar />
         <MobilePreview />

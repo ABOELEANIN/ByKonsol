@@ -358,3 +358,13 @@ mdx_my_levels()>TABLE(table_id uuid, lvl text)
 mdx_page(p_table uuid, p_q text, p_offset integer, p_limit integer)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
 mdx_upsert_row(p_row jsonb)>void
 me_role()>portal_role
+fn_auth_rate_ok(p_key text, p_max integer, p_minutes integer)>boolean
+fn_recovery_mine()>text
+fn_recovery_start(p_user uuid, p_password text, p_email text, p_code_hash text)>jsonb
+fn_recovery_target(p_login text)>jsonb
+fn_recovery_verify(p_user uuid, p_code_hash text)>jsonb
+fn_signup_decide(p_id uuid, p_action text, p_reason text DEFAULT NULL::text)>jsonb
+fn_signup_list()>jsonb
+fn_signup_me()>jsonb
+fn_signup_save(p jsonb)>jsonb
+fn_signup_submit()>jsonb

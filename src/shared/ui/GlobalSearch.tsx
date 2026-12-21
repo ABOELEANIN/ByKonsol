@@ -26,7 +26,7 @@ const PAGES: Hit[] = [
   ['Departments', '/organisation', 'teams functions members'],
   ['Email Setup', '/email-setup', 'mailbox gmail outlook microsoft google oauth imap smtp'],
   ['Settings', '/settings', 'ai key preferences'],
-  ['Companies', '/platform/companies', 'clients tenants customers'],
+  ['Organizations', '/platform/companies', 'companies clients tenants customers'],
   ['Users & Logins', '/admin/access', 'people accounts passwords reset'],
   ['WhatsApp', '/whatsapp', 'whatsapp link phone mobile alerts messages'],
   ['Website', '/platform/website', 'public site content'],
@@ -44,7 +44,7 @@ const ACTIONS: Hit[] = [
   ['New shipment', '/shipments/new', 'create add booking'],
   ['Download purchase order form', '/orders/purchase', 'excel template upload import po'],
   ['Download sales order form', '/orders/sales', 'excel template upload import so'],
-  ['New company', '/platform/companies', 'create add client tenant'],
+  ['New organization', '/platform/companies', 'company create add client tenant'],
   ['Reset a Logistics Manager password', '/admin/access?q=logistics%20manager', 'password login forgot'],
   ['People awaiting a login', '/admin/access?status=awaiting', 'invites pending create login'],
   ['New partner', '/stakeholders/new', 'create add lsp partner'],
@@ -54,7 +54,7 @@ const ACTIONS: Hit[] = [
 const SCOPES: { key: string; label: string; types: string[] }[] = [
   { key: 'all', label: 'Everything', types: [] },
   { key: 'pages', label: 'Pages & actions', types: ['Page', 'Action'] },
-  { key: 'companies', label: 'Companies', types: ['Company'] },
+  { key: 'companies', label: 'Organizations', types: ['Company'] },
   { key: 'people', label: 'People', types: ['Person'] },
   { key: 'shipments', label: 'Shipments', types: ['Shipment'] },
   { key: 'orders', label: 'Orders', types: ['Purchase order', 'Sales order'] },
@@ -80,7 +80,7 @@ const TYPE_COLOR: Record<string, string> = {
 const GROUP_LABEL: Record<string, string> = {
   Page: 'PAGES',
   Action: 'ACTIONS',
-  Company: 'COMPANIES',
+  Company: 'ORGANIZATIONS',
   Person: 'PEOPLE',
   Shipment: 'SHIPMENTS',
   'Purchase order': 'PURCHASE ORDERS',
@@ -336,7 +336,7 @@ export default function GlobalSearch() {
           aria-autocomplete="both"
           aria-label="Search the portal"
           aria-activedescendant={open && flat[active] ? `byk-s-${active}` : undefined}
-          placeholder="Search companies, people, shipments, partners, pages…"
+          placeholder="Search organizations, people, shipments, partners, pages…"
           spellCheck={false}
           autoComplete="off"
           style={{
@@ -469,7 +469,7 @@ export default function GlobalSearch() {
                 {loading
                   ? 'Searching…'
                   : needle.length < 2
-                    ? 'Keep typing to search companies, people and shipments.'
+                    ? 'Keep typing to search organizations, people and shipments.'
                     : `Nothing matches "${q.trim()}". Try a company name, a username, a shipment reference or a tax ID.`}
               </div>
             )}

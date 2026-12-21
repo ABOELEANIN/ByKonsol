@@ -27,4 +27,10 @@ describe('middleware', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/login')
     expect(nonceOf(res.headers.get('content-security-policy'))).toBeTruthy()
   })
+  it.each(['/signup', '/forgot', '/reset'])('lets a signed-out visitor open %s', async path => {
+    expect((await middleware(req(path))).status).toBe(200)
+  })
+  it.each(['/onboarding', '/signup/x'])('keeps %s for signed-in people', async path => {
+    expect((await middleware(req(path))).status).toBe(307)
+  })
 })

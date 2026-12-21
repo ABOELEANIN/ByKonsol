@@ -300,7 +300,7 @@ const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
 const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
-  { href: '/platform/companies', label: 'COMPANIES', icon: '⬢', roles: ADMINS },
+  { href: '/platform/companies', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
   { href: '/admin/access', label: 'USERS & LOGINS', icon: '◈', roles: ADMINS },
   { href: '/admin/sessions', label: 'SESSIONS', icon: '◷', roles: ADMINS },
   { href: '/admin/settings', label: 'SUPER ADMIN SETTINGS', icon: '⚙', roles: ['super_admin'] },
@@ -996,7 +996,14 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                 {me.company_name}
               </div>
               <div
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, gap: 6 }}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginTop: 8,
+                  gap: 6,
+                }}
               >
                 <span
                   style={{
