@@ -65,6 +65,7 @@ fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
 fn_dashboard_summary(p_tenant uuid)>jsonb
+fn_data_quality_latest()>TABLE(measured_on date, area text, rule text, total bigint, passing bigint, score numeric, prev_score numeric)
 fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
 fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, client_company text)
 fn_director_item_add(p_companies uuid[], p_item jsonb)>jsonb

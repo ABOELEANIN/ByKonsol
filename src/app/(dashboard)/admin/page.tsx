@@ -33,6 +33,13 @@ const adminModules = [
     icon: '◉',
   },
   {
+    href: '/admin/data-quality',
+    label: 'DATA QUALITY',
+    desc: 'Nightly score per data rule (ISO/IEC 25012)',
+    color: '#22C55E',
+    icon: '◐',
+  },
+  {
     href: '/admin/tools',
     label: 'SYSTEM TOOLS',
     desc: 'B/L checker, rate engine, diagnostics',

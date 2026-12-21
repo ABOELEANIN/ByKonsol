@@ -3356,6 +3356,18 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_data_quality_latest: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          measured_on: string | null
+          area: string | null
+          rule: string | null
+          total: number | null
+          passing: number | null
+          score: number | null
+          prev_score: number | null
+        }[]
+      }
       fn_decide_stakeholder: {
         Args: {
           p_stakeholder: string | null

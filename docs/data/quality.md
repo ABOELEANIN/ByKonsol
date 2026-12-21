@@ -1,0 +1,27 @@
+# Data quality rules and score
+
+ISO/IEC 25012 (data quality model) and ISO 8000-8/-110 (master data quality). Version 1, 2026-12-21.
+
+## Characteristics measured
+
+| ISO/IEC 25012 characteristic | How ByKonsol measures it                                               |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Completeness                 | Share of records with every required field filled (rules below)        |
+| Uniqueness (consistency)     | Share of records without a same-name twin in the same client           |
+| Accuracy / validity          | Share of codes that exist in master data (country, currency, HS, unit) |
+| Currentness                  | Share of open records changed in the last 90 days                      |
+| Traceability                 | Share of business tables with change logging on                        |
+
+## Rules per master record
+
+| Record                                       | Required for a complete record                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| Organization (`core.organizations`)          | legal name (EN), country, at least one identifier, at least one location        |
+| Partner terms (`core.company_partner_roles`) | currency, payment terms, Incoterm                                               |
+| Item (`item.item`)                           | code, English name not a placeholder ("CHK ITM"), type, unit, HS code for goods |
+| Purchase / sales order line                  | item, quantity, unit, price                                                     |
+| Declaration line (`cst.declaration_line`)    | HS code, origin country, quantity, customs value                                |
+
+## Score
+
+A nightly job computes each rule per client and stores the result, so the trend can be shown. The score of a table is the share of rows that pass all its rules (0-100). Portal Admins see all clients; a client's LD/LM sees its own. The first measured values are recorded in [docs/compliance/records](../compliance/records/).

@@ -35,3 +35,6 @@ export const trAuditList12 = (db: Db, args: RpcArgs<'fn_tr_audit_list12'>) => db
 
 /** public.fn_tr_audit_save12 */
 export const trAuditSave12 = (db: Db, args: RpcArgs<'fn_tr_audit_save12'>) => db.rpc('fn_tr_audit_save12', args)
+
+/** public.fn_data_quality_latest: latest nightly data quality score per rule (Portal Super Admin / Portal Admins). */
+export const dataQualityLatest = (db: Db) => db.rpc('fn_data_quality_latest')
