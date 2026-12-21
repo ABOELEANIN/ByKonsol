@@ -1,7 +1,7 @@
 'use client'
 // My MAP timeline replay: where every carrier and shipment was over the last hours or days.
-import type { MapData, Ship, Carrier } from './lib'
-import { font, lang } from './lib'
+import type { MapData, Ship, Carrier } from '../lib/mapLib'
+import { font, lang } from '../lib/mapLib'
 
 /** What fn_my_map_replay returns: per carrier [lat, lon, heading, state, leg, progress] and per sample shipment [status, place] at each step. */
 export type ReplayData = {

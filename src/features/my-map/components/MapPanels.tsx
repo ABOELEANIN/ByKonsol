@@ -1,9 +1,9 @@
 // My MAP: side panels (close-up panel, details panel and their frame).
 import { useEffect, useRef } from 'react'
-import type { Ship, Carrier } from './lib'
-import { STATUS, DIR_LABEL, KIND_LABEL, KIND_COLOR, CAT, catOf, font, mono, fmtDate, fmtNum } from './lib'
+import type { Ship, Carrier } from '../lib/mapLib'
+import { STATUS, DIR_LABEL, KIND_LABEL, KIND_COLOR, CAT, catOf, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import ShipCard from './ShipCard'
-import { type Sel, PLACE_COLOR, PLACE_LABEL, placeKind, ICON } from './map-helpers'
+import { type Sel, PLACE_COLOR, PLACE_LABEL, placeKind, ICON } from '../lib/map-helpers'
 
 export function CloseUpPanel({
   carrier,

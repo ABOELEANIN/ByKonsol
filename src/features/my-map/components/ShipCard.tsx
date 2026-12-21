@@ -1,7 +1,7 @@
 'use client'
 // My MAP shipment card: journey progress, ETA countdown, customs & documents, cargo and parties, next step.
 import { useState } from 'react'
-import type { Ship, Carrier } from './lib'
+import type { Ship, Carrier } from '../lib/mapLib'
 import {
   STATUS,
   CAT,
@@ -18,7 +18,7 @@ import {
   fmtSpan,
   font,
   mono,
-} from './lib'
+} from '../lib/mapLib'
 
 function Row({ k, v, monoV }: { k: string; v: React.ReactNode; monoV?: boolean }) {
   if (v == null || v === '' || v === '—') return null

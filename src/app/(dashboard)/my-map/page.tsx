@@ -1,5 +1,5 @@
 import { getMe } from '@/infra/session/me'
-import MyMapClient from './MyMapClient'
+import { MyMapClient } from '@/features/my-map'
 
 export const dynamic = 'force-dynamic'
 
