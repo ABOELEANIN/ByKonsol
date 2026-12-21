@@ -16,7 +16,8 @@ self.addEventListener('activate', e =>
   e.waitUntil(
     (async () => {
       for (const k of await caches.keys())
-        if ((k.startsWith('bykmap-') && !ALL.includes(k)) || (k.startsWith('bykapp-') && k !== APP)) await caches.delete(k)
+        if ((k.startsWith('bykmap-') && !ALL.includes(k)) || (k.startsWith('bykapp-') && k !== APP))
+          await caches.delete(k)
       await self.clients.claim()
     })(),
   ),
