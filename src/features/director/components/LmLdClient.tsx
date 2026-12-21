@@ -4,8 +4,9 @@
 // Logistics Director: the Logistics Manager of each of his companies (or himself). The database checks every call.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { directorPeople, directorTakeLm, lmldOverview, setLogisticsManager } from '../data/director'
 import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
-import { DirectorsAdmin } from '../director/DirectorClient'
+import { DirectorsAdmin } from './DirectorClient'
 
 const GOLD = '#EAB308'
 const GREEN = '#22C55E'
@@ -53,7 +54,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   const [busy, setBusy] = useState(false)
   const [pick, setPick] = useState<{ co: string; mode: 'assign' | 'me'; people: Person[]; user: string } | null>(null)
   const load = useCallback(() => {
-    supabase.rpc('fn_lmld_overview').then(({ data, error }: any) => {
+    lmldOverview(supabase).then(({ data, error }: any) => {
       if (error) setMsg(errMsg(error))
       setRows((data || []) as Row[])
     })
@@ -65,7 +66,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   async function openAssign(co: string) {
     setMsg('')
     setOk('')
-    const { data, error } = await supabase.rpc('fn_director_people', { p_company: co })
+    const { data, error } = await directorPeople(supabase, { p_company: co })
     if (error) {
       setMsg(errMsg(error))
       return
@@ -84,8 +85,8 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
     setOk('')
     const { error } =
       pick.mode === 'me'
-        ? await supabase.rpc('fn_director_take_lm', { p_company: pick.co })
-        : await supabase.rpc('fn_set_logistics_manager', { p_company: pick.co, p_user: pick.user })
+        ? await directorTakeLm(supabase, { p_company: pick.co })
+        : await setLogisticsManager(supabase, { p_company: pick.co, p_user: pick.user })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))

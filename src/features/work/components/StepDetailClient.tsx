@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { setMyStepStatus, shipmentStepDetail, stepFlow, stepForm, stepRecords, submitRecord } from '../data/work'
 import { Badge, Btn, C, Empty, Field, Panel, STATUS_COLORS, errMsg, exo, mono, orb, useToast } from '@/shared/ui/kit'
-import { FieldInput, buildPayload, displayValue, initialValues, missingRequired } from '@/components/portal/FieldInput'
-import { FormGrid, withLayouts } from '@/components/portal/FormGrid'
+import { FieldInput, buildPayload, displayValue, initialValues, missingRequired } from './FieldInput'
+import { FormGrid, withLayouts } from './FormGrid'
 
 interface Detail {
   shipment_step_id: string
@@ -62,15 +63,15 @@ export default function StepDetailClient({
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase.rpc('fn_shipment_step_detail', { p_ss: shipmentStepId })
+    const { data, error } = await shipmentStepDetail(supabase, { p_ss: shipmentStepId })
     if (error) flash(errMsg(error), false)
     const det = (data || [])[0] as Detail | undefined
     setD(det || null)
     if (det) {
       const [f, r, w] = await Promise.all([
-        supabase.rpc('fn_step_form', { p_step: det.step_id }),
-        supabase.rpc('fn_records', { p_ss: shipmentStepId }),
-        supabase.rpc('fn_step_flow', { p_ss: shipmentStepId }),
+        stepForm(supabase, { p_step: det.step_id }),
+        stepRecords(supabase, { p_ss: shipmentStepId }),
+        stepFlow(supabase, { p_ss: shipmentStepId }),
       ])
       setFlow(((w.data as any[]) || [])[0] || null)
       const ff = (f.data || []) as FormField[]
@@ -92,7 +93,7 @@ export default function StepDetailClient({
     }
     setBusy(true)
     const payload = buildPayload(fields, vals)
-    const { error } = await supabase.rpc('fn_submit_record', { p_ss: shipmentStepId, p_data: payload })
+    const { error } = await submitRecord(supabase, { p_ss: shipmentStepId, p_data: payload })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -103,7 +104,7 @@ export default function StepDetailClient({
   }
 
   async function setStatus(s: string, outcome?: 'YES' | 'NO') {
-    const { error } = await supabase.rpc('fn_set_my_step_status', {
+    const { error } = await setMyStepStatus(supabase, {
       p_ss: shipmentStepId,
       p_status: s,
       p_outcome: outcome || null,

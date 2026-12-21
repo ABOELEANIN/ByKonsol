@@ -1,6 +1,15 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import {
+  activeTemplates,
+  departmentMembersWithFunctions,
+  departmentsOf,
+  functionsOf,
+  stepAssignmentsOf,
+  templatePhasesWithSteps,
+} from '../data/assignmentReads'
+import { assignStep, myPartnerCompaniesJ, unassignStep } from '../data/assignments'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Select, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { companyRows } from '@/infra/session/companies'
 
@@ -62,16 +71,11 @@ export default function AssignmentsClient({
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    supabase
-      .from('templates')
-      .select('id,name,tenant_id,modules(code)')
-      .eq('is_active', true)
-      .order('name')
-      .then(({ data }) => {
-        const list = (data || []) as any as Tpl[]
-        setTpls(list)
-        if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
-      })
+    activeTemplates(supabase).then(({ data }) => {
+      const list = (data || []) as any as Tpl[]
+      setTpls(list)
+      if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
+    })
   }, [supabase, myCompanyId])
 
   const tpl = tpls.find(t => t.id === tplId)
@@ -81,34 +85,17 @@ export default function AssignmentsClient({
     setLoading(true)
     const owner = tpl.tenant_id
     const [ph, ts, tn] = await Promise.all([
-      supabase
-        .from('phases')
-        .select('id,name,position,steps(id,name,position,is_external)')
-        .eq('template_id', tpl.id)
-        .order('position'),
-      supabase.rpc('fn_my_partner_companies_j', { p_company: owner, p_with_users: true }),
+      templatePhasesWithSteps(supabase, tpl.id),
+      myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }),
       companyRows(supabase).select('id,name').neq('account_type', 'none'),
     ])
     const linkedIds = ((ts.data || []) as any[]).map((r: any) => r.company_id as string)
-    const { data: d } = await supabase
-      .from('departments')
-      .select('id,name,company_id')
-      .in('company_id', [owner, ...linkedIds])
-      .order('name')
+    const { data: d } = await departmentsOf(supabase, [owner, ...linkedIds])
     // Functions offered per department = the functions its people hold (from the company's Functions list)
     const dIds = (d || []).map(x => x.id)
     const [{ data: fl }, { data: ud }] = await Promise.all([
-      supabase
-        .from('functions')
-        .select('id,name,company_id')
-        .in('company_id', [owner, ...linkedIds])
-        .order('name'),
-      dIds.length
-        ? supabase
-            .from('user_departments')
-            .select('department_id,users(function_ids,removed_at)')
-            .in('department_id', dIds)
-        : Promise.resolve({ data: [] }),
+      functionsOf(supabase, [owner, ...linkedIds]),
+      dIds.length ? departmentMembersWithFunctions(supabase, dIds) : Promise.resolve({ data: [] }),
     ])
     const pairs: Fn[] = []
     for (const r of ud || []) {
@@ -125,13 +112,7 @@ export default function AssignmentsClient({
     setFns(pairs.sort((a, b) => a.name.localeCompare(b.name)))
     setAllFnNames(Object.fromEntries(allFns.map(x => [x.id, x.name])))
     const stepIds = ((ph.data || []) as any[]).flatMap(p => (p.steps || []).map((s: any) => s.id))
-    const { data: sa } = stepIds.length
-      ? await supabase
-          .from('step_assignments')
-          .select('id,step_id,department_id,function_id')
-          .in('step_id', stepIds)
-          .not('department_id', 'is', null)
-      : { data: [] }
+    const { data: sa } = stepIds.length ? await stepAssignmentsOf(supabase, stepIds) : { data: [] }
     setPhases(
       ((ph.data || []) as any[]).map(p => ({
         ...p,
@@ -177,7 +158,7 @@ export default function AssignmentsClient({
   async function assign(stepId: string, pick: string) {
     if (!pick) return
     const [deptId, fnId] = pick.split('|')
-    const { error } = await supabase.rpc('fn_assign_step', {
+    const { error } = await assignStep(supabase, {
       p_step: stepId,
       p_department: deptId,
       p_function: fnId || null,
@@ -189,7 +170,7 @@ export default function AssignmentsClient({
     }
   }
   async function unassign(a: Assign) {
-    const { error } = await supabase.rpc('fn_unassign_step', { p_assignment: a.id })
+    const { error } = await unassignStep(supabase, { p_assignment: a.id })
     if (error) flash(errMsg(error), false)
     else {
       flash('Assignment cleared')

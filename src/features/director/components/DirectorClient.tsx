@@ -5,6 +5,22 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { companiesOrders, companiesShipments } from '../data/reads'
+import {
+  actAsManagerStart,
+  directorItemAdd,
+  directorList,
+  directorLocationAdd,
+  directorLocations,
+  directorMake,
+  directorOverview,
+  directorPartnerAdd,
+  directorPeople,
+  directorSetCompanies,
+  directorTakeLm,
+  itemsPage,
+  partnerListV2,
+} from '../data/director'
 import { Btn, C, Input, exo, mono, errMsg } from '@/shared/ui/kit'
 import { companyRows } from '@/infra/session/companies'
 
@@ -85,7 +101,7 @@ function DirectorDesk() {
   const name = useMemo(() => Object.fromEntries((cos || []).map(c => [c.id, c.name])), [cos])
 
   const loadCos = useCallback(() => {
-    supabase.rpc('fn_director_overview').then(({ data, error }: any) => {
+    directorOverview(supabase).then(({ data, error }: any) => {
       if (error) setMsg(errMsg(error))
       setCos((data || []) as Co[])
     })
@@ -104,7 +120,7 @@ function DirectorDesk() {
     try {
       const ids = co ? [co] : cos.map(c => c.id)
       if (tab === 'PARTNERS') {
-        const { data, error } = await supabase.rpc('fn_partner_list_v2', { p_company: co || null })
+        const { data, error } = await partnerListV2(supabase, { p_company: co || null })
         if (error) throw error
         const s = q.trim().toLowerCase()
         const l = ((data || []) as any[]).filter(
@@ -120,7 +136,7 @@ function DirectorDesk() {
         setTotal(l.length)
         setRows(l.slice(0, 500))
       } else if (tab === 'ITEMS') {
-        const { data, error } = await supabase.rpc('fn_items_page', {
+        const { data, error } = await itemsPage(supabase, {
           p_tenant: co || null,
           p_q: q.trim() || null,
           p_type: null,
@@ -132,7 +148,7 @@ function DirectorDesk() {
         setTotal(data?.total ?? 0)
         setRows(data?.rows || [])
       } else if (tab === 'LOCATIONS') {
-        const { data, error } = await supabase.rpc('fn_director_locations', {
+        const { data, error } = await directorLocations(supabase, {
           p_company: co || null,
           p_q: q.trim() || null,
         })
@@ -141,23 +157,14 @@ function DirectorDesk() {
         setTotal(l.length)
         setRows(l.slice(0, 500))
       } else if (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS') {
-        let r = supabase
-          .from(tab === 'PURCHASE ORDERS' ? 'purchase_orders' : 'sales_orders')
-          .select('id, tenant_id, order_no, order_date, incoterm, currency, status', { count: 'exact' })
-          .in('tenant_id', ids)
+        let r = companiesOrders(supabase, tab === 'PURCHASE ORDERS' ? 'purchase_orders' : 'sales_orders', ids)
         if (q.trim()) r = r.ilike('order_no', `%${q.trim()}%`)
         const { data, error, count } = await r.order('order_date', { ascending: false, nullsFirst: false }).limit(300)
         if (error) throw error
         setTotal(count ?? null)
         setRows(data || [])
       } else if (tab === 'SHIPMENTS') {
-        let r = supabase
-          .from('shipments')
-          .select(
-            'id, tenant_id, reference, description, status, started_at, due_at, completed_at, port_of_loading, port_of_discharge, incoterm',
-            { count: 'exact' },
-          )
-          .in('tenant_id', ids)
+        let r = companiesShipments(supabase, ids)
         if (q.trim()) r = r.or(`reference.ilike.%${q.trim()}%,description.ilike.%${q.trim()}%`)
         const { data, error, count } = await r.order('created_at', { ascending: false }).limit(300)
         if (error) throw error
@@ -178,7 +185,7 @@ function DirectorDesk() {
   async function actAsManager(id: string, to?: string) {
     setBusy(true)
     setMsg('')
-    const { error } = await supabase.rpc('fn_act_as_manager_start', { p_client: id })
+    const { error } = await actAsManagerStart(supabase, { p_client: id })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -563,7 +570,7 @@ function NewShared({
     setRes(null)
     let r: any
     if (kind === 'ITEMS')
-      r = await supabase.rpc('fn_director_item_add', {
+      r = await directorItemAdd(supabase, {
         p_companies: pick,
         p_item: {
           item_code: v.item_code,
@@ -576,12 +583,12 @@ function NewShared({
         },
       })
     else if (kind === 'PARTNERS')
-      r = await supabase.rpc('fn_director_partner_add', {
+      r = await directorPartnerAdd(supabase, {
         p_companies: pick,
         p: { name: v.name, country: v.country, tax: v.tax, alias: v.alias, roles },
       })
     else
-      r = await supabase.rpc('fn_director_location_add', {
+      r = await directorLocationAdd(supabase, {
         p_companies: pick,
         p: { LOC_CODE: v.LOC_CODE, LOC_NAME: v.LOC_NAME, CNT_CODE: v.CNT_CODE, CITY: v.CITY, ADDRESS: v.ADDRESS },
       })
@@ -835,7 +842,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const load = useCallback(() => {
-    supabase.rpc('fn_director_list', { p_user: null }).then(({ data, error }: any) => {
+    directorList(supabase, { p_user: null }).then(({ data, error }: any) => {
       if (error) setMsg(errMsg(error))
       const l = (data || []) as Dir[]
       setDirs(l)
@@ -858,7 +865,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     setAddUser('')
     setAddPeople([])
     if (!addCo) return
-    supabase.rpc('fn_director_people', { p_company: addCo }).then(({ data, error }: any) => {
+    directorPeople(supabase, { p_company: addCo }).then(({ data, error }: any) => {
       if (error) setMsg(errMsg(error))
       setAddPeople(((data || []) as Person[]).filter(p => p.is_active && p.portal_role !== 'logistics_director'))
     })
@@ -866,7 +873,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   async function make(u: string, on: boolean) {
     setBusy(u)
     setMsg('')
-    const { error } = await supabase.rpc('fn_director_make', { p_user: u, p_on: on })
+    const { error } = await directorMake(supabase, { p_user: u, p_on: on })
     setBusy('')
     if (error) setMsg(errMsg(error))
     else {
@@ -877,7 +884,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   async function seat(d: Dir, c: string) {
     setBusy(d.user_id)
     setMsg('')
-    const { error } = await supabase.rpc('fn_director_take_lm', { p_company: c, p_director: d.user_id })
+    const { error } = await directorTakeLm(supabase, { p_company: c, p_director: d.user_id })
     setBusy('')
     if (error) setMsg(errMsg(error))
     else load()
@@ -887,7 +894,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   async function save(d: Dir) {
     setBusy(d.user_id)
     setMsg('')
-    const { error } = await supabase.rpc('fn_director_set_companies', {
+    const { error } = await directorSetCompanies(supabase, {
       p_user: d.user_id,
       p_companies: sel[d.user_id] || [],
     })

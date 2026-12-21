@@ -78,6 +78,9 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | access                                     | Users, sessions, security, sign-in, MFA                | no    |
 | platform                                   | Super Admin: companies, website, menu, learning, docs  | no    |
 | intel                                      | Aviation and maritime data connectors                  | no    |
+| work                                       | My Portal: queue, step form, lookups, notifications    | yes   |
+| director                                   | Logistics Director: my companies, LM / LD              | yes   |
+| account                                    | My profile, change password                            | yes   |
 | reports, documents, master-data, dashboard | Smaller areas                                          | no    |
 
 Until an area is moved, its code is where the [README folder guide](../README.md#folder-guide) says.
@@ -89,7 +92,7 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 - Every table, function or storage call of a moved area lives in `features/<area>/data/`
   ([ADR 0006](adr/0006-data-access.md), enforced by ESLint), so a database change touches one folder and
   can be tested without a screen. Data functions take the typed client `Db` (`src/infra/supabase/types.ts`)
-  and return the Supabase query unchanged. Done for navigation and orders; the rest follows each area's move.
+  and return the Supabase query unchanged. Done for navigation, orders, work, director, account and step assignment (flows); the rest follows each area's move.
 - Browser cache: lists that rarely change (items, partners, reference lists) are kept in IndexedDB
   (`bcache`) and refreshed in the background; map tiles are kept by `public/map-sw.js`.
 

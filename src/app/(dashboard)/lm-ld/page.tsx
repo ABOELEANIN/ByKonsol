@@ -1,7 +1,7 @@
 // /lm-ld: LD/LM Management (Super Admin, Portal Admin, Logistics Director)
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
-import LmLdClient from './LmLdClient'
+import { LmLdClient } from '@/features/director/lmLd'
 
 export const dynamic = 'force-dynamic'
 
