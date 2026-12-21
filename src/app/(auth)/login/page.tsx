@@ -8,7 +8,7 @@ import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'
 
 const BykMark = () => (
-  <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg width="64" height="64" viewBox="0 0 80 80" fill="none" direction="ltr" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="bykGL" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#38BDF8" />
