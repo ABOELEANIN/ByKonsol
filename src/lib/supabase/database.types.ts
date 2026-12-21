@@ -3526,6 +3526,12 @@ export type Database = {
         }
         Returns: string
       }
+      fn_email_secret_ok: {
+        Args: {
+          p_secret: string | null
+        }
+        Returns: boolean
+      }
       fn_email_set_attachments: {
         Args: {
           p_secret: string | null
@@ -5489,6 +5495,10 @@ export type Database = {
           p_row: JsonInput | null
         }
         Returns: undefined
+      }
+      me_role: {
+        Args: Record<PropertyKey, never>
+        Returns: Database['public']['Enums']['portal_role']
       }
     }
     Enums: {

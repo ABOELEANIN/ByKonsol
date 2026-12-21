@@ -87,6 +87,7 @@ fn_email_rotate_refresh(p_old text, p_new text)>boolean
 fn_email_save_google(p_kind text, p_function uuid, p_email text, p_refresh_token text, p_display_name text DEFAULT NULL::text)>uuid
 fn_email_save_imap(p_kind text, p_function uuid, p_email text, p_imap_host text, p_imap_port integer, p_imap_ssl boolean, p_smtp_host text, p_smtp_port integer, p_smtp_ssl boolean, p_username text, p_password text, p_display_name text DEFAULT NULL::text)>uuid
 fn_email_save_microsoft(p_kind text, p_function uuid, p_email text, p_refresh_token text, p_display_name text DEFAULT NULL::text)>uuid
+fn_email_secret_ok(p_secret text)>boolean
 fn_email_set_attachments(p_secret text, p_message uuid, p_attachments jsonb)>void
 fn_email_smtp_creds(p_kind text, p_mailbox uuid)>jsonb
 fn_email_sync_jobs(p_secret text, p_limit integer DEFAULT 10, p_only uuid DEFAULT NULL::uuid)>jsonb
@@ -351,3 +352,4 @@ mdx_lookup(p_code text, p_q text DEFAULT NULL::text, p_filter_col text DEFAULT N
 mdx_my_levels()>TABLE(table_id uuid, lvl text)
 mdx_page(p_table uuid, p_q text, p_offset integer, p_limit integer)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
 mdx_upsert_row(p_row jsonb)>void
+me_role()>portal_role
