@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { loginToEmail } from '@/lib/login'
 import ThemeToggle from '@/components/ui/ThemeToggle'
+import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'
 
 const BykMark = () => (
@@ -179,6 +180,7 @@ export default function LoginPage() {
       }}
     >
       <ThemeToggle floating />
+      <LoginLanguageMenu />
       {/* Top gradient bar */}
       <div
         style={{

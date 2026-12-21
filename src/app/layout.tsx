@@ -5,6 +5,7 @@ import { getLocale, dirOf } from '@/lib/i18n/server'
 import { I18nProvider } from '@/lib/i18n/client'
 import RefreshOnReturn from '@/components/RefreshOnReturn'
 import BCacheGate from '@/components/BCacheGate'
+import { STANDALONE_JS } from '@/lib/pwa'
 
 // Every page shows the same tab: the title and icon the Portal Super Admin sets in the website editor
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,6 +46,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{
             __html:
               "window.__bykInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bykInstall=e;window.dispatchEvent(new Event('byk-install'))})",
+          }}
+        />
+        {/* Installed app: always start with the language chooser (also for apps installed when the start page was /home) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(${STANDALONE_JS}&&!sessionStorage.getItem('byk_gate_tab')&&location.pathname!=='/'&&location.pathname.indexOf('/auth/')!==0)location.replace('/')}catch(e){}`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

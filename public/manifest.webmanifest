@@ -3,7 +3,7 @@
   "name": "ByKONSOL",
   "short_name": "ByKONSOL",
   "description": "End-to-end logistics orchestration: FIN · FOU · LIN · LOU",
-  "start_url": "/home",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],

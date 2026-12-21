@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/lib/i18n/messages'
 import { createClient } from '@/lib/supabase/client'
+import { isStandalone, STANDALONE_JS } from '@/lib/pwa'
 
 type Theme = { bg?: string; a1?: string; a2?: string; a3?: string }
 
@@ -20,7 +21,7 @@ const PICK: Record<Locale, string> = {
   ru: 'Выберите язык',
   ko: '언어를 선택하세요',
 }
-const CHANGE: Record<Locale, string> = {
+export const CHANGE: Record<Locale, string> = {
   en: 'Change language',
   ar: 'تغيير اللغة',
   tr: 'Dili değiştir',
@@ -51,7 +52,8 @@ const EN_NAME: Record<Locale, string> = {
 const FONT =
   "'Exo 2','Poppins','Noto Sans Arabic','Noto Sans SC','Noto Sans JP','Noto Sans KR','Noto Sans Devanagari',sans-serif"
 
-function choose(l: Locale) {
+/** Saves the language (cookie, this tab, the profile when signed in), then reloads; the installed app goes on to sign-in */
+export function chooseLanguage(l: Locale, next?: string) {
   document.cookie = `byk_lang=${l}; path=/; max-age=31536000; samesite=lax`
   // Session cookie: the chooser shows again on the next browser visit
   document.cookie = 'byk_gate=1; path=/; samesite=lax'
@@ -60,10 +62,13 @@ function choose(l: Locale) {
     sessionStorage.setItem('byk_gate_tab', '1')
   } catch {}
   // Signed-in visitors also keep it on their profile (ignored for visitors)
+  // The installed app skips the website and opens the sign-in page
+  const target = next ?? (isStandalone() ? '/login' : null)
+  const go = () => (target ? window.location.replace(target) : window.location.reload())
   Promise.resolve(createClient().rpc('fn_set_my_language', { p_lang: l }))
     .catch(() => {})
-    .finally(() => window.location.reload())
-  setTimeout(() => window.location.reload(), 1500)
+    .finally(go)
+  setTimeout(go, 1500)
 }
 
 /** Full-screen language chooser shown before the landing page until the visitor picks a language */
@@ -124,7 +129,7 @@ export default function LanguageGate({ theme, suggested }: { theme?: Theme; sugg
               type="button"
               lang={l}
               dir={RTL.includes(l) ? 'rtl' : 'ltr'}
-              onClick={() => choose(l)}
+              onClick={() => chooseLanguage(l)}
               aria-label={`${LOCALE_NAMES[l]} (${EN_NAME[l]})`}
               style={{
                 position: 'relative',
@@ -175,7 +180,11 @@ export function LanguageChip({ locale, theme }: { locale: Locale; theme?: Theme 
   const [gate, setGate] = useState(true)
   useEffect(() => {
     try {
-      if (sessionStorage.getItem('byk_gate_tab')) setGate(false)
+      if (sessionStorage.getItem('byk_gate_tab')) {
+        setGate(false)
+        // The installed app has no website: language already chosen, go to sign-in
+        if (isStandalone()) window.location.replace('/login')
+      }
     } catch {
       setGate(false)
     }
@@ -191,8 +200,7 @@ export function LanguageChip({ locale, theme }: { locale: Locale; theme?: Theme 
       </div>
       <script
         dangerouslySetInnerHTML={{
-          __html:
-            "try{if(sessionStorage.getItem('byk_gate_tab'))document.getElementById('byk-gate-ov').style.display='none'}catch(e){}",
+          __html: `try{if(sessionStorage.getItem('byk_gate_tab')){if(${STANDALONE_JS})location.replace('/login');else document.getElementById('byk-gate-ov').style.display='none'}}catch(e){}`,
         }}
       />
     </>
