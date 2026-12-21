@@ -186,7 +186,8 @@ export async function POST(req: NextRequest) {
 
   const ip =
     (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
-  const visitor = hash(`${ip}|${req.headers.get('user-agent') || ''}`)
+  // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
+  const visitor = hash(ip)
   const since = new Date(Date.now() - 3600_000).toISOString()
   const { count } = await admin
     .from('site_assistant_log')
