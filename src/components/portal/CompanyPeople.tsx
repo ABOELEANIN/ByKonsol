@@ -19,6 +19,7 @@ import {
   useToast,
 } from '@/components/ui/kit'
 import { IdFields } from '@/components/portal/PeopleAdmin'
+import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 
 type Role =
   'logistics_director' | 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
@@ -243,7 +244,6 @@ export default function CompanyPeople({
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'name', dir: 'asc' })
   const [viewerCompany, setViewerCompany] = useState<string | null>(null)
   const [resetting, setResetting] = useState<Person | null>(null)
-  const [rp, setRp] = useState({ a: '', b: '', show: false })
 
   // Whose company is the viewer in? Stakeholder Users of that company are "internal", others "external".
   useEffect(() => {
@@ -406,36 +406,6 @@ export default function CompanyPeople({
     !!p.username &&
     ((isPlatform && p.portal_role === 'logistics_manager') ||
       (viewerRole === 'logistics_manager' && ownCompany && p.portal_role === 'stakeholder_user'))
-  async function resetPassword() {
-    if (!resetting) return
-    if (rp.a.length < 8) {
-      flash('Use at least 8 characters', false)
-      return
-    }
-    if (rp.a !== rp.b) {
-      flash('The two passwords do not match', false)
-      return
-    }
-    setBusy(true)
-    try {
-      const res = await fetch('/api/admin/logins/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: resetting.id, password: rp.a }),
-      })
-      const j = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(j.error || 'Reset failed')
-      flash(
-        `Password reset. Give ${resetting.full_name} the temporary password; they must choose their own at next sign-in`,
-      )
-      setResetting(null)
-      setRp({ a: '', b: '', show: false })
-    } catch (e) {
-      flash(errMsg(e), false)
-    }
-    setBusy(false)
-  }
-
   async function toggleActive(p: Person) {
     const { error } = await supabase.from('users').update({ is_active: !p.is_active }).eq('id', p.id)
     if (error) flash(errMsg(error), false)
@@ -775,7 +745,6 @@ export default function CompanyPeople({
                           variant="ghost"
                           color={C.blue}
                           onClick={() => {
-                            setRp({ a: '', b: '', show: false })
                             setResetting(p)
                           }}
                           title="Set a temporary password; they choose their own at next sign-in"
@@ -1036,51 +1005,7 @@ export default function CompanyPeople({
       </Drawer>
 
       {/* Reset a password */}
-      <Drawer
-        open={!!resetting}
-        onClose={() => setResetting(null)}
-        kicker="RESET PASSWORD"
-        title={(resetting?.full_name || '').toUpperCase()}
-        footer={
-          <>
-            <Btn variant="ghost" color={C.muted} onClick={() => setResetting(null)}>
-              CANCEL
-            </Btn>
-            <Btn disabled={busy || rp.a.length < 8 || rp.a !== rp.b} onClick={resetPassword}>
-              {busy ? 'RESETTING…' : 'RESET PASSWORD'}
-            </Btn>
-          </>
-        }
-      >
-        <div style={{ fontSize: 14, color: C.sec, lineHeight: 1.5, marginBottom: 12 }}>
-          Type a temporary password and give it to {resetting?.full_name} ({resetting?.username}). Their old password
-          stops working now, and ByKonsol asks them to choose their own the next time they sign in.
-        </div>
-        <Field label="TEMPORARY PASSWORD" required>
-          <Input
-            type={rp.show ? 'text' : 'password'}
-            autoComplete="new-password"
-            value={rp.a}
-            onChange={e => setRp(r => ({ ...r, a: e.target.value }))}
-            placeholder="At least 8 characters"
-          />
-        </Field>
-        <Field label="TYPE IT AGAIN" required>
-          <Input
-            type={rp.show ? 'text' : 'password'}
-            autoComplete="new-password"
-            value={rp.b}
-            onChange={e => setRp(r => ({ ...r, b: e.target.value }))}
-          />
-        </Field>
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec, cursor: 'pointer' }}>
-          <input type="checkbox" checked={rp.show} onChange={e => setRp(r => ({ ...r, show: e.target.checked }))} />{' '}
-          Show password
-        </label>
-        {rp.b && rp.a !== rp.b && (
-          <div style={{ color: C.red, fontSize: 13, marginTop: 8 }}>The two passwords do not match.</div>
-        )}
-      </Drawer>
+      <ResetPasswordDrawer person={resetting} onClose={() => setResetting(null)} flash={flash} />
 
       {/* Edit a person */}
       <Drawer
