@@ -162,8 +162,9 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
   const tileRef = useRef<any>(null)
   const fittedRef = useRef(false)
   // the signed-in LD / LM's own country (or the chosen company's): the map opens on it, with its sea ports and airports
-  const [sat, setSat] = useState(false)
-  const [satBusy, setSatBusy] = useState(false)
+  // satellite globe is the only world view; it turns false only when it cannot start on this device
+  const [sat, setSat] = useState(true)
+  const [satBusy, setSatBusy] = useState(true)
   const satEl = useRef<HTMLDivElement | null>(null)
   const satRef = useRef<EarthGlobe | null>(null)
   const [portInfo, setPortInfo] = useState<{
@@ -1250,15 +1251,16 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     if (w3Ready) w3Ref.current?.focusCargo(cargoSel)
   }, [w3Ready, cuSig, cargoSel])
   const inCloseUp = !!(closeUp && cuSpec && view === '3D')
-  // satellite globe: remembered per browser, fed by the drawn map while it is shown
+  // satellite globe: the only world view (owner 21 Dec: drawn 3D view removed); it is fed by the drawn
+  // map engine, which stays hidden underneath and is shown only for the pin close-up, or as a fallback
+  // when the satellite view cannot start on this device
   useEffect(() => {
-    if (!w3Ready) return
     try {
-      if (localStorage.getItem('byk_mm_sat') === '1') setSat(true)
+      localStorage.removeItem('byk_mm_sat') // old Satellite on/off choice, no longer used
     } catch {
       /* private mode */
     }
-  }, [w3Ready])
+  }, [])
   useEffect(() => {
     const w = w3Ref.current
     if (!sat || !w3Ready || !w || !satEl.current) return
@@ -1294,15 +1296,6 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
       } else w.satDone(null)
     }
   }, [sat, w3Ready])
-  const toggleSat = () =>
-    setSat(v => {
-      try {
-        localStorage.setItem('byk_mm_sat', v ? '0' : '1')
-      } catch {
-        /* private mode */
-      }
-      return !v
-    })
   useEffect(() => {
     if (!w3Ready) return
     if (narrow)
@@ -2481,44 +2474,6 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                     {cxMissing}
                   </span>
                 )}
-              </button>
-            )}
-            {view === '3D' && w3Ready && !inCloseUp && (
-              <button
-                type="button"
-                onClick={toggleSat}
-                aria-pressed={sat}
-                title={sat ? 'Back to the drawn map' : 'Satellite view'}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '6px 10px',
-                  cursor: 'pointer',
-                  fontFamily: font,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  background: sat ? '#0EA5E9' : 'rgba(255,255,255,.92)',
-                  color: sat ? '#fff' : '#334155',
-                  boxShadow: '0 2px 8px rgba(0,0,0,.2)',
-                }}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" />
-                </svg>
-                {narrow ? null : 'Satellite'}
               </button>
             )}
             <button
