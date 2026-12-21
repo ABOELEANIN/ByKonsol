@@ -3,34 +3,34 @@ import { useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/components/ui/kit'
 import { Any, TIER_COLOR, when, Row, Link } from './legal-shared'
 
-export const LANGS = [
+const LANGS = [
   { value: 'ar', label: 'Arabic' },
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'French' },
 ]
 
-export const TIERS = [
+const TIERS = [
   { value: 'A', label: 'A · official (gazette, ministry, authority, treaty body)' },
   { value: 'B', label: 'B · professional body, law firm, international organisation' },
   { value: 'C', label: 'C · press' },
   { value: 'D', label: 'D · social media, groups (signals only)' },
 ]
 
-export const KINDS = [
+const KINDS = [
   { value: 'monitor', label: 'Watch for news and changes' },
   { value: 'corpus', label: 'Archive of laws (backfill)' },
   { value: 'treaty', label: 'Treaties and conventions' },
   { value: 'licence_gated', label: 'Needs subscription (public index only)' },
 ]
 
-export const CADENCES = [
+const CADENCES = [
   { value: 'hourly', label: 'Every hour' },
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },
   { value: 'monthly', label: 'Monthly' },
 ]
 
-export function SourceDrawer({
+function SourceDrawer({
   supabase,
   flash,
   src,
