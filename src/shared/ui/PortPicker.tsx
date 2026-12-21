@@ -2,7 +2,7 @@
 // UN/LOCODE port picker (ISO work, 15 Dec 2026). Saves the 5-letter UN/LOCODE (e.g. EGALY); the database only
 // accepts codes from Master Data (md.unl). Search by code, place name or country.
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 type Port = {
   code: string

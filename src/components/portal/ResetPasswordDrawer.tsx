@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Btn, C, Drawer, Field, Input, errMsg } from '@/components/ui/kit'
-import { tempPasswordProblem } from '@/lib/password'
+import { Btn, C, Drawer, Field, Input, errMsg } from '@/shared/ui/kit'
+import { tempPasswordProblem } from '@/shared/lib/password'
 
 /** Drawer where an admin sets a temporary password for a person (People, Company people, Users & logins). */
 export default function ResetPasswordDrawer({

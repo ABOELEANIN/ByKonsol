@@ -1,9 +1,9 @@
 'use client'
-import CurrencySelect from '@/components/ui/CurrencySelect'
+import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { lastGet, lastPut } from '@/lib/lastSeen'
-import { Btn, C, Drawer, Empty, Field, Input, PageHeader, exo, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { lastGet, lastPut } from '@/infra/cache/lastSeen'
+import { Btn, C, Drawer, Empty, Field, Input, PageHeader, exo, mono, useToast } from '@/shared/ui/kit'
 import { KIND_LABEL, type OrderKind } from '@/lib/orders-excel'
 import ImportMapper from '@/components/orders/ImportMapper'
 import { useOrderEntryMode, OrderEntryNote } from '@/components/orders/OrderEntry'
@@ -15,7 +15,7 @@ import CompanyColumnsButton, {
   blankV,
   useCompanyCols,
 } from '@/components/master/CompanyColumns'
-import { PlusBox } from '@/components/ui/Collapse'
+import { PlusBox } from '@/shared/ui/Collapse'
 import {
   LinkCompare,
   LinkPicker,
@@ -24,7 +24,7 @@ import {
   type LinkInfo,
   type SharedOrder,
 } from '@/components/orders/OrderLinks'
-import { companyMap } from '@/lib/companies'
+import { companyMap } from '@/infra/session/companies'
 import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from './orders-shared'
 import { useOrderImport } from './useOrderImport'
 

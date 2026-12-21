@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import LearningClient from './LearningClient'
 
 export default async function LearningPage() {

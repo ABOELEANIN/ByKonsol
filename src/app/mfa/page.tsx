@@ -2,7 +2,7 @@
 // Two-step sign-in check (2026-12-17): shown after the password / Google / LinkedIn sign-in when the
 // account has an authenticator app turned on. The dashboard layout sends aal1 sessions here.
 import { useEffect, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 const F = "'Poppins',sans-serif"
 const ACCENT = '#38BDF8'

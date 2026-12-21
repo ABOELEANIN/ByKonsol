@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Btn, C, errMsg, exo, mono, orb } from '@/components/ui/kit'
+import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { Any } from './legal-shared'
 
 export function EngineCard({

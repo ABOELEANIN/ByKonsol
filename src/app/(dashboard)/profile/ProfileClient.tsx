@@ -3,8 +3,8 @@
 // Always the real signed-in person (public.fn_my_profile uses auth.uid()), never the person being acted as.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type P = {
   id: string

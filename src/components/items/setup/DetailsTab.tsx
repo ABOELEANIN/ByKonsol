@@ -1,7 +1,7 @@
 // Item setup: DETAILS tab (item.item + side tables) and the item files section.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Badge, Btn, C, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
-import { todayIso } from '@/lib/format'
+import { Badge, Btn, C, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { todayIso } from '@/shared/lib/format'
 import {
   type Any,
   s,

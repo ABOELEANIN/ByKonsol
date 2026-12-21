@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Field, Select, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
 
 /** Settings of a "Data lookup" form field, stored in step_form_fields.options */
 export interface LookupCfg {

@@ -1,4 +1,4 @@
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 
 // Reports are for the people who run logistics: Portal Super Admin, Portal Admin and Portal Client Logistics Manager.
 export default async function ReportsLayout({ children }: { children: React.ReactNode }) {

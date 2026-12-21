@@ -2,8 +2,8 @@
 // Order line item picker: links a PO/SO line to the company's item master, and creates a missing item in place.
 // rpc fn_order_item_search / fn_order_item_create / fn_item_meta. Added 2026-12-15 (thread "Link PO and SO lines to items").
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, exo, mono } from '@/shared/ui/kit'
 
 type Hit = {
   item_code: string

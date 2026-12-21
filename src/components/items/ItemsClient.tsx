@@ -1,10 +1,10 @@
 'use client'
 
-import { itemDisplayName } from '@/lib/item-name'
+import { itemDisplayName } from '@/shared/lib/itemName'
 import CompanyColumnsButton from '@/components/master/CompanyColumns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -22,7 +22,7 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 
 // Items screen on the new data layer (schema item, through fn_items_page / fn_item_meta / fn_item_save).
 // Every save is copied back to Master Data (mdx_rows ITM) by the database, so older screens keep working.

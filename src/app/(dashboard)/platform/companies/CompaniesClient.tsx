@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import CompanyPeople from '@/components/portal/CompanyPeople'
 import { UpgradeRequests } from '@/components/portal/ActAs'
 import CompanyDepartments from '@/components/portal/CompanyDepartments'
@@ -20,8 +20,8 @@ import {
   mono,
   orb,
   useToast,
-} from '@/components/ui/kit'
-import { companyRows } from '@/lib/companies'
+} from '@/shared/ui/kit'
+import { companyRows } from '@/infra/session/companies'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface Company {

@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Badge, Btn, C, Input, Select, errMsg, exo, orb } from '@/components/ui/kit'
+import { Badge, Btn, C, Input, Select, errMsg, exo, orb } from '@/shared/ui/kit'
 import { Any, day, Link } from './legal-shared'
 
 export function Inbox({

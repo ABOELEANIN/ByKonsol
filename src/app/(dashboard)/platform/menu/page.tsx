@@ -1,4 +1,4 @@
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import NavMenuEditor from '@/components/portal/NavMenuEditor'
 
 export const dynamic = 'force-dynamic'

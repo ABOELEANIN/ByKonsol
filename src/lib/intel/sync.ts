@@ -1,6 +1,6 @@
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '@/lib/supabase/database.types'
+import type { Database } from '@/infra/supabase/database.types'
 /**
  * Sync runner: claims due jobs (public.fn_intel_claim_jobs), runs the provider
  * connector, upserts normalized rows (duplicates merge on record_key) and records

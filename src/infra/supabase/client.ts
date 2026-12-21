@@ -1,4 +1,4 @@
-import { wrapClient } from '@/lib/bcache'
+import { wrapClient } from '@/infra/cache/bcache'
 import { createBrowserClient } from '@supabase/ssr'
 import type { Database } from './database.types'
 

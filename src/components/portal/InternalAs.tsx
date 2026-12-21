@@ -3,8 +3,8 @@
 // or anyone acting as a client's Logistics Manager picks one Internal User of that company. The whole app then
 // shows that person's view: the database answers as them (fn_act_as_internal_*). Stops after 2 hours.
 import { useEffect, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, mono, exo, errMsg } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, mono, exo, errMsg } from '@/shared/ui/kit'
 
 export const INT_COLOR = '#FBBF24'
 type U = {

@@ -10,7 +10,7 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:types": "node scripts/gen-db-types.mjs && prettier --write src/lib/supabase/database.types.ts",
+    "db:types": "node scripts/gen-db-types.mjs && prettier --write src/infra/supabase/database.types.ts",
     "test:smoke": "playwright test"
   },
   "dependencies": {

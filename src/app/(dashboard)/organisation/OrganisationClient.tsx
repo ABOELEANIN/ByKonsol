@@ -5,8 +5,8 @@
  * The seven mandatory departments of a Portal Client cannot be renamed, switched off or deleted.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { PlusBox } from '@/components/ui/Collapse'
+import { createClient } from '@/infra/supabase/client'
+import { PlusBox } from '@/shared/ui/Collapse'
 import {
   Badge,
   Btn,
@@ -24,9 +24,9 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 import { Chips, usePeopleAdmin, type Person, type Role } from '@/components/portal/PeopleAdmin'
-import { companyRows } from '@/lib/companies'
+import { companyRows } from '@/infra/session/companies'
 
 type Dept = {
   id: string

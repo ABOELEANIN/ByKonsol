@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/lib/i18n/messages'
-import { createClient } from '@/lib/supabase/client'
+import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
+import { createClient } from '@/infra/supabase/client'
 import { isStandalone, STANDALONE_JS } from '@/lib/pwa'
 
 type Theme = { bg?: string; a1?: string; a2?: string; a3?: string }

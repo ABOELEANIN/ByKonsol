@@ -1,7 +1,7 @@
 // Item setup: STOCK tab (item.site, item.stock_move, item.stock_balance).
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
-import { todayIso } from '@/lib/format'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { todayIso } from '@/shared/lib/format'
 import { type Any, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 
 // ================================================================ STOCK

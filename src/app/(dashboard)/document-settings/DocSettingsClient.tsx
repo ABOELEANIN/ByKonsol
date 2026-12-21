@@ -2,10 +2,10 @@
 // Document settings (owner 15 Dec 2026): the Logistics Manager / Logistics Director sets the header, footer,
 // company stamp and watermark of the company's generated documents, with a live output preview.
 // 16 Dec: per document type (invoice, packing list, bill of lading ...) own paper size, orientation and, if wanted, own design.
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, mono, errMsg } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
 import {
   renderDocument,
   printHtml,

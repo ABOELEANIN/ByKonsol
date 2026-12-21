@@ -4,7 +4,7 @@
  * (add person, edit, make Logistics Manager, reset password, deactivate, remove, restore, create login for invites).
  */
 import { useCallback, useState, type ReactNode } from 'react'
-import { Badge, Btn, C, Drawer, Field, Input, Select, errMsg, mono } from '@/components/ui/kit'
+import { Badge, Btn, C, Drawer, Field, Input, Select, errMsg, mono } from '@/shared/ui/kit'
 import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 
 export type Role =

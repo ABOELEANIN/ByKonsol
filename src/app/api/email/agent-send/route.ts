@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'
-import { escapeHtml, errorText } from '@/lib/format'
+import { escapeHtml, errorText } from '@/shared/lib/format'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'

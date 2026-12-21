@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { getMe } from '@/lib/me'
-import { createClient } from '@/lib/supabase/server'
+import { getMe } from '@/infra/session/me'
+import { createClient } from '@/infra/supabase/server'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30

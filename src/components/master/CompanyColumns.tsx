@@ -1,8 +1,8 @@
 'use client'
 // Company-specific columns (Portal Client columns beside ByKonsol's locked columns)
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Input, mono, exo, errMsg } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
 type CCol = {

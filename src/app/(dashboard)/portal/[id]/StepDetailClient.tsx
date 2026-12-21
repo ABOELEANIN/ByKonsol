@@ -1,21 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Empty,
-  Field,
-  Panel,
-  STATUS_COLORS,
-  errMsg,
-  exo,
-  mono,
-  orb,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Field, Panel, STATUS_COLORS, errMsg, exo, mono, orb, useToast } from '@/shared/ui/kit'
 import { FieldInput, buildPayload, displayValue, initialValues, missingRequired } from '@/components/portal/FieldInput'
 import { FormGrid, withLayouts } from '@/components/portal/FormGrid'
 

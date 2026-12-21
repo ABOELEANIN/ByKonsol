@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import LandingView from '@/components/landing/LandingView'
 import { normalize } from '@/components/landing/content'
 import AssistantWidget from '@/components/landing/AssistantWidget'
 import LanguageGate, { LanguageChip } from '@/components/landing/LanguageGate'
 import { cookies } from 'next/headers'
-import { getLocale } from '@/lib/i18n/server'
-import { isLocale } from '@/lib/i18n/messages'
+import { getLocale } from '@/infra/i18n/server'
+import { isLocale } from '@/infra/i18n/messages'
 
 export const metadata: Metadata = {
   description: 'End-to-end fulfilment console for logistics teams: FIN · FOU · LIN · LOU · CDZ in one platform.',

@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
 import UsersLoginsClient, { type ULCompany, type ULInvite, type ULUser } from './UsersLoginsClient'
-import { companyRows } from '@/lib/companies'
+import { companyRows } from '@/infra/session/companies'
 
 export default async function AccessPage() {
   const me = await getMe()

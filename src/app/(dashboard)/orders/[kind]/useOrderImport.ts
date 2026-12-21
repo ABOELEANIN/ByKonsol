@@ -1,7 +1,7 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   KIND_LABEL,
   buildOrderWorkbook,

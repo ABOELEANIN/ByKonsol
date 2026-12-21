@@ -6,8 +6,8 @@
 // v6 (18 Dec): SettingsCollapse makes every Settings card open/close from its header (remembered per browser).
 // Set by the company's Logistics Manager on the Settings page; the Orders screens follow it.
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, useToast, Switch } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, exo, useToast, Switch } from '@/shared/ui/kit'
 
 type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 

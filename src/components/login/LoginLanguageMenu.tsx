@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/lib/i18n/messages'
-import { useLocale } from '@/lib/i18n/client'
+import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
+import { useLocale } from '@/infra/i18n/client'
 import { isStandalone } from '@/lib/pwa'
 import { CHANGE, chooseLanguage } from '@/components/landing/LanguageGate'
 

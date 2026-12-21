@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Drawer, Input, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Drawer, Input, exo, mono } from '@/shared/ui/kit'
 import {
   FIELDS,
   applyMapping,

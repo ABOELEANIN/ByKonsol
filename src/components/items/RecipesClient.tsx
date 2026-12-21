@@ -1,9 +1,9 @@
 'use client'
 
-import { itemDisplayName } from '@/lib/item-name'
+import { itemDisplayName } from '@/shared/lib/itemName'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -21,8 +21,8 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
-import { todayIso } from '@/lib/format'
+} from '@/shared/ui/kit'
+import { todayIso } from '@/shared/lib/format'
 
 // Recipes (BOM) and item types (owner 16 Dec 2026). Schema item: recipe, recipe_line, recipe_line_loss, item_type.
 // A recipe belongs to one made item; each line points to another item, which can have its own recipe (multi-level BOM).

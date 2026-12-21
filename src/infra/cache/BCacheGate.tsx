@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { sync, onProgress, clearCache } from '@/lib/bcache'
-import { warmWorld, clearMapData } from '@/lib/mapcache'
+import { createClient } from '@/infra/supabase/client'
+import { sync, onProgress, clearCache } from '@/infra/cache/bcache'
+import { warmWorld, clearMapData } from '@/infra/cache/mapcache'
 
 // Loads the browser cache after sign-in. The first time (empty cache) it shows a short "preparing" screen;
 // later checks run quietly. Signing out empties the cache.

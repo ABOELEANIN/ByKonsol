@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
-import { createClient } from '@/lib/supabase/server'
+import { getMe } from '@/infra/session/me'
+import { createClient } from '@/infra/supabase/server'
 import PartnersClient from './PartnersClient'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).

@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   C,
   mono,
@@ -17,10 +17,10 @@ import {
   Drawer,
   useToast,
   errMsg,
-} from '@/components/ui/kit'
-import { Chevron } from '@/components/ui/Collapse'
+} from '@/shared/ui/kit'
+import { Chevron } from '@/shared/ui/Collapse'
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from '@/components/master/CompanyColumns'
-import { companyRows } from '@/lib/companies'
+import { companyRows } from '@/infra/session/companies'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'

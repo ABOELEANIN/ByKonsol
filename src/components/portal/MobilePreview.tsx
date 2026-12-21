@@ -3,7 +3,7 @@
 // phone-sized frame, so the phone layout can be tested from a laptop. The frame is a same-site iframe, so the
 // app's own phone styles apply. Nothing is shown inside the frame itself or on a real phone.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 type Dev = { name: string; w: number; h: number }
 const DEVICES: Dev[] = [

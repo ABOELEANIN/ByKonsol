@@ -1,8 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Select, Td, Th, errMsg, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Select, Td, Th, errMsg, mono } from '@/shared/ui/kit'
 import { REPORT_VIEWS } from '@/lib/reports'
 
 type Rep = {

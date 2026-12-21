@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { Any, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
 import { numTd, monoTd, note, rulesTable, contentTable, allocTable } from './custody-tables'
 

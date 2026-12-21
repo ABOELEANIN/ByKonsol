@@ -11,15 +11,15 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-| Command              | What it does                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| `npm run dev`        | Local development server                                                               |
-| `npm run build`      | Production build (what Vercel runs)                                                    |
-| `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`)                           |
-| `npm run i18n:check` | List interface texts missing in a built-in language                                    |
-| `npx tsc --noEmit`   | Type check                                                                             |
-| `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)                                  |
-| `npm run db:types`   | Rebuild `src/lib/supabase/database.types.ts` from `scripts/db-types/` (see its README) |
+| Command              | What it does                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`        | Local development server                                                                 |
+| `npm run build`      | Production build (what Vercel runs)                                                      |
+| `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`)                             |
+| `npm run i18n:check` | List interface texts missing in a built-in language                                      |
+| `npx tsc --noEmit`   | Type check                                                                               |
+| `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)                                    |
+| `npm run db:types`   | Rebuild `src/infra/supabase/database.types.ts` from `scripts/db-types/` (see its README) |
 
 ## Folder guide
 
@@ -33,26 +33,31 @@ src/
       platform/             Portal Super Admin screens (companies, website, menu, learning ...)
     api/                    Server endpoints (email, WhatsApp, intel feeds, AI assistant, flows ...)
     layout.tsx  page.tsx    Root layout and the public landing page
-  components/               Building blocks used by several screens, grouped by feature
-    ui/                     Shared look: kit.tsx (buttons, inputs, colours), Sidebar, tables, pickers
+  features/                 One folder per business area (being filled area by area, see docs/ARCHITECTURE.md)
+  components/               Screen parts of areas not moved to features/ yet
     portal/  items/  orders/  customs/  email/  settings/  landing/  login/  master/
-  lib/                      Code without screens
-    supabase/               Supabase clients for the browser (client.ts) and the server (server.ts)
+  shared/
+    ui/                     Shared look: kit.tsx (buttons, inputs, colours), Sidebar, tables, pickers
+    lib/                    Small helpers: format.ts, modules.ts, itemName.ts, password.ts
+  infra/
+    supabase/               Supabase clients (client.ts, server.ts, admin.ts) and generated database types
     i18n/                   Languages: messages.ts, AutoTranslate.tsx, dict/<lang>.json
-    email/  intel/          Mail (IMAP/SMTP, Google/Microsoft) and aviation/maritime data connectors
-    format.ts  modules.ts  item-name.ts  me.ts ...   Small shared helpers
+    cache/                  Browser caches: bcache (lists), mapcache, lastSeen, BCacheGate
+    session/                Who is signed in: me.ts, companies.ts, tenantClient.ts
+  lib/                      Business rules of areas not moved yet (orders, email, intel, letterhead ...)
   middleware.ts             Session refresh and sign-in redirect for every request
 api/xls2csv.py              Python function (Excel to CSV) used by order import
 public/                     Static files: PWA icons and manifest, map service worker
-scripts/                    Maintenance scripts (i18n check)
+scripts/                    Maintenance scripts (i18n check, DB types, commit check, changelog)
 ```
 
 Rules of thumb:
 
 - A screen lives in `src/app/(dashboard)/<menu>/`: `page.tsx` loads data on the server and a `*Client.tsx`
   file holds the interactive part.
-- Code used by two or more screens goes to `src/components/<feature>/` (screens) or `src/lib/` (no screen).
-- Constants used by server pages (no `'use client'`) must live in `src/lib/`, not in a `'use client'` file.
+- Code for one business area goes to `src/features/<area>/` once that area is moved; look and small helpers used
+  everywhere go to `src/shared/`, plumbing (database, languages, caches, session) to `src/infra/`.
+- Constants used by server pages (no `'use client'`) must not live in a `'use client'` file.
 - The database does the access checks (row level security and `fn_*` functions). The app never relies on
   hiding a button for security.
 
@@ -66,7 +71,7 @@ Rules of thumb:
 
 English is the key. Every interface text is written in English in the code and translated at run time:
 
-- `src/lib/i18n/dict/<lang>.json`: built-in translations for ar, tr, fr, es and zh-CN. Only the viewer's
+- `src/infra/i18n/dict/<lang>.json`: built-in translations for ar, tr, fr, es and zh-CN. Only the viewer's
   language is downloaded.
 - de, hi, pt, ja, ru and ko, plus every name people type in (departments, items ...), come from the database
   (`public.name_translations`) and are cached in the browser.

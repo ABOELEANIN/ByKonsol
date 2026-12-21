@@ -4,9 +4,9 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Drawer, exo, mono } from '@/components/ui/kit'
-import { escapeHtml, formatSize, errorText } from '@/lib/format'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
+import { escapeHtml, formatSize, errorText } from '@/shared/lib/format'
 
 export type ComposeMailbox = { kind: 'shared' | 'personal'; id: string; email: string; label: string }
 export type ComposeSource = {

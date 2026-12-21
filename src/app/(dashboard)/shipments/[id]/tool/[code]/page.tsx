@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import ToolRunForm from './ToolRunForm'

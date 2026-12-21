@@ -1,9 +1,9 @@
 'use client'
 /** WhatsApp messages filed on a shipment (alerts, replies, photos, documents). Hidden when there are none. */
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { CollapseCard } from '@/components/ui/Collapse'
-import { Badge, C, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { CollapseCard } from '@/shared/ui/Collapse'
+import { Badge, C, mono } from '@/shared/ui/kit'
 
 type Msg = {
   id: string

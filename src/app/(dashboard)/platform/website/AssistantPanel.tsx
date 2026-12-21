@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 /** Website editor → Assistant: the Portal Super Admin's settings for the website assistant and what visitors asked */
 type Cfg = { enabled: boolean; title: string; greeting: string; alert_email: string; knowledge: string }

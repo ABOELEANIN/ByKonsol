@@ -15,7 +15,7 @@
  * 21 Dec 2026 (owner "utilize the maximum browser memory"): partners and items are kept after sign-out too (see KEEP_RE),
  * ports and HS codes are kept and searched locally.
  */
-import { lastClear } from '@/lib/lastSeen'
+import { lastClear } from '@/infra/cache/lastSeen'
 
 type Me = {
   ctx: string

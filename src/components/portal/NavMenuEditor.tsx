@@ -4,11 +4,11 @@
 // or use the arrows and the "Move to" list. Saved in public.nav_menu_nodes through fn_nav_menu_save.
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
-import { useT } from '@/lib/i18n/client'
-import { NAV_CATALOG } from '@/components/ui/Sidebar'
-import { storeNavLayout, type LayoutRow, type NavLink } from '@/components/ui/NavLayout'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { useT } from '@/infra/i18n/client'
+import { NAV_CATALOG } from '@/shared/ui/Sidebar'
+import { storeNavLayout, type LayoutRow, type NavLink } from '@/shared/ui/NavLayout'
 import NavStartPages from '@/components/portal/NavStartPages'
 
 type D = {

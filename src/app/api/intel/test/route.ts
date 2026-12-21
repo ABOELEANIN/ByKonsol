@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getMe } from '@/lib/me'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { getMe } from '@/infra/session/me'
+import { createClient } from '@/infra/supabase/server'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { testProvider } from '@/lib/intel/sync'
 
 export const dynamic = 'force-dynamic'

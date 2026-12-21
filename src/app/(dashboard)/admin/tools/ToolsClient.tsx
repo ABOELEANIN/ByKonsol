@@ -1,21 +1,8 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Drawer,
-  Empty,
-  Field,
-  Input,
-  PageHeader,
-  Select,
-  errMsg,
-  mono,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, PageHeader, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import {
   FIELD_TYPES,
   MODULES,

@@ -1,8 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, PageHeader, Panel, Select, errMsg, exo, mono, useToast } from '@/components/ui/kit'
-import { companyRows } from '@/lib/companies'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, PageHeader, Panel, Select, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { companyRows } from '@/infra/session/companies'
 
 interface Tpl {
   id: string

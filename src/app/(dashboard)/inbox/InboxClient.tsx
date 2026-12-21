@@ -1,10 +1,10 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { lastGet, lastPut } from '@/lib/lastSeen'
-import { Btn, C, exo, mono, PageHeader, useToast, errMsg } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { lastGet, lastPut } from '@/infra/cache/lastSeen'
+import { Btn, C, exo, mono, PageHeader, useToast, errMsg } from '@/shared/ui/kit'
 import Composer, { type ComposeMailbox, type ComposeSource } from '@/components/email/Composer'
-import { escapeHtml, formatSize } from '@/lib/format'
+import { escapeHtml, formatSize } from '@/shared/lib/format'
 
 type Box = {
   kind: 'shared' | 'personal'

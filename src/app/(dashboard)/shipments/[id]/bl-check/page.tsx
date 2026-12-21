@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import BLCheckForm from './BLCheckForm'
 import Link from 'next/link'
 

@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { AiManagerTabs } from './AiManagerTabs'
 import { AiKeyPanel } from '@/components/portal/AiKeyPanel'
 import {
@@ -20,7 +20,7 @@ import {
   mono,
   orb,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 
 // Page fills the window; cards flow into as many columns as fit (one on phones, two or more on wide screens).
 const PAGE: React.CSSProperties = { padding: 'clamp(14px, 2.2vw, 32px)', width: '100%', boxSizing: 'border-box' }

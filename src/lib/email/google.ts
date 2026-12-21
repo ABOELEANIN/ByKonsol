@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient } from '@/infra/supabase/admin'
 
 /** Server-only helpers for Gmail mailboxes connected with "Sign in with Google". */
 

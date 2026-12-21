@@ -6,13 +6,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import DOMPurify from 'isomorphic-dompurify'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 // Doc section bodies are admin-authored HTML; sanitize before rendering so a stored
 // <script>/onerror/javascript: payload cannot run in a reader's session.
 const cleanHtml = (html?: string) => DOMPurify.sanitize(html || '')
-import { C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
-import { useLocale, useT } from '@/lib/i18n/client'
+import { C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { useLocale, useT } from '@/infra/i18n/client'
 
 type Aud = 'clients' | 'users' | 'admins'
 type Sec = {

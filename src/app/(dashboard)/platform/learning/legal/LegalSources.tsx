@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/components/ui/kit'
+import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/shared/ui/kit'
 import { Any, TIER_COLOR, when, Row, Link } from './legal-shared'
 
 const LANGS = [

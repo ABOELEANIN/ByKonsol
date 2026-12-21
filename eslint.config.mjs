@@ -10,7 +10,7 @@ const config = [
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
       // Most database rows are still untyped; replace `any` step by step with types from
-      // src/lib/supabase/database.types.ts instead of failing every check.
+      // src/infra/supabase/database.types.ts instead of failing every check.
       '@typescript-eslint/no-explicit-any': 'off',
       // Apostrophes and quotes in text are fine in React; escaping them only hurts readability.
       'react/no-unescaped-entities': 'off',

@@ -4,9 +4,9 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Input, exo, mono, errMsg } from '@/components/ui/kit'
-import { companyRows } from '@/lib/companies'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Input, exo, mono, errMsg } from '@/shared/ui/kit'
+import { companyRows } from '@/infra/session/companies'
 
 const GOLD = '#EAB308'
 type Co = {

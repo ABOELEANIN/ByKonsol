@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
-import { companyRows } from '@/lib/companies'
+import { createClient } from '@/infra/supabase/server'
+import { companyRows } from '@/infra/session/companies'
 
 export default async function TenantsPage() {
   const supabase = await createClient()

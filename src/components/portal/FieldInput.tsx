@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { C, Input, Select, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { LookupInput, LookupRow, lookupCfg } from './Lookup'
 
 export type FieldType =

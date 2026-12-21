@@ -1,7 +1,7 @@
 'use client'
 // Website > Sign-in page: the Portal Super Admin changes the words and pictures of /login and publishes them.
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { DEFAULT_LOGIN, LoginContent, loginBackground, normalizeLogin } from '@/components/login/loginContent'
 
 const DRAFT = 'byk-login-draft'

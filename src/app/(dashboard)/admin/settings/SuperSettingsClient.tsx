@@ -2,8 +2,8 @@
 // Super Admin Settings (2026-12-15): platform-wide switches only the Portal Super Admin can change.
 // First section: sign-in security (session limit per user, AI agent / automation check).
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Lim = {
   enabled: boolean

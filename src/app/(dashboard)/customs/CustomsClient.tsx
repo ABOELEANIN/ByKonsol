@@ -4,7 +4,7 @@
 // Each declaration line links to commercial invoice lines (ops.commercial_invoice_line): ICD -> purchase invoices, ECD -> sales invoices.
 // RPCs: fn_cst_home, fn_cst_declaration_get, fn_cst_declaration_save, fn_invoice_get, fn_invoice_save, fn_hs_search, fn_unlocode_search.
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -22,7 +22,7 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 
 type Opt = { value: string; label: string }
 const REGIMES: Opt[] = [

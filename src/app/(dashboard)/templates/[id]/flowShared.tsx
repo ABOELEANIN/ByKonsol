@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { Btn, C, Field, Input, Select, exo, mono } from '@/components/ui/kit'
+import { Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 export type Kind =

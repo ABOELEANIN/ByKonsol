@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Btn, C, Drawer, exo, mono } from '@/components/ui/kit'
+import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 
 export type Kind = 'PO' | 'SO'
 type SharedLink = {

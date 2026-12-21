@@ -1,5 +1,5 @@
 'use client'
-import { C } from '@/components/ui/kit'
+import { C } from '@/shared/ui/kit'
 
 export type Opt = { code: string; name: string }
 

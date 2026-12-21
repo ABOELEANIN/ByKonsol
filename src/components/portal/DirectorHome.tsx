@@ -4,7 +4,7 @@
 // whether he works as LOGISTICS DIRECTOR (/director) or as LOGISTICS MANAGER of one of those companies.
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 const GOLD = '#EAB308',
   GREEN = '#22C55E',

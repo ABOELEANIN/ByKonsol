@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 
 /** Landing page after sign-in: email is the default screen for everyone (the Inbox picks the right tab). */
 export default async function HomePage() {

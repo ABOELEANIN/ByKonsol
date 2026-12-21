@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 
 export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder?: any; tenantId: string }) {

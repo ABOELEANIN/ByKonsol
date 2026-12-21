@@ -1,8 +1,8 @@
 'use client'
-import type { RpcName } from '@/lib/supabase/database.types'
+import type { RpcName } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 interface Run {
   flow_status: string | null

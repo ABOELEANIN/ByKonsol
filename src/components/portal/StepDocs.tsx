@@ -3,8 +3,8 @@
 // documents: [{ key, label, required }] so undo, copy, paste, publish and template copies carry it.
 // The list to choose from is the company's document types (Document Settings, rpc fn_doc_types_list).
 import { useEffect, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { C } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { C } from '@/shared/ui/kit'
 
 type StepDoc = { key: string; label: string; required?: boolean }
 

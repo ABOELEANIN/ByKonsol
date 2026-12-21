@@ -2,7 +2,7 @@
 // Partners page on the scalable structure: each partner = one relationship of this tenant with one shared organisation.
 // Shared company card (name, registration numbers, sites) vs private relationship data (code, roles, terms, contacts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -18,9 +18,9 @@ import {
   errMsg,
   mono,
   useToast,
-} from '@/components/ui/kit'
-import { useLocale, useT } from '@/lib/i18n/client'
-import { companyMap } from '@/lib/companies'
+} from '@/shared/ui/kit'
+import { useLocale, useT } from '@/infra/i18n/client'
+import { companyMap } from '@/infra/session/companies'
 
 type ListRow = {
   id: string

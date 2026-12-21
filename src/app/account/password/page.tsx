@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import ThemeToggle from '@/components/ui/ThemeToggle'
+import { createClient } from '@/infra/supabase/client'
+import ThemeToggle from '@/shared/ui/ThemeToggle'
 
 export default function ChangePasswordPage() {
   const [pw, setPw] = useState('')

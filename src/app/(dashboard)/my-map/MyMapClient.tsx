@@ -1,8 +1,8 @@
 'use client'
 // My MAP: live world map of the company's shipments (vessels, flights, trucks, ports and customs).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { mapRpc } from '@/lib/mapcache'
+import { createClient } from '@/infra/supabase/client'
+import { mapRpc } from '@/infra/cache/mapcache'
 import { World3D, loadWorldLibs, webglOk, seedOf } from './world3d'
 import { EarthGlobe, loadCesium } from './globe'
 import type { W3Carrier, W3Place, W3CloseUp, W3Port } from './world3d'

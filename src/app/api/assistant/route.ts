@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash, randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { normalize } from '@/components/landing/content'
 import { smtpTransport } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'

@@ -1,8 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/components/ui/kit'
-import { loadAllBuiltinRows } from '@/lib/i18n/dict'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { loadAllBuiltinRows } from '@/infra/i18n/dict'
 
 const LANGS = [
   { k: 'ar', label: 'ARABIC', rtl: true },

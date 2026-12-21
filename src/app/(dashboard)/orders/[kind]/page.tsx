@@ -1,8 +1,8 @@
 import { notFound, redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
 import OrdersClient from './OrdersClient'
-import { companyRows } from '@/lib/companies'
+import { companyRows } from '@/infra/session/companies'
 
 export default async function OrdersPage(props: { params: Promise<{ kind: string }> }) {
   const params = await props.params

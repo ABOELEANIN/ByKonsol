@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { readSiteTab } from '@/lib/siteTab'
-import { getLocale, dirOf } from '@/lib/i18n/server'
-import { I18nProvider } from '@/lib/i18n/client'
+import { getLocale, dirOf } from '@/infra/i18n/server'
+import { I18nProvider } from '@/infra/i18n/client'
 import RefreshOnReturn from '@/components/RefreshOnReturn'
-import BCacheGate from '@/components/BCacheGate'
+import BCacheGate from '@/infra/cache/BCacheGate'
 import { STANDALONE_JS } from '@/lib/pwa'
 
 // Every page shows the same tab: the title and icon the Portal Super Admin sets in the website editor
