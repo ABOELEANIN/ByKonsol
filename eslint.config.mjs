@@ -14,6 +14,10 @@ const config = [
       '@typescript-eslint/no-explicit-any': 'off',
       // Apostrophes and quotes in text are fine in React; escaping them only hurts readability.
       'react/no-unescaped-entities': 'off',
+      // Every <img> shows an uploaded logo, a data: URL or a QR code, which next/image cannot optimise.
+      '@next/next/no-img-element': 'off',
+      // The root layout loads the Arabic / Chinese font only for that language (App Router, not pages/).
+      '@next/next/no-page-custom-font': 'off',
       // Names that start with _ are kept on purpose (unused function arguments).
       '@typescript-eslint/no-unused-vars': [
         'error',

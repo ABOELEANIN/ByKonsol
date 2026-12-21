@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Input, errMsg, mono, useToast } from '@/components/ui/kit'
 import { ago } from './flowShared'
@@ -32,7 +32,7 @@ export default function FlowHistory({
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState<'ALL' | 'VERSIONS'>('ALL')
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('fn_flow_history', { p_template: templateId })
     if (error) {
       flash(errMsg(error), false)
@@ -40,10 +40,10 @@ export default function FlowHistory({
       return
     }
     setRows((data || []) as HRow[])
-  }
+  }, [flash, supabase, templateId])
   useEffect(() => {
     load()
-  }, [templateId])
+  }, [load, templateId])
 
   async function savePoint() {
     if (!name.trim()) return

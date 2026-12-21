@@ -457,7 +457,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function SizeQtySection({
+function SizeQtySection({
   recipeId,
   style,
   meta,
@@ -610,7 +610,7 @@ export function SizeQtySection({
   )
 }
 
-export function ScaleDrawer({
+function ScaleDrawer({
   row,
   meta,
   supabase,
@@ -841,7 +841,7 @@ export function ScaleDrawer({
   )
 }
 
-export function PackDrawer({
+function PackDrawer({
   row,
   variants,
   supabase,

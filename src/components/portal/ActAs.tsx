@@ -1,7 +1,7 @@
 'use client'
 // "Act as" (on behalf): Logistics Manager -> Customer/Vendor/LSP, Sales -> Customer, Purchasing -> Vendor, Logistics -> LSP.
 // Only partners in the user's own company data; the database checks every call (fn_act_as_*).
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { usePathname, useRouter } from 'next/navigation'
 import { Btn, C, Input, mono, exo, errMsg } from '@/components/ui/kit'
@@ -83,7 +83,7 @@ export default function ActAsBar() {
   const router = useRouter()
   const pathname = usePathname()
 
-  const types = st?.types || []
+  const types = useMemo(() => st?.types || [], [st?.types])
   useEffect(() => {
     if (!type) {
       if (types.length) setType(types[0])

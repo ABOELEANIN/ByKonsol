@@ -7,7 +7,7 @@ import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
 export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [edit, setEdit] = useState<Any | null>(null)
   const w = !!meta.can_write
-  const cats = (meta.categories || []) as Any[]
+  const cats = useMemo(() => (meta.categories || []) as Any[], [meta.categories])
   const rows = useMemo(() => {
     const out: { c: Any; depth: number }[] = []
     const walk = (parent: string | null, depth: number) =>
@@ -75,7 +75,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
   )
 }
 
-export function CategoryDrawer({
+function CategoryDrawer({
   row,
   meta,
   supabase,

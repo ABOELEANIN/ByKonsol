@@ -170,6 +170,7 @@ export default function PortPicker({
               type="button"
               key={p.code}
               role="option"
+              aria-selected={p.code === value}
               onClick={() => pick(p)}
               style={{
                 display: 'flex',

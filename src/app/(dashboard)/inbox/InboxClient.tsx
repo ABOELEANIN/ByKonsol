@@ -220,7 +220,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
         )
       setLoading(false)
     })
-  }, [supabase])
+  }, [supabase, kind])
   const loadFolders = useCallback(async () => {
     const { data } = await supabase
       .from('email_folders')

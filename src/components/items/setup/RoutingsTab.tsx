@@ -60,7 +60,7 @@ export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function RoutingDrawer({
+function RoutingDrawer({
   row,
   meta,
   supabase,

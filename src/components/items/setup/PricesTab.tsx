@@ -1,12 +1,12 @@
 // Item setup: PRICES tab (item.price_list, item.sales_price).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
 import { todayIso } from '@/lib/format'
 import { type Any, s, lab, fmt, codeOf, opt, grid, Section, Check, Search, type P } from './shared'
 
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
-  const lists = (meta.price_lists || []) as Any[]
+  const lists = useMemo(() => (meta.price_lists || []) as Any[], [meta.price_lists])
   const [list, setList] = useState<string>(s((lists.find(l => l.is_default) || lists[0])?.code))
   const [q, setQ] = useState('')
   const [rows, setRows] = useState<Any[]>([])
@@ -186,7 +186,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function PriceListDrawer({
+function PriceListDrawer({
   row,
   meta,
   supabase,
@@ -286,7 +286,7 @@ export function PriceListDrawer({
   )
 }
 
-export function PriceDrawer({
+function PriceDrawer({
   row,
   cur,
   supabase,

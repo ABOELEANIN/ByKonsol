@@ -38,7 +38,7 @@ export default function CompanyFunctions({
     const { data } = await supabase.from('functions').select('id,name').eq('company_id', companyId).order('name')
     setFns((data || []) as Fn[])
     setLoading(false)
-  }, [companyId])
+  }, [companyId, supabase])
   useEffect(() => {
     load()
   }, [load])

@@ -428,7 +428,8 @@ export default function MasterTables({
                 <div
                   onClick={() => {
                     const n = new Set(closedGroups)
-                    closed ? n.add(g) : n.delete(g)
+                    if (closed) n.add(g)
+                    else n.delete(g)
                     setClosedGroups(n)
                   }}
                   style={{
@@ -446,7 +447,8 @@ export default function MasterTables({
                     size={9}
                     onClick={() => {
                       const n = new Set(closedGroups)
-                      closed ? n.add(g) : n.delete(g)
+                      if (closed) n.add(g)
+                      else n.delete(g)
                       setClosedGroups(n)
                     }}
                   />
@@ -803,7 +805,8 @@ function RowDrawer({
   }, [assignable, owner, supabase])
   const toggle = (k: 'at' | 'ad', id: string) => {
     const cur = new Set(editRow[k] || [])
-    cur.has(id) ? cur.delete(id) : cur.add(id)
+    if (cur.has(id)) cur.delete(id)
+    else cur.add(id)
     setEditRow({ ...editRow, [k]: Array.from(cur) })
   }
   useEffect(() => {

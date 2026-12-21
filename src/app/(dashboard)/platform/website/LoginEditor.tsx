@@ -198,7 +198,8 @@ export default function LoginEditor() {
   useEffect(() => {
     if (!loaded) return
     try {
-      same(c, published) ? localStorage.removeItem(DRAFT) : localStorage.setItem(DRAFT, JSON.stringify({ base: at, c }))
+      if (same(c, published)) localStorage.removeItem(DRAFT)
+      else localStorage.setItem(DRAFT, JSON.stringify({ base: at, c }))
     } catch {}
   }, [c, published, at, loaded])
 

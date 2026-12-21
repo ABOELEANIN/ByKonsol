@@ -38,7 +38,7 @@ import {
   type MK,
 } from './world3d-models'
 
-export type W3Kind = 'VESSEL' | 'FLIGHT' | 'TRUCK'
+type W3Kind = 'VESSEL' | 'FLIGHT' | 'TRUCK'
 export type W3Carrier = {
   key: string
   kind: W3Kind
@@ -87,7 +87,7 @@ export type W3Place = {
 }
 export type W3Pick = { type: 'carrier' | 'place'; key: string }
 /** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
-export type W3CargoItem = { ref: string; color: string; label: string; units: number; mode?: string }
+type W3CargoItem = { ref: string; color: string; label: string; units: number; mode?: string }
 /** What the close-up shows: one carrier or place and the cargo on it. Places use PORT, AIRPORT, CUSTOMS, FACTORY, OFFICE or WAREHOUSE. */
 export type W3CloseUp = {
   type: 'carrier' | 'place'
@@ -1472,7 +1472,7 @@ export class World3D {
     const T = this.T
     while (this.routeGroup.children.length) {
       const o = this.routeGroup.children.pop()
-      o.geometry && o.geometry.dispose()
+      o.geometry?.dispose()
     }
     this.routeDots = null
     this.routeDone = null
@@ -1587,8 +1587,8 @@ export class World3D {
     this.flowSig = sig
     while (this.flowGroup.children.length) {
       const o = this.flowGroup.children.pop()
-      o.geometry && o.geometry.dispose()
-      o.material && o.material.dispose()
+      o.geometry?.dispose()
+      o.material?.dispose()
     }
     this.flowLine = null
     this.flowArrows = null

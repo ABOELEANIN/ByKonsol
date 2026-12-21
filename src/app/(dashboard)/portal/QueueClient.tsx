@@ -115,7 +115,7 @@ export default function QueueClient({
           })),
         )
       })
-  }, [me.isPlatformAdmin])
+  }, [me.isPlatformAdmin, supabase])
 
   const viewRole: Role | null = actingAs ? people.find(p => p.id === actingAs)?.portal_role || null : me.portal_role
   const isAdminView = viewRole === 'stakeholder_admin' || viewRole === 'logistics_manager'
@@ -160,7 +160,7 @@ export default function QueueClient({
     }
     setMyDepts(list)
     setLoading(false)
-  }, [actingAs])
+  }, [actingAs, flash, me.id, supabase])
   useEffect(() => {
     load()
   }, [load])

@@ -362,7 +362,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
         w3Ref.current = null
       }
     }
-  }, [view])
+  }, [supabase, view])
 
   // 2D map setup
   useEffect(() => {
@@ -457,10 +457,12 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     matches(s, q.trim())
   const baseShips = useMemo(
     () => (data?.shipments || []).filter(passBase),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- passBase reads exactly these filters
     [data, dir, mode, fModule, fPartner, fLsp, fPort, cxLayer, q],
   )
   const ships = useMemo(
     () => baseShips.filter(s => (!status || s.status === status) && (!kpi || !kpiTest[kpi] || kpiTest[kpi](s))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kpiTest depends only on nowMs
     [baseShips, status, kpi, nowMs],
   )
   const kpiCounts = useMemo(() => {
@@ -1093,6 +1095,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
   useEffect(() => {
     if (w3Ready) w3Ref.current?.setTrack(track, selCarrier?.kind)
   }, [w3Ready, track]) // eslint-disable-line react-hooks/exhaustive-deps
+  // while replaying, redraw the carrier route only every 0.5% of progress
+  const carrierTick = replayOn ? Math.round((selCarrier?.progress || 0) * 200) : selCarrier?.progress
   useEffect(() => {
     const w = w3Ref.current
     if (!w3Ready || !w) return
@@ -1116,14 +1120,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
           }
         : null,
     )
-  }, [
-    w3Ready,
-    selCarrier?.key,
-    selCarrier?.leg,
-    selCarrier?.state,
-    replayOn ? Math.round((selCarrier?.progress || 0) * 200) : selCarrier?.progress,
-    routes,
-  ])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the carrier fields that change the drawn route
+  }, [w3Ready, selCarrier?.key, selCarrier?.leg, selCarrier?.state, carrierTick, routes])
 
   // one way to move either map
   const flyTo = (lat: number, lon: number, zoom: number) => {
@@ -1246,6 +1244,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
       w.closeCloseUp()
       if (closeUpRef.current) setCloseUp(null)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
   }, [w3Ready, cuSig])
   useEffect(() => {
     if (w3Ready) w3Ref.current?.focusCargo(cargoSel)
@@ -1327,6 +1326,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
       if (ships.length === 1) setSel({ type: 'ship', id: ships[0].id })
     }, 500)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- flyTo/flyBounds are recreated each render; they follow view
   }, [q, ships, mapReady, w3Ready, view])
 
   const focusShip = (s: Ship) => {

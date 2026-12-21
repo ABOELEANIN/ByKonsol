@@ -159,7 +159,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
       setPeople(Object.fromEntries(((us || []) as any[]).map(u => [u.id, u.full_name])))
     }
     setLoading(false)
-  }, [shipmentId])
+  }, [shipmentId, supabase])
   useEffect(() => {
     load()
   }, [load])

@@ -1,6 +1,6 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
-export type Cx = {
+type Cx = {
   steps: string[]
   step: number
   docs: { code: string; state: 'OK' | 'MISSING' | 'PENDING' }[]

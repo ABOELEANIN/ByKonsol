@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, errMsg, mono, useToast } from '@/components/ui/kit'
 import { KIND, Kind } from './flowShared'
@@ -675,7 +675,7 @@ export function AiSettingsDrawer({
   const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
   const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
   const [busy, setBusy] = useState(false)
-  async function load() {
+  const load = useCallback(async () => {
     const [{ data: s }, { data: d }] = await Promise.all([
       supabase.rpc('fn_flow_ai_status'),
       supabase.from('workflow_knowledge').select('id,title,content,updated_at').eq('tenant_id', company).order('title'),
@@ -683,10 +683,10 @@ export function AiSettingsDrawer({
     setSt(s as any)
     setModel((s as any)?.model || '')
     setDocs((d || []) as any[])
-  }
+  }, [company, supabase])
   useEffect(() => {
     load()
-  }, [company])
+  }, [company, load])
   async function saveKey(clear = false) {
     if (clear && !window.confirm('Remove the AI key? AI boxes will take their fallback arrows.')) return
     setBusy(true)

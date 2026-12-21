@@ -255,7 +255,7 @@ export default function PartnersClient({
       setRows(prev => (after ? [...prev, ...d.rows] : d.rows))
       setNext(d.next)
     },
-    [supabase, tenant, role, country, q],
+    [supabase, tenant, role, country, q, flash],
   )
   useEffect(() => {
     load(null)

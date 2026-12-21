@@ -1,6 +1,6 @@
 // Map pin markup shared by the flat map (globe.ts) and the 3D globe (world3d.ts).
 
-export function pinPx(k: string, r?: number) {
+function pinPx(k: string, r?: number) {
   return k === 'S'
     ? r === 1
       ? 30

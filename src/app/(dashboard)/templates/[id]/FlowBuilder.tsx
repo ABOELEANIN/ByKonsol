@@ -246,7 +246,7 @@ export default function FlowBuilder({
     setAssigned(new Set(((sa.data || []) as any[]).map(r => r.step_id)))
     setIssues(((iv as any).data || []) as Issue[])
     setLoading(false)
-  }, [templateId])
+  }, [supabase, templateId])
   useEffect(() => {
     load()
   }, [load])
@@ -275,7 +275,7 @@ export default function FlowBuilder({
       window.removeEventListener('beforeunload', release)
       release()
     }
-  }, [templateId])
+  }, [load, supabase, templateId])
   async function takeOver() {
     if (!window.confirm(`Take over editing from ${lock?.by || 'the other person'}? Their next change will be refused.`))
       return
@@ -309,6 +309,7 @@ export default function FlowBuilder({
   const stepOf = (n?: WNode | null) => steps.find(s => s.id === n?.step_id)
   const nodeById = (id: string) => nodes.find(n => n.id === id)
   const start = nodes.find(n => n.kind === 'START')
+  const started = !!start
   const issueFor = (id: string) => issues.filter(i => i.node_id === id)
   function triggerText(n: WNode) {
     const c = n.config || {}
@@ -435,6 +436,7 @@ export default function FlowBuilder({
         }
     }
     return m
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- groups and gbox are derived from notes and nodes
   }, [notes, nodes])
   const visId = (id: string) => (memberOf[id]?.collapsed ? 'g:' + memberOf[id].id : id)
   const anyNode = (id: string): WNode | undefined => (id.startsWith('g:') ? gnodes[id] : nodeById(id))
@@ -566,7 +568,8 @@ export default function FlowBuilder({
         if (d.add) {
           setSel(s => {
             const x = new Set(s)
-            x.has(d.id!) ? x.delete(d.id!) : x.add(d.id!)
+            if (x.has(d.id!)) x.delete(d.id!)
+            else x.add(d.id!)
             return x
           })
           return
@@ -639,7 +642,7 @@ export default function FlowBuilder({
     }
     el.addEventListener('wheel', stop, { passive: false })
     return () => el.removeEventListener('wheel', stop)
-  }, [loading, !!start])
+  }, [loading, started])
   function fit() {
     const all = [...visible, ...Object.values(gnodes)]
     if (!all.length || !boxRef.current) return
@@ -1114,6 +1117,7 @@ export default function FlowBuilder({
     if (!replay || replay.flow_status !== 'RUNNING') return
     const iv = setInterval(() => loadReplay(replay), 2500)
     return () => clearInterval(iv)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- poll keyed on the run, not on each replay update
   }, [replay?.id, replay?.flow_status, nodes, edges])
 
   // ── Results of AI boxes and sub-workflows (usable as {{vars.…}} and in rules)

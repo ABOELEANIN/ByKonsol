@@ -143,7 +143,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function TaxDrawer({
+function TaxDrawer({
   row,
   supabase,
   flash,

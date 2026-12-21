@@ -235,7 +235,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
-export function SiteDrawer({
+function SiteDrawer({
   row,
   supabase,
   tenant,
@@ -322,7 +322,7 @@ export function SiteDrawer({
   )
 }
 
-export function MoveDrawer({
+function MoveDrawer({
   row,
   sites,
   supabase,

@@ -451,6 +451,7 @@ function FilePicker({
   const input = useRef<HTMLInputElement>(null)
   const max = single ? 1 : Number(pr.maxFiles || 10)
 
+  const firstPath = files[0]?.path
   useEffect(() => {
     const first = files[0]
     if (!single || !first || !first.type.startsWith('image/')) {
@@ -461,7 +462,8 @@ function FilePicker({
       .storage.from('form-files')
       .createSignedUrl(first.path, 600)
       .then(({ data }) => setPreview(data?.signedUrl || ''))
-  }, [single, files[0]?.path])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sign only when the first file changes
+  }, [single, firstPath])
 
   async function upload(list: FileList | null) {
     if (!list || !ssId) return

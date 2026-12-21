@@ -1,5 +1,5 @@
 'use client'
-import { Children, useState, type CSSProperties, type ReactNode } from 'react'
+import { Children, useCallback, useState, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
@@ -296,9 +296,10 @@ export function Field({ label, required, children }: { label: string; required?:
   )
 }
 
-export function Th({ children }: { children?: ReactNode }) {
+export function Th({ children, sort }: { children?: ReactNode; sort?: 'ascending' | 'descending' | 'none' }) {
   return (
     <th
+      aria-sort={sort}
       style={{
         padding: '9px 14px',
         textAlign: 'left',
@@ -424,10 +425,11 @@ export function Drawer({
 
 export function useToast() {
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
-  const flash = (msg: string, ok = true) => {
+  // Stable across renders, so screens can list it in hook dependencies.
+  const flash = useCallback((msg: string, ok = true) => {
     setToast({ msg, ok })
     setTimeout(() => setToast(null), 3800)
-  }
+  }, [])
   const node = toast ? (
     <div
       style={{

@@ -139,7 +139,7 @@ export default function FormBuilder({
       )
       setLoading(false)
     })()
-  }, [stepId])
+  }, [stepId, supabase])
 
   const sel = fields.find(f => f.uid === selected) || null
   const defs = useMemo(() => fields.map(toDef), [fields])

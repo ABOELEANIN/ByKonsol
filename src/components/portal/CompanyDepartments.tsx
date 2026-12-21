@@ -69,7 +69,7 @@ export default function CompanyDepartments({
     setMembers(m)
     setAssigned(a)
     setLoading(false)
-  }, [companyId])
+  }, [companyId, supabase])
   useEffect(() => {
     load()
   }, [load])

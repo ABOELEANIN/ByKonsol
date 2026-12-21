@@ -1100,7 +1100,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
   )
 }
 
-export function FilesSection({
+function FilesSection({
   d,
   meta,
   supabase,

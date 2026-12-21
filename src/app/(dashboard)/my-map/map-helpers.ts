@@ -5,10 +5,10 @@ import { STATUS, DIR_LABEL, MODE_LABEL } from './lib'
 export type Sel =
   { type: 'carrier'; key: string } | { type: 'place'; key: string } | { type: 'ship'; id: string } | null
 
-export const LEAFLET_JS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
-export const LEAFLET_JS_SRI = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'
-export const LEAFLET_CSS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'
-export const LEAFLET_CSS_SRI = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'
+const LEAFLET_JS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
+const LEAFLET_JS_SRI = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'
+const LEAFLET_CSS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'
+const LEAFLET_CSS_SRI = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'
 export const POLL_MS = 30000
 export const VIEW_KEY = 'byk-mymap-view'
 /** Leaflet zoom level to 3D camera distance */
@@ -48,7 +48,7 @@ export const PLACE_LABEL: Record<string, string> = {
   WAREHOUSE: 'Warehouse',
 }
 /** Sites have no type of their own yet: read it from the name (plant / office / warehouse). */
-export const siteKind = (name: string) =>
+const siteKind = (name: string) =>
   /plant|factory|industrial|zone|mill/i.test(name)
     ? 'FACTORY'
     : /office|customer|supplier|\bhq\b|head/i.test(name)

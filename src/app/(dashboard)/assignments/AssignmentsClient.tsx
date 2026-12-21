@@ -70,9 +70,9 @@ export default function AssignmentsClient({
       .then(({ data }) => {
         const list = (data || []) as any as Tpl[]
         setTpls(list)
-        if (list.length && !tplId) setTplId((list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
+        if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
       })
-  }, [])
+  }, [supabase, myCompanyId])
 
   const tpl = tpls.find(t => t.id === tplId)
 
@@ -147,7 +147,7 @@ export default function AssignmentsClient({
     })
     setCompanyNames(names)
     setLoading(false)
-  }, [tpl?.id])
+  }, [supabase, tpl])
   useEffect(() => {
     load()
   }, [load])
@@ -172,7 +172,7 @@ export default function AssignmentsClient({
           (a.group.startsWith('INTERNAL') ? -1 : 1) - (b.group.startsWith('INTERNAL') ? -1 : 1) ||
           a.group.localeCompare(b.group),
       )
-  }, [depts, fns, companyNames, tpl?.tenant_id])
+  }, [depts, fns, companyNames, tpl])
 
   async function assign(stepId: string, pick: string) {
     if (!pick) return

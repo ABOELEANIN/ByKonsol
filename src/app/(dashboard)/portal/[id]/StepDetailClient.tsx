@@ -92,7 +92,7 @@ export default function StepDetailClient({
       setVals(initialValues(ff))
     }
     setLoading(false)
-  }, [shipmentStepId])
+  }, [flash, shipmentStepId, supabase])
   useEffect(() => {
     load()
   }, [load])
