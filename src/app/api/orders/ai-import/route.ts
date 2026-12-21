@@ -84,11 +84,11 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
 
-  const incoterms = (inc.data || []).map((x: any) => x.code)
-  const uoms = ((uom.data || []) as any[])
+  const incoterms = (inc.data || []).map(x => x.code)
+  const uoms = (uom.data || [])
     .filter(x => (x.use || '').trim().toLowerCase() !== 'charge')
-    .map((x: any) => `${x.code} (${x.name})`)
-  const known = ((parties.data || []) as any[])
+    .map(x => `${x.code} (${x.name})`)
+  const known = (parties.data || [])
     .map((p: any) => ({ name: p.name, tax_id: p.tax_id, country_code: p.country, tax_id_verified: p.tax_id_verified }))
     .filter((s: any) => s.name)
     .map(
@@ -127,7 +127,7 @@ ${known.join('\n') || '(none yet)'}`
     method: 'POST',
     headers: { 'x-api-key': key as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: (st as any)?.model || 'claude-sonnet-5-5',
+      model: st?.model || 'claude-sonnet-5-5',
       max_tokens: 16000,
       system,
       messages: [{ role: 'user', content }],

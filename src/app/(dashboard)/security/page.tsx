@@ -35,7 +35,7 @@ export default function SecurityPage() {
 
   const load = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors()
-    const v = (data?.totp || []).find((x: any) => x.status === 'verified')
+    const v = (data?.totp || []).find(x => x.status === 'verified')
     setFactor(v ? v.id : null)
     setLoaded(true)
   }, [supabase.auth.mfa])
@@ -49,8 +49,7 @@ export default function SecurityPage() {
     setErr('')
     setMsg('')
     const { data: all } = await supabase.auth.mfa.listFactors()
-    for (const f of ((all as any)?.all || []) as any[])
-      if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+    for (const f of all?.all || []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: 'ByKONSOL ' + new Date().toISOString().slice(0, 16),
@@ -60,7 +59,7 @@ export default function SecurityPage() {
       setErr(error?.message || 'Error')
       return
     }
-    setEnroll({ id: data.id, qr: (data as any).totp.qr_code, secret: (data as any).totp.secret })
+    setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
   }
   async function confirm(e: React.FormEvent) {
     e.preventDefault()

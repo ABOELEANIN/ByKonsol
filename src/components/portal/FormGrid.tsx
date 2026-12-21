@@ -28,7 +28,7 @@ function defaultH(type: string): number {
 }
 
 function validLay(l: any): l is Lay {
-  return l && [l.x, l.y, l.w, l.h].every((n: any) => Number.isFinite(n))
+  return l && [l.x, l.y, l.w, l.h].every(n => Number.isFinite(n))
 }
 function clampLay(l: Lay): Lay {
   const w = Math.max(1, Math.min(COLS, Math.round(l.w)))

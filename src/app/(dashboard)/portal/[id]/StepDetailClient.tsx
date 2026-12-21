@@ -77,7 +77,7 @@ export default function StepDetailClient({
     setLoading(true)
     const { data, error } = await supabase.rpc('fn_shipment_step_detail', { p_ss: shipmentStepId })
     if (error) flash(errMsg(error), false)
-    const det = ((data as any[]) || [])[0] as Detail | undefined
+    const det = (data || [])[0] as Detail | undefined
     setD(det || null)
     if (det) {
       const [f, r, w] = await Promise.all([

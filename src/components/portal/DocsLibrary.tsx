@@ -370,10 +370,10 @@ export default function DocsLibrary() {
       setDocs([])
       return
     }
-    const list = ((data as any)?.docs || []) as Doc[]
+    const list = (data?.docs || []) as Doc[]
     setDocs(list)
-    setCanPublish(!!(data as any)?.can_publish)
-    setWatch((data as any)?.watch || null)
+    setCanPublish(!!data?.can_publish)
+    setWatch(data?.watch || null)
     const want = new URLSearchParams(window.location.search).get('doc')
     setCode(c => c || (want && list.some(d => d.code === want) ? want : list[0]?.code || null))
   }
@@ -456,7 +456,7 @@ export default function DocsLibrary() {
       return
     }
     flash(
-      (data as any)?.queued
+      data?.queued
         ? t('Check started. Documents update by themselves in the next minutes.')
         : t('A check is already running.'),
     )

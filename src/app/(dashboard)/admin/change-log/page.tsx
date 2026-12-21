@@ -100,7 +100,7 @@ export default async function ChangeLogPage() {
               </tr>
             </thead>
             <tbody>
-              {all.map((log: any) => (
+              {all.map(log => (
                 <tr key={log.id} style={{ borderBottom: '1px solid var(--byk-border)' }}>
                   <td
                     style={{

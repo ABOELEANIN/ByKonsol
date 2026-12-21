@@ -680,9 +680,9 @@ export function AiSettingsDrawer({
       supabase.rpc('fn_flow_ai_status'),
       supabase.from('workflow_knowledge').select('id,title,content,updated_at').eq('tenant_id', company).order('title'),
     ])
-    setSt(s as any)
-    setModel((s as any)?.model || '')
-    setDocs((d || []) as any[])
+    setSt(s)
+    setModel(s?.model || '')
+    setDocs(d || [])
   }, [company, supabase])
   useEffect(() => {
     load()

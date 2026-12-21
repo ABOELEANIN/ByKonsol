@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } from '@/components/ui/kit'
@@ -103,8 +104,8 @@ export default function ToolRunForm({
       setSummary(res.summary || '')
       setVerdict(res.verdict || '')
       await save({ checks: next, summary: res.summary || '', verdict: res.verdict || null })
-    } catch (e: any) {
-      flash(e.message, false)
+    } catch (e) {
+      flash(errorText(e), false)
     }
     setAiBusy(false)
   }

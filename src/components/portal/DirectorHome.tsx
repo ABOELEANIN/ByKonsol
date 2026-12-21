@@ -61,7 +61,7 @@ export default function DirectorHome() {
   async function asDirector() {
     setBusy('ld')
     setErr('')
-    if (cur?.internal_user_id) await (supabase as any).rpc('fn_act_as_internal_stop')
+    if (cur?.internal_user_id) await supabase.rpc('fn_act_as_internal_stop')
     if (cur?.manager_client_id) await supabase.rpc('fn_act_as_manager_stop')
     setPicked()
     setSeats(null)
@@ -72,7 +72,7 @@ export default function DirectorHome() {
   async function asManager(id: string) {
     setBusy(id)
     setErr('')
-    if (cur?.internal_user_id) await (supabase as any).rpc('fn_act_as_internal_stop')
+    if (cur?.internal_user_id) await supabase.rpc('fn_act_as_internal_stop')
     const { error } = await supabase.rpc('fn_act_as_manager_start', { p_client: id })
     if (error) {
       setErr(error.message)

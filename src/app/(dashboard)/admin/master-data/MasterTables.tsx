@@ -204,8 +204,8 @@ export default function MasterTables({
     if (only?.length)
       list = list.filter(x => only.includes(x.code)).sort((a, b) => only.indexOf(a.code) - only.indexOf(b.code))
     setTables(list)
-    setLevels(Object.fromEntries(((l || []) as any[]).map(r => [r.table_id, r.lvl])))
-    setCounts(Object.fromEntries(((c || []) as any[]).map(r => [r.table_id, Number(r.n)])))
+    setLevels(Object.fromEntries((l || []).map(r => [r.table_id, r.lvl])))
+    setCounts(Object.fromEntries((c || []).map(r => [r.table_id, Number(r.n)])))
     return list
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase])
@@ -223,7 +223,7 @@ export default function MasterTables({
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
-        .then(({ data }: any) => setCompanies((data || []) as any))
+        .then(({ data }: any) => setCompanies(data || []))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -801,7 +801,7 @@ function RowDrawer({
       .select('id, name')
       .eq('company_id', owner)
       .order('name')
-      .then(({ data }: any) => setDepts((data || []) as any))
+      .then(({ data }: any) => setDepts(data || []))
   }, [assignable, owner, supabase])
   const toggle = (k: 'at' | 'ad', id: string) => {
     const cur = new Set(editRow[k] || [])
@@ -1373,9 +1373,9 @@ function ImportDrawer({
       for (const code of codes) {
         const aoa: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[code], { header: 1, defval: '', raw: true })
         if (!aoa.length) continue
-        const header = aoa[0].map((x: any) => String(x).trim()).filter(Boolean)
+        const header = aoa[0].map(x => String(x).trim()).filter(Boolean)
         if (!header.length) continue
-        const rows = aoa.slice(1).filter(r => r.some((v: any) => v !== '' && v !== null))
+        const rows = aoa.slice(1).filter(r => r.some(v => v !== '' && v !== null))
         const m = meta[code] || { title: code, grp: 'Custom', kind: 'Lookup', key: [header[0]], pos: 900 + out.length }
         const cols: Col[] = header.map((n: string, ci: number) => {
           const vals = rows.map(r => r[ci]).filter(v => v !== '' && v !== null && v !== undefined)

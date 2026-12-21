@@ -195,7 +195,7 @@ export default function IntegrationsClient() {
       p_free: free || null,
     })
     if (error) flash(errMsg(error), false)
-    setProviders((data as any[]) || [])
+    setProviders(data || [])
     setLoading(false)
   }, [supabase, q, industry, category, free, flash])
 
@@ -232,7 +232,7 @@ export default function IntegrationsClient() {
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
     const { data, error } = await supabase.rpc('fn_intel_search', args)
     if (error) flash(errMsg(error), false)
-    setRows((data as any[]) || [])
+    setRows(data || [])
     setDataLoading(false)
   }, [supabase, kind, dq, box, since, flash])
 

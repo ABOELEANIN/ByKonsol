@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
         p_parsed: out,
         p_error: null,
       })
-      results.push({ id: job.id, ...(res as any) })
+      results.push({ id: job.id, ...res })
     } catch (e: any) {
       const { data: res } = await admin.rpc('fn_agent_reply_result', {
         p_secret: secret,
@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
         p_parsed: null,
         p_error: String(e?.message || e).slice(0, 300),
       })
-      results.push({ id: job.id, ...(res as any), error: String(e?.message || e) })
+      results.push({ id: job.id, ...res, error: String(e?.message || e) })
     }
   }
   return NextResponse.json({ ok: true, processed: results.length, results })

@@ -30,7 +30,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
       return
     }
     const v: Record<string, string> = {}
-    ;(Array.isArray(data) ? data : []).forEach((r: any) => {
+    ;(Array.isArray(data) ? data : []).forEach(r => {
       if (r?.scope && r?.href) v[r.scope] = r.href
     })
     setVal(v)
@@ -67,9 +67,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
     maxWidth: 360,
   }
   const opts = (scope: string) =>
-    items.filter(
-      i => scope === '*' || i.roles.includes(scope as any) || (scope === 'super_admin' && i.roles.length > 0),
-    )
+    items.filter(i => scope === '*' || i.roles.includes(scope) || (scope === 'super_admin' && i.roles.length > 0))
   return (
     <div style={{ marginTop: 20 }}>
       <Panel>

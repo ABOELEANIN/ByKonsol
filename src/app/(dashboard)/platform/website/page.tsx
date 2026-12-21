@@ -33,7 +33,7 @@ export default async function WebsitePage() {
   let by: string | null = null
   if (data?.updated_by) {
     const { data: u } = await supabase.from('users').select('full_name').eq('id', data.updated_by).maybeSingle()
-    by = (u as any)?.full_name || null
+    by = u?.full_name || null
   }
   return (
     <SitePages

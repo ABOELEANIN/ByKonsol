@@ -9,7 +9,7 @@ export async function readSiteTab(): Promise<{ title: string; icon: string; vers
       headers: { apikey: key!, Authorization: `Bearer ${key}` },
       next: { revalidate: 60 },
     })
-    const row = res.ok ? ((await res.json()) as any[])[0] : null
+    const row = res.ok ? (await res.json())[0] : null
     const tab = row?.tab || {}
     return {
       title: typeof tab.title === 'string' && tab.title.trim() ? tab.title.trim() : DEFAULT_TAB_TITLE,

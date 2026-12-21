@@ -398,7 +398,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
         setTiles()
         const mo = new MutationObserver(setTiles)
         mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-        ;(map as any).__mo = mo
+        map.__mo = mo
         map.on('zoomend', () => {
           setSpider(null)
           setZ2(v => v + 1)
@@ -889,7 +889,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
       setFull('')
       return
     }
-    const el = wrapRef.current as any
+    const el = wrapRef.current
     if (el && el.requestFullscreen && document.fullscreenEnabled)
       el.requestFullscreen()
         .then(() => setFull('api'))

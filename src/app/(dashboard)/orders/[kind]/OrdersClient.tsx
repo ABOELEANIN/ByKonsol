@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import CurrencySelect from '@/components/ui/CurrencySelect'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -74,8 +75,11 @@ type Order = {
   status: 'open' | 'awaiting_approval' | 'party_rejected' | 'cancelled'
   notes: string | null
   created_at: string
-  stakeholders: { name: string; tax_id: string; country_code: string } | null
+  stakeholders: { name: string; tax_id: string | null; country_code: string | null } | null
   lines: Line[]
+  entry_source?: string | null
+  extra?: Record<string, unknown> | null
+  party_company_id?: string | null
 }
 const STATUS: Record<Order['status'], { label: string; color: string }> = {
   open: { label: 'OPEN', color: C.green },
@@ -183,21 +187,21 @@ export default function OrdersClient({
     if (company) oq = oq.eq('tenant_id', company)
     const [o, p] = await Promise.all([
       oq,
-      company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] as any[] }),
+      company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] }),
     ])
-    if ((o as any).error) flash((o as any).error.message, false)
-    const orderRows = ((o as any).data || []) as any[]
+    if (o.error) flash(o.error.message, false)
+    const orderRows = (o.data || []) as unknown as (Omit<Order, 'stakeholders'> & { party_company_id: string | null })[]
     const partyCos = await companyMap(
       supabase,
       orderRows.map(x => x.party_company_id),
     )
     const nextOrders: Order[] = orderRows.map(x => ({
       ...x,
-      stakeholders: partyCos.get(x.party_company_id) || null,
+      stakeholders: partyCos.get(x.party_company_id || '') || null,
       lines: (x.lines || []).sort((a: Line, b: Line) => a.line_no - b.line_no),
     }))
     setOrders(nextOrders)
-    if ((p as any).error) flash((p as any).error.message, false)
+    if ('error' in p && p.error) flash(p.error.message, false)
     // Master Data PARTNERS: a partner not used yet counts as approved and verified
     const nextParties: Party[] = (((p as any).data || []) as any[]).map(x => ({
       id: x.stakeholder_id || '',
@@ -231,8 +235,7 @@ export default function OrdersClient({
   const needle = q.trim().toLowerCase()
   const shown = orders.filter(
     o =>
-      (!originFilter ||
-        (originFilter === 'NONE' ? !(o as any).entry_source : (o as any).entry_source === originFilter)) &&
+      (!originFilter || (originFilter === 'NONE' ? !o.entry_source : o.entry_source === originFilter)) &&
       src !== 'shared' &&
       (!status || o.status === status) &&
       (!needle ||
@@ -322,7 +325,7 @@ export default function OrdersClient({
       incoterm: o.incoterm || '',
       currency: o.currency || '',
       notes: o.notes || '',
-      extra: (o as any).extra || {},
+      extra: o.extra || {},
       lines: o.lines.map(l => ({
         ...l,
         description_ar: l.description_ar || '',
@@ -486,8 +489,8 @@ export default function OrdersClient({
         ),
         `${L.file}_Form.xlsx`,
       )
-    } catch (e: any) {
-      flash(`Could not build the form: ${e.message}`, false)
+    } catch (e) {
+      flash(`Could not build the form: ${errorText(e)}`, false)
     }
   }
   const exportRows = () =>
@@ -520,8 +523,8 @@ export default function OrdersClient({
           ),
           `${name}.xlsx`,
         )
-    } catch (e: any) {
-      flash(`Could not export: ${e.message}`, false)
+    } catch (e) {
+      flash(`Could not export: ${errorText(e)}`, false)
     }
   }
 
@@ -726,8 +729,8 @@ export default function OrdersClient({
         return
       }
       await runAi(f.name, r.chunks)
-    } catch (e: any) {
-      flash(`Could not read that file: ${e.message}`, false)
+    } catch (e) {
+      flash(`Could not read that file: ${errorText(e)}`, false)
     } finally {
       setReading('')
       if (fileRef.current) fileRef.current.value = ''
@@ -789,8 +792,8 @@ export default function OrdersClient({
         p_company: company,
       })
       if (!error) {
-        saved += (data as any)?.saved?.length || 0
-        skipped += (data as any)?.skipped?.length || 0
+        saved += data?.saved?.length || 0
+        skipped += data?.skipped?.length || 0
         continue
       }
       // One bad order stops its whole batch: save the rest one by one and keep the reasons
@@ -798,8 +801,8 @@ export default function OrdersClient({
         const r = await supabase.rpc('fn_save_orders', { p_kind: kind, p_orders: [toPayload(o)], p_company: company })
         if (r.error) failures.push(r.error.message)
         else {
-          saved += (r.data as any)?.saved?.length || 0
-          skipped += (r.data as any)?.skipped?.length || 0
+          saved += r.data?.saved?.length || 0
+          skipped += r.data?.skipped?.length || 0
         }
       }
     }
@@ -837,7 +840,7 @@ export default function OrdersClient({
       return
     }
     flash(
-      (data as any)?.merged
+      data?.merged
         ? `${p.name} matched an existing partner with that tax ID; its orders were moved there`
         : `${p.name} verified`,
     )
@@ -1138,7 +1141,12 @@ export default function OrdersClient({
           aria-label="Filter orders"
           style={{ ...sel, flex: '1 1 320px' }}
         />
-        <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value as any)} style={sel}>
+        <select
+          aria-label="Status"
+          value={status}
+          onChange={e => setStatus(e.target.value as '' | Order['status'])}
+          style={sel}
+        >
           <option value="">All statuses</option>
           {(Object.keys(STATUS) as Order['status'][]).map(s => (
             <option key={s} value={s}>
@@ -1153,7 +1161,12 @@ export default function OrdersClient({
           <option value="NONE">Not marked</option>
         </select>
         {shared.length > 0 && (
-          <select aria-label="Whose orders" value={src} onChange={e => setSrc(e.target.value as any)} style={sel}>
+          <select
+            aria-label="Whose orders"
+            value={src}
+            onChange={e => setSrc(e.target.value as 'all' | 'ours' | 'shared')}
+            style={sel}
+          >
             <option value="all">Ours and {T.who.toLowerCase()}s&apos;</option>
             <option value="ours">Ours only</option>
             <option value="shared">
@@ -1243,9 +1256,9 @@ export default function OrdersClient({
                         </td>
                         <td style={td}>
                           {tag(STATUS[o.status].label, STATUS[o.status].color)}
-                          {(o as any).entry_source && (
+                          {o.entry_source && (
                             <span style={{ marginLeft: 6 }}>
-                              {tag((o as any).entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}
+                              {tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}
                             </span>
                           )}
                           {linksOf(o.id).map(k => (
@@ -1341,7 +1354,7 @@ export default function OrdersClient({
                             {o.notes && (
                               <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 8 }}>{o.notes}</div>
                             )}
-                            <CompanyValues cols={headCols} values={(o as any).extra} />
+                            <CompanyValues cols={headCols} values={o.extra} />
                             {linksOf(o.id).map(k => (
                               <div
                                 key={k.id}

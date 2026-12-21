@@ -17,7 +17,7 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
     supabase.rpc('fn_master_uoms'),
     me.isPlatformAdmin
       ? companyRows(supabase).select('id,name,tax_id').in('account_type', ['client', 'partner']).order('name')
-      : Promise.resolve({ data: [] as any[] }),
+      : Promise.resolve({ data: [] }),
   ])
   return (
     <OrdersClient

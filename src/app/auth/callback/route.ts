@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
 
   // Company SSO (SAML): Supabase signs the person in as a separate SSO account. Hand the session over to their
   // ByKonsol login with the same email, then remove the throwaway SSO account (it is recreated on the next SSO sign-in).
-  const isSso = (u as any).is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
+  const isSso = u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
   if (isSso) {
     const email = String(u.email || '').toLowerCase()
     const { data: target } = email ? await admin.rpc('fn_auth_login_for_email', { p_email: email }) : { data: null }
@@ -51,8 +51,7 @@ export async function GET(req: NextRequest) {
       .select('*')
       .eq('id', target as string)
       .maybeSingle()
-    if ((prof as any)?.is_active === false)
-      return toLogin('This ByKonsol account is switched off. Ask your company admin.')
+    if (prof?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your company admin.')
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
     const token_hash = link?.properties?.hashed_token
     if (linkErr || !token_hash)
@@ -63,7 +62,7 @@ export async function GET(req: NextRequest) {
   }
 
   const { data: profile } = await admin.from('users').select('*').eq('id', u.id).maybeSingle()
-  if (!profile || (profile as any).is_active === false) {
+  if (!profile || profile.is_active === false) {
     await supabase.auth.signOut()
     // Remove the empty sign-in record Supabase just created for an unknown LinkedIn account.
     const onlySocial =

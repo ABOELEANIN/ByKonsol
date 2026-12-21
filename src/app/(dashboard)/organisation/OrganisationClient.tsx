@@ -168,7 +168,7 @@ export default function OrganisationClient({
 
   const company = companies.find(c => c.id === companyId)
   const companyName = company?.name || myCompanyName
-  const companyType = ((company?.company_type as any) || myCompanyType) as 'client' | 'stakeholder'
+  const companyType = (company?.company_type || myCompanyType) as 'client' | 'stakeholder'
 
   const loadOrg = useCallback(async () => {
     setLoading(true)
@@ -178,9 +178,9 @@ export default function OrganisationClient({
       setLoading(false)
       return
     }
-    const d = ((tree.data as any)?.departments || []) as Dept[]
+    const d = (tree.data?.departments || []) as Dept[]
     setDepts(d)
-    setFns(((tree.data as any)?.functions || []) as Fn[])
+    setFns((tree.data?.functions || []) as Fn[])
     const c: Record<string, Counts> = {}
     const a: Record<string, AssignedStep[]> = {}
     await Promise.all(
@@ -189,7 +189,7 @@ export default function OrganisationClient({
           supabase.rpc('assignment_counts', { p_kind: 'department', p_id: dep.id }),
           supabase.rpc('fn_department_assignments', { p_department: dep.id }),
         ])
-        const row = (cnt.data as any[])?.[0]
+        const row = cnt.data?.[0]
         c[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
         a[dep.id] = ((sa.data || []) as any[]).map(r => ({
           id: r.assignment_id,
@@ -342,8 +342,8 @@ export default function OrganisationClient({
       flash(errMsg(error), false)
       return
     }
-    const d = (data as any)?.departments_added || 0,
-      f = (data as any)?.functions_added || 0
+    const d = data?.departments_added || 0,
+      f = data?.functions_added || 0
     flash(
       d || f
         ? `Added ${d} department${d === 1 ? '' : 's'} and ${f} function${f === 1 ? '' : 's'}`

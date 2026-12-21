@@ -62,7 +62,7 @@ export default function CompanyDepartments({
       await Promise.all(
         list.map(async d => {
           const { data: c } = await supabase.rpc('assignment_counts', { p_kind: 'department', p_id: d.id })
-          a[d.id] = Number((c as any)?.[0]?.active_assignments || 0)
+          a[d.id] = Number(c?.[0]?.active_assignments || 0)
         }),
       )
     }

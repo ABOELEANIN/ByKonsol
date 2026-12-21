@@ -272,7 +272,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                             value={a.axis}
                             disabled={!w}
                             placeholder="SIZE"
-                            onChange={(e: any) =>
+                            onChange={e =>
                               set({
                                 axis: e.target.value
                                   .toUpperCase()
@@ -707,7 +707,7 @@ function ScaleDrawer({
           <Field label="LIST CODE" required>
             <Input
               value={f.code}
-              onChange={(e: any) =>
+              onChange={e =>
                 up({
                   code: e.target.value
                     .toUpperCase()
@@ -730,10 +730,10 @@ function ScaleDrawer({
           />
         </Field>
         <Field label="NAME" required>
-          <Input value={f.name} disabled={!w} onChange={(e: any) => up({ name: e.target.value })} />
+          <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
         </Field>
         <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
       </div>
       <div style={{ ...lab, margin: '12px 0 6px' }}>VALUES, IN ORDER</div>
@@ -761,7 +761,7 @@ function ScaleDrawer({
                   <Input
                     value={v.value_code}
                     disabled={!w}
-                    onChange={(e: any) =>
+                    onChange={e =>
                       set({
                         value_code: e.target.value
                           .toUpperCase()
@@ -772,15 +772,10 @@ function ScaleDrawer({
                   />
                 </Td>
                 <Td>
-                  <Input value={v.label_en} disabled={!w} onChange={(e: any) => set({ label_en: e.target.value })} />
+                  <Input value={v.label_en} disabled={!w} onChange={e => set({ label_en: e.target.value })} />
                 </Td>
                 <Td>
-                  <Input
-                    value={v.label_ar}
-                    disabled={!w}
-                    dir="rtl"
-                    onChange={(e: any) => set({ label_ar: e.target.value })}
-                  />
+                  <Input value={v.label_ar} disabled={!w} dir="rtl" onChange={e => set({ label_ar: e.target.value })} />
                 </Td>
                 {f.kind === 'COLOUR' && (
                   <>
@@ -793,7 +788,7 @@ function ScaleDrawer({
                       />
                     </Td>
                     <Td style={{ width: 120 }}>
-                      <Input value={v.pantone} disabled={!w} onChange={(e: any) => set({ pantone: e.target.value })} />
+                      <Input value={v.pantone} disabled={!w} onChange={e => set({ pantone: e.target.value })} />
                     </Td>
                   </>
                 )}
@@ -926,7 +921,7 @@ function PackDrawer({
           <Field label="PACK CODE" required>
             <Input
               value={f.code}
-              onChange={(e: any) => up({ code: codeOf(e.target.value) })}
+              onChange={e => up({ code: codeOf(e.target.value) })}
               placeholder={`e.g. ${row.parent}-PP6`}
             />
           </Field>
@@ -950,10 +945,10 @@ function PackDrawer({
           />
         </Field>
         <Field label="NAME" required>
-          <Input value={f.name} onChange={(e: any) => up({ name: e.target.value })} />
+          <Input value={f.name} onChange={e => up({ name: e.target.value })} />
         </Field>
         <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+          <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
       </div>
       <div style={{ ...lab, margin: '12px 0 6px' }}>

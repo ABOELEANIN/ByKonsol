@@ -416,7 +416,7 @@ export function InspectDrawer({
       .eq('shipment_id', run.id)
       .eq('node_id', runNodeId)
       .order('id')
-      .then(({ data }) => setEvents((data || []) as any[]))
+      .then(({ data }) => setEvents(data || []))
   }, [run.id, runNodeId, row?.status, supabase])
   const k = KIND[node.kind]
   const waitingForPerson =

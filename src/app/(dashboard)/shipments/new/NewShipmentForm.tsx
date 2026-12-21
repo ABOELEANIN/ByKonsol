@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import Link from 'next/link'
 import PortPicker from '@/components/ui/PortPicker'
 import { useState } from 'react'
@@ -122,8 +123,8 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
       if (startErr) throw new Error(startErr.message)
 
       router.push(`/shipments/${shipment.id}`)
-    } catch (e: any) {
-      setError(e.message)
+    } catch (e) {
+      setError(errorText(e))
       setSaving(false)
     }
   }

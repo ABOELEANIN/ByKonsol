@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 400 },
     )
-  const model = (st as any)?.model || 'claude-sonnet-5-5'
+  const model = st?.model || 'claude-sonnet-5-5'
 
   try {
     if (body.mode === 'draft') {
@@ -156,7 +157,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, result: out })
     }
     return NextResponse.json({ ok: false, error: 'Unknown request' }, { status: 400 })
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e?.message || 'The AI service failed' }, { status: 502 })
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: errorText(e) || 'The AI service failed' }, { status: 502 })
   }
 }

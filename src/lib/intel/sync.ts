@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 /**
@@ -60,7 +61,7 @@ export async function runDueJobs(
   })
   if (error) throw new Error(`fn_intel_claim_jobs: ${error.message || error}`)
   const out: JobOutcome[] = []
-  for (const job of (jobs || []) as any[]) {
+  for (const job of jobs || []) {
     const ctx: ConnectorCtx = { log: dbLogger(db), env, ...opts.ctx }
     try {
       const c = job.connector ? CONNECTORS[job.connector] : undefined
@@ -78,8 +79,8 @@ export async function runDueJobs(
         p_error: null,
       })
       out.push({ job_key: job.job_key, ok: true, fetched: r.fetched, ...s })
-    } catch (e: any) {
-      const msg = redact(String(e?.message || e)).slice(0, 1000)
+    } catch (e) {
+      const msg = redact(String(errorText(e) || e)).slice(0, 1000)
       await db.rpc('fn_intel_finish_job', {
         p_job_id: job.id,
         p_ok: false,
@@ -101,7 +102,7 @@ export async function testProvider(db: Db, env: Record<string, string | undefine
   if (miss.length) return { ok: false, detail: `Missing environment variable(s): ${miss.join(', ')}` }
   try {
     return await c.test({ log: dbLogger(db), env })
-  } catch (e: any) {
-    return { ok: false, detail: redact(String(e?.message || e)) }
+  } catch (e) {
+    return { ok: false, detail: redact(String(errorText(e) || e)) }
   }
 }

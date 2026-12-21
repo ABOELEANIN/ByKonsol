@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -242,7 +243,7 @@ async function runGuard(job: Job, usage: any) {
 function agentTools(job: Job) {
   const tools: any[] = []
   const map: Record<string, any> = {}
-  for (const t of (job.config.tools || []) as any[]) {
+  for (const t of job.config.tools || []) {
     let def: any
     if (t.type === 'webhook')
       def = {
@@ -526,8 +527,8 @@ export async function POST(req: NextRequest) {
       memory_key: r.memory ? j.memory_key : undefined,
       ai: { steps: r.steps || [], usage, cost_usd: cost(j.model, usage), model: j.model },
     }
-  } catch (e: any) {
-    const msg = e?.message || 'The AI box failed'
+  } catch (e) {
+    const msg = errorText(e) || 'The AI box failed'
     result = {
       outcome: j.kind === 'AI_GUARD' ? 'NO' : 'FALLBACK',
       error: msg,

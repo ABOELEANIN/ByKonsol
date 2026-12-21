@@ -341,7 +341,7 @@ export function useModuleBadgeSplit() {
             document.querySelectorAll('[data-byk-mb-done]').forEach(n => ((n as HTMLElement).dataset.bykMbDone = '-'))
             apply()
           },
-          (e: any) => {
+          e => {
             console.log('byk-badges read error', String(e))
             if (!off && tries++ < 6) setTimeout(read, 1500)
           },
@@ -456,7 +456,7 @@ export function useAppearance() {
       const t = html.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
       const a = apGet()
       if (a.theme && apResolve(a.theme) !== t) {
-        a.theme = t as any
+        a.theme = t
         apSet(a)
         ap = a
         paint()

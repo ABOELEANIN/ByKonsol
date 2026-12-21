@@ -101,12 +101,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         sub="ITEM.STOCK_BALANCE"
         right={
           <>
-            <Input
-              value={q}
-              onChange={(e: any) => setQ(e.target.value)}
-              placeholder="Search item…"
-              style={{ width: 240 }}
-            />
+            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
             {w && sites.length > 0 && (
               <Btn onClick={() => setMove({ move_type: 'RECEIPT', site_code: site || sites[0].code, qty: '' })}>
                 + POST STOCK MOVE
@@ -289,7 +284,7 @@ function SiteDrawer({
         <Field label="SITE CODE" required>
           <Input
             value={f.code}
-            onChange={(e: any) =>
+            onChange={e =>
               up({
                 code: e.target.value
                   .toUpperCase()
@@ -302,10 +297,10 @@ function SiteDrawer({
         </Field>
       )}
       <Field label="NAME" required>
-        <Input value={f.name} onChange={(e: any) => up({ name: e.target.value })} />
+        <Input value={f.name} onChange={e => up({ name: e.target.value })} />
       </Field>
       <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+        <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="CUSTOMS REGIME">
         {isNew ? (
@@ -418,41 +413,38 @@ function MoveDrawer({
           </Field>
         ) : (
           <Field label="BIN">
-            <Input value={f.bin_code} onChange={(e: any) => up({ bin_code: e.target.value })} />
+            <Input value={f.bin_code} onChange={e => up({ bin_code: e.target.value })} />
           </Field>
         )}
         <Field label={f.move_type === 'ADJUST' ? 'QUANTITY (+ OR −)' : 'QUANTITY'} required>
-          <Input type="number" value={f.qty} onChange={(e: any) => up({ qty: e.target.value })} />
+          <Input type="number" value={f.qty} onChange={e => up({ qty: e.target.value })} />
         </Field>
         <Field label="LOT">
-          <Input value={f.lot_no} onChange={(e: any) => up({ lot_no: e.target.value })} />
+          <Input value={f.lot_no} onChange={e => up({ lot_no: e.target.value })} />
         </Field>
         <Field label="DOCUMENT TYPE">
           <Input
             value={f.doc_type}
             placeholder="PO, SO, SHIPMENT…"
-            onChange={(e: any) => up({ doc_type: e.target.value.toUpperCase() })}
+            onChange={e => up({ doc_type: e.target.value.toUpperCase() })}
           />
         </Field>
         <Field label="DOCUMENT NO.">
-          <Input value={f.ref} onChange={(e: any) => up({ ref: e.target.value })} />
+          <Input value={f.ref} onChange={e => up({ ref: e.target.value })} />
         </Field>
         {['OPENING', 'RECEIPT', 'PRODUCE'].includes(f.move_type) && (
           <>
             <Field label="UNIT COST">
-              <Input type="number" value={f.unit_cost} onChange={(e: any) => up({ unit_cost: e.target.value })} />
+              <Input type="number" value={f.unit_cost} onChange={e => up({ unit_cost: e.target.value })} />
             </Field>
             <Field label="CURRENCY">
-              <Input
-                value={f.currency}
-                onChange={(e: any) => up({ currency: e.target.value.toUpperCase().slice(0, 3) })}
-              />
+              <Input value={f.currency} onChange={e => up({ currency: e.target.value.toUpperCase().slice(0, 3) })} />
             </Field>
           </>
         )}
       </div>
       <Field label="NOTE">
-        <Input value={f.note} onChange={(e: any) => up({ note: e.target.value })} />
+        <Input value={f.note} onChange={e => up({ note: e.target.value })} />
       </Field>
     </Drawer>
   )

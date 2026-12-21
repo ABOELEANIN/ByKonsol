@@ -91,7 +91,7 @@ export default function FlowHistory({
       flash(errMsg(res.error), false)
       return
     }
-    const snap = r.kind === 'PUBLISH' ? res.data : (res.data as any)?.snapshot
+    const snap = r.kind === 'PUBLISH' ? res.data : res.data?.snapshot
     if (!snap) {
       flash('That version could not be read', false)
       return

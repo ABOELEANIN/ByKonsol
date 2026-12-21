@@ -252,7 +252,7 @@ export default function CompanyPeople({
       .select('tenant_id')
       .eq('id', viewerId)
       .maybeSingle()
-      .then(({ data }) => setViewerCompany((data as any)?.tenant_id || null))
+      .then(({ data }) => setViewerCompany(data?.tenant_id || null))
   }, [supabase, viewerId])
   const internal = ownCompany || (viewerCompany !== null && viewerCompany === companyId)
   const roleLabel = (r: Role) =>
@@ -382,7 +382,7 @@ export default function CompanyPeople({
   }
 
   async function makeDirector(userId: string) {
-    const { error } = await (supabase as any).rpc('fn_director_make', { p_user: userId, p_on: true })
+    const { error } = await supabase.rpc('fn_director_make', { p_user: userId, p_on: true })
     if (error) flash(errMsg(error), false)
     else {
       flash('Logistics Director set')

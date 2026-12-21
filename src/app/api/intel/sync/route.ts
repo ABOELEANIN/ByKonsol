@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/lib/me'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -29,14 +30,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const results = await runDueJobs(createAdminClient() as any, process.env, { jobKey, limit: fromCron ? 4 : 1 })
+    const results = await runDueJobs(createAdminClient(), process.env, { jobKey, limit: fromCron ? 4 : 1 })
     if (jobKey && !results.length)
       return NextResponse.json(
         { error: 'Job not run: this API or all APIs are switched off, or it is already running' },
         { status: 409 },
       )
     return NextResponse.json({ results })
-  } catch (e: any) {
-    return NextResponse.json({ error: String(e?.message || e).slice(0, 300) }, { status: 500 })
+  } catch (e) {
+    return NextResponse.json({ error: String(errorText(e) || e).slice(0, 300) }, { status: 500 })
   }
 }

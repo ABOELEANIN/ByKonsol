@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -109,12 +110,12 @@ export async function POST(req: NextRequest) {
       if (!out) throw new Error('No structured answer')
       await admin.rpc('fn_learn_email_done', { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++
-    } catch (e: any) {
+    } catch (e) {
       await admin.rpc('fn_learn_email_done', {
         p_secret: secret,
         p_id: job.id,
         p_result: null,
-        p_error: String(e?.message || e).slice(0, 300),
+        p_error: String(errorText(e) || e).slice(0, 300),
       })
     }
   }

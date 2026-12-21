@@ -191,7 +191,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
         type="number"
         value={s(o?.[k])}
         disabled={!w || dis || !o}
-        onChange={(e: any) => set((v: Any) => ({ ...v, [k]: e.target.value }))}
+        onChange={e => set((v: Any) => ({ ...v, [k]: e.target.value }))}
       />
     </Field>
   )
@@ -278,7 +278,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                 />
               </Field>
               <Field label="BRAND">
-                <Input value={it.brand} disabled={!w} onChange={(e: any) => up({ brand: e.target.value })} />
+                <Input value={it.brand} disabled={!w} onChange={e => up({ brand: e.target.value })} />
               </Field>
               <Field label="MANUFACTURER">
                 <Search
@@ -302,7 +302,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                 <Input
                   value={it.manufacturer_part_no}
                   disabled={!w}
-                  onChange={(e: any) => up({ manufacturer_part_no: e.target.value })}
+                  onChange={e => up({ manufacturer_part_no: e.target.value })}
                 />
               </Field>
             </div>
@@ -356,7 +356,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                 <Input
                   value={it.einvoice_code}
                   disabled={!w || !it.einvoice_code_type}
-                  onChange={(e: any) => up({ einvoice_code: e.target.value.toUpperCase() })}
+                  onChange={e => up({ einvoice_code: e.target.value.toUpperCase() })}
                 />
               </Field>
             </div>
@@ -384,7 +384,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     value={it.un_number}
                     disabled={!w || !it.is_hazardous}
                     placeholder="e.g. 1993"
-                    onChange={(e: any) => up({ un_number: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })}
+                    onChange={e => up({ un_number: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })}
                   />
                 </Field>
                 <Field label="DG CLASS">
@@ -409,7 +409,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     type="number"
                     value={it.length_m}
                     disabled={!w}
-                    onChange={(e: any) => up({ length_m: e.target.value })}
+                    onChange={e => up({ length_m: e.target.value })}
                   />
                 </Field>
                 <Field label="WIDTH (M)">
@@ -417,7 +417,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     type="number"
                     value={it.width_m}
                     disabled={!w || i.status !== 'DRAFT'}
-                    onChange={(e: any) => up({ width_m: e.target.value })}
+                    onChange={e => up({ width_m: e.target.value })}
                   />
                 </Field>
                 <Field label="HEIGHT (M)">
@@ -425,7 +425,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     type="number"
                     value={it.height_m}
                     disabled={!w}
-                    onChange={(e: any) => up({ height_m: e.target.value })}
+                    onChange={e => up({ height_m: e.target.value })}
                   />
                 </Field>
                 <Field label="MAX STACK">
@@ -433,7 +433,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     type="number"
                     value={it.max_stack}
                     disabled={!w || !it.stackable}
-                    onChange={(e: any) => up({ max_stack: e.target.value })}
+                    onChange={e => up({ max_stack: e.target.value })}
                   />
                 </Field>
               </div>
@@ -464,7 +464,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     value={it.export_control_class}
                     disabled={!w}
                     placeholder="e.g. EAR99, 5A002"
-                    onChange={(e: any) => up({ export_control_class: e.target.value.toUpperCase() })}
+                    onChange={e => up({ export_control_class: e.target.value.toUpperCase() })}
                   />
                 </Field>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -546,7 +546,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             disabled={!w}
                             placeholder="CTN"
                             style={{ width: 90 }}
-                            onChange={(e: any) =>
+                            onChange={e =>
                               upPack(n, {
                                 pack_code: e.target.value
                                   .toUpperCase()
@@ -562,7 +562,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.qty_in_base}
                             disabled={!w}
                             style={{ width: 90 }}
-                            onChange={(e: any) => upPack(n, { qty_in_base: e.target.value })}
+                            onChange={e => upPack(n, { qty_in_base: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -570,7 +570,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.barcode}
                             disabled={!w}
                             style={{ width: 150 }}
-                            onChange={(e: any) => upPack(n, { barcode: e.target.value.replace(/\s/g, '') })}
+                            onChange={e => upPack(n, { barcode: e.target.value.replace(/\s/g, '') })}
                           />
                         </Td>
                         <Td>
@@ -579,7 +579,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.length_m}
                             disabled={!w}
                             style={{ width: 80 }}
-                            onChange={(e: any) => upPack(n, { length_m: e.target.value })}
+                            onChange={e => upPack(n, { length_m: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -588,7 +588,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.width_m}
                             disabled={!w}
                             style={{ width: 80 }}
-                            onChange={(e: any) => upPack(n, { width_m: e.target.value })}
+                            onChange={e => upPack(n, { width_m: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -597,7 +597,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.height_m}
                             disabled={!w}
                             style={{ width: 80 }}
-                            onChange={(e: any) => upPack(n, { height_m: e.target.value })}
+                            onChange={e => upPack(n, { height_m: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -606,7 +606,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.gross_weight_kg}
                             disabled={!w}
                             style={{ width: 80 }}
-                            onChange={(e: any) => upPack(n, { gross_weight_kg: e.target.value })}
+                            onChange={e => upPack(n, { gross_weight_kg: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -631,7 +631,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             value={k.max_stack}
                             disabled={!w || !k.stackable}
                             style={{ width: 70 }}
-                            onChange={(e: any) => upPack(n, { max_stack: e.target.value })}
+                            onChange={e => upPack(n, { max_stack: e.target.value })}
                           />
                         </Td>
                         <Td>
@@ -664,8 +664,8 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                 <div style={lab}>NOT USED FOR THIS ITEM</div>
               ) : (
                 <div style={grid(3)}>
-                  {num('SHELF LIFE (DAYS)', mf, setMf as any, 'shelf_life_days')}
-                  {num('MIN. LIFE LEFT AT DISPATCH (DAYS)', mf, setMf as any, 'min_remaining_life_days')}
+                  {num('SHELF LIFE (DAYS)', mf, setMf, 'shelf_life_days')}
+                  {num('MIN. LIFE LEFT AT DISPATCH (DAYS)', mf, setMf, 'min_remaining_life_days')}
                   <Field label="ROUTING">
                     <Select
                       value={s(mf.routing_code)}
@@ -674,9 +674,9 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                       options={rtOpts}
                     />
                   </Field>
-                  {num('PRODUCTION LEAD TIME (DAYS)', mf, setMf as any, 'production_lead_days')}
-                  {num('MIN. BATCH QTY', mf, setMf as any, 'min_batch_qty')}
-                  {num('BATCH MULTIPLE', mf, setMf as any, 'batch_multiple')}
+                  {num('PRODUCTION LEAD TIME (DAYS)', mf, setMf, 'production_lead_days')}
+                  {num('MIN. BATCH QTY', mf, setMf, 'min_batch_qty')}
+                  {num('BATCH MULTIPLE', mf, setMf, 'batch_multiple')}
                 </div>
               )}
             </Section>
@@ -692,17 +692,17 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                 <div style={lab}>NOT USED FOR THIS ITEM</div>
               ) : (
                 <div style={grid(4)}>
-                  {num('REORDER POINT', tr, setTr as any, 'reorder_point')}
-                  {num('REORDER QTY', tr, setTr as any, 'reorder_qty')}
-                  {num('MIN QTY', tr, setTr as any, 'min_qty')}
-                  {num('MAX QTY', tr, setTr as any, 'max_qty')}
-                  {num('SAFETY STOCK', tr, setTr as any, 'safety_stock')}
-                  {num('LEAD TIME (DAYS)', tr, setTr as any, 'lead_time_days')}
+                  {num('REORDER POINT', tr, setTr, 'reorder_point')}
+                  {num('REORDER QTY', tr, setTr, 'reorder_qty')}
+                  {num('MIN QTY', tr, setTr, 'min_qty')}
+                  {num('MAX QTY', tr, setTr, 'max_qty')}
+                  {num('SAFETY STOCK', tr, setTr, 'safety_stock')}
+                  {num('LEAD TIME (DAYS)', tr, setTr, 'lead_time_days')}
                   <Field label="DEFAULT BIN">
                     <Input
                       value={s(tr.default_bin)}
                       disabled={!w}
-                      onChange={(e: any) => setTr(x => ({ ...x, default_bin: e.target.value }))}
+                      onChange={e => setTr(x => ({ ...x, default_bin: e.target.value }))}
                     />
                   </Field>
                   <Field label="DEFAULT PRICE LIST">
@@ -758,7 +758,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                     type="number"
                     value={s(sv.default_duration)}
                     disabled={!w}
-                    onChange={(e: any) =>
+                    onChange={e =>
                       setSv(x => ({
                         ...x,
                         default_duration: e.target.value,
@@ -787,14 +787,14 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                   <Input
                     value={s(sv.revenue_account)}
                     disabled={!w}
-                    onChange={(e: any) => setSv(x => ({ ...x, revenue_account: e.target.value }))}
+                    onChange={e => setSv(x => ({ ...x, revenue_account: e.target.value }))}
                   />
                 </Field>
                 <Field label="EXPENSE ACCOUNT">
                   <Input
                     value={s(sv.expense_account)}
                     disabled={!w}
-                    onChange={(e: any) => setSv(x => ({ ...x, expense_account: e.target.value }))}
+                    onChange={e => setSv(x => ({ ...x, expense_account: e.target.value }))}
                   />
                 </Field>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -864,7 +864,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                         <Input
                           value={c.code}
                           disabled={!w}
-                          onChange={(e: any) =>
+                          onChange={e =>
                             setCust(xs => xs.map((x, j) => (j === k ? { ...x, code: e.target.value } : x)))
                           }
                         />
@@ -873,7 +873,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                         <Input
                           value={c.description}
                           disabled={!w}
-                          onChange={(e: any) =>
+                          onChange={e =>
                             setCust(xs => xs.map((x, j) => (j === k ? { ...x, description: e.target.value } : x)))
                           }
                         />
@@ -967,7 +967,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             type="number"
                             value={c[f]}
                             disabled={!w}
-                            onChange={(e: any) =>
+                            onChange={e =>
                               setSubs(xs => xs.map((x, j) => (j === k ? { ...x, [f]: e.target.value } : x)))
                             }
                           />
@@ -979,7 +979,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                             type="date"
                             value={c[f]}
                             disabled={!w}
-                            onChange={(e: any) =>
+                            onChange={e =>
                               setSubs(xs => xs.map((x, j) => (j === k ? { ...x, [f]: e.target.value } : x)))
                             }
                           />
@@ -989,7 +989,7 @@ export function DetailsTab({ meta, supabase, tenant, flash, initialItem }: P & {
                         <Input
                           value={c.note}
                           disabled={!w}
-                          onChange={(e: any) =>
+                          onChange={e =>
                             setSubs(xs => xs.map((x, j) => (j === k ? { ...x, note: e.target.value } : x)))
                           }
                         />

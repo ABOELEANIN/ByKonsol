@@ -219,7 +219,7 @@ export function NodeDrawer({
       .order('name')
       .then(({ data }) =>
         setToolOpts(
-          (data || []).map((t: any) => ({
+          (data || []).map(t => ({
             value: t.code,
             label: t.status === 'ACTIVE' ? t.name : `${t.name} (${t.status === 'OFF' ? 'off' : 'coming soon'})`,
           })),

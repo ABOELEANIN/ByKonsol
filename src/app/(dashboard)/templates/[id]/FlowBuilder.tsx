@@ -198,8 +198,8 @@ export default function FlowBuilder({
     setNotes((an.data || []) as Ann[])
     setPhases(phs.map(p => ({ id: p.id, name: p.name, position: p.position })))
     setSteps(st)
-    setTpl(t.data as any)
-    const company = (t.data as any)?.tenant_id
+    setTpl(t.data)
+    const company = t.data?.tenant_id
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([
       st.length
         ? supabase
@@ -210,13 +210,13 @@ export default function FlowBuilder({
               st.map(s => s.id),
             )
             .order('position')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('departments').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('functions').select('id,name').eq('company_id', company).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       st.length
         ? supabase
             .from('step_assignments')
@@ -225,26 +225,26 @@ export default function FlowBuilder({
               'step_id',
               st.map(s => s.id),
             )
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       (n.data || []).length
         ? supabase.rpc('fn_flow_validate', { p_template: templateId })
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('templates').select('id,name').eq('tenant_id', company).neq('id', templateId).order('name')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       company
         ? supabase.from('workflow_knowledge').select('id,title').eq('tenant_id', company).order('title')
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
       supabase.rpc('fn_flow_ai_status'),
     ])
-    setTplList((tl.data || []) as any[])
-    setKb((kn.data || []) as any[])
-    setAi((as as any).data || null)
+    setTplList(tl.data || [])
+    setKb(kn.data || [])
+    setAi(as.data || null)
     setFields((ff.data || []) as FField[])
-    setDepts((dd.data || []) as any[])
-    setFns((fx.data || []) as any[])
-    setAssigned(new Set(((sa.data || []) as any[]).map(r => r.step_id)))
-    setIssues(((iv as any).data || []) as Issue[])
+    setDepts(dd.data || [])
+    setFns(fx.data || [])
+    setAssigned(new Set((sa.data || []).map(r => r.step_id)))
+    setIssues((iv.data || []) as Issue[])
     setLoading(false)
   }, [supabase, templateId])
   useEffect(() => {
@@ -839,7 +839,7 @@ export default function FlowBuilder({
     }
     await load()
     if (data) {
-      setNoteEdit((data as any).id)
+      setNoteEdit(data.id)
       setNoteText('')
     }
   }
@@ -1078,12 +1078,12 @@ export default function FlowBuilder({
           .eq('template_id', templateId)
           .eq('version', r.flow_version),
       ])
-      const rk = keyed((vn.data || []) as any[]),
+      const rk = keyed(vn.data || []),
         dk = keyed(nodes),
         byKey: Record<string, string> = {}
       for (const [id, k] of Object.entries(dk)) byKey[k] = id
       for (const [id, k] of Object.entries(rk)) if (byKey[k]) toDraft[id] = byKey[k]
-      for (const e of (ve.data || []) as any[]) {
+      for (const e of ve.data || []) {
         const a = toDraft[e.from_node],
           b = toDraft[e.to_node]
         const d = edges.find(x => x.from_node === a && x.to_node === b && (x.branch || '') === (e.branch || ''))
@@ -1100,15 +1100,15 @@ export default function FlowBuilder({
         runNode[d] = row.node_id
       }
     }
-    for (const x of (re.data || []) as any[]) {
+    for (const x of re.data || []) {
       const d = edgeToDraft[x.edge_id]
       if (d) fired[d] = fired[d] || x.fired
     }
     setRmap({ flow, fired, runNode })
     setReplay({
       ...r,
-      flow_status: (sh.data as any)?.flow_status || r.flow_status,
-      reference: (sh.data as any)?.reference || r.reference,
+      flow_status: sh.data?.flow_status || r.flow_status,
+      reference: sh.data?.reference || r.reference,
       done: Object.values(flow).filter(x => x.status === 'DONE' || x.status === 'SKIPPED').length,
       total: Object.keys(flow).length,
     })

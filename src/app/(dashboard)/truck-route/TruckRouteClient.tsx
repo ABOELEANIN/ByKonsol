@@ -94,7 +94,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
       const j = await r.json().catch(() => ({}))
       if (!r.ok) flash(j?.error || 'Route failed', false)
       else setRes(j)
-    } catch (e: any) {
+    } catch (e) {
       flash(errMsg(e), false)
     }
     setBusy(false)

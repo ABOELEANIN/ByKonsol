@@ -1,4 +1,5 @@
 'use client'
+import { errorText } from '@/lib/format'
 import { Children, useCallback, useState, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
@@ -454,8 +455,8 @@ export function useToast() {
   return { flash, node }
 }
 
-export function errMsg(e: any): string {
-  const m = String(e?.message || e || 'Something went wrong')
+export function errMsg(e: unknown): string {
+  const m = errorText(e) || 'Something went wrong'
   return m.replace(/^DELETE_BLOCKED:\s*/, 'Blocked: ')
 }
 

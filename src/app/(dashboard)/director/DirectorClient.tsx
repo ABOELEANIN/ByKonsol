@@ -129,19 +129,19 @@ function DirectorDesk() {
           p_limit: 200,
         })
         if (error) throw error
-        setTotal((data as any)?.total ?? 0)
-        setRows(((data as any)?.rows || []) as any[])
+        setTotal(data?.total ?? 0)
+        setRows(data?.rows || [])
       } else if (tab === 'LOCATIONS') {
         const { data, error } = await supabase.rpc('fn_director_locations', {
           p_company: co || null,
           p_q: q.trim() || null,
         })
         if (error) throw error
-        const l = (data || []) as any[]
+        const l = data || []
         setTotal(l.length)
         setRows(l.slice(0, 500))
       } else if (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS') {
-        let r = (supabase as any)
+        let r = supabase
           .from(tab === 'PURCHASE ORDERS' ? 'purchase_orders' : 'sales_orders')
           .select('id, tenant_id, order_no, order_date, incoterm, currency, status', { count: 'exact' })
           .in('tenant_id', ids)
@@ -151,7 +151,7 @@ function DirectorDesk() {
         setTotal(count ?? null)
         setRows(data || [])
       } else if (tab === 'SHIPMENTS') {
-        let r = (supabase as any)
+        let r = supabase
           .from('shipments')
           .select(
             'id, tenant_id, reference, description, status, started_at, due_at, completed_at, port_of_loading, port_of_discharge, incoterm',
@@ -164,7 +164,7 @@ function DirectorDesk() {
         setTotal(count ?? null)
         setRows(data || [])
       }
-    } catch (e: any) {
+    } catch (e) {
       setMsg(errMsg(e))
     } finally {
       setBusy(false)
@@ -845,7 +845,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   }, [supabase, onChange])
   useEffect(() => {
     load()
-    companyRows(supabase as any)
+    companyRows(supabase)
       .select('id, name')
       .eq('account_type', 'client')
       .order('name')

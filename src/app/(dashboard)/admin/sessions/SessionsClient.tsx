@@ -239,7 +239,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '18px 0 10px' }}>
         <div style={{ minWidth: 260 }}>
-          <Input value={q} placeholder="Search" onChange={(e: any) => setQ(e.target.value)} />
+          <Input value={q} placeholder="Search" onChange={e => setQ(e.target.value)} />
         </div>
         {toggle('Only users signed in now', onlyOpen, setOnlyOpen)}
         <Btn small variant="ghost" color={C.sec} onClick={load}>

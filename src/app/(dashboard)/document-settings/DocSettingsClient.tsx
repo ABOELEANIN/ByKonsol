@@ -2,6 +2,7 @@
 // Document settings (owner 15 Dec 2026): the Logistics Manager / Logistics Director sets the header, footer,
 // company stamp and watermark of the company's generated documents, with a live output preview.
 // 16 Dec: per document type (invoice, packing list, bill of lading ...) own paper size, orientation and, if wanted, own design.
+import { errorText } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Btn, C, exo, mono, errMsg } from '@/components/ui/kit'
@@ -250,8 +251,8 @@ function Pic({
             if (!f) return
             try {
               onChange(await readImage(f))
-            } catch (x: any) {
-              onError(x?.message || 'This file cannot be read')
+            } catch (x) {
+              onError(errorText(x) || 'This file cannot be read')
             }
           }}
         />
@@ -399,10 +400,10 @@ export default function DocSettingsClient() {
         const t = (p.types || {})[cur] || {}
         return {
           ...p,
-          types: { ...(p.types || {}), [cur]: { ...t, [part]: { ...((t as any)[part] || {}), ...patch } } },
+          types: { ...(p.types || {}), [cur]: { ...t, [part]: { ...(t[part] || {}), ...patch } } },
         }
       })
-    } else setS(p => ({ ...p, [part]: { ...((p as any)[part] || {}), ...patch } }))
+    } else setS(p => ({ ...p, [part]: { ...(p[part] || {}), ...patch } }))
     touch()
   }
   // switch a part of the selected type between the company design and its own copy
@@ -410,7 +411,7 @@ export default function DocSettingsClient() {
     setS(p => {
       const t: DocTypeCfg = { ...((p.types || {})[cur] || {}) }
       if (same) delete t[part]
-      else (t as any)[part] = JSON.parse(JSON.stringify((withDefaults(p) as any)[part]))
+      else t[part] = JSON.parse(JSON.stringify(withDefaults(p)[part]))
       return { ...p, types: { ...(p.types || {}), [cur]: t } }
     })
     touch()

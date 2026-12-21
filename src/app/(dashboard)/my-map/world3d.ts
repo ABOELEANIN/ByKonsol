@@ -315,7 +315,7 @@ export class World3D {
 
     this.bindInput()
     this.resize()
-    this.ro = new (window as any).ResizeObserver(() => this.resize())
+    this.ro = new window.ResizeObserver(() => this.resize())
     this.ro.observe(el)
     const loop = (now: number) => {
       if (!this.alive) return

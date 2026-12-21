@@ -138,20 +138,16 @@ function RoutingDrawer({
       <div style={grid(3)}>
         {isNew ? (
           <Field label="ROUTING CODE" required>
-            <Input
-              value={f.code}
-              onChange={(e: any) => up({ code: codeOf(e.target.value) })}
-              placeholder="e.g. SEWING"
-            />
+            <Input value={f.code} onChange={e => up({ code: codeOf(e.target.value) })} placeholder="e.g. SEWING" />
           </Field>
         ) : (
           <div />
         )}
         <Field label="NAME" required>
-          <Input value={f.name} disabled={!w} onChange={(e: any) => up({ name: e.target.value })} />
+          <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
         </Field>
         <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
       </div>
       <Check label="ACTIVE" checked={!!f.active} disabled={!w} onChange={v => up({ active: v })} />
@@ -179,18 +175,14 @@ function RoutingDrawer({
                     type="number"
                     value={x.step_no}
                     disabled={!w}
-                    onChange={(e: any) => set({ step_no: e.target.value })}
+                    onChange={e => set({ step_no: e.target.value })}
                   />
                 </Td>
                 <Td>
-                  <Input value={x.operation} disabled={!w} onChange={(e: any) => set({ operation: e.target.value })} />
+                  <Input value={x.operation} disabled={!w} onChange={e => set({ operation: e.target.value })} />
                 </Td>
                 <Td>
-                  <Input
-                    value={x.work_center}
-                    disabled={!w}
-                    onChange={(e: any) => set({ work_center: e.target.value })}
-                  />
+                  <Input value={x.work_center} disabled={!w} onChange={e => set({ work_center: e.target.value })} />
                 </Td>
                 {(['setup_minutes', 'run_minutes', 'cost_per_hour'] as const).map(c => (
                   <Td key={c} style={{ width: 100 }}>
@@ -198,7 +190,7 @@ function RoutingDrawer({
                       type="number"
                       value={x[c]}
                       disabled={!w}
-                      onChange={(e: any) =>
+                      onChange={e =>
                         set({
                           [c]: e.target.value,
                           ...(c === 'cost_per_hour' && e.target.value && !x.currency ? { currency: 'EGP' } : {}),
@@ -211,7 +203,7 @@ function RoutingDrawer({
                   <Input
                     value={x.currency}
                     disabled={!w || !x.cost_per_hour}
-                    onChange={(e: any) => set({ currency: e.target.value.toUpperCase().slice(0, 3) })}
+                    onChange={e => set({ currency: e.target.value.toUpperCase().slice(0, 3) })}
                   />
                 </Td>
                 <Td>

@@ -147,11 +147,7 @@ function CategoryDrawer({
     >
       {isNew && (
         <Field label="CATEGORY CODE" required>
-          <Input
-            value={f.code}
-            onChange={(e: any) => up({ code: codeOf(e.target.value) })}
-            placeholder="e.g. APPAREL"
-          />
+          <Input value={f.code} onChange={e => up({ code: codeOf(e.target.value) })} placeholder="e.g. APPAREL" />
         </Field>
       )}
       <Field label="INSIDE CATEGORY">
@@ -168,13 +164,13 @@ function CategoryDrawer({
         />
       </Field>
       <Field label="NAME" required>
-        <Input value={f.name} disabled={!w} onChange={(e: any) => up({ name: e.target.value })} />
+        <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
       </Field>
       <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={(e: any) => up({ name_ar: e.target.value })} />
+        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="SORT ORDER">
-        <Input type="number" value={f.sort} disabled={!w} onChange={(e: any) => up({ sort: e.target.value })} />
+        <Input type="number" value={f.sort} disabled={!w} onChange={e => up({ sort: e.target.value })} />
       </Field>
       <Check label="ACTIVE" checked={!!f.active} disabled={!w} onChange={v => up({ active: v })} />
     </Drawer>

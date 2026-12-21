@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import type { TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
 import { createClient } from '@/lib/supabase/server'
@@ -220,7 +221,7 @@ export async function POST(req: NextRequest) {
         const path = await withImap(box(f).kind, box(f).id, async c => {
           if (!f.imap_path) return ensure(c, name, null)
           const r = await c.mailboxRename(f.imap_path, name)
-          return (r as any)?.newPath || name
+          return r?.newPath || name
         })
         await note(f.id, { imap_path: path, imap_error: null })
         return NextResponse.json({ ok: true })
@@ -248,7 +249,7 @@ export async function POST(req: NextRequest) {
             const lock = await c.getMailboxLock(f.imap_path as string)
             let left = 0
             try {
-              left = (c.mailbox && typeof c.mailbox === 'object' ? (c.mailbox as any).exists : 0) || 0
+              left = (c.mailbox && typeof c.mailbox === 'object' ? c.mailbox.exists : 0) || 0
             } finally {
               lock.release()
             }
@@ -307,7 +308,7 @@ export async function POST(req: NextRequest) {
       }
     }
     return NextResponse.json({ ok: false, error: 'Unknown action' }, { status: 400 })
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 })
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: String(errorText(e) || e) }, { status: 500 })
   }
 }

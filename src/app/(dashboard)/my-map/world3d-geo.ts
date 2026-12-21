@@ -310,7 +310,7 @@ export const PORT_PIN: Record<string, { bg: string; tx: string; svg: string }> =
 }
 export function countryName(code: string, en: string, lang: string) {
   try {
-    const n = new (Intl as any).DisplayNames([lang, 'en'], { type: 'region' }).of(code)
+    const n = new Intl.DisplayNames([lang, 'en'], { type: 'region' }).of(code)
     if (n && n !== code) return n as string
   } catch {
     /* old browser */

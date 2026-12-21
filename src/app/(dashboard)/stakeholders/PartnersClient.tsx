@@ -209,7 +209,7 @@ export default function PartnersClient({
         .from('tenants')
         .select('id')
         .then(async ({ data }) => {
-          const rows = (data || []) as any[]
+          const rows = data || []
           const names = await companyMap(
             supabase,
             rows.map(r => r.id),
@@ -630,7 +630,7 @@ function PartnerDrawer({
         .eq('country_code', site.country_code)
         .ilike('name', site.city_name.trim())
         .maybeSingle()
-      city_id = (data as any)?.id || null
+      city_id = data?.id || null
     }
     const row = {
       org_id: d.org.id,

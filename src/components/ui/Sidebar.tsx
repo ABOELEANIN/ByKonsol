@@ -320,7 +320,7 @@ const navItems: NavItem[] = [
       'logistics_manager',
       'stakeholder_admin',
       'stakeholder_user',
-    ] as any,
+    ],
   },
   { href: '/inbox/personal', label: 'CORPORATE PERSONAL INBOX', icon: '✉', roles: ALL },
   { href: '/inbox/shared', label: 'CORPORATE SHARED INBOX', icon: '✉', roles: ALL },
@@ -501,7 +501,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
     items: g.items.filter(can),
   })).filter(g => g.items.length > 0)
   const navLayout = useNavLayout()
-  const navTree = navLayout ? buildTree(navLayout, topVisible as any, groupsVisible as any, GROUPS as any) : null
+  const navTree = navLayout ? buildTree(navLayout, topVisible, groupsVisible, GROUPS) : null
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const toggleGroup = (k: string, now: boolean) => {
     const next = { ...openGroups, [k]: !now }
@@ -826,9 +826,9 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               tree={navTree}
               path={path}
               open={open}
-              link={link as any}
+              link={link}
               PlusBox={PlusBox}
-              t={t as any}
+              t={t}
               isActive={isActive}
               openGroups={openGroups}
               toggleGroup={toggleGroup}

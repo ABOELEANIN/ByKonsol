@@ -96,7 +96,7 @@ export default function AssignmentsClient({
       .in('company_id', [owner, ...linkedIds])
       .order('name')
     // Functions offered per department = the functions its people hold (from the company's Functions list)
-    const dIds = ((d || []) as any[]).map(x => x.id)
+    const dIds = (d || []).map(x => x.id)
     const [{ data: fl }, { data: ud }] = await Promise.all([
       supabase
         .from('functions')
@@ -108,20 +108,20 @@ export default function AssignmentsClient({
             .from('user_departments')
             .select('department_id,users(function_ids,removed_at)')
             .in('department_id', dIds)
-        : Promise.resolve({ data: [] as any[] }),
+        : Promise.resolve({ data: [] }),
     ])
     const pairs: Fn[] = []
-    for (const r of (ud || []) as any[]) {
+    for (const r of ud || []) {
       const u = Array.isArray(r.users) ? r.users[0] : r.users
       if (!u || u.removed_at) continue
       for (const fid of (u.function_ids || []) as string[]) {
-        const fx = ((fl || []) as any[]).find(x => x.id === fid)
+        const fx = (fl || []).find(x => x.id === fid)
         if (fx && !pairs.some(p => p.id === fid && p.department_id === r.department_id))
           pairs.push({ id: fid, name: fx.name, department_id: r.department_id })
       }
     }
     // Keep functions already used by an assignment visible even if nobody holds them now
-    const allFns = (fl || []) as any[]
+    const allFns = fl || []
     setFns(pairs.sort((a, b) => a.name.localeCompare(b.name)))
     setAllFnNames(Object.fromEntries(allFns.map(x => [x.id, x.name])))
     const stepIds = ((ph.data || []) as any[]).flatMap(p => (p.steps || []).map((s: any) => s.id))
@@ -131,7 +131,7 @@ export default function AssignmentsClient({
           .select('id,step_id,department_id,function_id')
           .in('step_id', stepIds)
           .not('department_id', 'is', null)
-      : { data: [] as any[] }
+      : { data: [] }
     setPhases(
       ((ph.data || []) as any[]).map(p => ({
         ...p,

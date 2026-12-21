@@ -132,7 +132,7 @@ function tokenize(s: string): Tok[] {
       continue
     }
     if (c === '(' || c === ')' || c === ',') {
-      out.push({ t: c as any, v: c })
+      out.push({ t: c, v: c })
       i++
       continue
     }

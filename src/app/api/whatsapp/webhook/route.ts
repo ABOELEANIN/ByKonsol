@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { fetchMedia, sendText, validSignature, waEnv } from '@/lib/whatsapp'
@@ -45,8 +46,8 @@ export async function POST(req: NextRequest) {
       for (const m of v.messages || []) {
         try {
           await handle(db, m)
-        } catch (e: any) {
-          console.error('wa message', m?.id, e?.message)
+        } catch (e) {
+          console.error('wa message', m?.id, errorText(e))
         }
       }
     }
@@ -93,11 +94,11 @@ async function handle(db: any, m: any) {
   const link = /^\s*LINK\s+(\d{6})\s*$/i.exec(m.text?.body || '')
   if (link) {
     const { data: r } = await db.rpc('fn_wa_confirm_link', { p_phone: from, p_code: link[1] })
-    const ok = (r as any)?.ok
+    const ok = r?.ok
     const who: Who | null = ok ? { user_id: r.user_id, name: r.name, company_id: '', company: r.company } : null
     if (ok) {
       const { data: w } = await db.rpc('fn_wa_user_by_phone', { p_phone: from })
-      if (w) who!.company_id = (w as any).company_id
+      if (w) who!.company_id = w.company_id
     }
     await db
       .from('wa_messages')
@@ -150,9 +151,9 @@ async function handle(db: any, m: any) {
       await reply(
         db,
         from,
-        (r as any)?.ok
-          ? `✓ ${(r as any).reference} · "${(r as any).step}" marked done.`
-          : `Not done: ${(r as any)?.error || 'this step cannot be completed from WhatsApp'}. Open the portal to act on it.`,
+        r?.ok
+          ? `✓ ${r.reference} · "${r.step}" marked done.`
+          : `Not done: ${r?.error || 'this step cannot be completed from WhatsApp'}. Open the portal to act on it.`,
         who,
         m.id,
         shipment,
@@ -183,7 +184,7 @@ async function handle(db: any, m: any) {
   }
   if (!shipment && text) {
     const { data: hit } = await db.rpc('fn_wa_match_shipment', { p_company: who.company_id, p_text: text })
-    shipment = (hit as any) || null
+    shipment = hit || null
   }
   if (!shipment) {
     // within 30 minutes of a previous message filed on a shipment, keep filing there

@@ -244,7 +244,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
             }
             const rows = (await page('select=en,' + col + '&')) || (await page(''))
             if (!rows) return
-            const mine = rows.filter((r: any) => r && r.en && r[col]).map((r: any) => ({ en: r.en, [col]: r[col] }))
+            const mine = rows.filter(r => r && r.en && r[col]).map(r => ({ en: r.en, [col]: r[col] }))
             try {
               localStorage.setItem('byk_names4', JSON.stringify({ v, col, rows: mine }))
             } catch {}

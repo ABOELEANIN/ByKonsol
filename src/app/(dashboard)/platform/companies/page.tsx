@@ -6,5 +6,5 @@ export default async function CompaniesPage() {
   const me = await getMe()
   if (!me) redirect('/login')
   if (!me.isPlatformAdmin) redirect('/home')
-  return <CompaniesClient viewerId={me.id} viewerRole={me.portal_role as any} />
+  return <CompaniesClient viewerId={me.id} viewerRole={me.portal_role} />
 }

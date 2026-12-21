@@ -26,7 +26,7 @@ interface Me {
 }
 
 export const ROLE_LABELS: Record<PortalRole, string> = {
-  ...({ logistics_director: 'LOGISTICS DIRECTOR' } as any),
+  ...{ logistics_director: 'LOGISTICS DIRECTOR' },
   super_admin: 'SUPER ADMIN',
   portal_admin: 'PORTAL ADMIN',
   logistics_manager: 'LOGISTICS MANAGER',
@@ -50,21 +50,21 @@ async function loadMe(): Promise<Me | null> {
     .eq('id', user.id)
     .maybeSingle()
   if (!data) return null
-  const { data: t } = (await companyRows(supabase, [(data as any).tenant_id])
-    .select('name, company_type')
-    .maybeSingle()) as { data: any }
-  const role = (data as any).portal_role as PortalRole | null
+  const { data: t } = (await companyRows(supabase, [data.tenant_id]).select('name, company_type').maybeSingle()) as {
+    data: any
+  }
+  const role = data.portal_role as PortalRole | null
   const out: Me = {
     id: data.id as string,
-    email: String((data as any).email || ''),
-    full_name: (data as any).full_name as string,
-    username: ((data as any).username as string) || null,
-    tenant_id: (data as any).tenant_id as string,
+    email: String(data.email || ''),
+    full_name: data.full_name as string,
+    username: (data.username as string) || null,
+    tenant_id: data.tenant_id as string,
     company_name: t?.name || '',
     company_type: (t?.company_type || 'client') as 'client' | 'stakeholder',
     portal_role: role,
-    department_id: ((data as any).department_id as string) || null,
-    must_change_password: !!(data as any).must_change_password,
+    department_id: (data.department_id as string) || null,
+    must_change_password: !!data.must_change_password,
     isPlatformAdmin: role === 'super_admin' || role === 'portal_admin',
     isSuperAdmin: role === 'super_admin',
     isDirector: (role as string) === 'logistics_director',
@@ -75,11 +75,11 @@ async function loadMe(): Promise<Me | null> {
     role === 'super_admin' ||
     role === 'portal_admin'
   ) {
-    const { data: ia } = await (supabase as any).rpc('fn_act_as_internal_me')
+    const { data: ia } = await supabase.rpc('fn_act_as_internal_me')
     const x: any = ia
     if (x && x.id) {
       return {
-        ...(out as any),
+        ...out,
         full_name: x.full_name || out.full_name,
         username: x.username ?? out.username,
         tenant_id: x.tenant_id,
@@ -103,14 +103,14 @@ async function loadMe(): Promise<Me | null> {
       .is('ended_at', null)
       .gt('started_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
       .maybeSingle()
-    const pid = (ex as any)?.party_company_id as string | undefined
+    const pid = ex?.party_company_id as string | undefined
     if (pid) {
       const { data: pc } = await companyRows(supabase, [pid]).select('name').maybeSingle()
       return {
         ...out,
         department_id: null,
         tenant_id: pid,
-        company_name: (pc as any)?.name || '',
+        company_name: pc?.name || '',
         company_type: 'stakeholder',
         portal_role: 'stakeholder_admin',
         isPlatformAdmin: false,
@@ -127,7 +127,7 @@ async function loadMe(): Promise<Me | null> {
       .eq('user_id', user.id)
       .is('ended_at', null)
       .maybeSingle()
-    const cid = (am as any)?.client_id as string | undefined
+    const cid = am?.client_id as string | undefined
     if (cid) {
       const [{ data: co }, { data: lm }] = await Promise.all([
         companyRows(supabase, [cid]).select('name').maybeSingle(),
@@ -143,11 +143,11 @@ async function loadMe(): Promise<Me | null> {
       ])
       return {
         ...out,
-        full_name: (lm as any)?.full_name || out.full_name,
-        username: (lm as any)?.username ?? out.username,
+        full_name: lm?.full_name || out.full_name,
+        username: lm?.username ?? out.username,
         department_id: null,
         tenant_id: cid,
-        company_name: (co as any)?.name || '',
+        company_name: co?.name || '',
         company_type: 'client',
         portal_role: 'logistics_manager',
         isPlatformAdmin: false,

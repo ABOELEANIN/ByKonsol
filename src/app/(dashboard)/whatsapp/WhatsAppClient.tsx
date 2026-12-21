@@ -152,7 +152,7 @@ export default function WhatsAppClient({
       flash(errMsg(error), false)
       return
     }
-    setPending({ code: (data as any).code, phone: (data as any).phone })
+    setPending({ code: data.code, phone: data.phone })
   }
   const unlink = async () => {
     if (!window.confirm('Unlink this WhatsApp? Alerts stop until it is linked again.')) return

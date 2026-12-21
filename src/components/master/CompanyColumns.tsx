@@ -55,7 +55,7 @@ export async function withCompanyCols<T extends { code: string; cols: any[] }>(
     return {
       ...t,
       cols: [
-        ...t.cols.filter((c: any) => !c.cx),
+        ...t.cols.filter(c => !c.cx),
         ...mine.map(c => ({
           n: c.col_key,
           t: c.col_type,
@@ -246,7 +246,7 @@ export default function CompanyColumnsButton({
   const load = useCallback(async () => {
     if (!CC_TARGETS.includes(target)) return
     const { data, error } = await supabase.rpc('fn_table_columns', { p_target: target })
-    if (!error && data) setInfo(data as any)
+    if (!error && data) setInfo(data)
   }, [supabase, target])
   useEffect(() => {
     load()
