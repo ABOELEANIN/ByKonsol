@@ -31,7 +31,7 @@ import {
 } from './flowShared'
 import { AiSettingsDrawer, DescribeDrawer, GalleryDrawer } from './FlowAI'
 import { FlowPalette } from './FlowPalette'
-import { aiFieldsOf, varsFor } from './flowVars'
+import { aiFieldsOf, varsFor } from '../lib/flowVars'
 import { FlowStickies } from './FlowStickies'
 
 const CLIP = 'byk-flow-clip'

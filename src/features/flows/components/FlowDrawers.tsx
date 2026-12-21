@@ -23,7 +23,7 @@ import {
   WNode,
   branchLabel,
 } from './flowShared'
-import StepDocs from '@/components/portal/StepDocs'
+import StepDocs from './StepDocs'
 
 export function AddDrawer({
   kind: initial,

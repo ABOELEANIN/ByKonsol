@@ -1,4 +1,4 @@
-import { AI_KINDS, FField, KIND, Step, VarGroup, WEdge, WNode } from './flowShared'
+import { AI_KINDS, FField, KIND, Step, VarGroup, WEdge, WNode } from '../components/flowShared'
 
 // ── Results of AI boxes and sub-workflows (usable as {{vars.…}} and in rules)
 export function aiFieldsOf(x: WNode, title: (n?: WNode | null) => string): FField[] {
