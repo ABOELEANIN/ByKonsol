@@ -5,7 +5,25 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { createClient } from '@/infra/supabase/client'
 import { usePathname, useRouter } from 'next/navigation'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
-import { InternalUserList, InternalBanner, INT_COLOR } from '@/components/portal/InternalAs'
+import { InternalUserList, InternalBanner, INT_COLOR } from './InternalAs'
+import {
+  actAsClients,
+  actAsCurrent,
+  actAsExternalStart,
+  actAsManagerStart,
+  actAsManagerStop,
+  actAsPartiesForV2,
+  actAsPartiesV2,
+  actAsSetStep,
+  actAsStart,
+  actAsStartFor,
+  actAsSteps,
+  actAsStop,
+  upgradeDecide,
+  upgradeRequest,
+  upgradeRequests,
+  upgradeStatus,
+} from '../data/access'
 
 type ActAsState = {
   manager_client_id?: string | null
@@ -44,7 +62,7 @@ function useActAs(): [ActAsState | null, () => void] {
   const [supabase] = useState(() => createClient())
   const [st, setSt] = useState<ActAsState | null>(null)
   const load = useCallback(() => {
-    supabase.rpc('fn_act_as_current').then(({ data, error }: any) => {
+    actAsCurrent(supabase).then(({ data, error }: any) => {
       if (!error && data) setSt(data as ActAsState)
     })
   }, [supabase])
@@ -102,8 +120,8 @@ export default function ActAsBar() {
     if (!open || !type || type === 'INT' || (plat && !client)) return
     const t = setTimeout(() => {
       ;(plat
-        ? supabase.rpc('fn_act_as_parties_for_v2', { p_client: client, p_type: type, p_q: q || null })
-        : supabase.rpc('fn_act_as_parties_v2', { p_type: type, p_q: q || null })
+        ? actAsPartiesForV2(supabase, { p_client: client, p_type: type, p_q: q || null })
+        : actAsPartiesV2(supabase, { p_type: type, p_q: q || null })
       ).then(({ data, error }: any) => {
         if (error) {
           setMsg(errMsg(error))
@@ -118,7 +136,7 @@ export default function ActAsBar() {
   }, [supabase, open, type, q, plat, client])
   useEffect(() => {
     if (!open || !plat || clients.length) return
-    supabase.rpc('fn_act_as_clients').then(({ data }: any) => {
+    actAsClients(supabase).then(({ data }: any) => {
       const l = data || []
       setClients(l)
       setClient(c => c || st?.manager_client_id || st?.client_id || l[0]?.client_id || '')
@@ -140,7 +158,7 @@ export default function ActAsBar() {
   async function startManager() {
     if (!client) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_act_as_manager_start', { p_client: client })
+    const { error } = await actAsManagerStart(supabase, { p_client: client })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -153,7 +171,7 @@ export default function ActAsBar() {
   }
   async function stopManager() {
     setBusy(true)
-    await supabase.rpc('fn_act_as_manager_stop')
+    await actAsManagerStop(supabase)
     setBusy(false)
     window.dispatchEvent(new Event(ACT_EVENT))
     if (SCOPED.includes(pathname || '')) router.push(pathname || '/home')
@@ -163,8 +181,8 @@ export default function ActAsBar() {
   async function start(id: string) {
     setBusy(true)
     const { error } = await (plat
-      ? supabase.rpc('fn_act_as_start_for', { p_client: client, p_company: id, p_type: type })
-      : supabase.rpc('fn_act_as_start', { p_company: id, p_type: type }))
+      ? actAsStartFor(supabase, { p_client: client, p_company: id, p_type: type })
+      : actAsStart(supabase, { p_company: id, p_type: type }))
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -176,7 +194,7 @@ export default function ActAsBar() {
   async function stop() {
     setBusy(true)
     const wasAdmin = !!st?.as_admin
-    await supabase.rpc('fn_act_as_stop')
+    await actAsStop(supabase)
     setBusy(false)
     if (wasAdmin) {
       window.location.href = '/home'
@@ -189,7 +207,7 @@ export default function ActAsBar() {
     const cl = plat ? client : st?.manager_client_id || null
     if (plat && !cl) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_act_as_external_start', { p_client: cl, p_company: id, p_type: type })
+    const { error } = await actAsExternalStart(supabase, { p_client: cl, p_company: id, p_type: type })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -608,7 +626,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ t: string; ok: boolean; d?: string } | null>(null)
   const load = useCallback(() => {
-    supabase.rpc('fn_act_as_steps').then(({ data, error }: any) => {
+    actAsSteps(supabase).then(({ data, error }: any) => {
       if (error) {
         setMsg({ t: errMsg(error), ok: false })
         setRows([])
@@ -625,7 +643,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
   async function act(r: Row, status: string, outcome?: string) {
     setBusy(r.ss_id)
     setMsg(null)
-    const { error } = await supabase.rpc('fn_act_as_set_step', {
+    const { error } = await actAsSetStep(supabase, {
       p_ss: r.ss_id,
       p_status: status,
       p_outcome: outcome || null,
@@ -809,7 +827,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_upgrade_status')
+    const { data } = await upgradeStatus(supabase)
     setSt((data as UpStatus) || null)
   }, [supabase])
   useEffect(() => {
@@ -821,7 +839,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
   async function send() {
     setBusy(true)
     setErr('')
-    const { error } = await supabase.rpc('fn_upgrade_request', { p_note: note || null })
+    const { error } = await upgradeRequest(supabase, { p_note: note || null })
     setBusy(false)
     if (error) {
       setErr(errMsg(error))
@@ -936,7 +954,7 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('fn_upgrade_requests')
+    const { data } = await upgradeRequests(supabase)
     setRows(((data as UpReq[]) || []).filter(r => r.status === 'pending'))
   }, [supabase])
   useEffect(() => {
@@ -945,7 +963,7 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
   async function decide(r: UpReq, approve: boolean) {
     setBusy(r.id)
     setMsg('')
-    const { error } = await supabase.rpc('fn_upgrade_decide', { p_id: r.id, p_approve: approve, p_note: null })
+    const { error } = await upgradeDecide(supabase, { p_id: r.id, p_approve: approve, p_note: null })
     setBusy('')
     if (error) {
       setMsg(errMsg(error))

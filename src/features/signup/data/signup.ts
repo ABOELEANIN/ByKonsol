@@ -1,6 +1,6 @@
 // Database functions for company registration and the recovery e-mail.
 // Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
-import type { Db, RpcArgs } from '@/infra/supabase/types'
+import type { AnyDb, Db, RpcArgs } from '@/infra/supabase/types'
 
 export type SignupState = 'new' | 'draft' | 'info' | 'held' | 'rejected' | 'active' | 'done' | 'member'
 
@@ -63,3 +63,9 @@ export const recoveryMine = (db: Db) => db.rpc('fn_recovery_mine')
 
 /** public.fn_password_changed: clears "must change password" for the signed-in person */
 export const passwordChanged = (db: Db) => db.rpc('fn_password_changed')
+
+/** public.fn_signup_submit: finish the onboarding as the signed-in person. */
+export const signupSubmit = (db: AnyDb) => db.rpc('fn_signup_submit')
+
+/** public.fn_signup_decide: the Portal Super Admin's decision on a registration. */
+export const signupDecide = (db: AnyDb, args: RpcArgs<'fn_signup_decide'>) => db.rpc('fn_signup_decide', args)

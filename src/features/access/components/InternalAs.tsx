@@ -5,6 +5,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, mono, exo, errMsg } from '@/shared/ui/kit'
+import { actAsInternalStart, actAsInternalStop, actAsInternalUsers } from '../data/access'
 
 export const INT_COLOR = '#FBBF24'
 type U = {
@@ -42,7 +43,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => {
-      supabase.rpc('fn_act_as_internal_users', { p_q: q || null }).then(({ data, error }: any) => {
+      actAsInternalUsers(supabase, { p_q: q || null }).then(({ data, error }: any) => {
         setLoaded(true)
         if (error) {
           setMsg(errMsg(error))
@@ -57,7 +58,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
   }, [supabase, q])
   async function start(id: string) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_act_as_internal_start', { p_user: id })
+    const { error } = await actAsInternalStart(supabase, { p_user: id })
     setBusy(false)
     if (error) {
       setMsg(errMsg(error))
@@ -142,7 +143,7 @@ export function InternalBanner({ st, onSwitch }: { st: any; onSwitch: () => void
   const [busy, setBusy] = useState(false)
   async function stop() {
     setBusy(true)
-    await supabase.rpc('fn_act_as_internal_stop')
+    await actAsInternalStop(supabase)
     window.location.href = '/home'
   }
   return (

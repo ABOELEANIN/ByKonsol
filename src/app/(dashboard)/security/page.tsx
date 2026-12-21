@@ -3,7 +3,8 @@
 // Since 2026-12-21 it is required for the roles in MFA_ROLES: they cannot turn it off.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { MFA_ROLES } from '@/components/portal/SecurityGuard'
+import { MFA_ROLES } from '@/features/access'
+import { myRole } from '@/infra/session/auth'
 
 const F = "'Poppins',sans-serif"
 const ACCENT = '#38BDF8'
@@ -41,7 +42,7 @@ export default function SecurityPage() {
   }, [supabase.auth.mfa])
   useEffect(() => {
     load()
-    supabase.rpc('me_role').then(({ data }) => setRequired(MFA_ROLES.includes(String(data || ''))))
+    myRole(supabase).then(({ data }) => setRequired(MFA_ROLES.includes(String(data || ''))))
   }, [load, supabase])
 
   async function start() {

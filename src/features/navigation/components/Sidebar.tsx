@@ -14,7 +14,7 @@ import { createClient } from '@/infra/supabase/client'
 import { useCustomsOn } from '@/features/customs/settings'
 import { useFeatures, featureAllows, useModuleBadgeSplit } from '@/features/company/features'
 import { useAppearance } from '@/features/appearance'
-import { ActAsButton, UpgradeButton } from '@/components/portal/ActAs'
+import { ActAsButton, UpgradeButton } from '@/features/access'
 
 /** Lets someone who signs in with a username add Google or LinkedIn as another way in. */
 function SocialLinks() {

@@ -4,6 +4,7 @@
 // app's own phone styles apply. Nothing is shown inside the frame itself or on a real phone.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { storedRole } from '../data/access'
 
 type Dev = { name: string; w: number; h: number }
 const DEVICES: Dev[] = [
@@ -44,11 +45,7 @@ export default function MobilePreview() {
       const id = data?.user?.id
       if (!id) return
       // the stored role (not the acting role), so the switch stays while a Super Admin acts as someone else
-      sb.from('users')
-        .select('portal_role')
-        .eq('id', id)
-        .maybeSingle()
-        .then(({ data: u }: any) => setOk(u?.portal_role === 'super_admin'))
+      storedRole(sb, id).then(({ data: u }: any) => setOk(u?.portal_role === 'super_admin'))
     })
     return () => window.removeEventListener('resize', sz)
   }, [])

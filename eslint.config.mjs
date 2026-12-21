@@ -46,22 +46,7 @@ const layerRules = [
     // Data access (ADR 0006): only data/ folders talk to the database or storage: a feature's own data/,
     // src/shared/data (shared pickers, table layouts) or src/infra (clients, session).
     files: ['src/**'],
-    ignores: [
-      'src/features/*/data/**',
-      'src/shared/data/**',
-      'src/infra/**',
-      // Sign-in and access screens: moved in the next step, after the sign-up change lands.
-      'src/app/(auth)/login/page.tsx',
-      'src/app/(dashboard)/security/page.tsx',
-      'src/app/account/password/page.tsx',
-      'src/app/auth/callback/route.ts',
-      'src/app/api/account/**',
-      'src/app/api/admin/signups/**',
-      'src/app/page.tsx',
-      'src/components/landing/LanguageGate.tsx',
-      'src/components/login/loginContent.ts',
-      'src/components/portal/**',
-    ],
+    ignores: ['src/features/*/data/**', 'src/shared/data/**', 'src/infra/**'],
     rules: {
       'no-restricted-syntax': [
         'error',

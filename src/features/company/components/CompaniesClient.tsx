@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import CompanyPeople from './CompanyPeople'
-import { UpgradeRequests } from '@/components/portal/ActAs'
+import { UpgradeRequests } from '@/features/access'
 import { NewRegistrations } from '@/features/signup'
 import CompanyDepartments from './CompanyDepartments'
 import {

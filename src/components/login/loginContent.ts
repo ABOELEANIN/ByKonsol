@@ -3,6 +3,7 @@
 // (Website > Sign-in page); it is stored in site_content under the key 'login'.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { siteContentOf } from '@/shared/data/site'
 
 export interface LoginContent {
   v: 1
@@ -82,32 +83,27 @@ export function useLoginContent(): { c: LoginContent; ready: boolean } {
     const t = window.setTimeout(() => {
       if (!done) setState(s => ({ ...s, ready: true }))
     }, 1500)
-    createClient()
-      .from('site_content')
-      .select('content')
-      .eq('key', 'login')
-      .maybeSingle()
-      .then(
-        ({ data, error }: any) => {
-          done = true
-          window.clearTimeout(t)
-          if (error) {
-            setState(s => ({ ...s, ready: true }))
-            return
-          }
-          const c = normalizeLogin(data?.content ?? null)
-          setState({ c, ready: true })
-          try {
-            if (data?.content) localStorage.setItem(CACHE, JSON.stringify(c))
-            else localStorage.removeItem(CACHE)
-          } catch {}
-        },
-        () => {
-          done = true
-          window.clearTimeout(t)
+    siteContentOf(createClient(), 'login').then(
+      ({ data, error }: any) => {
+        done = true
+        window.clearTimeout(t)
+        if (error) {
           setState(s => ({ ...s, ready: true }))
-        },
-      )
+          return
+        }
+        const c = normalizeLogin(data?.content ?? null)
+        setState({ c, ready: true })
+        try {
+          if (data?.content) localStorage.setItem(CACHE, JSON.stringify(c))
+          else localStorage.removeItem(CACHE)
+        } catch {}
+      },
+      () => {
+        done = true
+        window.clearTimeout(t)
+        setState(s => ({ ...s, ready: true }))
+      },
+    )
     return () => {
       done = true
       window.clearTimeout(t)

@@ -8,6 +8,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'
 import { BykMark } from '@/components/login/BykMark'
+import { fullNameById, navStartPage } from '@/infra/session/auth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -29,7 +30,7 @@ export default function LoginPage() {
       const login = mail.endsWith('@portal.bykonsol.com') ? mail.split('@')[0] : mail
       let name = login
       try {
-        const { data: row } = await supabase.from('users').select('full_name').eq('id', u.id).maybeSingle()
+        const { data: row } = await fullNameById(supabase, u.id)
         if (row?.full_name) name = row.full_name
       } catch {}
       setCurrent({ name, login })
@@ -121,7 +122,7 @@ export default function LoginPage() {
     router.push(
       await (async () => {
         try {
-          const { data: startPage } = await createClient().rpc('fn_nav_start_page')
+          const { data: startPage } = await navStartPage(createClient())
           if (typeof startPage === 'string' && /^\/[A-Za-z0-9]/.test(startPage)) return startPage
         } catch {}
         return '/home'

@@ -4,6 +4,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { createClient } from '@/infra/supabase/server'
 import { jsonBody } from '@/infra/http/body'
 import { buildMail, hasProfile, linkOrigin, mailReady, sendMail, type MailKind } from '@/features/signup/server'
+import { signupDecide } from '@/features/signup/server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unknown request' }, { status: 400 })
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('fn_signup_decide', {
+  const { data, error } = await signupDecide(supabase, {
     p_id: b.id,
     p_action: action,
     p_reason: String(b.reason || '') || null,

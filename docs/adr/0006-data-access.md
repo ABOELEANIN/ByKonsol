@@ -30,5 +30,4 @@ talk to the database: `src/shared/data/` (shared pickers and table layouts, used
 `src/infra/` (clients and session). URL pages read through a feature's `pages.ts` entry and API routes through
 its `api.ts` entry (server side only; data functions there take `AnyDb`, any typed client including the service
 role). API routes start a table or storage query from a named handle such as `waMessagesTable(db)`, so each
-area's tables are listed in one file. The sign-in and access screens (login, auth callback, security, act as,
-internal as, session guard, mobile preview) are listed as exceptions in `eslint.config.mjs` until they move.
+area's tables are listed in one file. Since step 16 there are no exceptions: the sign-in and access screens moved to `src/features/access` and session reads made while signing in live in `src/infra/session/auth.ts`.

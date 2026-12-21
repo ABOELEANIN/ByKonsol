@@ -75,7 +75,7 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | my-map      | Map, globe, pins, replay, truck route                     | yes    |
 | messaging   | E-mail, inbox, WhatsApp                                   | yes    |
 | company     | Organisation, departments, people, functions, logins      | yes    |
-| access      | Sessions, security, sign-in, MFA, act-as                  | no     |
+| access      | Sessions, security, sign-in, MFA, act-as                  | yes    |
 | platform    | Super Admin: website, menu, learning, legal               | yes    |
 | intel       | Aviation and maritime data connectors                     | yes    |
 | work        | My Portal: queue, step form, lookups, notifications       | yes    |
@@ -96,7 +96,9 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 - Every table, function or storage call of a moved area lives in `features/<area>/data/`
   ([ADR 0006](adr/0006-data-access.md), enforced by ESLint), so a database change touches one folder and
   can be tested without a screen. Data functions take the typed client `Db` (`src/infra/supabase/types.ts`)
-  and return the Supabase query unchanged. Done for every moved area in the table; the rest follows each area's move.
+  and return the Supabase query unchanged. Since step 16 (22 Dec 2026) this holds for all of `src/`: URL pages
+  read through a feature's `pages.ts`, API routes through its `api.ts` (`AnyDb`), shared parts through
+  `src/shared/data/` and sign-in through `src/infra/session/auth.ts`.
 - Browser cache: lists that rarely change (items, partners, reference lists) are kept in IndexedDB
   (`bcache`) and refreshed in the background; map tiles are kept by `public/map-sw.js`.
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
 import { createClient } from '@/infra/supabase/client'
 import { isStandalone, STANDALONE_JS } from '@/lib/pwa'
+import { setMyLanguage } from '@/shared/data/reference'
 
 type Theme = { bg?: string; a1?: string; a2?: string; a3?: string }
 
@@ -65,7 +66,7 @@ export function chooseLanguage(l: Locale, next?: string) {
   // The installed app skips the website and opens the sign-in page
   const target = next ?? (isStandalone() ? '/login' : null)
   const go = () => (target ? window.location.replace(target) : window.location.reload())
-  Promise.resolve(createClient().rpc('fn_set_my_language', { p_lang: l }))
+  Promise.resolve(setMyLanguage(createClient(), { p_lang: l }))
     .catch(() => {})
     .finally(go)
   setTimeout(go, 1500)

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
+import { passwordChanged } from '@/infra/session/auth'
 
 export default function ChangePasswordPage() {
   const [pw, setPw] = useState('')
@@ -30,7 +31,7 @@ export default function ChangePasswordPage() {
       setBusy(false)
       return
     }
-    await supabase.rpc('fn_password_changed')
+    await passwordChanged(supabase)
     router.push('/home')
     router.refresh()
   }

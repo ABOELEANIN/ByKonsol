@@ -4,6 +4,7 @@
 // and signs out when the server says the session was ended (limit, admin, idle, automation).
 import { useEffect, useRef } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { sessionFlagBot, sessionPolicy, sessionTouch } from '../data/access'
 
 const MSG: Record<string, string> = {
   limit:
@@ -90,7 +91,7 @@ export default function SessionGuard() {
     async function touch() {
       if (ended.current) return
       try {
-        const { data, error } = await supabase.rpc('fn_session_touch', {
+        const { data, error } = await sessionTouch(supabase, {
           p_device: dev,
           p_device_id: did,
           p_user_agent: navigator.userAgent,
@@ -101,7 +102,7 @@ export default function SessionGuard() {
     async function flag(signal: string) {
       if (ended.current) return
       try {
-        const { data, error } = await supabase.rpc('fn_session_flag_bot', { p_signal: signal })
+        const { data, error } = await sessionFlagBot(supabase, { p_signal: signal })
         if (!error && data && data.ok === false) leave('bot')
       } catch {}
     }
@@ -115,8 +116,7 @@ export default function SessionGuard() {
 
     // Automation check (off for the Portal Super Admin when the Super Admin setting exempts them)
     const offs: (() => void)[] = []
-    supabase
-      .rpc('fn_session_policy')
+    Promise.resolve(sessionPolicy(supabase))
       .then(({ data }: any) => {
         if (!data || !data.bot_check || ended.current) return
         const hard = hardSignal()

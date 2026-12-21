@@ -7,6 +7,7 @@ import LanguageGate, { LanguageChip } from '@/components/landing/LanguageGate'
 import { cookies, headers } from 'next/headers'
 import { getLocale } from '@/infra/i18n/server'
 import { isLocale } from '@/infra/i18n/messages'
+import { siteContents } from '@/shared/data/site'
 
 export const metadata: Metadata = {
   description: 'End-to-end fulfilment console for logistics teams: FIN · FOU · LIN · LOU · CDZ in one platform.',
@@ -21,7 +22,7 @@ export default async function Landing() {
     assistant: any = null
   try {
     const supabase = await createClient()
-    const { data } = await supabase.from('site_content').select('key, content').in('key', ['landing', 'assistant'])
+    const { data } = await siteContents(supabase, ['landing', 'assistant'])
     content = (data || []).find(r => r.key === 'landing')?.content ?? null
     assistant = (data || []).find(r => r.key === 'assistant')?.content ?? null
   } catch {

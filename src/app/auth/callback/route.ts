@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { authLoginForEmail, profileById } from '@/infra/session/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,18 +42,14 @@ export async function GET(req: NextRequest) {
   const isSso = u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
   if (isSso) {
     const email = String(u.email || '').toLowerCase()
-    const { data: target } = email ? await admin.rpc('fn_auth_login_for_email', { p_email: email }) : { data: null }
+    const { data: target } = email ? await authLoginForEmail(admin, { p_email: email }) : { data: null }
     await supabase.auth.signOut()
     await admin.auth.admin.deleteUser(u.id).catch(() => {})
     if (!target)
       return toLogin(
         `Your company sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your company admin to create your login with this email.`,
       )
-    const { data: prof } = await admin
-      .from('users')
-      .select('*')
-      .eq('id', target as string)
-      .maybeSingle()
+    const { data: prof } = await profileById(admin, target as string)
     if (prof?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your company admin.')
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
     const token_hash = link?.properties?.hashed_token
@@ -63,7 +60,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${origin}/home`)
   }
 
-  const { data: profile } = await admin.from('users').select('*').eq('id', u.id).maybeSingle()
+  const { data: profile } = await profileById(admin, u.id)
   if (!profile) return NextResponse.redirect(`${origin}/onboarding`)
   if (profile.is_active === false) {
     await supabase.auth.signOut()
