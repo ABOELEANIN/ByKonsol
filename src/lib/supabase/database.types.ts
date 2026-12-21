@@ -2883,6 +2883,10 @@ export type Database = {
         }
         Returns: { active_assignments: number | null; open_work: number | null }[]
       }
+      fn_aal2_ok: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       fn_act_as_clients: {
         Args: Record<PropertyKey, never>
         Returns: { client_id: string | null; name: string | null; manager: string | null }[]

@@ -2,6 +2,7 @@ assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_
 fn_act_as_clients()>TABLE(client_id uuid, name text, manager text)
 fn_act_as_current()>jsonb
 fn_act_as_external_start(p_client uuid, p_company uuid, p_type text)>jsonb
+fn_aal2_ok()>boolean
 fn_act_as_internal_me()>jsonb
 fn_act_as_internal_start(p_user uuid)>jsonb
 fn_act_as_internal_stop()>jsonb

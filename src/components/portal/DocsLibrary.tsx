@@ -5,7 +5,12 @@
 // Data: public.app_docs + public.app_doc_sections through fn_app_docs_list, fn_app_doc_get, fn_app_doc_publish.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import DOMPurify from 'isomorphic-dompurify'
 import { createClient } from '@/lib/supabase/client'
+
+// Doc section bodies are admin-authored HTML; sanitize before rendering so a stored
+// <script>/onerror/javascript: payload cannot run in a reader's session.
+const cleanHtml = (html?: string) => DOMPurify.sanitize(html || '')
 import { C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
 import { useLocale, useT } from '@/lib/i18n/client'
 
@@ -854,7 +859,7 @@ export default function DocsLibrary() {
                                 </div>
                                 <div
                                   className="byk-doc byk-slide-b"
-                                  dangerouslySetInnerHTML={{ __html: s.body || '' }}
+                                  dangerouslySetInnerHTML={{ __html: cleanHtml(s.body) }}
                                 />
                                 <div className="byk-slide-foot">
                                   <span>{t(full.group_title)}</span>
@@ -911,7 +916,7 @@ export default function DocsLibrary() {
                           </div>
                         )}
                         {full.kind === 'text' && (
-                          <div className="byk-doc" dangerouslySetInnerHTML={{ __html: s.body || '' }} />
+                          <div className="byk-doc" dangerouslySetInnerHTML={{ __html: cleanHtml(s.body) }} />
                         )}
                         {full.kind === 'slides' && s.body && (
                           <Slide html={s.body} css={full.style || ''} fonts={full.meta?.fonts || []} />

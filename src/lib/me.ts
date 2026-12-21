@@ -69,6 +69,16 @@ async function loadMe(): Promise<Me | null> {
     isSuperAdmin: role === 'super_admin',
     isDirector: (role as string) === 'logistics_director',
   }
+  // 2FA gate: after the grace deadline (see public.fn_aal2_ok), a platform admin whose
+  // session is not aal2 is no longer treated as an admin by the server. During the grace
+  // window fn_aal2_ok returns true, so this is a no-op until then.
+  if (out.isPlatformAdmin) {
+    const { data: aalOk } = await (supabase as any).rpc('fn_aal2_ok')
+    if (aalOk === false) {
+      out.isPlatformAdmin = false
+      out.isSuperAdmin = false
+    }
+  }
   if (
     role === 'logistics_manager' ||
     (role as string) === 'logistics_director' ||
