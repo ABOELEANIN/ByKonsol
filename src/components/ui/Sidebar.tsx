@@ -1,6 +1,7 @@
 // v4 - role-aware sidebar
 'use client'
 import AppRefresh from './AppRefresh'
+import CacheSize from './CacheSize'
 import Link from 'next/link'
 import { useNavLayout, buildTree, NavTree } from './NavLayout'
 import { useEffect, useId, useState } from 'react'
@@ -737,6 +738,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               >
                 {t('Logistics orchestration')}
               </div>
+              <CacheSize />
             </div>
           )}
           {mobile && (
