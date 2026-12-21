@@ -1,10 +1,13 @@
 'use client'
+import type { Enums } from '@/lib/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
+type StepStatus = Enums<'step_status'>
+
 // Match actual DB enum values
-const transitions: Record<string, { label: string; next: string; color: string }[]> = {
+const transitions: Record<string, { label: string; next: StepStatus; color: string }[]> = {
   DRAFT: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
   PENDING: [{ label: 'ACTIVATE', next: 'IN_PROGRESS', color: '#38BDF8' }],
   IN_PROGRESS: [
@@ -23,7 +26,7 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
   const router = useRouter()
   const [loading, setLoading] = useState('')
 
-  async function transition(next: string) {
+  async function transition(next: StepStatus) {
     setLoading(next)
     const supabase = createClient()
     await supabase.from('shipments').update({ status: next }).eq('id', shipmentId)

@@ -608,7 +608,7 @@ export default function FlowBuilder({
           () =>
             supabase
               .from('workflow_edges')
-              .insert({ template_id: templateId, from_node: d.id, to_node: to, branch: d.branch || null }),
+              .insert({ template_id: templateId, from_node: d.id!, to_node: to, branch: d.branch || null }),
           'Arrow added',
         )
       else if (!to && d.moved) {

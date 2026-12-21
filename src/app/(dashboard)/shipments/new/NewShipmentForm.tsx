@@ -102,7 +102,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
           tenant_id: tenantId,
           module_id,
           template_id,
-          reference: form.reference || null,
+          reference: form.reference.trim(),
           description: form.description || null,
           counterparty_id: form.counterparty_id || null,
           port_of_loading: form.port_of_loading || null,
@@ -177,6 +177,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
             'REFERENCE',
             <input
               style={inputStyle}
+              required
               placeholder="e.g. FOU-2026-001"
               value={form.reference}
               onChange={e => set('reference', e.target.value)}

@@ -1,3 +1,5 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/database.types'
 /**
  * Sync runner: claims due jobs (public.fn_intel_claim_jobs), runs the provider
  * connector, upserts normalized rows (duplicates merge on record_key) and records
@@ -8,7 +10,8 @@ import { CONNECTORS, missingEnv } from './connectors'
 import { redact, type Logger } from './http'
 import type { ConnectorCtx, SyncResult } from './types'
 
-type Db = { rpc: (fn: string, args?: Record<string, any>) => PromiseLike<{ data: any; error: any }> }
+type Db = SupabaseClient<Database>
+type IntelUpsert = Extract<keyof Database['public']['Functions'], `fn_intel_upsert_${string}`>
 
 type JobOutcome = { job_key: string; ok: boolean; fetched: number; inserted: number; updated: number; error?: string }
 
@@ -31,7 +34,7 @@ function dbLogger(db: Db): Logger {
 async function save(db: Db, provider: string, r: SyncResult) {
   let inserted = 0,
     updated = 0
-  const put = async (fn: string, rows: any[] | undefined) => {
+  const put = async (fn: IntelUpsert, rows: any[] | undefined) => {
     for (let i = 0; rows && i < rows.length; i += CHUNK) {
       const { data, error } = await db.rpc(fn, { p_provider: provider, p_rows: rows.slice(i, i + CHUNK) })
       if (error) throw new Error(`${fn}: ${error.message || error}`)

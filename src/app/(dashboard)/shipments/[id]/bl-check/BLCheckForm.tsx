@@ -62,25 +62,40 @@ const BL_SECTIONS = [
   },
 ]
 
-export default function BLCheckForm({ shipmentId, existing }: { shipmentId: string; existing: any }) {
+export default function BLCheckForm({
+  shipmentId,
+  tenantId,
+  existing,
+}: {
+  shipmentId: string
+  tenantId: string
+  existing: any
+}) {
   const router = useRouter()
   const initValues = () => {
     const v: Record<string, boolean> = {}
     BL_SECTIONS.forEach(s =>
       s.checks.forEach(c => {
-        v[c.key] = existing?.[c.key] ?? false
+        v[c.key] = existing?.checks?.[c.key] ?? false
       }),
     )
     return v
   }
   const [values, setValues] = useState<Record<string, boolean>>(initValues)
-  const [remarks, setRemarks] = useState(existing?.remarks ?? '')
+  const [remarks, setRemarks] = useState(existing?.discrepancy_notes ?? '')
   const [saving, setSaving] = useState(false)
 
   async function save() {
     setSaving(true)
     const supabase = createClient()
-    const payload = { shipment_id: shipmentId, ...values, remarks, checked_at: new Date().toISOString() }
+    // public.bl_checks: the 21 ticks go in checks (jsonb), the remarks in discrepancy_notes
+    const payload = {
+      shipment_id: shipmentId,
+      tenant_id: tenantId,
+      checks: values,
+      discrepancy_notes: remarks,
+      checked_at: new Date().toISOString(),
+    }
     if (existing?.id) {
       await supabase.from('bl_checks').update(payload).eq('id', existing.id)
     } else {

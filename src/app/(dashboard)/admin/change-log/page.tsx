@@ -3,13 +3,10 @@ import Link from 'next/link'
 
 export default async function ChangeLogPage() {
   const supabase = await createClient()
-  const { data: logs } = await supabase
-    .from('change_log')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(100)
+  // The audit trail lives in audit.change_log; public.fn_change_log gives the newest rows to admins.
+  const { data: logs } = await supabase.rpc('fn_change_log', { p_limit: 100 })
 
-  const all = logs || []
+  const all: any[] = Array.isArray(logs) ? logs : []
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>

@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
 
   const { error } = await supabase.rpc('fn_email_save_google', {
     p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
-    p_function: saved.kind === 'shared' ? saved.fn : null,
+    p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
     p_email: String(info.email),
     p_refresh_token: tok.refresh_token || '',
     p_display_name: saved.kind === 'shared' ? null : info.name || null,

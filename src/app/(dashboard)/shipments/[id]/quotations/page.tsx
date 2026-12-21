@@ -9,7 +9,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
   const supabase = await createClient()
   const { data: shipment } = await supabase
     .from('v_shipments')
-    .select('id, reference, module_code, status')
+    .select('id, reference, module_code, status, tenant_id')
     .eq('id', params.id)
     .single()
   if (!shipment) notFound()
@@ -20,7 +20,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
     .eq('shipment_id', params.id)
     .order('submitted_at', { ascending: false })
 
-  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -77,7 +77,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
       </div>
 
       <div style={{ marginBottom: 28 }}>
-        <QuotationForm shipmentId={params.id} />
+        <QuotationForm shipmentId={params.id} tenantId={shipment.tenant_id ?? ''} />
       </div>
 
       {quotations && quotations.length > 0 && (
@@ -142,8 +142,8 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: accent }}>
-                        {q.currency_code}{' '}
-                        {parseFloat(q.total_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {q.currency}{' '}
+                        {parseFloat(q.total_rate || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </div>
                       <div
                         style={{
@@ -175,7 +175,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
                             {line.desc ? ` — ${line.desc}` : ''}
                           </span>
                           <span style={{ color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
-                            {q.currency_code}{' '}
+                            {q.currency}{' '}
                             {parseFloat(line.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                           </span>
                         </div>

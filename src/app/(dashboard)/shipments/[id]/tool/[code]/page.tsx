@@ -12,7 +12,7 @@ export default async function ToolRunPage(props: { params: Promise<{ id: string;
     supabase.from('system_tools').select('*').eq('code', decodeURIComponent(params.code).toUpperCase()).maybeSingle(),
   ])
   if (!shipment || !tool) notFound()
-  const t = tool as SystemTool
+  const t = tool as unknown as SystemTool
   if (t.kind === 'BUILT_IN' || t.kind === 'LINK') redirect(toolHref(t, params.id, shipment.reference))
   const { data: run } = await supabase
     .from('tool_runs')

@@ -2,11 +2,14 @@
 // visibility as the old public.companies table: id, name, tax_id, country_code, account_type, company_type,
 // is_platform, is_active ...). Pass ids when you need only a few: the function then reads only those.
 
-type Db = { rpc: (fn: string, args?: Record<string, unknown>) => any }
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/database.types'
+
+type Db = SupabaseClient<Database>
 
 /** Builder over the company list; chain .select(), .eq(), .order() ... as on a table. */
 export function companyRows(db: Db, ids?: (string | null | undefined)[]) {
-  const list = ids ? Array.from(new Set(ids.filter(Boolean))) : null
+  const list = ids ? Array.from(new Set(ids.filter((x): x is string => !!x))) : null
   return db.rpc('fn_companies', list ? { p_ids: list } : {})
 }
 

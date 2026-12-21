@@ -7,7 +7,7 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
   const supabase = await createClient()
   const { data: shipment } = await supabase
     .from('v_shipments')
-    .select('id, reference, module_code')
+    .select('id, reference, module_code, tenant_id')
     .eq('id', params.id)
     .single()
   const { data: existing } = await supabase.from('bl_checks').select('*').eq('shipment_id', params.id).maybeSingle()
@@ -47,7 +47,7 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
           opacity: 0.4,
         }}
       />
-      <BLCheckForm shipmentId={params.id} existing={existing} />
+      <BLCheckForm shipmentId={params.id} tenantId={shipment?.tenant_id ?? ''} existing={existing} />
     </div>
   )
 }

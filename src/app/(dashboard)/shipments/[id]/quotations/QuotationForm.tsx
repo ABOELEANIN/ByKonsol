@@ -14,7 +14,7 @@ const rateTypes = [
   'OTHER',
 ]
 
-export default function QuotationForm({ shipmentId }: { shipmentId: string }) {
+export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: string; tenantId: string }) {
   const router = useRouter()
   const [lspName, setLspName] = useState('')
   const [lspRole, setLspRole] = useState('FORWARDER')
@@ -39,11 +39,12 @@ export default function QuotationForm({ shipmentId }: { shipmentId: string }) {
     const supabase = createClient()
     await supabase.from('quotations').insert({
       shipment_id: shipmentId,
+      tenant_id: tenantId,
       lsp_name: lspName,
       lsp_role: lspRole,
-      currency_code: currency,
+      currency,
       rate_lines: lines,
-      total_amount: total,
+      total_rate: total,
       status: 'PENDING',
       submitted_at: new Date().toISOString(),
     })

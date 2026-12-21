@@ -82,7 +82,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
 
   // Tools to offer on this shipment
   const { data: toolRows } = await supabase.from('system_tools').select('*').order('sort').order('name')
-  const allTools = (toolRows || []) as SystemTool[]
+  const allTools = (toolRows || []) as unknown as SystemTool[]
   const modCode = (shipment as any).module_code as string | undefined
   const shipTools = allTools.filter(
     t =>
@@ -119,7 +119,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   const phases = Array.from(phaseMap.values()).sort((a, b) => a.phase.position - b.phase.position)
   for (const ph of phases) ph.steps.sort((a: any, b: any) => a.stepDef.position - b.stepDef.position)
 
-  const color = moduleColor[shipment.module_code] ?? '#38BDF8'
+  const color = moduleColor[shipment.module_code ?? ''] ?? '#38BDF8'
 
   const metaRow = (label: string, value: string | null | undefined) =>
     value ? (
@@ -190,7 +190,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
             </div>
           )}
         </div>
-        <ShipmentActions shipmentId={shipment.id} currentStatus={shipment.status} />
+        <ShipmentActions shipmentId={params.id} currentStatus={shipment.status ?? ''} />
       </div>
 
       <div
@@ -202,9 +202,9 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         }}
       />
 
-      <RunPanel shipmentId={shipment.id} />
+      <RunPanel shipmentId={params.id} />
 
-      <ShipmentWhatsApp shipmentId={shipment.id} />
+      <ShipmentWhatsApp shipmentId={params.id} />
 
       {shared && (shared.parties.length > 1 || (shared.owner_id === shared.my_company && isLM)) && (
         <SharedShipmentCard shipmentId={params.id} initial={shared} isLogisticsManager={isLM} />
@@ -240,12 +240,12 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
           <div>
             {metaRow('COUNTERPARTY', shipment.counterparty_name)}
             {metaRow('DUE DATE', shipment.due_at ? new Date(shipment.due_at).toLocaleDateString() : null)}
-            {metaRow('CREATED', new Date(shipment.created_at).toLocaleDateString())}
+            {metaRow('CREATED', shipment.created_at ? new Date(shipment.created_at).toLocaleDateString() : null)}
           </div>
         </div>
       </CollapseCard>
 
-      {detail?.tenant_id && <ShipmentEmails shipmentId={shipment.id} companyId={detail.tenant_id} />}
+      {detail?.tenant_id && <ShipmentEmails shipmentId={params.id} companyId={detail.tenant_id} />}
 
       {/* Phase accordion */}
       {phases.length > 0 && (

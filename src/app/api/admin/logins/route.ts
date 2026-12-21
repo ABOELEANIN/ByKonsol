@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { TablesUpdate } from '@/lib/supabase/database.types'
 import { getMe, usernameToEmail, type PortalRole } from '@/lib/me'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -200,7 +201,7 @@ export async function PATCH(req: Request) {
   if (u.is_protected && u.id !== me.id)
     return NextResponse.json({ error: 'The Super Admin account cannot be changed by other users' }, { status: 403 })
 
-  const patch: Record<string, any> = {}
+  const patch: TablesUpdate<'users'> = {}
 
   if (body.username !== undefined && String(body.username).trim() !== (u.username || '')) {
     const username = String(body.username).trim()

@@ -18,11 +18,11 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
     .from('quotations')
     .select('*')
     .eq('shipment_id', params.id)
-    .order('total_amount', { ascending: true })
+    .order('total_rate', { ascending: true })
 
-  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
   const allQuotes: any[] = quotations || []
-  const minTotal = allQuotes.length ? Math.min(...allQuotes.map((q: any) => parseFloat(q.total_amount || 0))) : 0
+  const minTotal = allQuotes.length ? Math.min(...allQuotes.map((q: any) => parseFloat(q.total_rate || 0))) : 0
 
   const rateTypes = Array.from(
     new Set(allQuotes.flatMap((q: any) => (q.rate_lines || []).map((l: any) => l.type))),
@@ -179,7 +179,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                         }}
                       >
                         {line
-                          ? `${q.currency_code} ${parseFloat(line.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                          ? `${q.currency} ${parseFloat(line.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
                           : '—'}
                       </td>
                     )
@@ -200,7 +200,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                   TOTAL
                 </td>
                 {allQuotes.map((q: any) => {
-                  const total = parseFloat(q.total_amount || 0)
+                  const total = parseFloat(q.total_rate || 0)
                   const isLowest = total === minTotal
                   return (
                     <td
@@ -214,7 +214,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                         color: isLowest ? '#22C55E' : 'var(--byk-text)',
                       }}
                     >
-                      {q.currency_code} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {q.currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       {isLowest && (
                         <span
                           style={{

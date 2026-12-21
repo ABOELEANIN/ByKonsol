@@ -70,7 +70,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     Promise.all([supabase.rpc('fn_partner_my_customers'), supabase.rpc('fn_partner_tables')]).then(([c, t]) => {
       const list = (c.data || []) as Customer[]
       setCustomers(list)
-      setTables((t.data || []) as Tbl[])
+      setTables((t.data || []) as unknown as Tbl[])
       if (list.length) setCust(list[0].tenant_id)
       else setLoading(false)
     })

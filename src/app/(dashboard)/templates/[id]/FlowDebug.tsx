@@ -436,7 +436,7 @@ export function InspectDrawer({
     setBusy(true)
     const { error } = await supabase.rpc('fn_flow_test_answer', {
       p_ship: run.id,
-      p_node: runNodeId,
+      p_node: runNodeId ?? null,
       p_outcome: outcome,
       p_data: data,
     })
@@ -450,7 +450,11 @@ export function InspectDrawer({
   }
   async function decide(approve: boolean) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_flow_ai_decide', { p_ship: run.id, p_node: runNodeId, p_approve: approve })
+    const { error } = await supabase.rpc('fn_flow_ai_decide', {
+      p_ship: run.id,
+      p_node: runNodeId ?? null,
+      p_approve: approve,
+    })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
