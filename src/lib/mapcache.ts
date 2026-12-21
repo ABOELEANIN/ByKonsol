@@ -17,7 +17,16 @@ const LIB = [
   'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json',
 ]
 const WORLD_LEVEL = 6 // whole Earth, levels 0-6: 5,461 pictures, about 100 MB
-const HOME_TILES = 8000 // home country budget, about 150 MB
+// The installed app (desktop/phone app from the browser) keeps much more on first sign-in: the whole Earth at the
+// full Blue Marble detail (levels 7-8, 81,920 more pictures, about 1.5 GB) and a 5x bigger home country close-up.
+// Together with the pictures looked at, it stays under the 4 GB cap of public/map-sw.js.
+const WORLD_FULL = 8
+const installed = () =>
+  typeof window !== 'undefined' &&
+  ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
+    m => window.matchMedia?.(`(display-mode: ${m})`).matches,
+  )
+const homeTiles = () => (installed() ? 40000 : 8000) // home country budget: about 750 MB installed, 150 MB in a tab
 
 let reg: Promise<ServiceWorkerRegistration | null> | null = null
 function ready(): Promise<ServiceWorkerRegistration | null> {
@@ -57,6 +66,14 @@ export function warmWorld() {
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) urls.push(BASE + z + '/' + y + '/' + x + '.jpeg')
     }
     send('world' + WORLD_LEVEL, urls)
+    if (installed()) {
+      const more: string[] = []
+      for (let z = WORLD_LEVEL + 1; z <= WORLD_FULL; z++) {
+        const n = 1 << z
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) more.push(BASE + z + '/' + y + '/' + x + '.jpeg')
+      }
+      send('world' + WORLD_LEVEL + '-' + WORLD_FULL, more)
+    }
   }, 8000)
 }
 
@@ -133,6 +150,7 @@ export function warmCountry(code: string, rings: [number, number][][] | undefine
   homeAsked.add(code)
   idle(() => {
     // level by level (Blue Marble up to 8, Landsat from 6 to 12) until the budget is used
+    const HOME_TILES = homeTiles()
     const urls: string[] = []
     for (let z = WORLD_LEVEL + 1; z <= 12; z++) {
       const t = tilesFor(rings, z)

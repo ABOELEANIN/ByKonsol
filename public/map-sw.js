@@ -1,11 +1,11 @@
 // ByKonsol My MAP storage (service worker). It keeps the map engine, world shapes and NASA satellite pictures in this
 // browser, so My MAP opens fast and only fetches what it has not seen. It only touches these public map files;
-// every other request of the app goes to the network as before. (v2, 17 Dec: 2 GB, full engine files)
+// every other request of the app goes to the network as before. (v3, 21 Dec: 4 GB; the installed app downloads the whole Earth to level 8 on first sign-in)
 const LIB = 'bykmap-lib-1'      // map engine + world shapes (never change: versioned URLs)
 const KEEP = 'bykmap-keep-1'    // whole world at low detail + the home country (downloaded in the background)
 const SEEN = 'bykmap-seen-1'    // every other picture looked at, oldest removed first
 const ALL = [LIB, KEEP, SEEN]
-const LIMIT = 2048 * 1024 * 1024 // storage this site may use (2 GB); above it the oldest SEEN pictures are removed
+const LIMIT = 4096 * 1024 * 1024 // storage this site may use (4 GB); above it the oldest SEEN pictures are removed
 const CDN = 'https://cdn.jsdelivr.net/npm/'
 const LIBS = ['cesium@1.148.1/', 'world-atlas@2.0.2/', 'three@0.159.0/', 'leaflet@1.9.4/'].map(p => CDN + p)
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
