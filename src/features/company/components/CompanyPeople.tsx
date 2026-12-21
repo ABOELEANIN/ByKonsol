@@ -149,7 +149,7 @@ function DeptToggle({ depts, value, onChange }: { depts: Dept[]; value: DeptSel;
       items={depts}
       value={Object.keys(value)}
       onChange={ids => onChange(Object.fromEntries(ids.map(i => [i, []])))}
-      empty="THIS COMPANY HAS NO DEPARTMENTS YET"
+      empty="THIS ORGANIZATION HAS NO DEPARTMENTS YET"
     />
   )
 }
@@ -1063,7 +1063,7 @@ export default function CompanyPeople({
             </Field>
             {editing.portal_role === 'logistics_manager' ? (
               <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-                ROLE: LOGISTICS MANAGER. TO REPLACE THEM, USE MAKE LM ON ANOTHER PERSON OF THIS COMPANY.
+                ROLE: LOGISTICS MANAGER. TO REPLACE THEM, USE MAKE LM ON ANOTHER PERSON OF THIS ORGANIZATION.
               </div>
             ) : (
               <Field label="ROLE">
@@ -1197,7 +1197,7 @@ export default function CompanyPeople({
         {form.portal_role === 'logistics_manager' &&
           people.some(p => p.portal_role === 'logistics_manager' && p.is_active) && (
             <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, lineHeight: 1.6 }}>
-              THIS COMPANY ALREADY HAS A LOGISTICS MANAGER. THE NEW ONE REPLACES THEM AND TAKES OVER ALL PROCESSES,
+              THIS ORGANIZATION ALREADY HAS A LOGISTICS MANAGER. THE NEW ONE REPLACES THEM AND TAKES OVER ALL PROCESSES,
               DEPARTMENTS AND PARTNER LINKS.
             </div>
           )}

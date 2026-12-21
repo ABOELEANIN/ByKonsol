@@ -297,12 +297,12 @@ export default function UsersLoginsClient({
           <input
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder="Filter by name, username, email, department or company"
+            placeholder="Filter by name, username, email, department or organization"
             aria-label="Filter people"
             style={{ ...sel, flex: '1 1 280px', minWidth: 200 }}
           />
-          <select aria-label="Company" value={company} onChange={e => setCompany(e.target.value)} style={sel}>
-            <option value="">All companies</option>
+          <select aria-label="Organization" value={company} onChange={e => setCompany(e.target.value)} style={sel}>
+            <option value="">All organizations</option>
             {companies.map(c => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -332,14 +332,14 @@ export default function UsersLoginsClient({
           </select>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          {chip(ctype === 'all', 'ALL COMPANIES', () => setCtype('all'))}
+          {chip(ctype === 'all', 'ALL ORGANIZATIONS', () => setCtype('all'))}
           {chip(ctype === 'platform', 'PLATFORM', () => setCtype('platform'), C.purple)}
           {chip(ctype === 'client', 'CLIENTS', () => setCtype('client'))}
           {chip(ctype === 'stakeholder', 'PARTNERS', () => setCtype('stakeholder'), C.orange)}
           <span style={{ flex: 1 }} />
           <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
             {total} {total === 1 ? 'PERSON' : 'PEOPLE'} IN {groups.length}{' '}
-            {groups.length === 1 ? 'COMPANY' : 'COMPANIES'}
+            {groups.length === 1 ? 'ORGANIZATION' : 'ORGANIZATIONS'}
           </span>
           {filtering && (
             <Btn small variant="ghost" color={C.muted} onClick={clear}>
@@ -449,7 +449,7 @@ export default function UsersLoginsClient({
               </div>
               {open &&
                 (rows.length === 0 ? (
-                  <Empty>NO PEOPLE IN THIS COMPANY YET</Empty>
+                  <Empty>NO PEOPLE IN THIS ORGANIZATION YET</Empty>
                 ) : (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -574,7 +574,7 @@ export default function UsersLoginsClient({
                                         variant="ghost"
                                         color={C.green}
                                         onClick={() => setPendRole({ id: u.id, to: 'lm' })}
-                                        title="Make this person the company's Logistics Manager"
+                                        title="Make this person the organization's Logistics Manager"
                                       >
                                         MAKE LM
                                       </Btn>

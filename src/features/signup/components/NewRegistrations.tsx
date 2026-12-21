@@ -9,13 +9,13 @@ import { post } from '../lib/post'
 
 type Action = 'NEW' | 'MATCH' | 'INFO' | 'REJECT' | 'LM' | 'LD' | 'USER'
 const HOLD = {
-  TAX: 'A company with this Tax ID is already in ByKonsol',
-  NAME: 'A company with this name is already in ByKonsol',
-  LIMIT: 'More than 30 companies registered in one day',
+  TAX: 'An organization with this Tax ID is already in ByKonsol',
+  NAME: 'An organization with this name is already in ByKonsol',
+  LIMIT: 'More than 30 organizations registered in one day',
 }
 const DONE: Record<Action, string> = {
-  NEW: 'The company is created. You can now assign the role',
-  MATCH: 'The person joined the existing company. You can now assign the role',
+  NEW: 'The organization is created. You can now assign the role',
+  MATCH: 'The person joined the existing organization. You can now assign the role',
   INFO: 'The person was asked for more information',
   REJECT: 'Registration rejected',
   LM: 'Logistics Manager assigned',
@@ -117,7 +117,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   )}
                   {r.status === 'ACTIVE' && r.manager && (
                     <div style={{ ...line, color: C.amber }}>
-                      <span>This company already has a Logistics Manager</span>
+                      <span>This organization already has a Logistics Manager</span>
                       <span translate="no">: {r.manager}</span>
                     </div>
                   )}
@@ -141,12 +141,12 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                     <>
                       {r.match && r.match.account !== 'platform' && (
                         <Btn color={C.green} disabled={off} onClick={() => decide(r, 'MATCH')}>
-                          JOIN THE EXISTING COMPANY
+                          JOIN THE EXISTING ORGANIZATION
                         </Btn>
                       )}
                       {r.hold_reason !== 'TAX' && (
                         <Btn color={C.blue} disabled={off} onClick={() => decide(r, 'NEW')}>
-                          CREATE A NEW COMPANY
+                          CREATE A NEW ORGANIZATION
                         </Btn>
                       )}
                       <Btn

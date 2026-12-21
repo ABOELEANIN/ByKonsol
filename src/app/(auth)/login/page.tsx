@@ -592,7 +592,7 @@ export default function LoginPage() {
         >
           <span>New to ByKonsol?</span>{' '}
           <Link href="/signup" style={{ color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }}>
-            Register your company
+            Register your organization
           </Link>
         </div>
 

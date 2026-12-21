@@ -55,7 +55,7 @@ export default function SignupClient() {
       <AuthShell title="Check your email">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <Notice tone="good">
-            <div>We sent a link to this address. Open it to choose your password and register your company.</div>
+            <div>We sent a link to this address. Open it to choose your password and register your organization.</div>
             <div translate="no" dir="ltr" style={{ fontWeight: 600, marginTop: 6 }}>
               {email.trim()}
             </div>
@@ -72,8 +72,8 @@ export default function SignupClient() {
 
   return (
     <AuthShell
-      title="Register your company"
-      sub="Create your company and look around right away. ByKonsol then gives you your role."
+      title="Register your organization"
+      sub="Create your organization and look around right away. ByKonsol then gives you your role."
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button type="button" disabled={busy} style={plainBtn} onClick={() => social('google')}>

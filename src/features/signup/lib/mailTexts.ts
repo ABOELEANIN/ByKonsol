@@ -17,7 +17,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'If you did not ask for this, ignore this e-mail.',
     signup: [
       'Finish your ByKonsol registration',
-      'Press the button to choose your password and register your company. The link works once, for one hour.',
+      'Press the button to choose your password and register your organization. The link works once, for one hour.',
       'CHOOSE YOUR PASSWORD',
     ],
     reset: [
@@ -41,7 +41,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'OPEN BYKONSOL',
     ],
     open: [
-      'Your company is ready in ByKonsol',
+      'Your organization is ready in ByKonsol',
       '{company} is ready. You can sign in and explore while ByKonsol assigns your role.',
       'OPEN BYKONSOL',
     ],
@@ -57,7 +57,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'إذا لم تطلب ذلك، فتجاهل هذه الرسالة.',
     signup: [
       'أكمل تسجيلك في ByKonsol',
-      'اضغط على الزر لاختيار كلمة المرور وتسجيل شركتك. يعمل الرابط مرة واحدة ولمدة ساعة.',
+      'اضغط على الزر لاختيار كلمة المرور وتسجيل مؤسستك. يعمل الرابط مرة واحدة ولمدة ساعة.',
       'اختر كلمة المرور',
     ],
     reset: [
@@ -81,8 +81,8 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'افتح ByKonsol',
     ],
     open: [
-      'شركتك جاهزة في ByKonsol',
-      'شركة {company} جاهزة. يمكنك تسجيل الدخول والاستكشاف إلى أن يحدد ByKonsol دورك.',
+      'مؤسستك جاهزة في ByKonsol',
+      'مؤسسة {company} جاهزة. يمكنك تسجيل الدخول والاستكشاف إلى أن يحدد ByKonsol دورك.',
       'افتح ByKonsol',
     ],
     info: [
@@ -97,7 +97,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Bunu siz istemediyseniz bu e-postayı dikkate almayın.',
     signup: [
       'ByKonsol kaydınızı tamamlayın',
-      'Şifrenizi seçmek ve şirketinizi kaydetmek için düğmeye basın. Bağlantı bir kez ve bir saat boyunca çalışır.',
+      'Şifrenizi seçmek ve kuruluşunuzu kaydetmek için düğmeye basın. Bağlantı bir kez ve bir saat boyunca çalışır.',
       'ŞİFRENİZİ SEÇİN',
     ],
     reset: [
@@ -112,7 +112,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     ],
     lm: [
       'Artık ByKonsol Lojistik Yöneticisisiniz',
-      'Artık {company} şirketinin Lojistik Yöneticisisiniz. Çalışmaya başlamak için giriş yapın ve iki adımlı girişi kurun.',
+      'Artık {company} kuruluşunun Lojistik Yöneticisisiniz. Çalışmaya başlamak için giriş yapın ve iki adımlı girişi kurun.',
       'BYKONSOL’U AÇ',
     ],
     ld: [
@@ -121,7 +121,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'BYKONSOL’U AÇ',
     ],
     open: [
-      'Şirketiniz ByKonsol’da hazır',
+      'Kuruluşunuz ByKonsol’da hazır',
       '{company} hazır. ByKonsol rolünüzü atarken giriş yapıp keşfedebilirsiniz.',
       'BYKONSOL’U AÇ',
     ],
@@ -137,7 +137,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Si vous n’avez rien demandé, ignorez cet e-mail.',
     signup: [
       'Terminez votre inscription à ByKonsol',
-      'Appuyez sur le bouton pour choisir votre mot de passe et enregistrer votre entreprise. Le lien fonctionne une seule fois, pendant une heure.',
+      'Appuyez sur le bouton pour choisir votre mot de passe et enregistrer votre organisation. Le lien fonctionne une seule fois, pendant une heure.',
       'CHOISIR VOTRE MOT DE PASSE',
     ],
     reset: [
@@ -161,7 +161,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'OUVRIR BYKONSOL',
     ],
     open: [
-      'Votre entreprise est prête dans ByKonsol',
+      'Votre organisation est prête dans ByKonsol',
       '{company} est prête. Vous pouvez vous connecter et explorer pendant que ByKonsol attribue votre rôle.',
       'OUVRIR BYKONSOL',
     ],
@@ -181,7 +181,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Si no lo ha solicitado, ignore este correo.',
     signup: [
       'Complete su registro en ByKonsol',
-      'Pulse el botón para elegir su contraseña y registrar su empresa. El enlace funciona una sola vez, durante una hora.',
+      'Pulse el botón para elegir su contraseña y registrar su organización. El enlace funciona una sola vez, durante una hora.',
       'ELEGIR SU CONTRASEÑA',
     ],
     reset: [
@@ -205,7 +205,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'ABRIR BYKONSOL',
     ],
     open: [
-      'Su empresa está lista en ByKonsol',
+      'Su organización está lista en ByKonsol',
       '{company} está lista. Puede iniciar sesión y explorar mientras ByKonsol asigna su función.',
       'ABRIR BYKONSOL',
     ],
@@ -219,7 +219,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
   'zh-CN': {
     hi: '您好',
     foot: '如果不是您本人操作，请忽略此邮件。',
-    signup: ['完成您的 ByKonsol 注册', '点击按钮设置密码并注册您的公司。链接仅可使用一次，一小时内有效。', '设置密码'],
+    signup: ['完成您的 ByKonsol 注册', '点击按钮设置密码并注册您的组织。链接仅可使用一次，一小时内有效。', '设置密码'],
     reset: ['重置您的 ByKonsol 密码', '点击按钮设置新密码。链接仅可使用一次，一小时内有效。', '设置新密码'],
     code: ['您的 ByKonsol 验证码', '请在“我的资料”中输入此验证码以确认您的恢复邮箱。15 分钟内有效。', ''],
     lm: [
@@ -233,7 +233,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       '打开 BYKONSOL',
     ],
     open: [
-      '您的公司已在 ByKonsol 中就绪',
+      '您的组织已在 ByKonsol 中就绪',
       '{company} 已就绪。在 ByKonsol 为您分配角色期间，您可以登录并浏览。',
       '打开 BYKONSOL',
     ],
@@ -245,7 +245,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Wenn Sie das nicht angefordert haben, ignorieren Sie diese E-Mail.',
     signup: [
       'Schließen Sie Ihre ByKonsol-Registrierung ab',
-      'Klicken Sie auf die Schaltfläche, um Ihr Passwort zu wählen und Ihr Unternehmen zu registrieren. Der Link funktioniert einmal, eine Stunde lang.',
+      'Klicken Sie auf die Schaltfläche, um Ihr Passwort zu wählen und Ihre Organisation zu registrieren. Der Link funktioniert einmal, eine Stunde lang.',
       'PASSWORT WÄHLEN',
     ],
     reset: [
@@ -269,7 +269,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'BYKONSOL ÖFFNEN',
     ],
     open: [
-      'Ihr Unternehmen ist in ByKonsol bereit',
+      'Ihre Organisation ist in ByKonsol bereit',
       '{company} ist bereit. Sie können sich anmelden und sich umsehen, während ByKonsol Ihre Rolle zuweist.',
       'BYKONSOL ÖFFNEN',
     ],
@@ -289,7 +289,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'यदि आपने इसका अनुरोध नहीं किया, तो इस ई-मेल को अनदेखा करें।',
     signup: [
       'अपना ByKonsol पंजीकरण पूरा करें',
-      'अपना पासवर्ड चुनने और अपनी कंपनी पंजीकृत करने के लिए बटन दबाएँ। लिंक एक बार, एक घंटे तक काम करता है।',
+      'अपना पासवर्ड चुनने और अपना संगठन पंजीकृत करने के लिए बटन दबाएँ। लिंक एक बार, एक घंटे तक काम करता है।',
       'अपना पासवर्ड चुनें',
     ],
     reset: [
@@ -313,7 +313,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'BYKONSOL खोलें',
     ],
     open: [
-      'आपकी कंपनी ByKonsol में तैयार है',
+      'आपका संगठन ByKonsol में तैयार है',
       '{company} तैयार है। जब तक ByKonsol आपकी भूमिका तय करता है, आप साइन इन करके देख सकते हैं।',
       'BYKONSOL खोलें',
     ],
@@ -329,7 +329,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Se você não pediu isto, ignore este e-mail.',
     signup: [
       'Conclua seu cadastro no ByKonsol',
-      'Clique no botão para escolher sua senha e cadastrar sua empresa. O link funciona uma única vez, por uma hora.',
+      'Clique no botão para escolher sua senha e cadastrar sua organização. O link funciona uma única vez, por uma hora.',
       'ESCOLHER SUA SENHA',
     ],
     reset: [
@@ -353,7 +353,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'ABRIR O BYKONSOL',
     ],
     open: [
-      'Sua empresa está pronta no ByKonsol',
+      'Sua organização está pronta no ByKonsol',
       '{company} está pronta. Você pode entrar e explorar enquanto o ByKonsol define sua função.',
       'ABRIR O BYKONSOL',
     ],
@@ -369,7 +369,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'お心当たりがない場合は、このメールを無視してください。',
     signup: [
       'ByKonsol の登録を完了してください',
-      'ボタンを押してパスワードを設定し、会社を登録してください。リンクは 1 回のみ、1 時間有効です。',
+      'ボタンを押してパスワードを設定し、組織を登録してください。リンクは 1 回のみ、1 時間有効です。',
       'パスワードを設定',
     ],
     reset: [
@@ -393,7 +393,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'BYKONSOL を開く',
     ],
     open: [
-      'ByKonsol で会社の準備ができました',
+      'ByKonsol で組織の準備ができました',
       '{company} の準備ができました。ByKonsol が役割を割り当てるまで、ログインして画面をご覧いただけます。',
       'BYKONSOL を開く',
     ],
@@ -409,7 +409,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     foot: 'Если вы этого не запрашивали, не обращайте внимания на это письмо.',
     signup: [
       'Завершите регистрацию в ByKonsol',
-      'Нажмите кнопку, чтобы выбрать пароль и зарегистрировать компанию. Ссылка действует один раз в течение часа.',
+      'Нажмите кнопку, чтобы выбрать пароль и зарегистрировать организацию. Ссылка действует один раз в течение часа.',
       'ВЫБРАТЬ ПАРОЛЬ',
     ],
     reset: [
@@ -424,32 +424,32 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
     ],
     lm: [
       'Теперь вы менеджер по логистике в ByKonsol',
-      'Теперь вы менеджер по логистике компании {company}. Войдите и настройте двухэтапный вход, чтобы начать работу.',
+      'Теперь вы менеджер по логистике организации {company}. Войдите и настройте двухэтапный вход, чтобы начать работу.',
       'ОТКРЫТЬ BYKONSOL',
     ],
     ld: [
       'Теперь вы директор по логистике в ByKonsol',
-      'Теперь вы директор по логистике компании {company}. Войдите и настройте двухэтапный вход, чтобы начать работу.',
+      'Теперь вы директор по логистике организации {company}. Войдите и настройте двухэтапный вход, чтобы начать работу.',
       'ОТКРЫТЬ BYKONSOL',
     ],
     open: [
-      'Ваша компания готова в ByKonsol',
-      'Компания {company} готова. Вы можете войти и осмотреться, пока ByKonsol назначает вашу роль.',
+      'Ваша организация готова в ByKonsol',
+      'Организация {company} готова. Вы можете войти и осмотреться, пока ByKonsol назначает вашу роль.',
       'ОТКРЫТЬ BYKONSOL',
     ],
     info: [
       'ByKonsol нужны дополнительные сведения',
-      'Прежде чем продолжить, нам нужны дополнительные сведения о компании {company}: {reason}',
+      'Прежде чем продолжить, нам нужны дополнительные сведения об организации {company}: {reason}',
       'ОБНОВИТЬ РЕГИСТРАЦИЮ',
     ],
-    rejected: ['Ваша регистрация в ByKonsol', 'Мы не смогли принять регистрацию компании {company}: {reason}', ''],
+    rejected: ['Ваша регистрация в ByKonsol', 'Мы не смогли принять регистрацию организации {company}: {reason}', ''],
   },
   ko: {
     hi: '안녕하세요',
     foot: '요청하지 않으셨다면 이 이메일을 무시하세요.',
     signup: [
       'ByKonsol 가입을 완료하세요',
-      '버튼을 눌러 비밀번호를 정하고 회사를 등록하세요. 링크는 한 번만, 1시간 동안 사용할 수 있습니다.',
+      '버튼을 눌러 비밀번호를 정하고 조직을 등록하세요. 링크는 한 번만, 1시간 동안 사용할 수 있습니다.',
       '비밀번호 정하기',
     ],
     reset: [
@@ -469,7 +469,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
       'BYKONSOL 열기',
     ],
     open: [
-      'ByKonsol에서 회사가 준비되었습니다',
+      'ByKonsol에서 조직이 준비되었습니다',
       '{company}이(가) 준비되었습니다. ByKonsol이 역할을 지정하는 동안 로그인하여 둘러볼 수 있습니다.',
       'BYKONSOL 열기',
     ],
@@ -525,8 +525,8 @@ export function ownerMail(d: { name: string; email: string; company: string; hel
   const rows = [
     `${d.name} (${d.email}) registered ${d.company}.`,
     d.held
-      ? 'It looks like a company ByKonsol already knows, so it is on hold until you decide.'
-      : 'The company is created and they can explore. Assign them as Logistics Manager or Logistics Director.',
+      ? 'It looks like an organization ByKonsol already knows, so it is on hold until you decide.'
+      : 'The organization is created and they can explore. Assign them as Logistics Manager or Logistics Director.',
   ]
   return {
     subject: 'New ByKonsol registration',

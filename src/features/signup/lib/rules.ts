@@ -20,9 +20,9 @@ export function stepProblem(
 ): string | null {
   if (step >= 0 && f.full_name.trim().length < 3) return 'Enter your full name'
   if (step >= 1) {
-    if (f.company_name.trim().length < 2) return 'Enter the company name'
+    if (f.company_name.trim().length < 2) return 'Enter the organization name'
     if (!f.country_code) return 'Choose the country'
-    if (f.tax_id.replace(/[^A-Za-z0-9]/g, '').length < 5) return 'Enter the company Tax ID'
+    if (f.tax_id.replace(/[^A-Za-z0-9]/g, '').length < 5) return 'Enter the organization Tax ID'
   }
   return null
 }

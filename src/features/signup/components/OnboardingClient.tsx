@@ -9,7 +9,7 @@ import AuthShell, { fieldStyle, Labelled, Notice, plainBtn, primaryBtn } from '.
 import { stepProblem, WORK } from '../lib/rules'
 import { post } from '../lib/post'
 
-const STEPS = ['You', 'Company', 'Your work', 'Review']
+const STEPS = ['You', 'Organization', 'Your work', 'Review']
 const EMPTY = {
   full_name: '',
   phone: '',
@@ -77,7 +77,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
   async function finish() {
     setErr('')
     if (!agree) {
-      setErr('Please confirm that you may register this company')
+      setErr('Please confirm that you may register this organization')
       return
     }
     setBusy(true)
@@ -115,7 +115,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
 
   if (!me)
     return (
-      <AuthShell title="Register your company">
+      <AuthShell title="Register your organization">
         {err ? <Notice tone="bad">{err}</Notice> : null}
         {err ? signOut : null}
       </AuthShell>
@@ -135,7 +135,8 @@ export default function OnboardingClient({ countries }: { countries: string[] })
     return (
       <AuthShell title="We are checking your registration">
         <Notice tone="info">
-          ByKonsol checks a few details of your company before opening it. We will email you as soon as it is ready.
+          ByKonsol checks a few details of your organization before opening it. We will email you as soon as it is
+          ready.
         </Notice>
         {signOut}
       </AuthShell>
@@ -165,7 +166,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
   ]
 
   return (
-    <AuthShell title="Register your company" width={560}>
+    <AuthShell title="Register your organization" width={560}>
       <ol style={{ display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 22px', padding: 0 }}>
         {STEPS.map((s, i) => (
           <li
@@ -238,7 +239,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
         )}
         {step === 1 && (
           <>
-            <Labelled label="Company name" required hint="The legal name, in English letters">
+            <Labelled label="Organization name" required hint="The legal name, in English letters">
               <input
                 style={fieldStyle}
                 autoComplete="organization"
@@ -247,7 +248,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
                 onChange={set('company_name')}
               />
             </Labelled>
-            <Labelled label="Company name in your language">
+            <Labelled label="Organization name in your language">
               <input
                 style={fieldStyle}
                 maxLength={200}
@@ -265,7 +266,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
                 ))}
               </select>
             </Labelled>
-            <Labelled label="Tax ID" required hint="The number on the company's tax card">
+            <Labelled label="Tax ID" required hint="The number on the organization's tax card">
               <input style={fieldStyle} dir="ltr" maxLength={40} value={f.tax_id} onChange={set('tax_id')} />
             </Labelled>
             <Labelled label="City">
@@ -288,7 +289,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
         {step === 2 && (
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
             <legend style={{ fontSize: 14, color: 'var(--byk-sub)', marginBottom: 12, padding: 0 }}>
-              What does your company work with? Choose all that apply.
+              What does your organization work with? Choose all that apply.
             </legend>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
               {WORK.map(([c, n]) => (
@@ -334,8 +335,8 @@ export default function OnboardingClient({ countries }: { countries: string[] })
                 ))}
             </dl>
             <Notice tone="info">
-              Your company opens right away and you can look around. ByKonsol then makes you its Logistics Manager or
-              Logistics Director.
+              Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager
+              or Logistics Director.
             </Notice>
             <label style={{ display: 'flex', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-text)' }}>
               <input
@@ -344,7 +345,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
                 onChange={e => setAgree(e.target.checked)}
                 style={{ marginTop: 4, flexShrink: 0 }}
               />
-              <span>I may register this company, and ByKonsol may store these details to run the account.</span>
+              <span>I may register this organization, and ByKonsol may store these details to run the account.</span>
             </label>
           </>
         )}
@@ -364,7 +365,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
             </button>
           )}
           <button type="submit" disabled={busy} style={{ ...primaryBtn, flex: 2, opacity: busy ? 0.6 : 1 }}>
-            {step < 3 ? 'Continue' : 'Create my company'}
+            {step < 3 ? 'Continue' : 'Create my organization'}
           </button>
         </div>
       </form>
@@ -372,8 +373,8 @@ export default function OnboardingClient({ countries }: { countries: string[] })
       {step === 0 && me.state !== 'info' && (
         <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--byk-border)' }}>
           <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>
-            Does your company already use ByKonsol? Sign in with your username, then link Google or LinkedIn from the
-            bottom of the menu.
+            Does your organization already use ByKonsol? Sign in with your username, then link Google or LinkedIn from
+            the bottom of the menu.
           </p>
           <button type="button" disabled={busy} style={plainBtn} onClick={haveAccount}>
             I already have a ByKonsol account

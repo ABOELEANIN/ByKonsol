@@ -41,7 +41,7 @@ export default function AwaitingRoleBanner() {
       <strong>Welcome to ByKonsol.</strong>{' '}
       <span>
         Have a look around. ByKonsol will soon make you Logistics Manager or Logistics Director, and then you can set up
-        your company.
+        your organization.
       </span>
     </div>
   )
