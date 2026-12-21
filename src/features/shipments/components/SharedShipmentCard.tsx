@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } from '../data/sharing'
 import { CollapseCard } from '@/shared/ui/Collapse'
 
 type Party = { company_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
@@ -88,21 +89,19 @@ export default function SharedShipmentCard({
   const onRun = shipmentId === data.my_run
 
   const reload = async () => {
-    const { data: d } = await supabase.rpc('fn_shipment_shared', { p_shipment: shipmentId })
+    const { data: d } = await getShared(supabase, shipmentId)
     if (d) setData(d as Shared)
   }
   useEffect(() => {
     if (!isOwner || !isLogisticsManager) return
-    supabase
-      .rpc('fn_shipment_party_candidates', { p_shipment: data.root })
-      .then(({ data: c }) => setCandidates((c || []) as any))
+    partyCandidates(supabase, data.root).then(({ data: c }) => setCandidates((c || []) as any))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwner, isLogisticsManager, data.parties.length])
 
   const addParty = async () => {
     if (!pick) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_shipment_add_party', { p_shipment: data.root, p_company: pick })
+    const { error } = await addPartyRpc(supabase, data.root, pick)
     setBusy(false)
     if (error) {
       setMsg({ t: error.message, ok: false })
@@ -114,7 +113,7 @@ export default function SharedShipmentCard({
   }
   const join = async () => {
     setBusy(true)
-    const { data: run, error } = await supabase.rpc('fn_shipment_join', { p_shipment: data.root, p_module: mod })
+    const { data: run, error } = await joinShipment(supabase, data.root, mod)
     setBusy(false)
     if (error) {
       setMsg({ t: error.message, ok: false })

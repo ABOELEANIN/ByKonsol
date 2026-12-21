@@ -2,6 +2,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import {
+  getEmailThreads,
+  linkEmail,
+  listAgentThreads,
+  listEmailLinks,
+  searchEmailThreads,
+  takeOverEmail,
+  unlinkEmail,
+} from '../data/messages'
 import { Btn, C, exo, mono, useToast, errMsg } from '@/shared/ui/kit'
 import { CollapseCard } from '@/shared/ui/Collapse'
 
@@ -52,15 +61,8 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
 
   const load = useCallback(async () => {
     const [{ data: l }, { data: a }, { data: u }] = await Promise.all([
-      supabase
-        .from('shipment_email_links')
-        .select('id,thread_id,linked_at,linked_by_agent_id,linked_by_user_id,via_link_id')
-        .eq('shipment_id', shipmentId)
-        .order('linked_at', { ascending: false }),
-      supabase
-        .from('agent_email_threads')
-        .select('id,thread_id,status,intent,escalation_reason')
-        .eq('shipment_id', shipmentId),
+      listEmailLinks(supabase, shipmentId),
+      listAgentThreads(supabase, shipmentId),
       supabase.auth.getUser(),
     ])
     setMe(u.user?.id || null)
@@ -69,10 +71,7 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
     setAgents(new Map(((a || []) as Agent[]).map(x => [x.thread_id, x])))
     const ids = Array.from(new Set([...ls.map(x => x.thread_id), ...((a || []) as Agent[]).map(x => x.thread_id)]))
     if (ids.length) {
-      const { data: t } = await supabase
-        .from('email_threads')
-        .select('id,subject,from_address,last_message_at,message_count,user_mailbox_id,is_read')
-        .in('id', ids)
+      const { data: t } = await getEmailThreads(supabase, ids)
       setThreads(new Map(((t || []) as T[]).map(x => [x.id, x])))
     } else setThreads(new Map())
     setLoading(false)
@@ -84,14 +83,7 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
   useEffect(() => {
     if (!picking) return
     const h = setTimeout(async () => {
-      let qq = supabase
-        .from('email_threads')
-        .select('id,subject,from_address,last_message_at,message_count,user_mailbox_id,is_read')
-        .order('last_message_at', { ascending: false })
-        .limit(15)
-      const s = q.trim().replace(/[%,()]/g, ' ')
-      if (s) qq = qq.or(`subject.ilike.%${s}%,from_address.ilike.%${s}%`)
-      const { data } = await qq
+      const { data } = await searchEmailThreads(supabase, q)
       setFound((data || []) as T[])
     }, 250)
     return () => clearTimeout(h)
@@ -101,7 +93,7 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
     setBusy(t.id)
     void companyId
     void me
-    const { error } = await supabase.rpc('fn_email_link_shipments', { p_thread: t.id, p_shipments: [shipmentId] })
+    const { error } = await linkEmail(supabase, t.id, shipmentId)
     setBusy(null)
     if (error) {
       flash(errMsg(error), false)
@@ -114,10 +106,7 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
   }
   const unlink = async (l: Link) => {
     setBusy(l.id)
-    const { error, data: count } = await supabase.rpc('fn_email_unlink_shipment', {
-      p_thread: l.thread_id,
-      p_shipment: shipmentId,
-    })
+    const { error, data: count } = await unlinkEmail(supabase, l.thread_id, shipmentId)
     setBusy(null)
     if (error || !count) {
       flash(error ? errMsg(error) : 'Only the person who linked it, or an admin, can unlink this email', false)
@@ -128,7 +117,7 @@ export default function ShipmentEmails({ shipmentId, companyId }: { shipmentId: 
   }
   const intervene = async (a: Agent) => {
     setBusy(a.id)
-    const { error } = await supabase.rpc('fn_agent_email_take_over', { p_agent_thread: a.id })
+    const { error } = await takeOverEmail(supabase, a.id)
     setBusy(null)
     if (error) {
       flash(errMsg(error), false)

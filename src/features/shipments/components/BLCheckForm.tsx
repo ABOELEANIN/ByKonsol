@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { saveBlCheck } from '../data/checks'
 import { useRouter } from 'next/navigation'
 
 const BL_SECTIONS = [
@@ -96,11 +97,7 @@ export default function BLCheckForm({
       discrepancy_notes: remarks,
       checked_at: new Date().toISOString(),
     }
-    if (existing?.id) {
-      await supabase.from('bl_checks').update(payload).eq('id', existing.id)
-    } else {
-      await supabase.from('bl_checks').insert(payload)
-    }
+    await saveBlCheck(supabase, existing?.id, payload)
     router.refresh()
     setSaving(false)
   }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { createShipment, findCompanyTemplate, startShipment } from '../data/shipments'
 import { useRouter } from 'next/navigation'
 
 import { getTenantId } from '@/infra/session/tenantClient'
@@ -86,40 +87,29 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
       const module_id = MODULE_MAP[form.module_code]
       const tenantId = await getTenantId()
       // Use this company's default process for the module; ByKonsol keeps its seeded templates
-      const { data: ownTpl } = await supabase
-        .from('templates')
-        .select('id, is_default')
-        .eq('tenant_id', tenantId)
-        .eq('module_id', module_id)
-        .eq('is_active', true)
-        .order('is_default', { ascending: false })
-        .limit(1)
+      const { data: ownTpl } = await findCompanyTemplate(supabase, tenantId, module_id)
       const template_id = ownTpl?.[0]?.id ?? MODULE_TEMPLATE_MAP[form.module_code] ?? null
 
       // 1. Create shipment
-      const { data: shipment, error: err } = await supabase
-        .from('shipments')
-        .insert({
-          tenant_id: tenantId,
-          module_id,
-          template_id,
-          reference: form.reference.trim(),
-          description: form.description || null,
-          counterparty_id: form.counterparty_id || null,
-          port_of_loading: form.port_of_loading || null,
-          port_of_discharge: form.port_of_discharge || null,
-          incoterm: form.incoterm || null,
-          bl_type: form.bl_type || null,
-          bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
-          status: 'PENDING',
-        })
-        .select('id, template_id')
-        .single()
+      const { data: shipment, error: err } = await createShipment(supabase, {
+        tenant_id: tenantId,
+        module_id,
+        template_id,
+        reference: form.reference.trim(),
+        description: form.description || null,
+        counterparty_id: form.counterparty_id || null,
+        port_of_loading: form.port_of_loading || null,
+        port_of_discharge: form.port_of_discharge || null,
+        incoterm: form.incoterm || null,
+        bl_type: form.bl_type || null,
+        bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
+        status: 'PENDING',
+      })
 
       if (err || !shipment) throw new Error(err?.message ?? 'Failed to create shipment')
 
       // 2. Start the shipment: a template with a workflow opens its first steps, otherwise all steps open
-      const { error: startErr } = await supabase.rpc('fn_shipment_start', { p_shipment: shipment.id })
+      const { error: startErr } = await startShipment(supabase, shipment.id)
       if (startErr) throw new Error(startErr.message)
 
       router.push(`/shipments/${shipment.id}`)

@@ -2,6 +2,7 @@
 import type { RpcName } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { getRun, listEvents, listFlow, listNodes, runFlowAction, stepNames, userNames } from '../data/flow'
 import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 interface Run {
@@ -116,33 +117,16 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
   const [showLog, setShowLog] = useState(false)
 
   const load = useCallback(async () => {
-    const { data: r } = await supabase
-      .from('shipments')
-      .select('flow_status,flow_error,flow_version,trigger_type,started_at,completed_at,template_id,created_at')
-      .eq('id', shipmentId)
-      .maybeSingle()
+    const { data: r } = await getRun(supabase, shipmentId)
     setRun(r as Run | null)
     if (!r || !r.flow_status) {
       setLoading(false)
       return
     }
     const [n, f, ev] = await Promise.all([
-      supabase
-        .from('workflow_nodes')
-        .select('id,kind,label,step_id')
-        .eq('template_id', r.template_id)
-        .eq('version', (r as any).flow_version),
-      supabase
-        .from('shipment_flow')
-        .select('node_id,status,outcome,entered_at,done_at,wait_until,attempts,last_error,seq,data')
-        .eq('shipment_id', shipmentId)
-        .order('seq'),
-      supabase
-        .from('workflow_events')
-        .select('id,node_id,kind,actor,detail,at')
-        .eq('shipment_id', shipmentId)
-        .order('id', { ascending: false })
-        .limit(300),
+      listNodes(supabase, r.template_id as string, (r as any).flow_version),
+      listFlow(supabase, shipmentId),
+      listEvents(supabase, shipmentId),
     ])
     const ns = (n.data || []) as Node[]
     setNodes(ns)
@@ -150,12 +134,12 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
     setEvents((ev.data || []) as Ev[])
     const sids = ns.map(x => x.step_id).filter(Boolean) as string[]
     if (sids.length) {
-      const { data: st } = await supabase.from('steps').select('id,name').in('id', sids)
+      const { data: st } = await stepNames(supabase, sids)
       setNames(Object.fromEntries((st || []).map(s => [s.id, s.name])))
     }
     const actors = Array.from(new Set(((ev.data || []) as Ev[]).map(e => e.actor).filter(Boolean))) as string[]
     if (actors.length) {
-      const { data: us } = await supabase.from('users').select('id,full_name').in('id', actors)
+      const { data: us } = await userNames(supabase, actors)
       setPeople(Object.fromEntries((us || []).map(u => [u.id, u.full_name])))
     }
     setLoading(false)
@@ -180,7 +164,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
   async function act(fn: RpcName, args: Record<string, unknown>, ok: string, confirm?: string) {
     if (confirm && !window.confirm(confirm)) return
     setBusy(true)
-    const { error } = await supabase.rpc(fn, args)
+    const { error } = await runFlowAction(supabase, fn, args)
     setBusy(false)
     if (error) flash(errMsg(error), false)
     else {

@@ -2,6 +2,7 @@
 /** WhatsApp messages filed on a shipment (alerts, replies, photos, documents). Hidden when there are none. */
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { listWhatsApp, whatsAppMediaUrl } from '../data/messages'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Badge, C, mono } from '@/shared/ui/kit'
 
@@ -21,17 +22,11 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
   const supabase = useMemo(() => createClient(), [])
   const [msgs, setMsgs] = useState<Msg[]>([])
   useEffect(() => {
-    supabase
-      .from('wa_messages')
-      .select('id, direction, body, event, created_at, phone, media_name, media_path, users(full_name)')
-      .eq('shipment_id', shipmentId)
-      .order('created_at', { ascending: false })
-      .limit(100)
-      .then(({ data }) => setMsgs((data || []) as any))
+    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs((data || []) as any))
   }, [supabase, shipmentId])
   if (msgs.length === 0) return null
   const open = async (p: string) => {
-    const { data } = await supabase.storage.from('whatsapp-media').createSignedUrl(p, 300)
+    const { data } = await whatsAppMediaUrl(supabase, p)
     if (data) window.open(data.signedUrl, '_blank', 'noopener')
   }
   return (

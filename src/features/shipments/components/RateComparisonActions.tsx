@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { selectQuotation as saveSelection } from '../data/quotations'
 import { useRouter } from 'next/navigation'
 
 export default function RateComparisonActions({
@@ -19,8 +20,7 @@ export default function RateComparisonActions({
     setLoading(true)
     const supabase = createClient()
     // Deselect all then select this one
-    await supabase.from('quotations').update({ status: 'NOT_SELECTED' }).eq('shipment_id', shipmentId)
-    await supabase.from('quotations').update({ status: 'SELECTED' }).eq('id', quotationId)
+    await saveSelection(supabase, shipmentId, quotationId)
     router.refresh()
     setLoading(false)
   }

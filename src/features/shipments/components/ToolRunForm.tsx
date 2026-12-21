@@ -2,6 +2,7 @@
 import { errorText } from '@/shared/lib/format'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { saveToolRun } from '../data/checks'
 import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import type { SystemTool } from '@/lib/tools'
 
@@ -69,7 +70,7 @@ export default function ToolRunForm({
       verdict: over?.verdict !== undefined ? over.verdict : tool.kind === 'AI' ? verdict || null : autoVerdict(),
       updated_at: new Date().toISOString(),
     }
-    const { error } = await supabase.from('tool_runs').upsert(row, { onConflict: 'tool_id,shipment_id' })
+    const { error } = await saveToolRun(supabase, row)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

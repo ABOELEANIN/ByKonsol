@@ -2,6 +2,7 @@
 import type { Enums } from '@/infra/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { setShipmentStatus } from '../data/shipments'
 import { useRouter } from 'next/navigation'
 
 type StepStatus = Enums<'step_status'>
@@ -29,7 +30,7 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
   async function transition(next: StepStatus) {
     setLoading(next)
     const supabase = createClient()
-    await supabase.from('shipments').update({ status: next }).eq('id', shipmentId)
+    await setShipmentStatus(supabase, shipmentId, next)
     router.refresh()
     setLoading('')
   }

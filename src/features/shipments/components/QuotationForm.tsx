@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { addQuotation } from '../data/quotations'
 import { useRouter } from 'next/navigation'
 
 const lspRoles = ['FORWARDER', 'TRUCKER', 'BROKER']
@@ -37,7 +38,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
   async function save() {
     setSaving(true)
     const supabase = createClient()
-    await supabase.from('quotations').insert({
+    await addQuotation(supabase, {
       shipment_id: shipmentId,
       tenant_id: tenantId,
       lsp_name: lspName,
