@@ -4097,5 +4097,7 @@
  "· SELL": "· 销售",
  "— (top level)": "—（顶层）",
  "— no filter —": "— 不筛选 —",
- "← ITEMS": "← 物料"
+ "← ITEMS": "← 物料",
+ "This field holds data that the app already keeps in a table. Pick it from the table instead of typing it.": "此字段的数据已保存在应用的表中。请从表中选择，而不是手动输入。",
+ "USE TABLE DATA": "使用表数据"
 }

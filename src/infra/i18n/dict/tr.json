@@ -4097,5 +4097,7 @@
  "· SELL": "· SAT",
  "— (top level)": "— (en üst seviye)",
  "— no filter —": "— filtre yok —",
- "← ITEMS": "← ÜRÜNLER"
+ "← ITEMS": "← ÜRÜNLER",
+ "This field holds data that the app already keeps in a table. Pick it from the table instead of typing it.": "Bu alan, uygulamanın zaten bir tabloda tuttuğu verileri içerir. Yazmak yerine tablodan seçin.",
+ "USE TABLE DATA": "TABLO VERİSİNİ KULLAN"
 }

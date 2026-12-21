@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { LookupCfg, LookupSettings, lookupCfg } from './Lookup'
+import { suggestLookup } from './lookup-suggest'
 import { FormGrid, Lay, withLayouts } from './FormGrid'
 import {
   FIELD_TYPES,
@@ -765,6 +766,42 @@ export default function FormBuilder({
                       ]}
                     />
                   </Field>
+
+                  {(() => {
+                    if (!['TEXT', 'DROPDOWN', 'LONG_TEXT'].includes(sel.field_type)) return null
+                    const sug = suggestLookup(sel.label, sel.field_key)
+                    if (!sug) return null
+                    return (
+                      <div
+                        style={{
+                          border: `1px dashed ${accent}`,
+                          background: `${accent}10`,
+                          borderRadius: 8,
+                          padding: 10,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 8,
+                        }}
+                      >
+                        <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.4 }}>
+                          This field holds data that the app already keeps in a table. Pick it from the table instead of
+                          typing it.
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <Badge color={accent}>{sug.table}</Badge>
+                          <Btn
+                            small
+                            color={accent}
+                            onClick={() =>
+                              update(sel.uid, { field_type: 'MASTER_DATA', default_value: '', lookup: sug, props: {} })
+                            }
+                          >
+                            USE TABLE DATA
+                          </Btn>
+                        </div>
+                      </div>
+                    )
+                  })()}
 
                   <TypeSettings
                     f={sel}
