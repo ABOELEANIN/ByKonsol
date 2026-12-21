@@ -1,8 +1,8 @@
 assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_work bigint)
+fn_aal2_ok()>boolean
 fn_act_as_clients()>TABLE(client_id uuid, name text, manager text)
 fn_act_as_current()>jsonb
 fn_act_as_external_start(p_client uuid, p_company uuid, p_type text)>jsonb
-fn_aal2_ok()>boolean
 fn_act_as_internal_me()>jsonb
 fn_act_as_internal_start(p_user uuid)>jsonb
 fn_act_as_internal_stop()>jsonb
@@ -131,6 +131,7 @@ fn_flow_test_start(p_template uuid, p_payload jsonb DEFAULT '{}'::jsonb, p_opts 
 fn_flow_trigger_webhook(p_token text, p_key text, p_payload jsonb)>uuid
 fn_flow_validate(p_template uuid)>TABLE(severity text, node_id uuid, message text)
 fn_force_delete(p_kind text, p_id uuid)>void
+fn_form_save_targets()>TABLE(std_field text, target text, detail text, description text, aliases text[])
 fn_function_delete(p_id uuid)>void
 fn_function_save(p_company uuid, p_name text, p_id uuid DEFAULT NULL::uuid)>uuid
 fn_google_oauth_client()>jsonb

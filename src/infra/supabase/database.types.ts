@@ -1787,6 +1787,7 @@ export type Database = {
           options: Json | null
           created_at: string
           layout: Json | null
+          save_to: string | null
         }
         Insert: {
           id?: string
@@ -1806,6 +1807,7 @@ export type Database = {
           options?: JsonInput | null
           created_at?: string
           layout?: JsonInput | null
+          save_to?: string | null
         }
         Update: {
           id?: string
@@ -1825,6 +1827,7 @@ export type Database = {
           options?: JsonInput | null
           created_at?: string
           layout?: JsonInput | null
+          save_to?: string | null
         }
         Relationships: []
       }
@@ -3886,6 +3889,16 @@ export type Database = {
           p_id: string | null
         }
         Returns: undefined
+      }
+      fn_form_save_targets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          std_field: string | null
+          target: string | null
+          detail: string | null
+          description: string | null
+          aliases: string[] | null
+        }[]
       }
       fn_function_delete: {
         Args: {

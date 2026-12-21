@@ -31,6 +31,7 @@ interface BuilderField {
   lookup?: LookupCfg | null // Data Lookup settings
   props: Record<string, any> // settings of the other types
   layout?: Lay | null // position on the form grid
+  save_to: string // where the answer is stored on submit ('' = automatic by key, 'none' = form only)
 }
 
 const EMPTY_LOOKUP: LookupCfg = { table: '', value: '', show: [], filter: null, fill: [] }
@@ -109,13 +110,14 @@ export default function FormBuilder({
   >(null)
   const [dropAt, setDropAt] = useState<number | null>(null)
   const [pv, setPv] = useState<Record<string, string>>({})
+  const targets = useSaveTargets()
 
   useEffect(() => {
     ;(async () => {
       const { data, error } = await supabase
         .from('step_form_fields')
         .select(
-          'field_key,label,field_type,is_required,section_name,default_value,options,position,master_data_table,layout',
+          'field_key,label,field_type,is_required,section_name,default_value,options,position,master_data_table,layout,save_to',
         )
         .eq('step_id', stepId)
         .order('position')
@@ -136,6 +138,7 @@ export default function FormBuilder({
             lookup: t === 'MASTER_DATA' ? lookupCfg(f.options, f.master_data_table) || { ...EMPTY_LOOKUP } : null,
             props: t !== 'MASTER_DATA' && objectOpts ? objectOpts : startProps(t),
             layout: f.layout || null,
+            save_to: f.save_to || '',
           }
         }),
       )
@@ -167,6 +170,7 @@ export default function FormBuilder({
       options: type === 'DROPDOWN' ? ['Option 1', 'Option 2'] : [],
       lookup: type === 'MASTER_DATA' ? { ...EMPTY_LOOKUP } : null,
       props: startProps(type),
+      save_to: '',
     }
     const next = [...fields]
     next.splice(at ?? next.length, 0, f)
@@ -287,6 +291,7 @@ export default function FormBuilder({
               ? f.props
               : null,
       layout: f.layout || null,
+      save_to: f.save_to || null,
     }))
     const { data, error } = await supabase.rpc('fn_save_step_form', { p_step: stepId, p_fields: payload })
     setSaving(false)
@@ -683,6 +688,10 @@ export default function FormBuilder({
                             >
                               {f.field_key}
                               {sum ? ` · ${sum}` : ''}
+                              {(() => {
+                                const t = savedTo(f, targets)
+                                return t ? ` → ${t.description}` : ''
+                              })()}
                             </div>
                           </div>
                           <Badge color={accent}>{(TYPE_LABEL[f.field_type] || f.field_type).toUpperCase()}</Badge>
@@ -810,6 +819,8 @@ export default function FormBuilder({
                     setProp={(k, v) => setProp(sel.uid, k, v)}
                     update={p => update(sel.uid, p)}
                   />
+
+                  <SaveToSetting f={sel} targets={targets} onChange={v => update(sel.uid, { save_to: v })} />
 
                   {!['AUTO_NUMBER', 'CALCULATED'].includes(sel.field_type) && (
                     <label
@@ -1198,4 +1209,87 @@ function arrowBtn(disabled: boolean): React.CSSProperties {
     fontSize: 13,
     padding: 0,
   }
+}
+
+interface SaveTarget {
+  std_field: string
+  target: string
+  detail: string | null
+  description: string
+  aliases: string[]
+}
+
+let targetCache: SaveTarget[] | null = null
+
+/** Places in the app tables a form answer can be saved to (ops.field_dictionary) */
+function useSaveTargets() {
+  const [list, setList] = useState<SaveTarget[]>(targetCache || [])
+  useEffect(() => {
+    if (targetCache) return
+    createClient()
+      .rpc('fn_form_save_targets')
+      .then(({ data }) => {
+        targetCache = ((data || []) as SaveTarget[]).filter(t => t.std_field !== 'none')
+        setList(targetCache)
+      })
+  }, [])
+  return list
+}
+
+/** The table place this field's answer goes to, or null when it stays only in the form */
+function savedTo(f: BuilderField, targets: SaveTarget[]): SaveTarget | null {
+  if (f.save_to === 'none') return null
+  if (f.save_to) return targets.find(t => t.std_field === f.save_to) || null
+  return targets.find(t => t.aliases.includes(f.field_key.toLowerCase())) || null
+}
+
+const TARGET_GROUP: Record<string, string> = {
+  shipment: 'Shipment',
+  leg: 'Main transport leg',
+  reference: 'Shipment references',
+  milestone_planned: 'Planned dates',
+  milestone_actual: 'Actual dates',
+  unit: 'Containers',
+  cargo: 'Cargo totals',
+  charge: 'Charges',
+}
+
+function SaveToSetting({
+  f,
+  targets,
+  onChange,
+}: {
+  f: BuilderField
+  targets: SaveTarget[]
+  onChange: (v: string) => void
+}) {
+  if (['FILE_UPLOAD', 'ATTACHMENT', 'OLE_OBJECT', 'TABLE'].includes(f.field_type)) return null
+  const auto = targets.find(t => t.aliases.includes(f.field_key.toLowerCase())) || null
+  const now = savedTo(f, targets)
+  return (
+    <Field label="SAVE ANSWER TO">
+      <Select
+        value={f.save_to}
+        onChange={v => onChange(v)}
+        options={[
+          { value: '', label: 'Automatic' },
+          { value: 'none', label: 'Only in this form' },
+          ...targets.map(t => ({
+            value: t.std_field,
+            label: t.description,
+            group: TARGET_GROUP[t.target] || t.target,
+          })),
+        ]}
+      />
+      <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, marginTop: 4 }}>
+        {now ? (
+          <>
+            <span>{TARGET_GROUP[now.target] || now.target}</span> · <span>{now.description}</span>
+          </>
+        ) : (
+          <span>{f.save_to === '' && !auto ? 'Not saved outside this form' : 'Only in this form'}</span>
+        )}
+      </div>
+    </Field>
+  )
 }
