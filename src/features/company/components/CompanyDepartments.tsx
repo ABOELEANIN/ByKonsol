@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { assignmentCounts, forceDelete } from '../data/structure'
+import { companyDepartments, departmentMembers } from '../data/reads'
+import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
 
 interface Dept {
   id: string
@@ -40,28 +43,20 @@ export default function CompanyDepartments({
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('departments')
-      .select('id,name,is_default')
-      .eq('company_id', companyId)
-      .order('is_default', { ascending: false })
-      .order('name')
+    const { data } = await companyDepartments(supabase, companyId)
     const list = (data || []) as Dept[]
     setDepts(list)
     const m: Record<string, number> = {},
       a: Record<string, number> = {}
     if (list.length) {
-      const { data: ud } = await supabase
-        .from('user_departments')
-        .select('department_id')
-        .in(
-          'department_id',
-          list.map(d => d.id),
-        )
+      const { data: ud } = await departmentMembers(
+        supabase,
+        list.map(d => d.id),
+      )
       for (const r of (ud || []) as { department_id: string }[]) m[r.department_id] = (m[r.department_id] || 0) + 1
       await Promise.all(
         list.map(async d => {
-          const { data: c } = await supabase.rpc('assignment_counts', { p_kind: 'department', p_id: d.id })
+          const { data: c } = await assignmentCounts(supabase, { p_kind: 'department', p_id: d.id })
           a[d.id] = Number(c?.[0]?.active_assignments || 0)
         }),
       )
@@ -79,11 +74,8 @@ export default function CompanyDepartments({
     if (!n) return
     setBusy(true)
     const { error } = editing
-      ? await supabase
-          .from('departments')
-          .update({ name: n, updated_at: new Date().toISOString() })
-          .eq('id', editing.id)
-      : await supabase.from('departments').insert({ company_id: companyId, name: n, owned_by_manager_id: null })
+      ? await updateDepartment(supabase, editing.id, { name: n, updated_at: new Date().toISOString() })
+      : await insertDepartment(supabase, { company_id: companyId, name: n, owned_by_manager_id: null })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -98,8 +90,8 @@ export default function CompanyDepartments({
   async function remove(d: Dept, force: boolean) {
     setBusy(true)
     const { error } = force
-      ? await supabase.rpc('fn_force_delete', { p_kind: 'department', p_id: d.id })
-      : await supabase.from('departments').delete().eq('id', d.id)
+      ? await forceDelete(supabase, { p_kind: 'department', p_id: d.id })
+      : await deleteDepartment(supabase, d.id)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

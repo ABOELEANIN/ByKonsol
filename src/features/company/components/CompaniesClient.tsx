@@ -1,9 +1,9 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import CompanyPeople from '@/components/portal/CompanyPeople'
+import CompanyPeople from './CompanyPeople'
 import { UpgradeRequests } from '@/components/portal/ActAs'
-import CompanyDepartments from '@/components/portal/CompanyDepartments'
+import CompanyDepartments from './CompanyDepartments'
 import {
   Badge,
   Btn,
@@ -22,6 +22,8 @@ import {
   useToast,
 } from '@/shared/ui/kit'
 import { companyRows } from '@/infra/session/companies'
+import { companyCreate, makePortalCompany, portalCompanyCandidates } from '../data/structure'
+import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface Company {
@@ -88,9 +90,9 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true }),
-      supabase.from('users').select('id,tenant_id,full_name,portal_role,is_active'),
-      supabase.from('portal_invites').select('id,company_id,full_name,portal_role').is('accepted_at', null),
-      supabase.from('departments').select('id,company_id'),
+      allUsers(supabase),
+      allOpenInvites(supabase),
+      allDepartments(supabase),
     ])
     setCompanies((c.data || []) as Company[])
     setUsers((u.data || []) as UserRow[])
@@ -132,7 +134,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_portal_company_candidates', { p_q: term })
+      const { data } = await portalCompanyCandidates(supabase, { p_q: term })
       setCands((data || []) as Cand[])
     }, 250)
     return () => clearTimeout(t)
@@ -149,7 +151,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
   async function makePortal() {
     if (!pick) return
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_make_portal_company', {
+    const { data, error } = await makePortalCompany(supabase, {
       p_company: pick.id,
       p_type: pick.account_type === 'partner' ? 'client' : mtype,
     })
@@ -171,7 +173,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
 
   async function createCompany() {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_company_create', {
+    const { error } = await companyCreate(supabase, {
       p_name: form.name?.trim(),
       p_tax: form.tax_id?.trim(),
       p_country: form.country_code || 'EG',

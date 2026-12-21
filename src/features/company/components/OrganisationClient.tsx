@@ -25,8 +25,19 @@ import {
   mono,
   useToast,
 } from '@/shared/ui/kit'
-import { Chips, usePeopleAdmin, type Person, type Role } from '@/components/portal/PeopleAdmin'
+import { Chips, usePeopleAdmin, type Person, type Role } from './PeopleAdmin'
 import { companyRows } from '@/infra/session/companies'
+import {
+  assignmentCounts,
+  departmentAssignments,
+  forceDelete,
+  functionDelete,
+  orgFunctionSave,
+  orgReorder,
+  orgRestoreDefaults,
+  orgTree,
+} from '../data/structure'
+import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
 
 type Dept = {
   id: string
@@ -172,7 +183,7 @@ export default function OrganisationClient({
 
   const loadOrg = useCallback(async () => {
     setLoading(true)
-    const tree = await supabase.rpc('fn_org_tree', { p_company: companyId })
+    const tree = await orgTree(supabase, { p_company: companyId })
     if (tree.error) {
       flash(errMsg(tree.error), false)
       setLoading(false)
@@ -186,8 +197,8 @@ export default function OrganisationClient({
     await Promise.all(
       d.map(async dep => {
         const [cnt, sa] = await Promise.all([
-          supabase.rpc('assignment_counts', { p_kind: 'department', p_id: dep.id }),
-          supabase.rpc('fn_department_assignments', { p_department: dep.id }),
+          assignmentCounts(supabase, { p_kind: 'department', p_id: dep.id }),
+          departmentAssignments(supabase, { p_department: dep.id }),
         ])
         const row = cnt.data?.[0]
         c[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
@@ -243,10 +254,13 @@ export default function OrganisationClient({
     setBusy(true)
     const name = deptForm.name.trim()
     const { error } = deptForm.id
-      ? await supabase.from('departments').update({ name, updated_at: new Date().toISOString() }).eq('id', deptForm.id)
-      : await supabase
-          .from('departments')
-          .insert({ company_id: companyId, name, owned_by_manager_id: null, display_order: depts.length + 10 })
+      ? await updateDepartment(supabase, deptForm.id, { name, updated_at: new Date().toISOString() })
+      : await insertDepartment(supabase, {
+          company_id: companyId,
+          name,
+          owned_by_manager_id: null,
+          display_order: depts.length + 10,
+        })
     setBusy(false)
     if (error) {
       flash(
@@ -260,18 +274,18 @@ export default function OrganisationClient({
     reload()
   }
   const toggleDept = async (d: Dept) => {
-    const { error } = await supabase
-      .from('departments')
-      .update({ is_active: !d.is_active, updated_at: new Date().toISOString() })
-      .eq('id', d.id)
+    const { error } = await updateDepartment(supabase, d.id, {
+      is_active: !d.is_active,
+      updated_at: new Date().toISOString(),
+    })
     if (error) flash(errMsg(error), false)
     else loadOrg()
   }
   const removeDept = async (d: Dept, force: boolean) => {
     setBusy(true)
     const res = force
-      ? await supabase.rpc('fn_force_delete', { p_kind: 'department', p_id: d.id })
-      : await supabase.from('departments').delete().eq('id', d.id)
+      ? await forceDelete(supabase, { p_kind: 'department', p_id: d.id })
+      : await deleteDepartment(supabase, d.id)
     setBusy(false)
     setConfirmDept(null)
     if (res.error) flash(errMsg(res.error), false)
@@ -283,7 +297,7 @@ export default function OrganisationClient({
   const saveFn = async () => {
     if (!fnForm || !fnForm.name.trim()) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_org_function_save', {
+    const { error } = await orgFunctionSave(supabase, {
       p_company: companyId,
       p_id: fnForm.id,
       p_name: fnForm.name.trim(),
@@ -301,7 +315,7 @@ export default function OrganisationClient({
     loadOrg()
   }
   const toggleFn = async (f: Fn) => {
-    const { error } = await supabase.rpc('fn_org_function_save', {
+    const { error } = await orgFunctionSave(supabase, {
       p_company: companyId,
       p_id: f.id,
       p_name: f.name,
@@ -317,14 +331,14 @@ export default function OrganisationClient({
     if (j < 0 || j >= list.length) return
     const ids = list.map(x => x.id)
     ;[ids[index], ids[j]] = [ids[j], ids[index]]
-    const { error } = await supabase.rpc('fn_org_reorder', { p_company: companyId, p_kind: kind, p_ids: ids })
+    const { error } = await orgReorder(supabase, { p_company: companyId, p_kind: kind, p_ids: ids })
     if (error) flash(errMsg(error), false)
     else loadOrg()
   }
   const deleteFn = async () => {
     if (!confirm) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_function_delete', { p_id: confirm.id })
+    const { error } = await functionDelete(supabase, { p_id: confirm.id })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -336,7 +350,7 @@ export default function OrganisationClient({
   }
   const restore = async () => {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_org_restore_defaults', { p_company: companyId })
+    const { data, error } = await orgRestoreDefaults(supabase, { p_company: companyId })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

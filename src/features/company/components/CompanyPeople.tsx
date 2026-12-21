@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import CompanyFunctions from '@/components/portal/CompanyFunctions'
+import CompanyFunctions from './CompanyFunctions'
 import {
   Badge,
   Btn,
@@ -18,8 +18,28 @@ import {
   mono,
   useToast,
 } from '@/shared/ui/kit'
-import { IdFields } from '@/components/portal/PeopleAdmin'
-import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
+import { IdFields } from './PeopleAdmin'
+import ResetPasswordDrawer from './ResetPasswordDrawer'
+import {
+  directorMake,
+  inviteCancel,
+  setLogisticsManager,
+  setUserManager,
+  userDepartmentAdd,
+  userDepartmentRemove,
+  userRemove,
+  userSetFunctions,
+  userUpdate,
+} from '../data/people'
+import {
+  companyFunctions,
+  companyPeople,
+  departmentNames,
+  openInvites,
+  userCompany,
+  userDepartments,
+} from '../data/reads'
+import { setUserActive } from '../data/tables'
 
 type Role =
   'logistics_director' | 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
@@ -247,12 +267,7 @@ export default function CompanyPeople({
 
   // Whose company is the viewer in? Stakeholder Users of that company are "internal", others "external".
   useEffect(() => {
-    supabase
-      .from('users')
-      .select('tenant_id')
-      .eq('id', viewerId)
-      .maybeSingle()
-      .then(({ data }) => setViewerCompany(data?.tenant_id || null))
+    userCompany(supabase, viewerId).then(({ data }) => setViewerCompany(data?.tenant_id || null))
   }, [supabase, viewerId])
   const internal = ownCompany || (viewerCompany !== null && viewerCompany === companyId)
   const roleLabel = (r: Role) =>
@@ -267,40 +282,25 @@ export default function CompanyPeople({
   const load = useCallback(async () => {
     setLoading(true)
     const [u, i, d] = await Promise.all([
-      supabase
-        .from('users')
-        .select(
-          'id,full_name,username,email,national_id,passport_number,nationality,phone,portal_role,department_id,manager_id,function_ids,is_active,is_protected,removed_at',
-        )
-        .eq('tenant_id', companyId)
-        .order('full_name'),
-      supabase
-        .from('portal_invites')
-        .select('id,full_name,username,national_id,passport_number,nationality,portal_role,department_id,accepted_at')
-        .eq('company_id', companyId)
-        .is('accepted_at', null)
-        .order('created_at'),
-      supabase.from('departments').select('id,name').eq('company_id', companyId).order('name'),
+      companyPeople(supabase, companyId),
+      openInvites(supabase, companyId),
+      departmentNames(supabase, companyId),
     ])
     const ppl = (u.data || []) as Person[]
     setPeople(ppl)
     const map: Record<string, string[]> = {}
     if (ppl.length) {
-      const { data: ud } = await supabase
-        .from('user_departments')
-        .select('user_id,department_id')
-        .in(
-          'user_id',
-          ppl.map(x => x.id),
-        )
-        .order('created_at')
+      const { data: ud } = await userDepartments(
+        supabase,
+        ppl.map(x => x.id),
+      ).order('created_at')
       for (const r of (ud || []) as { user_id: string; department_id: string }[])
         (map[r.user_id] ||= []).push(r.department_id)
     }
     setUserDepts(map)
     setInvites((i.data || []) as Invite[])
     setDepts((d.data || []) as Dept[])
-    const { data: fl } = await supabase.from('functions').select('id,name').eq('company_id', companyId).order('name')
+    const { data: fl } = await companyFunctions(supabase, companyId)
     setFns((fl || []) as Fn[])
     setLoading(false)
   }, [companyId, supabase])
@@ -347,7 +347,7 @@ export default function CompanyPeople({
   }
 
   async function addDepartment(userId: string, deptId: string) {
-    const { error } = await supabase.rpc('fn_user_department_add', { p_user: userId, p_department: deptId })
+    const { error } = await userDepartmentAdd(supabase, { p_user: userId, p_department: deptId })
     if (error) flash(errMsg(error), false)
     else {
       flash('Department added')
@@ -355,7 +355,7 @@ export default function CompanyPeople({
     }
   }
   async function removeDepartment(userId: string, deptId: string) {
-    const { error } = await supabase.rpc('fn_user_department_remove', { p_user: userId, p_department: deptId })
+    const { error } = await userDepartmentRemove(supabase, { p_user: userId, p_department: deptId })
     if (error) flash(errMsg(error), false)
     else {
       flash('Department removed')
@@ -364,7 +364,7 @@ export default function CompanyPeople({
   }
 
   async function setFunctions(p: Person, ids: string[]) {
-    const { error } = await supabase.rpc('fn_user_set_functions', { p_user: p.id, p_functions: ids })
+    const { error } = await userSetFunctions(supabase, { p_user: p.id, p_functions: ids })
     if (error) flash(errMsg(error), false)
     else {
       flash('Function updated')
@@ -373,7 +373,7 @@ export default function CompanyPeople({
   }
 
   async function setManager(userId: string, managerId: string) {
-    const { error } = await supabase.rpc('fn_set_user_manager', { p_user: userId, p_manager: managerId || null })
+    const { error } = await setUserManager(supabase, { p_user: userId, p_manager: managerId || null })
     if (error) flash(errMsg(error), false)
     else {
       flash('Manager updated')
@@ -382,7 +382,7 @@ export default function CompanyPeople({
   }
 
   async function makeDirector(userId: string) {
-    const { error } = await supabase.rpc('fn_director_make', { p_user: userId, p_on: true })
+    const { error } = await directorMake(supabase, { p_user: userId, p_on: true })
     if (error) flash(errMsg(error), false)
     else {
       flash('Logistics Director set')
@@ -390,7 +390,7 @@ export default function CompanyPeople({
     }
   }
   async function makeManager(userId: string) {
-    const { error } = await supabase.rpc('fn_set_logistics_manager', { p_company: companyId, p_user: userId })
+    const { error } = await setLogisticsManager(supabase, { p_company: companyId, p_user: userId })
     if (error) flash(errMsg(error), false)
     else {
       flash('Logistics manager set — ownership transferred')
@@ -407,7 +407,7 @@ export default function CompanyPeople({
     ((isPlatform && p.portal_role === 'logistics_manager') ||
       (viewerRole === 'logistics_manager' && ownCompany && p.portal_role === 'stakeholder_user'))
   async function toggleActive(p: Person) {
-    const { error } = await supabase.from('users').update({ is_active: !p.is_active }).eq('id', p.id)
+    const { error } = await setUserActive(supabase, p.id, !p.is_active)
     if (error) flash(errMsg(error), false)
     else {
       flash(p.is_active ? 'User deactivated' : 'User reactivated')
@@ -418,7 +418,7 @@ export default function CompanyPeople({
   async function saveEdit() {
     if (!editing) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_user_update', {
+    const { error } = await userUpdate(supabase, {
       p_user: editing.id,
       p_full_name: ef.full_name,
       p_id_type: ef.id_type || 'NID',
@@ -433,7 +433,7 @@ export default function CompanyPeople({
       return
     }
     if ([...efFns].sort().join() !== [...(editing.function_ids || [])].sort().join()) {
-      const r = await supabase.rpc('fn_user_set_functions', { p_user: editing.id, p_functions: efFns })
+      const r = await userSetFunctions(supabase, { p_user: editing.id, p_functions: efFns })
       if (r.error) {
         setBusy(false)
         flash(`Details saved, but the function was not: ${errMsg(r.error)}`, false)
@@ -442,7 +442,7 @@ export default function CompanyPeople({
       }
     }
     if ((ef.manager_id || '') !== (editing.manager_id || '')) {
-      const r = await supabase.rpc('fn_set_user_manager', { p_user: editing.id, p_manager: ef.manager_id || null })
+      const r = await setUserManager(supabase, { p_user: editing.id, p_manager: ef.manager_id || null })
       if (r.error) {
         setBusy(false)
         flash(`Details saved, but the manager was not: ${errMsg(r.error)}`, false)
@@ -476,7 +476,7 @@ export default function CompanyPeople({
   async function confirmRemove() {
     if (!removing) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_user_remove', { p_user: removing.id })
+    const { error } = await userRemove(supabase, { p_user: removing.id })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
@@ -489,7 +489,7 @@ export default function CompanyPeople({
 
   async function cancelInvite(i: Invite) {
     if (!window.confirm(`Remove ${i.full_name}? They have no login yet.`)) return
-    const { error } = await supabase.rpc('fn_invite_cancel', { p_invite: i.id })
+    const { error } = await inviteCancel(supabase, { p_invite: i.id })
     if (error) flash(errMsg(error), false)
     else {
       flash(`${i.full_name} removed`)
