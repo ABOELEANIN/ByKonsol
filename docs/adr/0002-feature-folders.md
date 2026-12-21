@@ -1,6 +1,6 @@
 # 0002. Group code by business area (feature folders)
 
-- Status: Proposed
+- Status: Accepted (owner approved the plan 2026-12-21)
 - Date: 2026-12-21
 
 ## Context

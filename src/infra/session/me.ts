@@ -170,4 +170,4 @@ async function loadMe(): Promise<Me | null> {
   return out
 }
 
-export { usernameToEmail } from '@/lib/login'
+export { usernameToEmail } from '@/infra/session/login'

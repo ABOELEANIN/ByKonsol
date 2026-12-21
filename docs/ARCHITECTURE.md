@@ -53,14 +53,15 @@ src/
   infra/                  supabase/ (clients, generated types), i18n/, cache/
 ```
 
-Dependency rule (enforced by ESLint once the move is finished):
+Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.mjs`):
 
 1. `app/` may import `features/`, `shared/` and `infra/`.
 2. A feature may import `shared/`, `infra/`, and another feature only through its `index.ts`.
-3. `shared/` and `infra/` never import `features/` or `app/`.
+3. `shared/` and `infra/` never import `features/`, `app/`, or the not-yet-moved `components/` and `lib/`.
 
 | Area                                       | Holds                                                  | Moved |
 | ------------------------------------------ | ------------------------------------------------------ | ----- |
+| navigation                                 | Side menu, menu layout (app shell)                     | yes   |
 | orders                                     | PO/SO entry, import, Excel, mapping                    | no    |
 | shipments                                  | Shipment pages, steps, documents, shared shipment card | no    |
 | flows                                      | Process templates, flow builder, flow AI               | no    |

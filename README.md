@@ -34,10 +34,11 @@ src/
     api/                    Server endpoints (email, WhatsApp, intel feeds, AI assistant, flows ...)
     layout.tsx  page.tsx    Root layout and the public landing page
   features/                 One folder per business area (being filled area by area, see docs/ARCHITECTURE.md)
+    navigation/             Side menu and menu layout; other code imports only @/features/navigation
   components/               Screen parts of areas not moved to features/ yet
     portal/  items/  orders/  customs/  email/  settings/  landing/  login/  master/
   shared/
-    ui/                     Shared look: kit.tsx (buttons, inputs, colours), Sidebar, tables, pickers
+    ui/                     Shared look: kit.tsx (buttons, inputs, colours), tables, pickers, theme
     lib/                    Small helpers: format.ts, modules.ts, itemName.ts, password.ts
   infra/
     supabase/               Supabase clients (client.ts, server.ts, admin.ts) and generated database types

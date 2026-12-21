@@ -7,8 +7,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
-import { NAV_CATALOG } from '@/shared/ui/Sidebar'
-import { storeNavLayout, type LayoutRow, type NavLink } from '@/shared/ui/NavLayout'
+import { NAV_CATALOG, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
 import NavStartPages from '@/components/portal/NavStartPages'
 
 type D = {
