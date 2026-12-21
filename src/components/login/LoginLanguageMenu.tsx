@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { LOCALES, LOCALE_NAMES, RTL, type Locale } from '@/infra/i18n/messages'
 import { useLocale } from '@/infra/i18n/client'
-import { isStandalone } from '@/lib/pwa'
 import { CHANGE, chooseLanguage } from '@/components/landing/LanguageGate'
 
 // Kept here in all 12 languages, like the language chooser, so the sign-in page needs no dictionary rows
@@ -38,14 +37,12 @@ const btn: React.CSSProperties = {
   fontFamily: "'Poppins','Noto Sans Arabic','Noto Sans SC',sans-serif",
 }
 
-/** Top-left of the sign-in page: home page icon (browser only) and a language picker (browser and installed app) */
+/** Top-left of the sign-in page: home page icon and language picker (browser and installed app) */
 export default function LoginLanguageMenu() {
   const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [app, setApp] = useState(true)
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => setApp(isStandalone()), [])
   useEffect(() => {
     if (!open) return
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -71,14 +68,23 @@ export default function LoginLanguageMenu() {
       dir="ltr"
       style={{ position: 'fixed', top: 14, left: 14, zIndex: 50, display: 'flex', gap: 8 }}
     >
-      {!app && (
-        <Link href="/" title={HOME[locale]} aria-label={HOME[locale]} style={btn}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
-          </svg>
-        </Link>
-      )}
+      <Link
+        href="/"
+        onClick={() => {
+          // Lets the installed app show the website this time instead of going back to sign-in
+          try {
+            sessionStorage.setItem('byk_site_tab', '1')
+          } catch {}
+        }}
+        title={HOME[locale]}
+        aria-label={HOME[locale]}
+        style={btn}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+        </svg>
+      </Link>
       <div style={{ position: 'relative' }}>
         <button
           type="button"
