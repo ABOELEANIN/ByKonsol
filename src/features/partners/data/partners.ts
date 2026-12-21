@@ -1,0 +1,33 @@
+// Database functions for partners: create request, update, look up by identifier.
+// Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
+import type { Db, RpcArgs } from '@/infra/supabase/types'
+
+/** public.fn_company_update */
+export const companyUpdate = (db: Db, args: RpcArgs<'fn_company_update'>) => db.rpc('fn_company_update', args)
+
+/** public.fn_org_lookup_by_identifier */
+export const orgLookupByIdentifier = (db: Db, args: RpcArgs<'fn_org_lookup_by_identifier'>) =>
+  db.rpc('fn_org_lookup_by_identifier', args)
+
+/** public.fn_pv2_counts */
+export const pv2Counts = (db: Db, args: RpcArgs<'fn_pv2_counts'>) => db.rpc('fn_pv2_counts', args)
+
+/** public.fn_pv2_decide */
+export const pv2Decide = (db: Db, args: RpcArgs<'fn_pv2_decide'>) => db.rpc('fn_pv2_decide', args)
+
+/** public.fn_pv2_detail */
+export const pv2Detail = (db: Db, args: RpcArgs<'fn_pv2_detail'>) => db.rpc('fn_pv2_detail', args)
+
+/** public.fn_pv2_list */
+export const pv2List = (db: Db, args: RpcArgs<'fn_pv2_list'>) => db.rpc('fn_pv2_list', args)
+
+/** public.fn_pv2_request_connection */
+export const pv2RequestConnection = (db: Db, args: RpcArgs<'fn_pv2_request_connection'>) =>
+  db.rpc('fn_pv2_request_connection', args)
+
+/** public.fn_pv2_save_partner */
+export const pv2SavePartner = (db: Db, args: RpcArgs<'fn_pv2_save_partner'>) => db.rpc('fn_pv2_save_partner', args)
+
+/** public.fn_request_stakeholder */
+export const requestStakeholder = (db: Db, args: RpcArgs<'fn_request_stakeholder'>) =>
+  db.rpc('fn_request_stakeholder', args)
