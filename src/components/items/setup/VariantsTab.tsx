@@ -1,22 +1,7 @@
 // Item setup: VARIANTS tab (item.variant_scale, item.variant_axis, item.size_pack, size quantities).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import {
-  Badge,
-  Btn,
-  C,
-  Drawer,
-  Empty,
-  Field,
-  Input,
-  Panel,
-  Select,
-  Td,
-  Th,
-  errMsg,
-  exo,
-  mono,
-} from '@/components/ui/kit'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, lab, fmt, codeOf, AXIS_KINDS, opt, inp, grid, Section, Check, Search, type P } from './shared'
 
 // ================================================================ SIZES & COLOURS (garment variants)

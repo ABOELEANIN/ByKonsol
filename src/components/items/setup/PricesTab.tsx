@@ -1,7 +1,7 @@
 // Item setup: PRICES tab (item.price_list, item.sales_price).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
-import { todayIso } from '@/lib/format'
+import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { todayIso } from '@/shared/lib/format'
 import { type Any, s, lab, fmt, codeOf, opt, grid, Section, Check, Search, type P } from './shared'
 
 // ================================================================ SALES PRICES

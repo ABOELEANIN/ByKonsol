@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Btn, C, Empty, exo, mono, orb, useToast } from '@/components/ui/kit'
-import type { PortalRole } from '@/lib/me'
-import { PlusBox } from '@/components/ui/Collapse'
-import { createClient as _ulClient } from '@/lib/supabase/client'
+import { Btn, C, Empty, exo, mono, orb, useToast } from '@/shared/ui/kit'
+import type { PortalRole } from '@/infra/session/me'
+import { PlusBox } from '@/shared/ui/Collapse'
+import { createClient as _ulClient } from '@/infra/supabase/client'
 import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 
 const ROLE_LABELS: Record<PortalRole, string> = {

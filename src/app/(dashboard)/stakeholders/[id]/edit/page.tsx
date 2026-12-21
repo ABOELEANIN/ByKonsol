@@ -1,8 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
 import { notFound } from 'next/navigation'
 import StakeholderForm from '../../StakeholderForm'
-import { companyRows } from '@/lib/companies'
+import { companyRows } from '@/infra/session/companies'
 
 export default async function EditStakeholderPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params

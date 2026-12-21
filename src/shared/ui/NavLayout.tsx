@@ -4,7 +4,7 @@
 // Role rules still decide which links each user sees; groups with nothing visible are hidden.
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
 type NavGroupDef = { key: string; label: string; color: string; items: NavLink[] }

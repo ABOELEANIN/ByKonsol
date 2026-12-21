@@ -3,7 +3,7 @@
 // is_platform, is_active ...). Pass ids when you need only a few: the function then reads only those.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '@/lib/supabase/database.types'
+import type { Database } from '@/infra/supabase/database.types'
 
 type Db = SupabaseClient<Database>
 

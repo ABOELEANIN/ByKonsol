@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { C, Input, exo } from '@/components/ui/kit'
+import { C, Input, exo } from '@/shared/ui/kit'
 
 export type Any = any
 

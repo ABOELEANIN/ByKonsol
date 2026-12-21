@@ -1,2 +1,5 @@
 # Formatting-only commits (git blame skips them)
 2c563f93b46c45594041379fdcfabb23f6daf252
+
+# Restructure step 3: move to src/infra and src/shared
+1ca22edb06c69f30e25debadfd46370445f6c954

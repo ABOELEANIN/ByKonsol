@@ -5,8 +5,8 @@
 // A company with no saved choice keeps everything ON.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { C, mono, useToast, Switch } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
 type FeatMap = Record<string, boolean>

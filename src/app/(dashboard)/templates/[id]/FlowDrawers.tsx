@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import {
   AI_PALETTE,
   BRANCHING,

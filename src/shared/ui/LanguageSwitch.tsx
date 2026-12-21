@@ -1,9 +1,9 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { LOCALES, LOCALE_NAMES, type Locale } from '@/lib/i18n/messages'
-import { useLocale, useT } from '@/lib/i18n/client'
+import { createClient } from '@/infra/supabase/client'
+import { LOCALES, LOCALE_NAMES, type Locale } from '@/infra/i18n/messages'
+import { useLocale, useT } from '@/infra/i18n/client'
 
 /** Language picker: saves the choice on the user's profile and in a cookie, then reloads the page in that language */
 export default function LanguageSwitch({ compact }: { compact?: boolean }) {

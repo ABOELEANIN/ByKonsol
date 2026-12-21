@@ -3,9 +3,9 @@
 // The login page asks fn_nav_start_page() right after sign-in and opens that page (default: the usual start page).
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Panel, errMsg, exo } from '@/components/ui/kit'
-import { useT } from '@/lib/i18n/client'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Panel, errMsg, exo } from '@/shared/ui/kit'
+import { useT } from '@/infra/i18n/client'
 
 type Item = { href: string; label: string; roles: string[] }
 const SCOPES: { scope: string; label: string }[] = [

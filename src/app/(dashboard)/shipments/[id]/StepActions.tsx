@@ -1,7 +1,7 @@
 'use client'
-import type { Enums } from '@/lib/supabase/database.types'
+import type { Enums } from '@/infra/supabase/database.types'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 
 export default function StepActions({

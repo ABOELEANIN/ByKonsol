@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import PartnerDataClient from './PartnerDataClient'
 
 // A partner company's portal admin keeps its branches, departments and users in each customer's Master Data

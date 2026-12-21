@@ -1,6 +1,6 @@
 // Item setup: TAX tab (md.tax_code).
 import { useEffect, useState } from 'react'
-import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
+import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, opt, grid, Section, Check, type P } from './shared'
 
 // ================================================================ TAX & ACCOUNTS

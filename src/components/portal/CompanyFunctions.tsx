@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 interface Fn {
   id: string

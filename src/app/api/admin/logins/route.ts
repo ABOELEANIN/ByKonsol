@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
-import type { TablesUpdate } from '@/lib/supabase/database.types'
-import { getMe, usernameToEmail, type PortalRole } from '@/lib/me'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { tempPasswordProblem } from '@/lib/password'
-import { companyRows } from '@/lib/companies'
+import type { TablesUpdate } from '@/infra/supabase/database.types'
+import { getMe, usernameToEmail, type PortalRole } from '@/infra/session/me'
+import { createClient } from '@/infra/supabase/server'
+import { createAdminClient } from '@/infra/supabase/admin'
+import { tempPasswordProblem } from '@/shared/lib/password'
+import { companyRows } from '@/infra/session/companies'
 
 /**
  * Create a sign-in for a person: either an existing pending invite (invite_id)

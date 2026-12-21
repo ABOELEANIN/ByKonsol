@@ -1,8 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
-import { MODULE_COLORS } from '@/lib/modules'
+import { getMe } from '@/infra/session/me'
+import { MODULE_COLORS } from '@/shared/lib/modules'
 
 export default async function ProcessMapPage() {
   const me = await getMe()

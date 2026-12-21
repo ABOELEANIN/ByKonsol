@@ -1,8 +1,8 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { RECIPES } from './[id]/FlowAI'
 
 interface Company {

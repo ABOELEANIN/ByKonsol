@@ -1,7 +1,7 @@
 'use client'
-import type { RpcName } from '@/lib/supabase/database.types'
+import type { RpcName } from '@/infra/supabase/database.types'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -19,7 +19,7 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 import {
   Any,
   Tab,

@@ -1,5 +1,5 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { Children, useCallback, useState, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'

@@ -1,7 +1,7 @@
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
-import { getMe } from '@/lib/me'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { getMe } from '@/infra/session/me'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { runDueJobs } from '@/lib/intel/sync'
 
 export const dynamic = 'force-dynamic'

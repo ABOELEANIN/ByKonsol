@@ -1,6 +1,6 @@
 'use client'
 import NextLink from 'next/link'
-import { C, mono } from '@/components/ui/kit'
+import { C, mono } from '@/shared/ui/kit'
 
 const TABS = [
   { key: 'learning', href: '/platform/learning', label: 'LEARNING ENGINE' },

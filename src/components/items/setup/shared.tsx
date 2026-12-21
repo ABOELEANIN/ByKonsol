@@ -1,6 +1,6 @@
 // Item setup: shared types, lists and small building blocks used by every tab.
 import { useEffect, useState } from 'react'
-import { C, Panel, mono } from '@/components/ui/kit'
+import { C, Panel, mono } from '@/shared/ui/kit'
 
 export type Any = Record<string, any>
 export type Tab = 'details' | 'categories' | 'prices' | 'stock' | 'variants' | 'routings' | 'tax'

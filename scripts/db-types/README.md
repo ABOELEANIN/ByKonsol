@@ -1,6 +1,6 @@
 # Database types
 
-`src/lib/supabase/database.types.ts` gives the Supabase clients (`src/lib/supabase/{client,server,admin}.ts`)
+`src/infra/supabase/database.types.ts` gives the Supabase clients (`src/infra/supabase/{client,server,admin}.ts`)
 the shape of every public table, view and function the app uses. A wrong table, column or function
 name, or a wrong argument, then fails the type check (`npx tsc`) instead of failing quietly in the app.
 

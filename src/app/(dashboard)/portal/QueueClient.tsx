@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import NotificationsPanel from '@/components/portal/NotificationsPanel'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   C,
@@ -18,8 +18,8 @@ import {
   mono,
   orb,
   useToast,
-} from '@/components/ui/kit'
-import { companyMap } from '@/lib/companies'
+} from '@/shared/ui/kit'
+import { companyMap } from '@/infra/session/companies'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface QueueRow {

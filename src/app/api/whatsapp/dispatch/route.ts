@@ -1,6 +1,6 @@
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/lib/whatsapp'
 
 /**

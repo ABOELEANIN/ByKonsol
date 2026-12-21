@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BYK_ICON_SVG, DEFAULT_TAB_TITLE } from '@/lib/siteTab'
 import AssistantPanel from './AssistantPanel'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import LandingView, { EditApi } from '@/components/landing/LandingView'
 import {
   DEFAULT_CONTENT,

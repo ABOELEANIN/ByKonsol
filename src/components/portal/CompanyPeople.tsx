@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import CompanyFunctions from '@/components/portal/CompanyFunctions'
 import {
   Badge,
@@ -17,7 +17,7 @@ import {
   errMsg,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 import { IdFields } from '@/components/portal/PeopleAdmin'
 import ResetPasswordDrawer from '@/components/portal/ResetPasswordDrawer'
 

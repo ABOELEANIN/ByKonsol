@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
 
 export default async function ChangeLogPage() {

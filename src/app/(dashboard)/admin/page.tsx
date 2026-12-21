@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 
 const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools']
 

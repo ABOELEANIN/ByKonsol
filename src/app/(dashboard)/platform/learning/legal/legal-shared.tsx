@@ -1,6 +1,6 @@
 'use client'
 import { Fragment, useMemo } from 'react'
-import { C, Empty, exo, mono, orb } from '@/components/ui/kit'
+import { C, Empty, exo, mono, orb } from '@/shared/ui/kit'
 
 // Page fills the window; cards flow into as many columns as fit (one on phones, two or more on wide screens).
 export const PAGE: React.CSSProperties = { padding: 'clamp(14px, 2.2vw, 32px)', width: '100%', boxSizing: 'border-box' }

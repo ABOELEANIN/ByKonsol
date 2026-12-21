@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import { MS_AUTH, MS_SCOPES, idTokenClaims, microsoftClient, msRedirectUri } from '@/lib/email/google'
 
 export const dynamic = 'force-dynamic'

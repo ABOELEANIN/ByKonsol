@@ -1,6 +1,6 @@
 // /director: Logistics Director workspace (his companies). Admins manage Directors on /lm-ld.
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import DirectorClient from './DirectorClient'
 
 export const dynamic = 'force-dynamic'

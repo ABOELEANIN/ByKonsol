@@ -1,6 +1,6 @@
 // Item setup: CATEGORIES tab (item.item_category).
 import { useMemo, useState } from 'react'
-import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
+import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
 
 // ================================================================ CATEGORIES

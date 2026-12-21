@@ -1,4 +1,4 @@
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import IntegrationsClient from './IntegrationsClient'
 
 export const dynamic = 'force-dynamic'

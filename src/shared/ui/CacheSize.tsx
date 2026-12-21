@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useT } from '@/lib/i18n/client'
+import { useT } from '@/infra/i18n/client'
 
 // Installed app only: how much this app keeps on the device (map pictures, lists, settings), read from the browser.
 const installed = () =>

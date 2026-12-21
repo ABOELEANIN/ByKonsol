@@ -16,7 +16,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 type Pref = { order?: string[]; hidden?: string[]; widths?: Record<string, number> }
 type Meta = { h: string; labels: string[] }

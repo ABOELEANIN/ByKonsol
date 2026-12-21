@@ -1,6 +1,6 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import TemplateEditor from './TemplateEditor'
 
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {

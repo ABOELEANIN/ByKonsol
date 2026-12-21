@@ -2,7 +2,7 @@
 // Usage: npm run i18n:check   (exit code 1 when something is missing)
 import { readFileSync, readdirSync } from 'node:fs'
 
-const dir = new URL('../src/lib/i18n/dict/', import.meta.url)
+const dir = new URL('../src/infra/i18n/dict/', import.meta.url)
 const langs = readdirSync(dir)
   .filter(f => f.endsWith('.json'))
   .map(f => f.slice(0, -5))

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getMe } from '@/lib/me'
-import { tempPasswordProblem } from '@/lib/password'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { getMe } from '@/infra/session/me'
+import { tempPasswordProblem } from '@/shared/lib/password'
+import { createAdminClient } from '@/infra/supabase/admin'
 
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.

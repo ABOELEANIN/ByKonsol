@@ -1,14 +1,14 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
-import Sidebar from '@/components/ui/Sidebar'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
+import Sidebar from '@/shared/ui/Sidebar'
 import SecurityGuard from '@/components/portal/SecurityGuard'
 import SessionGuard from '@/components/portal/SessionGuard'
 import MobilePreview from '@/components/portal/MobilePreview'
 import ActAsBar from '@/components/portal/ActAs'
 import DirectorHome from '@/components/portal/DirectorHome'
-import GlobalSearch from '@/components/ui/GlobalSearch'
-import TableKit from '@/components/ui/TableKit'
+import GlobalSearch from '@/shared/ui/GlobalSearch'
+import TableKit from '@/shared/ui/TableKit'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()

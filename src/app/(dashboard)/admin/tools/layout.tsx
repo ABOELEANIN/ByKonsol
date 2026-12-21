@@ -1,2 +1,2 @@
 // Portal Super Admin only.
-export { default } from '@/components/ui/SuperAdminOnlyLayout'
+export { default } from '@/shared/ui/SuperAdminOnlyLayout'

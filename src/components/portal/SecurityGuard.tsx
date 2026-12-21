@@ -4,7 +4,7 @@
 // Logistics Manager: without a verified authenticator app they are sent to /security until they set one up.
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 export const MFA_ROLES = ['super_admin', 'portal_admin', 'logistics_director', 'logistics_manager']
 

@@ -1,6 +1,6 @@
 // /admin/items/setup: item details for trading, manufacturing and services (owner 17 Dec 2026). The database checks every call.
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import ItemSetupClient from '@/components/items/ItemSetupClient'
 
 export const dynamic = 'force-dynamic'

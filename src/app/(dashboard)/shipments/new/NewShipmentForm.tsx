@@ -1,12 +1,12 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import Link from 'next/link'
-import PortPicker from '@/components/ui/PortPicker'
+import PortPicker from '@/shared/ui/PortPicker'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 
-import { getTenantId } from '@/lib/tenantClient'
+import { getTenantId } from '@/infra/session/tenantClient'
 
 const MODULE_MAP: Record<string, string> = {
   FOU: '565e0f39-82a0-4094-9267-1e8d70355ad4',

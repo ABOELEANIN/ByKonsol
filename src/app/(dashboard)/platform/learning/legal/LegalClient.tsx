@@ -1,21 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Empty,
-  Input,
-  PageHeader,
-  Panel,
-  Td,
-  Th,
-  errMsg,
-  exo,
-  mono,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { AiManagerTabs } from '../AiManagerTabs'
 import {
   PAGE,

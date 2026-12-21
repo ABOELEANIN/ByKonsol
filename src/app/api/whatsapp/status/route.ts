@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import { SITE, waEnv, waReady } from '@/lib/whatsapp'
 
 /** Whether WhatsApp is switched on, and the number people message. Setup details only for platform admins. */

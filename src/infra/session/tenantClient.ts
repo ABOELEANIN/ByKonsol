@@ -1,5 +1,5 @@
 'use client'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 let cached: string | null = null
 

@@ -1,9 +1,9 @@
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createClient } from '@/infra/supabase/server'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'
 

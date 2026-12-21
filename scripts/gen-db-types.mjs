@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds src/lib/supabase/database.types.ts from the three lists in scripts/db-types/.
+// Builds src/infra/supabase/database.types.ts from the three lists in scripts/db-types/.
 // The lists hold only what the app uses from the public schema (tables/views it reads
 // with .from(), functions it calls with .rpc(), and the enums they use). How to refresh
 // them from the database: see scripts/db-types/README.md. Run: npm run db:types
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dir = join(root, 'scripts/db-types')
-const out = join(root, 'src/lib/supabase/database.types.ts')
+const out = join(root, 'src/infra/supabase/database.types.ts')
 const lines = f =>
   readFileSync(join(dir, f), 'utf8')
     .split('\n')

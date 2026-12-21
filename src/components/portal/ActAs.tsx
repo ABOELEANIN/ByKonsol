@@ -2,9 +2,9 @@
 // "Act as" (on behalf): Logistics Manager -> Customer/Vendor/LSP, Sales -> Customer, Purchasing -> Vendor, Logistics -> LSP.
 // Only partners in the user's own company data; the database checks every call (fn_act_as_*).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { usePathname, useRouter } from 'next/navigation'
-import { Btn, C, Input, mono, exo, errMsg } from '@/components/ui/kit'
+import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 import { InternalUserList, InternalBanner, INT_COLOR } from '@/components/portal/InternalAs'
 
 type ActAsState = {

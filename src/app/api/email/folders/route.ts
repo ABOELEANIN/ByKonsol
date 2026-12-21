@@ -1,8 +1,8 @@
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
-import type { TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
+import { createClient } from '@/infra/supabase/server'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient } from '@/lib/email/imap'
 import { hasLogin, withToken } from '@/lib/email/google'
 

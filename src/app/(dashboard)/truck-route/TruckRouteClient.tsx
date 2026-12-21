@@ -2,21 +2,8 @@
 // TRUCK ROUTE screen (20 Dec 2026): truck distance, driving time and arrival estimate (Valhalla, OpenStreetMap).
 // RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Empty,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-  errMsg,
-  mono,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Field, Input, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 
 type Opt = { value: string; label: string }
 const YESNO: Opt[] = [

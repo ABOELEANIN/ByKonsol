@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, C, Panel, exo, mono } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, C, Panel, exo, mono } from '@/shared/ui/kit'
 
 interface Note {
   id: string

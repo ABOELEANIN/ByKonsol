@@ -1,6 +1,6 @@
 // Item setup: ROUTINGS tab (item.routing).
 import { useState } from 'react'
-import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
+import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
 
 // ================================================================ ROUTINGS

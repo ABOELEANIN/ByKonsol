@@ -756,7 +756,7 @@ export class World3D {
     this.homeFit = pts
     this.homeCc = code
     if (this.sat) this.sat.setHome()
-    import('@/lib/mapcache').then(m => m.warmCountry(code, this.cShapes[code])).catch(() => {})
+    import('@/infra/cache/mapcache').then(m => m.warmCountry(code, this.cShapes[code])).catch(() => {})
     this.fitHome()
     return true
   }
@@ -1171,7 +1171,7 @@ export class World3D {
 
   setData(carriers: W3Carrier[], places: W3Place[], selKey: string) {
     const T = this.T
-    import('@/lib/mapcache').then(m => m.warmPoints([...carriers, ...places])).catch(() => {})
+    import('@/infra/cache/mapcache').then(m => m.warmPoints([...carriers, ...places])).catch(() => {})
     if (selKey !== this.selKey && this.fan && selKey && this.fan.keys.indexOf(selKey) < 0) this.closeFan()
     this.selKey = selKey
     this.recvT = performance.now()

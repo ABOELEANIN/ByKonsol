@@ -2,7 +2,7 @@
 // Content of the sign-in page (/login). The Portal Super Admin edits it in the website editor
 // (Website > Sign-in page); it is stored in site_content under the key 'login'.
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 export interface LoginContent {
   v: 1

@@ -3,8 +3,8 @@
 // Logistics Manager. The other compliance modules can only be switched on while Customs is ON.
 // Data: public.company_module_settings via fn_modules_get / fn_module_save.
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { C, mono, useToast, Switch } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 

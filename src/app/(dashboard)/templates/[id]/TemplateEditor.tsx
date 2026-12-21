@@ -1,14 +1,14 @@
 'use client'
-import type { Enums } from '@/lib/supabase/database.types'
+import type { Enums } from '@/infra/supabase/database.types'
 import Link from 'next/link'
 
 import { useState, useEffect, useCallback } from 'react'
 import FormBuilder from '@/components/portal/FormBuilder'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 import FlowBuilder from './FlowBuilder'
-import { PlusBox } from '@/components/ui/Collapse'
-import { MODULE_COLORS } from '@/lib/modules'
+import { PlusBox } from '@/shared/ui/Collapse'
+import { MODULE_COLORS } from '@/shared/lib/modules'
 
 type Step = {
   id: string

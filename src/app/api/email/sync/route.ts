@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/lib/email/imap'
 import { withToken } from '@/lib/email/google'
 

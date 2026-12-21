@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import { GOOGLE_SCOPES, googleClient, redirectUri } from '@/lib/email/google'
 
 export const dynamic = 'force-dynamic'

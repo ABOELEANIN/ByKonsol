@@ -1,22 +1,8 @@
 'use client'
 // Sessions (2026-12-15): open sessions per user (phone / computer browser), forced sign-outs, and the Super Admin settings.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Empty,
-  Input,
-  PageHeader,
-  Panel,
-  Td,
-  Th,
-  errMsg,
-  exo,
-  mono,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Sess = {
   session_id: string

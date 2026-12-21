@@ -1,6 +1,6 @@
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
-import { CollapseCard } from '@/components/ui/Collapse'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
+import { CollapseCard } from '@/shared/ui/Collapse'
 
 const moduleConfig = [
   { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },

@@ -1,6 +1,6 @@
 // /admin/items/recipes: Recipes (BOM) and item types of the company (owner 16 Dec 2026). The database checks every call.
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import RecipesClient from '@/components/items/RecipesClient'
 
 export const dynamic = 'force-dynamic'

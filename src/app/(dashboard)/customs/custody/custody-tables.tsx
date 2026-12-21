@@ -1,5 +1,5 @@
 'use client'
-import { Badge, C, Td, Th, exo, mono } from '@/components/ui/kit'
+import { Badge, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { Any, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from './custody-shared'
 
 export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }

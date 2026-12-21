@@ -1,8 +1,8 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import type { SystemTool } from '@/lib/tools'
 
 type CheckResult = { category: string; rule: string; result: 'PASS' | 'FAIL' | 'NA' | ''; note?: string }

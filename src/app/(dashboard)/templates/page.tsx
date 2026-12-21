@@ -1,10 +1,10 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import { redirect } from 'next/navigation'
 import NewTemplate from './NewTemplate'
-import { MODULE_COLORS } from '@/lib/modules'
-import { companyRows } from '@/lib/companies'
+import { MODULE_COLORS } from '@/shared/lib/modules'
+import { companyRows } from '@/infra/session/companies'
 
 export default async function TemplatesPage() {
   const supabase = await createClient()

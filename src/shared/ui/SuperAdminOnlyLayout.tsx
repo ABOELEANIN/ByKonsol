@@ -1,4 +1,4 @@
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 
 // Layout for pages that only the Portal Super Admin may open (admin/parties, master-data, change-log, tools).
 export default async function SuperAdminOnlyLayout({ children }: { children: React.ReactNode }) {

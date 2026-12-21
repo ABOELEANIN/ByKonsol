@@ -1,5 +1,5 @@
 'use client'
-import { C, mono } from '@/components/ui/kit'
+import { C, mono } from '@/shared/ui/kit'
 import { AI_PALETTE, KIND, Kind, PALETTE } from './flowShared'
 
 // Left column of the workflow editor: boxes to drag onto the canvas, AI boxes, sticky note, shortcuts.

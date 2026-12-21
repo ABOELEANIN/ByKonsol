@@ -1,9 +1,9 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, mono, useToast, errMsg } from '@/components/ui/kit'
-import { CollapseCard } from '@/components/ui/Collapse'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, exo, mono, useToast, errMsg } from '@/shared/ui/kit'
+import { CollapseCard } from '@/shared/ui/Collapse'
 
 type T = {
   id: string

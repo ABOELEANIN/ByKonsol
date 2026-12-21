@@ -1,7 +1,7 @@
 'use client'
 // ISO 4217 currency picker (ISO work, 15 Dec 2026): lists Master Data currencies; the database only accepts these codes.
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 
 type Cur = { code: string; name: string }
 const COMMON = ['EGP', 'USD', 'EUR', 'GBP', 'CNY', 'TRY', 'AED', 'SAR', 'CHF', 'JPY']

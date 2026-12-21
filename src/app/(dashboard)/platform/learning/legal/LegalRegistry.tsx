@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/components/ui/kit'
+import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { Any, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
 
 export function Registry({

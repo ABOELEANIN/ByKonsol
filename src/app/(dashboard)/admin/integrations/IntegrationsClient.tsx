@@ -1,21 +1,7 @@
 'use client'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import {
-  Badge,
-  Btn,
-  C,
-  Drawer,
-  Empty,
-  PageHeader,
-  Panel,
-  Td,
-  Th,
-  errMsg,
-  exo,
-  mono,
-  useToast,
-} from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Drawer, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Tab = 'REGISTRY' | 'CONNECTIONS' | 'DATA' | 'MONITORING'
 type Kind = 'AVIATION' | 'MARITIME' | 'WEATHER' | 'AIRPORT'

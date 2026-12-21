@@ -1,8 +1,8 @@
 'use client'
-import { errorText } from '@/lib/format'
+import { errorText } from '@/shared/lib/format'
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Badge, Btn, C, Empty, Field, Input, Select, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { LookupCfg, LookupSettings, lookupCfg } from './Lookup'
 import { FormGrid, Lay, withLayouts } from './FormGrid'
 import {

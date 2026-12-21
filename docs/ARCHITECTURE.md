@@ -80,7 +80,7 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 ## 4. Data-access view
 
 - Clients: `createClient()` for the browser and the server, both typed with
-  `src/lib/supabase/database.types.ts` (generated from `scripts/db-types/`, see its README).
+  `src/infra/supabase/database.types.ts` (generated from `scripts/db-types/`, see its README).
 - Target: every table or function call of an area lives in `features/<area>/data/`, so a database change
   touches one folder and can be tested without a screen.
 - Browser cache: lists that rarely change (items, partners, reference lists) are kept in IndexedDB
@@ -89,7 +89,7 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 ## 5. Languages view
 
 12 languages ([ADR 0004](adr/0004-twelve-languages.md)): English text in code is the key. ar, tr, fr,
-es and zh-CN come from `src/lib/i18n/dict/*.json` (checked by `npm run i18n:check`); de, hi, pt, ja,
+es and zh-CN come from `src/infra/i18n/dict/*.json` (checked by `npm run i18n:check`); de, hi, pt, ja,
 ru and ko and all user-typed names come from `public.name_translations`.
 
 ## 6. Quality measures (ISO/IEC 25010 maintainability)

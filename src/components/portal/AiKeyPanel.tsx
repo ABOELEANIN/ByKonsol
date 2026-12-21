@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/components/ui/kit'
+import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 
 type St = { connected: boolean; model: string | null; can_set: boolean }
 

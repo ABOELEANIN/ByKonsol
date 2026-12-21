@@ -1,6 +1,6 @@
 'use client'
 import { ReactNode, useRef, useState } from 'react'
-import { C, mono } from '@/components/ui/kit'
+import { C, mono } from '@/shared/ui/kit'
 
 /** Position of a field on a 12-column form grid (x, w in columns; y, h in rows) */
 export interface Lay {

@@ -1,6 +1,6 @@
 'use client'
 import { PointerEvent as RPE } from 'react'
-import { C, exo } from '@/components/ui/kit'
+import { C, exo } from '@/shared/ui/kit'
 import { Ann, NOTE_COLORS } from './flowShared'
 
 // Sticky notes on the workflow canvas (workflow_annotations of kind NOTE).

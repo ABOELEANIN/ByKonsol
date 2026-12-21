@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
-import { getMe } from '@/lib/me'
+import { createClient } from '@/infra/supabase/server'
+import { getMe } from '@/infra/session/me'
 import WebsiteEditor from './WebsiteEditor'
 import SitePages from './SitePages'
 import LoginEditor from './LoginEditor'

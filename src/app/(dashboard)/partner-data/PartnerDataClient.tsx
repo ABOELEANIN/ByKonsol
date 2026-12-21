@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Btn,
   C,
@@ -17,7 +17,7 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 
 type Code = 'PRB' | 'PDP' | 'PUS'
 interface Col {

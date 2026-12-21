@@ -3,8 +3,8 @@
 // Super Admin: every Portal Client + the Directors list. Portal Admin: every Portal Client's Logistics Manager.
 // Logistics Director: the Logistics Manager of each of his companies (or himself). The database checks every call.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Btn, C, exo, mono, errMsg } from '@/components/ui/kit'
+import { createClient } from '@/infra/supabase/client'
+import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
 import { DirectorsAdmin } from '../director/DirectorClient'
 
 const GOLD = '#EAB308'

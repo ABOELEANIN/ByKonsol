@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getMe } from '@/lib/me'
+import { getMe } from '@/infra/session/me'
 import TruckRouteClient from './TruckRouteClient'
 
 // TRUCK ROUTE (20 Dec 2026): truck distance, driving time and arrival estimate between two places,

@@ -1,6 +1,6 @@
 import { cache } from 'react'
-import { createClient } from '@/lib/supabase/server'
-import { companyRows } from '@/lib/companies'
+import { createClient } from '@/infra/supabase/server'
+import { companyRows } from '@/infra/session/companies'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 

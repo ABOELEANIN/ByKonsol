@@ -7,8 +7,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { CollapseCard } from '@/components/ui/Collapse'
+import { createClient } from '@/infra/supabase/client'
+import { CollapseCard } from '@/shared/ui/Collapse'
 
 type Party = { company_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
 type Milestone = {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getMe, ROLE_LABELS, type PortalRole } from '@/lib/me'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { companyRows } from '@/lib/companies'
+import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
+import { createAdminClient } from '@/infra/supabase/admin'
+import { companyRows } from '@/infra/session/companies'
 
 export const dynamic = 'force-dynamic'
 

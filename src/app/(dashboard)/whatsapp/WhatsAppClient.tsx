@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/infra/supabase/client'
 import {
   Badge,
   Btn,
@@ -21,7 +21,7 @@ import {
   exo,
   mono,
   useToast,
-} from '@/components/ui/kit'
+} from '@/shared/ui/kit'
 
 type Status = { ready: boolean; number: string | null; setup?: Record<string, boolean>; webhook?: string }
 type Mine = { phone: string; verified_at: string; alerts: Record<string, boolean> } | null
