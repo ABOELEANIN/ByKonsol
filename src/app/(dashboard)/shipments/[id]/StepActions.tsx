@@ -1,4 +1,5 @@
 'use client'
+import type { Enums } from '@/lib/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -12,7 +13,7 @@ export default function StepActions({
   const router = useRouter()
   const [loading, setLoading] = useState('')
 
-  async function updateStep(status: string) {
+  async function updateStep(status: Enums<'step_status'>) {
     setLoading(status)
     const supabase = createClient()
     await supabase

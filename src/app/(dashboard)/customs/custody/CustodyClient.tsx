@@ -6,6 +6,7 @@
 // fn_cmp_origin_meta, fn_cmp_origin_check (ORIGIN tab: certificate of origin check on a saved export consumption).
 // 21 Dec: ICD tab (fn_cmp_icd_home, fn_cmp_icd_receive: lot = import declaration line), hand-picked ICDs on export
 // (p_lot_first), per-item what-if origin check (fn_cmp_origin_item_check).
+import type { RpcName } from '@/lib/supabase/database.types'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -274,7 +275,7 @@ export default function CustodyClient({ companyName }: { companyName: string }) 
     if (tab === 'ICD' && !icd) loadIcd()
   }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function call(fn: string, args: Any, ok: string) {
+  async function call(fn: RpcName, args: Any, ok: string) {
     setBusy(true)
     const { data, error } = await supabase.rpc(fn, { p_tenant: null, ...args })
     setBusy(false)

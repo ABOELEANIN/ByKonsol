@@ -11,14 +11,15 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-| Command              | What it does                                                 |
-| -------------------- | ------------------------------------------------------------ |
-| `npm run dev`        | Local development server                                     |
-| `npm run build`      | Production build (what Vercel runs)                          |
-| `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`) |
-| `npm run i18n:check` | List interface texts missing in a built-in language          |
-| `npx tsc --noEmit`   | Type check                                                   |
-| `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)        |
+| Command              | What it does                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `npm run dev`        | Local development server                                                               |
+| `npm run build`      | Production build (what Vercel runs)                                                    |
+| `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`)                           |
+| `npm run i18n:check` | List interface texts missing in a built-in language                                    |
+| `npx tsc --noEmit`   | Type check                                                                             |
+| `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)                                  |
+| `npm run db:types`   | Rebuild `src/lib/supabase/database.types.ts` from `scripts/db-types/` (see its README) |
 
 ## Folder guide
 
@@ -82,7 +83,7 @@ Never commit `.env*` files with real values.
 
 ## Automatic checks
 
-Every push runs `.github/workflows/check.yml` on GitHub: type check, `i18n:check`, Prettier, ESLint and a
+Every push runs `.github/workflows/check.yml` on GitHub: database types up to date, type check, `i18n:check`, Prettier, ESLint and a
 build. A red cross on the commit means one of them failed; fix it before the change goes to the test site.
 
 ## Deploying

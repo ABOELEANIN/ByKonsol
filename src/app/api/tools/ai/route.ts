@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
       if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
       const { data: ship } = await supabase.from('v_shipments').select('*').eq('id', body.shipmentId).maybeSingle()
       if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
-      const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${(tool.checks || []).map((c: any) => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
+      const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as any[]).map((c: any) => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
       const out = await ask(key as string, model, system, user, 'result', RUN_SCHEMA)
       if (!out) return NextResponse.json({ ok: false, error: 'The AI did not return a result' }, { status: 502 })

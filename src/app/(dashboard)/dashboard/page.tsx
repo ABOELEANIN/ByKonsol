@@ -21,7 +21,7 @@ export default async function DashboardPage() {
     .limit(100)
 
   const total = shipments?.length ?? 0
-  const active = shipments?.filter(s => !['COMPLETED', 'CANCELLED'].includes(s.status)).length ?? 0
+  const active = shipments?.filter(s => !['COMPLETED', 'CANCELLED'].includes(s.status ?? '')).length ?? 0
   const completed = shipments?.filter(s => s.status === 'COMPLETED').length ?? 0
 
   const byModule = moduleConfig.map(m => ({

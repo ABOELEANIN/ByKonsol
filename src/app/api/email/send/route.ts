@@ -140,12 +140,12 @@ export async function POST(req: NextRequest) {
       .select('attachments,thread_id')
       .eq('id', f.message_id)
       .maybeSingle() // RLS: must see it
-    const att = m?.attachments?.[f.index]
+    const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
     if (!att?.storage_path) continue
     const { data } = await admin.storage.from('email-attachments').download(att.storage_path)
     if (data)
       files.push({
-        name: att.name,
+        name: att.name || 'attachment',
         mime: att.mime || 'application/octet-stream',
         content: Buffer.from(await data.arrayBuffer()),
       })

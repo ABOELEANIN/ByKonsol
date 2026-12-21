@@ -1,7 +1,10 @@
 'use client'
+import type { Enums } from '@/lib/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+
+type StepStatus = Enums<'step_status'>
 
 // Match actual DB enum values
 const transitions: Record<string, { label: string; next: string; color: string }[]> = {
@@ -26,7 +29,11 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
   async function transition(next: string) {
     setLoading(next)
     const supabase = createClient()
-    await supabase.from('shipments').update({ status: next }).eq('id', shipmentId)
+    // ON_HOLD and CANCELLED are not step_status values yet: the database refuses them.
+    await supabase
+      .from('shipments')
+      .update({ status: next as StepStatus })
+      .eq('id', shipmentId)
     router.refresh()
     setLoading('')
   }

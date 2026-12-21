@@ -20,7 +20,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
     .eq('shipment_id', params.id)
     .order('total_amount', { ascending: true })
 
-  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
   const allQuotes: any[] = quotations || []
   const minTotal = allQuotes.length ? Math.min(...allQuotes.map((q: any) => parseFloat(q.total_amount || 0))) : 0
 

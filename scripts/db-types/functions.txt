@@ -1,0 +1,353 @@
+assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_work bigint)
+fn_act_as_clients()>TABLE(client_id uuid, name text, manager text)
+fn_act_as_current()>jsonb
+fn_act_as_external_start(p_client uuid, p_company uuid, p_type text)>jsonb
+fn_act_as_internal_me()>jsonb
+fn_act_as_internal_start(p_user uuid)>jsonb
+fn_act_as_internal_stop()>jsonb
+fn_act_as_internal_users(p_q text DEFAULT NULL::text)>TABLE(user_id uuid, full_name text, username text, portal_role text, company_id uuid, company_name text, departments text)
+fn_act_as_manager_start(p_client uuid)>jsonb
+fn_act_as_manager_stop()>jsonb
+fn_act_as_parties_for_v2(p_client uuid, p_type text, p_q text DEFAULT NULL::text)>TABLE(company_id uuid, prt_code text, name text, country text)
+fn_act_as_parties_v2(p_type text, p_q text DEFAULT NULL::text)>TABLE(company_id uuid, prt_code text, name text, country text)
+fn_act_as_set_step(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
+fn_act_as_start(p_company uuid, p_type text)>jsonb
+fn_act_as_start_for(p_client uuid, p_company uuid, p_type text)>jsonb
+fn_act_as_steps()>TABLE(ss_id uuid, shipment_id uuid, reference text, description text, step_name text, phase_name text, status text, due_at timestamp with time zone, kind text, party_named boolean)
+fn_act_as_stop()>jsonb
+fn_agent_email_approve(p_outbox uuid, p_approve boolean)>text
+fn_agent_email_jobs(p_secret text, p_limit integer DEFAULT 10)>SETOF agent_email_outbox
+fn_agent_email_sent(p_secret text, p_outbox uuid, p_msg jsonb, p_error text DEFAULT NULL::text)>jsonb
+fn_agent_email_take_over(p_agent_thread uuid)>text
+fn_agent_reply_jobs(p_secret text, p_limit integer DEFAULT 5)>jsonb
+fn_agent_reply_result(p_secret text, p_id uuid, p_parsed jsonb, p_error text DEFAULT NULL::text)>jsonb
+fn_ai_manager_set(p_all_shared_email boolean, p_email_cap integer)>void
+fn_ai_manager_status()>jsonb
+fn_app_doc_get(p_code text, p_lang text DEFAULT NULL::text)>jsonb
+fn_app_doc_live_map()>jsonb
+fn_app_doc_publish(p_section_ids uuid[], p_audience text, p_on boolean)>integer
+fn_app_doc_watch_run_now()>jsonb
+fn_app_docs_list(p_lang text DEFAULT NULL::text)>jsonb
+fn_assign_step(p_step uuid, p_department uuid, p_function uuid DEFAULT NULL::uuid)>uuid
+fn_assistant_alert_mailbox()>TABLE(kind text, mailbox_id uuid)
+fn_auth_login_for_email(p_email text)>uuid
+fn_bom_explode(p_tenant uuid, p_item text, p_qty numeric DEFAULT 1, p_as_of date DEFAULT CURRENT_DATE, p_drafts boolean DEFAULT true)>jsonb
+fn_bom_item_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 12)>jsonb
+fn_bom_meta(p_tenant uuid DEFAULT NULL::uuid)>jsonb
+fn_cache_bump(p_keys text[])>void
+fn_cache_items(p_lang text DEFAULT 'en'::text)>jsonb
+fn_cache_mdx(p_code text)>jsonb
+fn_cache_mdx_build(p_code text)>jsonb
+fn_cache_versions()>jsonb
+fn_can_bulk_orders(p_company uuid DEFAULT NULL::uuid)>boolean
+fn_can_edit_orders(p_kind text, p_company uuid DEFAULT NULL::uuid)>boolean
+fn_can_manage_partner_company(p_company uuid)>boolean
+fn_change_my_password(p_current text, p_new text, p_sign_out_others boolean DEFAULT true)>jsonb
+fn_cmp_consumption_get(p_tenant uuid, p_consumption_id bigint)>jsonb
+fn_cmp_home(p_tenant uuid DEFAULT NULL::uuid)>jsonb
+fn_cmp_icd_home(p_tenant uuid)>jsonb
+fn_cmp_icd_receive(p_tenant uuid, p_declaration_id uuid, p_site_code text, p_partner_uid text DEFAULT NULL::text)>jsonb
+fn_cmp_loss_rule_save(p_tenant uuid, p_scheme text, p_subject text, p_treatment text, p_confirmed_ref text DEFAULT NULL::text, p_note text DEFAULT NULL::text)>jsonb
+fn_cmp_lot_save(p_tenant uuid, p jsonb)>jsonb
+fn_cmp_origin_check(p_tenant uuid, p_consumption_id bigint, p_scheme text, p_ex_works numeric DEFAULT NULL::numeric, p_save boolean DEFAULT false, p_reference text DEFAULT NULL::text)>jsonb
+fn_cmp_origin_item_check(p_tenant uuid, p_item text, p_qty numeric, p_scheme text DEFAULT NULL::text, p_ex_works numeric DEFAULT NULL::numeric, p_as_of date DEFAULT CURRENT_DATE, p_choices jsonb DEFAULT '{}'::jsonb, p_lot_first jsonb DEFAULT NULL::jsonb)>jsonb
+fn_cmp_origin_meta(p_tenant uuid)>jsonb
+fn_cmp_partner_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 15)>jsonb
+fn_cmp_release_reverse(p_tenant uuid, p_release_id bigint)>jsonb
+fn_cmp_release_save(p_tenant uuid, p jsonb)>jsonb
+fn_cmp_site_save(p_tenant uuid, p jsonb)>jsonb
+fn_companies(p_ids uuid[] DEFAULT NULL::uuid[])>TABLE(id uuid, name text, legal_name_local text, tax_id text, country_code text, account_type text, company_type text, is_platform boolean, is_active boolean, plan text, verification text, tax_id_verified boolean, contact_email text, contact_phone text, created_by_tenant uuid, created_at timestamp with time zone, updated_at timestamp with time zone)
+fn_company_create(p_name text, p_tax text, p_country text DEFAULT 'EG'::text, p_type text DEFAULT 'client'::text)>uuid
+fn_company_update(p_id uuid, p jsonb)>void
+fn_cst_declaration_get(p_id uuid)>jsonb
+fn_cst_declaration_save(p jsonb)>jsonb
+fn_cst_home()>jsonb
+fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
+fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, client_company text)
+fn_director_item_add(p_companies uuid[], p_item jsonb)>jsonb
+fn_director_list(p_user uuid DEFAULT NULL::uuid)>jsonb
+fn_director_location_add(p_companies uuid[], p jsonb)>jsonb
+fn_director_locations(p_company uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb
+fn_director_make(p_user uuid, p_on boolean DEFAULT true)>jsonb
+fn_director_overview()>jsonb
+fn_director_partner_add(p_companies uuid[], p jsonb)>jsonb
+fn_director_people(p_company uuid)>jsonb
+fn_director_set_companies(p_user uuid, p_companies uuid[])>jsonb
+fn_director_take_lm(p_company uuid, p_director uuid DEFAULT NULL::uuid)>jsonb
+fn_doc_settings_companies()>TABLE(id uuid, name text)
+fn_doc_settings_copy(p_from uuid, p_to uuid[])>integer
+fn_doc_settings_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_doc_settings_save(p_company uuid, p_settings jsonb)>jsonb
+fn_doc_types_list(p_company uuid DEFAULT NULL::uuid, p_node uuid DEFAULT NULL::uuid)>jsonb
+fn_email_disconnect(p_kind text, p_mailbox uuid)>void
+fn_email_link_shipments(p_thread uuid, p_shipments uuid[])>integer
+fn_email_my_mailboxes()>TABLE(kind text, mailbox_id uuid, function_id uuid, function_name text, email_address text, provider text, sync_status text, last_synced_at timestamp with time zone, is_active boolean)
+fn_email_record_sent(p_kind text, p_mailbox uuid, p_thread uuid, p_user uuid, p_msg jsonb)>jsonb
+fn_email_rotate_refresh(p_old text, p_new text)>boolean
+fn_email_save_google(p_kind text, p_function uuid, p_email text, p_refresh_token text, p_display_name text DEFAULT NULL::text)>uuid
+fn_email_save_imap(p_kind text, p_function uuid, p_email text, p_imap_host text, p_imap_port integer, p_imap_ssl boolean, p_smtp_host text, p_smtp_port integer, p_smtp_ssl boolean, p_username text, p_password text, p_display_name text DEFAULT NULL::text)>uuid
+fn_email_save_microsoft(p_kind text, p_function uuid, p_email text, p_refresh_token text, p_display_name text DEFAULT NULL::text)>uuid
+fn_email_set_attachments(p_secret text, p_message uuid, p_attachments jsonb)>void
+fn_email_smtp_creds(p_kind text, p_mailbox uuid)>jsonb
+fn_email_sync_jobs(p_secret text, p_limit integer DEFAULT 10, p_only uuid DEFAULT NULL::uuid)>jsonb
+fn_email_sync_now(p_kind text, p_mailbox uuid)>void
+fn_email_sync_save(p_secret text, p_kind text, p_mailbox uuid, p_messages jsonb, p_cursor jsonb, p_error text DEFAULT NULL::text, p_final boolean DEFAULT true)>jsonb
+fn_email_unlink_shipment(p_thread uuid, p_shipment uuid)>integer
+fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb)>jsonb
+fn_export_consumption_reverse(p_tenant uuid, p_consumption_id bigint)>bigint
+fn_feature_save(p_code text, p_on boolean)>jsonb
+fn_features_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_flow_add(p_template uuid, p_kind text, p_label text, p_phase uuid, p_x integer, p_y integer, p_after uuid DEFAULT NULL::uuid, p_branch text DEFAULT NULL::text, p_before uuid DEFAULT NULL::uuid)>uuid
+fn_flow_ai_decide(p_ship uuid, p_node uuid, p_approve boolean)>void
+fn_flow_ai_done(p_secret text, p_ship uuid, p_node uuid, p_result jsonb)>void
+fn_flow_ai_job(p_secret text, p_ship uuid, p_node uuid)>jsonb
+fn_flow_ai_key()>text
+fn_flow_ai_pause(p_secret text, p_ship uuid, p_node uuid, p_pending jsonb, p_ai jsonb)>void
+fn_flow_ai_status()>jsonb
+fn_flow_ai_tool(p_secret text, p_ship uuid, p_node uuid, p_tool text, p_args jsonb)>jsonb
+fn_flow_autolayout(p_template uuid)>void
+fn_flow_build(p_template uuid, p_spec jsonb, p_replace boolean DEFAULT false, p_summary text DEFAULT NULL::text)>integer
+fn_flow_delete_node(p_node uuid)>void
+fn_flow_discard(p_template uuid)>void
+fn_flow_history(p_template uuid)>TABLE(kind text, ref text, label text, who text, at timestamp with time zone)
+fn_flow_init(p_template uuid)>void
+fn_flow_load(p_template uuid, p_snap jsonb, p_summary text DEFAULT NULL::text)>void
+fn_flow_lock(p_template uuid, p_action text DEFAULT 'take'::text)>jsonb
+fn_flow_paste(p_template uuid, p_nodes uuid[], p_dx integer DEFAULT 40, p_dy integer DEFAULT 40)>uuid[]
+fn_flow_pin(p_node uuid, p_data jsonb DEFAULT NULL::jsonb, p_outcome text DEFAULT NULL::text)>void
+fn_flow_publish(p_template uuid)>integer
+fn_flow_restore(p_template uuid, p_version integer DEFAULT NULL::integer, p_snapshot uuid DEFAULT NULL::uuid)>void
+fn_flow_runs(p_template uuid)>TABLE(id uuid, reference text, is_test boolean, flow_status text, flow_version integer, created_at timestamp with time zone, done integer, total integer)
+fn_flow_save_point(p_template uuid, p_label text)>uuid
+fn_flow_snapshot(p_template uuid, p_version integer DEFAULT 0)>jsonb
+fn_flow_start_manual(p_template uuid, p_reference text DEFAULT NULL::text)>uuid
+fn_flow_stats(p_template uuid)>TABLE(step_key text, runs bigint, avg_hours numeric, max_hours numeric, running bigint)
+fn_flow_test_answer(p_ship uuid, p_node uuid, p_outcome text DEFAULT NULL::text, p_data jsonb DEFAULT NULL::jsonb, p_via text DEFAULT 'TESTER'::text)>void
+fn_flow_test_clear(p_template uuid)>integer
+fn_flow_test_start(p_template uuid, p_payload jsonb DEFAULT '{}'::jsonb, p_opts jsonb DEFAULT '{}'::jsonb)>uuid
+fn_flow_trigger_webhook(p_token text, p_key text, p_payload jsonb)>uuid
+fn_flow_validate(p_template uuid)>TABLE(severity text, node_id uuid, message text)
+fn_force_delete(p_kind text, p_id uuid)>void
+fn_function_delete(p_id uuid)>void
+fn_function_save(p_company uuid, p_name text, p_id uuid DEFAULT NULL::uuid)>uuid
+fn_google_oauth_client()>jsonb
+fn_google_oauth_status()>jsonb
+fn_has_perm(p_perm text)>boolean
+fn_hs_search(p_q text)>jsonb
+fn_intel_all_get()>boolean
+fn_intel_claim_jobs(p_job_key text DEFAULT NULL::text, p_limit integer DEFAULT 5)>SETOF jsonb
+fn_intel_credential_env_names()>SETOF text
+fn_intel_finish_job(p_job_id uuid, p_ok boolean, p_fetched integer DEFAULT 0, p_inserted integer DEFAULT 0, p_updated integer DEFAULT 0, p_error text DEFAULT NULL::text)>void
+fn_intel_log_call(p_provider text, p_endpoint text, p_status integer, p_ms integer, p_consumed integer DEFAULT 1, p_quota_remaining integer DEFAULT NULL::integer, p_error text DEFAULT NULL::text)>void
+fn_intel_mark_credentials(p_present text[])>void
+fn_intel_monitor()>jsonb
+fn_intel_provider(p_code text)>jsonb
+fn_intel_providers(p_q text DEFAULT NULL::text, p_industry text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_free text DEFAULT NULL::text)>SETOF jsonb
+fn_intel_search(p_kind text, p_q text DEFAULT NULL::text, p_min_lat double precision DEFAULT NULL::double precision, p_min_lon double precision DEFAULT NULL::double precision, p_max_lat double precision DEFAULT NULL::double precision, p_max_lon double precision DEFAULT NULL::double precision, p_since timestamp with time zone DEFAULT NULL::timestamp with time zone, p_limit integer DEFAULT 200)>SETOF jsonb
+fn_intel_set_all(p_enabled boolean)>void
+fn_intel_set_enabled(p_code text, p_enabled boolean, p_override boolean DEFAULT false)>void
+fn_intel_set_job(p_job_key text, p_enabled boolean DEFAULT NULL::boolean, p_minutes integer DEFAULT NULL::integer)>void
+fn_intel_upsert_airports(p_provider text, p_rows jsonb)>jsonb
+fn_intel_upsert_aviation(p_provider text, p_rows jsonb)>jsonb
+fn_intel_upsert_maritime(p_provider text, p_rows jsonb)>jsonb
+fn_intel_upsert_weather(p_provider text, p_rows jsonb)>jsonb
+fn_invite_cancel(p_invite uuid)>void
+fn_invoice_get(p_id uuid)>jsonb
+fn_invoice_save(p jsonb)>jsonb
+fn_item_meta(p_tenant uuid DEFAULT NULL::uuid)>jsonb
+fn_item_save(p_tenant uuid, p_item jsonb, p_is_new boolean DEFAULT false, p_legacy jsonb DEFAULT NULL::jsonb)>jsonb
+fn_item_type_remove(p_tenant uuid, p_code text)>void
+fn_item_type_save(p_tenant uuid, p_type jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_item_xref_set(p_link uuid, p_other_item text, p_my_item text)>void
+fn_items_page(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_offset integer DEFAULT 0, p_limit integer DEFAULT 100)>jsonb
+fn_itemx_axes_save(p_tenant uuid, p_item text, p_axes jsonb)>jsonb
+fn_itemx_category_remove(p_tenant uuid, p_code text)>jsonb
+fn_itemx_category_save(p_tenant uuid, p_cat jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_file_add(p_tenant uuid, p_item text, p_file jsonb)>jsonb
+fn_itemx_file_remove(p_tenant uuid, p_id bigint)>jsonb
+fn_itemx_generate_variants(p_tenant uuid, p_item text)>jsonb
+fn_itemx_get(p_tenant uuid, p_item text)>jsonb
+fn_itemx_item_search(p_tenant uuid, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 30)>jsonb
+fn_itemx_meta(p_tenant uuid DEFAULT NULL::uuid)>jsonb
+fn_itemx_pack_remove(p_tenant uuid, p_code text)>jsonb
+fn_itemx_pack_save(p_tenant uuid, p_pack jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_packs(p_tenant uuid, p_parent text)>jsonb
+fn_itemx_partner_search(p_tenant uuid, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 30)>jsonb
+fn_itemx_price_list_remove(p_tenant uuid, p_code text)>jsonb
+fn_itemx_price_list_save(p_tenant uuid, p_pl jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_price_remove(p_tenant uuid, p_id bigint)>jsonb
+fn_itemx_price_save(p_tenant uuid, p_price jsonb)>jsonb
+fn_itemx_prices(p_tenant uuid, p_list text, p_q text DEFAULT NULL::text, p_limit integer DEFAULT 200)>jsonb
+fn_itemx_routing_remove(p_tenant uuid, p_code text)>jsonb
+fn_itemx_routing_save(p_tenant uuid, p_r jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_save(p_tenant uuid, p_item text, p_data jsonb)>jsonb
+fn_itemx_scale_remove(p_tenant uuid, p_code text)>jsonb
+fn_itemx_scale_save(p_tenant uuid, p_s jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_site_save(p_tenant uuid, p_site jsonb, p_is_new boolean DEFAULT false)>jsonb
+fn_itemx_size_qty_get(p_tenant uuid, p_recipe_id bigint)>jsonb
+fn_itemx_size_qty_save(p_tenant uuid, p_recipe_id bigint, p_lines jsonb)>jsonb
+fn_itemx_stock(p_tenant uuid, p_q text DEFAULT NULL::text, p_site text DEFAULT NULL::text, p_limit integer DEFAULT 300)>jsonb
+fn_itemx_stock_post(p_tenant uuid, p_move jsonb)>jsonb
+fn_itemx_tax_save(p_tax jsonb)>jsonb
+fn_itemx_template_set(p_tenant uuid, p_item text, p_on boolean)>jsonb
+fn_itemx_type_accounts_save(p_tenant uuid, p_type text, p_acc jsonb)>jsonb
+fn_layout_set_default(p_table_key text, p_pref jsonb)>void
+fn_layouts_reset_all()>integer
+fn_learn_dashboard()>jsonb
+fn_learn_email_done(p_secret text, p_id uuid, p_result jsonb, p_error text DEFAULT NULL::text)>void
+fn_learn_email_jobs(p_secret text, p_limit integer DEFAULT 5)>jsonb
+fn_learn_legal_add(p_title text, p_authority text, p_reference text, p_issued date, p_effective date, p_summary text, p_modules text[], p_companies uuid[], p_tags text[])>jsonb
+fn_learn_legal_flags(p_update uuid)>jsonb
+fn_learn_legal_review(p_update uuid, p_shipment uuid, p_reviewed boolean)>void
+fn_learn_set_personal(p_on boolean)>void
+fn_lex_cancel_request()>jsonb
+fn_lex_dashboard()>jsonb
+fn_lex_glossary()>jsonb
+fn_lex_inbox_add(p_kind text, p_title text, p_content text, p_url text, p_file_path text, p_file_name text, p_tier text)>bigint
+fn_lex_instrument(p_inst text)>jsonb
+fn_lex_links_add(p_urls text[], p_note text DEFAULT NULL::text)>integer
+fn_lex_live()>jsonb
+fn_lex_mark_seen()>void
+fn_lex_query_save(p_id bigint, p_query text, p_lang text, p_retired boolean, p_note text DEFAULT NULL::text)>bigint
+fn_lex_question_add(p_question text, p_would_answer text)>bigint
+fn_lex_request_run()>jsonb
+fn_lex_search(p_q text DEFAULT NULL::text, p_year integer DEFAULT NULL::integer, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_domain text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)>jsonb
+fn_lex_source_save(p_id bigint, p_name text, p_url text, p_tier text, p_kind text, p_langs text[], p_cadence text, p_active boolean, p_notes text)>bigint
+fn_lmld_overview()>jsonb
+fn_make_portal_company(p_company uuid, p_type text DEFAULT 'client'::text)>jsonb
+fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::text)>jsonb
+fn_map_port_info(p_kind text, p_code text)>jsonb
+fn_master_incoterms()>TABLE(code text, name text)
+fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_unit numeric)
+fn_microsoft_oauth_client()>jsonb
+fn_microsoft_oauth_status()>jsonb
+fn_module_save(p_code text, p_on boolean)>jsonb
+fn_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true)>jsonb
+fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, p_step_min integer DEFAULT 30)>jsonb
+fn_my_partner_companies_j(p_company uuid DEFAULT NULL::uuid, p_types text[] DEFAULT ARRAY['VND'::text, 'CUS'::text, 'LSP'::text], p_with_users boolean DEFAULT false)>jsonb
+fn_my_profile()>jsonb
+fn_my_profile_save(p_full_name text, p_phone text)>jsonb
+fn_nav_menu_get()>jsonb
+fn_nav_menu_reset()>void
+fn_nav_menu_save(p_nodes jsonb)>integer
+fn_nav_start_get()>jsonb
+fn_nav_start_page()>text
+fn_nav_start_save(p_rows jsonb)>integer
+fn_order_entry_get(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_order_entry_save(p_po text, p_so text)>jsonb
+fn_order_item_create(p_kind text, p_tenant uuid, p_item jsonb)>jsonb
+fn_order_item_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 8)>jsonb
+fn_order_link(p_other_kind text, p_other_order uuid, p_my_order uuid)>uuid
+fn_order_link_compare(p_link uuid)>jsonb
+fn_order_link_reject(p_link uuid, p_note text DEFAULT NULL::text)>void
+fn_order_link_suggest(p_other_kind text, p_other_order uuid)>jsonb
+fn_order_links_mine(p_kind text)>jsonb
+fn_order_unlink(p_link uuid)>void
+fn_org_function_save(p_company uuid, p_id uuid, p_name text, p_department uuid, p_module_code text DEFAULT NULL::text, p_is_active boolean DEFAULT true)>uuid
+fn_org_lookup_by_identifier(p_type text, p_country text, p_value text)>TABLE(org_id uuid, name text, country_code character, is_tenant boolean)
+fn_org_reorder(p_company uuid, p_kind text, p_ids uuid[])>void
+fn_org_restore_defaults(p_company uuid)>jsonb
+fn_org_tree(p_company uuid)>jsonb
+fn_partner_delete_row(p_tenant uuid, p_code text, p_key text)>void
+fn_partner_list_v2(p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_partner_my_customers()>TABLE(tenant_id uuid, customer text, prt_code text, prt_name text, cnt_code text)
+fn_partner_rows(p_tenant uuid, p_code text)>TABLE(row_key text, data jsonb, updated_at timestamp with time zone)
+fn_partner_save_row(p_tenant uuid, p_code text, p_key text, p_data jsonb)>text
+fn_partner_tables()>TABLE(code text, title text, cols jsonb, key_cols text[])
+fn_password_changed()>void
+fn_person_id_owner(p_country text, p_national_id text, p_passport text, p_except_user uuid DEFAULT NULL::uuid)>text
+fn_portal_company_candidates(p_q text)>jsonb
+fn_publish_site(p_key text, p_content jsonb)>timestamp with time zone
+fn_pv2_counts(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text)>json
+fn_pv2_decide(p_rel uuid, p_approve boolean)>void
+fn_pv2_detail(p_rel uuid)>json
+fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_after text DEFAULT NULL::text, p_limit integer DEFAULT 100)>json
+fn_pv2_request_connection(p_rel uuid)>void
+fn_pv2_save_partner(p jsonb)>uuid
+fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, client_company_id uuid, client_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
+fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
+fn_recipe_list(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb
+fn_recipe_new_version(p_tenant uuid, p_recipe_id bigint)>jsonb
+fn_recipe_save(p_tenant uuid, p_recipe jsonb)>jsonb
+fn_recipe_status(p_tenant uuid, p_recipe_id bigint, p_action text)>jsonb
+fn_records(p_ss uuid)>TABLE(id uuid, data jsonb, submitted_at timestamp with time zone, submitted_by_name text)
+fn_reorder_phases(p_template uuid, p_ids uuid[])>void
+fn_reorder_steps(p_phase uuid, p_ids uuid[])>void
+fn_reports(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date, p_module text DEFAULT NULL::text, p_test boolean DEFAULT false)>jsonb
+fn_request_stakeholder(p_name text, p_tax_id text, p_country text DEFAULT 'EG'::text, p_category text DEFAULT 'OTHER'::text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_run_cancel(p_ship uuid, p_reason text DEFAULT NULL::text)>void
+fn_run_pause(p_ship uuid)>void
+fn_run_resume(p_ship uuid)>void
+fn_run_retry(p_ship uuid, p_node uuid)>void
+fn_run_rewind(p_ship uuid, p_node uuid)>void
+fn_run_skip(p_ship uuid, p_node uuid)>void
+fn_save_orders(p_kind text, p_orders jsonb, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_save_step_form(p_step uuid, p_fields jsonb)>integer
+fn_session_admin_end(p_user uuid)>integer
+fn_session_admin_list()>jsonb
+fn_session_flag_bot(p_signal text)>jsonb
+fn_session_limits_save(p_enabled boolean, p_max_mobile integer, p_max_browser integer, p_idle_minutes integer, p_bot_check boolean DEFAULT NULL::boolean, p_bot_exempt_super boolean DEFAULT NULL::boolean)>session_limits
+fn_session_policy()>jsonb
+fn_session_touch(p_device text, p_device_id text DEFAULT NULL::text, p_user_agent text DEFAULT NULL::text)>jsonb
+fn_set_ai_key(p_key text, p_model text DEFAULT NULL::text)>void
+fn_set_google_oauth(p_client_id text, p_client_secret text)>void
+fn_set_logistics_manager(p_company uuid, p_user uuid)>void
+fn_set_microsoft_oauth(p_client_id text, p_client_secret text)>void
+fn_set_my_language(p_lang text)>void
+fn_set_my_step_status(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
+fn_set_order_cancelled(p_kind text, p_id uuid, p_cancel boolean)>void
+fn_set_user_manager(p_user uuid, p_manager uuid)>void
+fn_shared_orders(p_kind text)>jsonb
+fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
+fn_shipment_join(p_shipment uuid, p_module text)>uuid
+fn_shipment_party_candidates(p_shipment uuid)>TABLE(company_id uuid, name text)
+fn_shipment_shared(p_shipment uuid)>jsonb
+fn_shipment_start(p_shipment uuid)>void
+fn_shipment_step_detail(p_ss uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, notes text, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_reference text, client_company text, departments text, can_act boolean)
+fn_shipments_shared_with_me()>TABLE(shipment_id uuid, reference text, owner_name text, role text, status text, my_run uuid, created_at timestamp with time zone)
+fn_step_flow(p_ss uuid)>TABLE(kind text, question text, outcome text)
+fn_step_form(p_step uuid)>SETOF step_form_fields
+fn_submit_record(p_ss uuid, p_data jsonb)>uuid
+fn_table_column_remove(p_id uuid)>boolean
+fn_table_column_save(p_target text, p_label text, p_type text DEFAULT 'text'::text, p_options jsonb DEFAULT '[]'::jsonb, p_required boolean DEFAULT false, p_id uuid DEFAULT NULL::uuid, p_position integer DEFAULT NULL::integer)>uuid
+fn_table_columns(p_target text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_template_create(p_company uuid, p_module uuid, p_name text, p_description text DEFAULT NULL::text, p_copy_from uuid DEFAULT NULL::uuid)>uuid
+fn_template_delete(p_id uuid)>void
+fn_template_step_assignments(p_template uuid)>TABLE(step_id uuid, departments bigint, open_work bigint, form_fields bigint)
+fn_tool_usage()>TABLE(code text, steps integer, templates integer, runs integer)
+fn_tr_audit_list12(p_limit integer DEFAULT 500, p_offset integer DEFAULT 0)>jsonb
+fn_tr_audit_save12(p_en text, p_vals jsonb, p_reviewed boolean DEFAULT NULL::boolean)>jsonb
+fn_truck_route_log(p_status integer, p_ms integer, p_error text)>void
+fn_truck_route_points(p_from text, p_to text)>jsonb
+fn_truck_shipments()>jsonb
+fn_ui_queue(p_texts text[])>integer
+fn_unassign_step(p_assignment uuid)>void
+fn_unlocode_search(p_q text, p_limit integer DEFAULT 20)>TABLE(code text, name text, country text, country_name text, seaport boolean, airport boolean, dryport boolean)
+fn_upgrade_decide(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::text)>jsonb
+fn_upgrade_request(p_note text DEFAULT NULL::text)>jsonb
+fn_upgrade_requests()>TABLE(id uuid, company_id uuid, company_name text, tax_id text, country_code text, requested_by_name text, requested_at timestamp with time zone, note text, status text, decided_at timestamp with time zone)
+fn_upgrade_status()>jsonb
+fn_user_department_add(p_user uuid, p_department uuid)>void
+fn_user_department_remove(p_user uuid, p_department uuid)>void
+fn_user_remove(p_user uuid)>void
+fn_user_set_functions(p_user uuid, p_functions uuid[])>void
+fn_user_update(p_user uuid, p_full_name text, p_id_type text, p_id_country text, p_id_number text, p_phone text, p_departments uuid[])>void
+fn_verify_stakeholder(p_stakeholder uuid, p_tax_id text, p_name text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_wa_confirm_link(p_phone text, p_code text)>jsonb
+fn_wa_link_start(p_phone text)>jsonb
+fn_wa_match_shipment(p_company uuid, p_text text)>uuid
+fn_wa_open_shipments(p_company uuid)>TABLE(id uuid, reference text)
+fn_wa_set_alerts(p_alerts jsonb)>void
+fn_wa_step_action(p_user uuid, p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>jsonb
+fn_wa_unlink()>void
+fn_wa_user_by_phone(p_phone text)>jsonb
+is_platform_admin()>boolean
+is_super_admin()>boolean
+mdx_access_defaults()>TABLE(code text, lm text, "int" text, ext text)
+mdx_counts()>TABLE(table_id uuid, n bigint)
+mdx_import(p_def jsonb, p_rows jsonb, p_tenant uuid DEFAULT NULL::uuid)>integer
+mdx_lookup(p_code text, p_q text DEFAULT NULL::text, p_filter_col text DEFAULT NULL::text, p_filter_val text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
+mdx_my_levels()>TABLE(table_id uuid, lvl text)
+mdx_page(p_table uuid, p_q text, p_offset integer, p_limit integer)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
+mdx_upsert_row(p_row jsonb)>void

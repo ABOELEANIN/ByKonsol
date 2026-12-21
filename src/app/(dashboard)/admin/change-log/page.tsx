@@ -1,9 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 export default async function ChangeLogPage() {
   const supabase = await createClient()
-  const { data: logs } = await supabase
+  // KNOWN GAP: public.change_log does not exist (the audit trail is audit.change_log, which the app
+  // cannot read), so this page always shows 0 events. Untyped until the page is rebuilt.
+  const { data: logs } = await (supabase as unknown as SupabaseClient)
     .from('change_log')
     .select('*')
     .order('created_at', { ascending: false })

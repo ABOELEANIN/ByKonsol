@@ -20,7 +20,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
     .eq('shipment_id', params.id)
     .order('submitted_at', { ascending: false })
 
-  const accent = MODULE_COLORS[shipment.module_code] || '#38BDF8'
+  const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>

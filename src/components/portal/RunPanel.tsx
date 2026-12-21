@@ -1,4 +1,5 @@
 'use client'
+import type { RpcName } from '@/lib/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/components/ui/kit'
@@ -176,7 +177,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
       ? names[n.step_id] || 'Step'
       : n.label || (n.kind === 'START' ? 'Trigger' : n.kind === 'END' ? 'End' : n.kind)
   }
-  async function act(fn: string, args: Record<string, unknown>, ok: string, confirm?: string) {
+  async function act(fn: RpcName, args: Record<string, unknown>, ok: string, confirm?: string) {
     if (confirm && !window.confirm(confirm)) return
     setBusy(true)
     const { error } = await supabase.rpc(fn, args)

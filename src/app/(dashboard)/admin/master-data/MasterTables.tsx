@@ -200,7 +200,7 @@ export default function MasterTables({
       supabase.rpc('mdx_counts'),
       supabase.rpc('mdx_my_levels'),
     ])
-    let list = (await withCompanyCols(supabase, (t || []) as Tbl[], me.tenant_id)) as Tbl[]
+    let list = (await withCompanyCols(supabase, (t || []) as unknown as Tbl[], me.tenant_id)) as Tbl[]
     if (only?.length)
       list = list.filter(x => only.includes(x.code)).sort((a, b) => only.indexOf(a.code) - only.indexOf(b.code))
     setTables(list)

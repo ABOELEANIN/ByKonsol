@@ -107,7 +107,7 @@ export async function GET(req: Request) {
   const names = new Map<string, string>()
   if (ids.size) {
     const { data } = await companyRows(db, Array.from(ids)).select('id,name')
-    for (const t of data || []) names.set(t.id, t.name)
+    for (const t of data || []) if (t.id) names.set(t.id, t.name ?? '')
   }
   const co = (id: string) => names.get(id) || ''
   const role = (r: string | null) => (r ? ROLE_LABELS[r as PortalRole] || r : '')

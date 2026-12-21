@@ -74,7 +74,7 @@ export default function ToolsClient() {
       supabase.rpc('fn_tool_usage'),
     ])
     if (t.error) flash(errMsg(t.error), false)
-    setTools((t.data || []) as SystemTool[])
+    setTools((t.data || []) as unknown as SystemTool[])
     setUsage(Object.fromEntries(((u.data || []) as Usage[]).map(x => [x.code, x])))
     setLoading(false)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

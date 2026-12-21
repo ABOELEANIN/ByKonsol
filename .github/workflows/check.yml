@@ -16,6 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Database types match scripts/db-types
+        run: npm run db:types && git diff --exit-code src/lib/supabase/database.types.ts
       - name: Type check
         run: npx tsc --noEmit -p .
       - name: Translations (ar, tr, fr, es, zh-CN complete)

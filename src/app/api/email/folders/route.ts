@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type { TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { friendlyError, imapClient } from '@/lib/email/imap'
@@ -164,7 +165,7 @@ export async function POST(req: NextRequest) {
   const getFolder = async (id: string) =>
     (await db.from('email_folders').select('id,name,mailbox_id,user_mailbox_id,imap_path').eq('id', id).maybeSingle())
       .data as Folder | null
-  const note = async (id: string, patch: Record<string, unknown>) => {
+  const note = async (id: string, patch: TablesUpdate<'email_folders'>) => {
     await admin.from('email_folders').update(patch).eq('id', id)
   }
 
@@ -174,8 +175,10 @@ export async function POST(req: NextRequest) {
       if (!name) return NextResponse.json({ ok: false, error: 'Give the folder a name' }, { status: 400 })
       if (/^(inbox|sent|\[gmail\].*)$/i.test(name))
         return NextResponse.json({ ok: false, error: `"${name}" is a reserved name` }, { status: 400 })
-      const row: Record<string, unknown> =
+      // company_id is filled in by the database from the mailbox
+      const row = (
         b.kind === 'personal' ? { user_mailbox_id: b.mailbox_id, name } : { mailbox_id: b.mailbox_id, name }
+      ) as TablesInsert<'email_folders'>
       const { data, error } = await db
         .from('email_folders')
         .insert(row)

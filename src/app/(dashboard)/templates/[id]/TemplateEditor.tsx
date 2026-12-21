@@ -1,4 +1,5 @@
 'use client'
+import type { Enums } from '@/lib/supabase/database.types'
 import Link from 'next/link'
 
 import { useState, useEffect, useCallback } from 'react'
@@ -347,8 +348,8 @@ export default function TemplateEditor({
         is_external: stepDraft.is_external,
         is_milestone: !!stepDraft.is_milestone,
         sla_hours: stepDraft.sla_hours || null,
-        sender_party: stepDraft.sender_party || null,
-        lsp_role: stepDraft.lsp_role || null,
+        sender_party: (stepDraft.sender_party || null) as Enums<'party_code'> | null,
+        lsp_role: (stepDraft.lsp_role || null) as Enums<'lsp_role'> | null,
       })
       .eq('id', stepId)
     setSaving(false)
@@ -402,8 +403,8 @@ export default function TemplateEditor({
         is_optional: newStep.is_optional,
         is_external: newStep.is_external,
         sla_hours: newStep.sla_hours ? parseInt(newStep.sla_hours) : null,
-        sender_party: newStep.sender_party || null,
-        lsp_role: newStep.lsp_role || null,
+        sender_party: (newStep.sender_party || null) as Enums<'party_code'> | null,
+        lsp_role: (newStep.lsp_role || null) as Enums<'lsp_role'> | null,
         is_active: true,
         dependency_mode: 'ALL',
       })
