@@ -18,6 +18,7 @@ npm run dev                  # http://localhost:3000
 | `npm run format`     | Format every file (Prettier, settings in `.prettierrc.json`) |
 | `npm run i18n:check` | List interface texts missing in a built-in language          |
 | `npx tsc --noEmit`   | Type check                                                   |
+| `npm run lint`       | Code checks (ESLint, settings in `eslint.config.mjs`)        |
 
 ## Folder guide
 
@@ -78,6 +79,11 @@ English is the key. Every interface text is written in English in the code and t
 | `VALHALLA_URL`                                                              | Truck route engine (optional)              |
 
 Never commit `.env*` files with real values.
+
+## Automatic checks
+
+Every push runs `.github/workflows/check.yml` on GitHub: type check, `i18n:check`, Prettier, ESLint and a
+build. A red cross on the commit means one of them failed; fix it before the change goes to the test site.
 
 ## Deploying
 
