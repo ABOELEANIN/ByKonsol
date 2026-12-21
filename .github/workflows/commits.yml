@@ -1,0 +1,22 @@
+# Checks that the commit messages of a pull request follow Conventional Commits (see CONTRIBUTING.md).
+# Warn-only for now; set COMMITS_STRICT to "1" once the branches opened before this rule are merged.
+name: Commit messages
+
+on:
+  pull_request:
+
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Conventional Commits
+        run: node scripts/check-commits.mjs origin/${{ github.base_ref }} ${{ github.event.pull_request.head.sha }}
+        env:
+          COMMITS_STRICT: '0'
