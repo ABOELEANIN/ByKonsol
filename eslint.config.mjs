@@ -41,6 +41,24 @@ const layerRules = [
     files: [`src/features/${area}/**`],
     rules: { 'no-restricted-imports': ['error', { patterns: [featureInternals(area)] }] },
   })),
+  {
+    // Data access (ADR 0006): inside a feature only its data/ folder talks to the database or storage.
+    files: ['src/features/**'],
+    ignores: ['src/features/*/data/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          ["CallExpression[callee.property.name='rpc']", '.rpc()'],
+          ["CallExpression[callee.property.name='from']:not([callee.object.name=/^[A-Z]/])", '.from()'],
+          ["MemberExpression[property.name='storage'][object.type!='ThisExpression']", '.storage'],
+        ].map(([selector, what]) => ({
+          selector,
+          message: `Use ${what} only in this feature's data/ folder and import the function from there (docs/adr/0006-data-access.md).`,
+        })),
+      ],
+    },
+  },
 ]
 
 const config = [

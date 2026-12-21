@@ -16,6 +16,7 @@ import {
   type Mapping,
 } from '../lib/ordersMapping'
 import type { OrderKind } from '../lib/ordersExcel'
+import { findImportProfile, saveImportProfile } from '../data/imports'
 
 /** Map a report's columns to order fields once; the mapping is saved for the company and reused for the same layout. */
 export default function ImportMapper({
@@ -56,13 +57,7 @@ export default function ImportMapper({
     const sig = signatureOf(rows, header)
     let alive = true
     ;(async () => {
-      const { data } = await supabase
-        .from('order_import_profiles')
-        .select('id,name,mapping')
-        .eq('tenant_id', company)
-        .eq('kind', kind)
-        .eq('signature', sig)
-        .maybeSingle()
+      const { data } = await findImportProfile(supabase, company, kind, sig)
       if (!alive) return
       if (data) {
         setMap(data.mapping as Mapping)
@@ -126,14 +121,13 @@ export default function ImportMapper({
   async function save() {
     const sig = signatureOf(rows, map.headerRow)
     const name = (profile?.name || 'Report').trim()
-    const { data, error } = await supabase
-      .from('order_import_profiles')
-      .upsert(
-        { tenant_id: company, kind, name, signature: sig, mapping: map, updated_at: new Date().toISOString() },
-        { onConflict: 'tenant_id,kind,signature' },
-      )
-      .select('id')
-      .single()
+    const { data, error } = await saveImportProfile(supabase, {
+      tenant_id: company,
+      kind,
+      name,
+      signature: sig,
+      mapping: map,
+    })
     if (error) {
       flash(`The mapping was not saved: ${error.message}`, false)
       return false

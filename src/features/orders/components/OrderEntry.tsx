@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, exo, useToast, Switch } from '@/shared/ui/kit'
+import { getEntryMode, saveEntryMode } from '../data/entryMode'
 
 type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 
@@ -20,13 +21,11 @@ export function useOrderEntryMode(company: string, kind: string) {
       setMode('BOTH')
       return
     }
-    createClient()
-      .rpc('fn_order_entry_get', { p_company: company })
-      .then(({ data }) => {
-        if (off || !data) return
-        const m = (kind === 'SO' ? data.so_mode : data.po_mode) as EntryMode
-        setMode(m === 'MANUAL' || m === 'SOURCE' ? m : 'BOTH')
-      })
+    getEntryMode(createClient(), company).then(({ data }) => {
+      if (off || !data) return
+      const m = (kind === 'SO' ? data.so_mode : data.po_mode) as EntryMode
+      setMode(m === 'MANUAL' || m === 'SOURCE' ? m : 'BOTH')
+    })
     return () => {
       off = true
     }
@@ -60,7 +59,7 @@ export default function OrderEntrySettings() {
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    supabase.rpc('fn_order_entry_get', { p_company: null }).then(({ data }) => {
+    getEntryMode(supabase, null).then(({ data }) => {
       if (!data) return
       setPo(data.po_mode)
       setSo(data.so_mode)
@@ -72,7 +71,7 @@ export default function OrderEntrySettings() {
   if (!canEdit || !saved) return null
   async function save() {
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_order_entry_save', { p_po: po, p_so: so })
+    const { data, error } = await saveEntryMode(supabase, { p_po: po, p_so: so })
     setBusy(false)
     if (error) {
       flash(error.message, false)

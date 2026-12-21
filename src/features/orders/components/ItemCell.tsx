@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { createItem, itemMeta, searchItems } from '../data/items'
 
 type Hit = {
   item_code: string
@@ -100,7 +101,7 @@ export default function ItemCell({
     setState(s => (s === 'linked' ? s : 'checking'))
     let live = true
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('fn_order_item_search', { p_tenant: company, p_q: q, p_limit: 8 })
+      const { data } = await searchItems(supabase, { p_tenant: company, p_q: q, p_limit: 8 })
       if (!live) return
       const list = (data || []) as Hit[]
       setHits(list)
@@ -144,7 +145,7 @@ export default function ItemCell({
       hs_code: line.hs_code || '',
     })
     if (!types.length) {
-      const { data } = await supabase.rpc('fn_item_meta', { p_tenant: company })
+      const { data } = await itemMeta(supabase, company)
       const t = (data?.types || []) as { code: string; name: string }[]
       setTypes(t)
     }
@@ -157,7 +158,7 @@ export default function ItemCell({
     }
     setBusy(true)
     setErr('')
-    const { data, error } = await supabase.rpc('fn_order_item_create', {
+    const { data, error } = await createItem(supabase, {
       p_kind: kind,
       p_tenant: company,
       p_item: adding,

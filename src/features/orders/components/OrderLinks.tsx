@@ -9,7 +9,8 @@
  * owns the other order sees the link on its own order and can reject it.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Db } from '@/infra/supabase/types'
+import { compareLink, linkOrder, setItemXref, suggestLinks } from '../data/links'
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 
 export type Kind = 'PO' | 'SO'
@@ -142,7 +143,7 @@ export function LinkCompare({
   flash,
   onChanged,
 }: {
-  supabase: SupabaseClient
+  supabase: Db
   linkId: string
   side: 'linker' | 'owner'
   canEdit: boolean
@@ -153,7 +154,7 @@ export function LinkCompare({
   const [cmp, setCmp] = useState<Cmp | null>(null)
   const [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('fn_order_link_compare', { p_link: linkId })
+    const { data, error } = await compareLink(supabase, linkId)
     if (error) {
       flash(errText(error), false)
       return
@@ -174,7 +175,7 @@ export function LinkCompare({
 
   async function mapItem(theirItem: string, myItem: string) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_item_xref_set', {
+    const { error } = await setItemXref(supabase, {
       p_link: linkId,
       p_other_item: theirItem,
       p_my_item: myItem,
@@ -359,7 +360,7 @@ export function LinkPicker({
   onClose,
   onLinked,
 }: {
-  supabase: SupabaseClient
+  supabase: Db
   order: SharedOrder | null
   myKind: Kind
   myOrders: { id: string; order_no: string; order_date: string; partner: string; status: string }[]
@@ -374,26 +375,24 @@ export function LinkPicker({
     setSugs(null)
     setPick('')
     if (!order) return
-    supabase
-      .rpc('fn_order_link_suggest', { p_other_kind: order.their_kind, p_other_order: order.id })
-      .then(({ data, error }) => {
-        if (error) {
-          flash(errText(error), false)
-          setSugs([])
-          return
-        }
-        const list = (data || []) as Suggestion[]
-        setSugs(list)
-        const best = list.find(s => !s.already)
-        if (best) setPick(best.id)
-      })
+    suggestLinks(supabase, { p_other_kind: order.their_kind, p_other_order: order.id }).then(({ data, error }) => {
+      if (error) {
+        flash(errText(error), false)
+        setSugs([])
+        return
+      }
+      const list = (data || []) as Suggestion[]
+      setSugs(list)
+      const best = list.find(s => !s.already)
+      if (best) setPick(best.id)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order?.id])
 
   async function link() {
     if (!order || !pick) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_order_link', {
+    const { error } = await linkOrder(supabase, {
       p_other_kind: order.their_kind,
       p_other_order: order.id,
       p_my_order: pick,

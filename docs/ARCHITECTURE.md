@@ -60,7 +60,8 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 2. A feature may import `shared/`, `infra/`, and another feature only through the files at that feature's root
    (`index.ts`, or a small extra entry such as `settings.ts` so a page does not download the whole area).
    Subfolders of a feature are private.
-3. `shared/` and `infra/` never import `features/`, `app/`, or the not-yet-moved `components/` and `lib/`.
+3. Inside a feature, only `data/` talks to the database or storage ([ADR 0006](adr/0006-data-access.md)).
+4. `shared/` and `infra/` never import `features/`, `app/`, or the not-yet-moved `components/` and `lib/`.
 
 | Area                                       | Holds                                                  | Moved |
 | ------------------------------------------ | ------------------------------------------------------ | ----- |
@@ -85,8 +86,10 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 
 - Clients: `createClient()` for the browser and the server, both typed with
   `src/infra/supabase/database.types.ts` (generated from `scripts/db-types/`, see its README).
-- Target: every table or function call of an area lives in `features/<area>/data/`, so a database change
-  touches one folder and can be tested without a screen.
+- Every table, function or storage call of a moved area lives in `features/<area>/data/`
+  ([ADR 0006](adr/0006-data-access.md), enforced by ESLint), so a database change touches one folder and
+  can be tested without a screen. Data functions take the typed client `Db` (`src/infra/supabase/types.ts`)
+  and return the Supabase query unchanged. Done for navigation and orders; the rest follows each area's move.
 - Browser cache: lists that rarely change (items, partners, reference lists) are kept in IndexedDB
   (`bcache`) and refreshed in the background; map tiles are kept by `public/map-sw.js`.
 

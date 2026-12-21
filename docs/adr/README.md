@@ -11,5 +11,6 @@ supersedes it.
 | [0003](0003-database-enforces-access.md) | The database enforces access, not the screens      | Accepted |
 | [0004](0004-twelve-languages.md)         | Every interface text in 12 languages               | Accepted |
 | [0005](0005-test-site-then-go-live.md)   | One repository, test site first, live on "go live" | Accepted |
+| [0006](0006-data-access.md)              | Each feature calls the database only from data/    | Accepted |
 
 Template: copy [`template.md`](template.md).

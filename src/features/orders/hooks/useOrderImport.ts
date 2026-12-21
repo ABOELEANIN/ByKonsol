@@ -13,6 +13,8 @@ import {
 import { fileToChunks, ordersToCsv, rowsToOrders, type AiRow, type Chunk } from '../lib/ordersBulk'
 import { parseCsv, type ApplyResult } from '../lib/ordersMapping'
 import { Opt, Party, Order, today } from '../lib/ordersShared'
+import { saveOrders } from '../data/orders'
+import { downloadImportFile, removeImportFiles, uploadImportFile } from '../data/imports'
 
 // Excel, CSV and any-format upload of orders: reading files, the preview and saving it.
 export function useOrderImport({
@@ -177,9 +179,7 @@ export function useOrderImport({
     setReading(`Uploading ${(f.size / 1e6).toFixed(1)} MB…`)
     const gz = await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob()
     const path = `${company}/${crypto.randomUUID().replace(/-/g, '')}.${ext}.gz`
-    const up = await supabase.storage
-      .from('order-imports')
-      .upload(path, gz, { contentType: 'application/gzip', upsert: true })
+    const up = await uploadImportFile(supabase, path, gz)
     if (up.error) throw new Error(`Upload failed: ${up.error.message}`)
     setReading('Converting the spreadsheet on the server…')
     const { data: sess } = await supabase.auth.getSession()
@@ -190,12 +190,12 @@ export function useOrderImport({
     })
     const j = await res.json().catch(() => ({}))
     if (!res.ok) {
-      await supabase.storage.from('order-imports').remove([path])
+      await removeImportFiles(supabase, [path])
       throw new Error(j.error || `The converter answered ${res.status}`)
     }
     setReading(`Reading ${Number(j.rows || 0).toLocaleString()} rows…`)
-    const dl = await supabase.storage.from('order-imports').download(j.csv_path)
-    await supabase.storage.from('order-imports').remove([j.csv_path])
+    const dl = await downloadImportFile(supabase, j.csv_path)
+    await removeImportFiles(supabase, [j.csv_path])
     if (dl.error || !dl.data) throw new Error('The converted file could not be downloaded')
     const text = await new Response(dl.data.stream().pipeThrough(new DecompressionStream('gzip'))).text()
     return { rows: parseCsv(text), atLimit: !!j.at_row_limit }
@@ -368,7 +368,7 @@ export function useOrderImport({
     for (let i = 0; i < good.length; i += BATCH) {
       setReading(`Importing… ${Math.min(i, good.length).toLocaleString()} of ${good.length.toLocaleString()} orders`)
       const part = good.slice(i, i + BATCH)
-      const { data, error } = await supabase.rpc('fn_save_orders', {
+      const { data, error } = await saveOrders(supabase, {
         p_kind: kind,
         p_orders: part.map(toPayload),
         p_company: company,
@@ -380,7 +380,7 @@ export function useOrderImport({
       }
       // One bad order stops its whole batch: save the rest one by one and keep the reasons
       for (const o of part) {
-        const r = await supabase.rpc('fn_save_orders', { p_kind: kind, p_orders: [toPayload(o)], p_company: company })
+        const r = await saveOrders(supabase, { p_kind: kind, p_orders: [toPayload(o)], p_company: company })
         if (r.error) failures.push(r.error.message)
         else {
           saved += r.data?.saved?.length || 0

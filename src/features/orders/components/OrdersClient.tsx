@@ -20,6 +20,15 @@ import { LinkCompare, LinkPicker, tagStyle, theirLabel, type LinkInfo, type Shar
 import { companyMap } from '@/infra/session/companies'
 import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from '../lib/ordersShared'
 import { useOrderImport } from '../hooks/useOrderImport'
+import {
+  decideStakeholder,
+  listOrders,
+  listPartners,
+  saveOrders,
+  setOrderCancelled,
+  verifyStakeholder,
+} from '../data/orders'
+import { listMyLinks, listSharedOrders, rejectLink as rejectLinkRpc, unlinkOrder } from '../data/links'
 
 export default function OrdersClient({
   kind,
@@ -45,8 +54,6 @@ export default function OrdersClient({
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const L = KIND_LABEL[kind]
-  const ht = kind === 'PO' ? 'purchase_orders' : 'sales_orders'
-  const lt = kind === 'PO' ? 'purchase_order_lines' : 'sales_order_lines'
 
   // Platform admins pick the company they are working for; everyone else works in their own
   const [company, setCompany] = useState<string>(isPlatform ? '' : myCompany)
@@ -73,10 +80,7 @@ export default function OrdersClient({
       setLinks([])
       return
     }
-    const [s, k] = await Promise.all([
-      supabase.rpc('fn_shared_orders', { p_kind: kind }),
-      supabase.rpc('fn_order_links_mine', { p_kind: kind }),
-    ])
+    const [s, k] = await Promise.all([listSharedOrders(supabase, kind), listMyLinks(supabase, kind)])
     if (s.error) flash(s.error.message, false)
     setShared((s.data || []) as SharedOrder[])
     setLinks((k.data || []) as LinkInfo[])
@@ -95,18 +99,9 @@ export default function OrdersClient({
       setParties(seen.parties)
       setLoading(false)
     } else setLoading(true)
-    let oq = supabase
-      .from(ht)
-      .select(
-        `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,party_company_id,lines:${lt}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
-      )
-      .order('order_date', { ascending: false })
-      .order('order_no')
-      .limit(1000)
-    if (company) oq = oq.eq('tenant_id', company)
     const [o, p] = await Promise.all([
-      oq,
-      company ? supabase.rpc('fn_partner_list_v2', { p_company: company }) : Promise.resolve({ data: [] }),
+      listOrders(supabase, kind, company),
+      company ? listPartners(supabase, company) : Promise.resolve({ data: [] }),
     ])
     if (o.error) flash(o.error.message, false)
     const orderRows = (o.data || []) as unknown as (Omit<Order, 'stakeholders'> & { party_company_id: string | null })[]
@@ -139,7 +134,7 @@ export default function OrdersClient({
     setLoading(false)
     if (!(o as any).error && !(p as any).error) lastPut(supabase, lk, { orders: nextOrders, parties: nextParties })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, ht, lt, kind])
+  }, [company, kind])
   useEffect(() => {
     load()
   }, [load])
@@ -310,7 +305,7 @@ export default function OrdersClient({
         lines: draft.lines,
       },
     ]
-    const { error } = await supabase.rpc('fn_save_orders', { p_kind: kind, p_orders: payload, p_company: company })
+    const { error } = await saveOrders(supabase, { p_kind: kind, p_orders: payload, p_company: company })
     setBusy(false)
     if (error) {
       flash(error.message, false)
@@ -328,7 +323,7 @@ export default function OrdersClient({
 
   async function unlink(id: string) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_order_unlink', { p_link: id })
+    const { error } = await unlinkOrder(supabase, id)
     setBusy(false)
     if (error) {
       flash(error.message, false)
@@ -342,7 +337,7 @@ export default function OrdersClient({
   async function confirmReject() {
     if (!rejecting) return
     setBusy(true)
-    const { error } = await supabase.rpc('fn_order_link_reject', { p_link: rejecting.k.id, p_note: rejecting.note })
+    const { error } = await rejectLinkRpc(supabase, { p_link: rejecting.k.id, p_note: rejecting.note })
     setBusy(false)
     if (error) {
       flash(error.message, false)
@@ -355,7 +350,7 @@ export default function OrdersClient({
 
   async function cancelOrder(o: Order, cancel: boolean) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_set_order_cancelled', { p_kind: kind, p_id: o.id, p_cancel: cancel })
+    const { error } = await setOrderCancelled(supabase, { p_kind: kind, p_id: o.id, p_cancel: cancel })
     setBusy(false)
     if (error) flash(error.message, false)
     else {
@@ -366,7 +361,7 @@ export default function OrdersClient({
 
   async function decide(p: Party, approve: boolean) {
     setBusy(true)
-    const { error } = await supabase.rpc('fn_decide_stakeholder', {
+    const { error } = await decideStakeholder(supabase, {
       p_stakeholder: p.id,
       p_approve: approve,
       p_note: null,
@@ -424,7 +419,7 @@ export default function OrdersClient({
       return
     }
     setBusy(true)
-    const { data, error } = await supabase.rpc('fn_verify_stakeholder', {
+    const { data, error } = await verifyStakeholder(supabase, {
       p_stakeholder: p.id,
       p_tax_id: v.tax,
       p_name: null,

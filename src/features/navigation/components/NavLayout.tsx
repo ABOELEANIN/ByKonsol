@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { getNavMenu } from '../data/menu'
 
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
 type NavGroupDef = { key: string; label: string; color: string; items: NavLink[] }
@@ -38,17 +39,15 @@ export function useNavLayout(): LayoutRow[] | null {
       }
     } catch {}
     const load = () =>
-      createClient()
-        .rpc('fn_nav_menu_get')
-        .then(({ data, error }: any) => {
-          if (off || error) return
-          const v = Array.isArray(data) && data.length ? (data as LayoutRow[]) : null
-          setRows(v)
-          try {
-            if (v) localStorage.setItem(CACHE, JSON.stringify(v))
-            else localStorage.removeItem(CACHE)
-          } catch {}
-        })
+      getNavMenu(createClient()).then(({ data, error }: any) => {
+        if (off || error) return
+        const v = Array.isArray(data) && data.length ? (data as LayoutRow[]) : null
+        setRows(v)
+        try {
+          if (v) localStorage.setItem(CACHE, JSON.stringify(v))
+          else localStorage.removeItem(CACHE)
+        } catch {}
+      })
     load()
     const on = () => load()
     window.addEventListener(NAV_EVENT, on)
