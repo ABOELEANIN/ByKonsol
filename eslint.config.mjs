@@ -71,7 +71,6 @@ const TYPED = ['src/**']
 // Still loose (docs/adr/0010-no-any.md): generated DB types and row aliases that need one row type per database function.
 const TYPED_EXCEPT = [
   'src/infra/supabase/database.types.ts',
-  'src/features/customs/components/custody/custody-shared.tsx',
   'src/features/items/components/ItemsClient.tsx',
   'src/features/items/components/recipesShared.tsx',
   'src/features/items/components/setup/shared.tsx',

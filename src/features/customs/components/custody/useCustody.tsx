@@ -12,36 +12,36 @@ import {
   exportConsumptionReverse,
 } from '../../data/customs'
 import { C, errMsg, mono, useToast } from '@/shared/ui/kit'
-import { Any, Tab, today, pickMap } from './custody-shared'
+import { Row, Home, ExForm, Tab, today, pickMap } from './custody-shared'
 
 export function useCustody({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
-  const [home, setHome] = useState<Any>(null)
+  const [home, setHome] = useState<Home | null>(null)
   const [err, setErr] = useState('')
   const [tab, setTab] = useState<Tab>('CUS')
   const [busy, setBusy] = useState(false)
-  const [site, setSite] = useState<Any>(null)
-  const [lot, setLot] = useState<Any>(null)
-  const [rel, setRel] = useState<Any>(null)
+  const [site, setSite] = useState<Row | null>(null)
+  const [lot, setLot] = useState<Row | null>(null)
+  const [rel, setRel] = useState<Row | null>(null)
   const [openOnly, setOpenOnly] = useState(true)
   const [q, setQ] = useState('')
   // export consumption
-  const [ex, setEx] = useState<Any>({
+  const [ex, setEx] = useState<ExForm>({
     item_code: '',
     qty: '',
     as_of: today(),
-    schemes: [] as string[],
+    schemes: [],
     choices: '',
     batch_qty: '',
     output_lot: '',
     pick: '',
   })
-  const [res, setRes] = useState<Any>(null)
-  const [view, setView] = useState<Any>(null)
+  const [res, setRes] = useState<Row | null>(null)
+  const [view, setView] = useState<Row | null>(null)
   const [orgSeen, setOrgSeen] = useState(false)
-  const [icd, setIcd] = useState<Any>(null)
-  const [recv, setRecv] = useState<Any>(null)
+  const [icd, setIcd] = useState<Home | null>(null)
+  const [recv, setRecv] = useState<Row | null>(null)
 
   const load = useCallback(async () => {
     const { data, error } = await cmpHome(supabase, { p_tenant: null })
@@ -50,7 +50,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       return
     }
     setErr('')
-    setHome(data)
+    setHome(data as unknown as Home)
   }, [supabase])
   useEffect(() => {
     load()
@@ -62,7 +62,7 @@ export function useCustody({ companyName }: { companyName: string }) {
     if (tab === 'ICD' && !icd) loadIcd()
   }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function call(fn: RpcName, args: Any, ok: string) {
+  async function call(fn: RpcName, args: Record<string, unknown>, ok: string) {
     setBusy(true)
     const { data, error } = await callRpc(supabase, fn, { p_tenant: null, ...args })
     setBusy(false)
@@ -70,27 +70,27 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return false
     }
-    if (data && typeof data === 'object' && 'custody' in data) setHome(data)
+    if (data && typeof data === 'object' && 'custody' in data) setHome(data as unknown as Home)
     flash(ok)
     return true
   }
 
-  const homeV: Any = home || {}
+  const homeV: Home = home || {}
 
   const canEdit = !!homeV.can_edit
-  const schemes: Any[] = homeV.schemes || []
-  const sites: Any[] = homeV.sites || []
+  const schemes: Row[] = homeV.schemes || []
+  const sites: Row[] = homeV.sites || []
   const custodySites = sites.filter(s => s.customs_regime !== 'DOMESTIC')
-  const custody: Any[] = (homeV.custody || []).filter(
-    (b: Any) =>
+  const custody: Row[] = (homeV.custody || []).filter(
+    (b: Row) =>
       (!openOnly || Number(b.balance_qty) > 0) &&
       (!q ||
         `${b.item_code} ${b.lot_no} ${b.description || ''} ${b.declaration_ref || ''}`
           .toLowerCase()
           .includes(q.toLowerCase())),
   )
-  const alerts: Any[] = homeV.alerts || []
-  const rules: Any[] = homeV.loss_rules || []
+  const alerts: Row[] = homeV.alerts || []
+  const rules: Row[] = homeV.loss_rules || []
   const rule = (s: string, subj: string) => rules.find(r => r.scheme_code === s && r.subject === subj)
 
   const tabBtn = (k: Tab, label: string, n?: number) => (
@@ -119,7 +119,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setIcd(data)
+    setIcd(data as unknown as Home)
   }
   async function receiveIcd() {
     if (!recv?.site_code) {
@@ -129,7 +129,7 @@ export function useCustody({ companyName }: { companyName: string }) {
     setBusy(true)
     const { data, error } = await cmpIcdReceive(supabase, {
       p_tenant: null,
-      p_declaration_id: recv.declaration_id,
+      p_declaration_id: recv.declaration_id as string,
       p_site_code: recv.site_code,
       p_partner_uid: recv.partner_uid || null,
     })
@@ -138,7 +138,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setIcd(data)
+    setIcd(data as unknown as Home)
     setRecv(null)
     flash('Saved')
     load()
@@ -149,7 +149,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash('Pick the exported item and a quantity', false)
       return
     }
-    const choices: Any = {}
+    const choices: Record<string, string> = {}
     for (const part of String(ex.choices || '').split(/[,;\n]/)) {
       const [k, ...v] = part.split('=')
       if (k && k.trim() && v.length) choices[k.trim().toUpperCase()] = v.join('=').trim()
@@ -173,7 +173,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setRes(data)
+    setRes(data as unknown as Row)
     if (commit) {
       flash('Saved. Custody written off.')
       load()
@@ -186,7 +186,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setView(data)
+    setView(data as unknown as Row)
   }
   async function reverse(id: number) {
     if (!window.confirm('Reverse this export consumption? The custody comes back to the lots.')) return
@@ -209,6 +209,7 @@ export function useCustody({ companyName }: { companyName: string }) {
     flash,
     node,
     home,
+    homeV,
     tab,
     busy,
     site,

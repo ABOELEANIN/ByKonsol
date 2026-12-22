@@ -3,23 +3,23 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { cmpOriginCheck, cmpOriginItemCheck, cmpOriginMeta } from '../../data/customs'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
-import { Any, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
+import { Row, Home, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
 import { numTd, monoTd, note, rulesTable, contentTable, allocTable } from './custody-tables'
 
 export type OriginProps = {
   supabase: ReturnType<typeof createClient>
   flash: (msg: string, ok?: boolean) => void
-  home: Any
+  home: Home
   canEdit: boolean
 }
 
 export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   const [busy, setBusy] = useState(false)
-  const [om, setOm] = useState<Any>(null)
-  const [oc, setOc] = useState<Any>({ consumption_id: '', scheme_code: '', ex_works: '', reference: '' })
-  const [ores, setOres] = useState<Any>(null)
+  const [om, setOm] = useState<Row | null>(null)
+  const [oc, setOc] = useState({ consumption_id: '', scheme_code: '', ex_works: '', reference: '' })
+  const [ores, setOres] = useState<Row | null>(null)
   const [omode, setOmode] = useState<'ITEM' | 'EXP'>('ITEM')
-  const [ic, setIc] = useState<Any>({
+  const [ic, setIc] = useState({
     item_code: '',
     qty: '1',
     scheme_code: '',
@@ -27,7 +27,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
     as_of: today(),
     pick: '',
   })
-  const [ires, setIres] = useState<Any>(null)
+  const [ires, setIres] = useState<Row | null>(null)
   const [isel, setIsel] = useState('')
   async function loadOrigin() {
     const { data, error } = await cmpOriginMeta(supabase, { p_tenant: null })
@@ -35,7 +35,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       flash(errMsg(error), false)
       return
     }
-    setOm(data)
+    setOm(data as unknown as Row)
   }
   async function checkItem() {
     if (!ic.item_code || !(Number(ic.qty) > 0)) {
@@ -58,9 +58,10 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       flash(errMsg(error), false)
       return
     }
-    setIres(data)
-    const first = (data?.schemes || []).find((x: Any) => x.qualifies !== null) || (data?.schemes || [])[0]
-    setIsel(first ? first.scheme_code : '')
+    const r = data as unknown as Row | null
+    setIres(r)
+    const first = (r?.schemes || []).find((x: Row) => x.qualifies !== null) || (r?.schemes || [])[0]
+    setIsel(first?.scheme_code ?? '')
   }
   async function checkOrigin(save: boolean) {
     if (!oc.consumption_id || !oc.scheme_code) {
@@ -115,25 +116,25 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
                 keyOf={h => h.item_code}
                 render={h => `${h.item_code} · ${nameOf(h)}${h.has_recipe ? '' : ' · NO RECIPE'}`}
                 onPick={h => {
-                  setIc((x: Any) => ({ ...x, item_code: h.item_code }))
+                  setIc(x => ({ ...x, item_code: h.item_code }))
                   setIres(null)
                 }}
               />
             </Field>
             <Field label="QUANTITY" required>
-              <Input value={ic.qty} onChange={e => setIc((x: Any) => ({ ...x, qty: e.target.value }))} />
+              <Input value={ic.qty} onChange={e => setIc(x => ({ ...x, qty: e.target.value }))} />
             </Field>
             <Field label="AGREEMENT">
               <Select
                 value={ic.scheme_code}
                 onChange={(v: string) => {
-                  setIc((x: Any) => ({ ...x, scheme_code: v }))
+                  setIc(x => ({ ...x, scheme_code: v }))
                   setIres(null)
                 }}
                 options={[
                   { value: '', label: 'ALL AGREEMENTS' },
-                  ...(om?.schemes || []).map((s: Any) => ({
-                    value: s.scheme_code,
+                  ...(om?.schemes || []).map((s: Row) => ({
+                    value: s.scheme_code ?? '',
                     label: `${s.scheme_code} · ${s.name_en || ''}`,
                   })),
                 ]}
@@ -143,22 +144,18 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               <Input
                 value={ic.ex_works}
                 placeholder="Total, in organization currency"
-                onChange={e => setIc((x: Any) => ({ ...x, ex_works: e.target.value }))}
+                onChange={e => setIc(x => ({ ...x, ex_works: e.target.value }))}
               />
             </Field>
             <Field label="EXPORT DATE">
-              <Input
-                type="date"
-                value={ic.as_of}
-                onChange={e => setIc((x: Any) => ({ ...x, as_of: e.target.value }))}
-              />
+              <Input type="date" value={ic.as_of} onChange={e => setIc(x => ({ ...x, as_of: e.target.value }))} />
             </Field>
             <div style={{ gridColumn: 'span 2' }}>
               <Field label="HAND-PICKED ICDS">
                 <Input
                   value={ic.pick}
                   placeholder="ITEM=ICD/1, ICD/2; ITEM2=ICD/3"
-                  onChange={e => setIc((x: Any) => ({ ...x, pick: e.target.value }))}
+                  onChange={e => setIc(x => ({ ...x, pick: e.target.value }))}
                 />
               </Field>
             </div>
@@ -188,10 +185,10 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
                     </tr>
                   </thead>
                   <tbody>
-                    {(ires.schemes || []).map((x: Any) => (
+                    {(ires.schemes || []).map((x: Row) => (
                       <tr
                         key={x.scheme_code}
-                        onClick={() => setIsel(x.scheme_code)}
+                        onClick={() => setIsel(x.scheme_code ?? '')}
                         style={{
                           cursor: 'pointer',
                           background: isel === x.scheme_code ? 'rgba(249,115,22,0.08)' : undefined,
@@ -214,17 +211,17 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
                 </table>
               </div>
               {(() => {
-                const x = (ires.schemes || []).find((y: Any) => y.scheme_code === isel)
+                const x = (ires.schemes || []).find((y: Row) => y.scheme_code === isel)
                 return x && !x.error ? (
                   <>
                     <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
                       {x.scheme_code} · <span>RULES</span>
                     </div>
-                    {rulesTable(x.rules)}
+                    {rulesTable(x.rules || [])}
                     <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>
                       ORIGIN SHARE
                     </div>
-                    {contentTable(x.content)}
+                    {contentTable(x.content || [])}
                   </>
                 ) : null
               })()}
@@ -239,7 +236,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
                   </div>
                   {note(
                     (ires.not_in_custody || [])
-                      .map((n: Any) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`)
+                      .map((n: Row) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`)
                       .join(' · '),
                   )}
                 </>
@@ -258,14 +255,14 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               <Select
                 value={String(oc.consumption_id)}
                 onChange={(v: string) => {
-                  setOc((x: Any) => ({ ...x, consumption_id: v }))
+                  setOc(x => ({ ...x, consumption_id: v }))
                   setOres(null)
                 }}
                 options={[
                   { value: '', label: '—' },
                   ...(home.consumptions || [])
-                    .filter((c: Any) => c.kind !== 'REVERSAL' && !c.reversed)
-                    .map((c: Any) => ({
+                    .filter((c: Row) => c.kind !== 'REVERSAL' && !c.reversed)
+                    .map((c: Row) => ({
                       value: String(c.consumption_id),
                       label: `#${c.consumption_id} · ${c.output_item} · ${qty(c.qty)} ${c.uom} · ${dt(c.as_of)}`,
                     })),
@@ -276,13 +273,13 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               <Select
                 value={oc.scheme_code}
                 onChange={(v: string) => {
-                  setOc((x: Any) => ({ ...x, scheme_code: v }))
+                  setOc(x => ({ ...x, scheme_code: v }))
                   setOres(null)
                 }}
                 options={[
                   { value: '', label: '—' },
-                  ...(om?.schemes || []).map((s: Any) => ({
-                    value: s.scheme_code,
+                  ...(om?.schemes || []).map((s: Row) => ({
+                    value: s.scheme_code ?? '',
                     label: `${s.scheme_code} · ${s.name_en || ''}`,
                   })),
                 ]}
@@ -292,14 +289,14 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               <Input
                 value={oc.ex_works}
                 placeholder="Total, in organization currency"
-                onChange={e => setOc((x: Any) => ({ ...x, ex_works: e.target.value }))}
+                onChange={e => setOc(x => ({ ...x, ex_works: e.target.value }))}
               />
             </Field>
             <Field label="REFERENCE">
               <Input
                 value={oc.reference}
                 placeholder="Certificate or declaration no"
-                onChange={e => setOc((x: Any) => ({ ...x, reference: e.target.value }))}
+                onChange={e => setOc(x => ({ ...x, reference: e.target.value }))}
               />
             </Field>
             <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
@@ -326,9 +323,9 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
                   {ores.determination_id ? ` · SAVED AS #${ores.determination_id}` : ''}
                 </span>
               </div>
-              {rulesTable(ores.rules)}
+              {rulesTable(ores.rules || [])}
               <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '14px 0 6px' }}>ORIGIN SHARE</div>
-              {contentTable(ores.content)}
+              {contentTable(ores.content || [])}
             </div>
           )}
         </div>
@@ -348,7 +345,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               </tr>
             </thead>
             <tbody>
-              {om.results.map((d: Any) => (
+              {(om?.results || []).map((d: Row) => (
                 <tr key={d.id}>
                   <Td style={monoTd}>{d.id}</Td>
                   <Td style={monoTd}>{d.consumption_id ? `#${d.consumption_id}` : d.lot_no || ''}</Td>
@@ -370,12 +367,12 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       )}
 
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '24px 0 8px' }}>AGREEMENTS AND RULES</div>
-      {(om?.schemes || []).map((s: Any) => (
+      {(om?.schemes || []).map((s: Row) => (
         <div key={s.scheme_code} style={{ marginBottom: 10 }}>
           <div style={{ fontFamily: mono, fontSize: 12, color: C.text }}>
             {s.scheme_code} · {s.name_en || ''}
           </div>
-          {(s.rules || []).map((r: Any, i: number) => (
+          {(s.rules || []).map((r: Row, i: number) => (
             <div
               key={i}
               style={{
