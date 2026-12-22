@@ -1,6 +1,6 @@
 'use client'
 // Onboarding of a person who signed in but has no company yet: You, Company, Your work, Review.
-// Each step is kept in public.company_signups, so they can stop and come back.
+// Each step is kept in public.organization_signups, so they can stop and come back.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'

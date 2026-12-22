@@ -334,225 +334,6 @@ export type Database = {
         }
         Relationships: []
       }
-      company_columns: {
-        Row: {
-          id: string
-          tenant_id: string
-          target: string
-          col_key: string
-          label: string
-          col_type: string
-          options: Json
-          is_required: boolean
-          position: number
-          archived: boolean
-          created_by: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          tenant_id: string
-          target: string
-          col_key: string
-          label: string
-          col_type?: string
-          options?: JsonInput
-          is_required?: boolean
-          position?: number
-          archived?: boolean
-          created_by?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          tenant_id?: string
-          target?: string
-          col_key?: string
-          label?: string
-          col_type?: string
-          options?: JsonInput
-          is_required?: boolean
-          position?: number
-          archived?: boolean
-          created_by?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      company_mailboxes: {
-        Row: {
-          id: string
-          company_id: string
-          function_id: string
-          email_address: string
-          display_name: string | null
-          provider: string
-          imap_host: string | null
-          imap_port: number | null
-          imap_use_ssl: boolean | null
-          smtp_host: string | null
-          smtp_port: number | null
-          smtp_use_ssl: boolean | null
-          username: string | null
-          credentials_secret_id: string | null
-          oauth_secret_id: string | null
-          oauth_expires_at: string | null
-          sync_cursor: Json
-          last_synced_at: string | null
-          sync_status: string
-          sync_error: string | null
-          is_active: boolean
-          connected_by: string | null
-          connected_at: string
-          sync_lock_until: string | null
-        }
-        Insert: {
-          id?: string
-          company_id: string
-          function_id: string
-          email_address: string
-          display_name?: string | null
-          provider: string
-          imap_host?: string | null
-          imap_port?: number | null
-          imap_use_ssl?: boolean | null
-          smtp_host?: string | null
-          smtp_port?: number | null
-          smtp_use_ssl?: boolean | null
-          username?: string | null
-          credentials_secret_id?: string | null
-          oauth_secret_id?: string | null
-          oauth_expires_at?: string | null
-          sync_cursor?: JsonInput
-          last_synced_at?: string | null
-          sync_status?: string
-          sync_error?: string | null
-          is_active?: boolean
-          connected_by?: string | null
-          connected_at?: string
-          sync_lock_until?: string | null
-        }
-        Update: {
-          id?: string
-          company_id?: string
-          function_id?: string
-          email_address?: string
-          display_name?: string | null
-          provider?: string
-          imap_host?: string | null
-          imap_port?: number | null
-          imap_use_ssl?: boolean | null
-          smtp_host?: string | null
-          smtp_port?: number | null
-          smtp_use_ssl?: boolean | null
-          username?: string | null
-          credentials_secret_id?: string | null
-          oauth_secret_id?: string | null
-          oauth_expires_at?: string | null
-          sync_cursor?: JsonInput
-          last_synced_at?: string | null
-          sync_status?: string
-          sync_error?: string | null
-          is_active?: boolean
-          connected_by?: string | null
-          connected_at?: string
-          sync_lock_until?: string | null
-        }
-        Relationships: []
-      }
-      company_signups: {
-        Row: {
-          id: string
-          user_id: string | null
-          email: string
-          full_name: string
-          phone: string | null
-          job_title: string | null
-          language: string
-          company_name: string | null
-          company_name_local: string | null
-          country_code: string | null
-          tax_id: string | null
-          city: string | null
-          address: string | null
-          website: string | null
-          modules: string[]
-          status: string
-          hold_reason: string | null
-          match_company: string | null
-          company_id: string | null
-          joined_existing: boolean
-          reason: string | null
-          decided_by: string | null
-          decided_at: string | null
-          terms_at: string | null
-          submitted_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          user_id?: string | null
-          email: string
-          full_name?: string
-          phone?: string | null
-          job_title?: string | null
-          language?: string
-          company_name?: string | null
-          company_name_local?: string | null
-          country_code?: string | null
-          tax_id?: string | null
-          city?: string | null
-          address?: string | null
-          website?: string | null
-          modules?: string[]
-          status?: string
-          hold_reason?: string | null
-          match_company?: string | null
-          company_id?: string | null
-          joined_existing?: boolean
-          reason?: string | null
-          decided_by?: string | null
-          decided_at?: string | null
-          terms_at?: string | null
-          submitted_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          user_id?: string | null
-          email?: string
-          full_name?: string
-          phone?: string | null
-          job_title?: string | null
-          language?: string
-          company_name?: string | null
-          company_name_local?: string | null
-          country_code?: string | null
-          tax_id?: string | null
-          city?: string | null
-          address?: string | null
-          website?: string | null
-          modules?: string[]
-          status?: string
-          hold_reason?: string | null
-          match_company?: string | null
-          company_id?: string | null
-          joined_existing?: boolean
-          reason?: string | null
-          decided_by?: string | null
-          decided_at?: string | null
-          terms_at?: string | null
-          submitted_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       contact_points: {
         Row: {
           id: string
@@ -1032,6 +813,225 @@ export type Database = {
           signature?: string
           mapping?: JsonInput
           created_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      organization_columns: {
+        Row: {
+          id: string
+          tenant_id: string
+          target: string
+          col_key: string
+          label: string
+          col_type: string
+          options: Json
+          is_required: boolean
+          position: number
+          archived: boolean
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          target: string
+          col_key: string
+          label: string
+          col_type?: string
+          options?: JsonInput
+          is_required?: boolean
+          position?: number
+          archived?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          target?: string
+          col_key?: string
+          label?: string
+          col_type?: string
+          options?: JsonInput
+          is_required?: boolean
+          position?: number
+          archived?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      organization_mailboxes: {
+        Row: {
+          id: string
+          company_id: string
+          function_id: string
+          email_address: string
+          display_name: string | null
+          provider: string
+          imap_host: string | null
+          imap_port: number | null
+          imap_use_ssl: boolean | null
+          smtp_host: string | null
+          smtp_port: number | null
+          smtp_use_ssl: boolean | null
+          username: string | null
+          credentials_secret_id: string | null
+          oauth_secret_id: string | null
+          oauth_expires_at: string | null
+          sync_cursor: Json
+          last_synced_at: string | null
+          sync_status: string
+          sync_error: string | null
+          is_active: boolean
+          connected_by: string | null
+          connected_at: string
+          sync_lock_until: string | null
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          function_id: string
+          email_address: string
+          display_name?: string | null
+          provider: string
+          imap_host?: string | null
+          imap_port?: number | null
+          imap_use_ssl?: boolean | null
+          smtp_host?: string | null
+          smtp_port?: number | null
+          smtp_use_ssl?: boolean | null
+          username?: string | null
+          credentials_secret_id?: string | null
+          oauth_secret_id?: string | null
+          oauth_expires_at?: string | null
+          sync_cursor?: JsonInput
+          last_synced_at?: string | null
+          sync_status?: string
+          sync_error?: string | null
+          is_active?: boolean
+          connected_by?: string | null
+          connected_at?: string
+          sync_lock_until?: string | null
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          function_id?: string
+          email_address?: string
+          display_name?: string | null
+          provider?: string
+          imap_host?: string | null
+          imap_port?: number | null
+          imap_use_ssl?: boolean | null
+          smtp_host?: string | null
+          smtp_port?: number | null
+          smtp_use_ssl?: boolean | null
+          username?: string | null
+          credentials_secret_id?: string | null
+          oauth_secret_id?: string | null
+          oauth_expires_at?: string | null
+          sync_cursor?: JsonInput
+          last_synced_at?: string | null
+          sync_status?: string
+          sync_error?: string | null
+          is_active?: boolean
+          connected_by?: string | null
+          connected_at?: string
+          sync_lock_until?: string | null
+        }
+        Relationships: []
+      }
+      organization_signups: {
+        Row: {
+          id: string
+          user_id: string | null
+          email: string
+          full_name: string
+          phone: string | null
+          job_title: string | null
+          language: string
+          company_name: string | null
+          company_name_local: string | null
+          country_code: string | null
+          tax_id: string | null
+          city: string | null
+          address: string | null
+          website: string | null
+          modules: string[]
+          status: string
+          hold_reason: string | null
+          match_company: string | null
+          company_id: string | null
+          joined_existing: boolean
+          reason: string | null
+          decided_by: string | null
+          decided_at: string | null
+          terms_at: string | null
+          submitted_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          email: string
+          full_name?: string
+          phone?: string | null
+          job_title?: string | null
+          language?: string
+          company_name?: string | null
+          company_name_local?: string | null
+          country_code?: string | null
+          tax_id?: string | null
+          city?: string | null
+          address?: string | null
+          website?: string | null
+          modules?: string[]
+          status?: string
+          hold_reason?: string | null
+          match_company?: string | null
+          company_id?: string | null
+          joined_existing?: boolean
+          reason?: string | null
+          decided_by?: string | null
+          decided_at?: string | null
+          terms_at?: string | null
+          submitted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          email?: string
+          full_name?: string
+          phone?: string | null
+          job_title?: string | null
+          language?: string
+          company_name?: string | null
+          company_name_local?: string | null
+          country_code?: string | null
+          tax_id?: string | null
+          city?: string | null
+          address?: string | null
+          website?: string | null
+          modules?: string[]
+          status?: string
+          hold_reason?: string | null
+          match_company?: string | null
+          company_id?: string | null
+          joined_existing?: boolean
+          reason?: string | null
+          decided_by?: string | null
+          decided_at?: string | null
+          terms_at?: string | null
+          submitted_at?: string | null
+          created_at?: string
           updated_at?: string
         }
         Relationships: []

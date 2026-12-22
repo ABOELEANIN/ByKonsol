@@ -1,11 +1,11 @@
-// Company-specific columns (public.company_columns): read the list, and the column editor's functions.
+// Company-specific columns (public.organization_columns): read the list, and the column editor's functions.
 // Components call these instead of .from()/.rpc() (docs/adr/0006-data-access.md).
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** Active company columns, optionally for one company and one target table, in display order. */
 export const companyColumns = (db: Db, tenant?: string | null, target?: string) => {
   let q = db
-    .from('company_columns')
+    .from('organization_columns')
     .select('id,target,col_key,label,col_type,options,is_required,position')
     .eq('archived', false)
   if (tenant) q = q.eq('tenant_id', tenant)

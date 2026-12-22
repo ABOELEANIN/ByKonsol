@@ -1,7 +1,7 @@
 'use client'
 // DOCUMENT SETTINGS and MAIL settings cards (20 Dec 2026): company ON/OFF switches set by the Logistics Manager.
 // MAIL is the master switch; Personal mailbox, Shared mailbox and WhatsApp each have their own switch under it.
-// Data: public.company_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W) via fn_features_get / fn_feature_save.
+// Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'

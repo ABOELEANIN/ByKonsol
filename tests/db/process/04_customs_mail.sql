@@ -39,7 +39,7 @@ reset role;
 
 -- E-mail: queued by the app, sent by a fake sender with the shared secret
 select vault.create_secret('test-secret', 'email_sync_secret');
-insert into public.company_mailboxes (id, company_id, function_id, email_address, provider, credentials_secret_id)
+insert into public.organization_mailboxes (id, company_id, function_id, email_address, provider, credentials_secret_id)
 select t.keep('mailbox', gen_random_uuid()), t.id('NILE'), f.id, 'inbound@example.com', 'imap', vault.create_secret('x', 'mailbox-test')
 from public.functions f where f.company_id = t.id('NILE') and f.module_code::text = 'FIN';
 set role authenticated;
@@ -47,7 +47,7 @@ select t.as_person('manager');
 select t.ship('SHIP-4');
 select public.fn_set_my_step_status(t.ss('SHIP-4', 's_docs'), 'COMPLETED');
 reset role;
-create function t.fn_of(k text) returns uuid language sql stable as $$ select function_id from public.company_mailboxes where id = t.id(k) $$;
+create function t.fn_of(k text) returns uuid language sql stable as $$ select function_id from public.organization_mailboxes where id = t.id(k) $$;
 select t.keep('mail', public.fn_agent_email_request(t.id('NILE'), t.fn_of('mailbox'), 'agent-1', 'ask release', 'Release SHIP-4?', '<p>Please confirm</p>', t.id('SHIP-4'), null,
   (select n.id from public.workflow_nodes n where n.step_id = t.id('s_approve') and n.version = 1)));
 select t.refused('e-mail', 'no e-mail about the shipment of another organization', format('select public.fn_agent_email_request(%L, %L, ''a'', ''i'', ''s'', ''b'', %L)', t.id('OTHER'), t.fn_of('mailbox'), t.id('SHIP-4')), 'mailbox|another company');
