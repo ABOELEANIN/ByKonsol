@@ -33,7 +33,7 @@ function dbLogger(db: Db): Logger {
 async function save(db: Db, provider: string, r: SyncResult) {
   let inserted = 0,
     updated = 0
-  const put = async (fn: IntelUpsert, rows: any[] | undefined) => {
+  const put = async (fn: IntelUpsert, rows: unknown[] | undefined) => {
     for (let i = 0; rows && i < rows.length; i += CHUNK) {
       const { data, error } = await intelUpsert(db, fn, provider, rows.slice(i, i + CHUNK))
       if (error) throw new Error(`${fn}: ${error.message || error}`)

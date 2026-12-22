@@ -16,8 +16,11 @@ const MSG: Record<string, string> = {
   signed_out: 'Your session has ended. Sign in again.',
 }
 
+/** navigator with User-Agent Client Hints (not in every browser's types). */
+type NavHints = Navigator & { userAgentData?: { mobile?: boolean } }
+
 function deviceClass(): 'mobile' | 'browser' {
-  const n: any = navigator
+  const n: NavHints = navigator
   const ua = navigator.userAgent || ''
   if (n.userAgentData && typeof n.userAgentData.mobile === 'boolean' && n.userAgentData.mobile) return 'mobile'
   if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)) return 'mobile'
@@ -29,7 +32,9 @@ function deviceId(): string {
   try {
     let id = localStorage.getItem('byk_dev')
     if (!id) {
-      id = (crypto as any).randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
+      id = (crypto as Partial<Crypto>).randomUUID
+        ? crypto.randomUUID()
+        : String(Date.now()) + Math.random().toString(36).slice(2)
       localStorage.setItem('byk_dev', id as string)
     }
     return id as string
@@ -40,9 +45,9 @@ function deviceId(): string {
 
 // Clear signs that a tool, script or AI agent is driving this browser
 function hardSignal(): string {
-  const n: any = navigator,
-    w: any = window,
-    d: any = document
+  const n = navigator,
+    w = window,
+    d = document
   if (n.webdriver === true) return 'webdriver'
   const ua = navigator.userAgent || ''
   const m = ua.match(/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Electron/i)
@@ -76,7 +81,7 @@ export default function SessionGuard() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || window.self !== window.top) return // the mobile-view frame shares the parent's session
-    const supabase: any = createClient()
+    const supabase = createClient()
     const dev = deviceClass()
     const did = deviceId()
 
@@ -117,8 +122,8 @@ export default function SessionGuard() {
     // Automation check (off for the Portal Super Admin when the Super Admin setting exempts them)
     const offs: (() => void)[] = []
     Promise.resolve(sessionPolicy(supabase))
-      .then(({ data }: any) => {
-        if (!data || !data.bot_check || ended.current) return
+      .then(({ data }) => {
+        if (!data || !(data as { bot_check?: boolean }).bot_check || ended.current) return
         const hard = hardSignal()
         if (hard) {
           flag(hard)
@@ -129,11 +134,13 @@ export default function SessionGuard() {
         let jumps = 0,
           fakeClicks = 0,
           fakeTyping = 0
-        const on = (type: string, fn: (e: any) => void) => {
-          window.addEventListener(type, fn, true)
-          offs.push(() => window.removeEventListener(type, fn, true))
+        const on = <E extends Event>(type: string, fn: (e: E) => void) => {
+          const h = fn as EventListener
+          window.addEventListener(type, h, true)
+          offs.push(() => window.removeEventListener(type, h, true))
         }
-        const isField = (el: any) => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')
+        const isField = (el: EventTarget | null) =>
+          el instanceof Element && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || '')
         on('pointermove', (e: PointerEvent) => {
           if (e.isTrusted) lastMove = { x: e.clientX, y: e.clientY, t: Date.now() }
         })
@@ -152,7 +159,7 @@ export default function SessionGuard() {
         // Clicks and typing made by a script, with no real key, tap or mouse press just before
         on('click', (e: MouseEvent) => {
           if (e.isTrusted || Date.now() - lastTrusted < 1500) return
-          const el: any = e.target
+          const el = e.target as (HTMLElement & Partial<HTMLAnchorElement> & Partial<HTMLInputElement>) | null
           // the app itself clicks hidden download links and file pickers after a real click
           if (
             !el ||

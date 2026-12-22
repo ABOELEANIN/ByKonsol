@@ -38,6 +38,17 @@ export type Section =
   | (SectionBase & { type: 'features'; label: string; title: string; items: FeatureItem[] })
   | (SectionBase & { type: 'cta'; title: string; sub: string; primary: Link; secondary: Link })
 export type SectionType = Section['type']
+/** The call-to-action section. */
+export type CtaSection = Extract<Section, { type: 'cta' }>
+/** Every field any section can have, for editor code that sets fields on the section it is showing. */
+export type EditableSection = SectionBase & {
+  label: string
+  title: string
+  sub: string
+  items: (Partial<ModuleItem & ZoneItem & FeatureItem> & { id: string })[]
+  primary: Link
+  secondary: Link
+}
 
 export interface LandingContent {
   v: 1
@@ -318,8 +329,10 @@ export function blankSection(type: SectionType): Section {
 }
 
 /** Saved content merged over the defaults, so older saves keep working after new fields are added */
-export function normalize(raw: any): LandingContent {
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sections)) return DEFAULT_CONTENT
+export function normalize(input: unknown): LandingContent {
+  if (!input || typeof input !== 'object' || !Array.isArray((input as { sections?: unknown }).sections))
+    return DEFAULT_CONTENT
+  const raw = input as Partial<LandingContent> & { sections: LandingContent['sections'] }
   const d = DEFAULT_CONTENT
   return {
     v: 1,
@@ -334,7 +347,7 @@ export function normalize(raw: any): LandingContent {
       primary: { ...d.hero.primary, ...(raw.hero?.primary || {}) },
       secondary: { ...d.hero.secondary, ...(raw.hero?.secondary || {}) },
     },
-    sections: raw.sections.filter((s: any) => s && ['modules', 'zones', 'features', 'cta'].includes(s.type)),
+    sections: raw.sections.filter(s => s && ['modules', 'zones', 'features', 'cta'].includes(s.type)),
     footer: { ...d.footer, ...(raw.footer || {}) },
   }
 }

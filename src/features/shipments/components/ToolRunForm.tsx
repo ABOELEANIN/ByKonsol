@@ -7,6 +7,15 @@ import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } fr
 import type { SystemTool } from '@/lib/tools'
 
 type CheckResult = { category: string; rule: string; result: 'PASS' | 'FAIL' | 'NA' | ''; note?: string }
+type ToolVal = string | number
+/** A saved run of this tool for the shipment (public.tool_runs). */
+type ToolRun = {
+  data?: Record<string, ToolVal> | null
+  checks?: CheckResult[] | null
+  ai_summary?: string | null
+  verdict?: string | null
+  updated_at?: string | null
+}
 const RES = { PASS: C.green, FAIL: C.red, NA: C.faint, '': C.faint } as Record<string, string>
 const area = {
   width: '100%',
@@ -27,14 +36,14 @@ export default function ToolRunForm({
 }: {
   tool: SystemTool
   shipmentId: string
-  existing: any
+  existing: ToolRun | null
 }) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()
-  const [data, setData] = useState<Record<string, any>>(existing?.data || {})
+  const [data, setData] = useState<Record<string, ToolVal>>(existing?.data || {})
   const [checks, setChecks] = useState<CheckResult[]>(() =>
     tool.checks.map(c => {
-      const old = (existing?.checks || []).find((x: any) => x.category === c.category && x.rule === c.rule)
+      const old = (existing?.checks || []).find(x => x.category === c.category && x.rule === c.rule)
       return { ...c, result: old?.result || '', note: old?.note || '' }
     }),
   )
@@ -95,7 +104,7 @@ export default function ToolRunForm({
       const j = await r.json().catch(() => ({ ok: false, error: 'No answer' }))
       if (!j.ok) throw new Error(j.error)
       const res = j.result
-      const next: CheckResult[] = (res.checks || []).map((c: any) => ({
+      const next: CheckResult[] = ((res.checks || []) as CheckResult[]).map(c => ({
         category: c.category,
         rule: c.rule,
         result: c.result,
@@ -132,7 +141,7 @@ export default function ToolRunForm({
           >
             {tool.fields.map(f => {
               const val = data[f.key] ?? ''
-              const put = (x: any) => setData(d => ({ ...d, [f.key]: x }))
+              const put = (x: ToolVal) => setData(d => ({ ...d, [f.key]: x }))
               const wide = f.type === 'LONG_TEXT'
               return (
                 <div key={f.key} style={wide ? { gridColumn: '1 / -1' } : undefined}>

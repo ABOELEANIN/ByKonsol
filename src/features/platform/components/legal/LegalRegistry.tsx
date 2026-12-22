@@ -126,7 +126,7 @@ export function Registry({
   )
 }
 
-export function Instrument({ supabase, id, onClose }: { supabase: any; id: string; onClose: () => void }) {
+export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string; onClose: () => void }) {
   const [d, setD] = useState<Any | null>(null)
   useEffect(() => {
     lexInstrument(supabase, { p_inst: id }).then(({ data }) => setD(data))

@@ -52,7 +52,7 @@ export default function ActAsBar() {
   useEffect(() => {
     if (!type) {
       if (types.length) setType(types[0])
-      else if ((st as any)?.internal_ok) setType('INT')
+      else if (st?.internal_ok) setType('INT')
     }
   }, [types, type, st])
   useEffect(() => {
@@ -69,12 +69,19 @@ export default function ActAsBar() {
       ;(plat
         ? actAsPartiesForV2(supabase, { p_client: client, p_type: type, p_q: q || null })
         : actAsPartiesV2(supabase, { p_type: type, p_q: q || null })
-      ).then(({ data, error }: any) => {
+      ).then(({ data, error }) => {
         if (error) {
           setMsg(errMsg(error))
           setRows([])
         } else {
-          setRows(data || [])
+          setRows(
+            (data || []).map(r => ({
+              company_id: r.company_id ?? '',
+              prt_code: r.prt_code ?? '',
+              name: r.name ?? '',
+              country: r.country ?? '',
+            })),
+          )
           setMsg('')
         }
       })
@@ -83,8 +90,8 @@ export default function ActAsBar() {
   }, [supabase, open, type, q, plat, client])
   useEffect(() => {
     if (!open || !plat || clients.length) return
-    actAsClients(supabase).then(({ data }: any) => {
-      const l = data || []
+    actAsClients(supabase).then(({ data }) => {
+      const l = (data || []).map(c => ({ client_id: c.client_id ?? '', name: c.name ?? '', manager: c.manager }))
       setClients(l)
       setClient(c => c || st?.manager_client_id || st?.client_id || l[0]?.client_id || '')
     })
@@ -99,8 +106,8 @@ export default function ActAsBar() {
     router.replace(pathname + '?' + u.toString())
   }, [st?.manager_client_id, pathname, router])
 
-  if (!st || (!types.length && !st.as_admin && !(st as any).internal_ok && !(st as any).internal_user_id)) return null
-  const canExt = plat || !!st.manager_client_id || !!(st as any).ext_ok
+  if (!st || (!types.length && !st.as_admin && !st.internal_ok && !st.internal_user_id)) return null
+  const canExt = plat || !!st.manager_client_id || !!st.ext_ok
 
   async function startManager() {
     if (!client) return
@@ -257,7 +264,7 @@ export default function ActAsBar() {
                 {(ACT_TYPE[t] || t).toUpperCase()}
               </Btn>
             ))}
-            {(st as any).internal_ok && (
+            {st.internal_ok && (
               <Btn
                 small
                 variant={type === 'INT' ? undefined : 'ghost'}
@@ -281,7 +288,7 @@ export default function ActAsBar() {
         </div>
         <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
           {type === 'INT' ? (
-            <InternalUserList q={q} currentId={(st as any).internal_user_id} />
+            <InternalUserList q={q} currentId={st.internal_user_id} />
           ) : (
             <>
               {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red, padding: 8 }}>{msg}</div>}
@@ -491,7 +498,7 @@ export default function ActAsBar() {
           </Btn>
         </div>
       )}
-      {(st as any).internal_user_id && (
+      {st.internal_user_id && (
         <InternalBanner
           st={st}
           onSwitch={() => {
@@ -502,7 +509,7 @@ export default function ActAsBar() {
           }}
         />
       )}
-      {st.manager_client_id && !(st as any).internal_user_id && (
+      {st.manager_client_id && !st.internal_user_id && (
         <div
           className="byk-actbar"
           style={{

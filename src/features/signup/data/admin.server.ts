@@ -70,11 +70,23 @@ export async function countryCodes(admin: Admin) {
   return (data || []).map(c => String(c.code).trim())
 }
 
+/** Sign-in of a connected mailbox, as public.fn_email_smtp_creds returns it. */
+export type PortalMailCred = {
+  email?: string | null
+  smtp_host: string
+  smtp_port: number
+  smtp_ssl?: boolean | null
+  username: string
+  password?: string | null
+  auth?: string | null
+  refresh_token?: string | null
+}
+
 /** The portal's own connected mailbox and its sign-in (public.fn_assistant_alert_mailbox, fn_email_smtp_creds) */
 export async function portalMailbox(admin: Admin) {
   const { data: box } = await admin.rpc('fn_assistant_alert_mailbox')
   const mb = ((box || []) as { kind: string; mailbox_id: string }[])[0]
   if (!mb) return null
   const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
-  return (cred as any) || null
+  return (cred as PortalMailCred | null) || null
 }

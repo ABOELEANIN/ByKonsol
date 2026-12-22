@@ -15,19 +15,22 @@ export interface LookupCfg {
 }
 export interface LookupRow {
   row_key: string
-  data: Record<string, any>
+  data: Record<string, unknown>
 }
 
-export function lookupCfg(options: any, table?: string | null): LookupCfg | null {
-  const o = options && !Array.isArray(options) && typeof options === 'object' ? options : null
+export function lookupCfg(options: unknown, table?: string | null): LookupCfg | null {
+  const o =
+    options && !Array.isArray(options) && typeof options === 'object'
+      ? (options as { table?: unknown; value?: string; show?: unknown; filter?: LookupCfg['filter']; fill?: unknown })
+      : null
   const t = (o?.table || table || '').toString()
   if (!t) return null
   return {
     table: t,
     value: o?.value || '',
-    show: Array.isArray(o?.show) ? o.show : [],
+    show: Array.isArray(o?.show) ? (o.show as string[]) : [],
     filter: o?.filter || null,
-    fill: Array.isArray(o?.fill) ? o.fill : [],
+    fill: Array.isArray(o?.fill) ? (o.fill as NonNullable<LookupCfg['fill']>) : [],
   }
 }
 

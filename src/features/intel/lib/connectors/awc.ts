@@ -110,7 +110,7 @@ export const awc: Connector = {
   requiredEnv: [],
 
   async run(endpoint, params, ctx: ConnectorCtx) {
-    const ids = cleanIds(params.ids)
+    const ids = cleanIds(params.ids as string | string[] | undefined)
     if (!ids.length) throw new Error('No valid ICAO station ids in job params')
     const common = {
       provider: 'NOAA_AWC',

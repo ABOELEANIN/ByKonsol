@@ -33,13 +33,13 @@ interface FormField {
   is_required: boolean
   position: number
   default_value: string | null
-  options: any
+  options: unknown
   master_data_table?: string | null
-  layout?: any
+  layout?: unknown
 }
 interface Rec {
   id: string
-  data: Record<string, any>
+  data: Record<string, unknown>
   submitted_at: string
   submitted_by_name: string | null
 }
@@ -73,7 +73,7 @@ export default function StepDetailClient({
         stepRecords(supabase, { p_ss: shipmentStepId }),
         stepFlow(supabase, { p_ss: shipmentStepId }),
       ])
-      setFlow(((w.data as any[]) || [])[0] || null)
+      setFlow(((w.data || []) as unknown as NonNullable<typeof flow>[])[0] || null)
       const ff = (f.data || []) as FormField[]
       setFields(ff)
       setRecords((r.data || []) as Rec[])

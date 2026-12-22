@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import {
@@ -143,7 +144,7 @@ type Ai = {
   domains: Record<string, number>
 }
 
-function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?: boolean) => void }) {
+function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: string, ok?: boolean) => void }) {
   const [a, setA] = useState<Ai | null>(null)
   const [cap, setCap] = useState('')
   const load = useCallback(async () => {

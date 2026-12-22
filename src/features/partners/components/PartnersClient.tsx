@@ -370,7 +370,7 @@ function AddPartner({
         p_country: f.country,
         p_value: f.tax,
       })
-      const hit = ((data || []) as any[])[0]
+      const hit = ((data || []) as unknown as NonNullable<typeof found>[])[0]
       if (hit) {
         setFound(hit)
         if (!f.name) setF(x => ({ ...x, name: hit.name }))
@@ -496,7 +496,7 @@ function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m: string
     { id: string; legacy_prt_code: string; name: string; country_code: string | null; reason: string }[]
   >([])
   const load = useCallback(() => {
-    openReviewItems(supabase).then(({ data }) => setRows((data || []) as any[]))
+    openReviewItems(supabase).then(({ data }) => setRows((data || []) as unknown as typeof rows))
   }, [supabase])
   useEffect(() => {
     load()

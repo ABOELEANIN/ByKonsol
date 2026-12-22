@@ -52,7 +52,7 @@ function backoffMs(attempt: number, base = 1000, cap = 30000, rnd = Math.random)
   return Math.min(cap, Math.round(base * Math.pow(2, attempt) * (0.5 + rnd() / 2)))
 }
 
-export async function request<T = any>(o: RequestOpts): Promise<{ data: T; status: number; headers: Headers }> {
+export async function request<T = unknown>(o: RequestOpts): Promise<{ data: T; status: number; headers: Headers }> {
   const f = o.fetchImpl || fetch
   const sleep = o.sleep || defaultSleep
   const retries = o.retries ?? 3
@@ -82,7 +82,7 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       const ms = Date.now() - started
 
       if (res.ok) {
-        let data: any = body
+        let data: unknown = body
         if ((o.expect ?? 'json') === 'json') {
           try {
             data = body.length ? JSON.parse(body) : null
@@ -93,7 +93,7 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
           }
         }
         await safeLog(o, { status, ms, quotaRemaining: quota, error: null })
-        return { data, status, headers }
+        return { data: data as T, status, headers }
       }
 
       const retryable = status === 429 || status >= 500 || status === 408

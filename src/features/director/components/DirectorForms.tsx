@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type CSSProperties, useState } from 'react'
+import { type ChangeEvent, type CSSProperties, type ReactNode, useState } from 'react'
 import { C, exo, errMsg, Btn } from '@/shared/ui/kit'
 import { createClient } from '@/infra/supabase/client'
 import { directorItemAdd, directorPartnerAdd, directorLocationAdd } from '../data/director'
@@ -35,7 +35,7 @@ export const fieldS: CSSProperties = {
   boxSizing: 'border-box',
 }
 
-export function F({ label, children }: { label: string; children: any }) {
+export function F({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={lab}>{label}</span>
@@ -76,7 +76,7 @@ export function NewShared({
     setBusy(true)
     setErr('')
     setRes(null)
-    let r: any
+    let r: { data: unknown; error: { message: string } | null }
     if (kind === 'ITEMS')
       r = await directorItemAdd(supabase, {
         p_companies: pick,
@@ -105,7 +105,7 @@ export function NewShared({
       setErr(errMsg(r.error))
       return
     }
-    setRes(r.data || [])
+    setRes((r.data || []) as NonNullable<typeof res>)
     onDone()
   }
   const title = kind === 'ITEMS' ? 'NEW ITEM' : kind === 'PARTNERS' ? 'NEW PARTNER' : 'NEW LOCATION'

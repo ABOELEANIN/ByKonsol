@@ -208,7 +208,7 @@ export default function NavMenuEditor() {
       return
     }
     // parents before children, order kept
-    const out: any[] = []
+    const out: Record<string, unknown>[] = []
     const walk = (p: string | null) =>
       kids(p).forEach((n, i) => {
         out.push({

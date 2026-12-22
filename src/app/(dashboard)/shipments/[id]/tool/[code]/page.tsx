@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { createClient } from '@/infra/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -41,7 +42,11 @@ export default async function ToolRunPage(props: { params: Promise<{ id: string;
           This tool is {t.status === 'OFF' ? 'switched off' : 'not available yet'}.
         </div>
       ) : (
-        <ToolRunForm tool={t} shipmentId={params.id} existing={run} />
+        <ToolRunForm
+          tool={t}
+          shipmentId={params.id}
+          existing={run as unknown as ComponentProps<typeof ToolRunForm>['existing']}
+        />
       )}
     </div>
   )

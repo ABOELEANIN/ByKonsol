@@ -32,14 +32,17 @@ export function validSignature(raw: string, header: string | null) {
   return want.length === got.length && crypto.timingSafeEqual(want, got)
 }
 
-async function post(body: Record<string, any>): Promise<{ id?: string; error?: string }> {
+async function post(body: Record<string, unknown>): Promise<{ id?: string; error?: string }> {
   const e = waEnv()
   const res = await fetch(`${GRAPH}/${e.phoneId}/messages`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${e.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', ...body }),
   })
-  const j: any = await res.json().catch(() => ({}))
+  const j = (await res.json().catch(() => ({}))) as {
+    error?: { message?: string; error_data?: { details?: string } }
+    messages?: { id?: string }[]
+  }
   if (!res.ok) return { error: j?.error?.error_data?.details || j?.error?.message || `HTTP ${res.status}` }
   return { id: j?.messages?.[0]?.id }
 }
@@ -99,7 +102,9 @@ export const sendTemplate = (to: string, name: string, params: string[], buttons
 /** Download a photo/document someone sent. */
 export async function fetchMedia(mediaId: string): Promise<{ data: ArrayBuffer; mime: string } | null> {
   const e = waEnv()
-  const meta: any = await fetch(`${GRAPH}/${mediaId}`, { headers: { Authorization: `Bearer ${e.token}` } })
+  const meta: { url?: string; mime_type?: string } | null = await fetch(`${GRAPH}/${mediaId}`, {
+    headers: { Authorization: `Bearer ${e.token}` },
+  })
     .then(r => r.json())
     .catch(() => null)
   if (!meta?.url) return null

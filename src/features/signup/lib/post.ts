@@ -1,5 +1,8 @@
+/** What our routes answer: ok, an error text, and whatever else the route sends. */
+export type PostAnswer = { ok: boolean; error?: string; [key: string]: unknown }
+
 /** POST JSON to one of our own routes. Always answers; a dropped connection becomes a plain message. */
-export async function post(url: string, body: object = {}): Promise<Record<string, any> & { ok: boolean }> {
+export async function post(url: string, body: object = {}): Promise<PostAnswer> {
   try {
     const r = await fetch(url, {
       method: 'POST',

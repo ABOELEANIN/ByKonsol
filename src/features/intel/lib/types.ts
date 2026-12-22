@@ -77,7 +77,7 @@ export type Connector = {
   /** env var names that must be set before this connector may run */
   requiredEnv: string[]
   /** run one job's endpoint */
-  run(endpoint: string, params: Record<string, any>, ctx: ConnectorCtx): Promise<SyncResult>
+  run(endpoint: string, params: Record<string, unknown>, ctx: ConnectorCtx): Promise<SyncResult>
   /** cheapest possible call to prove connectivity and credentials */
   test(ctx: ConnectorCtx): Promise<{ ok: boolean; detail: string }>
 }

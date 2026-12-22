@@ -188,7 +188,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
 /** ACT AS button shown beside SIGN OUT in the sidebar (only to roles allowed to act on behalf). */
 export function ActAsButton({ compact }: { compact?: boolean }) {
   const [st] = useActAs()
-  if (!st || (!st.types.length && !(st as any).internal_ok) || st.as_admin) return null
+  if (!st || (!st.types.length && !st.internal_ok) || st.as_admin) return null
   return (
     <button
       type="button"

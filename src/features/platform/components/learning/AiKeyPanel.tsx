@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { flowAiStatus, setAiKey } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
@@ -6,7 +7,7 @@ import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 type St = { connected: boolean; model: string | null; can_set: boolean }
 
 // The key goes straight to the encrypted vault through fn_set_ai_key; it is never read back or shown.
-export function AiKeyPanel({ supabase, flash }: { supabase: any; flash: (m: string, ok?: boolean) => void }) {
+export function AiKeyPanel({ supabase, flash }: { supabase: Db; flash: (m: string, ok?: boolean) => void }) {
   const [st, setSt] = useState<St | null>(null)
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)

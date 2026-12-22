@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
     p_email: email,
     p_refresh_token: tok.refresh_token || '',
-    p_display_name: saved.kind === 'shared' ? null : claims.name || null,
+    p_display_name: saved.kind === 'shared' ? null : (claims.name as string | undefined) || null,
   })
   if (error) return fail(error.message)
   return done('oauth_ok=' + encodeURIComponent(email) + '&via=Microsoft')

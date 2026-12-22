@@ -64,13 +64,23 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
   async function findHs(q: string) {
     if (q.replace(/\D/g, '').length < 2 && q.length < 3) return
     const { data } = await hsSearch(supabase, { p_q: q })
-    setHs((data || []).map((h: any) => ({ value: h.code, label: `${h.code} · ${h.description || ''}` })))
+    setHs(
+      ((data || []) as unknown as { code: string; description: string | null }[]).map(h => ({
+        value: h.code,
+        label: `${h.code} · ${h.description || ''}`,
+      })),
+    )
   }
   async function findPort(q: string) {
     if (q.length < 2) return
     const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
     setPorts(
-      (data || []).map((p: any) => ({ value: p.code, label: `${p.code} · ${p.name}, ${p.country_name || p.country}` })),
+      ((data || []) as unknown as { code: string; name: string; country: string; country_name?: string | null }[]).map(
+        p => ({
+          value: p.code,
+          label: `${p.code} · ${p.name}, ${p.country_name || p.country}`,
+        }),
+      ),
     )
   }
 

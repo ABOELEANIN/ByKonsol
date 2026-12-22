@@ -17,13 +17,16 @@ function resetTokenCache() {
   cached = null
 }
 
+/** /states/all answer: state vectors as arrays by index. */
+type StatesAll = { time?: number; states?: unknown[][] | null } | null
+
 async function token(ctx: ConnectorCtx): Promise<string | null> {
   const id = ctx.env.OPENSKY_CLIENT_ID,
     secret = ctx.env.OPENSKY_CLIENT_SECRET
   if (!id || !secret) return null
   if (cached && cached.id === id && cached.exp > Date.now() + 60_000) return cached.token
   const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret })
-  const { data } = await request<any>({
+  const { data } = await request<{ access_token?: string; expires_in?: number } | null>({
     provider: 'OPENSKY',
     endpoint: 'token',
     url: TOKEN_URL,
@@ -51,13 +54,13 @@ const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : nul
 const iso = (sec: unknown) => (typeof sec === 'number' && sec > 0 ? new Date(sec * 1000).toISOString() : null)
 
 /** Map one documented state vector (array by index) to a normalized row. Invalid rows return null. */
-function mapState(v: any[]): AviationRow | null {
+function mapState(v: unknown[]): AviationRow | null {
   if (!Array.isArray(v) || typeof v[0] !== 'string' || !/^[0-9a-f]{6}$/i.test(v[0])) return null
   const lat = n(v[6]),
     lon = n(v[5])
   if (lat != null && (lat < -90 || lat > 90)) return null
   if (lon != null && (lon < -180 || lon > 180)) return null
-  const icao24 = v[0].toLowerCase()
+  const icao24 = (v[0] as string).toLowerCase()
   const speed = n(v[9])
   return {
     record_key: `AC:${icao24}`,
@@ -77,7 +80,7 @@ function mapState(v: any[]): AviationRow | null {
   }
 }
 
-function boxParams(p: Record<string, any>) {
+function boxParams(p: Record<string, unknown>) {
   const b = { lamin: Number(p.lamin), lomin: Number(p.lomin), lamax: Number(p.lamax), lomax: Number(p.lomax) }
   const ok =
     Object.values(b).every(Number.isFinite) &&
@@ -104,7 +107,7 @@ export const opensky: Connector = {
     const qs = new URLSearchParams(Object.entries(box).map(([k, v]) => [k, String(v)]))
     const call = async () => {
       const t = await token(ctx)
-      return request<any>({
+      return request<StatesAll>({
         provider: 'OPENSKY',
         endpoint: 'states_all',
         url: `${API}/states/all?${qs}`,
@@ -126,7 +129,7 @@ export const opensky: Connector = {
         res = await call()
       } else throw e // token expired
     }
-    const states: any[] = Array.isArray(res.data?.states) ? res.data.states : []
+    const states: unknown[][] = Array.isArray(res.data?.states) ? res.data.states : []
     const rows = states.map(mapState).filter((r): r is AviationRow => !!r)
     return { fetched: states.length, aviation: rows }
   },
@@ -134,7 +137,7 @@ export const opensky: Connector = {
   async test(ctx) {
     // smallest box (1 credit): around Cairo International
     const t = await token(ctx)
-    const { data, headers } = await request<any>({
+    const { data, headers } = await request<StatesAll>({
       provider: 'OPENSKY',
       endpoint: 'states_all',
       url: `${API}/states/all?lamin=29.9&lomin=31.2&lamax=30.3&lomax=31.6`,

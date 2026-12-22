@@ -5,7 +5,7 @@ import { useT } from '@/infra/i18n/client'
 import { useCustomsOn } from '@/features/customs/settings'
 import { useFeatures, useModuleBadgeSplit, featureAllows } from '@/features/company/features'
 import { useAppearance } from '@/features/appearance'
-import { useNavLayout, buildTree, NavTree } from './NavLayout'
+import { useNavLayout, buildTree, NavTree, type LinkFn } from './NavLayout'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import AppRefresh from '@/shared/ui/AppRefresh'
@@ -384,7 +384,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               tree={navTree}
               path={path}
               open={open}
-              link={link}
+              link={link as unknown as LinkFn}
               PlusBox={PlusBox}
               t={t}
               isActive={isActive}

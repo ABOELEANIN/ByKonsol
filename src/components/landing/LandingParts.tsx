@@ -1,7 +1,16 @@
 'use client'
 
 import { LandingContent, Link, IconName, ICONS, SWATCHES, newId } from './content'
-import { CSSProperties, useRef, useEffect, KeyboardEvent, ReactNode, FocusEvent, ClipboardEvent } from 'react'
+import {
+  CSSProperties,
+  useRef,
+  useEffect,
+  KeyboardEvent,
+  ReactNode,
+  ElementType,
+  FocusEvent,
+  ClipboardEvent,
+} from 'react'
 
 /* ───────────────────────── editing plumbing ───────────────────────── */
 
@@ -20,6 +29,9 @@ export interface EditApi {
 export const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x))
 
 /** Text that turns into an in-place editor when the page is being edited */
+/** One card of a modules, zones or features section, as the editor moves and colours it. */
+type SectionItem = { id: string; color?: string; [key: string]: unknown }
+
 export function T({
   v,
   on,
@@ -32,7 +44,7 @@ export function T({
 }: {
   v: string
   on?: (s: string) => void
-  as?: any
+  as?: ElementType
   className?: string
   style?: CSSProperties
   multiline?: boolean
@@ -183,7 +195,7 @@ export function ItemTools({
   extra?: ReactNode
   onRemoveLabel: string
 }) {
-  const items = (c: LandingContent) => (c.sections[si] as any).items as any[]
+  const items = (c: LandingContent) => (c.sections[si] as unknown as { items: SectionItem[] }).items
   const move = (d: number) =>
     edit.set(c => {
       const n = clone(c)

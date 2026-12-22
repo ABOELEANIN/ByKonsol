@@ -40,12 +40,12 @@ export default function MobilePreview() {
     const sz = () => setWin({ w: window.innerWidth, h: window.innerHeight })
     sz()
     window.addEventListener('resize', sz)
-    const sb: any = createClient()
-    sb.auth.getUser().then(({ data }: any) => {
+    const sb = createClient()
+    sb.auth.getUser().then(({ data }) => {
       const id = data?.user?.id
       if (!id) return
       // the stored role (not the acting role), so the switch stays while a Super Admin acts as someone else
-      storedRole(sb, id).then(({ data: u }: any) => setOk(u?.portal_role === 'super_admin'))
+      storedRole(sb, id).then(({ data: u }) => setOk(u?.portal_role === 'super_admin'))
     })
     return () => window.removeEventListener('resize', sz)
   }, [])

@@ -16,7 +16,7 @@ import {
 } from '@/components/landing/content'
 
 const DRAFT_KEY = 'byk-landing-draft'
-const same = (a: any, b: any) => JSON.stringify(a) === JSON.stringify(b)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 const PRESETS: { name: string; theme: LandingContent['theme'] }[] = [
   { name: 'ByKonsol', theme: { bg: '#06080D', a1: '#38BDF8', a2: '#6366F1', a3: '#A855F7' } },
@@ -44,7 +44,7 @@ export default function WebsiteEditor({
   publishedAt,
   publishedBy,
 }: {
-  initial: any
+  initial: unknown
   publishedAt: string | null
   publishedBy: string | null
 }) {

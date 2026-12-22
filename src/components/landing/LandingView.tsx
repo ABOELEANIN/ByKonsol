@@ -1,6 +1,6 @@
 'use client'
 
-import { LandingContent, Section, newId, IconName, ICONS } from './content'
+import { LandingContent, Section, newId, IconName, ICONS, type CtaSection, type EditableSection } from './content'
 import { CSSProperties } from 'react'
 import NextLink from 'next/link'
 import { clone, CSS, Mark, T, A, ItemTools, Icon } from './LandingParts'
@@ -222,7 +222,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
               </button>
             </div>
           ) : null
-        const set = (fn: (sec: any) => void) => up(n => fn(n.sections[si]))
+        const set = (fn: (sec: EditableSection) => void) => up(n => fn(n.sections[si] as unknown as EditableSection))
 
         if (s.type === 'modules')
           return (
@@ -312,8 +312,8 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                             hint="Point"
                             on={v =>
                               set(x => {
-                                if (v) x.items[i].features[fi] = v
-                                else x.items[i].features.splice(fi, 1)
+                                if (v) (x.items[i].features ??= [])[fi] = v
+                                else (x.items[i].features ??= []).splice(fi, 1)
                               })
                             }
                           />
@@ -326,7 +326,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                             className="lv-add-inline"
                             onClick={() =>
                               set(x => {
-                                x.items[i].features.push('New point')
+                                ;(x.items[i].features ??= []).push('New point')
                               })
                             }
                           >
@@ -607,10 +607,10 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                 className="btn-primary"
                 link={s.primary}
                 edit={edit}
-                get={x => (x.sections[si] as any).primary}
+                get={x => (x.sections[si] as CtaSection).primary}
                 put={(x, l) => {
                   const n = clone(x)
-                  ;(n.sections[si] as any).primary = l
+                  ;(n.sections[si] as CtaSection).primary = l
                   return n
                 }}
               />
@@ -618,10 +618,10 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                 className="btn-ghost"
                 link={s.secondary}
                 edit={edit}
-                get={x => (x.sections[si] as any).secondary}
+                get={x => (x.sections[si] as CtaSection).secondary}
                 put={(x, l) => {
                   const n = clone(x)
-                  ;(n.sections[si] as any).secondary = l
+                  ;(n.sections[si] as CtaSection).secondary = l
                   return n
                 }}
               />

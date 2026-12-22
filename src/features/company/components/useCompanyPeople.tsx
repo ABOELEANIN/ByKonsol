@@ -122,7 +122,7 @@ export function useCompanyPeople({
     return []
   })()
 
-  async function createLogin(payload: Record<string, any>) {
+  async function createLogin(payload: Record<string, unknown>) {
     setBusy(true)
     try {
       const res = await fetch('/api/admin/logins', {

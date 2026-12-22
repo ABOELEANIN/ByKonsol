@@ -71,14 +71,14 @@ export default function EmailSetupClient({
 
   const load = useCallback(async () => {
     const p = await myMailbox(supabase)
-    setPersonal((p.data as any) || null)
+    setPersonal((p.data as unknown as Mailbox) || null)
     if (isCompanyAdmin) {
       const [m, d, f] = await Promise.all([
         companyMailboxes(supabase, companyId),
         companyDepartments(supabase, companyId),
         companyFunctions(supabase, companyId),
       ])
-      setShared((m.data as any) || [])
+      setShared((m.data as unknown as Mailbox[]) || [])
       setDepts(d.data || [])
       setFuncs(f.data || [])
     }

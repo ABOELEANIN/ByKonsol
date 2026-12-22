@@ -70,7 +70,14 @@ export function imapClient(o: MailAuth) {
 }
 
 /** Plain-language explanation of common connection failures. */
-export function friendlyError(e: any, what: 'IMAP' | 'SMTP' = 'IMAP'): string {
+export function friendlyError(err: unknown, what: 'IMAP' | 'SMTP' = 'IMAP'): string {
+  const e = err as {
+    responseText?: string
+    response?: string
+    message?: string
+    code?: string
+    authenticationFailed?: boolean
+  } | null
   const raw = String(e?.responseText || e?.response || e?.message || e || '')
   const code = String(e?.code || '')
   if (e?.authenticationFailed || /auth|credential|password|login|535|534|invalid user/i.test(raw)) {
@@ -159,7 +166,7 @@ function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject,
     text: p?.text ?? (p ? null : '(This message is too large to show here. Open it in your email app.)'),
     date:
       p?.date || env?.date || msg.internalDate || null
-        ? new Date((p?.date || env?.date || msg.internalDate) as any).toISOString()
+        ? new Date((p?.date || env?.date || msg.internalDate) as string | number | Date).toISOString()
         : null,
     seen: !!msg.flags?.has('\\Seen'),
     folder,

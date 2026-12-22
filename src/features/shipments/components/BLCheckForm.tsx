@@ -70,7 +70,7 @@ export default function BLCheckForm({
 }: {
   shipmentId: string
   tenantId: string
-  existing: any
+  existing: { id?: string; checks?: Record<string, boolean> | null; discrepancy_notes?: string | null } | null
 }) {
   const router = useRouter()
   const initValues = () => {

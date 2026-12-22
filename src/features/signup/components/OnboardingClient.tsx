@@ -7,7 +7,7 @@ import { useLocale } from '@/infra/i18n/client'
 import { signupMe, signupSave, type SignupMe } from '../data/signup'
 import AuthShell, { fieldStyle, Labelled, Notice, plainBtn, primaryBtn } from './AuthShell'
 import { stepProblem, WORK } from '../lib/rules'
-import { post } from '../lib/post'
+import { post, type PostAnswer } from '../lib/post'
 
 const STEPS = ['You', 'Organization', 'Your work', 'Review']
 const EMPTY = {
@@ -81,7 +81,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
       return
     }
     setBusy(true)
-    const r = await post('/api/account/registration')
+    const r = (await post('/api/account/registration')) as PostAnswer & { me?: SignupMe | null }
     if (!r.ok) {
       setBusy(false)
       setErr(r.error || 'Something went wrong. Please try again')
@@ -92,7 +92,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
       return
     }
     setBusy(false)
-    setMe(r.me)
+    setMe(r.me ?? null)
   }
 
   async function haveAccount() {

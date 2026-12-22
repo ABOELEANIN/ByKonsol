@@ -13,6 +13,12 @@ import type { Co, Tab } from './directorShared'
 import { NewShared, NewOrder } from './DirectorForms'
 export { DirectorsAdmin } from './DirectorsAdmin'
 
+/** A row of the director's partner, item, order or shipment lists (flat values only). */
+type DirCell = string | number | boolean | null | undefined
+type DirRow = { tenant_id: string; id?: string; [key: string]: DirCell }
+/** Location columns of a md row (its data column). */
+const locData = (r: DirRow) => (r as unknown as { data?: Record<string, DirCell> }).data
+
 export default function DirectorClient({ isAdmin }: { isAdmin: boolean }) {
   return isAdmin ? <DirectorsAdmin /> : <DirectorDesk />
 }
@@ -25,7 +31,7 @@ function DirectorDesk() {
   const [co, setCo] = useState('')
   const [tab, setTab] = useState<Tab>('OVERVIEW')
   const [q, setQ] = useState('')
-  const [rows, setRows] = useState<any[]>([])
+  const [rows, setRows] = useState<DirRow[]>([])
   const [total, setTotal] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -54,7 +60,7 @@ function DirectorDesk() {
         const { data, error } = await partnerListV2(supabase, { p_company: co || null })
         if (error) throw error
         const s = q.trim().toLowerCase()
-        const l = ((data || []) as any[]).filter(
+        const l = ((data || []) as unknown as DirRow[]).filter(
           r =>
             !s ||
             String(r.name || '')
@@ -77,7 +83,7 @@ function DirectorDesk() {
         })
         if (error) throw error
         setTotal(data?.total ?? 0)
-        setRows(data?.rows || [])
+        setRows(((data as { rows?: unknown } | null)?.rows || []) as DirRow[])
       } else if (tab === 'LOCATIONS') {
         const { data, error } = await directorLocations(supabase, {
           p_company: co || null,
@@ -93,14 +99,14 @@ function DirectorDesk() {
         const { data, error, count } = await r.order('order_date', { ascending: false, nullsFirst: false }).limit(300)
         if (error) throw error
         setTotal(count ?? null)
-        setRows(data || [])
+        setRows((data || []) as unknown as DirRow[])
       } else if (tab === 'SHIPMENTS') {
         let r = companiesShipments(supabase, ids)
         if (q.trim()) r = r.or(`reference.ilike.%${q.trim()}%,description.ilike.%${q.trim()}%`)
         const { data, error, count } = await r.order('created_at', { ascending: false }).limit(300)
         if (error) throw error
         setTotal(count ?? null)
-        setRows(data || [])
+        setRows((data || []) as unknown as DirRow[])
       }
     } catch (e) {
       setMsg(errMsg(e))
@@ -359,10 +365,10 @@ function DirectorDesk() {
                       <tr key={(r.tenant_id || '') + (r.code || i)}>
                         {coCell(r.tenant_id)}
                         <td style={{ ...td, fontFamily: mono }}>{r.code}</td>
-                        <td style={td}>{r.data?.LOC_NAME}</td>
-                        <td style={td}>{r.data?.CNT_CODE}</td>
-                        <td style={td}>{r.data?.CITY}</td>
-                        <td style={td}>{r.data?.ADDRESS}</td>
+                        <td style={td}>{locData(r)?.LOC_NAME}</td>
+                        <td style={td}>{locData(r)?.CNT_CODE}</td>
+                        <td style={td}>{locData(r)?.CITY}</td>
+                        <td style={td}>{locData(r)?.ADDRESS}</td>
                         <td style={td}>{work(r.tenant_id, '/admin/locations')}</td>
                       </tr>
                     ))}

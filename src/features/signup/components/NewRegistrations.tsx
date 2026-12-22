@@ -50,7 +50,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
       setMsg([a.error || 'Something went wrong. Please try again', false])
       return
     }
-    setMsg(a.warning ? [a.warning, false] : [DONE[action], true])
+    setMsg(a.warning ? [String(a.warning), false] : [DONE[action], true])
     if (a.mailed === false) setUnsent(r.email)
     setAsk(null)
     load()

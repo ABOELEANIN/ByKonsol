@@ -103,7 +103,7 @@ async function microsoftAccessToken(refreshToken: string): Promise<string> {
 }
 
 /** Reads the signed-in address from the id_token Microsoft returned directly to us over TLS. */
-export function idTokenClaims(idToken: string | undefined): Record<string, any> {
+export function idTokenClaims(idToken: string | undefined): Record<string, unknown> {
   try {
     return JSON.parse(Buffer.from(String(idToken || '').split('.')[1] || '', 'base64url').toString('utf8'))
   } catch {

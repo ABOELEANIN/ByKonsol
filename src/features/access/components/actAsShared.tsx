@@ -20,6 +20,15 @@ export type ActAsState = {
   name?: string | null
   prt_code?: string | null
   started_at?: string | null
+  /** May act as an internal user of the company */
+  internal_ok?: boolean
+  /** The internal user being acted as */
+  internal_user_id?: string | null
+  /** May act as a partner's External Admin */
+  ext_ok?: boolean
+  internal_user_name?: string | null
+  internal_company_name?: string | null
+  internal_departments?: string | null
 }
 
 export const ACT_TYPE: Record<string, string> = { CUS: 'Customer', VND: 'Vendor', LSP: 'LSP' }
