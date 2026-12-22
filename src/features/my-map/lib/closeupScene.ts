@@ -1,0 +1,503 @@
+// My MAP close-up scenery: sea, sky, road, decals and cargo placement for CloseUpStage (closeup.ts).
+import { rnd } from './world3d-geo'
+import { M, merge, part, type MK } from './world3d-models'
+
+/** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
+export type W3CargoItem = { ref: string; color: string; label: string; units: number; mode?: string }
+/** What the close-up shows: one carrier or place and the cargo on it. Places use PORT, AIRPORT, CUSTOMS, FACTORY, OFFICE or WAREHOUSE. */
+export type W3CloseUp = {
+  type: 'carrier' | 'place'
+  key: string
+  kind: string
+  name: string
+  sub?: string
+  state?: string | null
+  cargo: W3CargoItem[]
+  seed?: number
+  vtype?: string | null
+}
+
+export type Stage = {
+  spec: W3CloseUp
+  scene: any
+  cam: any
+  root: any
+  carry: any
+  yaw: number
+  pitch: number
+  dist: number
+  minD: number
+  maxD: number
+  tgt: any
+  want: any
+  auto: boolean
+  ov: HTMLDivElement
+  tags: { ref: string; el: HTMLDivElement; pos: any }[]
+  units: { ref: string; mesh: any; edge: any }[]
+  mats: Record<string, any>
+  focus: string | null
+  home: number
+  anim: ((t: number, dt: number) => void)[]
+  out: number
+}
+/** A profile (x, y) pushed along z into a solid of length d centred on z = 0. */
+export function prism(T: any, pts: [number, number][], d: number) {
+  const s = new T.Shape()
+  pts.forEach((p, i) => {
+    if (i === 0) s.moveTo(p[0], p[1])
+    else s.lineTo(p[0], p[1])
+  })
+  const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false })
+  g.translate(0, 0, -d / 2)
+  return g
+}
+
+export abstract class CloseUpScene {
+  protected T: any
+  protected env: any = null
+  protected stage: Stage | null = null
+  onCargo: ((ref: string | null) => void) | null = null
+  protected abstract modelMat(m: MK, faded?: boolean): any
+  abstract focusCargo(ref: string | null): void
+
+  protected gradientTex(top: string, hor: string) {
+    const T = this.T
+    const c = document.createElement('canvas')
+    c.width = 4
+    c.height = 256
+    const x = c.getContext('2d')!
+    const gr = x.createLinearGradient(0, 0, 0, 256)
+    gr.addColorStop(0, top)
+    gr.addColorStop(0.62, hor)
+    gr.addColorStop(1, hor)
+    x.fillStyle = gr
+    x.fillRect(0, 0, 4, 256)
+    const t = new T.CanvasTexture(c)
+    t.colorSpace = T.SRGBColorSpace
+    return t
+  }
+  /** Text painted on a surface: names on hulls, fuselages, trailers and boards. */
+  protected decal(
+    parent: any,
+    text: string,
+    w: number,
+    h: number,
+    fg: string,
+    bg: string | null,
+    at: number[],
+    ry: number,
+  ) {
+    const T = this.T
+    const H = 96,
+      W = Math.min(1024, Math.round((H * w) / h))
+    const c = document.createElement('canvas')
+    c.width = W
+    c.height = H
+    const x = c.getContext('2d')!
+    if (bg) {
+      x.fillStyle = bg
+      x.fillRect(0, 0, W, H)
+      x.strokeStyle = 'rgba(255,255,255,.6)'
+      x.lineWidth = 4
+      x.strokeRect(4, 4, W - 8, H - 8)
+    }
+    let fs = H * 0.62
+    x.font = `800 ${fs}px Poppins, Arial, sans-serif`
+    const tw = x.measureText(text).width
+    if (tw > W * 0.92) {
+      fs *= (W * 0.92) / tw
+      x.font = `800 ${fs}px Poppins, Arial, sans-serif`
+    }
+    x.fillStyle = fg
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    x.fillText(text, W / 2, H / 2 + fs * 0.04)
+    const tex = new T.CanvasTexture(c)
+    tex.colorSpace = T.SRGBColorSpace
+    tex.anisotropy = 4
+    const m = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshStandardMaterial({
+        map: tex,
+        transparent: !bg,
+        roughness: 0.6,
+        metalness: 0,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        side: bg ? T.DoubleSide : T.FrontSide,
+      }),
+    )
+    m.position.set(at[0], at[1], at[2])
+    m.rotation.y = ry
+    m.userData.own = true
+    parent.add(m)
+    return m
+  }
+  protected stageSea(st: Stage, moving: boolean, y: number, fromZ?: number) {
+    const T = this.T
+    const geo = fromZ == null ? new T.PlaneGeometry(70, 70, 110, 110) : new T.PlaneGeometry(70, 30, 110, 48)
+    geo.rotateX(-Math.PI / 2)
+    if (fromZ != null) geo.translate(0, 0, fromZ + 15)
+    const base = Float32Array.from(geo.attributes.position.array)
+    const mesh = new T.Mesh(
+      geo,
+      new T.MeshStandardMaterial({
+        color: '#1B6A97',
+        roughness: 0.22,
+        metalness: 0.15,
+        envMap: this.env,
+        envMapIntensity: 0.9,
+        flatShading: true,
+      }),
+    )
+    mesh.position.y = y
+    mesh.receiveShadow = true
+    mesh.userData.own = true
+    st.scene.add(mesh)
+    // foam flecks drifting past a moving ship
+    const fl = new T.InstancedMesh(
+      new T.CircleGeometry(0.035, 8),
+      new T.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75 }),
+      160,
+    )
+    fl.userData.own = true
+    const r = rnd(5),
+      flecks: number[][] = []
+    for (let i = 0; i < 160; i++) {
+      const side = r() < 0.5 ? -1 : 1
+      flecks.push([moving ? side * (0.45 + r() * 1.6) : (r() - 0.5) * 12, (r() - 0.5) * 14, 0.6 + r() * 1.4])
+    }
+    st.scene.add(fl)
+    const pos = geo.attributes.position
+    const m4 = new T.Matrix4(),
+      q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0)),
+      v = new T.Vector3(),
+      sv = new T.Vector3()
+    const spd = moving ? 1.2 : 0
+    const wave = (x: number, z: number, t: number) =>
+      0.03 * Math.sin(x * 1.3 + t * 1.1) +
+      0.022 * Math.sin((z + t * spd) * 1.9 + x * 0.35 + t * 1.4) +
+      0.012 * Math.sin((z + t * spd) * 4.1 - x * 2.2 + t * 2.3)
+    let n = 0
+    st.anim.push((t: number) => {
+      if ((n++ & 1) === 0) {
+        for (let i = 0; i < pos.count; i++) pos.setY(i, wave(base[i * 3], base[i * 3 + 2], t))
+        pos.needsUpdate = true
+      }
+      flecks.forEach((f, i) => {
+        const z = moving ? ((((f[1] + t * spd + 7) % 14) + 14) % 14) - 7 : f[1]
+        if (fromZ != null && z < fromZ + 0.1) {
+          sv.setScalar(0)
+        } else sv.setScalar(f[2] * (moving ? 1 : 0.6))
+        v.set(f[0], y + wave(f[0], z, t) + 0.006, z)
+        m4.compose(v, q, sv)
+        fl.setMatrixAt(i, m4)
+      })
+      fl.instanceMatrix.needsUpdate = true
+    })
+  }
+  protected stageClouds(st: Stage) {
+    const T = this.T
+    const r = rnd(11)
+    const parts: any[] = []
+    for (let i = 0; i < 6; i++)
+      parts.push(
+        part(
+          T,
+          new T.IcosahedronGeometry(0.5 + r() * 0.4, 1),
+          '#FFFFFF',
+          M(T, (r() - 0.5) * 1.8, (r() - 0.3) * 0.3, (r() - 0.5) * 1.0, 0, 0, 0, 1.3, 0.75, 1),
+        ),
+      )
+    const geo = merge(T, parts)
+    const mat = new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 1,
+      metalness: 0,
+      flatShading: true,
+      transparent: true,
+      opacity: 0.95,
+    })
+    const N = 26
+    const im = new T.InstancedMesh(geo, mat, N)
+    im.userData.own = true
+    const list: number[][] = []
+    for (let i = 0; i < N; i++) {
+      const sd = r() < 0.5 ? -1 : 1
+      list.push([sd * (1.6 + r() * 10), -2.2 - r() * 2.2, (r() - 0.5) * 40, 0.7 + r() * 1.0])
+    }
+    st.scene.add(im)
+    const m4 = new T.Matrix4(),
+      q = new T.Quaternion(),
+      v = new T.Vector3(),
+      sv = new T.Vector3()
+    st.anim.push((t: number) => {
+      list.forEach((c, i) => {
+        const z = ((((c[2] + t * 2.4 + 20) % 40) + 40) % 40) - 20
+        v.set(c[0], c[1], z)
+        sv.setScalar(c[3])
+        m4.compose(v, q, sv)
+        im.setMatrixAt(i, m4)
+      })
+      im.instanceMatrix.needsUpdate = true
+    })
+    // a far sea below the clouds
+    const sea = new T.Mesh(
+      new T.CircleGeometry(60, 48),
+      new T.MeshStandardMaterial({ color: '#2B78AE', roughness: 0.5 }),
+    )
+    sea.rotation.x = -Math.PI / 2
+    sea.position.y = -7
+    sea.userData.own = true
+    st.scene.add(sea)
+  }
+  protected stageRoad(st: Stage, moving: boolean) {
+    const T = this.T
+    const road = new T.Mesh(
+      new T.PlaneGeometry(1.5, 80),
+      new T.MeshStandardMaterial({ color: '#3A3F45', roughness: 0.9 }),
+    )
+    road.rotation.x = -Math.PI / 2
+    road.position.set(0, 0.004, 0)
+    road.receiveShadow = true
+    road.userData.own = true
+    st.scene.add(road)
+    ;[-0.7, 0.7].forEach(x => {
+      const e = new T.Mesh(new T.PlaneGeometry(0.03, 80), new T.MeshBasicMaterial({ color: '#E8E8E8' }))
+      e.rotation.x = -Math.PI / 2
+      e.position.set(x, 0.006, 0)
+      e.userData.own = true
+      st.scene.add(e)
+    })
+    const N = 40
+    const dash = new T.InstancedMesh(new T.PlaneGeometry(0.035, 0.4), new T.MeshBasicMaterial({ color: '#F2C230' }), N)
+    dash.userData.own = true
+    st.scene.add(dash)
+    const posts = new T.InstancedMesh(
+      new T.BoxGeometry(0.04, 0.22, 0.04),
+      new T.MeshStandardMaterial({ color: '#E9ECEF', roughness: 0.6 }),
+      N,
+    )
+    posts.castShadow = true
+    posts.userData.own = true
+    st.scene.add(posts)
+    const m4 = new T.Matrix4(),
+      q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0)),
+      q0 = new T.Quaternion(),
+      v = new T.Vector3(),
+      one = new T.Vector3(1, 1, 1)
+    const spd = moving ? 3.2 : 0
+    st.anim.push((t: number) => {
+      for (let i = 0; i < N; i++) {
+        const z = ((((i * 1.0 + t * spd) % N) + N) % N) - N / 2
+        v.set(0, 0.007, z)
+        m4.compose(v, q, one)
+        dash.setMatrixAt(i, m4)
+        v.set(i % 2 ? 0.95 : -0.95, 0.11, ((((i * 2.0 + t * spd) % (N * 2)) + N * 2) % (N * 2)) - N)
+        m4.compose(v, q0, one)
+        posts.setMatrixAt(i, m4)
+      }
+      dash.instanceMatrix.needsUpdate = true
+      posts.instanceMatrix.needsUpdate = true
+    })
+  }
+  protected apronLines(sc: any) {
+    const T = this.T
+    const mat = new T.MeshBasicMaterial({ color: '#F2C230' })
+    const l = new T.Mesh(new T.PlaneGeometry(0.04, 30), mat)
+    l.rotation.x = -Math.PI / 2
+    l.position.set(0, 0.003, 0)
+    l.userData.own = true
+    sc.add(l)
+    const c = new T.Mesh(new T.PlaneGeometry(6, 0.04), mat)
+    c.rotation.x = -Math.PI / 2
+    c.position.set(0, 0.003, -1.1)
+    c.userData.own = true
+    sc.add(c)
+  }
+  /** Landing gear for a plane on the ground (the plane sits 0.55 above the apron). */
+  protected gear(root: any) {
+    const T = this.T
+    const metal = this.modelMat('metal'),
+      dark = this.modelMat('dark')
+    const add = (x: number, z: number, h: number, n: number) => {
+      const s = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, h, 8), metal)
+      s.position.set(x, -0.2 - h / 2, z)
+      s.castShadow = true
+      s.userData.own = true
+      root.add(s)
+      for (let i = 0; i < n; i++) {
+        const w = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.04, 16), dark)
+        w.rotation.z = Math.PI / 2
+        w.position.set(x + (i - (n - 1) / 2) * 0.05, -0.495, z)
+        w.castShadow = true
+        w.userData.own = true
+        root.add(w)
+      }
+    }
+    add(0, -0.95, 0.24, 2)
+    add(-0.22, 0.05, 0.24, 2)
+    add(0.22, 0.05, 0.24, 2)
+  }
+  /** Cargo units: the shipments' own units in their colours, the rest of the load in plain colours. */
+  protected placeCargo(st: Stage, slots: { p: number[]; type: string }[], kind: string) {
+    const T = this.T
+    const geo: Record<string, any> = {}
+    const shape = (type: string) => {
+      if (geo[type]) return geo[type]
+      let g: any
+      if (type === 'BOX') g = new T.BoxGeometry(0.131, 0.106, 0.249)
+      else if (type === 'GBOX') {
+        g = new T.BoxGeometry(0.15, 0.13, 0.3)
+        g.translate(0, 0.065, 0)
+      } else if (type === 'PMC')
+        g = prism(
+          T,
+          [
+            [-0.12, 0],
+            [0.12, 0],
+            [0.12, 0.1],
+            [0.08, 0.15],
+            [-0.08, 0.15],
+            [-0.12, 0.1],
+          ],
+          0.19,
+        )
+      else if (type === 'AKER')
+        g = prism(
+          T,
+          [
+            [-0.05, 0],
+            [0.035, 0],
+            [0.058, 0.035],
+            [0.058, 0.1],
+            [-0.05, 0.1],
+          ],
+          0.115,
+        )
+      else if (type === 'AKEL')
+        g = prism(
+          T,
+          [
+            [-0.035, 0],
+            [0.05, 0],
+            [0.05, 0.1],
+            [-0.058, 0.1],
+            [-0.058, 0.035],
+          ],
+          0.115,
+        )
+      else {
+        g = new T.BoxGeometry(0.24, 0.24, 0.17)
+        g.translate(0, 0.16, 0)
+      } // PAL / GPAL: load on a pallet
+      g.userData = { own: true }
+      return (geo[type] = g)
+    }
+    const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
+    pallet.translate(0, 0.02, 0)
+    const palMat = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
+    const plainCols =
+      kind === 'FLIGHT' ? ['#AEB6BF', '#C3CAD1', '#9AA3AD'] : ['#C8A46E', '#BF9960', '#D2B07A', '#B8C0C8']
+    const plain: any[] = plainCols.map(
+      c =>
+        new T.MeshStandardMaterial({
+          color: c,
+          roughness: 0.75,
+          metalness: c[1] === 'A' || c[1] === '9' ? 0.4 : 0,
+          envMap: this.env,
+          envMapIntensity: 0.5,
+        }),
+    )
+    const units: string[] = []
+    st.spec.cargo.forEach(c => {
+      for (let i = 0; i < Math.max(1, c.units); i++) units.push(c.ref)
+    })
+    const free = slots.slice()
+    const used: { slot: { p: number[]; type: string }; ref: string | null }[] = []
+    units.forEach(ref => {
+      const s = free.shift()
+      if (s) used.push({ slot: s, ref })
+    })
+    // the rest of the hold or yard is partly full with other cargo (ships already carry their own stacks)
+    if (kind !== 'VESSEL') {
+      const r = rnd(units.length + 3)
+      free.forEach(s => {
+        if (r() < (kind === 'FLIGHT' || kind === 'TRUCK' ? 0.55 : 0.35)) used.push({ slot: s, ref: null })
+      })
+    }
+    const pos = new T.Vector3()
+    used.forEach((u, n) => {
+      const c = u.ref ? st.spec.cargo.find(x => x.ref === u.ref) : null
+      let type = u.slot.type
+      if (type === 'GPAL' && c && c.mode === 'SEA') type = 'GBOX'
+      let mat: any
+      if (c) {
+        if (!st.mats[c.ref])
+          st.mats[c.ref] = new T.MeshStandardMaterial({
+            color: c.color,
+            emissive: c.color,
+            emissiveIntensity: 0.22,
+            roughness: 0.45,
+            metalness: 0.1,
+            envMap: this.env,
+            envMapIntensity: 0.6,
+          })
+        mat = st.mats[c.ref]
+      } else mat = plain[n % plain.length]
+      const g = new T.Group()
+      g.position.set(u.slot.p[0], u.slot.p[1], u.slot.p[2])
+      if (type === 'BOX' && c) g.position.y += 0.002
+      const mesh = new T.Mesh(shape(type), mat)
+      mesh.castShadow = true
+      mesh.receiveShadow = true
+      mesh.userData.cargo = c ? c.ref : null
+      g.add(mesh)
+      if (type === 'PAL' || type === 'GPAL') {
+        const p = new T.Mesh(pallet, palMat)
+        p.castShadow = true
+        p.receiveShadow = true
+        g.add(p)
+      }
+      let edge: any = null
+      if (c) {
+        edge = new T.LineSegments(
+          new T.EdgesGeometry(shape(type)),
+          new T.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9 }),
+        )
+        edge.userData.own = true
+        g.add(edge)
+      }
+      st.carry.add(g)
+      if (c) st.units.push({ ref: c.ref, mesh, edge })
+    })
+    // a tag over each shipment's first unit
+    st.spec.cargo.forEach(c => {
+      const u = st.units.find(x => x.ref === c.ref)
+      if (!u) return
+      u.mesh.updateWorldMatrix(true, false)
+      pos.set(0, 0, 0)
+      u.mesh.localToWorld(pos)
+      const el = document.createElement('div')
+      el.style.cssText =
+        'position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);white-space:nowrap;will-change:transform;transition:opacity .2s'
+      const esc = (s: string) =>
+        s.replace(
+          /[&<>"']/g,
+          ch => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }) as any)[ch],
+        )
+      el.innerHTML =
+        `<div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:999px;padding:3px 9px 3px 4px;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.2 'Poppins',sans-serif;color:#0F172A;border:2px solid ${c.color}">` +
+        `<span style="width:14px;height:14px;border-radius:4px;background:${c.color}"></span><b translate="no">${esc(c.ref)}</b><span translate="no" style="color:#475569">${esc(c.label)}</span></div>` +
+        `<div style="width:2px;height:16px;background:${c.color};margin:0 auto"></div>`
+      el.addEventListener('click', e => {
+        e.stopPropagation()
+        this.focusCargo(this.stage && this.stage.focus === c.ref ? null : c.ref)
+        if (this.onCargo) this.onCargo(this.stage ? this.stage.focus : null)
+      })
+      st.ov.appendChild(el)
+      const top = new T.Box3().setFromObject(u.mesh)
+      st.tags.push({ ref: c.ref, el, pos: st.carry.worldToLocal(new T.Vector3(pos.x, top.max.y + 0.02, pos.z)) })
+    })
+  }
+}
