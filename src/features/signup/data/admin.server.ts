@@ -40,13 +40,13 @@ export async function hasProfile(admin: Admin, user: string) {
   return !!data
 }
 
-/** public.company_signups: removes an unfinished registration. False when it was already sent. */
+/** public.organization_signups: removes an unfinished registration. False when it was already sent. */
 export async function dropDraft(admin: Admin, user: string) {
-  const { data, error } = await admin.from('company_signups').select('status').eq('user_id', user).maybeSingle()
+  const { data, error } = await admin.from('organization_signups').select('status').eq('user_id', user).maybeSingle()
   if (error) throw new Error(error.message)
   if (data && data.status !== 'DRAFT') return false
   if (data) {
-    const { error: e } = await admin.from('company_signups').delete().eq('user_id', user).eq('status', 'DRAFT')
+    const { error: e } = await admin.from('organization_signups').delete().eq('user_id', user).eq('status', 'DRAFT')
     if (e) throw new Error(e.message)
   }
   return true

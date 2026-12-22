@@ -1,4 +1,4 @@
-// Feature switches and modules switched on per company (public.company_module_settings).
+// Feature switches and modules switched on per company (public.organization_module_settings).
 // Components call these instead of .rpc() (docs/adr/0006-data-access.md).
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 

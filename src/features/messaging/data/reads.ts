@@ -71,7 +71,7 @@ export const recentShipments = (db: Db) =>
 export const myMailbox = (db: Db) => db.from('user_mailboxes').select(MAILBOX).maybeSingle()
 export const companyMailboxes = (db: Db, companyId: string) =>
   db
-    .from('company_mailboxes')
+    .from('organization_mailboxes')
     .select(MAILBOX + ',function_id')
     .eq('company_id', companyId)
 export const companyDepartments = (db: Db, companyId: string) =>
