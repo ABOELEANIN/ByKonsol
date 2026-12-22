@@ -17,14 +17,17 @@ export const dynamic = 'force-dynamic'
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap'
 
+/** The assistant box texts saved in the website editor. */
+type AssistantText = { enabled?: boolean; title?: string; greeting?: string }
+
 export default async function Landing() {
-  let content: any = null,
-    assistant: any = null
+  let content: unknown = null,
+    assistant: AssistantText | null = null
   try {
     const supabase = await createClient()
     const { data } = await siteContents(supabase, ['landing', 'assistant'])
     content = (data || []).find(r => r.key === 'landing')?.content ?? null
-    assistant = (data || []).find(r => r.key === 'assistant')?.content ?? null
+    assistant = ((data || []).find(r => r.key === 'assistant')?.content ?? null) as AssistantText | null
   } catch {
     /* fall back to the original design */
   }

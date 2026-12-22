@@ -51,7 +51,7 @@ function SourceDrawer({
       : { name: '', url: '', tier: 'A', kind: 'monitor', lang: ['ar'], cadence: 'weekly', active: true, notes: '' },
   )
   const [busy, setBusy] = useState(false)
-  const set = (k: string, v: any) => setF((x: Any) => ({ ...x, [k]: v }))
+  const set = (k: string, v: unknown) => setF((x: Any) => ({ ...x, [k]: v }))
   const toggleLang = (l: string) =>
     set('lang', f.lang.includes(l) ? f.lang.filter((x: string) => x !== l) : [...f.lang, l])
   const save = async () => {

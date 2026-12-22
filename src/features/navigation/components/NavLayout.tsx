@@ -3,7 +3,7 @@
 // public.nav_menu_nodes holds groups (nested to any depth) and links. Empty = the built-in menu.
 // Role rules still decide which links each user sees; groups with nothing visible are hidden.
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { getNavMenu } from '../data/menu'
 
@@ -164,8 +164,8 @@ const countLinks = (n: TreeNode): number => (n.type === 'link' ? 1 : n.children.
 const hasActiveIn = (n: TreeNode, act: (href: string) => boolean): boolean =>
   n.type === 'link' ? act(n.item.href) : n.children.some(c => hasActiveIn(c, act))
 
-type LinkFn = (
-  item: any,
+export type LinkFn = (
+  item: NavLink,
   active: boolean,
   color: string,
   rgba: string,
@@ -191,7 +191,7 @@ export function NavTree({
   path: string
   open: boolean
   link: LinkFn
-  PlusBox: any
+  PlusBox: ComponentType<{ open: boolean; color: string; size?: number }>
   t: (s: string) => string
   isActive: (path: string, href: string) => boolean
   openGroups: Record<string, boolean>

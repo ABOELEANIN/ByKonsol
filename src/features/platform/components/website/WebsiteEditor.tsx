@@ -44,7 +44,7 @@ export default function WebsiteEditor({
   publishedAt,
   publishedBy,
 }: {
-  initial: any
+  initial: unknown
   publishedAt: string | null
   publishedBy: string | null
 }) {

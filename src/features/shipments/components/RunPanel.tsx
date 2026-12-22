@@ -31,14 +31,14 @@ interface Flow {
   attempts: number
   last_error: string | null
   seq: number
-  data?: any
+  data?: { pending?: { summary?: string; input?: unknown } } | null
 }
 interface Ev {
   id: number
   node_id: string | null
   kind: string
   actor: string | null
-  detail: any
+  detail: { error?: string; reason?: string } | null
   at: string
 }
 
@@ -124,7 +124,7 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
       return
     }
     const [n, f, ev] = await Promise.all([
-      listNodes(supabase, r.template_id as string, (r as any).flow_version),
+      listNodes(supabase, r.template_id as string, (r as { flow_version: number }).flow_version),
       listFlow(supabase, shipmentId),
       listEvents(supabase, shipmentId),
     ])
@@ -280,12 +280,12 @@ export default function RunPanel({ shipmentId }: { shipmentId: string }) {
                 >
                   <span aria-hidden>✦</span>
                   <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: C.text }}>
-                    <b>{n?.label || 'AI worker'}</b>: {f.data.pending.summary || 'asks permission to act'}
-                    {f.data.pending.input && (
+                    <b>{n?.label || 'AI worker'}</b>: {f.data?.pending?.summary || 'asks permission to act'}
+                    {!!f.data?.pending?.input && (
                       <code
                         style={{ display: 'block', marginTop: 4, fontSize: 12, color: C.muted, whiteSpace: 'pre-wrap' }}
                       >
-                        {JSON.stringify(f.data.pending.input).slice(0, 400)}
+                        {JSON.stringify(f.data?.pending?.input).slice(0, 400)}
                       </code>
                     )}
                   </span>

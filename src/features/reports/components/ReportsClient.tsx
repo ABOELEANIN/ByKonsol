@@ -102,7 +102,7 @@ const fmtDate = (s: string | null) =>
 const n = (v: number | null | undefined, d = '—') => (v === null || v === undefined ? d : String(v))
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 
-function downloadCsv(name: string, rows: Record<string, any>[]) {
+function downloadCsv(name: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return
   const cols = Object.keys(rows[0])
   const esc = (v: unknown) => {
@@ -298,7 +298,7 @@ function TableCard({
 }: {
   title: string
   csvName: string
-  rows: Record<string, any>[]
+  rows: Record<string, unknown>[]
   children: React.ReactNode
   empty: string
 }) {

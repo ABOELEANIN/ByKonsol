@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { createClient } from '@/infra/supabase/server'
 import { BLCheckForm } from '@/features/shipments/blCheck'
 import Link from 'next/link'
@@ -44,7 +45,11 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
           opacity: 0.4,
         }}
       />
-      <BLCheckForm shipmentId={params.id} tenantId={shipment?.tenant_id ?? ''} existing={existing} />
+      <BLCheckForm
+        shipmentId={params.id}
+        tenantId={shipment?.tenant_id ?? ''}
+        existing={existing as unknown as ComponentProps<typeof BLCheckForm>['existing']}
+      />
     </div>
   )
 }

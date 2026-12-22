@@ -41,7 +41,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: l }] = await Promise.all([assistantSettings(supabase), assistantLog(supabase)])
-    const c = { ...DEF, ...((s?.content as any) || {}) }
+    const c = { ...DEF, ...((s?.content as Partial<Cfg> | null) || {}) }
     setCfg(c)
     setSaved(c)
     setLogs((l || []) as Log[])
@@ -69,7 +69,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
 
   const shown = logs.filter(l => view === 'all' || l.verdict === 'suspicious')
   const open = logs.filter(l => l.verdict === 'suspicious' && !l.reviewed).length
-  const set = (k: keyof Cfg, v: any) => setCfg(c => ({ ...c, [k]: v }))
+  const set = <K extends keyof Cfg>(k: K, v: Cfg[K]) => setCfg(c => ({ ...c, [k]: v }))
 
   return (
     <div className="we-panel we-assist" role="dialog" aria-label="Website assistant">

@@ -7,6 +7,9 @@ import { emailSaveImap, emailSyncNow } from '../data/messaging'
 import { PRESETS } from './emailSetupShared'
 import type { Kind, Func, Mailbox } from './emailSetupShared'
 
+/** Result of one side (IMAP or SMTP) of the connection test. */
+type TestPart = { ok: boolean; error?: string } | null | undefined
+
 export function ConnectDrawer({
   kind,
   func,
@@ -57,7 +60,7 @@ export function ConnectDrawer({
     password: '',
     display_name: mailbox?.display_name || '',
   })
-  const [test, setTest] = useState<{ ok: boolean; imap: any; smtp: any } | null>(null)
+  const [test, setTest] = useState<{ ok: boolean; imap: TestPart; smtp: TestPart } | null>(null)
   const [busy, setBusy] = useState<'' | 'test' | 'save'>('')
   const [err, setErr] = useState('')
 
@@ -79,7 +82,7 @@ export function ConnectDrawer({
   useEffect(() => {
     if (!mailbox) applyPreset(guess(defaultEmail), defaultEmail)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (k: keyof typeof f, v: any) => {
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF(x => ({ ...x, [k]: v }))
     setTest(null)
   }
@@ -145,7 +148,7 @@ export function ConnectDrawer({
   const canTest = email.includes('@') && f.imap_host && f.smtp_host && f.password
   const canSave =
     provider === 'imap' && email.includes('@') && f.imap_host && f.smtp_host && (f.password ? test?.ok : reconnect)
-  const res = (label: string, r: any) =>
+  const res = (label: string, r: TestPart) =>
     r && (
       <div style={{ fontFamily: exo, fontSize: 13, color: r.ok ? C.green : C.red }}>
         {r.ok ? `✓ ${label} works` : `✗ ${r.error}`}
@@ -204,7 +207,7 @@ export function ConnectDrawer({
       <Field label="HOW TO CONNECT">
         <Select
           value={provider}
-          onChange={v => setProvider(v as any)}
+          onChange={v => setProvider(v as typeof provider)}
           options={[
             { value: 'imap', label: 'IMAP / SMTP (works with any provider)' },
             {

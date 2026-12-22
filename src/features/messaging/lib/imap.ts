@@ -166,7 +166,7 @@ function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject,
     text: p?.text ?? (p ? null : '(This message is too large to show here. Open it in your email app.)'),
     date:
       p?.date || env?.date || msg.internalDate || null
-        ? new Date((p?.date || env?.date || msg.internalDate) as any).toISOString()
+        ? new Date((p?.date || env?.date || msg.internalDate) as string | number | Date).toISOString()
         : null,
     seen: !!msg.flags?.has('\\Seen'),
     folder,

@@ -3,6 +3,7 @@
 // and self-built themes follow the user to every device.
 import { createClient } from '@/infra/supabase/client'
 import { cleanTheme, type ThemeDef } from '../lib/themes'
+import type { Json } from '@/infra/supabase/database.types'
 
 export type Ap = {
   theme?: string // a ready-made or own theme id, or 'system' (follow the device: VOID DARK / DAYLIGHT)
@@ -18,9 +19,10 @@ export const AP_CSS_KEY = 'byk-theme-css'
 const DB_KEY = '_appearance'
 
 /** Older saved values (20 Dec version: theme dark/light/system + accent) mapped to themes. */
-function upgrade(a: any): Ap {
+function upgrade(raw: unknown): Ap {
   const out: Ap = {}
-  if (!a || typeof a !== 'object') return out
+  if (!raw || typeof raw !== 'object') return out
+  const a = raw as Record<string, unknown>
   if (a.theme === 'dark') out.theme = 'void'
   else if (a.theme === 'light') out.theme = 'daylight'
   else if (typeof a.theme === 'string') out.theme = a.theme.slice(0, 40)
@@ -58,7 +60,7 @@ export function apSave(a: Ap) {
       if (!user) return
       await sb
         .from('ui_table_layouts')
-        .upsert({ user_id: user.id, table_key: DB_KEY, pref: v as any, updated_at: new Date().toISOString() })
+        .upsert({ user_id: user.id, table_key: DB_KEY, pref: v as Json, updated_at: new Date().toISOString() })
     } catch {}
   })()
   return v

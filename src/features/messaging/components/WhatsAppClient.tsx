@@ -125,7 +125,7 @@ export default function WhatsAppClient({
   useEffect(() => {
     if (!pending) return
     const t = setInterval(async () => {
-      const d: any = await loadMine()
+      const d = (await loadMine()) as { phone?: string } | null
       if (d?.phone === pending.phone) {
         setPending(null)
         flash('WhatsApp linked')

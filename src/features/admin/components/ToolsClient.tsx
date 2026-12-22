@@ -254,29 +254,44 @@ export default function ToolsClient() {
   )
 }
 
-function cleanSpec(spec: any): Partial<SystemTool> {
+/** A tool as the AI drafts it: loose, checked field by field. */
+type AiSpec = {
+  name?: string
+  code?: string
+  description?: string
+  kind?: string
+  url?: string
+  instructions?: string
+  icon?: string
+  color?: string
+  modules?: string[]
+  fields?: { key?: string; label?: string; type?: string; options?: unknown; required?: boolean }[]
+  checks?: { category?: string; rule?: string }[]
+}
+
+function cleanSpec(spec: AiSpec): Partial<SystemTool> {
   return {
     name: spec.name,
-    code: toCode(spec.code || spec.name),
+    code: toCode(spec.code || spec.name || ''),
     description: spec.description || '',
-    kind: ['FORM', 'CHECKLIST', 'AI', 'LINK'].includes(spec.kind) ? spec.kind : 'FORM',
+    kind: ['FORM', 'CHECKLIST', 'AI', 'LINK'].includes(spec.kind ?? '') ? (spec.kind as SystemTool['kind']) : 'FORM',
     url: spec.url || '',
     instructions: spec.instructions || '',
     icon: (spec.icon || '◎').slice(0, 2),
     color: /^#[0-9a-f]{6}$/i.test(spec.color || '') ? spec.color : '#38BDF8',
     modules: (spec.modules || []).filter((m: string) => MODULES.includes(m)),
-    fields: (spec.fields || []).map((f: any) => ({
-      key: toKey(f.key || f.label),
-      label: f.label,
-      type: FIELD_TYPES.includes(f.type) ? f.type : 'TEXT',
-      options: f.options || undefined,
+    fields: (spec.fields || []).map(f => ({
+      key: toKey(f.key || f.label || ''),
+      label: f.label ?? '',
+      type: f.type && FIELD_TYPES.includes(f.type) ? f.type : 'TEXT',
+      options: (f.options as string[] | undefined) || undefined,
       required: !!f.required,
     })),
-    checks: (spec.checks || []).map((c: any) => ({ category: c.category, rule: c.rule })),
+    checks: (spec.checks || []).map(c => ({ category: c.category ?? '', rule: c.rule ?? '' })),
   }
 }
 
-async function callAi(body: any) {
+async function callAi(body: Record<string, unknown>) {
   const r = await fetch('/api/tools/ai', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

@@ -506,7 +506,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
       const v = shipPick.q.trim().replace(/[%,()]/g, ' ')
       if (v) qq = qq.or(`reference.ilike.%${v}%,counterparty_name.ilike.%${v}%`)
       const { data } = await qq
-      setShipPick(p => (p ? { ...p, found: (data || []) as any[] } : p))
+      setShipPick(p => (p ? { ...p, found: (data || []) as NonNullable<typeof shipPick>['found'] } : p))
     }, 250)
     return () => clearTimeout(h)
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,20 +1,10 @@
 {
-  "total": 94,
+  "total": 31,
   "areas": {
-    "src/app": 2,
-    "src/components/landing": 10,
-    "src/components/login": 2,
-    "src/features/admin": 28,
-    "src/features/appearance": 4,
+    "src/features/admin": 24,
     "src/features/customs": 1,
-    "src/features/intel": 10,
     "src/features/items": 4,
-    "src/features/messaging": 11,
-    "src/features/navigation": 3,
-    "src/features/platform": 5,
-    "src/features/reports": 2,
-    "src/features/shipments": 9,
-    "src/features/signup": 2,
+    "src/features/platform": 1,
     "src/infra/http": 1
   }
 }

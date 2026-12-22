@@ -39,11 +39,11 @@ export const DEFAULT_LOGIN: LoginContent = {
   dim: 55,
 }
 
-const str = (v: any, d: string) => (typeof v === 'string' ? v : d)
+const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d)
 const img = (v: unknown) => (typeof v === 'string' && /^data:image\//.test(v) ? v : '')
 
-export function normalizeLogin(raw: any): LoginContent {
-  const r = raw && typeof raw === 'object' ? raw : {}
+export function normalizeLogin(raw: unknown): LoginContent {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const d = DEFAULT_LOGIN
   const dim = Number(r.dim)
   return {
