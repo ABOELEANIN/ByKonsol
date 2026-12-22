@@ -184,20 +184,23 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 
 ## ops
 
-| Table                         | Kind  | Description                                                                                 |
-| ----------------------------- | ----- | ------------------------------------------------------------------------------------------- |
-| `ops.charge`                  | table | Charges on a shipment or leg (code, payee, amount, currency, invoice reference).            |
-| `ops.commercial_invoice`      | table | Commercial invoices (seller, buyer, currency, Incoterm, linked PO/SO and shipment).         |
-| `ops.commercial_invoice_line` | table | Lines of a commercial invoice: item, HS code, origin, quantity, price, value and weights.   |
-| `ops.consignment_unit`        | table | Containers, trailers and other units of a shipment (number, size type, seal, weights, VGM). |
-| `ops.field_alias`             | table | Other names for standard shipment fields, used to map form answers into ops tables.         |
-| `ops.field_dictionary`        | table | Standard shipment fields and the ops table/column each one is saved to.                     |
-| `ops.leg`                     | table | Transport legs of a shipment: mode, carrier, vessel or flight, voyage, from/to and dates.   |
-| `ops.milestone`               | table | Planned and actual milestone events of a shipment (event code, time, place, source).        |
-| `ops.shipment_cargo`          | table | Cargo totals of a shipment (weights, volume, packages, free days).                          |
-| `ops.shipment_line`           | table | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                 |
-| `ops.shipment_reference`      | table | Reference numbers of a shipment (B/L, AWB, booking, customer reference...).                 |
-| `ops.v_invoice_line_pick`     | view  | Read view: invoice lines with the quantity already declared, for picking into declarations. |
+| Table                         | Kind  | Description                                                                                    |
+| ----------------------------- | ----- | ---------------------------------------------------------------------------------------------- |
+| `ops.charge`                  | table | Charges on a shipment or leg (code, payee, amount, currency, invoice reference).               |
+| `ops.commercial_invoice`      | table | Commercial invoices (seller, buyer, currency, Incoterm, linked PO/SO and shipment).            |
+| `ops.commercial_invoice_line` | table | Lines of a commercial invoice: item, HS code, origin, quantity, price, value and weights.      |
+| `ops.consignment_unit`        | table | Containers, trailers and other units of a shipment (number, size type, seal, weights, VGM).    |
+| `ops.deploy_backup`           | table | Backups made before a change or a deploy, and whether they succeeded.                          |
+| `ops.deploy_lock`             | table | Who changes the live database or deploys (lanes DB, PROD, TEST), who waits, and what was done. |
+| `ops.field_alias`             | table | Other names for standard shipment fields, used to map form answers into ops tables.            |
+| `ops.field_dictionary`        | table | Standard shipment fields and the ops table/column each one is saved to.                        |
+| `ops.leg`                     | table | Transport legs of a shipment: mode, carrier, vessel or flight, voyage, from/to and dates.      |
+| `ops.milestone`               | table | Planned and actual milestone events of a shipment (event code, time, place, source).           |
+| `ops.shipment_cargo`          | table | Cargo totals of a shipment (weights, volume, packages, free days).                             |
+| `ops.shipment_line`           | table | Goods lines of a shipment, linked to PO/SO lines and to a consignment unit.                    |
+| `ops.shipment_reference`      | table | Reference numbers of a shipment (B/L, AWB, booking, customer reference...).                    |
+| `ops.v_deploy_lane`           | view  | Every deploy lane now: who works, who waits, and the last turn.                                |
+| `ops.v_invoice_line_pick`     | view  | Read view: invoice lines with the quantity already declared, for picking into declarations.    |
 
 ## public
 

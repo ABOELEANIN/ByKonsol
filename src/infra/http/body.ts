@@ -1,4 +1,4 @@
-// Reads a JSON request body safely (ASVS V2/V4, docs/security/framework.md ASC-18): refuses bodies that are
+// Reads a JSON request body safely (ASVS V2/V4, security framework ASC-18): refuses bodies that are
 // too large or not a JSON object, so a route never parses megabytes it did not expect or works on an array
 // or string by mistake. On any problem it returns `fallback`, and the route answers with its own
 // "missing fields" error as before.

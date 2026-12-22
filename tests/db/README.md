@@ -37,6 +37,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `03_shipments.sql`    | a process step by step, forms, documents, WhatsApp alerts, pause and cancel                   |
 | `04_customs_mail.sql` | invoices, ICD and ECD declarations, e-mails with a fake sender, registration                  |
 | `05_history.sql`      | every table has a change history or a reason why not, no id numbers in it                     |
+| `09_deploy_lanes.sql` | threads take turns: one per lane, a backup before a change, time limits                       |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
 

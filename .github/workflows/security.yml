@@ -1,4 +1,4 @@
-# Security checks (NIST SSDF PW.4, PW.7, RV.1; ISO/IEC 5055 measurement). See docs/compliance/.
+# Security checks (NIST SSDF PW.4, PW.7, RV.1; ISO/IEC 5055 measurement).
 # Fails on: a known-vulnerable production dependency (high or critical), a secret in the git history, and any code
 # finding that is not reviewed in scripts/cwe-baseline.json (CWE_STRICT=1). A scanner that crashes also fails.
 name: Security

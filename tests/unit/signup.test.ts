@@ -1,4 +1,4 @@
-// ASC-06, ASC-22, ASC-23 (docs/security/framework.md): registration and forgotten passwords.
+// ASC-06, ASC-22, ASC-23 (security framework): registration and forgotten passwords.
 import { describe, expect, it } from 'vitest'
 import { isEmail, isPortalAddress, newPasswordProblem, stepProblem } from '@/features/signup/lib/rules'
 import { codeHash, linkOrigin, rateKey } from '@/features/signup/lib/guard.server'

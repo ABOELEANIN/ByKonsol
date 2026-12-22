@@ -122,5 +122,4 @@ ru and ko and all user-typed names come from `public.name_translations`.
 
 ByKonsol follows ISO/IEC 25010, ISO/IEC/IEEE 12207, ISO/IEC 5055, ISO/IEC 27034, NIST SP 800-218 and
 OWASP ASVS 5.0 Level 2, self-assessed ([ADR 0007](adr/0007-standards-baseline.md)). The evidence per
-standard is in [docs/compliance/](compliance/README.md); the security controls and threat model are in
-[docs/security/](security/framework.md).
+standard, the security controls and the threat model are kept outside this public repository.

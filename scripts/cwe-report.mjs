@@ -1,7 +1,7 @@
 // Groups static-analysis findings by CWE into the four ISO/IEC 5055 characteristics.
 // Inputs (any may be missing): reports/semgrep.json, reports/eslint-security.json, reports/npm-audit.json
 // Output: reports/cwe-report.json and reports/cwe-report.md (also appended to the GitHub job summary).
-// Run: node scripts/cwe-report.mjs   (see docs/compliance/iso-5055.md)
+// Run: node scripts/cwe-report.mjs   (see ISO/IEC 5055 page of the compliance records)
 import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs'
 
 const map = JSON.parse(readFileSync(new URL('./cwe-5055.json', import.meta.url), 'utf8'))

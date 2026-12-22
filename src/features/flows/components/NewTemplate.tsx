@@ -218,7 +218,11 @@ export default function NewTemplate({
           />
         </Field>
         <Field label="NAME" required>
-          <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard Foreign Inbound — Sea" />
+          <Input
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="e.g. Standard Foreign Inbound — Sea"
+          />
         </Field>
         <Field label="DESCRIPTION">
           <Input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Optional" />
