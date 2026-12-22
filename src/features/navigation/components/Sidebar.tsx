@@ -70,7 +70,6 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
   }
   const adminVisible = adminItems.filter(can)
   const platformVisible = platformItems.filter(can)
-
   // Pinned = always open and pushes the page. Unpinned = slim icon rail that opens over the page on hover.
   const [pinned, setPinned] = useState(true)
   const [hover, setHover] = useState(false)
@@ -125,6 +124,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
     <Link
       key={item.href + color}
       href={item.href}
+      prefetch={false} // loading every visible menu page ahead kept the server busy while the opened page waited
       title={open ? undefined : t(item.label)}
       style={{
         display: 'flex',

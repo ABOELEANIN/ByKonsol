@@ -22,16 +22,18 @@ const WORLD_LEVEL = 7 // whole Earth, levels 0-7: 21,845 pictures, about 400 MB 
 // whole Earth in the close-up (Landsat) pictures too, levels 6-7: 20,480 pictures (open sea ones are tiny)
 const DETAIL_FROM = 6,
   DETAIL_WORLD = 7
-// The installed app (desktop/phone app from the browser) keeps much more on first sign-in: the whole Earth at the
+// A computer (browser tab or installed app) and the installed phone app keep much more: the whole Earth at the
 // full Blue Marble detail (level 8, 65,536 more pictures, about 1.2 GB) and a 5x bigger home country close-up.
 // Together with the pictures looked at, it stays under the 4 GB cap of public/map-sw.js.
 const WORLD_FULL = 8
-const installed = () =>
+// A phone browser tab keeps the small set: about 2 GB over mobile data is only for people who installed the app.
+const keepsMore = () =>
   typeof window !== 'undefined' &&
-  ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
-    m => window.matchMedia?.(`(display-mode: ${m})`).matches,
-  )
-const homeTiles = () => (installed() ? 40000 : 8000) // home country budget: about 750 MB installed, 150 MB in a tab
+  (!!window.matchMedia?.('(pointer: fine)').matches ||
+    ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
+      m => window.matchMedia?.(`(display-mode: ${m})`).matches,
+    ))
+const homeTiles = () => (keepsMore() ? 40000 : 8000) // home country budget: about 750 MB, or 150 MB in a phone tab
 
 let reg: Promise<ServiceWorkerRegistration | null> | null = null
 function ready(): Promise<ServiceWorkerRegistration | null> {
@@ -77,7 +79,7 @@ export function warmWorld() {
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) det.push(DETAIL + z + '/' + y + '/' + x + '.jpeg')
     }
     send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, det)
-    if (installed()) {
+    if (keepsMore()) {
       const more: string[] = []
       for (let z = WORLD_LEVEL + 1; z <= WORLD_FULL; z++) {
         const n = 1 << z

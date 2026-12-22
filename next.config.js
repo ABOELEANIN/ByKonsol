@@ -7,7 +7,11 @@ const nextConfig = {
   // src/components/RefreshOnReturn.tsx then reloads it behind the page.
   experimental: { staleTimes: { dynamic: 300, static: 300 } },
   // The Organizations screen used to live at /platform/companies: old links and bookmarks still open it.
-  redirects: async () => [{ source: '/platform/companies', destination: '/platform/organizations', permanent: true }],
+  // /home always opens the inbox: sent there directly, so the server does not prepare two pages after sign-in.
+  redirects: async () => [
+    { source: '/platform/companies', destination: '/platform/organizations', permanent: true },
+    { source: '/home', destination: '/inbox', permanent: false },
+  ],
 }
 
 module.exports = nextConfig

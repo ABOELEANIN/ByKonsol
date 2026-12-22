@@ -98,23 +98,52 @@ self.addEventListener('fetch', e => {
 
 // background download asked by the page: { t: 'warm', key, urls }
 const done = new Set()
+const running = new Set()
+// The whole-Earth sets are big: one at a time, so they never take the connection away from the pages of the app.
+let bigOnes = Promise.resolve()
+function ask(key, urls, lib) {
+  if (done.has(key) || running.has(key)) return Promise.resolve()
+  running.add(key)
+  const go = () =>
+    warm(key, urls, lib)
+      .catch(() => {})
+      .finally(() => running.delete(key))
+  return /^(world|detail)/.test(key) ? (bigOnes = bigOnes.then(go)) : go()
+}
+// room left: under the 4 GB limit and under 80% of what this browser allows
+async function room() {
+  try {
+    const e = await navigator.storage.estimate()
+    return (e.usage || 0) < Math.min(LIMIT, (e.quota || LIMIT) * 0.8)
+  } catch (_) {
+    return true
+  }
+}
 async function warm(key, urls, lib) {
-  if (done.has(key)) return
   const c = await caches.open(lib ? LIB : KEEP)
   const mark = 'https://bykmap.local/done/' + key
   if (await c.match(mark)) {
     done.add(key)
     return
   }
-  let i = 0,
-    fails = 0
+  // the browser stops a service worker now and then: go on from the last note, not from the first picture
+  const note = 'https://bykmap.local/at/' + key
+  const kept = await c.match(note)
+  let i = Math.max(0, (kept ? Number(await kept.text()) || 0 : 0) - 8),
+    fails = 0,
+    full = !(await room())
   const work = async () => {
-    while (i < urls.length && fails < 40) {
-      const u = urls[i++]
+    while (i < urls.length && fails < 40 && !full) {
+      const at = i++
+      const u = urls[at]
+      if (at && at % 500 === 0) {
+        if (!fails) await c.put(note, new Response(String(at)))
+        full = !(await room())
+      }
       if (navigator.connection && navigator.connection.saveData) return
       if (await caches.match(u, { ignoreVary: true })) continue
       try {
-        const res = await fetch(u, { mode: 'cors', credentials: 'omit' })
+        const res = await fetch(u, { mode: 'cors', credentials: 'omit', priority: 'low' })
         if (good(res)) await store(lib ? LIB : KEEP, u, res)
         else if (res.status !== 404) fails++
       } catch (_) {
@@ -123,12 +152,12 @@ async function warm(key, urls, lib) {
     }
   }
   await Promise.all([work(), work(), work(), work()])
-  if (i >= urls.length && fails < 40) {
+  if (i >= urls.length && fails < 40 && !full) {
     await c.put(mark, new Response('1'))
     done.add(key)
   }
 }
 self.addEventListener('message', e => {
   const d = e.data || {}
-  if (d.t === 'warm' && Array.isArray(d.urls)) e.waitUntil(warm(String(d.key), d.urls, !!d.lib))
+  if (d.t === 'warm' && Array.isArray(d.urls)) e.waitUntil(ask(String(d.key), d.urls, !!d.lib))
 })
