@@ -169,18 +169,21 @@ export function RecipeDrawer({
   onClose: () => void
   onChanged: (id?: number | null) => void
 }) {
-  const [h, setH] = useState<Any>(() => ({
-    item_code: s(startItem?.item_code),
-    description: s(startItem?.description),
-    uom: '',
-    base_qty: '1',
-    alternative: '1',
-    effective_from: todayIso(),
-    effective_to: '',
-    note: '',
-    status: 'DRAFT',
-    version: '',
-  }))
+  const [h, setH] = useState<Any>(
+    () =>
+      ({
+        item_code: s(startItem?.item_code),
+        description: s(startItem?.description),
+        uom: '',
+        base_qty: '1',
+        alternative: '1',
+        effective_from: todayIso(),
+        effective_to: '',
+        note: '',
+        status: 'DRAFT',
+        version: '',
+      }) as Any,
+  )
   const [lines, setLines] = useState<Line[]>(() => [blankLine()])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(id === null)
@@ -213,7 +216,7 @@ export function RecipeDrawer({
         version: s(r.version),
         approved_by: s(r.approved_by),
         approved_at: s(r.approved_at),
-      })
+      } as Any)
       setLines(
         (r.lines as Any[]).map(l => ({
           component_code: l.component_code,
@@ -237,7 +240,7 @@ export function RecipeDrawer({
   }, [id, supabase, tenant])
 
   const edit = meta.can_write && h.status === 'DRAFT'
-  const up = (p: Any) => setH((x: Any) => ({ ...x, ...p }))
+  const up = (p: Partial<Any>) => setH(x => ({ ...x, ...p }))
   const setLine = (i: number, p: Partial<Line>) => setLines(ls => ls.map((l, k) => (k === i ? { ...l, ...p } : l)))
   const total = (l: Line) => l.losses.reduce((a, x) => a + num(x.loss_pct), 0)
 
@@ -689,7 +692,7 @@ export function RecipeDrawer({
                     {(ex.rows as Any[]).map((r, i) => (
                       <tr key={i}>
                         <Td style={{ whiteSpace: 'nowrap' }}>
-                          <span style={{ paddingLeft: r.depth * 18, fontFamily: mono, color: C.text }}>
+                          <span style={{ paddingLeft: Number(r.depth) * 18, fontFamily: mono, color: C.text }}>
                             {r.depth ? '└ ' : ''}
                             {r.item_code}
                           </span>

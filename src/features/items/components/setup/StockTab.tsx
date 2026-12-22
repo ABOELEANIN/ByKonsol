@@ -3,7 +3,7 @@ import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
-import { type Any, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
+import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ STOCK
@@ -11,7 +11,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const sites = (meta.sites || []) as Any[]
   const [site, setSite] = useState('')
   const [q, setQ] = useState('')
-  const [data, setData] = useState<Any>({ balances: [], moves: [], below_reorder: [] })
+  const [data, setData] = useState<Any>(asRow({ balances: [], moves: [], below_reorder: [] }))
   const [move, setMove] = useState<Any | null>(null)
   const [siteEdit, setSiteEdit] = useState<Any | null>(null)
   const w = !!meta.can_write
@@ -36,7 +36,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   }, [load])
   return (
     <div style={{ display: 'grid', gap: 14 }}>
-      <Section title="SITES & WAREHOUSES" right={w && <Btn onClick={() => setSiteEdit({})}>+ NEW SITE</Btn>}>
+      <Section title="SITES & WAREHOUSES" right={w && <Btn onClick={() => setSiteEdit({} as Any)}>+ NEW SITE</Btn>}>
         {sites.length === 0 ? (
           <Empty>ADD A SITE FIRST · STOCK IS KEPT PER SITE</Empty>
         ) : (
@@ -105,7 +105,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           <>
             <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
             {w && sites.length > 0 && (
-              <Btn onClick={() => setMove({ move_type: 'RECEIPT', site_code: site || sites[0].code, qty: '' })}>
+              <Btn onClick={() => setMove({ move_type: 'RECEIPT', site_code: site || sites[0].code, qty: '' } as Any)}>
                 + POST STOCK MOVE
               </Btn>
             )}
@@ -253,9 +253,9 @@ function SiteDrawer({
     name: s(row.name),
     name_ar: s(row.name_ar),
     regime: s(row.regime) || 'DOMESTIC',
-  })
+  } as Any)
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxSiteSave(supabase, { p_tenant: tenant, p_site: f, p_is_new: isNew })
@@ -348,9 +348,9 @@ function MoveDrawer({
     note: '',
     unit_cost: '',
     currency: 'EGP',
-  })
+  } as Any)
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxStockPost(supabase, { p_tenant: tenant, p_move: f })
