@@ -48,7 +48,7 @@ ISO/IEC 38505-1 (governance of data) and ISO 8000 (master data). Approved by the
 | `public.cache_items_blob`                                                                                                                   | 3 days unused                                                                      | Cron `cache-blob-evict`                                         | In place |
 | `cron.job_run_details`                                                                                                                      | 1 day                                                                              | Cron `cron-history-purge`                                       | In place |
 | External data (`intel` schema)                                                                                                              | Rolling                                                                            | Cron `intel-prune`                                              | In place |
-| Encrypted backups (private `ByKonsol_BackUp` repository, releases)                                                                          | Made nightly and before every go-live; kept 14 days, first of the month for a year | Workflow `db-backup.yml`                                        | In place |
+| Backups, encrypted with a passphrase (`ByKonsol_BackUp` repository, releases)                                                               | Made nightly and before every go-live; kept 14 days, first of the month for a year | Workflow `db-backup.yml`                                        | In place |
 
 ## Sharing
 
