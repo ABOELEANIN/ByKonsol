@@ -148,10 +148,10 @@ const syn = (codes: string[], ...names: string[]) => {
 }
 syn(['PCS', 'PC'], 'EACH', 'EA', 'PC', 'PCS', 'PIECE', 'PIECES', 'NOS', 'NO', 'UNIT', 'UNITS', 'قطعة')
 syn(['HUR', 'PCS'], 'HOUR', 'HOURS', 'HR', 'HRS', 'HUR')
-syn(['LS', 'PCS'], 'LE', 'EGP', 'LOT', 'JOB', 'SERVICE', 'LUMP SUM', 'LS')
+syn(['LMS', 'LS', 'PCS'], 'LE', 'EGP', 'LOT', 'JOB', 'SERVICE', 'LUMP SUM', 'LS', 'LMS')
 syn(['KGM', 'KG'], 'KILOGRAM', 'KILOGRAMS', 'KG', 'KGS', 'KILO', 'كيلو')
 syn(['GRM', 'KGM', 'KG'], 'GRM', 'GRAM', 'GRAMS', 'G', 'GR')
-syn(['TNE', 'TON'], 'TON', 'TONS', 'TONNE', 'MT', 'METRIC TON')
+syn(['MTN', 'TNE', 'TON'], 'TON', 'TONS', 'TONNE', 'MT', 'METRIC TON', 'TNE', 'MTN')
 syn(['MTR', 'M'], 'METER', 'METERS', 'METRE', 'M', 'MTR', 'متر', 'MILLIMETER', 'MM')
 syn(['CMT', 'MTR'], 'CENTIMETER', 'CENTIMETRE', 'CM', 'CMT')
 syn(['CMK', 'MTK'], 'CM2', 'CMK', 'SQUARE CENTIMETER')
