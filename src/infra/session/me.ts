@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { createClient } from '@/infra/supabase/server'
+import { getSignedIn } from '@/infra/session/user'
 import { companyRows } from '@/infra/session/companies'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
@@ -46,10 +46,7 @@ export const ROLE_LABELS: Record<PortalRole, string> = {
  *  reading users, companies and act-as sessions again (21 Dec 2026). */
 export const getMe = cache(loadMe)
 async function loadMe(): Promise<Me | null> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user } = await getSignedIn()
   if (!user) return null
   const { data } = await supabase
     .from('users')
@@ -57,9 +54,6 @@ async function loadMe(): Promise<Me | null> {
     .eq('id', user.id)
     .maybeSingle()
   if (!data) return null
-  const { data: t } = (await companyRows(supabase, [data.tenant_id]).select('name, company_type').maybeSingle()) as {
-    data: { name: string | null; company_type: string | null } | null
-  }
   const role = data.portal_role as PortalRole | null
   const out: Me = {
     id: data.id as string,
@@ -67,8 +61,8 @@ async function loadMe(): Promise<Me | null> {
     full_name: data.full_name as string,
     username: (data.username as string) || null,
     tenant_id: data.tenant_id as string,
-    company_name: t?.name || '',
-    company_type: (t?.company_type || 'client') as 'client' | 'stakeholder',
+    company_name: '',
+    company_type: 'client',
     portal_role: role,
     department_id: (data.department_id as string) || null,
     must_change_password: !!data.must_change_password,
@@ -77,25 +71,46 @@ async function loadMe(): Promise<Me | null> {
     isDirector: (role as string) === 'logistics_director',
     canBuildProcesses: role === 'super_admin' || role === 'portal_admin',
   }
+  // Only these roles can act as somebody else. The questions below do not depend on each other, so they are
+  // asked at the same moment: asking one after the other made every page wait for five trips to the database.
+  const mayActAs = ['super_admin', 'portal_admin', 'logistics_manager', 'logistics_director'].includes(role as string)
+  const [org, aal, internal, external, manager] = await Promise.all([
+    companyRows(supabase, [data.tenant_id]).select('name, company_type').maybeSingle(),
+    out.isPlatformAdmin ? supabase.rpc('fn_aal2_ok') : null,
+    mayActAs ? supabase.rpc('fn_act_as_internal_me') : null,
+    mayActAs
+      ? supabase
+          .from('act_as_sessions')
+          .select('party_company_id')
+          .eq('user_id', user.id)
+          .eq('as_admin', true)
+          .is('ended_at', null)
+          .gt('started_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
+          .maybeSingle()
+      : null,
+    out.isPlatformAdmin || out.isDirector
+      ? supabase
+          .from('act_as_manager_sessions')
+          .select('client_id')
+          .eq('user_id', user.id)
+          .is('ended_at', null)
+          .maybeSingle()
+      : null,
+  ])
+  out.company_name = org.data?.name || ''
+  out.company_type = (org.data?.company_type || 'client') as 'client' | 'stakeholder'
   // 2FA gate: after the grace deadline (see public.fn_aal2_ok), a platform admin whose
   // session is not aal2 is no longer treated as an admin by the server. During the grace
   // window fn_aal2_ok returns true, so this is a no-op until then.
   if (out.isPlatformAdmin) {
-    const { data: aalOk } = await supabase.rpc('fn_aal2_ok')
-    if (aalOk === false) {
+    if (aal?.data === false) {
       out.isPlatformAdmin = false
       out.isSuperAdmin = false
       out.canBuildProcesses = false
     }
   }
-  if (
-    role === 'logistics_manager' ||
-    (role as string) === 'logistics_director' ||
-    role === 'super_admin' ||
-    role === 'portal_admin'
-  ) {
-    const { data: ia } = await supabase.rpc('fn_act_as_internal_me')
-    const x = ia as {
+  if (mayActAs) {
+    const x = (internal?.data ?? null) as {
       id?: string
       full_name?: string
       username?: string | null
@@ -122,16 +137,8 @@ async function loadMe(): Promise<Me | null> {
       } as Me
     }
   }
-  if (['super_admin', 'portal_admin', 'logistics_manager', 'logistics_director'].includes(role as string)) {
-    const { data: ex } = await supabase
-      .from('act_as_sessions')
-      .select('party_company_id')
-      .eq('user_id', user.id)
-      .eq('as_admin', true)
-      .is('ended_at', null)
-      .gt('started_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
-      .maybeSingle()
-    const pid = ex?.party_company_id as string | undefined
+  if (mayActAs) {
+    const pid = external?.data?.party_company_id as string | undefined
     if (pid) {
       const { data: pc } = await companyRows(supabase, [pid]).select('name').maybeSingle()
       return {
@@ -150,13 +157,7 @@ async function loadMe(): Promise<Me | null> {
     }
   }
   if (out.isPlatformAdmin || (role as string) === 'logistics_director') {
-    const { data: am } = await supabase
-      .from('act_as_manager_sessions')
-      .select('client_id')
-      .eq('user_id', user.id)
-      .is('ended_at', null)
-      .maybeSingle()
-    const cid = am?.client_id as string | undefined
+    const cid = manager?.data?.client_id as string | undefined
     if (cid) {
       const [{ data: co }, { data: lm }] = await Promise.all([
         companyRows(supabase, [cid]).select('name').maybeSingle(),
