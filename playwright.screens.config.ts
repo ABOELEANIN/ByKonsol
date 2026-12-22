@@ -7,7 +7,8 @@ const PORT = 3123
 export default defineConfig({
   testDir: 'tests/screens',
   timeout: 60_000,
-  workers: 2,
+  fullyParallel: true, // each test signs in by itself, so they can run side by side
+  workers: 4,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
