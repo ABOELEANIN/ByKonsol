@@ -6,7 +6,8 @@ import { useState, useEffect } from 'react'
 import { myPartnerCompaniesJ, mdxPage } from '../data/masterData'
 import { departmentNames } from '../data/tables'
 import { Drawer, Btn, C, Field, Select, Input, mono, exo } from '@/shared/ui/kit'
-import { Chip } from './masterTablesShared'
+import PortPicker from '@/shared/ui/PortPicker'
+import { blank, Chip, Picture } from './masterTablesShared'
 import type { EditRow, Tbl } from './masterTablesShared'
 
 // ─── Row drawer ─────────────────────────────────────────────────────────────
@@ -63,6 +64,7 @@ export function RowDrawer({
     // offer the referenced table's keys as suggestions
     const refs = Array.from(new Set(t.cols.map(c => c.ref).filter(Boolean))) as string[]
     refs.forEach(async code => {
+      if (code === 'UNL') return // 40,000 places: the place picker searches while you type
       const rt = tables.find(x => x.code === code)
       if (!rt) return
       const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
@@ -126,8 +128,15 @@ export function RowDrawer({
                 placeholder="—"
                 options={c.list.map(o => ({ value: o, label: o }))}
               />
+            ) : c.ref === 'UNL' && canWrite ? (
+              <PortPicker value={String(v)} onChange={x => set(c.n, x)} />
             ) : (
               <>
+                {c.t === 'image' && !blank(v) && (
+                  <div style={{ marginBottom: 6 }}>
+                    <Picture src={v} alt={editRow.row?.row_key || c.n} />
+                  </div>
+                )}
                 <Input
                   value={String(v)}
                   disabled={!canWrite}

@@ -2,9 +2,10 @@
 
 import type { Json } from '@/infra/supabase/database.types'
 import { exo } from '@/shared/ui/kit'
+import { pictureSrc } from '../lib/picture'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-export type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'
+export type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list' | 'image'
 
 export interface Col {
   n: string
@@ -72,6 +73,7 @@ export const TYPE_LABEL: Record<ColType, string> = {
   date: 'Date',
   yesno: 'Yes / No',
   list: 'List',
+  image: 'Picture',
 }
 
 export const GROUP_COLOR: Record<string, string> = {
@@ -126,6 +128,25 @@ export const ROLE_COLS: { k: keyof Access; label: string }[] = [
 export const isCompanyAccess = (a: Access) => Object.values(a || {}).some(v => v === 'O' || v === 'RO' || v === 'A')
 
 export const blank = (v: unknown) => v === null || v === undefined || v === ''
+
+/** Size on screen of a picture kept as /flags/<pixels>/<code>.png; other pictures get the medium size. */
+const PICTURE_PX: Record<string, number> = { '32': 20, '96': 32, '256': 56 }
+
+export function Picture({ src, alt }: { src: unknown; alt: string }) {
+  const url = pictureSrc(src)
+  if (!url) return <>{blank(src) ? '' : String(src)}</>
+  const px = PICTURE_PX[url.match(/^\/flags\/(\d+)\//)?.[1] ?? ''] ?? 32
+  return (
+    <img
+      src={url}
+      alt={alt}
+      width={px}
+      height={px}
+      loading="lazy"
+      style={{ display: 'block', objectFit: 'contain', borderRadius: 3 }}
+    />
+  )
+}
 
 export const keyOf = (t: Tbl, d: RowData) => {
   const k = (t.key_cols.length ? t.key_cols : [t.cols[0]?.n]).filter(Boolean)

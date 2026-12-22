@@ -8,7 +8,7 @@ import { mdxCounts, mdxMyLevels, mdxPage, mdxUpsertRow } from '../data/masterDat
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from './CompanyColumns'
 import { companyRows } from '@/infra/session/companies'
 import { Chevron } from '@/shared/ui/Collapse'
-import { PLATFORM, PAGE, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
+import { PLATFORM, PAGE, Picture, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
 import type { EditRow, Me, Tbl, Level, Row, RowData } from './masterTablesShared'
 import { RowDrawer } from './RowDrawer'
 import { TableDesigner } from './TableDesigner'
@@ -503,7 +503,7 @@ export default function MasterTables({
                                 textAlign: c.t === 'number' ? 'right' : 'left',
                               }}
                             >
-                              {blank(v) ? '' : String(v)}
+                              {c.t === 'image' ? <Picture src={v} alt={r.row_key} /> : blank(v) ? '' : String(v)}
                             </Td>
                           )
                         })}
