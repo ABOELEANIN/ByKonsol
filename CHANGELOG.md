@@ -19,6 +19,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   `CODE_SRC` marks our own codes that the UN uses for another place.
 - Coordinates for 3,701 more UN/LOCODE places (© OpenStreetMap contributors, Wikidata), and about 300 wrong positions corrected.
 - Lists in Master Data open and search faster: UN/LOCODE in under a second instead of 3 to 4.
+- The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
 
 ### Documentation
 

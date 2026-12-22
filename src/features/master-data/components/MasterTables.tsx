@@ -10,6 +10,7 @@ import { companyRows } from '@/infra/session/companies'
 import { Chevron } from '@/shared/ui/Collapse'
 import { PLATFORM, PAGE, Picture, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
 import type { EditRow, Me, Tbl, Level, Row, RowData } from './masterTablesShared'
+import ListFooter from './ListFooter'
 import { RowDrawer } from './RowDrawer'
 import { TableDesigner } from './TableDesigner'
 import { ImportDrawer } from './ImportDrawer'
@@ -513,33 +514,7 @@ export default function MasterTables({
               )}
             </div>
 
-            {total > PAGE && (
-              <div
-                style={{
-                  padding: '10px 24px',
-                  borderTop: `1px solid ${C.border}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  justifyContent: 'flex-end',
-                }}
-              >
-                <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-                  {offset + 1}–{Math.min(offset + PAGE, total)} OF {total.toLocaleString()}
-                </span>
-                <Btn
-                  small
-                  variant="ghost"
-                  disabled={offset === 0}
-                  onClick={() => setOffset(Math.max(0, offset - PAGE))}
-                >
-                  ← PREV
-                </Btn>
-                <Btn small variant="ghost" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
-                  NEXT →
-                </Btn>
-              </div>
-            )}
+            <ListFooter code={sel.code} offset={offset} total={total} page={PAGE} setOffset={setOffset} />
           </>
         )}
       </section>

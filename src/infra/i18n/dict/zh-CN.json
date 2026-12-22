@@ -4402,5 +4402,6 @@
  "Layout shift": "布局偏移",
  "First content shown": "首次内容显示",
  "First answer of the server": "服务器首次响应",
- "No measurement yet. It starts when people use the app.": "尚无测量数据。用户使用应用后开始测量。"
+ "No measurement yet. It starts when people use the app.": "尚无测量数据。用户使用应用后开始测量。",
+ "Some coordinates © OpenStreetMap contributors": "部分坐标 © OpenStreetMap 贡献者"
 }
