@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/infra/supabase/server'
+import { getSignedIn } from '@/infra/session/user'
 import { getMe } from '@/infra/session/me'
 import { Sidebar } from '@/features/navigation'
 import { SecurityGuard } from '@/features/access'
@@ -13,10 +13,7 @@ import GlobalSearch from '@/shared/ui/GlobalSearch'
 import TableKit from '@/shared/ui/TableKit'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { supabase, user } = await getSignedIn()
   if (!user) redirect('/login')
   {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
