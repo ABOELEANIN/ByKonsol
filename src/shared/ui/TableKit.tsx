@@ -209,7 +209,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
       else delete n[h]
       return n
     })
-    flash(p ? 'Default saved for every company' : 'Default cleared')
+    flash(p ? 'Default saved for every organization' : 'Default cleared')
   }
 
   const resetEveryone = async () => {
@@ -638,7 +638,7 @@ ${sel} > * > tr > *{flex:0 0 auto;box-sizing:border-box;overflow:hidden;text-ove
                   }}
                 >
                   <div style={{ fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}>
-                    DEFAULT LAYOUT FOR ALL COMPANIES
+                    DEFAULT LAYOUT FOR ALL ORGANIZATIONS
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <button

@@ -110,7 +110,7 @@ export default function ComplianceSettings() {
           }}
         >
           Customs is the base of every compliance module. Switch it on first; the modules below open when it is on.
-          Applies to every user of the company.
+          Applies to every user of the organization.
         </div>
         {cst && <div style={{ padding: '14px 20px 6px', borderBottom: '1px solid var(--byk-border)' }}>{row(cst)}</div>}
         {[1, 2].map(

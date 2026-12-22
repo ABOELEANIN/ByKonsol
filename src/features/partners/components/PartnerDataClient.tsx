@@ -222,7 +222,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
 
       {customers.length === 0 && !loading ? (
         <Panel>
-          <Empty>NO CUSTOMER HAS LINKED YOUR COMPANY AS A PARTNER YET</Empty>
+          <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS A PARTNER YET</Empty>
         </Panel>
       ) : (
         <Panel>

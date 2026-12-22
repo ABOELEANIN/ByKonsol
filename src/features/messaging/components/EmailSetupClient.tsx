@@ -68,7 +68,7 @@ type Preset = {
 const PRESETS: Preset[] = [
   {
     key: 'custom',
-    label: 'Company email (custom domain / cPanel / Plesk)',
+    label: 'Organization email (custom domain / cPanel / Plesk)',
     imap: ['', 993, true],
     smtp: ['', 465, true],
     note: 'Ask your IT or hosting provider for the IMAP and SMTP server names. They are often mail.yourdomain.com.',
@@ -349,7 +349,7 @@ export default function EmailSetupClient({
           )}
           <Panel title="MY EMAIL · PERSONAL INBOX">
             <div style={{ padding: '10px 16px 0', fontFamily: exo, fontSize: 13, color: C.sec }}>
-              This inbox is private — only you can see it. Not even your company admin can open it.
+              This inbox is private — only you can see it. Not even your organization admin can open it.
             </div>
             {row('personal', personal, 'My mailbox', 'No personal mailbox connected yet')}
           </Panel>
@@ -543,7 +543,7 @@ function OAuthSetup({
           <b>API permissions → Add a permission → Microsoft Graph → Delegated</b>: tick{' '}
           <code>IMAP.AccessAsUser.All</code>, <code>SMTP.Send</code>, <code>offline_access</code>, <code>openid</code>,{' '}
           <code>email</code>, <code>profile</code>. Add, then <b>Grant admin consent</b> if you manage the Microsoft 365
-          company.
+          organization.
         </>,
         <>
           <b>Certificates &amp; secrets → New client secret</b> (24 months). Copy its <b>Value</b> straight away;
@@ -917,9 +917,9 @@ function ConnectDrawer({
               , and accept. No password is stored; access can be removed any time from the Microsoft account.
             </div>
             <div>
-              For a company (Microsoft 365) mailbox: if Microsoft says an admin must approve, your IT admin approves
-              ByKonsol once. Sending also needs <b>Authenticated SMTP</b> switched on for the mailbox; ByKonsol tells
-              you plainly if it is off.
+              For an organization (Microsoft 365) mailbox: if Microsoft says an admin must approve, your IT admin
+              approves ByKonsol once. Sending also needs <b>Authenticated SMTP</b> switched on for the mailbox; ByKonsol
+              tells you plainly if it is off.
             </div>
             {mailbox?.is_active && mailbox.email_address && (
               <div>

@@ -31,7 +31,7 @@ const SCREENS: Record<string, string[]> = {
   ],
   platform: [
     ...[
-      '/platform/companies',
+      '/platform/organizations',
       '/platform/menu',
       '/tenants',
       '/templates',
@@ -115,6 +115,13 @@ test('the search list can be used by a screen reader', async ({ page }) => {
   await expect(page.locator('#byk-search-list').getByRole('option').first()).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
   expect(violations.map(v => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)).toEqual([])
+})
+
+test('the Organizations screen lists the clients, also from its old address', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/platform/companies')
+  await page.waitForURL(u => u.pathname === '/platform/organizations')
+  await expect(page.getByText(/^[1-9]\d* CLIENTS/)).toBeVisible()
 })
 
 test('sign in with the keyboard only', async ({ page }) => {

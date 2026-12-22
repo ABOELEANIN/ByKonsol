@@ -1513,8 +1513,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
           <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 2, display: narrow ? 'none' : undefined }}>
             {director ? (
               <>
-                <span>All shipments of your companies on one map</span> ·{' '}
-                <span translate="no">{liveData?.companies?.length || 0}</span> <span>companies</span>
+                <span>All shipments of your organizations on one map</span> ·{' '}
+                <span translate="no">{liveData?.companies?.length || 0}</span> <span>organizations</span>
               </>
             ) : (
               <>Live position of your import and export shipments: vessels, flights, trucks, ports and customs</>
@@ -1529,7 +1529,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
               setCompany(e.target.value)
               setSel(null)
             }}
-            aria-label="Company"
+            aria-label="Organization"
             style={{
               background: 'var(--byk-surface)',
               color: 'var(--byk-text)',
@@ -1541,7 +1541,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
               maxWidth: '100%',
             }}
           >
-            <option value="">All companies</option>
+            <option value="">All organizations</option>
             {liveData.companies.map(c => (
               <option key={c.id} value={c.id} translate="no">
                 {c.name}
@@ -1633,7 +1633,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
               marginInlineEnd: 4,
             }}
           >
-            COMPANIES
+            ORGANIZATIONS
           </span>
           {perCompany.map(r => (
             <button
@@ -1643,7 +1643,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                 setCompany(r.id)
                 setSel(null)
               }}
-              title="Show only this company"
+              title="Show only this organization"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -2169,7 +2169,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                     color: colorBy === v ? '#fff' : '#1E293B',
                   }}
                 >
-                  {v === 'status' ? 'Status' : 'Company'}
+                  {v === 'status' ? 'Status' : 'Organization'}
                 </button>
               ))}
             </div>

@@ -63,10 +63,10 @@ async function claude(job: Job, body: any, usage: { input: number; output: numbe
 function contextBlock(job: Job) {
   const ctx = JSON.stringify(job.context || {}, null, 1)
   const kb = (job.knowledge || []).map(k => `### ${k.title}\n${k.content}`).join('\n\n')
-  return `Company: ${job.context?.company || ''}\nRun data (JSON):\n${ctx.slice(0, 12000)}${kb ? `\n\nCompany documents (use these facts; do not invent others):\n${kb.slice(0, 40000)}` : ''}`
+  return `Organization: ${job.context?.company || ''}\nRun data (JSON):\n${ctx.slice(0, 12000)}${kb ? `\n\nOrganization documents (use these facts; do not invent others):\n${kb.slice(0, 40000)}` : ''}`
 }
 const SYS = (job: Job) =>
-  `You are an automation worker inside a logistics workflow tool called ByKonsol. You are not chatting with a person; your answer is used by the next boxes of the workflow. Be accurate and brief. Never invent facts that are not in the run data or company documents; if you are unsure, say so with a low confidence.\n\n${contextBlock(job)}`
+  `You are an automation worker inside a logistics workflow tool called ByKonsol. You are not chatting with a person; your answer is used by the next boxes of the workflow. Be accurate and brief. Never invent facts that are not in the run data or organization documents; if you are unsure, say so with a low confidence.\n\n${contextBlock(job)}`
 
 function forced(name: string, description: string, schema: any) {
   return { tools: [{ name, description, input_schema: schema }], tool_choice: { type: 'tool', name } }
@@ -197,7 +197,7 @@ async function runWrite(job: Job, usage: any) {
 async function runGuard(job: Job, usage: any) {
   const c = job.config.checks || {}
   const asks = [
-    c.made_up !== false && 'claims that are not supported by the run data or company documents (made-up facts)',
+    c.made_up !== false && 'claims that are not supported by the run data or organization documents (made-up facts)',
     c.tone !== false && 'rude, abusive or unprofessional language',
     c.personal &&
       'personal data that should not be shared (ID numbers, home addresses, phone numbers of private people)',
@@ -280,7 +280,7 @@ function agentTools(job: Job) {
     else if (t.type === 'knowledge')
       def = {
         name: 'search_knowledge',
-        description: 'Search the company documents',
+        description: 'Search the organization documents',
         input_schema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
       }
     if (def && !map[def.name]) {

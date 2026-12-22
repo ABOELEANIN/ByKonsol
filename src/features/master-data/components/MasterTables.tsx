@@ -114,8 +114,8 @@ const gc = (g: string) => GROUP_COLOR[g] || '#6366F1'
 // Section 6 of the Portal brief — access levels
 const LEVELS: { v: Level; label: string; color: string }[] = [
   { v: 'R', label: 'Read', color: '#94A3B8' },
-  { v: 'O', label: 'Own company (full)', color: '#22C55E' },
-  { v: 'RO', label: 'Read own company', color: '#60A5FA' },
+  { v: 'O', label: 'Own organization (full)', color: '#22C55E' },
+  { v: 'RO', label: 'Read own organization', color: '#60A5FA' },
   { v: 'A', label: 'Assigned records only', color: '#FBBF24' },
   { v: 'N', label: 'None', color: '#EF4444' },
 ]
@@ -237,7 +237,7 @@ export default function MasterTables({
     })
     if (me.isPlatformAdmin)
       companyRows(supabase)
-        .select('id, name')
+        .select('id, name, is_platform')
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
@@ -297,7 +297,7 @@ export default function MasterTables({
   const visible = tables.filter(
     t => !listQ || (t.code + ' ' + t.title + ' ' + t.grp).toLowerCase().includes(listQ.toLowerCase()),
   )
-  const groups = Array.from(new Set(visible.map(t => (t.scope === 'company' ? 'Company · ' : '') + t.grp)))
+  const groups = Array.from(new Set(visible.map(t => (t.scope === 'company' ? 'Organization · ' : '') + t.grp)))
 
   // ─── Row save / delete ──
   async function saveRow() {
@@ -317,7 +317,7 @@ export default function MasterTables({
     const key = keyOf(sel, d)
     if (!key) return flash('The key is empty', false)
     const tenant = editRow.tenant
-    if (!tenant) return flash('Choose the company this row belongs to', false)
+    if (!tenant) return flash('Choose the organization this row belongs to', false)
     if (editRow.row && editRow.row.row_key !== key) {
       const { error } = await deleteMdxRow(supabase, sel.id, editRow.row.tenant_id, editRow.row.row_key)
       if (error) return flash(errMsg(error), false)
@@ -423,7 +423,7 @@ export default function MasterTables({
           )}
           {groups.map(g => {
             const closed = !closedGroups.has(g)
-            const items = visible.filter(t => (t.scope === 'company' ? 'Company · ' : '') + t.grp === g)
+            const items = visible.filter(t => (t.scope === 'company' ? 'Organization · ' : '') + t.grp === g)
             const color = gc(items[0]?.grp || 'Custom')
             return (
               <div key={g}>
@@ -548,8 +548,8 @@ export default function MasterTables({
                     {sel.scope === 'portal'
                       ? 'PORTAL REFERENCE'
                       : sel.tenant_id
-                        ? `COMPANY · ${companyName(sel.tenant_id).toUpperCase()}`
-                        : 'PER COMPANY'}
+                        ? `ORGANIZATION · ${companyName(sel.tenant_id).toUpperCase()}`
+                        : 'PER ORGANIZATION'}
                   </Badge>
                   <Badge>{sel.kind.toUpperCase()}</Badge>
                   {levels[sel.id] && <Badge color={LV_COLOR[levels[sel.id]]}>YOU: {LV_SHORT[levels[sel.id]]}</Badge>}
@@ -612,11 +612,11 @@ export default function MasterTables({
                 <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
                   <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
                     <tr>
-                      {showCompanyCol && <Th>COMPANY</Th>}
+                      {showCompanyCol && <Th>ORGANIZATION</Th>}
                       {sel.cols.map(c => (
                         <Th key={c.n}>
                           {c.cx ? (
-                            <span title={`${c.n} · your company's column`} style={{ color: '#6366F1' }}>
+                            <span title={`${c.n} · your organization's column`} style={{ color: '#6366F1' }}>
                               {(c.label || c.n).toUpperCase()}
                             </span>
                           ) : (
@@ -837,7 +837,7 @@ function RowDrawer({
       }
     >
       {showCompany && (
-        <Field label="COMPANY" required>
+        <Field label="ORGANIZATION" required>
           <Select
             value={editRow.tenant}
             onChange={v => setEditRow({ ...editRow, tenant: v })}
@@ -907,7 +907,7 @@ function RowDrawer({
             ASSIGNED TO · PARTNERS SEE ONLY RECORDS ASSIGNED TO THEM
           </div>
           {!owner ? (
-            <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the company first.</div>
+            <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the organization first.</div>
           ) : (
             <>
               <Field label="INTERNAL · DEPARTMENTS">
@@ -926,11 +926,11 @@ function RowDrawer({
                   ))}
                 </div>
               </Field>
-              <Field label="EXTERNAL · LINKED COMPANIES">
+              <Field label="EXTERNAL · LINKED ORGANIZATIONS">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {extCos.length === 0 && (
                     <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-                      No linked partner companies yet
+                      No linked partner organizations yet
                     </span>
                   )}
                   {extCos.map(c => (
@@ -1127,17 +1127,17 @@ function TableDesigner({
           ))}
           <div style={{ padding: '8px 12px', fontFamily: exo, fontSize: 13, color: C.sec, background: C.bg }}>
             {isCompanyAccess(t.access)
-              ? 'Per company: each company keeps its own rows (Own company, Read own and Assigned work on those rows).'
-              : 'Portal reference: one shared list for every company; only portal admins edit it.'}
+              ? 'Per organization: each organization keeps its own rows (Own organization, Read own and Assigned work on those rows).'
+              : 'Portal reference: one shared list for every organization; only portal admins edit it.'}
           </div>
         </div>
       </Field>
       {isCompanyAccess(t.access) && (
-        <Field label="COMPANY">
+        <Field label="ORGANIZATION">
           <Select
             value={t.tenant_id || ''}
             onChange={v => up({ tenant_id: v || null })}
-            placeholder="Every company (each keeps its own rows)"
+            placeholder="Every organization (each keeps its own rows)"
             options={companies.filter(c => c.id !== PLATFORM).map(c => ({ value: c.id, label: c.name }))}
           />
         </Field>
@@ -1402,7 +1402,7 @@ function ImportDrawer({
   async function run() {
     const todo = plans.filter(p => p.pick)
     if (!todo.length) return
-    if (todo.some(perCo) && !owner) return flash('Choose the company that owns the per-company tables', false)
+    if (todo.some(perCo) && !owner) return flash('Choose the organization that owns the per-organization tables', false)
     setBusy(true)
     let done = 0,
       tablesDone = 0
@@ -1476,14 +1476,14 @@ function ImportDrawer({
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
         Choose the workbook from <b>MyLogistics Master Data → Export Excel</b> (or any workbook with one sheet per
         table, first row = column names). Access follows Section 6: reference tables go into the shared Portal library;
-        tables marked <b>PER COMPANY</b> (partners, items, locations, budget, orders…) are loaded as the chosen
-        company&apos;s own rows. Rows with the same key are updated; nothing is deleted.
+        tables marked <b>PER ORGANIZATION</b> (partners, items, locations, budget, orders…) are loaded as the chosen
+        organization&apos;s own rows. Rows with the same key are updated; nothing is deleted.
       </div>
-      <Field label="COMPANY THAT OWNS THE PER-COMPANY TABLES">
+      <Field label="ORGANIZATION THAT OWNS THE PER-ORGANIZATION TABLES">
         <Select
           value={owner}
           onChange={setOwner}
-          placeholder="Choose a company…"
+          placeholder="Choose an organization…"
           options={companies.map(c => ({ value: c.id, label: c.name }))}
         />
       </Field>
@@ -1534,7 +1534,7 @@ function ImportDrawer({
                 />
                 <span style={{ fontFamily: mono, fontSize: 12, color: gc(p.grp), width: 36 }}>{p.code}</span>
                 <span style={{ fontFamily: exo, fontSize: 13, color: C.text, flex: 1 }}>{p.title}</span>
-                {perCo(p) && <Badge color="#22C55E">PER COMPANY</Badge>}
+                {perCo(p) && <Badge color="#22C55E">PER ORGANIZATION</Badge>}
                 <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
                   {p.grp.toUpperCase()} · {p.kind.toUpperCase()}
                 </span>

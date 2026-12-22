@@ -85,11 +85,13 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
 
   const load = useCallback(async () => {
     const [c, u, i, d] = await Promise.all([
-      // ByKonsol (the platform company) first, then A to Z
+      // ByKonsol first, then the clients, then the partners, each A to Z. The data API returns 1,000 rows at most, so the
+      // clients come before the thousands of partners. A column in .order() must also be in .select().
       companyRows(supabase)
-        .select('id,name,tax_id,country_code,company_type,is_active')
+        .select('id,name,tax_id,country_code,company_type,is_active,is_platform')
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
+        .order('company_type')
         .order('name', { ascending: true }),
       allUsers(supabase),
       allOpenInvites(supabase),
@@ -103,7 +105,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
   useEffect(() => {
     load()
   }, [load])
-  // Deep link from search or Users & Logins: /platform/companies?company=<id>
+  // Deep link from search or Users & Logins: /platform/organizations?company=<id>
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('company')
     if (id) setSelected(id)
@@ -165,7 +167,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
     const parts = [`${r.departments} departments`]
     if (r.connection_requests)
       parts.push(`${r.connection_requests} connection request${r.connection_requests === 1 ? '' : 's'} sent`)
-    flash(`${r.name} is now a ${r.type === 'client' ? 'portal client' : 'partner company'} · ${parts.join(' · ')}`)
+    flash(`${r.name} is now a ${r.type === 'client' ? 'portal client' : 'partner organization'} · ${parts.join(' · ')}`)
     setMaking(false)
     setPick(null)
     await load()

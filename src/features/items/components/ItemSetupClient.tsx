@@ -89,7 +89,7 @@ export default function ItemSetupClient({
                 value={company}
                 onChange={(v: string) => setCompany(v)}
                 style={{ width: 240 }}
-                placeholder="Pick a company"
+                placeholder="Pick an organization"
                 options={((meta?.companies || []) as Any[]).map(c => ({
                   value: c.tenant_id,
                   label: `${c.name} (${c.items})`,
@@ -134,7 +134,7 @@ export default function ItemSetupClient({
         </Panel>
       ) : noCompany ? (
         <Panel>
-          <Empty>PICK A COMPANY</Empty>
+          <Empty>PICK AN ORGANIZATION</Empty>
         </Panel>
       ) : (
         <>

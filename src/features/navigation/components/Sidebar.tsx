@@ -213,7 +213,10 @@ const NAV_ICONS: Record<string, [string, string]> = {
     'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
   ],
   '/admin/integrations': ['#06B6D4', 'M12 22v-5|M9 8V2|M15 8V2|M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z'],
-  '/platform/companies': ['#A855F7', 'M3 21h18|M5 21V7l8-4v18|M19 21V11l-6-4|M9 9v.01|M9 12v.01|M9 15v.01|M9 18v.01'],
+  '/platform/organizations': [
+    '#A855F7',
+    'M3 21h18|M5 21V7l8-4v18|M19 21V11l-6-4|M9 9v.01|M9 12v.01|M9 15v.01|M9 18v.01',
+  ],
   '/admin/access': ['#EC4899', 'M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z|M21 2l-9.6 9.6|M15.5 7.5l3 3L22 7l-3-3'],
   '/platform/website': [
     '#3B82F6',
@@ -300,7 +303,7 @@ const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
 const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
-  { href: '/platform/companies', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
+  { href: '/platform/organizations', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
   { href: '/admin/access', label: 'USERS & LOGINS', icon: '◈', roles: ADMINS },
   { href: '/admin/sessions', label: 'SESSIONS', icon: '◷', roles: ADMINS },
   { href: '/admin/settings', label: 'SUPER ADMIN SETTINGS', icon: '⚙', roles: ['super_admin'] },
@@ -414,7 +417,7 @@ const GROUPS: Group[] = [
     label: 'DIRECTOR',
     color: '#EAB308',
     items: [
-      { href: '/director', label: 'MY COMPANIES', icon: '◆', roles: ['logistics_director'] },
+      { href: '/director', label: 'MY ORGANIZATIONS', icon: '◆', roles: ['logistics_director'] },
       { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◈', roles: ['logistics_director'] },
       { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ['logistics_director'] },
     ],
@@ -432,7 +435,7 @@ const GROUPS: Group[] = [
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {
     key: 'data',
-    label: 'MY COMPANY DATA',
+    label: 'MY ORGANIZATION DATA',
     color: '#6366F1',
     items: [
       ...byHref(navItems, '/orders/purchase', '/orders/sales', '/organisation', '/stakeholders', '/partner-data'),
@@ -501,7 +504,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
   const topVisible = TOP.filter(can)
   const groupsVisible = GROUPS.map(g => ({
     ...g,
-    label: g.key === 'data' && (role === 'super_admin' || role === 'portal_admin') ? 'ALL COMPANIES DATA' : g.label,
+    label: g.key === 'data' && (role === 'super_admin' || role === 'portal_admin') ? 'ALL ORGANIZATIONS DATA' : g.label,
     items: g.items.filter(can),
   })).filter(g => g.items.length > 0)
   const navLayout = useNavLayout()

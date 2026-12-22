@@ -183,8 +183,8 @@ function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?
           <div style={{ width: `${(done / total) * 100}%`, height: '100%', background: C.purple }} />
         </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
-          Nothing learned is shown, suggested or sent to any company, user or partner while silent. It watches, records
-          and builds knowledge only; any future feature that would use it must pass the silence check first.
+          Nothing learned is shown, suggested or sent to any organization, user or partner while silent. It watches,
+          records and builds knowledge only; any future feature that would use it must pass the silence check first.
         </div>
         <div
           style={{
@@ -197,9 +197,9 @@ function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?
           <Stat label="SOURCES WATCHED" value={a.sources.length} note="portal tables recorded on every change" />
           <Stat label="RAW HISTORY KEPT" value={`${a.retention_days} d`} note="the whole 2-year window" />
           <Stat
-            label="CROSS-COMPANY BENCHMARKS"
+            label="CROSS-ORGANIZATION BENCHMARKS"
             value={a.platform_benchmarks}
-            note={`${a.platform_ready} ready (3+ companies)`}
+            note={`${a.platform_ready} ready (3+ organizations)`}
           />
           <Stat
             label="KNOWLEDGE AREAS"
@@ -246,7 +246,7 @@ function SilentPlan({ supabase, flash }: { supabase: any; flash: (m: string, ok?
                 <Th>FACTS</Th>
                 <Th>BENCHMARKS</Th>
                 <Th>EMAILS READ</Th>
-                <Th>COMPANIES</Th>
+                <Th>ORGANIZATIONS</Th>
               </tr>
             </thead>
             <tbody>
@@ -405,15 +405,15 @@ export default function LearningClient() {
           )}
         </Panel>
 
-        <Panel title="COMPANY BRAINS" style={WIDE}>
+        <Panel title="ORGANIZATION BRAINS" style={WIDE}>
           {d.companies.length === 0 ? (
-            <Empty>NO CLIENT COMPANIES</Empty>
+            <Empty>NO CLIENT ORGANIZATIONS</Empty>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
-                    <Th>COMPANY</Th>
+                    <Th>ORGANIZATION</Th>
                     <Th>CONFIDENCE</Th>
                     <Th>SHIPMENTS CLOSED</Th>
                     <Th>SHIPMENTS SEEN</Th>
@@ -464,8 +464,8 @@ export default function LearningClient() {
               borderTop: `1px solid ${C.border}`,
             }}
           >
-            Confidence: LOW under 10 closed shipments · MEDIUM 10–29 · HIGH 30+. Nothing is ever shown to a company
-            below 10.
+            Confidence: LOW under 10 closed shipments · MEDIUM 10–29 · HIGH 30+. Nothing is ever shown to an
+            organization below 10.
           </div>
         </Panel>
 
@@ -477,7 +477,7 @@ export default function LearningClient() {
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
-                    <Th>COMPANY</Th>
+                    <Th>ORGANIZATION</Th>
                     <Th>WHAT</Th>
                     <Th>SAMPLES</Th>
                     <Th>TYPICAL</Th>
@@ -522,10 +522,10 @@ export default function LearningClient() {
           </div>
         </Panel>
 
-        <Panel title="PLATFORM INTELLIGENCE · CROSS-COMPANY">
+        <Panel title="PLATFORM INTELLIGENCE · CROSS-ORGANIZATION">
           <div style={{ padding: '14px 16px', fontFamily: exo, fontSize: 14, color: C.sec }}>
             {d.platform.phase}. When switched on, a lane or HS pattern appears only after {d.platform.min_sample}{' '}
-            anonymised shipments from different companies.
+            anonymised shipments from different organizations.
           </div>
         </Panel>
 
@@ -575,7 +575,7 @@ export default function LearningClient() {
                         {m}
                       </Badge>
                     ))}
-                    {u.company_ids.length > 0 && <Badge color={C.purple}>{u.company_ids.length} COMPANIES</Badge>}
+                    {u.company_ids.length > 0 && <Badge color={C.purple}>{u.company_ids.length} ORGANIZATIONS</Badge>}
                     {u.rule_tags.map(t => (
                       <Badge key={t}>{t}</Badge>
                     ))}
@@ -755,7 +755,7 @@ function LegalDrawer({ d, onClose, onSaved }: { d: Dash; onClose: () => void; on
       </div>
       <div>
         <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em', marginBottom: 6 }}>
-          COMPANIES AFFECTED (NONE = ALL CLIENTS)
+          ORGANIZATIONS AFFECTED (NONE = ALL CLIENTS)
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {d.client_companies.map(c => (

@@ -25,8 +25,8 @@ export default async function EditStakeholderPage(props: { params: Promise<{ id:
           lineHeight: 1.6,
         }}
       >
-        This is the shared record of {stakeholder.name}, used by every company that works with it, so only a Portal
-        Admin can change it. Use EDIT in your Stakeholders list to change how it appears for your company.
+        This is the shared record of {stakeholder.name}, used by every organization that works with it, so only a Portal
+        Admin can change it. Use EDIT in your Stakeholders list to change how it appears for your organization.
       </div>
     )
   }

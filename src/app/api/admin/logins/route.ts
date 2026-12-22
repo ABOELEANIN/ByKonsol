@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       manager_id: body.manager_id || null,
     }
     if (!invite.company_id || !invite.full_name || !invite.portal_role)
-      return NextResponse.json({ error: 'Company, full name and role are required' }, { status: 400 })
+      return NextResponse.json({ error: 'Organization, full name and role are required' }, { status: 400 })
   }
 
   // Permission check
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
     .select('id, company_type')
     .eq('id', invite.company_id)
     .maybeSingle()
-  if (!company) return NextResponse.json({ error: 'Company not found' }, { status: 404 })
+  if (!company) return NextResponse.json({ error: 'Organization not found' }, { status: 404 })
 
   let allowed = false
   if (role === 'super_admin') allowed = false
@@ -128,7 +128,7 @@ export async function POST(req: Request) {
       .eq('company_id', invite.company_id)
       .in('id', invite.department_ids)
     if ((ok || []).length !== invite.department_ids.length)
-      return NextResponse.json({ error: 'A chosen department belongs to another company' }, { status: 400 })
+      return NextResponse.json({ error: 'A chosen department belongs to another organization' }, { status: 400 })
   }
 
   // The person's function(s), from the company's Functions list
@@ -139,7 +139,7 @@ export async function POST(req: Request) {
     if (want.length) {
       const { data: ok } = await functionsTable(admin).select('id').eq('company_id', invite.company_id).in('id', want)
       if ((ok || []).length !== want.length)
-        return NextResponse.json({ error: 'A chosen function belongs to another company' }, { status: 400 })
+        return NextResponse.json({ error: 'A chosen function belongs to another organization' }, { status: 400 })
     }
     invite.function_ids = want.length ? want : null
   }
@@ -151,7 +151,7 @@ export async function POST(req: Request) {
       .eq('id', invite.manager_id)
       .eq('tenant_id', invite.company_id)
       .maybeSingle()
-    if (!m) return NextResponse.json({ error: 'The manager must work in the same company' }, { status: 400 })
+    if (!m) return NextResponse.json({ error: 'The manager must work in the same organization' }, { status: 400 })
   }
 
   // Username must be free
@@ -239,7 +239,8 @@ export async function PATCH(req: Request) {
       company?.company_type === 'client'
         ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
         : ['stakeholder_admin', 'stakeholder_user']
-    if (!okFor.includes(to)) return NextResponse.json({ error: 'That role does not fit this company' }, { status: 400 })
+    if (!okFor.includes(to))
+      return NextResponse.json({ error: 'That role does not fit this organization' }, { status: 400 })
     patch.portal_role = to
     patch.role = to === 'stakeholder_user' ? 'OPERATOR' : 'ADMIN'
   }

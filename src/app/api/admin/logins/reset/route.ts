@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       {
         error: me.isPlatformAdmin
           ? 'Portal admins reset Logistics Manager passwords; the Logistics Manager resets their own internal users'
-          : 'You can only reset passwords of internal users in your own company',
+          : 'You can only reset passwords of internal users in your own organization',
       },
       { status: 403 },
     )

@@ -107,7 +107,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 14, marginBottom: 14 }}>
           <div>
-            <label style={label}>COMPANY / PARTY NAME *</label>
+            <label style={label}>ORGANIZATION / PARTY NAME *</label>
             <input
               style={inp}
               value={form.name}

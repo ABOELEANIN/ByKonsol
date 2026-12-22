@@ -23,6 +23,10 @@ export type LayoutRow = {
 type TreeNode =
   { type: 'link'; item: NavLink } | { type: 'group'; key: string; label: string; color: string; children: TreeNode[] }
 
+// Pages that moved: a layout saved before the move still finds them.
+const MOVED: Record<string, string> = { '/platform/companies': '/platform/organizations' }
+export const currentHref = (href: string) => MOVED[href] || href
+
 const CACHE = 'byk-nav-layout'
 const NAV_EVENT = 'byk-nav-layout'
 
@@ -112,8 +116,9 @@ export function buildTree(
   const make = (r: LayoutRow, depth: number): TreeNode | null => {
     if (r.kind === 'link') {
       if (!r.href) return null
-      used.add(r.href)
-      const item = visible.get(r.href)
+      const href = currentHref(r.href)
+      used.add(href)
+      const item = visible.get(href)
       return item && !r.hidden ? { type: 'link', item } : null
     }
     if (depth > 8) return null

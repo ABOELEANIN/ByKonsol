@@ -161,7 +161,7 @@ export default function DirectorHome() {
             <span style={{ fontWeight: 700, fontSize: 14, color: GOLD, letterSpacing: '0.03em' }}>
               LOGISTICS DIRECTOR
             </span>
-            <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>All your companies together</span>
+            <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>All your organizations together</span>
           </button>
           {seats.map(c => (
             <button
@@ -175,7 +175,7 @@ export default function DirectorHome() {
                 LOGISTICS MANAGER
               </span>
               <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--byk-text)' }}>{c.name}</span>
-              <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>Inside this company only</span>
+              <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>Inside this organization only</span>
             </button>
           ))}
         </div>

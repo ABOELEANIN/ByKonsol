@@ -342,7 +342,7 @@ export function LinkCompare({
       </div>
       {side === 'linker' && canEdit && freeMine.length > 0 && cmp.lines.some(r => r.missing_mine) && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, marginTop: 6 }}>
-          Item codes differ between companies. Match a line once and the pairing is remembered for every future{' '}
+          Item codes differ between organizations. Match a line once and the pairing is remembered for every future{' '}
           {myKind === 'SO' ? 'order from this customer' : 'order from this supplier'}.
         </div>
       )}
@@ -438,8 +438,8 @@ export function LinkPicker({
       }
     >
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
-        Each company keeps its own order. The link only pairs them, so lines can be compared and {order?.company} sees
-        which of your orders covers theirs, with its status.
+        Each organization keeps its own order. The link only pairs them, so lines can be compared and {order?.company}{' '}
+        sees which of your orders covers theirs, with its status.
       </div>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 6 }}>
         SUGGESTED

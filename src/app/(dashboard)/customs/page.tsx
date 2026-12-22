@@ -23,7 +23,7 @@ export default async function CustomsPage() {
           lineHeight: 1.6,
         }}
       >
-        This page is for the Logistics Manager and the internal users of a client company.
+        This page is for the Logistics Manager and the internal users of a client organization.
       </div>
     )
   }

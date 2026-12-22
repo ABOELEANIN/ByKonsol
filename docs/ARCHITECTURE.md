@@ -14,7 +14,7 @@ of which areas have moved.
 | ------------------------------------------------ | --------------------------------------------------------------------------- |
 | Portal owner / Super Admin                       | Every client's data is separate; changes reach production only on "go live" |
 | Logistics Director / Logistics Manager (LD / LM) | Shipments, orders and flows work in their language; pages load fast         |
-| Internal and external users (partners, LSPs)     | See only their own company's and shared shipments                           |
+| Internal and external users (partners, LSPs)     | See only their own organization's and shared shipments                      |
 | Developers (people and AI threads)               | Find the code for an area quickly; change one area without breaking others  |
 
 Quality goals follow ISO/IEC 25010 maintainability: modularity, reusability, analysability,
@@ -79,7 +79,7 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | platform    | Super Admin: website, menu, learning, legal               | yes    |
 | intel       | Aviation and maritime data connectors                     | yes    |
 | work        | My Portal: queue, step form, lookups, notifications       | yes    |
-| director    | Logistics Director: my companies, LM / LD                 | yes    |
+| director    | Logistics Director: my organizations, LM / LD             | yes    |
 | account     | My profile, change password                               | yes    |
 | admin       | Translations, integrations, tools, settings, sessions     | yes    |
 | documents   | Documentation library, document settings                  | yes    |

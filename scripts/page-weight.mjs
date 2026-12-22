@@ -12,7 +12,7 @@ const HEAVIER = {
   '/(dashboard)/email-setup': 325,
   '/(dashboard)/my-map': 275, // the globe itself loads later
   '/(dashboard)/templates/[id]': 270, // the process drawing board
-  '/(dashboard)/platform/companies': 255,
+  '/(dashboard)/platform/organizations': 255,
   '/(dashboard)/platform/menu': 255,
 }
 const { pages } = JSON.parse(readFileSync('.next/app-build-manifest.json', 'utf8'))

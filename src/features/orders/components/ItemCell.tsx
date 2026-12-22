@@ -338,7 +338,7 @@ export default function ItemCell({
             <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>ITEM MASTER</div>
             <div style={{ fontFamily: exo, fontSize: 18, color: C.text }}>New item</div>
             <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-              The item is added to your company's items and this line is linked to it.
+              The item is added to your organization's items and this line is linked to it.
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
               <div>

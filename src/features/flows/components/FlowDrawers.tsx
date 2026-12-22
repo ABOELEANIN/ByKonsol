@@ -763,7 +763,7 @@ export function NodeDrawer({
               />
             </Field>
             <AgentTools tools={cfg.tools || []} set={v => set({ tools: v })} depts={depts} />
-            <Field label="COMPANY DOCUMENTS IT MAY USE">
+            <Field label="ORGANIZATION DOCUMENTS IT MAY USE">
               <Chips
                 items={knowledge.map(k => ({ id: k.id, name: k.title }))}
                 value={cfg.knowledge_ids || []}
@@ -1270,7 +1270,7 @@ function ListEditor({
 
 const TOOL_TYPES = [
   { value: 'lookup', label: 'Look up a shipment' },
-  { value: 'knowledge', label: 'Search company documents' },
+  { value: 'knowledge', label: 'Search organization documents' },
   { value: 'email', label: 'Send an email' },
   { value: 'notify', label: 'Message a team (in-app)' },
   { value: 'webhook', label: 'Call another app (web address)' },

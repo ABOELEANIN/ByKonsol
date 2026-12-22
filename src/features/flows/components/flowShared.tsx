@@ -363,7 +363,7 @@ export function Chips({
   value: string[]
   set: (v: string[]) => void
 }) {
-  if (!items.length) return <span style={{ fontSize: 13, color: C.faint }}>None in this company</span>
+  if (!items.length) return <span style={{ fontSize: 13, color: C.faint }}>None in this organization</span>
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {items.map(i => {

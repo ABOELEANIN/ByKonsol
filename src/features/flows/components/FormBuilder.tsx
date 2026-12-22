@@ -1058,7 +1058,7 @@ function TypeSettings({
               {f.props.prefix || ''}
               {String(start).padStart(digits, '0')}
             </span>
-            . Numbers are assigned when a record is submitted and run separately for each company.
+            . Numbers are assigned when a record is submitted and run separately for each organization.
           </div>
         </>
       )

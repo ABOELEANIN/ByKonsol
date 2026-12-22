@@ -523,7 +523,7 @@ export default function OrdersClient({
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker={company ? companyLabel(company).toUpperCase() : 'ALL COMPANIES'}
+        kicker={company ? companyLabel(company).toUpperCase() : 'ALL ORGANIZATIONS'}
         title={L.many.toUpperCase()}
         sub={`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}${shared.length ? ` · ${shared.length} FROM ${T.who}S ON THE PORTAL` : ''}${pending.length ? ` · ${pending.length} PARTNER${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL` : ''}`}
         right={
@@ -582,9 +582,9 @@ export default function OrdersClient({
 
       {isPlatform && (
         <div style={{ marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>COMPANY</span>
-          <select aria-label="Company" value={company} onChange={e => setCompany(e.target.value)} style={sel}>
-            <option value="">All companies (view only)</option>
+          <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>ORGANIZATION</span>
+          <select aria-label="Organization" value={company} onChange={e => setCompany(e.target.value)} style={sel}>
+            <option value="">All organizations (view only)</option>
             {companies.map(c => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -593,14 +593,14 @@ export default function OrdersClient({
           </select>
           {!company && (
             <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-              Pick a company to add, upload or approve.
+              Pick an organization to add, upload or approve.
             </span>
           )}
         </div>
       )}
       {!canEdit && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, marginBottom: 12 }}>
-          You can view your company&apos;s {L.many.toLowerCase()}. {kind === 'PO' ? 'Purchasing' : 'Sales'} and the
+          You can view your organization&apos;s {L.many.toLowerCase()}. {kind === 'PO' ? 'Purchasing' : 'Sales'} and the
           Logistics Manager create and change them.
         </div>
       )}
@@ -821,7 +821,7 @@ export default function OrdersClient({
                     'DATE',
                     'PARTNER',
                     'TAX ID',
-                    ...(company ? [] : ['PORTAL COMPANY']),
+                    ...(company ? [] : ['PORTAL ORGANIZATION']),
                     'INCOTERM',
                     'ITEMS',
                     'TOTAL',
@@ -1109,8 +1109,8 @@ export default function OrdersClient({
                             }}
                           >
                             <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, margin: '4px 0 8px' }}>
-                              {o.company}&apos;s {T.docLong} made with your company. It is theirs, so it is read-only
-                              here; only the companies in it can see it.
+                              {o.company}&apos;s {T.docLong} made with your organization. It is theirs, so it is
+                              read-only here; only the organizations in it can see it.
                             </div>
                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                               <thead>
@@ -1391,7 +1391,7 @@ export default function OrdersClient({
               >
                 <div style={{ fontFamily: exo, fontSize: 13, color: C.amber }}>
                   {isManager
-                    ? 'New partner. It is added to your company when you save.'
+                    ? 'New partner. It is added to your organization when you save.'
                     : 'New partner. The Logistics Manager has to approve it; the order shows as awaiting approval until then.'}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>

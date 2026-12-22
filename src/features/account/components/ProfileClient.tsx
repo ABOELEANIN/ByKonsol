@@ -320,13 +320,13 @@ export default function ProfileClient() {
               <div style={{ ...grid, marginTop: 16 }}>
                 {field('USERNAME', p.username && <span style={{ fontFamily: mono }}>{p.username}</span>)}
                 {field('E-MAIL', p.email)}
-                {field('COMPANY', p.company)}
+                {field('ORGANIZATION', p.company)}
                 {field('DEPARTMENT', p.department)}
                 {field('MEMBER SINCE', when(p.member_since))}
                 {field('LAST SIGN-IN', when(p.last_sign_in))}
               </div>
               <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, marginTop: 12 }}>
-                Your username, e-mail, role and company are managed by your admin.
+                Your username, e-mail, role and organization are managed by your admin.
               </div>
               <div
                 style={{

@@ -142,7 +142,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
             <Field label="EX-WORKS VALUE">
               <Input
                 value={ic.ex_works}
-                placeholder="Total, in company currency"
+                placeholder="Total, in organization currency"
                 onChange={e => setIc((x: Any) => ({ ...x, ex_works: e.target.value }))}
               />
             </Field>
@@ -291,7 +291,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
             <Field label="EX-WORKS VALUE">
               <Input
                 value={oc.ex_works}
-                placeholder="Total, in company currency"
+                placeholder="Total, in organization currency"
                 onChange={e => setOc((x: Any) => ({ ...x, ex_works: e.target.value }))}
               />
             </Field>

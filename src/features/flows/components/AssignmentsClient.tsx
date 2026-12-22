@@ -195,7 +195,7 @@ export default function AssignmentsClient({
             options={tpls.map(t => ({
               value: t.id,
               label: `${t.modules?.code ? t.modules.code + ' · ' : ''}${t.name}`,
-              group: isPlatformAdmin ? companyNames[t.tenant_id] || 'Company' : undefined,
+              group: isPlatformAdmin ? companyNames[t.tenant_id] || 'Organization' : undefined,
             }))}
           />
         }

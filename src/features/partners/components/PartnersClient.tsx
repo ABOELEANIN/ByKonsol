@@ -288,9 +288,11 @@ export default function PartnersClient({
     <div style={{ padding: '28px 32px', maxWidth: 1400 }}>
       {toast}
       <PageHeader
-        kicker={t('MY COMPANY')}
+        kicker={t('MY ORGANIZATION')}
         title={t('Partners')}
-        sub={t('Companies {company} works with: vendors, customers and logistics providers.', { company: companyName })}
+        sub={t('Organizations {company} works with: vendors, customers and logistics providers.', {
+          company: companyName,
+        })}
         right={
           <span style={{ display: 'flex', gap: 8 }}>
             {isPlatformAdmin && counts?.review ? (
@@ -737,11 +739,11 @@ function PartnerDrawer({
       }
     >
       <Section
-        title={t('Company')}
+        title={t('Organization')}
         note={
           d.org.is_tenant && !d.can_edit_org
-            ? t('This company manages its own card on ByKONSOL; only it can change these details.')
-            : t('Shared company card: changes are seen by every company that works with this partner.')
+            ? t('This organization manages its own card on ByKONSOL; only it can change these details.')
+            : t('Shared organization card: changes are seen by every organization that works with this partner.')
         }
         right={
           <span style={{ display: 'flex', gap: 4 }}>
@@ -775,7 +777,7 @@ function PartnerDrawer({
           </Field>
           {d.org.parent && (
             <div style={{ fontSize: 12, color: C.sec, alignSelf: 'end' }}>
-              {t('Group company of {name}', { name: d.org.parent })}
+              {t('Group organization of {name}', { name: d.org.parent })}
             </div>
           )}
         </div>
@@ -855,7 +857,7 @@ function PartnerDrawer({
         )}
       </Section>
 
-      <Section title={t('Partner code')} note={t('Private to your company')}>
+      <Section title={t('Partner code')} note={t('Private to your organization')}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 10, alignItems: 'end' }}>
           <Field label={t('Partner code')}>
             <Input
@@ -894,7 +896,7 @@ function PartnerDrawer({
 
       <Section
         title={t('Roles')}
-        note={t('Private to your company')}
+        note={t('Private to your organization')}
         right={
           d.can_edit ? (
             <span style={{ display: 'flex', gap: 6 }}>
@@ -1110,7 +1112,7 @@ function PartnerDrawer({
 
       <Section
         title={`${t('Contacts')} · ${d.contacts.length}`}
-        note={t('Private to your company')}
+        note={t('Private to your organization')}
         right={
           d.can_edit && !contact ? (
             <Btn small variant="ghost" color={C.blue} onClick={() => setContact({})}>
@@ -1238,7 +1240,7 @@ function PartnerDrawer({
       {d.org.is_tenant && (
         <Section
           title={t('Connection')}
-          note={t('This company also uses ByKONSOL. Connect to share shipments and documents with it.')}
+          note={t('This organization also uses ByKONSOL. Connect to share shipments and documents with it.')}
         >
           {d.connection ? (
             <Badge
@@ -1401,7 +1403,7 @@ function AddPartner({
       <div style={{ fontSize: 12, color: found ? C.green : C.faint, margin: '6px 0 14px', lineHeight: 1.5 }}>
         {found
           ? t('Found on ByKONSOL: {name}. It will be linked, not duplicated.', { name: found.name })
-          : t('If a company with this tax ID already exists on ByKONSOL, it is linked instead of duplicated.')}
+          : t('If an organization with this tax ID already exists on ByKONSOL, it is linked instead of duplicated.')}
       </div>
       <div style={{ display: 'grid', gap: 10 }}>
         <Field label={t('Legal name')} required>

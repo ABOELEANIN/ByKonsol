@@ -42,7 +42,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
     <div style={{ display: 'grid', gap: 14 }}>
       <Section
         title="TAX CODES"
-        sub="MD.TAX_CODE · SHARED BY ALL COMPANIES · PLATFORM ADMINS EDIT"
+        sub="MD.TAX_CODE · SHARED BY ALL ORGANIZATIONS · PLATFORM ADMINS EDIT"
         right={
           sa && <Btn onClick={() => setEdit({ country_code: 'EG', tax_kind: 'VAT', active: true })}>+ NEW TAX CODE</Btn>
         }

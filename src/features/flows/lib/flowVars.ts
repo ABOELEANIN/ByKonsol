@@ -51,7 +51,7 @@ export function varsFor(
     {
       title: 'General',
       items: [
-        { token: 'company', label: 'Company name' },
+        { token: 'company', label: 'Organization name' },
         { token: 'created_by', label: 'Person who started it' },
         { token: 'today', label: "Today's date" },
       ],

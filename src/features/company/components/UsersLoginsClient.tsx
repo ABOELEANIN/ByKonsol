@@ -432,7 +432,7 @@ export default function UsersLoginsClient({
                   {waiting > 0 && <span style={{ color: C.amber }}> · {waiting} AWAITING LOGIN</span>}
                 </span>
                 <Link
-                  href={`/platform/companies?company=${c.id}`}
+                  href={`/platform/organizations?company=${c.id}`}
                   style={{
                     fontFamily: mono,
                     fontSize: 12,
@@ -478,7 +478,7 @@ export default function UsersLoginsClient({
                                 </td>
                                 <td style={{ ...td, textAlign: 'right' }}>
                                   <Link
-                                    href={`/platform/companies?company=${c.id}`}
+                                    href={`/platform/organizations?company=${c.id}`}
                                     style={{ fontFamily: mono, fontSize: 12, color: C.amber }}
                                   >
                                     CREATE LOGIN

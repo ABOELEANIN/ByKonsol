@@ -69,7 +69,7 @@ export function FeatureGate({ code, children }: { code: string; children: React.
         <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 8 }}>
           {NAMES[code] || code}: OFF
         </div>
-        This is switched off for your company. The Logistics Manager can switch it on in Settings.
+        This is switched off for your organization. The Logistics Manager can switch it on in Settings.
       </div>
     )
   }
@@ -170,7 +170,7 @@ export default function FeatureSettings() {
         <div style={cardHeader}>DOCUMENT SETTINGS</div>
         <div style={note}>
           Header, footer, stamp, signature and watermark for printed documents. When off, the DOCUMENT SETTINGS page is
-          hidden for every user of the company; saved settings are kept.
+          hidden for every user of the organization; saved settings are kept.
         </div>
         <div
           style={{
@@ -193,8 +193,8 @@ export default function FeatureSettings() {
       <div style={card}>
         <div style={cardHeader}>MAIL</div>
         <div style={note}>
-          Mail for the whole company. When off, e-mail setup, the inboxes and WhatsApp are hidden for every user of the
-          company. Each channel below can also be switched off on its own.
+          Mail for the whole organization. When off, e-mail setup, the inboxes and WhatsApp are hidden for every user of
+          the organization. Each channel below can also be switched off on its own.
         </div>
         <div
           style={{

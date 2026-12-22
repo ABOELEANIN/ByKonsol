@@ -10,6 +10,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Company registration with onboarding (e-mail, Google or LinkedIn); the Portal Super Admin assigns LM or LD.
 - Forgot password with a verified recovery e-mail.
 - The Companies page and menu entry are now called Organizations, in 12 languages (same address).
+- Every other screen, menu and message says organization instead of company, in 12 languages. The Organizations screen moved
+  to `/platform/organizations`; old links to `/platform/companies` still open it.
+- The Organizations screen and the organization list in Master Data were empty for Portal Admins; they show every client again.
 - The registration form, its e-mails and Users & Logins say "organization" instead of "company", in 12 languages.
 
 ### Documentation

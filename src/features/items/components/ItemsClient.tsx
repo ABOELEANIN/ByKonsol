@@ -170,9 +170,9 @@ export default function ItemsClient({
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
       <PageHeader
-        kicker={(allView ? 'ALL COMPANIES' : meta?.company_name || '').toUpperCase()}
+        kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.company_name || '').toUpperCase()}
         title="ITEMS"
-        sub="ITEM MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR COMPANY'S COLUMNS"
+        sub="ITEM MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {isPlatformAdmin && (
@@ -185,7 +185,7 @@ export default function ItemsClient({
                 }}
                 style={{ width: 240 }}
                 options={[
-                  { value: '', label: 'All companies' },
+                  { value: '', label: 'All organizations' },
                   ...companies.map(c => ({ value: c.tenant_id, label: `${c.name} (${c.items})` })),
                 ]}
               />
@@ -288,7 +288,7 @@ export default function ItemsClient({
             <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
               <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
                 <tr>
-                  {allView && <Th>COMPANY</Th>}
+                  {allView && <Th>ORGANIZATION</Th>}
                   <Th>CODE</Th>
                   <Th>DESCRIPTION</Th>
                   <Th>TYPE</Th>
@@ -298,7 +298,7 @@ export default function ItemsClient({
                   <Th>BARCODE</Th>
                   {cols.map(c => (
                     <Th key={c.key}>
-                      <span style={{ color: '#6366F1' }} title={`${c.key} · your company's column`}>
+                      <span style={{ color: '#6366F1' }} title={`${c.key} · your organization's column`}>
                         {c.label.toUpperCase()}
                       </span>
                     </Th>
@@ -690,7 +690,7 @@ function ItemDrawer({
 
       {meta.columns.length > 0 && (
         <div style={{ marginTop: 6 }}>
-          <div style={{ ...lab, color: '#6366F1', margin: '6px 0' }}>YOUR COMPANY&apos;S COLUMNS</div>
+          <div style={{ ...lab, color: '#6366F1', margin: '6px 0' }}>YOUR ORGANIZATION&apos;S COLUMNS</div>
           {meta.columns.map(c => {
             const v = f.attrs?.[c.key]
             return (

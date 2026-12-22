@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
         ? `${job.step.label} (${job.step.kind === 'DECISION' || job.step.kind === 'APPROVAL' ? 'needs a yes or no' : 'a task'})`
         : 'none'
       const prompt = [
-        `Company: ${job.company}. Team: ${job.function || 'unknown'}.`,
+        `Organization: ${job.company}. Team: ${job.function || 'unknown'}.`,
         `The ByKonsol agent "${job.agent}" asked the team for: ${String(job.intent).replace(/_/g, ' ')}.`,
         job.shipment ? `Shipment: ${job.shipment}.` : '',
         `Workflow step waiting on this answer: ${step}.`,

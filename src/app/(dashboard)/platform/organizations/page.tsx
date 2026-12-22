@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { CompaniesClient } from '@/features/company/companies'
 
-export default async function CompaniesPage() {
+export default async function OrganizationsPage() {
   const me = await getMe()
   if (!me) redirect('/login')
   if (!me.isPlatformAdmin) redirect('/home')
