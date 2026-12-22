@@ -4004,19 +4004,19 @@ export type Database = {
         }
         Returns: string
       }
-      fn_flow_trigger_webhook: {
-        Args: {
-          p_token: string | null
-          p_key: string | null
-          p_payload: JsonInput | null
-        }
-        Returns: string
-      }
       fn_flow_validate: {
         Args: {
           p_template: string | null
         }
         Returns: { severity: string | null; node_id: string | null; message: string | null }[]
+      }
+      fn_flow_webhook_start: {
+        Args: {
+          p_token: string | null
+          p_key: string | null
+          p_payload: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_force_delete: {
         Args: {

@@ -56,3 +56,11 @@ psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $take; select pg_sleep(1)
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$take" || true
 wait
 q "select t.ok('two at once', 'two senders never take the same e-mail', $([ -s "$ERR" ] && echo false || echo true) and (select count(*) = 6 from t.ids where k like 'job%'))" >/dev/null
+
+# another app sends the same start signal twice at the same moment
+hook="set role service_role; insert into t.hooks select public.fn_flow_webhook_start('hook-1', 'K-RACE', '{}')"
+q "create table t.hooks (r jsonb); grant all on t.hooks to service_role" >/dev/null
+psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $hook; select pg_sleep(1); commit;" & sleep 0.3
+psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$hook" || true
+wait
+q "select t.ok('two at once', 'the same start signal starts one run, and one sender is told it was a repeat', $([ -s "$ERR" ] && echo false || echo true) and (select count(*) = 2 and count(distinct r->>'shipment_id') = 1 and count(*) filter (where (r->>'duplicate')::boolean) = 1 from t.hooks))" >/dev/null

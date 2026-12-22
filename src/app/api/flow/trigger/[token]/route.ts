@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { textBody } from '@/infra/http/body'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { flowTriggerWebhook, shipmentsTable } from '@/features/flows/api'
+import type { Json } from '@/infra/supabase/database.types'
+import { flowWebhookStart } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,25 +28,17 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
     req.headers.get('idempotency-key') ||
     (payload.idempotency_key as string) ||
     (payload.id != null ? String(payload.id) : '')
-  const admin = createAdminClient()
-  const { data, error } = await flowTriggerWebhook(admin, {
+  const { data, error } = await flowWebhookStart(createAdminClient(), {
     p_token: params.token,
-    p_key: key || null,
-    p_payload: payload,
+    p_key: key,
+    p_payload: payload as Json,
   })
-  if (error) {
-    const unknown = /unknown or unpublished/i.test(error.message)
-    return NextResponse.json({ ok: false, error: error.message }, { status: unknown ? 404 : 500 })
+  if (error || !data) {
+    console.error('flow trigger', error?.code)
+    return NextResponse.json({ ok: false, error: 'The workflow could not be started' }, { status: 500 })
   }
-  const { data: sh } = await shipmentsTable(admin)
-    .select('reference, created_at, trigger_key')
-    .eq('id', data as string)
-    .maybeSingle()
-  const duplicate = !!sh && Date.now() - new Date(sh.created_at as string).getTime() > 5000
-  return NextResponse.json(
-    { ok: true, shipment_id: data, reference: sh?.reference, duplicate },
-    { status: duplicate ? 200 : 201 },
-  )
+  if (!data.ok) return NextResponse.json(data, { status: 404 })
+  return NextResponse.json(data, { status: data.duplicate ? 200 : 201 })
 }
 
 export async function GET() {
