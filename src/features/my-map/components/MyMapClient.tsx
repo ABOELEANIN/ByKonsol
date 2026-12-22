@@ -4,9 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createClient } from '@/infra/supabase/client'
 import { myMapReplay } from '../data/map'
 import { mapRpc } from '@/infra/cache/mapcache'
-import { World3D, loadWorldLibs, webglOk, seedOf } from '../lib/world3d'
+import { MapSource, loadCountries, webglOk, seedOf } from '../lib/mapSource'
+import { CloseUpStage, loadThree } from '../lib/closeup'
 import { EarthGlobe, loadCesium } from '../lib/globe'
-import type { W3Carrier, W3Place, W3CloseUp, W3Port } from '../lib/world3d'
+import type { W3Carrier, W3Place, W3Port } from '../lib/mapSource'
+import type { W3CloseUp } from '../lib/closeup'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import {
   STATUS,
@@ -139,7 +141,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
   const zoomInRef = useRef<(p: { type: 'carrier' | 'place'; key: string }) => void>(() => undefined)
   const wrapRef = useRef<HTMLDivElement>(null)
   const w3El = useRef<HTMLDivElement>(null)
-  const w3Ref = useRef<World3D | null>(null)
+  const w3Ref = useRef<MapSource | null>(null)
+  const stageRef = useRef<CloseUpStage | null>(null)
   // tilt, turn and compass buttons of the 3D world
   const vbtn: React.CSSProperties = {
     display: 'flex',
@@ -312,17 +315,12 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
   useEffect(() => {
     if (view !== '3D') return
     let cancelled = false
-    loadWorldLibs()
-      .then(libs => {
+    loadCountries()
+      .then(countries => {
         if (cancelled || !w3El.current || w3Ref.current) return
         try {
-          const w = (w3Ref.current = new World3D(w3El.current, libs, p => pickRef.current(p)))
+          const w = (w3Ref.current = new MapSource(countries, p => pickRef.current(p)))
           w.onZoomIn = p => zoomInRef.current(p)
-          w.onZoomOut = () => {
-            setCloseUp(null)
-            setCargoSel(null)
-          }
-          w.onCargo = ref => setCargoSel(ref)
           w.onPortInfo = p => {
             setPortInfo({ p, d: null })
             const put = (d: unknown) =>
@@ -357,9 +355,10 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     return () => {
       cancelled = true
       setW3Ready(false)
-      if (w3Ref.current) {
-        w3Ref.current.dispose()
-        w3Ref.current = null
+      w3Ref.current = null
+      if (stageRef.current) {
+        stageRef.current.dispose()
+        stageRef.current = null
       }
     }
   }, [supabase, view])
@@ -1090,11 +1089,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     )
   }, [w3Ready, mapReady, view, home])
   useEffect(() => {
-    if (w3Ready) w3Ref.current?.setLive(!replayOn)
-  }, [w3Ready, replayOn])
-  useEffect(() => {
-    if (w3Ready) w3Ref.current?.setTrack(track, selCarrier?.kind)
-  }, [w3Ready, track]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (w3Ready) w3Ref.current?.setTrack(track)
+  }, [w3Ready, track])
   // while replaying, redraw the carrier route only every 0.5% of progress
   const carrierTick = replayOn ? Math.round((selCarrier?.progress || 0) * 200) : selCarrier?.progress
   useEffect(() => {
@@ -1236,23 +1232,47 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     return null
   }, [closeUp, cuShips, cuColor, cuCarrier, cuPlace])
   const cuSig = cuSpec ? JSON.stringify(cuSpec) : ''
+  // the close-up is drawn with three.js, loaded the first time one opens
+  const [stageReady, setStageReady] = useState(false)
   useEffect(() => {
-    const w = w3Ref.current
-    if (!w3Ready || !w) return
-    if (cuSpec) w.openCloseUp(cuSpec)
-    else {
-      w.closeCloseUp()
-      if (closeUpRef.current) setCloseUp(null)
+    if (!w3Ready || !cuSpec || stageRef.current) return
+    let gone = false
+    loadThree()
+      .then(T => {
+        if (gone || stageRef.current || !w3El.current) return
+        const st = (stageRef.current = new CloseUpStage(w3El.current, T))
+        st.onZoomOut = () => {
+          setCloseUp(null)
+          setCargoSel(null)
+        }
+        st.onCargo = ref => setCargoSel(ref)
+        setStageReady(true)
+      })
+      .catch(() => {
+        if (!gone) setCloseUp(null)
+      })
+    return () => {
+      gone = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
   }, [w3Ready, cuSig])
   useEffect(() => {
-    if (w3Ready) w3Ref.current?.focusCargo(cargoSel)
-  }, [w3Ready, cuSig, cargoSel])
+    const st = stageRef.current
+    if (!stageReady || !st) return
+    if (cuSpec) st.openCloseUp(cuSpec)
+    else {
+      st.closeCloseUp()
+      if (closeUpRef.current) setCloseUp(null)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
+  }, [stageReady, cuSig])
+  useEffect(() => {
+    if (stageReady) stageRef.current?.focusCargo(cargoSel)
+  }, [stageReady, cuSig, cargoSel])
   const inCloseUp = !!(closeUp && cuSpec && view === '3D')
-  // satellite globe: the only world view (owner 21 Dec: drawn 3D view removed); it is fed by the drawn
-  // map engine, which stays hidden underneath and is shown only for the pin close-up, or as a fallback
-  // when the satellite view cannot start on this device
+  // satellite globe: the only world view (owner 21 Dec: drawn 3D view removed). It reads its data from
+  // MapSource; the pin close-up has its own three.js stage (lib/closeup.ts). If the globe cannot start on
+  // this device, the flat 2D map is shown instead (owner 22 Dec: old hidden 3D engine removed).
   useEffect(() => {
     try {
       localStorage.removeItem('byk_mm_sat') // old Satellite on/off choice, no longer used
@@ -1273,7 +1293,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
           w.sat = g
         } catch {
           setSat(false)
-          setNote('The satellite view could not start on this device.')
+          setView('2D')
+          setNote('The 3D map could not start on this device, so the 2D map is shown.')
         }
         setSatBusy(false)
       })
@@ -1281,7 +1302,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
         if (!gone) {
           setSat(false)
           setSatBusy(false)
-          setNote('The satellite view could not start on this device.')
+          setView('2D')
+          setNote('The 3D map could not start on this device, so the 2D map is shown.')
         }
       })
     return () => {
@@ -1296,14 +1318,14 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
     }
   }, [sat, w3Ready])
   useEffect(() => {
-    if (!w3Ready) return
+    if (!stageReady) return
     if (narrow)
-      w3Ref.current?.setStagePad(
+      stageRef.current?.setStagePad(
         0,
         inCloseUp ? (sheetMin ? 90 : Math.round((wrapRef.current?.clientHeight || 600) * 0.58)) : 0,
       )
-    else w3Ref.current?.setStagePad(inCloseUp ? (document.documentElement.dir === 'rtl' ? -370 : 370) : 0)
-  }, [w3Ready, inCloseUp, narrow, sheetMin, wrapH])
+    else stageRef.current?.setStagePad(inCloseUp ? (document.documentElement.dir === 'rtl' ? -370 : 370) : 0)
+  }, [stageReady, inCloseUp, narrow, sheetMin, wrapH])
 
   // search: zoom to what is left
   useEffect(() => {
