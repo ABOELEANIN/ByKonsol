@@ -2,7 +2,17 @@ import type React from 'react'
 import { useEffect } from 'react'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import { KIND_COLOR, CAT, font } from '../lib/mapLib'
-import { type Sel, PLACE_COLOR, FLOW_COLOR, ICON, esc, splitRoute } from '../lib/map-helpers'
+import {
+  type Sel,
+  type LLayers,
+  type LMap,
+  PLACE_COLOR,
+  FLOW_COLOR,
+  ICON,
+  esc,
+  leaflet,
+  splitRoute,
+} from '../lib/map-helpers'
 
 export type UseFlatMapIn = {
   routes: Record<string, [number, number, number][] | null>
@@ -15,10 +25,10 @@ export type UseFlatMapIn = {
   compColor: Record<string, string>
   ringOf: (list: Ship[]) => string
   priOf: (list: Ship[]) => number
-  mapRef: React.RefObject<any>
-  layerRef: React.RefObject<any>
-  routeLayerRef: React.RefObject<any>
-  flowLayerRef: React.RefObject<any>
+  mapRef: React.RefObject<LMap | null>
+  layerRef: React.RefObject<LLayers | null>
+  routeLayerRef: React.RefObject<LLayers | null>
+  flowLayerRef: React.RefObject<LLayers | null>
   fittedRef: React.RefObject<boolean>
   homeOnRef: React.RefObject<boolean>
   z2: number
@@ -60,7 +70,7 @@ export function useFlatMap(p: UseFlatMapIn) {
   } = p
   // draw markers (2D): status halos, crowded spots merged into numbered badges that spread out or zoom in, hover lists
   useEffect(() => {
-    const L = (window as any).L,
+    const L = leaflet(),
       map = mapRef.current,
       layer = layerRef.current
     if (!mapReady || !L || !map || !layer || !data) return
@@ -150,7 +160,7 @@ export function useFlatMap(p: UseFlatMapIn) {
     }
     // group items whose markers would overlap at this zoom
     items.sort((a, b) => b.pri - a.pri)
-    const groups: { lead: It; mem: It[]; pt: any; sp: boolean }[] = []
+    const groups: { lead: It; mem: It[]; pt: { x: number; y: number }; sp: boolean }[] = []
     items.forEach(it => {
       bounds.push([it.lat, it.lon])
       const pt = map.latLngToLayerPoint([it.lat, it.lon])
@@ -242,11 +252,11 @@ export function useFlatMap(p: UseFlatMapIn) {
           .openOn(map)
         const el = pop.getElement()
         if (!el) return
-        el.querySelectorAll('[data-i]').forEach((row: any) =>
+        el.querySelectorAll<HTMLElement>('[data-i]').forEach(row =>
           row.addEventListener('click', () => {
             map.closePopup()
             setSpider(null)
-            pickIt(g.mem[+row.dataset.i])
+            pickIt(g.mem[Number(row.dataset.i)])
           }),
         )
         el.addEventListener('mouseleave', () => map.closePopup())
@@ -261,7 +271,7 @@ export function useFlatMap(p: UseFlatMapIn) {
 
   // selected carrier route
   useEffect(() => {
-    const L = (window as any).L,
+    const L = leaflet(),
       rl = routeLayerRef.current
     if (!mapReady || !L || !rl) return
     rl.clearLayers()
@@ -288,7 +298,7 @@ export function useFlatMap(p: UseFlatMapIn) {
 
   // 2D: every route as a moving dashed line in its flow colour
   useEffect(() => {
-    const L = (window as any).L,
+    const L = leaflet(),
       fl = flowLayerRef.current
     if (!mapReady || !L || !fl) return
     fl.clearLayers()

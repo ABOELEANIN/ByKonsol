@@ -13,7 +13,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Every other screen, menu and message says organization instead of company, in 12 languages. The Organizations screen moved
   to `/platform/organizations`; old links to `/platform/companies` still open it.
 - The Organizations screen and the organization list in Master Data were empty for Portal Admins; they show every client again.
-- Sixteen database tables and views, such as `core.organization_partners`, have organization names; no data changed.
+- Twenty database tables and views, such as `core.organization_partners` and `public.organization_mailboxes`, have organization names; no data changed.
 - The registration form, its e-mails and Users & Logins say "organization" instead of "company", in 12 languages.
 
 ### Documentation

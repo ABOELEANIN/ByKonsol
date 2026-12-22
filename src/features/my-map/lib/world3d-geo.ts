@@ -55,8 +55,22 @@ export const DESERTS: [number, number, number, number][] = [
   [70, 27, 4, 3],
 ]
 
+/** One shape of a TopoJSON object: rings are lists of arc indexes (negative = reversed). */
+export type TopoGeometry = {
+  type: string
+  id?: string | number | null
+  properties?: { name?: string } | null
+  arcs: number[][] | number[][][]
+}
+/** The parts of a TopoJSON world file (land or countries) that My MAP reads. */
+export type Topo = {
+  transform: { scale: [number, number]; translate: [number, number] }
+  arcs: number[][][]
+  objects: Record<string, { geometries: TopoGeometry[] }>
+}
+
 // ---------- topojson land ----------
-export function landRings(topo: any): [number, number][][][] {
+export function landRings(topo: Topo): [number, number][][][] {
   const tr = topo.transform
   const arcs: [number, number][][] = topo.arcs.map((arc: number[][]) => {
     let x = 0,
@@ -130,16 +144,16 @@ export function landRings(topo: any): [number, number][][][] {
     if (mx > 180) polys.push(fr.map(r => r.map(p => [p[0] - 360, p[1]] as [number, number])))
     if (mn < -180) polys.push(fr.map(r => r.map(p => [p[0] + 360, p[1]] as [number, number])))
   }
-  topo.objects.land.geometries.forEach((g: any) => {
-    if (g.type === 'Polygon') add(g.arcs.map(ring))
-    else if (g.type === 'MultiPolygon') g.arcs.forEach((pa: number[][]) => add(pa.map(ring)))
+  topo.objects.land.geometries.forEach(g => {
+    if (g.type === 'Polygon') add((g.arcs as number[][]).map(ring))
+    else if (g.type === 'MultiPolygon') (g.arcs as number[][][]).forEach(pa => add(pa.map(ring)))
   })
   return polys
 }
 
 // ---------- topojson countries: border lines and one name anchor per country ----------
 export type CountryLabel = { code: string; en: string; x: number; z: number; size: number }
-export function countryData(topo: any): {
+export function countryData(topo: Topo): {
   borders: [number, number][][]
   labels: CountryLabel[]
   shapes: Record<string, [number, number][][]>
@@ -172,12 +186,13 @@ export function countryData(topo: any): {
     })
     return out
   }
-  topo.objects.countries.geometries.forEach((g: any) => {
+  topo.objects.countries.geometries.forEach(g => {
     const name = (g.properties && g.properties.name) || ''
     const key = g.id != null && g.id !== '' ? String(g.id) : NOID[name]
     if (!key) return
     const grp = (groups[key] = groups[key] || { en: name, polys: [] })
-    const polys: number[][][] = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []
+    const polys: number[][][] =
+      g.type === 'Polygon' ? [g.arcs as number[][]] : g.type === 'MultiPolygon' ? (g.arcs as number[][][]) : []
     polys.forEach(pa => {
       pa.forEach(r =>
         r.forEach(i => {

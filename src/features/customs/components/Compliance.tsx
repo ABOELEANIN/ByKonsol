@@ -1,7 +1,7 @@
 'use client'
 // COMPLIANCE settings card (19 Dec 2026): Customs is the base module, switched ON/OFF per company by its
 // Logistics Manager. The other compliance modules can only be switched on while Customs is ON.
-// Data: public.company_module_settings via fn_modules_get / fn_module_save.
+// Data: public.organization_module_settings via fn_modules_get / fn_module_save.
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { moduleSave, modulesGet } from '../data/customs'

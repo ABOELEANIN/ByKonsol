@@ -1,4 +1,5 @@
 // My MAP 3D world: monument models.
+import type { Geo, Three } from './three-types'
 import { part, M, merge } from './world3d-parts'
 
 // ---------- country landmarks (decoration): one small low-poly monument per country, sized with the zoom ----------
@@ -28,8 +29,8 @@ export const MONU = (
   .map(a => ({ cc: a[0], lon: +a[1], lat: +a[2], kind: a[3] }))
 
 /** One monument kind as a coloured geometry, about 1 unit tall, standing on y = 0. */
-export function monuKit(T: any, kind: string) {
-  const P: any[] = []
+export function monuKit(T: Three, kind: string) {
+  const P: Geo[] = []
   const B = (w: number, h: number, d: number, c: string, x = 0, y = 0, z = 0, ry = 0) =>
     P.push(part(T, new T.BoxGeometry(w, h, d), c, M(T, x, y + h / 2, z, 0, ry)))
   const Cy = (rt: number, rb: number, h: number, c: string, x = 0, y = 0, z = 0, seg = 12) =>

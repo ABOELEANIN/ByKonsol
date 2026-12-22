@@ -50,7 +50,7 @@ q "select t.ok('two at once', 'ten forms at once get ten different numbers', (se
 
 # two senders share the e-mail queue
 q "insert into public.agent_email_outbox (company_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at)
-   select company_id, id, function_id, 'initial', 'a', 'i', 's' || g, 'b', now() + interval '1 day' from public.company_mailboxes, generate_series(1, 6) g where id = t.id('mailbox')" >/dev/null
+   select company_id, id, function_id, 'initial', 'a', 'i', 's' || g, 'b', now() + interval '1 day' from public.organization_mailboxes, generate_series(1, 6) g where id = t.id('mailbox')" >/dev/null
 take="insert into t.ids select 'job' || id, id from public.fn_agent_email_jobs('test-secret', 4)"
 psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $take; select pg_sleep(1); commit;" & sleep 0.3
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$take" || true

@@ -7,7 +7,7 @@ import { EarthGlobe, loadCesium } from '../lib/globe'
 import type { W3Carrier, W3Place, W3Port } from '../lib/mapSource'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import { KIND_COLOR, fmtDate } from '../lib/mapLib'
-import { PLACE_COLOR, FLOW_COLOR, placeKind } from '../lib/map-helpers'
+import { type LMap, type PortDetail, PLACE_COLOR, FLOW_COLOR, placeKind } from '../lib/map-helpers'
 import type { Db } from '@/infra/supabase/types'
 
 export type UseGlobeMapIn = {
@@ -30,7 +30,7 @@ export type UseGlobeMapIn = {
   wrapRef: React.RefObject<HTMLDivElement | null>
   w3Ref: React.RefObject<MapSource | null>
   stageRef: React.RefObject<CloseUpStage | null>
-  mapRef: React.RefObject<any>
+  mapRef: React.RefObject<LMap | null>
   fittedRef: React.RefObject<boolean>
   sat: boolean
   setSat: React.Dispatch<React.SetStateAction<boolean>>
@@ -40,8 +40,8 @@ export type UseGlobeMapIn = {
   setPortInfo: React.Dispatch<
     React.SetStateAction<{
       p: W3Port
-      d: Record<string, any> | null
-      d2?: Record<string, any> | null | undefined
+      d: PortDetail | null
+      d2?: PortDetail | null | undefined
     } | null>
   >
   home: { cc: string; home: string | null; ports: W3Port[] } | null
