@@ -26,7 +26,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
     <Section
       title="CATEGORIES"
       sub="A TREE · EACH ITEM BELONGS TO ONE CATEGORY"
-      right={w && <Btn onClick={() => setEdit({})}>+ NEW CATEGORY</Btn>}
+      right={w && <Btn onClick={() => setEdit({} as Any)}>+ NEW CATEGORY</Btn>}
     >
       {rows.length === 0 ? (
         <Empty>NO CATEGORIES YET</Empty>
@@ -102,10 +102,10 @@ function CategoryDrawer({
     name_ar: s(row.name_ar),
     sort: s(row.sort || 0),
     active: row.active !== false,
-  })
+  } as Any)
   const [busy, setBusy] = useState(false)
   const w = !!meta.can_write
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxCategorySave(supabase, { p_tenant: tenant, p_cat: f, p_is_new: isNew })

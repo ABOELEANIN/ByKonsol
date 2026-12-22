@@ -1,13 +1,13 @@
 // Item setup: DETAILS tab (item.item + side tables) and the item files section.
 import { itemxGet, itemxSave } from '../../data/items'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Field, Input, errMsg } from '@/shared/ui/kit'
-import { type Any, s, type P } from './shared'
+import { type Any, asRow, s, type P } from './shared'
 
 export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initialItem?: string }) {
   const [code, setCode] = useState(s(initialItem).toUpperCase())
   const [d, setD] = useState<Any | null>(null)
-  const [it, setIt] = useState<Any>({})
+  const [it, setIt] = useState<Any>({} as Any)
   const [mf, setMf] = useState<Any | null>(null)
   const [tr, setTr] = useState<Any | null>(null)
   const [sv, setSv] = useState<Any | null>(null)
@@ -21,7 +21,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
 
   const apply = (x: Any) => {
     setD(x)
-    const i = x.item || {}
+    const i = x.item || ({} as Any)
     setIt({
       is_service: !!i.is_service,
       category_code: s(i.category_code),
@@ -46,44 +46,53 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
       export_control_class: s(i.export_control_class),
       is_dual_use: !!i.is_dual_use,
       export_licence_required: !!i.export_licence_required,
-    })
-    const sx = (o: Any | null) =>
-      o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)])) : null
+    } as Any)
+    const sx = (o?: Any | null) =>
+      o ? asRow(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]))) : null
     setMf(sx(x.manfacture))
     setTr(sx(x.trade))
     setSv(sx(x.service))
     setCust(
-      ((x.customers || []) as Any[]).map(c => ({
-        partner_uid: c.partner_uid,
-        name: s(c.name),
-        code: s(c.code),
-        description: s(c.description),
-      })),
+      ((x.customers || []) as Any[]).map(
+        c =>
+          ({
+            partner_uid: c.partner_uid,
+            name: s(c.name),
+            code: s(c.code),
+            description: s(c.description),
+          }) as Any,
+      ),
     )
     setSubs(
-      ((x.substitutes || []) as Any[]).map(c => ({
-        code: c.code,
-        name: s(c.name),
-        priority: s(c.priority),
-        ratio: s(c.ratio),
-        from: s(c.from),
-        to: s(c.to),
-        note: s(c.note),
-      })),
+      ((x.substitutes || []) as Any[]).map(
+        c =>
+          ({
+            code: c.code,
+            name: s(c.name),
+            priority: s(c.priority),
+            ratio: s(c.ratio),
+            from: s(c.from),
+            to: s(c.to),
+            note: s(c.note),
+          }) as Any,
+      ),
     )
     setPacks(
-      ((x.packs || []) as Any[]).map(k => ({
-        pack_code: s(k.pack_code),
-        qty_in_base: s(k.qty_in_base),
-        is_purchase: !!k.is_purchase,
-        barcode: s(k.barcode),
-        length_m: s(k.length_m),
-        width_m: s(k.width_m),
-        height_m: s(k.height_m),
-        gross_weight_kg: s(k.gross_weight_kg),
-        stackable: k.stackable !== false,
-        max_stack: s(k.max_stack),
-      })),
+      ((x.packs || []) as Any[]).map(
+        k =>
+          ({
+            pack_code: s(k.pack_code),
+            qty_in_base: s(k.qty_in_base),
+            is_purchase: !!k.is_purchase,
+            barcode: s(k.barcode),
+            length_m: s(k.length_m),
+            width_m: s(k.width_m),
+            height_m: s(k.height_m),
+            gross_weight_kg: s(k.gross_weight_kg),
+            stackable: k.stackable !== false,
+            max_stack: s(k.max_stack),
+          }) as Any,
+      ),
     )
   }
   const load = useCallback(
@@ -106,7 +115,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     load(code)
   }, [code, load])
 
-  const up = (x: Any) => setIt(v => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setIt(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { manufacturer_name, ...item } = it
@@ -133,7 +142,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     flash('Item details saved')
   }
 
-  const i = d?.item || {}
+  const i = d?.item || ({} as Any)
   const kind = s(d?.type_kind)
   const taxOpts = [
     { value: '', label: '—' },
@@ -162,18 +171,18 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
       label: `${c.code} · ${c.name}${c.unit ? ' · ' + c.unit : ''}`,
     })),
   ]
-  const upPack = (n: number, x: Any) => setPacks(v => v.map((k, j) => (j === n ? { ...k, ...x } : k)))
+  const upPack = (n: number, x: Partial<Any>) => setPacks(v => v.map((k, j) => (j === n ? { ...k, ...x } : k)))
   const rtOpts = [
     { value: '', label: '—' },
     ...((meta.routings || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
   ]
-  const num = (label: string, o: Any | null, set: (f: (v: Any) => Any) => void, k: string, dis?: boolean) => (
+  const num = (label: string, o: Any | null, set: Dispatch<SetStateAction<Any | null>>, k: string, dis?: boolean) => (
     <Field label={label}>
       <Input
         type="number"
         value={s(o?.[k])}
         disabled={!w || dis || !o}
-        onChange={e => set((v: Any) => ({ ...v, [k]: e.target.value }))}
+        onChange={e => set(v => asRow({ ...v, [k]: e.target.value }))}
       />
     </Field>
   )
