@@ -160,6 +160,7 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.mc3`      | table | MATERIAL CATEGORY (MC3)                                         |
 | `md.mc4`      | table | MATERIAL SUB CATEGORY (MC4)                                     |
 | `md.mot`      | table | MODE OF TRANSPORT (MOT)                                         |
+| `md.name_job` | table | Names that wait for the translation job                         |
 | `md.pay`      | table | PAYMENT TERM (PAY)                                              |
 | `md.pct`      | table | PARTNER CATEGORY (PCT)                                          |
 | `md.pdp`      | table | PARTNER DEPARTMENTS (PDP)                                       |
