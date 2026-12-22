@@ -29,7 +29,7 @@ export type Line = {
   unit_price: number
   total_price?: number
   line_key?: string
-  extra?: Record<string, any>
+  extra?: Record<string, unknown>
 }
 
 export type Order = {

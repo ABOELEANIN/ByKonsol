@@ -87,8 +87,8 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
             {quotations.length} QUOTATION{quotations.length !== 1 ? 'S' : ''} RECEIVED
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {quotations.map((q: any) => {
-              const lines: any[] = Array.isArray(q.rate_lines) ? q.rate_lines : []
+            {quotations.map(q => {
+              const lines = Array.isArray(q.rate_lines) ? q.rate_lines : []
               return (
                 <div
                   key={q.id}
@@ -136,7 +136,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: accent }}>
                         {q.currency}{' '}
-                        {parseFloat(q.total_rate || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {parseFloat(String(q.total_rate || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </div>
                       <div
                         style={{
@@ -146,13 +146,13 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
                           letterSpacing: '0.03em',
                         }}
                       >
-                        {new Date(q.submitted_at).toLocaleDateString()}
+                        {new Date(q.submitted_at ?? '').toLocaleDateString()}
                       </div>
                     </div>
                   </div>
                   {lines.length > 0 && (
                     <div style={{ borderTop: '1px solid var(--byk-border)', paddingTop: 10 }}>
-                      {lines.map((line: any, i: number) => (
+                      {lines.map((line, i) => (
                         <div
                           key={i}
                           style={{
@@ -169,7 +169,7 @@ export default async function QuotationsPage(props: { params: Promise<{ id: stri
                           </span>
                           <span style={{ color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
                             {q.currency}{' '}
-                            {parseFloat(line.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            {parseFloat(String(line.amount || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       ))}

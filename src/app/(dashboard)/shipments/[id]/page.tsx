@@ -14,6 +14,7 @@ import {
 import { getMe } from '@/infra/session/me'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { getShared, shipmentDetail, shipmentSteps, shipmentView, systemTools } from '@/features/shipments/pages'
+import type { StepDef } from '@/features/shipments/pages'
 
 const moduleColor: Record<string, string> = {
   FOU: '#38BDF8',
@@ -97,14 +98,15 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   const { data: detail } = await shipmentDetail(supabase, params.id)
 
   // Fetch steps grouped by phase
-  const { data: stepsRaw } = await shipmentSteps(supabase, params.id).order('step_id')
+  const { data: stepsRaw } = await shipmentSteps(supabase, params.id)
 
   // Group steps by phase
-  const phaseMap = new Map<string, { phase: any; steps: any[] }>()
+  type ShipStep = NonNullable<typeof stepsRaw>[number] & { stepDef: StepDef }
+  const phaseMap = new Map<string, { phase: NonNullable<StepDef['phases']>; steps: ShipStep[] }>()
   for (const ss of stepsRaw ?? []) {
-    const step = ss.steps as any
+    const step = ss.steps
     if (!step) continue
-    const phase = step.phases as any
+    const phase = step.phases
     if (!phase) continue
     const key = phase.id
     if (!phaseMap.has(key)) phaseMap.set(key, { phase, steps: [] })
@@ -313,7 +315,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
                   </div>
                 }
               >
-                {steps.map((ss: any, i: number) => (
+                {steps.map((ss, i) => (
                   <div
                     key={ss.id}
                     style={{

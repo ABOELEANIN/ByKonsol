@@ -10,6 +10,9 @@ import { createClient } from '@/infra/supabase/client'
 import { Btn, C, exo, useToast, Switch } from '@/shared/ui/kit'
 import { getEntryMode, saveEntryMode } from '../data/entryMode'
 
+/** A card heading that opens and closes its card. */
+type FlipEl = HTMLElement & { __bykFlip?: () => void }
+
 type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 
 /** Orders screens: which ways of entering orders are allowed for this company. */
@@ -196,8 +199,9 @@ export function SettingsCollapse() {
         return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderTopLeftRadius) > 0
       }) as HTMLElement[]
       const top = all.filter(el => !all.some(o => o !== el && o.contains(el)))
-      if ((window as any).__bykColLog !== top.length) {
-        ;(window as any).__bykColLog = top.length
+      const w = window as Window & { __bykColLog?: number }
+      if (w.__bykColLog !== top.length) {
+        w.__bykColLog = top.length
         console.log('byk-collapse cards', top.length)
       }
       return top
@@ -223,14 +227,14 @@ export function SettingsCollapse() {
           save()
           set(shut)
         }
-        ;(head as any).__bykFlip = flip
+        ;(head as FlipEl).__bykFlip = flip
       }
     }
     wire()
     const mo = new MutationObserver(wire)
     mo.observe(root, { childList: true, subtree: true })
     const hit = (e: Event) => {
-      const h = (e.target as HTMLElement | null)?.closest?.('[data-byk-col]') as any
+      const h = (e.target as HTMLElement | null)?.closest?.('[data-byk-col]') as FlipEl | null
       if (!h || !h.__bykFlip) return
       if (e.type === 'keydown') {
         const k = (e as KeyboardEvent).key

@@ -23,6 +23,21 @@ import {
 } from '../data/orders'
 import { listMyLinks, listSharedOrders, rejectLink as rejectLinkRpc, unlinkOrder } from '../data/links'
 
+/** A row of public.fn_partner_list_v2 (Master Data PARTNERS). */
+type PartnerRow = {
+  stakeholder_id?: string | null
+  key: string
+  active?: boolean | null
+  name: string
+  tax_id?: string | null
+  country?: string | null
+  type?: string | null
+  verified?: boolean | null
+  approval?: Party['approval'] | null
+  requested_by?: Party['requested_by']
+  requested_at?: Party['requested_at']
+}
+
 export function useOrders({
   kind,
   canEdit,
@@ -110,7 +125,8 @@ export function useOrders({
     setOrders(nextOrders)
     if ('error' in p && p.error) flash(p.error.message, false)
     // Master Data PARTNERS: a partner not used yet counts as approved and verified
-    const nextParties: Party[] = (((p as any).data || []) as any[]).map(x => ({
+    const partnerRows = (p.data || []) as unknown as PartnerRow[]
+    const nextParties: Party[] = partnerRows.map(x => ({
       id: x.stakeholder_id || '',
       key: x.key,
       active: x.active !== false,
@@ -125,7 +141,7 @@ export function useOrders({
     }))
     setParties(nextParties)
     setLoading(false)
-    if (!(o as any).error && !(p as any).error) lastPut(supabase, lk, { orders: nextOrders, parties: nextParties })
+    if (!o.error && !('error' in p && p.error)) lastPut(supabase, lk, { orders: nextOrders, parties: nextParties })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [company, kind])
   useEffect(() => {
@@ -194,7 +210,7 @@ export function useOrders({
     incoterm: string
     currency: string
     notes: string
-    extra?: Record<string, any>
+    extra?: Record<string, unknown>
     lines: Line[]
   }
   const [draft, setDraft] = useState<Draft | null>(null)

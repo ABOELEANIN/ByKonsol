@@ -1,8 +1,7 @@
 {
-  "total": 340,
+  "total": 262,
   "areas": {
     "src/app": 2,
-    "src/app/(dashboard)": 37,
     "src/components/landing": 12,
     "src/components/login": 4,
     "src/features/access": 28,
@@ -17,7 +16,6 @@
     "src/features/items": 34,
     "src/features/messaging": 17,
     "src/features/navigation": 4,
-    "src/features/orders": 41,
     "src/features/partners": 12,
     "src/features/platform": 20,
     "src/features/reports": 3,

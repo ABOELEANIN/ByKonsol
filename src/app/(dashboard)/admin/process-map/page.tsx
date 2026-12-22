@@ -57,7 +57,7 @@ export default async function ProcessMapPage() {
       {/* Module tabs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 24 }}>
         {['FOU', 'FIN', 'LOU', 'LIN'].map(mod => {
-          const count = all.filter((t: any) => t.modules?.code === mod).length
+          const count = all.filter(t => t.modules?.code === mod).length
           const accent = MODULE_COLORS[mod]
           return (
             <div
@@ -98,12 +98,12 @@ export default async function ProcessMapPage() {
 
       {/* Template list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {all.map((t: any) => {
+        {all.map(t => {
           const moduleCode = t.modules?.code || 'N/A'
           const accent = MODULE_COLORS[moduleCode] || '#38BDF8'
           const phaseCount = Array.isArray(t.phases) ? t.phases.length : 0
           const stepCount = Array.isArray(t.phases)
-            ? t.phases.reduce((s: number, p: any) => s + (Array.isArray(p.steps) ? p.steps.length : 0), 0)
+            ? t.phases.reduce((s: number, p) => s + (Array.isArray(p.steps) ? p.steps.length : 0), 0)
             : 0
           return (
             <div

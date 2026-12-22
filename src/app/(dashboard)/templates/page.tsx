@@ -22,13 +22,13 @@ export default async function TemplatesPage() {
   ])
 
   // Company name of each template (companies live in core.organizations)
-  const coName = new Map(((companies || []) as any[]).map(c => [c.id, c.name]))
-  for (const t of (templates || []) as any[])
-    t.tenants = t.tenant_id && coName.has(t.tenant_id) ? { name: coName.get(t.tenant_id) } : null
+  const coName = new Map((companies || []).map(c => [c.id, c.name]))
+  for (const t of templates || [])
+    t.tenants = t.tenant_id && coName.has(t.tenant_id) ? { name: coName.get(t.tenant_id) ?? '' } : null
 
   // Standard templates first, then by company and name
   const all = (templates || []).sort(
-    (a: any, b: any) =>
+    (a, b) =>
       Number(b.is_default) - Number(a.is_default) ||
       (a.tenants?.name || '').localeCompare(b.tenants?.name || '') ||
       a.name.localeCompare(b.name),
@@ -66,9 +66,14 @@ export default async function TemplatesPage() {
           <NewTemplate
             myCompany={me.tenant_id}
             isPlatformAdmin={me.isPlatformAdmin}
-            companies={(companies || []) as any}
-            modules={(modules || []) as any}
-            templates={all.map((t: any) => ({
+            companies={(companies || []).map(c => ({
+              id: c.id ?? '',
+              name: c.name ?? '',
+              company_type: c.company_type,
+              is_platform: !!c.is_platform,
+            }))}
+            modules={modules || []}
+            templates={all.map(t => ({
               id: t.id,
               name: t.name,
               tenant_id: t.tenant_id,
@@ -107,12 +112,12 @@ export default async function TemplatesPage() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 14 }}>
-          {all.map((t: any) => {
+          {all.map(t => {
             const moduleCode = t.modules?.code || 'N/A'
             const accent = MODULE_COLORS[moduleCode] || '#38BDF8'
             const phaseCount = Array.isArray(t.phases) ? t.phases.length : 0
             const stepCount = Array.isArray(t.phases)
-              ? t.phases.reduce((sum: number, p: any) => sum + (Array.isArray(p.steps) ? p.steps.length : 0), 0)
+              ? t.phases.reduce((sum: number, p) => sum + (Array.isArray(p.steps) ? p.steps.length : 0), 0)
               : 0
             return (
               <Link key={t.id} href={`/templates/${t.id}`} style={{ textDecoration: 'none' }}>
