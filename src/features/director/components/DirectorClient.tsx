@@ -22,6 +22,8 @@ import {
   partnerListV2,
 } from '../data/director'
 import { Btn, C, Input, exo, mono, errMsg } from '@/shared/ui/kit'
+import { NoTaxId } from '@/shared/ui/NoTaxId'
+import { taxAnswered } from '@/shared/lib/taxId'
 import { companyRows } from '@/infra/session/companies'
 
 const GOLD = '#EAB308'
@@ -560,6 +562,7 @@ function NewShared({
     CNT_CODE: 'EG',
   })
   const [roles, setRoles] = useState<string[]>(['VND'])
+  const [noTax, setNoTax] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [res, setRes] = useState<{ company: string; ok: boolean; error?: string; code?: string }[] | null>(null)
@@ -587,7 +590,7 @@ function NewShared({
     else if (kind === 'PARTNERS')
       r = await directorPartnerAdd(supabase, {
         p_companies: pick,
-        p: { name: v.name, country: v.country, tax: v.tax, alias: v.alias, roles },
+        p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles },
       })
     else
       r = await directorLocationAdd(supabase, {
@@ -608,7 +611,7 @@ function NewShared({
     (kind === 'ITEMS'
       ? !!(v.item_code && v.description)
       : kind === 'PARTNERS'
-        ? !!(v.name && roles.length)
+        ? !!(v.name && roles.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax }))
         : !!(v.LOC_CODE && v.LOC_NAME))
   return (
     <div
@@ -700,7 +703,7 @@ function NewShared({
               />
             </F>
             <F label="TAX NUMBER">
-              <input style={fieldS} value={v.tax || ''} onChange={set('tax')} />
+              <input style={fieldS} disabled={noTax} value={v.tax || ''} onChange={set('tax')} />
             </F>
             <F label="SHORT NAME">
               <input style={fieldS} value={v.alias || ''} onChange={set('alias')} />
@@ -736,6 +739,15 @@ function NewShared({
           </>
         )}
       </div>
+      {kind === 'PARTNERS' && (
+        <NoTaxId
+          none={noTax}
+          onChange={none => {
+            setNoTax(none)
+            if (none) setV(x => ({ ...x, tax: '' }))
+          }}
+        />
+      )}
       {kind === 'PARTNERS' && (
         <div>
           <div style={lab}>PARTNER TYPE</div>

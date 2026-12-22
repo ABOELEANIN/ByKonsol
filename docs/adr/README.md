@@ -14,5 +14,6 @@ supersedes it.
 | [0006](0006-data-access.md)                | Each feature calls the database only from data/    | Accepted |
 | [0007](0007-standards-baseline.md)         | Follow six software standards, self-assessed       | Accepted |
 | [0008](0008-database-in-the-repository.md) | The database structure lives in this repository    | Accepted |
+| [0009](0009-deploy-lanes.md)               | Deploy lanes in the database, and a release train  | Accepted |
 
 Template: copy [`template.md`](template.md).

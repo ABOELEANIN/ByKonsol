@@ -5,7 +5,8 @@ belongs, and [`docs/adr/`](docs/adr/README.md) for why.
 
 ## Branches
 
-- `main` is what production runs (or is about to run after "go live"). Never push to it directly.
+- `main` is what production runs, or will run with the next deploy: merge only what the owner said "go live" for. Never push to
+  it directly.
 - One branch per change: `claude/<topic>` for AI threads, `<name>/<topic>` for people. Keep a branch to
   one change; rebase it on `main` before its test build.
 
@@ -61,13 +62,22 @@ branches opened before this rule are merged.
       `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy npx next build`
 - [ ] Database changes, if any, are files in `supabase/migrations/` ([how](supabase/README.md)) and are listed in the
       pull request description
-- [ ] If the change adds a table, function, API route or kind of data, `docs/security/framework.md` and the
-      affected page in `docs/compliance/` are updated
+- [ ] Nothing in the change breaks the rules of [a public repository](#this-repository-is-public)
+
+## This repository is public
+
+Everybody can read every branch, every old version, every pull request and every log. Never commit or write there:
+
+- client data: names of people, ID or tax numbers, client or supplier codes with their terms, item lists, real client names
+  in examples
+- passwords or keys, addresses of preview builds
+- security risks that are still open
+
+A data correction runs on the live database; the committed migration keeps the structure and the logic, not the rows.
 
 ## Secure coding
 
-These rules apply to every change ([ADR 0003](docs/adr/0003-database-enforces-access.md),
-[security framework](docs/security/framework.md)):
+These rules apply to every change ([ADR 0003](docs/adr/0003-database-enforces-access.md)):
 
 - **Access lives in the database.** A new table gets row level security and a policy in the same change; a
   new `SECURITY DEFINER` function checks the caller, sets `search_path`, and is not granted to `anon` unless
@@ -96,6 +106,6 @@ These rules apply to every change ([ADR 0003](docs/adr/0003-database-enforces-ac
 
 ## Shipping
 
-Before go-live, run `scripts/rls/persona-check.sql` (read-only) and save the result in
-`docs/compliance/records/`. Test site first, live only after the owner says "go live"
+Test site first, live only after the owner says "go live"
 ([ADR 0005](docs/adr/0005-test-site-then-go-live.md)).
+Take the lane for each step yourself: [deploy lanes](docs/deploy-lanes.md).

@@ -21,7 +21,7 @@ A new screen: add its address to `SCREENS` in `screens.spec.ts`.
 
 The rules find about half of the accessibility problems. Once per quarter, or after a new main screen, a person checks with a
 screen reader (NVDA or VoiceOver): the sign-in, creating a shipment, completing a step, and an order with two lines. Write the
-result in `docs/compliance/records/`.
+result in the private compliance records.
 
 ## Colours
 

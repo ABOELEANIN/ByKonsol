@@ -1,4 +1,4 @@
-// ASC-05 (docs/security/framework.md): rules for temporary passwords set by an admin.
+// ASC-05 (security framework): rules for temporary passwords set by an admin.
 import { describe, expect, it } from 'vitest'
 import { TEMP_PASSWORD_RULE, tempPasswordProblem } from '@/shared/lib/password'
 

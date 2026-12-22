@@ -1,5 +1,5 @@
 {
-  "_about": "Findings reviewed by a person and judged safe, with the reason (docs/compliance/iso-5055.md). Matched by file and rule, up to 'count' findings: one more of the same rule in the same file is open again. scripts/cwe-report.mjs counts them as 'reviewed', not as weaknesses. Re-review an entry whenever its file changes the flagged code.",
+  "_about": "Findings reviewed by a person and judged safe, with the reason (ISO/IEC 5055 page of the compliance records). Matched by file and rule, up to 'count' findings: one more of the same rule in the same file is open again. scripts/cwe-report.mjs counts them as 'reviewed', not as weaknesses. Re-review an entry whenever its file changes the flagged code.",
   "reviewed": [
     {
       "file": "src/app/layout.tsx",
