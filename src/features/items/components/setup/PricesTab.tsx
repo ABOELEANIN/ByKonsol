@@ -50,7 +50,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   }, [lists, list])
   return (
     <div style={{ display: 'grid', gap: 14 }}>
-      <Section title="PRICE LISTS" right={w && <Btn onClick={() => setEditList({})}>+ NEW PRICE LIST</Btn>}>
+      <Section title="PRICE LISTS" right={w && <Btn onClick={() => setEditList({} as Any)}>+ NEW PRICE LIST</Btn>}>
         {lists.length === 0 ? (
           <Empty>NO PRICE LISTS YET</Empty>
         ) : (
@@ -96,7 +96,9 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             <>
               <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
               {w && (
-                <Btn onClick={() => setEditPrice({ list: cur.code, from: todayIso(), min_qty: '0', per_qty: '1' })}>
+                <Btn
+                  onClick={() => setEditPrice({ list: cur.code, from: todayIso(), min_qty: '0', per_qty: '1' } as Any)}
+                >
                   + ADD PRICE
                 </Btn>
               )}
@@ -173,7 +175,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       {editPrice && (
         <PriceDrawer
           row={editPrice}
-          cur={cur || {}}
+          cur={cur || ({} as Any)}
           supabase={supabase}
           tenant={tenant}
           flash={flash}
@@ -215,9 +217,9 @@ function PriceListDrawer({
     incl_tax: !!row.incl_tax,
     is_default: !!row.is_default,
     active: row.active !== false,
-  })
+  } as Any)
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxPriceListSave(supabase, { p_tenant: tenant, p_pl: f, p_is_new: isNew })
@@ -315,9 +317,9 @@ function PriceDrawer({
     per_qty: s(row.per_qty) || '1',
     from: s(row.from) || todayIso(),
     to: s(row.to),
-  })
+  } as Any)
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxPriceSave(supabase, { p_tenant: tenant, p_price: f })

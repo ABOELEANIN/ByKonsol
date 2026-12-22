@@ -11,14 +11,134 @@ export const WIDE: React.CSSProperties = { gridColumn: '1 / -1' }
 
 export const GRID_CSS = '.ai-grid > * { min-width: 0 }'
 
-export type Any = Record<string, any>
+/**
+ * One record of the legal intelligence screens, as the public.fn_legal_* functions return it in JSON: an
+ * instrument, change, signal, question, deadline, source, search query, run, activity line or inbox item.
+ * The fields are typed as the screens read them; a record of one kind leaves the other kinds' fields empty.
+ */
+export type LegalRow = {
+  id: number
+  at: string
+  authoritative_lang: string
+  cadence: string
+  claim: string
+  confidence: string
+  content: string
+  coverage: string
+  created_at: string
+  definition: string
+  detail: string
+  domain: string
+  due_date: string
+  effective_date: string
+  file_name: string
+  filter: string
+  find: string
+  finished_at: string
+  first_seen: string
+  gazette_date: string
+  gazette_issue: string
+  inst_id: string
+  issuing_body: string
+  kind: string
+  label: string
+  last_fetch_at: string
+  last_success_at: string
+  last_verified: string
+  mode: string
+  name: string
+  next_check_at: string
+  notes: string
+  numbers: string
+  outcome: string
+  owner_added: string
+  query: string
+  question: string
+  rank: string
+  replace: string
+  requested_at: string
+  result: string
+  seen_at: string
+  source_tier: string
+  source_url: string
+  started_at: string
+  state: string
+  status: string
+  step: string
+  summary: string
+  term_ar: string
+  term_en: string
+  term_fr: string
+  tier: string
+  title: string
+  title_ar: string
+  title_en: string
+  title_fr: string
+  to: string
+  type: string
+  uploaded_at: string
+  url: string
+  what: string
+  would_answer: string
+  would_confirm: string
+  depth: number
+  depth2: number
+  depth2_added: number
+  failures: number
+  full_text: number
+  glossary_count: number
+  hits: number
+  in_force: number
+  in_force_full_text: number
+  items_added: number
+  length: number
+  n: number
+  phase: number
+  registered: number
+  searches: number
+  signals_open: number
+  signals_resolved: number
+  sources_polled: number
+  total: number
+  tries: number
+  year: number
+  active: boolean
+  retired: boolean
+  /** a source's languages (list) or a search query's language (one code) */
+  lang: string[] | string
+  domain_tags: string[] | null
+  source_urls: string[] | null
+  amends: string[] | null
+  amended_by: string[] | null
+  repeals: string[] | null
+  repealed_by: string[] | null
+  map: Record<string, unknown> | null
+  value: unknown
+  /** an instrument's note (object) or a search query's note (text) */
+  note: string | { body_md: string } | null
+  run: Partial<LegalRow> | null
+  current: LegalRow
+  changes: LegalRow[]
+  history: LegalRow[]
+  activity: LegalRow[]
+  rows: LegalRow[]
+}
+
+/** Counts on the KNOWLEDGE BASE card. */
+/** A source's languages as a list. */
+export const langList = (v: LegalRow['lang'] | null | undefined): string[] => (Array.isArray(v) ? v : v ? [v] : [])
+
+export type LegalTotals = Record<string, number>
+
+/** Where the background fill of the registry is now. */
+export type LegalState = { backfill?: { phase?: number; year?: number; type?: string } | null }
 
 export type Dash = {
   seen_at: string | null
-  since: Any[]
-  deadlines: Any[]
-  totals: Any
-  state: Any
+  since: LegalRow[]
+  deadlines: LegalRow[]
+  totals: LegalTotals
+  state: LegalState
   phases: {
     phase: number
     label: string
@@ -30,15 +150,15 @@ export type Dash = {
   }[]
   domains: { domain: string; registered: number; in_force: number; in_force_full_text: number; full_text: number }[]
   heatmap: { year: number; type: string; n: number }[]
-  growth: Any[]
-  changes: Any[]
-  signals: Any[]
-  questions: Any[]
-  gaps: Any[]
-  sources: Any[]
-  runs: Any[]
-  queries: Any[]
-  inbox: Any[]
+  growth: LegalRow[]
+  changes: LegalRow[]
+  signals: LegalRow[]
+  questions: LegalRow[]
+  gaps: LegalRow[]
+  sources: LegalRow[]
+  runs: LegalRow[]
+  queries: LegalRow[]
+  inbox: LegalRow[]
   glossary_count: number
   topics_count: number
 }
@@ -183,12 +303,12 @@ export function Heatmap({ cells }: { cells: Dash['heatmap'] }) {
   )
 }
 
-export function Growth({ points }: { points: Any[] }) {
+export function Growth({ points }: { points: LegalRow[] }) {
   if (points.length < 2) return <Empty>THE GROWTH LINE STARTS AFTER THE SECOND RUN</Empty>
   const W = 640,
     H = 120,
     max = Math.max(1, ...points.map(p => Number(p.registered) || 0))
-  const xy = (k: string) =>
+  const xy = (k: 'registered' | 'depth2') =>
     points.map((p, i) => `${(i / (points.length - 1)) * W},${H - ((Number(p[k]) || 0) / max) * H}`).join(' ')
   return (
     <div style={{ padding: '12px 16px' }}>

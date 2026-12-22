@@ -9,7 +9,7 @@ import {
   GRID,
   WIDE,
   GRID_CSS,
-  Any,
+  LegalRow,
   Dash,
   DOMAIN_NAMES,
   TIER_COLOR,
@@ -33,7 +33,7 @@ export default function LegalClient() {
   const { flash, node: toast } = useToast()
   const [d, setD] = useState<Dash | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
-  const [glossary, setGlossary] = useState<Any[] | null>(null)
+  const [glossary, setGlossary] = useState<LegalRow[] | null>(null)
   const [ask, setAsk] = useState('')
   const load = useCallback(async () => {
     const { data, error } = await lexDashboard(supabase)

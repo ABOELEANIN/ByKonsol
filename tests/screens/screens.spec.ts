@@ -199,3 +199,27 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(page.getByPlaceholder('Tax registration number')).toBeDisabled()
   await expect(save).toBeEnabled()
 })
+
+test('the speed that a person gets reaches the SPEED screen, without who it was', async ({ browser }) => {
+  const person = await (await browser.newContext()).newPage()
+  await signIn(person, 'purchaser')
+  await person.goto('/shipments')
+  await person.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  // switching to another app or tab sends the numbers
+  const answer = person.waitForResponse('**/api/speed')
+  await person.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+  })
+  const sent = (await answer).request().postData() ?? ''
+  expect(sent).toContain('"/shipments"')
+  expect(sent).not.toMatch(/purchaser|@|[0-9a-f]{8}-[0-9a-f]{4}/)
+  expect((await answer).status()).toBe(204)
+
+  const admin = await (await browser.newContext()).newPage()
+  await signIn(admin, 'platform')
+  await admin.goto('/admin/speed')
+  await admin.getByText('PAGES, AS PEOPLE GET THEM').click() // the title opens the card
+  await expect(admin.getByRole('cell', { name: '/shipments', exact: true }).first()).toBeVisible()
+  await expect(admin.getByText('First answer of the server').first()).toBeVisible()
+})

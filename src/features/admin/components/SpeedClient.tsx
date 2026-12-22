@@ -6,6 +6,7 @@ import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
 import { C, Empty, PageHeader, Panel, Td, Th, errMsg, mono } from '@/shared/ui/kit'
 import { querySpeed } from '../data/admin'
+import RealSpeedPanels from './RealSpeedPanels'
 
 type Row = {
   day: string
@@ -87,6 +88,7 @@ export default function SpeedClient() {
           </div>
         )}
       </Panel>
+      <RealSpeedPanels />
     </div>
   )
 }

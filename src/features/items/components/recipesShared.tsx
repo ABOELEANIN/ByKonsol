@@ -6,7 +6,54 @@ import { mono, C } from '@/shared/ui/kit'
 // A recipe belongs to one made item; each line points to another item, which can have its own recipe (multi-level BOM).
 // A line can carry several losses; they add up (each is a % of the input): needed = qty / (1 - total %).
 
-export type Any = Record<string, any>
+/** One recipe, recipe line, loss or item hit as the recipe screens read it. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
+export type RecipeRow = {
+  alt_group: string
+  alt_priority: number | string
+  alternative: string
+  approved_at: string
+  approved_by: string
+  base_qty: number | string
+  base_uom: string
+  buy: RecipeRow[]
+  code: string
+  component_code: string
+  depth: number | string
+  description: string
+  effective_from: string
+  effective_to: string
+  has_recipe: boolean
+  is_manufacturable: boolean
+  is_stocked: boolean
+  item_code: string
+  items: RecipeRow[]
+  kind: string
+  lines: RecipeRow[] | number
+  loss_class: string
+  loss_pct: number | string
+  losses: RecipeRow[]
+  missing: RecipeRow[]
+  missing_total: number | string
+  name: string
+  name_ar: string
+  note: string
+  prefix: string
+  qty: number | string
+  qty_basis: string
+  recipe_id: number
+  recipes: RecipeRow[]
+  rows: RecipeRow[]
+  status: string
+  type_code: string
+  uom: string
+  version: number | string
+  /** columns the screen reads by name, such as custom attributes */
+  [key: string]: unknown
+}
+export type Any = RecipeRow
+
+/** Treat a partly filled form or list record as a row (a new record starts with only some fields). */
+export const asRow = (o: object): Any => o as Any
 
 export interface Meta {
   company_uid: string | null

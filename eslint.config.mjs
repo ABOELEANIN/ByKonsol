@@ -69,13 +69,7 @@ const layerRules = [
 // Folders already free of `any`: keep them that way (docs/adr/0010-no-any.md). Add a folder once it reaches zero.
 const TYPED = ['src/**']
 // Still loose (docs/adr/0010-no-any.md): generated DB types and row aliases that need one row type per database function.
-const TYPED_EXCEPT = [
-  'src/infra/supabase/database.types.ts',
-  'src/features/items/components/ItemsClient.tsx',
-  'src/features/items/components/recipesShared.tsx',
-  'src/features/items/components/setup/shared.tsx',
-  'src/features/platform/components/legal/legal-shared.tsx',
-]
+const TYPED_EXCEPT = ['src/infra/supabase/database.types.ts']
 
 const config = [
   { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts'] },

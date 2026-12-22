@@ -4,7 +4,7 @@ import { uploadLegalFile } from '../../data/site'
 import { lexInboxAdd, lexLinksAdd } from '../../data/platform'
 import { useState } from 'react'
 import { Badge, Btn, C, Input, Select, errMsg, exo, orb } from '@/shared/ui/kit'
-import { Any, day, Link } from './legal-shared'
+import { LegalRow, day, Link } from './legal-shared'
 
 export function Inbox({
   supabase,
@@ -118,7 +118,7 @@ export function GiveLinks({
 }: {
   supabase: Db
   flash: (m: string, ok?: boolean) => void
-  items: Any[]
+  items: LegalRow[]
   onDone: () => void
 }) {
   const [text, setText] = useState('')

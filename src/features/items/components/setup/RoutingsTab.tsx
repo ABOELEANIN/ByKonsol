@@ -2,7 +2,7 @@
 import { itemxRoutingRemove, itemxRoutingSave } from '../../data/items'
 import { useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
-import { type Any, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
+import { type Any, asRow, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ ROUTINGS
@@ -14,7 +14,7 @@ export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
     <Section
       title="ROUTINGS"
       sub="PRODUCTION STEPS, TIMES AND COSTS · LINKED FROM ITEM.ITEM_MANFACTURE"
-      right={w && <Btn onClick={() => setEdit({ steps: [] })}>+ NEW ROUTING</Btn>}
+      right={w && <Btn onClick={() => setEdit(asRow({ steps: [] }))}>+ NEW ROUTING</Btn>}
     >
       {rts.length === 0 ? (
         <Empty>NO ROUTINGS YET</Empty>
@@ -85,13 +85,13 @@ function RoutingDrawer({
     name: s(row.name),
     name_ar: s(row.name_ar),
     active: row.active !== false,
-  })
+  } as Any)
   const [steps, setSteps] = useState<Any[]>(
-    ((row.steps || []) as Any[]).map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, s(v)]))),
+    ((row.steps || []) as Any[]).map(x => asRow(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, s(v)])))),
   )
   const [busy, setBusy] = useState(false)
   const w = !!meta.can_write
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxRoutingSave(supabase, {
@@ -169,7 +169,7 @@ function RoutingDrawer({
         </thead>
         <tbody>
           {steps.map((x, k) => {
-            const set = (y: Any) => setSteps(xs => xs.map((z, j) => (j === k ? { ...z, ...y } : z)))
+            const set = (y: Partial<Any>) => setSteps(xs => xs.map((z, j) => (j === k ? { ...z, ...y } : z)))
             return (
               <tr key={k}>
                 <Td style={{ width: 70 }}>
@@ -190,7 +190,7 @@ function RoutingDrawer({
                   <Td key={c} style={{ width: 100 }}>
                     <Input
                       type="number"
-                      value={x[c]}
+                      value={s(x[c])}
                       disabled={!w}
                       onChange={e =>
                         set({
@@ -232,7 +232,7 @@ function RoutingDrawer({
             onClick={() =>
               setSteps(xs => [
                 ...xs,
-                {
+                asRow({
                   step_no: String((xs.length + 1) * 10),
                   operation: '',
                   work_center: '',
@@ -240,7 +240,7 @@ function RoutingDrawer({
                   run_minutes: '0',
                   cost_per_hour: '',
                   currency: '',
-                },
+                }),
               ])
             }
           >

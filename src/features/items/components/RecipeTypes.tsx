@@ -3,7 +3,7 @@
 import { Panel, C, Th, Td, mono, exo, Badge, errMsg, Drawer, Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { useState } from 'react'
 import { itemTypeSave, itemTypeRemove } from '../data/items'
-import { KIND_COLOR, fmt, lab, s, num } from './recipesShared'
+import { KIND_COLOR, fmt, lab, s, num, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
 import type { Db } from '@/infra/supabase/types'
 
@@ -26,7 +26,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
             {meta.types.map(t => (
               <tr
                 key={t.code}
-                onClick={() => onOpen(t)}
+                onClick={() => onOpen(asRow(t))}
                 style={{ cursor: 'pointer' }}
                 onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -71,17 +71,20 @@ export function TypeDrawer({
   onSaved: () => void
 }) {
   const isNew = !row.code
-  const [f, setF] = useState<Any>(() => ({
-    code: s(row.code),
-    name: s(row.name),
-    name_ar: s(row.name_ar),
-    kind: row.kind || 'SEMI',
-    prefix: s(row.prefix),
-    is_stocked: row.is_stocked !== false,
-  }))
+  const [f, setF] = useState<Any>(
+    () =>
+      ({
+        code: s(row.code),
+        name: s(row.name),
+        name_ar: s(row.name_ar),
+        kind: row.kind || 'SEMI',
+        prefix: s(row.prefix),
+        is_stocked: row.is_stocked !== false,
+      }) as Any,
+  )
   const [busy, setBusy] = useState(false)
   const w = meta.can_write
-  const up = (p: Any) => setF((x: Any) => ({ ...x, ...p }))
+  const up = (p: Partial<Any>) => setF(x => ({ ...x, ...p }))
   async function save() {
     setBusy(true)
     const { error } = await itemTypeSave(supabase, { p_tenant: tenant, p_type: f, p_is_new: isNew })

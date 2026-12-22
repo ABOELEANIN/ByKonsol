@@ -41,3 +41,9 @@ export const dataQualityLatest = (db: Db) => db.rpc('fn_data_quality_latest')
 
 /** public.fn_query_speed: the database calls that took most time in the last 7 days (Portal Super Admin / Portal Admins). */
 export const querySpeed = (db: Db) => db.rpc('fn_query_speed', { p_days: 7 })
+
+/** public.fn_real_speed_add: counts measurements of the signed-in person's browser, without the person. */
+export const realSpeedAdd = (db: Db, args: RpcArgs<'fn_real_speed_add'>) => db.rpc('fn_real_speed_add', args)
+
+/** public.fn_real_speed: page and server speed as people got it in the last 7 days (Portal Super Admin / Portal Admins). */
+export const realSpeed = (db: Db) => db.rpc('fn_real_speed', { p_days: 7 })

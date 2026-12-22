@@ -3,7 +3,7 @@ import type { Db } from '@/infra/supabase/types'
 import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
-import { Any, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
+import { LegalRow, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
 
 export function Registry({
   supabase,
@@ -18,7 +18,7 @@ export function Registry({
   const [year, setYear] = useState('')
   const [status, setStatus] = useState('')
   const [domain, setDomain] = useState('')
-  const [res, setRes] = useState<{ total: number; rows: Any[] }>({ total: 0, rows: [] })
+  const [res, setRes] = useState<{ total: number; rows: LegalRow[] }>({ total: 0, rows: [] })
   const run = useCallback(async () => {
     const { data, error } = await lexSearch(supabase, {
       p_q: q || null,
@@ -61,14 +61,14 @@ export function Registry({
         <Select
           value={status}
           onChange={setStatus}
-          placeholder="Any status"
+          placeholder="LegalRow status"
           style={{ width: 170 }}
           options={Object.keys(STATUS_COLOR).map(s => ({ value: s, label: s.replace(/_/g, ' ') }))}
         />
         <Select
           value={domain}
           onChange={setDomain}
-          placeholder="Any domain"
+          placeholder="LegalRow domain"
           style={{ width: 220 }}
           options={Object.entries(DOMAIN_NAMES).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))}
         />
@@ -127,7 +127,7 @@ export function Registry({
 }
 
 export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string; onClose: () => void }) {
-  const [d, setD] = useState<Any | null>(null)
+  const [d, setD] = useState<LegalRow | null>(null)
   useEffect(() => {
     lexInstrument(supabase, { p_inst: id }).then(({ data }) => setD(data))
   }, [supabase, id])
@@ -166,10 +166,10 @@ export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string
           <div style={{ color: C.sec, fontSize: 13, lineHeight: 1.7 }}>
             Issued by {i.issuing_body || '—'} · Gazette {i.gazette_issue || '—'} of {day(i.gazette_date)} · In effect{' '}
             {day(i.effective_date)}
-            {i.amends?.length > 0 && <div>Amends: {i.amends.join(', ')}</div>}
-            {i.amended_by?.length > 0 && <div>Amended by: {i.amended_by.join(', ')}</div>}
-            {i.repeals?.length > 0 && <div>Repeals: {i.repeals.join(', ')}</div>}
-            {i.repealed_by?.length > 0 && <div>Repealed by: {i.repealed_by.join(', ')}</div>}
+            {!!i.amends?.length && <div>Amends: {i.amends.join(', ')}</div>}
+            {!!i.amended_by?.length && <div>Amended by: {i.amended_by.join(', ')}</div>}
+            {!!i.repeals?.length && <div>Repeals: {i.repeals.join(', ')}</div>}
+            {!!i.repealed_by?.length && <div>Repealed by: {i.repealed_by.join(', ')}</div>}
           </div>
           <div>
             <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>SOURCES</div>
@@ -182,7 +182,9 @@ export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string
           <div>
             <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>FULL-TEXT NOTE</div>
             {d.note ? (
-              <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}>{d.note.body_md}</div>
+              <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}>
+                {typeof d.note === 'string' ? d.note : d.note.body_md}
+              </div>
             ) : (
               <span style={{ color: C.faint, fontSize: 13 }}>Registry only so far.</span>
             )}
@@ -190,7 +192,7 @@ export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string
           {d.changes.length > 0 && (
             <div>
               <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>CHANGES</div>
-              {d.changes.map((c: Any) => (
+              {d.changes.map((c: LegalRow) => (
                 <div key={c.id} style={{ fontSize: 13, marginBottom: 6 }}>
                   {day(c.at)} · {c.kind} · {c.summary} <Link href={c.url}>source</Link>
                 </div>
