@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
       email: String(me.email || ''),
       company: String(me.company_name || ''),
       held: me.state === 'held',
-      link: `${origin}/platform/companies`,
+      link: `${origin}/platform/organizations`,
     })
     for (const to of await superAdminMails(admin)) await sendMail(admin, to.email, mail, true)
   })

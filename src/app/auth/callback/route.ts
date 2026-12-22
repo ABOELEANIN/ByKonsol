@@ -47,16 +47,16 @@ export async function GET(req: NextRequest) {
     await admin.auth.admin.deleteUser(u.id).catch(() => {})
     if (!target)
       return toLogin(
-        `Your company sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your company admin to create your login with this email.`,
+        `Your organization sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your organization admin to create your login with this email.`,
       )
     const { data: prof } = await profileById(admin, target as string)
-    if (prof?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your company admin.')
+    if (prof?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
     const token_hash = link?.properties?.hashed_token
     if (linkErr || !token_hash)
-      return toLogin(`Company sign-in could not be completed: ${linkErr?.message || 'no session'}`)
+      return toLogin(`Organization sign-in could not be completed: ${linkErr?.message || 'no session'}`)
     const { error: otpErr } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash })
-    if (otpErr) return toLogin(`Company sign-in could not be completed: ${otpErr.message}`)
+    if (otpErr) return toLogin(`Organization sign-in could not be completed: ${otpErr.message}`)
     return NextResponse.redirect(`${origin}/home`)
   }
 
@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
   if (!profile) return NextResponse.redirect(`${origin}/onboarding`)
   if (profile.is_active === false) {
     await supabase.auth.signOut()
-    return toLogin('This ByKonsol account is switched off. Ask your company admin.')
+    return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
   }
   return NextResponse.redirect(
     `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/home'}`,

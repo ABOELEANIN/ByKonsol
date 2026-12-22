@@ -29,8 +29,8 @@ src/
     (auth)/login/           Sign-in page
     (dashboard)/            Every signed-in screen, one folder per menu entry
       orders/  shipments/  stakeholders/  customs/  my-map/  templates/  settings/ ...
-      admin/                Company admin screens (items, master data, access, tools ...)
-      platform/             Portal Super Admin screens (companies, website, menu, learning ...)
+      admin/                Organization admin screens (items, master data, access, tools ...)
+      platform/             Portal Super Admin screens (organizations, website, menu, learning ...)
     api/                    Server endpoints (email, WhatsApp, intel feeds, AI assistant, flows ...)
     layout.tsx  page.tsx    Root layout and the public landing page
   features/                 One folder per business area (being filled area by area, see docs/ARCHITECTURE.md)

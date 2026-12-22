@@ -344,10 +344,11 @@ export default function CompanyColumnsButton({
             <div style={{ padding: '18px 20px', borderBottom: `1px solid ${C.border}` }}>
               <div style={lab}>{TITLE[target] || target} · COLUMNS</div>
               <div style={{ fontFamily: exo, fontSize: 18, fontWeight: 700, color: C.text, marginTop: 4 }}>
-                Your company&apos;s columns
+                Your organization&apos;s columns
               </div>
               <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
-                ByKonsol columns are locked and cannot be removed. Columns you add here are seen only by your company.
+                ByKonsol columns are locked and cannot be removed. Columns you add here are seen only by your
+                organization.
               </div>
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>

@@ -8,7 +8,7 @@ import { createClient } from '@/infra/supabase/client'
 import { navMenuGet, navMenuReset, navMenuSave } from '../data/menuEditor'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
-import { NAV_CATALOG, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
+import { NAV_CATALOG, currentHref, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
 import NavStartPages from './NavStartPages'
 
 type D = {
@@ -76,7 +76,7 @@ function savedDraft(rows: LayoutRow[], cat: ReturnType<typeof catalog>): D[] {
       cid: r.id,
       parent: r.parent_id,
       kind: r.kind,
-      href: r.href || undefined,
+      href: r.href ? currentHref(r.href) : undefined,
       group_key: r.group_key || undefined,
       label: r.label || undefined,
       color: r.color || undefined,

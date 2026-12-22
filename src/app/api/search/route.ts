@@ -115,11 +115,11 @@ export async function GET(req: Request) {
 
   const hits: SearchHit[] = [
     ...((companies.data || []) as any[]).map(c => ({
-      type: 'Company',
+      type: 'Organization',
       id: c.id,
       title: c.name,
       sub: join(c.is_platform ? 'PLATFORM' : String(c.company_type || '').toUpperCase(), c.tax_id),
-      href: `/platform/companies?company=${c.id}`,
+      href: `/platform/organizations?company=${c.id}`,
     })),
     ...((users.data || []) as any[]).map(u => ({
       type: 'Person',

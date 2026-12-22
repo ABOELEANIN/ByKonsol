@@ -245,7 +245,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
               <thead>
                 <tr>
                   <Th>USER</Th>
-                  <Th>COMPANY</Th>
+                  <Th>ORGANIZATION</Th>
                   <Th>ROLE</Th>
                   <Th>PHONE</Th>
                   <Th>BROWSER</Th>

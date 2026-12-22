@@ -12,7 +12,7 @@ export async function getTenantId(): Promise<string> {
   } = await supabase.auth.getUser()
   if (!user) throw new Error('Not signed in')
   const { data } = await supabase.from('users').select('tenant_id').eq('id', user.id).maybeSingle()
-  if (!data?.tenant_id) throw new Error('Your account is not linked to a company')
+  if (!data?.tenant_id) throw new Error('Your account is not linked to an organization')
   cached = data.tenant_id as string
   return cached
 }

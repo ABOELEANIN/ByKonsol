@@ -742,7 +742,7 @@ export function AiSettingsDrawer({
     <Drawer
       open
       onClose={onClose}
-      kicker="AI SERVICE AND COMPANY DOCUMENTS"
+      kicker="AI SERVICE AND ORGANIZATION DOCUMENTS"
       title="AI SETTINGS"
       width={620}
       footer={
@@ -802,7 +802,7 @@ export function AiSettingsDrawer({
             </div>
           )}
 
-          <Field label="COMPANY DOCUMENTS (KNOWLEDGE THE AI MAY USE)">
+          <Field label="ORGANIZATION DOCUMENTS (KNOWLEDGE THE AI MAY USE)">
             <div style={{ display: 'grid', gap: 6 }}>
               {docs === null ? null : !docs.length ? (
                 <div style={{ fontSize: 13, color: C.faint }}>

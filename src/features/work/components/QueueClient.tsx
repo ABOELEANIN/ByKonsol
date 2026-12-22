@@ -395,7 +395,7 @@ export default function QueueClient({
         <Select
           value={company}
           onChange={setCompany}
-          placeholder="All companies"
+          placeholder="All organizations"
           options={companies.map(([id, n]) => ({ value: id, label: n }))}
           style={{ maxWidth: 220 }}
         />

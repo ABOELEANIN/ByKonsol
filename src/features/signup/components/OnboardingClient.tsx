@@ -159,7 +159,7 @@ export default function OnboardingClient({ countries }: { countries: string[] })
     ['Full name', f.full_name],
     ['Email', me.email || ''],
     ['Phone', f.phone],
-    ['Company name', f.company_name],
+    ['Organization name', f.company_name],
     ['Country', chosen],
     ['Tax ID', f.tax_id],
     ['City', f.city],

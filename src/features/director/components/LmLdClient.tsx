@@ -112,13 +112,15 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
           LD/LM Management
         </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6, maxWidth: 860 }}>
-          <span>LM = Logistics Manager of one company. LD = Logistics Director over several companies.</span>{' '}
+          <span>LM = Logistics Manager of one organization. LD = Logistics Director over several organizations.</span>{' '}
           {view === 'director' ? (
-            <span>Choose the Logistics Manager of each of your companies, or take the seat yourself.</span>
+            <span>Choose the Logistics Manager of each of your organizations, or take the seat yourself.</span>
           ) : (
-            <span>Choose the Logistics Manager of each Portal Client company here.</span>
+            <span>Choose the Logistics Manager of each Portal Client organization here.</span>
           )}{' '}
-          {view === 'super' && <span>Below, make Logistics Directors and tick the companies each one directs.</span>}
+          {view === 'super' && (
+            <span>Below, make Logistics Directors and tick the organizations each one directs.</span>
+          )}
         </div>
       </div>
       {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{msg}</div>}
@@ -130,14 +132,14 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
           <div style={lab}>LOADING…</div>
         ) : rows.length === 0 ? (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-            No companies are linked to you yet. Ask the Portal Super Admin to add your companies.
+            No organizations are linked to you yet. Ask the Portal Super Admin to add your organizations.
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="byk-stack-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  <th style={th}>COMPANY</th>
+                  <th style={th}>ORGANIZATION</th>
                   <th style={th}>LOGISTICS MANAGER</th>
                   <th style={th}>LOGISTICS DIRECTORS</th>
                   <th style={th}></th>
@@ -187,7 +189,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
                             )}
                             {pick.mode === 'assign' && pick.people.length === 0 && (
                               <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                                This company has no other active people yet. Add them in Users &amp; Logins.
+                                This organization has no other active people yet. Add them in Users &amp; Logins.
                               </span>
                             )}
                             <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>

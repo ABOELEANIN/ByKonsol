@@ -207,27 +207,29 @@ function DirectorDesk() {
     <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1400 }}>
       <div>
         <div style={{ ...lab, color: GOLD }}>LOGISTICS DIRECTOR</div>
-        <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>My companies</div>
+        <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>
+          My organizations
+        </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6, maxWidth: 820 }}>
-          <span>All data of the companies you direct, in one place.</span>{' '}
+          <span>All data of the organizations you direct, in one place.</span>{' '}
           <span>
-            To work inside one company, act as its Logistics Manager: you then see exactly what that Logistics Manager
-            sees, until you press STOP.
+            To work inside one organization, act as its Logistics Manager: you then see exactly what that Logistics
+            Manager sees, until you press STOP.
           </span>
         </div>
       </div>
       {cos.length === 0 && (
         <div style={card}>
           <span style={{ fontFamily: exo, color: C.sec }}>
-            No companies are linked to you yet. Ask the Portal Super Admin to add your companies.
+            No organizations are linked to you yet. Ask the Portal Super Admin to add your organizations.
           </span>
         </div>
       )}
       {cos.length > 0 && (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={lab}>COMPANY</span>
+          <span style={lab}>ORGANIZATION</span>
           <select
-            aria-label="Company"
+            aria-label="Organization"
             value={co}
             onChange={e => setCo(e.target.value)}
             style={{
@@ -240,7 +242,7 @@ function DirectorDesk() {
               fontSize: 13,
             }}
           >
-            <option value="">All my companies</option>
+            <option value="">All my organizations</option>
             {cos.map(c => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -354,7 +356,7 @@ function DirectorDesk() {
                 <>
                   <thead>
                     <tr>
-                      <th style={th}>COMPANY</th>
+                      <th style={th}>ORGANIZATION</th>
                       <th style={th}>CODE</th>
                       <th style={th}>PARTNER</th>
                       <th style={th}>TYPE</th>
@@ -382,7 +384,7 @@ function DirectorDesk() {
                 <>
                   <thead>
                     <tr>
-                      <th style={th}>COMPANY</th>
+                      <th style={th}>ORGANIZATION</th>
                       <th style={th}>ITEM CODE</th>
                       <th style={th}>DESCRIPTION</th>
                       <th style={th}>TYPE</th>
@@ -412,7 +414,7 @@ function DirectorDesk() {
                 <>
                   <thead>
                     <tr>
-                      <th style={th}>COMPANY</th>
+                      <th style={th}>ORGANIZATION</th>
                       <th style={th}>CODE</th>
                       <th style={th}>NAME</th>
                       <th style={th}>COUNTRY</th>
@@ -440,7 +442,7 @@ function DirectorDesk() {
                 <>
                   <thead>
                     <tr>
-                      <th style={th}>COMPANY</th>
+                      <th style={th}>ORGANIZATION</th>
                       <th style={th}>ORDER NO</th>
                       <th style={th}>DATE</th>
                       <th style={th}>INCOTERM</th>
@@ -470,7 +472,7 @@ function DirectorDesk() {
                 <>
                   <thead>
                     <tr>
-                      <th style={th}>COMPANY</th>
+                      <th style={th}>ORGANIZATION</th>
                       <th style={th}>REFERENCE</th>
                       <th style={th}>DESCRIPTION</th>
                       <th style={th}>FROM</th>
@@ -623,7 +625,7 @@ function NewShared({
     >
       <div style={{ ...lab, color: GOLD }}>{title}</div>
       <div>
-        <div style={lab}>USED BY THESE COMPANIES</div>
+        <div style={lab}>USED BY THESE ORGANIZATIONS</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
           {cos.map(c => (
             <label
@@ -648,8 +650,8 @@ function NewShared({
         </div>
         <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 6 }}>
           {kind === 'PARTNERS'
-            ? 'One partner, linked to each ticked company with its own partner code.'
-            : 'Each ticked company gets its own copy, which it can change later.'}
+            ? 'One partner, linked to each ticked organization with its own partner code.'
+            : 'Each ticked organization gets its own copy, which it can change later.'}
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
@@ -763,7 +765,7 @@ function NewShared({
           {busy ? 'SAVING…' : 'SAVE'}
         </Btn>
         {pick.length === 0 && (
-          <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>Tick at least one company.</span>
+          <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>Tick at least one organization.</span>
         )}
         {err && <span style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{err}</span>}
       </div>
@@ -810,8 +812,8 @@ function NewOrder({
       }}
     >
       <span style={{ ...lab, color: GOLD }}>{sales ? 'NEW SALES ORDER' : 'NEW PURCHASE ORDER'}</span>
-      <select aria-label="Choose a company" value={pick} onChange={e => setPick(e.target.value)} style={selS}>
-        <option value="">Choose a company</option>
+      <select aria-label="Choose an organization" value={pick} onChange={e => setPick(e.target.value)} style={selS}>
+        <option value="">Choose an organization</option>
         {cos.map(c => (
           <option key={c.id} value={c.id}>
             {c.name}
@@ -827,7 +829,7 @@ function NewOrder({
         OPEN ITS ORDERS
       </Btn>
       <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-        An order belongs to one company only. You work on it as that company's Logistics Manager.
+        An order belongs to one organization only. You work on it as that organization's Logistics Manager.
       </span>
     </div>
   )
@@ -913,20 +915,20 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
         )}
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
           <span>
-            A Logistics Director sees and works on all the companies chosen here, and can act as the Logistics Manager
-            of any of them.
+            A Logistics Director sees and works on all the organizations chosen here, and can act as the Logistics
+            Manager of any of them.
           </span>{' '}
           <span>
-            Pick a Portal Client company and a person below to make them a Logistics Director, then tick the companies
-            they direct and press SAVE COMPANIES.
+            Pick a Portal Client organization and a person below to make them a Logistics Director, then tick the
+            organizations they direct and press SAVE ORGANIZATIONS.
           </span>{' '}
           <span>You can also do it in Users &amp; Logins with MAKE LD.</span>
         </div>
       </div>
       <div style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ ...lab, color: GOLD }}>ADD A LOGISTICS DIRECTOR</span>
-        <select aria-label="Choose a company" value={addCo} onChange={e => setAddCo(e.target.value)} style={selS}>
-          <option value="">Choose a company</option>
+        <select aria-label="Choose an organization" value={addCo} onChange={e => setAddCo(e.target.value)} style={selS}>
+          <option value="">Choose an organization</option>
           {clients.map(c => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -973,12 +975,12 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
               <span style={{ fontFamily: exo, fontSize: 16, fontWeight: 700, color: C.text }}>{d.full_name}</span>
               {d.username && <span style={{ fontFamily: mono, fontSize: 12, color: C.sec }}> · {d.username}</span>}
               <div style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                <span>Home company</span>: {d.home}
+                <span>Home organization</span>: {d.home}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <Btn small color={GOLD} disabled={!!busy} onClick={() => save(d)}>
-                {busy === d.user_id ? 'SAVING…' : 'SAVE COMPANIES'}
+                {busy === d.user_id ? 'SAVING…' : 'SAVE ORGANIZATIONS'}
               </Btn>
               <Btn small variant="ghost" color={C.red} disabled={!!busy} onClick={() => make(d.user_id, false)}>
                 STOP AS DIRECTOR
@@ -1022,7 +1024,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
                         e.preventDefault()
                         seat(d, c.id)
                       }}
-                      title="Make this Director the company's Logistics Manager"
+                      title="Make this Director the organization's Logistics Manager"
                       style={{
                         ...lab,
                         fontSize: 10,

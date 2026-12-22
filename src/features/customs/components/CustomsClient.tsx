@@ -349,7 +349,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
           lineHeight: 1.6,
         }}
       >
-        Customs is switched off for this company. The Logistics Manager can switch it on in Settings.
+        Customs is switched off for this organization. The Logistics Manager can switch it on in Settings.
       </div>
     )
 
@@ -970,7 +970,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
               </Btn>
             </div>
             <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
-              Duty and VAT are estimates: duty comes from the company's own rate for the HS code, then the country
+              Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
               tariff; preference certificates (EUR.1, Agadir, QIZ…) count as zero duty; VAT is 14% of value plus duty.
             </div>
           </>

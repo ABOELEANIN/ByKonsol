@@ -238,11 +238,11 @@ export default async function ShipmentsPage() {
               marginBottom: 4,
             }}
           >
-            SHARED WITH MY COMPANY
+            SHARED WITH MY ORGANIZATION
           </div>
           <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', marginBottom: 12 }}>
-            Shipments other Portal Clients have put my company on. Open one to see the common milestones and start our
-            own process on it.
+            Shipments other Portal Clients have put my organization on. Open one to see the common milestones and start
+            our own process on it.
           </div>
           <div
             style={{

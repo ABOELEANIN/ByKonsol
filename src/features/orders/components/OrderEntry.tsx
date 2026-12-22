@@ -153,7 +153,8 @@ export default function OrderEntrySettings() {
             color: 'var(--byk-dim)',
           }}
         >
-          How purchase orders and sales orders are entered in this company. Applies to every user of the company.
+          How purchase orders and sales orders are entered in this organization. Applies to every user of the
+          organization.
         </div>
         {group('PURCHASE ORDERS', po, setPo)}
         {group('SALES ORDERS', so, setSo)}

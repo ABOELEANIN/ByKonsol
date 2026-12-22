@@ -174,7 +174,7 @@ export default function RecipesClient({
                 value={company}
                 onChange={(v: string) => setCompany(v)}
                 style={{ width: 240 }}
-                placeholder="Pick a company"
+                placeholder="Pick an organization"
                 options={(meta?.companies || []).map(c => ({ value: c.tenant_id, label: `${c.name} (${c.items})` }))}
               />
             )}
@@ -197,7 +197,7 @@ export default function RecipesClient({
 
       {noCompany ? (
         <Panel>
-          <Empty>PICK A COMPANY</Empty>
+          <Empty>PICK AN ORGANIZATION</Empty>
         </Panel>
       ) : tab === 'types' ? (
         <TypesTable meta={meta!} onOpen={t => setTypeEdit(t)} />

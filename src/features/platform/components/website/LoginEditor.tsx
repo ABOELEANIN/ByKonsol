@@ -131,7 +131,7 @@ function Preview({ c }: { c: LoginContent }) {
           </div>
         </div>
         <div style={{ margin: '16px 0 0', fontSize: 12, color: 'var(--byk-dim)', textAlign: 'center' }}>
-          Google · LinkedIn · company SSO
+          Google · LinkedIn · organization SSO
         </div>
         {c.footer && (
           <div

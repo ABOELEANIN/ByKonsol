@@ -565,7 +565,7 @@ export default function ShipCard({
       {tab === 'details' && (
         <div>
           <Row k="Reference" v={s.reference} monoV />
-          {isAdmin && <Row k="Company" v={s.company} />}
+          {isAdmin && <Row k="Organization" v={s.company} />}
           <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]} · ${MODE_LABEL[s.mode]}`} />
           <Row
             k={s.carrier_kind ? KIND_LABEL[s.carrier_kind] : 'Carrier'}

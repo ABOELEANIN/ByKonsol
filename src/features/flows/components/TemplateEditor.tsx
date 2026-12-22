@@ -1073,7 +1073,7 @@ export default function TemplateEditor({
                                     EXTERNAL
                                   </label>
                                   <label
-                                    title="Common milestone: every company on a shared shipment sees this step's status"
+                                    title="Common milestone: every organization on a shared shipment sees this step's status"
                                     style={{
                                       display: 'flex',
                                       alignItems: 'center',

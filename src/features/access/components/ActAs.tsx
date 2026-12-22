@@ -248,7 +248,7 @@ export default function ActAsBar() {
             <span>
               {plat
                 ? 'Choose the Portal Client you are working for (on behalf of its Logistics Manager), then one of its partners.'
-                : "Only partners in your company's data are listed."}
+                : "Only partners in your organization's data are listed."}
             </span>{' '}
             <span>Every step you do is recorded as done by you on their behalf.</span>
           </div>
@@ -696,7 +696,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
             {st && !st.types.length
               ? 'Your role cannot act on behalf of partners.'
               : st?.active
-                ? "Open steps this partner must do on your company's shipments. What you do here is recorded as done by you on their behalf."
+                ? "Open steps this partner must do on your organization's shipments. What you do here is recorded as done by you on their behalf."
                 : 'Choose a partner with ACT AS… beside SIGN OUT.'}
           </div>
         </div>
@@ -872,7 +872,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
         title={
           pending
             ? 'Upgrade requested. Waiting for ByKonsol approval'
-            : 'Ask ByKonsol to make your company a Portal Client'
+            : 'Ask ByKonsol to make your organization a Portal Client'
         }
       >
         {compact ? '⇧' : pending ? 'UPGRADE REQUESTED' : 'UPGRADE TO CLIENT'}
@@ -909,8 +909,8 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
             <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.company_name}</div>
               <div>
-                Ask ByKonsol to make this company a Portal Client. As a client you get a Logistics Manager, your own
-                processes and your own partners.
+                Ask ByKonsol to make this organization a Portal Client. As a client you get a Logistics Manager, your
+                own processes and your own partners.
               </div>
             </div>
             {st.status === 'rejected' && (
@@ -971,7 +971,7 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
     }
     setMsg(
       approve
-        ? 'Approved. The company is now a Portal Client. Open it below to assign its Logistics Manager.'
+        ? 'Approved. The organization is now a Portal Client. Open it below to assign its Logistics Manager.'
         : 'Request rejected',
     )
     load()

@@ -58,6 +58,7 @@ export default async function AccessPage() {
       .select('id, name, company_type, is_platform, is_active, tax_id')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
+      .order('company_type') // clients before the thousands of partners: at most 1,000 rows come back
       .order('name'),
     allUsers(supabase),
     openInvites(supabase),
@@ -71,7 +72,7 @@ export default async function AccessPage() {
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
-      {head('USERS & LOGINS', `${companies.length} COMPANIES · ${live} USERS · ${awaiting} AWAITING LOGIN`)}
+      {head('USERS & LOGINS', `${companies.length} ORGANIZATIONS · ${live} USERS · ${awaiting} AWAITING LOGIN`)}
       <UsersLoginsClient
         companies={companies}
         users={users}

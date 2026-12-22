@@ -202,8 +202,8 @@ export default function ImportMapper({
     >
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
         {rows.length.toLocaleString()} rows × {ncols} columns. Pick the column for each field once; the mapping is saved
-        for this company and filled in automatically next time a file with the same layout is uploaded. Nothing is saved
-        to orders until you import on the next screen.
+        for this organization and filled in automatically next time a file with the same layout is uploaded. Nothing is
+        saved to orders until you import on the next screen.
       </div>
       {note && (
         <div

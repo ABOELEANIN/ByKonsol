@@ -88,7 +88,7 @@ const SAMPLE = [
   'Quantity',
   'Amount',
   'Total',
-  'This is a preview. Every document the app generates for this company uses this header, footer, stamp and watermark.',
+  'This is a preview. Every document the app generates for this organization uses this header, footer, stamp and watermark.',
   'Page',
   'of',
   'Printed',
@@ -144,7 +144,7 @@ function Sec({
       </div>
       {locked ? (
         <div style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>
-          This document type uses the company default. Untick the box to give it its own.
+          This document type uses the organization default. Untick the box to give it its own.
         </div>
       ) : (
         (on === undefined || on) && children
@@ -279,7 +279,7 @@ function Same({ same, onChange }: { same: boolean; onChange: (v: boolean) => voi
       }}
     >
       <input type="checkbox" checked={same} onChange={e => onChange(e.target.checked)} />
-      Same as company default
+      Same as organization default
     </label>
   )
 }
@@ -595,11 +595,11 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
             DOCUMENT SETTINGS
           </div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-            Header, footer, company stamp and watermark of the documents the app generates for this company.
+            Header, footer, organization stamp and watermark of the documents the app generates for this organization.
           </div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-            Set the company default once, then give each document type its own paper size, orientation and, if needed,
-            its own design.
+            Set the organization default once, then give each document type its own paper size, orientation and, if
+            needed, its own design.
           </div>
         </div>
         <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -636,7 +636,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
           </Btn>
           {canEdit && others.length > 0 && (
             <Btn small variant="ghost" color={ACC} disabled={busy || !got?.saved} onClick={() => setCopyTo(new Set())}>
-              COPY TO OTHER COMPANIES
+              COPY TO OTHER ORGANIZATIONS
             </Btn>
           )}
           {canEdit && (
@@ -650,8 +650,8 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
       {ok && <div style={{ fontFamily: exo, fontSize: 13, color: '#22C55E' }}>{ok}</div>}
       {cos && !cos.length && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-          Only the Logistics Manager of a company can set up its document settings. A Logistics Director can do it while
-          acting as that Logistics Manager.
+          Only the Logistics Manager of an organization can set up its document settings. A Logistics Director can do it
+          while acting as that Logistics Manager.
         </div>
       )}
       {copyTo && (
@@ -712,7 +712,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
             <Sec title="DOCUMENT TYPE">
               <Fld label="Settings for">
                 <select style={inp} value={cur} onChange={e => setCur(e.target.value)}>
-                  <option value="">Company default (all documents)</option>
+                  <option value="">Organization default (all documents)</option>
                   {tlist.map(t => (
                     <option key={t.key} value={t.key}>
                       {t.label}
@@ -779,7 +779,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
                         value={tcfg?.paper || ''}
                         onChange={e => setType({ paper: e.target.value as Paper | '' })}
                       >
-                        <option value="">Same as company default</option>
+                        <option value="">Same as organization default</option>
                         {PAPERS.map(p => (
                           <option key={p} value={p}>
                             {PAPER_LABEL[p]}
@@ -793,7 +793,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
                         value={tcfg?.orient || ''}
                         onChange={e => setType({ orient: e.target.value as Orient | '' })}
                       >
-                        <option value="">Same as company default</option>
+                        <option value="">Same as organization default</option>
                         <option value="portrait">Portrait</option>
                         <option value="landscape">Landscape</option>
                       </select>
@@ -809,12 +809,12 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
                   </Fld>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>
-                      Text direction, main color, page numbers and print date come from the company default.
+                      Text direction, main color, page numbers and print date come from the organization default.
                     </span>
                     {tcfg && (
                       <span style={{ marginInlineStart: 'auto' }}>
                         <Btn small variant="ghost" color={C.red} onClick={resetType}>
-                          RESET TO COMPANY DEFAULT
+                          RESET TO ORGANIZATION DEFAULT
                         </Btn>
                       </span>
                     )}
@@ -944,7 +944,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
                 </label>
               </div>
               <div style={row}>
-                <Fld label="Company name">
+                <Fld label="Organization name">
                   <input
                     style={inp}
                     value={v.header.name || ''}
@@ -1031,7 +1031,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
               </div>
             </Sec>
             <Sec
-              title="COMPANY STAMP"
+              title="ORGANIZATION STAMP"
               on={!!v.stamp.show}
               setOn={b => set('stamp', { show: b })}
               same={sameBox('stamp')}
@@ -1288,7 +1288,7 @@ ${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join(''
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ ...lab, color: ACC, fontSize: 12 }}>OUTPUT PREVIEW</span>
               <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                {cur ? tlist.find(t => t.key === cur)?.label : 'Company default (all documents)'} ·{' '}
+                {cur ? tlist.find(t => t.key === cur)?.label : 'Organization default (all documents)'} ·{' '}
                 {PAPER_LABEL[v.paper] || v.paper} · {v.orient === 'landscape' ? 'Landscape' : 'Portrait'}
               </span>
               {dirty && <span style={{ fontFamily: exo, fontSize: 12, color: '#F59E0B' }}>Not saved yet</span>}

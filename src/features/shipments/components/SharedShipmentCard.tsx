@@ -108,7 +108,7 @@ export default function SharedShipmentCard({
       return
     }
     setPick('')
-    setMsg({ t: 'Company added to the shipment', ok: true })
+    setMsg({ t: 'Organization added to the shipment', ok: true })
     reload()
   }
   const join = async () => {
@@ -145,13 +145,13 @@ export default function SharedShipmentCard({
       }
     >
       <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 12, lineHeight: 1.5 }}>
-        Every company on this shipment sees the companies and the common milestones below. Each company&apos;s own steps
-        and documents stay private to that company.
+        Every organization on this shipment sees the organizations and the common milestones below. Each
+        organization&apos;s own steps and documents stay private to that organization.
       </div>
 
       {/* Companies */}
       <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em', marginBottom: 6 }}>
-        COMPANIES
+        ORGANIZATIONS
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
         {data.parties.map(p => (
@@ -169,7 +169,7 @@ export default function SharedShipmentCard({
             <span style={{ fontFamily: F, fontWeight: 600, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>
               {p.name}
               {p.company_id === data.my_company && (
-                <span style={{ color: 'var(--byk-dim)', fontWeight: 400 }}> (your company)</span>
+                <span style={{ color: 'var(--byk-dim)', fontWeight: 400 }}> (your organization)</span>
               )}
             </span>
             <span
@@ -205,8 +205,8 @@ export default function SharedShipmentCard({
       </div>
       {data.milestones.length === 0 ? (
         <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 14 }}>
-          No milestones yet. Mark steps as milestones in each company&apos;s process (Processes › Phases &amp; Steps ›
-          edit a step › Milestone).
+          No milestones yet. Mark steps as milestones in each organization&apos;s process (Processes › Phases &amp;
+          Steps › edit a step › Milestone).
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 14 }}>
@@ -254,7 +254,7 @@ export default function SharedShipmentCard({
         {iAmParty && !data.my_run && isLogisticsManager && (
           <>
             <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-sub)' }}>
-              Start your company&apos;s process on this shipment:
+              Start your organization&apos;s process on this shipment:
             </span>
             <select
               value={mod}
@@ -307,7 +307,7 @@ export default function SharedShipmentCard({
               ))}
             </select>
             <button type="button" style={btn('#A855F7')} disabled={busy || !pick} onClick={addParty}>
-              ADD COMPANY
+              ADD ORGANIZATION
             </button>
           </>
         )}

@@ -148,7 +148,7 @@ export default function NewTemplate({
         }
       >
         {isPlatformAdmin && (
-          <Field label="COMPANY" required>
+          <Field label="ORGANIZATION" required>
             <Select
               value={company}
               onChange={v => {
