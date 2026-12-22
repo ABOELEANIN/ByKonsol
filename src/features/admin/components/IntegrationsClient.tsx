@@ -152,24 +152,131 @@ function Switch({
   )
 }
 
+/** One data source as public.fn_intel_providers lists it. */
+type Provider = {
+  code: string
+  provider_name: string
+  category: string
+  industry?: string
+  authentication_type?: string | null
+  commercial_use_allowed?: string | null
+  connector_key?: string | null
+  credentials_missing?: number | null
+  enabled?: boolean | null
+  free_access_status: string
+  health: string
+  last_error_at?: string | null
+  last_success_at?: string | null
+  license?: string | null
+  rate_limits?: string | null
+  status?: string | null
+  verification_status?: string | null
+}
+/** A sync job of a data source (public.fn_intel_provider, fn_intel_monitor). */
+type Job = {
+  id?: string
+  job_key: string
+  endpoint?: string | null
+  enabled?: boolean | null
+  status?: string | null
+  sync_frequency?: string | null
+  attempts?: number | null
+  fetched?: number | null
+  inserted?: number | null
+  updated?: number | null
+  error?: string | null
+  last?: string | null
+  next?: string | null
+  [key: string]: unknown
+}
+/** One credential a data source needs. */
+type Cred = { env: string; name?: string | null; status?: string | null; [key: string]: unknown }
+/** One endpoint of a data source. */
+type Endpoint = {
+  id?: string
+  key?: string
+  endpoint_name?: string | null
+  endpoint_url?: string | null
+  endpoint_status?: string | null
+  http_method?: string | null
+  description?: string | null
+  target?: string | null
+  stop?: string | null
+  [key: string]: unknown
+}
+/** One data source with its details (public.fn_intel_provider). */
+type ProviderDetail = Provider & {
+  description?: string | null
+  geographic_coverage?: string | null
+  github_repository_url?: string | null
+  last_verified_at?: string | null
+  official_documentation_url?: string | null
+  openapi_documentation_url?: string | null
+  provider_website?: string | null
+  registration_url?: string | null
+  status_note?: string | null
+  verification_note?: string | null
+  usage_7d?: { calls?: number; errors?: number; avg_ms?: number | null; quota_remaining?: number | null } | null
+  credentials: Cred[]
+  endpoints: Endpoint[]
+  jobs: Job[]
+}
+/** Calls in the last 24 hours, per data source. */
+type CallStat = {
+  code: string
+  calls?: number | null
+  errors?: number | null
+  avg_ms?: number | null
+  consumed?: number | null
+  [key: string]: unknown
+}
+/** The MONITORING tab (public.fn_intel_monitor). */
+type Monitor = {
+  rows?: Record<string, number> | null
+  jobs?: Job[] | null
+  calls_24h?: CallStat[] | null
+  database_bytes: number
+  schema_bytes: number
+}
+/** One stored record on the DATA tab (public.fn_intel_search). */
+type DataRow = {
+  id?: string
+  record_key?: string | null
+  ident?: string | null
+  station_icao?: string | null
+  report_type?: string | null
+  json?: unknown
+  [key: string]: unknown
+}
+/** What the intel API routes answer. */
+type ApiAnswer = {
+  ok?: boolean
+  error?: string
+  detail?: string
+  checked?: number
+  configured?: number
+  results?: { ok: boolean; fetched?: number; inserted?: number; updated?: number; error?: string }[]
+  [key: string]: unknown
+}
+
 export default function IntegrationsClient() {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [tab, setTab] = useState<Tab>('REGISTRY')
-  const [providers, setProviders] = useState<any[]>([])
+  const [providers, setProviders] = useState<Provider[]>([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
   const [industry, setIndustry] = useState('')
   const [category, setCategory] = useState('')
   const [free, setFree] = useState('')
-  const [open, setOpen] = useState<any | null>(null)
+  const [open, setOpen] = useState<ProviderDetail | null>(null)
   const [busy, setBusy] = useState('')
-  const [monitor, setMonitor] = useState<any | null>(null)
+  const [monitor, setMonitor] = useState<Monitor | null>(null)
   const [kind, setKind] = useState<Kind>('WEATHER')
   const [dq, setDq] = useState('')
   const [box, setBox] = useState('')
   const [since, setSince] = useState('')
-  const [rows, setRows] = useState<any[]>([])
+  const [rows, setRows] = useState<DataRow[]>([])
   const [dataLoading, setDataLoading] = useState(false)
   const [allOn, setAllOn] = useState<boolean | null>(null)
 
@@ -182,14 +289,14 @@ export default function IntegrationsClient() {
       p_free: free || null,
     })
     if (error) flash(errMsg(error), false)
-    setProviders(data || [])
+    setProviders((data || []) as unknown as Provider[])
     setLoading(false)
   }, [supabase, q, industry, category, free, flash])
 
   const loadMonitor = useCallback(async () => {
     const { data, error } = await intelMonitor(supabase)
     if (error) flash(errMsg(error), false)
-    setMonitor(data || null)
+    setMonitor((data || null) as unknown as Monitor | null)
   }, [supabase, flash])
 
   const openProvider = useCallback(
@@ -199,7 +306,7 @@ export default function IntegrationsClient() {
         flash(errMsg(error), false)
         return
       }
-      setOpen(data)
+      setOpen(data as unknown as ProviderDetail)
     },
     [supabase, flash],
   )
@@ -210,7 +317,7 @@ export default function IntegrationsClient() {
       .split(/[\s,]+/)
       .map(Number)
       .filter(n => Number.isFinite(n))
-    const args: any = {
+    const args: Parameters<typeof intelSearch>[1] = {
       p_kind: kind,
       p_q: dq || null,
       p_since: since ? new Date(since).toISOString() : null,
@@ -219,7 +326,7 @@ export default function IntegrationsClient() {
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
     const { data, error } = await intelSearch(supabase, args)
     if (error) flash(errMsg(error), false)
-    setRows(data || [])
+    setRows((data || []) as unknown as DataRow[])
     setDataLoading(false)
   }, [supabase, kind, dq, box, since, flash])
 
@@ -240,7 +347,7 @@ export default function IntegrationsClient() {
     if (tab === 'DATA') loadData()
   }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const post = async (url: string, body: any, label: string) => {
+  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
     setBusy(label)
     try {
       const r = await fetch(url, {
@@ -248,7 +355,7 @@ export default function IntegrationsClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      const j = await r.json().catch(() => ({}))
+      const j: ApiAnswer = await r.json().catch(() => ({}))
       if (!r.ok || j.error) {
         flash(j.error || j.detail || `Failed (${r.status})`, false)
         return j
@@ -265,7 +372,7 @@ export default function IntegrationsClient() {
     if (open?.code === code) openProvider(code)
     loadProviders()
   }
-  const setEnabled = async (p: any, enabled: boolean) => {
+  const setEnabled = async (p: Provider, enabled: boolean) => {
     let override = false
     if (enabled && p.commercial_use_allowed !== 'YES') {
       override = window.confirm(
@@ -289,7 +396,7 @@ export default function IntegrationsClient() {
       if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
     }
   }
-  const jobSet = async (job_key: string, patch: any) => {
+  const jobSet = async (job_key: string, patch: Record<string, unknown>) => {
     const j = await post('/api/intel/admin', { action: 'job', job_key, ...patch }, 'job:' + job_key)
     if (j?.ok) {
       loadMonitor()
@@ -660,7 +767,7 @@ export default function IntegrationsClient() {
                             {r[c] == null
                               ? ''
                               : /_at$|^eta$/.test(c)
-                                ? when(r[c])
+                                ? when(r[c] as string)
                                 : typeof r[c] === 'number'
                                   ? Math.round(r[c] * 100) / 100
                                   : String(r[c])}
@@ -723,7 +830,7 @@ export default function IntegrationsClient() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(monitor.jobs || []).map((j: any) => (
+                    {(monitor.jobs || []).map(j => (
                       <tr key={j.job_key}>
                         <Td style={{ fontFamily: mono, fontSize: 12 }}>{j.job_key}</Td>
                         <Td>
@@ -790,7 +897,7 @@ export default function IntegrationsClient() {
                         </td>
                       </tr>
                     ) : (
-                      (monitor.calls_24h || []).map((c: any) => (
+                      (monitor.calls_24h || []).map(c => (
                         <tr key={c.code}>
                           <Td style={{ fontFamily: mono, fontSize: 12 }}>{c.code}</Td>
                           <Td>{c.calls}</Td>
@@ -899,7 +1006,7 @@ export default function IntegrationsClient() {
                 <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 4 }}>
                   CREDENTIALS (SET IN VERCEL ENVIRONMENT VARIABLES)
                 </div>
-                {open.credentials.map((c: any) => (
+                {open.credentials.map(c => (
                   <div key={c.name} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <code style={{ fontFamily: mono, fontSize: 12 }}>{c.env}</code>
                     <Badge color={c.status === 'CONFIGURED' ? C.green : C.amber}>{c.status}</Badge>
@@ -914,7 +1021,7 @@ export default function IntegrationsClient() {
               {(open.endpoints || []).length === 0 ? (
                 <span style={{ color: C.faint }}>None recorded yet</span>
               ) : (
-                open.endpoints.map((e: any) => (
+                open.endpoints.map(e => (
                   <div key={e.id} style={{ borderTop: `1px solid ${C.border}`, padding: '6px 0' }}>
                     <div>
                       <b>{e.endpoint_name}</b>{' '}
@@ -935,7 +1042,7 @@ export default function IntegrationsClient() {
             {(open.jobs || []).length > 0 && (
               <div>
                 <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 4 }}>SYNC JOBS</div>
-                {open.jobs.map((j: any) => (
+                {open.jobs.map(j => (
                   <div
                     key={j.id}
                     style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '4px 0' }}

@@ -21,8 +21,21 @@ const LANGS = [
 // The built-in dictionary of the app holds the first five languages; the others come from the database (AI, then reviewed here)
 const BUILT = ['ar', 'tr', 'fr', 'es', 'zh_cn'] as const
 const blank = () => Object.fromEntries(LANGS.map(l => [l.k, ''])) as Record<LangKey, string>
-const vals = (r: any) => Object.fromEntries(LANGS.map(l => [l.k, r[l.k] || ''])) as Record<LangKey, string>
+const vals = (r: TrRow) => Object.fromEntries(LANGS.map(l => [l.k, r[l.k] || ''])) as Record<LangKey, string>
 type LangKey = (typeof LANGS)[number]['k']
+/** One text with its translations, as public.fn_tr_audit_list_12 returns it, merged with the built-in dictionary. */
+type TrRow = {
+  en: string
+  kind: string
+  virtual?: boolean
+  reviewed?: boolean | null
+  reviewed_at?: string | null
+  edited_at?: string | null
+  updated_at?: string | null
+  by_name?: string | null
+  last_error?: string | null
+  builtin?: (string | undefined)[] | null
+} & { [K in LangKey]?: string | null }
 const PAGE = 100
 const KIND_LABEL: Record<string, string> = { name: 'NAME', ui: 'SCREEN · AI', dict: 'SCREEN · BUILT IN' }
 const KIND_COLOR = (k: string) => (k === 'name' ? C.blue : k === 'ui' ? C.amber : C.faint)
@@ -47,7 +60,7 @@ export default function TranslationsClient() {
   const [kind, setKind] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
-  const [all, setAll] = useState<any[]>([])
+  const [all, setAll] = useState<TrRow[]>([])
   const [loading, setLoading] = useState(true)
   const [edit, setEdit] = useState<string | null>(null)
   const [draft, setDraft] = useState<Record<LangKey, string>>(blank)
@@ -64,14 +77,14 @@ export default function TranslationsClient() {
   // Database rows (names, AI texts, corrected built-in texts) merged with the built-in dictionary of the app.
   const load = useCallback(async () => {
     setLoading(true)
-    const db: any[] = []
+    const db: TrRow[] = []
     for (let off = 0; off < 50000; off += 500) {
       const { data, error } = await trAuditList12(supabase, { p_limit: 500, p_offset: off })
       if (error) {
         flashRef.current(errMsg(error), false)
         break
       }
-      const d: any = data || {}
+      const d = (data || {}) as { rows?: TrRow[] }
       db.push(...(d.rows || []))
       if (!d.rows || d.rows.length < 500) break
     }
@@ -79,10 +92,10 @@ export default function TranslationsClient() {
     try {
       auto = await loadAllBuiltinRows()
     } catch {}
-    const seen = new Map<string, any>()
+    const seen = new Map<string, TrRow>()
     for (const r of db) {
       const b = auto[r.en] || null
-      const x: any = { ...r, builtin: b }
+      const x: TrRow = { ...r, builtin: b }
       if (b)
         BUILT.forEach((k, i) => {
           if (!x[k]) x[k] = b[i] || null
@@ -117,7 +130,7 @@ export default function TranslationsClient() {
     load()
   }, [load])
 
-  const missing = (r: any) => LANGS.some(l => !r[l.k])
+  const missing = (r: TrRow) => LANGS.some(l => !r[l.k])
   const stats = useMemo(
     () => ({
       all: all.length,
@@ -152,11 +165,11 @@ export default function TranslationsClient() {
   const total = filtered.length
   const rows = filtered.slice(page * PAGE, page * PAGE + PAGE)
 
-  const startEdit = (r: any) => {
+  const startEdit = (r: TrRow) => {
     setEdit(r.en)
     setDraft(vals(r))
   }
-  const save = async (r: any, reviewed: boolean, vals?: Record<LangKey, string>) => {
+  const save = async (r: TrRow, reviewed: boolean, vals?: Record<LangKey, string>) => {
     const v = vals || draft
     setBusy(r.en)
     const { error } = await trAuditSave12(supabase, { p_en: r.en, p_vals: v, p_reviewed: reviewed })
@@ -173,9 +186,9 @@ export default function TranslationsClient() {
     setEdit(null)
     load()
   }
-  const toggleReviewed = (r: any) => save(r, !r.reviewed, vals(r))
+  const toggleReviewed = (r: TrRow) => save(r, !r.reviewed, vals(r))
 
-  const chip = (label: string, n: any, onClick: () => void, active: boolean) => (
+  const chip = (label: string, n: number, onClick: () => void, active: boolean) => (
     <button
       key={label}
       onClick={onClick}
@@ -387,7 +400,7 @@ export default function TranslationsClient() {
                         {(r.by_name || r.edited_at || r.reviewed_at) && (
                           <div translate="no" style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginTop: 4 }}>
                             {r.by_name || ''}{' '}
-                            {new Date(r.edited_at || r.reviewed_at || r.updated_at).toLocaleDateString()}
+                            {new Date(r.edited_at || r.reviewed_at || r.updated_at || '').toLocaleDateString()}
                           </div>
                         )}
                       </Td>
