@@ -27,7 +27,7 @@ export default function BCacheGate() {
       }
     })
     const run = (force = false) => {
-      sb.auth.getSession().then(({ data: d }: any) => {
+      sb.auth.getSession().then(({ data: d }) => {
         if (d?.session) {
           sync(force)
           warmWorld()

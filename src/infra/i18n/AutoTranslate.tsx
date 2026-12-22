@@ -167,7 +167,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
 
         // Names people create (departments, functions, ...) are translated in the database: add them too.
         const col = locale === 'zh-CN' ? 'zh_cn' : locale
-        const addNames = (rows: any[]) => {
+        const addNames = (rows: Record<string, string | null>[]) => {
           let added = 0
           for (const r of rows || []) {
             const t = r && r[col]
@@ -228,7 +228,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
             } catch {}
             if (v !== null && v === cachedVersion) return
             const page = async (sel: string) => {
-              let all: any[] = []
+              let all: Record<string, string | null>[] = []
               for (let off = 0; off < 50000; off += 1000) {
                 const r = await fetch(
                   SB_URL + '/rest/v1/rpc/fn_name_translations_x?' + sel + 'order=en&limit=1000&offset=' + off,

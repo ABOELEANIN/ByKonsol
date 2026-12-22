@@ -53,7 +53,7 @@ export default function PortPicker({
       setLabel('')
       return
     }
-    unlocodeSearch(supabase, { p_q: value, p_limit: 1 }).then(({ data }: any) => {
+    unlocodeSearch(supabase, { p_q: value, p_limit: 1 }).then(({ data }) => {
       const p = ((data || []) as Port[]).find(x => x.code === value)
       if (!off) setLabel(p ? `${p.code} · ${p.name} (${p.country_name || p.country})` : value)
     })
