@@ -4388,5 +4388,19 @@
  "Editing this order right now, try again later": "Bu siparişi şu anda düzenliyor, daha sonra tekrar deneyin",
  "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "Siz yokken başka biri bu siparişi açtı veya değiştirdi. En son halini görmek için kapatıp yeniden açın.",
  "You cannot change this order": "Bu siparişi değiştiremezsiniz",
- "This order is cancelled": "Bu sipariş iptal edildi"
+ "This order is cancelled": "Bu sipariş iptal edildi",
+ "PAGES, AS PEOPLE GET THEM": "KULLANICILARIN GÖRDÜĞÜ SAYFA HIZI",
+ "SERVER CALLS, AS PEOPLE GET THEM": "KULLANICILARIN GÖRDÜĞÜ SUNUCU ÇAĞRILARI",
+ "Measured in the browsers of signed-in people in the last 7 days. No personal data is kept.": "Son 7 günde oturum açmış kişilerin tarayıcılarında ölçüldü. Kişisel veri saklanmaz.",
+ "MEASURE": "ÖLÇÜM",
+ "MEASUREMENTS": "ÖLÇÜM SAYISI",
+ "SERVER CALL": "SUNUCU ÇAĞRISI",
+ "3 OF 4 WITHIN": "4’TE 3’Ü ŞU SÜREDE",
+ "GOOD": "İYİ",
+ "Main content shown": "Ana içerik görünür",
+ "Answer to a click": "Tıklamaya yanıt",
+ "Layout shift": "Düzen kayması",
+ "First content shown": "İlk içerik görünür",
+ "First answer of the server": "Sunucunun ilk yanıtı",
+ "No measurement yet. It starts when people use the app.": "Henüz ölçüm yok. Kişiler uygulamayı kullandığında başlar."
 }

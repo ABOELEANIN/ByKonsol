@@ -4388,5 +4388,19 @@
  "Editing this order right now, try again later": "正在编辑此订单，请稍后再试",
  "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "您离开期间，其他人打开或更改了此订单。请关闭后重新打开以查看最新内容。",
  "You cannot change this order": "您无法更改此订单",
- "This order is cancelled": "此订单已取消"
+ "This order is cancelled": "此订单已取消",
+ "PAGES, AS PEOPLE GET THEM": "用户实际体验的页面速度",
+ "SERVER CALLS, AS PEOPLE GET THEM": "用户实际体验的服务器调用",
+ "Measured in the browsers of signed-in people in the last 7 days. No personal data is kept.": "过去 7 天在已登录用户的浏览器中测量。不保存任何个人数据。",
+ "MEASURE": "指标",
+ "MEASUREMENTS": "测量次数",
+ "SERVER CALL": "服务器调用",
+ "3 OF 4 WITHIN": "四分之三用时不超过",
+ "GOOD": "良好",
+ "Main content shown": "主要内容显示",
+ "Answer to a click": "点击响应",
+ "Layout shift": "布局偏移",
+ "First content shown": "首次内容显示",
+ "First answer of the server": "服务器首次响应",
+ "No measurement yet. It starts when people use the app.": "尚无测量数据。用户使用应用后开始测量。"
 }
