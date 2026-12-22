@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const admin = createAdminClient()
   const { data: u } = await usersTable(admin)
     .select('id, full_name, username, tenant_id, portal_role, is_protected, is_active, removed_at')
-    .eq('id', body.user_id)
+    .eq('id', body.user_id as string)
     .maybeSingle()
   if (!u) return NextResponse.json({ error: 'Person not found' }, { status: 404 })
   if (u.id === me.id)

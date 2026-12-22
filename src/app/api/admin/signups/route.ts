@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
   const supabase = await createClient()
   const { data, error } = await signupDecide(supabase, {
-    p_id: b.id,
+    p_id: b.id as string | null,
     p_action: action,
     p_reason: String(b.reason || '') || null,
   })

@@ -2,7 +2,8 @@
 import type { CustodyM } from './useCustody'
 import { Badge, Btn, C, Empty, Field, Input, Panel, Td, Th, exo, mono } from '@/shared/ui/kit'
 import {
-  Any,
+  Row,
+  ruleTr,
   REGIMES,
   REASONS,
   SUBJECTS,
@@ -25,7 +26,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
   const {
     supabase,
     flash,
-    home,
+    homeV,
     tab,
     busy,
     setSite,
@@ -55,10 +56,10 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
     <>
       <Panel>
         <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          {tabBtn('CUS', 'CUSTODY', (home.custody || []).length)}
+          {tabBtn('CUS', 'CUSTODY', (homeV.custody || []).length)}
           {tabBtn('ICD', 'IMPORT DECLARATIONS (ICD)')}
           {tabBtn('LOSS', 'LOSS RULES')}
-          {tabBtn('EXP', 'EXPORT CONSUMPTION', (home.consumptions || []).length)}
+          {tabBtn('EXP', 'EXPORT CONSUMPTION', (homeV.consumptions || []).length)}
           {tabBtn('ORG', 'ORIGIN')}
         </div>
 
@@ -110,7 +111,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {custody.map((b: Any) => (
+                    {custody.map((b: Row) => (
                       <tr key={b.item_code + '|' + b.lot_no}>
                         <Td>
                           <div style={monoTd}>{b.item_code}</div>
@@ -132,7 +133,8 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                           {b.deadline ? (
                             <span
                               style={{
-                                color: b.days_left < 0 ? '#EF4444' : b.days_left <= 30 ? '#F97316' : C.text,
+                                color:
+                                  (b.days_left ?? 0) < 0 ? '#EF4444' : (b.days_left ?? 0) <= 30 ? '#F97316' : C.text,
                                 fontFamily: mono,
                                 fontSize: 12,
                               }}
@@ -182,7 +184,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {sites.map((s: Any) => (
+                  {sites.map((s: Row) => (
                     <tr
                       key={s.site_code}
                       onClick={() => canEdit && setSite({ ...s })}
@@ -200,7 +202,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
               </table>
             )}
 
-            {(home.releases || []).length > 0 && (
+            {(homeV.releases || []).length > 0 && (
               <>
                 <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '20px 0 8px' }}>
                   RELEASES WITHOUT EXPORT
@@ -214,7 +216,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {home.releases.map((r: Any) => (
+                    {(homeV.releases || []).map((r: Row) => (
                       <tr key={r.release_id}>
                         <Td style={monoTd}>
                           {r.release_id}
@@ -266,13 +268,13 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
             ) : (icd.icds || []).length === 0 ? (
               <Empty>NO IMPORT DECLARATIONS YET. ADD THEM ON THE CUSTOMS PAGE.</Empty>
             ) : (
-              (icd.icds || []).map((d: Any) => {
-                const open = (d.lines || []).some((l: Any) => !l.received && l.item_code)
+              (icd.icds || []).map((d: Row) => {
+                const open = (d.lines || []).some((l: Row) => !l.received && l.item_code)
                 return (
                   <div key={d.declaration_id} style={{ marginBottom: 18 }}>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
                       <span style={{ fontFamily: mono, fontSize: 13, color: C.text }}>{d.declaration_no || '—'}</span>
-                      <Badge color={C.blue}>{DECL_REGIME[d.regime] || d.regime}</Badge>
+                      <Badge color={C.blue}>{DECL_REGIME[d.regime ?? ''] || d.regime}</Badge>
                       <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
                         {d.status} · {dt(d.released_at)}
                       </span>
@@ -315,7 +317,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {(d.lines || []).map((l: Any) => (
+                          {(d.lines || []).map((l: Row) => (
                             <tr key={l.line_id}>
                               <Td style={monoTd}>{l.line_no}</Td>
                               <Td>
@@ -339,10 +341,10 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                               <Td style={{ ...numTd, fontWeight: 600 }}>{l.received ? qty(l.balance_qty) : ''}</Td>
                               <Td style={monoTd}>{dt(l.deadline)}</Td>
                               <Td style={{ fontFamily: mono, fontSize: 11 }}>
-                                {(l.used_by || []).map((u: Any) => (
+                                {(l.used_by || []).map((u: Row) => (
                                   <span
                                     key={u.consumption_id}
-                                    onClick={() => openView(u.consumption_id)}
+                                    onClick={() => openView(Number(u.consumption_id))}
                                     style={{
                                       cursor: 'pointer',
                                       textDecoration: u.reversed ? 'line-through' : 'underline',
@@ -376,7 +378,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                   <thead>
                     <tr>
                       <Th>LOSS OR LINE</Th>
-                      {schemes.map((s: Any) => (
+                      {schemes.map((s: Row) => (
                         <Th key={s.scheme_code}>
                           {s.scheme_code} · {(REGIMES.find(r => r.value === s.kind) || { label: s.kind }).label}
                         </Th>
@@ -387,13 +389,13 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     {SUBJECTS.map(subj => (
                       <tr key={subj}>
                         <Td>{SUBJECT_LABEL[subj]}</Td>
-                        {schemes.map((s: Any) => {
-                          const r = rule(s.scheme_code, subj)
+                        {schemes.map((s: Row) => {
+                          const r = rule(s.scheme_code ?? '', subj)
                           return (
                             <Td key={s.scheme_code}>
                               {canEdit ? (
                                 <select
-                                  value={r?.treatment || ''}
+                                  value={ruleTr(r)}
                                   disabled={busy}
                                   onChange={e =>
                                     call(
@@ -410,7 +412,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                                   }
                                   style={{
                                     background: C.bg,
-                                    color: TR_COLOR[r?.treatment || 'UNSET'],
+                                    color: TR_COLOR[ruleTr(r) || 'UNSET'],
                                     border: `1px solid ${C.border}`,
                                     borderRadius: 6,
                                     padding: '5px 6px',
@@ -426,9 +428,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                                   ))}
                                 </select>
                               ) : (
-                                <Badge color={TR_COLOR[r?.treatment || 'UNSET']}>
-                                  {TR_LABEL[r?.treatment || 'UNSET']}
-                                </Badge>
+                                <Badge color={TR_COLOR[ruleTr(r) || 'UNSET']}>{TR_LABEL[ruleTr(r) || 'UNSET']}</Badge>
                               )}
                             </Td>
                           )
@@ -460,51 +460,47 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                   keyOf={h => h.item_code}
                   render={h => `${h.item_code} · ${nameOf(h)}${h.has_recipe ? '' : ' · NO RECIPE'}`}
                   onPick={h => {
-                    setEx((x: Any) => ({ ...x, item_code: h.item_code }))
+                    setEx(x => ({ ...x, item_code: h.item_code }))
                     setRes(null)
                   }}
                 />
               </Field>
               <Field label="QUANTITY" required>
-                <Input value={ex.qty} onChange={e => setEx((x: Any) => ({ ...x, qty: e.target.value }))} />
+                <Input value={ex.qty} onChange={e => setEx(x => ({ ...x, qty: e.target.value }))} />
               </Field>
               <Field label="EXPORT DATE">
-                <Input
-                  type="date"
-                  value={ex.as_of}
-                  onChange={e => setEx((x: Any) => ({ ...x, as_of: e.target.value }))}
-                />
+                <Input type="date" value={ex.as_of} onChange={e => setEx(x => ({ ...x, as_of: e.target.value }))} />
               </Field>
               <Field label="BATCH SIZE">
                 <Input
                   value={ex.batch_qty}
                   placeholder="Same as quantity"
-                  onChange={e => setEx((x: Any) => ({ ...x, batch_qty: e.target.value }))}
+                  onChange={e => setEx(x => ({ ...x, batch_qty: e.target.value }))}
                 />
               </Field>
               <Field label="VARIANT CHOICES">
                 <Input
                   value={ex.choices}
                   placeholder="SIZE=XL, WIDTH=150"
-                  onChange={e => setEx((x: Any) => ({ ...x, choices: e.target.value }))}
+                  onChange={e => setEx(x => ({ ...x, choices: e.target.value }))}
                 />
               </Field>
               <Field label="EXPORTED LOT">
                 <Input
                   value={ex.output_lot}
-                  onChange={e => setEx((x: Any) => ({ ...x, output_lot: e.target.value.toUpperCase() }))}
+                  onChange={e => setEx(x => ({ ...x, output_lot: e.target.value.toUpperCase() }))}
                 />
               </Field>
               <Field label="HAND-PICKED ICDS">
                 <Input
                   value={ex.pick}
                   placeholder="ITEM=ICD/1, ICD/2; ITEM2=ICD/3"
-                  onChange={e => setEx((x: Any) => ({ ...x, pick: e.target.value }))}
+                  onChange={e => setEx(x => ({ ...x, pick: e.target.value }))}
                 />
               </Field>
               <Field label="SCHEMES">
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 6 }}>
-                  {schemes.map((s: Any) => (
+                  {schemes.map((s: Row) => (
                     <label
                       key={s.scheme_code}
                       style={{
@@ -519,12 +515,12 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     >
                       <input
                         type="checkbox"
-                        checked={ex.schemes.includes(s.scheme_code)}
+                        checked={ex.schemes.includes(s.scheme_code ?? '')}
                         onChange={e =>
-                          setEx((x: Any) => ({
+                          setEx(x => ({
                             ...x,
                             schemes: e.target.checked
-                              ? [...x.schemes, s.scheme_code]
+                              ? [...x.schemes, s.scheme_code ?? '']
                               : x.schemes.filter((c: string) => c !== s.scheme_code),
                           }))
                         }
@@ -571,13 +567,13 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {Object.entries(res.totals_by_item || {}).map(([code, t]: Any) => {
+                      {Object.entries(res.totals_by_item || {}).map(([code, t]) => {
                         const { uom, ...rest } = t
                         return (
                           <tr key={code}>
                             <Td style={monoTd}>{code}</Td>
                             <Td style={monoTd}>{uom}</Td>
-                            <Td>{tr(rest)}</Td>
+                            <Td>{tr(rest as Row['treatment'])}</Td>
                           </tr>
                         )
                       })}
@@ -595,7 +591,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     </div>
                     {note(
                       (res.not_in_custody || [])
-                        .map((n: Any) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`)
+                        .map((n: Row) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`)
                         .join(' · '),
                     )}
                   </>
@@ -608,7 +604,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
             <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '24px 0 8px' }}>
               SAVED EXPORT CONSUMPTIONS
             </div>
-            {(home.consumptions || []).length === 0 ? (
+            {(homeV.consumptions || []).length === 0 ? (
               <Empty>NONE SAVED YET</Empty>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -621,10 +617,10 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {home.consumptions.map((c: Any) => (
+                    {(homeV.consumptions || []).map((c: Row) => (
                       <tr
                         key={c.consumption_id}
-                        onClick={() => openView(c.consumption_id)}
+                        onClick={() => openView(Number(c.consumption_id))}
                         style={{ cursor: 'pointer' }}
                       >
                         <Td style={monoTd}>{c.consumption_id}</Td>
@@ -638,7 +634,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                         </Td>
                         <Td>{dt(c.as_of)}</Td>
                         <Td style={monoTd}>{(c.scheme_codes || []).join(', ')}</Td>
-                        <Td style={numTd}>{c.lines}</Td>
+                        <Td style={numTd}>{c.lines as unknown as number /* a count in this list */}</Td>
                         <Td>
                           {c.kind === 'REVERSAL' ? (
                             <Badge color={C.muted}>{`REVERSAL OF #${c.reverses_id}`}</Badge>
@@ -658,7 +654,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
         )}
         {orgSeen && (
           <div style={{ display: tab === 'ORG' ? undefined : 'none' }}>
-            <OriginTab supabase={supabase} flash={flash} home={home} canEdit={canEdit} />
+            <OriginTab supabase={supabase} flash={flash} home={homeV} canEdit={canEdit} />
           </div>
         )}
       </Panel>
