@@ -142,7 +142,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.cnt`      | table | COUNTRY (CNT)                                                   |
 | `md.coo`      | table | CERTIFICATE OF ORIGIN (COO)                                     |
 | `md.cur`      | table | CURRENCY (CUR)                                                  |
-| `md.cxd`      | table | CARGOX DOCUMENT TYPE (CXD)                                      |
 | `md.doc`      | table | DOCUMENT TYPE (DOC)                                             |
 | `md.dtc`      | table | DUTY CATEGORY (DTC)                                             |
 | `md.dty`      | table | DUTY (DTY)                                                      |
@@ -178,7 +177,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.svc`      | table | SERVICE CODE (SVC)                                              |
 | `md.tag`      | table | COLOR (TAG)                                                     |
 | `md.tax_code` | table | Tax codes used on items and invoices (e-invoice and VAT codes). |
-| `md.und`      | table | UN DOCUMENT CODE (UND)                                          |
 | `md.unl`      | table | UN/LOCODE (UNL)                                                 |
 | `md.uom`      | table | UNIT OF MEASURE (UOM)                                           |
 
