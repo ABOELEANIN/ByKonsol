@@ -22,7 +22,7 @@ const PAGES: Hit[] = [
   ['Processes', '/templates', 'templates workflow flow builder'],
   ['Step Assignment', '/assignments', 'assign steps owners'],
   [
-    'Partners',
+    'External Organizations',
     '/external-organizations',
     'external organizations partners parties LSP forwarder broker trucker supplier vendor customer',
   ],
@@ -51,7 +51,7 @@ const ACTIONS: Hit[] = [
   ['New organization', '/platform/organizations', 'organization organisation company create add client tenant'],
   ['Reset a Logistics Manager password', '/admin/access?q=logistics%20manager', 'password login forgot'],
   ['People awaiting a login', '/admin/access?status=awaiting', 'invites pending create login'],
-  ['New partner', '/external-organizations/new', 'create add lsp partner external organization'],
+  ['New external organization', '/external-organizations/new', 'create add lsp partner external organization'],
   ['Connect a mailbox', '/email-setup', 'email gmail outlook'],
 ].map(([title, href, keys]) => ({ type: 'Action', id: `a:${title}`, title, href, keys }))
 
@@ -89,7 +89,7 @@ const GROUP_LABEL: Record<string, string> = {
   Shipment: 'SHIPMENTS',
   'Purchase order': 'PURCHASE ORDERS',
   'Sales order': 'SALES ORDERS',
-  Partner: 'PARTNERS',
+  Partner: 'EXTERNAL ORGANIZATIONS',
   Party: 'PARTIES',
   Location: 'LOCATIONS',
   Item: 'ITEMS',
@@ -340,7 +340,7 @@ export default function GlobalSearch() {
           aria-autocomplete="both"
           aria-label="Search the portal"
           aria-activedescendant={open && flat[active] ? `byk-s-${active}` : undefined}
-          placeholder="Search organizations, people, shipments, partners, pages…"
+          placeholder="Search organizations, people, shipments, pages…"
           spellCheck={false}
           autoComplete="off"
           style={{

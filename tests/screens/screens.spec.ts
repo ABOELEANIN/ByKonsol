@@ -200,7 +200,7 @@ test('one person at a time edits an order', async ({ browser }) => {
   await expect(second.getByRole('dialog')).toBeVisible()
 })
 
-test('the partners list opens from its old address', async ({ page }) => {
+test('the external organizations list opens from its old address', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/stakeholders?q=abc')
   await page.waitForURL(u => u.pathname === '/external-organizations' && u.searchParams.get('q') === 'abc')
@@ -209,7 +209,7 @@ test('the partners list opens from its old address', async ({ page }) => {
 test('a new partner needs a tax ID, or the answer that it has none', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/external-organizations/new')
-  const save = page.getByRole('button', { name: 'CREATE PARTNER' })
+  const save = page.getByRole('button', { name: 'CREATE EXTERNAL ORGANIZATION' })
   await page.getByPlaceholder('Full legal name').fill('Tax Question Trading')
   await expect(save).toBeDisabled()
   await page.getByPlaceholder('Tax registration number').fill('100-261-175')

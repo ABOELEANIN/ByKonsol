@@ -39,7 +39,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     setForm(f => ({ ...f, [field]: value }))
   }
 
-  // A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the Partners page
+  // A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the External Organizations page
   async function save() {
     setSaving(true)
     setErr('')
@@ -254,7 +254,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
             cursor: saving || !ready ? 'not-allowed' : 'pointer',
           }}
         >
-          {saving ? 'SAVING...' : isEdit ? 'UPDATE PARTNER' : 'CREATE PARTNER'}
+          {saving ? 'SAVING...' : isEdit ? 'UPDATE EXTERNAL ORGANIZATION' : 'CREATE EXTERNAL ORGANIZATION'}
         </button>
         <button
           type="button"

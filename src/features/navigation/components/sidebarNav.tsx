@@ -72,7 +72,7 @@ export const navItems: NavItem[] = [
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
-  { href: '/external-organizations', label: 'PARTNERS', icon: '◍', roles: ALL },
+  { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/partner-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
   {
     href: '/organisation',

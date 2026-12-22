@@ -45,7 +45,7 @@ export default async function EditStakeholderPage(props: { params: Promise<{ id:
             letterSpacing: '0.01em',
           }}
         >
-          EDIT PARTNER
+          EDIT EXTERNAL ORGANIZATION
         </h1>
         <div
           style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}

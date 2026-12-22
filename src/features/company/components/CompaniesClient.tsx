@@ -208,7 +208,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => openMake()}>
-              FROM A PARTNER
+              FROM AN EXTERNAL ORGANIZATION
             </Btn>
             <Btn onClick={() => setCreating(true)}>+ NEW ORGANIZATION</Btn>
           </div>
@@ -445,7 +445,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         }
       >
         {pick?.account_type !== 'partner' && (
-          <Field label="FIND THE PARTNER">
+          <Field label="FIND THE EXTERNAL ORGANIZATION">
             <Input
               autoFocus
               value={mq}
@@ -470,7 +470,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           {cands.length === 0 ? (
             <div style={{ padding: 14, fontFamily: exo, fontSize: 13, color: C.muted }}>
               {mq.trim().length < 2
-                ? 'Type a name or Tax ID to find a partner.'
+                ? 'Type a name or Tax ID to find an external organization.'
                 : 'No partner matches. Use + NEW ORGANIZATION for an organization that is not in any list yet.'}
             </div>
           ) : (
@@ -519,7 +519,8 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         )}
         {pick?.temporary && (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, lineHeight: 1.6 }}>
-            This partner has a temporary Tax ID. Verify its real Tax ID in the partner list first.
+            This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list
+            first.
           </div>
         )}
         {pick && !pick.temporary && (

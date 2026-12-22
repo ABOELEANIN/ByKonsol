@@ -155,7 +155,7 @@ export default function PartnersClient({
       {toast}
       <PageHeader
         kicker={t('MY ORGANIZATION')}
-        title={t('Partners')}
+        title={t('External Organizations')}
         sub={t('Organizations {company} works with: vendors, customers and logistics providers.', {
           company: companyName,
         })}
@@ -166,7 +166,9 @@ export default function PartnersClient({
                 {t('Review list')} · {counts.review}
               </Btn>
             ) : null}
-            <Btn onClick={() => setAdding(true)}>{canEdit ? t('Add partner') : t('Request partner')}</Btn>
+            <Btn onClick={() => setAdding(true)}>
+              {canEdit ? t('Add external organization') : t('Request external organization')}
+            </Btn>
           </span>
         }
       />
@@ -231,7 +233,7 @@ export default function PartnersClient({
 
       <Panel>
         {shown.length === 0 ? (
-          <Empty>{loading ? t('Loading…') : t('No partners match')}</Empty>
+          <Empty>{loading ? t('Loading…') : t('No external organizations match')}</Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -275,11 +277,9 @@ export default function PartnersClient({
                         {r.approval_status === 'pending' && <Badge color={C.amber}>{t('Pending')}</Badge>}
                         {r.approval_status === 'rejected' && <Badge color={C.red}>{t('Rejected')}</Badge>}
                         {!r.is_active && <Badge color={C.muted}>{t('Inactive')}</Badge>}
-                        {r.connection === 'accepted' ? (
-                          <Badge color={C.green}>{t('Connected')}</Badge>
-                        ) : (
-                          r.is_tenant && <Badge color={C.blue}>{t('On ByKONSOL')}</Badge>
-                        )}
+                        {/* An external organization that was upgraded is a Portal Client. */}
+                        {r.is_tenant && <Badge color={C.blue}>{t('Portal Client')}</Badge>}
+                        {r.connection === 'accepted' && <Badge color={C.green}>{t('Connected')}</Badge>}
                       </span>
                     </Td>
                   </tr>
@@ -407,7 +407,7 @@ function AddPartner({
       open
       onClose={onClose}
       width={560}
-      title={canEdit ? t('Add partner') : t('Request partner')}
+      title={canEdit ? t('Add external organization') : t('Request external organization')}
       footer={
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <Btn variant="ghost" color={C.sec} onClick={onClose}>
@@ -423,7 +423,7 @@ function AddPartner({
             }
             onClick={save}
           >
-            {canEdit ? t('Save') : t('Request partner')}
+            {canEdit ? t('Save') : t('Request external organization')}
           </Btn>
         </div>
       }

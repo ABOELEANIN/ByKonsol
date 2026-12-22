@@ -169,7 +169,6 @@ const T: Record<string, [string, string, string, string, string]> = {
     '仓库运营商',
   ],
   // partners page
-  Partners: ['الشركاء', 'İş ortakları', 'Partenaires', 'Socios', '合作伙伴'],
   'MY ORGANIZATION': ['مؤسستي', 'KURULUŞUM', 'MON ORGANISATION', 'MI ORGANIZACIÓN', '我的组织'],
   'Organizations {company} works with: vendors, customers and logistics providers.': [
     'المؤسسات التي تتعامل معها {company}: الموردون والعملاء ومقدمو الخدمات اللوجستية.',
@@ -177,14 +176,6 @@ const T: Record<string, [string, string, string, string, string]> = {
     'Les organisations avec lesquelles {company} travaille : fournisseurs, clients et prestataires logistiques.',
     'Organizaciones con las que trabaja {company}: proveedores, clientes y proveedores logísticos.',
     '{company} 合作的组织：供应商、客户和物流服务商。',
-  ],
-  'Add partner': ['إضافة شريك', 'İş ortağı ekle', 'Ajouter un partenaire', 'Añadir socio', '添加合作伙伴'],
-  'Request partner': [
-    'طلب إضافة شريك',
-    'İş ortağı talep et',
-    'Demander un partenaire',
-    'Solicitar socio',
-    '申请添加合作伙伴',
   ],
   'Search name, code or tax ID…': [
     'ابحث بالاسم أو الكود أو الرقم الضريبي…',
@@ -213,17 +204,9 @@ const T: Record<string, [string, string, string, string, string]> = {
   Inactive: ['غير نشط', 'Pasif', 'Inactif', 'Inactivo', '停用'],
   Pending: ['قيد الانتظار', 'Beklemede', 'En attente', 'Pendiente', '待定'],
   Rejected: ['مرفوض', 'Reddedildi', 'Refusé', 'Rechazado', '已拒绝'],
-  'On ByKONSOL': ['على ByKONSOL', "ByKONSOL'da", 'Sur ByKONSOL', 'En ByKONSOL', '已使用 ByKONSOL'],
   Connected: ['متصل', 'Bağlı', 'Connecté', 'Conectado', '已连接'],
   'Load more': ['تحميل المزيد', 'Daha fazla yükle', 'Charger plus', 'Cargar más', '加载更多'],
   'Loading…': ['جارٍ التحميل…', 'Yükleniyor…', 'Chargement…', 'Cargando…', '加载中…'],
-  'No partners match': [
-    'لا يوجد شركاء مطابقون',
-    'Eşleşen iş ortağı yok',
-    'Aucun partenaire ne correspond',
-    'Ningún socio coincide',
-    '没有匹配的合作伙伴',
-  ],
   Company: ['المؤسسة', 'Kuruluş', 'Organisation', 'Organización', '组织'],
   'Legal name': ['الاسم القانوني', 'Ticari unvan', 'Raison sociale', 'Razón social', '法定名称'],
   'Local legal name': [

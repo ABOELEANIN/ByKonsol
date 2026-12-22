@@ -10,7 +10,7 @@ const nextConfig = {
   // /home always opens the inbox: sent there directly, so the server does not prepare two pages after sign-in.
   redirects: async () => [
     { source: '/platform/companies', destination: '/platform/organizations', permanent: true },
-    // The Partners screen used to live at /stakeholders.
+    // The External Organizations screen (Partners before) used to live at /stakeholders.
     { source: '/stakeholders/:path*', destination: '/external-organizations/:path*', permanent: true },
     { source: '/home', destination: '/inbox', permanent: false },
   ],

@@ -232,7 +232,7 @@ export function PartnerDrawer({
         }
         right={
           <span style={{ display: 'flex', gap: 4 }}>
-            {d.org.is_tenant && <Badge color={C.blue}>{t('On ByKONSOL')}</Badge>}
+            {d.org.is_tenant && <Badge color={C.blue}>{t('Portal Client')}</Badge>}
             <Badge color={d.org.verification === 'verified' ? C.green : C.muted}>{verification}</Badge>
           </span>
         }
