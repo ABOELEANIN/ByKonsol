@@ -24,12 +24,12 @@ update public.mdx_tables t
 
 -- A database built from the files has no rows in public.mdx_tables, so there the view gets the same columns here.
 do $do$
-declare v text := pg_get_viewdef('public.mdx_rows'::regclass); v_old text := '''TRADE_AGREEMENT'', cnt.trade_agreement, ';
+declare v text := pg_get_viewdef('public.mdx_rows'::regclass); v_old text := 'COALESCE(cnt.extra, ''{}''::jsonb) || ';
 begin
   if exists (select 1 from public.mdx_tables where code = 'CNT') then return; end if;
   if position(v_old in v) = 0 then raise exception 'public.mdx_rows: the country columns were not found'; end if;
   execute 'create or replace view public.mdx_rows as ' || replace(v, v_old, v_old ||
-    '''PHONE_FORMAT'', cnt.phone_format, ''PHONE_PATTERN'', cnt.phone_pattern, ''TAX_ID_PATTERN'', cnt.tax_id_pattern, ');
+    'jsonb_strip_nulls(jsonb_build_object(''PHONE_FORMAT'', cnt.phone_format, ''PHONE_PATTERN'', cnt.phone_pattern, ''TAX_ID_PATTERN'', cnt.tax_id_pattern)) || ');
 end $do$;
 
 with v(code, phone_format, phone_pattern, tax_id_pattern) as (values
