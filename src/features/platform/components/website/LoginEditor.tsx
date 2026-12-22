@@ -7,7 +7,7 @@ import { publishSite } from '../../data/platform'
 import { DEFAULT_LOGIN, LoginContent, loginBackground, normalizeLogin } from '@/components/login/loginContent'
 
 const DRAFT = 'byk-login-draft'
-const same = (a: any, b: any) => JSON.stringify(a) === JSON.stringify(b)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 function readFile(f: File): Promise<string> {
   return new Promise((ok, bad) => {

@@ -96,7 +96,7 @@ const browserName = (ua: string | null) => {
 }
 
 export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean }) {
-  const supabase: any = useMemo(() => createClient(), [])
+  const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [users, setUsers] = useState<U[]>([])
   const [events, setEvents] = useState<Ev[]>([])

@@ -74,7 +74,7 @@ const STRENGTH: [string, string][] = [
 ]
 
 export default function ProfileClient() {
-  const supabase: any = useMemo(() => createClient(), [])
+  const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [p, setP] = useState<P | null>(null)
   const [loading, setLoading] = useState(true)

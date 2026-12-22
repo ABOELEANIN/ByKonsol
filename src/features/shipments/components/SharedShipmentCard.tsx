@@ -94,7 +94,9 @@ export default function SharedShipmentCard({
   }
   useEffect(() => {
     if (!isOwner || !isLogisticsManager) return
-    partyCandidates(supabase, data.root).then(({ data: c }) => setCandidates((c || []) as any))
+    partyCandidates(supabase, data.root).then(({ data: c }) =>
+      setCandidates((c || []) as unknown as { company_id: string; name: string }[]),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwner, isLogisticsManager, data.parties.length])
 

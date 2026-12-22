@@ -22,7 +22,7 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
   const supabase = useMemo(() => createClient(), [])
   const [msgs, setMsgs] = useState<Msg[]>([])
   useEffect(() => {
-    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs((data || []) as any))
+    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs((data || []) as unknown as Msg[]))
   }, [supabase, shipmentId])
   if (msgs.length === 0) return null
   const open = async (p: string) => {

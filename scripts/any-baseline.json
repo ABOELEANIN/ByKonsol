@@ -1,26 +1,23 @@
 {
-  "total": 147,
+  "total": 124,
   "areas": {
     "src/app": 2,
     "src/components/landing": 10,
     "src/components/login": 2,
-    "src/features/account": 1,
-    "src/features/admin": 30,
+    "src/features/admin": 28,
     "src/features/appearance": 4,
-    "src/features/company": 10,
+    "src/features/company": 9,
     "src/features/customs": 3,
-    "src/features/director": 8,
-    "src/features/documents": 2,
+    "src/features/director": 7,
     "src/features/intel": 10,
     "src/features/items": 4,
-    "src/features/messaging": 17,
+    "src/features/messaging": 11,
     "src/features/navigation": 3,
     "src/features/partners": 12,
-    "src/features/platform": 12,
+    "src/features/platform": 5,
     "src/features/reports": 2,
-    "src/features/shipments": 11,
+    "src/features/shipments": 9,
     "src/features/signup": 2,
-    "src/infra/http": 1,
-    "src/lib/pwa.ts": 1
+    "src/infra/http": 1
   }
 }

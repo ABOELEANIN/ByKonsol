@@ -2,7 +2,7 @@
 
 import { useT, useLocale } from '@/infra/i18n/client'
 import { useToast, mono, errMsg, exo, C, PageHeader, Panel } from '@/shared/ui/kit'
-import { useState, useRef, useEffect, type CSSProperties, useMemo } from 'react'
+import { useState, useRef, useEffect, type CSSProperties, type ReactNode, useMemo } from 'react'
 import { appDocsList, appDocGet, appDocPublish, appDocWatchRunNow } from '../data/documents'
 import { createClient } from '@/infra/supabase/client'
 import { AUDS, Tick, LiveMap, Slide, cleanHtml } from './DocsLibraryParts'
@@ -31,7 +31,7 @@ export default function DocsLibrary() {
     return () => ro.disconnect()
   }, [view, full])
   const zoom = actual ? 1 : Math.max(0.3, Math.min(1, (vw - 34) / 1280))
-  const frame = (key: string, label: string, node: any, extra?: any) => (
+  const frame = (key: string, label: string, node: ReactNode, extra?: ReactNode) => (
     <div key={key} className="byk-frame" style={{ width: 1280 * zoom, margin: '0 auto 18px' }}>
       <div
         className="byk-frame-l"

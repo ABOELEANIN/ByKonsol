@@ -29,7 +29,7 @@ const num = {
 const KEYS: (keyof Lim)[] = ['enabled', 'max_mobile', 'max_browser', 'idle_minutes', 'bot_check', 'bot_exempt_super']
 
 export default function SuperSettingsClient() {
-  const supabase: any = useMemo(() => createClient(), [])
+  const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [lim, setLim] = useState<Lim | null>(null)
   const [d, setD] = useState<Lim | null>(null)

@@ -70,7 +70,14 @@ export function imapClient(o: MailAuth) {
 }
 
 /** Plain-language explanation of common connection failures. */
-export function friendlyError(e: any, what: 'IMAP' | 'SMTP' = 'IMAP'): string {
+export function friendlyError(err: unknown, what: 'IMAP' | 'SMTP' = 'IMAP'): string {
+  const e = err as {
+    responseText?: string
+    response?: string
+    message?: string
+    code?: string
+    authenticationFailed?: boolean
+  } | null
   const raw = String(e?.responseText || e?.response || e?.message || e || '')
   const code = String(e?.code || '')
   if (e?.authenticationFailed || /auth|credential|password|login|535|534|invalid user/i.test(raw)) {

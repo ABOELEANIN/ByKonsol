@@ -103,7 +103,7 @@ export default function UsersLoginsClient({
   const viewerRole = (users.find(x => x.id === viewerId)?.portal_role || '') as string
   async function setSeat(u: ULUser, company: string, to: 'lm' | 'ld') {
     setBusy(true)
-    const sb: any = _ulClient()
+    const sb = _ulClient()
     const { error } =
       to === 'lm'
         ? await setLogisticsManager(sb, { p_company: company, p_user: u.id })

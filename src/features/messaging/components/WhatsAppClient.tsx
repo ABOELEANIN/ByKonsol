@@ -104,12 +104,12 @@ export default function WhatsAppClient({
 
   const loadMine = useCallback(async () => {
     const { data } = await myWhatsApp(supabase, myId)
-    setMine((data as any) || null)
+    setMine((data as unknown as Mine) || null)
     return data
   }, [supabase, myId])
   const loadMsgs = useCallback(async () => {
     const { data } = await whatsAppMessages(supabase)
-    setMsgs((data || []) as any)
+    setMsgs((data || []) as unknown as Msg[])
   }, [supabase])
 
   useEffect(() => {

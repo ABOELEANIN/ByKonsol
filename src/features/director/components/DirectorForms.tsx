@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type CSSProperties, useState } from 'react'
+import { type ChangeEvent, type CSSProperties, type ReactNode, useState } from 'react'
 import { C, exo, errMsg, Btn } from '@/shared/ui/kit'
 import { createClient } from '@/infra/supabase/client'
 import { directorItemAdd, directorPartnerAdd, directorLocationAdd } from '../data/director'
@@ -35,7 +35,7 @@ export const fieldS: CSSProperties = {
   boxSizing: 'border-box',
 }
 
-export function F({ label, children }: { label: string; children: any }) {
+export function F({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={lab}>{label}</span>
