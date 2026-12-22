@@ -4376,7 +4376,7 @@
  "Update external organization": "تحديث المؤسسة الخارجية",
  "From an external organization": "من مؤسسة خارجية",
  "Find the external organization": "ابحث عن المؤسسة الخارجية",
- "This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "لهذه المؤسسة الخارجية رقم ضريبي مؤقت. تحقق أولًا من رقمها الضريبي الفعلي في قائمة المؤسسات الخارجية.",
+ "This organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "لهذه المؤسسة الخارجية رقم ضريبي مؤقت. تحقق أولًا من رقمها الضريبي الفعلي في قائمة المؤسسات الخارجية.",
  "Type a name or Tax ID to find an external organization.": "اكتب اسمًا أو رقمًا ضريبيًا للعثور على مؤسسة خارجية.",
  "Search organizations, people, shipments, pages": "ابحث في المؤسسات والأشخاص والشحنات والصفحات"
 }

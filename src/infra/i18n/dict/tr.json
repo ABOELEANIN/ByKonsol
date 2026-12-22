@@ -4376,7 +4376,7 @@
  "Update external organization": "Dış kuruluşu güncelle",
  "From an external organization": "Bir dış kuruluştan",
  "Find the external organization": "Dış kuruluşu bulun",
- "This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "Bu dış kuruluşun vergi numarası geçici. Önce Dış Kuruluşlar listesinde gerçek vergi numarasını doğrulayın.",
+ "This organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "Bu dış kuruluşun vergi numarası geçici. Önce Dış Kuruluşlar listesinde gerçek vergi numarasını doğrulayın.",
  "Type a name or Tax ID to find an external organization.": "Dış kuruluş bulmak için ad veya vergi numarası yazın.",
  "Search organizations, people, shipments, pages": "Kuruluş, kişi, sevkiyat, sayfa ara"
 }

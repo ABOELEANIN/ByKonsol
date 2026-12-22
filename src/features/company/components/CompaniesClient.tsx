@@ -519,8 +519,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         )}
         {pick?.temporary && (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, lineHeight: 1.6 }}>
-            This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list
-            first.
+            This organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.
           </div>
         )}
         {pick && !pick.temporary && (

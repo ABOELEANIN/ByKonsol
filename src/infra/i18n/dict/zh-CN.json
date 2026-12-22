@@ -4376,7 +4376,7 @@
  "Update external organization": "更新外部组织",
  "From an external organization": "从外部组织创建",
  "Find the external organization": "查找外部组织",
- "This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "该外部组织使用的是临时税号。请先在外部组织列表中核实其真实税号。",
+ "This organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "该外部组织使用的是临时税号。请先在外部组织列表中核实其真实税号。",
  "Type a name or Tax ID to find an external organization.": "输入名称或税号以查找外部组织。",
  "Search organizations, people, shipments, pages": "搜索组织、人员、货运、页面"
 }

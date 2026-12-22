@@ -4376,7 +4376,7 @@
  "Update external organization": "Mettre à jour l'organisation externe",
  "From an external organization": "À partir d'une organisation externe",
  "Find the external organization": "Trouver l'organisation externe",
- "This external organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "Cette organisation externe a un identifiant fiscal temporaire. Vérifiez d'abord son identifiant réel dans la liste des organisations externes.",
+ "This organization has a temporary Tax ID. Verify its real Tax ID in the External Organizations list first.": "Cette organisation externe a un identifiant fiscal temporaire. Vérifiez d'abord son identifiant réel dans la liste des organisations externes.",
  "Type a name or Tax ID to find an external organization.": "Saisissez un nom ou un identifiant fiscal pour trouver une organisation externe.",
  "Search organizations, people, shipments, pages": "Rechercher organisations, personnes, expéditions, pages"
 }
