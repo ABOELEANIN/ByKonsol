@@ -18,3 +18,9 @@ select t.ok('units', 'other spellings are read, in any case', item.uom_from_mdx(
 select t.ok('units', 'an unknown or empty spelling gives nothing', item.uom_from_mdx('T_NOPE') is null and item.uom_from_mdx('') is null and item.uom_from_mdx(null) is null);
 select t.ok('units', 'the order screen gets kg only for weights', (select kg_per_unit = 0.001 from public.fn_master_uoms() where code = 'T_G') and (select kg_per_unit is null from public.fn_master_uoms() where code = 'T_L'));
 select t.refused('units', 'a base unit must exist', $$update md.uom set base_uom = 'T_NOPE' where uom_code = 'T_CTN'$$, 'uom_base_uom_fkey');
+
+-- The names in the list are the ones the screens show
+update md.uom set uom_name = 'Test bundle', uom_name_de = 'Testbündel', uom_name_ko = '시험' where uom_code = 'T_CTN';
+select t.ok('units', 'a unit name in another language reaches the app', (select de = 'Testbündel' and ko = '시험' from public.fn_name_translations_x() where en = 'Test bundle'));
+update md.uom set uom_name_de = 'Bündel' where uom_code = 'T_CTN';
+select t.ok('units', 'a corrected one too, and the others stay', (select de = 'Bündel' and ko = '시험' from public.fn_name_translations_x() where en = 'Test bundle'));
