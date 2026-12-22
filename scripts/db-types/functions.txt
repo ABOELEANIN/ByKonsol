@@ -363,6 +363,7 @@ fn_recovery_mine()>text
 fn_recovery_start(p_user uuid, p_password text, p_email text, p_code_hash text)>jsonb
 fn_recovery_target(p_login text)>jsonb
 fn_recovery_verify(p_user uuid, p_code_hash text)>jsonb
+fn_signup_countries(p_lang text DEFAULT 'en'::text)>jsonb
 fn_signup_decide(p_id uuid, p_action text, p_reason text DEFAULT NULL::text)>jsonb
 fn_signup_list()>jsonb
 fn_signup_me()>jsonb

@@ -1,5 +1,6 @@
 // Service-role calls of registration and forgot password. Server only.
 import { createAdminClient } from '@/infra/supabase/admin'
+import type { FormCountry } from '../lib/phone'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -64,10 +65,11 @@ export async function superAdminMails(admin: Admin) {
     .filter(u => u.email && !u.email.endsWith('@portal.bykonsol.com'))
 }
 
-/** public.countries: active country codes */
-export async function countryCodes(admin: Admin) {
-  const { data } = await admin.from('countries').select('code').eq('is_active', true).order('code')
-  return (data || []).map(c => String(c.code).trim())
+/** public.fn_signup_countries: the countries of Master Data with their dial prefix, phone and tax ID formats */
+export async function formCountries(admin: Admin, lang: string) {
+  const { data, error } = await admin.rpc('fn_signup_countries', { p_lang: lang })
+  if (error) throw new Error(error.message)
+  return (data as unknown as FormCountry[]).sort((a, b) => a.name.localeCompare(b.name, lang))
 }
 
 /** Sign-in of a connected mailbox, as public.fn_email_smtp_creds returns it. */
