@@ -43,7 +43,7 @@ const box = (f: { mailbox_id: string | null; user_mailbox_id: string | null }) =
   f.user_mailbox_id
     ? { kind: 'personal' as const, id: f.user_mailbox_id }
     : { kind: 'shared' as const, id: f.mailbox_id as string }
-const dup = (m: string) => /duplicate|unique/i.test(m)
+const dup = (e: { code?: string }) => e.code === '23505'
 
 async function withImap<T>(
   kind: string,
@@ -189,7 +189,7 @@ export async function POST(req: NextRequest) {
         .single()
       if (error)
         return NextResponse.json(
-          { ok: false, error: dup(error.message) ? `There is already a folder called "${name}"` : error.message },
+          { ok: false, error: dup(error) ? `There is already a folder called "${name}"` : error.message },
           { status: 400 },
         )
       const f = data as Folder
@@ -216,7 +216,7 @@ export async function POST(req: NextRequest) {
       const { error } = await emailFoldersTable(db).update({ name }).eq('id', f.id)
       if (error)
         return NextResponse.json(
-          { ok: false, error: dup(error.message) ? `There is already a folder called "${name}"` : error.message },
+          { ok: false, error: dup(error) ? `There is already a folder called "${name}"` : error.message },
           { status: 400 },
         )
       try {

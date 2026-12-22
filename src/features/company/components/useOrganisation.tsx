@@ -183,10 +183,7 @@ export function useOrganisation({
         })
     setBusy(false)
     if (error) {
-      flash(
-        /duplicate|unique/i.test(error.message) ? `There is already a department called "${name}"` : errMsg(error),
-        false,
-      )
+      flash(error.code === '23505' ? `There is already a department called "${name}"` : errMsg(error), false)
       return
     }
     setDeptForm(null)
