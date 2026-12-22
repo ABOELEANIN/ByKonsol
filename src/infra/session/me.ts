@@ -28,6 +28,8 @@ interface Me {
   canBuildProcesses: boolean
   /** Portal admin acting as a partner company's External Admin */
   actingAsExternal?: boolean
+  /** Portal admin acting as an internal user of a company */
+  actingAsInternal?: boolean
 }
 
 export const ROLE_LABELS: Record<PortalRole, string> = {

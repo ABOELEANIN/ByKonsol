@@ -28,11 +28,11 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
       isPlatform={me.isPlatformAdmin}
       myCompany={me.tenant_id}
       companyName={me.company_name}
-      companies={(companies.data || []) as any[]}
-      incoterms={(inc.data || []) as any[]}
-      uoms={((uom.data || []) as any[])
+      companies={(companies.data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '', tax_id: c.tax_id ?? '' }))}
+      incoterms={(inc.data || []).map(i => ({ code: i.code ?? '', name: i.name ?? '' }))}
+      uoms={(uom.data || [])
         .filter(u => (u.use || '').trim().toLowerCase() !== 'charge')
-        .map(u => ({ code: u.code, name: u.name }))}
+        .map(u => ({ code: u.code ?? '', name: u.name ?? '' }))}
     />
   )
 }

@@ -20,5 +20,5 @@ export default async function TemplatePage(props: { params: Promise<{ id: string
     steps: Array.isArray(p.steps) ? [...p.steps].sort((a, b) => (a.position || 0) - (b.position || 0)) : [],
   }))
 
-  return <TemplateEditor template={template as any} phases={allPhases} />
+  return <TemplateEditor template={template} phases={allPhases} />
 }

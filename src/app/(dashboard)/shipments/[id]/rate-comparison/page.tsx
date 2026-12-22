@@ -14,12 +14,10 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
   const { data: quotations } = await shipmentQuotations(supabase, params.id, 'total_rate')
 
   const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
-  const allQuotes: any[] = quotations || []
-  const minTotal = allQuotes.length ? Math.min(...allQuotes.map(q => parseFloat(q.total_rate || 0))) : 0
+  const allQuotes = quotations || []
+  const minTotal = allQuotes.length ? Math.min(...allQuotes.map(q => parseFloat(String(q.total_rate || 0)))) : 0
 
-  const rateTypes = Array.from(
-    new Set(allQuotes.flatMap((q: any) => (q.rate_lines || []).map((l: any) => l.type))),
-  ) as string[]
+  const rateTypes = Array.from(new Set(allQuotes.flatMap(q => (q.rate_lines || []).map(l => l.type)))) as string[]
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -159,7 +157,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                     {type}
                   </td>
                   {allQuotes.map(q => {
-                    const line = (q.rate_lines || []).find((l: any) => l.type === type)
+                    const line = (q.rate_lines || []).find(l => l.type === type)
                     return (
                       <td
                         key={q.id}
@@ -172,7 +170,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                         }}
                       >
                         {line
-                          ? `${q.currency} ${parseFloat(line.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                          ? `${q.currency} ${parseFloat(String(line.amount || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
                           : '—'}
                       </td>
                     )
@@ -193,7 +191,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
                   TOTAL
                 </td>
                 {allQuotes.map(q => {
-                  const total = parseFloat(q.total_rate || 0)
+                  const total = parseFloat(String(q.total_rate || 0))
                   const isLowest = total === minTotal
                   return (
                     <td

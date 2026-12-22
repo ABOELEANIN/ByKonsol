@@ -3,6 +3,20 @@
 // (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
+/** A process step with its phase, as embedded in a shipment step (the generated types miss steps -> phases). */
+export type StepDef = {
+  id: string
+  name: string
+  position: number
+  is_external: boolean | null
+  sla_hours: number | null
+  tool_type: string | null
+  phase_id: string
+  phases: { id: string; name: string; position: number } | null
+}
+
+/** One line of a quotation (public.quotations.rate_lines). */
+export type RateLine = { type: string; desc?: string; amount: number | string | null }
 /** The latest 50 shipments of a company (public.v_shipments). */
 export const recentShipments = (db: Db, tenantId: string) =>
   db
@@ -26,7 +40,7 @@ export const shipmentDetail = (db: Db, id: string) =>
     .eq('id', id)
     .single()
 
-/** Steps of one shipment with their template step and phase. */
+/** Steps of one shipment with their template step and phase, by step id. */
 export const shipmentSteps = (db: Db, id: string) =>
   db
     .from('shipment_steps')
@@ -34,6 +48,8 @@ export const shipmentSteps = (db: Db, id: string) =>
       'id, status, notes, step_id, steps(id, name, position, is_external, sla_hours, tool_type, phase_id, phases(id, name, position))',
     )
     .eq('shipment_id', id)
+    .order('step_id')
+    .overrideTypes<{ steps: StepDef | null }[]>()
 
 /** Super Admin tools (public.system_tools), all or one by code. */
 export const systemTools = (db: Db) => db.from('system_tools').select('*').order('sort').order('name')
@@ -50,6 +66,7 @@ export const shipmentQuotations = (db: Db, shipmentId: string, by: 'submitted_at
     .select('*')
     .eq('shipment_id', shipmentId)
     .order(by, { ascending: by === 'total_rate' })
+    .overrideTypes<{ rate_lines: RateLine[] | null }[]>()
 
 /** The B/L check of one shipment, if any (public.bl_checks). */
 export const blCheckOf = (db: Db, shipmentId: string) =>

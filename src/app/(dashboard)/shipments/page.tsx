@@ -134,7 +134,7 @@ export default async function ShipmentsPage() {
                 </td>
               </tr>
             ) : (
-              shipments.map((s: any) => (
+              shipments.map(s => (
                 <tr key={s.id} style={{ borderTop: '1px solid var(--byk-border)' }}>
                   <td
                     style={{
@@ -144,18 +144,18 @@ export default async function ShipmentsPage() {
                       color: 'var(--byk-text)',
                     }}
                   >
-                    {s.reference || s.id.slice(0, 8).toUpperCase()}
+                    {s.reference || (s.id ?? '').slice(0, 8).toUpperCase()}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
                     <span
                       style={{
                         fontFamily: "'Poppins',sans-serif",
                         fontSize: 12,
-                        color: moduleColor[s.module_code] ?? 'var(--byk-sub)',
-                        border: `1px solid ${moduleColor[s.module_code] ?? 'var(--byk-dim)'}44`,
+                        color: moduleColor[s.module_code ?? ''] ?? 'var(--byk-sub)',
+                        border: `1px solid ${moduleColor[s.module_code ?? ''] ?? 'var(--byk-dim)'}44`,
                         borderRadius: 4,
                         padding: '2px 7px',
-                        background: `${moduleColor[s.module_code] ?? 'var(--byk-dim)'}10`,
+                        background: `${moduleColor[s.module_code ?? ''] ?? 'var(--byk-dim)'}10`,
                       }}
                     >
                       {s.module_code}
@@ -167,7 +167,7 @@ export default async function ShipmentsPage() {
                         fontFamily: "'Poppins',sans-serif",
                         fontWeight: 600,
                         fontSize: 13,
-                        color: statusColor[s.status] ?? 'var(--byk-sub)',
+                        color: statusColor[s.status ?? ''] ?? 'var(--byk-sub)',
                       }}
                     >
                       {s.status}
@@ -201,7 +201,7 @@ export default async function ShipmentsPage() {
                       color: 'var(--byk-dim)',
                     }}
                   >
-                    {new Date(s.created_at).toLocaleDateString()}
+                    {new Date(s.created_at ?? '').toLocaleDateString()}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
                     <Link
@@ -275,11 +275,11 @@ export default async function ShipmentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {(sharedWithMe as any[]).map(s => (
+                {(sharedWithMe || []).map(s => (
                   <tr key={s.shipment_id} style={{ borderTop: '1px solid var(--byk-border)' }}>
                     <td style={{ padding: '12px 16px', fontFamily: "'Poppins',sans-serif", fontSize: 13 }}>
                       <Link href={`/shipments/${s.shipment_id}`} style={{ color: '#38BDF8', textDecoration: 'none' }}>
-                        {s.reference || s.shipment_id.slice(0, 8).toUpperCase()}
+                        {s.reference || (s.shipment_id ?? '').slice(0, 8).toUpperCase()}
                       </Link>
                     </td>
                     <td
@@ -307,7 +307,7 @@ export default async function ShipmentsPage() {
                         padding: '12px 16px',
                         fontFamily: "'Poppins',sans-serif",
                         fontSize: 13,
-                        color: statusColor[s.status] ?? 'var(--byk-sub)',
+                        color: statusColor[s.status ?? ''] ?? 'var(--byk-sub)',
                       }}
                     >
                       {s.status}
@@ -329,7 +329,7 @@ export default async function ShipmentsPage() {
                         color: 'var(--byk-dim)',
                       }}
                     >
-                      {new Date(s.created_at).toLocaleDateString()}
+                      {new Date(s.created_at ?? '').toLocaleDateString()}
                     </td>
                   </tr>
                 ))}

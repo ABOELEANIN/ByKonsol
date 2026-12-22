@@ -177,7 +177,7 @@ export default async function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {recent.map((s: any) => {
+              {recent.map(s => {
                 const mod = moduleConfig.find(m => m.code === s.module_code)
                 return (
                   <tr key={s.id} style={{ borderTop: '1px solid var(--byk-border)' }}>

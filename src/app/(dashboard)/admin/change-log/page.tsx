@@ -2,12 +2,24 @@ import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
 import { changeLog } from '@/features/admin/pages'
 
+/** A row of public.fn_change_log (audit.change_log). */
+type ChangeLogRow = {
+  id: string
+  created_at: string
+  field_changed: string | null
+  entity_type: string | null
+  entity_id: string | null
+  value_before: unknown
+  value_after: unknown
+  note: string | null
+}
+
 export default async function ChangeLogPage() {
   const supabase = await createClient()
   // The audit trail lives in audit.change_log; public.fn_change_log gives the newest rows to admins.
   const { data: logs } = await changeLog(supabase, { p_limit: 100 })
 
-  const all: any[] = Array.isArray(logs) ? logs : []
+  const all = (Array.isArray(logs) ? logs : []) as unknown as ChangeLogRow[]
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>

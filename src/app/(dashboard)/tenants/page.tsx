@@ -83,7 +83,7 @@ export default async function TenantsPage() {
               </tr>
             </thead>
             <tbody>
-              {all.map((t: any) => (
+              {all.map(t => (
                 <tr key={t.id} style={{ borderBottom: '1px solid var(--byk-border)' }}>
                   <td style={{ padding: '10px 14px' }}>
                     <div
@@ -116,7 +116,7 @@ export default async function TenantsPage() {
                       letterSpacing: '0.03em',
                     }}
                   >
-                    {t.slug || '—'}
+                    {(t as { slug?: string }).slug || '—'}
                   </td>
                   <td style={{ padding: '10px 14px' }}>
                     <span
