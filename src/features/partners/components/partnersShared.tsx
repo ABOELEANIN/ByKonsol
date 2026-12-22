@@ -36,7 +36,7 @@ export type Detail = {
     alias: string | null
     approval_status: string
     is_active: boolean
-    custom_fields: Record<string, any>
+    custom_fields: Record<string, unknown>
   }
   org: {
     id: string
@@ -54,7 +54,7 @@ export type Detail = {
     valid_from: string
     valid_to: string | null
     is_active: boolean
-    details: Record<string, any>
+    details: Record<string, unknown>
     terms: {
       id: string
       currency: string | null

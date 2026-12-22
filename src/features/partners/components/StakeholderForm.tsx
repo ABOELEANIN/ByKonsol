@@ -6,7 +6,18 @@ import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { companyUpdate, requestStakeholder } from '../data/partners'
 
-export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder?: any; tenantId: string }) {
+/** The partner being edited (core.organizations row fields this form shows). */
+type StakeholderIn = {
+  id?: string | null
+  name?: string | null
+  country_code?: string | null
+  tax_id?: string | null
+  contact_email?: string | null
+  contact_phone?: string | null
+  is_active?: boolean | null
+}
+
+export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder?: StakeholderIn; tenantId: string }) {
   const router = useRouter()
   const isEdit = !!stakeholder
   const [form, setForm] = useState({
@@ -24,7 +35,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
 
   const ready = !!form.name.trim() && (isEdit || taxAnswered({ tax: form.tax_id, none: noTax }))
 
-  function update(field: string, value: any) {
+  function update(field: string, value: string | boolean) {
     setForm(f => ({ ...f, [field]: value }))
   }
 
@@ -35,7 +46,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     const supabase = createClient()
     const { error } = isEdit
       ? await companyUpdate(supabase, {
-          p_id: stakeholder.id,
+          p_id: stakeholder.id ?? null,
           p: {
             name: form.name.trim(),
             country_code: form.country_code.trim().toUpperCase() || 'EG',

@@ -80,7 +80,7 @@ export function useOrganisation({
       .order('is_platform', { ascending: false })
       .order('name')
       .then(({ data }) => {
-        const list = (data || []) as any[]
+        const list = (data || []) as unknown as typeof companies
         setCompanies(list)
         // The platform company has no organisation of its own; start on the first client.
         if (list.find(c => c.id === myCompanyId)?.is_platform) {
@@ -115,7 +115,14 @@ export function useOrganisation({
         ])
         const row = cnt.data?.[0]
         c[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
-        a[dep.id] = ((sa.data || []) as any[]).map(r => ({
+        a[dep.id] = (
+          (sa.data || []) as unknown as {
+            assignment_id: string
+            step_name: string
+            process_name: string
+            client_company: string
+          }[]
+        ).map(r => ({
           id: r.assignment_id,
           step_name: r.step_name,
           process_name: r.process_name,

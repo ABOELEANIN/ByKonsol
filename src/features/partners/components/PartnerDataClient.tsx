@@ -40,7 +40,7 @@ interface Customer {
 }
 interface Row {
   row_key: string
-  data: Record<string, any>
+  data: Record<string, string | undefined>
 }
 
 const TAB: Record<Code, string> = { PRB: 'BRANCHES', PDP: 'DEPARTMENTS', PUS: 'USERS' }
@@ -64,7 +64,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
   const [tab, setTab] = useState<Code>('PRB')
   const [rows, setRows] = useState<Record<Code, Row[]>>({ PRB: [], PDP: [], PUS: [] })
   const [loading, setLoading] = useState(true)
-  const [edit, setEdit] = useState<{ key: string | null; data: Record<string, any> } | null>(null)
+  const [edit, setEdit] = useState<{ key: string | null; data: Record<string, string | undefined> } | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
       flash('Type the full name', false)
       return
     }
-    const d: Record<string, any> = { ...edit.data }
+    const d: Record<string, string | undefined> = { ...edit.data }
     if (d.BRN_CODE && tab !== 'PRB')
       d.BRN_NAME = rows.PRB.find(r => r.row_key === d.BRN_CODE)?.data.BRN_NAME || d.BRN_NAME
     for (const k of Object.keys(d))

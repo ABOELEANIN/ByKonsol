@@ -63,14 +63,15 @@ const STATUS: Record<Status, { label: string; color: string }> = {
   inactive: { label: 'INACTIVE', color: 'var(--byk-dim2)' },
   removed: { label: 'REMOVED', color: C.red },
 }
-const ROLES: PortalRole[] = [
+/** Roles to filter by: the portal roles plus the Logistics Director (a role in public.profiles, not in PortalRole). */
+const ROLES = [
   'super_admin',
   'portal_admin',
   'logistics_manager',
-  'logistics_director' as any,
+  'logistics_director',
   'stakeholder_admin',
   'stakeholder_user',
-]
+] as (PortalRole | 'logistics_director')[]
 
 type Row = { kind: 'user'; u: ULUser; status: Status } | { kind: 'invite'; i: ULInvite; status: Status }
 
@@ -313,7 +314,7 @@ export default function UsersLoginsClient({
             <option value="">All roles</option>
             {ROLES.map(r => (
               <option key={r} value={r}>
-                {ROLE_LABELS[r]}
+                {(ROLE_LABELS as Record<string, string>)[r]}
               </option>
             ))}
           </select>

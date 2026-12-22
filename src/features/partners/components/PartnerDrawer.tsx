@@ -80,7 +80,7 @@ export function PartnerDrawer({
     load()
   }, [load])
 
-  const run = async (fn: () => PromiseLike<{ error: any }>, ok = t('Saved')) => {
+  const run = async (fn: () => PromiseLike<{ error: { message: string } | null }>, ok = t('Saved')) => {
     setBusy(true)
     const { error } = await fn()
     setBusy(false)
@@ -162,7 +162,7 @@ export function PartnerDrawer({
       flash(errMsg(res.error), false)
       return
     }
-    const cid = (res.data as any).id as string
+    const cid = (res.data as unknown as { id: string }).id
     const pts = [
       contact.phone?.trim() && {
         owner_type: 'contact',
@@ -179,7 +179,7 @@ export function PartnerDrawer({
         is_primary: true,
       },
     ].filter(Boolean)
-    if (pts.length) await insertContactPoints(supabase, pts as any[])
+    if (pts.length) await insertContactPoints(supabase, pts as Exclude<(typeof pts)[number], '' | undefined | false>[])
     setBusy(false)
     flash(t('Saved'))
     setContact(null)

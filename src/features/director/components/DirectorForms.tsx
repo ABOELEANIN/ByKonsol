@@ -76,7 +76,7 @@ export function NewShared({
     setBusy(true)
     setErr('')
     setRes(null)
-    let r: any
+    let r: { data: unknown; error: { message: string } | null }
     if (kind === 'ITEMS')
       r = await directorItemAdd(supabase, {
         p_companies: pick,
@@ -105,7 +105,7 @@ export function NewShared({
       setErr(errMsg(r.error))
       return
     }
-    setRes(r.data || [])
+    setRes((r.data || []) as NonNullable<typeof res>)
     onDone()
   }
   const title = kind === 'ITEMS' ? 'NEW ITEM' : kind === 'PARTNERS' ? 'NEW PARTNER' : 'NEW LOCATION'

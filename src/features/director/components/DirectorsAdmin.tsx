@@ -17,9 +17,9 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const load = useCallback(() => {
-    directorList(supabase, { p_user: null }).then(({ data, error }: any) => {
+    directorList(supabase, { p_user: null }).then(({ data, error }) => {
       if (error) setMsg(errMsg(error))
-      const l = (data || []) as Dir[]
+      const l = (data || []) as unknown as Dir[]
       setDirs(l)
       setSel(Object.fromEntries(l.map(d => [d.user_id, d.companies.map(c => c.id)])))
       onChange?.()
@@ -31,7 +31,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
       .select('id, name')
       .eq('account_type', 'client')
       .order('name')
-      .then(({ data }: any) => setClients(data || []))
+      .then(({ data }) => setClients((data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '' }))))
   }, [supabase, load])
   const [addCo, setAddCo] = useState('')
   const [addPeople, setAddPeople] = useState<Person[]>([])
@@ -40,9 +40,11 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     setAddUser('')
     setAddPeople([])
     if (!addCo) return
-    directorPeople(supabase, { p_company: addCo }).then(({ data, error }: any) => {
+    directorPeople(supabase, { p_company: addCo }).then(({ data, error }) => {
       if (error) setMsg(errMsg(error))
-      setAddPeople(((data || []) as Person[]).filter(p => p.is_active && p.portal_role !== 'logistics_director'))
+      setAddPeople(
+        ((data || []) as unknown as Person[]).filter(p => p.is_active && p.portal_role !== 'logistics_director'),
+      )
     })
   }, [supabase, addCo])
   async function make(u: string, on: boolean) {

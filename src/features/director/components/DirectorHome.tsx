@@ -37,7 +37,7 @@ export default function DirectorHome() {
   const path = usePathname()
   const router = useRouter()
   const [seats, setSeats] = useState<Co[] | null>(null)
-  const [cur, setCur] = useState<any>(null)
+  const [cur, setCur] = useState<{ internal_user_id?: string | null; manager_client_id?: string | null } | null>(null)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   useEffect(() => {

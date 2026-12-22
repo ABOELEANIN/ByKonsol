@@ -21,6 +21,9 @@ const NAMES: Record<string, string> = {
 }
 
 /** Which features are on for the signed-in company. Everything counts as ON until loaded. */
+/** The enabled modules, kept on window so the badges survive a remount. */
+type ModsWindow = Window & { __bykModsOn?: { code: string; name: string }[] }
+
 export function useFeatures(): FeatMap {
   const [map, setMap] = useState<FeatMap>({})
   useEffect(() => {
@@ -333,7 +336,7 @@ export function useModuleBadgeSplit() {
           const mods = data.modules as { code: string; name: string; enabled: boolean }[]
           const cst = mods.find(m => m.code === 'CST' && m.enabled)
           on = cst ? [cst, ...mods.filter(m => m.code !== 'CST' && m.enabled)] : []
-          ;(window as any).__bykModsOn = on
+          ;(window as ModsWindow).__bykModsOn = on
           console.log('byk-badges', on.map(m => m.code).join(',') || 'none on')
           document.querySelectorAll('[data-byk-mb-done]').forEach(n => ((n as HTMLElement).dataset.bykMbDone = '-'))
           apply()
@@ -344,9 +347,10 @@ export function useModuleBadgeSplit() {
         },
       )
     }
-    if ((window as any).__bykModsOn) on = (window as any).__bykModsOn
+    const w = window as ModsWindow
+    if (w.__bykModsOn) on = w.__bykModsOn
     read()
-    let t: any = null
+    let t: ReturnType<typeof setTimeout> | null = null
     const mo = new MutationObserver(() => {
       if (t) return
       t = setTimeout(() => {
