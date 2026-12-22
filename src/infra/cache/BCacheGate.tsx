@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { sync, onProgress, clearCache } from '@/infra/cache/bcache'
-import { warmWorld, clearMapData } from '@/infra/cache/mapcache'
+import { warmWorld } from '@/infra/cache/mapcache'
 
 // Loads the browser cache after sign-in. The first time (empty cache) it shows a short "preparing" screen;
 // later checks run quietly. Signing out empties the cache.
@@ -23,7 +23,6 @@ export default function BCacheGate() {
     const { data } = sb.auth.onAuthStateChange((ev: string) => {
       if (ev === 'SIGNED_OUT') {
         clearCache()
-        clearMapData()
       }
     })
     const run = (force = false) => {
@@ -33,11 +32,16 @@ export default function BCacheGate() {
           warmWorld()
         } else {
           clearCache()
-          clearMapData()
         }
       })
     }
     if (!SKIP(path)) run(true)
+    else {
+      // The sign-out button ends the session on the server and opens the sign-in page: no SIGNED_OUT event arrives here.
+      sb.auth.getSession().then(({ data: d }) => {
+        if (!d?.session) clearCache()
+      })
+    }
     const onFocus = () => {
       if (!SKIP(location.pathname)) run()
     }

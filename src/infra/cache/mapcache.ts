@@ -253,9 +253,9 @@ async function ddo<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
     }
   })
 }
-export function clearMapData() {
+export async function clearMapData() {
   if (typeof indexedDB !== 'undefined')
-    ddo('readwrite', s => {
+    await ddo('readwrite', s => {
       s.clear()
     })
 }
