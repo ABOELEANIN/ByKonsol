@@ -1,6 +1,8 @@
 // My MAP 3D world: small geometry helpers and the model kit shared by all models.
+import type { Color, Geo, Mat4, Three } from './three-types'
+
 // ---------- small geometry helpers ----------
-export function part(T: any, g: any, color: string, m?: any) {
+export function part(T: Three, g: Geo, color: string, m?: Mat4): Geo {
   const ng = g.index ? g.toNonIndexed() : g
   if (m) ng.applyMatrix4(m)
   const c = new T.Color(color)
@@ -16,7 +18,7 @@ export function part(T: any, g: any, color: string, m?: any) {
   return ng
 }
 
-export function merge(T: any, parts: any[]) {
+export function merge(T: Three, parts: Geo[]) {
   let n = 0
   parts.forEach(p => {
     n += p.attributes.position.count
@@ -40,7 +42,7 @@ export function merge(T: any, parts: any[]) {
   return g
 }
 
-export function M(T: any, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+export function M(T: Three, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   const m = new T.Matrix4()
   m.compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz))
   return m
@@ -51,25 +53,28 @@ export function M(T: any, x: number, y: number, z: number, rx = 0, ry = 0, rz = 
 // Parts keep their own normals, so round parts shade smoothly and flat parts keep crisp edges.
 export type MK = 'paint' | 'metal' | 'glass' | 'dark' | 'shell'
 
+/** A built model: one merged geometry per material, and for ships the cargo slots (x, y, z). */
+export type Model = Partial<Record<MK, Geo>> & { slots?: number[][] }
+
 export const MKS: MK[] = ['paint', 'metal', 'glass', 'dark', 'shell']
 
 export class Kit {
-  T: any
-  parts: Record<string, any[]> = {}
-  constructor(T: any) {
+  T: Three
+  parts: Record<string, Geo[]> = {}
+  constructor(T: Three) {
     this.T = T
   }
-  add(g: any, color: string, m?: any, k: MK = 'paint') {
+  add(g: Geo, color: string, m?: Mat4, k: MK = 'paint') {
     if (!this.parts[k]) this.parts[k] = []
     this.parts[k].push(part(this.T, g, color, m))
     return this
   }
   /** Same as add, with each vertex coloured by fn(x, y, z) after placing it. */
-  paint(g: any, m: any, fn: (x: number, y: number, z: number) => string, k: MK = 'paint') {
+  paint(g: Geo, m: Mat4, fn: (x: number, y: number, z: number) => string, k: MK = 'paint') {
     const p = part(this.T, g, '#FFFFFF', m)
     const pos = p.attributes.position,
       col = p.attributes.color
-    const cache: Record<string, any> = {}
+    const cache: Record<string, Color> = {}
     for (let i = 0; i < pos.count; i++) {
       const s = fn(pos.getX(i), pos.getY(i), pos.getZ(i))
       const c = cache[s] || (cache[s] = new this.T.Color(s))
@@ -80,7 +85,7 @@ export class Kit {
     return this
   }
   build() {
-    const out: Record<string, any> = {}
+    const out: Model = {}
     MKS.forEach(k => {
       if (this.parts[k] && this.parts[k].length) out[k] = mergeKeep(this.T, this.parts[k])
     })
@@ -88,7 +93,7 @@ export class Kit {
   }
 }
 
-export function mergeKeep(T: any, parts: any[]) {
+export function mergeKeep(T: Three, parts: Geo[]) {
   let n = 0
   parts.forEach(p => {
     n += p.attributes.position.count
@@ -113,7 +118,7 @@ export function mergeKeep(T: any, parts: any[]) {
 }
 
 /** A flat outline (x, -z) lifted into a solid of height h whose base is at y = y0. */
-export function slab(T: any, pts: [number, number][], h: number, bevel = 0, curve = 8) {
+export function slab(T: Three, pts: [number, number][], h: number, bevel = 0, curve = 8) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(p[0], p[1])
@@ -132,7 +137,7 @@ export function slab(T: any, pts: [number, number][], h: number, bevel = 0, curv
 }
 
 /** A profile (z, y) pushed sideways into a thin plate of thickness t centred on x = 0. */
-export function plate(T: any, pts: [number, number][], t: number, bevel = 0) {
+export function plate(T: Three, pts: [number, number][], t: number, bevel = 0) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(-p[0], p[1])

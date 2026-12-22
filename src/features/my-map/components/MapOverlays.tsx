@@ -229,7 +229,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
               <div style={{ marginTop: 8 }}>
                 {d && d.unl && row('UN/LOCODE', d.unl, true)}
                 {!d && p.kind !== 'A' && row('UN/LOCODE', p.code, true)}
-                {(d ? d.iata : p.kind === 'A' ? p.code : null) && row('IATA code', d ? d.iata : p.code, true)}
+                {(d ? d.iata : p.kind === 'A' ? p.code : null) && row('IATA code', (d ? d.iata : p.code) || '', true)}
                 {d && d.icao && row('ICAO code', d.icao, true)}
                 {cn && row('Country', cn + (cc ? ' (' + cc + ')' : ''), true)}
                 {d && d.city && row('City', d.city, true)}

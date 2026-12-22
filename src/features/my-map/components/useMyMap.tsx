@@ -24,6 +24,10 @@ import {
   cargoUnits,
   placeKey,
   matches,
+  type LLayers,
+  type LMap,
+  type LTiles,
+  type PortDetail,
 } from '../lib/map-helpers'
 
 import { useFlatMap } from './useFlatMap'
@@ -145,11 +149,11 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
   }
   const pickRef = useRef<(p: { type: 'carrier' | 'place'; key: string }) => void>(() => undefined)
   const mapEl = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<any>(null)
-  const layerRef = useRef<any>(null)
-  const routeLayerRef = useRef<any>(null)
-  const flowLayerRef = useRef<any>(null)
-  const tileRef = useRef<any>(null)
+  const mapRef = useRef<LMap | null>(null)
+  const layerRef = useRef<LLayers | null>(null)
+  const routeLayerRef = useRef<LLayers | null>(null)
+  const flowLayerRef = useRef<LLayers | null>(null)
+  const tileRef = useRef<LTiles | null>(null)
   const fittedRef = useRef(false)
   // the signed-in LD / LM's own country (or the chosen company's): the map opens on it, with its sea ports and airports
   // satellite globe is the only world view; it turns false only when it cannot start on this device
@@ -159,8 +163,8 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
   const satRef = useRef<EarthGlobe | null>(null)
   const [portInfo, setPortInfo] = useState<{
     p: W3Port
-    d: Record<string, any> | null
-    d2?: Record<string, any> | null
+    d: PortDetail | null
+    d2?: PortDetail | null
   } | null>(null)
   const [portCu, setPortCu] = useState<{ code: string; unl: string; kind: string; name: string; twin?: string } | null>(
     null,

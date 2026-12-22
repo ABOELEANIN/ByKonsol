@@ -4,6 +4,15 @@
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
 import type { W3Carrier, W3Place, W3Port, W3Pick } from './mapSource'
 import { pinHtml, twinHtml } from './pins'
+import type {
+  Cartesian2,
+  Cartesian3,
+  Cesium,
+  CesiumWidget,
+  CzScene,
+  Occluder,
+  PolylineCollection,
+} from './cesium-types'
 
 const CZ = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/'
 const CZ_JS_SRI = 'sha384-NjnfFmgGsZtIySUfjWCAj8vyIDsmBcVTfQir26MMRe9pYb7nAJQbnclZdJ0QaMSp'
@@ -17,10 +26,10 @@ const DETAIL_URL =
 const K = 110000
 const D2R = Math.PI / 180
 
-let czP: Promise<any> | null = null
+let czP: Promise<Cesium> | null = null
 /** load CesiumJS once (script + widget styles, both checked with SRI) */
-export function loadCesium(): Promise<any> {
-  const w = window as any
+export function loadCesium(): Promise<Cesium> {
+  const w = window as unknown as Window & { Cesium?: Cesium; CESIUM_BASE_URL?: string; eval: (c: unknown) => unknown }
   if (w.Cesium) return Promise.resolve(w.Cesium)
   if (czP) return czP
   czP = new Promise((res, rej) => {
@@ -79,7 +88,7 @@ type SatInfo = {
   compass: () => HTMLElement | null
 }
 type Src = { satInfo(): SatInfo; onZoomIn: ((p: W3Pick) => void) | null; onPortInfo: ((p: W3Port) => void) | null }
-type Mark = { el: HTMLDivElement; pos: any; on: boolean; w: number }
+type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number }
 
 const ICON: Record<string, string> = {
   VESSEL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 6v9l-3 5-3-5V8z"/></svg>',
@@ -90,18 +99,18 @@ const ICON: Record<string, string> = {
 }
 
 export class EarthGlobe {
-  private Cz: any
+  private Cz: Cesium
   private src: Src
   private el: HTMLElement
-  private widget: any
-  private scene: any
+  private widget: CesiumWidget
+  private scene: CzScene
   private layer: HTMLDivElement
   private credit: HTMLDivElement
-  private lines: any
-  private homeLines: any
-  private routeLines: any
-  private flowLines: any
-  private trackLines: any
+  private lines: PolylineCollection
+  private homeLines: PolylineCollection
+  private routeLines: PolylineCollection
+  private flowLines: PolylineCollection
+  private trackLines: PolylineCollection
   private cMarks: (Mark & { code: string; en: string; size: number })[] = []
   private pMarks: (Mark & { p: W3Port })[] = []
   private kinds: Set<string> | null = null
@@ -113,12 +122,12 @@ export class EarthGlobe {
   private lastCarriers: W3Carrier[] = []
   private marked: W3Port | null = null
   private mo: MutationObserver
-  private ro: any
+  private ro: ResizeObserver | null = null
   private alive = true
-  private occ: any
-  private sc: any
+  private occ: Occluder
+  private sc: Cartesian2
 
-  constructor(el: HTMLElement, Cz: any, src: Src) {
+  constructor(el: HTMLElement, Cz: Cesium, src: Src) {
     this.Cz = Cz
     this.src = src
     this.el = el
@@ -235,7 +244,7 @@ export class EarthGlobe {
     })
     this.scene.requestRender()
   }
-  private lookAt(c: any, heading: number, pitch: number, range: number, dur = 0.45) {
+  private lookAt(c: Cartesian3, heading: number, pitch: number, range: number, dur = 0.45) {
     const Cz = this.Cz
     this.scene.camera.flyToBoundingSphere(new Cz.BoundingSphere(c, 0), {
       offset: new Cz.HeadingPitchRange(heading, pitch, range),
@@ -243,7 +252,7 @@ export class EarthGlobe {
     })
     this.scene.requestRender()
   }
-  private range(c: any) {
+  private range(c: Cartesian3) {
     return this.Cz.Cartesian3.distance(this.scene.camera.positionWC, c)
   }
   /** where the globe is looking, in the drawn map's terms (to go back to the same place) */
@@ -301,7 +310,7 @@ export class EarthGlobe {
   }
 
   // ---------- borders and names ----------
-  private line(coll: any, pts: [number, number][], color: string, width: number, h = 0, dash = false) {
+  private line(coll: PolylineCollection, pts: [number, number][], color: string, width: number, h = 0, dash = false) {
     const Cz = this.Cz
     // dense points so long lines follow the round Earth
     const out: number[] = []
@@ -553,7 +562,7 @@ export class EarthGlobe {
   private drawFlows() {
     const list = this.flowsOn ? this.lastCarriers.filter(c => c.route && c.route.length > 1) : []
     const sig = list
-      .map(c => c.key + ':' + (c.route as any[]).length + ':' + c.leg + ':' + (c.flowColor || c.color))
+      .map(c => c.key + ':' + (c.route || []).length + ':' + c.leg + ':' + (c.flowColor || c.color))
       .join('|')
     if (sig === this.flowSig) return
     this.flowSig = sig
@@ -596,7 +605,7 @@ export class EarthGlobe {
     const comp = this.src.satInfo().compass()
     if (comp) comp.style.transform = `rotate(${(-cam.heading).toFixed(4)}rad)`
     const sc = this.sc
-    const at = (pos: any) => {
+    const at = (pos: Cartesian3 | null) => {
       if (!pos || !this.occ.isPointVisible(pos)) return null
       const s = Cz.SceneTransforms.worldToWindowCoordinates(scene, pos, sc)
       if (!s || s.x < -40 || s.y < -40 || s.x > W + 40 || s.y > H + 40) return null

@@ -3,29 +3,30 @@
 import { CloseUpScene, type Stage } from './closeupScene'
 export type { W3CloseUp } from './closeupScene'
 import type { W3CloseUp } from './closeupScene'
+import type { Geo, Mat, Obj3D, Renderer, StdMat, Tex, Three } from './three-types'
+import type { Model } from './world3d-parts'
 import { MKS, placeKit, planeKit, shipKit, truckKit, vesselType, type MK } from './world3d-models'
 
 /** three.js, loaded once */
-export function loadThree(): Promise<any> {
-  const w = window as any
+export function loadThree(): Promise<Three> {
+  const w = window as Window & { THREE?: Three }
   if (w.THREE) return Promise.resolve(w.THREE)
-  // @ts-expect-error three ships no type file
-  return import(/* webpackChunkName: "three" */ 'three').then((m: any) => (w.THREE = m))
+  return import(/* webpackChunkName: "three" */ 'three').then(m => (w.THREE = m))
 }
 
 export class CloseUpStage extends CloseUpScene {
   private el: HTMLElement
-  private renderer: any
-  private geos: Record<string, any> = {}
-  private mats: Record<string, any> = {}
+  private renderer: Renderer
+  private geos: Record<string, Model> = {}
+  private mats: Record<string, StdMat> = {}
   private raf = 0
   private alive = true
   private t0 = performance.now()
   private last = 0
-  private ro: any
+  private ro: ResizeObserver
   onZoomOut: (() => void) | null = null
 
-  constructor(el: HTMLElement, THREE: any) {
+  constructor(el: HTMLElement, THREE: Three) {
     super()
     const T = (this.T = THREE)
     this.el = el
@@ -65,7 +66,7 @@ export class CloseUpStage extends CloseUpScene {
     this.closeCloseUp()
     Object.keys(this.geos).forEach(k => {
       const p = this.geos[k]
-      Object.keys(p).forEach(m => p[m] && p[m].dispose && p[m].dispose())
+      MKS.forEach(m => p[m]?.dispose())
     })
     Object.keys(this.mats).forEach(k => this.mats[k].dispose())
     if (this.env) this.env.dispose()
@@ -82,7 +83,13 @@ export class CloseUpStage extends CloseUpScene {
     const T = this.T,
       key = 'm_' + m + (faded ? '_f' : '')
     if (!this.mats[key]) {
-      const o: any = { vertexColors: true, envMap: this.env, roughness: 0.55, metalness: 0.08, envMapIntensity: 0.7 }
+      const o: ConstructorParameters<Three['MeshStandardMaterial']>[0] & object = {
+        vertexColors: true,
+        envMap: this.env,
+        roughness: 0.55,
+        metalness: 0.08,
+        envMapIntensity: 0.7,
+      }
       if (m === 'metal') {
         o.roughness = 0.32
         o.metalness = 0.7
@@ -414,21 +421,23 @@ export class CloseUpStage extends CloseUpScene {
     this.stage = null
     st.ov.remove()
     // free what the stage made; models and materials shared with the map stay
-    const keepG = new Set<any>(),
-      keepM = new Set<any>()
+    const keepG = new Set<unknown>(),
+      keepM = new Set<unknown>()
     Object.keys(this.geos).forEach(k => {
       const p = this.geos[k]
-      Object.keys(p).forEach(m => keepG.add(p[m]))
+      MKS.forEach(m => p[m] && keepG.add(p[m]))
     })
     Object.keys(this.mats).forEach(k => keepM.add(this.mats[k]))
-    st.scene.traverse((o: any) => {
+    st.scene.traverse(obj => {
+      const o = obj as Obj3D & { geometry?: Geo; material?: Mat & { map?: Tex | null } }
       if (o.geometry && !keepG.has(o.geometry)) o.geometry.dispose()
       if (o.material && !keepM.has(o.material)) {
         if (o.material.map) o.material.map.dispose()
         o.material.dispose()
       }
     })
-    if (st.scene.background && st.scene.background.dispose) st.scene.background.dispose()
+    const bg = st.scene.background
+    if (bg && 'dispose' in bg) bg.dispose()
   }
 
   /** Light up one shipment's cargo and dim the rest (null shows all). */
@@ -561,7 +570,7 @@ export class CloseUpStage extends CloseUpScene {
     if (cam.position.y < 0.08) cam.position.y = 0.08
     cam.lookAt(st.tgt)
     st.anim.forEach(f => f(t, dt))
-    st.root.children.forEach((c: any) => {
+    st.root.children.forEach(c => {
       if (c.userData.bob) {
         c.position.y =
           (c.userData.y0 == null ? (c.userData.y0 = c.position.y) : c.userData.y0) + Math.sin(t * 1.3) * 0.015
@@ -612,10 +621,11 @@ export class CloseUpStage extends CloseUpScene {
   }
 
   // ---------- input: turn, tilt and zoom the close-up, tap cargo to light it up ----------
-  private handlers: [any, string, any][] = []
-  private on(t: any, ev: string, fn: any, opt?: any) {
-    t.addEventListener(ev, fn, opt)
-    this.handlers.push([t, ev, fn])
+  private handlers: [EventTarget, string, EventListener][] = []
+  private on<E extends Event>(t: EventTarget, ev: string, fn: (e: E) => void, opt?: AddEventListenerOptions) {
+    const h = fn as EventListener
+    t.addEventListener(ev, h, opt)
+    this.handlers.push([t, ev, h])
   }
   private unbind() {
     this.handlers.forEach(h => h[0].removeEventListener(h[1], h[2]))

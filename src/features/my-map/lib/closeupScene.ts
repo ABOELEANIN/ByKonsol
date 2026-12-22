@@ -1,5 +1,6 @@
 // My MAP close-up scenery: sea, sky, road, decals and cargo placement for CloseUpStage (closeup.ts).
 import { rnd } from './world3d-geo'
+import type { Camera, Geo, Group, LineSegments, Mesh, Obj3D, Scene, StdMat, Tex, Three, Vec3 } from './three-types'
 import { M, merge, part, type MK } from './world3d-models'
 
 /** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
@@ -19,29 +20,29 @@ export type W3CloseUp = {
 
 export type Stage = {
   spec: W3CloseUp
-  scene: any
-  cam: any
-  root: any
-  carry: any
+  scene: Scene
+  cam: Camera
+  root: Group
+  carry: Group
   yaw: number
   pitch: number
   dist: number
   minD: number
   maxD: number
-  tgt: any
-  want: any
+  tgt: Vec3
+  want: Vec3
   auto: boolean
   ov: HTMLDivElement
-  tags: { ref: string; el: HTMLDivElement; pos: any }[]
-  units: { ref: string; mesh: any; edge: any }[]
-  mats: Record<string, any>
+  tags: { ref: string; el: HTMLDivElement; pos: Vec3 }[]
+  units: { ref: string; mesh: Mesh; edge: LineSegments | null }[]
+  mats: Record<string, StdMat>
   focus: string | null
   home: number
   anim: ((t: number, dt: number) => void)[]
   out: number
 }
 /** A profile (x, y) pushed along z into a solid of length d centred on z = 0. */
-export function prism(T: any, pts: [number, number][], d: number) {
+export function prism(T: Three, pts: [number, number][], d: number) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(p[0], p[1])
@@ -53,11 +54,11 @@ export function prism(T: any, pts: [number, number][], d: number) {
 }
 
 export abstract class CloseUpScene {
-  protected T: any
-  protected env: any = null
+  protected T!: Three
+  protected env: Tex | null = null
   protected stage: Stage | null = null
   onCargo: ((ref: string | null) => void) | null = null
-  protected abstract modelMat(m: MK, faded?: boolean): any
+  protected abstract modelMat(m: MK, faded?: boolean): StdMat
   abstract focusCargo(ref: string | null): void
 
   protected gradientTex(top: string, hor: string) {
@@ -78,7 +79,7 @@ export abstract class CloseUpScene {
   }
   /** Text painted on a surface: names on hulls, fuselages, trailers and boards. */
   protected decal(
-    parent: any,
+    parent: Obj3D,
     text: string,
     w: number,
     h: number,
@@ -199,7 +200,7 @@ export abstract class CloseUpScene {
   protected stageClouds(st: Stage) {
     const T = this.T
     const r = rnd(11)
-    const parts: any[] = []
+    const parts: Geo[] = []
     for (let i = 0; i < 6; i++)
       parts.push(
         part(
@@ -301,7 +302,7 @@ export abstract class CloseUpScene {
       posts.instanceMatrix.needsUpdate = true
     })
   }
-  protected apronLines(sc: any) {
+  protected apronLines(sc: Obj3D) {
     const T = this.T
     const mat = new T.MeshBasicMaterial({ color: '#F2C230' })
     const l = new T.Mesh(new T.PlaneGeometry(0.04, 30), mat)
@@ -316,7 +317,7 @@ export abstract class CloseUpScene {
     sc.add(c)
   }
   /** Landing gear for a plane on the ground (the plane sits 0.55 above the apron). */
-  protected gear(root: any) {
+  protected gear(root: Obj3D) {
     const T = this.T
     const metal = this.modelMat('metal'),
       dark = this.modelMat('dark')
@@ -342,10 +343,10 @@ export abstract class CloseUpScene {
   /** Cargo units: the shipments' own units in their colours, the rest of the load in plain colours. */
   protected placeCargo(st: Stage, slots: { p: number[]; type: string }[], kind: string) {
     const T = this.T
-    const geo: Record<string, any> = {}
-    const shape = (type: string) => {
+    const geo: Record<string, Geo> = {}
+    const shape = (type: string): Geo => {
       if (geo[type]) return geo[type]
-      let g: any
+      let g: Geo
       if (type === 'BOX') g = new T.BoxGeometry(0.131, 0.106, 0.249)
       else if (type === 'GBOX') {
         g = new T.BoxGeometry(0.15, 0.13, 0.3)
@@ -399,7 +400,7 @@ export abstract class CloseUpScene {
     const palMat = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
     const plainCols =
       kind === 'FLIGHT' ? ['#AEB6BF', '#C3CAD1', '#9AA3AD'] : ['#C8A46E', '#BF9960', '#D2B07A', '#B8C0C8']
-    const plain: any[] = plainCols.map(
+    const plain: StdMat[] = plainCols.map(
       c =>
         new T.MeshStandardMaterial({
           color: c,
@@ -431,7 +432,7 @@ export abstract class CloseUpScene {
       const c = u.ref ? st.spec.cargo.find(x => x.ref === u.ref) : null
       let type = u.slot.type
       if (type === 'GPAL' && c && c.mode === 'SEA') type = 'GBOX'
-      let mat: any
+      let mat: StdMat
       if (c) {
         if (!st.mats[c.ref])
           st.mats[c.ref] = new T.MeshStandardMaterial({
@@ -459,7 +460,7 @@ export abstract class CloseUpScene {
         p.receiveShadow = true
         g.add(p)
       }
-      let edge: any = null
+      let edge: LineSegments | null = null
       if (c) {
         edge = new T.LineSegments(
           new T.EdgesGeometry(shape(type)),
@@ -484,7 +485,7 @@ export abstract class CloseUpScene {
       const esc = (s: string) =>
         s.replace(
           /[&<>"']/g,
-          ch => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }) as any)[ch],
+          ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch as '&'],
         )
       el.innerHTML =
         `<div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:999px;padding:3px 9px 3px 4px;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.2 'Poppins',sans-serif;color:#0F172A;border:2px solid ${c.color}">` +

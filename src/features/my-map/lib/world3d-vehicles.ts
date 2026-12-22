@@ -1,4 +1,5 @@
 // My MAP 3D world: ship, plane and truck models.
+import type { Three } from './three-types'
 import { rnd } from './world3d-geo'
 import { Kit, slab, M, shade, plate } from './world3d-parts'
 
@@ -31,7 +32,7 @@ export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' |
   return 'CONTAINER'
 }
 
-export function shipKit(T: any, seed: number, type: string = 'CONTAINER') {
+export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
   const k = new Kit(T),
     r = rnd(seed)
   const hull = HULLS[seed % HULLS.length]
@@ -235,7 +236,7 @@ export function shipKit(T: any, seed: number, type: string = 'CONTAINER') {
   return out
 }
 
-export function planeKit(T: any) {
+export function planeKit(T: Three) {
   const k = new Kit(T)
   // fuselage: a lathe profile (radius, length) with the nose at +y, turned so the nose points to -z
   const prof: [number, number][] = [
@@ -369,7 +370,7 @@ export function planeKit(T: any) {
   return k.build()
 }
 
-export function truckKit(T: any) {
+export function truckKit(T: Three) {
   const k = new Kit(T)
   // tractor cab with sleeper, hood and windscreen
   k.add(new T.BoxGeometry(0.6, 0.5, 0.42), '#D7262C', M(T, 0, 0.47, -0.82))
