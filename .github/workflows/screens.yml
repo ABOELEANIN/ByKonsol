@@ -45,8 +45,19 @@ jobs:
           echo "bdab6ab3389ca0d6c1f3b8363491674dbca71875c3f30261d92d8fecdde35277  postgrest.tar.xz" | sha256sum -c
           mkdir -p "$RUNNER_TEMP/bin" && tar xf postgrest.tar.xz -C "$RUNNER_TEMP/bin"
           echo "POSTGREST=$RUNNER_TEMP/bin/postgrest" >> "$GITHUB_ENV"
+      - name: Build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-screens-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-screens-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
+      - name: Test browser (kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --only-shell chromium # the runner image already has the system libraries
       - name: Screens and accessibility
         run: npm run test:screens

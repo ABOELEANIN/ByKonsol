@@ -1,9 +1,20 @@
-# Runs on every push and pull request: the same checks a person should run before merging.
+# Runs on every pull request and on main: the same checks a person should run before merging. Two jobs side by side:
+#   check   types, translations, formatting, code rules, unit tests
+#   build   the production build, page weight and smoke tests
 name: Check
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request stops the older run
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -37,6 +48,23 @@ jobs:
         run: npm test
       - name: Spreadsheet converter tests (Python)
         run: pip install --quiet -r requirements.txt && python3 -m unittest discover tests/python
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-check-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-check-${{ hashFiles('package-lock.json') }}-
       - name: Build
         run: npm run build
         env:
@@ -44,8 +72,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy
       - name: No page is heavier than its limit
         run: npm run test:weight
+      - name: Test browser (kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --only-shell chromium # the runner image already has the system libraries
       - name: Smoke tests (sign-in, home, orders, map, custody, workflows)
         run: npm run test:smoke
         env:
