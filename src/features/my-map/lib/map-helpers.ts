@@ -1,4 +1,5 @@
 // My MAP: constants and small helpers used by the map page (Leaflet loader, colours, labels, search).
+import type * as Leaflet from 'leaflet'
 import type { Ship } from './mapLib'
 import { STATUS, DIR_LABEL, MODE_LABEL } from './mapLib'
 
@@ -91,8 +92,17 @@ export const ICON: Record<string, string> = {
   SITE: 'M3 21V9l9-6 9 6v12zM9 21v-6h6v6',
 }
 
-export function loadLeaflet(): Promise<any> {
-  const w = window as any
+/** The Leaflet library (loaded from its CDN by loadLeaflet, then window.L). */
+export type LeafletNS = typeof Leaflet
+export type LMap = Leaflet.Map & { __mo?: MutationObserver }
+export type LLayers = Leaflet.LayerGroup
+export type LTiles = Leaflet.TileLayer
+type LeafletWindow = Window & { L?: LeafletNS; __bykLeaflet?: Promise<LeafletNS> | null }
+/** window.L once Leaflet has loaded */
+export const leaflet = () => (window as LeafletWindow).L
+
+export function loadLeaflet(): Promise<LeafletNS> {
+  const w = window as LeafletWindow
   if (w.L) return Promise.resolve(w.L)
   if (w.__bykLeaflet) return w.__bykLeaflet
   w.__bykLeaflet = new Promise((resolve, reject) => {
@@ -110,7 +120,7 @@ export function loadLeaflet(): Promise<any> {
     s.integrity = LEAFLET_JS_SRI
     s.crossOrigin = ''
     s.async = true
-    s.onload = () => resolve(w.L)
+    s.onload = () => (w.L ? resolve(w.L) : reject(new Error('Map library could not be loaded')))
     s.onerror = () => {
       w.__bykLeaflet = null
       reject(new Error('Map library could not be loaded'))
@@ -120,10 +130,10 @@ export function loadLeaflet(): Promise<any> {
   return w.__bykLeaflet
 }
 
-export const esc = (s: any) =>
+export const esc = (s: unknown) =>
   String(s == null ? '' : s).replace(
     /[&<>"']/g,
-    c => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }) as any)[c],
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c as '&'],
   )
 
 /** Part of a route already travelled, in the direction of travel. */
@@ -190,4 +200,20 @@ export function matches(s: Ship, q: string) {
     .split(/\s+/)
     .filter(Boolean)
     .every(w => hay.includes(w))
+}
+
+/** What the database tells about a port or airport when its pin is opened (port info card). */
+export type PortDetail = {
+  lat?: number | null
+  lon?: number | null
+  cc?: string | null
+  country?: string | null
+  types?: string | null
+  svc?: string[] | null
+  name?: string | null
+  unl?: string | null
+  iata?: string | null
+  icao?: string | null
+  city?: string | null
+  size?: string | null
 }

@@ -1,4 +1,5 @@
 // My MAP 3D world: place models (ports, airports, customs, factories, offices, warehouses). Other models live in world3d-parts/-monuments/-vehicles.ts.
+import type { Three } from './three-types'
 import { rnd } from './world3d-geo'
 import { Kit, M, shade, plate } from './world3d-parts'
 import { BOX_COLORS } from './world3d-vehicles'
@@ -7,7 +8,7 @@ export type { MK } from './world3d-parts'
 export { MONU, monuKit } from './world3d-monuments'
 export { vesselType, shipKit, planeKit, truckKit } from './world3d-vehicles'
 
-export function placeKit(T: any, kind: string) {
+export function placeKit(T: Three, kind: string) {
   const k = new Kit(T)
   if (kind === 'CUSTOMS' || kind === 'CUSTOMS_X') {
     // government building: podium, stone block, colonnade, pediment, flag

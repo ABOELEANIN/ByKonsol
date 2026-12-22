@@ -1,7 +1,7 @@
 // My MAP data source: holds what the satellite globe (globe.ts) shows (shipments, sites, routes, the user's
 // country and its ports, country shapes and names) and passes every camera command on to the globe.
 // Country shapes and positions come from Natural Earth (world-atlas countries-110m, public domain).
-import { D2R, PORT_PIN, countryData, countryName, px, pz, type CountryLabel } from './world3d-geo'
+import { D2R, PORT_PIN, countryData, countryName, px, pz, type CountryLabel, type Topo } from './world3d-geo'
 export { seedOf } from './world3d-geo'
 import type { EarthGlobe } from './globe'
 
@@ -66,8 +66,8 @@ export function webglOk(): boolean {
   }
 }
 /** Country shapes; borders and names are extra, so the map still opens (null) if they cannot be loaded. */
-export function loadCountries(): Promise<unknown> {
-  const w = window as any
+export function loadCountries(): Promise<Topo | null> {
+  const w = window as Window & { __bykCountries?: Promise<Topo | null> }
   if (w.__bykCountries) return w.__bykCountries
   w.__bykCountries = fetch(COUNTRIES_JSON, { integrity: COUNTRIES_SRI, mode: 'cors' })
     .then(r => (r.ok ? r.json() : null))
@@ -99,7 +99,7 @@ export class MapSource {
   private compass: HTMLElement | null = null
   private last = { lat: unMiller(35), lon: 30, dist: 230 }
 
-  constructor(countries: unknown, onPick: (p: W3Pick) => void) {
+  constructor(countries: Topo | null, onPick: (p: W3Pick) => void) {
     this.onPick = onPick
     if (countries) {
       try {

@@ -1,5 +1,5 @@
 {
-  "total": 596,
+  "total": 467,
   "areas": {
     "src/app": 2,
     "src/app/(dashboard)": 37,
@@ -18,7 +18,6 @@
     "src/features/items": 34,
     "src/features/master-data": 48,
     "src/features/messaging": 17,
-    "src/features/my-map": 129,
     "src/features/navigation": 4,
     "src/features/orders": 41,
     "src/features/partners": 12,

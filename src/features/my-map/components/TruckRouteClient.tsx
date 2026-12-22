@@ -18,6 +18,25 @@ const localNow = () => {
 }
 const hm = (min: number) => `${Math.floor(min / 60)} h ${pad(min % 60)} min`
 
+type TruckShip = {
+  id: string
+  reference: string
+  module_code: string
+  from_code: string | null
+  to_code: string | null
+}
+type RoutePlace = { code?: string; name?: string }
+/** The answer of POST /api/route/truck. */
+type TruckRoute = {
+  km: number
+  minutes: number
+  has_toll: boolean
+  has_highway: boolean
+  has_ferry: boolean
+  from: RoutePlace | null
+  to: RoutePlace | null
+}
+
 export default function TruckRouteClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
@@ -29,14 +48,14 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   const [hazmat, setHazmat] = useState('NO')
   const [depart, setDepart] = useState(localNow())
   const [ports, setPorts] = useState<Opt[]>([])
-  const [ships, setShips] = useState<any[]>([])
+  const [ships, setShips] = useState<TruckShip[]>([])
   const [ship, setShip] = useState('')
   const [busy, setBusy] = useState(false)
-  const [res, setRes] = useState<any>(null)
+  const [res, setRes] = useState<TruckRoute | null>(null)
 
   useEffect(() => {
     truckShipments(supabase).then(
-      ({ data }) => setShips(Array.isArray(data) ? data : []),
+      ({ data }) => setShips(Array.isArray(data) ? (data as TruckShip[]) : []),
       () => setShips([]),
     )
   }, [supabase])
@@ -45,8 +64,8 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     if (q.length < 2 || /^-?\d/.test(q)) return
     const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
     setPorts(
-      (data || []).map((p: any) => ({
-        value: p.code || p.unl_code,
+      ((data || []) as { code?: string; unl_code?: string; name?: string; unl_name?: string }[]).map(p => ({
+        value: p.code || p.unl_code || '',
         label: `${p.code || p.unl_code} · ${p.name || p.unl_name || ''}`,
       })),
     )
@@ -92,7 +111,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     value: s.id,
     label: `${s.reference} · ${s.module_code} · ${s.from_code || '?'} → ${s.to_code || '?'}`,
   }))
-  const place = (p: any) => (p ? `${p.code || ''} ${p.name ? '· ' + p.name : ''}`.trim() : '')
+  const place = (p: RoutePlace | null | undefined) => (p ? `${p.code || ''} ${p.name ? '· ' + p.name : ''}`.trim() : '')
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>

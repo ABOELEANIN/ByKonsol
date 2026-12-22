@@ -4,7 +4,7 @@ import { mapRpc } from '@/infra/cache/mapcache'
 import { MapSource, loadCountries } from '../lib/mapSource'
 import { CloseUpStage } from '../lib/closeup'
 import type { W3Port } from '../lib/mapSource'
-import { type Sel, loadLeaflet } from '../lib/map-helpers'
+import { type Sel, type LLayers, type LMap, type LTiles, type PortDetail, loadLeaflet } from '../lib/map-helpers'
 import type { Db } from '@/infra/supabase/types'
 
 export type UseMapSetupIn = {
@@ -25,16 +25,16 @@ export type UseMapSetupIn = {
   stageRef: React.RefObject<CloseUpStage | null>
   pickRef: React.RefObject<(p: { type: 'carrier' | 'place'; key: string }) => void>
   mapEl: React.RefObject<HTMLDivElement | null>
-  mapRef: React.RefObject<any>
-  layerRef: React.RefObject<any>
-  routeLayerRef: React.RefObject<any>
-  flowLayerRef: React.RefObject<any>
-  tileRef: React.RefObject<any>
+  mapRef: React.RefObject<LMap | null>
+  layerRef: React.RefObject<LLayers | null>
+  routeLayerRef: React.RefObject<LLayers | null>
+  flowLayerRef: React.RefObject<LLayers | null>
+  tileRef: React.RefObject<LTiles | null>
   setPortInfo: React.Dispatch<
     React.SetStateAction<{
       p: W3Port
-      d: Record<string, any> | null
-      d2?: Record<string, any> | null | undefined
+      d: PortDetail | null
+      d2?: PortDetail | null | undefined
     } | null>
   >
   setZ2: React.Dispatch<React.SetStateAction<number>>
@@ -82,10 +82,10 @@ export function useMapSetup(p: UseMapSetupIn) {
           w.onPortInfo = p => {
             setPortInfo({ p, d: null })
             const put = (d: unknown) =>
-              setPortInfo(cur => (cur && cur.p === p ? { ...cur, d: (d as Record<string, any>) || {} } : cur))
+              setPortInfo(cur => (cur && cur.p === p ? { ...cur, d: (d as PortDetail) || {} } : cur))
             if (p.nb && p.nb.code) {
               const put2 = (d: unknown) =>
-                setPortInfo(cur => (cur && cur.p === p ? { ...cur, d2: (d as Record<string, any>) || {} } : cur))
+                setPortInfo(cur => (cur && cur.p === p ? { ...cur, d2: (d as PortDetail) || {} } : cur))
               mapRpc(supabase, 'fn_map_port_info', { p_kind: 'B', p_code: p.nb.code }, put2).then(
                 (res: { data: unknown; error: { message: string } | null }) => {
                   put2(res.data)
@@ -128,7 +128,7 @@ export function useMapSetup(p: UseMapSetupIn) {
     loadLeaflet()
       .then(L => {
         if (cancelled || !mapEl.current || mapRef.current) return
-        const map = L.map(mapEl.current, {
+        const map: LMap = L.map(mapEl.current, {
           worldCopyJump: true,
           minZoom: 2,
           zoomControl: true,
