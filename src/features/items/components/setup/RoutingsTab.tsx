@@ -3,6 +3,7 @@ import { itemxRoutingRemove, itemxRoutingSave } from '../../data/items'
 import { useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
+import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ ROUTINGS
 export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -72,7 +73,7 @@ function RoutingDrawer({
 }: {
   row: Any
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void

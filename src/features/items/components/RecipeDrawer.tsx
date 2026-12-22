@@ -7,6 +7,7 @@ import { itemDisplayName } from '@/shared/lib/itemName'
 import { todayIso } from '@/shared/lib/format'
 import { KIND_COLOR, lab, s, num, STATUS_COLOR, LOSS_LABEL, fmt } from './recipesShared'
 import type { Any, Meta } from './recipesShared'
+import type { Db } from '@/infra/supabase/types'
 
 export function ItemPick({
   supabase,
@@ -16,7 +17,7 @@ export function ItemPick({
   disabled,
   madeOnly,
 }: {
-  supabase: any
+  supabase: Db
   tenant: string | null
   value: string
   onPick: (it: Any) => void
@@ -162,7 +163,7 @@ export function RecipeDrawer({
   id: number | null
   startItem?: Any
   meta: Meta
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   tenant: string | null
   onClose: () => void
@@ -192,7 +193,7 @@ export function RecipeDrawer({
   useEffect(() => {
     if (id === null) return
     let on = true
-    recipeGet(supabase, { p_tenant: tenant, p_recipe_id: id }).then(({ data, error }: any) => {
+    recipeGet(supabase, { p_tenant: tenant, p_recipe_id: id }).then(({ data, error }) => {
       if (!on) return
       if (error) {
         flashRef.current(errMsg(error), false)

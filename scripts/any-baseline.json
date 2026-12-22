@@ -1,5 +1,5 @@
 {
-  "total": 262,
+  "total": 232,
   "areas": {
     "src/app": 2,
     "src/components/landing": 12,
@@ -13,7 +13,7 @@
     "src/features/director": 12,
     "src/features/documents": 6,
     "src/features/intel": 14,
-    "src/features/items": 34,
+    "src/features/items": 4,
     "src/features/messaging": 17,
     "src/features/navigation": 4,
     "src/features/partners": 12,

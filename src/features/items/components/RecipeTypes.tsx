@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { itemTypeSave, itemTypeRemove } from '../data/items'
 import { KIND_COLOR, fmt, lab, s, num } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
+import type { Db } from '@/infra/supabase/types'
 
 export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => void }) {
   return (
@@ -63,7 +64,7 @@ export function TypeDrawer({
 }: {
   row: Any
   meta: Meta
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   tenant: string | null
   onClose: () => void

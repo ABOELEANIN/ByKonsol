@@ -1,5 +1,6 @@
 'use client'
 
+import type { Db } from '@/infra/supabase/types'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import CompanyColumnsButton from '@/features/master-data/companyColumns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -36,7 +37,7 @@ interface Meta {
   can_write: boolean
   types: { code: string; name: string; name_ar: string; kind: string }[]
   uoms: { code: string; name: string; class: string }[]
-  columns: { key: string; label: string; type: string; options: any; required: boolean }[]
+  columns: { key: string; label: string; type: string; options: unknown; required: boolean }[]
   companies: { tenant_id: string; company_uid: string; name: string; items: number }[] | null
 }
 const PAGE = 100
@@ -77,7 +78,7 @@ const LEGACY = [
   'SUB_FAMILY',
   'UOM_WHY',
 ]
-const s = (v: any) => (v === null || v === undefined ? '' : String(v))
+const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
 
 export default function ItemsClient({
@@ -395,7 +396,7 @@ export default function ItemsClient({
   )
 }
 
-function fmtAttr(v: any) {
+function fmtAttr(v: unknown) {
   if (v === true) return 'Yes'
   if (v === false) return 'No'
   return s(v)
@@ -412,7 +413,7 @@ function ItemDrawer({
 }: {
   row: Any | null
   meta: Meta
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   tenant: string | null
   onClose: () => void
@@ -448,7 +449,7 @@ function ItemDrawer({
   const w = meta.can_write
   const frozen = !isNew && row?.status !== 'DRAFT'
   const up = (p: Any) => setF((x: Any) => ({ ...x, ...p }))
-  const setAttr = (k: string, v: any) => setF((x: Any) => ({ ...x, attrs: { ...x.attrs, [k]: v } }))
+  const setAttr = (k: string, v: unknown) => setF((x: Any) => ({ ...x, attrs: { ...x.attrs, [k]: v } }))
 
   useEffect(() => {
     if (hsQ.trim().length < 3) {

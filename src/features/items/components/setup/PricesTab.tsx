@@ -1,4 +1,5 @@
 // Item setup: PRICES tab (item.price_list, item.sales_price).
+import type { Db } from '@/infra/supabase/types'
 import {
   itemxPriceListRemove,
   itemxPriceListSave,
@@ -199,7 +200,7 @@ function PriceListDrawer({
 }: {
   row: Any
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
@@ -295,7 +296,7 @@ function PriceDrawer({
 }: {
   row: Any
   cur: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void

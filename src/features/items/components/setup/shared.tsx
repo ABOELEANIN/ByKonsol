@@ -1,13 +1,14 @@
 // Item setup: shared types, lists and small building blocks used by every tab.
 import { callRpc } from '../../data/items'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { C, Panel, mono } from '@/shared/ui/kit'
+import type { Db } from '@/infra/supabase/types'
 
 export type Any = Record<string, any>
 export type Tab = 'details' | 'categories' | 'prices' | 'stock' | 'variants' | 'routings' | 'tax'
-export const s = (v: any) => (v === null || v === undefined ? '' : String(v))
+export const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 export const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
-export const fmt = (v: any) => {
+export const fmt = (v: unknown) => {
   const n = Number(v)
   return v !== null && v !== '' && isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : s(v)
 }
@@ -110,7 +111,17 @@ export const inp = {
 export const grid = (cols: number) =>
   ({ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 12 }) as const
 
-export function Section({ title, sub, right, children }: { title: string; sub?: string; right?: any; children: any }) {
+export function Section({
+  title,
+  sub,
+  right,
+  children,
+}: {
+  title: string
+  sub?: string
+  right?: ReactNode
+  children: ReactNode
+}) {
   return (
     <Panel>
       <div
@@ -164,7 +175,7 @@ export function Search({
   keyOf,
 }: {
   rpc: string
-  supabase: any
+  supabase: Db
   tenant: string | null
   value: string
   onPick: (h: Any) => void
@@ -247,7 +258,7 @@ export function Search({
 
 export type P = {
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   reloadMeta: () => void

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
 import { type Any, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
+import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ STOCK
 export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -240,7 +241,7 @@ function SiteDrawer({
   onSaved,
 }: {
   row: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
@@ -329,7 +330,7 @@ function MoveDrawer({
 }: {
   row: Any
   sites: Any[]
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
