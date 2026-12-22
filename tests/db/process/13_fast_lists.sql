@@ -1,0 +1,79 @@
+-- The lists a browser keeps (reference lists, ports, items, partners) and the counts in Master Data: the stored copy
+-- gives the same answer as reading everything again, follows every change, and never shows one organization's rows to another.
+set session_replication_role = replica;
+insert into public.mdx_tables (id, code, title, key_cols, scope, access)
+select v.id, v.code, v.code, array[v.code || '_CODE'], v.scope, v.access::jsonb from (values
+  ('4ffba148-a789-40e6-8b2e-c2615162f482'::uuid, 'CUR', 'portal', '{"lm":"R","ext":"R","int":"R"}'),
+  ('66d34180-eaae-4db9-a7d2-d28ded3902ad', 'PRT', 'company', '{"lm":"O","ext":"O","int":"R"}'),
+  ('2eb2632c-aabd-48c8-86e0-3a3a797858f7', 'PRC', 'company', '{"lm":"O","ext":"O","int":"R"}')) v(id, code, scope, access)
+where not exists (select 1 from public.mdx_tables m where m.id = v.id);
+set session_replication_role = origin;
+insert into md.cur (tenant_id, row_key, cur_code) select tenant_id, 'T' || g, 'T' || g from generate_series(1, 3) g, (select tenant_id from public.users where id = t.id('platform')) x;
+insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, active, seaport)
+select tenant_id, v.c, v.c, v.c, 'EG', v.a, true from (select tenant_id from public.users where id = t.id('platform')) x, (values ('EGAAA', true), ('EGBBB', null), ('EGOFF', false)) v(c, a);
+insert into md.prc (tenant_id, row_key)
+select l.tenant_id, cp.internal_code from core.organization_partners cp join core.org_tenant_link l on l.org_uid = cp.company_uid where cp.internal_code is not null on conflict do nothing;
+
+create function t.fast(p_who text) returns void language plpgsql as $$
+declare v_co text; v_tid uuid; x text;
+begin
+  perform t.as_person(p_who);
+  v_tid := public.current_tenant_id();
+  foreach x in array array['CUR', 'PRT'] loop
+    perform t.ok('fast lists', p_who || ': ' || x || ' is the same as read again', public.fn_cache_mdx(x) = public.fn_cache_mdx_build(x));
+    perform t.ok('fast lists', p_who || ': ' || x || ' the second time too', public.fn_cache_mdx(x) = public.fn_cache_mdx_build(x));
+  end loop;
+  perform t.ok('fast lists', p_who || ': partners are the same as read again', public.fn_partner_list_v2(null) = public.fn_partner_list_v2_build(null));
+  perform t.ok('fast lists', p_who || ': only partners of the own organization, unless Portal Admin',
+    public.is_platform_admin() or not exists (select 1 from jsonb_array_elements(public.fn_partner_list_v2(null)) p where (p ->> 'tenant_id')::uuid <> v_tid));
+  perform t.ok('fast lists', p_who || ': every portal account in the list follows core.portal_account', not exists (
+    select 1 from jsonb_array_elements(public.fn_partner_list_v2(null)) p
+     where (p ->> 'portal_company') is distinct from
+           case when core.portal_account((p ->> 'stakeholder_id')::uuid) in ('client', 'partner') then p ->> 'stakeholder_id' end));
+  perform t.ok('fast lists', p_who || ': linked organizations follow the rule for one pair', not exists (
+    select 1 from core.organizations o cross join lateral (select o.company_id = v_tid or exists (
+        select 1 from public.tenant_stakeholders ts where ts.tenant_id = v_tid and ts.company_id = o.company_id
+           and (core.portal_account(o.company_id) = 'partner' or public.fn_pair_approved(v_tid, o.company_id))) or exists (
+        select 1 from public.tenant_stakeholders ts where ts.company_id = v_tid and ts.tenant_id = o.company_id
+           and (core.portal_account(v_tid) = 'partner' or public.fn_pair_approved(v_tid, o.company_id))) as yes) r
+     where r.yes is distinct from (o.company_id = any(public.mdx_linked_tenants()))));
+  perform t.ok('fast lists', p_who || ': the count of PRC hides what public.mdx_partner_hidden hides', not exists (
+    select 1 from public.mdx_counts() c join public.mdx_tables m on m.id = c.table_id and m.code = 'PRC'
+     where c.n <> (select count(*) from public.mdx_rows r where r.table_id = m.id
+                      and (public.is_platform_admin() or not public.mdx_partner_hidden('PRC', r.tenant_id, r.data))
+                      and (public.mdx_level(m) = 'F' or (public.mdx_level(m) = 'O' and r.tenant_id = v_tid)
+                           or (public.mdx_level(m) = 'R' and r.tenant_id = any(public.mdx_linked_tenants()))))));
+end $$;
+select t.fast(k) from unnest(array['platform', 'manager', 'purchaser', 'other_manager']) k;
+
+select t.as_person('manager');
+select t.ok('fast lists', 'the currencies are kept once for all clients', (select count(*) from public.cache_mdx_blob where code = 'CUR') = 2, (select string_agg(ctx, ' ') from public.cache_mdx_blob where code = 'CUR'));
+insert into md.cur (tenant_id, row_key, cur_code) select tenant_id, 'T9', 'T9' from public.users where id = t.id('platform');
+select t.ok('fast lists', 'a new currency is there at once', public.fn_cache_mdx('CUR') -> 'rows' @> '[["T9"]]');
+select t.ok('fast lists', 'ports: the active ones, one stored copy', (select jsonb_agg(p ->> 0) from jsonb_array_elements(public.fn_cache_ports()) p where p ->> 0 in ('EGAAA', 'EGBBB', 'EGOFF')) = '["EGAAA", "EGBBB"]');
+select t.ok('fast lists', 'and one stored copy of them', (select count(*) from public.cache_mdx_blob where code = 'UNL') = 1);
+update md.unl set unl_name = 'New name' where unl_code = 'EGAAA';
+select t.ok('fast lists', 'a renamed port is there at once', public.fn_cache_ports() @> '[["New name"]]');
+
+-- items: the stored copy, a change, and the job that has the new copy ready
+insert into md.uom (tenant_id, row_key, uom_code) select tenant_id, 'EA', 'EA' from public.users where id = t.id('platform') on conflict do nothing;
+insert into item.item_type (company_uid, type_code, name_en, name_ar, kind) values (item.screen_company(null), 'FASTL', 'Fast list', 'Fast list', 'RAW') on conflict do nothing;
+insert into item.item (company_uid, item_code, type_code, description, base_uom, name_i18n)
+select item.screen_company(null), 'FAST-' || g, 'FASTL', 'Item ' || g, 'EA', jsonb_build_object('en', 'Item ' || g) from generate_series(1, 3) g;
+insert into item.item_names (company_uid, block, names) values (item.screen_company(null), 'FAST-1', '{"tr": {"FAST-1": "Bir"}}');
+select t.ok('fast lists', 'a name kept apart is in the list of that language', public.fn_cache_items('tr')::text like '%"tr": "Bir"%');
+select t.ok('fast lists', 'items are the same as read again', public.fn_cache_items('en') = public.fn_cache_items_build(item.screen_company(null), 'en'));
+select t.ok('fast lists', 'the manager''s organization has items in this test', jsonb_array_length(public.fn_cache_items('en') -> 'rows') > 0);
+update item.item set description = 'Changed for the fast list' where (company_uid, item_code) = (select company_uid, item_code from item.item where company_uid = item.screen_company(null) order by item_code limit 1);
+select t.ok('fast lists', 'the job waits for a quiet minute', public.fn_cache_prewarm() = 0);
+update public.cache_versions set changed_at = now() - interval '2 minutes' where list_key like 'items:%';
+select t.ok('fast lists', 'then it makes the new copy', public.fn_cache_prewarm() = 2 and public.fn_cache_prewarm() = 0);
+select t.ok('fast lists', 'and that copy has the change', (select b.body = public.fn_cache_items('en') and b.body::text like '%Changed for the fast list%'
+  from public.cache_items_blob b where b.company = item.screen_company(null) and b.lang = 'en'));
+set role authenticated;
+select t.refused('fast lists', 'nobody builds another organization''s items', 'select public.fn_cache_items_build(''EGX00000001'', ''en'')', 'permission denied');
+select t.refused('fast lists', 'nobody starts the job', 'select public.fn_cache_prewarm()', 'permission denied');
+select t.refused('fast lists', 'nobody reads the stored copies', 'select * from public.cache_mdx_blob', 'permission denied');
+select set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false);
+select t.ok('fast lists', 'without a sign-in there are no ports', public.fn_cache_ports() is null);
+reset role;

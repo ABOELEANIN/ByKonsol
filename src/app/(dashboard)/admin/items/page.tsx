@@ -4,7 +4,7 @@ import { MasterView } from '@/features/master-data'
 import { ItemsClient } from '@/features/items'
 
 // Items: the item master runs on the new data layer (ItemsClient).
-// Classifications, units, HS and duty classes stay in Master Data (?view=classes).
+// Classifications, units and HS codes stay in Master Data (?view=classes).
 export default async function ItemsPage(props: {
   searchParams?: Promise<{ t?: string; q?: string; view?: string; company?: string }>
 }) {
@@ -17,8 +17,8 @@ export default async function ItemsPage(props: {
         title="ITEMS · CLASSIFICATIONS"
         color="#34D399"
         searchParams={searchParams}
-        note="Master Data · item classes, units, HS and duty classes · the item list itself is under ITEMS"
-        only={['MC1', 'MC2', 'MC3', 'MC4', 'IRL', 'HSC', 'DTC', 'UOM']}
+        note="Master Data · item classes, units and HS codes · the item list itself is under ITEMS"
+        only={['MC1', 'MC2', 'MC3', 'MC4', 'IRL', 'HSC', 'UOM']}
       />
     )
   }

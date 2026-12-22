@@ -143,8 +143,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.coo`      | table | CERTIFICATE OF ORIGIN (COO)                                     |
 | `md.cur`      | table | CURRENCY (CUR)                                                  |
 | `md.doc`      | table | DOCUMENT TYPE (DOC)                                             |
-| `md.dtc`      | table | DUTY CATEGORY (DTC)                                             |
-| `md.dty`      | table | DUTY (DTY)                                                      |
 | `md.equ`      | table | EQUIPMENT (EQU)                                                 |
 | `md.flw`      | table | FLOW (FLW)                                                      |
 | `md.fxe`      | table | EXCHANGE RATE (FXE)                                             |
@@ -175,7 +173,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.sty`      | table | SITE TYPE (STY)                                                 |
 | `md.sub`      | table | Country subdivisions (governorates, states, provinces).         |
 | `md.svc`      | table | SERVICE CODE (SVC)                                              |
-| `md.tag`      | table | COLOR (TAG)                                                     |
 | `md.tax_code` | table | Tax codes used on items and invoices (e-invoice and VAT codes). |
 | `md.unl`      | table | UN/LOCODE (UNL)                                                 |
 | `md.uom`      | table | UNIT OF MEASURE (UOM)                                           |
