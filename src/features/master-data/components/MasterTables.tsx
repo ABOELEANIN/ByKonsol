@@ -9,7 +9,7 @@ import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from './Compan
 import { companyRows } from '@/infra/session/companies'
 import { Chevron } from '@/shared/ui/Collapse'
 import { PLATFORM, PAGE, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
-import type { Me, Tbl, Level, Row } from './masterTablesShared'
+import type { EditRow, Me, Tbl, Level, Row, RowData } from './masterTablesShared'
 import { RowDrawer } from './RowDrawer'
 import { TableDesigner } from './TableDesigner'
 import { ImportDrawer } from './ImportDrawer'
@@ -42,13 +42,7 @@ export default function MasterTables({
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(false)
-  const [editRow, setEditRow] = useState<{
-    row: Row | null
-    data: Record<string, any>
-    tenant: string
-    at?: string[]
-    ad?: string[]
-  } | null>(null)
+  const [editRow, setEditRow] = useState<EditRow | null>(null)
   const [editTbl, setEditTbl] = useState<Tbl | null>(null)
   const [importOpen, setImportOpen] = useState(false)
 
@@ -90,7 +84,7 @@ export default function MasterTables({
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
-        .then(({ data }: any) => setCompanies(data || []))
+        .then(({ data }) => setCompanies((data || []) as typeof companies))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -112,7 +106,7 @@ export default function MasterTables({
       flashRef.current(errMsg(error), false)
       return
     }
-    const r = (data || []) as any[]
+    const r = (data || []) as (Row & { total: number | string })[]
     setRows(
       r.map(x => ({
         tenant_id: x.tenant_id,
@@ -151,7 +145,7 @@ export default function MasterTables({
   // ─── Row save / delete ──
   async function saveRow() {
     if (!sel || !editRow) return
-    const d: Record<string, any> = keepCompanyVals(editRow.row?.data, sel.cols)
+    const d: RowData = keepCompanyVals(editRow.row?.data, sel.cols)
     for (const c of sel.cols) {
       let v = editRow.data[c.n]
       if (typeof v === 'string') v = v.trim()
