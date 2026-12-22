@@ -27,7 +27,7 @@ insert into core.org_tenant_link (org_uid, tenant_id) select test.org(t), test.u
 insert into core.org_role (org_uid, role) values
   (test.org('A'), 'PCL'), (test.org('B'), 'PCL'), (test.org('C'), 'PCL'), (test.org('Z'), 'PLT');
 insert into core.partner_code_link (company_uid, partner_uid, prt_type, internal_code) values (test.org('A'), test.org('P'), 'LSP', 'LSP-1');
-insert into core.company_partners (company_uid, partner_uid, status) values (test.org('A'), test.org('P'), 'ACTIVE');
+insert into core.organization_partners (company_uid, partner_uid, status) values (test.org('A'), test.org('P'), 'ACTIVE');
 
 -- The people
 insert into test.people (persona, id, tenant, role, note)
@@ -48,7 +48,7 @@ insert into public.users (id, tenant_id, role, full_name, email, username, porta
   select id, test.u(tenant), 'OPERATOR', persona, persona || '@example.com', persona, role, persona not in ('inactive_user', 'removed_user'),
     case persona when 'removed_user' then now() end
   from test.people where role is not null;
-insert into public.director_companies (user_id, tenant_id) select id, test.u(t) from test.people, unnest(array['A', 'C']) t where persona = 'director';
+insert into public.director_organizations (user_id, tenant_id) select id, test.u(t) from test.people, unnest(array['A', 'C']) t where persona = 'director';
 insert into public.act_as_manager_sessions (user_id, client_id, started_at) select id, test.u('A'), now() from test.people where persona = 'admin_as_manager';
 
 -- A value of the right type for a column of tenant t

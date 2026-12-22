@@ -14,13 +14,13 @@ ISO/IEC 25012 (data quality model) and ISO 8000-8/-110 (master data quality). Ve
 
 ## Rules per master record
 
-| Record                                       | Required for a complete record                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------- |
-| Organization (`core.organizations`)          | legal name (EN), country, at least one identifier, at least one location        |
-| Partner terms (`core.company_partner_roles`) | currency, payment terms, Incoterm                                               |
-| Item (`item.item`)                           | code, English name not a placeholder ("CHK ITM"), type, unit, HS code for goods |
-| Purchase / sales order line                  | item, quantity, unit, price                                                     |
-| Declaration line (`cst.declaration_line`)    | HS code, origin country, quantity, customs value                                |
+| Record                                            | Required for a complete record                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Organization (`core.organizations`)               | legal name (EN), country, at least one identifier, at least one location        |
+| Partner terms (`core.organization_partner_roles`) | currency, payment terms, Incoterm                                               |
+| Item (`item.item`)                                | code, English name not a placeholder ("CHK ITM"), type, unit, HS code for goods |
+| Purchase / sales order line                       | item, quantity, unit, price                                                     |
+| Declaration line (`cst.declaration_line`)         | HS code, origin country, quantity, customs value                                |
 
 ## Where a field counts
 
