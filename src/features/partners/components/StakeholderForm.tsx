@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
+import { taxAnswered } from '@/shared/lib/taxId'
+import { NoTaxId } from '@/shared/ui/NoTaxId'
 import { companyUpdate, requestStakeholder } from '../data/partners'
 
 export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder?: any; tenantId: string }) {
@@ -15,8 +17,12 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     contact_phone: stakeholder?.contact_phone || '',
     is_active: stakeholder?.is_active ?? true,
   })
+  // Only a new partner must answer the tax question: partners from before it can still be edited without one.
+  const [noTax, setNoTax] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
+
+  const ready = !!form.name.trim() && (isEdit || taxAnswered({ tax: form.tax_id, none: noTax }))
 
   function update(field: string, value: any) {
     setForm(f => ({ ...f, [field]: value }))
@@ -129,15 +135,28 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
             />
           </div>
           <div>
-            <label style={label}>TAX ID / VAT NUMBER</label>
+            <label style={label}>TAX ID / VAT NUMBER{isEdit || noTax ? '' : ' *'}</label>
             <input
               style={inp}
               value={form.tax_id}
+              disabled={noTax}
+              required={!isEdit && !noTax}
               onChange={e => update('tax_id', e.target.value)}
               placeholder="Tax registration number"
             />
           </div>
         </div>
+        {!isEdit && (
+          <div style={{ marginTop: 10 }}>
+            <NoTaxId
+              none={noTax}
+              onChange={none => {
+                setNoTax(none)
+                if (none) update('tax_id', '')
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Contact */}
@@ -210,10 +229,10 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
       <div style={{ display: 'flex', gap: 10 }}>
         <button
           type="submit"
-          disabled={saving || !form.name}
+          disabled={saving || !ready}
           style={{
-            background: saving || !form.name ? 'var(--byk-muted)' : '#38BDF8',
-            color: saving || !form.name ? 'var(--byk-sub)' : 'var(--byk-bg)',
+            background: saving || !ready ? 'var(--byk-muted)' : '#38BDF8',
+            color: saving || !ready ? 'var(--byk-sub)' : 'var(--byk-bg)',
             border: 'none',
             borderRadius: 6,
             padding: '10px 24px',
@@ -221,7 +240,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
             fontWeight: 700,
             fontSize: 13,
             letterSpacing: '0.03em',
-            cursor: saving || !form.name ? 'not-allowed' : 'pointer',
+            cursor: saving || !ready ? 'not-allowed' : 'pointer',
           }}
         >
           {saving ? 'SAVING...' : isEdit ? 'UPDATE PARTNER' : 'CREATE PARTNER'}

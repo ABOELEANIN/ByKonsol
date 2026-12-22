@@ -186,3 +186,16 @@ test('one person at a time edits an order', async ({ browser }) => {
   await edit(second).click()
   await expect(second.getByRole('dialog')).toBeVisible()
 })
+
+test('a new partner needs a tax ID, or the answer that it has none', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/stakeholders/new')
+  const save = page.getByRole('button', { name: 'CREATE PARTNER' })
+  await page.getByPlaceholder('Full legal name').fill('Tax Question Trading')
+  await expect(save).toBeDisabled()
+  await page.getByPlaceholder('Tax registration number').fill('100-261-175')
+  await expect(save).toBeEnabled()
+  await page.getByLabel('This organization has no tax ID').check()
+  await expect(page.getByPlaceholder('Tax registration number')).toBeDisabled()
+  await expect(save).toBeEnabled()
+})
