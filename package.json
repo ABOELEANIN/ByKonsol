@@ -18,6 +18,7 @@
     "db:rebuild": "scripts/db/rebuild.sh",
     "db:drift": "node scripts/db/drift.mjs",
     "test:tenant": "scripts/db/test-tenant.sh",
+    "test:roles": "scripts/db/test-roles.sh",
     "test:process": "scripts/db/test-process.sh",
     "test:smoke": "playwright test",
     "test:screens": "playwright test -c playwright.screens.config.ts",
