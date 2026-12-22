@@ -536,7 +536,7 @@ type AgentResult = {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
-  const { ship, node } = await jsonBody(req, { max: BODY_MAX_LARGE })
+  const { ship, node } = (await jsonBody(req, { max: BODY_MAX_LARGE })) as { ship?: string; node?: string }
   if (!secret || !ship || !node) return NextResponse.json({ ok: false }, { status: 400 })
   const admin = createAdminClient()
   const { data: job, error } = await flowAiJob(admin, { p_secret: secret, p_ship: ship, p_node: node })

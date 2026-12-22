@@ -1,7 +1,7 @@
 'use client'
 import type { CustodyM } from './useCustody'
 import { Badge, Btn, C, PageHeader, Panel, exo, mono } from '@/shared/ui/kit'
-import { Any, LEVEL_COLOR, LEVEL_LABEL, qty, dt, today, nameOf } from './custody-shared'
+import { Row, LEVEL_COLOR, LEVEL_LABEL, qty, dt, today, nameOf } from './custody-shared'
 import { monoTd } from './custody-tables'
 
 export default function CustodyTop({ m }: { m: CustodyM }) {
@@ -43,7 +43,7 @@ export default function CustodyTop({ m }: { m: CustodyM }) {
           <div style={{ padding: 12 }}>
             <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 8 }}>DEADLINE ALERTS</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {alerts.map((a: Any, i: number) => (
+              {alerts.map((a: Row, i: number) => (
                 <div
                   key={i}
                   style={{
@@ -55,7 +55,7 @@ export default function CustodyTop({ m }: { m: CustodyM }) {
                     color: C.text,
                   }}
                 >
-                  <Badge color={LEVEL_COLOR[a.level]}>{LEVEL_LABEL[a.level]}</Badge>
+                  <Badge color={LEVEL_COLOR[a.level ?? '']}>{LEVEL_LABEL[a.level ?? '']}</Badge>
                   <span style={monoTd}>
                     {a.item_code} / {a.lot_no}
                   </span>

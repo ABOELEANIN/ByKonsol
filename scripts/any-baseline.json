@@ -1,10 +1,7 @@
 {
-  "total": 31,
+  "total": 5,
   "areas": {
-    "src/features/admin": 24,
-    "src/features/customs": 1,
     "src/features/items": 4,
-    "src/features/platform": 1,
-    "src/infra/http": 1
+    "src/features/platform": 1
   }
 }

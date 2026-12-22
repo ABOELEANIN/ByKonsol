@@ -2,13 +2,13 @@
 import type { CustodyM } from './useCustody'
 import { Fragment } from 'react'
 import { Btn, C, Drawer, Field, Input, Select, mono } from '@/shared/ui/kit'
-import { Any, REGIMES, BASIS, REASONS, qty, dt, regimeLabel, nameOf, Search } from './custody-shared'
+import { Row, REGIMES, BASIS, REASONS, qty, dt, regimeLabel, nameOf, Search } from './custody-shared'
 import { note, linesTable, allocTable } from './custody-tables'
 
 export default function CustodyDrawers({ m }: { m: CustodyM }) {
   const {
     supabase,
-    home,
+    homeV,
     busy,
     site,
     setSite,
@@ -60,28 +60,25 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 maxLength={20}
                 style={!site._new ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
                 onChange={e =>
-                  setSite((s: Any) => ({ ...s, site_code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') }))
+                  setSite(s => ({ ...s, site_code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') }))
                 }
               />
             </Field>
             <Field label="CUSTOMS REGIME" required>
               <Select
-                value={site.customs_regime}
-                onChange={(v: string) => setSite((s: Any) => ({ ...s, customs_regime: v }))}
+                value={site.customs_regime ?? ''}
+                onChange={(v: string) => setSite(s => ({ ...s, customs_regime: v }))}
                 options={REGIMES}
               />
             </Field>
             <Field label="NAME (ENGLISH)" required>
-              <Input
-                value={site.name_en || ''}
-                onChange={e => setSite((s: Any) => ({ ...s, name_en: e.target.value }))}
-              />
+              <Input value={site.name_en || ''} onChange={e => setSite(s => ({ ...s, name_en: e.target.value }))} />
             </Field>
             <Field label="NAME (ARABIC)">
               <Input
                 dir="rtl"
                 value={site.name_ar || ''}
-                onChange={e => setSite((s: Any) => ({ ...s, name_ar: e.target.value }))}
+                onChange={e => setSite(s => ({ ...s, name_ar: e.target.value }))}
               />
             </Field>
             <Field label="VALID FROM">
@@ -89,14 +86,14 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 type="date"
                 value={dt(site.effective_from)}
                 style={!site._new ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                onChange={e => setSite((s: Any) => ({ ...s, effective_from: e.target.value }))}
+                onChange={e => setSite(s => ({ ...s, effective_from: e.target.value }))}
               />
             </Field>
             <Field label="VALID TO">
               <Input
                 type="date"
                 value={dt(site.effective_to)}
-                onChange={e => setSite((s: Any) => ({ ...s, effective_to: e.target.value }))}
+                onChange={e => setSite(s => ({ ...s, effective_to: e.target.value }))}
               />
             </Field>
           </div>
@@ -139,27 +136,27 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 placeholder="Code or name"
                 keyOf={h => h.item_code}
                 render={h => `${h.item_code} · ${nameOf(h)} · ${h.base_uom || ''}`}
-                onPick={h => setLot((l: Any) => ({ ...l, item_code: h.item_code, uom: h.base_uom }))}
+                onPick={h => setLot(l => ({ ...l, item_code: h.item_code, uom: h.base_uom }))}
               />
             </Field>
             <Field label="LOT NO" required>
               <Input
                 value={lot.lot_no || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, lot_no: e.target.value.toUpperCase() }))}
+                onChange={e => setLot(l => ({ ...l, lot_no: e.target.value.toUpperCase() }))}
               />
             </Field>
             <Field label="SITE" required>
               <Select
-                value={lot.site_code}
-                onChange={(v: string) => setLot((l: Any) => ({ ...l, site_code: v }))}
+                value={lot.site_code ?? ''}
+                onChange={(v: string) => setLot(l => ({ ...l, site_code: v }))}
                 options={custodySites.map(s => ({
-                  value: s.site_code,
+                  value: s.site_code ?? '',
                   label: `${s.site_code} · ${regimeLabel(s.customs_regime)}`,
                 }))}
               />
             </Field>
             <Field label={`QUANTITY${lot.uom ? ' (' + lot.uom + ')' : ''}`} required>
-              <Input value={lot.qty || ''} onChange={e => setLot((l: Any) => ({ ...l, qty: e.target.value }))} />
+              <Input value={lot.qty || ''} onChange={e => setLot(l => ({ ...l, qty: e.target.value }))} />
             </Field>
             <Field label="SUPPLIER">
               <Search
@@ -170,11 +167,11 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 keyOf={h => h.name}
                 render={h => `${h.name} · ${h.country_code || ''}`}
                 onPick={h =>
-                  setLot((l: Any) => ({
+                  setLot(l => ({
                     ...l,
                     partner_uid: h.partner_uid,
                     partner_name: h.name,
-                    origin_country: l.origin_country || h.country_code,
+                    origin_country: l?.origin_country || h.country_code,
                   }))
                 }
               />
@@ -182,21 +179,21 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
             <Field label="IMPORT DECLARATION">
               <Input
                 value={lot.declaration_ref || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, declaration_ref: e.target.value }))}
+                onChange={e => setLot(l => ({ ...l, declaration_ref: e.target.value }))}
               />
             </Field>
             <Field label="RECEIVED ON">
               <Input
                 type="date"
                 value={lot.received_on || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, received_on: e.target.value }))}
+                onChange={e => setLot(l => ({ ...l, received_on: e.target.value }))}
               />
             </Field>
             <Field label="CUSTOMS RELEASE DATE">
               <Input
                 type="date"
                 value={lot.customs_release_date || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, customs_release_date: e.target.value }))}
+                onChange={e => setLot(l => ({ ...l, customs_release_date: e.target.value }))}
               />
             </Field>
             <Field label="ORIGIN COUNTRY">
@@ -204,26 +201,26 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 value={lot.origin_country || ''}
                 maxLength={2}
                 placeholder="CN"
-                onChange={e => setLot((l: Any) => ({ ...l, origin_country: e.target.value.toUpperCase() }))}
+                onChange={e => setLot(l => ({ ...l, origin_country: e.target.value.toUpperCase() }))}
               />
             </Field>
             <Field label="ORIGIN PROOF">
               <Select
-                value={lot.origin_basis}
-                onChange={(v: string) => setLot((l: Any) => ({ ...l, origin_basis: v }))}
+                value={lot.origin_basis ?? ''}
+                onChange={(v: string) => setLot(l => ({ ...l, origin_basis: v }))}
                 options={BASIS}
               />
             </Field>
             <Field label="ORIGIN DOCUMENT NO">
               <Input
                 value={lot.origin_document_ref || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, origin_document_ref: e.target.value }))}
+                onChange={e => setLot(l => ({ ...l, origin_document_ref: e.target.value }))}
               />
             </Field>
             <Field label="CONSIGNMENT">
               <Input
                 value={lot.consignment_ref || ''}
-                onChange={e => setLot((l: Any) => ({ ...l, consignment_ref: e.target.value }))}
+                onChange={e => setLot(l => ({ ...l, consignment_ref: e.target.value }))}
               />
             </Field>
           </div>
@@ -255,10 +252,10 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
             <Field label="SITE" required>
               <Select
-                value={recv.site_code}
-                onChange={(v: string) => setRecv((r: Any) => ({ ...r, site_code: v }))}
+                value={recv.site_code ?? ''}
+                onChange={(v: string) => setRecv(r => ({ ...r, site_code: v }))}
                 options={sites.map(s => ({
-                  value: s.site_code,
+                  value: s.site_code ?? '',
                   label: `${s.site_code} · ${regimeLabel(s.customs_regime)}`,
                 }))}
               />
@@ -271,7 +268,7 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 placeholder="Leave empty for an opening balance"
                 keyOf={h => h.name}
                 render={h => `${h.name} · ${h.country_code || ''}`}
-                onPick={h => setRecv((r: Any) => ({ ...r, partner_uid: h.partner_uid, partner_name: h.name }))}
+                onPick={h => setRecv(r => ({ ...r, partner_uid: h.partner_uid, partner_name: h.name }))}
               />
             </Field>
           </div>
@@ -308,30 +305,30 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
             <Field label="REASON" required>
               <Select
-                value={rel.reason}
-                onChange={(v: string) => setRel((r: Any) => ({ ...r, reason: v }))}
+                value={rel.reason ?? ''}
+                onChange={(v: string) => setRel(r => ({ ...r, reason: v }))}
                 options={REASONS}
               />
             </Field>
             <Field label={`QUANTITY (MAX ${qty(rel.max)} ${rel.uom || ''})`} required>
-              <Input value={rel.qty || ''} onChange={e => setRel((r: Any) => ({ ...r, qty: e.target.value }))} />
+              <Input value={rel.qty || ''} onChange={e => setRel(r => ({ ...r, qty: e.target.value }))} />
             </Field>
             <Field label="DATE">
               <Input
                 type="date"
                 value={rel.released_on || ''}
-                onChange={e => setRel((r: Any) => ({ ...r, released_on: e.target.value }))}
+                onChange={e => setRel(r => ({ ...r, released_on: e.target.value }))}
               />
             </Field>
             <Field label="CUSTOMS DECLARATION">
               <Input
                 value={rel.declaration_ref || ''}
-                onChange={e => setRel((r: Any) => ({ ...r, declaration_ref: e.target.value }))}
+                onChange={e => setRel(r => ({ ...r, declaration_ref: e.target.value }))}
               />
             </Field>
             <div style={{ gridColumn: '1 / -1' }}>
               <Field label="NOTE">
-                <Input value={rel.note || ''} onChange={e => setRel((r: Any) => ({ ...r, note: e.target.value }))} />
+                <Input value={rel.note || ''} onChange={e => setRel(r => ({ ...r, note: e.target.value }))} />
               </Field>
             </div>
           </div>
@@ -350,8 +347,13 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
             {canEdit &&
               view &&
               view.kind !== 'REVERSAL' &&
-              !(home.consumptions || []).find((c: Any) => c.consumption_id === view.consumption_id)?.reversed && (
-                <Btn variant="ghost" color="#EF4444" disabled={busy} onClick={() => reverse(view.consumption_id)}>
+              !(homeV.consumptions || []).find((c: Row) => c.consumption_id === view.consumption_id)?.reversed && (
+                <Btn
+                  variant="ghost"
+                  color="#EF4444"
+                  disabled={busy}
+                  onClick={() => reverse(Number(view.consumption_id))}
+                >
                   REVERSE
                 </Btn>
               )}
