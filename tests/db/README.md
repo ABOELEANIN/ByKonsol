@@ -56,6 +56,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `10_registration.sql` | first form to manager: who decides, holds, refusals; recovery e-mail and forgot password      |
 | `11_units.sql`        | fixed factors, packages without one, other spellings of a unit                                |
 | `12_names.sql`        | list names in 12 languages: filled in, translated by the job, corrected by hand               |
+| `13_currencies.sql`   | exchange rates in the currency list, rates without a date, budget rates                       |
 | `13_fast_lists.sql`   | kept lists and counts equal a fresh read, follow changes, stay in the organization            |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
