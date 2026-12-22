@@ -1,3 +1,4 @@
+import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
@@ -13,11 +14,11 @@ export const maxDuration = 30
  * Refused while VALHALLA or the master switch is OFF in API INTEGRATIONS.
  * Server URL: env VALHALLA_URL, else the public demo server (testing only).
  */
-const num = (v: any, d: number, lo: number, hi: number) => {
+const num = (v: unknown, d: number, lo: number, hi: number) => {
   const n = Number(v)
   return Number.isFinite(n) && n >= lo && n <= hi ? n : d
 }
-const clean = (v: any) =>
+const clean = (v: unknown) =>
   String(v || '')
     .trim()
     .toUpperCase()
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
   }
   const t0 = Date.now()
   let status = 0,
-    out: any = null,
+    out: Record<string, unknown> | null = null,
     err: string | null = null
   try {
     const ctl = new AbortController()
@@ -77,7 +78,13 @@ export async function POST(req: Request) {
     })
     clearTimeout(tm)
     status = r.status
-    const j: any = await r.json().catch(() => null)
+    type Answer = {
+      error?: string
+      trip?: {
+        summary?: { length: number; time: number; has_toll?: boolean; has_highway?: boolean; has_ferry?: boolean }
+      }
+    }
+    const j = (await r.json().catch(() => null)) as Answer | null
     if (!r.ok || !j?.trip?.summary) err = j?.error || 'Routing server answered ' + r.status
     else {
       const s = j.trip.summary
@@ -92,8 +99,8 @@ export async function POST(req: Request) {
         truck,
       }
     }
-  } catch (e: any) {
-    err = e?.name === 'AbortError' ? 'Routing server did not answer in 20 s' : String(e?.message || e)
+  } catch (e) {
+    err = e instanceof Error && e.name === 'AbortError' ? 'Routing server did not answer in 20 s' : errorText(e)
   }
   await truckRouteLog(supabase, { p_status: status, p_ms: Date.now() - t0, p_error: err }).then(
     () => null,

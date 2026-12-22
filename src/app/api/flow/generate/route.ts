@@ -1,3 +1,4 @@
+import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -104,7 +105,7 @@ export async function POST(req: NextRequest) {
       { ok: false, error: j?.error?.message || `The AI service answered ${r.status}` },
       { status: 502 },
     )
-  const spec = j.content?.find((c: any) => c.type === 'tool_use')?.input
+  const spec = toolUseInput<{ nodes?: unknown[] }>(j)
   if (!spec?.nodes?.length)
     return NextResponse.json(
       { ok: false, error: 'The AI did not return a workflow. Try describing it differently.' },

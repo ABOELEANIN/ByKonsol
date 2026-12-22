@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   })
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
 
-  const report: any[] = []
+  const report: Record<string, unknown>[] = []
   for (const job of (jobs || []) as ImapJob[]) {
     if (Date.now() > deadline) break
     let saved = 0,
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
         saved++
         const list = files.get(s.key) || []
         if (!list.length) continue
-        const meta: any[] = []
+        const meta: { name: string; size: number; mime: string; storage_path: string | null }[] = []
         for (let i = 0; i < list.length; i++) {
           const f = list[i]
           const safe = f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120) || 'file'

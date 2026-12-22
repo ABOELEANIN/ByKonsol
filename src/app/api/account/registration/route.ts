@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!auth.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
   const { data, error } = await signupSubmit(supabase)
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 })
-  const me = data as any
+  const me = (data || {}) as { full_name?: string; email?: string; company_name?: string; state?: string }
   const origin = linkOrigin(req.nextUrl.origin)
   after(async () => {
     const admin = createAdminClient()

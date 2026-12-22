@@ -50,7 +50,12 @@ async function run() {
         .gte('created_at', since)
       windowOpen[q.phone] = (count || 0) > 0
     }
-    const p: any = q.payload || {}
+    const p = (q.payload || {}) as {
+      url?: string
+      buttons?: { id: string; title: string }[]
+      template?: string
+      params?: string[]
+    }
     const link = p.url ? `${SITE}${p.url}` : ''
     let r: { id?: string; error?: string }
     if (windowOpen[q.phone]) {

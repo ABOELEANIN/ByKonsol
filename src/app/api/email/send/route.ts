@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
   // 2. reply / forward: the thread must be visible to them and belong to this mailbox
   let inReplyTo: string | null = null,
     references: string[] = []
-  let thread: any = null
+  let thread: { id: string } | null = null
   if (b.thread_id) {
     const { data: t } = await emailThreadsTable(supabase)
       .select('id,mailbox_id,user_mailbox_id')
@@ -246,7 +246,7 @@ export async function POST(req: NextRequest) {
   })
   if (rErr) return NextResponse.json({ ok: true, warning: 'Sent, but ByKonsol could not file a copy: ' + rErr.message })
   if (files.length && rec?.message) {
-    const meta: any[] = []
+    const meta: { name: string; size: number; mime: string; storage_path: string | null }[] = []
     for (let i = 0; i < files.length; i++) {
       const f = files[i]
       const path = `${rec.company}/${rec.thread}/${rec.message}/${i}-${f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120)}`
