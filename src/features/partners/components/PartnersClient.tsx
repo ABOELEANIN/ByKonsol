@@ -33,6 +33,8 @@ import {
   mono,
   useToast,
 } from '@/shared/ui/kit'
+import { NoTaxId } from '@/shared/ui/NoTaxId'
+import { taxAnswered } from '@/shared/lib/taxId'
 import { useLocale, useT } from '@/infra/i18n/client'
 import { companyMap } from '@/infra/session/companies'
 import {
@@ -1325,14 +1327,14 @@ function AddPartner({
 }) {
   const supabase = useMemo(() => createClient(), [])
   const t = useT()
-  const [f, setF] = useState({ name: '', local: '', country: 'EG', tax: '', code: '', alias: '' })
+  const [f, setF] = useState({ name: '', local: '', country: 'EG', tax: '', noTax: false, code: '', alias: '' })
   const [roles, setRoles] = useState<string[]>(['VND'])
   const [found, setFound] = useState<{ org_id: string; name: string; is_tenant: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     setFound(null)
-    if (f.tax.replace(/[^0-9A-Za-z]/g, '').length < 5 || f.country.length !== 2) return
+    if (!taxAnswered({ tax: f.tax, none: false }) || f.country.length !== 2) return
     const h = setTimeout(async () => {
       const { data } = await orgLookupByIdentifier(supabase, {
         p_type: 'TAX',
@@ -1356,7 +1358,7 @@ function AddPartner({
         name: f.name,
         legal_name_local: f.local || null,
         country: f.country,
-        tax: f.tax,
+        tax: f.noTax ? '' : f.tax,
         partner_code: f.code || null,
         alias: f.alias || null,
         roles,
@@ -1382,7 +1384,16 @@ function AddPartner({
           <Btn variant="ghost" color={C.sec} onClick={onClose}>
             {t('Cancel')}
           </Btn>
-          <Btn disabled={busy || !f.name.trim() || f.country.length !== 2 || roles.length === 0} onClick={save}>
+          <Btn
+            disabled={
+              busy ||
+              !f.name.trim() ||
+              f.country.length !== 2 ||
+              roles.length === 0 ||
+              !taxAnswered({ tax: f.tax, none: f.noTax })
+            }
+            onClick={save}
+          >
             {canEdit ? t('Save') : t('Request partner')}
           </Btn>
         </div>
@@ -1396,9 +1407,12 @@ function AddPartner({
             onChange={e => setF({ ...f, country: e.target.value.toUpperCase() })}
           />
         </Field>
-        <Field label={t('Tax ID')}>
-          <Input value={f.tax} onChange={e => setF({ ...f, tax: e.target.value })} />
+        <Field label={t('Tax ID')} required={!f.noTax}>
+          <Input value={f.tax} disabled={f.noTax} onChange={e => setF({ ...f, tax: e.target.value })} />
         </Field>
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <NoTaxId none={f.noTax} onChange={noTax => setF({ ...f, noTax, tax: noTax ? '' : f.tax })} />
       </div>
       <div style={{ fontSize: 12, color: found ? C.green : C.faint, margin: '6px 0 14px', lineHeight: 1.5 }}>
         {found
