@@ -35,7 +35,7 @@ as $$ values
   ('PTY', 'pty_name', 'pty_name', true),
   ('PYM', 'pym_name', 'pym_name', true),
   ('SGL', 'name_en', 'name', false),
-  ('SRC', 'src_name', 'src_name', true),
+  ('SRC', 'src_name', 'src_name', false),
   ('STY', 'sty_name', 'sty_name', true),
   ('SVC', 'svc_name', 'svc_name', true),
   ('TAG', 'tag_name', 'tag_name', true),
@@ -43,70 +43,15 @@ as $$ values
 $$;
 
 -- 2. Columns
-alter table md.acc add column if not exists acc_name_ar text, add column if not exists acc_name_tr text, add column if not exists acc_name_fr text, add column if not exists acc_name_es text, add column if not exists acc_name_zh text, add column if not exists acc_name_de text, add column if not exists acc_name_hi text, add column if not exists acc_name_pt text, add column if not exists acc_name_ja text, add column if not exists acc_name_ru text, add column if not exists acc_name_ko text;
-comment on column md.acc.acc_name is 'Name in English. The columns acc_name_ar to acc_name_ko have it in the other 11 app languages.';
-alter table md.bty add column if not exists bty_name_ar text, add column if not exists bty_name_tr text, add column if not exists bty_name_fr text, add column if not exists bty_name_es text, add column if not exists bty_name_zh text, add column if not exists bty_name_de text, add column if not exists bty_name_hi text, add column if not exists bty_name_pt text, add column if not exists bty_name_ja text, add column if not exists bty_name_ru text, add column if not exists bty_name_ko text;
-comment on column md.bty.bty_name is 'Name in English. The columns bty_name_ar to bty_name_ko have it in the other 11 app languages.';
-alter table md.cnt add column if not exists cnt_name_ar text, add column if not exists cnt_name_tr text, add column if not exists cnt_name_fr text, add column if not exists cnt_name_es text, add column if not exists cnt_name_zh text, add column if not exists cnt_name_de text, add column if not exists cnt_name_hi text, add column if not exists cnt_name_pt text, add column if not exists cnt_name_ja text, add column if not exists cnt_name_ru text, add column if not exists cnt_name_ko text;
-comment on column md.cnt.cnt_name is 'Name in English. The columns cnt_name_ar to cnt_name_ko have it in the other 11 app languages.';
-alter table md.coo add column if not exists coo_name_ar text, add column if not exists coo_name_tr text, add column if not exists coo_name_fr text, add column if not exists coo_name_es text, add column if not exists coo_name_zh text, add column if not exists coo_name_de text, add column if not exists coo_name_hi text, add column if not exists coo_name_pt text, add column if not exists coo_name_ja text, add column if not exists coo_name_ru text, add column if not exists coo_name_ko text;
-comment on column md.coo.coo_name is 'Name in English. The columns coo_name_ar to coo_name_ko have it in the other 11 app languages.';
-alter table md.cur add column if not exists cur_name_ar text, add column if not exists cur_name_tr text, add column if not exists cur_name_fr text, add column if not exists cur_name_es text, add column if not exists cur_name_zh text, add column if not exists cur_name_de text, add column if not exists cur_name_hi text, add column if not exists cur_name_pt text, add column if not exists cur_name_ja text, add column if not exists cur_name_ru text, add column if not exists cur_name_ko text;
-comment on column md.cur.cur_name is 'Name in English. The columns cur_name_ar to cur_name_ko have it in the other 11 app languages.';
-alter table md.cxd add column if not exists cxd_name_ar text, add column if not exists cxd_name_tr text, add column if not exists cxd_name_fr text, add column if not exists cxd_name_es text, add column if not exists cxd_name_zh text, add column if not exists cxd_name_de text, add column if not exists cxd_name_hi text, add column if not exists cxd_name_pt text, add column if not exists cxd_name_ja text, add column if not exists cxd_name_ru text, add column if not exists cxd_name_ko text;
-comment on column md.cxd.cxd_name is 'Name in English. The columns cxd_name_ar to cxd_name_ko have it in the other 11 app languages.';
-alter table md.doc add column if not exists doc_name_ar text, add column if not exists doc_name_tr text, add column if not exists doc_name_fr text, add column if not exists doc_name_es text, add column if not exists doc_name_zh text, add column if not exists doc_name_de text, add column if not exists doc_name_hi text, add column if not exists doc_name_pt text, add column if not exists doc_name_ja text, add column if not exists doc_name_ru text, add column if not exists doc_name_ko text;
-comment on column md.doc.doc_name is 'Name in English. The columns doc_name_ar to doc_name_ko have it in the other 11 app languages.';
-alter table md.dtc add column if not exists dtc_desc_ar text, add column if not exists dtc_desc_tr text, add column if not exists dtc_desc_fr text, add column if not exists dtc_desc_es text, add column if not exists dtc_desc_zh text, add column if not exists dtc_desc_de text, add column if not exists dtc_desc_hi text, add column if not exists dtc_desc_pt text, add column if not exists dtc_desc_ja text, add column if not exists dtc_desc_ru text, add column if not exists dtc_desc_ko text;
-comment on column md.dtc.dtc_desc is 'Name in English. The columns dtc_desc_ar to dtc_desc_ko have it in the other 11 app languages.';
-alter table md.equ add column if not exists equ_name_ar text, add column if not exists equ_name_tr text, add column if not exists equ_name_fr text, add column if not exists equ_name_es text, add column if not exists equ_name_zh text, add column if not exists equ_name_de text, add column if not exists equ_name_hi text, add column if not exists equ_name_pt text, add column if not exists equ_name_ja text, add column if not exists equ_name_ru text, add column if not exists equ_name_ko text;
-comment on column md.equ.equ_name is 'Name in English. The columns equ_name_ar to equ_name_ko have it in the other 11 app languages.';
-alter table md.flw add column if not exists flw_name_ar text, add column if not exists flw_name_tr text, add column if not exists flw_name_fr text, add column if not exists flw_name_es text, add column if not exists flw_name_zh text, add column if not exists flw_name_de text, add column if not exists flw_name_hi text, add column if not exists flw_name_pt text, add column if not exists flw_name_ja text, add column if not exists flw_name_ru text, add column if not exists flw_name_ko text;
-comment on column md.flw.flw_name is 'Name in English. The columns flw_name_ar to flw_name_ko have it in the other 11 app languages.';
-alter table md.hsc add column if not exists hsc_desc_ar text, add column if not exists hsc_desc_tr text, add column if not exists hsc_desc_fr text, add column if not exists hsc_desc_es text, add column if not exists hsc_desc_zh text, add column if not exists hsc_desc_de text, add column if not exists hsc_desc_hi text, add column if not exists hsc_desc_pt text, add column if not exists hsc_desc_ja text, add column if not exists hsc_desc_ru text, add column if not exists hsc_desc_ko text;
-comment on column md.hsc.hsc_desc is 'Name in English. The columns hsc_desc_ar to hsc_desc_ko have it in the other 11 app languages.';
-alter table md.inc add column if not exists inc_name_ar text, add column if not exists inc_name_tr text, add column if not exists inc_name_fr text, add column if not exists inc_name_es text, add column if not exists inc_name_zh text, add column if not exists inc_name_de text, add column if not exists inc_name_hi text, add column if not exists inc_name_pt text, add column if not exists inc_name_ja text, add column if not exists inc_name_ru text, add column if not exists inc_name_ko text;
-comment on column md.inc.inc_name is 'Name in English. The columns inc_name_ar to inc_name_ko have it in the other 11 app languages.';
-alter table md.loc add column if not exists loc_name_ar text, add column if not exists loc_name_tr text, add column if not exists loc_name_fr text, add column if not exists loc_name_es text, add column if not exists loc_name_zh text, add column if not exists loc_name_de text, add column if not exists loc_name_hi text, add column if not exists loc_name_pt text, add column if not exists loc_name_ja text, add column if not exists loc_name_ru text, add column if not exists loc_name_ko text;
-comment on column md.loc.loc_name is 'Name in English. The columns loc_name_ar to loc_name_ko have it in the other 11 app languages.';
-alter table md.lty add column if not exists lty_name_ar text, add column if not exists lty_name_tr text, add column if not exists lty_name_fr text, add column if not exists lty_name_es text, add column if not exists lty_name_zh text, add column if not exists lty_name_de text, add column if not exists lty_name_hi text, add column if not exists lty_name_pt text, add column if not exists lty_name_ja text, add column if not exists lty_name_ru text, add column if not exists lty_name_ko text;
-comment on column md.lty.lty_name is 'Name in English. The columns lty_name_ar to lty_name_ko have it in the other 11 app languages.';
-alter table md.mc1 add column if not exists mc1_name_ar text, add column if not exists mc1_name_tr text, add column if not exists mc1_name_fr text, add column if not exists mc1_name_es text, add column if not exists mc1_name_zh text, add column if not exists mc1_name_de text, add column if not exists mc1_name_hi text, add column if not exists mc1_name_pt text, add column if not exists mc1_name_ja text, add column if not exists mc1_name_ru text, add column if not exists mc1_name_ko text;
-comment on column md.mc1.mc1_name is 'Name in English. The columns mc1_name_ar to mc1_name_ko have it in the other 11 app languages.';
-alter table md.mc2 add column if not exists mc2_name_ar text, add column if not exists mc2_name_tr text, add column if not exists mc2_name_fr text, add column if not exists mc2_name_es text, add column if not exists mc2_name_zh text, add column if not exists mc2_name_de text, add column if not exists mc2_name_hi text, add column if not exists mc2_name_pt text, add column if not exists mc2_name_ja text, add column if not exists mc2_name_ru text, add column if not exists mc2_name_ko text;
-comment on column md.mc2.mc2_name is 'Name in English. The columns mc2_name_ar to mc2_name_ko have it in the other 11 app languages.';
-alter table md.mc3 add column if not exists mc3_name_ar text, add column if not exists mc3_name_tr text, add column if not exists mc3_name_fr text, add column if not exists mc3_name_es text, add column if not exists mc3_name_zh text, add column if not exists mc3_name_de text, add column if not exists mc3_name_hi text, add column if not exists mc3_name_pt text, add column if not exists mc3_name_ja text, add column if not exists mc3_name_ru text, add column if not exists mc3_name_ko text;
-comment on column md.mc3.mc3_name is 'Name in English. The columns mc3_name_ar to mc3_name_ko have it in the other 11 app languages.';
-alter table md.mc4 add column if not exists mc4_name_ar text, add column if not exists mc4_name_tr text, add column if not exists mc4_name_fr text, add column if not exists mc4_name_es text, add column if not exists mc4_name_zh text, add column if not exists mc4_name_de text, add column if not exists mc4_name_hi text, add column if not exists mc4_name_pt text, add column if not exists mc4_name_ja text, add column if not exists mc4_name_ru text, add column if not exists mc4_name_ko text;
-comment on column md.mc4.mc4_name is 'Name in English. The columns mc4_name_ar to mc4_name_ko have it in the other 11 app languages.';
-alter table md.mot add column if not exists mot_name_ar text, add column if not exists mot_name_tr text, add column if not exists mot_name_fr text, add column if not exists mot_name_es text, add column if not exists mot_name_zh text, add column if not exists mot_name_de text, add column if not exists mot_name_hi text, add column if not exists mot_name_pt text, add column if not exists mot_name_ja text, add column if not exists mot_name_ru text, add column if not exists mot_name_ko text;
-comment on column md.mot.mot_name is 'Name in English. The columns mot_name_ar to mot_name_ko have it in the other 11 app languages.';
-alter table md.pay add column if not exists description_ar text, add column if not exists description_tr text, add column if not exists description_fr text, add column if not exists description_es text, add column if not exists description_zh text, add column if not exists description_de text, add column if not exists description_hi text, add column if not exists description_pt text, add column if not exists description_ja text, add column if not exists description_ru text, add column if not exists description_ko text;
-comment on column md.pay.description is 'Name in English. The columns description_ar to description_ko have it in the other 11 app languages.';
-alter table md.pct add column if not exists pct_name_ar text, add column if not exists pct_name_tr text, add column if not exists pct_name_fr text, add column if not exists pct_name_es text, add column if not exists pct_name_zh text, add column if not exists pct_name_de text, add column if not exists pct_name_hi text, add column if not exists pct_name_pt text, add column if not exists pct_name_ja text, add column if not exists pct_name_ru text, add column if not exists pct_name_ko text;
-comment on column md.pct.pct_name is 'Name in English. The columns pct_name_ar to pct_name_ko have it in the other 11 app languages.';
-alter table md.pdp add column if not exists pdp_name_ar text, add column if not exists pdp_name_tr text, add column if not exists pdp_name_fr text, add column if not exists pdp_name_es text, add column if not exists pdp_name_zh text, add column if not exists pdp_name_de text, add column if not exists pdp_name_hi text, add column if not exists pdp_name_pt text, add column if not exists pdp_name_ja text, add column if not exists pdp_name_ru text, add column if not exists pdp_name_ko text;
-comment on column md.pdp.pdp_name is 'Name in English. The columns pdp_name_ar to pdp_name_ko have it in the other 11 app languages.';
-alter table md.pdt add column if not exists pdt_name_ar text, add column if not exists pdt_name_tr text, add column if not exists pdt_name_fr text, add column if not exists pdt_name_es text, add column if not exists pdt_name_zh text, add column if not exists pdt_name_de text, add column if not exists pdt_name_hi text, add column if not exists pdt_name_pt text, add column if not exists pdt_name_ja text, add column if not exists pdt_name_ru text, add column if not exists pdt_name_ko text;
-comment on column md.pdt.pdt_name is 'Name in English. The columns pdt_name_ar to pdt_name_ko have it in the other 11 app languages.';
-alter table md.prf add column if not exists prf_name_ar text, add column if not exists prf_name_tr text, add column if not exists prf_name_fr text, add column if not exists prf_name_es text, add column if not exists prf_name_zh text, add column if not exists prf_name_de text, add column if not exists prf_name_hi text, add column if not exists prf_name_pt text, add column if not exists prf_name_ja text, add column if not exists prf_name_ru text, add column if not exists prf_name_ko text;
-comment on column md.prf.prf_name is 'Name in English. The columns prf_name_ar to prf_name_ko have it in the other 11 app languages.';
-alter table md.pty add column if not exists pty_name_ar text, add column if not exists pty_name_tr text, add column if not exists pty_name_fr text, add column if not exists pty_name_es text, add column if not exists pty_name_zh text, add column if not exists pty_name_de text, add column if not exists pty_name_hi text, add column if not exists pty_name_pt text, add column if not exists pty_name_ja text, add column if not exists pty_name_ru text, add column if not exists pty_name_ko text;
-comment on column md.pty.pty_name is 'Name in English. The columns pty_name_ar to pty_name_ko have it in the other 11 app languages.';
-alter table md.pym add column if not exists pym_name_ar text, add column if not exists pym_name_tr text, add column if not exists pym_name_fr text, add column if not exists pym_name_es text, add column if not exists pym_name_zh text, add column if not exists pym_name_de text, add column if not exists pym_name_hi text, add column if not exists pym_name_pt text, add column if not exists pym_name_ja text, add column if not exists pym_name_ru text, add column if not exists pym_name_ko text;
-comment on column md.pym.pym_name is 'Name in English. The columns pym_name_ar to pym_name_ko have it in the other 11 app languages.';
-alter table md.sgl add column if not exists name_ar text, add column if not exists name_tr text, add column if not exists name_fr text, add column if not exists name_es text, add column if not exists name_zh text, add column if not exists name_de text, add column if not exists name_hi text, add column if not exists name_pt text, add column if not exists name_ja text, add column if not exists name_ru text, add column if not exists name_ko text;
-comment on column md.sgl.name_en is 'Name in English. The columns name_ar to name_ko have it in the other 11 app languages.';
-alter table md.src add column if not exists src_name_ar text, add column if not exists src_name_tr text, add column if not exists src_name_fr text, add column if not exists src_name_es text, add column if not exists src_name_zh text, add column if not exists src_name_de text, add column if not exists src_name_hi text, add column if not exists src_name_pt text, add column if not exists src_name_ja text, add column if not exists src_name_ru text, add column if not exists src_name_ko text;
-comment on column md.src.src_name is 'Name in English. The columns src_name_ar to src_name_ko have it in the other 11 app languages.';
-alter table md.sty add column if not exists sty_name_ar text, add column if not exists sty_name_tr text, add column if not exists sty_name_fr text, add column if not exists sty_name_es text, add column if not exists sty_name_zh text, add column if not exists sty_name_de text, add column if not exists sty_name_hi text, add column if not exists sty_name_pt text, add column if not exists sty_name_ja text, add column if not exists sty_name_ru text, add column if not exists sty_name_ko text;
-comment on column md.sty.sty_name is 'Name in English. The columns sty_name_ar to sty_name_ko have it in the other 11 app languages.';
-alter table md.svc add column if not exists svc_name_ar text, add column if not exists svc_name_tr text, add column if not exists svc_name_fr text, add column if not exists svc_name_es text, add column if not exists svc_name_zh text, add column if not exists svc_name_de text, add column if not exists svc_name_hi text, add column if not exists svc_name_pt text, add column if not exists svc_name_ja text, add column if not exists svc_name_ru text, add column if not exists svc_name_ko text;
-comment on column md.svc.svc_name is 'Name in English. The columns svc_name_ar to svc_name_ko have it in the other 11 app languages.';
-alter table md.tag add column if not exists tag_name_ar text, add column if not exists tag_name_tr text, add column if not exists tag_name_fr text, add column if not exists tag_name_es text, add column if not exists tag_name_zh text, add column if not exists tag_name_de text, add column if not exists tag_name_hi text, add column if not exists tag_name_pt text, add column if not exists tag_name_ja text, add column if not exists tag_name_ru text, add column if not exists tag_name_ko text;
-comment on column md.tag.tag_name is 'Name in English. The columns tag_name_ar to tag_name_ko have it in the other 11 app languages.';
-alter table md.und add column if not exists und_name_ar text, add column if not exists und_name_tr text, add column if not exists und_name_fr text, add column if not exists und_name_es text, add column if not exists und_name_zh text, add column if not exists und_name_de text, add column if not exists und_name_hi text, add column if not exists und_name_pt text, add column if not exists und_name_ja text, add column if not exists und_name_ru text, add column if not exists und_name_ko text;
-comment on column md.und.und_name is 'Name in English. The columns und_name_ar to und_name_ko have it in the other 11 app languages.';
+do $do$
+declare r record;
+begin
+  for r in select lower(n.code) t, n.base, n.pre from md.name_lists() n loop
+    execute (select format('alter table md.%I ', r.t) || string_agg(format('add column if not exists %I text', r.pre || '_' || l), ', ' order by i)
+               from unnest(array['ar','tr','fr','es','zh','de','hi','pt','ja','ru','ko']) with ordinality u(l, i));
+    execute format('comment on column md.%I.%I is %L', r.t, r.base, format('Name in English. The columns %1$s_ar to %1$s_ko have it in the other 11 app languages.', r.pre));
+  end loop;
+end $do$;
 
 -- 3. Show them in the lists, right after the English name. The trigger on public.mdx_tables builds the view public.mdx_rows again.
 update public.mdx_tables t
@@ -1524,68 +1469,15 @@ end $$;
 revoke all on function md.trg_names() from public;
 
 -- Not on md.hsc: 5,600 long texts in 12 languages make a search in the HS list ten times slower. Its columns can be filled by hand.
-create or replace trigger trg_names before insert or update of acc_name, acc_name_ar, acc_name_tr, acc_name_fr, acc_name_es, acc_name_zh, acc_name_de, acc_name_hi, acc_name_pt, acc_name_ja, acc_name_ru, acc_name_ko on md.acc
-  for each row execute function md.trg_names('acc_name', 'acc_name', 'false');
-create or replace trigger trg_names before insert or update of bty_name, bty_name_ar, bty_name_tr, bty_name_fr, bty_name_es, bty_name_zh, bty_name_de, bty_name_hi, bty_name_pt, bty_name_ja, bty_name_ru, bty_name_ko on md.bty
-  for each row execute function md.trg_names('bty_name', 'bty_name', 'true');
-create or replace trigger trg_names before insert or update of cnt_name, cnt_name_ar, cnt_name_tr, cnt_name_fr, cnt_name_es, cnt_name_zh, cnt_name_de, cnt_name_hi, cnt_name_pt, cnt_name_ja, cnt_name_ru, cnt_name_ko on md.cnt
-  for each row execute function md.trg_names('cnt_name', 'cnt_name', 'true');
-create or replace trigger trg_names before insert or update of coo_name, coo_name_ar, coo_name_tr, coo_name_fr, coo_name_es, coo_name_zh, coo_name_de, coo_name_hi, coo_name_pt, coo_name_ja, coo_name_ru, coo_name_ko on md.coo
-  for each row execute function md.trg_names('coo_name', 'coo_name', 'true');
-create or replace trigger trg_names before insert or update of cur_name, cur_name_ar, cur_name_tr, cur_name_fr, cur_name_es, cur_name_zh, cur_name_de, cur_name_hi, cur_name_pt, cur_name_ja, cur_name_ru, cur_name_ko on md.cur
-  for each row execute function md.trg_names('cur_name', 'cur_name', 'true');
-create or replace trigger trg_names before insert or update of cxd_name, cxd_name_ar, cxd_name_tr, cxd_name_fr, cxd_name_es, cxd_name_zh, cxd_name_de, cxd_name_hi, cxd_name_pt, cxd_name_ja, cxd_name_ru, cxd_name_ko on md.cxd
-  for each row execute function md.trg_names('cxd_name', 'cxd_name', 'true');
-create or replace trigger trg_names before insert or update of doc_name, doc_name_ar, doc_name_tr, doc_name_fr, doc_name_es, doc_name_zh, doc_name_de, doc_name_hi, doc_name_pt, doc_name_ja, doc_name_ru, doc_name_ko on md.doc
-  for each row execute function md.trg_names('doc_name', 'doc_name', 'true');
-create or replace trigger trg_names before insert or update of dtc_desc, dtc_desc_ar, dtc_desc_tr, dtc_desc_fr, dtc_desc_es, dtc_desc_zh, dtc_desc_de, dtc_desc_hi, dtc_desc_pt, dtc_desc_ja, dtc_desc_ru, dtc_desc_ko on md.dtc
-  for each row execute function md.trg_names('dtc_desc', 'dtc_desc', 'true');
-create or replace trigger trg_names before insert or update of equ_name, equ_name_ar, equ_name_tr, equ_name_fr, equ_name_es, equ_name_zh, equ_name_de, equ_name_hi, equ_name_pt, equ_name_ja, equ_name_ru, equ_name_ko on md.equ
-  for each row execute function md.trg_names('equ_name', 'equ_name', 'true');
-create or replace trigger trg_names before insert or update of flw_name, flw_name_ar, flw_name_tr, flw_name_fr, flw_name_es, flw_name_zh, flw_name_de, flw_name_hi, flw_name_pt, flw_name_ja, flw_name_ru, flw_name_ko on md.flw
-  for each row execute function md.trg_names('flw_name', 'flw_name', 'true');
-create or replace trigger trg_names before insert or update of inc_name, inc_name_ar, inc_name_tr, inc_name_fr, inc_name_es, inc_name_zh, inc_name_de, inc_name_hi, inc_name_pt, inc_name_ja, inc_name_ru, inc_name_ko on md.inc
-  for each row execute function md.trg_names('inc_name', 'inc_name', 'true');
-create or replace trigger trg_names before insert or update of loc_name, loc_name_ar, loc_name_tr, loc_name_fr, loc_name_es, loc_name_zh, loc_name_de, loc_name_hi, loc_name_pt, loc_name_ja, loc_name_ru, loc_name_ko on md.loc
-  for each row execute function md.trg_names('loc_name', 'loc_name', 'false');
-create or replace trigger trg_names before insert or update of lty_name, lty_name_ar, lty_name_tr, lty_name_fr, lty_name_es, lty_name_zh, lty_name_de, lty_name_hi, lty_name_pt, lty_name_ja, lty_name_ru, lty_name_ko on md.lty
-  for each row execute function md.trg_names('lty_name', 'lty_name', 'true');
-create or replace trigger trg_names before insert or update of mc1_name, mc1_name_ar, mc1_name_tr, mc1_name_fr, mc1_name_es, mc1_name_zh, mc1_name_de, mc1_name_hi, mc1_name_pt, mc1_name_ja, mc1_name_ru, mc1_name_ko on md.mc1
-  for each row execute function md.trg_names('mc1_name', 'mc1_name', 'false');
-create or replace trigger trg_names before insert or update of mc2_name, mc2_name_ar, mc2_name_tr, mc2_name_fr, mc2_name_es, mc2_name_zh, mc2_name_de, mc2_name_hi, mc2_name_pt, mc2_name_ja, mc2_name_ru, mc2_name_ko on md.mc2
-  for each row execute function md.trg_names('mc2_name', 'mc2_name', 'false');
-create or replace trigger trg_names before insert or update of mc3_name, mc3_name_ar, mc3_name_tr, mc3_name_fr, mc3_name_es, mc3_name_zh, mc3_name_de, mc3_name_hi, mc3_name_pt, mc3_name_ja, mc3_name_ru, mc3_name_ko on md.mc3
-  for each row execute function md.trg_names('mc3_name', 'mc3_name', 'false');
-create or replace trigger trg_names before insert or update of mc4_name, mc4_name_ar, mc4_name_tr, mc4_name_fr, mc4_name_es, mc4_name_zh, mc4_name_de, mc4_name_hi, mc4_name_pt, mc4_name_ja, mc4_name_ru, mc4_name_ko on md.mc4
-  for each row execute function md.trg_names('mc4_name', 'mc4_name', 'false');
-create or replace trigger trg_names before insert or update of mot_name, mot_name_ar, mot_name_tr, mot_name_fr, mot_name_es, mot_name_zh, mot_name_de, mot_name_hi, mot_name_pt, mot_name_ja, mot_name_ru, mot_name_ko on md.mot
-  for each row execute function md.trg_names('mot_name', 'mot_name', 'true');
-create or replace trigger trg_names before insert or update of description, description_ar, description_tr, description_fr, description_es, description_zh, description_de, description_hi, description_pt, description_ja, description_ru, description_ko on md.pay
-  for each row execute function md.trg_names('description', 'description', 'true');
-create or replace trigger trg_names before insert or update of pct_name, pct_name_ar, pct_name_tr, pct_name_fr, pct_name_es, pct_name_zh, pct_name_de, pct_name_hi, pct_name_pt, pct_name_ja, pct_name_ru, pct_name_ko on md.pct
-  for each row execute function md.trg_names('pct_name', 'pct_name', 'true');
-create or replace trigger trg_names before insert or update of pdp_name, pdp_name_ar, pdp_name_tr, pdp_name_fr, pdp_name_es, pdp_name_zh, pdp_name_de, pdp_name_hi, pdp_name_pt, pdp_name_ja, pdp_name_ru, pdp_name_ko on md.pdp
-  for each row execute function md.trg_names('pdp_name', 'pdp_name', 'false');
-create or replace trigger trg_names before insert or update of pdt_name, pdt_name_ar, pdt_name_tr, pdt_name_fr, pdt_name_es, pdt_name_zh, pdt_name_de, pdt_name_hi, pdt_name_pt, pdt_name_ja, pdt_name_ru, pdt_name_ko on md.pdt
-  for each row execute function md.trg_names('pdt_name', 'pdt_name', 'true');
-create or replace trigger trg_names before insert or update of prf_name, prf_name_ar, prf_name_tr, prf_name_fr, prf_name_es, prf_name_zh, prf_name_de, prf_name_hi, prf_name_pt, prf_name_ja, prf_name_ru, prf_name_ko on md.prf
-  for each row execute function md.trg_names('prf_name', 'prf_name', 'true');
-create or replace trigger trg_names before insert or update of pty_name, pty_name_ar, pty_name_tr, pty_name_fr, pty_name_es, pty_name_zh, pty_name_de, pty_name_hi, pty_name_pt, pty_name_ja, pty_name_ru, pty_name_ko on md.pty
-  for each row execute function md.trg_names('pty_name', 'pty_name', 'true');
-create or replace trigger trg_names before insert or update of pym_name, pym_name_ar, pym_name_tr, pym_name_fr, pym_name_es, pym_name_zh, pym_name_de, pym_name_hi, pym_name_pt, pym_name_ja, pym_name_ru, pym_name_ko on md.pym
-  for each row execute function md.trg_names('pym_name', 'pym_name', 'true');
-create or replace trigger trg_names before insert or update of name_en, name_ar, name_tr, name_fr, name_es, name_zh, name_de, name_hi, name_pt, name_ja, name_ru, name_ko on md.sgl
-  for each row execute function md.trg_names('name_en', 'name', 'false');
-create or replace trigger trg_names before insert or update of src_name, src_name_ar, src_name_tr, src_name_fr, src_name_es, src_name_zh, src_name_de, src_name_hi, src_name_pt, src_name_ja, src_name_ru, src_name_ko on md.src
-  for each row execute function md.trg_names('src_name', 'src_name', 'true');
-create or replace trigger trg_names before insert or update of sty_name, sty_name_ar, sty_name_tr, sty_name_fr, sty_name_es, sty_name_zh, sty_name_de, sty_name_hi, sty_name_pt, sty_name_ja, sty_name_ru, sty_name_ko on md.sty
-  for each row execute function md.trg_names('sty_name', 'sty_name', 'true');
-create or replace trigger trg_names before insert or update of svc_name, svc_name_ar, svc_name_tr, svc_name_fr, svc_name_es, svc_name_zh, svc_name_de, svc_name_hi, svc_name_pt, svc_name_ja, svc_name_ru, svc_name_ko on md.svc
-  for each row execute function md.trg_names('svc_name', 'svc_name', 'true');
-create or replace trigger trg_names before insert or update of tag_name, tag_name_ar, tag_name_tr, tag_name_fr, tag_name_es, tag_name_zh, tag_name_de, tag_name_hi, tag_name_pt, tag_name_ja, tag_name_ru, tag_name_ko on md.tag
-  for each row execute function md.trg_names('tag_name', 'tag_name', 'true');
-create or replace trigger trg_names before insert or update of und_name, und_name_ar, und_name_tr, und_name_fr, und_name_es, und_name_zh, und_name_de, und_name_hi, und_name_pt, und_name_ja, und_name_ru, und_name_ko on md.und
-  for each row execute function md.trg_names('und_name', 'und_name', 'true');
+do $do$
+declare r record;
+begin
+  for r in select * from md.name_lists() where code <> 'HSC' loop
+    execute (select format('create or replace trigger trg_names before insert or update of %I, ', r.base) || string_agg(quote_ident(r.pre || '_' || l), ', ' order by i)
+                    || format(' on md.%I for each row execute function md.trg_names(%L, %L, %L)', lower(r.code), r.base, r.pre, r.to_app::text)
+               from unnest(array['ar','tr','fr','es','zh','de','hi','pt','ja','ru','ko']) with ordinality u(l, i));
+  end loop;
+end $do$;
 
 -- 6. Puts translations into the lists: [{"en": "...", "ar": "...", ..., "ko": "..."}]. Empty cells only, or every cell with p_replace
 --    (then only in the lists that the app shares). Returns the number of rows filled.
@@ -1594,7 +1486,7 @@ language plpgsql security definer set search_path to 'public', 'pg_temp'
 as $$
 declare r record; n int; total int := 0; sets text; blank text;
 begin
-  for r in select * from md.name_lists() x where x.to_app or not p_replace loop
+  for r in select * from md.name_lists() x where (x.to_app or not p_replace) and to_regclass('md.' || lower(x.code)) is not null loop
     select string_agg(format(case when p_replace then '%1$I = coalesce(v.%2$I, m.%1$I)' else '%1$I = coalesce(m.%1$I, v.%2$I)' end, r.pre || '_' || l, l), ', '),
            string_agg(format(case when p_replace then 'm.%1$I is distinct from v.%2$I' else 'm.%1$I is null and v.%2$I is not null' end, r.pre || '_' || l, l), ' or ')
       into sets, blank from unnest(array['ar','tr','fr','es','zh','de','hi','pt','ja','ru','ko']) l;
@@ -1749,9 +1641,8 @@ update public.name_translations t set ar = coalesce(t.ar, v.ar), tr = coalesce(t
   ('Japan', 'اليابان', 'Japonya', 'Japon', 'Japón', '日本'),
   ('Jordan', 'الأردن', 'Ürdün', 'Jordanie', 'Jordania', '约旦'),
   ('Libya', 'ليبيا', 'Libya', 'Libye', 'Libia', '利比亚'),
-  ('Loading', 'جارٍ التحميل', 'Yükleniyor', 'Chargement', 'Cargando', '加载中'),
   ('Malaysia', 'ماليزيا', 'Malezya', 'Malaisie', 'Malasia', '马来西亚'),
-  ('Manufacturer', 'المصنّع', 'ÜRETİCİ', 'FABRICANT', 'FABRICANTE', '制造商'),
+  ('Manufacturer', 'المصنّع', 'Üretici', 'Fabricant', 'Fabricante', '制造商'),
   ('Morocco', 'المغرب', 'Fas', 'Maroc', 'Marruecos', '摩洛哥'),
   ('Netherlands', 'هولندا', 'Hollanda', 'Pays-Bas', 'Países Bajos', '荷兰'),
   ('Note', 'ملاحظة', 'Not', 'Note', 'Nota', '备注'),
@@ -1776,6 +1667,11 @@ update public.name_translations t set ar = coalesce(t.ar, v.ar), tr = coalesce(t
   ('United States', 'الولايات المتحدة', 'Amerika Birleşik Devletleri', 'États-Unis', 'Estados Unidos', '美国'),
   ('Vietnam', 'فيتنام', 'Vietnam', 'Viêt Nam', 'Vietnam', '越南')) v(en, ar, tr, fr, es, zh)
  where lower(t.en) = lower(v.en) and t.edited_at is null;
+
+-- The service "Loading" is about cargo. The app's own word "Loading" means "please wait", so the service list is not shared with the app.
+update md.src set src_name_ar = 'التحميل', src_name_tr = 'Yükleme', src_name_fr = 'Chargement', src_name_es = 'Carga', src_name_zh = '装货', src_name_de = 'Verladung',
+       src_name_hi = 'लदान', src_name_pt = 'Carregamento', src_name_ja = '積み込み', src_name_ru = 'Погрузка', src_name_ko = '적재'
+ where src_name = 'Loading';
 
 -- 10. First filling: the trigger takes the translations that are known, and sends the other names to the job.
 do $do$
