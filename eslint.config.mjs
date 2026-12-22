@@ -76,6 +76,8 @@ const TYPED = [
   'src/features/master-data/**',
   'src/features/orders/**',
   'src/app/(dashboard)/**',
+  'src/features/work/**',
+  'src/features/access/**',
 ]
 const TYPED_EXCEPT = ['src/infra/supabase/database.types.ts', 'src/infra/http/body.ts']
 

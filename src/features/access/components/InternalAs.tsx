@@ -6,6 +6,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, mono, exo, errMsg } from '@/shared/ui/kit'
 import { actAsInternalStart, actAsInternalStop, actAsInternalUsers } from '../data/access'
+import type { ActAsState } from './actAsShared'
 
 export const INT_COLOR = '#FBBF24'
 type U = {
@@ -138,7 +139,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
 }
 
 /** Top banner while acting as an Internal User. */
-export function InternalBanner({ st, onSwitch }: { st: any; onSwitch: () => void }) {
+export function InternalBanner({ st, onSwitch }: { st: ActAsState; onSwitch: () => void }) {
   const [supabase] = useState(() => createClient())
   const [busy, setBusy] = useState(false)
   async function stop() {

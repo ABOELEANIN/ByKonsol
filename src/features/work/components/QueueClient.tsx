@@ -97,7 +97,7 @@ export default function QueueClient({
   useEffect(() => {
     if (!me.isPlatformAdmin) return
     queueUsers(supabase).then(async ({ data }) => {
-      const rows = (data || []) as any[]
+      const rows = (data || []) as unknown as { id: string; full_name: string; portal_role: Role; tenant_id: string }[]
       const names = await companyMap(
         supabase,
         rows.map(u => u.tenant_id),
@@ -125,7 +125,7 @@ export default function QueueClient({
     ])
     if (error) flash(errMsg(error), false)
     setRows(
-      ((data || []) as any[]).map(r => ({
+      ((data || []) as unknown as QueueRow[]).map(r => ({
         ...r,
         department_id: r.department_id || 'ME',
         department_name: r.department_name || 'Assigned to me',
@@ -136,7 +136,7 @@ export default function QueueClient({
     const role = u?.portal_role as Role | undefined
     let list: Dept[] = []
     if (role === 'logistics_manager' || role === 'stakeholder_admin') {
-      const { data: d } = await companyDepartmentNames(supabase, (u as any).tenant_id)
+      const { data: d } = await companyDepartmentNames(supabase, (u as { tenant_id: string }).tenant_id)
       list = (d || []) as Dept[]
     } else {
       const { data: ud } = await userDepartmentNames(supabase, uid)

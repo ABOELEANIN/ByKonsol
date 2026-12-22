@@ -27,8 +27,10 @@ function defaultH(type: string): number {
   }
 }
 
-function validLay(l: any): l is Lay {
-  return l && [l.x, l.y, l.w, l.h].every(n => Number.isFinite(n))
+function validLay(l: unknown): l is Lay {
+  if (!l || typeof l !== 'object') return false
+  const o = l as Partial<Lay>
+  return [o.x, o.y, o.w, o.h].every(n => Number.isFinite(n))
 }
 function clampLay(l: Lay): Lay {
   const w = Math.max(1, Math.min(COLS, Math.round(l.w)))
@@ -42,9 +44,7 @@ function clampLay(l: Lay): Lay {
 const overlap = (a: Lay, b: Lay) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 /** Give every item a layout: keep saved ones, stack new ones below, full width */
-export function withLayouts<T extends { id: string; type: string; layout?: Lay | null }>(
-  items: T[],
-): Record<string, Lay> {
+export function withLayouts<T extends { id: string; type: string; layout?: unknown }>(items: T[]): Record<string, Lay> {
   const out: Record<string, Lay> = {}
   let bottom = 0
   items.forEach(i => {

@@ -59,10 +59,23 @@ export interface FormFieldDef {
   field_type: string
   is_required: boolean
   default_value?: string | null
-  options?: any
+  options?: unknown
   master_data_table?: string | null
-  layout?: any
+  layout?: unknown
 }
+/** Settings of a field (public.form_fields.options when it is an object). */
+type FieldOpts = {
+  expr?: string
+  decimals?: number | ''
+  currency?: string
+  accept?: string
+  digits?: number
+  lockCurrency?: boolean
+  maxFiles?: number
+  prefix?: string
+  [key: string]: unknown
+}
+type ListOpt = { label?: unknown; value?: unknown }
 interface FileRef {
   path: string
   name: string
@@ -70,13 +83,16 @@ interface FileRef {
   type: string
 }
 
-const props = (f: FormFieldDef): Record<string, any> =>
-  f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? f.options : {}
-export function listOptions(options: any): string[] {
+const props = (f: FormFieldDef): FieldOpts =>
+  f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? (f.options as FieldOpts) : {}
+export function listOptions(options: unknown): string[] {
   if (!options) return []
   if (Array.isArray(options))
-    return options.map(o => (typeof o === 'object' ? String(o.label ?? o.value ?? '') : String(o))).filter(Boolean)
-  if (Array.isArray(options.values)) return options.values.map(String)
+    return options
+      .map(o => (o && typeof o === 'object' ? String((o as ListOpt).label ?? (o as ListOpt).value ?? '') : String(o)))
+      .filter(Boolean)
+  const vs = (options as { values?: unknown }).values
+  if (Array.isArray(vs)) return vs.map(String)
   return []
 }
 
@@ -157,21 +173,21 @@ const PREC: Record<string, number> = {
   '%': 4,
   '^': 5,
 }
-type Get = (key: string) => any
-function toNum(v: any) {
+type Get = (key: string) => unknown
+function toNum(v: unknown) {
   if (v === '' || v === null || v === undefined) return 0
   const n = Number(v)
   return isNaN(n) ? 0 : n
 }
-function toDate(v: any) {
-  const d = new Date(v)
+function toDate(v: unknown) {
+  const d = new Date(v as string | number | Date)
   return isNaN(d.getTime()) ? null : d
 }
-export function evalFormula(expr: string, get: Get): any {
+export function evalFormula(expr: string, get: Get): unknown {
   const toks = tokenize(expr)
   let p = 0
   const peek = () => toks[p]
-  function primary(): any {
+  function primary(): unknown {
     const t = toks[p++]
     if (!t) throw new Error('Formula ends too early')
     if (t.t === 'num') return Number(t.v)
@@ -188,7 +204,7 @@ export function evalFormula(expr: string, get: Get): any {
       if (t.v === 'FALSE') return false
       if (toks[p]?.t !== '(') throw new Error(`Unknown name ${t.v} — put field keys in [brackets]`)
       p++
-      const args: any[] = []
+      const args: unknown[] = []
       if (toks[p]?.t !== ')') {
         do {
           args.push(expr2(0))
@@ -207,7 +223,7 @@ export function evalFormula(expr: string, get: Get): any {
         case 'MAX':
           return Math.max(...args.map(toNum))
         case 'SUM':
-          return args.reduce((s, a) => s + toNum(a), 0)
+          return args.reduce((s: number, a) => s + toNum(a), 0)
         case 'ABS':
           return Math.abs(toNum(args[0]))
         case 'TODAY':
@@ -223,7 +239,7 @@ export function evalFormula(expr: string, get: Get): any {
     }
     throw new Error(`Unexpected ${t.v}`)
   }
-  function expr2(min: number): any {
+  function expr2(min: number): unknown {
     let l = primary()
     while (peek()?.t === 'op' && PREC[peek().v] >= min && PREC[peek().v] !== undefined) {
       const op = toks[p++].v
@@ -281,11 +297,11 @@ export function formulaRefs(expr: string): string[] {
 }
 
 /** Value of every field as it will be stored, Calculated fields included */
-function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, any> {
-  const out: Record<string, any> = {}
+function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
   const byKey = new Map(fields.map(f => [f.field_key, f]))
   const seen = new Set<string>()
-  const get = (k: string): any => {
+  const get = (k: string): unknown => {
     if (k in out) return out[k]
     const f = byKey.get(k)
     if (!f) return vals[k] ?? ''
@@ -298,7 +314,7 @@ function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Re
   fields.forEach(f => get(f.field_key))
   return out
 }
-function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): any {
+function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): unknown {
   const raw = vals[f.field_key] ?? ''
   switch (f.field_type) {
     case 'NUMBER':
@@ -334,9 +350,9 @@ function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): any {
 }
 
 /** What gets saved for a submission */
-export function buildPayload(fields: FormFieldDef[], vals: Record<string, string>): Record<string, any> {
+export function buildPayload(fields: FormFieldDef[], vals: Record<string, string>): Record<string, unknown> {
   const all = computeValues(fields, vals)
-  const out: Record<string, any> = {}
+  const out: Record<string, unknown> = {}
   fields.forEach(f => {
     if (f.field_type === 'AUTO_NUMBER') return // assigned by the server
     const v = all[f.field_key]
@@ -365,18 +381,18 @@ export function initialValues(fields: FormFieldDef[]): Record<string, string> {
 }
 
 /** Readable text for a stored value (submission history) */
-export function displayValue(f: FormFieldDef | undefined, data: Record<string, any>, key: string): React.ReactNode {
+export function displayValue(f: FormFieldDef | undefined, data: Record<string, unknown>, key: string): React.ReactNode {
   const v = data[key]
   if (typeof v === 'boolean') return v ? 'Yes' : 'No'
   if (f?.field_type === 'CURRENCY')
-    return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: props(f).decimals ?? 2, maximumFractionDigits: props(f).decimals ?? 2 })} ${data[`${key}__cur`] || ''}`
+    return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: Number(props(f).decimals ?? 2), maximumFractionDigits: Number(props(f).decimals ?? 2) })} ${data[`${key}__cur`] || ''}`
   if (f?.field_type === 'HYPERLINK')
     return (
       <a href={String(v)} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
         {String(v)}
       </a>
     )
-  if (f?.field_type === 'DATETIME' && v) return new Date(v).toLocaleString()
+  if (f?.field_type === 'DATETIME' && v) return new Date(v as string).toLocaleString()
   if (Array.isArray(v) && v.length && typeof v[0] === 'object' && 'path' in v[0])
     return <FileList files={v as FileRef[]} />
   return String(v)

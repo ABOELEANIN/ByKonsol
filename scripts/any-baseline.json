@@ -1,10 +1,9 @@
 {
-  "total": 200,
+  "total": 147,
   "areas": {
     "src/app": 2,
     "src/components/landing": 10,
     "src/components/login": 2,
-    "src/features/access": 25,
     "src/features/account": 1,
     "src/features/admin": 30,
     "src/features/appearance": 4,
@@ -21,7 +20,6 @@
     "src/features/reports": 2,
     "src/features/shipments": 11,
     "src/features/signup": 2,
-    "src/features/work": 28,
     "src/infra/http": 1,
     "src/lib/pwa.ts": 1
   }
