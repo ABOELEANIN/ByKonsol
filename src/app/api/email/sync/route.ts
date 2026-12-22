@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   const { data: jobs, error } = await emailSyncJobs(admin, {
     p_secret: secret,
     p_limit: 10,
-    p_only: body?.only || null,
+    p_only: (body?.only as string | undefined) || null,
   })
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
 

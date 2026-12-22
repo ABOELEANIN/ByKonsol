@@ -18,7 +18,7 @@ export async function textBody(req: Request, max: number = BODY_MAX): Promise<st
 export async function jsonBody<F extends Record<string, unknown> | null = Record<string, never>>(
   req: Request,
   opts: { max?: number; fallback?: F } = {},
-): Promise<Record<string, any> | F> {
+): Promise<Record<string, unknown> | F> {
   const fallback = (opts.fallback === undefined ? {} : opts.fallback) as F
   try {
     const text = await textBody(req, opts.max ?? BODY_MAX)

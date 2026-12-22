@@ -1,6 +1,6 @@
 'use client'
 import { Badge, C, Td, Th, exo, mono } from '@/shared/ui/kit'
-import { Any, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from './custody-shared'
+import { Row, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from './custody-shared'
 
 export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
 
@@ -10,15 +10,15 @@ export const note = (t: string) => (
   <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, lineHeight: 1.6, margin: '6px 0' }}>{t}</div>
 )
 
-export const tr = (t: Any) => (
+export const tr = (t: Row['treatment']) => (
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-    {Object.entries(t || {}).map(([k, v]) => (
+    {Object.entries(typeof t === 'object' && t ? t : {}).map(([k, v]) => (
       <Badge key={k} color={TR_COLOR[k] || C.muted}>{`${TR_LABEL[k] || k} ${qty(v)}`}</Badge>
     ))}
   </div>
 )
 
-export const rulesTable = (rows: Any[]) => (
+export const rulesTable = (rows: Row[]) => (
   <div style={{ overflowX: 'auto' }}>
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead>
@@ -29,7 +29,7 @@ export const rulesTable = (rows: Any[]) => (
         </tr>
       </thead>
       <tbody>
-        {(rows || []).map((r: Any, i: number) => (
+        {(rows || []).map((r: Row, i: number) => (
           <tr key={i}>
             <Td style={monoTd}>{r.rule_set === '*' ? 'ALL' : r.rule_set}</Td>
             <Td style={monoTd}>
@@ -62,7 +62,7 @@ export const rulesTable = (rows: Any[]) => (
   </div>
 )
 
-export const contentTable = (rows: Any[]) => (
+export const contentTable = (rows: Row[]) => (
   <div style={{ overflowX: 'auto' }}>
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead>
@@ -73,7 +73,7 @@ export const contentTable = (rows: Any[]) => (
         </tr>
       </thead>
       <tbody>
-        {(rows || []).map((c: Any, i: number) => (
+        {(rows || []).map((c: Row, i: number) => (
           <tr key={i}>
             <Td style={monoTd}>{c.group_code}</Td>
             <Td style={numTd}>{qty(c.value)}</Td>
@@ -85,7 +85,7 @@ export const contentTable = (rows: Any[]) => (
   </div>
 )
 
-export const linesTable = (lines: Any[], withTreatment: boolean) => (
+export const linesTable = (lines: Row[], withTreatment: boolean) => (
   <div style={{ overflowX: 'auto' }}>
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead>
@@ -107,7 +107,7 @@ export const linesTable = (lines: Any[], withTreatment: boolean) => (
         </tr>
       </thead>
       <tbody>
-        {lines.map((l: Any) => (
+        {lines.map((l: Row) => (
           <tr key={l.line_no}>
             <Td style={monoTd}>{l.line_no}</Td>
             <Td style={monoTd}>
@@ -125,7 +125,10 @@ export const linesTable = (lines: Any[], withTreatment: boolean) => (
             <Td style={numTd}>{qty(l.net_qty)}</Td>
             <Td style={{ fontFamily: exo, fontSize: 11 }}>
               {(l.losses || [])
-                .map((x: Any) => `${SUBJECT_LABEL[x.loss_class] || x.loss_class} ${qty(x.loss_pct)}% = ${qty(x.qty)}`)
+                .map(
+                  (x: Row) =>
+                    `${SUBJECT_LABEL[x.loss_class ?? ''] || x.loss_class} ${qty(x.loss_pct)}% = ${qty(x.qty)}`,
+                )
                 .join(' · ')}
             </Td>
             <Td style={numTd}>{qty(l.gross_qty)}</Td>
@@ -139,7 +142,7 @@ export const linesTable = (lines: Any[], withTreatment: boolean) => (
   </div>
 )
 
-export const allocTable = (rows: Any[]) =>
+export const allocTable = (rows: Row[]) =>
   rows.length === 0 ? (
     note('No lot under customs custody was used.')
   ) : (
@@ -153,13 +156,13 @@ export const allocTable = (rows: Any[]) =>
           </tr>
         </thead>
         <tbody>
-          {rows.map((a: Any, i: number) => (
+          {rows.map((a: Row, i: number) => (
             <tr key={i}>
               <Td style={monoTd}>{a.line_no}</Td>
               <Td style={monoTd}>{a.item_code}</Td>
               <Td style={monoTd}>{a.lot_no}</Td>
               <Td style={numTd}>{qty(a.qty)}</Td>
-              <Td>{regimeLabel(a.customs_regime)}</Td>
+              <Td>{regimeLabel(a.customs_regime ?? '')}</Td>
               <Td style={monoTd}>{a.origin_country || ''}</Td>
               <Td>{dt(a.deadline)}</Td>
             </tr>

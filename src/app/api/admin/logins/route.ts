@@ -80,7 +80,10 @@ export async function POST(req: Request) {
   let invite: Invite
   let createdInvite = false
   if (body.invite_id) {
-    const { data } = await portalInvitesTable(admin).select('*').eq('id', body.invite_id).maybeSingle()
+    const { data } = await portalInvitesTable(admin)
+      .select('*')
+      .eq('id', body.invite_id as string)
+      .maybeSingle()
     if (!data) return NextResponse.json({ error: 'Invite not found' }, { status: 404 })
     if (data.accepted_at) return NextResponse.json({ error: 'This person already has a login' }, { status: 409 })
     invite = data as unknown as Invite
@@ -224,7 +227,7 @@ export async function PATCH(req: Request) {
   const admin = createAdminClient()
   const { data: u } = await usersTable(admin)
     .select('id, tenant_id, username, portal_role, is_protected')
-    .eq('id', body.user_id)
+    .eq('id', body.user_id as string)
     .maybeSingle()
   if (!u) return NextResponse.json({ error: 'User not found' }, { status: 404 })
   if (u.is_protected && u.id !== me.id)
