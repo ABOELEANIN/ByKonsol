@@ -41,7 +41,7 @@ One good backup serves everybody for 30 minutes, until a database change after i
 and `PROD`. When it answers `backup`:
 
 1. `select ops.fn_backup_start('<thread>');` Go on only when it says `run it`.
-2. Start the workflow: `gh api -X POST repos/ABOELEANIN/bykonsol-db-backup/actions/workflows/db-backup.yml/dispatches -f ref=main`.
+2. Start the workflow: `gh api -X POST repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-backup.yml/dispatches -f ref=main`.
 3. When it has finished: `select ops.fn_backup_done('<thread>', '<run id>', true);` with `false` when the conclusion is not `success`.
 4. Take the lane again. You kept your place.
 
