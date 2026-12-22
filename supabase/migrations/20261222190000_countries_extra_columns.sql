@@ -387,6 +387,10 @@ update md.cnt c
   from v
  where c.cnt_code = v.code and c.tenant_id = 'a1000000-0000-0000-0000-000000000001';
 
+-- Jordan and Tunisia had USD; their currencies are JOD and TND.
+update md.cnt set cur_code = case cnt_code when 'JO' then 'JOD' else 'TND' end, updated_at = now()
+ where cnt_code in ('JO', 'TN') and cur_code = 'USD' and tenant_id = 'a1000000-0000-0000-0000-000000000001';
+
 -- 4. Pickers search every column, so with more columns more rows match. Rows whose name matches now come before the other matches
 --    (same order in src/infra/cache/bcache.ts). Only the "order by" is new.
 create or replace function public.mdx_lookup(p_code text, p_q text default null::text, p_filter_col text default null::text, p_filter_val text default null::text, p_key text default null::text, p_limit integer default 30)
