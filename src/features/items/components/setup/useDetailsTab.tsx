@@ -1,0 +1,219 @@
+// Item setup: DETAILS tab (item.item + side tables) and the item files section.
+import { itemxGet, itemxSave } from '../../data/items'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Field, Input, errMsg } from '@/shared/ui/kit'
+import { type Any, s, type P } from './shared'
+
+export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initialItem?: string }) {
+  const [code, setCode] = useState(s(initialItem).toUpperCase())
+  const [d, setD] = useState<Any | null>(null)
+  const [it, setIt] = useState<Any>({})
+  const [mf, setMf] = useState<Any | null>(null)
+  const [tr, setTr] = useState<Any | null>(null)
+  const [sv, setSv] = useState<Any | null>(null)
+  const [cust, setCust] = useState<Any[]>([])
+  const [subs, setSubs] = useState<Any[]>([])
+  const [packs, setPacks] = useState<Any[]>([])
+  const [busy, setBusy] = useState(false)
+  const w = !!meta.can_write
+  const flashRef = useRef(flash)
+  flashRef.current = flash
+
+  const apply = (x: Any) => {
+    setD(x)
+    const i = x.item || {}
+    setIt({
+      is_service: !!i.is_service,
+      category_code: s(i.category_code),
+      brand: s(i.brand),
+      manufacturer_partner_uid: s(i.manufacturer_partner_uid),
+      manufacturer_name: s(x.manufacturer_name),
+      manufacturer_part_no: s(i.manufacturer_part_no),
+      tax_code: s(i.tax_code),
+      purchase_tax_code: s(i.purchase_tax_code),
+      einvoice_code: s(i.einvoice_code),
+      einvoice_code_type: s(i.einvoice_code_type),
+      is_hazardous: !!i.is_hazardous,
+      un_number: s(i.un_number),
+      dg_class: s(i.dg_class),
+      packing_group: s(i.packing_group),
+      length_m: s(i.length_m),
+      width_m: s(i.width_m),
+      height_m: s(i.height_m),
+      stackable: i.stackable !== false,
+      max_stack: s(i.max_stack),
+      default_origin_country: s(i.default_origin_country),
+      export_control_class: s(i.export_control_class),
+      is_dual_use: !!i.is_dual_use,
+      export_licence_required: !!i.export_licence_required,
+    })
+    const sx = (o: Any | null) =>
+      o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)])) : null
+    setMf(sx(x.manfacture))
+    setTr(sx(x.trade))
+    setSv(sx(x.service))
+    setCust(
+      ((x.customers || []) as Any[]).map(c => ({
+        partner_uid: c.partner_uid,
+        name: s(c.name),
+        code: s(c.code),
+        description: s(c.description),
+      })),
+    )
+    setSubs(
+      ((x.substitutes || []) as Any[]).map(c => ({
+        code: c.code,
+        name: s(c.name),
+        priority: s(c.priority),
+        ratio: s(c.ratio),
+        from: s(c.from),
+        to: s(c.to),
+        note: s(c.note),
+      })),
+    )
+    setPacks(
+      ((x.packs || []) as Any[]).map(k => ({
+        pack_code: s(k.pack_code),
+        qty_in_base: s(k.qty_in_base),
+        is_purchase: !!k.is_purchase,
+        barcode: s(k.barcode),
+        length_m: s(k.length_m),
+        width_m: s(k.width_m),
+        height_m: s(k.height_m),
+        gross_weight_kg: s(k.gross_weight_kg),
+        stackable: k.stackable !== false,
+        max_stack: s(k.max_stack),
+      })),
+    )
+  }
+  const load = useCallback(
+    async (c: string) => {
+      if (!c) {
+        setD(null)
+        return
+      }
+      const { data, error } = await itemxGet(supabase, { p_tenant: tenant, p_item: c })
+      if (error) {
+        flashRef.current(errMsg(error), false)
+        setD(null)
+        return
+      }
+      apply(data as Any)
+    },
+    [supabase, tenant],
+  )
+  useEffect(() => {
+    load(code)
+  }, [code, load])
+
+  const up = (x: Any) => setIt(v => ({ ...v, ...x }))
+  async function save() {
+    setBusy(true)
+    const { manufacturer_name, ...item } = it
+    const { data, error } = await itemxSave(supabase, {
+      p_tenant: tenant,
+      p_item: code,
+      p_data: {
+        item,
+        manfacture: mf,
+        trade: tr,
+        service: sv,
+        customers: cust
+          .filter(c => c.partner_uid)
+          .map(c => ({ partner_uid: c.partner_uid, code: c.code, description: c.description })),
+        substitutes: subs
+          .filter(c => c.code)
+          .map(c => ({ code: c.code, priority: c.priority, ratio: c.ratio, from: c.from, to: c.to, note: c.note })),
+        packs: packs.filter(k => k.pack_code && k.qty_in_base),
+      },
+    })
+    setBusy(false)
+    if (error) return flash(errMsg(error), false)
+    apply(data as Any)
+    flash('Item details saved')
+  }
+
+  const i = d?.item || {}
+  const kind = s(d?.type_kind)
+  const taxOpts = [
+    { value: '', label: '—' },
+    ...((meta.tax_codes || []) as Any[])
+      .filter(t => t.active)
+      .map(t => ({ value: t.tax_code, label: `${t.tax_code} · ${t.name_en}` })),
+  ]
+  const catOpts = [
+    { value: '', label: '—' },
+    ...((meta.categories || []) as Any[])
+      .filter(c => c.active)
+      .map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  const plOpts = [
+    { value: '', label: '—' },
+    ...((meta.price_lists || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.currency}` })),
+  ]
+  const ctyOpts = [
+    { value: '', label: '—' },
+    ...((meta.countries || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  const svcOpts = [
+    { value: '', label: '—' },
+    ...((meta.services || []) as Any[]).map(c => ({
+      value: `${c.tenant_id}|${c.row_key}`,
+      label: `${c.code} · ${c.name}${c.unit ? ' · ' + c.unit : ''}`,
+    })),
+  ]
+  const upPack = (n: number, x: Any) => setPacks(v => v.map((k, j) => (j === n ? { ...k, ...x } : k)))
+  const rtOpts = [
+    { value: '', label: '—' },
+    ...((meta.routings || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  const num = (label: string, o: Any | null, set: (f: (v: Any) => Any) => void, k: string, dis?: boolean) => (
+    <Field label={label}>
+      <Input
+        type="number"
+        value={s(o?.[k])}
+        disabled={!w || dis || !o}
+        onChange={e => set((v: Any) => ({ ...v, [k]: e.target.value }))}
+      />
+    </Field>
+  )
+
+  return {
+    meta,
+    supabase,
+    tenant,
+    flash,
+    code,
+    setCode,
+    d,
+    it,
+    mf,
+    setMf,
+    tr,
+    setTr,
+    sv,
+    setSv,
+    cust,
+    setCust,
+    subs,
+    setSubs,
+    packs,
+    setPacks,
+    busy,
+    w,
+    load,
+    up,
+    save,
+    i,
+    kind,
+    taxOpts,
+    catOpts,
+    plOpts,
+    ctyOpts,
+    svcOpts,
+    upPack,
+    rtOpts,
+    num,
+  }
+}
+export type DetailsM = ReturnType<typeof useDetailsTab>

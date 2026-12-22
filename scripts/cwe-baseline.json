@@ -18,9 +18,16 @@
     {
       "file": "src/components/landing/LandingView.tsx",
       "rule": "react/no-danger",
-      "count": 2,
-      "reason": "Constant CSS string and built-in SVG icons chosen by key from a fixed map.",
+      "count": 1,
+      "reason": "Constant CSS string from LandingParts.",
       "date": "2026-12-21"
+    },
+    {
+      "file": "src/components/landing/LandingParts.tsx",
+      "rule": "react/no-danger",
+      "count": 1,
+      "reason": "Built-in SVG icons chosen by key from a fixed map.",
+      "date": "2026-12-22"
     },
     {
       "file": "src/components/landing/AssistantWidget.tsx",
@@ -86,7 +93,7 @@
       "date": "2026-12-21"
     },
     {
-      "file": "src/features/company/components/OrganisationClient.tsx",
+      "file": "src/features/company/components/OrgTop.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",

@@ -1,0 +1,202 @@
+'use client'
+
+export type Role =
+  'logistics_director' | 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
+
+export type NavItem = { href: string; label: string; icon: string; roles: Role[] }
+
+export const ALL: Role[] = ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin', 'stakeholder_user']
+
+export const ADMINS: Role[] = ['super_admin', 'portal_admin']
+
+/** Process builder pages: Portal Super Admin and Portal Admins only (also while acting as a client's
+ *  Logistics Manager), never Portal Clients, their users or Logistics Directors (owner rule 21 Dec 2026). */
+export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-map']
+
+export const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
+
+export const platformItems: NavItem[] = [
+  { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
+  { href: '/platform/organizations', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
+  { href: '/admin/access', label: 'USERS & LOGINS', icon: '◈', roles: ADMINS },
+  { href: '/admin/sessions', label: 'SESSIONS', icon: '◷', roles: ADMINS },
+  { href: '/admin/settings', label: 'SUPER ADMIN SETTINGS', icon: '⚙', roles: ['super_admin'] },
+  { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◆', roles: ADMINS },
+  { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
+  { href: '/platform/website', label: 'WEBSITE', icon: '◩', roles: ['super_admin'] },
+  { href: '/admin/translations', label: 'TRANSLATION AUDIT', icon: '文', roles: ['super_admin'] },
+  { href: '/platform/learning', label: 'AI LOGISTICS MANAGER', icon: '◬', roles: ['super_admin'] },
+  { href: '/platform/learning/legal', label: 'AI · LEGAL & REGULATORY', icon: '⚖', roles: ['super_admin'] },
+]
+
+export const navItems: NavItem[] = [
+  {
+    href: '/documentation',
+    label: 'DOCUMENTATION',
+    icon: '▤',
+    roles: [
+      'super_admin',
+      'portal_admin',
+      'logistics_director',
+      'logistics_manager',
+      'stakeholder_admin',
+      'stakeholder_user',
+    ],
+  },
+  { href: '/inbox/personal', label: 'CORPORATE PERSONAL INBOX', icon: '✉', roles: ALL },
+  { href: '/inbox/shared', label: 'CORPORATE SHARED INBOX', icon: '✉', roles: ALL },
+  { href: '/whatsapp', label: 'WHATSAPP', icon: '✆', roles: ALL },
+  { href: '/dashboard', label: 'DASHBOARD', icon: '◈', roles: MANAGERS },
+  { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: MANAGERS },
+  { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },
+  { href: '/orders/sales', label: 'SALES ORDERS', icon: '⇱', roles: ALL },
+  { href: '/portal', label: 'MY PORTAL', icon: '◉', roles: ALL },
+  { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ALL },
+  { href: '/templates', label: 'PROCESSES', icon: '◫', roles: ADMINS },
+  { href: '/assignments', label: 'STEP ASSIGNMENT', icon: '⇄', roles: ADMINS },
+  {
+    href: '/truck-route',
+    label: 'TRUCK ROUTE',
+    icon: '⛟',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_user'],
+  },
+  {
+    href: '/customs',
+    label: 'CUSTOMS',
+    icon: '⛨',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_user'],
+  },
+  {
+    href: '/customs/custody',
+    label: 'CUSTODY & DUTY RECOVERY',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
+  { href: '/stakeholders', label: 'PARTNERS', icon: '◍', roles: ALL },
+  { href: '/partner-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
+  {
+    href: '/organisation',
+    label: 'ORGANISATION',
+    icon: '⊞',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
+  },
+  {
+    href: '/departments',
+    label: 'DEPARTMENTS',
+    icon: '▤',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
+  },
+  { href: '/email-setup', label: 'EMAIL SETUP', icon: '⚙', roles: ALL },
+  { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
+  { href: '/settings', label: 'SETTINGS', icon: '◎', roles: MANAGERS },
+  { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
+]
+
+export const reportItems: NavItem[] = [
+  { href: '/reports/overview', label: 'OVERVIEW', icon: '◈', roles: MANAGERS },
+  { href: '/reports/shipments', label: 'SHIPMENT REGISTER', icon: '◧', roles: MANAGERS },
+  { href: '/reports/steps', label: 'STEP PERFORMANCE', icon: '⏱', roles: MANAGERS },
+  { href: '/reports/overdue', label: 'OVERDUE NOW', icon: '⚠', roles: MANAGERS },
+  { href: '/reports/forwarders', label: 'FORWARDERS & RATES', icon: '⚓', roles: MANAGERS },
+  { href: '/reports/tools', label: 'TOOL RESULTS', icon: '◎', roles: MANAGERS },
+]
+
+export const adminItems: NavItem[] = [
+  { href: '/admin', label: 'OVERVIEW', icon: '⬡', roles: MANAGERS },
+  { href: '/admin/process-map', label: 'PROCESS MAP', icon: '⬣', roles: ADMINS },
+  { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
+  { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
+  { href: '/admin/items', label: 'ITEMS', icon: '◧', roles: MANAGERS },
+  { href: '/admin/change-log', label: 'CHANGE LOG', icon: '◉', roles: ['super_admin'] },
+  { href: '/admin/tools', label: 'TOOLS', icon: '◎', roles: ['super_admin'] },
+  { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
+]
+
+/** The menu, grouped. Top items stay loose; every group opens and closes with a + / − box. */
+export type Group = { key: string; label: string; color: string; items: NavItem[] }
+
+export const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
+
+export const TOP: NavItem[] = byHref(
+  navItems,
+  '/inbox/personal',
+  '/inbox/shared',
+  '/whatsapp',
+  '/dashboard',
+  '/my-map',
+  '/portal',
+  '/documentation',
+)
+
+export const GROUPS: Group[] = [
+  {
+    key: 'director',
+    label: 'DIRECTOR',
+    color: '#EAB308',
+    items: [
+      { href: '/director', label: 'MY ORGANIZATIONS', icon: '◆', roles: ['logistics_director'] },
+      { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◈', roles: ['logistics_director'] },
+      { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ['logistics_director'] },
+    ],
+  },
+  { key: 'platform', label: 'PLATFORM', color: '#A855F7', items: platformItems },
+  {
+    key: 'operations',
+    label: 'OPERATIONS',
+    color: '#38BDF8',
+    items: [
+      ...byHref(navItems, '/shipments', '/templates', '/assignments', '/customs', '/customs/custody', '/truck-route'),
+      ...byHref(adminItems, '/admin/process-map'),
+    ],
+  },
+  { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
+  {
+    key: 'data',
+    label: 'MY ORGANIZATION DATA',
+    color: '#6366F1',
+    items: [
+      ...byHref(navItems, '/orders/purchase', '/orders/sales', '/organisation', '/stakeholders', '/partner-data'),
+      ...byHref(adminItems, '/admin', '/admin/master-data', '/admin/locations', '/admin/items'),
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'SETTINGS',
+    color: '#6366F1',
+    items: [
+      ...byHref(navItems, '/email-setup', '/settings', '/document-settings'),
+      ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
+    ],
+  },
+]
+
+export const isActive = (path: string, href: string) =>
+  path === href || (href !== '/dashboard' && href !== '/admin' && path.startsWith(href + '/'))
+
+export const ROLE_LABEL: Record<Role, string> = {
+  logistics_director: 'LOGISTICS DIRECTOR',
+  super_admin: 'SUPER ADMIN',
+  portal_admin: 'PORTAL ADMIN',
+  logistics_manager: 'LOGISTICS MANAGER',
+  stakeholder_admin: 'EXTERNAL ADMIN',
+  stakeholder_user: 'INTERNAL USER',
+}
+
+export const ROLE_COLOR: Record<Role, string> = {
+  logistics_director: '#EAB308',
+  super_admin: '#A855F7',
+  portal_admin: '#38BDF8',
+  logistics_manager: '#22C55E',
+  stakeholder_admin: '#F97316',
+  stakeholder_user: '#FBBF24',
+}
+
+export const modules = [
+  { code: 'FOU', label: 'Foreign Outbound', color: '#38BDF8' },
+  { code: 'FIN', label: 'Foreign Inbound', color: '#A855F7' },
+  { code: 'LOU', label: 'Local Outbound', color: '#22C55E' },
+  { code: 'LIN', label: 'Local Inbound', color: '#F97316' },
+]
+
+/** Every menu entry and built-in group, for the MENU LAYOUT editor. */
+export const NAV_CATALOG = () => ({ top: TOP, groups: GROUPS })

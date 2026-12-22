@@ -1,0 +1,209 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { myPartnerCompaniesJ, mdxPage } from '../data/masterData'
+import { departmentNames } from '../data/tables'
+import { Drawer, Btn, C, Field, Select, Input, mono, exo } from '@/shared/ui/kit'
+import { Chip } from './masterTablesShared'
+import type { Tbl, Row } from './masterTablesShared'
+
+// ─── Row drawer ─────────────────────────────────────────────────────────────
+export function RowDrawer({
+  t,
+  tables,
+  supabase,
+  editRow,
+  setEditRow,
+  canWrite,
+  companies,
+  showCompany,
+  assignable,
+  myTenant,
+  isAdmin,
+  onSave,
+  onDelete,
+}: {
+  t: Tbl
+  tables: Tbl[]
+  supabase: any
+  editRow: { row: Row | null; data: Record<string, any>; tenant: string; at?: string[]; ad?: string[] }
+  setEditRow: (v: any) => void
+  canWrite: boolean
+  companies: { id: string; name: string }[]
+  showCompany: boolean
+  assignable: boolean
+  myTenant: string
+  isAdmin: boolean
+  onSave: () => void
+  onDelete: () => void
+}) {
+  const [refKeys, setRefKeys] = useState<Record<string, string[]>>({})
+  const [extCos, setExtCos] = useState<{ id: string; name: string }[]>([])
+  const [depts, setDepts] = useState<{ id: string; name: string }[]>([])
+  const owner = editRow.tenant || (isAdmin ? '' : myTenant)
+  useEffect(() => {
+    if (!assignable || !owner) return
+    // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
+    myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }: any) =>
+      setExtCos(((data || []) as any[]).map((r: any) => ({ id: r.company_id as string, name: r.name as string }))),
+    )
+    departmentNames(supabase, owner).then(({ data }: any) => setDepts(data || []))
+  }, [assignable, owner, supabase])
+  const toggle = (k: 'at' | 'ad', id: string) => {
+    const cur = new Set(editRow[k] || [])
+    if (cur.has(id)) cur.delete(id)
+    else cur.add(id)
+    setEditRow({ ...editRow, [k]: Array.from(cur) })
+  }
+  useEffect(() => {
+    // offer the referenced table's keys as suggestions
+    const refs = Array.from(new Set(t.cols.map(c => c.ref).filter(Boolean))) as string[]
+    refs.forEach(async code => {
+      const rt = tables.find(x => x.code === code)
+      if (!rt) return
+      const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
+      setRefKeys(k => ({ ...k, [code]: ((data || []) as any[]).map(r => r.row_key) }))
+    })
+  }, [t, tables, supabase])
+  const set = (n: string, v: any) => setEditRow({ ...editRow, data: { ...editRow.data, [n]: v } })
+  return (
+    <Drawer
+      open
+      onClose={() => setEditRow(null)}
+      width={520}
+      kicker={`${t.code} · ${t.title.toUpperCase()}`}
+      title={editRow.row ? editRow.row.row_key : 'New row'}
+      footer={
+        <>
+          {editRow.row && canWrite && (
+            <Btn variant="ghost" color={C.red} onClick={onDelete}>
+              DELETE
+            </Btn>
+          )}
+          <Btn variant="ghost" color={C.sec} onClick={() => setEditRow(null)}>
+            {canWrite ? 'CANCEL' : 'CLOSE'}
+          </Btn>
+          {canWrite && <Btn onClick={onSave}>SAVE</Btn>}
+        </>
+      }
+    >
+      {showCompany && (
+        <Field label="ORGANIZATION" required>
+          <Select
+            value={editRow.tenant}
+            onChange={v => setEditRow({ ...editRow, tenant: v })}
+            options={companies.map(c => ({ value: c.id, label: c.name }))}
+          />
+        </Field>
+      )}
+      {t.cols.map(c => {
+        const v = editRow.data[c.n] ?? ''
+        const isKey = t.key_cols.includes(c.n)
+        return (
+          <Field
+            key={c.n}
+            label={c.cx ? `${(c.label || c.n).toUpperCase()} · YOUR COLUMN` : `${c.n}${c.ref ? ` → ${c.ref}` : ''}`}
+            required={c.req || isKey}
+          >
+            {c.t === 'yesno' ? (
+              <Select
+                value={String(v)}
+                onChange={x => set(c.n, x)}
+                placeholder="—"
+                options={[
+                  { value: 'Y', label: 'Yes (Y)' },
+                  { value: 'N', label: 'No (N)' },
+                ]}
+              />
+            ) : c.t === 'list' && c.list?.length ? (
+              <Select
+                value={String(v)}
+                onChange={x => set(c.n, x)}
+                placeholder="—"
+                options={c.list.map(o => ({ value: o, label: o }))}
+              />
+            ) : (
+              <>
+                <Input
+                  value={String(v)}
+                  disabled={!canWrite}
+                  type={c.t === 'date' ? 'date' : 'text'}
+                  inputMode={c.t === 'number' ? 'decimal' : undefined}
+                  list={c.ref ? `ref-${c.n}` : undefined}
+                  onChange={e => set(c.n, e.target.value)}
+                />
+                {c.ref && (
+                  <datalist id={`ref-${c.n}`}>
+                    {(refKeys[c.ref] || []).map(k => (
+                      <option key={k} value={k} />
+                    ))}
+                  </datalist>
+                )}
+              </>
+            )}
+          </Field>
+        )
+      })}
+      {assignable && (
+        <div
+          style={{
+            borderTop: `1px solid ${C.border}`,
+            paddingTop: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+          }}
+        >
+          <div style={{ fontFamily: mono, fontSize: 12, color: '#FBBF24', letterSpacing: '0.03em' }}>
+            ASSIGNED TO · PARTNERS SEE ONLY RECORDS ASSIGNED TO THEM
+          </div>
+          {!owner ? (
+            <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the organization first.</div>
+          ) : (
+            <>
+              <Field label="INTERNAL · DEPARTMENTS">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {depts.length === 0 && (
+                    <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>No departments yet</span>
+                  )}
+                  {depts.map(d => (
+                    <Chip
+                      key={d.id}
+                      on={(editRow.ad || []).includes(d.id)}
+                      onClick={() => canWrite && toggle('ad', d.id)}
+                    >
+                      {d.name}
+                    </Chip>
+                  ))}
+                </div>
+              </Field>
+              <Field label="EXTERNAL · LINKED ORGANIZATIONS">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {extCos.length === 0 && (
+                    <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+                      No linked partner organizations yet
+                    </span>
+                  )}
+                  {extCos.map(c => (
+                    <Chip
+                      key={c.id}
+                      on={(editRow.at || []).includes(c.id)}
+                      onClick={() => canWrite && toggle('at', c.id)}
+                    >
+                      {c.name}
+                    </Chip>
+                  ))}
+                </div>
+              </Field>
+            </>
+          )}
+        </div>
+      )}
+      {editRow.row && (
+        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
+          LAST CHANGED {new Date(editRow.row.updated_at).toLocaleString()}
+        </div>
+      )}
+    </Drawer>
+  )
+}

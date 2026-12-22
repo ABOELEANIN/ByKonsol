@@ -1,0 +1,180 @@
+'use client'
+
+import { exo } from '@/shared/ui/kit'
+
+// ─── Types ──────────────────────────────────────────────────────────────────
+export type ColType = 'text' | 'number' | 'date' | 'yesno' | 'list'
+
+export interface Col {
+  n: string
+  t: ColType
+  ref?: string
+  list?: string[]
+  req?: boolean
+  cx?: boolean
+  label?: string
+}
+
+export interface Tbl {
+  id: string
+  code: string
+  title: string
+  grp: string
+  kind: string
+  descr: string | null
+  cols: Col[]
+  key_cols: string[]
+  scope: 'portal' | 'company'
+  tenant_id: string | null
+  position: number
+  source: string
+  access: Access
+}
+
+export type Level = 'F' | 'R' | 'O' | 'RO' | 'A' | 'N'
+
+export interface Access {
+  lm: Level
+  int: Level
+  ext: Level
+}
+
+export interface Row {
+  tenant_id: string
+  row_key: string
+  data: Record<string, any>
+  updated_at: string
+  assigned_tenants: string[]
+  assigned_departments: string[]
+}
+
+export interface Me {
+  tenant_id: string
+  company_name: string
+  role: string | null
+  isSuperAdmin: boolean
+  isPlatformAdmin: boolean
+}
+
+export const PLATFORM = 'a1000000-0000-0000-0000-000000000001'
+
+export const PAGE = 100
+
+export const TYPE_LABEL: Record<ColType, string> = {
+  text: 'Text',
+  number: 'Number',
+  date: 'Date',
+  yesno: 'Yes / No',
+  list: 'List',
+}
+
+export const GROUP_COLOR: Record<string, string> = {
+  General: '#FBBF24',
+  Trade: '#38BDF8',
+  Transport: '#22C55E',
+  Organisation: '#A855F7',
+  Partners: '#F97316',
+  Sites: '#60A5FA',
+  Material: '#34D399',
+  Finance: '#FB7185',
+  Budget: '#C084FC',
+  Transactions: '#94A3B8',
+  Custom: '#6366F1',
+}
+
+export const gc = (g: string) => GROUP_COLOR[g] || '#6366F1'
+
+// Section 6 of the Portal brief — access levels
+export const LEVELS: { v: Level; label: string; color: string }[] = [
+  { v: 'R', label: 'Read', color: '#94A3B8' },
+  { v: 'O', label: 'Own organization (full)', color: '#22C55E' },
+  { v: 'RO', label: 'Read own organization', color: '#60A5FA' },
+  { v: 'A', label: 'Assigned records only', color: '#FBBF24' },
+  { v: 'N', label: 'None', color: '#EF4444' },
+]
+
+export const LV_SHORT: Record<string, string> = {
+  F: 'FULL',
+  R: 'READ',
+  O: 'OWN CO.',
+  RO: 'READ OWN',
+  A: 'ASSIGNED',
+  N: 'NONE',
+}
+
+export const LV_COLOR: Record<string, string> = {
+  F: '#A855F7',
+  R: '#94A3B8',
+  O: '#22C55E',
+  RO: '#60A5FA',
+  A: '#FBBF24',
+  N: '#EF4444',
+}
+
+export const ROLE_COLS: { k: keyof Access; label: string }[] = [
+  { k: 'lm', label: 'Logistics Manager' },
+  { k: 'int', label: 'Portal Client Internal User' },
+  { k: 'ext', label: 'External User' },
+]
+
+export const isCompanyAccess = (a: Access) => Object.values(a || {}).some(v => v === 'O' || v === 'RO' || v === 'A')
+
+export const blank = (v: any) => v === null || v === undefined || v === ''
+
+export const keyOf = (t: Tbl, d: Record<string, any>) => {
+  const k = (t.key_cols.length ? t.key_cols : [t.cols[0]?.n]).filter(Boolean)
+  return k.map(c => String(d[c] ?? '').trim()).join('|')
+}
+
+// SheetJS is only needed for imports: load it on demand from the CDN
+let xlsxPromise: Promise<any> | null = null
+
+export function loadXLSX(): Promise<any> {
+  if ((window as any).XLSX) return Promise.resolve((window as any).XLSX)
+  if (!xlsxPromise)
+    xlsxPromise = new Promise((ok, bad) => {
+      const s = document.createElement('script')
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+      s.onload = () => ok((window as any).XLSX)
+      s.onerror = () => {
+        xlsxPromise = null
+        bad(new Error('Could not load the Excel reader'))
+      }
+      document.head.appendChild(s)
+    })
+  return xlsxPromise
+}
+
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        fontFamily: exo,
+        fontSize: 13,
+        padding: '4px 10px',
+        borderRadius: 999,
+        cursor: 'pointer',
+        border: `1px solid ${on ? '#FBBF24' : 'var(--byk-border)'}`,
+        background: on ? 'rgba(251,191,36,0.12)' : 'transparent',
+        color: on ? '#FBBF24' : 'var(--byk-sub)',
+      }}
+    >
+      {on ? '✓ ' : ''}
+      {children}
+    </button>
+  )
+}
+
+export const miniBtn: React.CSSProperties = {
+  background: 'transparent',
+  border: `1px solid var(--byk-border)`,
+  borderRadius: 4,
+  color: 'var(--byk-sub)',
+  cursor: 'pointer',
+  width: 22,
+  height: 22,
+  fontSize: 13,
+  padding: 0,
+}
