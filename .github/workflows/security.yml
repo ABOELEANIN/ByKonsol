@@ -32,7 +32,7 @@ jobs:
           npm audit --omit=dev --audit-level=high
       - name: Security lint (eslint-plugin-security)
         run: npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src || [ $? -eq 1 ] # 1 = findings (counted below), 2 = crash
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Static analysis (Semgrep Community Edition)
