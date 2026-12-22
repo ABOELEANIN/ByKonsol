@@ -6,9 +6,10 @@ import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
 import { signupMe, signupSave, type SignupMe } from '../data/signup'
 import AuthShell, { Notice, plainBtn, primaryBtn } from './AuthShell'
-import { EMPTY_ORG, FUNCTIONS, stepProblem, WORK, type OrgForm, type PersonForm } from '../lib/rules'
-import { phoneFull, phoneLocal, type FormCountry } from '../lib/phone'
+import { EMPTY_ORG, FUNCTIONS, stepProblem, type OrgForm, type PersonForm } from '../lib/rules'
+import { phoneLocal, type FormCountry } from '../lib/phone'
 import OrganizationsStep, { ReviewOrganizations } from './OrganizationsStep'
+import WorkStep from './WorkStep'
 import YouStep from './YouStep'
 import { post, type PostAnswer } from '../lib/post'
 
@@ -36,6 +37,8 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [errOrg, setErrOrg] = useState<number | undefined>()
+  /** Organizations with an odd tax ID, shown once; the next Continue accepts them */
+  const [odd, setOdd] = useState<number[]>([])
 
   const load = useCallback(async () => {
     const { data, error } = await signupMe(supabase)
@@ -66,6 +69,11 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   /** A Logistics Manager registers one organization; what else was typed stays until the form is sent */
   const listed = director ? orgs : orgs.slice(0, 1)
 
+  const changeOrgs = (change: (all: OrgForm[]) => OrgForm[]) => {
+    setOrgs(change)
+    setOdd([])
+  }
+
   async function next() {
     setErr('')
     const problem = stepProblem(step, f, listed, countries)
@@ -78,7 +86,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
     if (step === 0 && !orgs[0].country_code)
       setOrgs(([first, ...rest]) => [{ ...first, country_code: f.phone_country }, ...rest])
     setBusy(true)
-    const { error } = await signupSave(supabase, {
+    const { data, error } = await signupSave(supabase, {
       ...f,
       ...listed[0],
       extra_orgs: listed.slice(1).map(o => ({ ...o })),
@@ -86,8 +94,27 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
       language: locale,
     })
     setBusy(false)
-    if (error) setErr(error.message)
-    else setStep(s => s + 1)
+    if (error) {
+      setErr(error.message)
+      return
+    }
+    const saved = data as unknown as SignupMe
+    setMe(saved)
+    if (step === 1) {
+      const problems = saved.tax_problems || []
+      const missing = problems.indexOf('MISSING')
+      if (missing >= 0) {
+        setErr('Enter the organization Tax ID')
+        setErrOrg(missing)
+        return
+      }
+      const strange = problems.flatMap((p, i) => (p === 'FORMAT' ? [i] : []))
+      if (strange.some(i => !odd.includes(i))) {
+        setOdd(strange)
+        return
+      }
+    }
+    setStep(s => s + 1)
   }
 
   async function finish() {
@@ -173,13 +200,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   const review: [string, string, boolean?][] = [
     ['Full name', f.full_name],
     ['Email', me.email || ''],
-    [
-      'Phone',
-      phoneFull(
-        countries.find(c => c.code === f.phone_country),
-        f.phone,
-      ) || '',
-    ],
+    ['Phone', me.phone || ''],
     ['Your function', FUNCTIONS.find(([c]) => c === f.requested_role)?.[1] || '', true],
   ]
 
@@ -223,41 +244,10 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
         style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
       >
         {step === 0 && <YouStep countries={countries} f={f} onChange={setF} />}
-        {step === 1 && <OrganizationsStep countries={countries} orgs={listed} director={director} onChange={setOrgs} />}
-        {step === 2 && (
-          <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-            <legend style={{ fontSize: 14, color: 'var(--byk-sub)', marginBottom: 12, padding: 0 }}>
-              What does your organization work with? Choose all that apply.
-            </legend>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-              {WORK.map(([c, n]) => (
-                <label
-                  key={c}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    minHeight: 44,
-                    boxSizing: 'border-box',
-                    border: `1px solid ${work.includes(c) ? '#38BDF8' : 'var(--byk-border)'}`,
-                    borderRadius: 6,
-                    padding: '8px 12px',
-                    fontSize: 14,
-                    color: 'var(--byk-text)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={work.includes(c)}
-                    onChange={() => setWork(w => (w.includes(c) ? w.filter(x => x !== c) : [...w, c]))}
-                  />
-                  <span>{n}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+        {step === 1 && (
+          <OrganizationsStep countries={countries} orgs={listed} director={director} odd={odd} onChange={changeOrgs} />
         )}
+        {step === 2 && <WorkStep work={work} onChange={setWork} />}
         {step === 3 && (
           <>
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 18px', fontSize: 14 }}>

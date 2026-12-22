@@ -40,6 +40,9 @@ select t.refused('registration', 'a phone number that does not fit the country',
 select t.refused('registration', 'no phone number', 'select t.register(''reg_lm'', ''Cedar Imports'', ''700000001'', ''{"phone": ""}'')', 'Enter your phone number');
 select t.refused('registration', 'the same organization twice', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"company_name": "Lotus Two", "country_code": "EG", "tax_id": "700-000-002"}]}'')', 'listed twice');
 select t.refused('registration', 'a further organization without a tax ID', 'select t.register(''reg_ld'', ''Lotus Freight'', ''700000002'', ''{"requested_role": "LD", "extra_orgs": [{"company_name": "Lotus Two", "country_code": "EG"}]}'')', 'Tax ID');
+select t.ok('registration', 'an odd tax ID is a warning, for the organization it belongs to', public.fn_signup_save('{"country_code": "EG", "tax_id": "700000001", "requested_role": "LD",
+  "extra_orgs": [{"country_code": "EG", "tax_id": "12345"}, {"country_code": "AG"}]}') -> 'tax_problems' = '[null, "FORMAT", null]');
+select t.ok('registration', 'a Logistics Manager has one organization', public.fn_signup_save('{"requested_role": "LM"}') -> 'extra_orgs' = '[]');
 select t.ok('registration', 'a new organization is open at once', t.register('reg_lm', 'Cedar Imports', '700000001') = 'member');
 select t.ok('registration', 'and its person waits for a role', (public.fn_signup_me() ->> 'awaiting_role')::boolean);
 select t.refused('registration', 'nobody gives a role to themselves', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_lm')), 'Only the Portal Super Admin');

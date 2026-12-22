@@ -9,15 +9,19 @@ export default function OrganizationsStep({
   countries,
   orgs,
   director,
+  odd,
   onChange,
 }: {
   countries: FormCountry[]
   orgs: OrgForm[]
   director: boolean
+  /** Which organizations have a tax ID that does not look like one of their country */
+  odd: number[]
   onChange: (f: (orgs: OrgForm[]) => OrgForm[]) => void
 }) {
   const change = (i: number) => (o: OrgForm) => onChange(all => all.map((x, j) => (j === i ? o : x)))
-  if (!director) return <OrganizationFields countries={countries} org={orgs[0]} onChange={change(0)} />
+  if (!director)
+    return <OrganizationFields countries={countries} org={orgs[0]} oddTax={odd.includes(0)} onChange={change(0)} />
   return (
     <>
       {orgs.map((o, i) => (
@@ -46,7 +50,7 @@ export default function OrganizationsStep({
               </button>
             )}
           </div>
-          <OrganizationFields countries={countries} org={o} onChange={change(i)} />
+          <OrganizationFields countries={countries} org={o} oddTax={odd.includes(i)} onChange={change(i)} />
         </section>
       ))}
       {orgs.length < MAX_ORGS && (

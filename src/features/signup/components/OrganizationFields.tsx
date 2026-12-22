@@ -1,26 +1,28 @@
 'use client'
 // The details of one organization in the registration form. A Logistics Director fills in several of these.
 import type { ReactNode } from 'react'
-import { taxProblem, type FormCountry } from '../lib/phone'
+import type { FormCountry } from '../lib/phone'
 import type { OrgForm } from '../lib/rules'
 import { fieldStyle, Labelled } from './AuthShell'
 
 export default function OrganizationFields({
   countries,
   org,
+  oddTax,
   onChange,
 }: {
   countries: FormCountry[]
   org: OrgForm
+  /** The tax ID as last saved does not look like one of its country */
+  oddTax: boolean
   onChange: (o: OrgForm) => void
 }) {
   const set = (k: keyof OrgForm) => (e: { target: { value: string } }) => onChange({ ...org, [k]: e.target.value })
   const c = countries.find(x => x.code === org.country_code)
-  const odd = org.tax_id.trim() !== '' && taxProblem(c, org.tax_id) === 'FORMAT'
   const taxHint: ReactNode = c?.tax_format ? (
     <>
       <span translate="no">{c.tax_format}</span>
-      {odd && (
+      {oddTax && (
         <span role="status" style={{ display: 'block', color: '#F59E0B', marginTop: 4 }}>
           This does not look like a tax ID of this country. Please check it
         </span>

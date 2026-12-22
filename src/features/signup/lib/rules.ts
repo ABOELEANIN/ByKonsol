@@ -1,5 +1,5 @@
 // Rules shared by the registration and password screens and their API routes.
-import { phoneFull, taxProblem, type FormCountry } from './phone'
+import type { FormCountry } from './phone'
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/
 
@@ -52,7 +52,7 @@ export function orgProblem(o: OrgForm, countries: FormCountry[]): string | null 
   if (o.company_name.trim().length < 2) return 'Enter the organization name'
   if (!o.country_code) return 'Choose the country'
   const c = countries.find(x => x.code === o.country_code)
-  return taxProblem(c, o.tax_id) === 'MISSING' ? 'Enter the organization Tax ID' : null
+  return !o.tax_id.trim() && !c?.no_tax ? 'Enter the organization Tax ID' : null
 }
 
 /** What stops a step of the onboarding, or null; org = which organization it is about */
@@ -65,8 +65,6 @@ export function stepProblem(
   if (f.full_name.trim().length < 3) return { text: 'Enter your full name' }
   if (!f.phone_country) return { text: 'Choose the dial prefix of your country' }
   if (!f.phone.trim()) return { text: 'Enter your phone number' }
-  const dial = countries.find(c => c.code === f.phone_country)
-  if (!phoneFull(dial, f.phone)) return { text: 'This phone number does not fit the chosen country' }
   if (!f.requested_role) return { text: 'Choose your function' }
   if (step < 1) return null
   const seen = new Set<string>()

@@ -295,8 +295,7 @@ comment on column public.organization_signups.extra_orgs is 'Further organizatio
 -- 3. Checks
 create or replace function public.fn_phone_full(p_country text, p_phone text)
 returns text language plpgsql stable security definer set search_path to 'public' as $function$
--- '+' and all digits when the number fits the country (md.cnt.phone_pattern), otherwise null. The form has the same rules
--- (src/features/signup/lib/phone.ts).
+-- '+' and all digits when the number fits the country (md.cnt.phone_pattern), otherwise null
 declare v_raw text := btrim(translate(coalesce(p_phone, ''), '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')); d text; cc text; area text; pat text; dial text; x text;
 begin
   select dial_prefix, phone_pattern into dial, pat from md.cnt where cnt_code = p_country and active and cnt_name is not null limit 1;
@@ -346,8 +345,8 @@ create or replace function public.fn_signup_countries(p_lang text default 'en')
 returns jsonb language sql stable security definer set search_path to 'public' as $function$
 -- Countries of the registration form, from Master Data list CNT, in the language of the person
   select coalesce(jsonb_agg(jsonb_build_object('code', c.cnt_code, 'name', coalesce(to_jsonb(n) ->> l.col, c.cnt_name), 'dial', c.dial_prefix,
-      'phone_format', c.phone_format, 'phone_pattern', c.phone_pattern, 'tax_format', coalesce(to_jsonb(f) ->> l.col, c.tax_id_format),
-      'tax_pattern', c.tax_id_pattern, 'no_tax', coalesce(c.tax_id_format like 'No tax number%', false), 'flag', c.flag_small) order by c.cnt_name), '[]'::jsonb)
+      'phone_format', c.phone_format, 'tax_format', coalesce(to_jsonb(f) ->> l.col, c.tax_id_format),
+      'no_tax', coalesce(c.tax_id_format like 'No tax number%', false), 'flag', c.flag_small) order by c.cnt_name), '[]'::jsonb)
     from md.cnt c
     cross join (select lower(replace(coalesce(p_lang, 'en'), '-', '_')) col) l
     left join name_translations n on n.en = c.cnt_name
@@ -374,6 +373,10 @@ begin
     'company_name', s.company_name, 'company_name_local', s.company_name_local, 'country_code', s.country_code,
     'tax_id', s.tax_id, 'city', s.city, 'address', s.address, 'website', s.website,
     'modules', coalesce(to_jsonb(s.modules), '[]'::jsonb),
+    -- one entry per organization, the first one first: null, FORMAT (a warning) or MISSING
+    'tax_problems', (select jsonb_agg(public.fn_signup_tax_problem(o.cc, o.tx) order by o.n)
+       from (select 0 n, s.country_code cc, s.tax_id tx
+             union all select n, x->>'country_code', x->>'tax_id' from jsonb_array_elements(coalesce(s.extra_orgs, '[]'::jsonb)) with ordinality e(x, n)) o),
     'reason', case when s.status in ('INFO','REJECTED') then s.reason end);
 end $function$;
 
