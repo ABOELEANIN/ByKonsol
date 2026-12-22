@@ -1,7 +1,6 @@
 {
-  "total": 5,
+  "total": 4,
   "areas": {
-    "src/features/items": 4,
-    "src/features/platform": 1
+    "src/features/items": 4
   }
 }

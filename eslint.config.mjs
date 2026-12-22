@@ -74,7 +74,6 @@ const TYPED_EXCEPT = [
   'src/features/items/components/ItemsClient.tsx',
   'src/features/items/components/recipesShared.tsx',
   'src/features/items/components/setup/shared.tsx',
-  'src/features/platform/components/legal/legal-shared.tsx',
 ]
 
 const config = [
