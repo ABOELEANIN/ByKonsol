@@ -1,7 +1,7 @@
 import { FeatureSettings } from '@/features/company/features'
 import { ComplianceSettings } from '@/features/customs/settings'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
-import { createClient } from '@/infra/supabase/server'
+import { getSignedIn } from '@/infra/session/user'
 import { AppearanceCard } from '@/features/appearance'
 
 // Two-column card grid. The first <div> holds the built-in cards and is flattened into the grid
@@ -10,10 +10,7 @@ const GRID_CSS =
   '.byk-set2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;padding:24px 32px;max-width:1280px}.byk-set2>div:first-of-type{display:contents}.byk-set2>div:first-of-type>*{margin-bottom:24px}.byk-set2>div:first-of-type>*:first-child{grid-column:1/-1}@media (max-width:900px){.byk-set2{grid-template-columns:minmax(0,1fr);padding:16px}}'
 
 export default async function SettingsPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { user } = await getSignedIn()
 
   const section = (_title: string) => ({
     marginBottom: 24,
