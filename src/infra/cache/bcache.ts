@@ -1,7 +1,7 @@
 /*
  * Browser preload cache (owner 16 Dec 2026, option B).
  * After sign-in the browser copies a few lists into IndexedDB, then answers some read-only RPCs locally:
- *   mdx_lookup for CUR, CNT, UOM, INC, DTY, PRT  (pickers that search on every key press)
+ *   mdx_lookup for CUR, CNT, UOM, INC, PRT  (pickers that search on every key press)
  *   fn_master_uoms, fn_master_incoterms, fn_partner_list_v2 (own company)
  *   fn_order_item_search, fn_bom_item_search      (item pickers, own company)
  *   fn_unlocode_search, fn_hs_search              (port and HS pickers; lists loaded behind the page, 21 Dec)
@@ -135,12 +135,12 @@ const idbKeys = () => idbDo<IDBValidKey[]>('readonly', s => s.getAllKeys())
 // kept after sign-out (21 Dec, owner "utilize the maximum browser memory"): reference lists, ports, HS codes,
 // page settings, and the company's partners and items. A different person or context signing in next still
 // starts empty: sync() compares the user and context before any of it is used.
-const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
+const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
 
 /* ---------- lists ---------- */
 // bg: loaded after the others without the "preparing" screen (big lists the first pages do not need)
 type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<unknown>; bg?: boolean }
-const MDX = ['CUR', 'CNT', 'UOM', 'INC', 'DTY']
+const MDX = ['CUR', 'CNT', 'UOM', 'INC']
 function lists(m: Me): ListDef[] {
   const out: ListDef[] = MDX.map(c => ({
     key: 'mdx:' + c,
