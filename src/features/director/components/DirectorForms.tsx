@@ -157,7 +157,7 @@ export function NewShared({
         </div>
         <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 6 }}>
           {kind === 'EXTERNAL ORGANIZATIONS'
-            ? 'One partner, linked to each ticked organization with its own partner code.'
+            ? 'One external organization, linked to each ticked organization with its own external organization code.'
             : 'Each ticked organization gets its own copy, which it can change later.'}
         </div>
       </div>
@@ -254,7 +254,7 @@ export function NewShared({
       )}
       {kind === 'EXTERNAL ORGANIZATIONS' && (
         <div>
-          <div style={lab}>PARTNER TYPE</div>
+          <div style={lab}>EXTERNAL ORGANIZATION TYPE</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
             {PTYPES.map(([k, l]) => (
               <label

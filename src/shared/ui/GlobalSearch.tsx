@@ -62,7 +62,11 @@ const SCOPES: { key: string; label: string; types: string[] }[] = [
   { key: 'people', label: 'People', types: ['Person'] },
   { key: 'shipments', label: 'Shipments', types: ['Shipment'] },
   { key: 'orders', label: 'Orders', types: ['Purchase order', 'Sales order'] },
-  { key: 'data', label: 'Master data', types: ['Partner', 'Party', 'Location', 'Item', 'Department', 'Process'] },
+  {
+    key: 'data',
+    label: 'Master data',
+    types: ['External organization', 'Party', 'Location', 'Item', 'Department', 'Process'],
+  },
   { key: 'email', label: 'Email', types: ['Email'] },
 ]
 const TYPE_COLOR: Record<string, string> = {

@@ -52,8 +52,8 @@ export type Order = {
 
 export const STATUS: Record<Order['status'], { label: string; color: string }> = {
   open: { label: 'OPEN', color: C.green },
-  awaiting_approval: { label: 'PARTNER AWAITING APPROVAL', color: C.amber },
-  party_rejected: { label: 'PARTNER REJECTED', color: C.red },
+  awaiting_approval: { label: 'EXTERNAL ORGANIZATION AWAITING APPROVAL', color: C.amber },
+  party_rejected: { label: 'EXTERNAL ORGANIZATION REJECTED', color: C.red },
   cancelled: { label: 'CANCELLED', color: 'var(--byk-dim2)' },
 }
 

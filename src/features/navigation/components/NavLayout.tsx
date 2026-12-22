@@ -27,6 +27,7 @@ type TreeNode =
 const MOVED: Record<string, string> = {
   '/platform/companies': '/platform/organizations',
   '/stakeholders': '/external-organizations',
+  '/partner-data': '/external-organization-data',
 }
 export const currentHref = (href: string) => MOVED[href] || href
 

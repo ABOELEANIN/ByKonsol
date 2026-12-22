@@ -210,9 +210,9 @@ export function ordersToCsv(
   const head = [
     kind === 'PO' ? 'Purchase Order Number' : 'Sales Order Number',
     'Order Date',
-    'Partner Tax ID',
-    'Partner Name',
-    'Partner Country',
+    'External Organization Tax ID',
+    'External Organization Name',
+    'External Organization Country',
     'Incoterm',
     'Currency',
     'Status',

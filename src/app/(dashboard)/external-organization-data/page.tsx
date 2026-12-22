@@ -18,8 +18,8 @@ export default async function PartnerDataPage() {
           lineHeight: 1.6,
         }}
       >
-        This page is for the portal admin of a partner organization. It is where a partner keeps its own branches,
-        departments and contact people for the organizations it works with.
+        This page is for the portal admin of an external organization. It is where an external organization keeps its
+        own branches, departments and contact people for the organizations it works with.
       </div>
     )
   }

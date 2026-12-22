@@ -43,9 +43,9 @@ export const ACT_SEARCH: Record<string, string> = {
 }
 
 export const ACT_NONE: Record<string, string> = {
-  CUS: 'No customer partners found.',
-  VND: 'No vendor partners found.',
-  LSP: 'No LSP partners found.',
+  CUS: 'No customers found.',
+  VND: 'No vendors found.',
+  LSP: 'No logistics service providers found.',
 }
 
 export const ACT_PORTAL: Record<string, string> = { CUS: 'CUSTOMER PORTAL', VND: 'VENDOR PORTAL', LSP: 'LSP PORTAL' }

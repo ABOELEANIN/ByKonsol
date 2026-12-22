@@ -473,7 +473,7 @@ function AddPartner({
           </div>
         </Field>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <Field label={t('Partner code')}>
+          <Field label={t('External organization code')}>
             <Input
               value={f.code}
               placeholder={t('Leave empty to number it automatically.')}
@@ -507,7 +507,7 @@ function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m: string
       onClose={onClose}
       width={760}
       title={t('Review list')}
-      kicker={t('Partners to check after the move to the new structure')}
+      kicker={t('External organizations to check after the move to the new structure')}
     >
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>

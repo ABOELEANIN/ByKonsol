@@ -217,7 +217,7 @@ const T: Record<string, [string, string, string, string, string]> = {
     '当地法定名称',
   ],
   'Tax ID': ['الرقم الضريبي', 'Vergi numarası', 'Numéro fiscal', 'NIF', '税号'],
-  'Partner code': ['كود الشريك', 'İş ortağı kodu', 'Code partenaire', 'Código de socio', '合作伙伴代码'],
+  'External organization code': ['كود الشريك', 'İş ortağı kodu', 'Code partenaire', 'Código de socio', '合作伙伴代码'],
   Alias: ['اسم مختصر', 'Kısa ad', 'Alias', 'Alias', '别名'],
   'Registration numbers': [
     'أرقام التسجيل',
@@ -263,7 +263,7 @@ const T: Record<string, [string, string, string, string, string]> = {
     '该组织也在使用 ByKONSOL。连接后即可共享货运和单据。',
   ],
   'Request connection': ['طلب الاتصال', 'Bağlantı iste', 'Demander la connexion', 'Solicitar conexión', '申请连接'],
-  'Shared organization card: changes are seen by every organization that works with this partner.': [
+  'Shared organization card: changes are seen by every organization that works with it.': [
     'بطاقة المؤسسة مشتركة: يرى التعديلات كل من يتعامل مع هذا الشريك.',
     'Ortak kuruluş kartı: değişiklikleri bu ortakla çalışan herkes görür.',
     "Fiche d'organisation partagée : les modifications sont vues par toutes les organisations qui travaillent avec ce partenaire.",
@@ -314,7 +314,7 @@ const T: Record<string, [string, string, string, string, string]> = {
     '申请已提交审批',
   ],
   'Review list': ['قائمة المراجعة', 'İnceleme listesi', 'Liste à vérifier', 'Lista de revisión', '审核列表'],
-  'Partners to check after the move to the new structure': [
+  'External organizations to check after the move to the new structure': [
     'شركاء يجب مراجعتهم بعد الانتقال إلى الهيكل الجديد',
     'Yeni yapıya geçişten sonra kontrol edilecek iş ortakları',
     'Partenaires à vérifier après le passage à la nouvelle structure',
@@ -331,7 +331,6 @@ const T: Record<string, [string, string, string, string, string]> = {
     'Solo equipo del portal',
     '仅限门户团队',
   ],
-  partners: ['شريك', 'iş ortağı', 'partenaires', 'socios', '个合作伙伴'],
   Unverified: ['غير موثقة', 'Doğrulanmamış', 'Non vérifiée', 'No verificada', '未验证'],
   Verified: ['موثقة', 'Doğrulanmış', 'Vérifiée', 'Verificada', '已验证'],
   Claimed: ['مطالَب بها', 'Sahiplenildi', 'Revendiquée', 'Reclamada', '已认领'],

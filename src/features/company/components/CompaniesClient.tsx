@@ -54,6 +54,9 @@ interface DeptRow {
   company_id: string
 }
 
+const becameText = (r: { name: string; type: string }) =>
+  `${r.name} is now ${r.type === 'client' ? 'a portal client' : 'an external organization'}`
+
 export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: string; viewerRole: Role | null }) {
   const supabase = createClient()
   const { flash, node } = useToast()
@@ -165,10 +168,10 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       return
     }
     const r = data as { name: string; type: string; departments: number; connection_requests: number }
-    const parts = [`${r.departments} departments`]
+    const parts = [becameText(r), `${r.departments} departments`]
     if (r.connection_requests)
       parts.push(`${r.connection_requests} connection request${r.connection_requests === 1 ? '' : 's'} sent`)
-    flash(`${r.name} is now a ${r.type === 'client' ? 'portal client' : 'partner organization'} · ${parts.join(' · ')}`)
+    flash(parts.join(' · '))
     setMaking(false)
     setPick(null)
     await load()
@@ -471,7 +474,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             <div style={{ padding: 14, fontFamily: exo, fontSize: 13, color: C.muted }}>
               {mq.trim().length < 2
                 ? 'Type a name or Tax ID to find an external organization.'
-                : 'No partner matches. Use + NEW ORGANIZATION for an organization that is not in any list yet.'}
+                : 'No external organization matches. Use + NEW ORGANIZATION for an organization that is not in any list yet.'}
             </div>
           ) : (
             cands.map(c => {
@@ -497,7 +500,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                     {c.tax_id} · {c.country || '—'} ·{' '}
                     {c.account_type === 'partner'
                       ? 'EXTERNAL ORGANIZATION'
-                      : `PARTNER OF ${c.listed_by} ${c.listed_by === 1 ? 'ORGANIZATION' : 'ORGANIZATIONS'}`}
+                      : `LISTED AS EXTERNAL ORGANIZATION BY ${c.listed_by} ${c.listed_by === 1 ? 'ORGANIZATION' : 'ORGANIZATIONS'}`}
                     {c.temporary && ' · TEMPORARY TAX ID'}
                   </div>
                 </button>
@@ -527,7 +530,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             {pick.name} keeps its ID, so every order, shipment and Master Data link that already points to it stays in
             place. It gets its default departments
             {(pick.account_type === 'partner' || mtype === 'client') && pick.listed_by > 0
-              ? `, and the ${pick.listed_by === 1 ? 'client that lists' : `${pick.listed_by} clients that list`} it as a partner get${pick.listed_by === 1 ? 's' : ''} a connection request it can accept or decline`
+              ? `, and the ${pick.listed_by === 1 ? 'client that lists' : `${pick.listed_by} clients that list`} it as an external organization get${pick.listed_by === 1 ? 's' : ''} a connection request it can accept or decline`
               : ''}
             . Then add its {pick.account_type === 'partner' || mtype === 'client' ? 'Logistics Manager' : 'admin'}{' '}
             below.

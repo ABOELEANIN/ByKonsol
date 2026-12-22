@@ -9,12 +9,12 @@ oversized functions and queries built outside `data/`, both counted in CI ([ADR 
 
 ## 1. Stakeholders and concerns
 
-| Stakeholder                                      | Main concerns                                                               |
-| ------------------------------------------------ | --------------------------------------------------------------------------- |
-| Portal owner / Super Admin                       | Every client's data is separate; changes reach production only on "go live" |
-| Logistics Director / Logistics Manager (LD / LM) | Shipments, orders and flows work in their language; pages load fast         |
-| Internal and external users (partners, LSPs)     | See only their own organization's and shared shipments                      |
-| Developers (people and AI threads)               | Find the code for an area quickly; change one area without breaking others  |
+| Stakeholder                                          | Main concerns                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| Portal owner / Super Admin                           | Every client's data is separate; changes reach production only on "go live" |
+| Logistics Director / Logistics Manager (LD / LM)     | Shipments, orders and flows work in their language; pages load fast         |
+| Internal and external users (external organizations) | See only their own organization's and shared shipments                      |
+| Developers (people and AI threads)                   | Find the code for an area quickly; change one area without breaking others  |
 
 Quality goals follow ISO/IEC 25010 maintainability: modularity, reusability, analysability,
 modifiability and testability. Each is measured in CI or in the quality report (section 6).

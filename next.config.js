@@ -12,6 +12,7 @@ const nextConfig = {
     { source: '/platform/companies', destination: '/platform/organizations', permanent: true },
     // The External Organizations screen (Partners before) used to live at /stakeholders.
     { source: '/stakeholders/:path*', destination: '/external-organizations/:path*', permanent: true },
+    { source: '/partner-data', destination: '/external-organization-data', permanent: true },
     { source: '/home', destination: '/inbox', permanent: false },
   ],
 }

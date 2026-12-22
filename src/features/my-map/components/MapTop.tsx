@@ -2,6 +2,8 @@
 import type { MyMap } from './useMyMap'
 import { font, lang } from '../lib/mapLib'
 
+const SEARCH_HINT = 'Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods'
+
 export default function MapTop({ m }: { m: MyMap }) {
   const {
     companyName,
@@ -325,9 +327,7 @@ export default function MapTop({ m }: { m: MyMap }) {
             value={q}
             onChange={e => setQ(e.target.value)}
             type="search"
-            placeholder={
-              narrow ? 'Search' : 'Search ACID, reference, vessel, flight, container, B/L, partner, port or goods'
-            }
+            placeholder={narrow ? 'Search' : SEARCH_HINT}
             style={{
               width: '100%',
               background: 'var(--byk-surface)',
@@ -425,7 +425,7 @@ export default function MapTop({ m }: { m: MyMap }) {
           {(
             [
               ['Module', fModule, setFModule, opts.mods.map(m => [m, m])],
-              ['Partner', fPartner, setFPartner, opts.parts.map(m => [m, m])],
+              ['External organization', fPartner, setFPartner, opts.parts.map(m => [m, m])],
               ['Carrier / LSP', fLsp, setFLsp, opts.lsps.map(m => [m, m])],
               ['Port or customs', fPort, setFPort, opts.ports],
             ] as [string, string, (v: string) => void, [string, string][]][]

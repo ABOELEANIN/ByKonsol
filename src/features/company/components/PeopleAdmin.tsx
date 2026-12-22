@@ -809,7 +809,7 @@ export function usePeopleAdmin({
           people.some(p => p.portal_role === 'logistics_manager' && p.is_active) && (
             <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, lineHeight: 1.6 }}>
               THIS ORGANIZATION ALREADY HAS A LOGISTICS MANAGER. THE NEW ONE REPLACES THEM AND TAKES OVER ALL PROCESSES,
-              DEPARTMENTS AND PARTNER LINKS.
+              DEPARTMENTS AND EXTERNAL ORGANIZATION LINKS.
             </div>
           )}
       </Drawer>

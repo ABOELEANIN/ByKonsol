@@ -30,9 +30,13 @@ export type Mapping = {
 export const FIELDS: { key: FieldKey; label: string; required?: boolean; hint?: string }[] = [
   { key: 'order_no', label: 'Order number', required: true },
   { key: 'order_date', label: 'Order date', required: true },
-  { key: 'stakeholder_name', label: 'Partner name', required: true },
-  { key: 'stakeholder_tax_id', label: 'Partner tax ID', hint: 'Empty gives a temporary ID until verified' },
-  { key: 'stakeholder_country', label: 'Partner country', hint: 'Two letters; empty means EG' },
+  { key: 'stakeholder_name', label: 'External organization name', required: true },
+  {
+    key: 'stakeholder_tax_id',
+    label: 'External organization tax ID',
+    hint: 'Empty gives a temporary ID until verified',
+  },
+  { key: 'stakeholder_country', label: 'External organization country', hint: 'Two letters; empty means EG' },
   { key: 'incoterm', label: 'Incoterm' },
   { key: 'currency', label: 'Currency' },
   { key: 'line_no', label: 'Item number', hint: 'Empty numbers items 1, 2, 3 within each order' },
@@ -111,7 +115,7 @@ const SYN: Partial<Record<FieldKey, RegExp>> = {
   order_no: /^(po|so|purchase order|sales order|order)[ _.#-]*(no|num|number|#)?$|^po_num$|^رقم (أمر|امر)/i,
   order_date: /(po|order|so)[ _]*(issuance|issue|creation)?[ _]*date|^date$|تاريخ (أمر|امر)/i,
   stakeholder_name:
-    /(vendor|supplier|customer|client|partner|stakeholder|external organi[sz]ation)[ _]*name|^(vendor|supplier|customer|client|partner)$|(المورد|العميل)/i,
+    /(vendor|supplier|customer|client|partner|stakeholder|external organi[sz]ation)[ _]*name|^(vendor|supplier|customer|client|partner|external organi[sz]ation)$|(المورد|العميل)/i,
   stakeholder_tax_id: /tax|vat|registration|رقم ضريبي|البطاقة الضريبية/i,
   stakeholder_country: /country|الدولة/i,
   incoterm: /incoterm|delivery term|شروط التسليم/i,

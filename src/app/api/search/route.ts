@@ -176,14 +176,14 @@ export async function GET(req: Request) {
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...(stake.data || []).map(s => ({
-      type: 'Partner',
+      type: 'External organization',
       id: s.id,
       title: s.name,
       sub: join(s.category, s.country_code, s.tax_id),
       href: `/external-organizations/${s.id}`,
     })),
     ...(partners.data || []).map(p => ({
-      type: 'Partner',
+      type: 'External organization',
       id: `prt-${p.tenant_id}-${p.row_key}`,
       title: val(p.data, 'PRT_NAME') || p.row_key,
       sub: join(p.row_key, co(p.tenant_id), val(p.data, 'PRT_TYPE'), val(p.data, 'CNT_CODE'), val(p.data, 'TAX_ID')),

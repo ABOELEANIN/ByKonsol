@@ -228,7 +228,7 @@ export function PartnerDrawer({
         note={
           d.org.is_tenant && !d.can_edit_org
             ? t('This organization manages its own card on ByKONSOL; only it can change these details.')
-            : t('Shared organization card: changes are seen by every organization that works with this partner.')
+            : t('Shared organization card: changes are seen by every organization that works with it.')
         }
         right={
           <span style={{ display: 'flex', gap: 4 }}>
@@ -342,9 +342,9 @@ export function PartnerDrawer({
         )}
       </Section>
 
-      <Section title={t('Partner code')} note={t('Private to your organization')}>
+      <Section title={t('External organization code')} note={t('Private to your organization')}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 10, alignItems: 'end' }}>
-          <Field label={t('Partner code')}>
+          <Field label={t('External organization code')}>
             <Input
               value={card.code}
               disabled={!d.can_edit}

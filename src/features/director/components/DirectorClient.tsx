@@ -295,7 +295,7 @@ function DirectorDesk() {
                     <tr>
                       <th style={th}>ORGANIZATION</th>
                       <th style={th}>CODE</th>
-                      <th style={th}>PARTNER</th>
+                      <th style={th}>EXTERNAL ORGANIZATION</th>
                       <th style={th}>TYPE</th>
                       <th style={th}>COUNTRY</th>
                       <th style={th}>STATUS</th>
