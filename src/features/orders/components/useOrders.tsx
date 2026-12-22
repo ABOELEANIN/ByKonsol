@@ -442,7 +442,7 @@ export function useOrders({
     supabase,
   })
 
-  // ---------- Temporary stakeholder IDs ----------
+  // ---------- Temporary partner IDs ----------
   const [verify, setVerify] = useState<Record<string, { tax: string; country: string }>>({})
   async function verifyParty(p: Party) {
     const v = verify[p.id] || { tax: '', country: p.country_code }

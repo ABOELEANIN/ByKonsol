@@ -21,7 +21,11 @@ const PAGES: Hit[] = [
   ['My Portal', '/portal', 'queue tasks my work'],
   ['Processes', '/templates', 'templates workflow flow builder'],
   ['Step Assignment', '/assignments', 'assign steps owners'],
-  ['Partners', '/stakeholders', 'partners parties LSP forwarder broker trucker supplier vendor customer'],
+  [
+    'Partners',
+    '/external-organizations',
+    'external organizations partners parties LSP forwarder broker trucker supplier vendor customer',
+  ],
   ['Organisation', '/organisation', 'org chart structure sso'],
   ['Departments', '/organisation', 'teams functions members'],
   ['Email Setup', '/email-setup', 'mailbox gmail outlook microsoft google oauth imap smtp'],
@@ -47,7 +51,7 @@ const ACTIONS: Hit[] = [
   ['New organization', '/platform/organizations', 'organization organisation company create add client tenant'],
   ['Reset a Logistics Manager password', '/admin/access?q=logistics%20manager', 'password login forgot'],
   ['People awaiting a login', '/admin/access?status=awaiting', 'invites pending create login'],
-  ['New partner', '/stakeholders/new', 'create add lsp partner'],
+  ['New partner', '/external-organizations/new', 'create add lsp partner external organization'],
   ['Connect a mailbox', '/email-setup', 'email gmail outlook'],
 ].map(([title, href, keys]) => ({ type: 'Action', id: `a:${title}`, title, href, keys }))
 

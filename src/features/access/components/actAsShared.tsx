@@ -74,7 +74,7 @@ export function useActAs(): [ActAsState | null, () => void] {
 export const lab: CSSProperties = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' }
 
 /** Pages whose company picker (?company=) opens on the client while acting as its Logistics Manager */
-export const SCOPED = ['/templates', '/admin/process-map', '/shipments', '/shipments/new', '/stakeholders']
+export const SCOPED = ['/templates', '/admin/process-map', '/shipments', '/shipments/new', '/external-organizations']
 
 /** The Portal Client a Portal Admin is acting for as its Logistics Manager ('' when not) */
 export function useActingClient(): string {

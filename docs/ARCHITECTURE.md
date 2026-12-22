@@ -68,7 +68,7 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | orders      | PO/SO entry, import, Excel, mapping                       | yes    |
 | shipments   | Shipment pages, steps, documents, shared shipment card    | yes    |
 | flows       | Process templates, flow builder, flow AI, step assignment | yes    |
-| partners    | Stakeholders, parties, partner data                       | yes    |
+| partners    | External organizations, parties, partner data             | yes    |
 | customs     | Customs, custody, compliance, COO                         | yes    |
 | items       | Item master, setup tabs, recipes (BOM)                    | yes    |
 | my-map      | Map, globe, pins, replay, truck route                     | yes    |

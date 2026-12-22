@@ -311,7 +311,7 @@ function DirectorDesk() {
                         <td style={td}>{r.type}</td>
                         <td style={td}>{r.country}</td>
                         <td style={td}>{r.active ? 'ACTIVE' : 'INACTIVE'}</td>
-                        <td style={td}>{work(r.tenant_id, '/stakeholders')}</td>
+                        <td style={td}>{work(r.tenant_id, '/external-organizations')}</td>
                       </tr>
                     ))}
                   </tbody>

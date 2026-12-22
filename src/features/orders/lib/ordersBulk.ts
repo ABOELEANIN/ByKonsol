@@ -118,7 +118,7 @@ export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: C
   throw new Error('This file type is not supported. Use Excel (.xlsx), CSV, text, Word (.docx), PDF or a picture.')
 }
 
-/** Groups AI rows into orders. The same order number for the same stakeholder becomes one order. */
+/** Groups AI rows into orders. The same order number for the same external organization becomes one order. */
 export function rowsToOrders(rows: AiRow[]): ParsedOrder[] {
   const map = new Map<string, ParsedOrder>()
   let n = 0

@@ -149,7 +149,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         </div>
       )}
 
-      {/* Stakeholders with a temporary ID */}
+      {/* External organizations with a temporary ID */}
       {temps.length > 0 && (
         <div
           style={{
@@ -222,7 +222,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         </div>
       )}
 
-      {/* Stakeholders waiting for the Logistics Manager */}
+      {/* External organizations waiting for the Logistics Manager */}
       {pending.length > 0 && (
         <div
           style={{

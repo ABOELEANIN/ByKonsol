@@ -113,9 +113,9 @@ export function useOrderImport({
     }
   }
 
-  /** Checks every order and matches stakeholders the company already has. */
+  /** Checks every order and matches external organizations the company already has. */
   function validate(list: ParsedOrder[]): ParsedOrder[] {
-    // Match against every Master Data partner; active partners and linked stakeholders win ties
+    // Match against every Master Data partner; active partners and linked external organizations win ties
     const ranked = [...parties].sort((a, b) => Number(b.active) - Number(a.active) || Number(!!b.id) - Number(!!a.id))
     const byTax = new Map<string, Party>(),
       byName = new Map<string, Party>()

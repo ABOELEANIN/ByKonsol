@@ -39,7 +39,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
     setForm(f => ({ ...f, [field]: value }))
   }
 
-  // A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the Stakeholders page
+  // A partner is an organization (core.organizations): edits go through fn_company_update, new partners go through the same request rule as the Partners page
   async function save() {
     setSaving(true)
     setErr('')
@@ -69,7 +69,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
       setErr(error.message)
       return
     }
-    router.push('/stakeholders')
+    router.push('/external-organizations')
     router.refresh()
   }
 

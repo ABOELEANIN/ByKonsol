@@ -111,7 +111,7 @@ const SYN: Partial<Record<FieldKey, RegExp>> = {
   order_no: /^(po|so|purchase order|sales order|order)[ _.#-]*(no|num|number|#)?$|^po_num$|^رقم (أمر|امر)/i,
   order_date: /(po|order|so)[ _]*(issuance|issue|creation)?[ _]*date|^date$|تاريخ (أمر|امر)/i,
   stakeholder_name:
-    /(vendor|supplier|customer|client|partner|stakeholder)[ _]*name|^(vendor|supplier|customer|client|partner)$|(المورد|العميل)/i,
+    /(vendor|supplier|customer|client|partner|stakeholder|external organi[sz]ation)[ _]*name|^(vendor|supplier|customer|client|partner)$|(المورد|العميل)/i,
   stakeholder_tax_id: /tax|vat|registration|رقم ضريبي|البطاقة الضريبية/i,
   stakeholder_country: /country|الدولة/i,
   incoterm: /incoterm|delivery term|شروط التسليم/i,

@@ -22,6 +22,7 @@ import {
   orb,
   useToast,
 } from '@/shared/ui/kit'
+import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import { companyCreate, makePortalCompany, portalCompanyCandidates } from '../data/structure'
 import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
@@ -203,7 +204,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       <PageHeader
         kicker="PLATFORM"
         title="ORGANIZATIONS"
-        sub={`${companies.filter(c => c.company_type === 'client').length} CLIENTS · ${companies.filter(c => c.company_type === 'stakeholder').length} PARTNERS`}
+        sub={`${companies.filter(c => c.company_type === 'client').length} CLIENTS · ${companies.filter(c => c.company_type === 'stakeholder').length} EXTERNAL ORGANIZATIONS`}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => openMake()}>
@@ -228,7 +229,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             }}
           >
             <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or Tax ID…" />
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {(['all', 'client', 'stakeholder'] as const).map(f => (
                 <Btn
                   key={f}
@@ -237,7 +238,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                   color={C.indigo}
                   onClick={() => setFilter(f)}
                 >
-                  {f.toUpperCase()}
+                  {orgTypeLabel(f)}
                 </Btn>
               ))}
             </div>
@@ -266,7 +267,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                 >
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4 }}>
                     <Badge color={c.company_type === 'client' ? C.green : C.orange}>
-                      {c.company_type.toUpperCase()}
+                      {orgTypeLabel(c.company_type)}
                     </Badge>
                     <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{c.tax_id}</span>
                   </div>
@@ -310,7 +311,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                     <div
                       style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginTop: 4, letterSpacing: '0.03em' }}
                     >
-                      TAX ID {sel.tax_id} · {sel.country_code || '—'} · {sel.company_type.toUpperCase()}
+                      TAX ID {sel.tax_id} · {sel.country_code || '—'} · {orgTypeLabel(sel.company_type)}
                     </div>
                   </div>
                   {sel.company_type === 'stakeholder' && (
@@ -407,7 +408,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
             onChange={v => setForm(f => ({ ...f, company_type: v }))}
             options={[
               { value: 'client', label: 'Client — has a logistics manager and processes' },
-              { value: 'stakeholder', label: 'Partner — receives step assignments' },
+              { value: 'stakeholder', label: 'External organization — receives step assignments' },
             ]}
           />
         </Field>
@@ -420,7 +421,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
         </Field>
         <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
           AFTER CREATING, OPEN THE ORGANIZATION AND ADD ITS LOGISTICS MANAGER (CLIENT) OR EXTERNAL ADMIN WITH A LOGIN.
-          PARTNER ORGANIZATIONS GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
+          EXTERNAL ORGANIZATIONS GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
         </div>
       </Drawer>
       <Drawer
@@ -438,7 +439,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                 ? 'SAVING…'
                 : pick?.account_type === 'partner' || mtype === 'client'
                   ? 'MAKE PORTAL CLIENT'
-                  : 'MAKE PARTNER ORGANIZATION'}
+                  : 'MAKE EXTERNAL ORGANIZATION'}
             </Btn>
           </>
         }
@@ -495,7 +496,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                   <div style={{ fontFamily: mono, fontSize: 12, color: c.temporary ? C.amber : C.muted, marginTop: 3 }}>
                     {c.tax_id} · {c.country || '—'} ·{' '}
                     {c.account_type === 'partner'
-                      ? 'PARTNER ACCOUNT'
+                      ? 'EXTERNAL ORGANIZATION'
                       : `PARTNER OF ${c.listed_by} ${c.listed_by === 1 ? 'ORGANIZATION' : 'ORGANIZATIONS'}`}
                     {c.temporary && ' · TEMPORARY TAX ID'}
                   </div>
@@ -511,7 +512,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
               onChange={v => setMtype(v as 'client' | 'partner')}
               options={[
                 { value: 'client', label: 'Client — its own Logistics Manager, processes and orders' },
-                { value: 'partner', label: 'Partner organization — receives step assignments' },
+                { value: 'partner', label: 'External organization — receives step assignments' },
               ]}
             />
           </Field>
