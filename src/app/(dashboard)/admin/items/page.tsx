@@ -18,7 +18,7 @@ export default async function ItemsPage(props: {
         color="#34D399"
         searchParams={searchParams}
         note="Master Data · item classes, units, HS and duty classes · the item list itself is under ITEMS"
-        only={['MC1', 'MC2', 'MC3', 'MC4', 'IRL', 'HSC', 'DTC', 'UOM', 'CNV']}
+        only={['MC1', 'MC2', 'MC3', 'MC4', 'IRL', 'HSC', 'DTC', 'UOM']}
       />
     )
   }

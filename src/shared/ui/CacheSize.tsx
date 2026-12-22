@@ -2,11 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useT } from '@/infra/i18n/client'
 
-// Installed app only: how much this app keeps on the device (map pictures, lists, settings), read from the browser.
-const installed = () =>
-  ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(
-    m => window.matchMedia?.(`(display-mode: ${m})`).matches,
-  )
+// How much this app keeps on the device (map pictures, lists, settings), read from the browser.
+// Shown in the installed app and in a browser tab alike: both use the same storage.
 const LIMIT = 4 * 1073741824 // the map storage cap in public/map-sw.js
 const size = (n: number) =>
   n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : `${Math.max(0, Math.round(n / 1048576))} MB`
@@ -15,7 +12,7 @@ export default function CacheSize() {
   const t = useT()
   const [used, setUsed] = useState<number | null>(null)
   useEffect(() => {
-    if (!installed() || !navigator.storage?.estimate) return
+    if (!navigator.storage?.estimate) return
     const read = () =>
       navigator.storage
         .estimate()

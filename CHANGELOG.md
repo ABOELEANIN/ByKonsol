@@ -15,6 +15,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The Organizations screen and the organization list in Master Data were empty for Portal Admins; they show every client again.
 - Twenty database tables and views, such as `core.organization_partners` and `public.organization_mailboxes`, have organization names; no data changed.
 - The registration form, its e-mails and Users & Logins say "organization" instead of "company", in 12 languages.
+- The UN/LOCODE list has 23 more columns: province, coordinates, time zone, UN function and status, airport and harbour details.
+  `CODE_SRC` marks our own codes that the UN uses for another place.
+- Coordinates for 3,701 more UN/LOCODE places (© OpenStreetMap contributors, Wikidata), and about 300 wrong positions corrected.
+- Lists in Master Data open and search faster: UN/LOCODE in under a second instead of 3 to 4.
 
 ### Documentation
 

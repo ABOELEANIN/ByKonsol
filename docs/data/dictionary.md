@@ -140,7 +140,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.bmk`      | table | BENCHMARKS (BMK)                                                |
 | `md.bty`      | table | BRANCH TYPE (BTY)                                               |
 | `md.cnt`      | table | COUNTRY (CNT)                                                   |
-| `md.cnv`      | table | CONVERSION (CNV)                                                |
 | `md.coo`      | table | CERTIFICATE OF ORIGIN (COO)                                     |
 | `md.cur`      | table | CURRENCY (CUR)                                                  |
 | `md.cxd`      | table | CARGOX DOCUMENT TYPE (CXD)                                      |
