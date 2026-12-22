@@ -26,5 +26,4 @@ Only the version running at https://bykonsol.vercel.app is supported. There are 
 3. Back up the database, apply the fix with a rollback script, and re-verify per role.
 4. Follow the incident response plan when personal or customer data may have been exposed.
 
-See [docs/security/framework.md](docs/security/framework.md) for the controls and
-[docs/compliance/](docs/compliance/README.md) for the standards ByKonsol follows.
+The security controls, the threat model and the standards self-assessment are kept outside this public repository.

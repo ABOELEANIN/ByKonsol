@@ -12,11 +12,11 @@ product itself, and an external audit is not planned now.
 
 ## Decision
 
-- ByKonsol claims **self-assessed conformance** only, with evidence a reader can open, in
-  [docs/compliance/](../compliance/README.md) and in the in-app documentation.
+- ByKonsol claims **self-assessed conformance** only, with evidence in the compliance pages (kept outside
+  this public repository since 2026-12-22) and in the in-app documentation.
 - The targeted level of trust is **OWASP ASVS 5.0 Level 2**.
-- The security controls are catalogued in [docs/security/framework.md](../security/framework.md); a new
-  table, function, API route or kind of data updates that catalogue in the same pull request.
+- The security controls are catalogued in the security framework (kept in the same place); a new
+  table, function, API route or kind of data updates that catalogue with the same change.
 - Code weaknesses are measured with free static analysis mapped to the ISO/IEC 5055 CWE list.
 
 ## Consequences

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Security smoke tests (docs/security/framework.md ASC-08, ASC-10). They run against the production build
+// Security smoke tests (security framework ASC-08, ASC-10). They run against the production build
 // with placeholder Supabase settings, so no real data is touched.
 
 test('sign-in page sends a strict script-src and every script carries the nonce', async ({ page }) => {

@@ -1,4 +1,4 @@
-// ASC-18 (docs/security/framework.md): request bodies are size-limited JSON objects.
+// ASC-18 (security framework): request bodies are size-limited JSON objects.
 import { describe, expect, it } from 'vitest'
 import { jsonBody, textBody } from '@/infra/http/body'
 

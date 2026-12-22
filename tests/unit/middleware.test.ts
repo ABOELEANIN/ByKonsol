@@ -1,4 +1,4 @@
-// ASC-08 and ASC-01 (docs/security/framework.md): strict CSP with a fresh nonce on every response,
+// ASC-08 and ASC-01 (security framework): strict CSP with a fresh nonce on every response,
 // and a signed-out visitor is sent to sign-in.
 import { describe, expect, it } from 'vitest'
 import { NextRequest } from 'next/server'

@@ -20,7 +20,7 @@ There is no table data here.
    `set local lock_timeout = '3s';`, so that it gives up instead of making the app wait behind a running backup.
 2. Build it: `npm run db:rebuild` (needs PostgreSQL 17 on your machine; the push does the same on GitHub).
    Then `npm run test:tenant`: can anybody reach another organization? See [tests/db](../tests/db/README.md).
-3. After the owner's "go live", apply the same file to the live database with the same `<name>`.
+3. After the owner's "go live", take the `DB` lane ([deploy lanes](../docs/deploy-lanes.md)) and apply the same file to the live database with the same `<name>`.
 
 ## Build it on your machine
 

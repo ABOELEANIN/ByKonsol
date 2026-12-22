@@ -24,7 +24,7 @@ ISO/IEC 25012 (data quality model) and ISO 8000-8/-110 (master data quality). Ve
 
 ## Where a field counts
 
-Since 2026-12-21 a rule counts only the rows where the field applies (`supabase/sql/dqgaps/02_objects.sql`):
+Since 2026-12-21 a rule counts only the rows where the field applies:
 
 - Incoterm: customers and vendors only.
 - Payment terms: every partner role except banks, embassies, authorities and NGOs.
@@ -36,4 +36,4 @@ Scores measured before that date used all rows, so they are not directly compara
 
 ## Score
 
-A nightly job computes each rule per client and stores the result, so the trend can be shown. The score of a table is the share of rows that pass all its rules (0-100). Portal Admins see all clients; a client's LD/LM sees its own. The first measured values are recorded in [docs/compliance/records](../compliance/records/).
+A nightly job computes each rule per client and stores the result, so the trend can be shown. The score of a table is the share of rows that pass all its rules (0-100). Portal Admins see all clients; a client's LD/LM sees its own.
