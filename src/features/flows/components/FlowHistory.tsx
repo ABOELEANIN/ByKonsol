@@ -4,7 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { savedPoint } from '../data/reads'
 import { flowHistory, flowRestore, flowSavePoint, flowSnapshot } from '../data/flow'
 import { Badge, Btn, C, Drawer, Empty, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
-import { ago } from './flowShared'
+import { ago, type Snapshot } from './flowShared'
 
 interface HRow {
   kind: 'PUBLISH' | 'SAVE' | 'CHANGE'
@@ -25,7 +25,7 @@ export default function FlowHistory({
   readOnly: boolean
   onClose: () => void
   onRestored: () => void
-  onCompare: (label: string, snap: any) => void
+  onCompare: (label: string, snap: Snapshot) => void
 }) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()

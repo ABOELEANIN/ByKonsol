@@ -1,5 +1,5 @@
 {
-  "total": 596,
+  "total": 517,
   "areas": {
     "src/app": 2,
     "src/app/(dashboard)": 37,
@@ -13,7 +13,6 @@
     "src/features/customs": 3,
     "src/features/director": 12,
     "src/features/documents": 6,
-    "src/features/flows": 79,
     "src/features/intel": 14,
     "src/features/items": 34,
     "src/features/master-data": 48,

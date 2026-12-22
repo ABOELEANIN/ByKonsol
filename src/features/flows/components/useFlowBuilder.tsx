@@ -34,6 +34,7 @@ import {
 } from '../data/flow'
 import { C, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FlowRow, RunRow } from './FlowDebug'
+import type { Json } from '@/infra/supabase/database.types'
 import {
   AI_KINDS,
   Ann,
@@ -54,6 +55,7 @@ import {
   Drag,
   Diff,
   Lock,
+  type Snapshot,
 } from './flowShared'
 import { aiFieldsOf } from '../lib/flowVars'
 
@@ -136,8 +138,8 @@ export function useFlowBuilder({
   const [hover, setHover] = useState<string | null>(null)
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [marquee, setMarquee] = useState<{ a: Pt; b: Pt } | null>(null)
-  const undoS = useRef<any[]>([]),
-    redoS = useRef<any[]>([])
+  const undoS = useRef<Json[]>([]),
+    redoS = useRef<Json[]>([])
   const [, bump] = useState(0)
   const [lock, setLock] = useState<Lock | null>(null)
   const ro = !lock?.mine
@@ -169,7 +171,7 @@ export function useFlowBuilder({
       templateState(supabase, templateId),
       listAnnotations(supabase, templateId),
     ])
-    const phs = (ph.data || []) as any[]
+    const phs = (ph.data || []) as unknown as (Phase & { steps?: Step[] })[]
     const st = phs.flatMap(p => p.steps || []) as Step[]
     setNodes((n.data || []) as WNode[])
     setEdges((e.data || []) as WEdge[])
@@ -298,11 +300,11 @@ export function useFlowBuilder({
     redoS.current = []
     bump(x => x + 1)
   }
-  async function swap(from: React.MutableRefObject<any[]>, to: React.MutableRefObject<any[]>, word: string) {
+  async function swap(from: React.MutableRefObject<Json[]>, to: React.MutableRefObject<Json[]>, word: string) {
     if (ro || busy || !from.current.length) return
     setBusy(true)
     const cur = (await flowSnapshot(supabase, { p_template: templateId })).data
-    const snap = from.current.pop()
+    const snap = from.current.pop() ?? null
     const { error } = await flowLoad(supabase, {
       p_template: templateId,
       p_snap: snap,
@@ -325,8 +327,8 @@ export function useFlowBuilder({
   const undo = () => swap(undoS, redoS, 'Undone')
   const redo = () => swap(redoS, undoS, 'Redone')
 
-  async function run<T = any>(
-    fn: () => PromiseLike<{ data?: any; error: any }>,
+  async function run<T = unknown>(
+    fn: () => PromiseLike<{ data?: unknown; error: { message: string } | null }>,
     ok?: string,
     undoable = true,
   ): Promise<T | undefined> {
@@ -562,8 +564,8 @@ export function useFlowBuilder({
       flash(errMsg(error), false)
       return
     }
-    const m: Record<string, any> = {}
-    for (const r of (data || []) as any[])
+    const m: Record<string, { avg: number | null; runs: number; running: number }> = {}
+    for (const r of (data || []) as { step_key: string; avg_hours: number | null; runs: number; running: number }[])
       m[r.step_key] = { avg: r.avg_hours, runs: Number(r.runs), running: Number(r.running) }
     setSpeed(m)
     if (!(data || []).length) flash('No runs yet: speed shows once shipments have gone through this workflow')
@@ -624,12 +626,12 @@ export function useFlowBuilder({
   }
 
   // ── Compare with an earlier version ─────────────────────────────────────
-  function compare(label: string, snap: any) {
-    const oldSteps: Record<string, any> = {}
+  function compare(label: string, snap: Snapshot) {
+    const oldSteps: Record<string, Step> = {}
     for (const s of snap.steps || []) oldSteps[s.id] = s
     const keyOf = (n: { kind: string; label: string | null; step_id: string | null }) =>
       n.step_id ? 's:' + n.step_id : `${n.kind}:${(n.label || '').trim().toLowerCase()}`
-    const oldMap: Record<string, any> = {},
+    const oldMap: Record<string, NonNullable<Snapshot['nodes']>[number]> = {},
       cnt: Record<string, number> = {},
       oldKey: Record<string, string> = {}
     for (const n of snap.nodes || []) {
@@ -670,9 +672,7 @@ export function useFlowBuilder({
       .map(([, o]) =>
         o.step_id ? oldSteps[o.step_id]?.name || 'Step' : o.label || KIND[o.kind as Kind]?.label || o.kind,
       )
-    const ea = new Set(
-      (snap.edges || []).map((e: any) => `${oldKey[e.from_node]}>${oldKey[e.to_node]}>${e.branch || ''}`),
-    )
+    const ea = new Set((snap.edges || []).map(e => `${oldKey[e.from_node]}>${oldKey[e.to_node]}>${e.branch || ''}`))
     const eb = new Set(edges.map(e => `${curKey[e.from_node]}>${curKey[e.to_node]}>${e.branch || ''}`))
     setDiff({
       label,

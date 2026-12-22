@@ -43,9 +43,9 @@ export function useTemplateEditor({
   const reloadPhases = useCallback(async () => {
     const { data } = await editorPhases(supabase, initialTemplate.id)
     setPhases(
-      ((data || []) as any[]).map(p => ({
+      ((data || []) as unknown as Phase[]).map(p => ({
         ...p,
-        steps: [...(p.steps || [])].sort((a: any, b: any) => (a.position || 0) - (b.position || 0)),
+        steps: [...(p.steps || [])].sort((a, b) => (a.position || 0) - (b.position || 0)),
       })),
     )
   }, [initialTemplate.id, supabase])
@@ -86,7 +86,7 @@ export function useTemplateEditor({
   const loadCounts = useCallback(async () => {
     const { data } = await templateStepAssignments(supabase, { p_template: initialTemplate.id })
     const c: Record<string, { departments: number; open: number; fields: number }> = {}
-    ;((data || []) as any[]).forEach(r => {
+    ;((data || []) as { step_id: string; departments: number; open_work: number; form_fields: number }[]).forEach(r => {
       c[r.step_id] = { departments: Number(r.departments), open: Number(r.open_work), fields: Number(r.form_fields) }
     })
     setCounts(c)

@@ -16,8 +16,8 @@ export function aiFieldsOf(x: WNode, title: (n?: WNode | null) => string): FFiel
   if (x.kind === 'AI_EXTRACT')
     return [
       ...(x.config?.fields || [])
-        .filter((f: any) => f.key)
-        .map((f: any) => mk(f.key, f.label || f.key, f.type === 'number' ? 'NUMBER' : 'TEXT')),
+        .filter(f => f.key)
+        .map(f => mk(f.key, f.label || f.key, f.type === 'number' ? 'NUMBER' : 'TEXT')),
       mk('confidence', 'Confidence', 'NUMBER'),
     ]
   if (x.kind === 'AI_WRITE') return [mk('text', 'Text')]
@@ -58,10 +58,10 @@ export function varsFor(
     },
   ]
   const sample = start?.config?.sample
-  const flat = (o: any, p = ''): string[] =>
+  const flat = (o: unknown, p = ''): string[] =>
     o && typeof o === 'object' && !Array.isArray(o)
-      ? Object.keys(o).flatMap(k =>
-          typeof o[k] === 'object' && o[k] && !Array.isArray(o[k]) ? flat(o[k], p + k + '.') : [p + k],
+      ? Object.entries(o).flatMap(([k, v]) =>
+          typeof v === 'object' && v && !Array.isArray(v) ? flat(v, p + k + '.') : [p + k],
         )
       : []
   const tk = typeof sample === 'object' ? flat(sample) : []

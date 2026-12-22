@@ -67,7 +67,7 @@ const layerRules = [
 ]
 
 // Folders already free of `any`: keep them that way (docs/adr/0010-no-any.md). Add a folder once it reaches zero.
-const TYPED = ['src/infra/**', 'src/shared/**', 'src/app/api/**']
+const TYPED = ['src/infra/**', 'src/shared/**', 'src/app/api/**', 'src/features/flows/**']
 const TYPED_EXCEPT = ['src/infra/supabase/database.types.ts', 'src/infra/http/body.ts']
 
 const config = [

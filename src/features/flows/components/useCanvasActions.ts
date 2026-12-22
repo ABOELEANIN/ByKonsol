@@ -41,8 +41,8 @@ export type UseCanvasActionsIn = {
   nodeById: (id: string) => WNode | undefined
   started: boolean
   checkpoint: () => Promise<void>
-  run: <T = any>(
-    fn: () => PromiseLike<{ data?: any; error: any }>,
+  run: <T = unknown>(
+    fn: () => PromiseLike<{ data?: unknown; error: { message: string } | null }>,
     ok?: string,
     undoable?: boolean,
   ) => Promise<T | undefined>

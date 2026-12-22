@@ -1,4 +1,5 @@
 'use client'
+import type { Json } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { knowledgeDocs } from '../data/reads'
@@ -10,7 +11,17 @@ import { KIND, Kind } from './flowShared'
 
 // ── Ready-made workflows ─────────────────────────────────────────────────────
 // Rules can name a step by its box key with "@key"; fn_flow_build swaps in the real step.
-export const RECIPES: { id: string; name: string; hint: string; ai?: boolean; spec: any }[] = [
+/** A workflow to build (public.fn_flow_build): boxes by key, the arrows between them and a short summary. */
+export type FlowSpec = {
+  summary?: string
+  nodes?: ({ key?: string; kind?: string; label?: string; config?: Record<string, Json> } & Record<
+    string,
+    Json | undefined
+  >)[]
+  edges?: Record<string, Json>[]
+} & { [key: string]: Json | undefined }
+
+export const RECIPES: { id: string; name: string; hint: string; ai?: boolean; spec: FlowSpec }[] = [
   {
     id: 'invoice',
     name: 'Invoice approval',
@@ -392,8 +403,8 @@ export const RECIPES: { id: string; name: string; hint: string; ai?: boolean; sp
   },
 ]
 
-function SpecPreview({ spec }: { spec: any }) {
-  const ns = (spec?.nodes || []) as any[]
+function SpecPreview({ spec }: { spec: FlowSpec | null }) {
+  const ns = spec?.nodes || []
   return (
     <div style={{ display: 'grid', gap: 4 }}>
       {ns.map((n, i) => {
@@ -552,7 +563,7 @@ export function DescribeDrawer({
   const supabase = createClient()
   const { flash, node: toast } = useToast()
   const [prompt, setPrompt] = useState('')
-  const [spec, setSpec] = useState<any>(null)
+  const [spec, setSpec] = useState<FlowSpec | null>(null)
   const [busy, setBusy] = useState(false)
   async function draft() {
     setBusy(true)

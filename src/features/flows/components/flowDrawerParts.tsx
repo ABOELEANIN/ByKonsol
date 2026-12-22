@@ -1,9 +1,9 @@
 'use client'
 
 import { Field, Input, C, Select, Btn } from '@/shared/ui/kit'
-import { Chips } from './flowShared'
+import { Chips, type AgentTool, type ListRow, type NodeConfig } from './flowShared'
 
-export function OutKey({ cfg, set, hint }: { cfg: any; set: (p: any) => void; hint: string }) {
+export function OutKey({ cfg, set, hint }: { cfg: NodeConfig; set: (p: Partial<NodeConfig>) => void; hint: string }) {
   return (
     <Field label="NAME FOR THE RESULT">
       <Input value={cfg.out_key || ''} onChange={e => set({ out_key: e.target.value })} placeholder="e.g. invoice" />
@@ -14,7 +14,15 @@ export function OutKey({ cfg, set, hint }: { cfg: any; set: (p: any) => void; hi
   )
 }
 
-export function Limits({ cfg, set, agent }: { cfg: any; set: (p: any) => void; agent?: boolean }) {
+export function Limits({
+  cfg,
+  set,
+  agent,
+}: {
+  cfg: NodeConfig
+  set: (p: Partial<NodeConfig>) => void
+  agent?: boolean
+}) {
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: agent ? '1fr 1fr 1fr' : '1fr', gap: 10 }}>
@@ -68,9 +76,9 @@ export function ListEditor({
   cols,
 }: {
   label: string
-  items: any[]
-  set: (v: any[]) => void
-  blank: any
+  items: ListRow[]
+  set: (v: ListRow[]) => void
+  blank: ListRow
   cols: { k: string; ph?: string; w: string; options?: { value: string; label: string }[] }[]
 }) {
   const upd = (i: number, k: string, v: string) => set(items.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
@@ -132,11 +140,11 @@ export function AgentTools({
   set,
   depts,
 }: {
-  tools: any[]
-  set: (v: any[]) => void
+  tools: AgentTool[]
+  set: (v: AgentTool[]) => void
   depts: { id: string; name: string }[]
 }) {
-  const upd = (i: number, p: any) => set(tools.map((x, j) => (j === i ? { ...x, ...p } : x)))
+  const upd = (i: number, p: Partial<AgentTool>) => set(tools.map((x, j) => (j === i ? { ...x, ...p } : x)))
   return (
     <Field label="TOOLS IT MAY USE (ITS HANDS)">
       <div style={{ display: 'grid', gap: 8 }}>

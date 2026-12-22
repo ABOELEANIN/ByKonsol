@@ -25,7 +25,8 @@ export default function StepDocs({
   const [pick, setPick] = useState('')
   useEffect(() => {
     let on = true
-    docTypes(createClient(), nodeId).then(({ data, error }: any) => {
+    docTypes(createClient(), nodeId).then(({ data: raw, error }) => {
+      const data = raw as { types?: { key: string; label: string }[] } | null
       if (!on) return
       if (error) setErr(error.message || 'Could not load the document types')
       else setTypes(Array.isArray(data?.types) ? data.types : [])

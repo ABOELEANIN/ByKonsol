@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 import { formSaveTargets } from '../data/forms'
 import { createClient } from '@/infra/supabase/client'
 import { calcError } from './formBuilderShared'
-import type { BuilderField } from './formBuilderShared'
+import type { BuilderField, FieldProps, NumProp } from './formBuilderShared'
 
 export function TypeSettings({
   f,
@@ -18,12 +18,12 @@ export function TypeSettings({
   f: BuilderField
   fields: BuilderField[]
   accent: string
-  setProp: (k: string, v: any) => void
+  setProp: <K extends keyof FieldProps>(k: K, v: FieldProps[K]) => void
   update: (p: Partial<BuilderField>) => void
 }) {
   const currencies = useCurrencies()
   const others = fields.filter(x => x.uid !== f.uid)
-  const num = (k: string, v: string) => setProp(k, v === '' ? '' : Number(v))
+  const num = (k: NumProp, v: string) => setProp(k, v === '' ? '' : Number(v))
   switch (f.field_type) {
     case 'DROPDOWN':
       return (

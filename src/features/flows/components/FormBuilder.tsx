@@ -27,7 +27,7 @@ import {
   inCycle,
   NO_DEFAULT,
 } from './formBuilderShared'
-import type { BuilderField } from './formBuilderShared'
+import type { BuilderField, FieldProps } from './formBuilderShared'
 import { useSaveTargets, savedTo, arrowBtn, TypeSettings, SaveToSetting } from './FormBuilderSettings'
 
 export default function FormBuilder({
@@ -63,9 +63,10 @@ export default function FormBuilder({
       const { data, error } = await stepFormFields(supabase, stepId)
       if (error) setError(errMsg(error))
       setFields(
-        ((data || []) as any[]).map(f => {
+        (data || []).map(f => {
           const t = f.field_type as FieldType
-          const objectOpts = f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? f.options : null
+          const objectOpts =
+            f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? (f.options as FieldProps) : null
           return {
             uid: uid(),
             field_key: f.field_key,
@@ -77,7 +78,7 @@ export default function FormBuilder({
             options: t === 'DROPDOWN' ? listOptions(f.options) : [],
             lookup: t === 'MASTER_DATA' ? lookupCfg(f.options, f.master_data_table) || { ...EMPTY_LOOKUP } : null,
             props: t !== 'MASTER_DATA' && objectOpts ? objectOpts : startProps(t),
-            layout: f.layout || null,
+            layout: (f.layout as BuilderField['layout']) || null,
             save_to: f.save_to || '',
           }
         }),
@@ -141,7 +142,7 @@ export default function FormBuilder({
       }),
     )
   }
-  const setProp = (u: string, k: string, val: any) => {
+  const setProp = <K extends keyof FieldProps>(u: string, k: K, val: FieldProps[K]) => {
     const f = fields.find(x => x.uid === u)
     if (f) update(u, { props: { ...f.props, [k]: val } })
   }

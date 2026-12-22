@@ -92,11 +92,11 @@ export default function FlowNodes({ m }: { m: FlowB }) {
                             ((n.config?.tools || []).length ? ` · ${(n.config.tools || []).length} tools` : '')
                           : n.kind === 'AI_ROUTER'
                             ? (n.config?.categories || []).length
-                              ? (n.config.categories || []).map((c: any) => c.name).join(' / ')
+                              ? (n.config.categories || []).map(c => c.name).join(' / ')
                               : 'No categories yet'
                             : n.kind === 'AI_EXTRACT'
                               ? (n.config?.fields || []).length
-                                ? `Finds: ${(n.config.fields || []).map((f: any) => f.label || f.key).join(', ')}`
+                                ? `Finds: ${(n.config.fields || []).map(f => f.label || f.key).join(', ')}`
                                 : 'No fields yet'
                               : n.kind === 'AI_WRITE'
                                 ? n.config?.instruction
@@ -169,7 +169,7 @@ export default function FlowNodes({ m }: { m: FlowB }) {
                 {rr && (
                   <Badge color={rcol}>
                     {RUN_WORD[rr.status] || rr.status}
-                    {rr.outcome && rr.status === 'DONE' ? ` · ${branchLabel(n, rr.outcome as any)}` : ''}{' '}
+                    {rr.outcome && rr.status === 'DONE' ? ` · ${branchLabel(n, rr.outcome as 'YES' | 'NO')}` : ''}{' '}
                     {dur(rr.entered_at, rr.done_at)}
                   </Badge>
                 )}
