@@ -1,6 +1,7 @@
 // Database functions for company registration and the recovery e-mail.
 // Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { AnyDb, Db, RpcArgs } from '@/infra/supabase/types'
+import type { OrgForm } from '../lib/rules'
 
 export type SignupState = 'new' | 'draft' | 'info' | 'held' | 'rejected' | 'active' | 'done' | 'member'
 
@@ -11,6 +12,9 @@ export interface SignupMe {
   email: string | null
   full_name: string
   phone: string | null
+  phone_country: string | null
+  requested_role: 'LM' | 'LD' | null
+  extra_orgs: Partial<OrgForm>[]
   job_title: string | null
   language: string | null
   company_name: string | null
@@ -47,6 +51,10 @@ export interface Registration {
   submitted_at: string
   match: { name: string; account: 'platform' | 'client' | 'partner' | 'none' } | null
   manager: string | null
+  requested_role: 'LM' | 'LD' | null
+  tax_fits: boolean
+  /** Further organizations of a Logistics Director; exists = the one that already has this Tax ID or name */
+  extra_orgs: (Partial<OrgForm> & { tax_fits: boolean; exists: string | null })[]
 }
 
 /** public.fn_signup_me: the signed-in person's own registration */

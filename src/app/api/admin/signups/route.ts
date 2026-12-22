@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
     company?: string
     reason?: string
     status?: string | null
+    skipped?: string[]
   }
   const admin = createAdminClient()
   let warning = ''
@@ -71,5 +72,5 @@ export async function POST(req: NextRequest) {
         }),
       ))
     : null
-  return NextResponse.json({ ok: true, status: r.status, mailed, warning })
+  return NextResponse.json({ ok: true, status: r.status, mailed, warning, skipped: r.skipped || [] })
 }

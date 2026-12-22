@@ -1,40 +1,41 @@
 'use client'
-// Onboarding of a person who signed in but has no company yet: You, Company, Your work, Review.
+// Onboarding of a person who signed in but has no organization yet: You, Organization, Your work, Review.
 // Each step is kept in public.organization_signups, so they can stop and come back.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
 import { signupMe, signupSave, type SignupMe } from '../data/signup'
-import AuthShell, { fieldStyle, Labelled, Notice, plainBtn, primaryBtn } from './AuthShell'
-import { stepProblem, WORK } from '../lib/rules'
+import AuthShell, { Notice, plainBtn, primaryBtn } from './AuthShell'
+import { EMPTY_ORG, FUNCTIONS, stepProblem, WORK, type OrgForm, type PersonForm } from '../lib/rules'
+import { phoneFull, phoneLocal, type FormCountry } from '../lib/phone'
+import OrganizationsStep, { ReviewOrganizations } from './OrganizationsStep'
+import YouStep from './YouStep'
 import { post, type PostAnswer } from '../lib/post'
 
 const STEPS = ['You', 'Organization', 'Your work', 'Review']
-const EMPTY = {
-  full_name: '',
-  phone: '',
-  job_title: '',
-  company_name: '',
-  company_name_local: '',
-  country_code: '',
-  tax_id: '',
-  city: '',
-  address: '',
-  website: '',
-}
-type Form = typeof EMPTY
-const KEYS = Object.keys(EMPTY) as (keyof Form)[]
+const NOBODY: PersonForm = { full_name: '', phone: '', phone_country: '', requested_role: '' }
+const ORG_KEYS = Object.keys(EMPTY_ORG) as (keyof OrgForm)[]
+const orgOf = (m: Partial<Record<keyof OrgForm, string | null>>) =>
+  Object.fromEntries(ORG_KEYS.map(k => [k, m[k] || ''])) as unknown as OrgForm
 
-export default function OnboardingClient({ countries }: { countries: string[] }) {
+/** The country in the browser's language setting (ar-EG), as the first dial prefix */
+function browserCountry(countries: FormCountry[]) {
+  const code = navigator.languages.map(l => l.split('-').pop() || '').find(r => countries.some(c => c.code === r))
+  return code || ''
+}
+
+export default function OnboardingClient({ countries }: { countries: FormCountry[] }) {
   const locale = useLocale()
   const [supabase] = useState(() => createClient())
   const [me, setMe] = useState<SignupMe | null>(null)
-  const [f, setF] = useState<Form>(EMPTY)
+  const [f, setF] = useState<PersonForm>(NOBODY)
+  const [orgs, setOrgs] = useState<OrgForm[]>([EMPTY_ORG])
   const [work, setWork] = useState<string[]>([])
   const [agree, setAgree] = useState(false)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [errOrg, setErrOrg] = useState<number | undefined>()
 
   const load = useCallback(async () => {
     const { data, error } = await signupMe(supabase)
@@ -44,31 +45,46 @@ export default function OnboardingClient({ countries }: { countries: string[] })
     }
     const m = data as unknown as SignupMe
     setMe(m)
-    setF(Object.fromEntries(KEYS.map(k => [k, m[k] || ''])) as Form)
+    const dial = m.phone_country || browserCountry(countries)
+    setF({
+      full_name: m.full_name || '',
+      phone_country: dial,
+      phone: phoneLocal(
+        countries.find(c => c.code === m.phone_country),
+        m.phone || '',
+      ),
+      requested_role: m.requested_role || '',
+    })
+    setOrgs([orgOf(m), ...(m.extra_orgs || []).map(orgOf)])
     setWork(m.modules || [])
-  }, [supabase])
+  }, [supabase, countries])
   useEffect(() => {
     load()
   }, [load])
 
-  const countryOptions = useMemo(() => {
-    const names = new Intl.DisplayNames([locale], { type: 'region', fallback: 'code' })
-    return countries
-      .map(c => ({ c, n: /^[A-Z]{2}$/.test(c) ? names.of(c) || c : c }))
-      .sort((a, b) => a.n.localeCompare(b.n, locale))
-  }, [countries, locale])
-
-  const set = (k: keyof Form) => (e: { target: { value: string } }) => setF(p => ({ ...p, [k]: e.target.value }))
+  const director = f.requested_role === 'LD'
+  /** A Logistics Manager registers one organization; what else was typed stays until the form is sent */
+  const listed = director ? orgs : orgs.slice(0, 1)
 
   async function next() {
     setErr('')
-    const problem = stepProblem(step, f)
+    const problem = stepProblem(step, f, listed, countries)
+    setErrOrg(problem?.org)
     if (problem) {
-      setErr(problem)
+      setErr(problem.text)
       return
     }
+    // The first organization is most often in the country of the phone number
+    if (step === 0 && !orgs[0].country_code)
+      setOrgs(([first, ...rest]) => [{ ...first, country_code: f.phone_country }, ...rest])
     setBusy(true)
-    const { error } = await signupSave(supabase, { ...f, modules: work, language: locale })
+    const { error } = await signupSave(supabase, {
+      ...f,
+      ...listed[0],
+      extra_orgs: listed.slice(1).map(o => ({ ...o })),
+      modules: work,
+      language: locale,
+    })
     setBusy(false)
     if (error) setErr(error.message)
     else setStep(s => s + 1)
@@ -154,15 +170,17 @@ export default function OnboardingClient({ countries }: { countries: string[] })
       </AuthShell>
     )
 
-  const chosen = countryOptions.find(c => c.c === f.country_code)?.n || ''
-  const review: [string, string][] = [
+  const review: [string, string, boolean?][] = [
     ['Full name', f.full_name],
     ['Email', me.email || ''],
-    ['Phone', f.phone],
-    ['Organization name', f.company_name],
-    ['Country', chosen],
-    ['Tax ID', f.tax_id],
-    ['City', f.city],
+    [
+      'Phone',
+      phoneFull(
+        countries.find(c => c.code === f.phone_country),
+        f.phone,
+      ) || '',
+    ],
+    ['Your function', FUNCTIONS.find(([c]) => c === f.requested_role)?.[1] || '', true],
   ]
 
   return (
@@ -204,88 +222,8 @@ export default function OnboardingClient({ countries }: { countries: string[] })
         }}
         style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
       >
-        {step === 0 && (
-          <>
-            <Labelled label="Full name" required>
-              <input
-                style={fieldStyle}
-                autoComplete="name"
-                maxLength={120}
-                value={f.full_name}
-                onChange={set('full_name')}
-              />
-            </Labelled>
-            <Labelled label="Phone">
-              <input
-                style={fieldStyle}
-                type="tel"
-                autoComplete="tel"
-                dir="ltr"
-                maxLength={40}
-                value={f.phone}
-                onChange={set('phone')}
-              />
-            </Labelled>
-            <Labelled label="Job title">
-              <input
-                style={fieldStyle}
-                autoComplete="organization-title"
-                maxLength={120}
-                value={f.job_title}
-                onChange={set('job_title')}
-              />
-            </Labelled>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <Labelled label="Organization name" required hint="The legal name, in English letters">
-              <input
-                style={fieldStyle}
-                autoComplete="organization"
-                maxLength={200}
-                value={f.company_name}
-                onChange={set('company_name')}
-              />
-            </Labelled>
-            <Labelled label="Organization name in your language">
-              <input
-                style={fieldStyle}
-                maxLength={200}
-                value={f.company_name_local}
-                onChange={set('company_name_local')}
-              />
-            </Labelled>
-            <Labelled label="Country" required>
-              <select style={fieldStyle} translate="no" value={f.country_code} onChange={set('country_code')}>
-                <option value="" />
-                {countryOptions.map(o => (
-                  <option key={o.c} value={o.c}>
-                    {o.n}
-                  </option>
-                ))}
-              </select>
-            </Labelled>
-            <Labelled label="Tax ID" required hint="The number on the organization's tax card">
-              <input style={fieldStyle} dir="ltr" maxLength={40} value={f.tax_id} onChange={set('tax_id')} />
-            </Labelled>
-            <Labelled label="City">
-              <input style={fieldStyle} maxLength={120} value={f.city} onChange={set('city')} />
-            </Labelled>
-            <Labelled label="Address">
-              <input
-                style={fieldStyle}
-                autoComplete="street-address"
-                maxLength={300}
-                value={f.address}
-                onChange={set('address')}
-              />
-            </Labelled>
-            <Labelled label="Website">
-              <input style={fieldStyle} dir="ltr" maxLength={200} value={f.website} onChange={set('website')} />
-            </Labelled>
-          </>
-        )}
+        {step === 0 && <YouStep countries={countries} f={f} onChange={setF} />}
+        {step === 1 && <OrganizationsStep countries={countries} orgs={listed} director={director} onChange={setOrgs} />}
         {step === 2 && (
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
             <legend style={{ fontSize: 14, color: 'var(--byk-sub)', marginBottom: 12, padding: 0 }}>
@@ -325,18 +263,23 @@ export default function OnboardingClient({ countries }: { countries: string[] })
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 18px', fontSize: 14 }}>
               {review
                 .filter(([, v]) => v)
-                .map(([k, v]) => (
+                .map(([k, v, text]) => (
                   <div key={k} style={{ display: 'contents' }}>
                     <dt style={{ color: 'var(--byk-sub)' }}>{k}</dt>
-                    <dd translate="no" style={{ margin: 0, color: 'var(--byk-text)', overflowWrap: 'anywhere' }}>
+                    <dd
+                      translate={text ? undefined : 'no'}
+                      style={{ margin: 0, color: 'var(--byk-text)', overflowWrap: 'anywhere' }}
+                    >
                       {v}
                     </dd>
                   </div>
                 ))}
             </dl>
+            <ReviewOrganizations countries={countries} orgs={listed} />
             <Notice tone="info">
-              Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager
-              or Logistics Director.
+              {director && listed.length > 1
+                ? 'Your first organization opens right away and you can look around. The others open when ByKonsol makes you Logistics Director.'
+                : 'Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.'}
             </Notice>
             <label style={{ display: 'flex', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-text)' }}>
               <input
@@ -349,7 +292,14 @@ export default function OnboardingClient({ countries }: { countries: string[] })
             </label>
           </>
         )}
-        {err && <Notice tone="bad">{err}</Notice>}
+        {err && (
+          <Notice tone="bad">
+            <span>{err}</span>
+            {errOrg !== undefined && listed.length > 1 && (
+              <span translate="no"> ({listed[errOrg]?.company_name || errOrg + 1})</span>
+            )}
+          </Notice>
+        )}
         <div style={{ display: 'flex', gap: 10 }}>
           {step > 0 && (
             <button
