@@ -1,5 +1,6 @@
 'use client'
 /** Excel form for purchase and sales orders: two tabs, Header and Detail. Runs in the browser. */
+import { loadExcel, richText, type Worksheet } from '@/shared/lib/excel'
 
 export type OrderKind = 'PO' | 'SO'
 export const KIND_LABEL: Record<
@@ -84,17 +85,11 @@ const DETAIL_COLS = (k: OrderKind) => [
   { key: 'total', label: 'Total Item Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
 ]
 
-async function loadExcel(): Promise<any> {
-  // The browser build avoids Node-only modules
-  const mod: any = await import('exceljs/dist/exceljs.min.js')
-  return mod.default || mod
-}
-
-function styleHead(ws: any, cols: { label: string; width: number; note?: string }[], color: string) {
+function styleHead(ws: Worksheet, cols: { label: string; width: number; note?: string }[], color: string) {
   ws.columns = cols.map(c => ({ header: c.label, width: c.width }))
   const row = ws.getRow(1)
   row.height = 30
-  row.eachCell((cell: any, i: number) => {
+  row.eachCell((cell, i) => {
     cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } }
     cell.alignment = { vertical: 'middle', wrapText: true }
@@ -233,21 +228,21 @@ export function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-const text = (v: any): string => {
+const text = (v: unknown): string => {
   if (v == null) return ''
   if (typeof v === 'object') {
     if (v instanceof Date) return v.toISOString().slice(0, 10)
     if ('result' in v) return text(v.result)
     if ('text' in v) return String(v.text)
-    if ('richText' in v) return (v.richText as any[]).map(t => t.text).join('')
+    if ('richText' in v) return richText(v.richText)
   }
   return String(v).trim()
 }
-const num = (v: any): number => {
+const num = (v: unknown): number => {
   const t = text(v).replace(/,/g, '')
   return t === '' ? NaN : Number(t)
 }
-function dateOf(v: any): string {
+function dateOf(v: unknown): string {
   if (v instanceof Date) return v.toISOString().slice(0, 10)
   if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10)
   const t = text(v)
@@ -271,7 +266,7 @@ export async function parseOrderWorkbook(
   const ExcelJS = await loadExcel()
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.load(await file.arrayBuffer())
-  const find = (n: string) => wb.worksheets.find((w: any) => w.name.trim().toLowerCase() === n)
+  const find = (n: string) => wb.worksheets.find(w => w.name.trim().toLowerCase() === n)
   const h = find('header'),
     d = find('detail')
   const problems: string[] = []
@@ -281,9 +276,9 @@ export async function parseOrderWorkbook(
       problems: ['The file needs two tabs named Header and Detail. Download the form and fill that in.'],
     }
 
-  const colMap = (ws: any, cols: { key: string; label: string }[]) => {
+  const colMap = (ws: Worksheet, cols: { key: string; label: string }[]) => {
     const m: Record<string, number> = {}
-    ws.getRow(1).eachCell((c: any, i: number) => {
+    ws.getRow(1).eachCell((c, i) => {
       const t = text(c.value).replace(/\*/g, '').trim().toLowerCase()
       const hit = cols.find(x => x.label.replace(/\*/g, '').trim().toLowerCase() === t)
       if (hit) m[hit.key] = i
@@ -310,7 +305,7 @@ export async function parseOrderWorkbook(
 
   const orders: ParsedOrder[] = []
   const byNo = new Map<string, ParsedOrder>()
-  h.eachRow((row: any, r: number) => {
+  h.eachRow((row, r) => {
     if (r === 1) return
     const g = (k: string) => (hm[k] ? row.getCell(hm[k]).value : null)
     const no = text(g('order_no'))
@@ -337,7 +332,7 @@ export async function parseOrderWorkbook(
     else byNo.set(key, o)
     orders.push(o)
   })
-  d.eachRow((row: any, r: number) => {
+  d.eachRow((row, r) => {
     if (r === 1) return
     const g = (k: string) => (dm[k] ? row.getCell(dm[k]).value : null)
     const no = text(g('order_no'))

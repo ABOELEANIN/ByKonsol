@@ -15,6 +15,7 @@ import { parseCsv, type ApplyResult } from '../lib/ordersMapping'
 import { Opt, Party, Order, today } from '../lib/ordersShared'
 import { saveOrders } from '../data/orders'
 import { downloadImportFile, removeImportFiles, uploadImportFile } from '../data/imports'
+import { loadExcel, richText } from '@/shared/lib/excel'
 
 // Excel, CSV and any-format upload of orders: reading files, the preview and saving it.
 export function useOrderImport({
@@ -209,25 +210,23 @@ export function useOrderImport({
     return names.includes('header') && names.includes('detail')
   }
   async function smallXlsxRows(f: File): Promise<string[][]> {
-    const mod: any = await import('exceljs/dist/exceljs.min.js')
-    const ExcelJS = mod.default || mod
+    const ExcelJS = await loadExcel()
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.load(await f.arrayBuffer())
-    const ws = wb.worksheets.reduce((a: any, b: any) =>
-      b.rowCount * b.columnCount > a.rowCount * a.columnCount ? b : a,
-    )
+    const ws = wb.worksheets.reduce((a, b) => (b.rowCount * b.columnCount > a.rowCount * a.columnCount ? b : a))
     const rows: string[][] = []
-    ws.eachRow({ includeEmpty: false }, (row: any) => {
+    ws.eachRow({ includeEmpty: false }, row => {
       const out: string[] = []
-      row.eachCell({ includeEmpty: true }, (c: any, i: number) => {
-        const v = c.value
+      row.eachCell({ includeEmpty: true }, (c, i) => {
+        const v = c.value as unknown
         out[i - 1] =
           v == null
             ? ''
             : v instanceof Date
               ? v.toISOString().slice(0, 10)
               : typeof v === 'object'
-                ? String(v.result ?? v.text ?? (v.richText ? v.richText.map((t: any) => t.text).join('') : ''))
+                ? ((o: { result?: unknown; text?: unknown; richText?: unknown }) =>
+                    String(o.result ?? o.text ?? richText(o.richText)))(v)
                 : String(v)
       })
       rows.push(Array.from(out, x => (x ?? '').trim()))

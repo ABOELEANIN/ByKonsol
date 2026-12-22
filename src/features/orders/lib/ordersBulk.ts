@@ -1,6 +1,7 @@
 'use client'
 /** Bulk upload in any format (sent to AI in parts) and CSV download for purchase and sales orders. */
 import type { OrderKind, ParsedOrder, OrderLineIn } from './ordersExcel'
+import { loadExcel, richText, type Workbook } from '@/shared/lib/excel'
 
 export type Chunk = { text?: string; file?: string; mediaType?: string }
 export type AiRow = {
@@ -24,17 +25,13 @@ export type AiRow = {
 const ROWS_PER_PART = 60
 const MAX_BINARY = 3.5 * 1024 * 1024
 
-async function loadExcel(): Promise<any> {
-  const mod: any = await import('exceljs/dist/exceljs.min.js')
-  return mod.default || mod
-}
-const cellText = (v: any): string => {
+const cellText = (v: unknown): string => {
   if (v == null) return ''
   if (v instanceof Date) return v.toISOString().slice(0, 10)
   if (typeof v === 'object') {
     if ('result' in v) return cellText(v.result)
     if ('text' in v) return String(v.text)
-    if ('richText' in v) return (v.richText as any[]).map(t => t.text).join('')
+    if ('richText' in v) return richText(v.richText)
     if ('error' in v) return ''
   }
   return String(v).replace(/\s+/g, ' ').trim()
@@ -58,8 +55,8 @@ function splitLines(lines: string[], keep = 3): Chunk[] {
   return out
 }
 
-function isOurForm(wb: any) {
-  const names = wb.worksheets.map((w: any) => w.name.trim().toLowerCase())
+function isOurForm(wb: Workbook) {
+  const names = wb.worksheets.map(w => w.name.trim().toLowerCase())
   return names.includes('header') && names.includes('detail')
 }
 
@@ -73,11 +70,11 @@ export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: C
     await wb.xlsx.load(await f.arrayBuffer())
     if (isOurForm(wb)) return { form: true, chunks: [] }
     const chunks: Chunk[] = []
-    wb.eachSheet((ws: any) => {
+    wb.eachSheet(ws => {
       const lines: string[] = []
-      ws.eachRow({ includeEmpty: false }, (row: any) => {
+      ws.eachRow({ includeEmpty: false }, row => {
         const cells: string[] = []
-        row.eachCell({ includeEmpty: true }, (c: any, i: number) => {
+        row.eachCell({ includeEmpty: true }, (c, i) => {
           cells[i - 1] = cellText(c.value)
         })
         lines.push(cells.map(x => x || '').join('\t'))
@@ -230,7 +227,7 @@ export function ordersToCsv(
     'Total Item Price',
     'Unique Key',
   ]
-  const q = (v: any) => {
+  const q = (v: unknown) => {
     const s = v == null ? '' : String(v)
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }

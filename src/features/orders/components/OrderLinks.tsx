@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { compareLink, linkOrder, setItemXref, suggestLinks } from '../data/links'
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
+import { errorText } from '@/shared/lib/format'
 
 export type Kind = 'PO' | 'SO'
 type SharedLink = {
@@ -107,7 +108,7 @@ type Suggestion = {
   score: number
 }
 
-const errText = (e: any) => (e?.message || String(e)).replace(/^.*?ERROR:\s*/, '')
+const errText = (e: unknown) => errorText(e).replace(/^.*?ERROR:\s*/, '')
 const num = (n: number | null | undefined, d = 4) =>
   n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d })
 const money = (n: number | null | undefined) =>
@@ -169,8 +170,8 @@ export function LinkCompare({
   // From the linker's side "o" is the other company's order and "m" its own; the owner sees it the other way round
   const mine = side === 'linker' ? 'm' : 'o'
   const theirs = side === 'linker' ? 'o' : 'm'
-  const get = (r: CmpRow, who: 'o' | 'm', f: 'line' | 'item' | 'desc' | 'uom' | 'qty' | 'price') =>
-    (r as any)[`${who}_${f}`]
+  const get = <F extends 'line' | 'item' | 'desc' | 'uom' | 'qty' | 'price'>(r: CmpRow, who: 'o' | 'm', f: F) =>
+    r[`${who}_${f}` as `o_${F}` | `m_${F}`]
   const freeMine = (cmp?.lines || []).filter(r => r.missing_theirs && r.m_item).map(r => r.m_item as string)
 
   async function mapItem(theirItem: string, myItem: string) {
