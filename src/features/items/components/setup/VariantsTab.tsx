@@ -15,15 +15,33 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
-import { type Any, s, lab, fmt, codeOf, AXIS_KINDS, opt, inp, grid, Section, Check, Search, type P } from './shared'
+import {
+  type Any,
+  asRow,
+  s,
+  lab,
+  fmt,
+  codeOf,
+  AXIS_KINDS,
+  opt,
+  inp,
+  grid,
+  Section,
+  Check,
+  Search,
+  type P,
+} from './shared'
 
 // ================================================================ SIZES & COLOURS (garment variants)
+/** One variant axis of a style item: which list it draws from and the values picked. */
+type Axis = { axis: string; scale: string; label: string; values: string[] }
+
 export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [scaleEdit, setScaleEdit] = useState<Any | null>(null)
   const [style, setStyle] = useState('')
   const [d, setD] = useState<Any | null>(null)
-  const [axes, setAxes] = useState<Any[]>([])
-  const [packs, setPacks] = useState<Any>({ variants: [], packs: [] })
+  const [axes, setAxes] = useState<Axis[]>([])
+  const [packs, setPacks] = useState<Any>(asRow({ variants: [], packs: [] }))
   const [packEdit, setPackEdit] = useState<Any | null>(null)
   const [recipeId, setRecipeId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -49,11 +67,11 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       }
       setD(g.data as Any)
       setAxes(
-        ((g.data as Any).axes || []).map((a: Any) => ({
-          axis: a.axis,
+        ((g.data as Any).axes || []).map((a): Axis => ({
+          axis: s(a.axis),
           scale: s(a.scale),
           label: s(a.label),
-          values: (a.values || []) as string[],
+          values: (a.values || []).map(v => s(v)),
         })),
       )
       setPacks((pk.data || { variants: [], packs: [] }) as Any)
@@ -68,7 +86,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
     load(style)
   }, [style, load])
 
-  async function call(fn: string, args: Any, ok: string) {
+  async function call(fn: string, args: Record<string, unknown>, ok: string) {
     setBusy(true)
     const { data, error } = await callRpc(supabase, fn, { p_tenant: tenant, ...args })
     setBusy(false)
@@ -79,13 +97,13 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
     flash(ok)
     return data
   }
-  const i = d?.item || {}
+  const i = d?.item || ({} as Any)
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <Section
         title="SIZE RUNS & COLOUR LISTS"
         sub="ITEM.VARIANT_SCALE · DEFINE ONCE, USE ON EVERY STYLE"
-        right={w && <Btn onClick={() => setScaleEdit({ kind: 'SIZE', values: [] })}>+ NEW LIST</Btn>}
+        right={w && <Btn onClick={() => setScaleEdit(asRow({ kind: 'SIZE', values: [] }))}>+ NEW LIST</Btn>}
       >
         {scales.length === 0 ? (
           <Empty>NO LISTS YET · E.G. SIZES XS–XXL, COLOURS</Empty>
@@ -262,7 +280,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                 <tbody>
                   {axes.map((a, k) => {
                     const sc = scales.find(x => x.code === a.scale)
-                    const set = (x: Any) => setAxes(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
+                    const set = (x: Partial<Axis>) => setAxes(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
                     return (
                       <tr key={k}>
                         <Td style={{ width: 160 }}>
@@ -372,7 +390,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             right={
               w &&
               (packs.variants || []).length > 0 && (
-                <Btn small onClick={() => setPackEdit({ parent: style, lines: [] })}>
+                <Btn small onClick={() => setPackEdit(asRow({ parent: style, lines: [] }))}>
                   + NEW PACK
                 </Btn>
               )
@@ -558,7 +576,7 @@ function SizeQtySection({
             <tbody>
               {lines.map((l, k) => {
                 const ax = axes.find(a => a.axis === l.axis)
-                const set = (x: Any) => setLines(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
+                const set = (x: Partial<Any>) => setLines(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
                 return (
                   <tr key={l.line_no}>
                     <Td style={{ fontFamily: mono }}>{l.line_no}</Td>
@@ -578,19 +596,21 @@ function SizeQtySection({
                     </Td>
                     <Td>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {((ax?.values || []) as string[]).map(v => (
-                          <label key={v} style={{ ...lab, display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-                            {v}
-                            <input
-                              type="number"
-                              value={s(l.by[v])}
-                              disabled={!w}
-                              placeholder={s(l.qty)}
-                              onChange={e => set({ by: { ...l.by, [v]: e.target.value } })}
-                              style={{ ...inp, width: 80 }}
-                            />
-                          </label>
-                        ))}
+                        {(ax?.values || [])
+                          .map(v => s(v))
+                          .map(v => (
+                            <label key={v} style={{ ...lab, display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+                              {v}
+                              <input
+                                type="number"
+                                value={s(l.by[v])}
+                                disabled={!w}
+                                placeholder={s(l.qty)}
+                                onChange={e => set({ by: { ...l.by, [v]: e.target.value } })}
+                                style={{ ...inp, width: 80 }}
+                              />
+                            </label>
+                          ))}
                       </div>
                     </Td>
                   </tr>
@@ -632,21 +652,23 @@ function ScaleDrawer({
     name: s(row.name),
     name_ar: s(row.name_ar),
     active: row.active !== false,
-  })
+  } as Any)
   const [vals, setVals] = useState<Any[]>(
     ((row.values || []) as Any[])
       .filter(v => v.active)
-      .map(v => ({
-        value_code: v.value_code,
-        label_en: s(v.label_en),
-        label_ar: s(v.label_ar),
-        color_hex: s(v.color_hex),
-        pantone: s(v.pantone),
-      })),
+      .map(v =>
+        asRow({
+          value_code: v.value_code,
+          label_en: s(v.label_en),
+          label_ar: s(v.label_ar),
+          color_hex: s(v.color_hex),
+          pantone: s(v.pantone),
+        }),
+      ),
   )
   const [busy, setBusy] = useState(false)
   const w = !!meta.can_write
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxScaleSave(supabase, {
@@ -752,7 +774,7 @@ function ScaleDrawer({
         </thead>
         <tbody>
           {vals.map((v, k) => {
-            const set = (x: Any) => setVals(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
+            const set = (x: Partial<Any>) => setVals(xs => xs.map((y, j) => (j === k ? { ...y, ...x } : y)))
             return (
               <tr key={k}>
                 <Td style={{ width: 110 }}>
@@ -820,7 +842,7 @@ function ScaleDrawer({
           <Btn
             small
             onClick={() =>
-              setVals(xs => [...xs, { value_code: '', label_en: '', label_ar: '', color_hex: '', pantone: '' }])
+              setVals(xs => [...xs, { value_code: '', label_en: '', label_ar: '', color_hex: '', pantone: '' } as Any])
             }
           >
             + ADD VALUE
@@ -859,12 +881,12 @@ function PackDrawer({
     name_ar: s(row.name_ar),
     pack_item: s(row.pack_item),
     active: row.active !== false,
-  })
+  } as Any)
   const [qty, setQty] = useState<Record<string, string>>(() =>
     Object.fromEntries(((row.lines || []) as Any[]).map(l => [l.code, s(l.qty)])),
   )
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   const total = Object.values(qty).reduce((a, b) => a + (Number(b) || 0), 0)
   async function save() {
     setBusy(true)

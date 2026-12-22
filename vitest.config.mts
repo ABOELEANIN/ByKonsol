@@ -18,6 +18,7 @@ export default defineConfig({
         'src/features/signup/lib/**',
         'src/infra/http/**',
         'src/shared/lib/{format,password,cssSafe}.ts',
+        'src/features/admin/lib/**',
         'src/middleware.ts',
       ],
       thresholds: {

@@ -3,6 +3,7 @@ import type { DetailsM } from './useDetailsTab'
 import { Btn, C, Field, Input, Select, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
 import {
+  asRow,
   type Any,
   s,
   lab,
@@ -32,7 +33,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
             label="USE"
             checked={!!sv}
             disabled={!w}
-            onChange={v => setSv(v ? { billing_basis: 'FIXED', is_subscription: false } : null)}
+            onChange={v => setSv(v ? ({ billing_basis: 'FIXED', is_subscription: false } as Any) : null)}
           />
         }
       >
@@ -46,7 +47,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
                 style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
                 onChange={(v: string) => {
                   const [t, r] = v ? v.split('|') : ['', '']
-                  setSv(x => ({ ...x, svc_tenant_id: t, svc_row_key: r }))
+                  setSv(x => ({ ...x, svc_tenant_id: t, svc_row_key: r }) as Any)
                 }}
                 options={svcOpts}
               />
@@ -55,7 +56,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
               <Select
                 value={s(sv.billing_basis) || 'FIXED'}
                 style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                onChange={(v: string) => setSv(x => ({ ...x, billing_basis: v }))}
+                onChange={(v: string) => setSv(x => ({ ...x, billing_basis: v }) as Any)}
                 options={opt(BILLING, BILLING_LABEL)}
               />
             </Field>
@@ -65,11 +66,14 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
                 value={s(sv.default_duration)}
                 disabled={!w}
                 onChange={e =>
-                  setSv(x => ({
-                    ...x,
-                    default_duration: e.target.value,
-                    duration_unit: e.target.value ? x?.duration_unit || 'HOUR' : '',
-                  }))
+                  setSv(
+                    x =>
+                      ({
+                        ...x,
+                        default_duration: e.target.value,
+                        duration_unit: e.target.value ? x?.duration_unit || 'HOUR' : '',
+                      }) as Any,
+                  )
                 }
               />
             </Field>
@@ -77,7 +81,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
               <Select
                 value={s(sv.duration_unit)}
                 style={!w || !sv.default_duration ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                onChange={(v: string) => setSv(x => ({ ...x, duration_unit: v }))}
+                onChange={(v: string) => setSv(x => ({ ...x, duration_unit: v }) as Any)}
                 options={[{ value: '', label: '—' }, ...opt(DUR_UNITS)]}
               />
             </Field>
@@ -85,7 +89,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
               <Select
                 value={s(sv.billing_period)}
                 style={!w || !sv.is_subscription ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                onChange={(v: string) => setSv(x => ({ ...x, billing_period: v }))}
+                onChange={(v: string) => setSv(x => ({ ...x, billing_period: v }) as Any)}
                 options={[{ value: '', label: '—' }, ...opt(PERIODS)]}
               />
             </Field>
@@ -93,14 +97,14 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
               <Input
                 value={s(sv.revenue_account)}
                 disabled={!w}
-                onChange={e => setSv(x => ({ ...x, revenue_account: e.target.value }))}
+                onChange={e => setSv(x => ({ ...x, revenue_account: e.target.value }) as Any)}
               />
             </Field>
             <Field label="EXPENSE ACCOUNT">
               <Input
                 value={s(sv.expense_account)}
                 disabled={!w}
-                onChange={e => setSv(x => ({ ...x, expense_account: e.target.value }))}
+                onChange={e => setSv(x => ({ ...x, expense_account: e.target.value }) as Any)}
               />
             </Field>
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -109,7 +113,9 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
                 checked={!!sv.is_subscription}
                 disabled={!w}
                 onChange={v =>
-                  setSv(x => ({ ...x, is_subscription: v, billing_period: v ? x?.billing_period || 'MONTH' : '' }))
+                  setSv(
+                    x => ({ ...x, is_subscription: v, billing_period: v ? x?.billing_period || 'MONTH' : '' }) as Any,
+                  )
                 }
               />
             </div>
@@ -122,7 +128,10 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
         sub="ITEM.ITEM_CUSTOMER"
         right={
           w && (
-            <Btn small onClick={() => setCust(c => [...c, { partner_uid: '', name: '', code: '', description: '' }])}>
+            <Btn
+              small
+              onClick={() => setCust(c => [...c, { partner_uid: '', name: '', code: '', description: '' } as Any])}
+            >
               + ADD
             </Btn>
           )
@@ -208,7 +217,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
               onClick={() =>
                 setSubs(c => [
                   ...c,
-                  {
+                  asRow({
                     code: '',
                     name: '',
                     priority: String(c.length + 1),
@@ -216,7 +225,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
                     from: todayIso(),
                     to: '',
                     note: '',
-                  },
+                  }),
                 ])
               }
             >

@@ -29,7 +29,38 @@ import {
 // Items screen on the new data layer (schema item, through fn_items_page / fn_item_meta / fn_item_save).
 // Every save is copied back to Master Data (mdx_rows ITM) by the database, so older screens keep working.
 
-type Any = Record<string, any>
+/** One item, item type or totals row as the items list reads it. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
+export type ItemRow = {
+  approved_at: string
+  attrs: Record<string, unknown> | null
+  barcode: string
+  base_uom: string
+  company_name: string
+  company_uid: string
+  created_at: string
+  description: string
+  description_ar: string
+  gross_weight_kg: number | string
+  hs_code: string
+  hs_desc: string
+  is_manufacturable: boolean
+  is_purchasable: boolean
+  is_sellable: boolean
+  item_code: string
+  legacy: Record<string, string> | null
+  net_weight_kg: number | string
+  rows: ItemRow[]
+  status: string
+  tenant_id: string
+  total: number | string
+  type_code: string
+  type_name: string
+  volume_m3: number | string
+  /** columns the screen reads by name, such as custom attributes */
+  [key: string]: unknown
+}
+type Any = ItemRow
+
 interface Meta {
   company_uid: string | null
   tenant_id: string | null
@@ -420,36 +451,37 @@ function ItemDrawer({
   onSaved: () => void
 }) {
   const isNew = !row
-  const [f, setF] = useState<Any>(() =>
-    row
-      ? { ...row, attrs: { ...(row.attrs || {}) } }
-      : {
-          item_code: '',
-          description: '',
-          description_ar: '',
-          type_code: 'UNSORTED',
-          base_uom: 'PCS',
-          hs_code: '',
-          barcode: '',
-          net_weight_kg: '',
-          gross_weight_kg: '',
-          volume_m3: '',
-          is_purchasable: true,
-          is_sellable: false,
-          is_manufacturable: false,
-          attrs: {},
-          status: 'ACTIVE',
-        },
+  const [f, setF] = useState<Any>(
+    () =>
+      (row
+        ? { ...row, attrs: { ...(row.attrs || {}) } }
+        : {
+            item_code: '',
+            description: '',
+            description_ar: '',
+            type_code: 'UNSORTED',
+            base_uom: 'PCS',
+            hs_code: '',
+            barcode: '',
+            net_weight_kg: '',
+            gross_weight_kg: '',
+            volume_m3: '',
+            is_purchasable: true,
+            is_sellable: false,
+            is_manufacturable: false,
+            attrs: {},
+            status: 'ACTIVE',
+          }) as Any,
   )
-  const [leg, setLeg] = useState<Any>(() => ({ ...(row?.legacy || {}) }))
+  const [leg, setLeg] = useState<Any>(() => ({ ...(row?.legacy || {}) }) as Any)
   const [legOpen, setLegOpen] = useState(false)
   const [hsQ, setHsQ] = useState('')
   const [hsList, setHsList] = useState<{ code: string; description: string }[]>([])
   const [busy, setBusy] = useState(false)
   const w = meta.can_write
   const frozen = !isNew && row?.status !== 'DRAFT'
-  const up = (p: Any) => setF((x: Any) => ({ ...x, ...p }))
-  const setAttr = (k: string, v: unknown) => setF((x: Any) => ({ ...x, attrs: { ...x.attrs, [k]: v } }))
+  const up = (p: Partial<Any>) => setF(x => ({ ...x, ...p }))
+  const setAttr = (k: string, v: unknown) => setF(x => ({ ...x, attrs: { ...x.attrs, [k]: v } }))
 
   useEffect(() => {
     if (hsQ.trim().length < 3) {
@@ -465,10 +497,10 @@ function ItemDrawer({
 
   async function save() {
     for (const c of meta.columns) {
-      if (c.required && (f.attrs[c.key] === undefined || f.attrs[c.key] === null || f.attrs[c.key] === ''))
+      if (c.required && (f.attrs?.[c.key] === undefined || f.attrs?.[c.key] === null || f.attrs?.[c.key] === ''))
         return flash(`${c.label} is required`, false)
     }
-    const attrs: Any = {}
+    const attrs: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(f.attrs || {})) {
       if (v === '' || v === null || v === undefined) continue
       const c = meta.columns.find(x => x.key === k)
@@ -495,7 +527,7 @@ function ItemDrawer({
       attrs,
       status: f.status,
     }
-    const legacy: Any = {}
+    const legacy: Record<string, string> = {}
     for (const k of LEGACY) if (s(leg[k]) !== s(row?.legacy?.[k])) legacy[k] = s(leg[k])
     setBusy(true)
     const { error } = await itemSave(supabase, {
@@ -736,11 +768,7 @@ function ItemDrawer({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 12px', marginTop: 8 }}>
             {LEGACY.map(k => (
               <Field key={k} label={k}>
-                <Input
-                  value={s(leg[k])}
-                  disabled={!w}
-                  onChange={e => setLeg((x: Any) => ({ ...x, [k]: e.target.value }))}
-                />
+                <Input value={s(leg[k])} disabled={!w} onChange={e => setLeg(x => ({ ...x, [k]: e.target.value }))} />
               </Field>
             ))}
           </div>

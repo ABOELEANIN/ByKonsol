@@ -369,6 +369,8 @@ fn_signup_me()>jsonb
 fn_signup_save(p jsonb)>jsonb
 fn_signup_submit()>jsonb
 fn_query_speed(p_days integer DEFAULT 7)>TABLE(day date, kind text, name text, calls bigint, avg_ms numeric, max_ms numeric, total_ms numeric, before_ms numeric, limit_ms integer)
+fn_real_speed(p_days integer DEFAULT 7)>TABLE(kind text, name text, metric text, n bigint, within_ms integer, good_ms integer, good_share integer)
+fn_real_speed_add(p_samples jsonb)>integer
 fn_order_edit_close(p_id uuid, p_token uuid)>void
 fn_order_edit_keep(p_id uuid, p_token uuid)>boolean
 fn_order_edit_open(p_kind text, p_id uuid)>jsonb

@@ -42,6 +42,8 @@ jobs:
         run: npm run lint
       - name: No new `any` (scripts/any-baseline.json)
         run: npm run any:check
+      - name: No new oversized function, no new query outside the data layer (scripts/structure-baseline.json)
+        run: npm run structure:check
       - name: Unit tests (Vitest)
         run: npm test
       - name: Spreadsheet converter tests (Python)

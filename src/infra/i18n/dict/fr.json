@@ -4388,5 +4388,19 @@
  "Editing this order right now, try again later": "Modifie cette commande en ce moment, réessayez plus tard",
  "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "Une autre personne a ouvert ou modifié cette commande pendant votre absence. Fermez-la et rouvrez-la pour voir la dernière version.",
  "You cannot change this order": "Vous ne pouvez pas modifier cette commande",
- "This order is cancelled": "Cette commande est annulée"
+ "This order is cancelled": "Cette commande est annulée",
+ "PAGES, AS PEOPLE GET THEM": "PAGES, TELLES QUE VUES PAR LES UTILISATEURS",
+ "SERVER CALLS, AS PEOPLE GET THEM": "APPELS AU SERVEUR, TELS QUE VUS PAR LES UTILISATEURS",
+ "Measured in the browsers of signed-in people in the last 7 days. No personal data is kept.": "Mesuré dans les navigateurs des personnes connectées ces 7 derniers jours. Aucune donnée personnelle n’est conservée.",
+ "MEASURE": "MESURE",
+ "MEASUREMENTS": "MESURES",
+ "SERVER CALL": "APPEL AU SERVEUR",
+ "3 OF 4 WITHIN": "3 SUR 4 EN MOINS DE",
+ "GOOD": "BON",
+ "Main content shown": "Contenu principal affiché",
+ "Answer to a click": "Réponse à un clic",
+ "Layout shift": "Décalage de la mise en page",
+ "First content shown": "Premier contenu affiché",
+ "First answer of the server": "Première réponse du serveur",
+ "No measurement yet. It starts when people use the app.": "Pas encore de mesure. Elle commence quand l’application est utilisée."
 }

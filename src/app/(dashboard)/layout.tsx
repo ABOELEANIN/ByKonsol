@@ -7,6 +7,7 @@ import { SessionGuard } from '@/features/access'
 import { MobilePreview } from '@/features/access'
 import { ActAsBar } from '@/features/access'
 import { DirectorHome } from '@/features/director/home'
+import { RealSpeed } from '@/features/admin/realSpeed'
 import { AwaitingRoleBanner } from '@/features/signup'
 import GlobalSearch from '@/shared/ui/GlobalSearch'
 import TableKit from '@/shared/ui/TableKit'
@@ -53,6 +54,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           k={String(me.tenant_id) + String(me.actingAsInternal) + String(me.actingAsManager)}
         />
         <DirectorHome />
+        <RealSpeed />
       </main>
     </div>
   )

@@ -1,7 +1,7 @@
 'use client'
 import type { DetailsM } from './useDetailsTab'
 import { Btn, Field, Input, Select, Td, Th } from '@/shared/ui/kit'
-import { s, lab, grid, Section, Check } from './shared'
+import { type Any, asRow, s, lab, grid, Section, Check } from './shared'
 
 export default function DetailsStock({ m }: { m: DetailsM }) {
   const { it, mf, setMf, tr, setTr, packs, setPacks, w, i, plOpts, upPack, rtOpts, num } = m
@@ -18,7 +18,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
                 onClick={() =>
                   setPacks(c => [
                     ...c,
-                    {
+                    asRow({
                       pack_code: '',
                       qty_in_base: '',
                       is_purchase: false,
@@ -29,7 +29,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
                       gross_weight_kg: '',
                       stackable: true,
                       max_stack: '',
-                    },
+                    }),
                   ])
                 }
               >
@@ -178,7 +178,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
         <Section
           title="MANUFACTURING"
           sub="ITEM.ITEM_MANFACTURE"
-          right={<Check label="USE" checked={!!mf} disabled={!w} onChange={v => setMf(v ? {} : null)} />}
+          right={<Check label="USE" checked={!!mf} disabled={!w} onChange={v => setMf(v ? ({} as Any) : null)} />}
         >
           {!mf ? (
             <div style={lab}>NOT USED FOR THIS ITEM</div>
@@ -190,7 +190,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
                 <Select
                   value={s(mf.routing_code)}
                   style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                  onChange={(v: string) => setMf(x => ({ ...x, routing_code: v }))}
+                  onChange={(v: string) => setMf(x => ({ ...x, routing_code: v }) as Any)}
                   options={rtOpts}
                 />
               </Field>
@@ -206,7 +206,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
         <Section
           title="TRADING & STOCK LEVELS"
           sub="ITEM.ITEM_TRADE"
-          right={<Check label="USE" checked={!!tr} disabled={!w} onChange={v => setTr(v ? {} : null)} />}
+          right={<Check label="USE" checked={!!tr} disabled={!w} onChange={v => setTr(v ? ({} as Any) : null)} />}
         >
           {!tr ? (
             <div style={lab}>NOT USED FOR THIS ITEM</div>
@@ -222,14 +222,14 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
                 <Input
                   value={s(tr.default_bin)}
                   disabled={!w}
-                  onChange={e => setTr(x => ({ ...x, default_bin: e.target.value }))}
+                  onChange={e => setTr(x => ({ ...x, default_bin: e.target.value }) as Any)}
                 />
               </Field>
               <Field label="DEFAULT PRICE LIST">
                 <Select
                   value={s(tr.default_price_list)}
                   style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-                  onChange={(v: string) => setTr(x => ({ ...x, default_price_list: v }))}
+                  onChange={(v: string) => setTr(x => ({ ...x, default_price_list: v }) as Any)}
                   options={plOpts}
                 />
               </Field>

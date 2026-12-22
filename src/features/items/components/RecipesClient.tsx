@@ -21,7 +21,7 @@ import {
 import { bomMeta, recipeList } from '../data/items'
 import Link from 'next/link'
 import { itemDisplayName } from '@/shared/lib/itemName'
-import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, num } from './recipesShared'
+import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, num, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
 import { TypesTable, TypeDrawer } from './RecipeTypes'
 import { RecipeDrawer } from './RecipeDrawer'
@@ -42,7 +42,7 @@ export default function RecipesClient({
   const [tab, setTab] = useState<'recipes' | 'types'>('recipes')
   const [q, setQ] = useState('')
   const [qx, setQx] = useState('')
-  const [list, setList] = useState<Any>({ recipes: [], missing: [], missing_total: 0 })
+  const [list, setList] = useState<Any>(asRow({ recipes: [], missing: [], missing_total: 0 }))
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState<{ id: number | null; item?: Any } | null>(null)
   const [typeEdit, setTypeEdit] = useState<Any | null>(null)
@@ -125,7 +125,7 @@ export default function RecipesClient({
               ← ITEMS
             </Link>
             {w && tab === 'recipes' && <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>}
-            {w && tab === 'types' && <Btn onClick={() => setTypeEdit({})}>+ NEW TYPE</Btn>}
+            {w && tab === 'types' && <Btn onClick={() => setTypeEdit({} as Any)}>+ NEW TYPE</Btn>}
           </div>
         }
       />
@@ -213,7 +213,7 @@ export default function RecipesClient({
                         </Td>
                         <Td style={{ fontFamily: mono }}>{r.alternative}</Td>
                         <Td style={{ fontFamily: mono }}>{r.version}</Td>
-                        <Td style={{ fontFamily: mono }}>{r.lines}</Td>
+                        <Td style={{ fontFamily: mono }}>{typeof r.lines === 'number' ? r.lines : r.lines.length}</Td>
                         <Td style={{ fontFamily: mono, whiteSpace: 'nowrap' }}>{s(r.effective_from)}</Td>
                         <Td style={{ fontFamily: mono, whiteSpace: 'nowrap' }}>{s(r.effective_to)}</Td>
                         <Td>
