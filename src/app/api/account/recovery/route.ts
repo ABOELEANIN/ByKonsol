@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (!/^\d{6}$/.test(code)) return no('That code is not correct')
     const { data, error } = await recoveryVerify(admin, user, codeHash(user, code))
     if (error) return no('Something went wrong. Please try again', 500)
-    const r = data as any
+    const r = data as { ok?: boolean; reason?: string } | null
     return r?.ok ? NextResponse.json({ ok: true }) : no(r?.reason || 'That code is not correct')
   }
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
   const { data, error } = await recoveryStart(admin, user, String(b.password || ''), email, codeHash(user, code))
   if (error) return no('Something went wrong. Please try again', 500)
-  const r = data as any
+  const r = data as { ok?: boolean; reason?: string } | null
   if (!r?.ok) return no(r?.reason || 'Something went wrong. Please try again')
   const sent = await sendMail(admin, email, buildMail('code', isLocale(b.language) ? b.language : 'en', { code }))
   return sent ? NextResponse.json({ ok: true }) : no('The e-mail could not be sent. Please try again later', 502)

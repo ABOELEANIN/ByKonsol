@@ -6,11 +6,11 @@ export const dynamic = 'force-dynamic'
 
 const KINDS = ['AVIATION', 'MARITIME', 'WEATHER', 'AIRPORT'] as const
 
-function toCsv(rows: Record<string, any>[]) {
+function toCsv(rows: Record<string, unknown>[]) {
   const set = new Set<string>()
   for (const r of rows) for (const k of Object.keys(r)) set.add(k)
   const cols = Array.from(set)
-  const cell = (v: any) => {
+  const cell = (v: unknown) => {
     if (v == null) return ''
     const s = typeof v === 'object' ? JSON.stringify(v) : String(v)
     const safe = /^[=+\-@]/.test(s) ? "'" + s : s // no spreadsheet formulas
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   const q = (u.searchParams.get('q') || '').slice(0, 60) || null
   const since = u.searchParams.get('since')
   const supabase = await createClient()
-  let rows: any[] = []
+  let rows: Record<string, unknown>[] = []
   if (what === 'PROVIDERS') {
     const { data, error } = await intelProviders(supabase, { p_q: q })
     if (error) return new Response(error.message, { status: 400 })

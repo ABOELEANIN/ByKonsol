@@ -1,8 +1,9 @@
+import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash, randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { normalize } from '@/components/landing/content'
+import { normalize, type Section } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
@@ -116,7 +117,7 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
     .limit(20)
   if (!pending?.length) return
   const { data: box } = await assistantAlertMailbox(admin)
-  const mb = ((box || []) as any[])[0]
+  const mb = (box || [])[0]
   if (!mb) return // stays pending until a mailbox is connected; listed in the website editor
   const ids = pending.map(p => p.id)
   try {
@@ -154,9 +155,9 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
     await siteAssistantLogTable(admin)
       .update({ alert_status: 'sent', alerted_at: new Date().toISOString(), alert_error: null })
       .in('id', ids)
-  } catch (e: any) {
+  } catch (e) {
     await siteAssistantLogTable(admin)
-      .update({ alert_error: String(e?.message || e).slice(0, 300) })
+      .update({ alert_error: errorText(e).slice(0, 300) })
       .in('id', ids)
   }
 }
@@ -179,7 +180,7 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
 
   const { data: s } = await siteContentTable(admin).select('content').eq('key', 'assistant').maybeSingle()
-  const cfg: any = s?.content || {}
+  const cfg = (s?.content || {}) as { enabled?: boolean; knowledge?: string; alert_email?: string }
   if (cfg.enabled === false)
     return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
 
@@ -219,13 +220,16 @@ export async function POST(req: NextRequest) {
       lc.hero.title1,
       lc.hero.title2,
       lc.hero.sub,
-      ...lc.sections.flatMap((x: any) => [
-        x.title,
-        x.sub,
-        ...((x.items || x.cards || x.zones || x.modules || []) as any[]).map((i: any) =>
-          [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '),
-        ),
-      ]),
+      ...lc.sections.flatMap((sec): unknown[] => {
+        const x = sec as Section & Record<string, unknown>
+        return [
+          x.title,
+          x.sub,
+          ...((x.items || x.cards || x.zones || x.modules || []) as Record<string, unknown>[]).map(i =>
+            [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '),
+          ),
+        ]
+      }),
     ]
       .filter(Boolean)
       .join('\n')
@@ -238,11 +242,11 @@ export async function POST(req: NextRequest) {
       verdict = a.verdict
       reply = a.reply
       reason = a.reason
-    } catch (e: any) {
+    } catch (e) {
       const f = fallback(q)
       verdict = f.verdict
       reply = f.reply
-      reason = `fallback: ${String(e?.message || e).slice(0, 200)}`
+      reason = `fallback: ${errorText(e).slice(0, 200)}`
     }
   }
   if (verdict === 'off_topic') reply = OFF_TOPIC

@@ -2,6 +2,8 @@ import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { BODY_MAX_LARGE, textBody } from '@/infra/http/body'
 import { createAdminClient } from '@/infra/supabase/admin'
+import type { AnyDb } from '@/infra/supabase/types'
+import type { Database } from '@/infra/supabase/database.types'
 import { fetchMedia, sendText, validSignature, waEnv } from '@/features/messaging/whatsappServer'
 import {
   shipmentStepsTable,
@@ -35,12 +37,39 @@ export async function GET(req: NextRequest) {
 type Who = { user_id: string; name: string; company_id: string; company: string }
 const MEDIA = ['image', 'document', 'video', 'audio', 'sticker']
 
+/** the parts of a Meta WhatsApp webhook message this route reads */
+type Media = { id?: string; mime_type?: string; caption?: string; filename?: string }
+type WaMessage = {
+  id: string
+  from?: string
+  type: string
+  text?: { body?: string }
+  button?: { text?: string; payload?: string }
+  interactive?: { button_reply?: { id?: string; title?: string } }
+  context?: { id?: string }
+  document?: Media
+} & Record<string, unknown>
+type WaHook = {
+  entry?: {
+    changes?: {
+      value?: {
+        statuses?: { id: string; status: string; errors?: { title?: string }[] }[]
+        messages?: WaMessage[]
+      }
+    }[]
+  }[]
+}
+type WaRow = Omit<Database['public']['Tables']['wa_messages']['Insert'], 'direction' | 'phone'> & {
+  direction: string
+  phone: string
+}
+
 export async function POST(req: NextRequest) {
   const raw = await textBody(req, BODY_MAX_LARGE)
   if (raw === null) return new NextResponse('Too large', { status: 413 })
   if (!validSignature(raw, req.headers.get('x-hub-signature-256')))
     return new NextResponse('Bad signature', { status: 401 })
-  let body: any
+  let body: WaHook
   try {
     body = JSON.parse(raw)
   } catch {
@@ -66,7 +95,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true })
 }
 
-async function reply(db: any, to: string, text: string, who: Who | null, replyTo?: string, shipment?: string | null) {
+async function reply(db: AnyDb, to: string, text: string, who: Who | null, replyTo?: string, shipment?: string | null) {
   const r = await sendText(to, text, replyTo)
   await waMessagesTable(db).insert({
     direction: 'out',
@@ -83,16 +112,21 @@ async function reply(db: any, to: string, text: string, who: Who | null, replyTo
   })
 }
 
-async function handle(db: any, m: any) {
+async function handle(db: AnyDb, m: WaMessage) {
   const from: string = String(m.from || '').replace(/[^0-9]/g, '')
   if (!from || !m.id) return
   const { count } = await waMessagesTable(db).select('id', { count: 'exact', head: true }).eq('wa_id', m.id)
   if (count) return // Meta can deliver the same message twice
 
   const type: string = m.type
-  const text: string = m.text?.body || m.button?.text || m.interactive?.button_reply?.title || m[type]?.caption || ''
+  const text: string =
+    m.text?.body ||
+    m.button?.text ||
+    m.interactive?.button_reply?.title ||
+    (m[type] as Media | undefined)?.caption ||
+    ''
   const payload: string = m.button?.payload || m.interactive?.button_reply?.id || ''
-  const row: any = {
+  const row: WaRow = {
     direction: 'in',
     phone: from,
     kind: type,
@@ -216,11 +250,12 @@ async function handle(db: any, m: any) {
   }
 
   // 4. Photos and documents go to private storage
-  if (MEDIA.includes(type) && m[type]?.id) {
-    row.media_id = m[type].id
-    row.media_mime = m[type].mime_type || null
+  const media = m[type] as Media | undefined
+  if (MEDIA.includes(type) && media?.id) {
+    row.media_id = media.id
+    row.media_mime = media.mime_type || null
     row.media_name = m.document?.filename || `${type}-${m.id.slice(-8)}`
-    const file = await fetchMedia(m[type].id)
+    const file = await fetchMedia(media.id)
     if (file) {
       const safe = String(row.media_name)
         .replace(/[^A-Za-z0-9._-]+/g, '_')
@@ -238,7 +273,7 @@ async function handle(db: any, m: any) {
       await reply(db, from, `✓ Filed on ${s?.reference || 'the shipment'}.`, who, m.id, shipment)
   } else {
     const { data: open } = await waOpenShipments(db, { p_company: who.company_id })
-    const refs = ((open as any[]) || []).map(o => o.reference).filter(Boolean)
+    const refs = ((open as { reference: string | null }[] | null) || []).map(o => o.reference).filter(Boolean)
     await reply(
       db,
       from,

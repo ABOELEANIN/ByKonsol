@@ -21,7 +21,9 @@ import {
  * the admin creating the login; the user is forced to change it on first sign-in.
  */
 /** National ID or passport, with the country that issued it. */
-function personId(body: any) {
+type Body = Record<string, unknown>
+
+function personId(body: Body) {
   const num = String(body.id_number ?? body.national_id ?? '').trim()
   if (!num) return { national_id: null, passport_number: null, nationality: null }
   const passport = body.id_type === 'PASSPORT'
@@ -36,9 +38,9 @@ function personId(body: any) {
 }
 
 /** One or more departments of the person's company. */
-function deptFields(body: any) {
+function deptFields(body: Body) {
   const ids: string[] = Array.isArray(body.department_ids)
-    ? body.department_ids.filter((x: any) => typeof x === 'string' && x)
+    ? body.department_ids.filter((x): x is string => typeof x === 'string' && !!x)
     : body.department_id
       ? [String(body.department_id)]
       : []
@@ -62,21 +64,34 @@ export async function POST(req: Request) {
   const supabase = await createClient()
 
   // Resolve the invite (existing or new)
-  let invite: any = null
+  type Invite = {
+    company_id: string
+    full_name: string
+    portal_role: PortalRole
+    id?: string
+    national_id: string | null
+    passport_number: string | null
+    nationality: string | null
+    department_ids: string[] | null
+    department_id: string | null
+    manager_id: string | null
+    function_ids?: string[] | null
+  } & Record<string, unknown>
+  let invite: Invite
   let createdInvite = false
   if (body.invite_id) {
     const { data } = await portalInvitesTable(admin).select('*').eq('id', body.invite_id).maybeSingle()
     if (!data) return NextResponse.json({ error: 'Invite not found' }, { status: 404 })
     if (data.accepted_at) return NextResponse.json({ error: 'This person already has a login' }, { status: 409 })
-    invite = data
+    invite = data as unknown as Invite
   } else {
     invite = {
-      company_id: body.company_id,
+      company_id: String(body.company_id || ''),
       full_name: String(body.full_name || '').trim(),
       ...personId(body),
       portal_role: body.portal_role as PortalRole,
       ...deptFields(body),
-      manager_id: body.manager_id || null,
+      manager_id: body.manager_id ? String(body.manager_id) : null,
     }
     if (!invite.company_id || !invite.full_name || !invite.portal_role)
       return NextResponse.json({ error: 'Organization, full name and role are required' }, { status: 400 })
@@ -134,7 +149,7 @@ export async function POST(req: Request) {
   // The person's function(s), from the company's Functions list
   if (!body.invite_id) {
     const want: string[] = Array.isArray(body.function_ids)
-      ? (Array.from(new Set(body.function_ids.filter((x: any) => typeof x === 'string' && x))) as string[])
+      ? Array.from(new Set(body.function_ids.filter((x): x is string => typeof x === 'string' && !!x)))
       : []
     if (want.length) {
       const { data: ok } = await functionsTable(admin).select('id').eq('company_id', invite.company_id).in('id', want)
@@ -165,10 +180,12 @@ export async function POST(req: Request) {
       .select('*')
       .single()
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-    invite = data
+    invite = data as unknown as Invite
     createdInvite = true
   } else {
-    const { error } = await portalInvitesTable(admin).update({ email, username }).eq('id', invite.id)
+    const { error } = await portalInvitesTable(admin)
+      .update({ email, username })
+      .eq('id', invite.id ?? '')
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
@@ -179,8 +196,14 @@ export async function POST(req: Request) {
     user_metadata: { full_name: invite.full_name, username },
   })
   if (authErr || !created?.user) {
-    if (createdInvite) await portalInvitesTable(admin).delete().eq('id', invite.id)
-    else await portalInvitesTable(admin).update({ email: null }).eq('id', invite.id)
+    if (createdInvite)
+      await portalInvitesTable(admin)
+        .delete()
+        .eq('id', invite.id ?? '')
+    else
+      await portalInvitesTable(admin)
+        .update({ email: null })
+        .eq('id', invite.id ?? '')
     return NextResponse.json({ error: authErr?.message || 'Could not create the login' }, { status: 400 })
   }
 

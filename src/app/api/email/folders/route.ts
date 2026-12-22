@@ -1,3 +1,4 @@
+import type { AnyDb } from '@/infra/supabase/types'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
@@ -147,7 +148,7 @@ async function mirrorMove(
   }
 }
 
-async function threadIds(db: any, threadId: string) {
+async function threadIds(db: AnyDb, threadId: string) {
   const { data } = await emailMessagesTable(db).select('message_id_header,is_sent').eq('thread_id', threadId)
   const rows = (data || []) as { message_id_header: string | null; is_sent: boolean }[]
   return {

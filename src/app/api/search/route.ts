@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { Json } from '@/infra/supabase/database.types'
 import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { companyRows } from '@/infra/session/companies'
@@ -72,7 +73,15 @@ export async function GET(req: Request) {
         .select('id,reference,description,status,tenant_id')
         .or(or(['reference', 'description']))
         .limit(N),
-      Promise.resolve({ data: [] as any[] }),
+      Promise.resolve({
+        data: [] as {
+          id: string
+          name: string
+          category: string | null
+          country_code: string | null
+          tax_id: string | null
+        }[],
+      }),
       md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
       md('LOC', ['LOC_NAME', 'CITY']),
       md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
@@ -93,96 +102,105 @@ export async function GET(req: Request) {
       salesOrdersTable(db).select('id,order_no,order_date,tenant_id,party_company_id').ilike('order_no', like).limit(N),
     ])
 
+  /** one text value of a Master Data row (md.mdx_rows data jsonb) */
+  const val = (d: Json | null, k: string) => {
+    const v = d && typeof d === 'object' && !Array.isArray(d) ? d[k] : undefined
+    return v == null ? undefined : String(v)
+  }
+
   // Company names for people, invites, shipments and departments
   const ids = new Set<string>()
-  for (const r of (users.data || []) as any[]) ids.add(r.tenant_id)
-  for (const r of (invites.data || []) as any[]) ids.add(r.company_id)
-  for (const r of (ships.data || []) as any[]) ids.add(r.tenant_id)
-  for (const r of (depts.data || []) as any[]) ids.add(r.company_id)
-  for (const r of (partners.data || []) as any[]) ids.add(r.tenant_id)
-  for (const r of [...((pos.data || []) as any[]), ...((sos.data || []) as any[])]) {
-    ids.add(r.tenant_id)
-    ids.add(r.party_company_id)
+  const add = (id: string | null) => {
+    if (id) ids.add(id)
+  }
+  for (const r of users.data || []) add(r.tenant_id)
+  for (const r of invites.data || []) add(r.company_id)
+  for (const r of ships.data || []) add(r.tenant_id)
+  for (const r of depts.data || []) add(r.company_id)
+  for (const r of partners.data || []) add(r.tenant_id)
+  for (const r of [...(pos.data || []), ...(sos.data || [])]) {
+    add(r.tenant_id)
+    add(r.party_company_id)
   }
   const names = new Map<string, string>()
   if (ids.size) {
     const { data } = await companyRows(db, Array.from(ids)).select('id,name')
     for (const t of data || []) if (t.id) names.set(t.id, t.name ?? '')
   }
-  const co = (id: string) => names.get(id) || ''
+  const co = (id: string | null) => (id && names.get(id)) || ''
   const role = (r: string | null) => (r ? ROLE_LABELS[r as PortalRole] || r : '')
   const join = (...p: (string | null | undefined)[]) => p.filter(Boolean).join(' · ')
 
-  const hits: SearchHit[] = [
-    ...((companies.data || []) as any[]).map(c => ({
+  const found: { type: string; id: string | null; title: string | null; sub?: string; href: string }[] = [
+    ...(companies.data || []).map(c => ({
       type: 'Organization',
-      id: c.id,
-      title: c.name,
+      id: c.id ?? '',
+      title: c.name ?? '',
       sub: join(c.is_platform ? 'PLATFORM' : String(c.company_type || '').toUpperCase(), c.tax_id),
       href: `/platform/organizations?company=${c.id}`,
     })),
-    ...((users.data || []) as any[]).map(u => ({
+    ...(users.data || []).map(u => ({
       type: 'Person',
       id: u.id,
       title: u.full_name,
       sub: join(role(u.portal_role), co(u.tenant_id), u.username || u.email, u.removed_at ? 'REMOVED' : ''),
       href: `/admin/access?user=${u.id}`,
     })),
-    ...((invites.data || []) as any[]).map(i => ({
+    ...(invites.data || []).map(i => ({
       type: 'Person',
       id: `i-${i.id}`,
       title: i.full_name,
       sub: join(role(i.portal_role), co(i.company_id), 'AWAITING LOGIN'),
       href: `/admin/access?company=${i.company_id}&q=${encodeURIComponent(i.full_name)}`,
     })),
-    ...((ships.data || []) as any[]).map(s => ({
+    ...(ships.data || []).map(s => ({
       type: 'Shipment',
       id: s.id,
       title: s.reference || 'Shipment',
       sub: join(s.description, co(s.tenant_id), s.status),
       href: `/shipments/${s.id}`,
     })),
-    ...((pos.data || []) as any[]).map(o => ({
+    ...(pos.data || []).map(o => ({
       type: 'Purchase order',
       id: o.id,
       title: o.order_no,
       sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
       href: `/orders/purchase?q=${encodeURIComponent(o.order_no)}`,
     })),
-    ...((sos.data || []) as any[]).map(o => ({
+    ...(sos.data || []).map(o => ({
       type: 'Sales order',
       id: o.id,
       title: o.order_no,
       sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
-    ...((stake.data || []) as any[]).map(s => ({
+    ...(stake.data || []).map(s => ({
       type: 'Partner',
       id: s.id,
       title: s.name,
       sub: join(s.category, s.country_code, s.tax_id),
       href: `/stakeholders/${s.id}`,
     })),
-    ...((partners.data || []) as any[]).map(p => ({
+    ...(partners.data || []).map(p => ({
       type: 'Partner',
       id: `prt-${p.tenant_id}-${p.row_key}`,
-      title: p.data?.PRT_NAME || p.row_key,
-      sub: join(p.row_key, co(p.tenant_id), p.data?.PRT_TYPE, p.data?.CNT_CODE, p.data?.TAX_ID),
-      href: `/stakeholders?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key)}`,
+      title: val(p.data, 'PRT_NAME') || p.row_key,
+      sub: join(p.row_key, co(p.tenant_id), val(p.data, 'PRT_TYPE'), val(p.data, 'CNT_CODE'), val(p.data, 'TAX_ID')),
+      href: `/stakeholders?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key ?? '')}`,
     })),
-    ...((locs.data || []) as any[]).map(l => ({
+    ...(locs.data || []).map(l => ({
       type: 'Location',
       id: `loc-${l.row_key}`,
-      title: l.data?.LOC_NAME || l.row_key,
-      sub: join(l.row_key, l.data?.CITY, l.data?.CNT_CODE),
-      href: `/admin/locations?t=LOC&q=${encodeURIComponent(l.row_key)}`,
+      title: val(l.data, 'LOC_NAME') || l.row_key,
+      sub: join(l.row_key, val(l.data, 'CITY'), val(l.data, 'CNT_CODE')),
+      href: `/admin/locations?t=LOC&q=${encodeURIComponent(l.row_key ?? '')}`,
     })),
-    ...((items.data || []) as any[]).map(i => ({
+    ...(items.data || []).map(i => ({
       type: 'Item',
       id: `itm-${i.row_key}`,
-      title: i.data?.ITM_DESC || i.row_key,
-      sub: join(i.row_key, i.data?.HSC_CODE && `HS ${i.data.HSC_CODE}`, i.data?.BASE_UOM),
-      href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key)}`,
+      title: val(i.data, 'ITM_DESC') || i.row_key,
+      sub: join(i.row_key, val(i.data, 'HSC_CODE') && `HS ${val(i.data, 'HSC_CODE')}`, val(i.data, 'BASE_UOM')),
+      href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key ?? '')}`,
     })),
     ...(tpls.data || []).map(t => ({
       type: 'Process',
@@ -206,5 +224,6 @@ export async function GET(req: Request) {
       href: `/inbox?thread=${m.id}`,
     })),
   ]
+  const hits: SearchHit[] = found.map(h => ({ ...h, id: h.id ?? '', title: h.title ?? '' }))
   return NextResponse.json({ hits })
 }

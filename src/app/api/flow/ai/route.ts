@@ -4,6 +4,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 import { fetchPublic } from '@/infra/http/fetchPublic'
 import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
+import type { AnyDb } from '@/infra/supabase/types'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -14,27 +15,66 @@ export const maxDuration = 60
  * risky tool needs a person's permission first).
  */
 
+type Obj = Record<string, unknown>
+type Usage = { input: number; output: number }
+/** one block of a Claude message (text, tool_use, tool_result or document) */
+type Block = { type: string; text?: string; id?: string; name?: string; input?: Obj; [k: string]: unknown }
+type Msg = { role: 'user' | 'assistant'; content: string | Block[] }
+type ClaudeAnswer = { content?: Block[]; usage?: { input_tokens?: number; output_tokens?: number } }
+/** one outside tool the agent may use, as set up on the AI box */
+type ToolCfg = {
+  type: string
+  name?: string
+  description?: string
+  url?: string
+  method?: string
+  headers?: Record<string, string>
+  department_ids?: string[]
+  approval?: boolean
+}
+/** the AI box settings (public.flow_nodes config) */
+type BoxConfig = {
+  categories?: { name: string; description?: string }[]
+  fields?: { key: string; label?: string; type?: string; description?: string }[]
+  min_confidence?: number
+  style?: string
+  language?: string
+  checks?: { made_up?: boolean; tone?: boolean; personal?: boolean; custom?: string }
+  tools?: ToolCfg[]
+  max_steps?: number
+  max_cost?: number
+}
+type Pending = { id: string; name: string; input?: Obj; tool: string; summary: string }
+/** what a paused agent saved and gets back when a person answers */
+type AgentState = {
+  steps?: Step[]
+  usage?: Usage
+  messages?: Msg[]
+  actions?: number
+  pending?: Pending
+  partial?: Block[]
+}
 type Job = {
   skip?: boolean
   api_key: string
   model: string
   kind: string
   label: string | null
-  config: any
+  config: BoxConfig
   out_key: string
   is_test: boolean
-  test_opts: any
-  context: any
+  test_opts: { live_calls?: boolean; auto?: boolean } | null
+  context: ({ company?: string } & Obj) | null
   knowledge: { title: string; content: string }[]
   memory_key: string | null
-  memory: any[]
-  state: any
+  memory: Msg[]
+  state: AgentState | null
   decision: { approve: boolean; by?: string } | null
   goal: string
   text: string
   instruction: string
 }
-type Step = { thought?: string; tool?: string; input?: any; result?: any; note?: string }
+type Step = { thought?: string; tool?: string; input?: unknown; result?: unknown; note?: string }
 
 const PRICES: [RegExp, number, number][] = [
   [/haiku/i, 1, 5],
@@ -47,7 +87,7 @@ function cost(model: string, usage: { input: number; output: number }) {
   return Math.round(((usage.input * (p[1] as number) + usage.output * (p[2] as number)) / 1e6) * 10000) / 10000
 }
 
-async function claude(job: Job, body: any, usage: { input: number; output: number }) {
+async function claude(job: Job, body: Obj, usage: Usage): Promise<ClaudeAnswer> {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': job.api_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -68,13 +108,20 @@ function contextBlock(job: Job) {
 const SYS = (job: Job) =>
   `You are an automation worker inside a logistics workflow tool called ByKonsol. You are not chatting with a person; your answer is used by the next boxes of the workflow. Be accurate and brief. Never invent facts that are not in the run data or organization documents; if you are unsure, say so with a low confidence.\n\n${contextBlock(job)}`
 
-function forced(name: string, description: string, schema: any) {
+function forced(name: string, description: string, schema: Obj) {
   return { tools: [{ name, description, input_schema: schema }], tool_choice: { type: 'tool', name } }
 }
-const toolInput = (res: any, name: string) =>
-  res.content?.find((c: any) => c.type === 'tool_use' && c.name === name)?.input || {}
+/** the input Claude gave to the forced tool; the schema in forced() says its shape */
+const toolInput = <T extends Obj>(res: ClaudeAnswer, name: string) =>
+  (res.content?.find(c => c.type === 'tool_use' && c.name === name)?.input || {}) as Partial<T>
+const textOf = (res: ClaudeAnswer, sep: string) =>
+  (res.content || [])
+    .filter(c => c.type === 'text')
+    .map(c => c.text)
+    .join(sep)
+    .trim()
 
-async function runRouter(job: Job, usage: any) {
+async function runRouter(job: Job, usage: Usage) {
   const cats: { name: string; description?: string }[] = job.config.categories || []
   const res = await claude(
     job,
@@ -98,7 +145,7 @@ async function runRouter(job: Job, usage: any) {
     },
     usage,
   )
-  const a = toolInput(res, 'choose')
+  const a = toolInput<{ category: string; confidence: number; reason: string }>(res, 'choose')
   const unsure = Number(a.confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
   return {
     outcome: unsure ? 'FALLBACK' : a.category,
@@ -109,16 +156,16 @@ async function runRouter(job: Job, usage: any) {
   }
 }
 
-async function runExtract(job: Job, usage: any) {
+async function runExtract(job: Job, usage: Usage) {
   const fields: { key: string; label?: string; type?: string; description?: string }[] = job.config.fields || []
-  const props: any = {}
+  const props: Record<string, { type: string; description: string }> = {}
   for (const f of fields)
     props[f.key] = {
       type: f.type === 'number' ? 'number' : f.type === 'boolean' ? 'boolean' : 'string',
       description: [f.label, f.description, f.type === 'date' ? 'YYYY-MM-DD' : ''].filter(Boolean).join(' · '),
     }
   props.confidence = { type: 'number', description: '0 to 1: how sure you are that the values are right' }
-  const content: any[] = []
+  const content: Block[] = []
   // A PDF link in the step text is read as the document: public https hosts only, 10 MB at most.
   const url = (job.text.match(/https:\/\/[^\s?#]{1,2000}?\.pdf(\?[^\s]{0,2000})?/i) || [])[0]
   if (url) {
@@ -143,7 +190,7 @@ async function runExtract(job: Job, usage: any) {
     },
     usage,
   )
-  const a = toolInput(res, 'fields')
+  const a = toolInput<Record<string, unknown>>(res, 'fields')
   const { confidence, ...vals } = a
   const unsure = Number(confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
   return {
@@ -157,7 +204,7 @@ async function runExtract(job: Job, usage: any) {
   }
 }
 
-async function runWrite(job: Job, usage: any) {
+async function runWrite(job: Job, usage: Usage) {
   const style = job.config.style || 'free'
   const how =
     style === 'summary'
@@ -180,11 +227,7 @@ async function runWrite(job: Job, usage: any) {
     },
     usage,
   )
-  const text = (res.content || [])
-    .filter((c: any) => c.type === 'text')
-    .map((c: any) => c.text)
-    .join('\n')
-    .trim()
+  const text = textOf(res, '\n')
   return {
     outcome: text ? null : 'FALLBACK',
     output: { text },
@@ -194,7 +237,7 @@ async function runWrite(job: Job, usage: any) {
   }
 }
 
-async function runGuard(job: Job, usage: any) {
+async function runGuard(job: Job, usage: Usage) {
   const c = job.config.checks || {}
   const asks = [
     c.made_up !== false && 'claims that are not supported by the run data or organization documents (made-up facts)',
@@ -225,7 +268,7 @@ async function runGuard(job: Job, usage: any) {
     },
     usage,
   )
-  const a = toolInput(res, 'verdict')
+  const a = toolInput<{ safe: boolean; problems: string[]; confidence: number }>(res, 'verdict')
   const safe = !!a.safe && Number(a.confidence ?? 1) >= 0.5
   return {
     outcome: safe ? 'YES' : 'NO',
@@ -238,10 +281,10 @@ async function runGuard(job: Job, usage: any) {
 
 // ── The autonomous agent ─────────────────────────────────────────────────────
 function agentTools(job: Job) {
-  const tools: any[] = []
-  const map: Record<string, any> = {}
+  const tools: { name: string; description: string; input_schema: Obj }[] = []
+  const map: Record<string, ToolCfg> = {}
   for (const t of job.config.tools || []) {
-    let def: any
+    let def: (typeof tools)[number] | undefined
     if (t.type === 'webhook')
       def = {
         name: `call_${(t.name || 'tool')
@@ -302,18 +345,18 @@ function agentTools(job: Job) {
 
 async function useTool(
   job: Job,
-  admin: any,
+  admin: AnyDb,
   secret: string,
   ship: string,
   node: string,
   name: string,
-  def: any,
-  input: any,
-) {
+  def: ToolCfg,
+  input: Obj | undefined,
+): Promise<unknown> {
   if (def.type === 'webhook') {
     if (job.is_test && !job.test_opts?.live_calls)
       return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: input?.payload ?? {} }
-    const r = await fetch(def.url, {
+    const r = await fetch(String(def.url), {
       method: def.method || 'POST',
       headers: { 'content-type': 'application/json', ...(def.headers || {}) },
       body: (def.method || 'POST') === 'GET' ? undefined : JSON.stringify(input?.payload ?? {}),
@@ -329,7 +372,7 @@ async function useTool(
         : def.type === 'lookup'
           ? 'lookup_shipment'
           : 'search_knowledge'
-  const args = def.type === 'notify' ? { ...input, department_ids: def.department_ids || [] } : input
+  const args = def.type === 'notify' ? { ...input, department_ids: def.department_ids || [] } : (input ?? null)
   const { data, error } = await flowAiTool(admin, {
     p_secret: secret,
     p_ship: ship,
@@ -341,9 +384,9 @@ async function useTool(
   return data
 }
 
-async function runAgent(job: Job, admin: any, secret: string, ship: string, node: string, usage: any) {
+async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, node: string, usage: Usage) {
   const { tools, map } = agentTools(job)
-  const st = job.state || {}
+  const st: AgentState = job.state || {}
   const steps: Step[] = st.steps || []
   const maxSteps = Math.max(1, Math.min(20, Number(job.config.max_steps ?? 5)))
   const maxCost = Number(job.config.max_cost ?? 0.5)
@@ -352,7 +395,7 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
     usage.output = st.usage.output || 0
   }
   const mem = (job.memory || []).slice(-10)
-  const messages: any[] = st.messages || [
+  const messages: Msg[] = st.messages || [
     ...mem,
     {
       role: 'user',
@@ -395,7 +438,9 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
     note,
     steps,
     memory: job.memory_key
-      ? [...mem, { role: 'user', content: job.goal }, { role: 'assistant', content: answer }].slice(-20)
+      ? [...mem, { role: 'user' as const, content: job.goal }, { role: 'assistant' as const, content: answer }].slice(
+          -20,
+        )
       : undefined,
   })
 
@@ -404,18 +449,14 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
     if (cost(job.model, usage) > maxCost)
       return done('FALLBACK', '', null, `Stopped: the AI cost went over $${maxCost}`)
     const res = await claude(job, { system: SYS(job), tools, messages }, usage)
-    messages.push({ role: 'assistant', content: res.content })
-    const thought = (res.content || [])
-      .filter((c: any) => c.type === 'text')
-      .map((c: any) => c.text)
-      .join(' ')
-      .trim()
-    const uses = (res.content || []).filter((c: any) => c.type === 'tool_use')
+    messages.push({ role: 'assistant', content: res.content || [] })
+    const thought = textOf(res, ' ')
+    const uses = (res.content || []).filter(c => c.type === 'tool_use')
     if (!uses.length) {
       steps.push({ thought })
       return done('FALLBACK', thought, null, 'The AI stopped without finishing')
     }
-    const results: any[] = []
+    const results: Block[] = []
     for (let i = 0; i < uses.length; i++) {
       const u = uses[i]
       if (u.name === 'finish') {
@@ -429,23 +470,23 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
           unsure ? `Unsure (${conf}); sent to the fallback path` : 'Goal done',
         )
       }
-      const def = map[u.name]
+      const def = map[String(u.name)]
       if (!def) {
         results.push({ type: 'tool_result', tool_use_id: u.id, content: 'Unknown tool', is_error: true })
         continue
       }
       if (def.approval && !(job.is_test && job.test_opts?.auto !== false)) {
-        const pending = {
-          id: u.id,
-          name: u.name,
+        const pending: Pending = {
+          id: String(u.id),
+          name: String(u.name),
           input: u.input,
-          tool: def.name || u.name,
+          tool: def.name || String(u.name),
           summary: `The AI wants to ${def.type === 'email' ? `email ${u.input?.to}` : `use “${def.name || u.name}”`}`,
         }
         steps.push({ thought, tool: u.name, input: u.input, note: 'waiting for permission' })
         const partial = [
           ...results,
-          ...uses.slice(i + 1).map((x: any) => ({
+          ...uses.slice(i + 1).map(x => ({
             type: 'tool_result',
             tool_use_id: x.id,
             content: 'Not run: an earlier action is waiting for permission. Ask again if it is still needed.',
@@ -467,7 +508,7 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
           },
         }
       }
-      const result = await useTool(job, admin, secret, ship, node, u.name, def, u.input)
+      const result = await useTool(job, admin, secret, ship, node, String(u.name), def, u.input)
       steps.push({
         thought,
         tool: u.name,
@@ -482,6 +523,17 @@ async function runAgent(job: Job, admin: any, secret: string, ship: string, node
   }
 }
 
+/** what each kind of AI box returns: a result, or a pause while a person decides */
+type AgentResult = {
+  pause?: { pending: Pending; ai: Obj }
+  outcome?: string | null
+  output?: unknown
+  vars?: unknown
+  note?: string
+  memory?: Msg[]
+  steps?: Step[]
+}
+
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
   const { ship, node } = await jsonBody(req, { max: BODY_MAX_LARGE })
@@ -492,10 +544,10 @@ export async function POST(req: NextRequest) {
   const j = job as Job
   if (j.skip) return NextResponse.json({ ok: true, skipped: true })
   const usage = { input: 0, output: 0 }
-  let result: any
+  let result: Obj
   try {
     if (!j.api_key) throw new Error('No AI service key is saved')
-    const r: any =
+    const r: AgentResult =
       j.kind === 'AI_ROUTER'
         ? await runRouter(j, usage)
         : j.kind === 'AI_EXTRACT'
