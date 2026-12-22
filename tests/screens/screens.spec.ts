@@ -159,6 +159,18 @@ test('the side menu works with the keyboard, and shows where you are', async ({ 
   await page.waitForURL('**/my-map')
 })
 
+test('the side menu shows how much is saved on this device, in a browser tab too', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  await page.locator('#byk-side').hover() // a folded menu opens under the mouse
+  await expect(
+    page
+      .locator('#byk-side')
+      .getByText(/ \/ 4 GB · \d+%$/)
+      .first(),
+  ).toBeVisible()
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
   const [first, second] = await Promise.all(

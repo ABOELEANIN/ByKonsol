@@ -37,7 +37,7 @@
     "src/features/items/components/RecipeDrawer.tsx RecipeDrawer": 601,
     "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
     "src/features/items/components/setup/VariantsTab.tsx VariantsTab": 436,
-    "src/features/master-data/components/MasterTables.tsx MasterTables": 583,
+    "src/features/master-data/components/MasterTables.tsx MasterTables": 556,
     "src/features/master-data/components/TableDesigner.tsx TableDesigner": 302,
     "src/features/messaging/components/Composer.tsx Composer": 417,
     "src/features/messaging/components/EmailConnectDrawer.tsx ConnectDrawer": 394,
