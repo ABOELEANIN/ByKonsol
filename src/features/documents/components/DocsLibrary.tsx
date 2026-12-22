@@ -88,7 +88,7 @@ export default function DocsLibrary() {
     }
     let live = true
     setFull(null)
-    appDocGet(createClient(), { p_code: code, p_lang: locale }).then(({ data, error }: any) => {
+    appDocGet(createClient(), { p_code: code, p_lang: locale }).then(({ data, error }) => {
       if (!live) return
       if (error) {
         flash(errMsg(error), false)

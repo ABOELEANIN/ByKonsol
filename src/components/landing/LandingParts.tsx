@@ -1,7 +1,7 @@
 'use client'
 
 import { LandingContent, Link, IconName, ICONS, SWATCHES, newId } from './content'
-import { CSSProperties, useRef, useEffect, KeyboardEvent, ReactNode } from 'react'
+import { CSSProperties, useRef, useEffect, KeyboardEvent, ReactNode, FocusEvent, ClipboardEvent } from 'react'
 
 /* ───────────────────────── editing plumbing ───────────────────────── */
 
@@ -61,7 +61,7 @@ export function T({
       aria-label={hint || 'Edit text'}
       aria-multiline={!!multiline}
       data-hint={hint}
-      onBlur={(e: any) => {
+      onBlur={(e: FocusEvent<HTMLElement>) => {
         const s = e.currentTarget.innerText.replace(/ /g, ' ').trim()
         if (s !== v) on(s)
       }}
@@ -75,7 +75,7 @@ export function T({
           ;(e.currentTarget as HTMLElement).blur()
         }
       }}
-      onPaste={(e: any) => {
+      onPaste={(e: ClipboardEvent<HTMLElement>) => {
         e.preventDefault()
         document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
       }}

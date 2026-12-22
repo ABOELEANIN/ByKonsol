@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { uploadLegalFile } from '../../data/site'
 import { lexInboxAdd, lexLinksAdd } from '../../data/platform'
 import { useState } from 'react'
@@ -10,7 +11,7 @@ export function Inbox({
   flash,
   onDone,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   onDone: () => void
 }) {
@@ -115,7 +116,7 @@ export function GiveLinks({
   items,
   onDone,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   items: Any[]
   onDone: () => void

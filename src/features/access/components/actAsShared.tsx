@@ -49,7 +49,7 @@ export function useActAs(): [ActAsState | null, () => void] {
   const [supabase] = useState(() => createClient())
   const [st, setSt] = useState<ActAsState | null>(null)
   const load = useCallback(() => {
-    actAsCurrent(supabase).then(({ data, error }: any) => {
+    actAsCurrent(supabase).then(({ data, error }) => {
       if (!error && data) setSt(data as ActAsState)
     })
   }, [supabase])

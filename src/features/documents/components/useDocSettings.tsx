@@ -57,7 +57,7 @@ export function useDocSettings() {
   const [boxW, setBoxW] = useState(560)
 
   useEffect(() => {
-    docSettingsCompanies(supabase).then(({ data, error }: any) => {
+    docSettingsCompanies(supabase).then(({ data, error }) => {
       if (error) {
         setMsg(errMsg(error))
         setCos([])

@@ -82,7 +82,7 @@ export function LiveMap() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   useEffect(() => {
-    appDocLiveMap(createClient()).then(({ data, error }: any) => {
+    appDocLiveMap(createClient()).then(({ data, error }) => {
       if (error) {
         setErr(errMsg(error))
         setRels([])

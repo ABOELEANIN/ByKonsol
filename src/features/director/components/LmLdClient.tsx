@@ -54,7 +54,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   const [busy, setBusy] = useState(false)
   const [pick, setPick] = useState<{ co: string; mode: 'assign' | 'me'; people: Person[]; user: string } | null>(null)
   const load = useCallback(() => {
-    lmldOverview(supabase).then(({ data, error }: any) => {
+    lmldOverview(supabase).then(({ data, error }) => {
       if (error) setMsg(errMsg(error))
       setRows((data || []) as Row[])
     })

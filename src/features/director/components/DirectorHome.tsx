@@ -45,7 +45,7 @@ export default function DirectorHome() {
     // the chooser shows on whatever page the sign-in lands on (/home is sent on to /inbox); the old redirect stays /home-only
     if (!home && picked()) return
     let live = true
-    actAsCurrent(supabase).then(async ({ data }: any) => {
+    actAsCurrent(supabase).then(async ({ data }) => {
       if (!live || !data?.director) return
       if (!picked()) {
         const { data: ov } = await directorOverview(supabase)

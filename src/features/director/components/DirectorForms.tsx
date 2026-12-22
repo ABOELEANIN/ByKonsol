@@ -1,6 +1,6 @@
 'use client'
 
-import { type CSSProperties, useState } from 'react'
+import { type ChangeEvent, type CSSProperties, useState } from 'react'
 import { C, exo, errMsg, Btn } from '@/shared/ui/kit'
 import { createClient } from '@/infra/supabase/client'
 import { directorItemAdd, directorPartnerAdd, directorLocationAdd } from '../data/director'
@@ -69,7 +69,8 @@ export function NewShared({
   const [err, setErr] = useState('')
   const [res, setRes] = useState<{ company: string; ok: boolean; error?: string; code?: string }[] | null>(null)
   const name = Object.fromEntries(cos.map(c => [c.id, c.name]))
-  const set = (k: string) => (e: any) => setV(x => ({ ...x, [k]: e.target.value }))
+  const set = (k: string) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setV(x => ({ ...x, [k]: e.target.value }))
   const tog = (l: string[], x: string) => (l.includes(x) ? l.filter(y => y !== x) : [...l, x])
   async function save() {
     setBusy(true)

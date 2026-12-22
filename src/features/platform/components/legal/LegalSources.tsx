@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { lexQuerySave, lexSourceSave } from '../../data/platform'
 import { useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/shared/ui/kit'
@@ -38,7 +39,7 @@ function SourceDrawer({
   onClose,
   onSaved,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   src: Any | null
   onClose: () => void
@@ -146,7 +147,7 @@ export function SourcesEditor({
   sources,
   onChanged,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   sources: Any[]
   onChanged: () => void
@@ -266,7 +267,7 @@ export function QueriesEditor({
   queries,
   onChanged,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   queries: Any[]
   onChanged: () => void

@@ -108,7 +108,7 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       if (wait > (o.maxDelayMs ?? 30000))
         throw new ApiError(msg + ` (retry after ${Math.round(wait / 1000)} s)`, status, false) // stop; the job backs off
       await sleep(wait)
-    } catch (e: any) {
+    } catch (e) {
       if (e instanceof ApiError) {
         if (!e.retryable || attempt === retries) throw e
         continue
@@ -116,9 +116,9 @@ export async function request<T = any>(o: RequestOpts): Promise<{ data: T; statu
       // network error or timeout
       const ms = Date.now() - started
       const msg =
-        e?.name === 'AbortError'
+        (e as { name?: string } | null)?.name === 'AbortError'
           ? `Timeout calling ${o.provider}/${o.endpoint}`
-          : `Network error calling ${o.provider}/${o.endpoint}: ${e?.message || e}`
+          : `Network error calling ${o.provider}/${o.endpoint}: ${(e as { message?: string } | null)?.message || e}`
       await safeLog(o, { status: status || 0, ms, error: msg })
       lastErr = new ApiError(msg, 0, true)
       if (attempt === retries) throw lastErr
