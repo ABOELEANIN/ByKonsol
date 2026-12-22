@@ -8,7 +8,7 @@ import type { Db } from '@/infra/supabase/types'
 // ================================================================ TAX & ACCOUNTS
 export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [edit, setEdit] = useState<Any | null>(null)
-  const [acc, setAcc] = useState<Record<string, Any>>({})
+  const [acc, setAcc] = useState<Record<string, Record<string, string>>>({})
   const [busy, setBusy] = useState('')
   const sa = !!meta.is_platform_admin
   const w = !!meta.can_write
@@ -45,7 +45,11 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         title="TAX CODES"
         sub="MD.TAX_CODE · SHARED BY ALL ORGANIZATIONS · PLATFORM ADMINS EDIT"
         right={
-          sa && <Btn onClick={() => setEdit({ country_code: 'EG', tax_kind: 'VAT', active: true })}>+ NEW TAX CODE</Btn>
+          sa && (
+            <Btn onClick={() => setEdit({ country_code: 'EG', tax_kind: 'VAT', active: true } as Any)}>
+              + NEW TAX CODE
+            </Btn>
+          )
         }
       >
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -104,7 +108,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           <tbody>
             {((meta.types || []) as Any[]).map(t => {
               const a = acc[t.code] || {}
-              const set = (x: Any) => setAcc(v => ({ ...v, [t.code]: { ...a, ...x } }))
+              const set = (x: Record<string, string>) => setAcc(v => ({ ...v, [t.code]: { ...a, ...x } }))
               return (
                 <tr key={t.code}>
                   <Td style={{ fontFamily: mono, color: C.text }}>{t.code}</Td>
@@ -159,25 +163,26 @@ function TaxDrawer({
   onSaved: () => void
 }) {
   const isNew = !row.tax_code
-  const [f, setF] = useState<Any>(() =>
-    Object.fromEntries(
-      Object.entries({
-        tax_code: '',
-        country_code: 'EG',
-        tax_kind: 'VAT',
-        rate_pct: '0',
-        name_en: '',
-        name_ar: '',
-        einvoice_type: '',
-        effective_from: '',
-        effective_to: '',
-        active: true,
-        ...row,
-      }).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]),
-    ),
+  const [f, setF] = useState<Any>(
+    () =>
+      Object.fromEntries(
+        Object.entries({
+          tax_code: '',
+          country_code: 'EG',
+          tax_kind: 'VAT',
+          rate_pct: '0',
+          name_en: '',
+          name_ar: '',
+          einvoice_type: '',
+          effective_from: '',
+          effective_to: '',
+          active: true,
+          ...(row as Partial<Any>),
+        }).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]),
+      ) as Any,
   )
   const [busy, setBusy] = useState(false)
-  const up = (x: Any) => setF((v: Any) => ({ ...v, ...x }))
+  const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   async function save() {
     setBusy(true)
     const { error } = await itemxTaxSave(supabase, { p_tax: f })

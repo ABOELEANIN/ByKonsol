@@ -4,7 +4,192 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { C, Panel, mono } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
 
-export type Any = Record<string, any>
+/** One record of the Item Setup screen: an item, price, tax code, stock line, pack, variant, routing or file. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
+export type SetupRow = {
+  active: boolean
+  axes: SetupRow[]
+  axis: string
+  balances: SetupRow[]
+  barcode: string
+  below_reorder: SetupRow[]
+  billing_basis: string
+  billing_period: string
+  bin: string
+  bin_code: string
+  brand: string
+  by: Record<string, number | string>
+  can_write: boolean
+  categories: SetupRow[]
+  category_code: string
+  code: string
+  cogs_account: string
+  color_hex: string
+  companies: SetupRow[]
+  company_name: string
+  company_uid: string
+  component: string
+  cost_per_hour: number | string
+  countries: SetupRow[]
+  country_code: string
+  created: string
+  created_by: string
+  currencies: string[]
+  currency: string
+  customers: SetupRow[]
+  default_bin: string
+  default_duration: number | string
+  default_origin_country: string
+  default_price_list: string
+  description: string
+  dg_class: string
+  doc_type: string
+  duration_unit: string
+  effective_from: string
+  effective_to: string
+  einvoice_code: string
+  einvoice_code_type: string
+  einvoice_type: string
+  expense_account: string
+  expiry: string
+  export_control_class: string
+  export_licence_required: boolean
+  file_kind: string
+  file_name: string
+  files: SetupRow[]
+  from: string
+  gross_weight_kg: number | string
+  height_m: number | string
+  id: number
+  incl_tax: boolean
+  inventory_account: string
+  is_default: boolean
+  is_dual_use: boolean
+  is_hazardous: boolean
+  is_platform_admin: boolean
+  is_primary: boolean
+  is_purchase: boolean
+  is_service: boolean
+  is_subscription: boolean
+  is_template: boolean
+  item: SetupRow | null
+  item_code: string
+  item_name: string
+  items: SetupRow[]
+  kind: string
+  label: string
+  label_ar: string
+  label_en: string
+  last: string
+  last_move_at: string
+  length_m: number | string
+  line_no: number | string
+  lines: SetupRow[]
+  list: string
+  lot: string
+  lot_no: string
+  lot_tracked: boolean
+  manfacture: SetupRow | null
+  manufacturer_name: string
+  manufacturer_part_no: string
+  manufacturer_partner_uid: string
+  max_stack: number | string
+  min_qty: number | string
+  move_type: string
+  moved_at: string
+  moves: SetupRow[]
+  name: string
+  name_ar: string
+  name_en: string
+  note: string
+  on_hand: number | string
+  operation: string
+  pack_code: string
+  pack_item: string
+  packing_group: string
+  packs: SetupRow[]
+  pantone: string
+  parent: string
+  parent_code: string
+  partner_name: string
+  partner_uid: string
+  per_qty: number | string
+  price: number | string
+  price_lists: SetupRow[]
+  prices: SetupRow[]
+  priority: number | string
+  purchase_tax_code: string
+  qty: number | string
+  qty_in_base: number | string
+  qty_on_hand: number | string
+  rate_pct: number | string
+  ratio: number | string
+  recipe_id: number
+  recipes: SetupRow[]
+  ref: string
+  regime: string
+  reorder_point: number | string
+  reorder_qty: number | string
+  revenue_account: string
+  routing_code: string
+  routings: SetupRow[]
+  row_key: string
+  run_minutes: number | string
+  scale: string
+  scales: SetupRow[]
+  serial_tracked: boolean
+  service: SetupRow | null
+  services: SetupRow[]
+  site: string
+  site_code: string
+  sites: SetupRow[]
+  size_bytes: number | string
+  sort: number | string
+  source_doc_ref: string
+  source_doc_type: string
+  stackable: boolean
+  status: string
+  step_no: number | string
+  steps: SetupRow[]
+  stock: SetupRow[]
+  storage_path: string
+  substitute_for: string[]
+  substitutes: SetupRow[]
+  svc_row_key: string
+  svc_tenant_id: string
+  tax_code: string
+  tax_codes: SetupRow[]
+  tax_kind: string
+  tenant_id: string
+  to: string
+  to_site: string
+  trade: SetupRow | null
+  type: string
+  type_code: string
+  type_kind: string
+  types: SetupRow[]
+  uid: string
+  un_number: string
+  unit: string
+  unit_cost: number | string
+  units: SetupRow[]
+  uom: string
+  updated_at: string
+  updated_by: string
+  uploaded_at: string
+  uploaded_by: string
+  value_code: string
+  /** an axis's value codes (text) or a list's values (records) */
+  values: unknown[]
+  variants: SetupRow[]
+  width_m: number | string
+  work_center: string
+  /** columns the screen reads by name, such as custom attributes */
+  [key: string]: unknown
+}
+export type Any = SetupRow
+
+/** Treat a partly filled form or list record as a row (a new record starts with only some fields). */
+export const asRow = (o: object): Any => o as Any
 export type Tab = 'details' | 'categories' | 'prices' | 'stock' | 'variants' | 'routings' | 'tax'
 export const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 export const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
@@ -181,7 +366,7 @@ export function Search({
   onPick: (h: Any) => void
   disabled?: boolean
   placeholder?: string
-  render: (h: Any) => any
+  render: (h: Any) => ReactNode
   keyOf: (h: Any) => string
 }) {
   const [q, setQ] = useState(value)
