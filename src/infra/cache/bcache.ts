@@ -26,7 +26,30 @@ type Me = {
   all: boolean
   v: Record<string, number>
 }
-type Entry = { ver: number; data: any }
+type Entry = { ver: number; data: unknown }
+/** JSON as the database sends it */
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
+/** arguments of a database function call */
+type Args = Record<string, unknown> | undefined
+type RpcAnswer = { data: unknown; error: unknown; count?: number | null; status?: number; statusText?: string }
+type RawRpc = (fn: string, args?: Args, opts?: unknown) => PromiseLike<RpcAnswer>
+type Session = { data?: { session?: { user?: { id?: string } } | null } } | null
+/** the parts of the Supabase client this file patches */
+type Patchable = {
+  rpc: RawRpc
+  rest?: { fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> }
+  auth?: { getSession?: () => Promise<Session>; onAuthStateChange?: (f: (ev: string) => void) => unknown }
+  __bykCache?: boolean
+}
+// cached list shapes (see the fn_cache_* functions)
+type MdxData = { key_col: string | null; rows: [string, Json][] }
+// items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
+type ItemRow = [string, string, string, string, string, string, string, string, Json, string, boolean, boolean]
+// ports row: [code, name, country, country_name, seaport, airport, dryport]
+type PortRow = [string, string, string, string, boolean, boolean, boolean]
+// HS row: [code, description]
+type HsRow = [string, string]
+const str = (v: unknown) => (v == null ? '' : String(v))
 
 const DB = 'byk-cache',
   STORE = 'kv',
@@ -52,11 +75,11 @@ function failSet(k: string, t: number | null) {
 const WRITE_RE =
   /(save|create|upsert|insert|update|delete|remove|import|merge|approve|decide|new_version|_start|_stop|cancel|restore|set_|_set)/i
 
-let rawRpc: ((fn: string, args?: any, opts?: any) => any) | null = null
-let clientRef: any = null
+let rawRpc: RawRpc | null = null
+let clientRef: Patchable | null = null
 let me: Me | null = null
 let lang = 'en'
-const mem = new Map<string, Entry>()
+const mem = new Map<string, Entry | SetEntry>()
 let checkedAt = 0
 let dirty = false
 let syncing: Promise<boolean> | null = null
@@ -95,8 +118,8 @@ async function idbDo<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBR
     }
   })
 }
-const idbGet = (k: string) => idbDo<any>('readonly', s => s.get(k))
-const idbPut = (k: string, v: any) =>
+const idbGet = <T = unknown>(k: string) => idbDo<T>('readonly', s => s.get(k))
+const idbPut = (k: string, v: unknown) =>
   idbDo('readwrite', s => {
     s.put(v, k)
   })
@@ -116,7 +139,7 @@ const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY|PRT)$|master:|set:|ports$|hs
 
 /* ---------- lists ---------- */
 // bg: loaded after the others without the "preparing" screen (big lists the first pages do not need)
-type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<any>; bg?: boolean }
+type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<unknown>; bg?: boolean }
 const MDX = ['CUR', 'CNT', 'UOM', 'INC', 'DTY']
 function lists(m: Me): ListDef[] {
   const out: ListDef[] = MDX.map(c => ({
@@ -141,11 +164,11 @@ function lists(m: Me): ListDef[] {
     })
   return out
 }
-async function call(fn: string, args?: any) {
+async function call<T = unknown>(fn: string, args?: Args): Promise<T> {
   if (!rawRpc) throw new Error('no client')
   const { data, error } = await rawRpc(fn, args)
   if (error) throw error
-  return data
+  return data as T
 }
 
 /* ---------- sync ---------- */
@@ -180,11 +203,11 @@ export async function clearCache() {
 }
 
 /* ---------- page settings (show the kept copy at once, refresh behind) ---------- */
-type SetEntry = { ver: number | null; uid: string; ctx: string | null; data: any }
-const setBusy = new Map<string, Promise<any>>()
+type SetEntry = { ver: number | null; uid: string; ctx: string | null; data: unknown }
+const setBusy = new Map<string, Promise<unknown>>()
 async function sessionUid(): Promise<string | null> {
   try {
-    const r = await (clientRef as any)?.auth?.getSession?.()
+    const r = await clientRef?.auth?.getSession?.()
     return r?.data?.session?.user?.id || null
   } catch {
     return null
@@ -195,14 +218,14 @@ async function clearSettings() {
   const ks = (await idbKeys()) || []
   for (const k of ks) if (typeof k === 'string' && k.startsWith('set:')) await idbDel(k)
 }
-function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean; data: any }>): Promise<any> {
+function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean; data: unknown }>): Promise<unknown> {
   const busy = setBusy.get(key)
   if (busy) return busy
   const p = (async () => {
     const r = await load()
     if (r.ok) {
       const e: SetEntry = { ver: me?.v?.['settings'] ?? null, uid, ctx: me?.ctx ?? null, data: r.data }
-      ;(mem as any).set(key, e)
+      mem.set(key, e)
       await idbPut(key, e)
     }
     return r.data
@@ -213,14 +236,14 @@ function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean;
 /** answer from the kept copy when it belongs to this person (and context), otherwise wait for the database */
 async function setGet(
   key: string,
-  load: () => Promise<{ ok: boolean; data: any }>,
-): Promise<{ hit: boolean; data: any }> {
+  load: () => Promise<{ ok: boolean; data: unknown }>,
+): Promise<{ hit: boolean; data: unknown }> {
   const uid = await sessionUid()
   if (!uid) return { hit: false, data: (await load()).data }
   let e = mem.get(key) as unknown as SetEntry | undefined
   if (!e) {
-    e = await idbGet(key)
-    if (e) (mem as any).set(key, e)
+    e = await idbGet<SetEntry>(key)
+    if (e) mem.set(key, e)
   }
   const usable = !!e && e.uid === uid && (!me || me.uid !== uid || e.ctx == null || e.ctx === me.ctx)
   if (usable) {
@@ -251,7 +274,7 @@ export function sync(force = false): Promise<boolean> {
         await clearCache()
         return false
       }
-      const meta = await idbGet(META)
+      const meta = await idbGet<{ ctx: string; uid: string }>(META)
       if (!meta || meta.ctx !== m.ctx || meta.uid !== m.uid) {
         mem.clear()
         await idbClear()
@@ -268,7 +291,7 @@ export function sync(force = false): Promise<boolean> {
         const want = d.ver(m) ?? 0
         let e = mem.get(d.key)
         if (!e) {
-          e = await idbGet(d.key)
+          e = await idbGet<Entry>(d.key)
           if (e) mem.set(d.key, e)
         }
         if (!e || e.ver !== want) need.push(d)
@@ -321,35 +344,36 @@ export function sync(force = false): Promise<boolean> {
 /* ---------- local answers ---------- */
 const coll = typeof Intl !== 'undefined' ? new Intl.Collator('en') : null
 const cmp = (a: string, b: string) => (coll ? coll.compare(a ?? '', b ?? '') : a < b ? -1 : a > b ? 1 : 0)
-const lc = (s: any) => (s == null ? '' : String(s)).toLowerCase()
+const lc = (s: unknown) => (s == null ? '' : String(s)).toLowerCase()
 
 // jsonb::text as Postgres prints it (keys by length then bytes, ", " and ": "), for the r.data::text ilike test
-function pgText(v: any): string {
+function pgText(v: unknown): string {
   if (v === null || v === undefined) return 'null'
   if (Array.isArray(v)) return '[' + v.map(pgText).join(', ') + ']'
   if (typeof v === 'object') {
     const ks = Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))
-    return '{' + ks.map(k => JSON.stringify(k) + ': ' + pgText(v[k])).join(', ') + '}'
+    return '{' + ks.map(k => JSON.stringify(k) + ': ' + pgText((v as Record<string, unknown>)[k])).join(', ') + '}'
   }
   return JSON.stringify(v)
 }
-const txt = (v: any) => (v === null || v === undefined ? null : typeof v === 'object' ? pgText(v) : String(v))
+const field = (d: Json, k: string) => (d && typeof d === 'object' && !Array.isArray(d) ? d[k] : undefined)
+const txt = (v: unknown) => (v === null || v === undefined ? null : typeof v === 'object' ? pgText(v) : String(v))
 
-function mdxLookup(code: string, a: any) {
-  const e = mem.get('mdx:' + code)
-  if (!e?.data) return undefined
-  const keyCol: string | null = e.data.key_col
-  const rows: [string, any][] = e.data.rows || []
-  const q = (a?.p_q ?? '').toString().trim() || null
+function mdxLookup(code: string, a: Args) {
+  const data = mem.get('mdx:' + code)?.data as MdxData | undefined
+  if (!data) return undefined
+  const keyCol = data.key_col
+  const rows = data.rows || []
+  const q = str(a?.p_q).trim() || null
   const key = a?.p_key ?? null
-  const fc = a?.p_filter_col || null,
+  const fc = a?.p_filter_col ? String(a.p_filter_col) : null,
     fv = a?.p_filter_val || null
   const lim = Math.min(Math.max(Number(a?.p_limit ?? 30) || 30, 1), 100)
   const ql = q ? q.toLowerCase() : ''
   let out = rows.filter(
     ([rk, d]) =>
-      (key == null || rk === key || (keyCol != null && txt(d?.[keyCol]) === key)) &&
-      (fc == null || fv == null || txt(d?.[fc]) === fv) &&
+      (key == null || rk === key || (keyCol != null && txt(field(d, keyCol)) === key)) &&
+      (fc == null || fv == null || txt(field(d, fc)) === fv) &&
       (q == null || lc(rk).includes(ql) || lc(pgText(d)).includes(ql)),
   )
   if (q) {
@@ -364,15 +388,15 @@ function mdxLookup(code: string, a: any) {
 
 const norm = (s: string) => s.replace(/\*/g, 'X').replace(/ /g, '-').trim().toUpperCase()
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
-function itemSearch(a: any, max: number, shape: 'order' | 'bom') {
-  const e = mem.get('items:' + lang)
-  if (!e?.data?.rows) return undefined
-  const q = (a?.p_q ?? '').toString().trim()
+function itemSearch(a: Args, max: number, shape: 'order' | 'bom') {
+  const rows = (mem.get('items:' + lang)?.data as { rows?: ItemRow[] } | undefined)?.rows
+  if (!rows) return undefined
+  const q = str(a?.p_q).trim()
   if (!q) return []
   const n = norm(q),
     ql = q.toLowerCase()
   const lim = Math.min(Math.max(Number(a?.p_limit ?? (shape === 'order' ? 8 : 12)) || 8, 1), 30)
-  const hit = (e.data.rows as any[]).filter(
+  const hit = rows.filter(
     r => r[0].startsWith(n) || lc(r[0]).includes(ql) || lc(r[1]).includes(ql) || lc(r[2]).includes(ql) || r[7] === q,
   )
   hit.sort(
@@ -409,15 +433,15 @@ function itemSearch(a: any, max: number, shape: 'order' | 'bom') {
 }
 
 // ports row: [code, name, country, country_name, seaport, airport, dryport] (same answer as public.fn_unlocode_search)
-function portSearch(a: any) {
-  const e = mem.get('ports')
-  if (!Array.isArray(e?.data)) return undefined
-  const t = (a?.p_q ?? '').toString().trim()
+function portSearch(a: Args) {
+  const ports = mem.get('ports')?.data
+  if (!Array.isArray(ports)) return undefined
+  const t = str(a?.p_q).trim()
   if (t.length < 2) return []
   const u = t.toUpperCase(),
     tl = t.toLowerCase()
   const lim = Math.min(Math.max(Number(a?.p_limit ?? 20) || 20, 1), 50)
-  const hit = (e.data as any[]).filter(
+  const hit = (ports as PortRow[]).filter(
     r => String(r[0]).startsWith(u) || lc(r[1]).includes(tl) || lc(r[3]).startsWith(tl),
   )
   hit.sort(
@@ -438,24 +462,24 @@ function portSearch(a: any) {
   }))
 }
 // HS row: [code, description] (same answer as public.fn_hs_search)
-function hsSearch(a: any) {
-  const e = mem.get('hs')
-  if (!Array.isArray(e?.data)) return undefined
+function hsSearch(a: Args) {
+  const hs = mem.get('hs')?.data
+  if (!Array.isArray(hs)) return undefined
   const q = a?.p_q
   if (q == null) return []
   const ql = String(q).toLowerCase()
   const d = String(q).replace(/[^0-9]/g, '')
-  return (e.data as any[])
+  return (hs as HsRow[])
     .filter(r => (d !== '' && String(r[0]).startsWith(d)) || lc(r[1]).includes(ql))
     .slice(0, 30)
     .map(r => ({ code: r[0], description: r[1] }))
 }
 
-const ownItems = (a: any) =>
+const ownItems = (a: Args) =>
   !!me?.item_company && (a?.p_tenant == null || (a.p_tenant === me.tenant && me.tenant_org === me.item_company))
-const emptyArgs = (a: any) => !a || Object.keys(a).every(k => a[k] == null)
+const emptyArgs = (a: Args) => !a || Object.keys(a).every(k => a[k] == null)
 
-function answer(fn: string, a: any): any | undefined {
+function answer(fn: string, a: Args): unknown {
   if (!me) return undefined
   switch (fn) {
     case 'mdx_lookup': {
@@ -506,18 +530,18 @@ const SHARE = new Set([
 const SET_RPC = new Set(['fn_modules_get', 'fn_features_get', 'fn_nav_menu_get'])
 const SET_TABLE_RE = /\/rest\/v1\/(ui_table_layouts|ui_table_layout_defaults)(\?|$)/
 const SHARE_MS = 30_000
-const shared = new Map<string, { t: number; p: Promise<any> }>()
+const shared = new Map<string, { t: number; p: Promise<RpcAnswer> }>()
 
 /* ---------- the wrapper around supabase.rpc ---------- */
 class Local<T> implements PromiseLike<T> {
   constructor(private p: Promise<T>) {}
-  then<A = T, B = never>(ok?: ((v: T) => A | PromiseLike<A>) | null, no?: ((e: any) => B | PromiseLike<B>) | null) {
+  then<A = T, B = never>(ok?: ((v: T) => A | PromiseLike<A>) | null, no?: ((e: unknown) => B | PromiseLike<B>) | null) {
     return this.p.then(ok, no)
   }
-  catch(no: any) {
+  catch<B = never>(no?: ((e: unknown) => B | PromiseLike<B>) | null) {
     return this.p.catch(no)
   }
-  finally(f: any) {
+  finally(f?: (() => void) | null) {
     return this.p.finally(f)
   }
   abortSignal() {
@@ -534,20 +558,21 @@ class Local<T> implements PromiseLike<T> {
   }
 }
 
-export function wrapClient<C extends { rpc: any }>(client: C): C {
-  if (typeof window === 'undefined' || !client || (client as any).__bykCache) return client
-  const orig = client.rpc.bind(client)
+export function wrapClient<C extends object>(client: C): C {
+  const c = client as unknown as Patchable
+  if (typeof window === 'undefined' || !client || c.__bykCache) return client
+  const orig: RawRpc = c.rpc.bind(client)
   rawRpc = orig
-  clientRef = client
-  ;(client as any).__bykCache = true
+  clientRef = c
+  c.__bykCache = true
   // table layouts are read with .from(): keep GET answers, forget them on any change to those tables
   try {
-    const rest: any = (client as any).rest
+    const rest = c.rest
     if (rest && typeof rest.fetch === 'function') {
       const of = rest.fetch
-      rest.fetch = (input: any, init?: any) => {
-        const url = typeof input === 'string' ? input : input?.url || String(input)
-        const method = String(init?.method || (typeof input === 'object' && input?.method) || 'GET').toUpperCase()
+      rest.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        const method = String(init?.method || (input instanceof Request && input.method) || 'GET').toUpperCase()
         if (!SET_TABLE_RE.test(url)) return of(input, init)
         if (method !== 'GET') {
           dirty = true
@@ -563,7 +588,8 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
             data: { status: r.status, cr: r.headers.get('content-range'), ct: r.headers.get('content-type'), body },
           }
         })
-          .then(({ data: d }) => {
+          .then(({ data }) => {
+            const d = data as { status: number; cr: string | null; ct: string | null; body: string }
             const hd: Record<string, string> = { 'content-type': d.ct || 'application/json' }
             if (d.cr) hd['content-range'] = d.cr
             return new Response(d.body, { status: d.status, headers: hd })
@@ -573,17 +599,17 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
     }
   } catch {}
   try {
-    ;(client as any).auth?.onAuthStateChange?.((ev: string) => {
+    c.auth?.onAuthStateChange?.((ev: string) => {
       if (ev !== 'TOKEN_REFRESHED' && ev !== 'INITIAL_SESSION') shared.clear()
     })
   } catch {}
-  client.rpc = (fn: string, args?: any, opts?: any) => {
+  c.rpc = (fn: string, args?: Args, opts?: unknown) => {
     // a signed-out tab has nothing to keep alive: do not call the database (it would only answer "permission denied")
     if (fn === 'fn_session_touch') {
       return new Local(
         (async () => {
           try {
-            const s = await (client as any).auth?.getSession?.()
+            const s = await c.auth?.getSession?.()
             if (s && s.data && !s.data.session)
               return {
                 data: { ok: true, tracked: false },
@@ -600,7 +626,7 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
     if (SHARE.has(fn) && !opts && emptyArgs(args)) {
       const h = shared.get(fn)
       if (h && Date.now() - h.t < SHARE_MS) return new Local(h.p)
-      const p: Promise<any> = Promise.resolve(orig(fn, args)).then(
+      const p: Promise<RpcAnswer> = Promise.resolve(orig(fn, args)).then(
         r => {
           if (!r || r.error) shared.delete(fn)
           return r
@@ -619,7 +645,7 @@ export function wrapClient<C extends { rpc: any }>(client: C): C {
         (async () => {
           try {
             const { data } = await setGet(key, async () => {
-              const r: any = await orig(fn, args)
+              const r = await orig(fn, args)
               return { ok: !!r && !r.error, data: r }
             })
             if (data && typeof data === 'object' && 'error' in data && 'data' in data) return data

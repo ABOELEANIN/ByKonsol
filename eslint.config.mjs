@@ -66,14 +66,18 @@ const layerRules = [
   },
 ]
 
+// Folders already free of `any`: keep them that way (docs/adr/0010-no-any.md). Add a folder once it reaches zero.
+const TYPED = ['src/infra/**', 'src/shared/**']
+const TYPED_EXCEPT = ['src/infra/supabase/database.types.ts', 'src/infra/http/body.ts']
+
 const config = [
   { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
-      // Most database rows are still untyped; replace `any` step by step with types from
-      // src/infra/supabase/database.types.ts instead of failing every check.
+      // Most database rows are still untyped; `any` is removed area by area (docs/adr/0010-no-any.md):
+      // folders in TYPED fail on it, scripts/any-count.mjs stops it growing everywhere else.
       '@typescript-eslint/no-explicit-any': 'off',
       // Apostrophes and quotes in text are fine in React; escaping them only hurts readability.
       'react/no-unescaped-entities': 'off',
@@ -99,6 +103,7 @@ const config = [
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   ...layerRules,
+  { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]
 
 export default config

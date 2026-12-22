@@ -35,7 +35,12 @@ async function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
     }
   })
 }
-async function uidOf(supabase: any): Promise<string | null> {
+/** any client with Supabase's auth.getSession() */
+type AuthClient = {
+  auth?: { getSession?: () => Promise<{ data?: { session?: { user?: { id?: string } } | null } } | null> }
+} | null
+
+async function uidOf(supabase: AuthClient): Promise<string | null> {
   try {
     const r = await supabase?.auth?.getSession?.()
     return r?.data?.session?.user?.id || null
@@ -45,7 +50,7 @@ async function uidOf(supabase: any): Promise<string | null> {
 }
 
 /** The list this person last saw under this key, or undefined. */
-export async function lastGet<T>(supabase: any, key: string): Promise<T | undefined> {
+export async function lastGet<T>(supabase: AuthClient, key: string): Promise<T | undefined> {
   const uid = await uidOf(supabase)
   if (!uid) return undefined
   const e = await run<{ uid: string; data: T }>('readonly', s => s.get(key))
@@ -53,7 +58,7 @@ export async function lastGet<T>(supabase: any, key: string): Promise<T | undefi
 }
 
 /** Remember the list for next time (not awaited by callers). */
-export async function lastPut(supabase: any, key: string, data: unknown) {
+export async function lastPut(supabase: AuthClient, key: string, data: unknown) {
   const uid = await uidOf(supabase)
   if (!uid) return
   await run('readwrite', s => {

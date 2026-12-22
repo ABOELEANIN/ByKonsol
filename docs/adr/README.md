@@ -15,5 +15,6 @@ supersedes it.
 | [0007](0007-standards-baseline.md)         | Follow six software standards, self-assessed       | Accepted |
 | [0008](0008-database-in-the-repository.md) | The database structure lives in this repository    | Accepted |
 | [0009](0009-deploy-lanes.md)               | Deploy lanes in the database, and a release train  | Accepted |
+| [0010](0010-no-any.md)                     | `any` is removed area by area and may not grow     | Accepted |
 
 Template: copy [`template.md`](template.md).
