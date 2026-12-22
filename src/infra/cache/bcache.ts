@@ -377,9 +377,16 @@ function mdxLookup(code: string, a: Args) {
       (q == null || lc(rk).includes(ql) || lc(pgText(d)).includes(ql)),
   )
   if (q) {
-    const up = q.toUpperCase()
+    // same order as public.mdx_lookup: the code itself, codes that start with it, names that start with it, names that contain it
+    const rank = ([rk, d]: [string, Json]) => {
+      const k = lc(rk),
+        name = lc(txt(field(d, code + '_NAME')))
+      return (
+        (k === ql ? 8 : 0) + (k.startsWith(ql) ? 4 : 0) + (name.startsWith(ql) ? 2 : 0) + (name.includes(ql) ? 1 : 0)
+      )
+    }
     out = out
-      .map((r, i) => ({ r, i, s: (r[0].toUpperCase() === up ? 2 : 0) + (lc(r[0]).startsWith(ql) ? 1 : 0) }))
+      .map(r => ({ r, s: rank(r) }))
       .sort((x, y) => y.s - x.s || cmp(x.r[0], y.r[0]))
       .map(x => x.r)
   }
