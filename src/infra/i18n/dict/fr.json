@@ -4430,5 +4430,10 @@
  "BACKGROUND JOB": "TÂCHE EN ARRIÈRE-PLAN",
  "OVER THE LIMIT": "AU-DESSUS DE LA LIMITE",
  "Slowest database calls of the last 7 days": "Appels à la base les plus lents des 7 derniers jours",
- "Speed is only for the Portal Super Admin and Portal Admins.": "La page Vitesse est réservée au Super Admin et aux Admins du portail."
+ "Speed is only for the Portal Super Admin and Portal Admins.": "La page Vitesse est réservée au Super Admin et aux Admins du portail.",
+ "EDITING NOW": "EN COURS DE MODIFICATION",
+ "Editing this order right now, try again later": "Modifie cette commande en ce moment, réessayez plus tard",
+ "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "Une autre personne a ouvert ou modifié cette commande pendant votre absence. Fermez-la et rouvrez-la pour voir la dernière version.",
+ "You cannot change this order": "Vous ne pouvez pas modifier cette commande",
+ "This order is cancelled": "Cette commande est annulée"
 }

@@ -20,8 +20,10 @@ import { LinkCompare, LinkPicker, tagStyle, theirLabel, type LinkInfo, type Shar
 import { companyMap } from '@/infra/session/companies'
 import { Opt, Party, Line, Order, STATUS, CATEGORIES, money, qtyFmt, today, blankLine } from '../lib/ordersShared'
 import { useOrderImport } from '../hooks/useOrderImport'
+import { useOrderLock } from '../hooks/useOrderLock'
 import {
   decideStakeholder,
+  getOrder,
   listOrders,
   listPartners,
   saveOrders,
@@ -185,6 +187,8 @@ export default function OrdersClient({
   const linksOf = (orderId: string) => links.filter(k => k.order_id === orderId)
   const pending = parties.filter(p => p.approval === 'pending')
   const editable = canEdit && !!company
+  // Who opens an order first edits it; the others read it until that person is done
+  const lock = useOrderLock(supabase, kind, company, editable)
   const entryMode = useOrderEntryMode(company, kind)
   const bulk = isManager && !!company
   const temps = parties.filter(p => !p.verified && p.approval !== 'rejected')
@@ -227,7 +231,24 @@ export default function OrdersClient({
       lines: [blankLine(1)],
     })
   }
-  const startEdit = (o: Order) => {
+  const closeDraft = () => {
+    setDraft(null)
+    lock.close()
+  }
+  const startEdit = async (row: Order) => {
+    setBusy(true)
+    const r = await lock.open(row.id)
+    // the list can be older than the last change, so the editor starts from the order as it is now
+    const fresh = r.error || r.heldBy !== undefined ? null : await getOrder(supabase, kind, row.id)
+    setBusy(false)
+    if (!fresh?.data) {
+      if (fresh) lock.close()
+      const held = r.heldBy !== undefined ? `${r.heldBy} · Editing this order right now, try again later` : ''
+      flash(r.error || held || fresh?.error?.message || 'You cannot change this order', false)
+      return
+    }
+    const now = fresh.data as unknown as Order
+    const o: Order = { ...row, ...now, lines: [...now.lines].sort((a, b) => a.line_no - b.line_no) }
     setNewParty(null)
     const sp = parties.find(x => x.id === o.stakeholder_id)
     setPartyText(sp ? partyLabel(sp) : o.stakeholders?.name || '')
@@ -288,6 +309,10 @@ export default function OrdersClient({
       return
     }
     setBusy(true)
+    if (!(await lock.keep())) {
+      setBusy(false)
+      return
+    }
     const payload = [
       {
         id: draft.id,
@@ -316,7 +341,7 @@ export default function OrdersClient({
         ? `${L.one} saved. The new partner is waiting for the Logistics Manager's approval`
         : `${L.one} ${draft.order_no} saved`,
     )
-    setDraft(null)
+    closeDraft()
     setNewParty(null)
     load()
   }
@@ -853,6 +878,9 @@ export default function OrdersClient({
                               {tag(o.entry_source === 'SOURCE' ? 'SOURCE' : 'MANUAL', C.faint)}
                             </span>
                           )}
+                          {lock.others.has(o.id) && (
+                            <div style={{ marginTop: 4 }}>{tag(`EDITING NOW · ${lock.others.get(o.id)}`, C.amber)}</div>
+                          )}
                           {linksOf(o.id).map(k => (
                             <div key={k.id} style={{ marginTop: 4 }}>
                               {k.status === 'rejected'
@@ -872,7 +900,13 @@ export default function OrdersClient({
                           onClick={e => e.stopPropagation()}
                         >
                           {editable && entryMode.manual && o.status !== 'cancelled' && (
-                            <Btn small variant="ghost" color={C.blue} onClick={() => startEdit(o)}>
+                            <Btn
+                              small
+                              variant="ghost"
+                              color={C.blue}
+                              disabled={busy || lock.others.has(o.id)}
+                              onClick={() => startEdit(o)}
+                            >
                               EDIT
                             </Btn>
                           )}
@@ -882,7 +916,7 @@ export default function OrdersClient({
                                 small
                                 variant="ghost"
                                 color={o.status === 'cancelled' ? C.green : C.red}
-                                disabled={busy}
+                                disabled={busy || lock.others.has(o.id)}
                                 onClick={() => cancelOrder(o, o.status !== 'cancelled')}
                               >
                                 {o.status === 'cancelled' ? 'REOPEN' : 'CANCEL'}
@@ -1220,7 +1254,7 @@ export default function OrdersClient({
       {/* New / edit order */}
       <Drawer
         open={!!draft}
-        onClose={() => setDraft(null)}
+        onClose={closeDraft}
         kicker={draft?.id ? `EDIT ${kind}` : `NEW ${kind}`}
         title={(draft?.order_no || L.one).toUpperCase()}
         footer={
@@ -1229,10 +1263,10 @@ export default function OrdersClient({
               TOTAL {money(draftTotal)}
               {draft?.currency ? ` ${draft.currency}` : ''}
             </span>
-            <Btn variant="ghost" color={C.muted} onClick={() => setDraft(null)}>
+            <Btn variant="ghost" color={C.muted} onClick={closeDraft}>
               CANCEL
             </Btn>
-            <Btn disabled={busy} onClick={saveDraft}>
+            <Btn disabled={busy || lock.lost} onClick={saveDraft}>
               {busy ? 'SAVING…' : `SAVE ${kind}`}
             </Btn>
           </>
@@ -1240,6 +1274,22 @@ export default function OrdersClient({
       >
         {draft && (
           <>
+            {lock.lost && (
+              <div
+                role="alert"
+                style={{
+                  fontFamily: exo,
+                  fontSize: 13,
+                  color: C.amber,
+                  border: `1px solid ${C.amber}`,
+                  borderRadius: 6,
+                  padding: '10px 14px',
+                }}
+              >
+                Another person opened or changed this order while you were away. Close it and open it again to see the
+                latest.
+              </div>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>HEADER</div>
               <CompanyColumnsButton code={kind} small onChanged={reloadHead} />

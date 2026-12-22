@@ -4430,5 +4430,10 @@
  "BACKGROUND JOB": "后台任务",
  "OVER THE LIMIT": "超出限制",
  "Slowest database calls of the last 7 days": "过去 7 天最慢的数据库调用",
- "Speed is only for the Portal Super Admin and Portal Admins.": "“速度”页面仅供门户超级管理员和门户管理员使用。"
+ "Speed is only for the Portal Super Admin and Portal Admins.": "“速度”页面仅供门户超级管理员和门户管理员使用。",
+ "EDITING NOW": "正在编辑",
+ "Editing this order right now, try again later": "正在编辑此订单，请稍后再试",
+ "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "您离开期间，其他人打开或更改了此订单。请关闭后重新打开以查看最新内容。",
+ "You cannot change this order": "您无法更改此订单",
+ "This order is cancelled": "此订单已取消"
 }

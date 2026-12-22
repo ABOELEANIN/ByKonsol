@@ -4765,6 +4765,34 @@ export type Database = {
         }
         Returns: number
       }
+      fn_order_edit_close: {
+        Args: {
+          p_id: string | null
+          p_token: string | null
+        }
+        Returns: undefined
+      }
+      fn_order_edit_keep: {
+        Args: {
+          p_id: string | null
+          p_token: string | null
+        }
+        Returns: boolean
+      }
+      fn_order_edit_open: {
+        Args: {
+          p_kind: string | null
+          p_id: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_order_editors: {
+        Args: {
+          p_kind: string | null
+          p_company?: string | null
+        }
+        Returns: { order_id: string | null; name: string | null; opened_at: string | null }[]
+      }
       fn_order_entry_get: {
         Args: {
           p_company?: string | null

@@ -22,6 +22,12 @@ order="select public.fn_save_orders('PO', jsonb_build_array(jsonb_build_object('
 together purchaser "$order" manager "$order"
 q "select t.ok('two at once', 'the same order number is saved once', (select count(*) = 1 from public.purchase_orders where order_no = 'PO-SAME'))" >/dev/null
 
+# the same order opened by two people
+q "select t.keep('race_order', id) from public.purchase_orders where order_no = 'PO-SAME'" >/dev/null
+open="select public.fn_order_edit_open('PO', t.id('race_order'))"
+together purchaser "$open" manager "$open"
+q "select t.as_person('manager'); select t.ok('two at once', 'the first person who opens an order gets it', (select count(*) = 1 from public.fn_order_editors('PO') e where e.order_id = t.id('race_order')))" >/dev/null
+
 # one step, completed by two people
 q "select t.as_person('manager'); select t.ship('RACE-1'); select t.ship('RACE-2')" >/dev/null
 step="select public.fn_set_my_step_status(t.ss('RACE-1', 's_docs'), 'COMPLETED')"

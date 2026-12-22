@@ -4430,5 +4430,10 @@
  "BACKGROUND JOB": "مهمة في الخلفية",
  "OVER THE LIMIT": "فوق الحد",
  "Slowest database calls of the last 7 days": "أبطأ طلبات قاعدة البيانات في آخر 7 أيام",
- "Speed is only for the Portal Super Admin and Portal Admins.": "صفحة السرعة متاحة فقط لمدير البوابة الأعلى ومديري البوابة."
+ "Speed is only for the Portal Super Admin and Portal Admins.": "صفحة السرعة متاحة فقط لمدير البوابة الأعلى ومديري البوابة.",
+ "EDITING NOW": "يجري تعديله الآن",
+ "Editing this order right now, try again later": "يعدّل هذا الأمر الآن، حاول مرة أخرى لاحقًا",
+ "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "فتح شخص آخر هذا الأمر أو غيّره أثناء غيابك. أغلقه وافتحه مرة أخرى لرؤية أحدث نسخة.",
+ "You cannot change this order": "لا يمكنك تغيير هذا الأمر",
+ "This order is cancelled": "هذا الأمر ملغى"
 }

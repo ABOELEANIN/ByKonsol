@@ -7,16 +7,19 @@ import type { OrderKind } from '../lib/ordersExcel'
 const HEAD = { PO: 'purchase_orders', SO: 'sales_orders' } as const
 const LINES = { PO: 'purchase_order_lines', SO: 'sales_order_lines' } as const
 
-/** public.purchase_orders / public.sales_orders with their lines, newest first (1000 rows at most). */
-export function listOrders(db: Db, kind: OrderKind, company: string | null | undefined) {
-  let q = db
+const withLines = (db: Db, kind: OrderKind) =>
+  db
     .from(HEAD[kind])
     .select(
       `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,party_company_id,lines:${LINES[kind]}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
     )
-    .order('order_date', { ascending: false })
-    .order('order_no')
-    .limit(1000)
+
+/** One order with its lines as it is now, or null. */
+export const getOrder = (db: Db, kind: OrderKind, id: string) => withLines(db, kind).eq('id', id).maybeSingle()
+
+/** public.purchase_orders / public.sales_orders with their lines, newest first (1000 rows at most). */
+export function listOrders(db: Db, kind: OrderKind, company: string | null | undefined) {
+  let q = withLines(db, kind).order('order_date', { ascending: false }).order('order_no').limit(1000)
   if (company) q = q.eq('tenant_id', company)
   return q
 }

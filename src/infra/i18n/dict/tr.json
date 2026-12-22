@@ -4430,5 +4430,10 @@
  "BACKGROUND JOB": "ARKA PLAN İŞİ",
  "OVER THE LIMIT": "SINIRIN ÜZERİNDE",
  "Slowest database calls of the last 7 days": "Son 7 günün en yavaş veritabanı çağrıları",
- "Speed is only for the Portal Super Admin and Portal Admins.": "Hız sayfası yalnızca Portal Süper Yöneticisi ve Portal Yöneticileri içindir."
+ "Speed is only for the Portal Super Admin and Portal Admins.": "Hız sayfası yalnızca Portal Süper Yöneticisi ve Portal Yöneticileri içindir.",
+ "EDITING NOW": "ŞU ANDA DÜZENLENİYOR",
+ "Editing this order right now, try again later": "Bu siparişi şu anda düzenliyor, daha sonra tekrar deneyin",
+ "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "Siz yokken başka biri bu siparişi açtı veya değiştirdi. En son halini görmek için kapatıp yeniden açın.",
+ "You cannot change this order": "Bu siparişi değiştiremezsiniz",
+ "This order is cancelled": "Bu sipariş iptal edildi"
 }

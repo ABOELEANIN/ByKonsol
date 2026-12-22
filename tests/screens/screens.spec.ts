@@ -151,3 +151,31 @@ test('the side menu works with the keyboard, and shows where you are', async ({ 
   await page.keyboard.press('Enter')
   await page.waitForURL('**/my-map')
 })
+
+test('one person at a time edits an order', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const [first, second] = await Promise.all(
+    ['purchaser', 'manager'].map(async who => {
+      const page = await (await browser.newContext()).newPage()
+      await signIn(page, who)
+      await page.goto('/orders/purchase')
+      return page
+    }),
+  )
+  const row = (p: Page) => p.locator('tr', { hasText: 'PO-1' }).first()
+  const edit = (p: Page) => row(p).getByRole('button', { name: 'EDIT' })
+
+  await edit(first).click()
+  await expect(first.getByRole('dialog')).toBeVisible()
+  // the second screen still shows the button until its next look at the list, but the order does not open
+  await edit(second).click()
+  await expect(second.getByText('Editing this order right now, try again later')).toBeVisible()
+  await expect(second.getByRole('dialog')).toHaveCount(0)
+  await expect(row(second).getByText('EDITING NOW')).toBeVisible()
+  await expect(edit(second)).toBeDisabled()
+
+  await first.getByRole('dialog').getByRole('button', { name: 'CANCEL' }).click()
+  await second.reload()
+  await edit(second).click()
+  await expect(second.getByRole('dialog')).toBeVisible()
+})
