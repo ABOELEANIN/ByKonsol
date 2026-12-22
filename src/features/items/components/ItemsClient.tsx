@@ -92,7 +92,6 @@ const LEGACY = [
   'MC2_CODE',
   'MC3_CODE',
   'MC4_CODE',
-  'DTC_CODE',
   'HS_STATUS',
   'CBM_PER_UOM',
   'ORIGIN_CNT',
