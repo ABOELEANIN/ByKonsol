@@ -86,7 +86,7 @@
       "date": "2026-12-21"
     },
     {
-      "file": "src/features/company/components/OrganisationClient.tsx",
+      "file": "src/features/company/components/OrgTop.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
