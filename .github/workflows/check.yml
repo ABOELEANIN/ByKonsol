@@ -38,6 +38,8 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy
+      - name: No page is heavier than its limit
+        run: npm run test:weight
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
       - name: Smoke tests (sign-in, home, orders, map, custody, workflows)

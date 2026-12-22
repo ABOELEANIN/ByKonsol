@@ -91,7 +91,7 @@ export default function LoginLanguageMenu() {
           onClick={() => setOpen(o => !o)}
           disabled={busy}
           title={CHANGE[locale]}
-          aria-label={CHANGE[locale]}
+          aria-label={`${LOCALE_NAMES[locale]} · ${CHANGE[locale]}`}
           aria-haspopup="listbox"
           aria-expanded={open}
           style={btn}

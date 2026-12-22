@@ -121,7 +121,7 @@ export default async function TenantsPage() {
                   <td style={{ padding: '10px 14px' }}>
                     <span
                       style={{
-                        background: 'var(--byk-muted)',
+                        border: '1px solid var(--byk-muted)',
                         color: '#38BDF8',
                         borderRadius: 3,
                         padding: '2px 7px',

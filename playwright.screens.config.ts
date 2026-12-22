@@ -1,0 +1,33 @@
+import { defineConfig } from '@playwright/test'
+
+// The signed-in screens on the rebuilt database (tests/screens). Needs PostgreSQL with scripts/db/rebuild.sh done, PostgREST
+// (POSTGREST=/path/to/postgrest) and a build made with NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321. See tests/screens/README.md.
+const PORT = 3123
+
+export default defineConfig({
+  testDir: 'tests/screens',
+  timeout: 60_000,
+  workers: 2,
+  reporter: process.env.CI ? 'github' : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    viewport: { width: 1366, height: 850 },
+    trace: 'off',
+    launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  },
+  webServer: [
+    {
+      command: 'node tests/screens/backend.mjs',
+      url: 'http://localhost:54321/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: `npx next start -p ${PORT}`,
+      url: `http://localhost:${PORT}/login`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'dummy' },
+    },
+  ],
+})

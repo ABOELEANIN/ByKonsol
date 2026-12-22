@@ -1,0 +1,29 @@
+# Screen tests
+
+They open the main screens as a visitor, a Logistics Manager, a Portal Admin and an internal user, in the dark and the light
+theme. A screen must open without an error and pass the automatic accessibility rules (WCAG 2.2 A and AA, axe-core). Two tests
+use the keyboard only: signing in, and the side menu with a visible focus.
+
+The screens talk to a real database, built from `supabase/` and filled with the invented people and orders of
+`tests/db/process`. `backend.mjs` starts the same data API as Supabase (PostgREST) and stands in for the sign-in service. So
+the access rules are the real ones, and nothing is live data.
+
+```bash
+scripts/db/rebuild.sh                                  # an empty PostgreSQL 17, see supabase/README.md
+export NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy
+npm run build
+POSTGREST=/path/to/postgrest npm run test:screens      # https://github.com/PostgREST/postgrest/releases (v14.1)
+```
+
+A new screen: add its address to `SCREENS` in `screens.spec.ts`.
+
+## What a program cannot check
+
+The rules find about half of the accessibility problems. Once per quarter, or after a new main screen, a person checks with a
+screen reader (NVDA or VoiceOver): the sign-in, creating a shipment, completing a step, and an order with two lines. Write the
+result in `docs/compliance/records/`.
+
+## Colours
+
+Text in an accent colour gets a readable shade in every theme by itself (`src/features/appearance/lib/textColors.ts`). When you
+use a new accent colour for text, add it to `TEXT_ACCENTS` there and run `npx vitest run -u`.

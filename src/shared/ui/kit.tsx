@@ -1,6 +1,15 @@
 'use client'
 import { errorText } from '@/shared/lib/format'
-import { Children, useCallback, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  Children,
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { usePathname } from 'next/navigation'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
@@ -211,9 +220,13 @@ export function Badge({ children, color = C.sec }: { children: ReactNode; color?
   )
 }
 
-function Label({ children, required }: { children: ReactNode; required?: boolean }) {
+/** The id of the label a Field shows, so that the control inside it is announced with that name */
+const FieldLabel = createContext<string | undefined>(undefined)
+
+function Label({ id, children, required }: { id?: string; children: ReactNode; required?: boolean }) {
   return (
     <label
+      id={id}
       style={{
         fontFamily: mono,
         fontSize: 12,
@@ -243,7 +256,14 @@ const inputStyle: CSSProperties = {
 }
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} style={{ ...inputStyle, ...(props.style || {}) }} />
+  const label = useContext(FieldLabel)
+  return (
+    <input
+      aria-labelledby={props['aria-label'] ? undefined : label}
+      {...props}
+      style={{ ...inputStyle, ...(props.style || {}) }}
+    />
+  )
 }
 
 export function Select({
@@ -252,16 +272,26 @@ export function Select({
   options,
   placeholder,
   style,
+  'aria-label': name,
 }: {
   value: string
   onChange: (v: string) => void
   options: { value: string; label: string; group?: string }[]
   placeholder?: string
   style?: CSSProperties
+  /** Its name for a screen reader, when it is not inside a Field; else the placeholder or the first choice ("All types") */
+  'aria-label'?: string
 }) {
+  const label = useContext(FieldLabel)
   const groups = Array.from(new Set(options.map(o => o.group || '')))
   return (
-    <select value={value} onChange={e => onChange(e.target.value)} style={{ ...inputStyle, ...style }}>
+    <select
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      style={{ ...inputStyle, ...style }}
+      aria-labelledby={name ? undefined : label}
+      aria-label={name || (label ? undefined : placeholder || options[0]?.label)}
+    >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {groups.map(g =>
         g ? (
@@ -289,10 +319,13 @@ export function Select({
 }
 
 export function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
+  const id = useId()
   return (
     <div>
-      <Label required={required}>{label}</Label>
-      {children}
+      <Label id={id} required={required}>
+        {label}
+      </Label>
+      <FieldLabel.Provider value={id}>{children}</FieldLabel.Provider>
     </div>
   )
 }

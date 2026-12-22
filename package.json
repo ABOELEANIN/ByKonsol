@@ -16,6 +16,8 @@
     "test:tenant": "scripts/db/test-tenant.sh",
     "test:process": "scripts/db/test-process.sh",
     "test:smoke": "playwright test",
+    "test:screens": "playwright test -c playwright.screens.config.ts",
+    "test:weight": "node scripts/page-weight.mjs",
     "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
     "test": "vitest run --coverage"
   },
@@ -40,6 +42,7 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24",

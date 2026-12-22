@@ -2,3 +2,4 @@ src/infra/i18n/dict/*.json
 package-lock.json
 .next
 node_modules
+src/app/theme-text.css

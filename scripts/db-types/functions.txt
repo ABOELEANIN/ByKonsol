@@ -368,3 +368,4 @@ fn_signup_list()>jsonb
 fn_signup_me()>jsonb
 fn_signup_save(p jsonb)>jsonb
 fn_signup_submit()>jsonb
+fn_query_speed(p_days integer DEFAULT 7)>TABLE(day date, kind text, name text, calls bigint, avg_ms numeric, max_ms numeric, total_ms numeric, before_ms numeric, limit_ms integer)

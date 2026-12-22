@@ -5,6 +5,7 @@
 // Nothing here calls .click(): the app's automation check would sign the user out.
 import { useEffect } from 'react'
 import { apFromAccount, apGet, apSave, apSetLocal, AP_CSS_KEY, type Ap } from '../data/store'
+import { textColorCss } from './textColors'
 import { DEFAULT_DARK, DEFAULT_LIGHT, findTheme, hexRgb, OCEAN, PRESETS, themeCss, type ThemeDef } from './themes'
 
 export const AP_FONTS: Record<string, [string, string]> = {
@@ -34,6 +35,10 @@ export function appearanceCss(ap: Ap, theme = resolveTheme(ap)): string {
   const size = ap.size && ap.size !== 100 ? ap.size / 100 : 0
   return (
     themeCss(theme) +
+    // the built-in themes have these rules in app/theme-text.css
+    (theme.id === DEFAULT_DARK || theme.id === DEFAULT_LIGHT
+      ? ''
+      : textColorCss(theme, 'html[data-theme][data-theme]')) +
     (font
       ? `html{--byk-font-ui:${font};--byk-font-mono:${font}}body,body [style*="Poppins"],body [style*="--byk-font-ui"]{font-family:${font}!important}`
       : '') +

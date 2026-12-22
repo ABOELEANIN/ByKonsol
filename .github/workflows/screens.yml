@@ -1,0 +1,52 @@
+# The main screens, signed in, on a database built from the repository with invented people and orders: do they open without an
+# error, in the dark and the light theme, and do they pass the accessibility rules (WCAG 2.2 AA)? Nothing here is live data.
+name: Screens
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      pg:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: test
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the database from nothing
+        run: scripts/db/rebuild.sh
+      - name: Data API (PostgREST, the version is pinned by its checksum)
+        run: |
+          curl -sSfL -o postgrest.tar.xz https://github.com/PostgREST/postgrest/releases/download/v14.1/postgrest-v14.1-linux-static-x86-64.tar.xz
+          echo "bdab6ab3389ca0d6c1f3b8363491674dbca71875c3f30261d92d8fecdde35277  postgrest.tar.xz" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/bin" && tar xf postgrest.tar.xz -C "$RUNNER_TEMP/bin"
+          echo "POSTGREST=$RUNNER_TEMP/bin/postgrest" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Screens and accessibility
+        run: npm run test:screens

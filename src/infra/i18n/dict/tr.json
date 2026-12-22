@@ -4418,5 +4418,17 @@
  "This organization already has a logistics manager. The new one replaces them and takes over all processes, departments and partner links.": "Bu kuruluşun zaten bir lojistik müdürü var. Yenisi onun yerini alır ve tüm süreçleri, departmanları ve iş ortağı bağlantılarını devralır.",
  "This organization has no departments yet": "Bu kuruluşun henüz departmanı yok",
  "Make this person the organization's Logistics Manager": "Bu kişiyi kuruluşun Lojistik Müdürü yap",
- "Organization name in your language": "Kuruluşun kendi dilinizdeki adı"
+ "Organization name in your language": "Kuruluşun kendi dilinizdeki adı",
+ "SPEED": "HIZ",
+ "Database calls that took most time in the last 7 days, measured every night.": "Son 7 günde en çok zaman alan veritabanı çağrıları, her gece ölçülür.",
+ "DATABASE CALL": "VERİTABANI ÇAĞRISI",
+ "USED BY": "KULLANAN",
+ "AVERAGE TIME": "ORTALAMA SÜRE",
+ "7 DAYS BEFORE": "ÖNCEKİ 7 GÜN",
+ "SLOWEST CALL": "EN YAVAŞ ÇAĞRI",
+ "SCREENS": "EKRANLAR",
+ "BACKGROUND JOB": "ARKA PLAN İŞİ",
+ "OVER THE LIMIT": "SINIRIN ÜZERİNDE",
+ "Slowest database calls of the last 7 days": "Son 7 günün en yavaş veritabanı çağrıları",
+ "Speed is only for the Portal Super Admin and Portal Admins.": "Hız sayfası yalnızca Portal Süper Yöneticisi ve Portal Yöneticileri içindir."
 }

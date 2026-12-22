@@ -12,7 +12,7 @@ export async function middleware(request: NextRequest) {
   // script without this nonce is blocked. Only script-src is set here; framing, fonts, images,
   // styles and API calls are left to vercel.json so maps, Google Fonts and Supabase keep working.
   const nonce = btoa(crypto.randomUUID())
-  const csp = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https:; object-src 'none'; base-uri 'self';`
+  const csp = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval' 'unsafe-inline' https:; object-src 'none'; base-uri 'self';`
 
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-nonce', nonce)

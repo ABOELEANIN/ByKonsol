@@ -1,0 +1,141 @@
+// The back end of the screen tests: the rebuilt database with invented people and orders, the same data API as Supabase
+// (PostgREST), and a stand-in for the sign-in service. This machine only; it accepts one test password for everybody.
+import { execFileSync, spawn } from 'node:child_process'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
+import { createServer, request } from 'node:http'
+
+const PORT = 54321
+const API = 54322
+const SECRET = 'only-for-the-screen-tests-on-this-machine'
+const DB = 'bykonsol_test_screens'
+const host = process.env.PGHOST || 'localhost'
+if (!/^(localhost|127\.0\.0\.1|\/.*)$/.test(host)) throw new Error(`Refusing: PGHOST is ${host}, not this machine`)
+
+const psql = (db, ...args) =>
+  execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', db, ...args], { encoding: 'utf8' })
+psql('postgres', '-c', `drop database if exists ${DB}`, '-c', `create database ${DB} template bykonsol_test`)
+for (const f of ['01_world', '02_orders', '03_shipments', '04_customs_mail'])
+  psql(DB, '-o', '/dev/null', '-f', `tests/db/process/${f}.sql`)
+
+const user = process.env.PGUSER || 'postgres'
+const password = process.env.PGPASSWORD ? `:${encodeURIComponent(process.env.PGPASSWORD)}` : ''
+const port = process.env.PGPORT || '5432'
+const uri = host.startsWith('/')
+  ? `postgresql://${user}@/${DB}?host=${encodeURIComponent(host)}&port=${port}`
+  : `postgresql://${user}${password}@${host}:${port}/${DB}`
+const api = spawn(process.env.POSTGREST || 'postgrest', [], {
+  stdio: ['ignore', 'ignore', 'inherit'],
+  env: {
+    ...process.env,
+    PGRST_DB_URI: uri,
+    PGRST_DB_SCHEMAS: 'public,core',
+    PGRST_DB_EXTRA_SEARCH_PATH: 'public,extensions',
+    PGRST_DB_ANON_ROLE: 'anon',
+    PGRST_DB_MAX_ROWS: '1000',
+    PGRST_JWT_SECRET: SECRET,
+    PGRST_SERVER_HOST: '127.0.0.1',
+    PGRST_SERVER_PORT: String(API),
+    PGRST_LOG_LEVEL: 'error',
+  },
+})
+api.on('exit', code => process.exit(code ?? 1))
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => api.kill())
+
+const b64 = v => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url')
+const uuid = k =>
+  createHash('md5')
+    .update(k)
+    .digest('hex')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
+const person = name => ({
+  id: uuid(name),
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: `${name}@portal.bykonsol.com`,
+  app_metadata: { provider: 'email' },
+  user_metadata: {},
+  created_at: '2026-01-01T00:00:00Z',
+  // two-step sign-in is done, as managers need it
+  factors: [
+    {
+      id: uuid(`${name}-factor`),
+      factor_type: 'totp',
+      status: 'verified',
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    },
+  ],
+})
+function session(name) {
+  if (!/^[a-z_]+$/.test(name || '')) return null
+  const now = Math.floor(Date.now() / 1000)
+  const id = randomUUID()
+  // the app's session guard signs a person out whose session is not in this table
+  psql(DB, '-c', `insert into auth.sessions (id, user_id) values ('${id}', '${uuid(name)}')`)
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({
+    sub: uuid(name),
+    role: 'authenticated',
+    aud: 'authenticated',
+    email: person(name).email,
+    aal: 'aal2',
+    amr: [{ method: 'password', timestamp: now }],
+    session_id: id,
+    iat: now,
+    exp: now + 7200,
+  })}`
+  const token = `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`
+  return {
+    access_token: token,
+    token_type: 'bearer',
+    expires_in: 7200,
+    expires_at: now + 7200,
+    refresh_token: name,
+    user: person(name),
+  }
+}
+const nameOf = req => {
+  const t = (req.headers.authorization || '').split('.')[1]
+  return t ? JSON.parse(Buffer.from(t, 'base64url')).email?.split('@')[0] : null
+}
+
+createServer(async (req, res) => {
+  const cors = {
+    'access-control-allow-origin': req.headers.origin || '*',
+    'access-control-allow-headers': req.headers['access-control-request-headers'] || '*',
+    'access-control-allow-methods': 'GET,POST,PATCH,PUT,DELETE,HEAD,OPTIONS',
+    'access-control-expose-headers': 'content-range',
+  }
+  const send = (code, body) =>
+    res.writeHead(code, { ...cors, 'content-type': 'application/json' }).end(JSON.stringify(body))
+  if (req.method === 'OPTIONS') return res.writeHead(204, cors).end()
+  const url = new URL(req.url, 'http://x')
+
+  if (url.pathname.startsWith('/rest/v1/')) {
+    const headers = { ...req.headers, host: `localhost:${API}` }
+    if (!nameOf(req)) delete headers.authorization // the public key of a visitor is not a token
+    const up = request(
+      { port: API, host: '127.0.0.1', method: req.method, path: req.url.slice('/rest/v1'.length), headers },
+      r => {
+        res.writeHead(r.statusCode, { ...r.headers, ...cors })
+        r.pipe(res)
+      },
+    )
+    up.on('error', () => send(503, { message: 'data API is starting' }))
+    return req.pipe(up)
+  }
+  let text = ''
+  for await (const c of req) text += c
+  const body = text && /json/.test(req.headers['content-type'] || '') ? JSON.parse(text) : {}
+  if (url.pathname === '/auth/v1/token') {
+    const name = url.searchParams.get('grant_type') === 'refresh_token' ? body.refresh_token : body.email?.split('@')[0]
+    if (body.password && body.password !== 'screen-test')
+      return send(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' })
+    const s = session(name)
+    return s ? send(200, s) : send(400, { msg: 'unknown person' })
+  }
+  if (url.pathname === '/auth/v1/user')
+    return nameOf(req) ? send(200, person(nameOf(req))) : send(401, { msg: 'no session' })
+  if (url.pathname === '/auth/v1/logout') return res.writeHead(204, cors).end()
+  if (url.pathname === '/health') return send(200, {})
+  return send(404, { message: 'not part of the screen tests' })
+}).listen(PORT, () => console.log(`screen test back end on ${PORT}`))

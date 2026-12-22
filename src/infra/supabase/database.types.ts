@@ -4991,6 +4991,22 @@ export type Database = {
         }
         Returns: string
       }
+      fn_query_speed: {
+        Args: {
+          p_days?: number | null
+        }
+        Returns: {
+          day: string | null
+          kind: string | null
+          name: string | null
+          calls: number | null
+          avg_ms: number | null
+          max_ms: number | null
+          total_ms: number | null
+          before_ms: number | null
+          limit_ms: number | null
+        }[]
+      }
       fn_queue: {
         Args: {
           p_user?: string | null

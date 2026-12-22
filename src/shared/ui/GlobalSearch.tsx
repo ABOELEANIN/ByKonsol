@@ -372,8 +372,6 @@ export default function GlobalSearch() {
 
         {open && (
           <div
-            id="byk-search-list"
-            role="listbox"
             style={{
               position: 'absolute',
               left: 0,
@@ -474,85 +472,88 @@ export default function GlobalSearch() {
               </div>
             )}
 
-            {grouped.map(g => (
-              <div key={g.type}>
-                <div
-                  style={{
-                    padding: '8px 14px 4px',
-                    fontFamily: mono,
-                    fontSize: 12,
-                    color: TYPE_COLOR[g.type] || 'var(--byk-dim)',
-                    letterSpacing: '0.03em',
-                  }}
-                >
-                  {GROUP_LABEL[g.type] || g.type.toUpperCase()}
-                </div>
-                {g.items.map(({ h, i }) => {
-                  const on = i === active
-                  return (
-                    <div
-                      key={`${h.type}-${h.id}`}
-                      id={`byk-s-${i}`}
-                      role="option"
-                      aria-selected={on}
-                      onMouseDown={e => e.preventDefault()}
-                      onMouseEnter={() => setActive(i)}
-                      onClick={() => go(h)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        padding: '8px 14px',
-                        cursor: 'pointer',
-                        background: on ? 'rgba(56,189,248,0.1)' : 'transparent',
-                        borderLeft: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
-                      }}
-                    >
-                      <span
+            <div id="byk-search-list" role="listbox" aria-label="Search the portal">
+              {grouped.map(g => (
+                <div key={g.type} role="group" aria-label={GROUP_LABEL[g.type] || g.type.toUpperCase()}>
+                  <div
+                    role="presentation"
+                    style={{
+                      padding: '8px 14px 4px',
+                      fontFamily: mono,
+                      fontSize: 12,
+                      color: TYPE_COLOR[g.type] || 'var(--byk-dim)',
+                      letterSpacing: '0.03em',
+                    }}
+                  >
+                    {GROUP_LABEL[g.type] || g.type.toUpperCase()}
+                  </div>
+                  {g.items.map(({ h, i }) => {
+                    const on = i === active
+                    return (
+                      <div
+                        key={`${h.type}-${h.id}`}
+                        id={`byk-s-${i}`}
+                        role="option"
+                        aria-selected={on}
+                        onMouseDown={e => e.preventDefault()}
+                        onMouseEnter={() => setActive(i)}
+                        onClick={() => go(h)}
                         style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: 3,
-                          background: TYPE_COLOR[h.type] || '#94A3B8',
-                          flexShrink: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '8px 14px',
+                          cursor: 'pointer',
+                          background: on ? 'rgba(56,189,248,0.1)' : 'transparent',
+                          borderLeft: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
                         }}
-                      />
-                      <span style={{ minWidth: 0, flex: 1 }}>
+                      >
                         <span
                           style={{
-                            display: 'block',
-                            fontFamily: exo,
-                            fontSize: 14,
-                            color: 'var(--byk-text)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
+                            width: 6,
+                            height: 6,
+                            borderRadius: 3,
+                            background: TYPE_COLOR[h.type] || '#94A3B8',
+                            flexShrink: 0,
                           }}
-                        >
-                          {highlight(h.title, needle)}
-                        </span>
-                        {h.sub && (
+                        />
+                        <span style={{ minWidth: 0, flex: 1 }}>
                           <span
                             style={{
                               display: 'block',
                               fontFamily: exo,
-                              fontSize: 13,
-                              color: 'var(--byk-dim)',
+                              fontSize: 14,
+                              color: 'var(--byk-text)',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                             }}
                           >
-                            {h.sub}
+                            {highlight(h.title, needle)}
                           </span>
-                        )}
-                      </span>
-                      {on && <span style={{ fontFamily: mono, fontSize: 12, color: 'var(--byk-dim)' }}>ENTER</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
+                          {h.sub && (
+                            <span
+                              style={{
+                                display: 'block',
+                                fontFamily: exo,
+                                fontSize: 13,
+                                color: 'var(--byk-dim)',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {h.sub}
+                            </span>
+                          )}
+                        </span>
+                        {on && <span style={{ fontFamily: mono, fontSize: 12, color: 'var(--byk-dim)' }}>ENTER</span>}
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
             <div
               style={{
                 padding: '8px 14px',

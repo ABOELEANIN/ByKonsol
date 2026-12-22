@@ -38,3 +38,6 @@ export const trAuditSave12 = (db: Db, args: RpcArgs<'fn_tr_audit_save12'>) => db
 
 /** public.fn_data_quality_latest: latest nightly data quality score per rule (Portal Super Admin / Portal Admins). */
 export const dataQualityLatest = (db: Db) => db.rpc('fn_data_quality_latest')
+
+/** public.fn_query_speed: the database calls that took most time in the last 7 days (Portal Super Admin / Portal Admins). */
+export const querySpeed = (db: Db) => db.rpc('fn_query_speed', { p_days: 7 })

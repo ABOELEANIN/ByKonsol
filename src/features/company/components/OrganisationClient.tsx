@@ -649,7 +649,7 @@ export default function OrganisationClient({
     <div style={{ fontFamily: exo, fontWeight: 700, fontSize: 13, color }}>{t}</div>
   )
   const DeptDiagram = () => (
-    <div className="byk-tree">
+    <div className="byk-tree" tabIndex={0}>
       <ul>
         <li>
           <div className="byk-node" style={{ borderColor: C.blue, textAlign: 'center' }}>
@@ -766,7 +766,7 @@ export default function OrganisationClient({
       )
     }
     return (
-      <div className="byk-tree">
+      <div className="byk-tree" tabIndex={0}>
         <ul>
           <li>
             <div className="byk-node" style={{ borderColor: C.blue, textAlign: 'center' }}>

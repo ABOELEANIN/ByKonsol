@@ -33,14 +33,14 @@ const moduleColor: Record<string, string> = {
 const INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP']
 
 const field = (label: string, children: React.ReactNode) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-    <label
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <span
       style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}
     >
       {label}
-    </label>
+    </span>
     {children}
-  </div>
+  </label>
 )
 
 const inputStyle: React.CSSProperties = {

@@ -4418,5 +4418,17 @@
  "This organization already has a logistics manager. The new one replaces them and takes over all processes, departments and partner links.": "لدى هذه المؤسسة مدير لوجستيات بالفعل. سيحل الجديد محله ويتولى كل العمليات والأقسام وروابط الشركاء.",
  "This organization has no departments yet": "ليس لدى هذه المؤسسة أقسام بعد",
  "Make this person the organization's Logistics Manager": "اجعل هذا الشخص مدير اللوجستيات للمؤسسة",
- "Organization name in your language": "اسم المؤسسة بلغتك"
+ "Organization name in your language": "اسم المؤسسة بلغتك",
+ "SPEED": "السرعة",
+ "Database calls that took most time in the last 7 days, measured every night.": "طلبات قاعدة البيانات التي استغرقت أطول وقت في آخر 7 أيام، تُقاس كل ليلة.",
+ "DATABASE CALL": "طلب قاعدة البيانات",
+ "USED BY": "يستخدمه",
+ "AVERAGE TIME": "متوسط الوقت",
+ "7 DAYS BEFORE": "قبل 7 أيام",
+ "SLOWEST CALL": "أبطأ طلب",
+ "SCREENS": "الشاشات",
+ "BACKGROUND JOB": "مهمة في الخلفية",
+ "OVER THE LIMIT": "فوق الحد",
+ "Slowest database calls of the last 7 days": "أبطأ طلبات قاعدة البيانات في آخر 7 أيام",
+ "Speed is only for the Portal Super Admin and Portal Admins.": "صفحة السرعة متاحة فقط لمدير البوابة الأعلى ومديري البوابة."
 }

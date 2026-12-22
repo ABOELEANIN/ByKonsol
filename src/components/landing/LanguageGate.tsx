@@ -131,7 +131,6 @@ export default function LanguageGate({ theme, suggested }: { theme?: Theme; sugg
               lang={l}
               dir={RTL.includes(l) ? 'rtl' : 'ltr'}
               onClick={() => chooseLanguage(l)}
-              aria-label={`${LOCALE_NAMES[l]} (${EN_NAME[l]})`}
               style={{
                 position: 'relative',
                 cursor: 'pointer',
@@ -224,7 +223,7 @@ export function LanguageChip({ locale, theme, nonce }: { locale: Locale; theme?:
         translate="no"
         onClick={reopen}
         title={CHANGE[locale]}
-        aria-label={CHANGE[locale]}
+        aria-label={`${LOCALE_NAMES[locale]} · ${CHANGE[locale]}`}
         style={{
           position: 'fixed',
           left: 16,

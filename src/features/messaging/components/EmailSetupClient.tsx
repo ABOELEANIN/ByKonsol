@@ -412,14 +412,14 @@ export default function EmailSetupClient({
               {!funcs.length && (
                 <Empty>
                   NO FUNCTIONS YET ·{' '}
-                  <a href="/organisation" style={{ color: C.blue }}>
+                  <a href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
                     ADD THEM IN ORGANISATION
                   </a>
                 </Empty>
               )}
               <div style={{ padding: '10px 16px', fontFamily: exo, fontSize: 13, color: C.faint }}>
                 Departments and functions are managed in{' '}
-                <a href="/organisation" style={{ color: C.blue }}>
+                <a href="/organisation" style={{ color: C.blue, textDecoration: 'underline' }}>
                   Organisation
                 </a>
                 .

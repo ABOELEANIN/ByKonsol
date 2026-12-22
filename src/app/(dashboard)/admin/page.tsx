@@ -40,6 +40,13 @@ const adminModules = [
     icon: '◐',
   },
   {
+    href: '/admin/speed',
+    label: 'SPEED',
+    desc: 'Slowest database calls of the last 7 days',
+    color: '#0EA5E9',
+    icon: '◔',
+  },
+  {
     href: '/admin/tools',
     label: 'SYSTEM TOOLS',
     desc: 'B/L checker, rate engine, diagnostics',

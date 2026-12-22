@@ -394,7 +394,7 @@ export default function AppearanceCard() {
           flexWrap: 'wrap',
         }}
       >
-        <span style={{ ...hint, opacity: 0.8 }}>SAVED TO YOUR ACCOUNT</span>
+        <span style={hint}>SAVED TO YOUR ACCOUNT</span>
         <Pill onClick={() => choose({ theme: DEFAULT_DARK, size: 100, font: 'poppins' })}>RESET TO DEFAULT</Pill>
       </div>
     </div>

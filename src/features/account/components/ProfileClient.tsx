@@ -165,7 +165,18 @@ export default function ProfileClient() {
   }
 
   const label = (t: string) => (
-    <div style={{ fontFamily: exo, fontSize: 12, color: C.sec, letterSpacing: '0.03em', marginBottom: 6 }}>{t}</div>
+    <span
+      style={{
+        display: 'block',
+        fontFamily: exo,
+        fontSize: 12,
+        color: C.sec,
+        letterSpacing: '0.03em',
+        marginBottom: 6,
+      }}
+    >
+      {t}
+    </span>
   )
   const field = (t: string, v: ReactNode) => (
     <div style={{ minWidth: 0 }}>
@@ -284,7 +295,7 @@ export default function ProfileClient() {
               </div>
               {title('MY DETAILS')}
               <div style={grid}>
-                <div>
+                <label style={{ display: 'block' }}>
                   {label('FULL NAME')}
                   <input
                     style={inp}
@@ -293,8 +304,8 @@ export default function ProfileClient() {
                     onChange={e => setName(e.target.value)}
                     maxLength={120}
                   />
-                </div>
-                <div>
+                </label>
+                <label style={{ display: 'block' }}>
                   {label('PHONE')}
                   <input
                     style={inp}
@@ -304,7 +315,7 @@ export default function ProfileClient() {
                     maxLength={40}
                     placeholder="+20 …"
                   />
-                </div>
+                </label>
               </div>
               <div style={{ ...grid, marginTop: 16 }}>
                 {field('USERNAME', p.username && <span style={{ fontFamily: mono }}>{p.username}</span>)}
@@ -364,7 +375,7 @@ export default function ProfileClient() {
                   readOnly
                   hidden
                 />
-                <div>
+                <label style={{ display: 'block' }}>
                   {label('CURRENT PASSWORD')}
                   <input
                     style={inp}
@@ -374,17 +385,19 @@ export default function ProfileClient() {
                     disabled={ro}
                     onChange={e => setCur(e.target.value)}
                   />
-                </div>
+                </label>
                 <div>
-                  {label('NEW PASSWORD')}
-                  <input
-                    style={inp}
-                    type={show ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    value={nw}
-                    disabled={ro}
-                    onChange={e => setNw(e.target.value)}
-                  />
+                  <label style={{ display: 'block' }}>
+                    {label('NEW PASSWORD')}
+                    <input
+                      style={inp}
+                      type={show ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={nw}
+                      disabled={ro}
+                      onChange={e => setNw(e.target.value)}
+                    />
+                  </label>
                   {nw && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
                       <div style={{ flex: 1, height: 4, borderRadius: 2, background: C.border, overflow: 'hidden' }}>
@@ -394,7 +407,7 @@ export default function ProfileClient() {
                     </div>
                   )}
                 </div>
-                <div>
+                <label style={{ display: 'block' }}>
                   {label('CONFIRM NEW PASSWORD')}
                   <input
                     style={inp}
@@ -404,7 +417,7 @@ export default function ProfileClient() {
                     disabled={ro}
                     onChange={e => setNw2(e.target.value)}
                   />
-                </div>
+                </label>
                 <div style={{ fontFamily: exo, fontSize: 12, color: C.muted }}>
                   At least 8 characters, with letters and numbers. Do not use your username.
                 </div>

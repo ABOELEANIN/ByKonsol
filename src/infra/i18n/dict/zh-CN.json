@@ -4418,5 +4418,17 @@
  "This organization already has a logistics manager. The new one replaces them and takes over all processes, departments and partner links.": "该组织已有物流经理。新经理将取而代之，并接管所有流程、部门和合作伙伴关联。",
  "This organization has no departments yet": "该组织暂无部门",
  "Make this person the organization's Logistics Manager": "将此人设为组织的物流经理",
- "Organization name in your language": "组织的本地语言名称"
+ "Organization name in your language": "组织的本地语言名称",
+ "SPEED": "速度",
+ "Database calls that took most time in the last 7 days, measured every night.": "过去 7 天耗时最多的数据库调用，每晚测量。",
+ "DATABASE CALL": "数据库调用",
+ "USED BY": "使用者",
+ "AVERAGE TIME": "平均时间",
+ "7 DAYS BEFORE": "前 7 天",
+ "SLOWEST CALL": "最慢调用",
+ "SCREENS": "屏幕",
+ "BACKGROUND JOB": "后台任务",
+ "OVER THE LIMIT": "超出限制",
+ "Slowest database calls of the last 7 days": "过去 7 天最慢的数据库调用",
+ "Speed is only for the Portal Super Admin and Portal Admins.": "“速度”页面仅供门户超级管理员和门户管理员使用。"
 }

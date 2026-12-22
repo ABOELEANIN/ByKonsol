@@ -208,6 +208,7 @@ export default function ReportsClient({ view }: { view: string }) {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
         <div style={{ width: 170 }}>
           <Select
+            aria-label="Period"
             value={range}
             onChange={setRange}
             options={[

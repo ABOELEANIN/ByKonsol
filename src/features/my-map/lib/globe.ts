@@ -36,7 +36,12 @@ export function loadCesium(): Promise<any> {
     s.integrity = CZ_JS_SRI
     s.crossOrigin = 'anonymous'
     s.async = true
+    // Knockout, inside Cesium, asks eval('this') for the window. Our security policy refuses every eval, which stopped the whole
+    // library: answer that one question here and leave the policy strict.
+    const realEval = w.eval
+    w.eval = (code: unknown) => (code === 'this' ? w : realEval(code))
     s.onload = () => {
+      w.eval = realEval
       if (w.Cesium) res(w.Cesium)
       else {
         czP = null
@@ -44,6 +49,7 @@ export function loadCesium(): Promise<any> {
       }
     }
     s.onerror = () => {
+      w.eval = realEval
       czP = null
       s.remove()
       rej(new Error('Cesium failed to load'))

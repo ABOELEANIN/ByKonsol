@@ -4418,5 +4418,17 @@
  "This organization already has a logistics manager. The new one replaces them and takes over all processes, departments and partner links.": "Esta organización ya tiene un gerente de logística. El nuevo lo sustituye y asume todos los procesos, departamentos y vínculos con socios.",
  "This organization has no departments yet": "Esta organización aún no tiene departamentos",
  "Make this person the organization's Logistics Manager": "Hacer a esta persona gerente de logística de la organización",
- "Organization name in your language": "Nombre de la organización en su idioma"
+ "Organization name in your language": "Nombre de la organización en su idioma",
+ "SPEED": "VELOCIDAD",
+ "Database calls that took most time in the last 7 days, measured every night.": "Llamadas a la base de datos que más tiempo tomaron en los últimos 7 días, medidas cada noche.",
+ "DATABASE CALL": "LLAMADA A LA BASE DE DATOS",
+ "USED BY": "USADO POR",
+ "AVERAGE TIME": "TIEMPO MEDIO",
+ "7 DAYS BEFORE": "7 DÍAS ANTERIORES",
+ "SLOWEST CALL": "LLAMADA MÁS LENTA",
+ "SCREENS": "PANTALLAS",
+ "BACKGROUND JOB": "TAREA EN SEGUNDO PLANO",
+ "OVER THE LIMIT": "POR ENCIMA DEL LÍMITE",
+ "Slowest database calls of the last 7 days": "Llamadas a la base de datos más lentas de los últimos 7 días",
+ "Speed is only for the Portal Super Admin and Portal Admins.": "Velocidad es solo para el Superadministrador y los Administradores del portal."
 }

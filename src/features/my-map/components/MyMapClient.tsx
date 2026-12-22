@@ -1936,6 +1936,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                   onClick={() => setListOpen(false)}
                   aria-label="Hide list"
                   style={{
+                    minWidth: 24,
+                    minHeight: 24,
                     background: 'transparent',
                     border: 'none',
                     color: 'var(--byk-sub)',
@@ -2142,7 +2144,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                     fontSize: 11,
                     fontWeight: 700,
                     background: colorBy === v ? '#0EA5E9' : 'transparent',
-                    color: colorBy === v ? '#fff' : '#334155',
+                    color: colorBy === v ? '#fff' : '#1E293B',
                   }}
                 >
                   {v === 'status' ? 'Status' : 'Company'}
@@ -2322,8 +2324,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                   padding: '6px 8px',
                   cursor: 'pointer',
                   boxShadow: '0 2px 8px rgba(0,0,0,.2)',
-                  background: mapOpt ? '#0EA5E9' : 'rgba(255,255,255,.92)',
-                  color: mapOpt ? '#fff' : '#334155',
+                  background: mapOpt ? '#0369A1' : 'rgba(255,255,255,.92)',
+                  color: mapOpt ? '#fff' : '#1E293B',
                 }}
               >
                 <svg
@@ -2360,8 +2362,8 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                   fontFamily: font,
                   fontSize: 12,
                   fontWeight: 700,
-                  background: flows ? '#0EA5E9' : 'rgba(255,255,255,.92)',
-                  color: flows ? '#fff' : '#334155',
+                  background: flows ? '#0369A1' : 'rgba(255,255,255,.92)',
+                  color: flows ? '#fff' : '#1E293B',
                   boxShadow: '0 2px 8px rgba(0,0,0,.2)',
                 }}
               >
@@ -2400,7 +2402,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                   fontWeight: 700,
                   boxShadow: '0 2px 8px rgba(0,0,0,.2)',
                   background: replayOn ? '#FACC15' : 'rgba(255,255,255,.92)',
-                  color: replayOn ? '#422006' : '#334155',
+                  color: replayOn ? '#422006' : '#1E293B',
                 }}
               >
                 <svg
@@ -2438,7 +2440,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
                   fontWeight: 700,
                   boxShadow: '0 2px 8px rgba(0,0,0,.2)',
                   background: cxLayer ? '#F59E0B' : 'rgba(255,255,255,.92)',
-                  color: cxLayer ? '#422006' : '#334155',
+                  color: cxLayer ? '#422006' : '#1E293B',
                 }}
               >
                 <svg
@@ -3249,7 +3251,7 @@ export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean
               fontSize: 12,
               fontWeight: 700,
               background: legendOpen ? '#0EA5E9' : 'rgba(255,255,255,.92)',
-              color: legendOpen ? '#fff' : '#334155',
+              color: legendOpen ? '#fff' : '#1E293B',
               boxShadow: '0 2px 8px rgba(0,0,0,.2)',
             }}
           >

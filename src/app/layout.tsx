@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import './globals.css'
+import './theme-text.css'
 import { readSiteTab } from '@/lib/siteTab'
 import { getLocale, dirOf } from '@/infra/i18n/server'
 import { I18nProvider } from '@/infra/i18n/client'

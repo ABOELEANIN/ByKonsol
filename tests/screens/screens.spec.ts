@@ -1,0 +1,153 @@
+// The main screens, signed in, with invented data, in the dark and the light theme. Each screen must open without an error and
+// pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+const SCREENS: Record<string, string[]> = {
+  visitor: ['/', '/login', '/signup', '/forgot', '/reset'],
+  manager: [
+    ...[
+      '/inbox',
+      '/shipments',
+      '/shipments/new',
+      '/orders/purchase',
+      '/orders/sales',
+      '/customs',
+      '/customs/custody',
+      '/my-map',
+    ],
+    ...[
+      '/admin/items',
+      '/organisation',
+      '/reports/overview',
+      '/documentation',
+      '/whatsapp',
+      '/settings',
+      '/document-settings',
+    ],
+    ...['/email-setup', '/profile', '/security'],
+  ],
+  platform: [
+    ...[
+      '/platform/companies',
+      '/platform/menu',
+      '/tenants',
+      '/templates',
+      '/admin',
+      '/admin/master-data',
+      '/admin/data-quality',
+      '/admin/speed',
+    ],
+    ...[
+      '/admin/change-log',
+      '/admin/sessions',
+      '/admin/access',
+      '/admin/translations',
+      '/admin/integrations',
+      '/admin/process-map',
+    ],
+  ],
+  purchaser: ['/inbox', '/orders/purchase', '/shipments'],
+}
+
+async function signIn(page: Page, who: string) {
+  await page.goto('/login')
+  await page.locator('input[autocomplete="username"]').fill(who)
+  await page.locator('input[type="password"]').fill('screen-test')
+  await page.locator('button[type="submit"]').first().click()
+  await page.waitForURL(u => !u.pathname.startsWith('/login'))
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+}
+
+for (const theme of ['void', 'daylight']) {
+  for (const [who, paths] of Object.entries(SCREENS)) {
+    test(`${who}, ${theme === 'void' ? 'dark' : 'light'} theme`, async ({ page }) => {
+      test.setTimeout(paths.length * 15_000 + 30_000)
+      await page.addInitScript(t => {
+        localStorage.setItem('byk-theme', t === 'daylight' ? 'light' : 'dark')
+        localStorage.setItem('byk-appearance', JSON.stringify({ theme: t, ts: Date.now() }))
+      }, theme)
+      const errors: string[] = []
+      page.on('pageerror', e => errors.push(e.message))
+      if (who !== 'visitor') await signIn(page, who)
+      for (const path of paths) {
+        await test.step(path, async () => {
+          errors.length = 0
+          await page.goto(path)
+          await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+          if (path === '/my-map') {
+            // the globe library comes from outside and is big: wait for it, our security policy may not stop it
+            await page.waitForFunction(() => 'Cesium' in window, null, { timeout: 25_000 }).catch(() => {})
+            await page.waitForTimeout(1500)
+            await expect.soft(page.getByText('could not start on this device'), 'the globe starts').toHaveCount(0)
+          }
+          expect.soft(new URL(page.url()).pathname, 'stays on the screen').toBe(path)
+          await expect.soft(page.getByText('This page could not be found'), path).toHaveCount(0)
+          expect.soft(errors, `${path}: errors`).toEqual([])
+          // cards start closed: open them, so that what is inside is checked too
+          const closed = page.locator('main button[aria-expanded="false"]')
+          for (let n = await closed.count(), i = 0; i < Math.min(n, 12); i++) {
+            await closed
+              .first()
+              .click({ timeout: 2000 })
+              .catch(() => {})
+          }
+          await page.waitForTimeout(300)
+          // colours fade in when a screen opens; measure the final ones
+          await page.addStyleTag({ content: '*{transition:none!important;animation:none!important}' }).catch(() => {})
+          const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+          const found = violations.flatMap(v =>
+            v.nodes.map(n => `${v.id}: ${n.html.slice(0, 160)} (${n.any[0]?.message || v.help})`),
+          )
+          expect.soft(found, `${path}: accessibility`).toEqual([])
+        })
+      }
+    })
+  }
+}
+
+test('the search list can be used by a screen reader', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/tenants')
+  await page.getByRole('combobox', { name: 'Search the portal' }).click()
+  await expect(page.locator('#byk-search-list').getByRole('option').first()).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)).toEqual([])
+})
+
+test('sign in with the keyboard only', async ({ page }) => {
+  await page.goto('/login')
+  await page.locator('input[autocomplete="username"]').focus()
+  await page.keyboard.type('manager')
+  await page.keyboard.press('Tab')
+  await page.keyboard.type('screen-test')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(u => !u.pathname.startsWith('/login'))
+})
+
+test('the side menu works with the keyboard, and shows where you are', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/shipments')
+  const seen: string[] = []
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('Tab')
+    const at = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement
+      const s = getComputedStyle(e)
+      return {
+        href: e.getAttribute('href'),
+        outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0,
+        tag: e.tagName,
+      }
+    })
+    if (at.tag === 'BODY') break
+    expect(at.outline, `the focus is visible on ${at.tag} ${at.href || ''}`).toBe(true)
+    if (at.href) seen.push(at.href)
+    if (at.href === '/my-map') break
+  }
+  expect(seen).toContain('/my-map')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/my-map')
+})

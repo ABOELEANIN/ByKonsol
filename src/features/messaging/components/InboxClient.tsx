@@ -749,7 +749,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
             <>
               No shared mailbox is available to you yet. Shared mailboxes belong to job functions (for example Foreign
               Inbound); they are connected in{' '}
-              <a href="/email-setup" style={{ color: C.blue }}>
+              <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
                 Email Setup
               </a>{' '}
               and shown to the people who hold that function.
@@ -757,7 +757,7 @@ export default function InboxClient({ companyId, kind }: { companyId: string; ki
           ) : (
             <>
               Connect your corporate email in{' '}
-              <a href="/email-setup" style={{ color: C.blue }}>
+              <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
                 Email Setup
               </a>{' '}
               to see your messages here.
