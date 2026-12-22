@@ -34,6 +34,11 @@ Since 2026-12-21 a rule counts only the rows where the field applies:
 
 Scores measured before that date used all rows, so they are not directly comparable.
 
+## Defaults and corrections
+
+- Currency: a partner role without a currency got a default by country on 2026-12-22: EGP for Egypt, SAR for Saudi Arabia, AED for the UAE, LYD for Libya, EUR for euro countries and USD for the rest. `details.CUR_SOURCE` marks it as a default, not an agreed currency.
+- English item names: where the English name contradicted the Arabic name, the Arabic name is the reference. The translation job makes the other languages again from the corrected name.
+
 ## Score
 
 A nightly job computes each rule per client and stores the result, so the trend can be shown. The score of a table is the share of rows that pass all its rules (0-100). Portal Admins see all clients; a client's LD/LM sees its own.
