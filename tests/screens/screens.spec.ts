@@ -201,9 +201,10 @@ test('one person at a time edits an order', async ({ browser }) => {
 })
 
 test('the external organizations list opens from its old address', async ({ page }) => {
-  await signIn(page, 'manager')
+  await signIn(page, 'platform')
   await page.goto('/stakeholders?q=abc')
   await page.waitForURL(u => u.pathname === '/external-organizations' && u.searchParams.get('q') === 'abc')
+  await expect(page.getByText(/^external organizations$/i).first()).toBeVisible()
 })
 
 test('a new partner needs a tax ID, or the answer that it has none', async ({ page }) => {
