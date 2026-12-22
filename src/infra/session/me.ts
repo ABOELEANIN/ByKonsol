@@ -56,7 +56,7 @@ async function loadMe(): Promise<Me | null> {
     .maybeSingle()
   if (!data) return null
   const { data: t } = (await companyRows(supabase, [data.tenant_id]).select('name, company_type').maybeSingle()) as {
-    data: any
+    data: { name: string | null; company_type: string | null } | null
   }
   const role = data.portal_role as PortalRole | null
   const out: Me = {
@@ -79,7 +79,7 @@ async function loadMe(): Promise<Me | null> {
   // session is not aal2 is no longer treated as an admin by the server. During the grace
   // window fn_aal2_ok returns true, so this is a no-op until then.
   if (out.isPlatformAdmin) {
-    const { data: aalOk } = await (supabase as any).rpc('fn_aal2_ok')
+    const { data: aalOk } = await supabase.rpc('fn_aal2_ok')
     if (aalOk === false) {
       out.isPlatformAdmin = false
       out.isSuperAdmin = false
@@ -93,7 +93,15 @@ async function loadMe(): Promise<Me | null> {
     role === 'portal_admin'
   ) {
     const { data: ia } = await supabase.rpc('fn_act_as_internal_me')
-    const x: any = ia
+    const x = ia as {
+      id?: string
+      full_name?: string
+      username?: string | null
+      tenant_id: string
+      company_name?: string
+      portal_role: PortalRole | null
+      department_id?: string | null
+    } | null
     if (x && x.id) {
       return {
         ...out,

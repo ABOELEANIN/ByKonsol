@@ -1,6 +1,8 @@
 // My MAP storage in the browser: starts the map service worker (public/map-sw.js) and asks it to download,
 // in the background, the map engine, the whole world at low detail and the home country close up.
 // The pictures are public NASA GIBS tiles (the same addresses the satellite globe uses), never company data.
+import type { Db } from '@/infra/supabase/types'
+import type { Database } from '@/infra/supabase/database.types'
 const CZ = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/'
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'
 const BASE = GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsCompatible_Level8/'
@@ -54,7 +56,7 @@ function send(key: string, urls: string[], lib = false) {
   })
 }
 const idle = (f: () => void, ms: number) =>
-  setTimeout(() => ((window as any).requestIdleCallback || ((g: any) => g()))(f), ms)
+  setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => f()) : f()), ms)
 
 let worldAsked = false
 /** after sign-in: map engine + world shapes + the whole Earth at low detail */
@@ -256,14 +258,20 @@ export function clearMapData() {
     })
 }
 
-type RpcRes = { data: any; error: { message: string } | null }
+type RpcRes<T> = { data: T | null; error: { message: string } | null }
+/** the two parts of the Supabase client mapRpc uses */
+type RpcClient = {
+  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+  auth: { getSession: () => Promise<{ data: { session: { user?: { id?: string } } | null } }> }
+}
 /** sb.rpc(fn, args) with a kept copy: early(copy) runs first when the browser has one; the database answer is kept */
-export async function mapRpc(
-  sb: any,
-  fn: string,
+export async function mapRpc<T = unknown>(
+  db: Db,
+  fn: keyof Database['public']['Functions'],
   args: Record<string, unknown>,
-  early?: (data: any) => void,
-): Promise<RpcRes> {
+  early?: (data: T) => void,
+): Promise<RpcRes<T>> {
+  const sb = db as unknown as RpcClient
   let uid = ''
   try {
     const { data } = await sb.auth.getSession()
@@ -279,12 +287,12 @@ export async function mapRpc(
       JSON.stringify(args)
     : ''
   let fresh = false
-  const net: Promise<RpcRes> = sb.rpc(fn, args).then((r: RpcRes) => {
+  const net = Promise.resolve(sb.rpc(fn, args)).then(r => {
     fresh = true
-    return r
+    return r as RpcRes<T>
   })
   if (key && early && typeof indexedDB !== 'undefined') {
-    ddo<any>('readonly', s => s.get(key)).then(v => {
+    ddo<{ uid: string; data: T }>('readonly', s => s.get(key)).then(v => {
       if (!fresh && v && v.uid === uid) {
         try {
           early(v.data)

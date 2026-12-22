@@ -29,6 +29,8 @@ jobs:
         run: npm run format:check
       - name: Code checks (ESLint)
         run: npm run lint
+      - name: No new `any` (scripts/any-baseline.json)
+        run: npm run any:check
       - name: Unit tests (Vitest)
         run: npm test
       - name: Spreadsheet converter tests (Python)

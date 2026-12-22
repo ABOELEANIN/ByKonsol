@@ -22,6 +22,6 @@ export async function companyMap(db: Db, ids: (string | null | undefined)[]) {
   const list = Array.from(new Set(ids.filter(Boolean))) as string[]
   if (!list.length) return map
   const { data } = await companyRows(db, list).select('id,name,tax_id,country_code,company_type')
-  for (const c of (data || []) as any[]) map.set(c.id, c)
+  for (const c of data || []) if (c.id) map.set(c.id, { ...c, id: c.id, name: c.name ?? '' })
   return map
 }

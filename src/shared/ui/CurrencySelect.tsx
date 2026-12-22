@@ -20,8 +20,11 @@ export default function CurrencySelect({
   const [list, setList] = useState<Cur[]>(cache || [])
   useEffect(() => {
     if (cache) return
-    currencies(createClient()).then(({ data }: any) => {
-      cache = ((data || []) as any[]).map(c => ({ code: String(c.code).trim(), name: c.name || '' }))
+    currencies(createClient()).then(({ data }) => {
+      cache = ((data || []) as { code: string; name: string | null }[]).map(c => ({
+        code: String(c.code).trim(),
+        name: c.name || '',
+      }))
       setList(cache)
     })
   }, [])
