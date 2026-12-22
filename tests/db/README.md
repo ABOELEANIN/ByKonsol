@@ -26,6 +26,21 @@ for everybody, add a line with the reason to `reviewed.txt`; a reviewer has to a
 **Writing an access check:** answer true or false, never null. `if not check(...) then raise` lets a null through. End with
 `coalesce(..., false)`.
 
+## Roles inside one organization (`npm run test:roles`)
+
+What may each of seven people do with the data of their own organization: Super Admin, Logistics Manager, Department Manager,
+internal user, external partner, inactive user, unassigned user? Both sides are checked: what must work and what must be refused.
+
+| File                     | What it checks                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `roles/02_rights.sql`    | read, add, change and delete in every table                                                                    |
+| `roles/04_functions.sql` | every function that changes a row, for everybody who may call it                                               |
+| `roles/rights.txt`       | the agreed answer, one line per right. `npm run test:roles -- --update` writes it again; review the difference |
+| `roles/duties.sql`       | the daily work, one line per operation with the intended answer for each of the seven                          |
+
+A Department Manager is an internal user to whom others report (`users.manager_id`). The app gives no extra rights for that, and
+the test holds it to it. New tables and functions are included without any work; a new operation of a screen gets a line in `duties.sql`.
+
 ## Business processes (`npm run test:process`)
 
 A small world (`process/01_world.sql`): a client with a manager, a purchaser, a seller and a warehouse person, its vendor, and

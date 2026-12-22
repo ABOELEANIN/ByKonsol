@@ -4,9 +4,8 @@ This file describes the ByKonsol app the way ISO/IEC/IEEE 42010 asks an architec
 who cares about it, what they worry about, and one view per concern. Decisions with lasting effect are
 recorded separately in [`docs/adr/`](adr/README.md).
 
-Status: the folder layout is being moved from "grouped by file type" to "grouped by business area"
-(see [ADR 0002](adr/0002-feature-folders.md)). The **Module view** below shows the target and a table
-of which areas have moved.
+Status: the code is grouped by business area since 22 Dec 2026 (see [ADR 0002](adr/0002-feature-folders.md)). What is left:
+oversized functions and queries built outside `data/`, both counted in CI ([ADR 0011](adr/0011-structure-limits.md)).
 
 ## 1. Stakeholders and concerns
 
@@ -110,13 +109,16 @@ ru and ko and all user-typed names come from `public.name_translations`.
 
 ## 6. Quality measures (ISO/IEC 25010 maintainability)
 
-| Sub-characteristic | Measure                                                 | Where checked          |
-| ------------------ | ------------------------------------------------------- | ---------------------- |
-| Modularity         | Imports that break the dependency rule (target 0)       | ESLint                 |
-| Reusability        | Duplicated code (target under 3%)                       | quality report (jscpd) |
-| Analysability      | Files over 1,000 lines (target falling each release)    | quality report         |
-| Modifiability      | Files that call the database outside `data/` (target 0) | ESLint                 |
-| Testability        | Smoke tests and unit tests passing; coverage of `data/` | CI                     |
+| Sub-characteristic | Measure                                                       | Where checked             |
+| ------------------ | ------------------------------------------------------------- | ------------------------- |
+| Modularity         | Imports that break the dependency rule (target 0)             | ESLint                    |
+| Reusability        | Duplicated code (target under 3%)                             | quality report (jscpd)    |
+| Analysability      | Files over 1,000 lines (target falling each release)          | quality report            |
+| Modifiability      | Files that call the database outside `data/` (target 0)       | ESLint                    |
+| Analysability      | Functions over 300 lines (target falling)                     | `npm run structure:check` |
+| Modifiability      | Own queries outside `data/` through a table handle (target 0) | `npm run structure:check` |
+| Performance        | Page and server speed as people get it (web vitals)           | `/admin/speed`            |
+| Testability        | Smoke tests and unit tests passing; coverage of `data/`       | CI                        |
 
 ## 7. Standards and security
 

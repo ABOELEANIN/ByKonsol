@@ -5062,6 +5062,26 @@ export type Database = {
           function_name: string | null
         }[]
       }
+      fn_real_speed: {
+        Args: {
+          p_days?: number | null
+        }
+        Returns: {
+          kind: string | null
+          name: string | null
+          metric: string | null
+          n: number | null
+          within_ms: number | null
+          good_ms: number | null
+          good_share: number | null
+        }[]
+      }
+      fn_real_speed_add: {
+        Args: {
+          p_samples: JsonInput | null
+        }
+        Returns: number
+      }
       fn_recipe_get: {
         Args: {
           p_tenant: string | null

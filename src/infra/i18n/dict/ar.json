@@ -4388,5 +4388,19 @@
  "Editing this order right now, try again later": "يعدّل هذا الأمر الآن، حاول مرة أخرى لاحقًا",
  "Another person opened or changed this order while you were away. Close it and open it again to see the latest.": "فتح شخص آخر هذا الأمر أو غيّره أثناء غيابك. أغلقه وافتحه مرة أخرى لرؤية أحدث نسخة.",
  "You cannot change this order": "لا يمكنك تغيير هذا الأمر",
- "This order is cancelled": "هذا الأمر ملغى"
+ "This order is cancelled": "هذا الأمر ملغى",
+ "PAGES, AS PEOPLE GET THEM": "الصفحات كما يراها المستخدمون",
+ "SERVER CALLS, AS PEOPLE GET THEM": "طلبات الخادم كما يراها المستخدمون",
+ "Measured in the browsers of signed-in people in the last 7 days. No personal data is kept.": "تم القياس في متصفحات المستخدمين المسجلين خلال آخر 7 أيام. لا يتم حفظ أي بيانات شخصية.",
+ "MEASURE": "القياس",
+ "MEASUREMENTS": "عدد القياسات",
+ "SERVER CALL": "طلب الخادم",
+ "3 OF 4 WITHIN": "3 من كل 4 خلال",
+ "GOOD": "جيد",
+ "Main content shown": "ظهور المحتوى الرئيسي",
+ "Answer to a click": "الاستجابة للنقر",
+ "Layout shift": "تحرك التخطيط",
+ "First content shown": "ظهور أول محتوى",
+ "First answer of the server": "أول رد من الخادم",
+ "No measurement yet. It starts when people use the app.": "لا توجد قياسات بعد. تبدأ عند استخدام التطبيق."
 }
