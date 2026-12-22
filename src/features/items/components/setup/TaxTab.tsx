@@ -3,6 +3,7 @@ import { itemxTaxSave, itemxTypeAccountsSave } from '../../data/items'
 import { useEffect, useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, opt, grid, Section, Check, type P } from './shared'
+import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ TAX & ACCOUNTS
 export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -152,7 +153,7 @@ function TaxDrawer({
   onSaved,
 }: {
   row: Any
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
   onSaved: () => void

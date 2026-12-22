@@ -3,6 +3,7 @@
  * People management shared by the Organisation page: the same actions, rules and forms as the user card in Users
  * (add person, edit, make Logistics Manager, reset password, deactivate, remove, restore, create login for invites).
  */
+import type { Db } from '@/infra/supabase/types'
 import { useCallback, useState, type ReactNode } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, errMsg, mono } from '@/shared/ui/kit'
 import ResetPasswordDrawer from './ResetPasswordDrawer'
@@ -229,7 +230,7 @@ export function usePeopleAdmin({
   flash,
   onChanged,
 }: {
-  supabase: any
+  supabase: Db
   companyId: string
   companyType: 'client' | 'stakeholder'
   viewerRole: Role | null

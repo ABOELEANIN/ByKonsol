@@ -27,7 +27,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ t: string; ok: boolean; d?: string } | null>(null)
   const load = useCallback(() => {
-    actAsSteps(supabase).then(({ data, error }: any) => {
+    actAsSteps(supabase).then(({ data, error }) => {
       if (error) {
         setMsg({ t: errMsg(error), ok: false })
         setRows([])

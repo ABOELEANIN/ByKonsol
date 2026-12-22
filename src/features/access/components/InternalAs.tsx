@@ -43,7 +43,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => {
-      actAsInternalUsers(supabase, { p_q: q || null }).then(({ data, error }: any) => {
+      actAsInternalUsers(supabase, { p_q: q || null }).then(({ data, error }) => {
         setLoaded(true)
         if (error) {
           setMsg(errMsg(error))

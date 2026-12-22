@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { lexLive, runLegalAction } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
@@ -9,7 +10,7 @@ export function EngineCard({
   flash,
   onRunEnded,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   onRunEnded: () => void
 }) {

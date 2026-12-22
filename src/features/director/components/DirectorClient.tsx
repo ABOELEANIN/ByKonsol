@@ -32,7 +32,7 @@ function DirectorDesk() {
   const name = useMemo(() => Object.fromEntries((cos || []).map(c => [c.id, c.name])), [cos])
 
   const loadCos = useCallback(() => {
-    directorOverview(supabase).then(({ data, error }: any) => {
+    directorOverview(supabase).then(({ data, error }) => {
       if (error) setMsg(errMsg(error))
       setCos((data || []) as Co[])
     })

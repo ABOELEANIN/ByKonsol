@@ -4,6 +4,7 @@ import { itemxFileAdd, itemxFileRemove } from '../../data/items'
 import { useState } from 'react'
 import { Badge, Btn, C, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, lab, FILE_KINDS, opt, Section } from './shared'
+import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ ITEM DETAILS
 
@@ -18,7 +19,7 @@ export function FilesSection({
 }: {
   d: Any
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   code: string

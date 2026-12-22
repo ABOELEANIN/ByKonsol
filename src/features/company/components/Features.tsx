@@ -323,7 +323,7 @@ export function useModuleBadgeSplit() {
     const read = () => {
       lastRead = Date.now()
       modulesGet(createClient()).then(
-        ({ data, error }: any) => {
+        ({ data, error }) => {
           if (error || !data || !Array.isArray(data.modules)) {
             console.log('byk-badges read failed', error?.message || 'no data')
             if (!off && tries++ < 6) setTimeout(read, 1500)

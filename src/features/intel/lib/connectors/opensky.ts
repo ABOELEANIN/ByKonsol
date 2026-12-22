@@ -46,9 +46,9 @@ function statesCredits(b?: { lamin: number; lomin: number; lamax: number; lomax:
   return area <= 25 ? 1 : area <= 100 ? 2 : area <= 400 ? 3 : 4
 }
 
-const s = (v: any) => (typeof v === 'string' && v.trim() ? v.trim() : null)
-const n = (v: any) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
-const iso = (sec: any) => (typeof sec === 'number' && sec > 0 ? new Date(sec * 1000).toISOString() : null)
+const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const iso = (sec: unknown) => (typeof sec === 'number' && sec > 0 ? new Date(sec * 1000).toISOString() : null)
 
 /** Map one documented state vector (array by index) to a normalized row. Invalid rows return null. */
 function mapState(v: any[]): AviationRow | null {

@@ -105,7 +105,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10)
 function downloadCsv(name: string, rows: Record<string, any>[]) {
   if (!rows.length) return
   const cols = Object.keys(rows[0])
-  const esc = (v: any) => {
+  const esc = (v: unknown) => {
     const s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }

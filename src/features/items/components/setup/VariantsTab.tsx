@@ -1,4 +1,5 @@
 // Item setup: VARIANTS tab (item.variant_scale, item.variant_axis, item.size_pack, size quantities).
+import type { Db } from '@/infra/supabase/types'
 import { callRpc } from '../../data/items'
 import {
   itemxGet,
@@ -465,7 +466,7 @@ function SizeQtySection({
   recipeId: number | null
   style: string
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
 }) {
@@ -479,7 +480,7 @@ function SizeQtySection({
       setD(null)
       return
     }
-    itemxSizeQtyGet(supabase, { p_tenant: tenant, p_recipe_id: recipeId }).then(({ data, error }: any) => {
+    itemxSizeQtyGet(supabase, { p_tenant: tenant, p_recipe_id: recipeId }).then(({ data, error }) => {
       if (error) {
         flashRef.current(errMsg(error), false)
         return
@@ -618,7 +619,7 @@ function ScaleDrawer({
 }: {
   row: Any
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
@@ -844,7 +845,7 @@ function PackDrawer({
 }: {
   row: Any
   variants: Any[]
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void

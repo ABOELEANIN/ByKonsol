@@ -40,7 +40,7 @@ export const DEFAULT_LOGIN: LoginContent = {
 }
 
 const str = (v: any, d: string) => (typeof v === 'string' ? v : d)
-const img = (v: any) => (typeof v === 'string' && /^data:image\//.test(v) ? v : '')
+const img = (v: unknown) => (typeof v === 'string' && /^data:image\//.test(v) ? v : '')
 
 export function normalizeLogin(raw: any): LoginContent {
   const r = raw && typeof raw === 'object' ? raw : {}
@@ -84,7 +84,7 @@ export function useLoginContent(): { c: LoginContent; ready: boolean } {
       if (!done) setState(s => ({ ...s, ready: true }))
     }, 1500)
     siteContentOf(createClient(), 'login').then(
-      ({ data, error }: any) => {
+      ({ data, error }) => {
         done = true
         window.clearTimeout(t)
         if (error) {

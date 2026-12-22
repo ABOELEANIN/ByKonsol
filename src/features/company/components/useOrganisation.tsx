@@ -79,7 +79,7 @@ export function useOrganisation({
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name')
-      .then(({ data }: any) => {
+      .then(({ data }) => {
         const list = (data || []) as any[]
         setCompanies(list)
         // The platform company has no organisation of its own; start on the first client.

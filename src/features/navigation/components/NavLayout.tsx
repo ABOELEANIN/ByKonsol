@@ -43,7 +43,7 @@ export function useNavLayout(): LayoutRow[] | null {
       }
     } catch {}
     const load = () =>
-      getNavMenu(createClient()).then(({ data, error }: any) => {
+      getNavMenu(createClient()).then(({ data, error }) => {
         if (off || error) return
         const v = Array.isArray(data) && data.length ? (data as LayoutRow[]) : null
         setRows(v)

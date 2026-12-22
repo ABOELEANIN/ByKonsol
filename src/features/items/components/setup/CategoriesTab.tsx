@@ -3,6 +3,7 @@ import { itemxCategoryRemove, itemxCategorySave } from '../../data/items'
 import { useMemo, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
+import type { Db } from '@/infra/supabase/types'
 
 // ================================================================ CATEGORIES
 export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -87,7 +88,7 @@ function CategoryDrawer({
 }: {
   row: Any
   meta: Any
-  supabase: any
+  supabase: Db
   tenant: string | null
   flash: (m: string, ok?: boolean) => void
   onClose: () => void

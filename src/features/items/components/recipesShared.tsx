@@ -27,7 +27,7 @@ export interface Meta {
   companies: { tenant_id: string; company_uid: string; name: string; items: number }[] | null
 }
 
-export const s = (v: any) => (v === null || v === undefined ? '' : String(v))
+export const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 
 export const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
 
@@ -50,12 +50,12 @@ export const LOSS_LABEL: Record<string, string> = {
   SALEABLE: 'Saleable',
 }
 
-export const num = (v: any) => {
+export const num = (v: unknown) => {
   const n = Number(v)
   return isFinite(n) ? n : 0
 }
 
-export const fmt = (v: any) => {
+export const fmt = (v: unknown) => {
   const n = Number(v)
   return isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : s(v)
 }

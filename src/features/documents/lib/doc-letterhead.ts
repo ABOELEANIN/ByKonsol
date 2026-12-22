@@ -1,3 +1,4 @@
+import type { Db } from '@/infra/supabase/types'
 import { userNames } from '../data/reads'
 // Company document frame (owner 15 Dec 2026): header, footer, stamp and watermark that every generated
 // document of a company uses. Settings are kept per company (rpc fn_doc_settings_get / fn_doc_settings_save)
@@ -414,7 +415,7 @@ export function printHtml(html: string): boolean {
 }
 
 /** Name of the signed-in person (the real user, also while acting as someone else): users.full_name, else user name, else e-mail. */
-export async function currentUserName(supabase: any): Promise<string> {
+export async function currentUserName(supabase: Db): Promise<string> {
   try {
     const { data: a } = await supabase.auth.getUser()
     const u = a?.user

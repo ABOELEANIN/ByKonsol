@@ -1,4 +1,5 @@
 'use client'
+import type { Db } from '@/infra/supabase/types'
 import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -9,7 +10,7 @@ export function Registry({
   flash,
   open,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   open: (id: string) => void
 }) {
@@ -128,7 +129,7 @@ export function Registry({
 export function Instrument({ supabase, id, onClose }: { supabase: any; id: string; onClose: () => void }) {
   const [d, setD] = useState<Any | null>(null)
   useEffect(() => {
-    lexInstrument(supabase, { p_inst: id }).then(({ data }: any) => setD(data))
+    lexInstrument(supabase, { p_inst: id }).then(({ data }) => setD(data))
   }, [supabase, id])
   const i = d?.current
   return (
