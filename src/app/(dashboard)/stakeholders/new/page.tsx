@@ -1,15 +1,12 @@
-import { createClient } from '@/infra/supabase/server'
+import { getSignedIn } from '@/infra/session/user'
 import { getMe } from '@/infra/session/me'
 import { redirect } from 'next/navigation'
 import { StakeholderForm } from '@/features/partners/form'
 
 export default async function NewStakeholderPage() {
-  const supabase = await createClient()
   const me = await getMe()
   const TENANT_ID = me?.tenant_id || ''
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const { user } = await getSignedIn()
   if (!user) redirect('/login')
 
   return (

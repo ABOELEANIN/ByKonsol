@@ -55,6 +55,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `09_deploy_lanes.sql` | threads take turns: one per lane, a backup before a change, time limits                       |
 | `10_registration.sql` | first form to manager: who decides, holds, refusals; recovery e-mail and forgot password      |
 | `11_units.sql`        | fixed factors, packages without one, other spellings of a unit                                |
+| `12_names.sql`        | list names in 12 languages: filled in, translated by the job, corrected by hand               |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
 

@@ -38,14 +38,16 @@ export async function middleware(request: NextRequest) {
     },
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Checks the signature and the end time of the sign-in token here, without a trip to the sign-in service (and renews
+  // the token when it is about to end). It only decides where to send the visitor. The database checks the same token
+  // for every row, and the app's frame and getMe still ask the sign-in service (src/infra/session/user.ts), so a
+  // sign-in that was ended elsewhere stops there.
+  const { data: signedIn } = await supabase.auth.getClaims()
 
   const path = request.nextUrl.pathname
   const isPublicPage = path.startsWith('/login') || PUBLIC_PAGES.has(path)
 
-  if (!user && !isPublicPage) {
+  if (!signedIn && !isPublicPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     const redirect = NextResponse.redirect(url)
