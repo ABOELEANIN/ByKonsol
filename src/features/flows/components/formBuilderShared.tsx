@@ -13,7 +13,7 @@ export interface BuilderField {
   default_value: string
   options: string[] // Value List entries
   lookup?: LookupCfg | null // Data Lookup settings
-  props: Record<string, any> // settings of the other types
+  props: FieldProps // settings of the other types
   layout?: Lay | null // position on the form grid
   save_to: string // where the answer is stored on submit ('' = automatic by key, 'none' = form only)
 }
@@ -29,7 +29,22 @@ export const NO_DEFAULT: FieldType[] = [
   'CHECKBOX',
 ]
 
-export function startProps(t: FieldType): Record<string, any> {
+/** Settings of the field types that are not lists or lookups ('' while a number box is empty). */
+export type FieldProps = {
+  currency?: string
+  decimals?: number | ''
+  lockCurrency?: boolean
+  prefix?: string
+  digits?: number | ''
+  start?: number | ''
+  maxFiles?: number | ''
+  accept?: string
+  expr?: string
+}
+/** The number settings, typed in a number box. */
+export type NumProp = 'decimals' | 'digits' | 'start' | 'maxFiles'
+
+export function startProps(t: FieldType): FieldProps {
   switch (t) {
     case 'CURRENCY':
       return { currency: 'EGP', decimals: 2, lockCurrency: false }

@@ -20,12 +20,94 @@ export type Kind =
   | 'AI_EXTRACT'
   | 'AI_WRITE'
   | 'AI_GUARD'
+/** One tool an AI agent box may use. */
+export type AgentTool = {
+  type?: string
+  name?: string
+  description?: string
+  approval?: boolean
+  department_ids?: string[]
+  url?: string
+  method?: string
+}
+/** One category of an AI router box, or one field of an AI extract box (edited as rows of text). */
+export type ListRow = Record<string, string>
+/**
+ * The settings of one box (workflow_nodes.config). Which keys a box uses depends on its kind; the node
+ * drawer edits them as text first, so some keys hold the typed text until the box is saved.
+ */
+export interface NodeConfig {
+  // START
+  trigger?: string
+  token?: string
+  schedule?: { every?: string; at?: string; weekday?: number; monthday?: number }
+  sample?: unknown
+  // steps and approvals
+  documents?: { key: string; label: string; required?: boolean }[]
+  approver?: string
+  question?: string
+  // CONDITION / arrows
+  match?: string
+  rules?: Rule[]
+  // WAIT, EMAIL, NOTIFY, WEBHOOK
+  amount?: number | string
+  unit?: string
+  to?: string | string[]
+  subject?: string
+  body?: string
+  message?: string
+  department_ids?: string[]
+  function_ids?: string[]
+  url?: string
+  method?: string
+  headers?: string | Record<string, string>
+  retries?: number
+  // SUBFLOW
+  template_id?: string
+  // AI boxes
+  goal?: string
+  tools?: AgentTool[]
+  knowledge_ids?: string[]
+  memory_key?: string
+  max_steps?: number
+  max_cost?: number
+  min_confidence?: number
+  out_key?: string
+  categories?: ListRow[]
+  fields?: ListRow[]
+  instruction?: string
+  text?: string
+  language?: string
+  style?: string
+  fallback?: string
+  checks?: { personal?: boolean; words?: string | string[]; custom?: string } & Record<string, unknown>
+  ai_check?: boolean
+  /** pinned output: test runs reuse it instead of running the box */
+  pin?: { outcome?: string | null; data?: unknown } | null
+  [key: string]: unknown
+}
+/** The settings of one arrow (workflow_edges.config): its rules, or the AI router category it follows. */
+export type EdgeConfig = {
+  rules?: Rule[]
+  match?: string
+  category?: string
+  is_else?: boolean
+  [key: string]: unknown
+}
+
+/** A saved version of a workflow (public.fn_flow_snapshot): its boxes, arrows and steps. */
+export type Snapshot = {
+  nodes?: { id: string; kind: string; label: string | null; step_id: string | null; config?: NodeConfig }[]
+  edges?: { from_node: string; to_node: string; branch: string | null }[]
+  steps?: Step[]
+}
+
 export interface WNode {
   id: string
   kind: Kind
   label: string | null
   step_id: string | null
-  config: any
+  config: NodeConfig
   pos_x: number
   pos_y: number
 }
@@ -34,7 +116,7 @@ export interface WEdge {
   from_node: string
   to_node: string
   branch: 'YES' | 'NO' | null
-  config: any
+  config: EdgeConfig
   created_at: string
 }
 export interface Step {
@@ -212,7 +294,7 @@ const areaStyle = (font: string) => ({
   fontSize: 14,
 })
 
-export function ruleText(rules: Rule[], match: string, fields: FField[]) {
+export function ruleText(rules: Rule[], match: string | undefined, fields: FField[]) {
   return rules
     .map((r, i) => {
       const f = fields.find(x => x.step_id === r.step_id && x.field_key === r.field_key)
@@ -412,7 +494,7 @@ export function VarInput({
   placeholder?: string
   code?: boolean
 }) {
-  const ref = useRef<any>(null)
+  const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')

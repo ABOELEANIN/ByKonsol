@@ -17,6 +17,7 @@ import {
   Rule,
   branchLabel,
   Rules,
+  type EdgeConfig,
 } from './flowShared'
 import { useState } from 'react'
 import { Drawer, Btn, C, mono, Field, Input, Select } from '@/shared/ui/kit'
@@ -176,7 +177,7 @@ export function EdgeDrawer({
   fields: FField[]
   readOnly: boolean
   onClose: () => void
-  onSave: (cfg: any) => void
+  onSave: (cfg: EdgeConfig) => void
   onBranch: (b: 'YES' | 'NO') => void
   onDelete: () => void
 }) {
@@ -259,7 +260,7 @@ export function EdgeDrawer({
             <Field label="THIS ARROW IS THE PATH FOR">
               <Select
                 value={branch}
-                onChange={v => setBranch(v as any)}
+                onChange={v => setBranch(v as 'YES' | 'NO')}
                 options={[
                   { value: 'YES', label: branchLabel(from, 'YES') },
                   { value: 'NO', label: branchLabel(from, 'NO') },
@@ -277,7 +278,7 @@ export function EdgeDrawer({
             <Field label="FOLLOW THIS ARROW">
               <Select
                 value={mode}
-                onChange={v => setMode(v as any)}
+                onChange={v => setMode(v as typeof mode)}
                 options={[
                   ...(isRouter
                     ? [{ value: 'CATEGORY', label: 'When the AI chooses a category' }]
@@ -311,7 +312,7 @@ export function EdgeDrawer({
                   value={cat}
                   placeholder="Choose…"
                   onChange={setCat}
-                  options={(from?.config?.categories || []).map((c: any) => ({ value: c.name, label: c.name }))}
+                  options={(from?.config?.categories || []).map(c => ({ value: c.name, label: c.name }))}
                 />
               </Field>
             )}

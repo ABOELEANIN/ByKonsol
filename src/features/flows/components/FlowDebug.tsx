@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import type { Json } from '@/infra/supabase/database.types'
 import { createClient } from '@/infra/supabase/client'
 import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
@@ -16,6 +17,8 @@ export interface RunRow {
   done: number
   total: number
 }
+type EventDetail = { note?: string; error?: string; outcome?: string } & Record<string, unknown>
+
 export interface FlowRow {
   node_id: string
   status: string
@@ -24,7 +27,17 @@ export interface FlowRow {
   done_at: string | null
   attempts: number
   last_error: string | null
-  data: any
+  data: FlowRowData | null
+}
+/** One step of an AI box's work, as the run records it. */
+export type AiStep = { thought?: string; tool?: string; input?: unknown; result?: unknown; note?: string }
+/** What a box of a run holds: what came in and out, a waiting call, the AI's work and the last web answer. */
+export type FlowRowData = {
+  input?: Json
+  output?: { form?: Json; outcome?: string | null } & Record<string, Json | undefined>
+  pending?: { summary?: string; input?: Json }
+  ai?: { model?: string; cost_usd?: number | null; steps?: AiStep[] }
+  last_response?: Json
 }
 
 export const RUN_COLOR: Record<string, string> = {
@@ -64,7 +77,7 @@ const area = {
   fontFamily: mono,
   fontSize: 13,
 }
-function Json({ v }: { v: any }) {
+function JsonView({ v }: { v: unknown }) {
   if (v == null || (typeof v === 'object' && !Object.keys(v).length))
     return <div style={{ fontSize: 13, color: C.faint }}>Nothing</div>
   return (
@@ -116,7 +129,7 @@ export function TestDrawer({
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   async function go() {
-    let p: any
+    let p: Json
     try {
       p = payload.trim() ? JSON.parse(payload) : {}
     } catch {
@@ -402,7 +415,7 @@ export function InspectDrawer({
 }) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()
-  const [events, setEvents] = useState<{ kind: string; detail: any; at: string }[]>([])
+  const [events, setEvents] = useState<{ kind: string; detail: EventDetail | null; at: string }[]>([])
   const formKeys = fields.filter(
     f => f.step_id === node.step_id && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD'].includes(f.field_type),
   )
@@ -412,7 +425,7 @@ export function InspectDrawer({
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!runNodeId) return
-    nodeEvents(supabase, run.id, runNodeId).then(({ data }) => setEvents(data || []))
+    nodeEvents(supabase, run.id, runNodeId).then(({ data }) => setEvents((data || []) as typeof events))
   }, [run.id, runNodeId, row?.status, supabase])
   const k = KIND[node.kind]
   const waitingForPerson =
@@ -420,7 +433,7 @@ export function InspectDrawer({
   const pinned = node.config?.pin
   const out = row?.data?.output || {}
   async function answer(outcome: string | null) {
-    let data: any = null
+    let data: Json = null
     if (node.kind === 'TASK' && formKeys.length) {
       try {
         data = JSON.parse(formJson)
@@ -513,7 +526,9 @@ export function InspectDrawer({
           {status ? RUN_WORD[status] || status : 'NOT REACHED'}
         </Badge>
         {row?.outcome && (
-          <Badge color={row.outcome === 'YES' ? C.green : C.red}>{branchLabel(node, row.outcome as any)}</Badge>
+          <Badge color={row.outcome === 'YES' ? C.green : C.red}>
+            {branchLabel(node, row.outcome as 'YES' | 'NO')}
+          </Badge>
         )}
         {row?.entered_at && (
           <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
@@ -589,7 +604,7 @@ export function InspectDrawer({
             THE AI ASKS PERMISSION BEFORE ACTING
           </div>
           <div style={{ fontSize: 14, color: C.text }}>{row.data.pending.summary}</div>
-          <Json v={row.data.pending.input} />
+          <JsonView v={row.data.pending.input} />
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn color={C.green} disabled={busy} onClick={() => decide(true)}>
               ALLOW
@@ -605,7 +620,7 @@ export function InspectDrawer({
           label={`HOW THE AI WORKED${row.data.ai.model ? ` · ${String(row.data.ai.model).toUpperCase()}` : ''}${row.data.ai.cost_usd != null ? ` · ABOUT $${Number(row.data.ai.cost_usd).toFixed(4)}` : ''}`}
         >
           <ol style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
-            {(row.data.ai.steps || []).map((st: any, i: number) => (
+            {(row.data.ai.steps || []).map((st, i) => (
               <li key={i} style={{ fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
                 {st.thought && <div style={{ color: C.text }}>{st.thought}</div>}
                 {st.tool && (
@@ -627,18 +642,18 @@ export function InspectDrawer({
       )}
       {pinned && (
         <Field label="PINNED OUTPUT (USED BY TEST RUNS INSTEAD OF RUNNING THE BOX)">
-          <Json v={{ outcome: pinned.outcome, data: pinned.data }} />
+          <JsonView v={{ outcome: pinned.outcome, data: pinned.data }} />
         </Field>
       )}
       <Field label="DATA GOING IN">
-        <Json v={row?.data?.input} />
+        <JsonView v={row?.data?.input} />
       </Field>
       <Field label="DATA COMING OUT">
-        <Json v={row?.data?.output} />
+        <JsonView v={row?.data?.output} />
       </Field>
       {row?.data?.last_response && (
         <Field label="LAST ANSWER FROM THE OUTSIDE TOOL">
-          <Json v={row.data.last_response} />
+          <JsonView v={row.data.last_response} />
         </Field>
       )}
       {events.length > 0 && (

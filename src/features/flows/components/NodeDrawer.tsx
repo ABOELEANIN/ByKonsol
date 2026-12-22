@@ -1,6 +1,19 @@
 'use client'
 
-import { WNode, Step, Phase, FField, VarGroup, STEP_KINDS, KIND, Rule, VarInput, Rules, Chips } from './flowShared'
+import {
+  WNode,
+  Step,
+  Phase,
+  FField,
+  VarGroup,
+  STEP_KINDS,
+  KIND,
+  Rule,
+  VarInput,
+  Rules,
+  Chips,
+  type NodeConfig,
+} from './flowShared'
 import { createClient } from '@/infra/supabase/client'
 import { useToast, errMsg, Drawer, Btn, C, Field, Select, Input, mono } from '@/shared/ui/kit'
 import { useState, useEffect } from 'react'
@@ -72,18 +85,18 @@ export function NodeDrawer({
       ),
     )
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const [cfg, setCfg] = useState<any>({
+  const [cfg, setCfg] = useState<NodeConfig>({
     ...(n.config || {}),
     headers:
       typeof n.config?.headers === 'object' && n.config?.headers
         ? JSON.stringify(n.config.headers)
         : n.config?.headers || '',
   })
-  const set = (p: any) => setCfg((x: any) => ({ ...x, ...p }))
+  const set = (p: Partial<NodeConfig>) => setCfg(x => ({ ...x, ...p }))
   const k = KIND[n.kind]
   const isStep = STEP_KINDS.includes(n.kind)
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const str = (v: any) => (Array.isArray(v) ? v.join(', ') : v || '') as string
+  const str = (v: unknown) => (Array.isArray(v) ? v.join(', ') : v || '') as string
 
   async function save() {
     const conf = { ...cfg }
@@ -94,7 +107,7 @@ export function NodeDrawer({
         .filter(Boolean)
     if (n.kind === 'WEBHOOK') {
       try {
-        conf.headers = String(conf.headers || '').trim() ? JSON.parse(conf.headers) : {}
+        conf.headers = String(conf.headers || '').trim() ? JSON.parse(String(conf.headers)) : {}
       } catch {
         flash('Headers must be valid JSON, e.g. {"Authorization":"Bearer …"}', false)
         return
@@ -117,12 +130,12 @@ export function NodeDrawer({
           .replace(/^_+|_+$/g, '') || 'result'
     if (n.kind === 'AI_ROUTER')
       conf.categories = (conf.categories || [])
-        .filter((c: any) => String(c.name || '').trim())
-        .map((c: any) => ({ ...c, name: String(c.name).trim() }))
+        .filter(c => String(c.name || '').trim())
+        .map(c => ({ ...c, name: String(c.name).trim() }))
     if (n.kind === 'AI_EXTRACT')
       conf.fields = (conf.fields || [])
-        .filter((f: any) => String(f.key || '').trim())
-        .map((f: any) => ({
+        .filter(f => String(f.key || '').trim())
+        .map(f => ({
           ...f,
           key: String(f.key)
             .trim()
@@ -139,7 +152,7 @@ export function NodeDrawer({
       }
     setBusy(true)
     await beforeSave()
-    let error: any = null
+    let error: { message: string } | null = null
     if (isStep && step) {
       ;({ error } = await updateStep(supabase, step.id, {
         name: s.name.trim(),
@@ -411,7 +424,7 @@ export function NodeDrawer({
               <Field label={`${incoming} ARROWS LEAD HERE · START WHEN`}>
                 <Select
                   value={s.mode}
-                  onChange={v => setS({ ...s, mode: v as any })}
+                  onChange={v => setS({ ...s, mode: v as 'ALL' | 'ANY' })}
                   options={[
                     { value: 'ALL', label: 'Every path that runs has finished (wait for all)' },
                     { value: 'ANY', label: 'The first path finishes' },
@@ -543,7 +556,7 @@ export function NodeDrawer({
               <VarInput
                 code
                 groups={vars}
-                value={cfg.headers || ''}
+                value={typeof cfg.headers === 'string' ? cfg.headers : ''}
                 onChange={v => set({ headers: v })}
                 placeholder='{"Authorization":"Bearer …"}'
               />

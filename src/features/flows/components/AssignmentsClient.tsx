@@ -72,7 +72,7 @@ export default function AssignmentsClient({
 
   useEffect(() => {
     activeTemplates(supabase).then(({ data }) => {
-      const list = (data || []) as any as Tpl[]
+      const list = (data || []) as unknown as Tpl[]
       setTpls(list)
       if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
     })
@@ -89,7 +89,7 @@ export default function AssignmentsClient({
       myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }),
       companyRows(supabase).select('id,name').neq('account_type', 'none'),
     ])
-    const linkedIds = ((ts.data || []) as any[]).map((r: any) => r.company_id as string)
+    const linkedIds = ((ts.data || []) as { company_id: string }[]).map(r => r.company_id)
     const { data: d } = await departmentsOf(supabase, [owner, ...linkedIds])
     // Functions offered per department = the functions its people hold (from the company's Functions list)
     const dIds = (d || []).map(x => x.id)
@@ -111,10 +111,11 @@ export default function AssignmentsClient({
     const allFns = fl || []
     setFns(pairs.sort((a, b) => a.name.localeCompare(b.name)))
     setAllFnNames(Object.fromEntries(allFns.map(x => [x.id, x.name])))
-    const stepIds = ((ph.data || []) as any[]).flatMap(p => (p.steps || []).map((s: any) => s.id))
+    const phaseRows = (ph.data || []) as unknown as Phase[]
+    const stepIds = phaseRows.flatMap(p => (p.steps || []).map(s => s.id))
     const { data: sa } = stepIds.length ? await stepAssignmentsOf(supabase, stepIds) : { data: [] }
     setPhases(
-      ((ph.data || []) as any[]).map(p => ({
+      phaseRows.map(p => ({
         ...p,
         steps: [...(p.steps || [])].sort((a: Step, b: Step) => a.position - b.position),
       })),
@@ -123,7 +124,7 @@ export default function AssignmentsClient({
     setDepts((d || []) as Dept[])
     setAssigns((sa || []) as Assign[])
     const names: Record<string, string> = {}
-    ;((tn.data || []) as any[]).forEach(t => {
+    ;((tn.data || []) as { id: string; name: string }[]).forEach(t => {
       names[t.id] = t.name
     })
     setCompanyNames(names)
