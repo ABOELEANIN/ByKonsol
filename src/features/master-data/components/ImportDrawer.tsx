@@ -1,10 +1,12 @@
 'use client'
 
+import type { Db } from '@/infra/supabase/types'
+import { errorText } from '@/shared/lib/format'
 import { useState, useEffect } from 'react'
 import { mdxAccessDefaults, mdxImport } from '../data/masterData'
 import { Drawer, Btn, C, exo, Field, Select, mono, Badge } from '@/shared/ui/kit'
 import { loadXLSX, isCompanyAccess, gc } from './masterTablesShared'
-import type { Col, Access } from './masterTablesShared'
+import type { Cell, Col, Access } from './masterTablesShared'
 
 // ─── Import from the MyLogistics Master Data Excel (or any workbook) ────────
 export interface Plan {
@@ -14,7 +16,7 @@ export interface Plan {
   kind: string
   key: string[]
   cols: Col[]
-  rows: any[][]
+  rows: Cell[][]
   header: string[]
   pick: boolean
   position: number
@@ -28,7 +30,7 @@ export function ImportDrawer({
   onClose,
   onDone,
 }: {
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   companies: { id: string; name: string }[]
   onClose: () => void
@@ -38,8 +40,15 @@ export function ImportDrawer({
   const [owner, setOwner] = useState('')
   const [matrix, setMatrix] = useState<Record<string, Access>>({})
   useEffect(() => {
-    mdxAccessDefaults(supabase).then(({ data }: any) =>
-      setMatrix(Object.fromEntries(((data || []) as any[]).map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }]))),
+    mdxAccessDefaults(supabase).then(({ data }) =>
+      setMatrix(
+        Object.fromEntries(
+          ((data || []) as unknown as ({ code: string } & Access)[]).map(m => [
+            m.code,
+            { lm: m.lm, int: m.int, ext: m.ext },
+          ]),
+        ),
+      ),
     )
   }, [supabase])
   const [busy, setBusy] = useState(false)
@@ -55,7 +64,7 @@ export function ImportDrawer({
       // IDX sheet (MyLogistics export): CODE, TABLE, GROUP, TYPE, KEY, RECORDS …
       const meta: Record<string, { title: string; grp: string; kind: string; key: string[]; pos: number }> = {}
       if (wb.Sheets.IDX) {
-        const aoa: any[][] = XLSX.utils.sheet_to_json(wb.Sheets.IDX, { header: 1, defval: '' })
+        const aoa: Cell[][] = XLSX.utils.sheet_to_json(wb.Sheets.IDX, { header: 1, defval: '' })
         const h = aoa.findIndex(r => String(r[0]).trim() === 'CODE')
         aoa.slice(h + 1).forEach((r, i) => {
           const code = String(r[0] || '').trim()
@@ -75,7 +84,7 @@ export function ImportDrawer({
       const codes = wb.SheetNames.filter((n: string) => n !== 'IDX' && n !== 'REL' && /^[A-Z0-9_]{2,12}$/.test(n))
       const out: Plan[] = []
       for (const code of codes) {
-        const aoa: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[code], { header: 1, defval: '', raw: true })
+        const aoa: Cell[][] = XLSX.utils.sheet_to_json(wb.Sheets[code], { header: 1, defval: '', raw: true })
         if (!aoa.length) continue
         const header = aoa[0].map(x => String(x).trim()).filter(Boolean)
         if (!header.length) continue
@@ -106,8 +115,8 @@ export function ImportDrawer({
       }
       setPlans(out.sort((a, b) => a.position - b.position))
       setProg(out.length ? '' : 'No table sheets found in this workbook.')
-    } catch (e: any) {
-      setProg(e?.message || 'Could not read the file')
+    } catch (e) {
+      setProg(errorText(e) || 'Could not read the file')
     }
   }
 
@@ -134,7 +143,7 @@ export function ImportDrawer({
         }
         const recs = p.rows
           .map(r => {
-            const d: Record<string, any> = {}
+            const d: Record<string, Cell> = {}
             p.header.forEach((h, i) => {
               const v = r[i]
               if (v !== '' && v !== null && v !== undefined) d[h] = v
@@ -160,9 +169,9 @@ export function ImportDrawer({
       setProg(`Done: ${tablesDone} tables, ${done.toLocaleString()} rows imported.`)
       flash(`Imported ${tablesDone} tables`)
       onDone()
-    } catch (e: any) {
-      setProg(e?.message || 'Import failed')
-      flash(e?.message || 'Import failed', false)
+    } catch (e) {
+      setProg(errorText(e) || 'Import failed')
+      flash(errorText(e) || 'Import failed', false)
     }
     setBusy(false)
   }

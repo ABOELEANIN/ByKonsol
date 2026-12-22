@@ -1,5 +1,6 @@
 'use client'
 
+import type { Json } from '@/infra/supabase/database.types'
 import { exo } from '@/shared/ui/kit'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -39,10 +40,15 @@ export interface Access {
   ext: Level
 }
 
+/** One row's values (md rows keep their columns as JSON). */
+export type RowData = Record<string, Json | undefined>
+/** The row open in the drawer: its values, owner and who it is shared with. */
+export type EditRow = { row: Row | null; data: RowData; tenant: string; at?: string[]; ad?: string[] }
+
 export interface Row {
   tenant_id: string
   row_key: string
-  data: Record<string, any>
+  data: RowData
   updated_at: string
   assigned_tenants: string[]
   assigned_departments: string[]
@@ -119,23 +125,36 @@ export const ROLE_COLS: { k: keyof Access; label: string }[] = [
 
 export const isCompanyAccess = (a: Access) => Object.values(a || {}).some(v => v === 'O' || v === 'RO' || v === 'A')
 
-export const blank = (v: any) => v === null || v === undefined || v === ''
+export const blank = (v: unknown) => v === null || v === undefined || v === ''
 
-export const keyOf = (t: Tbl, d: Record<string, any>) => {
+export const keyOf = (t: Tbl, d: RowData) => {
   const k = (t.key_cols.length ? t.key_cols : [t.cols[0]?.n]).filter(Boolean)
   return k.map(c => String(d[c] ?? '').trim()).join('|')
 }
 
 // SheetJS is only needed for imports: load it on demand from the CDN
-let xlsxPromise: Promise<any> | null = null
+/** The part of SheetJS (window.XLSX) the import uses. */
+export type SheetJS = {
+  read(data: ArrayBuffer, o: { type: 'array' }): { SheetNames: string[]; Sheets: Record<string, unknown> }
+  utils: { sheet_to_json(sheet: unknown, o: { header: 1; defval: string; raw?: boolean }): Cell[][] }
+}
+/** One cell of an imported sheet. */
+export type Cell = string | number | boolean | null
+const xlsxOf = () => (window as Window & { XLSX?: SheetJS }).XLSX
+let xlsxPromise: Promise<SheetJS> | null = null
 
-export function loadXLSX(): Promise<any> {
-  if ((window as any).XLSX) return Promise.resolve((window as any).XLSX)
+export function loadXLSX(): Promise<SheetJS> {
+  const ready = xlsxOf()
+  if (ready) return Promise.resolve(ready)
   if (!xlsxPromise)
     xlsxPromise = new Promise((ok, bad) => {
       const s = document.createElement('script')
       s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
-      s.onload = () => ok((window as any).XLSX)
+      s.onload = () => {
+        const x = xlsxOf()
+        if (x) ok(x)
+        else bad(new Error('Could not load the Excel reader'))
+      }
       s.onerror = () => {
         xlsxPromise = null
         bad(new Error('Could not load the Excel reader'))

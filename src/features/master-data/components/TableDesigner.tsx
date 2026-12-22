@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { Db } from '@/infra/supabase/types'
 import { insertMdxTable, updateMdxTable, deleteMdxTable } from '../data/tables'
 import { errMsg, Drawer, Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { isCompanyAccess, LV_COLOR, ROLE_COLS, LEVELS, PLATFORM, TYPE_LABEL, miniBtn } from './masterTablesShared'
@@ -19,7 +20,7 @@ export function TableDesigner({
   initial: Tbl
   tables: Tbl[]
   companies: { id: string; name: string }[]
-  supabase: any
+  supabase: Db
   flash: (m: string, ok?: boolean) => void
   onClose: () => void
   onSaved: (id: string | null) => void

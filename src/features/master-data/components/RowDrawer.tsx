@@ -1,11 +1,13 @@
 'use client'
 
+import type { Db } from '@/infra/supabase/types'
+import type { Json } from '@/infra/supabase/database.types'
 import { useState, useEffect } from 'react'
 import { myPartnerCompaniesJ, mdxPage } from '../data/masterData'
 import { departmentNames } from '../data/tables'
 import { Drawer, Btn, C, Field, Select, Input, mono, exo } from '@/shared/ui/kit'
 import { Chip } from './masterTablesShared'
-import type { Tbl, Row } from './masterTablesShared'
+import type { EditRow, Tbl } from './masterTablesShared'
 
 // ─── Row drawer ─────────────────────────────────────────────────────────────
 export function RowDrawer({
@@ -25,9 +27,9 @@ export function RowDrawer({
 }: {
   t: Tbl
   tables: Tbl[]
-  supabase: any
-  editRow: { row: Row | null; data: Record<string, any>; tenant: string; at?: string[]; ad?: string[] }
-  setEditRow: (v: any) => void
+  supabase: Db
+  editRow: EditRow
+  setEditRow: (v: EditRow | null) => void
   canWrite: boolean
   companies: { id: string; name: string }[]
   showCompany: boolean
@@ -44,10 +46,12 @@ export function RowDrawer({
   useEffect(() => {
     if (!assignable || !owner) return
     // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
-    myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }: any) =>
-      setExtCos(((data || []) as any[]).map((r: any) => ({ id: r.company_id as string, name: r.name as string }))),
+    myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }) =>
+      setExtCos(
+        ((data || []) as { company_id: string; name: string }[]).map(r => ({ id: r.company_id, name: r.name })),
+      ),
     )
-    departmentNames(supabase, owner).then(({ data }: any) => setDepts(data || []))
+    departmentNames(supabase, owner).then(({ data }) => setDepts((data || []) as { id: string; name: string }[]))
   }, [assignable, owner, supabase])
   const toggle = (k: 'at' | 'ad', id: string) => {
     const cur = new Set(editRow[k] || [])
@@ -62,10 +66,10 @@ export function RowDrawer({
       const rt = tables.find(x => x.code === code)
       if (!rt) return
       const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
-      setRefKeys(k => ({ ...k, [code]: ((data || []) as any[]).map(r => r.row_key) }))
+      setRefKeys(k => ({ ...k, [code]: ((data || []) as { row_key: string }[]).map(r => r.row_key) }))
     })
   }, [t, tables, supabase])
-  const set = (n: string, v: any) => setEditRow({ ...editRow, data: { ...editRow.data, [n]: v } })
+  const set = (n: string, v: Json | undefined) => setEditRow({ ...editRow, data: { ...editRow.data, [n]: v } })
   return (
     <Drawer
       open

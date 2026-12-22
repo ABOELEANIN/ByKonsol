@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
+import type { Db } from '@/infra/supabase/types'
 import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
@@ -15,7 +16,7 @@ type CCol = {
   is_required: boolean
   position: number
 }
-export const blankV = (v: any) => v === null || v === undefined || v === ''
+export const blankV = (v: unknown) => v === null || v === undefined || v === ''
 const TYPES: { v: CCol['col_type']; l: string }[] = [
   { v: 'text', l: 'Text' },
   { v: 'number', l: 'Number' },
@@ -24,20 +25,29 @@ const TYPES: { v: CCol['col_type']; l: string }[] = [
   { v: 'list', l: 'List' },
 ]
 const CO = '#6366F1'
+type CustomCol = { id: string; label: string; type: CCol['col_type']; options?: string[] | null; required?: boolean }
+type ColInfo = { can_edit: boolean; mandatory: { key: string }[]; custom: CustomCol[] }
 
-async function fetchCols(supabase: any, tenant?: string | null, target?: string): Promise<CCol[]> {
+type CColRow = CCol & { target: string }
+async function fetchCols(supabase: Db, tenant?: string | null, target?: string): Promise<CColRow[]> {
   try {
     const { data, error } = await companyColumns(supabase, tenant, target)
     if (error) return []
-    return ((data || []) as any[]).map(r => ({ ...r, options: Array.isArray(r.options) ? r.options.map(String) : [] }))
+    return (data || []).map(r => ({
+      ...r,
+      id: r.id ?? undefined,
+      target: r.target ?? '',
+      col_type: r.col_type as CCol['col_type'],
+      options: Array.isArray(r.options) ? r.options.map(String) : [],
+    })) as CColRow[]
   } catch {
     return []
   }
 }
 
 /** Adds the company's own columns to Master Data tables (marked cx, shown by label). */
-export async function withCompanyCols<T extends { code: string; cols: any[] }>(
-  supabase: any,
+export async function withCompanyCols<T extends { code: string; cols: { cx?: boolean }[] }>(
+  supabase: Db,
   list: T[],
   tenant?: string | null,
 ): Promise<T[]> {
@@ -45,7 +55,7 @@ export async function withCompanyCols<T extends { code: string; cols: any[] }>(
   const all = await fetchCols(supabase, tenant)
   if (!all.length) return list
   return list.map(t => {
-    const mine = all.filter((c: any) => c.target === t.code)
+    const mine = all.filter(c => c.target === t.code)
     if (!mine.length) return t
     return {
       ...t,
@@ -65,16 +75,16 @@ export async function withCompanyCols<T extends { code: string; cols: any[] }>(
 }
 
 /** Company column values already on a row that this screen does not show: kept on save. */
-export function keepCompanyVals(
-  old: Record<string, any> | undefined | null,
+export function keepCompanyVals<V>(
+  old: Record<string, V> | undefined | null,
   cols: { n: string }[],
-): Record<string, any> {
+): Record<string, V> {
   const shown = new Set(cols.map(c => c.n))
   return Object.fromEntries(Object.entries(old || {}).filter(([k]) => k.startsWith('X_') && !shown.has(k)))
 }
 
 /** The company's columns for one table (e.g. PO, PO_LINE), with a reload. */
-export function useCompanyCols(supabase: any, target: string, tenant?: string | null): [CCol[], () => void] {
+export function useCompanyCols(supabase: Db, target: string, tenant?: string | null): [CCol[], () => void] {
   const [cols, setCols] = useState<CCol[]>([])
   const load = useCallback(() => {
     if (!tenant) {
@@ -108,8 +118,8 @@ export function CompanyCellInput({
   style,
 }: {
   col: CCol
-  value: any
-  onChange: (v: any) => void
+  value: unknown
+  onChange: (v: string) => void
   disabled?: boolean
   style?: CSSProperties
 }) {
@@ -161,8 +171,8 @@ export function CompanyFields({
   disabled,
 }: {
   cols: CCol[]
-  values: Record<string, any>
-  onChange: (v: Record<string, any>) => void
+  values: Record<string, unknown>
+  onChange: (v: Record<string, unknown>) => void
   disabled?: boolean
 }) {
   if (!cols.length) return null
@@ -187,7 +197,7 @@ export function CompanyFields({
 }
 
 /** Read-only list of company column values. */
-export function CompanyValues({ cols, values }: { cols: CCol[]; values?: Record<string, any> | null }) {
+export function CompanyValues({ cols, values }: { cols: CCol[]; values?: Record<string, unknown> | null }) {
   const shown = cols.filter(c => !blankV(values?.[c.col_key]))
   if (!shown.length) return null
   return (
@@ -226,7 +236,7 @@ export default function CompanyColumnsButton({
   small?: boolean
 }) {
   const [supabase] = useState(() => createClient())
-  const [info, setInfo] = useState<{ can_edit: boolean; mandatory: { key: string }[]; custom: any[] } | null>(null)
+  const [info, setInfo] = useState<ColInfo | null>(null)
   const [open, setOpen] = useState(false)
   const [f, setF] = useState<{
     id?: string
@@ -241,7 +251,7 @@ export default function CompanyColumnsButton({
   const load = useCallback(async () => {
     if (!CC_TARGETS.includes(target)) return
     const { data, error } = await tableColumns(supabase, { p_target: target })
-    if (!error && data) setInfo(data)
+    if (!error && data) setInfo(data as unknown as ColInfo)
   }, [supabase, target])
   useEffect(() => {
     load()
@@ -285,7 +295,7 @@ export default function CompanyColumnsButton({
     await load()
     onChanged?.()
   }
-  async function remove(c: any) {
+  async function remove(c: CustomCol) {
     if (
       !window.confirm(
         `Remove the column ${c.label}? Values already typed stay stored and come back if you add it again.`,
@@ -418,7 +428,7 @@ export default function CompanyColumnsButton({
                   <select
                     aria-label="Type"
                     value={f.type}
-                    onChange={e => setF({ ...f, type: e.target.value as any })}
+                    onChange={e => setF({ ...f, type: e.target.value as CCol['col_type'] })}
                     style={inStyle}
                   >
                     {TYPES.map(t => (
