@@ -953,6 +953,9 @@ export type Database = {
           email: string
           full_name: string
           phone: string | null
+          phone_country: string | null
+          requested_role: string | null
+          extra_orgs: Json
           job_title: string | null
           language: string
           company_name: string | null
@@ -982,6 +985,9 @@ export type Database = {
           email: string
           full_name?: string
           phone?: string | null
+          phone_country?: string | null
+          requested_role?: string | null
+          extra_orgs?: JsonInput
           job_title?: string | null
           language?: string
           company_name?: string | null
@@ -1011,6 +1017,9 @@ export type Database = {
           email?: string
           full_name?: string
           phone?: string | null
+          phone_country?: string | null
+          requested_role?: string | null
+          extra_orgs?: JsonInput
           job_title?: string | null
           language?: string
           company_name?: string | null
@@ -5416,6 +5425,12 @@ export type Database = {
           my_run: string | null
           created_at: string | null
         }[]
+      }
+      fn_signup_countries: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: JsonResult
       }
       fn_signup_decide: {
         Args: {

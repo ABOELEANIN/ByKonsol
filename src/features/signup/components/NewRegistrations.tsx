@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 import { signupList, type Registration } from '../data/signup'
-import { WORK } from '../lib/rules'
+import { FUNCTIONS, WORK } from '../lib/rules'
 import { post } from '../lib/post'
 
 type Action = 'NEW' | 'MATCH' | 'INFO' | 'REJECT' | 'LM' | 'LD' | 'USER'
@@ -23,12 +23,43 @@ const DONE: Record<Action, string> = {
   USER: 'The person stays an Internal User',
 }
 
+const line = { fontFamily: exo, fontSize: 13, lineHeight: 1.6, color: C.sec }
+
+const TaxWarning = () => (
+  <span style={{ color: C.amber, marginInlineStart: 8 }}>Does not look like a tax ID of this country</span>
+)
+
+/** What else a Logistics Director wants to manage. New ones are created when the role is given. */
+function ExtraOrganizations({ orgs }: { orgs: Registration['extra_orgs'] }) {
+  if (!orgs.length) return null
+  return (
+    <div style={{ ...line, margin: '4px 0' }}>
+      <span>More organizations, created when you assign the Logistics Director</span>
+      <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+        {orgs.map((o, i) => (
+          <li key={i}>
+            <span translate="no">{[o.company_name, o.country_code, o.city, o.tax_id].filter(Boolean).join(' · ')}</span>
+            {!o.tax_fits && <TaxWarning />}
+            {o.exists && (
+              <span style={{ color: C.amber, marginInlineStart: 8 }}>
+                <span>Already in ByKonsol, will not be linked</span>
+                <span translate="no">: {o.exists}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function NewRegistrations({ onChanged }: { onChanged?: () => void }) {
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Registration[]>([])
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<[string, boolean] | null>(null)
   const [unsent, setUnsent] = useState('')
+  const [skipped, setSkipped] = useState<string[]>([])
   const [ask, setAsk] = useState<{ id: string; action: 'INFO' | 'REJECT'; reason: string } | null>(null)
 
   const load = useCallback(async () => {
@@ -44,6 +75,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
     setBusy(r.id)
     setMsg(null)
     setUnsent('')
+    setSkipped([])
     const a = await post('/api/admin/signups', { id: r.id, action, reason })
     setBusy('')
     if (!a.ok) {
@@ -52,13 +84,13 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
     }
     setMsg(a.warning ? [String(a.warning), false] : [DONE[action], true])
     if (a.mailed === false) setUnsent(r.email)
+    setSkipped((a.skipped as string[]) || [])
     setAsk(null)
     load()
     onChanged?.()
   }
 
   if (!rows.length && !msg) return null
-  const line = { fontFamily: exo, fontSize: 13, lineHeight: 1.6, color: C.sec }
   return (
     <Panel title={`NEW REGISTRATIONS · ${rows.length}`} style={{ marginBottom: 16 }}>
       <div style={{ padding: '4px 16px 12px' }}>
@@ -73,6 +105,14 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
             <a href={`mailto:${unsent}`} translate="no" style={{ color: C.blue }}>
               {unsent}
             </a>
+          </div>
+        )}
+        {skipped.length > 0 && (
+          <div style={{ ...line, color: C.amber }}>
+            <span>
+              These organizations are already in ByKonsol, so they were not given to the new Logistics Director
+            </span>
+            <span translate="no">: {skipped.join(', ')}</span>
           </div>
         )}
         {rows.map(r => {
@@ -95,7 +135,16 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   </div>
                   <div style={line}>
                     <span>Tax ID</span> <span translate="no">{r.tax_id}</span>
+                    {!r.tax_fits && <TaxWarning />}
                   </div>
+                  {r.requested_role && (
+                    <div style={line}>
+                      <span>Function asked for</span>
+                      <span translate="no">: </span>
+                      <span style={{ color: C.text }}>{FUNCTIONS.find(([c]) => c === r.requested_role)?.[1]}</span>
+                    </div>
+                  )}
+                  <ExtraOrganizations orgs={r.extra_orgs} />
                   <div style={line} translate="no">
                     {[r.full_name, r.job_title, r.email, r.phone].filter(Boolean).join(' · ')}
                   </div>
