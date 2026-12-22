@@ -583,3 +583,27 @@ export function VarInput({
     </div>
   )
 }
+
+export const CLIP = 'byk-flow-clip'
+export type Pt = { x: number; y: number }
+export type Drag = {
+  mode: 'node' | 'pan' | 'link' | 'note' | 'group' | 'marquee'
+  id?: string
+  branch?: 'YES' | 'NO' | null
+  sx: number
+  sy: number
+  ox: number
+  oy: number
+  moved?: boolean
+  add?: boolean
+  origins?: Record<string, Pt>
+  w0?: Pt
+}
+export type Diff = {
+  label: string
+  marks: Record<string, 'ADDED' | 'CHANGED'>
+  removed: string[]
+  arrowsAdded: number
+  arrowsRemoved: number
+}
+export type Lock = { mine: boolean; can_edit: boolean; by?: string; since?: string }
