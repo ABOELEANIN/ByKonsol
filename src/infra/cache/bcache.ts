@@ -48,7 +48,7 @@ type MdxData = { key_col: string | null; rows: [string, Json][] }
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 type ItemRow = [string, string, string, string, string, string, string, string, Json, string, boolean, boolean]
 // ports row: [code, name, country, country_name, seaport, airport, dryport]
-type PortRow = [string, string, string, string, boolean, boolean, boolean]
+type PortRow = [string, string, string, string, boolean, boolean, boolean, string?]
 // HS row: [code, description]
 type HsRow = [string, string]
 const str = (v: unknown) => (v == null ? '' : String(v))
@@ -459,7 +459,7 @@ function itemSearch(a: Args, max: number, shape: 'order' | 'bom') {
   )
 }
 
-// ports row: [code, name, country, country_name, seaport, airport, dryport] (same answer as public.fn_unlocode_search)
+// ports row: [code, name, country, country_name, seaport, airport, dryport, airports of the city?] (same answer as public.fn_unlocode_search)
 function portSearch(a: Args) {
   const ports = mem.get('ports')?.data
   if (!Array.isArray(ports)) return undefined
@@ -469,7 +469,11 @@ function portSearch(a: Args) {
     tl = t.toLowerCase()
   const lim = Math.min(Math.max(Number(a?.p_limit ?? 20) || 20, 1), 50)
   const hit = (ports as PortRow[]).filter(
-    r => String(r[0]).startsWith(u) || lc(r[1]).includes(tl) || lc(r[3]).startsWith(tl),
+    r =>
+      String(r[0]).startsWith(u) ||
+      lc(r[1]).includes(tl) ||
+      lc(r[3]).startsWith(tl) ||
+      (!!r[7] && lc(r[7]).includes(tl)),
   )
   hit.sort(
     (x, y) =>
