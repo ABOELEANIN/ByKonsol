@@ -3,6 +3,7 @@
 // Output: reports/cwe-report.json and reports/cwe-report.md (also appended to the GitHub job summary).
 // Run: node scripts/cwe-report.mjs   (see ISO/IEC 5055 page of the compliance records)
 import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 
 const map = JSON.parse(readFileSync(new URL('./cwe-5055.json', import.meta.url), 'utf8'))
 const CHARS = ['security', 'reliability', 'performanceEfficiency', 'maintainability']
@@ -11,10 +12,20 @@ const cweNum = s => Number(String(s).match(/CWE-(\d+)/i)?.[1] ?? s)
 
 const baseline = read(new URL('./cwe-baseline.json', import.meta.url).pathname)?.reviewed ?? []
 const seen = new Map()
-/** Reviewed as safe: at most `count` findings of that rule in that file, so a new one is not hidden. */
+/** Short fingerprint of the flagged code, without its spacing, so that a reformat does not count as a change. */
+const codeOf = (file, from, to) => {
+  if (!file || !from || !existsSync(file)) return null
+  const code = readFileSync(file, 'utf8')
+    .split('\n')
+    .slice(from - 1, to ?? from)
+    .join('\n')
+    .replace(/\s+/g, '')
+  return createHash('sha256').update(code).digest('hex').slice(0, 12)
+}
+/** Reviewed as safe: the same rule, file and code as when it was read. Changed code is open again. */
 const isReviewed = f => {
   const entry = baseline.find(b => b.rule === f.rule && f.file?.endsWith(b.file))
-  if (!entry) return false
+  if (!entry?.code.includes(f.code)) return false
   seen.set(entry, (seen.get(entry) ?? 0) + 1)
   return seen.get(entry) <= entry.count
 }
@@ -26,18 +37,27 @@ for (const r of semgrep?.results ?? []) {
     .concat(r.extra?.metadata?.cwe ?? [])
     .map(cweNum)
     .filter(Boolean)
-  findings.push({ tool: 'semgrep', rule: r.check_id, file: r.path, line: r.start?.line, cwes })
+  findings.push({
+    tool: 'semgrep',
+    rule: r.check_id,
+    file: r.path,
+    line: r.start?.line,
+    code: codeOf(r.path, r.start?.line, r.end?.line),
+    cwes,
+  })
 }
 const eslint = read('reports/eslint-security.json')
 for (const f of eslint ?? []) {
   for (const m of f.messages) {
     const cwe = map.eslintRuleCwe[m.ruleId]
     if (!cwe) continue
+    const file = f.filePath.replace(process.cwd() + '/', '')
     findings.push({
       tool: 'eslint',
       rule: m.ruleId,
-      file: f.filePath.replace(process.cwd() + '/', ''),
+      file,
       line: m.line,
+      code: codeOf(file, m.line, m.endLine),
       cwes: [cwe],
     })
   }
@@ -121,10 +141,14 @@ if (process.env.CWE_STRICT === '1') {
   const open = findings.filter(f => !f.reviewed && f.tool !== 'npm-audit')
   const missing = Object.entries({ semgrep, eslint }).filter(([, r]) => !r)
   for (const [tool] of missing) console.error(`No ${tool} report: the scan did not run, so this check cannot pass.`)
-  for (const f of open) console.error(`${f.file}:${f.line ?? 1}  ${f.rule}`)
+  for (const f of open) console.error(`${f.file}:${f.line ?? 1}  ${f.rule}  code ${f.code}`)
   if (open.length)
     console.error(
-      `${open.length} open code finding(s). Fix them, or add a reviewed entry to scripts/cwe-baseline.json with the reason.`,
+      `${open.length} open code finding(s). Fix them, or read the code and add or renew its entry in scripts/cwe-baseline.json (reason, date, code).`,
     )
+  const stale = baseline.filter(b => (seen.get(b) ?? 0) < b.count)
+  if (!missing.length)
+    for (const b of stale)
+      console.warn(`${b.file}  ${b.rule}: ${b.count} reviewed, ${seen.get(b) ?? 0} found. Remove or correct the entry.`)
   if (open.length || missing.length) process.exit(1)
 }
