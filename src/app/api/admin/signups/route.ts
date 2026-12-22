@@ -41,7 +41,15 @@ export async function POST(req: NextRequest) {
     p_reason: String(b.reason || '') || null,
   })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-  const r = data as any
+  const r = (data || {}) as {
+    user_id?: string | null
+    email?: string | null
+    language?: string | null
+    full_name?: string
+    company?: string
+    reason?: string
+    status?: string | null
+  }
   const admin = createAdminClient()
   let warning = ''
   // Rejected after exploring: the database switched the account off, this ends the sign-in too

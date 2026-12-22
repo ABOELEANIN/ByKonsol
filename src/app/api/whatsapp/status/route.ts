@@ -14,7 +14,10 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'Sign in first' }, { status: 401 })
   const { data: me } = await usersTable(supabase).select('portal_role').eq('id', user.id).maybeSingle()
   const e = waEnv()
-  const out: any = { ready: waReady(), number: e.display || null }
+  const out: { ready: boolean; number: string | null; setup?: Record<string, boolean> } & Record<string, unknown> = {
+    ready: waReady(),
+    number: e.display || null,
+  }
   if (me?.portal_role === 'super_admin' || me?.portal_role === 'portal_admin') {
     out.setup = {
       WHATSAPP_TOKEN: !!e.token,

@@ -1,3 +1,4 @@
+import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -84,14 +85,21 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
   const { data, error } = await learnEmailJobs(admin, { p_secret: secret, p_limit: 5 })
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
-  const jobs: any[] = data?.jobs || []
+  type Job = {
+    id: string
+    company: string
+    mailbox: string
+    subject?: string
+    messages?: { from: string; to?: string[]; at: string; text: string }[]
+  }
+  const jobs: Job[] = data?.jobs || []
   const started = Date.now()
   let done = 0
   for (const job of jobs) {
     if (Date.now() - started > 45_000) break
     try {
       const thread = (job.messages || [])
-        .map((m: any) => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
+        .map(m => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
         .join('\n\n-----\n\n')
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
@@ -107,7 +115,7 @@ export async function POST(req: NextRequest) {
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
-      const out = j.content?.find((c: any) => c.type === 'tool_use')?.input
+      const out = toolUseInput(j)
       if (!out) throw new Error('No structured answer')
       await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++

@@ -1,3 +1,4 @@
+import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
@@ -88,7 +89,7 @@ const RUN_SCHEMA = {
   required: ['checks', 'verdict', 'summary'],
 }
 
-async function ask(key: string, model: string, system: string, user: string, name: string, schema: any) {
+async function ask(key: string, model: string, system: string, user: string, name: string, schema: object) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -103,7 +104,7 @@ async function ask(key: string, model: string, system: string, user: string, nam
   })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j?.error?.message || `The AI service answered ${r.status}`)
-  return j.content?.find((c: any) => c.type === 'tool_use')?.input
+  return toolUseInput(j)
 }
 
 export async function POST(req: NextRequest) {
@@ -149,7 +150,7 @@ export async function POST(req: NextRequest) {
       if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
       const { data: ship } = await vShipmentsTable(supabase).select('*').eq('id', body.shipmentId).maybeSingle()
       if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
-      const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as any[]).map((c: any) => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
+      const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
       const out = await ask(key as string, model, system, user, 'result', RUN_SCHEMA)
       if (!out) return NextResponse.json({ ok: false, error: 'The AI did not return a result' }, { status: 502 })

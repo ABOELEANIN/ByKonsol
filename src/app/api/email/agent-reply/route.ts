@@ -1,3 +1,5 @@
+import { toolUseInput } from '@/shared/lib/claude'
+import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { agentReplyJobs, agentReplyResult } from '@/features/messaging/api'
@@ -57,9 +59,22 @@ export async function POST(req: NextRequest) {
       { ok: false, error: error.message },
       { status: /not allowed/.test(error.message) ? 401 : 500 },
     )
-  const jobs: any[] = data?.jobs || []
+  /** one reply waiting to be read (public.fn_agent_reply_jobs) */
+  type Job = {
+    id: string
+    company: string
+    function: string | null
+    agent: string
+    intent: string
+    shipment: string | null
+    subject: string | null
+    asked: string | null
+    step: { label: string; kind: string } | null
+    reply: { text?: string; from?: string } | null
+  }
+  const jobs: Job[] = data?.jobs || []
   const started = Date.now()
-  const results: any[] = []
+  const results: Record<string, unknown>[] = []
   for (const job of jobs) {
     if (Date.now() - started > 45_000) break
     try {
@@ -97,7 +112,7 @@ export async function POST(req: NextRequest) {
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
-      const out = j.content?.find((c: any) => c.type === 'tool_use')?.input
+      const out = toolUseInput(j)
       if (!out) throw new Error('No structured answer')
       const { data: res } = await agentReplyResult(admin, {
         p_secret: secret,
@@ -106,14 +121,14 @@ export async function POST(req: NextRequest) {
         p_error: null,
       })
       results.push({ id: job.id, ...res })
-    } catch (e: any) {
+    } catch (e) {
       const { data: res } = await agentReplyResult(admin, {
         p_secret: secret,
         p_id: job.id,
         p_parsed: null,
-        p_error: String(e?.message || e).slice(0, 300),
+        p_error: errorText(e).slice(0, 300),
       })
-      results.push({ id: job.id, ...res, error: String(e?.message || e) })
+      results.push({ id: job.id, ...res, error: errorText(e) })
     }
   }
   return NextResponse.json({ ok: true, processed: results.length, results })

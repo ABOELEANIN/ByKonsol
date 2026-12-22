@@ -1,9 +1,8 @@
 {
-  "total": 703,
+  "total": 596,
   "areas": {
     "src/app": 2,
     "src/app/(dashboard)": 37,
-    "src/app/api": 107,
     "src/components/landing": 12,
     "src/components/login": 4,
     "src/features/access": 28,

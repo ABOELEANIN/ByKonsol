@@ -1,3 +1,4 @@
+import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -97,12 +98,12 @@ export async function POST(req: NextRequest) {
   const uoms = (uom.data || [])
     .filter(x => (x.use || '').trim().toLowerCase() !== 'charge')
     .map(x => `${x.code} (${x.name})`)
-  const known = (parties.data || [])
-    .map((p: any) => ({ name: p.name, tax_id: p.tax_id, country_code: p.country, tax_id_verified: p.tax_id_verified }))
-    .filter((s: any) => s.name)
+  type Party = { name: string | null; tax_id: string | null; country: string | null; tax_id_verified: boolean | null }
+  const known = ((parties.data || []) as Party[])
+    .map(p => ({ name: p.name, tax_id: p.tax_id, country_code: p.country, tax_id_verified: p.tax_id_verified }))
+    .filter(s => s.name)
     .map(
-      (s: any) =>
-        `${s.name} | ${s.tax_id_verified === false ? '(temporary, no tax ID yet)' : s.tax_id} | ${s.country_code}`,
+      s => `${s.name} | ${s.tax_id_verified === false ? '(temporary, no tax ID yet)' : s.tax_id} | ${s.country_code}`,
     )
     .slice(0, 400)
 
@@ -122,7 +123,7 @@ Rules:
 Known stakeholders of this organization (name | tax ID | country):
 ${known.join('\n') || '(none yet)'}`
 
-  const content: any[] = []
+  const content: Record<string, unknown>[] = []
   if (file && mediaType === 'application/pdf')
     content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file } })
   else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType || ''))
@@ -157,7 +158,7 @@ ${known.join('\n') || '(none yet)'}`
   const j = await r.json().catch(() => ({}))
   if (!r.ok)
     return NextResponse.json({ error: j?.error?.message || `The AI service answered ${r.status}` }, { status: 502 })
-  const out = j.content?.find((c: any) => c.type === 'tool_use')?.input || {}
+  const out = toolUseInput<{ rows?: unknown[]; notes?: string[] }>(j) || {}
   const cut = j.stop_reason === 'max_tokens'
   return NextResponse.json({
     rows: Array.isArray(out.rows) ? out.rows : [],
