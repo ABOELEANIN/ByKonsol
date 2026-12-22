@@ -2,7 +2,7 @@
 // and a signed-out visitor is sent to sign-in.
 import { describe, expect, it } from 'vitest'
 import { NextRequest } from 'next/server'
-import { middleware } from '@/middleware'
+import { config, middleware } from '@/middleware'
 
 const req = (path: string) => new NextRequest(new URL(path, 'http://localhost:3000'))
 const nonceOf = (csp: string | null) => csp?.match(/'nonce-([^']+)'/)?.[1]
@@ -32,5 +32,10 @@ describe('middleware', () => {
   })
   it.each(['/onboarding', '/signup/x'])('keeps %s for signed-in people', async path => {
     expect((await middleware(req(path))).status).toBe(307)
+  })
+  it('leaves the flag pictures to the file server and checks every page', () => {
+    const runs = (path: string) => new RegExp('^' + config.matcher[0] + '$').test(path)
+    expect(runs('/flags/32/eg.png')).toBe(false)
+    expect(runs('/admin/locations')).toBe(true)
   })
 })
