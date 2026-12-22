@@ -3,7 +3,7 @@ import type { Db } from '@/infra/supabase/types'
 import { lexQuerySave, lexSourceSave } from '../../data/platform'
 import { useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo } from '@/shared/ui/kit'
-import { Any, TIER_COLOR, when, Row, Link } from './legal-shared'
+import { LegalRow, langList, TIER_COLOR, when, Row, Link } from './legal-shared'
 
 const LANGS = [
   { value: 'ar', label: 'Arabic' },
@@ -41,19 +41,27 @@ function SourceDrawer({
 }: {
   supabase: Db
   flash: (m: string, ok?: boolean) => void
-  src: Any | null
+  src: LegalRow | null
   onClose: () => void
   onSaved: () => void
 }) {
-  const [f, setF] = useState<Any>(() =>
+  const [f, setF] = useState<SourceForm>(() =>
     src
-      ? { ...src, lang: src.lang || [] }
+      ? {
+          name: src.name ?? '',
+          url: src.url ?? '',
+          tier: src.tier ?? 'A',
+          kind: src.kind ?? 'monitor',
+          lang: langList(src.lang),
+          cadence: src.cadence ?? 'weekly',
+          active: !!src.active,
+          notes: src.notes ?? '',
+        }
       : { name: '', url: '', tier: 'A', kind: 'monitor', lang: ['ar'], cadence: 'weekly', active: true, notes: '' },
   )
   const [busy, setBusy] = useState(false)
-  const set = (k: string, v: unknown) => setF((x: Any) => ({ ...x, [k]: v }))
-  const toggleLang = (l: string) =>
-    set('lang', f.lang.includes(l) ? f.lang.filter((x: string) => x !== l) : [...f.lang, l])
+  const set = (k: string, v: unknown) => setF(x => ({ ...x, [k]: v }))
+  const toggleLang = (l: string) => set('lang', f.lang.includes(l) ? f.lang.filter(x => x !== l) : [...f.lang, l])
   const save = async () => {
     setBusy(true)
     const { error } = await lexSourceSave(supabase, {
@@ -141,6 +149,18 @@ function SourceDrawer({
   )
 }
 
+/** The add/edit source form. */
+type SourceForm = {
+  name: string
+  url: string
+  tier: string
+  kind: string
+  lang: string[]
+  cadence: string
+  active: boolean
+  notes: string
+}
+
 export function SourcesEditor({
   supabase,
   flash,
@@ -149,18 +169,18 @@ export function SourcesEditor({
 }: {
   supabase: Db
   flash: (m: string, ok?: boolean) => void
-  sources: Any[]
+  sources: LegalRow[]
   onChanged: () => void
 }) {
-  const [edit, setEdit] = useState<Any | null | undefined>(undefined)
-  const toggle = async (s: Any) => {
+  const [edit, setEdit] = useState<LegalRow | null | undefined>(undefined)
+  const toggle = async (s: LegalRow) => {
     const { error } = await lexSourceSave(supabase, {
       p_id: s.id,
       p_name: s.name,
       p_url: s.url,
       p_tier: s.tier,
       p_kind: s.kind,
-      p_langs: s.lang,
+      p_langs: langList(s.lang),
       p_cadence: s.cadence,
       p_active: !s.active,
       p_notes: s.notes,
@@ -220,7 +240,7 @@ export function SourcesEditor({
                   <Badge color={TIER_COLOR[s.tier]}>{s.tier}</Badge>
                 </Td>
                 <Td>{s.cadence}</Td>
-                <Td>{(s.lang || []).join(' ')}</Td>
+                <Td>{langList(s.lang).join(' ')}</Td>
                 <Td>{when(s.last_fetch_at)}</Td>
                 <Td>
                   {!s.active ? (
@@ -269,7 +289,7 @@ export function QueriesEditor({
 }: {
   supabase: Db
   flash: (m: string, ok?: boolean) => void
-  queries: Any[]
+  queries: LegalRow[]
   onChanged: () => void
 }) {
   const [q, setQ] = useState('')
@@ -294,13 +314,13 @@ export function QueriesEditor({
     setNote('')
     onChanged()
   }
-  const save = async (x: Any, patch: Any) => {
+  const save = async (x: LegalRow, patch: Partial<LegalRow>) => {
     const { error } = await lexQuerySave(supabase, {
       p_id: x.id,
       p_query: patch.query ?? x.query,
-      p_lang: x.lang,
+      p_lang: String(x.lang),
       p_retired: patch.retired ?? x.retired,
-      p_note: x.note ?? null,
+      p_note: typeof x.note === 'string' ? x.note : null,
     })
     if (error) flash(errMsg(error), false)
     else {
@@ -355,7 +375,7 @@ export function QueriesEditor({
       </div>
       {queries.map(x => (
         <Row key={x.id}>
-          <Badge>{x.lang.toUpperCase()}</Badge>
+          <Badge>{String(x.lang).toUpperCase()}</Badge>
           {editId === x.id ? (
             <span style={{ display: 'flex', gap: 6, flex: '1 1 300px' }}>
               <Input
@@ -384,7 +404,7 @@ export function QueriesEditor({
               }}
             >
               {x.query}
-              {x.note && <span style={{ color: C.faint }}> · {x.note}</span>}
+              {typeof x.note === 'string' && x.note && <span style={{ color: C.faint }}> · {x.note}</span>}
             </span>
           )}
           {x.owner_added && <Badge color={C.purple}>ADDED BY SUPER ADMIN</Badge>}

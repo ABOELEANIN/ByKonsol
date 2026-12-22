@@ -3,7 +3,7 @@ import type { Db } from '@/infra/supabase/types'
 import { lexLive, runLegalAction } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
-import { Any } from './legal-shared'
+import { LegalRow } from './legal-shared'
 
 export function EngineCard({
   supabase,
@@ -14,7 +14,7 @@ export function EngineCard({
   flash: (m: string, ok?: boolean) => void
   onRunEnded: () => void
 }) {
-  const [live, setLive] = useState<Any | null>(null)
+  const [live, setLive] = useState<LegalRow | null>(null)
   const [busy, setBusy] = useState(false)
   const prev = useRef<string | null>(null)
   const poll = useCallback(async () => {
@@ -84,7 +84,7 @@ export function EngineCard({
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 3 }}>
             {state === 'running' && (
               <>
-                Started {time(r.started_at)} · {r.mode} · {r.items_added} registered · {r.searches} searches ·{' '}
+                Started {time(r.started_at ?? null)} · {r.mode} · {r.items_added} registered · {r.searches} searches ·{' '}
                 {r.sources_polled} sources · {r.depth2_added} full-text notes
               </>
             )}
@@ -124,7 +124,7 @@ export function EngineCard({
           aria-label="What the engine is doing"
           style={{ borderTop: `1px solid ${C.border}`, maxHeight: 260, overflowY: 'auto', padding: '6px 0' }}
         >
-          {live.activity.map((a: Any, i: number) => (
+          {live.activity.map((a: LegalRow, i: number) => (
             <div
               key={a.id}
               style={{
