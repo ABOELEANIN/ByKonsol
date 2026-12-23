@@ -63,6 +63,10 @@ select t.ok('e-mail', 'a failed e-mail goes back to the queue', (select status =
 select public.fn_agent_email_jobs('test-secret');
 select t.keep('agent_thread', (public.fn_agent_email_sent('test-secret', t.id('mail'), '{"message_id": "m1", "from": "inbound@example.com", "to": ["customer@example.com"], "subject": "Release SHIP-4?", "text": "Please confirm"}')->>'agent_thread')::uuid);
 select t.ok('e-mail', 'a sent e-mail is on the shipment', exists (select 1 from public.shipment_email_links where shipment_id = t.id('SHIP-4')));
+select public.fn_email_sync_save('test-secret', 'shared', t.id('mailbox'), '[{"key": "k1", "message_id": "m2", "in_reply_to": "m1", "from": "stranger@example.net", "text": "yes", "date": "2099-01-01"}]', '{}');
+select t.ok('e-mail', 'an answer from a person who was not asked goes to people', (select status = 'escalated' and reply_message_id is null from public.agent_email_threads where id = t.id('agent_thread')));
+select public.fn_email_sync_save('test-secret', 'shared', t.id('mailbox'), '[{"key": "k2", "message_id": "m3", "in_reply_to": "m1", "from": "Customer@example.com", "text": "yes", "date": "2099-01-02"}]', '{}');
+select t.ok('e-mail', 'the answer of the person who was asked is read', (select status = 'reply_received' from public.agent_email_threads where id = t.id('agent_thread')));
 update public.agent_email_threads set status = 'reply_received' where id = t.id('agent_thread');
 select t.ok('e-mail', 'an unsure answer goes to a person', (select public.fn_agent_reply_result('test-secret', t.id('agent_thread'), '{"decision": "approve", "confidence": 0.4, "summary": "maybe"}')->>'status') = 'escalated');
 select t.ok('e-mail', 'and leaves the step open', t.status('SHIP-4', 's_approve') = 'PENDING');
