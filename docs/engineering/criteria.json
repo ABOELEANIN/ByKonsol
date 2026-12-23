@@ -96,9 +96,9 @@
       "requirement": "Confidential lists leave the browser at sign-out and after a change of rights",
       "threshold": "0 private lists left",
       "method": "tests/unit/cacheSignOut.test.ts, tests/db/process/15_cache_rights.sql",
-      "result": "Built and tested, not live",
-      "status": "partial",
-      "action": "PR 49"
+      "result": "0 left; live since 23 Dec 2026",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "SEC-6",
@@ -106,9 +106,9 @@
       "requirement": "People never see a raw database error",
       "threshold": "0 raw texts",
       "method": "tests/unit/safeErrors.test.ts",
-      "result": "Built and tested, not live",
-      "status": "partial",
-      "action": "PR 52"
+      "result": "0 raw texts; live since 23 Dec 2026",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "SEC-7",
@@ -116,9 +116,9 @@
       "requirement": "Speed measurements hold no customer reference, and their limit holds under concurrency",
       "threshold": "0 identifiers, at most 500 names",
       "method": "tests/unit/realSpeed.test.ts, tests/db/process/concurrent.sh",
-      "result": "Built and tested, not live; the live table held none",
-      "status": "partial",
-      "action": "PR 47"
+      "result": "0 identifiers, the limit holds; live since 23 Dec 2026",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "SEC-8",
@@ -166,9 +166,9 @@
       "requirement": "A repeated or simultaneous message is handled once",
       "threshold": "1 effect for n deliveries",
       "method": "tests/db/process/14_trigger_once.sql, concurrent.sh",
-      "result": "Built and tested, not live",
-      "status": "partial",
-      "action": "PR 48"
+      "result": "1 effect, also for simultaneous deliveries; live since 23 Dec 2026",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "BUS-4",
@@ -216,19 +216,19 @@
       "requirement": "No query is built outside the data layer",
       "threshold": "0",
       "method": "npm run structure:check",
-      "result": "90 in 21 files (76 with PR 48)",
-      "status": "fail",
-      "action": "ENG-004"
+      "result": "0; was 81",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "ARC-3",
       "weight": 1,
       "requirement": "No circular import",
       "threshold": "0",
-      "method": "madge",
-      "result": "1 (my-map: globe.ts and mapSource.ts)",
-      "status": "fail",
-      "action": "ENG-005"
+      "method": "ESLint import/no-cycle",
+      "result": "0; the check is part of ESLint",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "ARC-4",
@@ -275,20 +275,20 @@
       "weight": 1,
       "requirement": "No unjustified double type assertion",
       "threshold": "0",
-      "method": "Count of `as unknown as`",
-      "result": "68",
-      "status": "fail",
-      "action": "ENG-006"
+      "method": "ESLint local/no-double-assertion",
+      "result": "0; one is left, in the function that gives the reason",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "COD-4",
       "weight": 1,
       "requirement": "Every switched-off rule says why",
       "threshold": "0 without a reason",
-      "method": "Count of eslint-disable",
-      "result": "Several without a reason",
-      "status": "fail",
-      "action": "ENG-007"
+      "method": "ESLint local/off-needs-reason",
+      "result": "0; a local ESLint rule checks it",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "COD-5",
@@ -296,7 +296,7 @@
       "requirement": "Functions stay readable",
       "threshold": "0 over 300 lines; over 100 only with a reason",
       "method": "npm run structure:check, ESLint",
-      "result": "75 over 300; 262 over 100",
+      "result": "72 over 300; 262 over 100",
       "status": "fail",
       "action": "ENG-008"
     },
@@ -325,10 +325,10 @@
       "weight": 1,
       "requirement": "No dead code and no unused production package",
       "threshold": "0",
-      "method": "knip",
-      "result": "0 unused packages; 51 unused exports and 45 unused types",
-      "status": "partial",
-      "action": "ENG-010"
+      "method": "npm run unused:check (knip)",
+      "result": "0 unused packages, exports and types",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "TST-1",
@@ -516,9 +516,9 @@
       "requirement": "Complexity, duplication, dead code and cycles cannot grow",
       "threshold": "A check for each",
       "method": "check.yml",
-      "result": "Size and queries only",
+      "result": "Size, queries, dead code and cycles have a check; complexity and duplication do not",
       "status": "partial",
-      "action": "ENG-005 to ENG-010"
+      "action": "ENG-008, ENG-009"
     },
     {
       "id": "CIC-4",
