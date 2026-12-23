@@ -3,12 +3,10 @@
 // The lines that count come from Vitest (every line with something to run, in files no test opens too). The browser and the
 // server write down which parts of the build ran; the source maps of the build say which lines of src these are.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mergeScriptCovs } from '@bcoe/v8-coverage'
-import { convert } from 'ast-v8-to-istanbul'
 import { format, resolveConfig } from 'prettier'
-import { parseAstAsync } from 'vite'
 
 const ROOT = process.cwd()
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -19,15 +17,6 @@ const own = source => {
   const path = source.replace(/\?.*$/, '')
   const at = path.lastIndexOf('/src/')
   return at < 0 || path.includes('node_modules') ? null : path.slice(at + 1)
-}
-
-/** file -> line -> reached, from a map of Istanbul: a line is reached when something that starts on it ran. */
-const lines = (map, add) => {
-  for (const [path, file] of Object.entries(map)) {
-    const name = own(path)
-    if (!name) continue
-    for (const [id, where] of Object.entries(file.statementMap)) add(name, where.start.line, file.s[id] > 0)
-  }
 }
 
 /** Scripts of the build that ran, once each: path of the file -> all runs together. */
@@ -45,29 +34,84 @@ function ran() {
   return found
 }
 
-async function linesOfBuild(path, scripts) {
-  const code = readFileSync(path, 'utf8')
-  const sourceMap = json(`${path}.map`)
-  // the same name for a file from the browser part and the server part of the build
-  sourceMap.sources = sourceMap.sources.map(s =>
-    own(s) ? `file://${resolve(own(s))}` : `file:///elsewhere/${basename(s)}`,
-  )
-  sourceMap.sourceRoot = ''
-  const coverage = { ...mergeScriptCovs(scripts.map(s => ({ ...s, url: `file://${resolve(path)}` }))) }
-  return convert({ ast: parseAstAsync(code), code, wrapperLength: 0, coverage, sourceMap })
+const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+/** The numbers of one entry of a source map (base 64, the last bit of a number is its sign). */
+function numbers(entry) {
+  const out = []
+  let value = 0
+  let shift = 0
+  for (const c of entry) {
+    const digit = DIGITS.indexOf(c)
+    value += (digit & 31) << shift
+    shift += 5
+    if (digit & 32) continue
+    out.push(value & 1 ? -(value >> 1) : value >> 1)
+    value = shift = 0
+  }
+  return out
 }
 
+/** Every place of the build that a source map knows: offset in the build, file, line and column in src. */
+function* places(code, sourceMap) {
+  const names = sourceMap.sources.map(own)
+  let [source, line, column, at] = [0, 0, 0, 0]
+  const rows = code.split('\n')
+  for (const [i, row] of sourceMap.mappings.split(';').entries()) {
+    let inRow = 0
+    for (const entry of row.split(',')) {
+      const [a, b, c, d] = numbers(entry)
+      if (a !== undefined) inRow += a
+      if (b === undefined) continue
+      source += b
+      line += c
+      column += d
+      if (names[source]) yield { offset: at + inRow, name: names[source], line: line + 1, column }
+    }
+    at += (rows[i]?.length ?? 0) + 1
+  }
+}
+
+/** How often each character of the build ran: the parts of a function are listed from the outside to the inside. */
+function runs(length, functions) {
+  const times = new Uint32Array(length)
+  const size = f => f.ranges[0].endOffset - f.ranges[0].startOffset
+  for (const { ranges } of [...functions].sort((a, b) => size(b) - size(a)))
+    for (const { startOffset, endOffset, count } of ranges) times.fill(count, startOffset, endOffset)
+  return times
+}
+
+// The build is small: many statements of src become one there. So each statement of src is looked up by its place.
 const reach = new Map() // file -> line -> { unit, browser }
-lines(json('reports/reach/unit/coverage-final.json'), (file, line, hit) => {
-  if (!reach.has(file)) reach.set(file, new Map())
-  const of = reach.get(file)
-  of.set(line, { unit: hit || !!of.get(line)?.unit, browser: false })
-})
-for (const [path, scripts] of ran())
-  lines(await linesOfBuild(path, scripts), (file, line, hit) => {
-    const known = reach.get(file)?.get(line)
-    if (known && hit) known.browser = true
+const statements = new Map() // file -> its statements
+for (const [path, file] of Object.entries(json('reports/reach/unit/coverage-final.json'))) {
+  const name = own(path)
+  if (!name) continue
+  const known = new Map()
+  const directive = readFileSync(name, 'utf8').split('\n').indexOf("'use client'") + 1 // tells the build something, runs nothing
+  const list = Object.entries(file.statementMap).flatMap(([id, { start, end }]) => {
+    if (start.line === directive) return []
+    const line = known.get(start.line) ?? { unit: false, browser: false }
+    line.unit ||= file.s[id] > 0
+    known.set(start.line, line)
+    return [{ start, end, line }]
   })
+  reach.set(name, known)
+  statements.set(name, list)
+}
+const before = (a, b) => a.line < b.line || (a.line === b.line && a.column < (b.column ?? Infinity)) // null: to the end of the line
+for (const [path, scripts] of ran()) {
+  const code = readFileSync(path, 'utf8')
+  const times = runs(code.length, mergeScriptCovs(scripts.map(s => ({ ...s, url: path }))).functions)
+  const byFile = Map.groupBy(places(code, json(`${path}.map`)), place => place.name)
+  for (const [name, list] of byFile) {
+    list.sort((a, b) => a.line - b.line || a.column - b.column)
+    for (const { start, end, line } of statements.get(name) ?? []) {
+      if (line.browser) continue
+      const first = list.find(place => !before(place, start))
+      if (first && before(first, end)) line.browser = times[first.offset] > 0
+    }
+  }
+}
 
 const count = rows => {
   const all = rows.flatMap(([, of]) => [...of.values()])

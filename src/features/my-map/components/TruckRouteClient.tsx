@@ -1,9 +1,12 @@
 'use client'
 // TRUCK ROUTE screen (20 Dec 2026): truck distance, driving time and arrival estimate (Valhalla, OpenStreetMap).
 // RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { truckShipments, unlocodeSearch } from '../data/map'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { Badge, Btn, C, Empty, Field, Input, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 
 type Opt = { value: string; label: string }
@@ -53,16 +56,24 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<TruckRoute | null>(null)
 
-  useEffect(() => {
-    truckShipments(supabase).then(
-      ({ data }) => setShips(Array.isArray(data) ? (data as TruckShip[]) : []),
-      () => setShips([]),
-    )
+  const [why, setWhy] = useState('')
+  const newest = useLatest()
+
+  const load = useCallback(async () => {
+    const answer = await truckShipments(supabase)
+    setWhy(unread(answer))
+    setShips(rowsOf<TruckShip>(answer.data))
   }, [supabase])
+  useEffect(() => {
+    load()
+  }, [load])
 
   async function findPort(q: string) {
     if (q.length < 2 || /^-?\d/.test(q)) return
-    const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
+    const counts = newest()
+    const { data, error } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
+    if (!counts()) return
+    if (error) return flash(errMsg(error), false)
     setPorts(
       ((data || []) as { code?: string; unl_code?: string; name?: string; unl_name?: string }[]).map(p => ({
         value: p.code || p.unl_code || '',
@@ -73,10 +84,10 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   function pickShip(id: string) {
     setShip(id)
     const s = ships.find(x => x.id === id)
-    if (s) {
-      if (s.from_code) setFrom(s.from_code)
-      if (s.to_code) setTo(s.to_code)
-    }
+    if (!s) return
+    // a place the shipment does not have stays empty: the one of the shipment chosen before is not its place
+    setFrom(s.from_code || '')
+    setTo(s.to_code || '')
   }
   async function run() {
     if (!from || !to) {
@@ -106,7 +117,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     }
     setBusy(false)
   }
-  const eta = res ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
+  const eta = res && depart ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
   const shipOpts: Opt[] = ships.map(s => ({
     value: s.id,
     label: `${s.reference} · ${s.module_code} · ${s.from_code || '?'} → ${s.to_code || '?'}`,
@@ -120,6 +131,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
         title="TRUCK ROUTE"
         sub="TRUCK DISTANCE, DRIVING TIME AND ARRIVAL ESTIMATE"
       />
+      <NoAnswer why={why} again={load} />
       <Panel>
         <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
           <Field label="SHIPMENT (LIN / LOU)">

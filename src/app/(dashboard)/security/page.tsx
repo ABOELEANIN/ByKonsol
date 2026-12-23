@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { unread } from '@/shared/lib/answers'
 import { MFA_ROLES } from '@/features/access'
 import { myRole } from '@/infra/session/auth'
 
@@ -23,6 +25,9 @@ const btn = (primary: boolean): CSSProperties => ({
 })
 const txt: CSSProperties = { fontSize: 13, color: 'var(--byk-sub)', lineHeight: 1.6 }
 
+const SecurityUnknown = ({ why, again }: { why: string; again: () => void }) =>
+  why ? <NoAnswer why={why} again={again} /> : <div style={txt}>…</div>
+
 export default function SecurityPage() {
   const [supabase] = useState(() => createClient())
   const router = useRouter()
@@ -35,12 +40,16 @@ export default function SecurityPage() {
   const [busy, setBusy] = useState(false)
   const [confirmOff, setConfirmOff] = useState(false)
   const [required, setRequired] = useState(false)
+  /** Why it is not known whether two-step sign-in is on */
+  const [why, setWhy] = useState('')
 
   const load = useCallback(async () => {
-    const { data } = await supabase.auth.mfa.listFactors()
+    const { data, error } = await supabase.auth.mfa.listFactors()
+    setWhy(unread({ error }))
+    setLoaded(!error)
+    if (error) return
     const v = (data?.totp || []).find(x => x.status === 'verified')
     setFactor(v ? v.id : null)
-    setLoaded(true)
   }, [supabase.auth.mfa])
   useEffect(() => {
     load()
@@ -131,7 +140,7 @@ export default function SecurityPage() {
         }}
       >
         {!loaded ? (
-          <div style={txt}>…</div>
+          <SecurityUnknown why={why} again={load} />
         ) : enroll ? (
           <form onSubmit={confirm} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={txt}>Scan this QR code with your authenticator app, then enter the 6-digit code it shows.</div>

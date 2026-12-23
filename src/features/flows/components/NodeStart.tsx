@@ -1,5 +1,5 @@
 import type { NodeEditor } from './useNodeEditor'
-import { C, Field, Input, Select, mono } from '@/shared/ui/kit'
+import { C, Field, Input, Select, TextArea, mono } from '@/shared/ui/kit'
 
 /** When a workflow starts, and with which data. */
 export function StartFields({ m }: { m: NodeEditor }) {
@@ -86,7 +86,7 @@ export function StartFields({ m }: { m: NodeEditor }) {
         </div>
       )}
       <Field label="EXAMPLE OF THE STARTING DATA (JSON, OPTIONAL)">
-        <textarea
+        <TextArea
           rows={4}
           value={typeof cfg.sample === 'string' ? cfg.sample : cfg.sample ? JSON.stringify(cfg.sample, null, 2) : ''}
           onChange={e => set({ sample: e.target.value })}

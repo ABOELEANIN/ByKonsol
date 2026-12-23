@@ -8,15 +8,33 @@ export * from '@playwright/test'
 
 const FOLDER = 'reports/reach/browser'
 
-/** Listens to one page and gives back how to end it. */
+/** Listens to one page and gives back how to end it. The browser forgets what ran on a page once another one is opened, so it is
+ *  written down before every goto and reload. */
 async function listen(page: Page) {
-  await page.coverage.startJSCoverage({ resetOnNavigation: false })
-  return async (): Promise<ScriptCov[]> => {
-    if (page.isClosed()) return []
-    const ran = await page.coverage.stopJSCoverage()
+  const ran: ScriptCov[][] = []
+  const start = () => page.coverage.startJSCoverage({ resetOnNavigation: false })
+  const stop = async () => {
+    const scripts = await page.coverage.stopJSCoverage()
+    ran.push(
+      scripts
+        .filter(script => script.url.includes('/_next/static/'))
+        .map(({ url, scriptId, functions }) => ({ url: new URL(url).pathname, scriptId, functions })),
+    )
+  }
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  page.goto = async (...to) => {
+    await stop().then(start)
+    return goto(...to)
+  }
+  page.reload = async (...how) => {
+    await stop().then(start)
+    return reload(...how)
+  }
+  await start()
+  return async () => {
+    if (!page.isClosed()) await stop()
     return ran
-      .filter(script => script.url.includes('/_next/static/'))
-      .map(({ url, scriptId, functions }) => ({ url: new URL(url).pathname, scriptId, functions }))
   }
 }
 
@@ -44,7 +62,7 @@ const local = plain.extend<{ libraries: void }>({
 const measured = local.extend<{ reach: void }>({
   reach: [
     async ({ browser, context }, use, info) => {
-      const ends: Array<() => Promise<ScriptCov[]>> = []
+      const ends: Array<() => Promise<ScriptCov[][]>> = []
       const watch = (ctx: BrowserContext) => {
         const newPage = ctx.newPage.bind(ctx)
         ctx.newPage = async () => {
@@ -61,7 +79,7 @@ const measured = local.extend<{ reach: void }>({
       browser.newContext = newContext
       const ran = await Promise.all(ends.map(end => end()))
       mkdirSync(FOLDER, { recursive: true })
-      const all = mergeProcessCovs(ran.map(result => ({ result })))
+      const all = mergeProcessCovs(ran.flat().map(result => ({ result })))
       writeFileSync(`${FOLDER}/${info.testId}.json`, JSON.stringify(all.result))
     },
     { auto: true },

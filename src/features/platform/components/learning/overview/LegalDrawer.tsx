@@ -1,7 +1,7 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { Btn, C, Drawer, Field, Input, errMsg, exo, mono } from '@/shared/ui/kit'
+import { Btn, C, Drawer, Field, Input, TextArea, errMsg, exo, mono } from '@/shared/ui/kit'
 import { learnLegalAdd } from '../../../data/platform'
 import { tagsOf, toggled, type Dash } from '../../../lib/aiManager'
 import { press } from '@/shared/ui/press'
@@ -140,7 +140,7 @@ export function LegalDrawer({
         </Field>
       </div>
       <Field label="WHAT CHANGES">
-        <textarea
+        <TextArea
           value={f.summary}
           onChange={e => setF({ ...f, summary: e.target.value })}
           rows={4}
