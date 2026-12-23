@@ -69,7 +69,7 @@
     "src/features/platform/components/website/WebsiteEditor.tsx WebsiteEditor": 441,
     "src/features/shipments/components/RunPanel.tsx RunPanel": 382,
     "src/features/shipments/components/ShipmentEmails.tsx ShipmentEmails": 309,
-    "src/features/work/components/QueueClient.tsx QueueClient": 415,
+    "src/features/work/components/QueueClient.tsx QueueClient": 412,
     "src/shared/ui/GlobalSearch.tsx GlobalSearch": 466,
     "src/shared/ui/TableKit.tsx TableKit": 604
   },

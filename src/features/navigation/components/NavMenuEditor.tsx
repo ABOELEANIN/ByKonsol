@@ -8,6 +8,7 @@ import { createClient } from '@/infra/supabase/client'
 import { navMenuGet, navMenuReset, navMenuSave } from '../data/menuEditor'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
+import { roleLabel } from '@/shared/lib/roleLabel'
 import { NAV_CATALOG, currentHref, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
 import NavStartPages from './NavStartPages'
 
@@ -371,7 +372,7 @@ export default function NavMenuEditor() {
                   title={t('Only these roles see it')}
                   style={{ fontFamily: mono, fontSize: 10, color: C.faint }}
                 >
-                  ({item.roles.map(r => r.replace(/_/g, ' ')).join(', ')})
+                  ({item.roles.map(r => t(roleLabel(r))).join(', ')})
                 </span>
               )}
             </>
