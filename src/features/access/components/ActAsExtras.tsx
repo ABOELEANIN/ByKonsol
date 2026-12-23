@@ -218,7 +218,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
   )
 }
 
-// UPGRADE TO CLIENT (beside SIGN OUT): a partner's External Admin asks ByKonsol to make the company a Portal Client.
+// UPGRADE TO PORTAL CUSTOMER (beside SIGN OUT): a partner's External Admin asks ByKonsol to make the company a Portal Customer.
 type UpStatus = {
   can_request: boolean
   company_name?: string
@@ -280,10 +280,10 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
         title={
           pending
             ? 'Upgrade requested. Waiting for ByKonsol approval'
-            : 'Ask ByKonsol to make your organization a Portal Client'
+            : 'Ask ByKonsol to make your organization a Portal Customer'
         }
       >
-        {compact ? '⇧' : pending ? 'UPGRADE REQUESTED' : 'UPGRADE TO CLIENT'}
+        {compact ? '⇧' : pending ? 'UPGRADE REQUESTED' : 'UPGRADE TO PORTAL CUSTOMER'}
       </button>
       {open && (
         <div
@@ -302,7 +302,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="UPGRADE TO CLIENT"
+            aria-label="UPGRADE TO PORTAL CUSTOMER"
             onKeyDown={e => e.key === 'Escape' && setOpen(false)}
             onClick={e => e.stopPropagation()}
             style={{
@@ -317,13 +317,13 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
             }}
           >
             <div style={{ fontFamily: mono, fontSize: 12, color: GREEN, letterSpacing: '0.05em' }}>
-              UPGRADE TO CLIENT
+              UPGRADE TO PORTAL CUSTOMER
             </div>
             <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.company_name}</div>
               <div>
-                Ask ByKonsol to make this organization a Portal Client. As a client you get a Logistics Manager, your
-                own processes and your own external organizations.
+                Ask ByKonsol to make this organization a Portal Customer. As a Portal Customer you get a Logistics
+                Manager, your own processes and your own external organizations.
               </div>
             </div>
             {st.status === 'rejected' && (
@@ -385,7 +385,7 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
     }
     setMsg(
       approve
-        ? 'Approved. The organization is now a Portal Client. Open it below to assign its Logistics Manager.'
+        ? 'Approved. The organization is now a Portal Customer. Open it below to assign its Logistics Manager.'
         : 'Request rejected',
     )
     load()

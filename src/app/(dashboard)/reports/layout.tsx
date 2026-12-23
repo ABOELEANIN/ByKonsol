@@ -1,6 +1,6 @@
 import { getMe } from '@/infra/session/me'
 
-// Reports are for the people who run logistics: Portal Super Admin, Portal Admin and Portal Client Logistics Manager.
+// Reports are for the people who run logistics: Portal Super Admin, Portal Admin and Portal Customer Logistics Manager.
 export default async function ReportsLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe()
   const ok = me && ['super_admin', 'portal_admin', 'logistics_manager'].includes(me.portal_role || '')
@@ -16,7 +16,7 @@ export default async function ReportsLayout({ children }: { children: React.Reac
           lineHeight: 1.6,
         }}
       >
-        Reports are open to the Portal Super Admin, the Portal Admin and the Portal Client Logistics Manager.
+        Reports are open to the Portal Super Admin, the Portal Admin and the Portal Customer Logistics Manager.
       </div>
     )
   }

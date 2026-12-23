@@ -121,7 +121,7 @@ export const LV_COLOR: Record<string, string> = {
 
 export const ROLE_COLS: { k: keyof Access; label: string }[] = [
   { k: 'lm', label: 'Logistics Manager' },
-  { k: 'int', label: 'Portal Client Internal User' },
+  { k: 'int', label: 'Portal Customer Internal User' },
   { k: 'ext', label: 'External User' },
 ]
 

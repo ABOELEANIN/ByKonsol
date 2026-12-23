@@ -103,11 +103,11 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ### Platform
 
-|                                 | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| change the public website       | yes                |                   |                    |               |                       |              |                      |
-| read the error log              | yes                |                   |                    |               |                       |              |                      |
-| work as the manager of a client | yes                |                   |                    |               |                       |              |                      |
+|                                          | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ---------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| change the public website                | yes                |                   |                    |               |                       |              |                      |
+| read the error log                       | yes                |                   |                    |               |                       |              |                      |
+| work as the manager of a portal customer | yes                |                   |                    |               |                       |              |                      |
 
 ## Tables
 

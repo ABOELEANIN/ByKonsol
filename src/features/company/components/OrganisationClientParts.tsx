@@ -2,7 +2,7 @@
 /**
  * Organisation: the company's departments → job functions → people, one department per row, each level collapsible,
  * with the same person actions as the user card in Users, plus a full hierarchy diagram.
- * The seven mandatory departments of a Portal Client cannot be renamed, switched off or deleted.
+ * The seven mandatory departments of a Portal Customer cannot be renamed, switched off or deleted.
  */
 import { PlusBox } from '@/shared/ui/Collapse'
 import { Badge, C, mono } from '@/shared/ui/kit'
@@ -39,7 +39,7 @@ export type Counts = { active: number; open: number }
 
 export const NO_DEPT = '__none__'
 export const NO_FN = '__nofn__'
-export const LOCK_TIP = 'Mandatory for every Portal Client: it cannot be renamed, switched off or deleted'
+export const LOCK_TIP = 'Mandatory for every Portal Customer: it cannot be renamed, switched off or deleted'
 
 export function MailboxChip({ m }: { m: Mailbox | null }) {
   if (!m) return <Badge color={C.muted}>NO MAILBOX</Badge>

@@ -68,7 +68,7 @@ branches opened before this rule are merged.
 
 Everybody can read every branch, every old version, every pull request and every log. Never commit or write there:
 
-- client data: names of people, ID or tax numbers, client or supplier codes with their terms, item lists, real client names
+- customer data: names of people, ID or tax numbers, customer or supplier codes with their terms, item lists, real customer names
   in examples
 - passwords or keys, addresses of preview builds
 - security risks that are still open

@@ -68,7 +68,7 @@ export const asCandidate = (c: Company): Candidate => ({
 })
 
 export function becameText(r: { name: string; departments: number; connection_requests: number }) {
-  const parts = [`${r.name} is now a portal client`, `${r.departments} departments`]
+  const parts = [`${r.name} is now a portal customer`, `${r.departments} departments`]
   if (r.connection_requests)
     parts.push(`${r.connection_requests} connection request${r.connection_requests === 1 ? '' : 's'} sent`)
   return parts.join(' · ')
@@ -79,8 +79,8 @@ export function becomesText(pick: Candidate): string[] {
   const n = pick.listed_by
   const asked =
     n === 1
-      ? 'The client that lists it as an external organization gets a connection request it can accept or decline.'
-      : `The ${n} clients that list it as an external organization get a connection request they can accept or decline.`
+      ? 'The Portal Customer that lists it as an external organization gets a connection request it can accept or decline.'
+      : `The ${n} Portal Customers that list it as an external organization get a connection request they can accept or decline.`
   return [
     `${pick.name} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.`,
     'It gets its default departments.',

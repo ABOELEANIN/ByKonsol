@@ -49,7 +49,7 @@ const WORDS: Record<string, string> = {
     min: 'minimum',
     max: 'maximum',
   },
-  ...{ dest: 'destination', einvoice: 'e-invoice', cogs: 'cost of goods sold', tenant: 'client' },
+  ...{ dest: 'destination', einvoice: 'e-invoice', cogs: 'cost of goods sold', tenant: 'portal customer' },
   ...{
     kg: '(kg)',
     m: '(m)',

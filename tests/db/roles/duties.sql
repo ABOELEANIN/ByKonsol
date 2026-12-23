@@ -63,4 +63,4 @@ insert into t.duty (area, what, may, sql) values
   -- The platform
   ('platform', 'change the public website', 'ynnnnnn', 'insert into public.site_content (key) values (''duty'')'),
   ('platform', 'read the error log', 'ynnnnnn', 'select count(*) from public.app_error_log'),
-  ('platform', 'work as the manager of a client', 'ynnnnnn', format('select public.fn_act_as_manager_start(%L)::text', t.id('NILE')));
+  ('platform', 'work as the manager of a portal customer', 'ynnnnnn', format('select public.fn_act_as_manager_start(%L)::text', t.id('NILE')));
