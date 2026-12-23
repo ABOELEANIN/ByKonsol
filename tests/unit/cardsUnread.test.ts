@@ -1,16 +1,12 @@
 // @vitest-environment jsdom
-// Cards of the settings that used to disappear when they could not be read, the way of entering orders that is used then, and
-// the question before a file of a good is removed.
-import type { FunctionComponent } from 'react'
+// Cards of the settings that used to disappear when they could not be read, and the way of entering orders that is used then.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Db } from '@/infra/supabase/types'
 import { fakeDb } from './support/fakeDb'
 import { screenOf } from './support/hook'
 import { partOf } from './support/part'
 
 const { flash, client } = vi.hoisted(() => ({ flash: vi.fn(), client: { db: {} as object } }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
-import { FilesSection } from '@/features/items/components/setup/DetailsTabParts'
 import FxSchedule from '@/features/master-data/components/FxSchedule'
 import NavStartPages from '@/features/navigation/components/NavStartPages'
 import { useOrderEntryMode } from '@/features/orders/components/OrderEntry'
@@ -71,22 +67,4 @@ describe('the way of entering orders', () => {
     expect(now.is.mode).toBe('BOTH')
     expect(flash).toHaveBeenCalledWith('Not allowed', false)
   })
-})
-
-it('a file of a good is removed only after a yes', async () => {
-  const sure = vi.spyOn(window, 'confirm').mockReturnValue(false)
-  const { calls, db: fake } = db({ 'rpc.fn_itemx_file_remove': null })
-  const removed = () => calls.filter(c => c.on === 'rpc.fn_itemx_file_remove').length
-  const file = { id: 'f1', file_kind: 'PHOTO', file_name: 'yarn.jpg', storage_path: 'c1/items/x/yarn.jpg' }
-  const part = await partOf(FilesSection as unknown as FunctionComponent, {
-    ...{ supabase: fake as unknown as Db, tenant: 'c1', d: { files: [file] }, meta: { can_write: true }, flash },
-    code: 'YARN',
-    onChanged: () => {},
-  })
-  await part.unfold()
-  await part.press('REMOVE')
-  expect([sure.mock.calls.length, removed()]).toEqual([1, 0])
-  sure.mockReturnValue(true)
-  await part.press('REMOVE')
-  expect(removed()).toBe(1)
 })

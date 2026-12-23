@@ -137,6 +137,11 @@ it('files of a good: opened, removed, and a refusal is told', async () => {
   await show()
   await vi.waitFor(() => expect(open).toHaveBeenCalledWith('https://files.example/front.jpg', '_blank'))
 
+  const sure = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  await part.press('REMOVE')
+  expect(sure).toHaveBeenCalledWith('Remove this file?')
+  expect(server.calls.some(c => c.on === 'rpc.fn_itemx_file_remove')).toBe(false)
+  sure.mockReturnValue(true)
   server.answers['rpc.fn_itemx_file_remove'] = refused
   await part.press('REMOVE')
   expect(server.calls.some(c => c.verb === 'remove')).toBe(false)

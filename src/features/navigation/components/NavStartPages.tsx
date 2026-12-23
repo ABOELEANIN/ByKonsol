@@ -40,7 +40,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
   }
   useEffect(() => {
     load()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- loads once when the screen opens; load is also called after saving
+  }, []) // loads once when the screen opens; load is also called after saving
   if (!val) return <NoAnswer why={why} again={load} />
   const dirty = JSON.stringify(val) !== JSON.stringify(saved)
   const save = async () => {
