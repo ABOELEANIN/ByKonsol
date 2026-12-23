@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
+import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { passwordChanged } from '../data/signup'
 import AuthShell, { fieldStyle, Labelled, LINK, Notice, primaryBtn } from './AuthShell'
 import { newPasswordProblem } from '../lib/rules'
@@ -145,20 +146,20 @@ export default function ResetClient() {
     <AuthShell title="Choose your password" sub="Use at least 8 characters, with letters and numbers.">
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Labelled label="New password">
-          <input
-            type="password"
+          <PasswordBox
             autoComplete="new-password"
             style={fieldStyle}
+            aria-label="New password"
             value={pw}
             onChange={e => setPw(e.target.value)}
             required
           />
         </Labelled>
         <Labelled label="Confirm new password">
-          <input
-            type="password"
+          <PasswordBox
             autoComplete="new-password"
             style={fieldStyle}
+            aria-label="Confirm new password"
             value={pw2}
             onChange={e => setPw2(e.target.value)}
             required

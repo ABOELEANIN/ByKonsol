@@ -13,6 +13,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - The registration form needs a phone number, with the dial prefix and number format of each country from Master Data, and shows the tax ID
   format of the chosen country. A Logistics Director can list up to 20 organizations; a Logistics Manager registers one.
 - The registration form asks which modules the organization needs, in two groups: Operations Modules and Compliance Modules.
+  Approving the registration switches the chosen modules on, with Customs when a compliance module was chosen.
 - Forgot password with a verified recovery e-mail.
 - The Companies page and menu entry are now called Organizations, in 12 languages (same address).
 - Every other screen, menu and message says organization instead of company, in 12 languages. The Organizations screen moved
@@ -25,6 +26,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Coordinates for 3,701 more UN/LOCODE places (© OpenStreetMap contributors, Wikidata), and about 300 wrong positions corrected.
 - Lists in Master Data open and search faster: UN/LOCODE in under a second instead of 3 to 4.
 - The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
+- The icons of the side menu, MENU LAYOUT, Reports and the Admin Panel are raised 3D buttons in one blue.
 
 ### Documentation
 

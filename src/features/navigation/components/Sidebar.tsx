@@ -27,7 +27,8 @@ import {
   ROLE_LABEL,
 } from './sidebarNav'
 import type { Role, NavItem } from './sidebarNav'
-import { NavIcon, BykMark, SocialLinks } from './SidebarParts'
+import { BykMark, SocialLinks } from './SidebarParts'
+import { PageIcon } from '@/shared/ui/PageIcon'
 
 interface SidebarMe {
   full_name: string
@@ -116,7 +117,6 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
     color: string,
     rgba: string,
     pad: string,
-    fs: number,
     dim = false,
     nested = false,
   ) => (
@@ -146,7 +146,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
         transition: 'background .15s, color .15s',
       }}
     >
-      <NavIcon href={item.href} glyph={item.icon} active={active} fallback={color} fs={fs} />
+      <PageIcon href={item.href} glyph={item.icon} active={active} />
       {open && t(item.label)}
     </Link>
   )
@@ -393,7 +393,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
           ) : (
             <>
               {topVisible.map(item =>
-                link(item, isActive(path, item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px', 14),
+                link(item, isActive(path, item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px'),
               )}
               {groupsVisible.map(g => {
                 const hasActive = g.items.some(i => isActive(path, i.href))
@@ -452,7 +452,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                           />
                         )}
                         {g.items.map(item =>
-                          link(item, isActive(path, item.href), g.color, rgba, '7px 16px', 12, false, true),
+                          link(item, isActive(path, item.href), g.color, rgba, '7px 16px', false, true),
                         )}
                       </div>
                     )}

@@ -2,6 +2,7 @@
 import { errorText } from '@/shared/lib/format'
 import { Children, createContext, useCallback, useContext, useId, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import { PasswordBox } from './PasswordBox'
 import { useBriefly } from './useBriefly'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
@@ -251,6 +252,18 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const label = useContext(FieldLabel)
   return (
     <input
+      aria-labelledby={props['aria-label'] ? undefined : label}
+      {...props}
+      style={{ ...inputStyle, ...(props.style || {}) }}
+    />
+  )
+}
+
+/** Input for a password, with the eye that shows it. */
+export function PasswordInput(props: React.ComponentProps<typeof PasswordBox>) {
+  const label = useContext(FieldLabel)
+  return (
+    <PasswordBox
       aria-labelledby={props['aria-label'] ? undefined : label}
       {...props}
       style={{ ...inputStyle, ...(props.style || {}) }}
