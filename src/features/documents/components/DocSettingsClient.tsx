@@ -126,7 +126,17 @@ export default function DocSettingsClient() {
           )}
         </div>
       </div>
-      {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{msg}</div>}
+      {msg && (
+        <div role="alert" style={{ fontFamily: exo, fontSize: 13, color: C.red }}>
+          {msg}{' '}
+          {!got && (
+            <Btn small variant="ghost" onClick={m.again}>
+              TRY AGAIN
+            </Btn>
+          )}
+        </div>
+      )}
+      {!msg && !got && (!cos || !!co) && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>LOADING…</div>}
       {ok && <div style={{ fontFamily: exo, fontSize: 13, color: '#22C55E' }}>{ok}</div>}
       {cos && !cos.length && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
