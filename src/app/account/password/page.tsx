@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { passwordChanged } from '@/infra/session/auth'
+import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
 
 export default function ChangePasswordPage() {
   const [pw, setPw] = useState('')
@@ -24,6 +25,11 @@ export default function ChangePasswordPage() {
       return
     }
     setBusy(true)
+    if (await leakedPassword(pw)) {
+      setErr(LEAKED_PASSWORD)
+      setBusy(false)
+      return
+    }
     const supabase = createClient()
     const { error } = await supabase.auth.updateUser({ password: pw })
     if (error) {

@@ -4073,6 +4073,7 @@
  "Check your email": "请查看您的邮箱",
  "Choose a country from the list": "请从列表中选择国家",
  "Choose a password you have not used before": "请选择以前未使用过的密码",
+ "This password was found in a data leak. Choose another one": "此密码曾出现在数据泄露中。请选择其他密码",
  "Choose the country": "请选择国家",
  "Choose your password": "设置您的密码",
  "Confirm your e-mail first": "请先确认您的邮箱",
