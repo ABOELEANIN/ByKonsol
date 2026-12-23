@@ -5340,5 +5340,6 @@
  "This contact was not found": "لم يُعثر على جهة الاتصال هذه",
  "No shipment has this reference": "لا توجد شحنة بهذا المرجع",
  "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه",
- "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد."
+ "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد.",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "لا يوجد مخزون كافٍ من {a} في الموقع {b}: المتوفر {c} في هذا الرف وهذه الدفعة، والمطلوب {d}. تحقق من الكمية والرف والدفعة."
 }

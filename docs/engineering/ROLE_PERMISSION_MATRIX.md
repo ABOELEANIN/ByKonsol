@@ -329,7 +329,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-59 functions changed a record of the organization for these people.
+60 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -390,5 +390,6 @@ Empty: nobody.
 | fn_tr_audit_save12(text,jsonb,boolean)                                 | S      |
 | fn_unassign_step(uuid)                                                 | S      |
 | fn_upgrade_decide(uuid,boolean,text)                                   | S      |
+| fn_upgrade_request(text)                                               | X      |
 | fn_wecom_contact_save(uuid,text,uuid)                                  | SL     |
 | goods_services.ensure_item_types(text)                                 | SL     |

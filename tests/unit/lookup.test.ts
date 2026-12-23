@@ -1,4 +1,5 @@
 // How the screens find the translation of a text (src/infra/i18n/lookup.ts).
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addTranslation, buildDict, setLanguage, translateText } from '@/infra/i18n/lookup'
 import type { Locale } from '@/infra/i18n/messages'
@@ -17,6 +18,17 @@ describe('translateText', () => {
     expect(t('+ NEW ICD')).toBe('+ НОВАЯ ICD')
     expect(t('All APIs are off.')).toBe('Все API отключены.')
     expect(t('All APIs are off')).toBe('Все API отключены')
+  })
+  it('keeps the good, the site and the amounts when the database refuses a stock move', () => {
+    const text =
+      'Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.'
+    const said = text.replace('{a}', 'OIL-1').replace('{b}', 'CAIRO').replace('{c}', '45').replace('{d}', '45.5')
+    for (const locale of ['ar', 'tr', 'fr', 'es', 'zh-CN'] as const) {
+      const dict = JSON.parse(readFileSync(`src/infra/i18n/dict/${locale}.json`, 'utf8'))
+      const shown = screen(locale, { [text]: dict[text] })(said)
+      expect(shown).not.toBe(said)
+      for (const part of ['OIL-1', 'CAIRO', '45', '45.5']) expect(shown).toContain(part)
+    }
   })
   it('ends a sentence the way the language does', () => {
     expect(screen('ja', { 'Nothing here yet.': 'まだ何もありません。' })('Nothing here yet.')).toBe(

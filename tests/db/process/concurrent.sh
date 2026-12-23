@@ -117,6 +117,10 @@ q "select t.ok('two at once', 'a registration is decided once', t.role_of('reg_r
 good="do \$\$ begin execute t.good_sql('M-RACE'); end \$\$"
 together manager "$good" manager "$good"
 q "select t.ok('two at once', 'the same goods code is saved once', (select count(*) = 1 from goods_services.goods_services where item_code = 'M-RACE') and $(says 'already exists\|duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); select public.fn_itemx_stock_post(t.id('NILE'), '{\"item_code\": \"OIL-1\", \"site_code\": \"CAIRO\", \"bin_code\": \"RACE\", \"move_type\": \"RECEIPT\", \"qty\": 10}')" >/dev/null
+issue="select public.fn_itemx_stock_post(t.id('NILE'), '{\"item_code\": \"OIL-1\", \"site_code\": \"CAIRO\", \"bin_code\": \"RACE\", \"move_type\": \"ISSUE\", \"qty\": 7}')"
+together manager "$issue" manager "$issue"
+q "select t.ok('two at once', 'the last goods leave once', (select sum(qty) = 3 from goods_services.stock_move where bin_code = 'RACE') and $(says 'Not enough stock'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 q "select t.as_person('manager'); do \$\$ begin execute t.recipe_sql(3); end \$\$; update goods_services.recipe set effective_from = current_date + 1 where status = 'DRAFT'" >/dev/null
 recipe="do \$\$ begin execute t.approve_sql(); end \$\$"
 together manager "$recipe" manager "$recipe"
