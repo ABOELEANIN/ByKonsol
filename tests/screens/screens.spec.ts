@@ -1636,7 +1636,8 @@ test.describe('the documentation library', () => {
 
   const open = async (page: Page, who: string, doc = 'scr_guide') => {
     await signIn(page, who)
-    await page.goto(`/documentation?doc=${doc}`)
+    // on a slow machine the start page may still be opening after the sign-in, and stops this one
+    await expect(async () => void (await page.goto(`/documentation?doc=${doc}`))).toPass({ timeout: 30_000 })
     return { nav: page.locator('.byk-docs-nav'), body: page.locator('.byk-docs-body') }
   }
 
@@ -4211,6 +4212,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
 })
 
 test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
+  test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
   const ship = (n: number, more: object) => ({
     ...{ id: `s${n}`, company_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
@@ -4279,6 +4281,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 })
 
 test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {
+  test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
   const ship = (n: number, company_id: string, more: object) => ({
     ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `FIND-${n}` },

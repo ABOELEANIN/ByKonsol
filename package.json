@@ -28,6 +28,7 @@
     "test:load": "scripts/db/test-load.sh",
     "test:smoke": "playwright test",
     "test:screens": "playwright test -c playwright.screens.config.ts",
+    "test:pictures": "playwright test -c playwright.pictures.config.ts",
     "map:sea": "node scripts/sea-mask.mjs",
     "test:weight": "node scripts/page-weight.mjs",
     "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
