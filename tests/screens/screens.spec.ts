@@ -177,6 +177,36 @@ test('the side menu shows how much is saved on this device, in a browser tab too
   ).toBeVisible()
 })
 
+test('a form is built, looked at, saved and opened again', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/templates')
+  await page.getByText('Import by sea').first().click()
+  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  await page.getByRole('button', { name: '+ FORM' }).last().click()
+  const form = page.getByRole('dialog', { name: /^Form builder/ })
+  const add = (type: string) => form.getByRole('button', { name: new RegExp(`^${type}`) }).click()
+  await add('Number')
+  await form.getByRole('textbox').first().fill('Boxes')
+  await add('Calculated')
+  await expect(form.getByText('"Calculated": write a formula')).toBeVisible()
+  await form.getByPlaceholder(/\[/).fill('[boxes]*2')
+  await expect(form.getByText('write a formula')).toHaveCount(0)
+  await add('Short Text')
+  await form.getByRole('button', { name: 'Move up' }).last().click()
+  const keys = form.getByText(/^(boxes|short_text|calculated)( |$)/)
+  await expect(keys).toHaveText(['boxes', 'short_text', /^calculated/])
+
+  await form.getByRole('button', { name: 'PREVIEW' }).click()
+  await form.locator('input[type="number"]').fill('4')
+  await expect(form.getByText('8', { exact: true })).toBeVisible()
+  await form.getByRole('button', { name: 'SAVE FORM' }).click()
+  await expect(page.getByText(/Form saved · 3 fields/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'EDIT FORM' }).nth(1).click() // the other step had a form already
+  await expect(keys).toHaveText(['boxes', 'short_text', /^calculated · = \[boxes\]\*2/])
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
   const [first, second] = await Promise.all(
