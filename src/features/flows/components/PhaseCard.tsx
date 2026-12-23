@@ -1,6 +1,7 @@
 'use client'
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Phase } from './TemplateEditorParts'
+import { byPosition } from '../lib/templateOrder'
 import PhaseEditForm from './PhaseEditForm'
 import PhaseHeader from './PhaseHeader'
 import PhaseStep from './PhaseStep'
@@ -11,8 +12,7 @@ export default function PhaseCard({ m, phase, pi }: { m: TplEditor; phase: Phase
     accent,
     editingPhaseId,
     addingStepToPhase,
-    setAddingStepToPhase,
-    setNewStep,
+    startAddStep,
     dragPhase,
     dragStep,
     dropHint,
@@ -23,7 +23,7 @@ export default function PhaseCard({ m, phase, pi }: { m: TplEditor; phase: Phase
     endDrag,
     btnGhost,
   } = m
-  const steps = [...phase.steps].sort((a, b) => (a.position || 0) - (b.position || 0))
+  const steps = byPosition(phase.steps)
   const isEditingPhase = editingPhaseId === phase.id
   const isCollapsed = collapsed.has(phase.id) && !isEditingPhase && addingStepToPhase !== phase.id
   return (
@@ -112,16 +112,7 @@ export default function PhaseCard({ m, phase, pi }: { m: TplEditor; phase: Phase
                 textAlign: 'center',
               }}
               onClick={() => {
-                setAddingStepToPhase(phase.id)
-                setNewStep({
-                  name: '',
-                  description: '',
-                  sla_hours: '',
-                  is_optional: false,
-                  is_external: false,
-                  sender_party: '',
-                  lsp_role: '',
-                })
+                startAddStep(phase.id)
               }}
             >
               + ADD STEP

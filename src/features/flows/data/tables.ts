@@ -42,6 +42,3 @@ export const deletePhase = (db: Db, id: string) => db.from('phases').delete().eq
 // public.templates
 export const updateTemplate = (db: Db, id: string, patch: TablesUpdate<'templates'>) =>
   db.from('templates').update(patch).eq('id', id)
-
-/** public.steps: deletes every step of a phase. */
-export const deleteStepsOfPhase = (db: Db, phaseId: string) => db.from('steps').delete().eq('phase_id', phaseId)

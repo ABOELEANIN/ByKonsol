@@ -388,6 +388,65 @@ test.describe('the workflow of one template', () => {
     await expect(page.getByText('End of the file')).toHaveCount(0)
   })
 
+  test('a phase that may not be deleted keeps its steps, and an unanswered question does not empty the list', async ({
+    page,
+  }) => {
+    page.on('dialog', d => d.accept())
+    const steps = () =>
+      screenSql(`select count(*) from public.steps s join public.phases p on p.id = s.phase_id where p.name = 'Kept'`)
+    screenSql(`with p as (insert into public.phases (template_id, tenant_id, name, position)
+        select id, tenant_id, 'Kept', 90 from public.templates where name = 'Import by sea' limit 1 returning id, tenant_id)
+      insert into public.steps (phase_id, tenant_id, name, position, sla_hours)
+        select id, tenant_id, 'Kept step ' || n, n, 0 from p, generate_series(1, 2) n`)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: 'Expand phase' }).last().click()
+    const line = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
+    await expect(line).toHaveCount(2)
+    await expect.soft(line.first()).toHaveText(/Kept step 1↑/) // no "0" for a step without hours
+
+    // a name is needed, and a step moved while its form is open keeps its new place
+    await line.first().getByRole('button', { name: '✏' }).click()
+    const name = page.locator('input[value="Kept step 1"]')
+    await name.fill(' ')
+    const save = page.getByRole('button', { name: 'SAVE', exact: true })
+    await expect.soft(save).toBeDisabled()
+    await page.getByRole('button', { name: 'CANCEL', exact: true }).click()
+
+    const down = (r: import('@playwright/test').Route) => r.fulfill({ status: 500, json: { message: 'down' } })
+    await page.route('**/rest/v1/phases*', r => (r.request().method() === 'DELETE' ? down(r) : r.continue()))
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'DELETE PHASE' }).click()
+    await expect.soft(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible()
+    await page.waitForTimeout(500)
+    expect.soft(steps()).toBe('2')
+    await page.unroute('**/rest/v1/phases*')
+    await page.getByRole('button', { name: 'CANCEL', exact: true }).click()
+
+    // the order is refused: what the database holds is shown again
+    await page.route('**/rest/v1/rpc/fn_reorder_phases', down)
+    const phases = page.getByTitle('Drag to reorder phases').locator('..')
+    await phases.last().locator('../..').getByRole('button', { name: '↑' }).first().click()
+    await expect(phases.last()).toContainText('Kept')
+
+    // the list is asked again after a change in the workflow; no answer leaves it as it is
+    const all = await phases.count()
+    await page.route('**/rest/v1/phases?*', r => (r.request().method() === 'GET' ? down(r) : r.continue()))
+    await page.getByRole('tab', { name: 'WORKFLOW' }).click()
+    await page.getByRole('button', { name: 'NOTIFY', exact: true }).click()
+    await page.getByRole('dialog').getByRole('textbox').fill('Tell them')
+    const asked = page.waitForResponse(r => r.url().includes('/rest/v1/phases?') && r.status() === 500)
+    await page.getByRole('dialog').getByRole('button', { name: 'ADD', exact: true }).click()
+    await asked
+    await page.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await expect.soft(phases).toHaveCount(all)
+    screenSql(`delete from public.phases where name = 'Kept'`)
+  })
+
   test('every kind of workflow box is added, filled in and saved', async ({ page }) => {
     test.setTimeout(180_000)
     await signIn(page, 'platform')
