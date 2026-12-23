@@ -51,7 +51,7 @@ export default function OrgTop({ m }: { m: OrgM }) {
                   .map(c => ({
                     value: c.id,
                     label: c.name,
-                    group: c.company_type === 'client' ? 'CLIENTS' : 'PARTNERS',
+                    group: c.company_type === 'client' ? 'CLIENTS' : 'EXTERNAL ORGANIZATIONS',
                   }))}
               />
             )}

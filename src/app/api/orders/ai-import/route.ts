@@ -32,7 +32,7 @@ const ROW = {
     },
     stakeholder_country: {
       type: 'string',
-      description: 'ISO 2-letter country of the stakeholder if known, else empty',
+      description: 'ISO 2-letter country of the external organization if known, else empty',
     },
     incoterm: { type: 'string', description: 'One of the allowed Incoterm codes, or empty' },
     currency: { type: 'string', description: 'ISO currency code like USD, EUR, EGP, or empty' },
@@ -109,18 +109,18 @@ export async function POST(req: NextRequest) {
 
   const what =
     kind === 'PO'
-      ? 'purchase orders (the stakeholder is the SUPPLIER)'
-      : 'sales orders (the stakeholder is the CUSTOMER)'
+      ? 'purchase orders (the external organization is the SUPPLIER)'
+      : 'sales orders (the external organization is the CUSTOMER)'
   const system = `You turn messy business data into ${what} for a logistics portal. Return one row per order line through the "rows" tool.
 Rules:
 - Copy values exactly; do not invent order numbers, tax IDs, prices or quantities. Leave a field empty when it is not in the data.
-- Header values (order number, date, stakeholder, Incoterm, currency) usually appear once per order; repeat them on every line of that order.
-- If a known stakeholder below matches by name (spelling may differ a little), use its exact name and tax ID. Never take a tax ID from the list for a different organization.
+- Header values (order number, date, external organization, Incoterm, currency) usually appear once per order; repeat them on every line of that order.
+- If a known external organization below matches by name (spelling may differ a little), use its exact name and tax ID. Never take a tax ID from the list for a different organization.
 - Incoterm must be one of: ${incoterms.join(', ')}. UOM must be one of: ${uoms.join(', ')}.
 - Dates: write YYYY-MM-DD. Read day/month order from the data's context (Egypt and Europe write day first).
 - Ignore totals, subtotals, VAT summary lines, signatures and page headers; they are not items.
 - Put anything you assumed or could not read in "notes", in short plain sentences.
-Known stakeholders of this organization (name | tax ID | country):
+Known external organizations of this organization (name | tax ID | country):
 ${known.join('\n') || '(none yet)'}`
 
   const content: Record<string, unknown>[] = []

@@ -24,7 +24,11 @@ type TreeNode =
   { type: 'link'; item: NavLink } | { type: 'group'; key: string; label: string; color: string; children: TreeNode[] }
 
 // Pages that moved: a layout saved before the move still finds them.
-const MOVED: Record<string, string> = { '/platform/companies': '/platform/organizations' }
+const MOVED: Record<string, string> = {
+  '/platform/companies': '/platform/organizations',
+  '/stakeholders': '/external-organizations',
+  '/partner-data': '/external-organization-data',
+}
 export const currentHref = (href: string) => MOVED[href] || href
 
 const CACHE = 'byk-nav-layout'

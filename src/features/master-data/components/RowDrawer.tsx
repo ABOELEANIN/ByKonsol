@@ -168,7 +168,7 @@ export function RowDrawer({
           }}
         >
           <div style={{ fontFamily: mono, fontSize: 12, color: '#FBBF24', letterSpacing: '0.03em' }}>
-            ASSIGNED TO · PARTNERS SEE ONLY RECORDS ASSIGNED TO THEM
+            ASSIGNED TO · EXTERNAL ORGANIZATIONS SEE ONLY RECORDS ASSIGNED TO THEM
           </div>
           {!owner ? (
             <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the organization first.</div>
@@ -194,7 +194,7 @@ export function RowDrawer({
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {extCos.length === 0 && (
                     <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-                      No linked partner organizations yet
+                      No linked external organizations yet
                     </span>
                   )}
                   {extCos.map(c => (

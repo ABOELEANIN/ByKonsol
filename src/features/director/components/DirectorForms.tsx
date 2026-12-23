@@ -50,7 +50,7 @@ export function NewShared({
   start,
   onDone,
 }: {
-  kind: 'PARTNERS' | 'ITEMS' | 'LOCATIONS'
+  kind: 'EXTERNAL ORGANIZATIONS' | 'ITEMS' | 'LOCATIONS'
   cos: Co[]
   start: string
   onDone: () => void
@@ -90,7 +90,7 @@ export function NewShared({
           barcode: v.barcode,
         },
       })
-    else if (kind === 'PARTNERS')
+    else if (kind === 'EXTERNAL ORGANIZATIONS')
       r = await directorPartnerAdd(supabase, {
         p_companies: pick,
         p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles },
@@ -108,12 +108,13 @@ export function NewShared({
     setRes((r.data || []) as NonNullable<typeof res>)
     onDone()
   }
-  const title = kind === 'ITEMS' ? 'NEW ITEM' : kind === 'PARTNERS' ? 'NEW PARTNER' : 'NEW LOCATION'
+  const title =
+    kind === 'ITEMS' ? 'NEW ITEM' : kind === 'EXTERNAL ORGANIZATIONS' ? 'NEW EXTERNAL ORGANIZATION' : 'NEW LOCATION'
   const ready =
     pick.length > 0 &&
     (kind === 'ITEMS'
       ? !!(v.item_code && v.description)
-      : kind === 'PARTNERS'
+      : kind === 'EXTERNAL ORGANIZATIONS'
         ? !!(v.name && roles.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax }))
         : !!(v.LOC_CODE && v.LOC_NAME))
   return (
@@ -155,8 +156,8 @@ export function NewShared({
           ))}
         </div>
         <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 6 }}>
-          {kind === 'PARTNERS'
-            ? 'One partner, linked to each ticked organization with its own partner code.'
+          {kind === 'EXTERNAL ORGANIZATIONS'
+            ? 'One external organization, linked to each ticked organization with its own external organization code.'
             : 'Each ticked organization gets its own copy, which it can change later.'}
         </div>
       </div>
@@ -192,7 +193,7 @@ export function NewShared({
             </F>
           </>
         )}
-        {kind === 'PARTNERS' && (
+        {kind === 'EXTERNAL ORGANIZATIONS' && (
           <>
             <F label="NAME">
               <input style={fieldS} value={v.name || ''} onChange={set('name')} />
@@ -242,7 +243,7 @@ export function NewShared({
           </>
         )}
       </div>
-      {kind === 'PARTNERS' && (
+      {kind === 'EXTERNAL ORGANIZATIONS' && (
         <NoTaxId
           none={noTax}
           onChange={none => {
@@ -251,9 +252,9 @@ export function NewShared({
           }}
         />
       )}
-      {kind === 'PARTNERS' && (
+      {kind === 'EXTERNAL ORGANIZATIONS' && (
         <div>
-          <div style={lab}>PARTNER TYPE</div>
+          <div style={lab}>EXTERNAL ORGANIZATION TYPE</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
             {PTYPES.map(([k, l]) => (
               <label

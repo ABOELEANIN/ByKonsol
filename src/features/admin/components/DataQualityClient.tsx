@@ -19,7 +19,7 @@ type Row = {
 
 const AREA: Record<string, string> = {
   organizations: 'ORGANIZATIONS',
-  partner_terms: 'PARTNER TERMS',
+  partner_terms: 'EXTERNAL ORGANIZATION TERMS',
   items: 'ITEMS',
   order_lines: 'ORDER LINES',
   declaration_lines: 'DECLARATION LINES',

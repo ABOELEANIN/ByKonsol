@@ -21,7 +21,11 @@ const PAGES: Hit[] = [
   ['My Portal', '/portal', 'queue tasks my work'],
   ['Processes', '/templates', 'templates workflow flow builder'],
   ['Step Assignment', '/assignments', 'assign steps owners'],
-  ['Partners', '/stakeholders', 'partners parties LSP forwarder broker trucker supplier vendor customer'],
+  [
+    'External Organizations',
+    '/external-organizations',
+    'external organizations partners parties LSP forwarder broker trucker supplier vendor customer',
+  ],
   ['Organisation', '/organisation', 'org chart structure sso'],
   ['Departments', '/organisation', 'teams functions members'],
   ['Email Setup', '/email-setup', 'mailbox gmail outlook microsoft google oauth imap smtp'],
@@ -47,7 +51,7 @@ const ACTIONS: Hit[] = [
   ['New organization', '/platform/organizations', 'organization organisation company create add client tenant'],
   ['Reset a Logistics Manager password', '/admin/access?q=logistics%20manager', 'password login forgot'],
   ['People awaiting a login', '/admin/access?status=awaiting', 'invites pending create login'],
-  ['New partner', '/stakeholders/new', 'create add lsp partner'],
+  ['New external organization', '/external-organizations/new', 'create add lsp partner external organization'],
   ['Connect a mailbox', '/email-setup', 'email gmail outlook'],
 ].map(([title, href, keys]) => ({ type: 'Action', id: `a:${title}`, title, href, keys }))
 
@@ -58,7 +62,11 @@ const SCOPES: { key: string; label: string; types: string[] }[] = [
   { key: 'people', label: 'People', types: ['Person'] },
   { key: 'shipments', label: 'Shipments', types: ['Shipment'] },
   { key: 'orders', label: 'Orders', types: ['Purchase order', 'Sales order'] },
-  { key: 'data', label: 'Master data', types: ['Partner', 'Party', 'Location', 'Item', 'Department', 'Process'] },
+  {
+    key: 'data',
+    label: 'Master data',
+    types: ['External organization', 'Party', 'Location', 'Item', 'Department', 'Process'],
+  },
   { key: 'email', label: 'Email', types: ['Email'] },
 ]
 const TYPE_COLOR: Record<string, string> = {
@@ -85,7 +93,7 @@ const GROUP_LABEL: Record<string, string> = {
   Shipment: 'SHIPMENTS',
   'Purchase order': 'PURCHASE ORDERS',
   'Sales order': 'SALES ORDERS',
-  Partner: 'PARTNERS',
+  Partner: 'EXTERNAL ORGANIZATIONS',
   Party: 'PARTIES',
   Location: 'LOCATIONS',
   Item: 'ITEMS',
@@ -336,7 +344,7 @@ export default function GlobalSearch() {
           aria-autocomplete="both"
           aria-label="Search the portal"
           aria-activedescendant={open && flat[active] ? `byk-s-${active}` : undefined}
-          placeholder="Search organizations, people, shipments, partners, pages…"
+          placeholder="Search organizations, people, shipments, pages…"
           spellCheck={false}
           autoComplete="off"
           style={{

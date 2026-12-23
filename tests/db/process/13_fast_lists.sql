@@ -5,13 +5,13 @@ insert into public.mdx_tables (id, code, title, key_cols, scope, access)
 select v.id, v.code, v.code, array[v.code || '_CODE'], v.scope, v.access::jsonb from (values
   ('4ffba148-a789-40e6-8b2e-c2615162f482'::uuid, 'CUR', 'portal', '{"lm":"R","ext":"R","int":"R"}'),
   ('66d34180-eaae-4db9-a7d2-d28ded3902ad', 'PRT', 'company', '{"lm":"O","ext":"O","int":"R"}'),
-  ('2eb2632c-aabd-48c8-86e0-3a3a797858f7', 'PRC', 'company', '{"lm":"O","ext":"O","int":"R"}')) v(id, code, scope, access)
+  ('d1ee2fb5-c555-43f7-910a-48f62b800cfe', 'PDP', 'company', '{"lm":"O","ext":"O","int":"R"}')) v(id, code, scope, access)
 where not exists (select 1 from public.mdx_tables m where m.id = v.id);
 set session_replication_role = origin;
 insert into md.cur (tenant_id, row_key, cur_code) select tenant_id, 'T' || g, 'T' || g from generate_series(1, 3) g, (select tenant_id from public.users where id = t.id('platform')) x;
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, active, seaport)
 select tenant_id, v.c, v.c, v.c, 'EG', v.a, true from (select tenant_id from public.users where id = t.id('platform')) x, (values ('EGAAA', true), ('EGBBB', null), ('EGOFF', false)) v(c, a);
-insert into md.prc (tenant_id, row_key)
+insert into md.pdp (tenant_id, row_key)
 select l.tenant_id, cp.internal_code from core.organization_partners cp join core.org_tenant_link l on l.org_uid = cp.company_uid where cp.internal_code is not null on conflict do nothing;
 
 create function t.fast(p_who text) returns void language plpgsql as $$
@@ -37,10 +37,10 @@ begin
         select 1 from public.tenant_stakeholders ts where ts.company_id = v_tid and ts.tenant_id = o.company_id
            and (core.portal_account(v_tid) = 'partner' or public.fn_pair_approved(v_tid, o.company_id))) as yes) r
      where r.yes is distinct from (o.company_id = any(public.mdx_linked_tenants()))));
-  perform t.ok('fast lists', p_who || ': the count of PRC hides what public.mdx_partner_hidden hides', not exists (
-    select 1 from public.mdx_counts() c join public.mdx_tables m on m.id = c.table_id and m.code = 'PRC'
+  perform t.ok('fast lists', p_who || ': the count of PDP hides what public.mdx_partner_hidden hides', not exists (
+    select 1 from public.mdx_counts() c join public.mdx_tables m on m.id = c.table_id and m.code = 'PDP'
      where c.n <> (select count(*) from public.mdx_rows r where r.table_id = m.id
-                      and (public.is_platform_admin() or not public.mdx_partner_hidden('PRC', r.tenant_id, r.data))
+                      and (public.is_platform_admin() or not public.mdx_partner_hidden('PDP', r.tenant_id, r.data))
                       and (public.mdx_level(m) = 'F' or (public.mdx_level(m) = 'O' and r.tenant_id = v_tid)
                            or (public.mdx_level(m) = 'R' and r.tenant_id = any(public.mdx_linked_tenants()))))));
 end $$;
