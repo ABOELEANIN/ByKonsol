@@ -1,4 +1,5 @@
 'use client'
+import { todayIso } from '@/shared/lib/format'
 import { C } from '@/shared/ui/kit'
 
 export type Opt = { code: string; name: string }
@@ -72,7 +73,7 @@ export const money = (n: number) => n.toLocaleString('en-US', { minimumFractionD
 
 export const qtyFmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 4 })
 
-export const today = () => new Date().toISOString().slice(0, 10)
+export const today = todayIso
 
 export const blankLine = (n: number): Line => ({
   line_no: n,

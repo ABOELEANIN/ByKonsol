@@ -1,5 +1,6 @@
 'use client'
 
+import { todayIso } from '@/shared/lib/format'
 import { useMemo, useState, useCallback, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
@@ -107,9 +108,7 @@ export function PartnerDrawer({
       </Drawer>
     )
   const rel = d.relationship
-  const activeRoles = d.roles.filter(
-    r => r.is_active && (!r.valid_to || r.valid_to >= new Date().toISOString().slice(0, 10)),
-  )
+  const activeRoles = d.roles.filter(r => r.is_active && (!r.valid_to || r.valid_to >= todayIso()))
   const departments: string[] = Array.isArray(rel.custom_fields?.departments)
     ? rel.custom_fields.departments.filter(Boolean)
     : []
@@ -430,7 +429,7 @@ export function PartnerDrawer({
       >
         {d.roles.length === 0 && <div style={meta}>—</div>}
         {d.roles.map(r => {
-          const ended = !!r.valid_to && r.valid_to < new Date().toISOString().slice(0, 10)
+          const ended = !!r.valid_to && r.valid_to < todayIso()
           const info = Object.entries(r.details || {}).filter(
             ([k, v]) =>
               v !== null && v !== '' && !['PRT_CODE', 'PRT_TYPE', 'ACTIVE'].includes(k) && !k.endsWith('_NAME'),
@@ -458,7 +457,7 @@ export function PartnerDrawer({
                     onClick={() =>
                       run(() =>
                         updateRole(supabase, r.id, {
-                          valid_to: new Date().toISOString().slice(0, 10),
+                          valid_to: todayIso(),
                           is_active: false,
                         }),
                       )
