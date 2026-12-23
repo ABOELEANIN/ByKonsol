@@ -1,7 +1,7 @@
 {
   "_about": "Acceptance criteria of the engineering programme. SCORECARD.md is made from this file by `npm run scorecard`. Never set `pass` without a result that was measured.",
   "measuredAt": "2026-12-23",
-  "commit": "778ff5b",
+  "commit": "9528b4d",
   "areas": [
     {
       "id": "SEC",

@@ -2,7 +2,7 @@
 
 # Engineering scorecard
 
-Measured 2026-12-23 at commit `778ff5b`. Self-assessed: this is not a certification.
+Measured 2026-12-23 at commit `9528b4d`. Self-assessed: this is not a certification.
 
 - **Verified score: 55 of 100 (5.5 of 10)**
 - Evidence completeness: 82% of the weight has a measured result
