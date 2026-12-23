@@ -2,6 +2,9 @@
 import type { MyMap } from './useMyMap'
 import { font } from '../lib/mapLib'
 
+/** Name of the full screen button, and the mark useFullOnFirstClick looks for */
+const fullButton = (name: string) => ({ 'aria-label': name, title: name, 'data-full-toggle': '' })
+
 export default function MapControls({ m }: { m: MyMap }) {
   const {
     sel,
@@ -414,8 +417,7 @@ export default function MapControls({ m }: { m: MyMap }) {
           <button
             type="button"
             onClick={toggleFull}
-            aria-label={full ? 'Exit full screen' : 'Full screen'}
-            title={full ? 'Exit full screen' : 'Full screen'}
+            {...fullButton(full ? 'Exit full screen' : 'Full screen')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

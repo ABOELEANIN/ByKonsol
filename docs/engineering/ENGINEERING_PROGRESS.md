@@ -2,18 +2,17 @@
 
 The record to continue from. Read it first, compare it with the repository, then go on with "Next task".
 
-| Item                    | State on 23 December 2026                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| Last completed phase    | Baseline and acceptance criteria                                                         |
-| Current phase           | Step 1 of the [roadmap](ENGINEERING_ROADMAP.md) waits for go-live; step 2 is being built |
-| Built, not live         | ENG-001 (PR 48), ENG-002 (PR 47, 49, 52), ENG-018 (PR 54)                                |
-| Remaining               | ENG-003 to ENG-017, ENG-019                                                              |
-| Latest verified score   | See the first lines of [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)              |
-| Baseline commit         | `778ff5b`                                                                                |
-| Latest test results     | All required checks of PR 47, 48, 49, 52 passed                                          |
-| Blockers                | None for the code. Go-live needs the owner's "GO LIVE"                                   |
-| Pending owner decisions | The table at the end of the [roadmap](ENGINEERING_ROADMAP.md)                            |
-| Next task               | ENG-005, ENG-006, ENG-007 and ENG-010, each with a check in CI                           |
+| Item                    | State on 23 December 2026                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Last completed phase    | Steps 1 and 2 of the [roadmap](ENGINEERING_ROADMAP.md), except ENG-003; first release live (PR 64) |
+| Current phase           | Step 3: input checks per API route (ENG-011)                                                       |
+| Built, not live         | None                                                                                               |
+| Remaining               | ENG-003, ENG-008, ENG-009, ENG-011 to ENG-017, ENG-019                                             |
+| Latest verified score   | See the first lines of [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                        |
+| Baseline commit         | `778ff5b`                                                                                          |
+| Latest test results     | All required checks of PR 64 passed; 227 unit tests, 385 process checks                            |
+| Blockers                | None for the code. Each later release needs the owner's "GO LIVE"                                  |
+| Pending owner decisions | The table at the end of the [roadmap](ENGINEERING_ROADMAP.md)                                      |
+| Next task               | ENG-011, then ENG-012 (matrix of business operations)                                              |
 
-Order for going live: the database change of PR 48 must be live before its app deploy. PR 47 and 48 both change
-`tests/db/process/concurrent.sh`; keep both parts when merging.
+Releases: PR 64 (23 December 2026) carries PR 47, 48, 49, 52, 54, 55, 57, 58, 59 and 61.

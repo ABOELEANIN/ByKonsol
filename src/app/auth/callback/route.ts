@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
       return toLogin(`Organization sign-in could not be completed: ${linkErr?.message || 'no session'}`)
     const { error: otpErr } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash })
     if (otpErr) return toLogin(`Organization sign-in could not be completed: ${otpErr.message}`)
-    return NextResponse.redirect(`${origin}/home`)
+    return NextResponse.redirect(`${origin}/start`)
   }
 
   const { data: profile } = await profileById(admin, u.id)
@@ -67,6 +67,6 @@ export async function GET(req: NextRequest) {
     return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
   }
   return NextResponse.redirect(
-    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/home'}`,
+    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/start'}`,
   )
 }

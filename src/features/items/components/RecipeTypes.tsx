@@ -18,7 +18,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
               <Th>NAME</Th>
               <Th>NAME (ARABIC)</Th>
               <Th>KIND</Th>
-              <Th>ITEMS</Th>
+              <Th>GOODS &amp; SERVICES</Th>
               <Th>STOCKED</Th>
             </tr>
           </thead>
@@ -47,7 +47,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
         </table>
       </div>
       <div style={{ ...lab, padding: '10px 16px', borderTop: `1px solid ${C.border}` }}>
-        KIND DECIDES HOW AN ITEM IS TREATED · ASSEMBLY AND SUB-ASSEMBLY ARE KIND SEMI
+        KIND DECIDES HOW GOODS &amp; SERVICES ARE TREATED · ASSEMBLY AND SUB-ASSEMBLY ARE KIND SEMI
       </div>
     </Panel>
   )
@@ -90,7 +90,7 @@ export function TypeDrawer({
     const { error } = await itemTypeSave(supabase, { p_tenant: tenant, p_type: f, p_is_new: isNew })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    flash(isNew ? 'Item type added' : 'Item type saved')
+    flash(isNew ? 'Goods/service type added' : 'Goods/service type saved')
     onSaved()
   }
   async function remove() {
@@ -98,7 +98,7 @@ export function TypeDrawer({
     const { error } = await itemTypeRemove(supabase, { p_tenant: tenant, p_code: row.code })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    flash('Item type removed')
+    flash('Goods/service type removed')
     onSaved()
   }
   return (
@@ -106,8 +106,8 @@ export function TypeDrawer({
       open
       onClose={onClose}
       width={520}
-      kicker="ITEM TYPES"
-      title={isNew ? 'New item type' : row.code}
+      kicker="GOODS & SERVICES TYPES"
+      title={isNew ? 'New goods/service type' : row.code}
       footer={
         <>
           {!isNew && w && num(row.items) === 0 && (
@@ -171,7 +171,7 @@ export function TypeDrawer({
       </label>
       {!isNew && (
         <div style={{ ...lab, marginTop: 12 }}>
-          ITEMS OF THIS TYPE · <span style={{ color: C.text }}>{fmt(row.items)}</span>
+          GOODS &amp; SERVICES OF THIS TYPE · <span style={{ color: C.text }}>{fmt(row.items)}</span>
         </div>
       )}
     </Drawer>

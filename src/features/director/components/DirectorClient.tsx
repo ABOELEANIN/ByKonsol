@@ -73,7 +73,7 @@ function DirectorDesk() {
         )
         setTotal(l.length)
         setRows(l.slice(0, 500))
-      } else if (tab === 'ITEMS') {
+      } else if (tab === 'GOODS & SERVICES') {
         const { data, error } = await itemsPage(supabase, {
           p_tenant: co || null,
           p_q: q.trim() || null,
@@ -224,7 +224,7 @@ function DirectorDesk() {
                   {(
                     [
                       ['EXTERNAL ORGANIZATIONS', c.partners],
-                      ['ITEMS', c.items],
+                      ['GOODS & SERVICES', c.items],
                       ['PURCHASE ORDERS', c.purchase_orders],
                       ['SALES ORDERS', c.sales_orders],
                       ['OPEN SHIPMENTS', c.shipments_open],
@@ -276,7 +276,7 @@ function DirectorDesk() {
               </div>
             )}
           </div>
-          {adding && (tab === 'EXTERNAL ORGANIZATIONS' || tab === 'ITEMS' || tab === 'LOCATIONS') && (
+          {adding && (tab === 'EXTERNAL ORGANIZATIONS' || tab === 'GOODS & SERVICES' || tab === 'LOCATIONS') && (
             <NewShared kind={tab} cos={cos} start={co} onDone={() => load()} />
           )}
           {adding && (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS') && (
@@ -318,12 +318,12 @@ function DirectorDesk() {
                   </tbody>
                 </>
               )}
-              {tab === 'ITEMS' && (
+              {tab === 'GOODS & SERVICES' && (
                 <>
                   <thead>
                     <tr>
                       <th style={th}>ORGANIZATION</th>
-                      <th style={th}>ITEM CODE</th>
+                      <th style={th}>GOODS/SERVICE CODE</th>
                       <th style={th}>DESCRIPTION</th>
                       <th style={th}>TYPE</th>
                       <th style={th}>UOM</th>

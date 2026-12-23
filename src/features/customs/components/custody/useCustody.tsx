@@ -147,7 +147,7 @@ export function useCustody({ companyName }: { companyName: string }) {
 
   async function build(commit: boolean) {
     if (!ex.item_code || !(Number(ex.qty) > 0)) {
-      flash('Pick the exported item and a quantity', false)
+      flash('Pick the exported goods and a quantity', false)
       return
     }
     const choices: Record<string, string> = {}

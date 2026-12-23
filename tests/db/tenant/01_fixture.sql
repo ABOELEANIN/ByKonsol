@@ -95,7 +95,7 @@ begin
   for c in
     select r.oid, r.oid::regclass tab, n.nspname, r.relname from pg_class r join pg_namespace n on n.oid = r.relnamespace
     where r.relkind in ('r', 'p') and not r.relispartition
-      and n.nspname in ('public', 'core', 'item', 'ops', 'cst', 'audit', 'intel')
+      and n.nspname in ('public', 'core', 'goods_services', 'ops', 'cst', 'audit', 'intel')
       and r.oid not in ('core.organizations'::regclass, 'public.tenants'::regclass, 'core.org_tenant_link'::regclass, 'core.org_role'::regclass)
     order by 1
   loop

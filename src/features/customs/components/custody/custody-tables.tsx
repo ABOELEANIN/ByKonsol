@@ -93,7 +93,7 @@ export const linesTable = (lines: Row[], withTreatment: boolean) => (
           {[
             '#',
             'LEVEL',
-            'ITEM',
+            'GOODS/SERVICE',
             'ROLE',
             'NET',
             'LOSSES',
@@ -150,7 +150,7 @@ export const allocTable = (rows: Row[]) =>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            {['LINE', 'ITEM', 'LOT', 'QTY', 'REGIME', 'ORIGIN', 'DEADLINE'].map(h => (
+            {['LINE', 'GOODS/SERVICE', 'LOT', 'QTY', 'REGIME', 'ORIGIN', 'DEADLINE'].map(h => (
               <Th key={h}>{h}</Th>
             ))}
           </tr>

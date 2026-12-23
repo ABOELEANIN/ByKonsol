@@ -11,6 +11,7 @@ const HEAVIER = {
   '/(dashboard)/inbox/shared': 325,
   '/(dashboard)/email-setup': 325,
   '/(dashboard)/my-map': 275, // the globe itself loads later
+  '/(dashboard)/my-map/full': 275, // the same screen over the whole window
   '/(dashboard)/templates/[id]': 270, // the process drawing board
   '/(dashboard)/platform/organizations': 255,
   '/(dashboard)/platform/menu': 255,

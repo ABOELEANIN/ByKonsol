@@ -10,7 +10,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
       {!it.is_service && (
         <Section
           title="PACKS & CARTONS"
-          sub="ITEM.ITEM_PACK · BARCODE AND SIZE OF EACH PACK"
+          sub="GOODS_SERVICES.GOODS_SERVICES_PACK · BARCODE AND SIZE OF EACH PACK"
           right={
             w && (
               <Btn
@@ -177,11 +177,11 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
       {!it.is_service && (
         <Section
           title="MANUFACTURING"
-          sub="ITEM.ITEM_MANFACTURE"
+          sub="GOODS_SERVICES.GOODS_SERVICES_MANUFACTURE"
           right={<Check label="USE" checked={!!mf} disabled={!w} onChange={v => setMf(v ? ({} as Any) : null)} />}
         >
           {!mf ? (
-            <div style={lab}>NOT USED FOR THIS ITEM</div>
+            <div style={lab}>NOT USED FOR THIS GOODS/SERVICE</div>
           ) : (
             <div style={grid(3)}>
               {num('SHELF LIFE (DAYS)', mf, setMf, 'shelf_life_days')}
@@ -205,11 +205,11 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
       {!it.is_service && (
         <Section
           title="TRADING & STOCK LEVELS"
-          sub="ITEM.ITEM_TRADE"
+          sub="GOODS_SERVICES.GOODS_SERVICES_TRADE"
           right={<Check label="USE" checked={!!tr} disabled={!w} onChange={v => setTr(v ? ({} as Any) : null)} />}
         >
           {!tr ? (
-            <div style={lab}>NOT USED FOR THIS ITEM</div>
+            <div style={lab}>NOT USED FOR THIS GOODS/SERVICE</div>
           ) : (
             <div style={grid(4)}>
               {num('REORDER POINT', tr, setTr, 'reorder_point')}
