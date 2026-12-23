@@ -55,6 +55,8 @@ function fromItem(h: Hit, uoms: { code: string }[]): LinePatch {
   return p
 }
 
+const kicker = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
+
 export default function ItemCell({
   kind,
   company,
@@ -335,9 +337,7 @@ export default function ItemCell({
               gap: 12,
             }}
           >
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
-              GOODS &amp; SERVICES MASTER
-            </div>
+            <div style={kicker}>GOODS &amp; SERVICES MASTER</div>
             <div style={{ fontFamily: exo, fontSize: 18, color: C.text }}>New goods/service</div>
             <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
               It is added to your organization&apos;s goods &amp; services and this line is linked to it.

@@ -111,6 +111,10 @@ const LEGACY = [
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 const lab = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' } as const
 
+const NONE_MATCH = 'NO GOODS & SERVICES MATCH'
+const NONE_YET = 'NO GOODS & SERVICES YET'
+const READ_ONLY = 'READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS & SERVICES'
+
 export default function ItemsClient({
   isPlatformAdmin,
   initialQ,
@@ -314,9 +318,7 @@ export default function ItemsClient({
         </div>
         <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 290px)' }}>
           {rows.length === 0 ? (
-            <Empty>
-              {loading ? 'LOADING…' : qx || type || status ? 'NO GOODS & SERVICES MATCH' : 'NO GOODS & SERVICES YET'}
-            </Empty>
+            <Empty>{loading ? 'LOADING…' : qx || type || status ? NONE_MATCH : NONE_YET}</Empty>
           ) : (
             <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
               <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
@@ -564,11 +566,7 @@ function ItemDrawer({
         </>
       }
     >
-      {!w && (
-        <div style={{ ...lab, marginBottom: 10 }}>
-          READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS &amp; SERVICES
-        </div>
-      )}
+      {!w && <div style={{ ...lab, marginBottom: 10 }}>{READ_ONLY}</div>}
       {isNew && (
         <Field label="GOODS/SERVICE CODE" required>
           <Input

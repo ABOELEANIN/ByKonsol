@@ -47,6 +47,7 @@ const SCREENS: Record<string, string[]> = {
       '/admin/translations',
       '/admin/integrations',
       '/admin/process-map',
+      '/settings',
     ],
   ],
   purchaser: ['/inbox', '/orders/purchase', '/shipments'],

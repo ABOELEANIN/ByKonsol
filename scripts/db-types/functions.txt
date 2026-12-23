@@ -376,3 +376,5 @@ fn_order_edit_close(p_id uuid, p_token uuid)>void
 fn_order_edit_keep(p_id uuid, p_token uuid)>boolean
 fn_order_edit_open(p_kind text, p_id uuid)>jsonb
 fn_order_editors(p_kind text, p_company uuid DEFAULT NULL::uuid)>TABLE(order_id uuid, name text, opened_at timestamp with time zone)
+fn_fx_schedule_get()>jsonb
+fn_fx_schedule_set(p_enabled boolean)>jsonb

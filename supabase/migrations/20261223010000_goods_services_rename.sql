@@ -9,6 +9,8 @@ set local check_function_bodies = off;
 do $mig$
 declare
   r record;
+  m record;
+  v_msg text;
   v_def text;
   v_new text;
   v_n int := 0;
@@ -62,7 +64,7 @@ begin
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname not in ('pg_catalog', 'information_schema') and p.prokind in ('f', 'p') and p.prosqlbody is null
       and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
-      and (p.prosrc ~ '\m(item|item_xref|cache_items_blob)\M' or array_to_string(p.proconfig, ' ') ~ '\mitem\M')
+      and (p.prosrc ~ '\m([Ii]tems?|item_xref|cache_items_blob)\M' or array_to_string(p.proconfig, ' ') ~ '\mitem\M')
   loop
     v_def := pg_get_functiondef(r.oid);
     v_new := pg_temp.gs_text(v_def, v_objects, v_tables);
@@ -75,6 +77,17 @@ begin
       v_new := replace(v_new, '''item''::regnamespace', '''goods_services''::regnamespace');
       v_new := replace(v_new, 'in schema item ', 'in schema goods_services ');
     end if;
+    -- the messages people see
+    for m in select distinct x[1] as t from regexp_matches(v_new, '(exception ''[^'']*\m[Ii]tems?\M[^'']*'')', 'g') x loop
+      v_msg := replace(m.t, 'Order % item %', 'Order % line %');
+      v_msg := replace(v_msg, 'that item number', 'that line number');
+      v_msg := replace(v_msg, 'item number', 'line number');
+      v_msg := regexp_replace(v_msg, '\man item\M', 'a goods/service', 'g');
+      v_msg := regexp_replace(v_msg, '\mitems\M', 'goods & services', 'g');
+      v_msg := regexp_replace(v_msg, '\mitem\M', 'goods/service', 'g');
+      v_msg := regexp_replace(v_msg, '\mItem\M', 'Goods/service', 'g');
+      v_new := replace(v_new, m.t, v_msg);
+    end loop;
     if v_new <> v_def then
       execute v_new;
       v_n := v_n + 1;
@@ -104,6 +117,9 @@ begin
       execute format('comment on column %s.%I is %L', r.rel, r.attname, pg_temp.gs_text(r.description, v_objects, v_tables));
     end if;
   end loop;
+
+  update public.mdx_tables set title = 'GOODS & SERVICES' where code = 'ITM' and title = 'ITEMS';
+  update public.mdx_tables set title = 'GOODS & SERVICES CLASSIFICATION RULES' where code = 'IRL' and title = 'ITEM CLASSIFICATION RULES';
 
   drop function pg_temp.gs_text(text, text, jsonb);
 

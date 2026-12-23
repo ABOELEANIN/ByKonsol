@@ -13,12 +13,14 @@ export type OriginProps = {
   canEdit: boolean
 }
 
+const CHECK_COLS = ['#', 'EXPORT', 'GOODS/SERVICE', 'AGREEMENT', 'DATE', 'EX-WORKS VALUE', 'REFERENCE', 'RESULT']
+
 export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   const [busy, setBusy] = useState(false)
   const [om, setOm] = useState<Row | null>(null)
   const [oc, setOc] = useState({ consumption_id: '', scheme_code: '', ex_works: '', reference: '' })
   const [ores, setOres] = useState<Row | null>(null)
-  const [omode, setOmode] = useState<'GOODS/SERVICE' | 'EXP'>('GOODS/SERVICE')
+  const [omode, setOmode] = useState<'ITEM' | 'EXP'>('ITEM')
   const [ic, setIc] = useState({
     item_code: '',
     qty: '1',
@@ -94,14 +96,14 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   return (
     <div style={{ padding: 12 }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-        <Btn variant={omode === 'GOODS/SERVICE' ? undefined : 'ghost'} onClick={() => setOmode('GOODS/SERVICE')}>
+        <Btn variant={omode === 'ITEM' ? undefined : 'ghost'} onClick={() => setOmode('ITEM')}>
           PER GOODS/SERVICE
         </Btn>
         <Btn variant={omode === 'EXP' ? undefined : 'ghost'} onClick={() => setOmode('EXP')}>
           PER SAVED EXPORT
         </Btn>
       </div>
-      {omode === 'GOODS/SERVICE' && (
+      {omode === 'ITEM' && (
         <div>
           {note(
             'What-if before you export: the goods are broken down through their recipe (with losses), each input is taken from the import declarations (ICD) you hold now, nearest deadline first unless you hand-pick, and every agreement is checked. Nothing is saved and no ICD is deducted.',
@@ -339,11 +341,9 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                {['#', 'EXPORT', 'GOODS/SERVICE', 'AGREEMENT', 'DATE', 'EX-WORKS VALUE', 'REFERENCE', 'RESULT'].map(
-                  h => (
-                    <Th key={h}>{h}</Th>
-                  ),
-                )}
+                {CHECK_COLS.map(h => (
+                  <Th key={h}>{h}</Th>
+                ))}
               </tr>
             </thead>
             <tbody>
