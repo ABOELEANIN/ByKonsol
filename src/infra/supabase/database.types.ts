@@ -2527,6 +2527,30 @@ export type Database = {
         }
         Relationships: []
       }
+      workflow_ai_recipients: {
+        Row: {
+          id: string
+          tenant_id: string
+          pattern: string
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          pattern: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          pattern?: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       workflow_annotations: {
         Row: {
           id: string
@@ -3517,6 +3541,31 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: undefined
+      }
+      fn_contract_delete: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: undefined
+      }
+      fn_contract_document: {
+        Args: {
+          p_id: string | null
+          p_path: string | null
+          p_name: string | null
+        }
+        Returns: undefined
+      }
+      fn_contract_save: {
+        Args: {
+          p_id: string | null
+          p_data: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_contracts: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
       }
       fn_cst_declaration_get: {
         Args: {
@@ -5546,6 +5595,19 @@ export type Database = {
           p_shipment: string | null
         }
         Returns: { organization_id: string | null; name: string | null }[]
+      }
+      fn_shipment_port_days: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_port_days_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_shipment_shared: {
         Args: {

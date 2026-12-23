@@ -1,6 +1,6 @@
 'use client'
 // LD/LM Management: one page for the Logistics Manager of each company and the Logistics Directors.
-// Super Admin: every Portal Client + the Directors list. Portal Admin: every Portal Client's Logistics Manager.
+// Super Admin: every Portal Customer + the Directors list. Portal Admin: every Portal Customer's Logistics Manager.
 // Logistics Director: the Logistics Manager of each of his companies (or himself). The database checks every call.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -116,7 +116,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
           {view === 'director' ? (
             <span>Choose the Logistics Manager of each of your organizations, or take the seat yourself.</span>
           ) : (
-            <span>Choose the Logistics Manager of each Portal Client organization here.</span>
+            <span>Choose the Logistics Manager of each Portal Customer organization here.</span>
           )}{' '}
           {view === 'super' && (
             <span>Below, make Logistics Directors and tick the organizations each one directs.</span>

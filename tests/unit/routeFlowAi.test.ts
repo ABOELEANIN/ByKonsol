@@ -219,7 +219,7 @@ describe('the agent', () => {
   it('calls an outside tool, and in a test run only when asked to', async () => {
     now.web.mockResolvedValue({ status: 200, text: 'ok' })
     const call = () => [uses('call_port_site_', { payload: { bl: 1 } })]
-    await box({ config: { tools: [hook] } }, [call(), finish(1)])
+    await box({ config: { tools: [{ ...hook, approval: false }] } }, [call(), finish(1)])
     expect(now.web).toHaveBeenCalledWith(
       'https://port.example',
       expect.objectContaining({
@@ -244,6 +244,43 @@ describe('the agent', () => {
     ])
   })
 
+  it.each([
+    ['an e-mail', email, 'send_email', { to: 'a@b.example' }],
+    ['a call to another app', hook, 'call_port_site_', { payload: {} }],
+  ])('%s waits for a person when nobody chose anything', async (_, tool, name, input) => {
+    const { paused, db } = await box({ config: { tools: [tool] } }, [[uses(name, input)]])
+    expect(paused?.p_pending).toMatchObject({ name, input })
+    expect(now.web).not.toHaveBeenCalled()
+    expect(db.calls.some(c => (c.value as { p_tool?: string })?.p_tool === 'send_email')).toBe(false)
+  })
+
+  it('and goes at once when the question was switched off', async () => {
+    const { paused, db } = await box({ config: { tools: [{ ...email, approval: false }] } }, [
+      [uses('send_email', { to: 'a@b.example' })],
+      finish(1),
+    ])
+    expect(paused).toBeUndefined()
+    expect(db.last('rpc.fn_flow_ai_tool', 'call')).toMatchObject({
+      p_tool: 'send_email',
+      p_args: { to: 'a@b.example' },
+    })
+  })
+
+  it('an address that is not allowed is told to the AI, and nobody is asked', async () => {
+    const { paused, asked, result } = await box(
+      { config: { tools: [email] } },
+      [[uses('send_email', { to: 'x@y.example' })], finish(1)],
+      { 'rpc.fn_flow_ai_tool': { error: { message: 'offline' } } },
+    )
+    expect(paused).toBeUndefined()
+    expect(JSON.stringify(asked[1].messages.at(-1))).toMatch(/offline/)
+    expect(result?.outcome).toBeNull()
+    const listed = await box({ config: { tools: [email] } }, [[uses('send_email', { to: 'x@y.example' })], finish(1)], {
+      'rpc.fn_flow_ai_tool': () => ({ ['error']: 'Not on the list' }),
+    })
+    expect(listed.paused).toBeUndefined()
+  })
+
   it('a risky tool waits for a person, and nothing after it is run', async () => {
     const { res, paused, result, db } = await box(
       { config: { tools: [{ ...email, approval: true }, { type: 'lookup' }] } },
@@ -266,7 +303,9 @@ describe('the agent', () => {
       actions: 0,
       partial: [{ tool_use_id: 'u2', content: expect.stringMatching(/^Not run/) }],
     })
-    expect(db.calls.some(c => c.on === 'rpc.fn_flow_ai_tool')).toBe(false)
+    expect(
+      db.calls.filter(c => c.on === 'rpc.fn_flow_ai_tool').map(c => (c.value as { p_tool: string }).p_tool),
+    ).toEqual(['check_email'])
   })
 
   it.each([

@@ -2,7 +2,7 @@
 /**
  * Organisation: the company's departments → job functions → people, one department per row, each level collapsible,
  * with the same person actions as the user card in Users, plus a full hierarchy diagram.
- * The seven mandatory departments of a Portal Client cannot be renamed, switched off or deleted.
+ * The seven mandatory departments of a Portal Customer cannot be renamed, switched off or deleted.
  */
 import type { Role } from '../lib/people'
 import { useOrganisation } from './useOrganisation'

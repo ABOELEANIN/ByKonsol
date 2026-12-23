@@ -72,7 +72,7 @@ export function CompanyNew({
           value={form.company_type}
           onChange={v => set('company_type', v)}
           options={[
-            { value: 'client', label: 'Client — has a logistics manager and processes' },
+            { value: 'client', label: 'Portal Customer — has a logistics manager and processes' },
             { value: 'stakeholder', label: 'External organization — receives step assignments' },
           ]}
         />
@@ -88,8 +88,8 @@ export function CompanyNew({
         />
       </Field>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-        AFTER CREATING, OPEN THE ORGANIZATION AND ADD ITS LOGISTICS MANAGER (CLIENT) OR EXTERNAL ADMIN WITH A LOGIN.
-        EXTERNAL ORGANIZATIONS GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
+        AFTER CREATING, OPEN THE ORGANIZATION AND ADD ITS LOGISTICS MANAGER (PORTAL CUSTOMER) OR EXTERNAL ADMIN WITH A
+        LOGIN. EXTERNAL ORGANIZATIONS GET A DEFAULT “SALES” DEPARTMENT AUTOMATICALLY.
       </div>
     </Drawer>
   )

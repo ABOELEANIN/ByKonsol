@@ -116,6 +116,7 @@ type PictureName = (typeof ICON_NAMES)[number]
 export const NEEDED_ICONS = [
   { name: 'icon-library', label: 'ICON LIBRARY', place: 'Side menu', standIn: 'file' },
   { name: 'whatsapp-setup', label: 'WHATSAPP SETUP', place: 'Side menu', standIn: 'whatsapp' },
+  { name: 'contracts-and-tariffs', label: 'CONTRACTS & TARIFFS', place: 'Side menu', standIn: 'file' },
   { name: 'data-quality', label: 'DATA QUALITY', place: 'ADMIN PANEL', standIn: 'approval' },
   { name: 'speed', label: 'SPEED', place: 'ADMIN PANEL', standIn: 'step-performance' },
   { name: 'engineering-health', label: 'ENGINEERING HEALTH', place: 'ADMIN PANEL', standIn: 'pulse' },
@@ -159,6 +160,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/inbox/shared': 'corporate-shared-inbox',
   '/whatsapp': 'whatsapp',
   '/whatsapp-setup': 'whatsapp-setup',
+  '/contracts': 'contracts-and-tariffs',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/orders/purchase': 'purchase-orders',
