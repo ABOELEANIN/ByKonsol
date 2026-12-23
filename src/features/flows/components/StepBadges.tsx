@@ -1,6 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Step } from './TemplateEditorParts'
 import { badge } from './stepStyles'
+import { partyName } from '../lib/stepParties'
 
 export default function StepBadges({ m, step }: { m: TplEditor; step: Step }) {
   const { counts } = m
@@ -14,7 +15,9 @@ export default function StepBadges({ m, step }: { m: TplEditor; step: Step }) {
         </span>
       )}
       {!!step.sla_hours && <span style={badge('var(--byk-border)', '#FBBF24', 6)}>SLA {step.sla_hours}H</span>}
-      {step.sender_party && <span style={badge('var(--byk-border)', '#38BDF8', 6)}>{step.sender_party}</span>}
+      {step.sender_party && (
+        <span style={badge('var(--byk-border)', '#38BDF8', 6)}>{partyName(step.sender_party)}</span>
+      )}
       {(counts[step.id]?.departments || 0) > 0 && (
         <span title="Departments this step is assigned to" style={badge('rgba(34,197,94,0.12)', '#22C55E', 6)}>
           → {counts[step.id].departments} DEPT

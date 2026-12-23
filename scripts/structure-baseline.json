@@ -116,7 +116,7 @@
     "src/features/flows/components/NodeStep.tsx": 4,
     "src/features/flows/components/PhaseCard.tsx": 3,
     "src/features/flows/components/StepBadges.tsx": 2,
-    "src/features/flows/components/StepEditForm.tsx": 10,
+    "src/features/flows/components/StepEditForm.tsx": 8,
     "src/features/flows/components/canvas/Arrows.tsx": 3,
     "src/features/flows/components/canvas/useCanvasPointer.ts": 12,
     "src/features/flows/components/canvas/useCanvasSelection.ts": 2,
