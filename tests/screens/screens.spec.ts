@@ -2434,7 +2434,12 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
   const unfold = async (title: string) => {
     await expect(main.getByText(title, { exact: true })).toBeVisible()
     const folded = main.getByRole('button', { name: 'EXPAND' })
-    while (await folded.count()) await folded.first().click()
+    // they fold a moment after they appear, so look again until nothing is folded any more
+    await expect(async () => {
+      while (await folded.count()) await folded.first().click()
+      await page.waitForTimeout(300)
+      expect(await folded.count()).toBe(0)
+    }).toPass()
   }
   await signIn(page, 'manager')
   await page.goto('/admin/goods&services/setup')
@@ -2547,6 +2552,7 @@ test('the AI manager page: a legal update is logged and reviewed, and a refresh 
     select u.id, s.id, s.tenant_id from public.legal_updates u, (select * from public.shipments limit 1) s
     on conflict do nothing`)
   await main.getByRole('button', { name: 'REFRESH' }).first().click()
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('LEGAL & REGULATORY UPDATES', { exact: true }).click() // the part starts folded
   await main.getByRole('button', { name: 'SHIPMENTS', exact: true }).click()
   const mark = drawer.getByRole('button', { name: 'MARK REVIEWED' }).first()
