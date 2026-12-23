@@ -18,7 +18,7 @@ ISO/IEC 25012 (data quality model) and ISO 8000-8/-110 (master data quality). Ve
 | ------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Organization (`core.organizations`)               | legal name (EN), country, at least one identifier, at least one location        |
 | Partner terms (`core.organization_partner_roles`) | currency, payment terms, Incoterm                                               |
-| Item (`item.item`)                                | code, English name not a placeholder ("CHK ITM"), type, unit, HS code for goods |
+| Item (`goods_services.goods_services`)            | code, English name not a placeholder ("CHK ITM"), type, unit, HS code for goods |
 | Purchase / sales order line                       | item, quantity, unit, price                                                     |
 | Declaration line (`cst.declaration_line`)         | HS code, origin country, quantity, customs value                                |
 

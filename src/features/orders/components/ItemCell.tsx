@@ -55,6 +55,8 @@ function fromItem(h: Hit, uoms: { code: string }[]): LinePatch {
   return p
 }
 
+const kicker = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
+
 export default function ItemCell({
   kind,
   company,
@@ -153,7 +155,7 @@ export default function ItemCell({
   async function create() {
     if (!adding) return
     if (!adding.item_code.trim() || !(adding.description.trim() || adding.description_ar.trim())) {
-      setErr('Item code and a description are required')
+      setErr('Goods/service code and a description are required')
       return
     }
     setBusy(true)
@@ -205,10 +207,10 @@ export default function ItemCell({
     <div style={{ minWidth: 170 }}>
       <input
         ref={inRef}
-        aria-label="Item code"
+        aria-label="Goods/service code"
         value={code}
         autoComplete="off"
-        placeholder="Search items…"
+        placeholder="Search goods & services…"
         onChange={e => {
           onPatch({ item_code: e.target.value })
           place()
@@ -223,11 +225,11 @@ export default function ItemCell({
       />
       {code.trim() && company && (
         <div style={small}>
-          {state === 'linked' && <span style={{ color: C.green }}>✓ IN ITEMS</span>}
+          {state === 'linked' && <span style={{ color: C.green }}>✓ IN GOODS &amp; SERVICES</span>}
           {state === 'checking' && <span style={{ color: C.faint }}>…</span>}
           {state === 'missing' && (
             <>
-              <span style={{ color: C.amber }}>NOT IN ITEMS</span>
+              <span style={{ color: C.amber }}>NOT IN GOODS &amp; SERVICES</span>
               <button
                 type="button"
                 onClick={startAdd}
@@ -242,7 +244,7 @@ export default function ItemCell({
                   cursor: 'pointer',
                 }}
               >
-                + NEW ITEM
+                + NEW GOODS/SERVICE
               </button>
             </>
           )}
@@ -323,7 +325,7 @@ export default function ItemCell({
         >
           <div
             role="dialog"
-            aria-label="New item"
+            aria-label="New goods/service"
             style={{
               background: 'var(--byk-bg)',
               border: '1px solid var(--byk-border)',
@@ -335,25 +337,25 @@ export default function ItemCell({
               gap: 12,
             }}
           >
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>ITEM MASTER</div>
-            <div style={{ fontFamily: exo, fontSize: 18, color: C.text }}>New item</div>
+            <div style={kicker}>GOODS &amp; SERVICES MASTER</div>
+            <div style={{ fontFamily: exo, fontSize: 18, color: C.text }}>New goods/service</div>
             <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-              The item is added to your organization's items and this line is linked to it.
+              It is added to your organization&apos;s goods &amp; services and this line is linked to it.
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
               <div>
-                <div style={lab}>ITEM CODE *</div>
+                <div style={lab}>GOODS/SERVICE CODE *</div>
                 <input
-                  aria-label="Item code"
+                  aria-label="Goods/service code"
                   value={adding.item_code}
                   onChange={e => setAdding({ ...adding, item_code: e.target.value.toUpperCase() })}
                   style={fld}
                 />
               </div>
               <div>
-                <div style={lab}>ITEM TYPE</div>
+                <div style={lab}>GOODS/SERVICE TYPE</div>
                 <select
-                  aria-label="Item type"
+                  aria-label="Goods/service type"
                   value={adding.type_code}
                   onChange={e => setAdding({ ...adding, type_code: e.target.value })}
                   style={fld}
@@ -416,7 +418,7 @@ export default function ItemCell({
                 CANCEL
               </Btn>
               <Btn disabled={busy} onClick={create}>
-                {busy ? 'SAVING…' : 'CREATE ITEM'}
+                {busy ? 'SAVING…' : 'CREATE GOODS/SERVICE'}
               </Btn>
             </div>
           </div>

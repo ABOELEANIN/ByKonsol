@@ -268,7 +268,7 @@ export function RecipeDrawer({
     }
   }
   function check(): string | null {
-    if (!h.item_code.trim()) return 'Pick the item this bill of material makes'
+    if (!h.item_code.trim()) return 'Pick the goods this bill of material makes'
     const ls = lines.filter(l => l.component_code.trim())
     if (!ls.length) return 'Add at least one line'
     for (const l of ls) {
@@ -388,7 +388,7 @@ export function RecipeDrawer({
         )}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', gap: 12 }}>
-        <Field label="ITEM MADE" required>
+        <Field label="GOODS MADE" required>
           {id === null && edit ? (
             <ItemPick
               supabase={supabase}
@@ -652,7 +652,7 @@ export function RecipeDrawer({
         </div>
       )}
       <div style={{ ...lab, marginTop: 8 }}>
-        NEEDED = QTY ÷ (1 − TOTAL LOSS %) · A SUBSTITUTE GROUP USES ONLY ONE OF ITS ITEMS, THE LOWEST PRIORITY FIRST
+        NEEDED = QTY ÷ (1 − TOTAL LOSS %) · A SUBSTITUTE GROUP USES ONLY ONE OF ITS GOODS, THE LOWEST PRIORITY FIRST
       </div>
 
       {id !== null && h.item_code && (
@@ -682,7 +682,7 @@ export function RecipeDrawer({
                 <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
                   <thead style={{ background: C.surface }}>
                     <tr>
-                      <Th>ITEM</Th>
+                      <Th>GOODS/SERVICE</Th>
                       <Th>TYPE</Th>
                       <Th>NEEDED</Th>
                       <Th>LOSS</Th>
@@ -721,7 +721,7 @@ export function RecipeDrawer({
                 <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
                   <thead style={{ background: C.surface }}>
                     <tr>
-                      <Th>ITEM</Th>
+                      <Th>GOODS/SERVICE</Th>
                       <Th>TYPE</Th>
                       <Th>TOTAL</Th>
                     </tr>

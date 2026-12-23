@@ -1,4 +1,4 @@
-// Item setup: DETAILS tab (item.item + side tables) and the item files section.
+// Item setup: DETAILS tab (goods_services.goods_services + side tables) and the item files section.
 import { itemFileUrl, removeItemFile, uploadItemFile } from '../../data/files'
 import { itemxFileAdd, itemxFileRemove } from '../../data/items'
 import { useState } from 'react'

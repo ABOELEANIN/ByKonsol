@@ -128,7 +128,7 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
       >
         {lot && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
-            <Field label="ITEM" required>
+            <Field label="GOODS/SERVICE" required>
               <Search
                 rpc="fn_bom_item_search"
                 supabase={supabase}
@@ -274,7 +274,7 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
           </div>
         )}
         {note(
-          'Every item line of this ICD not yet in custody becomes a lot named ICD no/line no. Origin, regime, value and release date are taken from the ICD.',
+          'Every goods line of this ICD not yet in custody becomes a lot named ICD no/line no. Origin, regime, value and release date are taken from the ICD.',
         )}
       </Drawer>
 

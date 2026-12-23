@@ -1,4 +1,4 @@
-// Item setup: CATEGORIES tab (item.item_category).
+// Item setup: CATEGORIES tab (goods_services.goods_services_category).
 import { itemxCategoryRemove, itemxCategorySave } from '../../data/items'
 import { useMemo, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -25,7 +25,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
   return (
     <Section
       title="CATEGORIES"
-      sub="A TREE · EACH ITEM BELONGS TO ONE CATEGORY"
+      sub="A TREE · EACH OF THE GOODS & SERVICES BELONGS TO ONE CATEGORY"
       right={w && <Btn onClick={() => setEdit({} as Any)}>+ NEW CATEGORY</Btn>}
     >
       {rows.length === 0 ? (
@@ -37,7 +37,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
               <Th>CODE</Th>
               <Th>NAME</Th>
               <Th>NAME (ARABIC)</Th>
-              <Th>ITEMS</Th>
+              <Th>GOODS &amp; SERVICES</Th>
               <Th>ACTIVE</Th>
             </tr>
           </thead>

@@ -106,7 +106,7 @@ export const adminItems: NavItem[] = [
   { href: '/admin/process-map', label: 'PROCESS MAP', icon: '⬣', roles: ADMINS },
   { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
   { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
-  { href: '/admin/items', label: 'ITEMS', icon: '◧', roles: MANAGERS },
+  { href: '/admin/items', label: 'GOODS & SERVICES', icon: '◧', roles: MANAGERS },
   { href: '/admin/change-log', label: 'CHANGE LOG', icon: '◉', roles: ['super_admin'] },
   { href: '/admin/tools', label: 'TOOLS', icon: '◎', roles: ['super_admin'] },
   { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },

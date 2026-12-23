@@ -9,7 +9,7 @@ insert into t.not_logged values
   ('intel.air%', 'public reference and flight data, from outside'), ('intel.aviation%', 'flight and weather data, from outside'),
   ('intel.maritime_data', 'vessel data, from outside'), ('intel.track_points', 'positions, from outside'),
   ('intel.api_sync_jobs', 'run state of jobs'), ('intel.api_usage%', 'counters'),
-  ('md.name_job', 'run state of a job'), ('item.item_i18n_job', 'run state of a job'), ('item.%_history', 'a history itself'),
+  ('md.name_job', 'run state of a job'), ('goods_services.goods_services_i18n_job', 'run state of a job'), ('goods_services.%_history', 'a history itself'),
   ('public.act_as%', 'its own history: public.act_as_log'), ('public.aim_%', 'what the assistant learned, no client records'),
   ('public.app_change_notes', 'a history itself'), ('public.app_doc_%', 'help pages, own history'), ('public.app_error_log', 'a log'),
   ('public.audit_log', 'the history itself'), ('public.auth_rate_log', 'counters'), ('public.password_change_log', 'a log'),
@@ -25,7 +25,7 @@ insert into t.not_logged values
   ('public.workflow_%', 'own history: public.workflow_changes and public.workflow_events');
 select t.ok('history', 'in the change history, or a reason why not: ' || x.name, false, 'attach audit.fn_attach() or add it to 05_history.sql')
 from (select n.nspname || '.' || c.relname as name, c.oid from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where c.relkind in ('r', 'p') and not c.relispartition and n.nspname in ('public', 'core', 'item', 'md', 'cst', 'ops', 'intel', 'audit', 'retired')) x
+  where c.relkind in ('r', 'p') and not c.relispartition and n.nspname in ('public', 'core', 'goods_services', 'md', 'cst', 'ops', 'intel', 'audit', 'retired')) x
 where not exists (select 1 from pg_trigger g join pg_proc p on p.oid = g.tgfoid where g.tgrelid = x.oid and p.proname in ('fn_log', 'trg_audit'))
   and not exists (select 1 from t.not_logged l where x.name like l.pattern);
 select t.ok('history', 'tables with a change history: ' || count(distinct tgrelid), count(distinct tgrelid) > 170)

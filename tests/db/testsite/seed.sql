@@ -59,17 +59,17 @@ select public.fn_request_stakeholder('Delta Mills', '900000002', 'EG', 'VENDOR')
 select seed.as_person(null);
 
 -- Items
-insert into item.item_type (company_uid, type_code, name_en, name_ar, kind)
+insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind)
   select o.org_uid, c, e, a, k from core.organizations o, (values ('RAW', 'Raw material', 'مادة خام', 'RAW'), ('FINISHED', 'Finished product', 'منتج تام', 'FINISHED'),
     ('PACKAGING', 'Packaging', 'تعبئة وتغليف', 'PACKAGING')) v (c, e, a, k) where o.company_id = seed.id('NILE') on conflict do nothing;
-insert into item.item (company_uid, item_code, type_code, description, base_uom, is_purchasable, is_sellable, status, net_weight_kg, gross_weight_kg, name_i18n)
+insert into goods_services.goods_services (company_uid, item_code, type_code, description, base_uom, is_purchasable, is_sellable, status, net_weight_kg, gross_weight_kg, name_i18n)
   select o.org_uid, left(t, 3) || '-' || lpad(g::text, 4, '0'), t, n || ' ' || g, 'KGM', t <> 'FINISHED', t = 'FINISHED', 'DRAFT', 1, 1.05,
     jsonb_build_object('en', n || ' ' || g, 'ar', a || ' ' || g)
   from core.organizations o, generate_series(1, 300) g,
     lateral (select (array['RAW', 'FINISHED', 'PACKAGING'])[1 + g % 3] t, (array['Flour', 'Biscuit', 'Carton'])[1 + g % 3] n, (array['دقيق', 'بسكويت', 'كرتونة'])[1 + g % 3] a) v
   where o.company_id = seed.id('NILE') on conflict do nothing;
-update item.item set status = 'PENDING_APPROVAL';
-update item.item set status = 'ACTIVE', approved_at = now(), approved_by = 'manager@example.com';
+update goods_services.goods_services set status = 'PENDING_APPROVAL';
+update goods_services.goods_services set status = 'ACTIVE', approved_at = now(), approved_by = 'manager@example.com';
 
 -- Orders, saved by the purchaser and the seller through the function of the app
 select seed.as_person('purchaser');
