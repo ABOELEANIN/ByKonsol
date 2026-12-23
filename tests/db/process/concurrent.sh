@@ -56,3 +56,9 @@ psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $take; select pg_sleep(1)
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$take" || true
 wait
 q "select t.ok('two at once', 'two senders never take the same e-mail', $([ -s "$ERR" ] && echo false || echo true) and (select count(*) = 6 from t.ids where k like 'job%'))" >/dev/null
+
+# two browsers report new page names while only 50 of the 500 places of the day are left
+q "delete from audit.real_speed; insert into audit.real_speed (kind, name, metric, upto) select 'page', '/seen-' || g, 'LCP', 10 from generate_series(1, 450) g" >/dev/null
+report() { printf "select public.fn_real_speed_add((select jsonb_agg(jsonb_build_object('kind', 'page', 'name', '/%s-' || g, 'metric', 'LCP', 'value', 1)) from generate_series(1, 40) g))" "$1"; }
+together purchaser "$(report one)" manager "$(report two)"
+q "select t.ok('two at once', 'the speed measurement stops at 500 names a day', (select count(distinct name) = 500 from audit.real_speed), (select count(distinct name) || ' names' from audit.real_speed))" >/dev/null

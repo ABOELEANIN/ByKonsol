@@ -1,5 +1,7 @@
 // The speed measurement must never send who, which record or what somebody searched for.
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { APP_ROUTES } from '@/features/admin/lib/appRoutes'
 import { callName, pagePattern, speedText, wholeValue } from '@/features/admin/lib/realSpeed'
 
 const APP = 'https://app.example'
@@ -8,15 +10,28 @@ const DB = 'https://db.example'
 describe('pagePattern', () => {
   it.each([
     ['/', '/'],
-    ['/orders/purchase', '/orders/purchase'],
+    ['/orders/purchase', '/orders/[kind]'],
     ['/shipments/5f0c1a52-7a77-4a07-9d1e-0c5b6b1f2a11/quotations', '/shipments/[id]/quotations'],
     ['/stakeholders/12345/edit', '/stakeholders/[id]/edit'],
     ['/shipments/PO-20261222', '/shipments/[id]'],
-    ['/partners/شركة', '/partners/[id]'],
+    ['/shipments/new', '/shipments/new'],
+    // a name in plain letters in the place of an id
+    ['/stakeholders/acme-trading/edit', '/stakeholders/[id]/edit'],
+    ['/shipments/acme', '/shipments/[id]'],
+    ['/reports/acme', '/reports/[view]'],
+    ['/partners/شركة', '/other'],
+    ['/acme/secret', '/other'],
+    ['/api/flow/trigger/plainsecret', '/api/flow/trigger/[token]'],
     ['/inbox?q=secret#x', '/inbox'],
   ])('%s -> %s', (path, pattern) => expect(pagePattern(path)).toBe(pattern))
+  it('knows every address of the app, and no other (a new page: add it to appRoutes.ts)', () => {
+    const inApp = readdirSync('src/app', { recursive: true, encoding: 'utf8' })
+      .filter(f => /(^|\/)(page\.tsx|route\.tsx?)$/.test(f))
+      .map(f => '/' + f.replace(/\([^)]*\)\//g, '').replace(/\/?(page\.tsx|route\.tsx?)$/, ''))
+    expect([...APP_ROUTES].sort()).toEqual([...new Set(inApp)].sort())
+  })
   it('stays within what the database accepts', () => {
-    expect(pagePattern('/a'.repeat(200))).toHaveLength(80)
+    for (const r of [...APP_ROUTES, pagePattern('/a'.repeat(200))]) expect(r).toMatch(/^[\]A-Za-z0-9/_[ -]{1,80}$/)
   })
 })
 
