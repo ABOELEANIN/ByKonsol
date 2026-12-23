@@ -6,7 +6,7 @@ Who may, and in which order, is in [deploy-lanes.md](../deploy-lanes.md). This p
 
 - [ ] The owner said "go live" for every change in it.
 - [ ] All checks of the pull request passed. `sbom` says "skipped" on a pull request; that is normal.
-- [ ] A database change ran on the test site first, and its undo SQL is written.
+- [ ] A database change ran on the test site first, that run is recorded (`ops.fn_test_record`), and its undo SQL is written.
 - [ ] A backup exists when existing data is deleted or rewritten.
 
 ## Database change (lane `DB`)
