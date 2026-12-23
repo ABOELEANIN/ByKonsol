@@ -1,14 +1,15 @@
 -- One line per database object of the app: kind, schema, name, md5 of its definition.
 -- The rebuilt test database and the live database must give the same list (npm run db:drift).
 -- Left out: comments, table data, objects that belong to an extension, and the monthly partitions of
--- audit.change_log, which a scheduled job creates and drops by itself.
+-- audit.change_log, which a scheduled job creates and drops by itself. Of public.mdx_rows only the columns and rights are
+-- compared: md.rebuild_view writes its text from the table settings that people edit in Master Data.
 -- Run it with search_path = pg_catalog, so that every name in a definition is written in full.
 -- audit.fn_schema_fingerprint_take runs the same query on the live database: change both together.
 with
 sch as (
   select n.oid, n.nspname::text collate "C" as s, n.nspacl, n.nspowner
   from pg_namespace n
-  where n.nspname in ('public', 'core', 'item', 'md', 'intel', 'audit', 'cst', 'ops')
+  where n.nspname in ('public', 'core', 'goods_services', 'md', 'intel', 'audit', 'cst', 'ops')
 ),
 ext as (select classid, objid from pg_depend where deptype = 'e'),
 rel as (
@@ -39,7 +40,7 @@ obj as (
   select case r.relkind when 'v' then 'view' when 'm' then 'materialized view' when 'S' then 'sequence' else 'table' end,
     r.s, r.relname,
     concat_ws('|', r.relrowsecurity, r.relforcerowsecurity, r.reloptions::text, coalesce(g.g, ''),
-      case when r.relkind in ('v', 'm') then pg_get_viewdef(r.oid) end,
+      case when r.relkind in ('v', 'm') and not (r.s = 'public' and r.relname = 'mdx_rows') then pg_get_viewdef(r.oid) end,
       case when r.relkind <> 'S' then (
         select string_agg(concat_ws(' ', a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull, a.attidentity, a.attgenerated,
           pg_get_expr(d.adbin, d.adrelid), a.attacl::text), ',' order by a.attname collate "C")
