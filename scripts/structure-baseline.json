@@ -2,7 +2,6 @@
   "measuredOn": "2026-12-23",
   "functions": {
     "src/components/landing/LandingView.tsx LandingView": 656,
-    "src/features/access/components/ActAs.tsx ActAsBar": 525,
     "src/features/flows/components/FlowCanvas.tsx FlowCanvas": 713,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 486,

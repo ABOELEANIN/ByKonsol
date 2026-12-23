@@ -31,7 +31,6 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
     actAsSteps(supabase).then(({ data, error }) => {
       if (error) {
         setMsg({ t: errMsg(error), ok: false })
-        setRows([])
       } else setRows((data || []) as Row[])
     })
   }, [supabase])
@@ -111,7 +110,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
       )}
       {st?.active &&
         (rows === null ? (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
+          !msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
         ) : rows.length === 0 ? (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
             No open steps for this external organization right now.
