@@ -366,7 +366,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                 {(packs.variants as Any[]).map(v => (
                   <Link
                     key={v.code}
-                    href={`/admin/items/setup?item=${encodeURIComponent(v.code)}`}
+                    href={`/admin/goods&services/setup?item=${encodeURIComponent(v.code)}`}
                     style={{
                       fontFamily: mono,
                       fontSize: 11,
@@ -552,7 +552,7 @@ function SizeQtySection({
       {!recipeId ? (
         <div style={lab}>
           THIS STYLE HAS NO RECIPE YET ·{' '}
-          <Link href="/admin/items/recipes" style={{ color: '#38BDF8' }}>
+          <Link href="/admin/goods&services/recipes" style={{ color: '#38BDF8' }}>
             ADD ONE IN RECIPES (BOM)
           </Link>
         </div>

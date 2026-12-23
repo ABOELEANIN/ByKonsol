@@ -97,13 +97,13 @@ export default function ItemSetupClient({
               />
             )}
             <Link
-              href="/admin/items"
+              href="/admin/goods&services"
               style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}
             >
               ← GOODS &amp; SERVICES
             </Link>
             <Link
-              href="/admin/items/recipes"
+              href="/admin/goods&services/recipes"
               style={{
                 fontFamily: mono,
                 fontSize: 12,

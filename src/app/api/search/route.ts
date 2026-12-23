@@ -177,7 +177,7 @@ export async function GET(req: Request) {
       id: `itm-${i.row_key}`,
       title: val(i.data, 'ITM_DESC') || i.row_key,
       sub: join(i.row_key, val(i.data, 'HSC_CODE') && `HS ${val(i.data, 'HSC_CODE')}`, val(i.data, 'BASE_UOM')),
-      href: `/admin/items?t=ITM&q=${encodeURIComponent(i.row_key ?? '')}`,
+      href: `/admin/goods&services?t=ITM&q=${encodeURIComponent(i.row_key ?? '')}`,
     })),
     ...(tpls.data || []).map(t => ({
       type: 'Process',
