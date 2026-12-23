@@ -1,7 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { whyNot } from '@/shared/lib/answers'
+import { unread, whyNot } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, Field, Input, mono } from '@/shared/ui/kit'
 import { aiLimitSet, aiSpending } from '../data/flow'
 
@@ -19,8 +20,10 @@ export function AiSpending({
   const [now, setNow] = useState<Spending | null>(null)
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
   const load = useCallback(async () => {
-    const { data } = await aiSpending(supabase, { p_tenant: organization })
+    const { data, error } = await aiSpending(supabase, { p_tenant: organization })
+    setWhy(unread({ error }))
     setNow(data)
     setTyped(data ? String(data.limit) : '')
   }, [organization, supabase])
@@ -36,7 +39,7 @@ export function AiSpending({
     flash('Saved')
     load()
   }
-  if (!now) return null
+  if (!now) return <NoAnswer why={why} again={load} />
   const part = now.limit > 0 ? now.spent / now.limit : 1
   const color = part >= 1 ? C.red : part >= 0.8 ? C.amber : C.green
   const amount = Number(typed)

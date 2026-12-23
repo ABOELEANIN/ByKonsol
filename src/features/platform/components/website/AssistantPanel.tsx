@@ -1,6 +1,8 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { assistantLog, assistantSettings, markAssistantReviewed, saveAssistantSettings } from '../../data/site'
 
 /** Website editor → Assistant: the Portal Super Admin's settings for the website assistant and what visitors asked */
@@ -38,13 +40,19 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
   const [logs, setLogs] = useState<Log[]>([])
   const [view, setView] = useState<'suspicious' | 'all'>('suspicious')
   const [busy, setBusy] = useState(false)
+  /** The settings are on the screen: before that, saving would replace the kept ones with the standard ones */
+  const [loaded, setLoaded] = useState(false)
+  const [why, setWhy] = useState('')
 
   const load = useCallback(async () => {
-    const [{ data: s }, { data: l }] = await Promise.all([assistantSettings(supabase), assistantLog(supabase)])
-    const c = { ...DEF, ...((s?.content as Partial<Cfg> | null) || {}) }
+    const [settings, log] = await Promise.all([assistantSettings(supabase), assistantLog(supabase)])
+    setWhy(unread(settings, log))
+    if (settings.error || log.error) return
+    const c = { ...DEF, ...((settings.data?.content as Partial<Cfg> | null) || {}) }
     setCfg(c)
     setSaved(c)
-    setLogs((l || []) as Log[])
+    setLogs((log.data || []) as Log[])
+    setLoaded(true)
   }, [supabase])
   useEffect(() => {
     load()
@@ -74,6 +82,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
   return (
     <div className="we-panel we-assist" role="dialog" aria-label="Website assistant">
       <h3>Website assistant</h3>
+      <NoAnswer why={why} again={load} />
       <p className="we-hint">
         A chat on the home page that answers only questions about using ByKONSOL and its benefits. Anything else is
         declined. Questions that look like probing or abuse are declined and emailed to the address below.
@@ -105,7 +114,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
         />
       </label>
       <div className="we-iconrow">
-        <button type="button" className="we-primary" onClick={save} disabled={!dirty || busy}>
+        <button type="button" className="we-primary" onClick={save} disabled={!loaded || !dirty || busy}>
           {busy ? 'Saving…' : 'Save assistant settings'}
         </button>
         {dirty && (
@@ -125,7 +134,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
         </button>
       </div>
       <div className="we-logs">
-        {shown.length === 0 && (
+        {loaded && shown.length === 0 && (
           <p className="we-hint">{view === 'suspicious' ? 'No flagged questions.' : 'No questions yet.'}</p>
         )}
         {shown.map(l => (

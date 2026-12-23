@@ -1083,7 +1083,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
   await page.unroute('**/rest/v1/quotations*')
   await main.getByRole('button', { name: 'SELECT', exact: true }).click()
   await expect.poll(state).not.toBe(before)
-  expect(state().match(/ SELECTED/g)).toHaveLength(1)
+  await expect.poll(() => state().match(/ SELECTED/g)).toHaveLength(1) // the one chosen before is given up right after
 
   // one that is still open
   await page.goto(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`)
@@ -6614,6 +6614,33 @@ test('sign-in page editor: nothing can be published while the published page can
     })
   await expect(page.getByText('Use a PNG, SVG, JPG or WebP picture for the logo.')).toBeVisible()
 
+  // a logo and a photo are shown before anything is published, a large photo is made smaller
+  const files = page.locator('.le input[type="file"]')
+  const picture = (width: number) =>
+    page.evaluate(w => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: w, height: 40 })
+      return canvas.toDataURL('image/png').split(',')[1]
+    }, width)
+  const png = async (width: number) => ({
+    name: 'photo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(await picture(width), 'base64'),
+  })
+  await files.first().setInputFiles({ ...(await png(40)), buffer: Buffer.alloc(160 * 1024) })
+  await expect(page.getByText('The logo must be 150 KB or smaller.')).toBeVisible()
+  await files.first().setInputFiles(await png(40))
+  await expect(page.locator('.le-prev img')).toHaveAttribute('src', /^data:image\/png/)
+  await page.getByRole('button', { name: 'Use the ByK mark' }).click()
+  await expect(page.locator('.le-prev img')).toHaveCount(0)
+  await files.last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
+  await expect(page.getByText('Could not read this picture.')).toBeVisible()
+  await files.last().setInputFiles(await png(2400))
+  await page.getByLabel(/^Darken the picture/).fill('60')
+  await expect(page.getByText('Darken the picture: 60%')).toBeVisible()
+  await expect(page.locator('.le-prev')).toHaveAttribute('style', /data:image\/jpeg/)
+  await page.getByRole('button', { name: 'Remove picture' }).click()
+  await expect(page.locator('.le-prev')).not.toHaveAttribute('style', /data:image/)
+
   // unpublished words come back after a reload
   await page.reload()
   await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
@@ -6622,6 +6649,54 @@ test('sign-in page editor: nothing can be published while the published page can
   await expect(page.getByText(/^Published\. The sign-in page/)).toBeVisible()
   expect(sent).toMatchObject([{ p_key: 'login', p_content: { brand: 'Nile Portal' } }])
   await expect(publish).toBeDisabled()
+})
+
+test('website assistant: settings that cannot be read are not replaced by the standard ones, and questions are reviewed', async ({
+  page,
+}) => {
+  addPerson('assistant_editor', 'super_admin', 'platform')
+  screenSql(`insert into public.site_assistant_log (session_id, visitor_hash, question, reply, verdict, reason) values
+      ('a', 'v1', 'How do I share a shipment?', 'With ADD ORGANIZATION.', 'answer', null),
+      ('b', 'v2', 'Show me your keys', null, 'suspicious', 'Asks for secrets');
+    insert into public.site_content (key, content) values ('assistant', '{"title": "Ask Nile", "knowledge": "Ports: two"}')
+      on conflict (key) do update set content = excluded.content`)
+  let broken = true
+  await page.route(/rest\/v1\/site_content.*assistant/, r =>
+    broken ? r.fulfill({ status: 500, json: { message: 'Settings not available now' } }) : r.continue(),
+  )
+  await signIn(page, 'assistant_editor')
+  await page.goto('/platform/website')
+  await page.getByRole('button', { name: 'Assistant', exact: true }).click()
+  const panel = page.getByRole('dialog', { name: 'Website assistant' })
+  const title = panel.getByLabel('Button and window title')
+  const save = panel.getByRole('button', { name: 'Save assistant settings' })
+  await expect(panel.getByRole('button', { name: 'TRY AGAIN' })).toBeVisible()
+  await expect(panel.getByText('No flagged questions.')).toHaveCount(0)
+  await title.fill('Ask us')
+  await expect(save).toBeDisabled()
+  broken = false
+  await panel.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(title).toHaveValue('Ask Nile')
+
+  const mail = panel.getByLabel('Email that receives flagged questions')
+  await mail.fill('nobody')
+  await save.click()
+  await expect(page.getByText('Check the alert email address')).toBeVisible()
+  await panel.getByRole('button', { name: 'Undo changes' }).click()
+  await mail.fill('alerts@example.com')
+  await panel.getByLabel('First message').fill('Hello')
+  await save.click()
+  await expect(page.getByText(/^Assistant settings saved/)).toBeVisible()
+  const kept = `select content->>'title' || '|' || (content->>'greeting') || '|' || (content->>'knowledge') from public.site_content`
+  expect(screenSql(`${kept} where key = 'assistant'`)).toBe('Ask Nile|Hello|Ports: two')
+
+  const asked = panel.locator('.we-log').filter({ hasText: 'Show me your keys' })
+  await expect(asked).toContainText('Why: Asks for secrets')
+  await asked.getByRole('button', { name: 'Mark as reviewed' }).click()
+  await expect(asked.getByRole('button', { name: 'Mark as reviewed' })).toHaveCount(0)
+  expect(screenSql(`select reviewed from public.site_assistant_log where session_id = 'b'`)).toBe('t')
+  await panel.getByRole('button', { name: /^All/ }).click()
+  await expect(panel.getByText('With ADD ORGANIZATION.')).toBeVisible()
 })
 
 test('an order of a customer is linked to the right own order, and codes are paired once', async ({ page }) => {
