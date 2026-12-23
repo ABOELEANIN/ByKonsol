@@ -1,13 +1,15 @@
 // Row changes (insert / update by id / delete by id) on the process tables. Components call these instead of
 // .from() (docs/adr/0006-data-access.md). Each returns the query unchanged, so a caller may add .select().single().
+// Boxes and notes are dragged and folded quickly: their changes are sent in order.
 import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
 import type { Db } from '@/infra/supabase/types'
+import { inOrder } from '@/shared/lib/inOrder'
 
 // public.workflow_annotations
 export const insertAnnotation = (db: Db, row: TablesInsert<'workflow_annotations'>) =>
   db.from('workflow_annotations').insert(row)
 export const updateAnnotation = (db: Db, id: string, patch: TablesUpdate<'workflow_annotations'>) =>
-  db.from('workflow_annotations').update(patch).eq('id', id)
+  inOrder(id, () => db.from('workflow_annotations').update(patch).eq('id', id))
 export const deleteAnnotation = (db: Db, id: string) => db.from('workflow_annotations').delete().eq('id', id)
 
 // public.workflow_edges
@@ -18,7 +20,7 @@ export const deleteEdge = (db: Db, id: string) => db.from('workflow_edges').dele
 
 // public.workflow_nodes
 export const updateNode = (db: Db, id: string, patch: TablesUpdate<'workflow_nodes'>) =>
-  db.from('workflow_nodes').update(patch).eq('id', id)
+  inOrder(id, () => db.from('workflow_nodes').update(patch).eq('id', id))
 
 // public.workflow_knowledge
 export const insertKnowledge = (db: Db, row: TablesInsert<'workflow_knowledge'>) =>

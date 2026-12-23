@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from './reach'
 
 /** Runs SQL in the database of the screen tests and gives back the answer. */
 const screenSql = (q: string) =>
@@ -587,6 +587,14 @@ test.describe('the workflow of one template', () => {
     await expect.soft(page.getByText('Not now').last()).toBeVisible()
     await expect.soft(box('At the bank')).toHaveCount(1)
     await page.unroute('**/rest/v1/workflow_annotations?*')
+    // opened slowly and closed at once: what was done last is what stays saved
+    let first = true
+    await page.route('**/rest/v1/workflow_annotations?*', async r => {
+      const slow = first
+      first = false
+      if (slow) await page.waitForTimeout(700)
+      await r.continue()
+    })
     if (await box('At the bank').count()) await box('At the bank').click()
     await expect(box('First move')).toHaveCount(1)
     await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
