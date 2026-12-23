@@ -1705,9 +1705,13 @@ test.describe('the documentation library', () => {
 
   const open = async (page: Page, who: string, doc = 'scr_guide') => {
     await signIn(page, who)
-    // on a slow machine the start page may still be opening after the sign-in, and stops this one
-    await expect(async () => void (await page.goto(`/documentation?doc=${doc}`))).toPass({ timeout: 30_000 })
-    return { nav: page.locator('.byk-docs-nav'), body: page.locator('.byk-docs-body') }
+    const body = page.locator('.byk-docs-body')
+    // on a slow machine the start page may still be opening after the sign-in, and stops or replaces this one
+    await expect(async () => {
+      await page.goto(`/documentation?doc=${doc}`)
+      await expect(body).not.toBeEmpty()
+    }).toPass({ timeout: 40_000 })
+    return { nav: page.locator('.byk-docs-nav'), body }
   }
 
   test('documents are found, read and followed', async ({ page }) => {
@@ -4959,4 +4963,151 @@ test('sign-in page editor: nothing can be published while the published page can
   await expect(page.getByText(/^Published\. The sign-in page/)).toBeVisible()
   expect(sent).toMatchObject([{ p_key: 'login', p_content: { brand: 'Nile Portal' } }])
   await expect(publish).toBeDisabled()
+})
+
+test('an order of a customer is linked to the right own order, and codes are paired once', async ({ page }) => {
+  const line = (line_no: number, item_code: string, qty: number) =>
+    ({ line_no, item_code, description_en: `Goods ${item_code}`, uom: 'KG', qty, unit_price: 2 }) as const
+  const save = (who: string, kind: string, order_no: string, partner: string, lines: ReturnType<typeof line>[]) =>
+    screenSql(`select t.as_person('${who}');
+      select public.fn_save_orders('${kind}', jsonb_build_array(jsonb_build_object('order_no', '${order_no}',
+        'order_date', '2026-12-10', 'stakeholder_id', t.id('${partner}'), 'currency', 'USD', 'incoterm', 'FOB',
+        'lines', '${JSON.stringify(lines)}'::jsonb)))`)
+  save('manager', 'PO', 'PO-PAIR', 'DELTA', [line(1, 'THEIR-A', 10), line(2, 'SAME-B', 20)])
+  save('manager', 'PO', 'PO-LATER', 'DELTA', [line(1, 'NOBODY-KNOWS', 1)])
+  save('delta_manager', 'SO', 'SO-PAIR', 'NILE', [line(1, 'MY-A', 10), line(2, 'SAME-B', 25)])
+  save('delta_manager', 'SO', 'SO-OTHER', 'NILE', [line(1, 'MY-C', 3)])
+
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const row = (no: string) => main.getByRole('row').filter({ hasText: new RegExp(`^\\W*${no}`) })
+  const link = (no: string) => row(no).getByRole('button', { name: 'LINK TO MY SO' }).click()
+  await signIn(page, 'delta_manager')
+
+  // the suggestions for the first order come back after the second one was opened
+  const own = screenSql(`select id from public.sales_orders where order_no = 'SO-OTHER'`)
+  const later = screenSql(`select id from public.purchase_orders where order_no = 'PO-LATER'`)
+  let release = () => {}
+  const held = new Promise<void>(done => (release = done))
+  await page.route('**/rpc/fn_order_link_suggest', async r => {
+    if (r.request().postDataJSON().p_other_order === later) return r.fulfill({ json: [] })
+    await held
+    return r.continue()
+  })
+  await page.goto('/orders/sales')
+  await link('PO-PAIR')
+  await expect(drawer.getByText('LOOKING FOR MATCHES…')).toBeVisible()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+  await link('PO-LATER')
+  await expect(drawer.getByText(/looks like a match/)).toBeVisible()
+  const answered = page.waitForResponse('**/rpc/fn_order_link_suggest')
+  release()
+  await answered
+  await page.waitForTimeout(300)
+  await expect(drawer.getByRole('button', { name: 'LINK TO MY SO' })).toBeDisabled()
+  await drawer.getByLabel('Your SO').selectOption(own)
+  await drawer.getByRole('button', { name: 'LINK TO MY SO' }).click()
+  await expect(page.getByText(/PO PO-LATER is linked to your SO SO-OTHER/).last()).toBeVisible()
+
+  // the best suggestion is chosen; the lines are compared and an unknown code is paired
+  await link('PO-PAIR')
+  await expect(drawer.getByRole('radio').first()).toBeChecked()
+  await expect(drawer.locator('label').first()).toContainText('SO-PAIR')
+  await drawer.getByRole('button', { name: 'LINK TO MY SO' }).click()
+  await expect(row('PO-PAIR')).toContainText(/LINKED · YOUR SO SO-PAIR · \d DIFF/)
+  await row('PO-PAIR').click()
+  const compared = (code: string) =>
+    main
+      .getByRole('row')
+      .filter({ has: page.getByText('Goods ' + code) })
+      .last()
+  await expect(compared('SAME-B')).toContainText('QTY')
+  await expect(compared('THEIR-A')).toContainText('NOT IN YOUR ORDER')
+  await main.getByLabel('Your goods/service for THEIR-A').selectOption('MY-A')
+  await expect(page.getByText('Remembered: their THEIR-A = your MY-A').last()).toBeVisible()
+  await expect(compared('THEIR-A')).toContainText('MATCH')
+  await main.getByRole('button', { name: 'UNPAIR' }).click()
+  await expect(compared('THEIR-A')).toContainText('NOT IN YOUR ORDER')
+
+  // the customer sees the link on its own order and says that it is wrong
+  await page.context().clearCookies()
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  await row('PO-PAIR').click()
+  await expect(main.getByText(/LINKED THIS TO THEIR SO SO-PAIR/)).toBeVisible()
+})
+
+test('step assignment: to a department, to a function, cleared, and never under the name of another process', async ({
+  page,
+}) => {
+  addPerson('router', 'portal_admin', 'platform')
+  screenSql(`set session_replication_role = replica;
+    insert into public.templates (id, tenant_id, module_id, name, is_active)
+      select md5(n)::uuid, tenant_id, module_id, n, true from public.templates, unnest(array['Route one', 'Route two']) n
+       where name = 'Import by sea';
+    insert into public.phases (id, template_id, tenant_id, name, position)
+      select md5(name || ' phase')::uuid, id, tenant_id, name || ' phase', 1 from public.templates where name like 'Route %';
+    insert into public.steps (id, phase_id, tenant_id, name, position)
+      select md5(name || ' step')::uuid, id, tenant_id, replace(name, 'phase', 'step'), 1 from public.phases where name like 'Route %';
+    insert into public.functions (id, company_id, name)
+      select md5('route function')::uuid, tenant_id, 'Route planner' from public.templates where name = 'Route one';
+    update public.users set function_ids = array_append(coalesce(function_ids, '{}'), md5('route function')::uuid) where username = 'warehouse'`)
+  const main = page.getByRole('main')
+  const given = () =>
+    screenSql(
+      `select count(*) from public.step_assignments a join public.steps s on s.id = a.step_id where s.name = 'Route one step'`,
+    )
+  let held: Promise<void> | null = null
+  let refuse = false
+  await page.route(/rest\/v1\/phases/, async r => {
+    const one = r.request().url().includes(createHash('md5').update('Route one').digest('hex').slice(0, 8))
+    if (one && held) await held
+    return refuse ? r.fulfill({ status: 500, json: { message: 'Steps cannot be read now' } }) : r.continue()
+  })
+  await signIn(page, 'router')
+  await page.goto('/assignments')
+  const process = main.locator('select').first()
+  await process.selectOption({ label: await process.locator('option', { hasText: 'Route one' }).innerText() })
+  await main.getByText(/ROUTE ONE PHASE/).click()
+  await expect(main.getByText('0 OF 1 STEPS ROUTED')).toBeVisible()
+  await expect(main.getByText('UNASSIGNED')).toBeVisible()
+  const to = main.locator('select').last()
+  const sales = to.locator('option', { hasText: /^Sales$/ }) // the own one, then those of linked organizations
+  const before = await sales.count()
+  await to.selectOption({ label: 'Sales' })
+  await expect(page.getByText('Step assigned').last()).toBeVisible()
+  await expect(main.getByText('1 OF 1 STEPS ROUTED')).toBeVisible()
+  await expect(sales).toHaveCount(before - 1)
+  await to.selectOption({ label: 'Warehouse › Route planner' })
+  await expect(
+    main
+      .locator('span')
+      .filter({ hasText: /^Warehouse › Route planner/ })
+      .first(),
+  ).toBeVisible()
+  expect(given()).toBe('2')
+  await main.getByRole('button', { name: 'Clear assignment' }).first().click()
+  await expect(main.getByRole('button', { name: 'Clear assignment' })).toHaveCount(1)
+  expect(given()).toBe('1')
+
+  // the first process answers after the second one was chosen
+  let release = () => {}
+  held = new Promise<void>(done => (release = done))
+  const choose = async (name: string) =>
+    process.selectOption({ label: await process.locator('option', { hasText: name }).innerText() })
+  await main.getByRole('button', { name: 'REFRESH', exact: true }).click()
+  await choose('Route two')
+  await expect(main.getByText(/ROUTE TWO PHASE/)).toBeVisible()
+  const late = page.waitForResponse(/rest\/v1\/phases/)
+  release()
+  await late
+  await page.waitForTimeout(800)
+  await expect(main.getByText(/ROUTE TWO PHASE/)).toBeVisible()
+  await expect(main.getByText(/ROUTE ONE PHASE/)).toHaveCount(0)
+
+  // what cannot be read is told, and never looks like a process without assignments
+  refuse = true
+  await choose('Route one')
+  await expect(main.getByRole('alert')).toBeVisible()
+  await expect(main.getByText('UNASSIGNED')).toHaveCount(0)
 })
