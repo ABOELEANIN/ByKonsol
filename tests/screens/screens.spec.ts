@@ -2565,3 +2565,60 @@ test('the AI manager page: a legal update is logged and reviewed, and a refresh 
   await mark.click()
   await expect(drawer.getByRole('button', { name: 'REOPEN' }).first()).toBeVisible()
 })
+
+test('e-mail setup: servers that were typed stay, only what stands in the form counts as tested', async ({ page }) => {
+  const drawer = page.getByRole('dialog')
+  const main = page.getByRole('main')
+  const address = drawer.getByLabel('EMAIL ADDRESS*', { exact: true })
+  const imap = drawer.getByLabel('INCOMING SERVER (IMAP)')
+  const save = drawer.getByRole('button', { name: 'SAVE & START SYNC' })
+  const check = drawer.getByRole('button', { name: 'TEST CONNECTION' })
+  let held = false
+  let go = false
+  await page.route('**/api/email/test', async r => {
+    held = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: { ok: true, imap: { ok: true }, smtp: { ok: true } } })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/email-setup')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY EMAIL · PERSONAL INBOX').click() // the part starts folded
+  await main.locator('#personal').getByRole('button', { name: 'CONNECT', exact: true }).click()
+  await address.fill('me@nile.example')
+  await drawer.getByLabel('SENDER NAME (OPTIONAL)').click()
+  await expect(imap).toHaveValue('mail.nile.example')
+
+  // typed servers stay when the address is corrected
+  await imap.fill('in.nile.example')
+  await address.fill('mine@nile.example')
+  await drawer.getByLabel('PASSWORD OR APP PASSWORD').fill('first')
+  await expect(imap).toHaveValue('in.nile.example')
+
+  // a password typed while the test runs was not tested
+  await check.click()
+  await expect.poll(() => held).toBe(true)
+  await drawer.getByLabel('PASSWORD OR APP PASSWORD').fill('second')
+  go = true
+  await expect(check).toBeEnabled()
+  await expect(save).toBeDisabled()
+  await check.click()
+  await expect(drawer.getByText('Reading mail (IMAP) works')).toBeVisible()
+  await expect(save).toBeEnabled()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // no answer is not the same as no mailbox
+  screenSql(`insert into public.user_mailboxes (user_id, company_id, email_address, provider, sync_status, is_active)
+    select u.id, u.tenant_id, 'mine@nile.example', 'imap', 'pending', true from public.users u
+      join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
+  await page.reload()
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY EMAIL · PERSONAL INBOX').click()
+  const mine = main.locator('#personal')
+  await expect(mine.getByText('mine@nile.example')).toBeVisible()
+  await page.route('**/rest/v1/user_mailboxes*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  await page.waitForResponse('**/rest/v1/user_mailboxes*') // the page asks again every 8 seconds during a first sync
+  await page.waitForTimeout(300)
+  await expect(mine.getByText('mine@nile.example')).toBeVisible()
+  screenSql(`delete from public.user_mailboxes where email_address = 'mine@nile.example'`)
+})
