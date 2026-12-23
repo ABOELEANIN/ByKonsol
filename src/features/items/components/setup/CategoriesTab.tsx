@@ -156,7 +156,7 @@ function CategoryDrawer({
       <Field label="INSIDE CATEGORY">
         <Select
           value={f.parent}
-          style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+          disabled={!w}
           onChange={(v: string) => up({ parent: v })}
           options={[
             { value: '', label: '— (top level)' },

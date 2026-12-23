@@ -205,12 +205,7 @@ export function ScaleDrawer({
           <div />
         )}
         <Field label="KIND">
-          <Select
-            value={f.kind}
-            style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-            onChange={(v: string) => up({ kind: v })}
-            options={opt(AXIS_KINDS)}
-          />
+          <Select value={f.kind} disabled={!w} onChange={(v: string) => up({ kind: v })} options={opt(AXIS_KINDS)} />
         </Field>
         <Field label="NAME" required>
           <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />

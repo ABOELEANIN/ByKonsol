@@ -3375,3 +3375,70 @@ test('the website editor: undo, nothing is published blindly, and a draft surviv
   await expect(page.getByText('Published. The website shows these changes now.')).toBeVisible()
   await expect(bar.getByRole('button', { name: 'Publish' })).toBeDisabled()
 })
+
+test('details of a good: nothing of one is saved under another, and typed fields stay', async ({ page }) => {
+  const main = page.getByRole('main')
+  const answer = (code: string, brand: string) => ({
+    item: {
+      item_code: code,
+      description: 'Name of ' + code,
+      type_code: 'RAW',
+      status: 'ACTIVE',
+      base_uom: 'PCS',
+      brand,
+    },
+    ...{ customers: [], substitutes: [], packs: [], files: [], prices: [], stock: [], substitute_for: [] },
+  })
+  let letB = () => {}
+  const slowB = new Promise<void>(r => (letB = r))
+  await page.route('**/rpc/fn_itemx_get*', async r => {
+    const code = r.request().postDataJSON().p_item
+    if (code === 'GOOD-B') await slowB
+    await r.fulfill({ json: answer(code, code === 'GOOD-A' ? 'Brand A' : 'Brand B') })
+  })
+  await page.route('**/rpc/fn_itemx_item_search*', r =>
+    r.fulfill({ json: [{ code: 'GOOD-B', name: 'Second', type: 'RAW' }] }),
+  )
+  let go = false
+  let asked = 0
+  await page.route('**/rpc/fn_itemx_save*', async r => {
+    asked++
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: answer('GOOD-A', r.request().postDataJSON().p_data.item.brand) })
+  })
+  await page.route('**/storage/v1/object/**', r => r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } }))
+  await page.route('**/rpc/fn_itemx_file_add*', r => r.fulfill({ json: 1 }))
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/setup?item=GOOD-A')
+  const brand = main.getByLabel('BRAND', { exact: true })
+  await expect(main.getByText('Name of GOOD-A')).toBeVisible()
+  await expect(async () => {
+    const folded = main.getByRole('button', { name: 'EXPAND' })
+    while (await folded.count()) await folded.first().click()
+    await expect(brand).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // a file is added while something is typed
+  await brand.fill('Typed')
+  const file = { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }
+  await main.locator('input[type=file]').first().setInputFiles(file)
+  await expect(page.getByText('File added')).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect.soft(brand).toHaveValue('Typed')
+
+  // typed while it is being saved
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect.poll(() => asked).toBe(1)
+  await brand.fill('Typed later')
+  go = true
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  await expect.soft(brand).toHaveValue('Typed later')
+
+  // another one is picked, and its answer takes a while
+  await main.getByPlaceholder('Search goods/service code or name…').fill('second')
+  await main.getByText('Second', { exact: true }).click()
+  await page.waitForTimeout(300)
+  await expect.soft(main.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0)
+  letB()
+  await expect(main.getByText('Name of GOOD-B')).toBeVisible()
+})

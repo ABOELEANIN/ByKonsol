@@ -277,6 +277,7 @@ export function Select({
   options,
   placeholder,
   style,
+  disabled,
   'aria-label': name,
 }: {
   value: string
@@ -284,6 +285,7 @@ export function Select({
   options: { value: string; label: string; group?: string }[]
   placeholder?: string
   style?: CSSProperties
+  disabled?: boolean
   /** Its name for a screen reader, when it is not inside a Field; else the placeholder or the first choice ("All types") */
   'aria-label'?: string
 }) {
@@ -293,7 +295,8 @@ export function Select({
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      style={{ ...inputStyle, ...style }}
+      disabled={disabled}
+      style={{ ...inputStyle, ...(disabled && { opacity: 0.6 }), ...style }}
       aria-labelledby={name ? undefined : label}
       aria-label={name || (label ? undefined : placeholder || options[0]?.label)}
     >

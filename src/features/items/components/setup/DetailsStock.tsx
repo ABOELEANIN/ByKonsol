@@ -189,7 +189,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
               <Field label="ROUTING">
                 <Select
                   value={s(mf.routing_code)}
-                  style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                  disabled={!w}
                   onChange={(v: string) => setMf(x => ({ ...x, routing_code: v }) as Any)}
                   options={rtOpts}
                 />
@@ -228,7 +228,7 @@ export default function DetailsStock({ m }: { m: DetailsM }) {
               <Field label="DEFAULT PRICE LIST">
                 <Select
                   value={s(tr.default_price_list)}
-                  style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                  disabled={!w}
                   onChange={(v: string) => setTr(x => ({ ...x, default_price_list: v }) as Any)}
                   options={plOpts}
                 />

@@ -95,28 +95,31 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
       ),
     )
   }
-  const load = useCallback(
+  // the good or service that is open: a late answer for another one is not shown under its name
+  const opened = useRef('')
+  const ask = useCallback(
     async (c: string) => {
-      if (!c) {
-        setD(null)
-        return
-      }
       const { data, error } = await itemxGet(supabase, { p_tenant: tenant, p_item: c })
-      if (error) {
-        flashRef.current(errMsg(error), false)
-        setD(null)
-        return
-      }
-      apply(data as Any)
+      if (opened.current !== c) return null
+      if (error) flashRef.current(errMsg(error), false)
+      return error ? null : (data as Any)
     },
     [supabase, tenant],
   )
   useEffect(() => {
-    load(code)
-  }, [code, load])
+    opened.current = code
+    setD(null) // until the answer is there, nothing of the one before can be saved under this code
+    if (code) ask(code).then(x => x && apply(x))
+  }, [code, ask])
+  /** Shows the files again after one was added or removed. What is typed in the other fields stays. */
+  const reloadFiles = () => ask(code).then(x => x && setD(x))
 
   const up = (x: Partial<Any>) => setIt(v => ({ ...v, ...x }))
+  const typed = useRef('')
+  typed.current = JSON.stringify([it, mf, tr, sv, cust, subs, packs])
   async function save() {
+    if (busy) return
+    const sent = typed.current
     setBusy(true)
     const { manufacturer_name, ...item } = it
     const { data, error } = await itemxSave(supabase, {
@@ -138,7 +141,10 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    apply(data as Any)
+    if (opened.current === code) {
+      if (typed.current === sent) apply(data as Any)
+      else setD(data as Any) // something was typed while it was being saved: it stays
+    }
     flash('Goods/service details saved')
   }
 
@@ -210,7 +216,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     setPacks,
     busy,
     w,
-    load,
+    reloadFiles,
     up,
     save,
     i,
