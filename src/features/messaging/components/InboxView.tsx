@@ -1,7 +1,9 @@
 'use client'
 import type { InboxM } from './useInbox'
+import { connectedText } from '../lib/inbox'
 import { chip } from './inboxStyles'
 import { Btn, C, exo, PageHeader } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import Composer from './Composer'
 import InboxFolders from './InboxFolders'
 import InboxList from './InboxList'
@@ -14,6 +16,8 @@ export default function InboxView({ m }: { m: InboxM }) {
     toastNode,
     toast,
     boxes,
+    boxesAre,
+    loadBoxes,
     scope,
     setScope,
     filter,
@@ -41,9 +45,7 @@ export default function InboxView({ m }: { m: InboxM }) {
         title={
           kind === 'personal' ? 'Corporate Personal Inbox' : kind === 'shared' ? 'Corporate Shared Inbox' : 'Inbox'
         }
-        sub={
-          boxes.length ? `${boxes.length} mailbox${boxes.length > 1 ? 'es' : ''} connected` : 'No mailbox connected yet'
-        }
+        sub={connectedText(boxes.length, boxesAre.known)}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" onClick={syncNow} disabled={syncing || !boxes.length}>
@@ -59,11 +61,9 @@ export default function InboxView({ m }: { m: InboxM }) {
         }
       />
 
-      {!(kind === 'shared'
-        ? boxes.some(b => b.kind === 'shared')
-        : kind === 'personal'
-          ? boxes.some(b => b.kind === 'personal')
-          : boxes.length) ? (
+      {!boxesAre.known ? (
+        <Waiting why={boxesAre.why} again={loadBoxes} />
+      ) : !boxes.some(b => !kind || b.kind === kind) ? (
         <div style={{ padding: 30, border: `1px dashed ${C.border}`, borderRadius: 10, color: C.sec, fontFamily: exo }}>
           {kind === 'shared' ? (
             <>

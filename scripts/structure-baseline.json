@@ -157,7 +157,7 @@
     "src/features/messaging/components/EmailConnectDrawer.tsx": 9,
     "src/features/messaging/components/EmailOAuthSetup.tsx": 12,
     "src/features/messaging/components/InboxList.tsx": 26,
-    "src/features/messaging/components/InboxView.tsx": 6,
+    "src/features/messaging/components/InboxView.tsx": 3,
     "src/features/messaging/components/emailSetup/MailboxRow.tsx": 18,
     "src/features/messaging/components/reader/AgentCard.tsx": 6,
     "src/features/messaging/components/reader/MessageCard.tsx": 1,

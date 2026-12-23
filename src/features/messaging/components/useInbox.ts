@@ -25,7 +25,7 @@ import { useInboxAgents } from './useInboxAgents'
 import { useInboxFolders } from './useInboxFolders'
 import { useInboxShipments } from './useInboxShipments'
 import { useInboxThreads } from './useInboxThreads'
-import { whyNot } from '@/shared/lib/answers'
+import { unread, whyNot } from '@/shared/lib/answers'
 
 const TAB = 'byk.inbox.tab'
 const savedTab = () => {
@@ -47,6 +47,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
   const { flash, node: toastNode } = useToast()
   const toast = useCallback((m: string, k: 'success' | 'error' = 'success') => flash(m, k === 'success'), [flash])
   const [boxes, setBoxes] = useState<Box[]>([])
+  const [boxesAre, setBoxesAre] = useState({ known: false, why: '' })
   const [scope, setScopeRaw] = useState<string>('') // personal | <shared mailbox id>; '' until mailboxes load
   const setScope = (v: string) => {
     setScopeRaw(v)
@@ -75,14 +76,18 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
   const shipmentPart = useInboxShipments({ supabase, toast, open, setLinked: list.setLinked })
   const agentPart = useInboxAgents({ supabase, toast, list })
 
-  useEffect(() => {
-    emailMyMailboxes(supabase).then(({ data }) => {
+  const loadBoxes = useCallback(() => {
+    emailMyMailboxes(supabase).then(answer => {
+      setBoxesAre({ known: !answer.error, why: unread(answer) })
+      const { data } = answer
+      if (!data) return
       const active = ((data || []) as Box[]).filter(b => b.is_active)
       setBoxes(active)
       setScopeRaw(landingTab(active, kind, savedTab()))
       setLoading(false)
     })
   }, [supabase, kind, setLoading])
+  useEffect(loadBoxes, [loadBoxes])
 
   // /inbox?thread=<id> (from a shipment's Emails section) opens that email straight away.
   useEffect(() => {
@@ -119,8 +124,8 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     }
     setMsgs((data || []) as Msg[])
     if (!t.is_read) {
-      const { error: unread } = await markThreadRead(supabase, t.id)
-      if (!unread) setThreads(ts => ts.map(x => (x.id === t.id ? { ...x, is_read: true } : x)))
+      const { error: refused } = await markThreadRead(supabase, t.id)
+      if (!refused) setThreads(ts => ts.map(x => (x.id === t.id ? { ...x, is_read: true } : x)))
     }
   }
 
@@ -206,6 +211,8 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     toastNode,
     toast,
     boxes,
+    boxesAre,
+    loadBoxes,
     scope,
     setScope,
     filter,

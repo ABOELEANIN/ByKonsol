@@ -134,3 +134,7 @@ export function without<K, V>(m: Map<K, V>, key: K): Map<K, V> {
   n.delete(key)
   return n
 }
+
+/** Under the title: how many mailboxes are connected; nothing as long as that is not known */
+export const connectedText = (n: number, known: boolean) =>
+  n ? `${n} mailbox${n > 1 ? 'es' : ''} connected` : known ? 'No mailbox connected yet' : ''

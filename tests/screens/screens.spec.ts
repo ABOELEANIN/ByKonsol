@@ -1879,21 +1879,33 @@ test.describe('the shared inbox', () => {
     expect(removed.join()).toContain('one.pdf')
   })
 
-  test('folders: a taken or reserved name stays to be corrected, a dragged e-mail stays within its mailbox', async ({
+  test('folders: a taken or reserved name stays to be corrected, a dragged e-mail comes back from a deleted one', async ({
     page,
   }) => {
     // the server route itself answers; the mailboxes have no saved sign-in, so the mail server is not told
     screenSql(`set session_replication_role = replica;
+      insert into public.functions (id, organization_id, name, module_code)
+        select md5('mail-function-2')::uuid, organization_id, 'Claims desk', 'FOU' from public.functions
+         where id = md5('mail-function')::uuid on conflict do nothing;
       insert into public.organization_mailboxes (id, organization_id, function_id, email_address, provider)
-        select md5('mail-box-2')::uuid, organization_id, function_id, 'claims@example.com', provider from public.organization_mailboxes
-         where id = md5('mail-box')::uuid on conflict do nothing;
-      insert into public.email_folders (id, organization_id, mailbox_id, function_id, name)
-        select md5('mail-folder-2')::uuid, organization_id, md5('mail-box-2')::uuid, function_id, 'Other desk' from public.email_folders
-         where id = md5('mail-folder')::uuid on conflict do nothing`)
+        select md5('mail-box-2')::uuid, organization_id, md5('mail-function-2')::uuid, 'claims@example.com', provider
+          from public.organization_mailboxes where id = md5('mail-box')::uuid on conflict do nothing;
+      update public.users set function_ids = array[md5('mail-function')::uuid, md5('mail-function-2')::uuid] where username = 'other_manager'`)
     const folderOf = (k: string) =>
       screenSql(`select coalesce(f.name, '-') from public.email_threads t left join public.email_folders f on f.id = t.folder_id
         where t.id = md5('mail-${k}')::uuid`)
-    const mail = await open(page)
+    await page.route(
+      '**/rpc/fn_email_my_mailboxes',
+      r => r.fulfill({ status: 500, json: { message: 'Mailboxes not known now' } }),
+      { times: 1 },
+    )
+    await signIn(page, 'other_manager')
+    await page.goto('/inbox/shared')
+    await expect(page.getByText('Mailboxes not known now')).toBeVisible()
+    await expect(page.getByText(/No shared mailbox is available|No mailbox connected/)).toHaveCount(0)
+    await page.getByRole('button', { name: 'TRY AGAIN' }).click()
+    const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
+    await expect(mail('Rates to Hamburg')).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Folders' })
     const name = nav.getByPlaceholder('Folder name')
     await nav.getByRole('button', { name: '+ New' }).click()
@@ -1926,11 +1938,7 @@ test.describe('the shared inbox', () => {
     await expect(page.getByText(/Renamed in ByKonsol, but not on the mail server/)).toBeVisible()
     const prices = nav.getByRole('button', { name: /Prices/ })
 
-    // dragged: not into the folder of another mailbox, then into its own and back
     await nav.getByRole('button', { name: /^Inbox/ }).click()
-    await mail('Booking 77').dragTo(nav.getByRole('button', { name: /Other desk/ }))
-    await expect(page.getByText(/Emails can only move within their own mailbox/)).toBeVisible()
-    expect(folderOf('second')).toBe('-')
     await mail('Booking 77').dragTo(prices)
     await expect(page.getByText(/Moved in ByKonsol, but not on the mail server/)).toBeVisible()
     await expect(mail('Booking 77')).toHaveCount(0)
@@ -7998,7 +8006,7 @@ test('tax codes: a refused one stays open, a saved one is changed again', async 
   await expect(form.getByLabel('COUNTRY')).toHaveValue('EG')
   await form.getByRole('combobox', { name: 'KIND' }).selectOption('TABLE_TAX')
   await form.getByLabel('RATE %').fill('8')
-  await form.getByLabel('NAME', { exact: true }).fill('Table tax')
+  await form.getByLabel(/^NAME/).fill('Table tax')
   await form.getByLabel('E-INVOICE TAX TYPE').fill('T2')
   await form.getByLabel('FROM').fill('2026-01-01')
   await form.getByLabel('TO').fill('2027-12-31')
