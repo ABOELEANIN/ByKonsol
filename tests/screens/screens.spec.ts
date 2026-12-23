@@ -199,7 +199,7 @@ test('an invoice asks for its seller, and the same number is refused', async ({ 
   await expect(page.getByText('You already have an invoice with this number for this organization')).toBeVisible()
   await form.getByLabel('INVOICE NO').fill('INV-SELLER')
   await form.getByRole('button', { name: 'SAVE' }).click()
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
+  await expect(page.getByText('✓ Saved')).toBeVisible()
   await form.getByRole('button', { name: 'CANCEL' }).click()
   await expect(page.locator('tr', { hasText: 'INV-SELLER' }).getByText('Delta Mills')).toBeVisible()
 })

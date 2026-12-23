@@ -461,8 +461,10 @@ export function useToast() {
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
   // Stable across renders, so screens can list it in hook dependencies.
   const flash = useCallback((msg: string, ok = true) => {
-    setToast({ msg, ok })
-    setTimeout(() => setToast(null), 3800)
+    const mine = { msg, ok }
+    setToast(mine)
+    // Only its own message: a newer one keeps its full time.
+    setTimeout(() => setToast(shown => (shown === mine ? null : shown)), 3800)
   }, [])
   const node = toast ? (
     <div
