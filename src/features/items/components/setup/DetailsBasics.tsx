@@ -28,7 +28,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
               value={it.manufacturer_name || it.manufacturer_partner_uid}
               disabled={!w}
               onPick={h => up({ manufacturer_partner_uid: h.uid, manufacturer_name: h.name })}
-              placeholder="Search partner…"
+              placeholder="Search external organization…"
               keyOf={h => h.uid}
               render={h => (
                 <>

@@ -24,7 +24,7 @@ const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions'
 const MAX_Q = 600
 const PER_HOUR = 30
 const OFF_TOPIC =
-  'I can only help with how ByKONSOL works and what it offers logistics teams. Ask me about shipments, compliance, partners, workflows or the modules, or press Request Demo to talk to the team.'
+  'I can only help with how ByKONSOL works and what it offers logistics teams. Ask me about shipments, compliance, external organizations, workflows or the modules, or press Request Demo to talk to the team.'
 const REFUSE =
   "I can only answer questions about using ByKONSOL and its benefits, so I can't help with that. The ByKONSOL team has been told about this question."
 
@@ -33,14 +33,14 @@ ByKONSOL is a logistics fulfilment console for an organization's logistics team.
 Flows: FIN Foreign Inbound (imports), FOU Foreign Outbound (exports), LIN Local Inbound, LOU Local Outbound.
 Compliance modules: TAD temporary admission, DRW drawback, FZN free zones, SCZ Suez Canal Economic Zone, EDF export development fund (export rebate), QIZ Qualified Industrial Zones, CST customs. Warehouse: WMS.
 Each flow is a process of steps. Steps are assigned to departments; anyone in the department can action them. Steps carry forms, documents, approvals and deadlines, so every shipment has a clear owner and a full history.
-Partners: suppliers (vendors), customers and logistics service providers are kept in one partner list with their countries, branches, departments and contacts. Partners are found by country and Tax ID so the same organization is never entered twice. Partner organizations can get their own logins and see only the work assigned to them.
-Master Data: one registry for partners, items, locations, ports, currencies, incoterms and codes, shared by every module.
+External Organizations: every organization that is not a Portal Client, such as suppliers (vendors), customers and logistics service providers, is kept in one External Organizations list with their countries, branches, departments and contacts. External organizations are found by country and Tax ID so the same organization is never entered twice. External organizations can get their own logins and see only the work assigned to them.
+Master Data: one registry for external organizations, items, locations, ports, currencies, incoterms and codes, shared by every module.
 Organisation: departments, job functions and people; the Logistics Manager sets who does what.
 Email and WhatsApp: shared and personal mailboxes are connected so messages about a shipment sit with that shipment.
 AI: workflow steps can include AI boxes that sort incoming messages, pull data out of documents and draft replies; a legal learning engine tracks Egyptian customs and trade law changes.
-Reports: shipment status, lead times, costs and partner performance across all flows.
-Roles: Portal Client Logistics Manager (runs the organization's logistics), Portal Client Internal Users (Sales, Purchasing and other departments), External Admin and External Users (people of partner organizations).
-Benefits: one place for every shipment instead of spreadsheets and email chains; fewer delays because each step has an owner and a due date; customs and incentive programmes handled inside the same flow; clean partner and master data; visibility for management; partners and LSPs work in the same system.
+Reports: shipment status, lead times, costs and external organization performance across all flows.
+Roles: Portal Client Logistics Manager (runs the organization's logistics), Portal Client Internal Users (Sales, Purchasing and other departments), External Admin and External Users (people of external organizations).
+Benefits: one place for every shipment instead of spreadsheets and email chains; fewer delays because each step has an owner and a due date; customs and incentive programmes handled inside the same flow; clean external organization and master data; visibility for management; external organizations and LSPs work in the same system.
 To start: press Request Demo on this page, or Log In if the organization already has an account.`
 
 function hash(s: string) {
@@ -95,7 +95,7 @@ ${knowledge}`
 // Without the AI service: a short, safe answer for product questions only
 function fallback(q: string): { verdict: 'answer' | 'off_topic'; reply: string; reason: string } {
   const on =
-    /(bykonsol|konsol|shipment|import|export|inbound|outbound|customs|compliance|partner|supplier|vendor|customer|lsp|logistic|module|workflow|step|warehouse|wms|drawback|free zone|qiz|sczone|scz|edf|demo|price|benefit|feature)/i.test(
+    /(bykonsol|konsol|shipment|import|export|inbound|outbound|customs|compliance|partner|external org|supplier|vendor|customer|lsp|logistic|module|workflow|step|warehouse|wms|drawback|free zone|qiz|sczone|scz|edf|demo|price|benefit|feature)/i.test(
       q,
     )
   return on

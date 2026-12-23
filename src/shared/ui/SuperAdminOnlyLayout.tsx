@@ -15,8 +15,8 @@ export default async function SuperAdminOnlyLayout({ children }: { children: Rea
           lineHeight: 1.6,
         }}
       >
-        This page is for the Portal Super Admin only. Parties and departments follow your Partners and Departments
-        automatically; for anything else in master data, ask the Portal Super Admin.
+        This page is for the Portal Super Admin only. Parties and departments follow your External Organizations and
+        Departments automatically; for anything else in master data, ask the Portal Super Admin.
       </div>
     )
   }

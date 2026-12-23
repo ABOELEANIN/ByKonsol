@@ -142,7 +142,7 @@ export default function AssignmentsClient({
         const group =
           d.company_id === tpl.tenant_id
             ? `INTERNAL — ${companyNames[d.company_id] || ''}`
-            : `EXTERNAL — ${companyNames[d.company_id] || 'Partner'}`
+            : `EXTERNAL — ${companyNames[d.company_id] || 'External organization'}`
         const own = fns.filter(f => f.department_id === d.id)
         return [
           { value: d.id, label: own.length ? `${d.name} — whole department` : d.name, group },
@@ -187,7 +187,7 @@ export default function AssignmentsClient({
       <PageHeader
         kicker="ROUTING"
         title="STEP ASSIGNMENT"
-        sub="ASSIGN EACH STEP TO A DEPARTMENT, OR TO ONE FUNCTION IN IT — INTERNAL OR A LINKED PARTNER"
+        sub="ASSIGN EACH STEP TO A DEPARTMENT, OR TO ONE FUNCTION IN IT — INTERNAL OR A LINKED EXTERNAL ORGANIZATION"
         right={
           <Select
             value={tplId}
@@ -211,7 +211,8 @@ export default function AssignmentsClient({
           <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
             <Badge color={MOD[tpl.modules?.code || ''] || C.blue}>{tpl.modules?.code || 'PROCESS'}</Badge>
             <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
-              {routed} OF {totalSteps} STEPS ROUTED · {linked.length} LINKED PARTNER{linked.length !== 1 ? 'S' : ''}
+              {routed} OF {totalSteps} STEPS ROUTED · {linked.length} LINKED EXTERNAL ORGANIZATION
+              {linked.length !== 1 ? 'S' : ''}
             </span>
           </div>
           {loading ? (
@@ -319,7 +320,7 @@ export default function AssignmentsClient({
           )}
           {options.length === 0 && !loading && (
             <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginTop: 8 }}>
-              NO DEPARTMENTS AVAILABLE — CREATE INTERNAL DEPARTMENTS OR LINK A PARTNER FIRST.
+              NO DEPARTMENTS AVAILABLE — CREATE INTERNAL DEPARTMENTS OR LINK AN EXTERNAL ORGANIZATION FIRST.
             </div>
           )}
           <div style={{ marginTop: 10 }}>

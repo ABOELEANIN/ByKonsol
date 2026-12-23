@@ -121,7 +121,8 @@ test('the Organizations screen lists the clients, also from its old address', as
   await signIn(page, 'platform')
   await page.goto('/platform/companies')
   await page.waitForURL(u => u.pathname === '/platform/organizations')
-  await expect(page.getByText(/^[1-9]\d* CLIENTS/)).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* CLIENTS · \d+ EXTERNAL ORGANIZATIONS$/)).toBeVisible()
+  await expect(page.getByText(/stakeholder/i)).toHaveCount(0)
 })
 
 test('sign in with the keyboard only', async ({ page }) => {
@@ -199,10 +200,22 @@ test('one person at a time edits an order', async ({ browser }) => {
   await expect(second.getByRole('dialog')).toBeVisible()
 })
 
+test('the external organizations list opens from its old address', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/stakeholders?q=abc')
+  await page.waitForURL(u => u.pathname === '/external-organizations' && u.searchParams.get('q') === 'abc')
+  await expect(
+    page
+      .getByText(/^external organizations$/i)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible()
+})
+
 test('a new partner needs a tax ID, or the answer that it has none', async ({ page }) => {
   await signIn(page, 'manager')
-  await page.goto('/stakeholders/new')
-  const save = page.getByRole('button', { name: 'CREATE PARTNER' })
+  await page.goto('/external-organizations/new')
+  const save = page.getByRole('button', { name: 'CREATE EXTERNAL ORGANIZATION' })
   await page.getByPlaceholder('Full legal name').fill('Tax Question Trading')
   await expect(save).toBeDisabled()
   await page.getByPlaceholder('Tax registration number').fill('100-261-175')

@@ -9,12 +9,12 @@ oversized functions and queries built outside `data/`, both counted in CI ([ADR 
 
 ## 1. Stakeholders and concerns
 
-| Stakeholder                                      | Main concerns                                                               |
-| ------------------------------------------------ | --------------------------------------------------------------------------- |
-| Portal owner / Super Admin                       | Every client's data is separate; changes reach production only on "go live" |
-| Logistics Director / Logistics Manager (LD / LM) | Shipments, orders and flows work in their language; pages load fast         |
-| Internal and external users (partners, LSPs)     | See only their own organization's and shared shipments                      |
-| Developers (people and AI threads)               | Find the code for an area quickly; change one area without breaking others  |
+| Stakeholder                                          | Main concerns                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| Portal owner / Super Admin                           | Every client's data is separate; changes reach production only on "go live" |
+| Logistics Director / Logistics Manager (LD / LM)     | Shipments, orders and flows work in their language; pages load fast         |
+| Internal and external users (external organizations) | See only their own organization's and shared shipments                      |
+| Developers (people and AI threads)                   | Find the code for an area quickly; change one area without breaking others  |
 
 Quality goals follow ISO/IEC 25010 maintainability: modularity, reusability, analysability,
 modifiability and testability. Each is measured in CI or in the quality report (section 6).
@@ -68,7 +68,7 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | orders      | PO/SO entry, import, Excel, mapping                       | yes    |
 | shipments   | Shipment pages, steps, documents, shared shipment card    | yes    |
 | flows       | Process templates, flow builder, flow AI, step assignment | yes    |
-| partners    | Stakeholders, parties, partner data                       | yes    |
+| partners    | External organizations, parties, partner data             | yes    |
 | customs     | Customs, custody, compliance, COO                         | yes    |
 | items       | Item master, setup tabs, recipes (BOM)                    | yes    |
 | my-map      | Map, globe, pins, replay, truck route                     | yes    |

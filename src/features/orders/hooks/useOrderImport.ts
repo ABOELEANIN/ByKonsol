@@ -113,9 +113,9 @@ export function useOrderImport({
     }
   }
 
-  /** Checks every order and matches stakeholders the company already has. */
+  /** Checks every order and matches external organizations the company already has. */
   function validate(list: ParsedOrder[]): ParsedOrder[] {
-    // Match against every Master Data partner; active partners and linked stakeholders win ties
+    // Match against every Master Data partner; active partners and linked external organizations win ties
     const ranked = [...parties].sort((a, b) => Number(b.active) - Number(a.active) || Number(!!b.id) - Number(!!a.id))
     const byTax = new Map<string, Party>(),
       byName = new Map<string, Party>()
@@ -135,9 +135,9 @@ export function useOrderImport({
       if (p) {
         o.stakeholder_id = p.id || undefined
         o.partner_key = p.key
-        if (p.approval === 'rejected') o.problems.push(`${p.name} was rejected as a partner`)
-      } else if (!o.stakeholder?.name && !tax) o.problems.push('No partner name or tax ID')
-      else if (tax && !o.stakeholder?.name) o.problems.push('New partner: add the name')
+        if (p.approval === 'rejected') o.problems.push(`${p.name} was rejected as an external organization`)
+      } else if (!o.stakeholder?.name && !tax) o.problems.push('No external organization name or tax ID')
+      else if (tax && !o.stakeholder?.name) o.problems.push('New external organization: add the name')
       if (!o.order_no) o.problems.push('Order number is missing')
       if (!/^\d{4}-\d{2}-\d{2}$/.test(o.order_date || '')) o.problems.push('Order date is missing or not a date')
       if (o.incoterm && !incoterms.some(i => i.code === o.incoterm)) o.problems.push(`Unknown Incoterm "${o.incoterm}"`)
@@ -391,7 +391,7 @@ export function useOrderImport({
     setBusy(false)
     const temp = good.some(o => !o.stakeholder_id && !o.partner_key && !o.stakeholder?.tax_id)
     flash(
-      `${saved.toLocaleString()} ${saved === 1 ? 'order' : 'orders'} ${onExisting === 'update' ? 'imported or updated' : 'imported'}${skipped ? `, ${skipped.toLocaleString()} already in the portal skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}${temp ? '. Partners without a tax ID got a temporary ID; verify them at the top of the page' : ''}`,
+      `${saved.toLocaleString()} ${saved === 1 ? 'order' : 'orders'} ${onExisting === 'update' ? 'imported or updated' : 'imported'}${skipped ? `, ${skipped.toLocaleString()} already in the portal skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}${temp ? '. External organizations without a tax ID got a temporary ID; verify them at the top of the page' : ''}`,
       !failures.length,
     )
     if (failures.length) setPreview(pv => pv && { ...pv, orders: pv.orders.filter(o => o.problems.length), failures })

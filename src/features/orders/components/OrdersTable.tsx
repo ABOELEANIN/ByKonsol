@@ -68,7 +68,7 @@ export default function OrdersTable({ m }: { m: OrdersM }) {
                   {[
                     L.no.toUpperCase(),
                     'DATE',
-                    'PARTNER',
+                    'EXTERNAL ORGANIZATION',
                     'TAX ID',
                     ...(company ? [] : ['PORTAL ORGANIZATION']),
                     'INCOTERM',

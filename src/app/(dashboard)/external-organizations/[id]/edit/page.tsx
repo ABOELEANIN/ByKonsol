@@ -26,7 +26,8 @@ export default async function EditStakeholderPage(props: { params: Promise<{ id:
         }}
       >
         This is the shared record of {stakeholder.name}, used by every organization that works with it, so only a Portal
-        Admin can change it. Use EDIT in your Stakeholders list to change how it appears for your organization.
+        Admin can change it. Use EDIT in your External Organizations list to change how it appears for your
+        organization.
       </div>
     )
   }
@@ -44,7 +45,7 @@ export default async function EditStakeholderPage(props: { params: Promise<{ id:
             letterSpacing: '0.01em',
           }}
         >
-          EDIT PARTNER
+          EDIT EXTERNAL ORGANIZATION
         </h1>
         <div
           style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}

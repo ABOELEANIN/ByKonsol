@@ -49,7 +49,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
       <PageHeader
         kicker={company ? companyLabel(company).toUpperCase() : 'ALL ORGANIZATIONS'}
         title={L.many.toUpperCase()}
-        sub={`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}${shared.length ? ` · ${shared.length} FROM ${T.who}S ON THE PORTAL` : ''}${pending.length ? ` · ${pending.length} PARTNER${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL` : ''}`}
+        sub={`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}${shared.length ? ` · ${shared.length} FROM ${T.who}S ON THE PORTAL` : ''}${pending.length ? ` · ${pending.length} EXTERNAL ORGANIZATION${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL` : ''}`}
         right={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Btn
@@ -149,7 +149,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         </div>
       )}
 
-      {/* Stakeholders with a temporary ID */}
+      {/* External organizations with a temporary ID */}
       {temps.length > 0 && (
         <div
           style={{
@@ -161,11 +161,11 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
           }}
         >
           <div style={{ fontFamily: mono, fontSize: 12, color: C.purple, letterSpacing: '0.03em', marginBottom: 4 }}>
-            TEMPORARY PARTNER IDS TO VERIFY
+            TEMPORARY EXTERNAL ORGANIZATION IDS TO VERIFY
           </div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginBottom: 8 }}>
             These came without a tax ID. Type the real one; their orders' keys update, and a tax ID already in the
-            portal joins that partner.
+            portal joins that external organization.
           </div>
           {temps.map(p => (
             <div
@@ -222,7 +222,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         </div>
       )}
 
-      {/* Stakeholders waiting for the Logistics Manager */}
+      {/* External organizations waiting for the Logistics Manager */}
       {pending.length > 0 && (
         <div
           style={{
@@ -234,7 +234,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
           }}
         >
           <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, letterSpacing: '0.03em', marginBottom: 8 }}>
-            NEW PARTNERS AWAITING THE LOGISTICS MANAGER
+            NEW EXTERNAL ORGANIZATIONS AWAITING THE LOGISTICS MANAGER
           </div>
           {pending.map(p => (
             <div
@@ -278,7 +278,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Filter by order number, partner, tax ID, item code, description or HS code"
+          placeholder="Filter by order number, external organization, tax ID, item code, description or HS code"
           aria-label="Filter orders"
           style={{ ...sel, flex: '1 1 320px' }}
         />
