@@ -22,16 +22,21 @@ async function signIn(page: Page, who: string) {
   await page.waitForURL(u => !u.pathname.startsWith('/login'))
 }
 
-/** Days, times and "n minutes ago" are different in every run; they get the same digits everywhere. */
+/** Days, times and "n minutes ago" are different in every run; they get the same digits everywhere,
+ *  also when the page draws itself again with a later answer. */
 const sameDigits = () => {
   const when =
     /\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}|\d{1,2} \p{L}{3,9}\.? \d{2,4}|\p{L}{3,9} \d{1,2}, \d{4}|\d{1,2}:\d{2}(:\d{2})?( ?[AP]M)?|\d+ ?(s|sec|min|minutes?|h|hours?|d|days?) ago/gu
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  while (walk.nextNode()) {
-    const text = walk.currentNode
-    const same = text.nodeValue?.replace(when, '0000-00-00')
-    if (same !== text.nodeValue) text.nodeValue = same ?? ''
+  const replace = () => {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (walk.nextNode()) {
+      const text = walk.currentNode
+      const same = text.nodeValue?.replace(when, '0000-00-00')
+      if (same !== text.nodeValue) text.nodeValue = same ?? ''
+    }
   }
+  replace()
+  new MutationObserver(replace).observe(document.body, { subtree: true, childList: true, characterData: true })
 }
 
 async function compare(page: Page, path: string, name: string) {

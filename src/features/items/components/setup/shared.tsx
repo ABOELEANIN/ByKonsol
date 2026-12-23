@@ -391,7 +391,8 @@ export function Search({
     }
   }, [q, show, supabase, tenant, rpc])
   return (
-    <div style={{ position: 'relative' }}>
+    // closed when the keyboard or a click goes elsewhere, not on the way to one of the hits
+    <div style={{ position: 'relative' }} onBlur={e => e.currentTarget.contains(e.relatedTarget) || setShow(false)}>
       <input
         value={q}
         disabled={disabled}
@@ -400,7 +401,6 @@ export function Search({
           setShow(true)
         }}
         onFocus={() => setShow(true)}
-        onBlur={() => setTimeout(() => setShow(false), 200)}
         placeholder={placeholder || 'Code or words…'}
         style={inp}
       />
@@ -421,23 +421,28 @@ export function Search({
           }}
         >
           {hits.map(h => (
-            <div
+            <button
               key={keyOf(h)}
-              onMouseDown={() => {
+              type="button"
+              onClick={() => {
                 onPick(h)
                 setShow(false)
               }}
               style={{
                 padding: '6px 10px',
                 cursor: 'pointer',
+                background: 'transparent',
+                border: 'none',
                 borderBottom: `1px solid ${C.border}`,
+                textAlign: 'start',
+                width: '100%',
                 display: 'flex',
                 gap: 8,
                 alignItems: 'center',
               }}
             >
               {render(h)}
-            </div>
+            </button>
           ))}
         </div>
       )}

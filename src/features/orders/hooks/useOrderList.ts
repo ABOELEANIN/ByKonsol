@@ -1,12 +1,13 @@
 'use client'
 // The orders of one organization (or of all), its external organizations, and the links to the orders of others.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { lastGet, lastPut } from '@/infra/cache/lastSeen'
 import { companyMap } from '@/infra/session/companies'
 import type { Db } from '@/infra/supabase/types'
 import { rowsOf } from '@/shared/lib/answers'
 import type { LinkInfo, SharedOrder } from '../components/OrderLinks'
 import { listMyLinks, listSharedOrders } from '../data/links'
+import { useLatest } from '@/shared/lib/useLatest'
 import { listOrders, listPartners } from '../data/orders'
 import { partyOf, type PartnerRow } from '../lib/orderRules'
 import type { OrderKind } from '../lib/ordersExcel'
@@ -18,15 +19,6 @@ interface Scope {
   kind: OrderKind
   company: string
   flash: Flash
-}
-
-/** Gives each question a number. An answer counts only while no newer question was asked. */
-function useLatest() {
-  const round = useRef(0)
-  return useCallback(() => {
-    const mine = ++round.current
-    return () => mine === round.current
-  }, [])
 }
 
 async function readOrders({ supabase, kind, company, flash }: Scope) {

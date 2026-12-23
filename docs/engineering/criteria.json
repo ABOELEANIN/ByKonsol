@@ -476,8 +476,8 @@
       "requirement": "The service is back soon",
       "threshold": "RTO 60 minutes, app rollback 10 minutes",
       "method": "Timed exercise",
-      "result": "Not timed",
-      "status": "unverified",
+      "result": "App rollback 8 seconds, timed on the test site on 23 December 2026; the restore of the whole database is not timed",
+      "status": "partial",
       "action": "ENG-016"
     },
     {
@@ -486,7 +486,7 @@
       "requirement": "An outage is noticed",
       "threshold": "Within 5 minutes",
       "method": "Job uptime, audit.uptime_state",
-      "result": "The database asks the sign-in page every 5 minutes and keeps the answer; nobody is called",
+      "result": "The database asks the sign-in page and keeps the answers; nobody is called",
       "status": "partial",
       "action": "ENG-016"
     },

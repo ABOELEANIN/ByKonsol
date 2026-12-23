@@ -4,13 +4,13 @@ The public part of the plan: what is kept and what to do. Where keys and passwor
 
 ## What we aim for, and what is true today
 
-| Aim                                | Today                                                                                     | State       |
-| ---------------------------------- | ----------------------------------------------------------------------------------------- | ----------- |
-| Lose at most 15 minutes of work    | Up to 24 hours: one encrypted backup a night                                              | **Not met** |
-| Back within 60 minutes             | Not timed yet as a whole                                                                  | Not proven  |
-| Previous app version in 10 minutes | Promoting a kept deployment builds nothing ([runbook](DEPLOYMENT_RUNBOOK.md#going-back))  | Not timed   |
-| An outage is noticed in 5 minutes  | The database asks the sign-in page every 5 minutes and keeps the answer, but calls nobody | **Not met** |
-| A backup can be restored           | 301 of 301 tables on 21 December 2026                                                     | Met         |
+| Aim                                | Today                                                                                                 | State       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| Lose at most 15 minutes of work    | Up to 24 hours: one encrypted backup a night                                                          | **Not met** |
+| Back within 60 minutes             | Not timed yet as a whole                                                                              | Not proven  |
+| Previous app version in 10 minutes | 8 seconds, answer included: test site, 23 December 2026 ([runbook](DEPLOYMENT_RUNBOOK.md#going-back)) | Met         |
+| An outage is noticed in 5 minutes  | The database asks the sign-in page every 5 minutes and keeps the answer, but calls nobody             | **Not met** |
+| A backup can be restored           | 301 of 301 tables on 21 December 2026                                                                 | Met         |
 
 Losing less than a day needs backups all day long, which the free plan does not have. That is a decision of the owner.
 

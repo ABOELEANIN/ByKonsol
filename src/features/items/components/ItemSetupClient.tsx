@@ -1,11 +1,11 @@
 'use client'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
-import { itemxMeta } from '../data/items'
+import { useSetupMeta } from '../hooks/useSetupMeta'
 import { orgLabel } from '../lib/itemForm'
-import { C, Empty, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
-import { type Any, type Tab, s } from './setup/shared'
+import { C, Empty, PageHeader, Panel, Select, mono, useToast } from '@/shared/ui/kit'
+import { type Any, type P, type Tab, s } from './setup/shared'
 import { DetailsTab } from './setup/DetailsTab'
 import { CategoriesTab } from './setup/CategoriesTab'
 import { PricesTab } from './setup/PricesTab'
@@ -31,28 +31,10 @@ export default function ItemSetupClient({
 }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node: toast } = useToast()
-  const flashRef = useRef(flash)
-  flashRef.current = flash
   const [company, setCompany] = useState<string>(initialCompany || '')
-  const [meta, setMeta] = useState<Any | null>(null)
-  const [tab, setTab] = useState<Tab>(
-    ((['details', 'categories', 'prices', 'stock', 'variants', 'routings', 'tax'] as Tab[]).includes(initialTab as Tab)
-      ? initialTab
-      : 'details') as Tab,
-  )
+  const { meta, companies, reload } = useSetupMeta(supabase, company, flash)
+  const [tab, setTab] = useState<Tab>(initialTab && Object.hasOwn(TABS, initialTab) ? (initialTab as Tab) : 'details')
   const tenant = company || null
-
-  const loadMeta = useCallback(async () => {
-    const { data, error } = await itemxMeta(supabase, { p_tenant: tenant })
-    if (error) {
-      flashRef.current(errMsg(error), false)
-      return
-    }
-    setMeta(data as Any)
-  }, [supabase, tenant])
-  useEffect(() => {
-    loadMeta()
-  }, [loadMeta])
 
   const tabBtn = (k: Tab, label: string) => (
     <button
@@ -73,8 +55,6 @@ export default function ItemSetupClient({
       {label}
     </button>
   )
-  const noCompany = !meta?.company_uid
-  const p = { meta: meta as Any, supabase, tenant, flash, reloadMeta: loadMeta }
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -91,7 +71,7 @@ export default function ItemSetupClient({
                 onChange={(v: string) => setCompany(v)}
                 style={{ width: 380, maxWidth: '100%' }}
                 placeholder="Pick an organization"
-                options={((meta?.companies || []) as Any[]).map(c => ({
+                options={companies.map(c => ({
                   value: c.tenant_id,
                   label: orgLabel(c),
                 }))}
@@ -129,25 +109,43 @@ export default function ItemSetupClient({
         {tabBtn('routings', 'ROUTINGS')}
         {tabBtn('tax', 'TAX & ACCOUNTS')}
       </div>
-      {!meta ? (
-        <Panel>
-          <Empty>LOADING…</Empty>
-        </Panel>
-      ) : noCompany ? (
-        <Panel>
-          <Empty>PICK AN ORGANIZATION</Empty>
-        </Panel>
-      ) : (
-        <>
-          {tab === 'details' && <DetailsTab {...p} initialItem={initialItem} />}
-          {tab === 'categories' && <CategoriesTab {...p} />}
-          {tab === 'prices' && <PricesTab {...p} />}
-          {tab === 'stock' && <StockTab {...p} />}
-          {tab === 'variants' && <VariantsTab {...p} />}
-          {tab === 'routings' && <RoutingsTab {...p} />}
-          {tab === 'tax' && <TaxTab {...p} />}
-        </>
-      )}
+      <SetupTab
+        key={company}
+        tab={tab}
+        initialItem={company === (initialCompany || '') ? initialItem : undefined}
+        meta={meta}
+        supabase={supabase}
+        tenant={tenant}
+        flash={flash}
+        reloadMeta={reload}
+      />
     </div>
   )
+}
+
+const TABS = {
+  details: DetailsTab,
+  categories: CategoriesTab,
+  prices: PricesTab,
+  stock: StockTab,
+  variants: VariantsTab,
+  routings: RoutingsTab,
+  tax: TaxTab,
+}
+
+/** The open tab, or why there is none. Its key is the organization: another one starts with nothing of the one before. */
+function SetupTab({
+  tab,
+  meta,
+  initialItem,
+  ...rest
+}: Omit<P, 'meta'> & { tab: Tab; meta: Any | null; initialItem?: string }) {
+  if (!meta?.company_uid)
+    return (
+      <Panel>
+        <Empty>{meta ? 'PICK AN ORGANIZATION' : 'LOADING…'}</Empty>
+      </Panel>
+    )
+  const Shown = TABS[tab]
+  return <Shown {...rest} meta={meta} initialItem={initialItem} />
 }

@@ -8,6 +8,8 @@ import { todayIso } from '@/shared/lib/format'
 import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
 import { press } from '@/shared/ui/press'
+import { useLatest } from '@/shared/lib/useLatest'
+import { COSTED, moveReady, moveToPost } from '../../lib/setupRules'
 
 // ================================================================ STOCK
 export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -20,19 +22,22 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const w = !!meta.can_write
   const flashRef = useRef(flash)
   flashRef.current = flash
+  const ask = useLatest()
   const load = useCallback(async () => {
+    const latest = ask()
     const { data, error } = await itemxStock(supabase, {
       p_tenant: tenant,
       p_q: q || null,
       p_site: site || null,
       p_limit: 500,
     })
+    if (!latest()) return
     if (error) {
       flashRef.current(errMsg(error), false)
       return
     }
     setData(data as Any)
-  }, [supabase, tenant, q, site])
+  }, [ask, supabase, tenant, q, site])
   useEffect(() => {
     const t = setTimeout(load, 250)
     return () => clearTimeout(t)
@@ -342,7 +347,8 @@ function MoveDrawer({
   } as Any)
   const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  const save = () => run(itemxStockPost(supabase, { p_tenant: tenant, p_move: f }), 'Stock move posted', onSaved)
+  const save = () =>
+    run(itemxStockPost(supabase, { p_tenant: tenant, p_move: moveToPost(f) }), 'Stock move posted', onSaved)
   const siteOpts = sites.map(x => ({ value: x.code, label: `${x.code} · ${x.name}` }))
   return (
     <Drawer
@@ -356,7 +362,7 @@ function MoveDrawer({
           <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
             CANCEL
           </Btn>
-          <Btn disabled={busy || !f.item_code || !f.qty || Number(f.qty) === 0} onClick={save}>
+          <Btn disabled={busy || !moveReady(f)} onClick={save}>
             {busy ? 'POSTING…' : 'POST'}
           </Btn>
         </>
@@ -418,7 +424,7 @@ function MoveDrawer({
         <Field label="DOCUMENT NO.">
           <Input value={f.ref} onChange={e => up({ ref: e.target.value })} />
         </Field>
-        {['OPENING', 'RECEIPT', 'PRODUCE'].includes(f.move_type) && (
+        {COSTED.includes(f.move_type) && (
           <>
             <Field label="UNIT COST">
               <Input type="number" value={f.unit_cost} onChange={e => up({ unit_cost: e.target.value })} />

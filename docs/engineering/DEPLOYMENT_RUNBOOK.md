@@ -34,7 +34,7 @@ Go back first, look for the cause afterwards.
 
 1. Take the lane `PROD`. In an emergency, do not wait for it: tell the thread that holds it.
 2. In Vercel, open the previous deployment and choose **Promote to Production** (or **Instant Rollback**). Nothing is built, so it
-   is a matter of seconds. The id is in the last `PROD` line of `ops.v_deploy_lane` before yours.
+   is a matter of seconds (8 on 23 December 2026, on the test site). The id is in the last `PROD` line of `ops.v_deploy_lane` before yours.
 3. Check as after going live.
 4. A database change stays, unless it is the cause. Then run its undo SQL. **Never undo a database change that already holds new
    data without looking at that data first.**
