@@ -26,14 +26,6 @@
       "code": ["9dc8614d1afc"]
     },
     {
-      "file": "src/components/landing/LandingParts.tsx",
-      "rule": "react/no-danger",
-      "count": 1,
-      "reason": "Built-in SVG icons chosen by key from a fixed map.",
-      "date": "2026-12-23",
-      "code": ["de4bffbef5f3"]
-    },
-    {
       "file": "src/components/landing/AssistantWidget.tsx",
       "rule": "react/no-danger",
       "count": 1,
@@ -128,14 +120,6 @@
       "reason": "Lengths bounded ({1,2000}); the worst 90 KB input took 54 ms on 2026-12-23. It only finds a PDF link, then fetchPublic() limits the fetch.",
       "date": "2026-12-23",
       "code": ["86d595e19248"]
-    },
-    {
-      "file": "src/features/messaging/components/Composer.tsx",
-      "rule": "security/detect-unsafe-regex",
-      "count": 1,
-      "reason": "Anchored prefix strip on a subject line, runs in the user's own browser.",
-      "date": "2026-12-23",
-      "code": ["e9a06ecd5019"]
     },
     {
       "file": "src/features/orders/lib/ordersMapping.ts",

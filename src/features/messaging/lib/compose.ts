@@ -28,11 +28,14 @@ export const TITLES: Record<ComposeMode, string> = {
 /** The addresses in a typed line. */
 export const addressesIn = (s: string) => s.split(/[,;\s]+/).filter(Boolean)
 
+const PREFIX = /^(re|fwd?)\s*:\s*/i
+
 /** To, cc and subject. An answer to an e-mail of one's own goes to the people it was sent to. */
 export function firstFields(source: ComposeSource | null | undefined, mode: ComposeMode, mailbox: string) {
   if (!source || mode === 'new') return { to: '', cc: '', subject: '' }
   const { from, to, cc } = source.last
-  const subject = (source.subject || '').replace(/^((re|fw|fwd)\s*:\s*)+/i, '')
+  let subject = source.subject || ''
+  while (PREFIX.test(subject)) subject = subject.replace(PREFIX, '')
   if (mode === 'forward') return { to: '', cc: '', subject: `Fwd: ${subject}` }
   const own = mailbox.toLowerCase()
   const answerTo = from.toLowerCase() === own ? to : [from]
