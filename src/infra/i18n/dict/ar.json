@@ -518,7 +518,7 @@
  "ORGANIZATION": "المؤسسة",
  "ORGANIZATION STAMP": "ختم المؤسسة",
  "COMPLETE": "إكمال",
- "COMPLIANCE MODULES": "وحدات الامتثال",
+ "Compliance Modules": "وحدات الامتثال",
  "COMPONENT": "المكوّن",
  "CONFIGURED": "مُهيأ",
  "CONFIRM": "تأكيد",
@@ -4148,7 +4148,6 @@
  "Your recovery e-mail is confirmed": "تم تأكيد بريد الاسترداد",
  "Your registration was already sent": "تم إرسال تسجيلك بالفعل",
  "Your registration was not accepted": "لم يُقبل تسجيلك",
- "Your work": "عملك",
  "Organization": "المؤسسة",
  "An organization with this Tax ID already exists": "توجد مؤسسة بهذا الرقم الضريبي بالفعل",
  "Organization created": "تم إنشاء المؤسسة",
@@ -4185,7 +4184,6 @@
  "This organization already has a Logistics Manager": "لهذه المؤسسة مدير لوجستيات بالفعل",
  "This person already belongs to an organization": "ينتمي هذا الشخص إلى مؤسسة بالفعل",
  "We sent a link to this address. Open it to choose your password and register your organization.": "أرسلنا رابطًا إلى هذا العنوان. افتحه لاختيار كلمة المرور وتسجيل مؤسستك.",
- "What does your organization work with? Choose all that apply.": "في أي المجالات تعمل مؤسستك؟ اختر كل ما ينطبق.",
  "You already belong to an organization": "أنت تنتمي إلى مؤسسة بالفعل",
  "Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.": "تُفتح مؤسستك فورًا ويمكنك الاستكشاف، ثم يعيّنك ByKonsol مدير لوجستيات أو مديرًا عامًا للوجستيات فيها.",
  "All organizations": "كل المؤسسات",
@@ -4590,5 +4588,9 @@
  "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "العملاء الذين يدرجونها كمؤسسة خارجية، وعددهم {n}، يتلقون طلب ربط يمكنهم قبوله أو رفضه.",
  "Then add its Logistics Manager below.": "ثم أضف مسؤول اللوجستيات الخاص بها أدناه.",
  "{a} (no login yet)": "{a} (لا يوجد حساب دخول بعد)",
- "DEPTS": "أقسام"
+ "DEPTS": "أقسام",
+ "Modules required": "الوحدات المطلوبة",
+ "Operations Modules": "وحدات العمليات",
+ "Warehouse Management": "إدارة المستودعات",
+ "Which modules does your organization need? Choose all that apply.": "ما الوحدات التي تحتاجها مؤسستك؟ اختر كل ما ينطبق."
 }

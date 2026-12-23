@@ -11,7 +11,7 @@ import {
   MAX_ORGS,
   newPasswordProblem,
   stepProblem,
-  WORK,
+  MODULE_GROUPS,
 } from '@/features/signup/lib/rules'
 import type { OrgForm, PersonForm } from '@/features/signup/lib/rules'
 import { blankLine, money, qtyFmt, STATUS, today } from '@/features/orders/lib/ordersShared'
@@ -127,8 +127,11 @@ describe('registration', () => {
   ] as const)('organizations %#', (orgs, problem) => expect(stepProblem(1, me, [...orgs], countries)).toEqual(problem))
   it('offers the choices the database accepts', () => {
     expect(FUNCTIONS.map(f => f[0])).toEqual(['LD', 'LM'])
-    expect(WORK.map(w => w[0])).toEqual(['FIN', 'FOU', 'LIN', 'LOU', 'WMS', 'TAD', 'DRW', 'FZN', 'SCZ', 'EDF'])
-    expect(new Set([...FUNCTIONS, ...WORK].flat()).size).toBe(26)
+    expect(MODULE_GROUPS.map(g => [g.title, ...g.modules.map(m => m[0])])).toEqual([
+      ['Operations Modules', 'FIN', 'FOU', 'LIN', 'LOU', 'WMS'],
+      ['Compliance Modules', 'CST', 'LCM', 'EDF', 'QIZ', 'COO', 'DRW', 'TAD', 'FZN', 'EZN', 'TMP'],
+    ])
+    expect(new Set([...FUNCTIONS, ...MODULE_GROUPS.flatMap(g => g.modules)].flat()).size).toBe(36)
     expect(Object.values(EMPTY_ORG).join('')).toBe('')
     expect(MAX_ORGS).toBe(20)
   })

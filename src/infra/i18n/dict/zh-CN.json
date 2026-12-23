@@ -518,7 +518,7 @@
  "ORGANIZATION": "组织",
  "ORGANIZATION STAMP": "组织印章",
  "COMPLETE": "完成",
- "COMPLIANCE MODULES": "合规模块",
+ "Compliance Modules": "合规模块",
  "COMPONENT": "组件",
  "CONFIGURED": "已配置",
  "CONFIRM": "确认",
@@ -4148,7 +4148,6 @@
  "Your recovery e-mail is confirmed": "您的恢复邮箱已确认",
  "Your registration was already sent": "您的注册已提交",
  "Your registration was not accepted": "您的注册未被接受",
- "Your work": "您的业务",
  "Organization": "组织",
  "An organization with this Tax ID already exists": "已存在使用该税号的组织",
  "Organization created": "已创建组织",
@@ -4185,7 +4184,6 @@
  "This organization already has a Logistics Manager": "该组织已有物流经理",
  "This person already belongs to an organization": "此人已属于某组织",
  "We sent a link to this address. Open it to choose your password and register your organization.": "我们已向此地址发送链接。请打开链接设置密码并注册您的组织。",
- "What does your organization work with? Choose all that apply.": "贵组织涉及哪些业务？请选择所有适用项。",
  "You already belong to an organization": "您已属于某组织",
  "Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.": "您的组织会立即开通，您可以随意浏览。随后 ByKonsol 会将您设为物流经理或物流总监。",
  "All organizations": "所有组织",
@@ -4590,5 +4588,9 @@
  "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "将其列为外部组织的 {n} 个客户会收到可接受或拒绝的连接请求。",
  "Then add its Logistics Manager below.": "然后在下方添加其物流经理。",
  "{a} (no login yet)": "{a}（尚无登录账号）",
- "DEPTS": "部门"
+ "DEPTS": "部门",
+ "Modules required": "所需模块",
+ "Operations Modules": "运营模块",
+ "Warehouse Management": "仓库管理",
+ "Which modules does your organization need? Choose all that apply.": "贵组织需要哪些模块？请选择所有适用项。"
 }
