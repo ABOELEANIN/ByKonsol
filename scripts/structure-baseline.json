@@ -59,7 +59,7 @@
     "src/features/orders/components/OrderEditor.tsx OrderEditor": 440,
     "src/features/orders/components/OrderUpload.tsx OrderUpload": 315,
     "src/features/orders/components/OrdersTable.tsx OrdersTable": 445,
-    "src/features/orders/components/OrdersTop.tsx OrdersTop": 315,
+    "src/features/orders/components/OrdersTop.tsx OrdersTop": 313,
     "src/features/orders/components/useOrders.tsx useOrders": 586,
     "src/features/orders/hooks/useOrderImport.ts useOrderImport": 400,
     "src/features/partners/components/PartnerDrawer.tsx PartnerDrawer": 765,
