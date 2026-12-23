@@ -8,4 +8,4 @@ export const saveOwnIcon = (
   icon: { name: string; dark: string; light: string | null; note: string | null; updated_at: string },
 ) => db.from('app_icons').upsert(icon)
 
-export const removeOwnIcon = (db: Db, name: string) => db.from('app_icons').delete().eq('name', name)
+export const removeOwnIcon = (db: Db, name: string) => db.from('app_icons').delete().eq('name', name).select('name')

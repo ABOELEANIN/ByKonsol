@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { pv2Detail } from '../data/partners'
 import type { Detail, RoleType } from './partnersShared'
 
@@ -60,12 +61,12 @@ export function usePartner({ id, onClose, onChanged, roleTypes, cname, roleLabel
     load()
   }, [load])
 
-  const run = async (fn: () => PromiseLike<{ error: { message: string } | null }>, ok = t('Saved')) => {
+  const run = async (fn: () => PromiseLike<{ error: { message: string } | null; data?: unknown }>, ok = t('Saved')) => {
     setBusy(true)
-    const { error } = await fn()
+    const refused = refusal(await fn())
     setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
+    if (refused) {
+      flash(refused, false)
       return false
     }
     flash(ok)

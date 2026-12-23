@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
 import { Btn, C, Drawer, Td, Th, errMsg, mono } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { rowsOf } from '@/shared/lib/answers'
 import { openReviewItems } from '../../data/reads'
 import { setReviewStatus } from '../../data/tables'
@@ -53,8 +54,8 @@ export function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m:
                   variant="ghost"
                   color={C.green}
                   onClick={async () => {
-                    const { error } = await setReviewStatus(supabase, r.id, 'done')
-                    if (error) flash(errMsg(error), false)
+                    const refused = refusal(await setReviewStatus(supabase, r.id, 'done'))
+                    if (refused) flash(refused, false)
                     else load()
                   }}
                 >

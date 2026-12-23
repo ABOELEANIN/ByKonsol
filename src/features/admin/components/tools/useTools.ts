@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { rowsOf } from '@/shared/lib/answers'
 import type { SystemTool } from '@/lib/tools'
 import { toolUsage } from '../../data/admin'
@@ -31,14 +32,14 @@ export function useTools(flash: Flash) {
 
   async function remove(t: SystemTool) {
     if (!window.confirm(deleteQuestion(t, usage[t.code]))) return
-    const { error } = await deleteSystemTool(supabase, t.id)
-    if (error) return flash(errMsg(error), false)
+    const refused = refusal(await deleteSystemTool(supabase, t.id))
+    if (refused) return flash(refused, false)
     flash('Tool deleted')
     load()
   }
   async function switchTo(t: SystemTool, next: SystemTool['status']) {
-    const { error } = await updateSystemTool(supabase, t.id, { status: next })
-    if (error) return flash(errMsg(error), false)
+    const refused = refusal(await updateSystemTool(supabase, t.id, { status: next }))
+    if (refused) return flash(refused, false)
     load()
   }
 

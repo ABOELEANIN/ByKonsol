@@ -106,6 +106,16 @@ describe('the inbox', () => {
     expect(said()).toEqual(['This mailbox is no longer connected', false])
   })
 
+  it('an e-mail that was not archived stays in the list', async () => {
+    const { now, does, answers } = await inbox({ 'email_threads.update': [] })
+    await does(h => h.archive(THREAD as never))
+    expect(said()).toEqual(['This row was changed or deleted by somebody else. Reload the page.', false])
+    expect(now.is.shown.map(t => t.id)).toEqual(['t1'])
+    answers['email_threads.update'] = [{ id: 't1' }]
+    await does(h => h.archive(THREAD as never))
+    expect(now.is.shown).toEqual([])
+  })
+
   it('attachments open for a short time, and say when they cannot', async () => {
     const { does, answers } = await inbox({ 'storage.createSignedUrl': { signedUrl: 'https://files/bl' } })
     const file = MESSAGE.attachments[0]

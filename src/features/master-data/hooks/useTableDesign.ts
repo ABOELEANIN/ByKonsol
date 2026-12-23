@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { deleteMasterList, insertMasterList, updateMasterList } from '../data/tables'
 import type { Tbl } from '../components/masterTablesShared'
 import { toDraft, toSave, type Draft } from '../lib/tableDesign'
@@ -41,9 +42,9 @@ export function useTableDesign({
   const remove = async () => {
     if (!window.confirm(`Delete table ${t.code} and ALL its rows? This cannot be undone.`)) return
     setBusy(true)
-    const { error } = await deleteMasterList(supabase, t.id)
+    const refused = refusal(await deleteMasterList(supabase, t.id))
     setBusy(false)
-    if (error) return flash(errMsg(error), false)
+    if (refused) return flash(refused, false)
     flash(`Table ${t.code} deleted`)
     onSaved(null)
   }
