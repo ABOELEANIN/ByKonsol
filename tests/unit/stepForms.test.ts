@@ -89,10 +89,8 @@ describe('formulas', () => {
     expect(() => checkFormula('1 # 2')).toThrow('Unexpected "#"')
   })
   it('takes the date where the person is: just after midnight in Cairo it is already the next day', () => {
-    vi.stubEnv('TZ', 'Africa/Cairo')
     vi.useFakeTimers({ now: new Date('2026-01-05T23:30:00Z') })
     expect(calc('TODAY()')).toBe('2026-01-06')
-    vi.unstubAllEnvs()
   })
   it('names the fields it needs', () => {
     expect(formulaRefs('[a]+[ b ]*[a]')).toEqual(['a', 'b', 'a'])

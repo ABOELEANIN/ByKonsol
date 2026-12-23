@@ -1,6 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+// The people who use the app are ahead of UTC, so a date taken in UTC by mistake shows in the tests.
+process.env.TZ = 'Africa/Cairo'
+
 // Unit tests (no browser, no database): `npm test`. Smoke tests in the browser are separate
 // (`npm run test:smoke`, Playwright).
 export default defineConfig({

@@ -178,7 +178,7 @@ describe('texts and values', () => {
   ])('%i bytes are %s', (n, s) => expect(formatSize(n)).toBe(s))
   it('writes today with two digits', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 0, 5, 12))
+    vi.setSystemTime(new Date(2026, 0, 5, 0, 30)) // the evening before in UTC
     expect(todayIso()).toBe('2026-01-05')
     expect(today()).toBe('2026-01-05')
   })

@@ -2,6 +2,7 @@
 // Document settings (owner 15 Dec 2026): the Logistics Manager / Logistics Director sets the header, footer,
 // company stamp and watermark of the company's generated documents, with a live output preview.
 // 16 Dec: per document type (invoice, packing list, bill of lading ...) own paper size, orientation and, if wanted, own design.
+import { todayIso } from '@/shared/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { docSettingsCompanies, docSettingsCopy, docSettingsGet, docSettingsSave, uiQueue } from '../data/documents'
@@ -215,7 +216,7 @@ export function useDocSettings() {
   )
   const sampleBody = useMemo(() => {
     void tick
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayIso()
     const rows = [
       ['1', 'Container 40 HC', '2', '3,200.00'],
       ['2', 'Customs clearance', '1', '450.00'],
