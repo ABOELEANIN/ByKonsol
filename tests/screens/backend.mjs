@@ -66,13 +66,20 @@ const person = name => ({
     },
   ],
 })
+const signed = claims => {
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(claims)}`
+  return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`
+}
+/** What the server of the app sends as its key (playwright.screens.config.ts) */
+const SERVER_KEY = 'screen-tests'
+const serverToken = signed({ role: 'service_role' })
 function session(name) {
   if (!/^[a-z_]+$/.test(name || '')) return null
   const now = Math.floor(Date.now() / 1000)
   const id = randomUUID()
   // the app's session guard signs a person out whose session is not in this table
   psql(DB, '-c', `insert into auth.sessions (id, user_id) values ('${id}', '${uuid(name)}')`)
-  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({
+  const token = signed({
     sub: uuid(name),
     role: 'authenticated',
     aud: 'authenticated',
@@ -82,8 +89,7 @@ function session(name) {
     session_id: id,
     iat: now,
     exp: now + 7200,
-  })}`
-  const token = `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`
+  })
   return {
     access_token: token,
     token_type: 'bearer',
@@ -112,7 +118,8 @@ createServer(async (req, res) => {
 
   if (url.pathname.startsWith('/rest/v1/')) {
     const headers = { ...req.headers, host: `localhost:${API}` }
-    if (!nameOf(req)) delete headers.authorization // the public key of a visitor is not a token
+    if (req.headers.apikey === SERVER_KEY) headers.authorization = `Bearer ${serverToken}`
+    else if (!nameOf(req)) delete headers.authorization // the public key of a visitor is not a token
     const up = request(
       { port: API, host: '127.0.0.1', method: req.method, path: req.url.slice('/rest/v1'.length), headers },
       r => {

@@ -2,6 +2,7 @@
 // pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page, type Route } from './reach'
 
@@ -4653,4 +4654,309 @@ test('My MAP: another organization never shows the shipments or the filters of t
   await organization.selectOption({ label: 'Nile Foods' })
   await expect(page.getByText('The map is not available now')).toBeVisible()
   await expect.soft(row('ONLY-2')).toHaveCount(0)
+})
+
+test.describe('registering an organization', () => {
+  /** Somebody who signed in, but is in no organization yet */
+  const newcomer = (who: string) =>
+    screenSql(`insert into auth.users (id, email, aud, role, email_confirmed_at)
+        values (md5('${who}')::uuid, '${who}@example.com', 'authenticated', 'authenticated', now()) on conflict (id) do nothing;
+      update md.cnt set dial_prefix = '+20' where cnt_code = 'EG'`)
+  const registration = (who: string, what: string) =>
+    screenSql(`select ${what} from public.organization_signups where user_id = md5('${who}')::uuid`)
+  const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+
+  async function fillYou(page: Page, name: string, job: RegExp) {
+    await page.getByLabel(/^Full name/).fill(name)
+    await page.getByLabel('Dial prefix').selectOption('EG')
+    await page.getByLabel(/^Phone/).fill('0100 000 0001')
+    await page.getByLabel(job).check()
+    await press(page, 'Continue')
+  }
+
+  test('a director registers two organizations and is told what is missing', async ({ page }) => {
+    newcomer('newdirector')
+    await signIn(page, 'newdirector')
+    await page.goto('/onboarding')
+    await press(page, 'Continue')
+    await expect(page.getByText('Enter your full name')).toBeVisible()
+    await fillYou(page, 'Nadia Director', /Logistics Director/)
+
+    const name = page.getByLabel(/^Organization name\*/)
+    const tax = page.getByLabel(/^Tax ID/)
+    await expect(name).toHaveCount(1)
+    await expect(page.getByLabel(/^Country/)).toHaveValue('EG')
+    await name.fill('Lotus Weaving Works')
+    await press(page, 'Continue')
+    await expect(page.getByText('Enter the organization Tax ID')).toBeVisible()
+    await tax.fill('811-222-333')
+    await press(page, 'Add another organization')
+    await name.nth(1).fill('Papyrus Dye House')
+    await tax.nth(1).fill('811 222 333')
+    await press(page, 'Continue')
+    await expect(page.getByText('The same organization is listed twice (Papyrus Dye House)')).toBeVisible()
+    await press(page, 'Remove')
+    await expect(name).toHaveCount(1)
+    await press(page, 'Add another organization')
+    await name.nth(1).fill('Papyrus Dye House')
+    await tax.nth(1).fill('811-222-444')
+    await press(page, 'Continue')
+
+    await page.getByLabel(/Foreign Inbound/).check()
+    await page.getByLabel(/Foreign Outbound/).check()
+    await page.getByLabel(/Foreign Outbound/).uncheck()
+
+    // what was filled in is kept when the person goes away and comes back
+    await page.getByLabel(/Customs/).check()
+    await press(page, 'Continue')
+    await expect(page.getByText('Papyrus Dye House')).toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel(/^Full name/)).toHaveValue('Nadia Director')
+    for (let step = 0; step < 3; step++) await press(page, 'Continue')
+
+    await expect(page.getByText('Lotus Weaving Works')).toBeVisible()
+    await press(page, 'Create my organization')
+    await expect(page.getByText('Please confirm that you may register this organization')).toBeVisible()
+    expect(registration('newdirector', 'status')).toBe('DRAFT')
+    await page.getByLabel(/I may register this organization/).check()
+    await press(page, 'Create my organization')
+    await page.waitForURL(u => !u.pathname.startsWith('/onboarding'))
+    expect(registration('newdirector', 'status, requested_role, modules, jsonb_array_length(extra_orgs)')).toBe(
+      'ACTIVE|LD|{CST,FIN}|1',
+    )
+  })
+
+  test('a registration on hold: a question, a new organization, then the role', async ({ page, browser }) => {
+    newcomer('newmanager')
+    addPerson('registrar', 'super_admin', 'platform')
+    await signIn(page, 'newmanager')
+    await page.goto('/onboarding')
+    await fillYou(page, 'Omar Manager', /Logistics Manager/)
+    const known = screenSql(`select coalesce(legal_name_en, legal_name_ar) from core.organizations where company_id =
+      (select tenant_id from public.users where username = 'manager')`)
+    const name = page.getByLabel(/^Organization name\*/)
+    await name.fill(known)
+    await page.getByLabel(/^Tax ID/).fill('822-333-444')
+    for (let step = 1; step < 3; step++) await press(page, 'Continue')
+    await page.getByLabel(/I may register this organization/).check()
+    await press(page, 'Create my organization')
+    await expect(page.getByText('We are checking your registration')).toBeVisible()
+
+    const desk = await (await browser.newContext()).newPage()
+    await signIn(desk, 'registrar')
+    await desk.goto('/platform/organizations')
+    const card = desk
+      .locator('div')
+      .filter({ hasText: 'Omar Manager' })
+      .filter({ has: desk.getByRole('button', { name: 'REJECT', exact: true }) })
+      .last()
+    const decide = (name: string) => card.getByRole('button', { name, exact: true }).click()
+    await desk.getByText(/^NEW REGISTRATIONS/).click()
+    await expect(card.getByText('An organization with this name is already in ByKonsol')).toBeVisible()
+    await decide('ASK FOR INFORMATION')
+    await expect(desk.getByRole('button', { name: 'SEND', exact: true })).toBeDisabled()
+    await desk.getByPlaceholder('What do you need to know? The person will see it').fill('Which branch is it?')
+    await press(desk, 'SEND')
+    await expect(desk.getByText('The person was asked for more information')).toBeVisible()
+    await expect(desk.getByText('No email was sent. Please tell the person yourself:')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByText('Which branch is it?')).toBeVisible()
+    for (let step = 0; step < 3; step++) await press(page, 'Continue')
+    await page.getByLabel(/I may register this organization/).check()
+    await press(page, 'Create my organization')
+    await expect(page.getByText('We are checking your registration')).toBeVisible()
+
+    await desk.reload()
+    await desk.getByText(/^NEW REGISTRATIONS/).click()
+    await decide('CREATE A NEW ORGANIZATION')
+    await expect(desk.getByText('The organization is created. You can now assign the role')).toBeVisible()
+    await decide('ASSIGN AS LOGISTICS MANAGER')
+    await expect(desk.getByText('Logistics Manager assigned')).toBeVisible()
+    expect(registration('newmanager', 'status')).toBe('DONE')
+    expect(screenSql(`select portal_role from public.users where id = md5('newmanager')::uuid`)).toBe(
+      'logistics_manager',
+    )
+    await page.reload()
+    await expect(page.getByText('Your account is ready')).toBeVisible()
+  })
+})
+
+test.describe('reports', () => {
+  const ship = (i: number, reference = `REG-${i}`) => ({
+    ...{
+      id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+      reference,
+      module: 'FOU',
+      status: 'IN_PROGRESS',
+    },
+    ...{ is_test: i === 1, created_at: '2026-12-01T10:00:00Z', completed_at: null, due_at: null, days: 2 },
+    ...{ pol: 'EGALY', pod: null, incoterm: 'FOB', steps_done: 1, steps_total: 4 },
+  })
+  const EMPTY = { by_module: [], by_month: [], steps: [], overdue: [], forwarders: [], tools: [], shipments: [] }
+
+  test('the shipment register: the newest search counts, a refusal is told, the file holds everything', async ({
+    page,
+  }) => {
+    const all = Array.from({ length: 1205 }, (_, i) => ship(i + 1, i === 3 ? '=REG-4' : undefined))
+    let release = () => {}
+    const held = new Promise<void>(done => (release = done))
+    let refuse = false
+    await page.route('**/rpc/fn_reports', async r => {
+      const a = r.request().postDataJSON()
+      if (refuse) return r.fulfill({ status: 500, json: { message: 'The register is not available now' } })
+      if (a.p_q === 'REG-7') await held
+      const found = all.filter(s => !a.p_q || s.reference === a.p_q)
+      return r.fulfill({
+        json: {
+          ...EMPTY,
+          shipments: found.slice(a.p_offset ?? 0, (a.p_offset ?? 0) + a.p_limit),
+          shipments_total: found.length,
+        },
+      })
+    })
+    await signIn(page, 'manager')
+    await page.goto('/reports/shipments')
+    const rows = page.locator('main tbody tr')
+    const search = page.getByPlaceholder('Search reference, port or status')
+    // panels open folded
+    await page.getByText('SHIPMENTS (1205)').click()
+    await expect(rows).toHaveCount(200)
+    await page.getByRole('button', { name: 'Load more' }).click()
+    await expect(rows).toHaveCount(400)
+
+    const saving = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'DOWNLOAD CSV' }).click()
+    const file = await saving
+    expect(file.suggestedFilename()).toMatch(/^shipment-register-\d{4}-\d{2}-\d{2}\.csv$/)
+    const lines = readFileSync(await file.path(), 'utf8').split('\r\n')
+    expect(lines).toHaveLength(1206)
+    expect(lines[4]).toMatch(/^'=REG-4,FOU,/)
+
+    // the answer of the search before comes last
+    const asked = page.waitForRequest(r => r.url().includes('/rpc/fn_reports') && r.postDataJSON().p_q === 'REG-7')
+    await search.fill('REG-7')
+    await asked
+    await search.fill('REG-8')
+    await expect(page.getByText('SHIPMENTS (1)')).toBeVisible()
+    const late = page.waitForResponse(r => r.url().includes('/rpc/fn_reports'))
+    release()
+    await late
+    await page.waitForTimeout(300)
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText('REG-8')
+
+    // the other filters keep the search
+    await page.getByLabel('Period').selectOption('30')
+    await expect(page.getByText('SHIPMENTS (1)')).toBeVisible()
+    await expect(rows).toContainText('REG-8')
+
+    refuse = true
+    await search.fill('REG-9')
+    await expect(page.locator('main').getByText('The register is not available now')).toBeVisible()
+  })
+
+  test('every report shows its numbers and keeps the chosen filters', async ({ page }) => {
+    const step = { module: 'FIN', phase: 'Booking', step: 'Confirm the booking', party: 'LSP', open: 1, skipped: 0 }
+    await page.route('**/rpc/fn_reports', r =>
+      r.fulfill({
+        json: {
+          ...EMPTY,
+          summary: { total: 7, open: 4, completed: 3, cancelled: 0, avg_days: 12.5, late: 2 },
+          by_module: [{ module: 'FIN', total: 7, open: 4, completed: 3, avg_days: 12.5 }],
+          by_month: [{ month: '2026-11', created: 7, completed: 3 }],
+          steps: [{ ...step, sla_hours: 24, done: 3, avg_hours: 30, late: 2, overdue_now: 1 }],
+          overdue: [
+            { ...step, shipment_id: ship(1).id, reference: 'LATE-1', due_at: '2026-12-01T08:00:00Z', hours_late: 77 },
+          ],
+          overdue_total: 431,
+          forwarders: [
+            { lsp: 'Delta Line', quotes: 4, selected: 1, shipments: 3, currency: 'USD', avg_rate: 1500, min_rate: 900 },
+            {
+              lsp: 'Delta Line',
+              quotes: 0,
+              selected: 0,
+              shipments: 1,
+              currency: 'EGP',
+              avg_rate: null,
+              min_rate: null,
+            },
+          ].map(f => ({ ...f, avg_transit: null })),
+          tools: [{ tool: 'Bill of lading check', code: 'BLC', runs: 4, pass: 3, fail: 1, review: 0 }],
+        },
+      }),
+    )
+    await signIn(page, 'manager')
+    await page.goto('/reports/overview')
+    const main = page.locator('main')
+    await expect(main.getByText('12.5 d', { exact: true })).toBeVisible()
+    await page.getByLabel('Period').selectOption('custom')
+    await page.getByLabel('From', { exact: true }).fill('2026-01-05')
+    const asked = page.waitForRequest(
+      r => r.url().includes('/rpc/fn_reports') && r.postDataJSON().p_module === 'FIN' && r.postDataJSON().p_test,
+    )
+    await main.locator('select').nth(1).selectOption('FIN')
+    await main.getByLabel('Include test runs').check()
+    expect((await asked).postDataJSON()).toMatchObject({ p_from: '2026-01-05', p_to: null, p_section: 'overview' })
+
+    const report = async (name: string, title: RegExp, row: RegExp) => {
+      await main.getByRole('link', { name }).click()
+      await main.getByText(title).click()
+      await expect(main.locator('tbody tr').first()).toContainText(row)
+      await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-01-05')
+    }
+    await report('STEP PERFORMANCE', /^TIME PER STEP/, /Confirm the bookingService provider2430 ▲/)
+    await report('OVERDUE NOW', /DUE TIME \(431\)/, /LATE-1.*77/)
+    await report('FORWARDERS & RATES', /^QUOTATIONS BY/, /Delta Line43125%1,500 USD900 USD—/)
+    await expect(main.locator('tbody tr').nth(1)).toContainText('Delta Line010———')
+    await report('TOOL RESULTS', /^SYSTEM TOOL CHECKS/, /BLC431075%/)
+  })
+})
+
+test('sign-in page editor: nothing can be published while the published page cannot be read', async ({ page }) => {
+  addPerson('siteeditor', 'super_admin', 'platform')
+  let broken = true
+  await page.route(/rest\/v1\/site_content/, r =>
+    broken && r.request().method() === 'GET'
+      ? r.fulfill({ status: 500, json: { message: 'The website is not available now' } })
+      : r.continue(),
+  )
+  const sent: unknown[] = []
+  await page.route('**/rpc/fn_publish_site', r => {
+    sent.push(r.request().postDataJSON())
+    return r.fulfill({ json: '2026-12-23T10:00:00Z' })
+  })
+  await signIn(page, 'siteeditor')
+  await page.goto('/platform/website')
+  await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
+  const name = page.getByLabel('Name under the logo')
+  const publish = page.locator('.le').getByRole('button', { name: 'Publish', exact: true })
+  await expect(page.getByText(/^Could not load the sign-in page/)).toBeVisible()
+  await name.fill('Nile Portal')
+  await expect(publish).toBeDisabled()
+
+  broken = false
+  await page.reload()
+  await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
+  await expect(page.locator('.le-title')).not.toContainText('Loading')
+  await name.fill('Nile Portal')
+  await expect(page.locator('.le-prev')).toContainText('Nile Portal')
+  await page
+    .locator('.le input[type="file"]')
+    .first()
+    .setInputFiles({
+      name: 'logo.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('no picture'),
+    })
+  await expect(page.getByText('Use a PNG, SVG, JPG or WebP picture for the logo.')).toBeVisible()
+
+  // unpublished words come back after a reload
+  await page.reload()
+  await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
+  await expect(name).toHaveValue('Nile Portal')
+  await publish.click()
+  await expect(page.getByText(/^Published\. The sign-in page/)).toBeVisible()
+  expect(sent).toMatchObject([{ p_key: 'login', p_content: { brand: 'Nile Portal' } }])
+  await expect(publish).toBeDisabled()
 })
