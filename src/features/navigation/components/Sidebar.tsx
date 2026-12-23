@@ -28,7 +28,6 @@ import {
 } from './sidebarNav'
 import type { Role, NavItem } from './sidebarNav'
 import { NavIcon, BykMark, SocialLinks } from './SidebarParts'
-export { NAV_CATALOG } from './sidebarNav'
 
 interface SidebarMe {
   full_name: string
