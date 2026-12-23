@@ -31,6 +31,54 @@ insert into net._http_response (id, status_code, timed_out) select request_id, 2
 select audit.fn_uptime_tick();
 select t.ok('health', 'one failure alone is no outage', count(*) = 1) from audit.uptime_outage;
 select t.ok('health', 'the page is asked for every minute', schedule = '* * * * *') from cron.job where jobname = 'uptime';
+-- the e-mails about it: none without an address, one at the start and one at the end, three tries, each key works once
+select t.ok('outage mail', 'without an address nothing is sent', count(*) = 2 and bool_and(tries = 0 and sent_at is null)) from audit.outage_mail;
+delete from audit.outage_mail;
+update audit.uptime_state set mail_url = 'https://functions.example/outage-mail';
+insert into net._http_response (id, status_code, timed_out) select request_id, 503, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+insert into net._http_response (id, status_code, timed_out) select request_id, 503, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+insert into net._http_response (id, status_code, timed_out) select request_id, 503, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+select t.ok('outage mail', 'one e-mail is asked for, once within two minutes', count(*) = 1 and bool_and(kind = 'start' and tries = 1 and posted_at is not null))
+from audit.outage_mail;
+select t.ok('outage mail', 'a key nobody gave opens nothing', public.fn_outage_mail_take(gen_random_uuid()) is null);
+select t.ok('outage mail', 'without a mailbox nothing is sent', public.fn_outage_mail_take((select key from audit.outage_mail)) is null);
+select t.ok('outage mail', 'and it says why', error like 'no mailbox%') from audit.outage_mail;
+insert into public.user_mailboxes (user_id, company_id, email_address, provider, username, smtp_host, smtp_port, credentials_secret_id)
+  select id, tenant_id, 'owner@example.com', 'imap', 'owner@example.com', 'smtp.example.com', 465, vault.create_secret('{"password": "test-only"}', 'outage-test')
+  from public.users where portal_role = 'super_admin' limit 1;
+update audit.outage_mail set posted_at = now() - interval '3 minutes';
+select t.ok('outage mail', 'it is tried again after two minutes', audit.fn_outage_mail_post() = 1);
+create temp table taken as select public.fn_outage_mail_take(key) m from audit.outage_mail;
+select t.ok('outage mail', 'the message goes from the mailbox of the owner',
+  m ->> 'address' = 'owner@example.com' and m ->> 'password' = 'test-only' and m ->> 'subject' like 'ByKonsol does not answer since __:__' and m ->> 'text' like '%Answer: 503%', (m - 'password')::text) from taken;
+select t.ok('outage mail', 'a key works once', public.fn_outage_mail_take((select key from audit.outage_mail)) is null);
+select public.fn_outage_mail_done((select key from audit.outage_mail), 'refused');
+select t.ok('outage mail', 'a refusal is kept and it stays to be sent', error = 'refused' and sent_at is null) from audit.outage_mail;
+update audit.outage_mail set posted_at = now() - interval '3 minutes';
+select audit.fn_outage_mail_post();
+select public.fn_outage_mail_take(key) from audit.outage_mail;
+select public.fn_outage_mail_done((select key from audit.outage_mail), null);
+select t.ok('outage mail', 'sent is sent', sent_at is not null and error is null) from audit.outage_mail;
+update audit.outage_mail set posted_at = now() - interval '3 minutes';
+select t.ok('outage mail', 'and is not asked for again', audit.fn_outage_mail_post() = 0);
+insert into net._http_response (id, status_code, timed_out) select request_id, 200, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+select t.ok('outage mail', 'when it is over the second e-mail says so',
+  public.fn_outage_mail_take(key) ->> 'subject' = 'ByKonsol answers again') from audit.outage_mail where kind = 'end';
+insert into audit.outage_mail (kind) values ('test');
+select audit.fn_outage_mail_post();
+select t.ok('outage mail', 'the test says that it is a test', public.fn_outage_mail_take(key) ->> 'text' like 'This is a test. ByKonsol works.%') from audit.outage_mail where kind = 'test';
+insert into audit.outage_mail (kind, tries, posted_at) values ('test', 3, now() - interval '1 hour');
+select t.ok('outage mail', 'after three tries it stops', audit.fn_outage_mail_post() = 0);
+select t.ok('outage mail', 'only the function outage-mail may ask', not exists (
+  select 1 from unnest(array['anon', 'authenticated']) r, unnest(array['public.fn_outage_mail_take(uuid)', 'public.fn_outage_mail_done(uuid, text)']) f
+  where has_function_privilege(r, f, 'execute')) and has_function_privilege('service_role', 'public.fn_outage_mail_take(uuid)', 'execute')
+  and not has_table_privilege('service_role', 'audit.outage_mail', 'select'));
+delete from public.user_mailboxes where email_address = 'owner@example.com';
+update audit.uptime_state set mail_url = null;
 select t.ok('health', 'nobody reads the outages or asks for the page', not exists (
   select 1 from unnest(array['anon', 'authenticated', 'service_role']) r
   where has_table_privilege(r, 'audit.uptime_outage', 'select') or has_function_privilege(r, 'audit.fn_uptime_tick()', 'execute')));
