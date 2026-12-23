@@ -43,8 +43,8 @@ select t.refused('registration', 'a further organization without a tax ID', 'sel
 select t.ok('registration', 'an odd tax ID is a warning, for the organization it belongs to', public.fn_signup_save('{"country_code": "EG", "tax_id": "700000001", "requested_role": "LD",
   "extra_orgs": [{"country_code": "EG", "tax_id": "12345"}, {"country_code": "AG"}]}') -> 'tax_problems' = '[null, "FORMAT", null]');
 select t.ok('registration', 'operations and compliance modules are kept, unknown ones are not',
-  public.fn_signup_save('{"modules": ["FIN", "WMS", "LCM", "TAD", "EZN", "SCZ", "NOPE"]}') -> 'modules' @> '["FIN", "WMS", "LCM", "TAD", "EZN"]'
-  and jsonb_array_length(public.fn_signup_me() -> 'modules') = 5);
+  (select array_agg(m order by m) from jsonb_array_elements_text(public.fn_signup_save('{"modules": ["FIN", "WMS", "LCM", "TAD", "EZN", "SCZ", "NOPE"]}') -> 'modules') m)
+    = array['EZN', 'FIN', 'LCM', 'TAD', 'WMS']);
 select t.ok('registration', 'a Logistics Manager has one organization', public.fn_signup_save('{"requested_role": "LM"}') -> 'extra_orgs' = '[]');
 select t.ok('registration', 'a new organization is open at once', t.register('reg_lm', 'Cedar Imports', '700000001') = 'member');
 select t.ok('registration', 'and its person waits for a role', (public.fn_signup_me() ->> 'awaiting_role')::boolean);
