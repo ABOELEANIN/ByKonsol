@@ -4660,5 +4660,6 @@
  "The icon library is only for the Portal Super Admin.": "مكتبة الأيقونات مخصصة لمشرف البوابة الأعلى فقط.",
  "Side menu": "القائمة الجانبية",
  "Buttons": "الأزرار",
- "Workflow editor": "محرر سير العمل"
+ "Workflow editor": "محرر سير العمل",
+ "This row was changed or deleted by somebody else. Reload the page.": "قام شخص آخر بتغيير هذا الصف أو حذفه. أعد تحميل الصفحة."
 }

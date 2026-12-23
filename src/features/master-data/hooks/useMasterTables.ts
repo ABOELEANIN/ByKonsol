@@ -1,0 +1,187 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { companyRows } from '@/infra/session/companies'
+import { rowsOf } from '@/shared/lib/answers'
+import { errMsg } from '@/shared/ui/kit'
+import { useWindow } from '@/shared/ui/useWindow'
+import { withCompanyCols } from '../components/CompanyColumns'
+import { PLATFORM, type EditRow, type Level, type Me, type Tbl } from '../components/masterTablesShared'
+import { mdxCounts, mdxMyLevels, mdxUpsertRow } from '../data/masterData'
+import { allMdxTables, deleteMdxRow, findMdxRow, moveMdxRow } from '../data/tables'
+import { rowValues } from '../lib/rowValues'
+import { useMasterRows } from './useMasterRows'
+
+type Props = {
+  me: Me
+  only?: string[]
+  initial?: string
+  initialQ?: string
+  flash: (text: string, ok?: boolean) => void
+}
+
+export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
+  const supabase = useMemo(() => createClient(), [])
+  const [tables, setTables] = useState<Tbl[]>([])
+  const [asked, setAsked] = useState(false)
+  const [failed, setFailed] = useState('')
+  const [counts, setCounts] = useState<Record<string, number> | null>(null)
+  const [levels, setLevels] = useState<Record<string, Level>>({})
+  const [companies, setCompanies] = useState<{ id: string; name: string }[]>([])
+  const [selId, setSelId] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const form = useWindow<EditRow>()
+  const design = useWindow<Tbl>()
+  const list = useMasterRows(supabase, selId)
+  const { setQ, loadRows } = list
+  const sel = tables.find(t => t.id === selId) || null
+
+  const loadTables = useCallback(async () => {
+    // counting every list takes seconds: the numbers fill in later, the lists do not wait for them
+    mdxCounts(supabase).then(({ data: c }) => {
+      if (c) setCounts(Object.fromEntries(c.map(r => [r.table_id, Number(r.n)])))
+    })
+    const [t, l] = await Promise.all([allMdxTables(supabase), mdxMyLevels(supabase)])
+    const error = t.error || l.error
+    setFailed(error ? errMsg(error) : '')
+    setAsked(true)
+    if (error) return
+    let all = (await withCompanyCols(supabase, rowsOf<Tbl>(t.data), me.tenant_id)) as Tbl[]
+    if (only?.length)
+      all = all.filter(x => only.includes(x.code)).sort((a, b) => only.indexOf(a.code) - only.indexOf(b.code))
+    setTables(all)
+    setLevels(Object.fromEntries((l.data || []).map(r => [r.table_id, r.lvl])))
+    // the first list to show: the one in the address, or the first
+    const start = all.find(x => x.code === initial?.toUpperCase()) || all[0]
+    setSelId(id => id ?? start?.id ?? null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the person and the chosen lists stay the same while the screen is open
+  }, [supabase])
+
+  useEffect(() => {
+    if (initialQ) setQ(initialQ)
+    loadTables()
+    if (me.isPlatformAdmin)
+      companyRows(supabase)
+        .select('id, name, is_platform')
+        .neq('account_type', 'none')
+        .order('is_platform', { ascending: false })
+        .order('name', { ascending: true })
+        .then(({ data }) => setCompanies((data || []) as typeof companies))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the screen opens; the address gives only the first list and search
+  }, [])
+
+  const changed = () => {
+    loadRows()
+    loadTables()
+  }
+
+  /** Saves the open row; gives back what went wrong, or null */
+  async function store(t: Tbl, edit: EditRow, now: { data: EditRow['data']; key: string }) {
+    const old = edit.row
+    const share = { assigned_tenants: edit.at || [], assigned_departments: edit.ad || [] }
+    if (old?.row_key !== now.key) {
+      const { data: exists, error } = await findMdxRow(supabase, t.id, edit.tenant, now.key)
+      if (error) return errMsg(error)
+      if (exists) return `${now.key} already exists`
+    }
+    if (old && old.row_key !== now.key) {
+      const from = { table: t.id, tenant: old.tenant_id, key: old.row_key }
+      const { data, error } = await moveMdxRow(supabase, from, { row_key: now.key, data: now.data, ...share })
+      if (error) return errMsg(error)
+      return data?.length ? null : 'This row was changed or deleted by somebody else. Reload the page.'
+    }
+    const { error } = await mdxUpsertRow(supabase, {
+      p_row: {
+        table_id: t.id,
+        tenant_id: edit.tenant,
+        row_key: now.key,
+        data: now.data,
+        updated_at: new Date().toISOString(),
+        ...share,
+      },
+    })
+    return error ? errMsg(error) : null
+  }
+
+  async function saveRow() {
+    const edit = form.row
+    if (!sel || !edit || busy) return
+    const now = rowValues(sel, edit)
+    if ('wrong' in now) return flash(now.wrong, false)
+    await form.save(async () => {
+      setBusy(true)
+      const wrong = await store(sel, edit, now)
+      setBusy(false)
+      if (wrong) flash(wrong, false)
+      else {
+        flash(edit.row ? `Saved ${now.key}` : `Added ${now.key}`)
+        changed()
+      }
+      return !wrong
+    })
+  }
+
+  async function deleteRow() {
+    const row = form.row?.row
+    if (!sel || !row || busy) return
+    if (!window.confirm(`Delete ${row.row_key} from ${sel.title}?`)) return
+    await form.save(async () => {
+      setBusy(true)
+      const { error } = await deleteMdxRow(supabase, sel.id, row.tenant_id, row.row_key)
+      setBusy(false)
+      if (error) flash(errMsg(error), false)
+      else {
+        flash('Deleted')
+        changed()
+      }
+      return !error
+    })
+  }
+
+  return {
+    supabase,
+    only,
+    tables,
+    asked,
+    failed,
+    loadTables,
+    counts,
+    levels,
+    companies,
+    companyName: (id: string) =>
+      id === PLATFORM
+        ? 'Portal'
+        : companies.find(c => c.id === id)?.name || (id === me.tenant_id ? me.company_name : '—'),
+    sel,
+    choose: (id: string) => {
+      setSelId(id)
+      setQ('')
+    },
+    ...list,
+    canWrite:
+      !!sel &&
+      (me.isPlatformAdmin ||
+        (sel.scope === 'company' && levels[sel.id] === 'O' && (!sel.tenant_id || sel.tenant_id === me.tenant_id))),
+    /** the organization a new row belongs to */
+    writeTenant: sel?.scope === 'portal' ? PLATFORM : sel?.tenant_id || (me.isPlatformAdmin ? '' : me.tenant_id),
+    /** an admin sees the rows of every organization in one list */
+    perOrganization: !!sel && sel.scope === 'company' && me.isPlatformAdmin && !sel.tenant_id,
+    form,
+    busy,
+    saveRow,
+    deleteRow,
+    design,
+    designed: async (id?: string | null) => {
+      design.close()
+      await loadTables()
+      if (id) setSelId(id)
+      loadRows()
+    },
+    importOpen,
+    setImportOpen,
+    changed,
+  }
+}
+export type MasterTablesM = ReturnType<typeof useMasterTables>
