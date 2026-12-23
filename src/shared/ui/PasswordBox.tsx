@@ -21,8 +21,13 @@ function Eye({ crossed }: { crossed: boolean }) {
   )
 }
 
+type Props = Omit<ComponentProps<'input'>, 'type'> & {
+  /** The name of the eye; "Show" for a key or a secret, which is not a password */
+  eyeName?: string
+}
+
 /** A password field with an eye at its end that shows or hides what was typed. The look comes from `style`. */
-export function PasswordBox({ style, disabled, ...rest }: Omit<ComponentProps<'input'>, 'type'>) {
+export function PasswordBox({ style, disabled, eyeName = 'Show password', ...rest }: Props) {
   const [shown, setShown] = useState(false)
   return (
     <span style={{ position: 'relative', display: 'block' }}>
@@ -37,9 +42,9 @@ export function PasswordBox({ style, disabled, ...rest }: Omit<ComponentProps<'i
       />
       <button
         type="button"
-        aria-label="Show password"
+        aria-label={eyeName}
         aria-pressed={shown}
-        title="Show password"
+        title={eyeName}
         disabled={disabled}
         onClick={() => setShown(s => !s)}
         style={{

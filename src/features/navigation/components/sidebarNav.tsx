@@ -87,6 +87,7 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
   },
   { href: '/email-setup', label: 'EMAIL SETUP', icon: '⚙', roles: ALL },
+  { href: '/whatsapp-setup', label: 'WHATSAPP SETUP', icon: '⚙', roles: ALL },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
   { href: '/settings', label: 'SETTINGS', icon: '◎', roles: MANAGERS },
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
@@ -125,7 +126,7 @@ export const GROUPS: Group[] = [
     key: 'mail',
     label: 'MAIL BOX',
     color: '#EF4444',
-    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup'),
+    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup', '/whatsapp-setup'),
   },
   {
     key: 'director',

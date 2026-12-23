@@ -1,7 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/features/messaging/whatsappServer'
+import { SITE, sendButtons, sendTemplate, sendText, waKeys } from '@/features/messaging/whatsappServer'
 import {
   emailSecretOk,
   queuedMessages,
@@ -24,7 +24,7 @@ async function run() {
   const db = createAdminClient()
   const { data: queued } = await queuedMessages(db)
   if (!queued?.length) return { sent: 0 }
-  if (!waReady()) {
+  if (!(await waKeys())) {
     await holdMessages(
       db,
       queued.map(q => q.id),

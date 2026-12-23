@@ -1,6 +1,6 @@
 'use client'
 
-import { LandingContent, Link, IconName, ICONS, SWATCHES, newId, editable } from './content'
+import { LandingContent, Link, SWATCHES, newId, editable } from './content'
 import {
   CSSProperties,
   useRef,
@@ -127,23 +127,6 @@ export function A({
         ✎
       </span>
     </button>
-  )
-}
-
-export function Icon({ name, color }: { name: IconName; color: string }) {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: ICONS[name] || ICONS.box }}
-    />
   )
 }
 

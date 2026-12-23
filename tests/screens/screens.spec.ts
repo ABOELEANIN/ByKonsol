@@ -3231,7 +3231,7 @@ test('document settings: another organization never shows the settings of the on
 
   // the other organization gives no answer
   if (await save.isEnabled()) await save.click()
-  await expect(save).toBeDisabled()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled() // saved, not still saving
   await main.getByRole('combobox').first().selectOption(two)
   await expect(main.getByText('no answer')).toBeVisible()
   await expect.soft(name).toHaveCount(0)

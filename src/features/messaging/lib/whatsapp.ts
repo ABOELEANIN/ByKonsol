@@ -1,34 +1,42 @@
 /**
  * WhatsApp Cloud API (one ByKonsol number for all companies). Server-only.
- * Switched on by the Portal Super Admin with these Vercel environment variables:
- *   WHATSAPP_TOKEN            permanent System User access token
- *   WHATSAPP_PHONE_NUMBER_ID  the ByKonsol number's Phone Number ID
- *   WHATSAPP_APP_SECRET       the Meta app secret (signs every webhook call)
- *   WHATSAPP_VERIFY_TOKEN     any word, also typed into Meta's webhook settings
- *   WHATSAPP_DISPLAY_NUMBER   the number people message, e.g. 201001234567
+ * The Portal Super Admin types the keys in WHATSAPP SETUP; they are kept encrypted in the database vault (public.fn_whatsapp_client).
  */
 import crypto from 'crypto'
+import { createAdminClient } from '@/infra/supabase/admin'
+import { whatsappClient } from '../data/mailAuth'
 
 /** Meta normally answers within a second; a call that hangs must not hold the message or the queue behind it. */
 const TIMEOUT_MS = 15_000
 
-const GRAPH = 'https://graph.facebook.com/v21.0'
+/** Meta keeps v25.0 until July 2028 (developers.facebook.com/docs/graph-api/changelog/versions). */
+export const GRAPH = 'https://graph.facebook.com/v25.0'
 export const SITE = 'https://bykonsol.vercel.app'
 
-export const waEnv = () => ({
-  token: process.env.WHATSAPP_TOKEN || '',
-  phoneId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
-  appSecret: process.env.WHATSAPP_APP_SECRET || '',
-  verifyToken: process.env.WHATSAPP_VERIFY_TOKEN || '',
-  display: (process.env.WHATSAPP_DISPLAY_NUMBER || '').replace(/[^0-9]/g, ''),
-})
-export const waReady = () => {
-  const e = waEnv()
-  return !!(e.token && e.phoneId && e.appSecret && e.display)
+/** The keys of the ByKonsol number */
+type WaKeys = {
+  token: string
+  app_secret: string
+  phone_id: string
+  account_id: string
+  verify_token: string
+  number: string
 }
 
-export function validSignature(raw: string, header: string | null) {
-  const secret = waEnv().appSecret
+const KEEP_MS = 30_000
+let kept: { keys: WaKeys; until: number } | null = null
+
+/** The saved keys, null while WhatsApp is not set up. Kept for 30 seconds, because one run may send many messages. */
+export async function waKeys(fresh = false): Promise<WaKeys | null> {
+  if (!fresh && kept && kept.until > Date.now()) return kept.keys
+  const { data, error } = await whatsappClient(createAdminClient())
+  if (error) throw new Error('The WhatsApp keys cannot be read')
+  const keys = data as WaKeys | null
+  kept = keys && { keys, until: Date.now() + KEEP_MS }
+  return keys
+}
+
+export function validSignature(raw: string, header: string | null, secret: string) {
   if (!secret || !header?.startsWith('sha256=')) return false
   const want = Buffer.from(crypto.createHmac('sha256', secret).update(raw).digest('hex'))
   const got = Buffer.from(header.slice(7))
@@ -36,8 +44,9 @@ export function validSignature(raw: string, header: string | null) {
 }
 
 async function post(body: Record<string, unknown>): Promise<{ id?: string; error?: string }> {
-  const e = waEnv()
-  const res = await fetch(`${GRAPH}/${e.phoneId}/messages`, {
+  const e = await waKeys()
+  if (!e) return { error: 'WhatsApp is not connected yet' }
+  const res = await fetch(`${GRAPH}/${e.phone_id}/messages`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${e.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', ...body }),
@@ -106,7 +115,8 @@ export const sendTemplate = (to: string, name: string, params: string[], buttons
 
 /** Download a photo/document someone sent. */
 export async function fetchMedia(mediaId: string): Promise<{ data: ArrayBuffer; mime: string } | null> {
-  const e = waEnv()
+  const e = await waKeys()
+  if (!e) return null
   const meta: { url?: string; mime_type?: string } | null = await fetch(`${GRAPH}/${mediaId}`, {
     headers: { Authorization: `Bearer ${e.token}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),

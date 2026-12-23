@@ -67,6 +67,15 @@ export const waOpenShipments = (db: AnyDb, args: RpcArgs<'fn_wa_open_shipments'>
 /** public.fn_wa_step_action */
 export const waStepAction = (db: AnyDb, args: RpcArgs<'fn_wa_step_action'>) => db.rpc('fn_wa_step_action', args)
 
+/** public.fn_whatsapp_status: does WhatsApp work, and on which number */
+export const whatsappStatus = (db: AnyDb) => db.rpc('fn_whatsapp_status')
+
+/** public.fn_set_whatsapp: save the keys (Portal Super Admin and Portal Admins) */
+export const setWhatsapp = (db: AnyDb, args: RpcArgs<'fn_set_whatsapp'>) => db.rpc('fn_set_whatsapp', args)
+
+/** public.is_platform_admin */
+export const callerIsPlatformAdmin = (db: AnyDb) => db.rpc('is_platform_admin')
+
 /** public.fn_wa_user_by_phone */
 export const waUserByPhone = (db: AnyDb, args: RpcArgs<'fn_wa_user_by_phone'>) => db.rpc('fn_wa_user_by_phone', args)
 
@@ -76,7 +85,6 @@ const agentEmailThreadsTable = (db: AnyDb) => db.from('agent_email_threads')
 const emailFoldersTable = (db: AnyDb) => db.from('email_folders')
 const emailMessagesTable = (db: AnyDb) => db.from('email_messages')
 const emailThreadsTable = (db: AnyDb) => db.from('email_threads')
-const usersTable = (db: AnyDb) => db.from('users')
 const waMessagesTable = (db: AnyDb) => db.from('wa_messages')
 const emailAttachmentsBucket = (db: AnyDb) => db.storage.from('email-attachments')
 
@@ -171,5 +179,3 @@ export const markSent = (db: AnyDb, id: string, waId: string | undefined) =>
 
 export const markFailed = (db: AnyDb, id: string, error: string) =>
   waMessagesTable(db).update({ status: 'failed', error: error }).eq('id', id)
-
-export const roleOf = (db: AnyDb, id: string) => usersTable(db).select('portal_role').eq('id', id).maybeSingle()

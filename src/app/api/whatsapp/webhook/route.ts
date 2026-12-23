@@ -7,7 +7,7 @@ import {
   handleIncoming,
   saveDeliveryStatus,
   validSignature,
-  waEnv,
+  waKeys,
   type WaMessage,
 } from '@/features/messaging/whatsappServer'
 
@@ -21,7 +21,7 @@ export const maxDuration = 60
 /** Meta's one-time check when the webhook is set up. */
 export async function GET(req: NextRequest) {
   const q = readQuery(req, { 'hub.mode': text, 'hub.verify_token': text, 'hub.challenge': text })
-  const token = waEnv().verifyToken
+  const token = (await waKeys(true))?.verify_token
   if (token && q['hub.mode'] === 'subscribe' && q['hub.verify_token'] === token) {
     return new NextResponse(q['hub.challenge'], { status: 200 })
   }
@@ -34,7 +34,8 @@ type WaHook = { entry?: { changes?: { value?: { statuses?: Status[]; messages?: 
 export async function POST(req: NextRequest) {
   const raw = await textBody(req, BODY_MAX_LARGE)
   if (raw === null) return new NextResponse('Too large', { status: 413 })
-  if (!validSignature(raw, req.headers.get('x-hub-signature-256')))
+  const secret = (await waKeys())?.app_secret || ''
+  if (!validSignature(raw, req.headers.get('x-hub-signature-256'), secret))
     return new NextResponse('Bad signature', { status: 401 })
   let body: WaHook
   try {
