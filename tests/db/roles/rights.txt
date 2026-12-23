@@ -133,6 +133,7 @@ add | tenants | S
 add | tool_runs | SLDI
 add | ui_table_layout_defaults | S
 add | unit_types | S
+add | workflow_ai_recipients | S
 add | workflow_knowledge | S
 add | workflow_nodes | S
 change | app_icons | S
@@ -372,6 +373,7 @@ delete | tool_runs | SL
 delete | ui_table_layout_defaults | S
 delete | unit_types | S
 delete | workflow_edges | S
+delete | workflow_ai_recipients | S
 delete | workflow_knowledge | S
 delete | workflow_nodes | S
 read | act_as_log | SL
@@ -569,6 +571,7 @@ read | wecom_contacts | SLDIU
 read | workflow_annotations | SLDIU
 read | workflow_edges | SLDIU
 read | workflow_events | SLDIU
+read | workflow_ai_recipients | SLDIU
 read | workflow_knowledge | SLDIU
 read | workflow_nodes | SLDIU
 read | workflow_notifications | S

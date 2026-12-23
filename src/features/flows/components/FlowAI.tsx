@@ -10,6 +10,7 @@ import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { whyNot } from '@/shared/lib/answers'
+import { AiRecipients } from './AiRecipients'
 import { KIND, Kind } from './flowShared'
 
 /** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
@@ -811,6 +812,8 @@ export function AiSettingsDrawer({
               Only the Portal Super Admin can add or change the AI key.
             </div>
           )}
+
+          <AiRecipients organization={company} flash={flash} />
 
           <Field label="ORGANIZATION DOCUMENTS (KNOWLEDGE THE AI MAY USE)">
             <div style={{ display: 'grid', gap: 6 }}>

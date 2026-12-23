@@ -2608,6 +2608,30 @@ export type Database = {
         }
         Relationships: []
       }
+      workflow_ai_recipients: {
+        Row: {
+          id: string
+          tenant_id: string
+          pattern: string
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          pattern: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          pattern?: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       workflow_annotations: {
         Row: {
           id: string

@@ -315,6 +315,7 @@ Empty: nobody.
 | wa_messages                                  | SLDIU   |      |        |        |
 | wecom_accounts                               | SLDIU   |      |        |        |
 | wecom_contacts                               | SLDIU   |      |        |        |
+| workflow_ai_recipients                       | SLDIU   | S    |        | S      |
 | workflow_annotations                         | SLDIU   |      |        |        |
 | workflow_edges                               | SLDIU   |      |        | S      |
 | workflow_events                              | SLDIU   |      |        |        |

@@ -44,3 +44,9 @@ export const deletePhase = (db: Db, id: string) => db.from('phases').delete().eq
 // public.templates
 export const updateTemplate = (db: Db, id: string, patch: TablesUpdate<'templates'>) =>
   db.from('templates').update(patch).eq('id', id)
+
+// public.workflow_ai_recipients
+export const insertAiRecipient = (db: Db, row: TablesInsert<'workflow_ai_recipients'>) =>
+  db.from('workflow_ai_recipients').insert(row)
+export const deleteAiRecipient = (db: Db, id: string) =>
+  db.from('workflow_ai_recipients').delete().eq('id', id).select('id')
