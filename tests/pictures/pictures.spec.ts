@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 type Look = { theme?: 'void' | 'daylight'; language?: string; phone?: boolean }
 
 async function prepare(page: Page, { theme = 'void', language, phone }: Look) {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort())
   if (phone) await page.setViewportSize({ width: 390, height: 844 })
   if (language) await page.context().addCookies([{ name: 'byk_lang', value: language, domain: 'localhost', path: '/' }])
   await page.addInitScript(t => {
