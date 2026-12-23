@@ -1,5 +1,6 @@
 'use client'
 
+import { AppIcon } from '@/shared/ui/PageIcon'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
@@ -30,7 +31,6 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
     actAsSteps(supabase).then(({ data, error }) => {
       if (error) {
         setMsg({ t: errMsg(error), ok: false })
-        setRows([])
       } else setRows((data || []) as Row[])
     })
   }, [supabase])
@@ -110,7 +110,7 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
       )}
       {st?.active &&
         (rows === null ? (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
+          !msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
         ) : rows.length === 0 ? (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
             No open steps for this external organization right now.
@@ -206,10 +206,14 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
         fontSize: compact ? 13 : 12,
         letterSpacing: '0.03em',
         cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 5,
         whiteSpace: 'nowrap',
       }}
     >
-      {compact ? '⇄' : 'ACT AS'}
+      <AppIcon name="act-as" size={compact ? 22 : 18} style={{ display: 'block' }} />
+      {!compact && 'ACT AS'}
     </button>
   )
 }

@@ -6,7 +6,7 @@ import { textCell, hsCell } from './customsCells'
 import { dt, money, INV_DIRS } from '../lib/customs'
 import type { Customs } from '../hooks/useCustoms'
 import type { Inv, ILine } from '../lib/customs'
-import { Search } from './custody/custody-shared'
+import { Search } from './custody/Search'
 
 type SetInv = Dispatch<SetStateAction<Inv | null>>
 

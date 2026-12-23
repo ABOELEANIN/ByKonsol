@@ -1,0 +1,232 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a visitor who is not signed in > account/forgot/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > account/not-mine/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > account/recovery/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > account/registration/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > account/signup/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > admin/logins/reset/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > admin/logins/route.ts 1`] = `
+[
+  "POST 401",
+  "PATCH 401",
+]
+`;
+
+exports[`a visitor who is not signed in > admin/signups/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > assistant/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > email/agent-reply/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > email/agent-send/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > email/folders/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > email/oauth/google/callback/route.ts 1`] = `
+[
+  "GET 307",
+]
+`;
+
+exports[`a visitor who is not signed in > email/oauth/google/start/route.ts 1`] = `
+[
+  "GET 307",
+]
+`;
+
+exports[`a visitor who is not signed in > email/oauth/microsoft/callback/route.ts 1`] = `
+[
+  "GET 307",
+]
+`;
+
+exports[`a visitor who is not signed in > email/oauth/microsoft/start/route.ts 1`] = `
+[
+  "GET 307",
+]
+`;
+
+exports[`a visitor who is not signed in > email/send/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > email/sync/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > email/test/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > flow/ai/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > flow/generate/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > flow/trigger/[token]/route.ts 1`] = `
+[
+  "GET 200",
+  "POST 500",
+]
+`;
+
+exports[`a visitor who is not signed in > icons/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > intel/admin/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > intel/export/route.ts 1`] = `
+[
+  "GET 401",
+]
+`;
+
+exports[`a visitor who is not signed in > intel/sync/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > intel/test/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > learn/email/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > orders/ai-import/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > route/truck/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > search/route.ts 1`] = `
+[
+  "GET 401",
+]
+`;
+
+exports[`a visitor who is not signed in > site-icon/route.ts 1`] = `
+[
+  "GET 200",
+]
+`;
+
+exports[`a visitor who is not signed in > speed/route.ts 1`] = `
+[
+  "POST 400",
+]
+`;
+
+exports[`a visitor who is not signed in > tools/ai/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > whatsapp/dispatch/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > whatsapp/setup/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
+exports[`a visitor who is not signed in > whatsapp/status/route.ts 1`] = `
+[
+  "GET 401",
+]
+`;
+
+exports[`a visitor who is not signed in > whatsapp/webhook/route.ts 1`] = `
+[
+  "GET 403",
+  "POST 401",
+]
+`;

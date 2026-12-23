@@ -52,7 +52,7 @@ function featureForHref(href: string): string | null {
   if (has('/document-settings')) return 'DOC'
   if (has('/inbox/personal')) return 'MAIL_P'
   if (has('/inbox/shared')) return 'MAIL_S'
-  if (has('/whatsapp')) return 'MAIL_W'
+  if (has('/whatsapp') || has('/whatsapp-setup')) return 'MAIL_W'
   if (has('/inbox') || has('/email-setup')) return 'MAIL'
   return null
 }
@@ -248,7 +248,8 @@ export function useModuleBadgeSplit() {
     const isRow = (el: Element) => {
       const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
       return (
-        kids.length === 4 && kids.every((c, i) => c.children.length === 0 && (c.textContent || '').trim() === LOGI[i])
+        kids.length === 4 &&
+        kids.every((c, i) => !c.querySelector(':scope > :not(.byk-icon)') && (c.textContent || '').trim() === LOGI[i])
       )
     }
     const label = (text: string) => {
@@ -300,6 +301,11 @@ export function useModuleBadgeSplit() {
           b.dataset.bykMb = 'b'
           b.textContent = m.code
           b.title = m.name
+          // its picture, once the Portal Super Admin uploaded one in ICON LIBRARY
+          const pic = document.createElement('span')
+          pic.className = 'byk-icon byk-icon-later'
+          pic.dataset.icon = 'module-' + m.code.toLowerCase()
+          b.prepend(pic)
           const col = MOD_COLORS[m.code] || '#64748B'
           const bg = getComputedStyle(first).backgroundColor
           const pm = /rgba?\(([^)]+)\)/.exec(bg || '')

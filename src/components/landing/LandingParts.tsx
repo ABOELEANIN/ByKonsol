@@ -1,6 +1,6 @@
 'use client'
 
-import { LandingContent, Link, IconName, ICONS, SWATCHES, newId, editable } from './content'
+import { LandingContent, Link, SWATCHES, newId, editable } from './content'
 import {
   CSSProperties,
   useRef,
@@ -32,6 +32,10 @@ export const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x))
 /** One card of a modules, zones or features section, as the editor moves and colours it. */
 type SectionItem = { id: string; color?: string; [key: string]: unknown }
 
+/** What stands in the editor. innerText gives the letters as they look: a line shown in capitals would be saved in capitals */
+const written = (el: HTMLElement, multiline?: boolean) =>
+  (multiline ? el.innerText : el.textContent || '').replace(/\u00a0/g, ' ').trim()
+
 export function T({
   v,
   on,
@@ -54,8 +58,8 @@ export function T({
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const el = ref.current
-    if (el && edit && document.activeElement !== el && el.innerText !== v) el.innerText = v
-  }, [v, edit])
+    if (el && edit && document.activeElement !== el && written(el, multiline) !== v) el.innerText = v
+  }, [v, edit, multiline])
   if (!edit || !on)
     return (
       <Tag className={className} style={style}>
@@ -74,7 +78,7 @@ export function T({
       aria-multiline={!!multiline}
       data-hint={hint}
       onBlur={(e: FocusEvent<HTMLElement>) => {
-        const s = e.currentTarget.innerText.replace(/ /g, ' ').trim()
+        const s = written(e.currentTarget, multiline)
         if (s !== v) on(s)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
@@ -127,23 +131,6 @@ export function A({
         ✎
       </span>
     </button>
-  )
-}
-
-export function Icon({ name, color }: { name: IconName; color: string }) {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: ICONS[name] || ICONS.box }}
-    />
   )
 }
 

@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { flag, numberIn, readBody, text } from '@/infra/http/input'
 import { truckRouteLog, truckRoutePoints } from '@/features/my-map/api'
@@ -30,24 +31,18 @@ const clean = (place: string) =>
 
 export async function POST(req: Request) {
   const me = await getMe()
-  if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+  if (!me) return refuse('Not signed in', 401)
   const b = await readBody(req, TRIP)
   const from = clean(b.from),
     to = clean(b.to)
-  if (!from || !to) return NextResponse.json({ error: 'Pick a FROM and a TO place' }, { status: 400 })
+  if (!from || !to) return refuse('Pick a FROM and a TO place', 400)
   const supabase = await createClient()
   const { data: pts, error } = await truckRoutePoints(supabase, { p_from: from, p_to: to })
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  if (error) return refuse(error.message, 400)
   if (!pts?.on)
-    return NextResponse.json(
-      { error: 'Truck routing is switched off. A Portal Admin can switch VALHALLA on in API INTEGRATIONS.' },
-      { status: 409 },
-    )
+    return refuse('Truck routing is switched off. A Portal Admin can switch VALHALLA on in API INTEGRATIONS.', 409)
   if (!pts?.from?.lat || !pts?.to?.lat)
-    return NextResponse.json(
-      { error: 'No coordinates for ' + (!pts?.from?.lat ? from : to) + '. Enter lat,lon instead.' },
-      { status: 400 },
-    )
+    return refuse('No coordinates for ' + (!pts?.from?.lat ? from : to) + '. Enter lat,lon instead.', 400)
   const truck = {
     weight: b.weight_t ?? 40,
     height: b.height_m ?? 4,
@@ -109,6 +104,6 @@ export async function POST(req: Request) {
     () => null,
     () => null,
   )
-  if (err) return NextResponse.json({ error: err }, { status: 502 })
+  if (err) return refuse(err, 502)
   return NextResponse.json(out)
 }

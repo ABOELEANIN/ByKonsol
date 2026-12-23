@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { ifSent, rawText, readBody, text } from '@/infra/http/input'
 import {
@@ -21,7 +22,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-const no = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status })
+const no = (error: string, status = 400) => refuse(error, status)
 
 /** Recovery e-mail of the signed-in person: {email, password} mails a 6-digit code, {code} confirms it. */
 export async function POST(req: NextRequest) {
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
 
   const email = b.email.toLowerCase()
   if (!isEmail(email) || isPortalAddress(email)) return no('Enter a real e-mail address you can open')
-  if (!mailReady()) return NextResponse.json({ ok: false, code: 'mail_off' }, { status: 503 })
+  if (!mailReady()) return refuse('ByKonsol cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
   if (!(await rateOk(admin, rateKey('recovery', user), 5, 60)))
     return no('Too many tries. Please wait an hour and try again', 429)
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0')

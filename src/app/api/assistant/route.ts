@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createHash, randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
@@ -174,7 +175,7 @@ const QUESTION = {
 export async function POST(req: NextRequest) {
   const b = await readBody(req, QUESTION, { max: 64_000 })
   const { q } = b
-  if (!q) return NextResponse.json({ ok: false, error: 'Type a question' }, { status: 400 })
+  if (!q) return refuse('Type a question', 400)
   if (q.length > MAX_Q)
     return NextResponse.json({
       ok: true,
@@ -185,8 +186,7 @@ export async function POST(req: NextRequest) {
 
   const { data: s } = await siteContent(admin, 'assistant')
   const cfg = (s?.content || {}) as { enabled?: boolean; knowledge?: string; alert_email?: string }
-  if (cfg.enabled === false)
-    return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
+  if (cfg.enabled === false) return refuse('The assistant is switched off', 403)
 
   const ip =
     (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'

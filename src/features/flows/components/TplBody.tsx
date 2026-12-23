@@ -1,5 +1,5 @@
 'use client'
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import FlowBuilder from './FlowBuilder'
 import PhaseCard from './PhaseCard'
 

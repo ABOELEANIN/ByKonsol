@@ -7,12 +7,17 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- ICON LIBRARY (PLATFORM, Portal Super Admin only): every icon in use and where, the icons still needed, and the upload of a dark and a
+  light picture that shows for everybody without a release.
+- WHATSAPP SETUP beside EMAIL SETUP: the keys of the ByKonsol WhatsApp number are typed in the app, tested with Meta and stored encrypted
+  (before: Vercel settings), and every user links the own phone there. WhatsApp calls now use version 25.0 of Meta's API.
 - My MAP can be the start page in full screen (MENU LAYOUT, START PAGE AFTER SIGN-IN). The chosen start page now also opens after
   Google, LinkedIn, company SSO, two-step sign-in and Continue, not only after a password.
 - Company registration with onboarding (e-mail, Google or LinkedIn); the Portal Super Admin assigns LM or LD.
 - The registration form needs a phone number, with the dial prefix and number format of each country from Master Data, and shows the tax ID
   format of the chosen country. A Logistics Director can list up to 20 organizations; a Logistics Manager registers one.
 - The registration form asks which modules the organization needs, in two groups: Operations Modules and Compliance Modules.
+  Approving the registration switches the chosen modules on, with Customs when a compliance module was chosen.
 - Forgot password with a verified recovery e-mail.
 - The Companies page and menu entry are now called Organizations, in 12 languages (same address).
 - Every other screen, menu and message says organization instead of company, in 12 languages. The Organizations screen moved
@@ -25,6 +30,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Coordinates for 3,701 more UN/LOCODE places (© OpenStreetMap contributors, Wikidata), and about 300 wrong positions corrected.
 - Lists in Master Data open and search faster: UN/LOCODE in under a second instead of 3 to 4.
 - The UN/LOCODE list shows the OpenStreetMap credit, with a link to its licence, in 12 languages.
+- New picture icons, one set for dark and one for light, in the side menu and its groups, MENU LAYOUT, Reports, the Admin Panel,
+  the workflow editor, the form builder, My MAP, the top bar and the website.
 
 ### Documentation
 

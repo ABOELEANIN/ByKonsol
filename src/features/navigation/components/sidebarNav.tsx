@@ -24,6 +24,7 @@ export const platformItems: NavItem[] = [
   { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◆', roles: ADMINS },
   { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
   { href: '/platform/website', label: 'WEBSITE', icon: '◩', roles: ['super_admin'] },
+  { href: '/platform/icons', label: 'ICON LIBRARY', icon: '◪', roles: ['super_admin'] },
   { href: '/admin/translations', label: 'TRANSLATION AUDIT', icon: '文', roles: ['super_admin'] },
   { href: '/platform/learning', label: 'AI LOGISTICS MANAGER', icon: '◬', roles: ['super_admin'] },
   { href: '/platform/learning/legal', label: 'AI · LEGAL & REGULATORY', icon: '⚖', roles: ['super_admin'] },
@@ -87,6 +88,7 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
   },
   { href: '/email-setup', label: 'EMAIL SETUP', icon: '⚙', roles: ALL },
+  { href: '/whatsapp-setup', label: 'WHATSAPP SETUP', icon: '⚙', roles: ALL },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
   { href: '/settings', label: 'SETTINGS', icon: '◎', roles: MANAGERS },
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
@@ -125,7 +127,7 @@ export const GROUPS: Group[] = [
     key: 'mail',
     label: 'MAIL BOX',
     color: '#EF4444',
-    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup'),
+    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup', '/whatsapp-setup'),
   },
   {
     key: 'director',
@@ -184,7 +186,7 @@ export const GROUPS: Group[] = [
     label: 'PLATFORM',
     color: '#A855F7',
     items: [
-      ...byHref(platformItems, '/platform/website', '/admin/translations'),
+      ...byHref(platformItems, '/platform/website', '/platform/icons', '/admin/translations'),
       ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
     ],
   },

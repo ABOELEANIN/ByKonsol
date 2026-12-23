@@ -1,4 +1,5 @@
 import type { AnyDb } from '@/infra/supabase/types'
+import { refuse } from '@/infra/http/refuse'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
@@ -173,7 +174,7 @@ export async function POST(req: NextRequest) {
   const {
     data: { user },
   } = await db.auth.getUser()
-  if (!user) return NextResponse.json({ ok: false, error: 'Sign in again' }, { status: 401 })
+  if (!user) return refuse('Sign in again', 401)
   const admin = createAdminClient()
   const b = await readBody(req, {
     action: text,
@@ -184,7 +185,7 @@ export async function POST(req: NextRequest) {
     folder_id: id,
     name: text,
   })
-  if (!b.action) return NextResponse.json({ ok: false, error: 'Bad request' }, { status: 400 })
+  if (!b.action) return refuse('Bad request', 400)
   const getFolder = async (id: string) => (await folderById(db, id)).data as Folder | null
   const note = async (id: string, patch: TablesUpdate<'email_folders'>) => {
     await updateFolder(admin, id, patch)
@@ -193,19 +194,14 @@ export async function POST(req: NextRequest) {
   try {
     if (b.action === 'create') {
       const name = b.name
-      if (!name) return NextResponse.json({ ok: false, error: 'Give the folder a name' }, { status: 400 })
-      if (/^(inbox|sent|\[gmail\].*)$/i.test(name))
-        return NextResponse.json({ ok: false, error: `"${name}" is a reserved name` }, { status: 400 })
+      if (!name) return refuse('Give the folder a name', 400)
+      if (/^(inbox|sent|\[gmail\].*)$/i.test(name)) return refuse(`"${name}" is a reserved name`, 400)
       // company_id is filled in by the database from the mailbox
       const row = (
         b.kind === 'personal' ? { user_mailbox_id: b.mailbox_id, name } : { mailbox_id: b.mailbox_id, name }
       ) as TablesInsert<'email_folders'>
       const { data, error } = await createFolder(db, row)
-      if (error)
-        return NextResponse.json(
-          { ok: false, error: dup(error) ? `There is already a folder called "${name}"` : error.message },
-          { status: 400 },
-        )
+      if (error) return refuse(dup(error) ? `There is already a folder called "${name}"` : error.message, 400)
       const f = data as Folder
       try {
         const path = await withImap(box(f).kind, box(f).id, c => ensure(c, f.name, null))
@@ -225,14 +221,10 @@ export async function POST(req: NextRequest) {
     if (b.action === 'rename') {
       const f = await getFolder(b.id)
       const name = b.name
-      if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
+      if (!f) return refuse('Folder not found', 404)
       if (!name || name === f.name) return NextResponse.json({ ok: true })
       const { error } = await renameFolder(db, f.id, name)
-      if (error)
-        return NextResponse.json(
-          { ok: false, error: dup(error) ? `There is already a folder called "${name}"` : error.message },
-          { status: 400 },
-        )
+      if (error) return refuse(dup(error) ? `There is already a folder called "${name}"` : error.message, 400)
       try {
         const path = await withImap(box(f).kind, box(f).id, async c => {
           if (!f.imap_path) return ensure(c, name, null)
@@ -251,7 +243,7 @@ export async function POST(req: NextRequest) {
 
     if (b.action === 'delete') {
       const f = await getFolder(b.id)
-      if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
+      if (!f) return refuse('Folder not found', 404)
       const { data: ts } = await threadsInFolder(db, f.id)
       let warning: string | undefined
       if (f.imap_path) {
@@ -278,7 +270,7 @@ export async function POST(req: NextRequest) {
         }
       }
       const { error } = await deleteFolder(db, f.id)
-      if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 })
+      if (error) return refuse(error.message, 400)
       return NextResponse.json({ ok: true, warning })
     }
 
@@ -286,21 +278,16 @@ export async function POST(req: NextRequest) {
       const threadId = b.thread_id
       const target = b.folder_id || null
       const { data: t } = await threadPlace(db, threadId)
-      if (!t) return NextResponse.json({ ok: false, error: 'Email not found' }, { status: 404 })
+      if (!t) return refuse('Email not found', 404)
       if ((t.folder_id || null) === target) return NextResponse.json({ ok: true })
       const from = t.folder_id ? await getFolder(t.folder_id) : null
       const to = target ? await getFolder(target) : null
-      if (target && !to) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
+      if (target && !to) return refuse('Folder not found', 404)
       const { error } = await moveThread(db, threadId, target)
       if (error)
-        return NextResponse.json(
-          {
-            ok: false,
-            error: /different mailbox/i.test(error.message)
-              ? 'Emails can only move within their own mailbox'
-              : error.message,
-          },
-          { status: 400 },
+        return refuse(
+          /different mailbox/i.test(error.message) ? 'Emails can only move within their own mailbox' : error.message,
+          400,
         )
       try {
         await withImap(box(t).kind, box(t).id, async (c, gmail) => {
@@ -319,8 +306,8 @@ export async function POST(req: NextRequest) {
         })
       }
     }
-    return NextResponse.json({ ok: false, error: 'Unknown action' }, { status: 400 })
+    return refuse('Unknown action', 400)
   } catch (e) {
-    return NextResponse.json({ ok: false, error: String(errorText(e) || e) }, { status: 500 })
+    return refuse(String(errorText(e) || e), 500)
   }
 }

@@ -17,11 +17,11 @@ export type StepDef = {
 
 /** One line of a quotation (public.quotations.rate_lines). */
 type RateLine = { type: string; desc?: string; amount: number | string | null }
-/** The latest 50 shipments of a company (public.v_shipments). */
+/** The latest 50 shipments of an organization (public.v_shipments), and how many there are. */
 export const recentShipments = (db: Db, tenantId: string) =>
   db
     .from('v_shipments')
-    .select('id, reference, module_code, status, counterparty_name, due_at, created_at')
+    .select('id, reference, module_code, status, counterparty_name, due_at, created_at', { count: 'exact' })
     .eq('tenant_id', tenantId)
     .order('created_at', { ascending: false })
     .limit(50)

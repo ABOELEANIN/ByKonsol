@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { flag, numberIn, readBody, text } from '@/infra/http/input'
@@ -21,9 +22,8 @@ export const dynamic = 'force-dynamic'
  */
 export async function POST(req: Request) {
   const me = await getMe()
-  if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isPlatformAdmin)
-    return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
+  if (!me) return refuse('Not signed in', 401)
+  if (!me.isPlatformAdmin) return refuse('API integrations are for Portal Admins', 403)
   const b = await readBody(req, {
     action: text,
     code: text,
@@ -40,12 +40,12 @@ export async function POST(req: Request) {
       p_enabled: !!b.enabled,
       p_override: !!b.override,
     })
-    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+    return error ? refuse(error.message, 400) : NextResponse.json({ ok: true })
   }
 
   if (b.action === 'all') {
     const { error } = await intelSetAll(supabase, { p_enabled: !!b.enabled })
-    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+    return error ? refuse(error.message, 400) : NextResponse.json({ ok: true })
   }
 
   if (b.action === 'job') {
@@ -54,19 +54,19 @@ export async function POST(req: Request) {
       p_enabled: b.enabled,
       p_minutes: b.minutes,
     })
-    return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+    return error ? refuse(error.message, 400) : NextResponse.json({ ok: true })
   }
 
   if (b.action === 'check_credentials') {
     const admin = createAdminClient()
     const { data: names, error } = await intelCredentialEnvNames(admin)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) return refuse(error.message, 500)
     const present = ((names || []) as string[]).filter(n => !!process.env[n])
     const { error: e2 } = await intelMarkCredentials(admin, { p_present: present })
     return e2
-      ? NextResponse.json({ error: e2.message }, { status: 500 })
+      ? refuse(e2.message, 500)
       : NextResponse.json({ ok: true, configured: present.length, checked: (names || []).length })
   }
 
-  return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
+  return refuse('Unknown action', 400)
 }

@@ -1,4 +1,6 @@
 'use client'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { Json } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -6,7 +8,7 @@ import { knowledgeDocs } from '../data/reads'
 import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { KIND, Kind } from './flowShared'
 
 // ── Ready-made workflows ─────────────────────────────────────────────────────
@@ -408,24 +410,12 @@ function SpecPreview({ spec }: { spec: FlowSpec | null }) {
   return (
     <div style={{ display: 'grid', gap: 4 }}>
       {ns.map((n, i) => {
-        const k = KIND[String(n.kind || 'TASK').toUpperCase() as Kind] || KIND.TASK
+        const asked = String(n.kind || 'TASK').toUpperCase()
+        const kind = asked in KIND ? (asked as Kind) : 'TASK'
+        const k = KIND[kind]
         return (
           <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec }}>
-            <span
-              aria-hidden
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: '50%',
-                display: 'grid',
-                placeItems: 'center',
-                background: `${k.color}22`,
-                color: k.color,
-                fontSize: 12,
-              }}
-            >
-              {k.icon}
-            </span>
+            <AppIcon name={WORKFLOW_ICONS[kind]} size={24} />
             <Badge color={k.color}>{k.label}</Badge>
             <span style={{ color: C.text }}>{n.label || (n.kind === 'START' ? 'Trigger' : '')}</span>
           </div>
@@ -781,8 +771,8 @@ export function AiSettingsDrawer({
           {st.can_set ? (
             <>
               <Field label={st.connected ? 'REPLACE THE AI SERVICE KEY (ANTHROPIC)' : 'AI SERVICE KEY (ANTHROPIC)'}>
-                <Input
-                  type="password"
+                <PasswordInput
+                  eyeName="Show"
                   autoComplete="off"
                   value={key}
                   onChange={e => setKey(e.target.value)}

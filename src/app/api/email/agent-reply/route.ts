@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { agentReplyJobs, agentReplyResult } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
@@ -51,14 +52,10 @@ function newPart(text: string) {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
-  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  if (!secret) return refuse('Not allowed', 401)
   const admin = createAdminClient()
   const { data, error } = await agentReplyJobs(admin, { p_secret: secret, p_limit: 5 })
-  if (error)
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: /not allowed/.test(error.message) ? 401 : 500 },
-    )
+  if (error) return refuse(error.message, /not allowed/.test(error.message) ? 401 : 500)
   /** one reply waiting to be read (public.fn_agent_reply_jobs) */
   type Job = {
     id: string

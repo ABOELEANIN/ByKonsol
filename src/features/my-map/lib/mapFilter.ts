@@ -1,0 +1,147 @@
+// What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
+import { catOf } from './mapLib'
+import type { Carrier, MapData, Ship } from './mapLib'
+import { matches, placeKey } from './map-helpers'
+
+const DAY = 86_400_000
+
+export type MapFilter = {
+  dir: string
+  mode: string
+  module: string
+  partner: string
+  lsp: string
+  port: string
+  /** only what is or was at a port or customs, or misses a document */
+  customs: boolean
+  q: string
+}
+
+type MapPlace = { key: string; name: string; kind: string; lat: number; lon: number; ships: Ship[] }
+
+export const hasMissing = (s: Ship) => !!s.cx?.hold || (s.cx?.docs || []).some(d => d.state === 'MISSING')
+
+function arrivesSoon(s: Ship, now: number) {
+  const eta = s.eta ? Date.parse(s.eta) : NaN
+  return eta >= now && eta <= now + 7 * DAY && !['ARRIVED', 'AT_CUSTOMS', 'CLEARED', 'DELIVERED'].includes(s.status)
+}
+
+const KPI_TESTS: Record<string, (s: Ship, now: number) => boolean> = {
+  IN_TRANSIT: s => s.status === 'IN_TRANSIT',
+  CUSTOMS: s => s.status === 'AT_CUSTOMS' || s.status === 'EXPORT_CUSTOMS',
+  DELAYED: (s, now) => catOf(s, now) === 'DELAYED',
+  HOLD: hasMissing,
+  ARRIVING: arrivesSoon,
+  DELIVERED_WEEK: (s, now) => s.status === 'DELIVERED' && !!s.status_at && now - Date.parse(s.status_at) <= 7 * DAY,
+}
+
+/** True when no count was clicked, or when the shipment is one of those counted */
+export const inKpi = (s: Ship, kpi: string, now: number) => !KPI_TESTS[kpi] || KPI_TESTS[kpi](s, now)
+
+const same = (wanted: string, ...values: (string | null | undefined)[]) => !wanted || values.includes(wanted)
+const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
+
+export const passes = (s: Ship, f: MapFilter) =>
+  same(f.dir, s.direction) &&
+  same(f.mode, s.mode) &&
+  same(f.module, s.module) &&
+  same(f.partner, s.shipper, s.consignee) &&
+  same(f.lsp, s.lsp) &&
+  same(f.port, s.origin_code, s.dest_code, s.place_code, s.customs_code) &&
+  (!f.customs || AT_BORDER.includes(s.status) || hasMissing(s)) &&
+  matches(s, f.q.trim())
+
+/** How many shipments each count stands for */
+export const kpiCountsOf = (ships: Ship[], now: number) =>
+  Object.fromEntries(Object.keys(KPI_TESTS).map(k => [k, ships.filter(s => inKpi(s, k, now)).length]))
+
+export function statusCountsOf(ships: Ship[]) {
+  const counts: Record<string, number> = {}
+  for (const s of ships) counts[s.status] = (counts[s.status] || 0) + 1
+  return counts
+}
+
+const sorted = (values: (string | null | undefined)[]) =>
+  [...new Set(values.filter(v => !!v) as string[])].sort((a, b) => a.localeCompare(b))
+
+/** The choices of the filter panel */
+export function choicesOf(ships: Ship[]) {
+  const ports: Record<string, string> = {}
+  for (const s of ships) {
+    if (s.origin_code) ports[s.origin_code] = s.origin || s.origin_code
+    if (s.dest_code) ports[s.dest_code] = s.dest || s.dest_code
+    if (s.customs_code) ports[s.customs_code] = s.customs || s.customs_code
+  }
+  return {
+    mods: sorted(ships.map(s => s.module)),
+    parts: sorted(ships.flatMap(s => [s.shipper, s.consignee])),
+    lsps: sorted(ships.map(s => s.lsp)),
+    ports: Object.entries(ports).sort((a, b) => a[1].localeCompare(b[1])),
+  }
+}
+
+/** One line for each organization, for a director */
+export const perOrganization = (organizations: { id: string; name: string }[], ships: Ship[], now: number) =>
+  organizations.map(({ id, name }) => {
+    const own = ships.filter(s => s.company_id === id)
+    const count = (kpi: string) => own.filter(s => inKpi(s, kpi, now)).length
+    return {
+      id,
+      name,
+      n: own.length,
+      transit: count('IN_TRANSIT'),
+      customs: count('CUSTOMS'),
+      delayed: count('DELAYED'),
+    }
+  })
+
+/** The carriers with one of these shipments on board; while searching also those a shipment waits for */
+export function carriersOf(all: Carrier[], ships: Ship[], searching: boolean): { c: Carrier; ships: Ship[] }[] {
+  const aboard = new Map<string, Ship[]>()
+  const waiting = new Set<string>()
+  for (const s of ships) {
+    if (!s.carrier_key) continue
+    waiting.add(s.carrier_key)
+    if (s.status === 'IN_TRANSIT') aboard.set(s.carrier_key, [...(aboard.get(s.carrier_key) || []), s])
+  }
+  return all
+    .filter(c => aboard.has(c.key) || (searching && waiting.has(c.key)))
+    .map(c => ({ c, ships: aboard.get(c.key) || [] }))
+}
+
+/** The places where shipments stand that are not under way */
+export function placesOf(ships: Ship[]): MapPlace[] {
+  const places = new Map<string, MapPlace>()
+  for (const s of ships) {
+    if (s.status === 'IN_TRANSIT' || s.lat == null || s.lon == null) continue
+    const key = placeKey(s)
+    const at = places.get(key)
+    if (at) at.ships.push(s)
+    else
+      places.set(key, { key, name: s.place || key, kind: s.place_kind || 'SITE', lat: s.lat, lon: s.lon, ships: [s] })
+  }
+  return [...places.values()]
+}
+
+/** What each carrier brings: import, export, local, or both; local goods beside one other kind do not count */
+export function flowsOf(ships: Ship[]): Record<string, string> {
+  const kinds: Record<string, Set<string>> = {}
+  for (const s of ships) if (s.carrier_key) (kinds[s.carrier_key] ||= new Set()).add(s.direction)
+  const flow = (all: string[]) => {
+    const abroad = all.filter(d => d !== 'LOCAL')
+    if (abroad.length > 1) return 'MIXED'
+    return abroad[0] || 'LOCAL'
+  }
+  return Object.fromEntries(Object.entries(kinds).map(([key, k]) => [key, flow([...k])]))
+}
+
+/** The shipments the chosen ship, place or shipment stands for */
+export function shipsOf(sel: { type: string; id?: string; key?: string }, data: MapData, shown: Ship[]): Ship[] {
+  if (sel.type === 'ship') return data.shipments.filter(s => s.id === sel.id)
+  if (sel.type === 'carrier') return shown.filter(s => s.carrier_key === sel.key && s.status === 'IN_TRANSIT')
+  return shown.filter(s => s.status !== 'IN_TRANSIT' && placeKey(s) === sel.key)
+}
+
+/** Where shipments are, for the map to zoom to */
+export const pointsOf = (ships: Ship[]) =>
+  ships.flatMap(s => (s.lat != null && s.lon != null ? [[s.lat, s.lon] as [number, number]] : []))

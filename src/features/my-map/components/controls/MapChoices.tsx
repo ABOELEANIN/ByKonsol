@@ -1,0 +1,190 @@
+import type { CSSProperties } from 'react'
+import { font } from '../../lib/mapLib'
+import { kindsOf, switched } from '../../lib/portKinds'
+import type { MyMap } from '../useMyMap'
+
+/** Colours by status or by organization */
+export function ColourBy({ m }: { m: MyMap }) {
+  const { colorBy, setColorBy } = m
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        background: 'rgba(255,255,255,.92)',
+        borderRadius: 8,
+        padding: 3,
+        boxShadow: '0 2px 8px rgba(0,0,0,.2)',
+      }}
+    >
+      <span style={{ fontSize: 10, fontWeight: 700, color: '#64748B', padding: '0 6px', letterSpacing: '0.06em' }}>
+        COLOUR BY
+      </span>
+      {(['status', 'company'] as const).map(v => (
+        <button
+          key={v}
+          type="button"
+          onClick={() => setColorBy(v)}
+          style={{
+            border: 'none',
+            borderRadius: 6,
+            padding: '4px 9px',
+            cursor: 'pointer',
+            fontFamily: font,
+            fontSize: 11,
+            fontWeight: 700,
+            background: colorBy === v ? '#0EA5E9' : 'transparent',
+            color: colorBy === v ? '#fff' : '#1E293B',
+          }}
+        >
+          {v === 'status' ? 'Status' : 'Organization'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The country whose ports are shown */
+export function CountryPicker({ m }: { m: MyMap }) {
+  const { home, pickCc, setPickCc, setSel, countries, narrow } = m
+  return (
+    <label
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        background: 'rgba(255,255,255,.92)',
+        borderRadius: 8,
+        padding: '3px 4px 3px 8px',
+        boxShadow: '0 2px 8px rgba(0,0,0,.2)',
+        fontSize: 11,
+        fontWeight: 700,
+        color: '#64748B',
+      }}
+    >
+      <span>Country</span>
+      <select
+        translate="no"
+        value={home?.cc || pickCc}
+        onChange={e => {
+          setSel(null)
+          setPickCc(e.target.value === home?.home ? '' : e.target.value)
+        }}
+        aria-label="Country"
+        style={{
+          border: '1px solid #CBD5E1',
+          borderRadius: 6,
+          padding: '3px 6px',
+          fontFamily: font,
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#0F172A',
+          background: '#fff',
+          maxWidth: narrow ? 150 : 210,
+          cursor: 'pointer',
+        }}
+      >
+        {!home && <option value="">—</option>}
+        {countries.map(c => (
+          <option key={c.code} value={c.code}>
+            {c.name}
+            {home?.home === c.code ? ' ⌂' : ''}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+const rowStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 7,
+  padding: '4px 6px',
+  borderRadius: 5,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  color: '#0F172A',
+  fontWeight: 600,
+  fontSize: 12,
+}
+
+/** Which kinds of ports are shown */
+export function PortTypes({ m }: { m: MyMap }) {
+  const { home, portKinds, setPortKinds, w3Ref, narrow } = m
+  const kinds = kindsOf(home?.ports || [])
+  const all = kinds.map(k => k.kind)
+  const on = portKinds ? all.filter(k => portKinds.includes(k)) : all
+  const put = (next: string[] | null) => {
+    setPortKinds(next)
+    w3Ref.current?.setPortKinds(next)
+  }
+  if (!all.length) return null
+  return (
+    <details
+      style={{
+        position: 'relative',
+        background: 'rgba(255,255,255,.92)',
+        borderRadius: 8,
+        boxShadow: '0 2px 8px rgba(0,0,0,.2)',
+        fontSize: 11,
+        fontWeight: 700,
+        color: '#64748B',
+      }}
+    >
+      <summary
+        style={{
+          listStyle: 'none',
+          cursor: 'pointer',
+          padding: '6px 10px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          userSelect: 'none',
+        }}
+      >
+        <span>Port types</span>
+        <span translate="no" style={{ color: portKinds ? '#0EA5E9' : '#0F172A' }}>
+          {on.length}/{all.length} ▾
+        </span>
+      </summary>
+      <div
+        style={{
+          position: 'absolute',
+          top: '100%',
+          ...(narrow ? { insetInlineEnd: 0 } : { insetInlineStart: 0 }),
+          marginTop: 4,
+          zIndex: 1000,
+          background: '#fff',
+          borderRadius: 8,
+          boxShadow: '0 4px 14px rgba(0,0,0,.25)',
+          padding: 6,
+          minWidth: 190,
+        }}
+      >
+        <label style={rowStyle}>
+          <input type="checkbox" checked={!portKinds} onChange={() => put(portKinds ? null : [])} />
+          <span>All</span>
+        </label>
+        <div style={{ height: 1, background: '#E2E8F0', margin: '3px 0' }} />
+        {kinds.map(({ kind: k, color: col, name }) => (
+          <label key={k} style={rowStyle}>
+            <input type="checkbox" checked={on.includes(k)} onChange={() => put(switched(all, portKinds, k))} />
+            <span
+              style={{
+                width: 11,
+                height: 11,
+                borderRadius: '50%',
+                background: col,
+                border: '1.5px solid #fff',
+                boxShadow: '0 0 0 1px ' + (col === '#FFFFFF' ? '#64748B' : col),
+                flex: '0 0 auto',
+              }}
+            />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+    </details>
+  )
+}

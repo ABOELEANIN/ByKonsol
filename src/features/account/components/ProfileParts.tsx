@@ -2,6 +2,7 @@
 // The small pieces of MY PROFILE: captions, fields, and the first card with the person's own details.
 import type { CSSProperties, ReactNode } from 'react'
 import { Badge, Btn, C, Panel, exo, mono } from '@/shared/ui/kit'
+import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { initialsOf, roleBadge, type Profile } from '../lib/profile'
 import type { ProfileData } from './useProfile'
 
@@ -101,18 +102,25 @@ export function Notice({ children }: { children: string }) {
   )
 }
 
-export function TextInput({
-  name,
-  onText,
-  ...rest
-}: { name: string; onText: (text: string) => void } & Omit<
+type TextProps = { name: string; onText: (text: string) => void } & Omit<
   React.ComponentProps<'input'>,
   'name' | 'onChange' | 'style'
->) {
+>
+
+function TextInput({ name, onText, ...rest }: TextProps) {
   return (
     <label style={{ display: 'block' }}>
       <Caption>{name}</Caption>
       <input {...rest} style={inputStyle} onChange={e => onText(e.target.value)} />
+    </label>
+  )
+}
+
+export function PasswordText({ name, onText, ...rest }: TextProps) {
+  return (
+    <label style={{ display: 'block' }}>
+      <Caption>{name}</Caption>
+      <PasswordBox {...rest} aria-label={name} style={inputStyle} onChange={e => onText(e.target.value)} />
     </label>
   )
 }

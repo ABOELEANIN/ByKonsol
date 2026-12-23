@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { setOauthClient } from '../data/messaging'
-import { errMsg, C, Panel, exo, Btn, Field, Input, mono } from '@/shared/ui/kit'
+import { errMsg, C, Panel, exo, Btn, Field, Input, PasswordInput, mono } from '@/shared/ui/kit'
 
 /** Portal Super Admin only: the Google Cloud / Microsoft Entra app that powers one-click sign-in for every company. */
 export function OAuthSetup({
@@ -168,8 +168,8 @@ export function OAuthSetup({
               }
               required={!status.ready}
             >
-              <Input
-                type="password"
+              <PasswordInput
+                eyeName="Show"
                 autoComplete="new-password"
                 value={secret}
                 onChange={e => setSecret(e.target.value)}

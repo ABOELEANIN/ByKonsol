@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
+import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { runDueJobs } from '@/features/intel'
 import { readBody, text } from '@/infra/http/input'
@@ -22,22 +23,18 @@ export async function POST(req: Request) {
 
   if (!fromCron) {
     const me = await getMe()
-    if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-    if (!me.isPlatformAdmin)
-      return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
+    if (!me) return refuse('Not signed in', 401)
+    if (!me.isPlatformAdmin) return refuse('API integrations are for Portal Admins', 403)
     jobKey = (await readBody(req, { job_key: text })).job_key.slice(0, 80)
-    if (!jobKey) return NextResponse.json({ error: 'job_key is required' }, { status: 400 })
+    if (!jobKey) return refuse('job_key is required', 400)
   }
 
   try {
     const results = await runDueJobs(createAdminClient(), process.env, { jobKey, limit: fromCron ? 4 : 1 })
     if (jobKey && !results.length)
-      return NextResponse.json(
-        { error: 'Job not run: this API or all APIs are switched off, or it is already running' },
-        { status: 409 },
-      )
+      return refuse('Job not run: this API or all APIs are switched off, or it is already running', 409)
     return NextResponse.json({ results })
   } catch (e) {
-    return NextResponse.json({ error: String(errorText(e) || e).slice(0, 300) }, { status: 500 })
+    return refuse(String(errorText(e) || e).slice(0, 300), 500)
   }
 }

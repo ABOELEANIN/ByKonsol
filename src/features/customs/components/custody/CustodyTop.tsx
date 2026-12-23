@@ -1,11 +1,11 @@
 'use client'
-import type { CustodyM } from './useCustody'
+import type { CustodyM } from '../../hooks/useCustody'
 import { Badge, Btn, C, PageHeader, Panel, exo, mono } from '@/shared/ui/kit'
-import { Row, LEVEL_COLOR, LEVEL_LABEL, qty, dt, today, nameOf } from './custody-shared'
+import { type Row, LEVEL_COLOR, LEVEL_LABEL, qty, dt, today, nameOf } from '../../lib/custody'
 import { monoTd } from './custody-tables'
 
 export default function CustodyTop({ m }: { m: CustodyM }) {
-  const { companyName, flash, tab, setSite, setLot, canEdit, custodySites, alerts } = m
+  const { companyName, flash, tab, canEdit, custodySites, alerts } = m
   return (
     <>
       <PageHeader
@@ -15,7 +15,7 @@ export default function CustodyTop({ m }: { m: CustodyM }) {
         right={
           tab === 'CUS' && canEdit ? (
             <div style={{ display: 'flex', gap: 8 }}>
-              <Btn variant="ghost" onClick={() => setSite({ customs_regime: 'TEMPORARY_ADMISSION', _new: true })}>
+              <Btn variant="ghost" onClick={() => m.site.open({ customs_regime: 'TEMPORARY_ADMISSION', _new: true })}>
                 + NEW SITE
               </Btn>
               <Btn
@@ -24,7 +24,7 @@ export default function CustodyTop({ m }: { m: CustodyM }) {
                     flash('Add a customs site first', false)
                     return
                   }
-                  setLot({
+                  m.lot.open({
                     site_code: custodySites[0].site_code,
                     received_on: today(),
                     origin_basis: 'SUPPLIER_DECLARATION',

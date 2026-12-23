@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { Json } from '@/infra/supabase/database.types'
+import { refuse } from '@/infra/http/refuse'
 import { getMe, type PortalRole } from '@/infra/session/me'
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -26,12 +27,8 @@ export type SearchHit = { type: string; id: string; title: string; sub?: string;
 /** Portal-wide search for the Portal Super Admin and Portal Admins: companies, people, shipments, master data, processes and email. */
 export async function GET(req: Request) {
   const me = await getMe()
-  if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isPlatformAdmin)
-    return NextResponse.json(
-      { error: 'Portal search is for the Portal Super Admin and Portal Admins' },
-      { status: 403 },
-    )
+  if (!me) return refuse('Not signed in', 401)
+  if (!me.isPlatformAdmin) return refuse('Portal search is for the Portal Super Admin and Portal Admins', 403)
 
   // Keep only characters that are safe inside a PostgREST or() filter
   const q = readQuery(req, { q: text })

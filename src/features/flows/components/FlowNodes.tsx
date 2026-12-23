@@ -1,4 +1,6 @@
 'use client'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { RUN_COLOR, RUN_WORD, dur } from './FlowDebug'
@@ -144,22 +146,7 @@ export default function FlowNodes({ m }: { m: FlowB }) {
                   : undefined,
             }}
           >
-            <span
-              aria-hidden
-              style={{
-                flex: '0 0 30px',
-                height: 30,
-                borderRadius: '50%',
-                display: 'grid',
-                placeItems: 'center',
-                background: `${k.color}22`,
-                color: k.color,
-                border: `1px solid ${k.color}55`,
-                fontSize: 14,
-              }}
-            >
-              {k.icon}
-            </span>
+            <AppIcon name={WORKFLOW_ICONS[n.kind]} size={34} />
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 <Badge color={k.color}>{k.label}</Badge>

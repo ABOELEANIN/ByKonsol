@@ -3,7 +3,6 @@
 // public.nav_menu_nodes holds groups (nested to any depth) and links. Empty = the built-in menu.
 // Role rules still decide which links each user sees; groups with nothing visible are hidden.
 import { useEffect, useState } from 'react'
-import type { ComponentType, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { getNavMenu } from '../data/menu'
 
@@ -20,7 +19,7 @@ export type LayoutRow = {
   sort_order: number
   hidden: boolean
 }
-type TreeNode =
+export type TreeNode =
   { type: 'link'; item: NavLink } | { type: 'group'; key: string; label: string; color: string; children: TreeNode[] }
 
 // Pages that moved: a layout saved before the move still finds them.
@@ -76,13 +75,6 @@ export function storeNavLayout(rows: LayoutRow[] | null) {
   try {
     window.dispatchEvent(new Event(NAV_EVENT))
   } catch {}
-}
-
-export const rgbaOf = (hex: string, a = 0.08) => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
-  if (!m) return `rgba(56,189,248,${a})`
-  const n = parseInt(m[1], 16)
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
 }
 
 /** Builds the menu tree from the layout and the links this user may see. Links the layout does not
@@ -163,101 +155,4 @@ export function buildTree(
       .map(n => (n.type === 'group' ? { ...n, children: prune(n.children) } : n))
       .filter(n => n.type === 'link' || n.children.length > 0)
   return prune([...looseTop, ...root, ...extra])
-}
-
-const countLinks = (n: TreeNode): number => (n.type === 'link' ? 1 : n.children.reduce((s, c) => s + countLinks(c), 0))
-const hasActiveIn = (n: TreeNode, act: (href: string) => boolean): boolean =>
-  n.type === 'link' ? act(n.item.href) : n.children.some(c => hasActiveIn(c, act))
-
-export type LinkFn = (
-  item: NavLink,
-  active: boolean,
-  color: string,
-  rgba: string,
-  pad: string,
-  fs: number,
-  dim?: boolean,
-  nested?: boolean,
-) => ReactNode
-
-/** Renders the Super Admin's menu with the Sidebar's own link and group styles. */
-export function NavTree({
-  tree,
-  path,
-  open,
-  link,
-  PlusBox,
-  t,
-  isActive,
-  openGroups,
-  toggleGroup,
-}: {
-  tree: TreeNode[]
-  path: string
-  open: boolean
-  link: LinkFn
-  PlusBox: ComponentType<{ open: boolean; color: string; size?: number }>
-  t: (s: string) => string
-  isActive: (path: string, href: string) => boolean
-  openGroups: Record<string, boolean>
-  toggleGroup: (k: string, now: boolean) => void
-}) {
-  const act = (href: string) => isActive(path, href)
-  const node = (n: TreeNode, depth: number, parentColor: string | null): ReactNode => {
-    if (n.type === 'link') {
-      if (!parentColor) return link(n.item, act(n.item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px', 14)
-      return link(n.item, act(n.item.href), parentColor, rgbaOf(parentColor), '7px 16px', 12, false, true)
-    }
-    const hasActive = hasActiveIn(n, act)
-    const isOpen = !open || hasActive || (openGroups[n.key] ?? false)
-    return (
-      <div key={'g:' + n.key} style={{ marginTop: open && depth === 0 ? 4 : 0 }}>
-        {open ? (
-          <button
-            type="button"
-            onClick={() => !hasActive && toggleGroup(n.key, isOpen)}
-            aria-expanded={isOpen}
-            title={hasActive ? t('The page you are on is in this group') : isOpen ? t('Collapse') : t('Expand')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: depth ? '6px 16px 6px 38px' : '8px 16px',
-              background: 'transparent',
-              border: 'none',
-              cursor: hasActive ? 'default' : 'pointer',
-              color: hasActive ? n.color : 'var(--byk-sub)',
-              textAlign: 'start',
-              fontFamily: "'Poppins',sans-serif",
-              fontWeight: 700,
-              fontSize: depth ? 11 : 12,
-              letterSpacing: '0.03em',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <PlusBox open={isOpen} color={hasActive ? n.color : 'var(--byk-dim2)'} size={depth ? 12 : 14} />
-            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(n.label)}</span>
-            {!isOpen && (
-              <span style={{ fontWeight: 500, fontSize: 11, color: 'var(--byk-dim2)' }}>{countLinks(n)}</span>
-            )}
-          </button>
-        ) : depth === 0 ? (
-          <div style={{ height: 1, background: 'var(--byk-border)', margin: '8px 12px' }} />
-        ) : null}
-        {isOpen && (
-          <div style={{ position: 'relative', marginLeft: open && depth ? 14 : 0 }}>
-            {open && (
-              <div
-                aria-hidden="true"
-                style={{ position: 'absolute', left: 22, top: 2, bottom: 6, width: 1, background: 'var(--byk-border)' }}
-              />
-            )}
-            {n.children.map(c => node(c, depth + 1, n.color))}
-          </div>
-        )}
-      </div>
-    )
-  }
-  return <>{tree.map(n => node(n, 0, null))}</>
 }

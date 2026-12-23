@@ -226,6 +226,30 @@ export type Database = {
         }
         Relationships: []
       }
+      app_icons: {
+        Row: {
+          name: string
+          dark: string
+          light: string | null
+          note: string | null
+          updated_at: string
+        }
+        Insert: {
+          name: string
+          dark: string
+          light?: string | null
+          note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          name?: string
+          dark?: string
+          light?: string | null
+          note?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bl_checks: {
         Row: {
           id: string
@@ -5438,6 +5462,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_set_whatsapp: {
+        Args: {
+          p_phone_id: string | null
+          p_account_id: string | null
+          p_number: string | null
+          p_token: string | null
+          p_app_secret: string | null
+        }
+        Returns: undefined
+      }
       fn_shared_orders: {
         Args: {
           p_kind: string | null
@@ -5809,6 +5843,14 @@ export type Database = {
         Args: {
           p_phone: string | null
         }
+        Returns: JsonResult
+      }
+      fn_whatsapp_client: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_whatsapp_status: {
+        Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
       is_platform_admin: {

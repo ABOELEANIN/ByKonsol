@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
 
 /** Runs SQL in the database of the screen tests and gives back the answer. */
 const screenSql = (q: string) =>
@@ -35,12 +35,14 @@ const SCREENS: Record<string, string[]> = {
       '/settings',
       '/document-settings',
     ],
-    ...['/email-setup', '/profile', '/security'],
+    ...['/email-setup', '/whatsapp-setup', '/profile', '/security'],
   ],
   platform: [
     ...[
       '/platform/organizations',
       '/platform/menu',
+      '/whatsapp-setup',
+      '/platform/icons',
       '/tenants',
       '/templates',
       '/admin',
@@ -388,6 +390,65 @@ test.describe('the workflow of one template', () => {
     await expect(page.getByText('End of the file')).toHaveCount(0)
   })
 
+  test('a phase that may not be deleted keeps its steps, and an unanswered question does not empty the list', async ({
+    page,
+  }) => {
+    page.on('dialog', d => d.accept())
+    const steps = () =>
+      screenSql(`select count(*) from public.steps s join public.phases p on p.id = s.phase_id where p.name = 'Kept'`)
+    screenSql(`with p as (insert into public.phases (template_id, tenant_id, name, position)
+        select id, tenant_id, 'Kept', 90 from public.templates where name = 'Import by sea' limit 1 returning id, tenant_id)
+      insert into public.steps (phase_id, tenant_id, name, position, sla_hours)
+        select id, tenant_id, 'Kept step ' || n, n, 0 from p, generate_series(1, 2) n`)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: 'Expand phase' }).last().click()
+    const line = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
+    await expect(line).toHaveCount(2)
+    await expect.soft(line.first()).toHaveText(/Kept step 1↑/) // no "0" for a step without hours
+
+    // a name is needed, and a step moved while its form is open keeps its new place
+    await line.first().getByRole('button', { name: '✏' }).click()
+    const name = page.locator('input[value="Kept step 1"]')
+    await name.fill(' ')
+    const save = page.getByRole('button', { name: 'SAVE', exact: true })
+    await expect.soft(save).toBeDisabled()
+    await page.getByRole('button', { name: 'CANCEL', exact: true }).click()
+
+    const down = (r: import('@playwright/test').Route) => r.fulfill({ status: 500, json: { message: 'down' } })
+    await page.route('**/rest/v1/phases*', r => (r.request().method() === 'DELETE' ? down(r) : r.continue()))
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'DELETE PHASE' }).click()
+    await expect.soft(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible()
+    await page.waitForTimeout(500)
+    expect.soft(steps()).toBe('2')
+    await page.unroute('**/rest/v1/phases*')
+    await page.getByRole('button', { name: 'CANCEL', exact: true }).click()
+
+    // the order is refused: what the database holds is shown again
+    await page.route('**/rest/v1/rpc/fn_reorder_phases', down)
+    const phases = page.getByTitle('Drag to reorder phases').locator('..')
+    await phases.last().locator('../..').getByRole('button', { name: '↑' }).first().click()
+    await expect(phases.last()).toContainText('Kept')
+
+    // the list is asked again after a change in the workflow; no answer leaves it as it is
+    const all = await phases.count()
+    await page.route('**/rest/v1/phases?*', r => (r.request().method() === 'GET' ? down(r) : r.continue()))
+    await page.getByRole('tab', { name: 'WORKFLOW' }).click()
+    await page.getByRole('button', { name: 'NOTIFY', exact: true }).click()
+    await page.getByRole('dialog').getByRole('textbox').fill('Tell them')
+    const asked = page.waitForResponse(r => r.url().includes('/rest/v1/phases?') && r.status() === 500)
+    await page.getByRole('dialog').getByRole('button', { name: 'ADD', exact: true }).click()
+    await asked
+    await page.getByRole('dialog').getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await expect.soft(phases).toHaveCount(all)
+    screenSql(`delete from public.phases where name = 'Kept'`)
+  })
+
   test('every kind of workflow box is added, filled in and saved', async ({ page }) => {
     test.setTimeout(180_000)
     await signIn(page, 'platform')
@@ -411,6 +472,140 @@ test.describe('the workflow of one template', () => {
       await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
       await expect(drawer, kind).toHaveCount(0)
     }
+  })
+
+  test('boxes are moved, chosen, joined and put in folders with the mouse; a refused change goes back', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width: 1400, height: 1300 }) // the whole canvas is in the window
+    page.on('dialog', d => (d.type() === 'prompt' ? d.accept('At the bank') : d.accept()))
+    await signIn(page, 'platform')
+    const open = async () => {
+      await page.goto('/templates')
+      await page.getByText('Import by sea').first().click()
+      await expect(page.locator('[data-node]').nth(1)).toBeVisible()
+      await page.getByRole('button', { name: 'FIT', exact: true }).click()
+      await page.waitForTimeout(500) // the view has moved and the boxes stand still
+    }
+    await open()
+    const boxes = page.locator('[data-node]')
+    const all = await boxes.count()
+    for (const name of ['First move', 'Second move']) {
+      await page.getByRole('button', { name: 'WAIT', exact: true }).click()
+      const drawer = page.getByRole('dialog')
+      await drawer.getByRole('textbox').fill(name)
+      await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+      await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(drawer).toHaveCount(0)
+    }
+    const box = (name: string) => boxes.filter({ hasText: name })
+    const at = async (name: string) => (await box(name).boundingBox())!
+    const drag = async (from: { x: number; y: number }, dx: number, dy: number, drop = true) => {
+      await page.mouse.move(from.x, from.y)
+      await page.mouse.down()
+      await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 3 })
+      await page.mouse.move(from.x + dx, from.y + dy, { steps: 3 })
+      if (drop) await page.mouse.up()
+    }
+    const middle = async (name: string) => {
+      const b = await at(name)
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    }
+    // two boxes beside the others, one above the other
+    screenSql(`update public.workflow_nodes set pos_x = 1400, pos_y = 100 where label = 'First move' and version = 0;
+      update public.workflow_nodes set pos_x = 1400, pos_y = 400 where label = 'Second move' and version = 0`)
+    await open()
+
+    // moved and saved
+    const saved = page.waitForResponse(r => r.url().includes('/workflow_nodes?') && r.request().method() === 'PATCH', {
+      timeout: 8000,
+    })
+    await drag(await middle('First move'), 0, 40)
+    await saved
+    const place = () => screenSql(`select pos_y from public.workflow_nodes where label = 'First move' and version = 0`)
+    await expect.poll(async () => Number(await place())).toBeGreaterThan(100)
+
+    // a refused place is told, and the box goes back
+    const before = await at('First move')
+    const down = (r: import('@playwright/test').Route) =>
+      r.request().method() === 'PATCH' ? r.fulfill({ status: 500, json: { message: 'Not now' } }) : r.continue()
+    await page.route('**/rest/v1/workflow_nodes?*', down)
+    await drag(await middle('First move'), -60, 0)
+    await expect.soft(page.getByText('Not now').last()).toBeVisible()
+    await expect.soft.poll(async () => Math.round((await at('First move')).x)).toBe(Math.round(before.x))
+    await page.unroute('**/rest/v1/workflow_nodes?*')
+    await page.waitForTimeout(500)
+    await open()
+
+    // the browser takes the finger away: nothing hangs on the mouse
+    const from = await middle('Second move')
+    await drag(from, 80, 0, false)
+    await box('Second move').dispatchEvent('pointercancel', { bubbles: true })
+    await page.mouse.move(from.x + 200, from.y + 40)
+    await expect.soft.poll(async () => Math.round((await middle('Second move')).x)).toBe(Math.round(from.x))
+    await page.mouse.up()
+    await page.waitForTimeout(500)
+    await open()
+
+    // an arrow from one to the other
+    const lines = page.locator('path[marker-end]')
+    const arrows = await lines.count()
+    await drag(
+      await box('First move')
+        .getByTitle('Drag to draw an arrow')
+        .boundingBox()
+        .then(b => ({ x: b!.x + 3, y: b!.y + 3 })),
+      0,
+      60,
+      false,
+    )
+    const end = await middle('Second move')
+    await page.mouse.move(end.x, end.y, { steps: 3 })
+    await page.mouse.up()
+    await expect(page.getByText('Arrow added')).toBeVisible()
+    await expect(lines).toHaveCount(arrows + 1)
+
+    // both chosen with a rectangle, and put in a folder
+    await box('First move').click({ modifiers: ['Shift'] })
+    await expect(page.getByText('1 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'SELECT WHAT FOLLOWS' }).click()
+    await expect(page.getByText('2 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'CLEAR', exact: true }).click()
+    const [a, b] = [await at('First move'), await at('Second move')]
+    await page.keyboard.down('Shift')
+    await drag({ x: a.x - 6, y: a.y - 6 }, b.x + b.width + 12 - a.x, b.y + b.height + 12 - a.y)
+    await page.keyboard.up('Shift')
+    await expect(page.getByText('2 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'PUT IN FOLDER' }).click()
+    await expect(box('At the bank')).toContainText('2 BOXES')
+    await expect(boxes).toHaveCount(all + 1)
+
+    // opening it is refused: it stays closed, as it is saved
+    await page.route('**/rest/v1/workflow_annotations?*', down)
+    await box('At the bank').click()
+    await expect.soft(page.getByText('Not now').last()).toBeVisible()
+    await expect.soft(box('At the bank')).toHaveCount(1)
+    await page.unroute('**/rest/v1/workflow_annotations?*')
+    if (await box('At the bank').count()) await box('At the bank').click()
+    await expect(box('First move')).toHaveCount(1)
+    await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await expect(box('At the bank')).toHaveCount(1)
+    await expect
+      .poll(() => screenSql(`select collapsed from public.workflow_annotations where text = 'At the bank'`))
+      .toMatch(/^t/)
+
+    // someone else is editing: a folder can still be opened to look inside
+    await page.route('**/rpc/fn_flow_lock', r =>
+      r.fulfill({ json: { mine: false, can_edit: true, by: 'Mona', since: new Date().toISOString() } }),
+    )
+    await open()
+    await expect(page.getByText(/Mona/).first()).toBeVisible()
+    await box('At the bank').click()
+    await expect.soft(box('First move')).toHaveCount(1)
+    await page.unroute('**/rpc/fn_flow_lock')
+    screenSql(`delete from public.workflow_annotations where text = 'At the bank';
+      delete from public.workflow_nodes where version = 0 and label in ('First move', 'Second move')`)
   })
 
   test('the workflow is changed with the keyboard, undone, noted, compared, tidied and replayed', async ({ page }) => {
@@ -661,6 +856,17 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
+/** The rights of a Logistics Manager on the external organizations, one organization that NILE added itself, and two cities. */
+const partnerRights = () =>
+  screenSql(`set session_replication_role = replica;
+      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
+      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
+      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
+      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
+      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
+
 // one after another: they change the same organization
 test.describe('the window of one external organization', () => {
   test.describe.configure({ mode: 'default' })
@@ -692,17 +898,7 @@ test.describe('the window of one external organization', () => {
     }
   }
 
-  test.beforeAll(() => {
-    // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
-    screenSql(`set session_replication_role = replica;
-      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
-      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
-      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
-      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
-      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
-  })
+  test.beforeAll(partnerRights)
 
   test('a site keeps its city when something else is changed', async ({ page }) => {
     const city = () =>
@@ -1311,6 +1507,69 @@ test.describe('the shared inbox', () => {
       screenSql(`select t.is_archived || ' ' || a.status from public.email_threads t join public.agent_email_threads a
         on a.thread_id = t.id where t.id = md5('mail-ai')::uuid`),
     ).toBe('true taken_over')
+  })
+
+  test('writing an e-mail: the tools work with the keyboard, files count together and stay until it is sent', async ({
+    page,
+  }) => {
+    const mail = await open(page)
+    let silent = true
+    await page.route('**/rest/v1/email_messages?*', r =>
+      silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.continue(),
+    )
+    const removed: string[] = []
+    await page.route('**/storage/v1/object/email-attachments**', r => {
+      if (r.request().method() === 'DELETE') removed.push(r.request().postData() || '')
+      return r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } })
+    })
+    let sent: { to: string[]; subject: string; html: string; attachments: { name: string }[] } | null = null
+    let go = false
+    await page.route('**/api/email/send', async r => {
+      sent = r.request().postDataJSON()
+      while (!go) await new Promise(next => setTimeout(next, 50))
+      await r.fulfill({ json: { ok: false, error: 'The mail server said no' } })
+    })
+
+    await mail('Booking 77').click()
+    const again = page.getByRole('button', { name: 'Try again' })
+    await expect.soft(again).toBeVisible()
+    await expect.soft(page.getByText('Loading…')).toHaveCount(0)
+    silent = false
+    if (await again.isVisible()) await again.click()
+    else await mail('Booking 77').click()
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Reply', exact: true }).click()
+    const form = page.getByRole('dialog')
+    await expect(form.getByPlaceholder('name@company.com, …').first()).toHaveValue('ben@second.example')
+    await expect(form.locator('blockquote')).toContainText('Text of second')
+    await form.getByTitle('B', { exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(100)
+    await form.locator('.byk-compose-body').focus()
+    await page.keyboard.type('Agreed')
+
+    const big = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(11 * 1024 * 1024) })
+    await form.locator('input[type=file]').setInputFiles([big('one.pdf'), big('two.pdf')])
+    await expect(form.getByText('one.pdf')).toBeVisible()
+    await expect.soft(form.getByText('Attachments are over 20 MB in total')).toBeVisible()
+    await expect.soft(form.getByText('two.pdf')).toHaveCount(0)
+    await expect(form.getByRole('button', { name: 'ATTACH FILES' })).toBeEnabled()
+
+    // closed by accident while it is on its way
+    await form.getByRole('button', { name: 'SEND', exact: true }).click()
+    await expect.poll(() => sent?.subject).toBe('Re: Booking 77')
+    await page.mouse.click(20, 300) // beside the window
+    await page.waitForTimeout(300)
+    expect.soft(removed).toEqual([])
+    go = true
+    await expect.soft(form.getByText('The mail server said no')).toBeVisible()
+    expect(sent!.to).toEqual(['ben@second.example'])
+    expect.soft(sent!.html).toContain('<strong>Agreed</strong>')
+    expect.soft(sent!.attachments.map(a => a.name)).toEqual(['one.pdf'])
+    if (await form.isVisible()) await form.getByRole('button', { name: 'DISCARD' }).click()
+    await expect(form).toHaveCount(0)
+    expect(removed.join()).toContain('one.pdf')
   })
 
   test('a slow answer for an e-mail or folder that was left does not replace what is open', async ({ page }) => {
@@ -2261,7 +2520,7 @@ test('order editor: small amounts, a new goods/service, a new external organizat
   await drawer.getByLabel('External organization').fill('Screen Cables')
   await drawer.getByRole('button', { name: /CREATE A NEW EXTERNAL ORGANIZATION/ }).click()
   await expect(drawer.getByLabel('NAME*', { exact: true })).toHaveValue('Screen Cables')
-  await drawer.getByLabel('TAX ID*', { exact: true }).fill('900000077')
+  await drawer.getByLabel(/^tax id/i).fill('900000077')
   await drawer.getByLabel(/PURCHASE ORDER NUMBER/).fill('SCR-PO')
   await drawer.getByRole('button', { name: 'SAVE PO' }).click()
   await says(/SCR-PO saved/)
@@ -2434,7 +2693,12 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
   const unfold = async (title: string) => {
     await expect(main.getByText(title, { exact: true })).toBeVisible()
     const folded = main.getByRole('button', { name: 'EXPAND' })
-    while (await folded.count()) await folded.first().click()
+    // they fold a moment after they appear, so look again until nothing is folded any more
+    await expect(async () => {
+      while (await folded.count()) await folded.first().click()
+      await page.waitForTimeout(300)
+      expect(await folded.count()).toBe(0)
+    }).toPass()
   }
   await signIn(page, 'manager')
   await page.goto('/admin/goods&services/setup')
@@ -2514,4 +2778,1519 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
   await expect(main.getByText('Second style', { exact: true })).toBeVisible()
   await unfold('SIZES & COLOURS OF THIS STYLE')
   await expect(main.getByText('ADD AN AXIS SUCH AS COLOUR AND SIZE')).toBeVisible()
+})
+
+test('the AI manager page: a legal update is logged and reviewed, and a refresh that fails closes nothing', async ({
+  page,
+}) => {
+  addPerson('teacher', 'super_admin', 'platform')
+  const drawer = page.getByRole('dialog')
+  const main = page.getByRole('main')
+  await signIn(page, 'teacher')
+  await page.clock.install()
+  await page.goto('/platform/learning')
+  await main.getByRole('button', { name: 'LOG AN UPDATE' }).click()
+  await drawer.getByLabel('TITLE').fill('Circular on test goods')
+  await drawer.getByLabel('REFERENCE').fill('77')
+
+  // the page asks again every 30 seconds; this time there is no answer
+  await page.route('**/rpc/fn_learn_dashboard*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  const asked = page.waitForResponse('**/rpc/fn_learn_dashboard*')
+  await page.clock.fastForward(31_000)
+  await asked
+  await page.waitForTimeout(300)
+  await expect(drawer.getByLabel('TITLE')).toHaveValue('Circular on test goods')
+  await page.unroute('**/rpc/fn_learn_dashboard*')
+
+  await drawer.getByLabel('RULE TAGS (COMMA SEPARATED)').fill('ACI, , form 4')
+  await drawer.getByRole('button', { name: 'LOG & FLAG SHIPMENTS' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(screenSql(`select reference || ' ' || array_to_string(rule_tags, '+') from public.legal_updates`)).toBe(
+    '77 ACI+form 4',
+  )
+  screenSql(`insert into public.legal_update_flags (update_id, shipment_id, company_id)
+    select u.id, s.id, s.tenant_id from public.legal_updates u, (select * from public.shipments limit 1) s
+    on conflict do nothing`)
+  await main.getByRole('button', { name: 'REFRESH' }).first().click()
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('LEGAL & REGULATORY UPDATES', { exact: true }).click() // the part starts folded
+  await main.getByRole('button', { name: 'SHIPMENTS', exact: true }).click()
+  const mark = drawer.getByRole('button', { name: 'MARK REVIEWED' }).first()
+
+  // a change that is refused is told
+  await page.route('**/rpc/fn_learn_legal_review*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await mark.click()
+  await expect(drawer.getByText('Not now')).toBeVisible()
+  await page.unroute('**/rpc/fn_learn_legal_review*')
+  await mark.click()
+  await expect(drawer.getByRole('button', { name: 'REOPEN' }).first()).toBeVisible()
+})
+
+test('e-mail setup: servers that were typed stay, only what stands in the form counts as tested', async ({ page }) => {
+  const drawer = page.getByRole('dialog')
+  const main = page.getByRole('main')
+  const address = drawer.getByLabel('EMAIL ADDRESS*', { exact: true })
+  const imap = drawer.getByLabel('INCOMING SERVER (IMAP)')
+  const save = drawer.getByRole('button', { name: 'SAVE & START SYNC' })
+  const check = drawer.getByRole('button', { name: 'TEST CONNECTION' })
+  let held = false
+  let go = false
+  await page.route('**/api/email/test', async r => {
+    held = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: { ok: true, imap: { ok: true }, smtp: { ok: true } } })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/email-setup')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY EMAIL · PERSONAL INBOX').click() // the part starts folded
+  await main.locator('#personal').getByRole('button', { name: 'CONNECT', exact: true }).click()
+  await address.fill('me@nile.example')
+  await drawer.getByLabel('SENDER NAME (OPTIONAL)').click()
+  await expect(imap).toHaveValue('mail.nile.example')
+
+  // typed servers stay when the address is corrected
+  await imap.fill('in.nile.example')
+  await address.fill('mine@nile.example')
+  await drawer.getByLabel('PASSWORD OR APP PASSWORD').fill('first')
+  await expect(imap).toHaveValue('in.nile.example')
+
+  // a password typed while the test runs was not tested
+  await check.click()
+  await expect.poll(() => held).toBe(true)
+  await drawer.getByLabel('PASSWORD OR APP PASSWORD').fill('second')
+  go = true
+  await expect(check).toBeEnabled()
+  await expect(save).toBeDisabled()
+  await check.click()
+  await expect(drawer.getByText('Reading mail (IMAP) works')).toBeVisible()
+  await expect(save).toBeEnabled()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // no answer is not the same as no mailbox
+  screenSql(`insert into public.user_mailboxes (user_id, company_id, email_address, provider, sync_status, is_active)
+    select u.id, u.tenant_id, 'mine@nile.example', 'imap', 'pending', true from public.users u
+      join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
+  await page.reload()
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY EMAIL · PERSONAL INBOX').click()
+  const mine = main.locator('#personal')
+  await expect(mine.getByText('mine@nile.example')).toBeVisible()
+  await page.route('**/rest/v1/user_mailboxes*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  await page.waitForResponse('**/rest/v1/user_mailboxes*') // the page asks again every 8 seconds during a first sync
+  await page.waitForTimeout(300)
+  await expect(mine.getByText('mine@nile.example')).toBeVisible()
+  screenSql(`delete from public.user_mailboxes where email_address = 'mine@nile.example'`)
+})
+
+test('WhatsApp: a phone is linked, stays shown without an answer, and the search tells when nothing matches', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const me = `(select u.id from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com')`
+  await page.route('**/api/whatsapp/status', r => r.fulfill({ json: { ready: true, number: '4915' } }))
+  screenSql(`insert into public.wa_messages (user_id, company_id, direction, kind, body, status, phone)
+    select id, tenant_id, 'in', 'text', 'Photo of the seal', 'received', '201001234567' from public.users where id = ${me}`)
+  await signIn(page, 'manager')
+  await page.goto('/whatsapp-setup')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY WHATSAPP', { exact: true }).click()
+  await main.getByLabel('MOBILE NUMBER ON WHATSAPP').fill('+20 100 123 4567')
+  await main.getByRole('button', { name: 'LINK WHATSAPP' }).click()
+  await expect(main.getByText(/^LINK \d{6}$/)).toBeVisible()
+
+  // the message arrives: the screen notices by itself
+  screenSql(`insert into public.user_whatsapp (user_id, phone) values (${me}, '201001234567')`)
+  await expect(main.getByText('✓ LINKED')).toBeVisible()
+  const alert = main.getByLabel(/^A step is ready/)
+  await alert.uncheck()
+  await expect
+    .poll(() => screenSql(`select alerts ->> 'step_ready' from public.user_whatsapp where user_id = ${me}`))
+    .toBe('false')
+
+  // a change that is refused asks for the state again; without an answer the phone stays shown
+  await page.route('**/rpc/fn_wa_set_alerts*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await page.route('**/rest/v1/user_whatsapp*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  const asked = page.waitForResponse('**/rest/v1/user_whatsapp*')
+  await alert.click()
+  await asked
+  await page.waitForTimeout(300)
+  await expect(main.getByText('✓ LINKED')).toBeVisible()
+  await expect(alert).not.toBeChecked()
+
+  await page.goto('/whatsapp')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByPlaceholder('Search…').fill('nothing like this')
+  await main.getByText(/WHATSAPP MESSAGES · \d+$/).click()
+  await expect(main.getByText('NOTHING MATCHES')).toBeVisible()
+})
+
+test('WHATSAPP SETUP: keys that Meta refuses are not saved, and after saving the webhook values are shown', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const setup = {
+    phone_id: null,
+    account_id: null,
+    verify_token: null as string | null,
+    webhook: 'https://x.example/hook',
+  }
+  let ready = false
+  await page.route('**/api/whatsapp/status', r => r.fulfill({ json: { ready, number: ready ? '4915' : null, setup } }))
+  await page.route('**/api/whatsapp/setup', async r => {
+    ready = r.request().postDataJSON().token === 'good'
+    if (ready) setup.verify_token = 'word-for-meta'
+    const checks = [{ key: 'number', ok: ready, ...(ready ? {} : { error: 'Invalid OAuth access token' }) }]
+    await r.fulfill({ json: { saved: ready, checks } })
+  })
+  await signIn(page, 'platform')
+  await page.goto('/whatsapp-setup')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText(/^BYKONSOL WHATSAPP NUMBER/).click()
+  const save = main.getByRole('button', { name: 'TEST AND SAVE' })
+  await main.getByLabel('PHONE NUMBER ID').fill('12345')
+  await main.getByLabel('WHATSAPP BUSINESS ACCOUNT ID').fill('67890')
+  await main.getByLabel(/^ACCESS TOKEN/).fill('bad')
+  await expect(save).toBeDisabled()
+  await main.getByLabel(/^APP SECRET/).fill('secret')
+  await save.click()
+  await expect(main.getByText('Invalid OAuth access token')).toBeVisible()
+  await expect(main.getByLabel('VERIFY TOKEN')).toHaveCount(0)
+  await main.getByLabel(/^ACCESS TOKEN/).fill('good')
+  await save.click()
+  await expect(main.getByLabel('VERIFY TOKEN')).toHaveValue('word-for-meta')
+  await expect(main.getByLabel(/^ACCESS TOKEN/)).toHaveValue('')
+})
+
+test('external organizations: those waiting for approval are found on any page, and a late answer changes nothing', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const row = (n: number, status = 'approved') => ({
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    partner_code: `C${n}`,
+    name: `Listed ${n}`,
+    country_code: 'EG',
+    is_active: true,
+    approval_status: status,
+    roles: ['VND'],
+  })
+  let refuse = false
+  await page.route('**/rpc/fn_pv2_list*', async r => {
+    if (refuse) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    const after = r.request().postDataJSON().p_after
+    const rows = after ? [row(101, 'pending')] : Array.from({ length: 100 }, (_, i) => row(i + 1))
+    await r.fulfill({ json: { rows, next: after ? null : 'C100' } })
+  })
+  await page.route('**/rpc/fn_pv2_counts*', async r => {
+    if (refuse) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    const countries = [{ code: 'EG', name: 'Egypt', n: 101 }]
+    await r.fulfill({ json: { total: 101, roles: { VND: 101 }, countries, types: {}, pending: 1, review: null } })
+  })
+  partnerRights()
+  await signIn(page, 'manager')
+  await page.goto('/external-organizations')
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  await main.getByRole('button', { name: /^WAITING FOR APPROVAL/i }).click()
+  await expect.soft(main.getByText('Listed 101', { exact: true })).toBeVisible()
+  await main.getByRole('button', { name: /^WAITING FOR APPROVAL/i }).click()
+
+  // without an answer the chosen country stays, and the screen does not say that there is nothing
+  const country = main.getByLabel('Country', { exact: true }).first()
+  await country.selectOption('EG')
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  refuse = true
+  await main.getByRole('button', { name: /^VENDOR/i }).click()
+  await expect.soft(main.getByRole('button', { name: 'TRY AGAIN' })).toBeVisible()
+  await expect.soft(country).toHaveValue('EG')
+  refuse = false
+  if (await main.getByRole('button', { name: 'TRY AGAIN' }).isVisible())
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  await page.unroute('**/rpc/fn_pv2_list*')
+  await page.unroute('**/rpc/fn_pv2_counts*')
+
+  // the answer for a tax ID that was corrected meanwhile does not count
+  let go = false
+  let held = false
+  await page.route('**/rpc/fn_org_lookup_by_identifier*', async r => {
+    if (r.request().postDataJSON().p_value !== '700-111-222') return r.fulfill({ json: [] })
+    held = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: [{ org_id: row(1).id, name: 'Somebody Else', is_tenant: false }] })
+  })
+  await main.getByRole('button', { name: 'ADD EXTERNAL ORGANIZATION' }).click()
+  const drawer = page.getByRole('dialog')
+  const tax = drawer.getByLabel(/^tax id/i)
+  const name = drawer.getByLabel(/^legal name/i)
+  await tax.fill('700-111-222')
+  await expect.poll(() => held).toBe(true)
+  await tax.fill('700-111-333')
+  const late = page.waitForResponse('**/rpc/fn_org_lookup_by_identifier*')
+  go = true
+  await late
+  await page.waitForTimeout(700)
+  await expect.soft(name).toHaveValue('')
+  // the name that came with a tax ID goes with it
+  await tax.fill('700-111-222')
+  await expect(name).toHaveValue('Somebody Else')
+  await tax.fill('700-111-333')
+  await expect.soft(name).toHaveValue('')
+  await name.fill('Late Answer Trading')
+  await drawer.getByRole('button', { name: /^save$/i }).click()
+  await expect(page.getByRole('dialog').getByText('Late Answer Trading').first()).toBeVisible()
+})
+
+test('the legal registry page: no answer is told and can be asked again, and a question is asked once', async ({
+  page,
+}) => {
+  addPerson('jurist', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 400, json: { message: 'Not now' } })
+  await signIn(page, 'jurist')
+  await page.route('**/rpc/fn_lex_dashboard*', refuse)
+  await page.goto('/platform/learning/legal')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  await page.unroute('**/rpc/fn_lex_dashboard*')
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+
+  const unfold = (title: RegExp | string, inside: Locator) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title).first().click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+
+  // terms that could not be read are not the same as no terms
+  const show = main.getByRole('button', { name: 'SHOW', exact: true })
+  await unfold(/^GLOSSARY · \d+$/, main.getByText('PRESS SHOW TO LOAD THE TERMS'))
+  await page.route('**/rpc/fn_lex_glossary*', refuse)
+  await show.click()
+  await expect.soft(page.getByText('Not now').first()).toBeVisible()
+  await expect.soft(main.getByText('NO TERMS YET')).toHaveCount(0)
+  await page.unroute('**/rpc/fn_lex_glossary*')
+  await show.click()
+  await expect(main.getByText('NO TERMS YET')).toBeVisible()
+
+  const ask = main.getByPlaceholder(/^Ask the researcher/)
+  await unfold('OPEN QUESTIONS', ask)
+  await page.route('**/rpc/fn_lex_question_add*', async r => {
+    await new Promise(next => setTimeout(next, 600))
+    await r.continue()
+  })
+  await ask.fill('Which ports accept form 4?')
+  const add = main.getByRole('button', { name: 'ADD', exact: true })
+  await add.click()
+  await expect.soft(add).toBeDisabled({ timeout: 300 })
+  await ask.fill('And the next one?')
+  await expect(main.getByText('Which ports accept form 4?')).toBeVisible()
+  await expect.soft(ask).toHaveValue('And the next one?')
+  expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
+})
+
+test('the e-mails of a shipment: no answer is not the same as no e-mails, and the newest search counts', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+  const thread = (n: number, subject: string) => ({
+    id: id(n),
+    subject,
+    from_address: 'port@example.com',
+    last_message_at: '2026-01-01T10:00:00Z',
+    message_count: 1,
+    user_mailbox_id: null,
+    is_read: true,
+  })
+  const links = [{ id: id(90), thread_id: id(1), linked_at: '2026-01-01T10:00:00Z' }]
+  let silent = false
+  let slowDone = false
+  await page.route('**/rest/v1/shipment_email_links*', r =>
+    silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.fulfill({ json: links }),
+  )
+  await page.route('**/rest/v1/email_threads*', async r => {
+    const url = decodeURIComponent(r.request().url())
+    if (url.includes('id=in.')) return r.fulfill({ json: [thread(1, 'Gate pass'), thread(2, 'Seal photo')] })
+    if (!url.includes('slow')) return r.fulfill({ json: [thread(2, 'Seal photo')] })
+    await new Promise(next => setTimeout(next, 1200))
+    await r.fulfill({ json: [thread(3, 'Old answer')] })
+    slowDone = true
+  })
+  await page.route('**/rpc/fn_email_link_shipments*', r => r.fulfill({ json: 1 }))
+  const shipment = screenSql(
+    `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
+  )
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${shipment}`)
+  const gate = main.getByRole('link', { name: 'Gate pass' })
+  await expect(async () => {
+    if (!(await gate.isVisible())) await main.getByText('EMAILS', { exact: true }).click()
+    await expect(gate).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // the answer of an earlier search comes late
+  await main.getByRole('button', { name: '+ Link another email' }).click()
+  const search = main.getByPlaceholder('Search your emails by subject or sender')
+  const slow = page.waitForRequest(r => r.url().includes('slow'))
+  await search.fill('slow')
+  await slow
+  await search.fill('seal')
+  await expect.poll(() => slowDone).toBe(true)
+  await page.waitForTimeout(200)
+  await expect.soft(main.getByRole('button', { name: /^Old answer/ })).toHaveCount(0)
+  await search.fill('sea')
+  await page.waitForTimeout(400)
+
+  // linked, but the card gets no answer: what was there stays
+  silent = true
+  await main.getByRole('button', { name: /^Seal photo/ }).click()
+  await expect(page.getByText(/^✓ Linked\. Every earlier/)).toBeVisible()
+  await expect.soft(main.getByRole('button', { name: /^Try again$/i })).toBeVisible()
+  await expect.soft(gate).toBeVisible()
+  silent = false
+  links.push({ id: id(91), thread_id: id(2), linked_at: '2026-01-01T10:00:00Z' })
+  const again = main.getByRole('button', { name: /^Try again$/i })
+  if (await again.isVisible()) await again.click()
+  await expect(main.getByRole('link', { name: 'Seal photo' })).toBeVisible()
+})
+
+test('the workflow run of a shipment stays shown without an answer, and the newest answer counts', async ({ page }) => {
+  const main = page.getByRole('main')
+  const at = '2026-01-01T10:00:00Z'
+  let answer: 'none' | 'ok' | 'late' = 'none'
+  let status = 'RUNNING'
+  let lateAsked = false
+  let lateDone = false
+  const none = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
+  await page.route('**/rest/v1/shipments?*flow_status*', async r => {
+    if (answer === 'none') return none(r)
+    const mine = answer
+    if (mine === 'late') lateAsked = true
+    const json = { flow_status: status, flow_version: 1, template_id: 't', trigger_type: 'FORM', started_at: at }
+    if (mine === 'late') await new Promise(next => setTimeout(next, 1500))
+    await r.fulfill({ json })
+    if (mine === 'late') lateDone = true
+  })
+  await page.route('**/rest/v1/workflow_nodes*', r =>
+    r.fulfill({ json: [{ id: 'n1', kind: 'TIMER', label: 'Wait for the gate', step_id: null }] }),
+  )
+  let boxes = true
+  await page.route('**/rest/v1/shipment_flow*', r =>
+    boxes ? r.fulfill({ json: [{ node_id: 'n1', status: 'ACTIVE', entered_at: at, attempts: 0, seq: 1 }] }) : none(r),
+  )
+  await page.route('**/rest/v1/workflow_events*', r =>
+    r.fulfill({ json: [{ id: 1, node_id: 'n1', kind: 'ENTERED', actor: null, detail: null, at }] }),
+  )
+  await page.route('**/rpc/fn_run_pause*', r => r.fulfill({ json: null }))
+  const shipment = screenSql(
+    `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
+  )
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${shipment}`)
+  const again = main.getByRole('button', { name: 'TRY AGAIN', exact: true })
+  const panel = main.getByText(/^WORKFLOW RUN/)
+  const boxName = main.getByText('Wait for the gate', { exact: true }).first()
+  await expect.soft(panel).toBeVisible()
+  if (await panel.isVisible())
+    await expect(async () => {
+      if (!(await again.isVisible())) await panel.click()
+      await expect(again).toBeVisible({ timeout: 500 })
+    }).toPass()
+  answer = 'ok'
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+  await expect(async () => {
+    if (!(await boxName.isVisible())) await panel.click()
+    await expect(boxName).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // the first answer after PAUSE comes late and still says RUNNING; the second one is newer
+  const pause = main.getByRole('button', { name: '❚❚ PAUSE' })
+  answer = 'late'
+  await pause.click()
+  await expect.poll(() => lateAsked).toBe(true)
+  answer = 'ok'
+  status = 'PAUSED'
+  await pause.click()
+  const resume = main.getByRole('button', { name: '▶ RESUME' })
+  await expect(resume).toBeVisible()
+  await expect.poll(() => lateDone).toBe(true)
+  await page.waitForTimeout(300)
+  await expect.soft(resume).toBeVisible()
+
+  // boxes that cannot be read are not the same as nothing has run
+  boxes = false
+  status = 'RUNNING'
+  await page.route('**/rpc/fn_run_resume*', r => r.fulfill({ json: null }))
+  if (await resume.isVisible()) await resume.click()
+  else await pause.click()
+  await expect.soft(again).toBeVisible()
+  await expect.soft(main.getByText('NOTHING HAS RUN YET')).toHaveCount(0)
+  await expect.soft(boxName).toBeVisible()
+})
+
+test('the table designer: the key stays on its column, and choices can be typed with commas', async ({ page }) => {
+  addPerson('designer', 'super_admin', 'platform')
+  // the data view of the lists needs one list that stays
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source)
+    values ('TSTKEEP', 'A list that stays', 'Custom', 'Lookup', '[{"n":"CODE","t":"text"}]', '{CODE}', 'custom')`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await signIn(page, 'designer')
+  await page.goto('/admin/master-data')
+  await main.getByRole('button', { name: '+ NEW TABLE' }).click()
+  await drawer.getByLabel('CODE*', { exact: true }).fill('TSTDSN')
+  await drawer.getByLabel('TITLE*', { exact: true }).fill('Seal colours')
+
+  // while CODE_2 is typed, it is called CODE for a moment
+  await drawer.getByRole('button', { name: '+ COLUMN' }).click()
+  await drawer.getByPlaceholder('COLUMN_NAME').nth(2).pressSequentially('CODE_2')
+  const keys = drawer.getByRole('checkbox')
+  await expect.soft(keys.nth(0)).toBeChecked()
+  await expect.soft(keys.nth(2)).not.toBeChecked()
+
+  await drawer.getByRole('combobox').filter({ hasText: 'Yes / No' }).nth(2).selectOption('list')
+  const choices = drawer.getByPlaceholder('Choices, comma separated')
+  await choices.pressSequentially('Red, Dark blue')
+  await expect.soft(choices).toHaveValue('Red, Dark blue')
+  await drawer.getByRole('button', { name: 'CREATE TABLE' }).click()
+  await expect(drawer).toHaveCount(0)
+  const stored = () =>
+    screenSql(
+      `select array_to_string(key_cols, '+') || ' ' || (cols -> 2 ->> 'list') from public.mdx_tables where code = 'TSTDSN'`,
+    )
+  expect.soft(stored()).toBe('CODE ["Red", "Dark blue"]')
+
+  page.on('dialog', d => d.accept())
+  await main.getByRole('button', { name: '✎ TABLE' }).click()
+  await expect(drawer.getByText('TSTDSN · TABLE DESIGN')).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE TABLE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(stored()).toBe('')
+})
+
+test('the menu layout editor: a change made while saving stays, and no answer is told', async ({ page }) => {
+  // the menu is the same for everyone, so nothing of this reaches the database
+  addPerson('arranger', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  type Node = { cid: string; parent: string | null; label: string | null; href: string | null }
+  let stored: Node[] = []
+  let silent = true
+  let go = false
+  await page.route('**/rpc/fn_nav_menu_get*', r => {
+    if (silent) return r.fulfill({ status: 500, json: { message: 'no answer' } })
+    return r.fulfill({
+      json: stored.map((n, i) => ({ ...n, id: 's' + n.cid, parent_id: n.parent && 's' + n.parent, sort_order: i })),
+    })
+  })
+  await signIn(page, 'arranger') // after the route: the browser keeps the menu it has seen once
+  await page.route('**/rpc/fn_nav_menu_save*', async r => {
+    stored = r.request().postDataJSON().p_nodes
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: stored.length })
+  })
+  await page.goto('/platform/menu')
+  const again = main.getByRole('button', { name: /^try again$/i })
+  await expect.soft(again).toBeVisible()
+  silent = false
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+
+  await main.getByRole('button', { name: '+ NEW GROUP' }).click()
+  const group = main.getByLabel(/^group name$/i).last()
+  await group.fill('Yard')
+  await expect(group).toHaveValue('YARD')
+  const link = main.locator('.byk-nav-row').filter({ hasText: '/documentation' }).first()
+  await link.getByRole('combobox').selectOption({ label: 'YARD' })
+  const save = main.getByRole('button', { name: 'SAVE FOR EVERYONE' })
+  await save.click()
+  await expect.poll(() => stored.length).toBeGreaterThan(10)
+  const yard = stored.find(n => n.label === 'YARD')
+  expect(stored.find(n => n.href === '/documentation')?.parent).toBe(yard?.cid)
+
+  // typed while the menu is being saved
+  await group.fill('Yard two')
+  go = true
+  await expect(page.getByText(/Menu saved\./)).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect.soft(group).toHaveValue('YARD TWO')
+  await expect.soft(save).toBeEnabled()
+  if (await save.isEnabled()) await save.click()
+  await expect.soft(save).toBeDisabled()
+  expect.soft(stored.some(n => n.label === 'YARD TWO')).toBe(true)
+})
+
+test("the director's desk: no answer is told, and only the open list is shown", async ({ page }) => {
+  addPerson('steering', 'logistics_director', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select id, tenant_id from public.users where username = 'steering' on conflict do nothing`)
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
+  await signIn(page, 'steering')
+  await page.route('**/rpc/fn_director_overview*', refuse)
+  await page.goto('/director')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  await expect.soft(main.getByText(/No organizations are linked to you yet/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_director_overview*')
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+  await expect(main.locator('div').getByText('Nile Foods').and(page.locator(':not(option)')).first()).toBeVisible()
+
+  // the locations come late, when the purchase orders are already open
+  let asked = false
+  let go = false
+  await page.route('**/rpc/fn_director_locations*', async r => {
+    asked = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: Array.from({ length: 77 }, (_, i) => ({ tenant_id: 't', code: `LATE${i}`, data: {} })) })
+  })
+  await main.getByRole('button', { name: 'LOCATIONS', exact: true }).click()
+  await expect.poll(() => asked).toBe(true)
+  await main.getByRole('button', { name: 'PURCHASE ORDERS', exact: true }).click()
+  await expect(main.getByRole('columnheader', { name: 'ORDER NO' })).toBeVisible()
+  const rows = main.getByText(/^\d+ ROWS$/)
+  await expect(rows).toBeVisible()
+  const before = await rows.textContent()
+  const late = page.waitForResponse('**/rpc/fn_director_locations*')
+  go = true
+  await late
+  await page.waitForTimeout(300)
+  await expect.soft(rows).toHaveText(before || '')
+
+  // a search text with a comma and brackets
+  await main.getByRole('button', { name: 'SHIPMENTS', exact: true }).click()
+  const answer = page.waitForResponse(r => r.url().includes('/rest/v1/shipments') && r.url().includes('ilike'))
+  await main.getByPlaceholder('Search').fill('10,5 (left)')
+  expect.soft((await answer).status()).toBeLessThan(300)
+  await expect.soft(main.getByText('Nothing found.')).toBeVisible()
+})
+
+test('the list of shipments tells how many there are, not only how many are shown', async ({ page }) => {
+  addPerson('forwarder', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into public.shipments
+      select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', md5('many' || n)::uuid,
+        'reference', 'MANY-' || n, 'tenant_id', u.tenant_id, 'created_at', now() - n * interval '1 day'))).*
+      from public.users u, generate_series(1, 60) n, lateral (select * from public.shipments order by id limit 1) s
+      where u.username = 'other_manager' on conflict do nothing`)
+  await signIn(page, 'forwarder')
+  await page.goto('/shipments')
+  const main = page.getByRole('main')
+  await expect(main.getByText('MANY-1', { exact: true })).toBeVisible()
+  await expect.soft(main.getByRole('link', { name: /^OPEN/ })).toHaveCount(50)
+  await expect.soft(main.getByText(/^(6\d|[7-9]\d) RECORDS/)).toBeVisible()
+  await expect.soft(main.getByText(/The newest 50 are shown/)).toBeVisible()
+  await main
+    .getByRole('row', { name: /MANY-1 / })
+    .getByRole('link', { name: /^OPEN/ })
+    .click()
+  await page.waitForURL('**/shipments/*-*')
+})
+
+test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const main = page.getByRole('main')
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await expect(main.getByText('SHIP-1', { exact: true }).first()).toBeVisible()
+  const opened = async (title: string, inside: ReturnType<typeof main.getByText>) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title, { exact: true }).click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
+  await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
+  await expect(main.getByText('WORKFLOW PHASES')).toBeVisible()
+  await expect(main.getByText('3/3', { exact: true })).toBeVisible()
+  const steps = ['Check the documents', 'Approve the release', 'Unload the container']
+  await opened('Arrival', main.getByText(steps[0], { exact: true }).last())
+  const text = await main.innerText()
+  const at = steps.map(s => text.lastIndexOf(s))
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+
+  // a shipment that does not exist
+  const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
+  expect(gone?.status()).toBe(404)
+})
+
+test('document settings: another organization never shows the settings of the one before, and nothing typed is lost', async ({
+  page,
+}) => {
+  const [one, two] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2']
+  const main = page.getByRole('main')
+  const answer = (id: string, name: string) => ({
+    ...{ company_id: id, company_name: name, can_edit: true, saved: true, updated_at: null, company: {} },
+    settings: { header: { name } },
+  })
+  await page.route('**/rpc/fn_doc_settings_companies*', r =>
+    r.fulfill({
+      json: [
+        { id: one, name: 'First Org' },
+        { id: two, name: 'Second Org' },
+      ],
+    }),
+  )
+  let silent = true
+  await page.route('**/rpc/fn_doc_settings_get*', r => {
+    const id = r.request().postDataJSON().p_company
+    if (id === one) return r.fulfill({ json: answer(one, 'First Org') })
+    return silent
+      ? r.fulfill({ status: 500, json: { message: 'no answer' } })
+      : r.fulfill({ json: answer(two, 'Second Org') })
+  })
+  let go = false
+  let asked = false
+  await page.route('**/rpc/fn_doc_settings_save*', async r => {
+    asked = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: answer(one, 'First Org') })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/document-settings')
+  const name = main.getByLabel('Organization name')
+  await expect(name).toHaveValue('First Org')
+
+  // something typed while the settings are being saved is still to be saved
+  const save = main.getByRole('button', { name: /^(SAVE|SAVING…)$/ })
+  await name.fill('First Org A')
+  await save.click()
+  await expect.poll(() => asked).toBe(true)
+  await name.fill('First Org AB')
+  go = true
+  await expect(main.getByText('Document settings saved')).toBeVisible()
+  await expect(name).toHaveValue('First Org AB')
+  await expect.soft(save).toBeEnabled()
+
+  // the other organization gives no answer
+  if (await save.isEnabled()) await save.click()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled() // saved, not still saving
+  await main.getByRole('combobox').first().selectOption(two)
+  await expect(main.getByText('no answer')).toBeVisible()
+  await expect.soft(name).toHaveCount(0)
+  silent = false
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  if (await again.isVisible()) await again.click()
+  await expect.soft(name).toHaveValue('Second Org')
+})
+
+test('icon library: an uploaded picture shows in the menu for everybody, and goes away again', async ({ page }) => {
+  addPerson('illustrator', 'super_admin', 'platform')
+  screenSql("delete from public.app_icons where name in ('icon-library', 'map-tilt')")
+  const main = page.getByRole('main')
+  await signIn(page, 'illustrator')
+  await page.goto('/platform/icons')
+  await expect(main.getByRole('heading', { name: /ICONS NEEDED/ })).toBeVisible()
+  await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
+
+  const card = main.getByTestId('icon-icon-library')
+  await card.getByRole('button', { name: 'UPLOAD' }).click()
+  const window = page.getByRole('dialog')
+  const save = window.getByRole('button', { name: 'SAVE FOR EVERYONE' })
+  await expect(save).toBeDisabled()
+  const file = window.getByLabel(/Picture for the dark screen/)
+  await file.setInputFiles({ name: 'words.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') })
+  await expect(window.getByRole('alert')).toContainText('not a picture')
+  await file.setInputFiles('public/icons/v1/dark/globe.webp')
+  await window.getByLabel('Note').fill('Books with a map')
+  await save.click()
+  await expect(window).toBeHidden()
+  await expect(card).toContainText('Books with a map')
+
+  // the menu of the next page, and the picture itself
+  await page.goto('/admin/translations')
+  const picture = (await page.locator('#byk-own-icons').textContent())?.match(
+    /\/icons\/own\/icon-library\/dark\/\d+/,
+  )?.[0]
+  expect(picture).toBeTruthy()
+  const answer = await page.request.get(picture!)
+  expect([answer.status(), answer.headers()['content-type']]).toEqual([200, 'image/webp'])
+  expect((await page.request.get('/icons/own/map-tilt/dark/1')).status()).toBe(404)
+
+  await page.goto('/platform/icons')
+  await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
+  await expect(card.getByRole('button', { name: 'UPLOAD' })).toBeVisible()
+  await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
+})
+
+test('the website editor: undo, nothing is published blindly, and a draft survives a missing answer', async ({
+  page,
+}) => {
+  addPerson('publisher', 'super_admin', 'platform')
+  let silent = false
+  let published = 0
+  await page.route('**/rest/v1/site_content?*', r =>
+    silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.continue(),
+  )
+  await page.route('**/rpc/fn_publish_site*', r => {
+    published++
+    return r.fulfill({ json: '2026-01-01T10:00:00Z' })
+  })
+  await signIn(page, 'publisher')
+  await page.goto('/platform/website')
+  const bar = page.getByRole('toolbar', { name: 'Website editor' })
+  const style = bar.getByRole('button', { name: 'Style' })
+  const mail = page.getByLabel('Email that receives demo requests')
+  await style.click()
+  const first = await mail.inputValue()
+  await mail.fill('new@example.com')
+  await expect(bar.getByText('Unpublished changes')).toBeVisible()
+  await bar.getByRole('button', { name: 'Undo' }).click()
+  await expect(mail).toHaveValue(first)
+  await bar.getByRole('button', { name: 'Redo' }).click()
+  await expect(mail).toHaveValue('new@example.com')
+
+  // nobody can tell whether somebody else has published in the meantime
+  silent = true
+  await bar.getByRole('button', { name: 'Publish' }).click()
+  await expect.soft(page.getByText('Not published: no answer')).toBeVisible()
+  expect.soft(published).toBe(0)
+
+  // a draft of a newer version, while the version on the screen cannot be compared
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('byk-landing-draft') || '{"c":{}}')
+    localStorage.setItem('byk-landing-draft', JSON.stringify({ ...kept, base: 'newer' }))
+  })
+  await page.reload()
+  await expect(bar).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  const kept = () => page.evaluate(() => (localStorage.getItem('byk-landing-draft') || '').includes('"base":"newer"'))
+  expect.soft(await kept()).toBe(true)
+
+  silent = false
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+  await page.reload()
+  await style.click()
+  await mail.fill('last@example.com')
+  await bar.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByText('Published. The website shows these changes now.')).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'Publish' })).toBeDisabled()
+})
+
+test('the start page is changed in place: texts, points, cards, buttons and sections', async ({ page }) => {
+  page.on('dialog', d => d.accept())
+  addPerson('designer', 'super_admin', 'platform')
+  await signIn(page, 'designer')
+  await page.goto('/platform/website')
+  const land = page.locator('.byk-land')
+  const box = (name: string) => land.getByRole('textbox', { name, exact: true })
+  const change = async (at: import('@playwright/test').Locator, text: string) => {
+    await at.fill(text)
+    await at.blur()
+  }
+  await change(box('Headline, first line'), 'GOODS')
+  await change(box('Tagline'), 'On the way')
+  await change(box('Footer note'), 'All rights kept')
+
+  // a card: its text, its points, moved, coloured, copied and removed
+  const cards = land.locator('.module-card')
+  const all = await cards.count()
+  const first = cards.first()
+  await change(first.getByRole('textbox', { name: 'Card title' }), 'Renamed card')
+  const points = first.locator('.module-feature')
+  const count = await points.count()
+  await first.getByRole('button', { name: '+ Add point' }).click()
+  await expect(points).toHaveCount(count + 1)
+  await change(points.last().getByRole('textbox'), '')
+  await expect(points).toHaveCount(count)
+  await first.getByRole('button', { name: 'Colour #22C55E' }).click()
+  await expect(first).toHaveCSS('--c', '#22C55E')
+  await first.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(cards).toHaveCount(all + 1)
+  await first.getByRole('button', { name: 'Remove card' }).click()
+  await first.getByRole('button', { name: 'Move later' }).click()
+  await expect(cards.nth(1)).toContainText('Renamed card')
+  await land.locator('.modules-grid').getByRole('button', { name: '+ Add card' }).click()
+  await expect(cards.last()).toContainText('New card')
+
+  // the small cards, and the icon of a feature
+  await land.getByRole('button', { name: '+ Add', exact: true }).click()
+  await expect(land.locator('.cdz-card').last()).toContainText('Item name')
+  await change(land.locator('.cdz-card').last().getByRole('textbox', { name: 'Name' }), 'Free zone')
+  await land.locator('.features-grid').getByRole('button', { name: '+ Add card' }).click()
+  const feature = land.locator('.feature-card').last()
+  await feature.getByLabel('Icon').selectOption({ index: 2 })
+  await change(feature.getByRole('textbox', { name: 'Card text' }), 'Faster at the port')
+
+  // sections: named in the menu, moved, hidden, shown and removed
+  const sections = land.locator('section')
+  const rail = (n: number) => sections.nth(n).getByRole('toolbar', { name: /^Section tools/ })
+  await rail(0).getByLabel('In menu as').fill('What we do')
+  await expect(land.locator('.nav-links')).toContainText('What we do')
+  await expect(rail(0).getByRole('button', { name: 'Move section up' })).toBeDisabled()
+  await rail(0).getByRole('button', { name: 'Move section down' }).click()
+  await expect(sections.nth(1)).toHaveClass(/modules-section/)
+  const shown = await sections.count()
+  await rail(1).getByRole('button', { name: 'Hide' }).click()
+  await expect(sections).toHaveCount(shown - 1)
+  await expect(land.locator('.nav-links')).not.toContainText('What we do')
+  await land.getByRole('button', { name: 'Show on page' }).click()
+  await change(land.locator('.cta-section').getByRole('textbox', { name: 'Closing headline' }), 'Start today')
+  await land.locator('.cdz-section').getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(land.locator('.cdz-section')).toHaveCount(0)
+
+  // everything is kept in the draft of this browser, as it was typed: lines shown in capitals are not saved in capitals
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')).toContain('Start today')
+  await page.reload()
+  for (const text of ['GOODS', 'On the way', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
+    await expect.soft(land.getByText(text, { exact: true }).first()).toBeVisible()
+  await expect(sections.nth(0)).toHaveClass(/modules-section/)
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+})
+
+test('details of a good: nothing of one is saved under another, and typed fields stay', async ({ page }) => {
+  const main = page.getByRole('main')
+  const answer = (code: string, brand: string) => ({
+    item: {
+      item_code: code,
+      description: 'Name of ' + code,
+      type_code: 'RAW',
+      status: 'ACTIVE',
+      base_uom: 'PCS',
+      brand,
+    },
+    ...{ customers: [], substitutes: [], packs: [], files: [], prices: [], stock: [], substitute_for: [] },
+  })
+  let letB = () => {}
+  const slowB = new Promise<void>(r => (letB = r))
+  await page.route('**/rpc/fn_itemx_get*', async r => {
+    const code = r.request().postDataJSON().p_item
+    if (code === 'GOOD-B') await slowB
+    await r.fulfill({ json: answer(code, code === 'GOOD-A' ? 'Brand A' : 'Brand B') })
+  })
+  await page.route('**/rpc/fn_itemx_item_search*', r =>
+    r.fulfill({ json: [{ code: 'GOOD-B', name: 'Second', type: 'RAW' }] }),
+  )
+  let go = false
+  let asked = 0
+  await page.route('**/rpc/fn_itemx_save*', async r => {
+    asked++
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: answer('GOOD-A', r.request().postDataJSON().p_data.item.brand) })
+  })
+  await page.route('**/storage/v1/object/**', r => r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } }))
+  await page.route('**/rpc/fn_itemx_file_add*', r => r.fulfill({ json: 1 }))
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/setup?item=GOOD-A')
+  const brand = main.getByLabel('BRAND', { exact: true })
+  await expect(main.getByText('Name of GOOD-A')).toBeVisible()
+  await expect(async () => {
+    const folded = main.getByRole('button', { name: 'EXPAND' })
+    while (await folded.count()) await folded.first().click()
+    await expect(brand).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // a file is added while something is typed
+  await brand.fill('Typed')
+  const file = { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }
+  await main.locator('input[type=file]').first().setInputFiles(file)
+  await expect(page.getByText('File added')).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect.soft(brand).toHaveValue('Typed')
+
+  // typed while it is being saved
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect.poll(() => asked).toBe(1)
+  await brand.fill('Typed later')
+  go = true
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  await expect.soft(brand).toHaveValue('Typed later')
+
+  // another one is picked, and its answer takes a while
+  await main.getByPlaceholder('Search goods/service code or name…').fill('second')
+  await main.getByText('Second', { exact: true }).click()
+  await page.waitForTimeout(300)
+  await expect.soft(main.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0)
+  letB()
+  await expect(main.getByText('Name of GOOD-B')).toBeVisible()
+})
+
+test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(name)
+  const site = `Z${Date.now() % 100000}`
+  const stored = (q: string) => screenSql(`select ${q} from goods_services.lot where site_code = '${site}'`)
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+    select core.tenant_org(tenant_id), x, 'Goods of ' || x, 'UNSORTED', 'PCS', 'DRAFT'
+      from public.users, (values ('CUST-IN'), ('CUST-OUT')) v(x) where username = 'manager' on conflict do nothing`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/custody')
+
+  // a site and a lot
+  await main.getByRole('button', { name: '+ NEW SITE' }).click()
+  await field('SITE CODE').fill(site)
+  await field('NAME').fill('Test site')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  await main.getByRole('button', { name: '+ NEW IMPORTED LOT' }).click()
+  await form.getByPlaceholder('Code or name').fill('CUST-IN')
+  await form.getByText('CUST-IN ·').click()
+  await field('LOT NO').fill(site + '-1')
+  await form.locator('select', { hasText: site }).selectOption(site)
+  await field('QUANTITY').fill('10')
+  await field('ORIGIN COUNTRY').fill('cn')
+  await field('CUSTOMS RELEASE DATE').fill('2026-12-01')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  expect(stored('round(sum(qty))')).toBe('10')
+
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+
+  // a release window is closed while it saves: the next window stays open
+  let let1 = () => {}
+  const slow = new Promise<void>(r => (let1 = r))
+  await page.route('**/rpc/fn_cmp_release_save*', async r => {
+    await slow
+    await r.continue()
+  })
+  const lot = main.locator('tr', { hasText: site + '-1' }).first()
+  await lot.getByRole('button', { name: 'RELEASE' }).click()
+  await field('QUANTITY').fill('4')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await lot.getByRole('button', { name: 'RELEASE' }).click()
+  await field('NOTE').fill('second')
+  let1()
+  await expect(lot).toContainText('6')
+  await page.waitForTimeout(300)
+  await expect.soft(form).toHaveCount(1)
+  if (await form.count()) await form.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the import declarations: no answer is told and can be asked again
+  let icd = false
+  await page.route('**/rpc/fn_cmp_icd_home*', r =>
+    icd ? r.fulfill({ json: { icds: [] } }) : r.fulfill({ status: 500, json: { message: 'x' } }),
+  )
+  await main.getByRole('button', { name: 'IMPORT DECLARATIONS (ICD)' }).click()
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByText('LOADING…')).toHaveCount(0)
+  icd = true
+  if (await main.getByRole('alert').count()) {
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(main.getByText('NO IMPORT DECLARATIONS YET')).toBeVisible()
+  }
+
+  // an export: what is saved is what the preview shows, and only once
+  const built: { p_qty: number; p_commit: boolean }[] = []
+  await page.route('**/rpc/fn_export_consumption_build*', async r => {
+    const p = r.request().postDataJSON()
+    built.push(p)
+    await r.fulfill({
+      json: { item_code: p.p_item, qty: p.p_qty, uom: 'PCS', recipe_id: 1, committed: p.p_commit, consumption_id: 7 },
+    })
+  })
+  page.on('dialog', d => d.accept())
+  await main.getByRole('button', { name: 'EXPORT CONSUMPTION' }).click()
+  await main.getByPlaceholder('Code or name').fill('CUST-OUT')
+  await main.getByText('CUST-OUT ·').click()
+  const amount = main.getByLabel('QUANTITY')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await amount.fill('5')
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await expect(save).toBeEnabled()
+  await amount.fill('50')
+  await expect.soft(save).toBeDisabled()
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await expect(main.getByText('TOTALS PER INPUT')).toBeVisible()
+  await save.click()
+  await expect(main.getByText('SAVED AS #7')).toBeVisible()
+  await expect.soft(save).toBeDisabled()
+  expect(built.filter(b => b.p_commit).map(b => b.p_qty)).toEqual([50])
+
+  // other text instead of the goods that were picked: nothing is worked out for the ones before
+  await main.getByPlaceholder('Code or name').fill('other goods')
+  const before = built.length
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await page.waitForTimeout(300)
+  expect.soft(built.length).toBe(before)
+  await expect.soft(main.getByPlaceholder('Code or name')).toHaveValue('other goods')
+
+  // the page stays when an answer fails to come
+  await page.route('**/rpc/fn_cmp_home*', r => r.fulfill({ status: 500, json: { message: 'x' } }))
+  await main.getByPlaceholder('Code or name').fill('CUST-OUT')
+  await main.getByText('CUST-OUT ·').click()
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await save.click()
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByRole('button', { name: 'LOSS RULES' })).toBeVisible()
+
+  // origin of goods
+  if (await main.getByRole('button', { name: 'ORIGIN', exact: true }).count()) {
+    await main.getByRole('button', { name: 'ORIGIN', exact: true }).click()
+    await expect(main.getByText('AGREEMENTS AND RULES')).toBeVisible()
+    await main.getByRole('button', { name: 'PER SAVED EXPORT' }).click()
+    await expect(main.getByRole('button', { name: 'SAVE RESULT' })).toBeDisabled()
+  }
+})
+
+test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const side = page.locator('#byk-side')
+  const group = side.locator('nav button[aria-expanded]').first()
+  await expect(group).toBeVisible()
+  const was = await group.getAttribute('aria-expanded')
+  const now = was === 'true' ? 'false' : 'true'
+  await group.click()
+  await expect(group).toHaveAttribute('aria-expanded', now)
+  await page.reload()
+  await expect.soft(group).toHaveAttribute('aria-expanded', now)
+
+  // the pin
+  await side.locator('.byk-side-pin').click()
+  await page.mouse.move(900, 400)
+  await expect(group).toHaveCount(0)
+  await side.hover()
+  await expect(group).toBeVisible()
+  await side.locator('.byk-side-pin').click()
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  const opener = page.getByRole('button', { name: 'Open menu' })
+  await expect(opener).toBeVisible()
+  const inside = () => page.evaluate(() => !!document.activeElement?.closest('#byk-side'))
+  // closed: Tab does not go into the menu that is out of sight
+  await opener.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  let went = false
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab')
+    went = went || (await inside())
+  }
+  expect.soft(went).toBe(false)
+  await opener.click()
+  await expect.soft(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect.soft(opener).toBeFocused()
+  await opener.click()
+  await side.getByRole('link', { name: 'MY MAP' }).click()
+  await page.waitForURL('**/my-map**')
+})
+
+test('Master Data: a new key keeps the row, only the chosen list is shown, and no answer is told', async ({ page }) => {
+  addPerson('lister', 'super_admin', 'platform')
+  for (const c of ['TSTONE', 'TSTTWO'])
+    screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, tenant_id)
+      select '${c}', 'List ${c}', 'Custom', 'Lookup', '[{"n":"CODE","t":"text","req":true},{"n":"NAME","t":"text"}]', '{CODE}',
+             'custom', '{"lm":"O","int":"R","ext":"N"}', tenant_id from public.users where username = 'manager'`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const code = drawer.getByLabel('CODE*', { exact: true })
+  const keys = () =>
+    screenSql(`select coalesce(string_agg(r.row_key || '=' || coalesce(r.data ->> 'NAME', ''), ' ' order by r.row_key), '')
+      from public.mdx_rows r join public.mdx_tables t on t.id = r.table_id where t.code = 'TSTONE'`)
+  await signIn(page, 'lister')
+  await page.goto('/admin/master-data?t=TSTONE')
+  await expect(main.getByText('NO ROWS YET')).toBeVisible()
+  for (const k of ['A1', 'B1']) {
+    await main.getByRole('button', { name: '+ ROW' }).click()
+    await code.fill(k)
+    await drawer.getByLabel('NAME', { exact: true }).fill('Name ' + k)
+    await drawer.getByRole('button', { name: 'SAVE' }).click()
+    await expect(drawer).toHaveCount(0)
+  }
+  expect(keys()).toBe('A1=Name A1 B1=Name B1')
+  const row = (k: string) => main.locator('tbody tr', { hasText: 'Name ' + k })
+
+  // the key of another row is refused
+  await row('A1').click()
+  await code.fill('B1')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect.soft(page.getByText('B1 already exists')).toBeVisible()
+  expect.soft(keys()).toBe('A1=Name A1 B1=Name B1')
+  if (await drawer.count()) await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // a new key, and the database does not take it: the row is still there
+  const refuse = (r: Route) =>
+    ['PATCH', 'POST'].includes(r.request().method())
+      ? r.fulfill({ status: 400, json: { message: 'Not taken' } })
+      : r.fallback()
+  await page.route('**/rpc/mdx_upsert_row*', refuse)
+  await page.route('**/rest/v1/mdx_rows*', refuse)
+  const before = keys()
+  await main.locator('tbody tr').last().click()
+  await code.fill('C1')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Not taken')).toBeVisible()
+  expect.soft(keys()).toBe(before)
+  await page.unroute('**/rpc/mdx_upsert_row*')
+  await page.unroute('**/rest/v1/mdx_rows*')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect.soft(keys()).toContain('C1=Name B1')
+  expect.soft(keys()).not.toContain('B1=')
+
+  // another list is chosen while the rows of this one are on their way
+  const c1 = main.locator('tbody tr', { hasText: 'C1' })
+  let free = () => {}
+  const slow = new Promise<void>(r => (free = r))
+  let fail = false
+  const two = screenSql(`select id from public.mdx_tables where code = 'TSTTWO'`)
+  await page.route('**/rpc/mdx_page*', async r => {
+    if (fail) return r.fulfill({ status: 500, json: { message: 'x' } })
+    if (r.request().postDataJSON().p_table === two) await slow
+    await r.continue()
+  })
+  await main.getByText('ORGANIZATION · CUSTOM', { exact: true }).click()
+  await main.getByRole('button', { name: /^TSTTWO/ }).click()
+  await expect(main.getByText('List TSTTWO').nth(1)).toBeVisible()
+  await expect.soft(c1).toHaveCount(0)
+  await main.getByRole('button', { name: /^TSTONE/ }).click()
+  await expect(c1).toBeVisible()
+  free()
+  await page.waitForTimeout(500)
+  await expect.soft(c1).toHaveCount(1)
+
+  fail = true
+  await main.getByPlaceholder('Search rows…').fill('zzz')
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByText('NO ROWS MATCH')).toHaveCount(0)
+  fail = false
+  if (await main.getByRole('alert').count()) {
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(main.getByText('NO ROWS MATCH')).toBeVisible()
+  }
+  page.on('dialog', d => d.accept())
+  await main.getByPlaceholder('Search rows…').fill('')
+  await c1.click()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(keys()).not.toContain('C1')
+})
+
+test('table columns: a choice follows its person only, stays reset, and a refused save is tried again', async ({
+  page,
+}) => {
+  addPerson('column_one', 'super_admin', 'platform')
+  addPerson('column_two', 'super_admin', 'platform')
+  const stored = (who: string) =>
+    screenSql(`select count(*) from public.ui_table_layouts l join public.users u on u.id = l.user_id
+      where u.username = '${who}' and l.pref ? 'hidden'`)
+  const chooser = page.getByRole('button', { name: /COLUMNS/ })
+  const table = page.locator('.byk-main table[data-tk]').first()
+  const second = table.locator('thead th').nth(1)
+  const show = async () => {
+    await expect(async () => {
+      await page.mouse.move(5, 5)
+      await table.locator('thead th').first().hover()
+      await expect(chooser).toBeVisible({ timeout: 500 })
+    }).toPass()
+    await chooser.click()
+  }
+  const open = async (who: string) => {
+    await signIn(page, who)
+    await page.goto('/admin/change-log')
+    await expect(table).toBeVisible()
+    await page.waitForLoadState('networkidle')
+  }
+  const saves = '**/rest/v1/ui_table_layouts*'
+
+  // the account does not take the first change: it is kept, and brought there at the next visit
+  await open('column_one')
+  await page.route(saves, r => (r.request().method() === 'POST' ? r.fulfill({ status: 500, json: {} }) : r.fallback()))
+  await show()
+  await page.getByRole('checkbox', { name: /^Show/ }).nth(1).uncheck()
+  await expect(second).toBeHidden()
+  await page.waitForTimeout(1000)
+  await page.unroute(saves)
+  await page.reload()
+  await expect.poll(() => stored('column_one')).toBe('1')
+  await expect(second).toBeHidden()
+
+  // moved and widened columns
+  await show()
+  await page
+    .getByRole('button', { name: /^Move .* right$/ })
+    .first()
+    .click()
+  await expect(table).toHaveCSS('display', 'block')
+  await page.getByRole('button', { name: 'DONE' }).click()
+
+  // everybody was taken back to the default: the copy in this browser does not bring the old layout back
+  await expect
+    .poll(() =>
+      screenSql(`select pref ? 'order' from public.ui_table_layouts l
+    join public.users u on u.id = l.user_id where u.username = 'column_one' and pref ? 'hidden'`),
+    )
+    .toBe('t')
+  screenSql(`delete from public.ui_table_layouts where pref ? 'hidden'`)
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(1000)
+  expect.soft(stored('column_one')).toBe('0')
+  await expect.soft(second).toBeVisible()
+
+  // another person in the same browser
+  await show()
+  if (await second.isVisible()) await page.getByRole('checkbox', { name: /^Show/ }).nth(1).uncheck()
+  await expect.poll(() => stored('column_one')).toBe('1')
+  await page.context().clearCookies()
+  await open('column_two')
+  await page.waitForTimeout(1000)
+  expect.soft(stored('column_two')).toBe('0')
+  await expect.soft(second).toBeVisible()
+})
+
+test('act as: only the organizations of the chosen kind are offered, and a refused STOP is told', async ({ page }) => {
+  addPerson('act_for', 'super_admin', 'platform')
+  await signIn(page, 'act_for')
+  await page.goto('/shipments')
+  const party = (n: number, name: string) => ({
+    json: [{ company_id: `00000000-0000-4000-8000-00000000000${n}`, prt_code: `P${n}`, name, country: 'EG' }],
+  })
+  let vendors = 0
+  let answerLate = () => {}
+  const late = new Promise<void>(done => (answerLate = done))
+  await page.route('**/rest/v1/rpc/fn_act_as_parties_for_v2', async r => {
+    if (r.request().postDataJSON().p_type === 'CUS') {
+      await late
+      return r.fulfill(party(1, 'LATE CUSTOMER'))
+    }
+    return vendors++ ? r.fulfill(party(2, 'QUICK VENDOR')) : r.fulfill({ status: 500, json: { message: 'down' } })
+  })
+  await page
+    .getByRole('button', { name: /^ACT AS/ })
+    .first()
+    .click()
+  await expect(page.getByLabel('Portal Client')).toHaveValue(/.+/)
+  const asked = page.waitForRequest(r => r.url().includes('fn_act_as_parties_for_v2'))
+  await page.getByRole('button', { name: 'CUSTOMER', exact: true }).click()
+  await asked
+  await expect.soft(page.getByText('No customers found.')).toBeHidden({ timeout: 500 })
+  await page.getByRole('button', { name: 'VENDOR', exact: true }).click()
+  // no answer: said, and asked again
+  await expect.soft(page.getByText('No vendors found.')).toBeHidden()
+  const again = page.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  if (await again.isVisible()) await again.click()
+  else await page.getByPlaceholder('Search vendor name or code').fill('q')
+  await expect(page.getByText('QUICK VENDOR')).toBeVisible()
+  const answered = page.waitForResponse(async r => (await r.text()).includes('LATE CUSTOMER'))
+  answerLate()
+  await answered
+  await page.waitForTimeout(300)
+  await expect.soft(page.getByText('LATE CUSTOMER')).toBeHidden()
+  await expect.soft(page.getByText('QUICK VENDOR')).toBeVisible()
+
+  // for a client, and back
+  await page.getByRole('button', { name: 'ACT AS ITS LOGISTICS MANAGER' }).click()
+  const bar = page.locator('.byk-actbar')
+  await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
+  await expect(page).toHaveURL(/company=/)
+  await page.route('**/rest/v1/rpc/fn_act_as_manager_stop', r => r.fulfill({ status: 500, json: { message: 'down' } }))
+  await bar.getByRole('button', { name: 'STOP' }).click()
+  await expect.soft(bar.getByRole('alert')).toBeVisible()
+  await page.unroute('**/rest/v1/rpc/fn_act_as_manager_stop')
+  await bar.getByRole('button', { name: 'STOP' }).click()
+  await expect(bar).toBeHidden()
+})
+
+test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const ship = (n: number, more: object) => ({
+    ...{ id: `s${n}`, company_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
+    ...{ module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3), carrier_key: 'v1', voyage: 'V9' },
+    ...{ carrier_kind: 'VESSEL', carrier_name: 'Blue Whale', carrier_ident: null, bl_awb: null, containers: ['C1'] },
+    ...{ origin_code: 'CNSHA', origin: 'Shanghai', dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}` },
+    ...{ lat: null, lon: null, place: null, place_code: null, eta: day(5), is_sample: false, ...more },
+  })
+  const cx = {
+    ...{
+      hold: true,
+      step: 1,
+      steps: ['DECLARED', 'INSPECTION', 'RELEASED'],
+      paid: false,
+      sample: true,
+      currency: 'EGP',
+    },
+    ...{ duty_rate: 5, duty: 50, vat: 147, total: 197, docs: [{ code: 'INVOICE', state: 'MISSING' }] },
+  }
+  const carrier = {
+    ...{ key: 'v1', kind: 'VESSEL', name: 'Blue Whale', lat: 20, lon: 60, progress: 0.5, state: 'UNDERWAY' },
+    ...{ speed_kmh: 37.04, heading: 90, altitude_m: null, nav: null, from: 'Shanghai', to: 'Alexandria', route: null },
+    ...{ trail: null, eta: day(5), position_at: day(0), is_sample: false },
+  }
+  const port = { status: 'AT_CUSTOMS', carrier_key: null, carrier_name: null, eta: day(-1), lat: 31.2, lon: 29.9 }
+  await page.route('**/rpc/fn_my_map', r =>
+    r.fulfill({
+      json: {
+        ...{ is_admin: false, now: day(0), companies: null, carriers: [carrier] },
+        shipments: [ship(1, {}), ship(2, {}), ship(3, { ...port, place_code: 'EGALY', place: 'Alexandria', cx })],
+      },
+    }),
+  )
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
+  await expect(row('MAP-1')).toHaveCount(1)
+
+  // held at customs: the card opens on what is missing
+  await row('MAP-3').click()
+  const words = (text: string | RegExp) => page.getByText(text).filter({ visible: true }).first()
+  await expect(words('Customs will not release the goods')).toBeVisible()
+  await expect(words(/^197 EGP$/)).toBeVisible()
+  await expect(words('Upload the missing documents to release the hold')).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByText('Customs will not release the goods')).toHaveCount(0)
+
+  // opened with the keyboard
+  await row('MAP-1').focus()
+  await page.keyboard.press('Enter')
+  await expect.soft(words('Prepare the customs declaration before arrival')).toBeVisible()
+  if (!(await page.getByText('Prepare the customs declaration').count())) await row('MAP-1').click()
+  await expect(words(/^Arrives in/)).toBeVisible()
+  await expect(words('Under way')).toBeVisible()
+  await expect(words('20 kn')).toBeVisible()
+  await expect.soft(page.getByRole('tab', { name: 'Journey' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByText('Details', { exact: true }).last().click()
+  await expect(words('C1')).toBeVisible()
+
+  // its ship: both shipments on board, and back to one of them
+  await page.getByRole('button', { name: 'Blue Whale', exact: true }).first().click()
+  await expect(words('SHIPMENTS ON BOARD OR HERE')).toBeVisible()
+  await row('Goods 2').last().focus()
+  await page.keyboard.press(' ')
+  await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
+})
+
+test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const ship = (n: number, company_id: string, more: object) => ({
+    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `FIND-${n}` },
+    ...{ acid: null, direction: 'IMPORT', module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3) },
+    ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
+    ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, shipper: 'Lotus Trading', lsp: 'Fast Line' },
+    ...{ lat: 20, lon: 60, place: null, place_code: null, eta: day(5), is_sample: false, ...more },
+  })
+  const all = [
+    ship(1, 'a', {}),
+    ship(2, 'a', { direction: 'EXPORT', mode: 'AIR', module: 'FOU', shipper: 'Rose Export', eta: day(20) }),
+    ship(3, 'b', { status: 'AT_CUSTOMS', eta: day(-1), lsp: 'Slow Line' }),
+    ship(4, 'b', { status: 'DELIVERED', status_at: day(-1), mode: 'LAND', direction: 'LOCAL' }),
+  ]
+  const companies = [
+    { id: 'a', name: 'Nile Foods' },
+    { id: 'b', name: 'Delta Steel' },
+  ]
+  await page.route('**/rpc/fn_my_map', r => {
+    const one = r.request().postDataJSON().p_company
+    const shipments = one ? all.filter(s => s.company_id === one) : all
+    return r.fulfill({
+      json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
+    })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const shown = () =>
+    page.locator('.byk-mm-row').evaluateAll(l => l.map(x => x.textContent?.match(/FIND-\d/)?.[0]).sort())
+  const see = (...n: number[]) => expect.poll(shown).toEqual(n.map(x => `FIND-${x}`))
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+  await see(1, 2, 3, 4)
+
+  // direction and way of transport
+  await button('Export').click()
+  await see(2)
+  await expect.soft(button('Export')).toHaveAttribute('aria-pressed', 'true')
+  await button('Clear all').click()
+  await button('Land').click()
+  await see(4)
+  await button('Clear all').click()
+
+  // the counts, and a click on one of them
+  const count = (n: number, name: string) => button(new RegExp(`^${n}\\s*${name}`))
+  await expect(count(1, 'At customs')).toBeVisible()
+  await expect(count(1, 'Delivered this week')).toBeVisible()
+  await count(2, 'In transit').click()
+  await see(1, 2)
+  await count(2, 'In transit').click()
+  await see(1, 2, 3, 4)
+
+  // search and the folded filters
+  await page.getByRole('searchbox', { name: 'Search' }).last().fill('goods 3')
+  await see(3)
+  await page.getByRole('searchbox', { name: 'Search' }).last().fill('')
+  await button('Filters').click()
+  await page.getByLabel('External organization').selectOption('Rose Export')
+  await see(2)
+  await button('Clear all').click()
+  await page.getByLabel('Carrier / LSP').selectOption('Slow Line')
+  await see(3)
+  await button('Clear all').click()
+
+  // one organization
+  await page.getByTitle('Show only this organization').filter({ hasText: 'Delta Steel' }).click()
+  await see(3, 4)
+
+  // on a phone the list, the legend and the settings are opened with buttons
+  await page.setViewportSize({ width: 390, height: 800 })
+  await button('Legend').click()
+  await expect(page.getByText('Port / airport')).toBeVisible()
+  await button('Legend').click()
+  await expect(page.getByText('Port / airport')).toHaveCount(0)
+})
+
+test('My MAP: another organization never shows the shipments or the filters of the one before', async ({ page }) => {
+  const now = new Date().toISOString()
+  const ship = (n: number, company_id: string, module: string) => ({
+    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `ONLY-${n}` },
+    ...{ acid: null, direction: 'IMPORT', module, mode: 'SEA', status: 'IN_TRANSIT', status_at: now, eta: null },
+    ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
+    ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, lat: 20, lon: 60, place: null },
+    ...{ place_code: null, is_sample: false },
+  })
+  const all = [ship(1, 'a', 'FIN'), ship(2, 'b', 'FOU')]
+  const companies = [
+    { id: 'a', name: 'Nile Foods' },
+    { id: 'b', name: 'Delta Steel' },
+  ]
+  let answerSlow = () => {}
+  const slow = new Promise<void>(done => (answerSlow = done))
+  let refuse = false
+  await page.route('**/rpc/fn_my_map', async r => {
+    const one = r.request().postDataJSON().p_company
+    if (one === 'a') await slow
+    if (refuse) return r.fulfill({ status: 500, json: { message: 'The map is not available now' } })
+    const shipments = one ? all.filter(s => s.company_id === one) : all
+    return r.fulfill({ json: { is_admin: true, is_director: true, now, companies, carriers: [], shipments } })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
+  await expect(row('ONLY-2')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByLabel('Module').selectOption('FIN')
+  await expect(row('ONLY-2')).toHaveCount(0)
+
+  // the filter of the first list does not hide what the other organization has
+  const organization = page
+    .locator('select')
+    .filter({ has: page.locator('option', { hasText: 'Delta Steel' }) })
+    .first()
+  const late = page.waitForRequest(r => r.url().includes('/rpc/fn_my_map') && r.postDataJSON().p_company === 'a')
+  await organization.selectOption({ label: 'Nile Foods' })
+  await late
+  await organization.selectOption({ label: 'Delta Steel' })
+  await expect.soft(row('ONLY-2')).toHaveCount(1)
+  if (!(await row('ONLY-2').count())) await page.getByLabel('Module').selectOption('')
+
+  // the late answer of the organization chosen before
+  const answered = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map'))
+  answerSlow()
+  await answered
+  await page.waitForTimeout(500)
+  await expect.soft(row('ONLY-2')).toHaveCount(1)
+  await expect.soft(row('ONLY-1')).toHaveCount(0)
+
+  // no answer: the reason is told and nothing of another organization stands under the new name
+  refuse = true
+  await organization.selectOption({ label: 'Nile Foods' })
+  await expect(page.getByText('The map is not available now')).toBeVisible()
+  await expect.soft(row('ONLY-2')).toHaveCount(0)
 })

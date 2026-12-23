@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { learnEmailDone, learnEmailJobs } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
@@ -81,10 +82,10 @@ const SCHEMA = {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
-  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  if (!secret) return refuse('Not allowed', 401)
   const admin = createAdminClient()
   const { data, error } = await learnEmailJobs(admin, { p_secret: secret, p_limit: 5 })
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
+  if (error) return refuse(error.message, 403)
   type Job = {
     id: string
     company: string

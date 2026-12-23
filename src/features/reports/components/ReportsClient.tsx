@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { getReport, REGISTER_PAGE } from '../data/reports'
 import { Badge, Btn, C, Empty, Input, PageHeader, Panel, Select, Td, Th, errMsg, mono } from '@/shared/ui/kit'
+import { PageIcon } from '@/shared/ui/PageIcon'
 import { REPORT_VIEWS } from '../lib/reports'
 import { useT } from '@/infra/i18n/client'
 
@@ -188,6 +189,9 @@ export default function ReportsClient({ view }: { view: string }) {
               href={`/reports/${r.key}`}
               aria-current={on ? 'page' : undefined}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
                 fontFamily: mono,
                 fontSize: 12,
                 letterSpacing: '0.03em',
@@ -199,7 +203,8 @@ export default function ReportsClient({ view }: { view: string }) {
                 color: on ? C.text : C.sec,
               }}
             >
-              {r.icon} {r.label}
+              <PageIcon href={`/reports/${r.key}`} />
+              {r.label}
             </Link>
           )
         })}

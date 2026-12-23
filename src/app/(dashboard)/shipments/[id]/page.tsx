@@ -1,463 +1,60 @@
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
-import { CollapseCard } from '@/shared/ui/Collapse'
+import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Shared } from '@/features/shipments'
 import {
-  RunPanel,
-  SharedShipmentCard,
-  ShipmentActions,
-  ShipmentEmails,
-  ShipmentWhatsApp,
-  StepActions,
-  type Shared,
-} from '@/features/shipments'
-import { getMe } from '@/infra/session/me'
-import { toolHref, type SystemTool } from '@/lib/tools'
+  colorOf,
+  PhaseList,
+  SharedOnly,
+  ShipmentFacts,
+  ShipmentHeader,
+  ToolLinks,
+  toolsOf,
+} from '@/features/shipments/detail'
 import { getShared, shipmentDetail, shipmentSteps, shipmentView, systemTools } from '@/features/shipments/pages'
-import type { StepDef } from '@/features/shipments/pages'
+import { getMe } from '@/infra/session/me'
+import type { SystemTool } from '@/lib/tools'
 import { rowsOf } from '@/shared/lib/answers'
 
-const moduleColor: Record<string, string> = {
-  FOU: '#38BDF8',
-  FIN: '#A855F7',
-  LOU: '#22C55E',
-  LIN: '#F97316',
-}
-const stepStatusColor: Record<string, string> = {
-  PENDING: 'var(--byk-dim)',
-  IN_PROGRESS: '#38BDF8',
-  COMPLETED: '#22C55E',
-  SKIPPED: 'var(--byk-sub)',
-  BLOCKED: '#FB7185',
-}
-
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
-  const params = await props.params
+  const { id } = await props.params
   const supabase = await createClient()
-
-  // Fetch shipment with module code
-  const { data: shipment } = await shipmentView(supabase, params.id).maybeSingle()
-
-  // Shared shipment: the companies on it and the common milestones (no private steps or documents)
-  const me = await getMe()
-  const { data: sharedRaw } = await getShared(supabase, params.id)
+  const [me, { data: shipment }, { data: sharedRaw }] = await Promise.all([
+    getMe(),
+    shipmentView(supabase, id).maybeSingle(),
+    // the organizations on it and the common milestones (no private steps or documents)
+    getShared(supabase, id),
+  ])
   const shared = (sharedRaw || null) as Shared | null
-  const isLM = me?.portal_role === 'logistics_manager' || !!me?.isPlatformAdmin
+  const isManager = me?.portal_role === 'logistics_manager' || !!me?.isPlatformAdmin
 
   if (!shipment) {
-    // Another company's shipment that my company is on: only the shared view
     if (!shared) notFound()
-    return (
-      <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
-        <div
-          style={{
-            marginBottom: 6,
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 12,
-            color: 'var(--byk-dim)',
-            letterSpacing: '0.03em',
-          }}
-        >
-          SHARED BY {shared.owner_name.toUpperCase()}
-        </div>
-        <div
-          style={{
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 900,
-            fontSize: 18,
-            color: 'var(--byk-text)',
-            letterSpacing: '0.03em',
-            marginBottom: 4,
-          }}
-        >
-          {shared.reference || params.id.slice(0, 8).toUpperCase()}
-        </div>
-        <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-sub)', marginBottom: 18 }}>
-          {[
-            shared.port_of_loading && `From ${shared.port_of_loading}`,
-            shared.port_of_discharge && `to ${shared.port_of_discharge}`,
-            shared.incoterm,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </div>
-        <SharedShipmentCard shipmentId={params.id} initial={shared} isLogisticsManager={isLM} />
-      </div>
-    )
+    return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  // Tools to offer on this shipment
-  const { data: toolRows } = await systemTools(supabase)
-  const allTools = rowsOf<SystemTool>(toolRows)
-  const modCode = shipment.module_code as string | undefined
-  const shipTools = allTools.filter(
-    t =>
-      t.status === 'ACTIVE' && t.show_on_shipment && (!t.modules?.length || (!!modCode && t.modules.includes(modCode))),
-  )
-
-  // Fetch extra detail fields from shipments table
-  const { data: detail } = await shipmentDetail(supabase, params.id)
-
-  // Fetch steps grouped by phase
-  const { data: stepsRaw } = await shipmentSteps(supabase, params.id)
-
-  // Group steps by phase
-  type ShipStep = NonNullable<typeof stepsRaw>[number] & { stepDef: StepDef }
-  const phaseMap = new Map<string, { phase: NonNullable<StepDef['phases']>; steps: ShipStep[] }>()
-  for (const ss of stepsRaw ?? []) {
-    const step = ss.steps
-    if (!step) continue
-    const phase = step.phases
-    if (!phase) continue
-    const key = phase.id
-    if (!phaseMap.has(key)) phaseMap.set(key, { phase, steps: [] })
-    phaseMap.get(key)!.steps.push({ ...ss, stepDef: step })
-  }
-  const phases = Array.from(phaseMap.values()).sort((a, b) => a.phase.position - b.phase.position)
-  for (const ph of phases) ph.steps.sort((a, b) => a.stepDef.position - b.stepDef.position)
-
-  const color = moduleColor[shipment.module_code ?? ''] ?? '#38BDF8'
-
-  const metaRow = (label: string, value: string | null | undefined) =>
-    value ? (
-      <div
-        key={label}
-        style={{ display: 'flex', gap: 16, padding: '6px 0', borderBottom: '1px solid var(--byk-border)' }}
-      >
-        <span
-          style={{
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 12,
-            color: 'var(--byk-dim)',
-            letterSpacing: '0.03em',
-            width: 140,
-            flexShrink: 0,
-          }}
-        >
-          {label}
-        </span>
-        <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: 'var(--byk-text)' }}>{value}</span>
-      </div>
-    ) : null
+  const [{ data: toolRows }, { data: detail }, { data: steps }] = await Promise.all([
+    systemTools(supabase),
+    shipmentDetail(supabase, id),
+    shipmentSteps(supabase, id),
+  ])
+  const tools = rowsOf<SystemTool>(toolRows)
+  const { reference, module_code } = shipment
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-            <span
-              style={{
-                fontFamily: "'Poppins',sans-serif",
-                fontSize: 13,
-                color,
-                border: `1px solid ${color}44`,
-                borderRadius: 4,
-                padding: '3px 9px',
-                background: `${color}12`,
-              }}
-            >
-              {shipment.module_code}
-            </span>
-            <span
-              style={{
-                fontFamily: "'Poppins',sans-serif",
-                fontWeight: 900,
-                fontSize: 18,
-                color: 'var(--byk-text)',
-                letterSpacing: '0.03em',
-              }}
-            >
-              {shipment.reference || params.id.slice(0, 8).toUpperCase()}
-            </span>
-          </div>
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 12,
-              color: 'var(--byk-dim)',
-              letterSpacing: '0.03em',
-            }}
-          >
-            {shipment.status}
-          </div>
-          {detail?.description && (
-            <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-sub)', marginTop: 4 }}>
-              {detail.description}
-            </div>
-          )}
-        </div>
-        <ShipmentActions shipmentId={params.id} currentStatus={shipment.status ?? ''} />
-      </div>
-
-      <div
-        style={{
-          height: 1,
-          background: `linear-gradient(90deg,${color},#6366F1,#A855F7)`,
-          marginBottom: 20,
-          opacity: 0.4,
-        }}
+      <ShipmentHeader id={id} shipment={shipment} description={detail?.description} />
+      <RunPanel shipmentId={id} />
+      <ShipmentWhatsApp shipmentId={id} />
+      {shared && (shared.parties.length > 1 || (shared.owner_id === shared.my_company && isManager)) && (
+        <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
+      )}
+      <ShipmentFacts shipment={shipment} detail={detail} />
+      {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
+      <PhaseList
+        steps={steps}
+        m={{ id, reference, color: colorOf(module_code), canSkip: !detail?.flow_version, tools }}
       />
-
-      <RunPanel shipmentId={params.id} />
-
-      <ShipmentWhatsApp shipmentId={params.id} />
-
-      {shared && (shared.parties.length > 1 || (shared.owner_id === shared.my_company && isLM)) && (
-        <SharedShipmentCard shipmentId={params.id} initial={shared} isLogisticsManager={isLM} />
-      )}
-
-      {/* Meta grid */}
-      <CollapseCard
-        id="shipment-details"
-        style={{ borderLeft: `3px solid ${color}`, padding: '20px 24px', marginBottom: 20 }}
-        headerStyle={{ marginBottom: 14 }}
-        header={
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontWeight: 700,
-              fontSize: 13,
-              color: 'var(--byk-text)',
-              letterSpacing: '0.03em',
-            }}
-          >
-            SHIPMENT DETAILS
-          </div>
-        }
-      >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 32px' }}>
-          <div>
-            {metaRow('PORT OF LOADING', detail?.port_of_loading)}
-            {metaRow('PORT OF DISCHARGE', detail?.port_of_discharge)}
-            {metaRow('INCOTERM', detail?.incoterm)}
-            {metaRow('B/L TYPE', detail?.bl_type)}
-            {metaRow('B/L ORIGINALS', detail?.bl_originals?.toString())}
-          </div>
-          <div>
-            {metaRow('COUNTERPARTY', shipment.counterparty_name)}
-            {metaRow('DUE DATE', shipment.due_at ? new Date(shipment.due_at).toLocaleDateString() : null)}
-            {metaRow('CREATED', shipment.created_at ? new Date(shipment.created_at).toLocaleDateString() : null)}
-          </div>
-        </div>
-      </CollapseCard>
-
-      {detail?.tenant_id && <ShipmentEmails shipmentId={params.id} companyId={detail.tenant_id} />}
-
-      {/* Phase accordion */}
-      {phases.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontWeight: 700,
-              fontSize: 13,
-              color: 'var(--byk-text)',
-              letterSpacing: '0.03em',
-              marginBottom: 4,
-            }}
-          >
-            WORKFLOW PHASES
-          </div>
-          {phases.map(({ phase, steps }) => {
-            const done = steps.filter(s => s.status === 'COMPLETED').length
-            const total = steps.length
-            return (
-              <CollapseCard
-                key={phase.id}
-                id={'phase-' + phase.id}
-                headerStyle={{
-                  padding: '14px 20px',
-                  borderBottom: steps.length ? '1px solid var(--byk-border)' : 'none',
-                }}
-                header={
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)' }}>
-                        {String(phase.position).padStart(2, '0')}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: "'Poppins',sans-serif",
-                          fontWeight: 700,
-                          fontSize: 13,
-                          color: 'var(--byk-text)',
-                          letterSpacing: '0.03em',
-                        }}
-                      >
-                        {phase.name}
-                      </span>
-                    </div>
-                    {total > 0 && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <div
-                          style={{
-                            width: 80,
-                            height: 3,
-                            background: 'var(--byk-bg)',
-                            borderRadius: 2,
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${(done / total) * 100}%`,
-                              height: '100%',
-                              background: color,
-                              transition: 'width 0.3s',
-                            }}
-                          />
-                        </div>
-                        <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)' }}>
-                          {done}/{total}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                }
-              >
-                {steps.map((ss, i) => (
-                  <div
-                    key={ss.id}
-                    style={{
-                      padding: '10px 20px 10px 44px',
-                      borderBottom: i < steps.length - 1 ? '1px solid var(--byk-bg)' : 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 16,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          flexShrink: 0,
-                          background: stepStatusColor[ss.status] ?? 'var(--byk-dim)',
-                        }}
-                      />
-                      <span
-                        style={{
-                          fontFamily: "'Poppins',sans-serif",
-                          fontWeight: 600,
-                          fontSize: 13,
-                          color: ss.status === 'COMPLETED' ? 'var(--byk-dim)' : 'var(--byk-text)',
-                        }}
-                      >
-                        {ss.stepDef.name}
-                      </span>
-                      {(() => {
-                        const tl = ss.stepDef.tool_type
-                          ? allTools.find(x => x.code === ss.stepDef.tool_type && x.status === 'ACTIVE')
-                          : null
-                        if (!tl) return null
-                        const ext = tl.kind === 'LINK'
-                        return (
-                          <Link
-                            href={toolHref(tl, params.id, shipment.reference)}
-                            target={ext ? '_blank' : undefined}
-                            rel={ext ? 'noreferrer' : undefined}
-                            style={{
-                              fontFamily: "'Poppins',sans-serif",
-                              fontSize: 12,
-                              color: tl.color,
-                              border: `1px solid ${tl.color}44`,
-                              borderRadius: 3,
-                              padding: '1px 6px',
-                              textDecoration: 'none',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {tl.icon} {tl.name}
-                          </Link>
-                        )
-                      })()}
-                      {ss.stepDef.is_external && (
-                        <span
-                          style={{
-                            fontFamily: "'Poppins',sans-serif",
-                            fontSize: 12,
-                            color: '#6366F1',
-                            border: '1px solid rgba(99,102,241,0.2)',
-                            borderRadius: 3,
-                            padding: '1px 5px',
-                          }}
-                        >
-                          EXT
-                        </span>
-                      )}
-                      {ss.stepDef.sla_hours && (
-                        <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)' }}>
-                          {ss.stepDef.sla_hours}h
-                        </span>
-                      )}
-                    </div>
-                    <StepActions
-                      step={{ id: ss.id, status: ss.status, step_name: ss.stepDef.name }}
-                      canSkip={!detail?.flow_version}
-                    />
-                  </div>
-                ))}
-              </CollapseCard>
-            )
-          })}
-        </div>
-      )}
-
-      {phases.length === 0 && (
-        <div
-          style={{
-            background: 'var(--byk-surface)',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 10,
-            padding: '32px',
-            textAlign: 'center',
-          }}
-        >
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-dim)' }}>
-            NO WORKFLOW STEPS — TEMPLATE MAY NOT BE ASSIGNED
-          </div>
-        </div>
-      )}
-
-      {/* Tool links: from the System Tools catalogue (Settings › Tools) */}
-      {shipTools.length > 0 && (
-        <div style={{ display: 'flex', gap: 10, marginTop: 20, flexWrap: 'wrap' }}>
-          {shipTools.map(t => {
-            const href = toolHref(t, params.id, shipment.reference)
-            const ext = t.kind === 'LINK'
-            return (
-              <Link
-                key={t.id}
-                href={href}
-                target={ext ? '_blank' : undefined}
-                rel={ext ? 'noreferrer' : undefined}
-                title={t.description || undefined}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  background: `${t.color}10`,
-                  border: `1px solid ${t.color}33`,
-                  borderRadius: 7,
-                  padding: '9px 16px',
-                  textDecoration: 'none',
-                  fontFamily: "'Poppins',sans-serif",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  color: t.color,
-                  letterSpacing: '0.03em',
-                }}
-              >
-                {t.icon} {t.name.toUpperCase()}
-                {ext ? ' ↗' : ''}
-              </Link>
-            )
-          })}
-        </div>
-      )}
+      <ToolLinks tools={toolsOf(tools, module_code)} id={id} reference={reference} />
     </div>
   )
 }

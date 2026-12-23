@@ -14,6 +14,10 @@
     cursor: pointer;
   }
 }
+/* Edge draws its own eye in a password field; the app has one already */
+input::-ms-reveal {
+  display: none;
+}
 :root {
   /* ByKONSOL Design System v1.0 */
   --byk-bg: #06080d;
@@ -736,4 +740,20 @@ body:has([aria-modal='true']) .byk-mv-open {
   body:has(.byk-actbar) .byk-side {
     height: calc(100dvh - 68px) !important;
   }
+}
+
+/* The picture icons (src/shared/ui/PageIcon.tsx): dark theme by default, like the rest of the app */
+.byk-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--icon-dark) center / contain no-repeat;
+}
+html[data-theme='light'] .byk-icon {
+  background-image: var(--icon-light);
+}
+/* a place that stays empty until its picture is uploaded in ICON LIBRARY */
+.byk-icon-later {
+  display: none;
+  width: 18px;
+  height: 18px;
 }

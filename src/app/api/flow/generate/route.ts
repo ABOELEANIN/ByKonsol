@@ -1,6 +1,7 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, readBody, text } from '@/infra/http/input'
@@ -32,23 +33,18 @@ Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {..
 
 export async function POST(req: NextRequest) {
   const { templateId, prompt } = await readBody(req, { templateId: id, prompt: text }, { large: true })
-  if (!templateId || prompt.length < 8)
-    return NextResponse.json({ ok: false, error: 'Describe the workflow in a sentence or two' }, { status: 400 })
+  if (!templateId || prompt.length < 8) return refuse('Describe the workflow in a sentence or two', 400)
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
+  if (!auth?.user) return refuse('Sign in first', 401)
   // Only people who can change this template may use it
   const { error: permErr } = await flowSnapshot(supabase, { p_template: templateId })
-  if (permErr) return NextResponse.json({ ok: false, error: permErr.message }, { status: 403 })
+  if (permErr) return refuse(permErr.message, 403)
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('ai-flow', auth.user.id), 30, 60)))
-    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
+    return refuse('Too many tries. Please wait an hour and try again', 429)
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
-  if (!key)
-    return NextResponse.json(
-      { ok: false, error: 'No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.' },
-      { status: 400 },
-    )
+  if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -103,16 +99,8 @@ export async function POST(req: NextRequest) {
     }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok)
-    return NextResponse.json(
-      { ok: false, error: j?.error?.message || `The AI service answered ${r.status}` },
-      { status: 502 },
-    )
+  if (!r.ok) return refuse(j?.error?.message || `The AI service answered ${r.status}`, 502)
   const spec = toolUseInput<{ nodes?: unknown[] }>(j)
-  if (!spec?.nodes?.length)
-    return NextResponse.json(
-      { ok: false, error: 'The AI did not return a workflow. Try describing it differently.' },
-      { status: 502 },
-    )
+  if (!spec?.nodes?.length) return refuse('The AI did not return a workflow. Try describing it differently.', 502)
   return NextResponse.json({ ok: true, spec })
 }

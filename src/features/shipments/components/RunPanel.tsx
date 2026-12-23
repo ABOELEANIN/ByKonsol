@@ -1,487 +1,57 @@
 'use client'
-import type { RpcName } from '@/infra/supabase/database.types'
-import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@/infra/supabase/client'
-import { getRun, listEvents, listFlow, listNodes, runFlowAction, stepNames, userNames } from '../data/flow'
-import { Badge, Btn, C, Empty, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { Btn, C, Empty, Panel, exo, useToast } from '@/shared/ui/kit'
+import { useRun } from '../hooks/useRun'
+import { aiAsks } from '../lib/run'
+import { AiAsk } from './run/AiAsk'
+import { BoxTable } from './run/BoxTable'
+import { HistoryLog } from './run/HistoryLog'
+import { RunButtons, RunFacts } from './run/RunHeader'
 
-interface Run {
-  flow_status: string | null
-  flow_error: string | null
-  flow_version: number | null
-  trigger_type: string | null
-  started_at: string | null
-  completed_at: string | null
-  template_id: string
-  created_at: string
-}
-interface Node {
-  id: string
-  kind: string
-  label: string | null
-  step_id: string | null
-}
-interface Flow {
-  node_id: string
-  status: string
-  outcome: string | null
-  entered_at: string
-  done_at: string | null
-  wait_until: string | null
-  attempts: number
-  last_error: string | null
-  seq: number
-  data?: { pending?: { summary?: string; input?: unknown } } | null
-}
-interface Ev {
-  id: number
-  node_id: string | null
-  kind: string
-  actor: string | null
-  detail: { error?: string; reason?: string } | null
-  at: string
-}
-
-const STATUS: Record<string, string> = {
-  RUNNING: C.blue,
-  PAUSED: C.amber,
-  CANCELLED: C.muted,
-  COMPLETED: C.green,
-  FAILED: C.red,
-}
-const FLOW: Record<string, string> = {
-  ACTIVE: C.blue,
-  WAITING: '#14B8A6',
-  RETRY: C.amber,
-  DONE: C.green,
-  SKIPPED: C.faint,
-  FAILED: C.red,
-}
-const EVENT: Record<string, string> = {
-  RUN_STARTED: 'Run started',
-  ENTERED: 'Reached',
-  COMPLETED: 'Finished',
-  SKIPPED: 'Skipped (path not taken)',
-  WAITING: 'Timer started',
-  APPROVAL_REQUESTED: 'Approval requested',
-  APPROVED: 'Approved',
-  REJECTED: 'Rejected',
-  ANSWERED_YES: 'Answered YES',
-  ANSWERED_NO: 'Answered NO',
-  CALL_SENT: 'Outside tool called',
-  CALL_OK: 'Outside tool answered OK',
-  RETRY_SCHEDULED: 'Failed, will try again',
-  FAILED: 'Failed after all retries',
-  RETRY_MANUAL: 'Retried by a manager',
-  SKIPPED_MANUAL: 'Skipped by a manager',
-  EMAIL_SENT: 'Email sent',
-  EMAIL_IN_APP: 'Email delivered in-app',
-  PAUSED: 'Paused',
-  RESUMED: 'Resumed',
-  AI_STARTED: 'AI started working',
-  AI_DONE: 'AI finished',
-  AI_FAILED: 'AI could not finish',
-  AI_NOT_CONNECTED: 'No AI key, fallback taken',
-  AI_ASKS_PERMISSION: 'AI asks permission',
-  AI_PERMISSION_GIVEN: 'Permission given',
-  AI_PERMISSION_REFUSED: 'Permission refused',
-  GUARD_BLOCKED: 'Blocked by the safety check',
-  SUBFLOW_STARTED: 'Sub-workflow started',
-  SUBFLOW_DONE: 'Sub-workflow finished',
-  CANCELLED: 'Cancelled',
-  REWOUND: 'Rewound to here',
-  RUN_COMPLETED: 'Run finished',
-  DUPLICATE_BLOCKED: 'Duplicate start signal blocked',
-}
-function dur(a?: string | null, b?: string | null) {
-  if (!a) return '—'
-  const ms = (b ? new Date(b).getTime() : Date.now()) - new Date(a).getTime()
-  const m = Math.round(ms / 60000)
-  if (m < 1) return '<1m'
-  if (m < 60) return `${m}m`
-  const h = Math.floor(m / 60)
-  return h < 48 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`
-}
-
+/** The workflow run of a shipment: what has run, what waits, and what a person can do about it. */
 export default function RunPanel({ shipmentId }: { shipmentId: string }) {
-  const supabase = createClient()
   const { flash, node: toast } = useToast()
-  const [run, setRun] = useState<Run | null>(null)
-  const [nodes, setNodes] = useState<Node[]>([])
-  const [names, setNames] = useState<Record<string, string>>({})
-  const [flow, setFlow] = useState<Flow[]>([])
-  const [events, setEvents] = useState<Ev[]>([])
-  const [people, setPeople] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [showLog, setShowLog] = useState(false)
-
-  const load = useCallback(async () => {
-    const { data: r } = await getRun(supabase, shipmentId)
-    setRun(r as Run | null)
-    if (!r || !r.flow_status) {
-      setLoading(false)
-      return
-    }
-    const [n, f, ev] = await Promise.all([
-      listNodes(supabase, r.template_id as string, (r as { flow_version: number }).flow_version),
-      listFlow(supabase, shipmentId),
-      listEvents(supabase, shipmentId),
-    ])
-    const ns = (n.data || []) as Node[]
-    setNodes(ns)
-    setFlow((f.data || []) as Flow[])
-    setEvents((ev.data || []) as Ev[])
-    const sids = ns.map(x => x.step_id).filter(Boolean) as string[]
-    if (sids.length) {
-      const { data: st } = await stepNames(supabase, sids)
-      setNames(Object.fromEntries((st || []).map(s => [s.id, s.name])))
-    }
-    const actors = Array.from(new Set(((ev.data || []) as Ev[]).map(e => e.actor).filter(Boolean))) as string[]
-    if (actors.length) {
-      const { data: us } = await userNames(supabase, actors)
-      setPeople(Object.fromEntries((us || []).map(u => [u.id, u.full_name])))
-    }
-    setLoading(false)
-  }, [shipmentId, supabase])
-  useEffect(() => {
-    load()
-  }, [load])
-  // keep it fresh while something is running (timers, outside tools)
-  useEffect(() => {
-    if (run?.flow_status !== 'RUNNING') return
-    const t = setInterval(load, 15000)
-    return () => clearInterval(t)
-  }, [run?.flow_status, load])
-
-  const nodeName = (id: string | null) => {
-    const n = nodes.find(x => x.id === id)
-    if (!n) return ''
-    return n.step_id
-      ? names[n.step_id] || 'Step'
-      : n.label || (n.kind === 'START' ? 'Trigger' : n.kind === 'END' ? 'End' : n.kind)
-  }
-  async function act(fn: RpcName, args: Record<string, unknown>, ok: string, confirm?: string) {
-    if (confirm && !window.confirm(confirm)) return
-    setBusy(true)
-    const { error } = await runFlowAction(supabase, fn, args)
-    setBusy(false)
-    if (error) flash(errMsg(error), false)
-    else {
-      flash(ok)
-      load()
-    }
-  }
-
-  if (loading) return null
-  if (!run?.flow_status) return null
-
-  const durations = flow
-    .filter(f => f.done_at && f.status === 'DONE')
-    .map(f => new Date(f.done_at!).getTime() - new Date(f.entered_at).getTime())
-  const slow = Math.max(0, ...durations)
-  const st = run.flow_status
+  const { view, failed, busy, load, act } = useRun(shipmentId, flash)
+  const noAnswer = failed && (
+    <div role="alert" style={{ padding: '10px 16px', fontFamily: exo, fontSize: 13, color: C.sec }}>
+      {failed}{' '}
+      <Btn small variant="ghost" onClick={load}>
+        TRY AGAIN
+      </Btn>
+    </div>
+  )
+  if (!view)
+    return noAnswer ? (
+      <Panel title="WORKFLOW RUN" style={{ marginBottom: 20 }}>
+        {noAnswer}
+      </Panel>
+    ) : null
 
   return (
     <Panel
-      title={`WORKFLOW RUN · v${run.flow_version}`}
+      title={`WORKFLOW RUN · v${view.run.flow_version}`}
       style={{ marginBottom: 20 }}
-      right={
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <Badge color={STATUS[st] || C.sec}>{st}</Badge>
-          {st === 'RUNNING' && (
-            <Btn
-              small
-              variant="ghost"
-              color={C.amber}
-              disabled={busy}
-              onClick={() => act('fn_run_pause', { p_ship: shipmentId }, 'Paused')}
-            >
-              ❚❚ PAUSE
-            </Btn>
-          )}
-          {(st === 'PAUSED' || st === 'FAILED') && (
-            <Btn
-              small
-              variant="ghost"
-              color={C.green}
-              disabled={busy}
-              onClick={() => act('fn_run_resume', { p_ship: shipmentId }, 'Resumed')}
-            >
-              ▶ RESUME
-            </Btn>
-          )}
-          {st !== 'CANCELLED' && st !== 'COMPLETED' && (
-            <Btn
-              small
-              variant="ghost"
-              color={C.red}
-              disabled={busy}
-              onClick={() => {
-                const r = window.prompt('Cancel this run? Open steps will be skipped. Reason (optional):', '')
-                if (r !== null) act('fn_run_cancel', { p_ship: shipmentId, p_reason: r }, 'Run cancelled')
-              }}
-            >
-              ✕ CANCEL
-            </Btn>
-          )}
-        </div>
-      }
+      right={<RunButtons st={view.run.flow_status || ''} busy={busy} act={act} />}
     >
       {toast}
-      <div
-        style={{
-          padding: '10px 16px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 18,
-          fontFamily: mono,
-          fontSize: 12,
-          color: C.faint,
-          letterSpacing: '0.03em',
-          borderBottom: `1px solid ${C.border}`,
-        }}
-      >
-        <span>
-          STARTED BY: <b style={{ color: C.sec }}>{(run.trigger_type || 'FORM').toLowerCase()}</b>
-        </span>
-        <span>
-          STARTED: <b style={{ color: C.sec }}>{run.started_at ? new Date(run.started_at).toLocaleString() : '—'}</b>
-        </span>
-        <span>
-          TOTAL TIME: <b style={{ color: C.text }}>{dur(run.started_at, run.completed_at)}</b>
-          {!run.completed_at && st !== 'CANCELLED' ? ' (so far)' : ''}
-        </span>
-        {run.flow_error && <span style={{ color: C.red }}>ERROR: {run.flow_error}</span>}
-      </div>
-
-      {flow.length === 0 ? (
+      {noAnswer}
+      <RunFacts run={view.run} />
+      {view.flow.length === 0 ? (
         <Empty>NOTHING HAS RUN YET</Empty>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          {flow
-            .filter(f => f.status === 'WAITING' && f.data?.pending)
-            .map(f => {
-              const n = nodes.find(x => x.id === f.node_id)
-              return (
-                <div
-                  key={'p' + f.node_id}
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 10,
-                    alignItems: 'center',
-                    margin: '0 0 10px',
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    border: `1px solid ${C.amber}66`,
-                    background: `${C.amber}10`,
-                  }}
-                >
-                  <span aria-hidden>✦</span>
-                  <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: C.text }}>
-                    <b>{n?.label || 'AI worker'}</b>: {f.data?.pending?.summary || 'asks permission to act'}
-                    {!!f.data?.pending?.input && (
-                      <code
-                        style={{ display: 'block', marginTop: 4, fontSize: 12, color: C.muted, whiteSpace: 'pre-wrap' }}
-                      >
-                        {JSON.stringify(f.data?.pending?.input).slice(0, 400)}
-                      </code>
-                    )}
-                  </span>
-                  <Btn
-                    small
-                    color={C.green}
-                    disabled={busy}
-                    onClick={() =>
-                      act(
-                        'fn_flow_ai_decide',
-                        { p_ship: shipmentId, p_node: f.node_id, p_approve: true },
-                        'Allowed · the AI carries on',
-                      )
-                    }
-                  >
-                    ALLOW
-                  </Btn>
-                  <Btn
-                    small
-                    variant="ghost"
-                    color={C.red}
-                    disabled={busy}
-                    onClick={() =>
-                      act(
-                        'fn_flow_ai_decide',
-                        { p_ship: shipmentId, p_node: f.node_id, p_approve: false },
-                        'Refused · the AI was told',
-                      )
-                    }
-                  >
-                    REFUSE
-                  </Btn>
-                </div>
-              )
-            })}
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead>
-              <tr>
-                {['BOX', 'STATUS', 'REACHED', 'FINISHED', 'TIME', ''].map(h => (
-                  <th
-                    key={h}
-                    style={{
-                      textAlign: 'left',
-                      padding: '8px 12px',
-                      fontFamily: mono,
-                      fontSize: 12,
-                      color: C.faint,
-                      letterSpacing: '0.03em',
-                      borderBottom: `1px solid ${C.border}`,
-                    }}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {flow.map(f => {
-                const n = nodes.find(x => x.id === f.node_id)
-                const ms = f.done_at ? new Date(f.done_at).getTime() - new Date(f.entered_at).getTime() : 0
-                const isSlow = f.status === 'DONE' && ms > 0 && ms === slow && durations.length > 1
-                return (
-                  <tr key={f.node_id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                    <td style={{ padding: '8px 12px' }}>
-                      <Badge color={C.sec}>{n?.kind || '?'}</Badge>{' '}
-                      <span style={{ color: C.text, fontFamily: exo }}>{nodeName(f.node_id)}</span>
-                      {f.outcome && (
-                        <span style={{ marginLeft: 6 }}>
-                          <Badge color={f.outcome === 'YES' ? C.green : C.red}>
-                            {n?.kind === 'APPROVAL' ? (f.outcome === 'YES' ? 'APPROVED' : 'REJECTED') : f.outcome}
-                          </Badge>
-                        </span>
-                      )}
-                      {f.last_error && (
-                        <div style={{ fontSize: 13, color: C.red, marginTop: 3 }}>
-                          {f.last_error}
-                          {f.attempts ? ` · attempt ${f.attempts}` : ''}
-                        </div>
-                      )}
-                      {f.status === 'WAITING' && f.wait_until && (
-                        <div style={{ fontSize: 13, color: '#14B8A6', marginTop: 3 }}>
-                          Continues {new Date(f.wait_until).toLocaleString()}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '8px 12px' }}>
-                      <Badge color={FLOW[f.status] || C.sec}>{f.status}</Badge>
-                    </td>
-                    <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>
-                      {new Date(f.entered_at).toLocaleString()}
-                    </td>
-                    <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>
-                      {f.done_at ? new Date(f.done_at).toLocaleString() : '—'}
-                    </td>
-                    <td
-                      style={{
-                        padding: '8px 12px',
-                        color: isSlow ? C.red : C.sec,
-                        fontFamily: mono,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {f.status === 'SKIPPED' ? '—' : dur(f.entered_at, f.done_at)}
-                      {isSlow ? ' · SLOWEST' : ''}
-                    </td>
-                    <td style={{ padding: '8px 12px', whiteSpace: 'nowrap', textAlign: 'right' }}>
-                      {f.status === 'FAILED' && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.green}
-                          disabled={busy}
-                          onClick={() => act('fn_run_retry', { p_ship: shipmentId, p_node: f.node_id }, 'Trying again')}
-                        >
-                          RETRY
-                        </Btn>
-                      )}
-                      {['FAILED', 'WAITING', 'RETRY'].includes(f.status) && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.amber}
-                          disabled={busy}
-                          onClick={() =>
-                            act(
-                              'fn_run_skip',
-                              { p_ship: shipmentId, p_node: f.node_id },
-                              'Skipped',
-                              'Skip this box and carry on?',
-                            )
-                          }
-                        >
-                          SKIP
-                        </Btn>
-                      )}
-                      {f.status !== 'SKIPPED' && n?.kind !== 'START' && st !== 'CANCELLED' && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.purple}
-                          disabled={busy}
-                          onClick={() =>
-                            act(
-                              'fn_run_rewind',
-                              { p_ship: shipmentId, p_node: f.node_id },
-                              'Rewound',
-                              `Rewind to "${nodeName(f.node_id)}"? Everything that happened after it will run again.`,
-                            )
-                          }
-                        >
-                          ⟲ REWIND HERE
-                        </Btn>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div style={{ padding: '8px 16px' }}>
-        <Btn small variant="ghost" color={C.sec} onClick={() => setShowLog(v => !v)}>
-          {showLog ? 'HIDE HISTORY LOG' : `SHOW HISTORY LOG (${events.length})`}
-        </Btn>
-      </div>
-      {showLog && (
-        <div style={{ padding: '0 16px 12px', maxHeight: 360, overflowY: 'auto' }}>
-          {events.map(e => (
-            <div
-              key={e.id}
-              style={{
-                display: 'flex',
-                gap: 12,
-                padding: '5px 0',
-                borderBottom: `1px solid ${C.border}`,
-                fontSize: 13,
-              }}
-            >
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>
-                {new Date(e.at).toLocaleString()}
-              </span>
-              <span style={{ color: C.text, flex: 1 }}>
-                {EVENT[e.kind] || e.kind}
-                {e.node_id ? <span style={{ color: C.sec }}> · {nodeName(e.node_id)}</span> : null}
-                {e.detail?.error && <span style={{ color: C.red }}> · {e.detail.error}</span>}
-                {e.detail?.reason && <span style={{ color: C.muted }}> · {e.detail.reason}</span>}
-              </span>
-              <span style={{ color: C.muted, whiteSpace: 'nowrap' }}>
-                {e.actor ? people[e.actor] || 'Someone' : 'System'}
-              </span>
-            </div>
+          {aiAsks(view.flow).map(f => (
+            <AiAsk
+              key={f.node_id}
+              f={f}
+              label={view.nodes.find(x => x.id === f.node_id)?.label}
+              busy={busy}
+              act={act}
+            />
           ))}
+          <BoxTable view={view} busy={busy} act={act} />
         </div>
       )}
+      <HistoryLog view={view} />
     </Panel>
   )
 }

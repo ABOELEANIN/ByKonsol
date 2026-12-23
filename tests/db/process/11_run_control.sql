@@ -68,6 +68,25 @@ select public.fn_wa_unlink();
 reset role;
 select t.ok('whatsapp', 'unlinking takes only the own number away', not exists (select 1 from public.user_whatsapp where user_id = t.id('purchaser')) and exists (select 1 from public.user_whatsapp where user_id = t.id('warehouse')));
 
+-- WHATSAPP SETUP: only administrators of the portal connect the number, and the secrets never come back
+set role authenticated;
+select t.as_person('purchaser');
+select t.refused('whatsapp setup', 'a user cannot change the number', 'select public.fn_set_whatsapp(''12345'', ''67890'', ''+20 100 000 0000'', ''tok'', ''sec'')', 'Only the Portal Super Admin');
+select t.refused('whatsapp setup', 'nobody signed in reads the keys', 'select public.fn_whatsapp_client()', 'permission denied');
+select t.ok('whatsapp setup', 'not set up at first', public.fn_whatsapp_status() = '{"ready": false, "number": null}');
+select t.as_person('platform');
+select t.refused('whatsapp setup', 'a new number needs its secrets', 'select public.fn_set_whatsapp(''12345'', ''67890'', ''+20 100 000 0000'', '''', '''')', 'Enter the access token');
+select public.fn_set_whatsapp('12345', '67890', '+20 100 000 0000', 'tok', 'sec');
+create temp table wa_word as select public.fn_whatsapp_status() ->> 'verify_token' as word;
+select public.fn_set_whatsapp('12346', '67890', '+20 100 000 0000', '', 'sec2');
+select t.ok('whatsapp setup', 'the word for the webhook stays the same', length(word) = 32 and public.fn_whatsapp_status() ->> 'verify_token' = word) from wa_word;
+select t.ok('whatsapp setup', 'an administrator sees no secret', not public.fn_whatsapp_status() ?| array['token', 'app_secret']);
+select t.as_person('purchaser');
+select t.ok('whatsapp setup', 'a user sees only the number', public.fn_whatsapp_status() = '{"ready": true, "number": "201000000000"}');
+reset role;
+select t.ok('whatsapp setup', 'an empty token keeps the saved one', public.fn_whatsapp_client() @> '{"token": "tok", "app_secret": "sec2", "phone_id": "12346"}');
+delete from vault.secrets where name = 'whatsapp_client';
+
 -- A follow-up e-mail waits for a yes
 insert into public.agent_email_outbox (id, company_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at, status)
 select t.keep(k, gen_random_uuid()), company_id, id, function_id, 'initial', 'a', 'i', k, 'b', now() + interval '1 day', 'needs_approval'
