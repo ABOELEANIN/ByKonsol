@@ -1949,3 +1949,81 @@ test('translation audit: filters, a correction that stays open, and the last pag
   await button('001', 'UNMARK').click()
   await expect(row('001')).toContainText('NOT REVIEWED')
 })
+
+test('orders: filters, a new order, cancel and reopen, the order of a client, and changing the organization', async ({
+  page,
+}) => {
+  test.setTimeout(60_000)
+  const main = page.getByRole('main')
+  const row = (no: string) => main.getByRole('row').filter({ hasText: new RegExp(`^\\W*${no}`) })
+  const button = (no: string, name: string) => row(no).getByRole('button', { name, exact: true })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  await expect(row('PO-2')).toContainText('CANCELLED')
+  await main.getByLabel('Status').selectOption({ label: 'OPEN' })
+  await expect(row('PO-2')).toHaveCount(0)
+  await main.getByLabel('Status').selectOption({ label: 'All statuses' })
+  await main.getByLabel('Origin').selectOption('SOURCE')
+  await expect(row('PO-1')).toHaveCount(0)
+  await main.getByLabel('Origin').selectOption('')
+  await main.getByLabel('Filter orders').fill('nothing like this')
+  await says('NO ORDERS MATCH THESE FILTERS')
+  await main.getByLabel('Filter orders').fill('')
+
+  await button('PO-2', 'REOPEN').click()
+  await says(/PO-2 reopened/)
+  await button('PO-2', 'CANCEL').click()
+  await says(/PO-2 cancelled/)
+  await expect(row('PO-2')).toContainText('CANCELLED')
+  await row('PO-1').click() // the lines, and the order of the vendor that is linked to it
+  await expect(main.getByText(/LINKED THIS TO THEIR SO SO-77/)).toBeVisible()
+  await row('PO-1').first().click()
+
+  // a new order: what is missing, then saved
+  await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await says(/Check: choose an external organization, order number, line 1/)
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+  await expect(drawer).toHaveCount(0)
+
+  // the vendor sees the order as the one of its client
+  await page.context().clearCookies()
+  await signIn(page, 'delta_manager')
+  await page.goto('/orders/sales')
+  await expect(row('PO-1')).toContainText(/LINKED · YOUR SO SO-77/)
+  await row('PO-1').click()
+  await expect(main.getByText(/It is theirs, so it is read-only here/)).toBeVisible()
+  await expect(main.getByText('LINKED TO YOUR SO SO-77')).toBeVisible()
+  await main.getByLabel('Whose orders').selectOption('ours')
+  await expect(row('PO-1')).toHaveCount(0)
+  await expect(row('SO-77')).toHaveCount(1)
+  await button('SO-77', 'EDIT').click()
+  await drawer.getByLabel('NOTES').fill('Two trucks')
+  await drawer.getByRole('button', { name: 'SAVE SO' }).click()
+  await says(/SO-77 saved/)
+  await expect(drawer).toHaveCount(0)
+  await row('SO-77').click()
+  await expect(main.getByText('Two trucks')).toBeVisible()
+
+  // another organization is chosen while the orders of the first are still on their way
+  const nile = screenSql(`select company_id from core.organizations where legal_name_en = 'Nile Foods'`)
+  await page.context().clearCookies()
+  await page.route('**/rest/v1/purchase_orders*', async r => {
+    if (r.request().url().includes(nile)) await new Promise(done => setTimeout(done, 1500))
+    await r.continue()
+  })
+  await signIn(page, 'platform')
+  await page.goto('/orders/purchase')
+  await expect(row('PO-1')).toHaveCount(1)
+  const late = page.waitForResponse(r => r.url().includes('purchase_orders') && r.url().includes(nile))
+  await main.getByLabel('Organization', { exact: true }).selectOption({ label: 'Nile Foods' })
+  await page.waitForTimeout(300)
+  await main.getByLabel('Organization', { exact: true }).selectOption({ label: 'Delta Mills' })
+  await says(/NO PURCHASE ORDERS YET/)
+  await late
+  await page.waitForTimeout(500)
+  await expect(row('PO-1')).toHaveCount(0)
+})
