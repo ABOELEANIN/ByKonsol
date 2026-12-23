@@ -4445,5 +4445,9 @@
  "Total Goods/Service Price": "Prix total du bien/service",
  "{n} GOODS & SERVICES": "{n} BIENS ET SERVICES",
  "{n} GOODS/SERVICE": "{n} BIEN/SERVICE",
- "Remove line {n}": "Retirer la ligne {n}"
+ "Remove line {n}": "Retirer la ligne {n}",
+ "Organization type": "Type d'organisation",
+ "ORGANIZATION TYPE": "TYPE D'ORGANISATION",
+ "All organization types": "Tous les types d'organisation",
+ "No type yet": "Pas encore de type"
 }

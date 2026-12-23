@@ -20,6 +20,18 @@ import {
 } from '../data/tables'
 import { Section, line, select, meta, ROLE_COLOR } from './partnersShared'
 import type { RoleType, Detail } from './partnersShared'
+import { OrgTypeField } from '@/features/company/orgTypes'
+
+type Card = {
+  name: string
+  local: string
+  country: string
+  /** Code in core.org_type, '' = no type yet */
+  type: string
+  alias: string
+  code: string
+  active: boolean
+}
 
 export function PartnerDrawer({
   id,
@@ -42,14 +54,7 @@ export function PartnerDrawer({
   const t = useT()
   const [d, setD] = useState<Detail | null>(null)
   const [busy, setBusy] = useState(false)
-  const [card, setCard] = useState<{
-    name: string
-    local: string
-    country: string
-    alias: string
-    code: string
-    active: boolean
-  } | null>(null)
+  const [card, setCard] = useState<Card | null>(null)
   const [site, setSite] = useState<(Partial<Detail['sites'][number]> & { city_name?: string }) | null>(null)
   const [contact, setContact] = useState<
     (Partial<Detail['contacts'][number]> & { phone?: string; email?: string }) | null
@@ -71,6 +76,7 @@ export function PartnerDrawer({
       name: x.org.name,
       local: x.org.legal_name_local || '',
       country: x.org.country_code || '',
+      type: x.org.org_type || '',
       alias: x.relationship.alias || '',
       code: x.relationship.partner_code,
       active: x.relationship.is_active,
@@ -116,6 +122,7 @@ export function PartnerDrawer({
           name: d.can_edit_org ? card.name : undefined,
           legal_name_local: d.can_edit_org ? card.local : undefined,
           country: d.can_edit_org ? card.country : undefined,
+          org_type: d.can_edit_org ? card.type : undefined,
           alias: card.alias,
           partner_code: card.code,
           is_active: card.active,
@@ -260,6 +267,7 @@ export function PartnerDrawer({
               onChange={e => setCard({ ...card, country: e.target.value.toUpperCase() })}
             />
           </Field>
+          <OrgTypeField value={card.type} edit={d.can_edit_org} onChange={type => setCard({ ...card, type })} />
           {d.org.parent && (
             <div style={{ fontSize: 12, color: C.sec, alignSelf: 'end' }}>
               {t('Group organization of {name}', { name: d.org.parent })}
