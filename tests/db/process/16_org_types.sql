@@ -6,12 +6,12 @@ select t.ok('org types', 'named in the language of the viewer', (select name fro
   and (select name from public.fn_org_types('xx') where code = 'BNK') = 'Bank');
 insert into core.org_role_type (code, label_en, role_group) values ('BNK', 'Bank', 'INSTITUTION'), ('CRR', 'Carrier', 'SERVICE') on conflict do nothing;
 select t.keep('type_bank', core.org_create('Type Bank', null, 'EG')), t.keep('type_mill', core.org_create('Type Mill', null, 'EG'));
-insert into core.org_role (org_uid, role) select org_uid, 'BNK' from core.organizations where company_id = t.id('type_bank');
-select t.ok('org types', 'a bank gets its type from its role', (select org_type = 'BNK' from core.organizations where company_id = t.id('type_bank')));
-insert into core.org_role (org_uid, role) select org_uid, 'CUS' from core.organizations where company_id = t.id('type_mill');
-select t.ok('org types', 'a customer can be anything: no type', (select org_type is null from core.organizations where company_id = t.id('type_mill')));
+insert into core.org_role (org_uid, role) select org_uid, 'BNK' from core.organizations where organization_id = t.id('type_bank');
+select t.ok('org types', 'a bank gets its type from its role', (select org_type = 'BNK' from core.organizations where organization_id = t.id('type_bank')));
+insert into core.org_role (org_uid, role) select org_uid, 'CUS' from core.organizations where organization_id = t.id('type_mill');
+select t.ok('org types', 'a customer can be anything: no type', (select org_type is null from core.organizations where organization_id = t.id('type_mill')));
 select public.fn_org_type_set(t.id('type_mill'), 'MFG');
-insert into core.org_role (org_uid, role) select org_uid, 'CRR' from core.organizations where company_id = t.id('type_mill');
+insert into core.org_role (org_uid, role) select org_uid, 'CRR' from core.organizations where organization_id = t.id('type_mill');
 select t.ok('org types', 'a chosen type stays when a role is added', (select org_type = 'MFG' from public.fn_org_type_of(array[t.id('type_mill')])));
 select t.refused('org types', 'an unknown type', format('select public.fn_org_type_set(%L, %L)', t.id('type_mill'), 'XXX'), 'Unknown organization type');
 

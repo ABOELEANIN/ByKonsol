@@ -20,14 +20,14 @@ create table test.people (persona text primary key, id uuid, tenant text, role p
 set session_replication_role = replica;
 
 -- The organizations. C is another client of A's director, P is a partner of A, Z is the platform.
-insert into core.organizations (org_uid, legal_name_ar, legal_name_en, company_id, status)
+insert into core.organizations (org_uid, legal_name_ar, legal_name_en, organization_id, status)
   select test.org(t), 'LEAK_' || t || '_org', 'LEAK_' || t || '_org', test.u(t), 'VERIFIED' from unnest(array['A', 'B', 'C', 'P', 'Z']) t;
 insert into public.tenants (id) select test.u(t) from unnest(array['A', 'B', 'C', 'P', 'Z']) t on conflict do nothing;
 insert into core.org_tenant_link (org_uid, tenant_id) select test.org(t), test.u(t) from unnest(array['A', 'B', 'C', 'P', 'Z']) t;
 insert into core.org_role (org_uid, role) values
   (test.org('A'), 'PCL'), (test.org('B'), 'PCL'), (test.org('C'), 'PCL'), (test.org('Z'), 'PLT');
-insert into core.partner_code_link (company_uid, partner_uid, prt_type, internal_code) values (test.org('A'), test.org('P'), 'LSP', 'LSP-1');
-insert into core.organization_partners (company_uid, partner_uid, status) values (test.org('A'), test.org('P'), 'ACTIVE');
+insert into core.partner_code_link (organization_uid, partner_uid, prt_type, internal_code) values (test.org('A'), test.org('P'), 'LSP', 'LSP-1');
+insert into core.organization_partners (organization_uid, partner_uid, status) values (test.org('A'), test.org('P'), 'ACTIVE');
 
 -- The people
 insert into test.people (persona, id, tenant, role, note)
@@ -58,7 +58,7 @@ declare
   ty text := format_type(typ, null);
   base record;
 begin
-  if (ty in ('text', 'core.org_uid') and col ~ '(org|company|partner|carrier|supplier|customer)_uid$') or ty = 'core.org_uid' then return test.org(t); end if;
+  if (ty in ('text', 'core.org_uid') and col ~ '(org|organization|company|partner|carrier|supplier|customer)_uid$') or ty = 'core.org_uid' then return test.org(t); end if;
   select * into base from pg_type where oid = typ;
   if base.typtype = 'e' then return (select enumlabel from pg_enum where enumtypid = typ order by enumsortorder limit 1); end if;
   if base.typtype = 'd' then return test.val(t, col, base.typbasetype, base.typtypmod); end if;
@@ -100,8 +100,8 @@ begin
     order by 1
   loop
     select attname into tcol from pg_attribute where attrelid = c.oid and attnum > 0 and not attisdropped
-      and attname = any (array['tenant_id', 'company_id', 'company_uid', 'org_uid', 'my_tenant', 'from_tenant'])
-      order by array_position(array['tenant_id', 'company_id', 'company_uid', 'org_uid', 'my_tenant', 'from_tenant'], attname::text) limit 1;
+      and attname = any (array['tenant_id', 'organization_id', 'organization_uid', 'org_uid', 'my_tenant', 'from_tenant'])
+      order by array_position(array['tenant_id', 'organization_id', 'organization_uid', 'org_uid', 'my_tenant', 'from_tenant'], attname::text) limit 1;
     foreach tt in array array['A', 'B'] loop
       v := '{}';
       for a in select attname, atttypid, atttypmod, attnotnull from pg_attribute where attrelid = c.oid and attnum > 0 and not attisdropped and attgenerated = '' loop
@@ -141,7 +141,7 @@ begin
 end $$;
 insert into test.seeded
   select x.tab, t, x.ct, x.col from (
-    select 'core.organizations'::regclass tab, company_id id, ctid ct, 'company_id' col from core.organizations
+    select 'core.organizations'::regclass tab, organization_id id, ctid ct, 'organization_id' col from core.organizations
     union all select 'public.tenants'::regclass, id, ctid, null from public.tenants
     union all select 'core.org_tenant_link'::regclass, tenant_id, ctid, 'tenant_id' from core.org_tenant_link
   ) x, unnest(array['A', 'B']) t where x.id = test.u(t);

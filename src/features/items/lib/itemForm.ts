@@ -7,8 +7,8 @@ export type ItemRow = {
   attrs: Record<string, unknown> | null
   barcode: string
   base_uom: string
-  company_name: string
-  company_uid: string
+  organization_name: string
+  organization_uid: string
   created_at: string
   description: string
   description_ar: string
@@ -32,18 +32,18 @@ export type ItemRow = {
 }
 
 export interface Meta {
-  company_uid: string | null
+  organization_uid: string | null
   tenant_id: string | null
-  company_name: string | null
+  organization_name: string | null
   can_write: boolean
   types: { code: string; name: string; name_ar: string; kind: string }[]
   uoms: { code: string; name: string; class: string }[]
   columns: { key: string; label: string; type: string; options: unknown; required: boolean }[]
-  companies: { tenant_id: string; company_uid: string; name: string; items: number }[] | null
+  companies: { tenant_id: string; organization_uid: string; name: string; items: number }[] | null
 }
 
 /** An organization in a picker: its name and its code (country + tax ID) */
-export const orgLabel = (c: { name: string; company_uid: string }) => `${c.name} · ${c.company_uid}`
+export const orgLabel = (c: { name: string; organization_uid: string }) => `${c.name} · ${c.organization_uid}`
 
 /** What a status may become */
 export const NEXT_STATUS: Record<string, string[]> = {

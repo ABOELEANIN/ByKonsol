@@ -19,15 +19,15 @@ begin
 end $$;
 
 -- The platform has a fixed id (public lists belong to it); the others are clients
-insert into core.organizations (org_uid, legal_name_ar, legal_name_en, org_kind, status, is_active, tax_id_verified, company_id)
+insert into core.organizations (org_uid, legal_name_ar, legal_name_en, org_kind, status, is_active, tax_id_verified, organization_id)
 values (core.assign_unregistered_uid('EG'), 'المنصة التجريبية', 'ByKonsol Test Platform', 'COMPANY', 'UNREGISTERED', true, true, 'a1000000-0000-0000-0000-000000000001');
-insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, company_id, now() from core.organizations;
+insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, organization_id, now() from core.organizations;
 insert into seed.ids values ('PLATFORM', 'a1000000-0000-0000-0000-000000000001');
 insert into seed.ids select k, core.org_create(name, tax, 'EG', name_ar) from (values
   ('NILE', 'Nile Foods', '900000001', 'أغذية النيل'), ('DELTA', 'Delta Mills', '900000002', 'مطاحن الدلتا'),
   ('OTHER', 'Red Sea Trading', '900000003', 'تجارة البحر الأحمر')) v (k, name, tax, name_ar);
 insert into core.org_role (org_uid, role)
-  select org_uid, case when company_id = seed.id('PLATFORM') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
+  select org_uid, case when organization_id = seed.id('PLATFORM') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from seed.ids where k <> 'PLATFORM';
 
 -- People
@@ -49,7 +49,7 @@ select seed.id(k), seed.id(org), r::public.tenant_role, name, k || '@example.com
   ('other', 'OTHER', 'ADMIN', 'Red Sea Manager', 'logistics_manager')) v (k, org, r, name, pr);
 insert into public.user_departments (user_id, department_id)
   select seed.id(k), d.id from (values ('purchaser', 'Purchasing'), ('seller', 'Sales'), ('warehouse', 'Warehouse')) v (k, dep)
-  join public.departments d on d.company_id = seed.id('NILE') and d.name = dep on conflict do nothing;
+  join public.departments d on d.organization_id = seed.id('NILE') and d.name = dep on conflict do nothing;
 
 -- Partners of Nile Foods: Delta Mills, 40 vendors, 40 customers
 select seed.as_person('manager');
@@ -59,15 +59,15 @@ select public.fn_request_stakeholder('Delta Mills', '900000002', 'EG', 'VENDOR')
 select seed.as_person(null);
 
 -- Items
-insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind)
+insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
   select o.org_uid, c, e, a, k from core.organizations o, (values ('RAW', 'Raw material', 'مادة خام', 'RAW'), ('FINISHED', 'Finished product', 'منتج تام', 'FINISHED'),
-    ('PACKAGING', 'Packaging', 'تعبئة وتغليف', 'PACKAGING')) v (c, e, a, k) where o.company_id = seed.id('NILE') on conflict do nothing;
-insert into goods_services.goods_services (company_uid, item_code, type_code, description, base_uom, is_purchasable, is_sellable, status, net_weight_kg, gross_weight_kg, name_i18n)
+    ('PACKAGING', 'Packaging', 'تعبئة وتغليف', 'PACKAGING')) v (c, e, a, k) where o.organization_id = seed.id('NILE') on conflict do nothing;
+insert into goods_services.goods_services (organization_uid, item_code, type_code, description, base_uom, is_purchasable, is_sellable, status, net_weight_kg, gross_weight_kg, name_i18n)
   select o.org_uid, left(t, 3) || '-' || lpad(g::text, 4, '0'), t, n || ' ' || g, 'KGM', t <> 'FINISHED', t = 'FINISHED', 'DRAFT', 1, 1.05,
     jsonb_build_object('en', n || ' ' || g, 'ar', a || ' ' || g)
   from core.organizations o, generate_series(1, 300) g,
     lateral (select (array['RAW', 'FINISHED', 'PACKAGING'])[1 + g % 3] t, (array['Flour', 'Biscuit', 'Carton'])[1 + g % 3] n, (array['دقيق', 'بسكويت', 'كرتونة'])[1 + g % 3] a) v
-  where o.company_id = seed.id('NILE') on conflict do nothing;
+  where o.organization_id = seed.id('NILE') on conflict do nothing;
 update goods_services.goods_services set status = 'PENDING_APPROVAL';
 update goods_services.goods_services set status = 'ACTIVE', approved_at = now(), approved_by = 'manager@example.com';
 
@@ -90,7 +90,7 @@ insert into public.phases (id, template_id, tenant_id, name, position) values (s
 insert into public.steps (id, phase_id, tenant_id, name, position, sla_hours) select seed.id(k), seed.id('phase'), seed.id('NILE'), n, p, 24
   from (values ('s_docs', 'Check the documents', 1), ('s_approve', 'Approve the release', 2), ('s_unload', 'Unload the container', 3)) v (k, n, p);
 insert into public.step_assignments (step_id, tenant_id, department_id) select seed.id(k), seed.id('NILE'), d.id
-  from (values ('s_docs', 'Purchasing'), ('s_approve', 'Sales'), ('s_unload', 'Warehouse')) v (k, dep) join public.departments d on d.company_id = seed.id('NILE') and d.name = dep;
+  from (values ('s_docs', 'Purchasing'), ('s_approve', 'Sales'), ('s_unload', 'Warehouse')) v (k, dep) join public.departments d on d.organization_id = seed.id('NILE') and d.name = dep;
 insert into public.workflow_nodes (id, template_id, tenant_id, kind, step_id, version, config) select seed.id(k), seed.id('template'), seed.id('NILE'), kind, seed.id(st), 0, c::jsonb
   from (values ('n_start', 'START', null, '{}'), ('n_docs', 'TASK', 's_docs', '{}'), ('n_approve', 'APPROVAL', 's_approve', '{"approver": "ASSIGNMENTS"}'),
     ('n_unload', 'TASK', 's_unload', '{}'), ('n_end', 'END', null, '{}'), ('n_stop', 'END', null, '{}')) v (k, kind, st, c);

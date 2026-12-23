@@ -16,7 +16,7 @@ begin
 end $$;
 create function t.shown(p text, lang text) returns text language sql as $$ select v from public.fn_shown_texts(array[p], lang) $$;
 delete from public.record_texts;
-select org_uid::text as nile from core.organizations where company_id = t.id('NILE') \gset
+select org_uid::text as nile from core.organizations where organization_id = t.id('NILE') \gset
 
 -- goods & services, typed in English and in Arabic
 select t.typing('manager', 'en');
@@ -26,36 +26,36 @@ select public.fn_item_save(t.id('NILE'), '{"item_code":"PEN1","description":"Pen
 select t.ok('language', 'English text waits as English', (select lang = 'en' and state = 'waiting' from public.record_texts where typed = 'Pen'));
 select t.ok('language', 'one text is translated', t.translated('en', 'Pen') = 1);
 select t.ok('language', 'the item has 12 languages', (select n ->> 'en' = 'Pen' and n ->> 'ar' = 'Pen ar' and n ->> 'zh-CN' = 'Pen zh' and n ->> 'ko' = 'Pen ko'
-  from (select goods_services.names(company_uid, item_code, name_i18n) n from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN1') x));
+  from (select goods_services.names(organization_uid, item_code, name_i18n) n from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN1') x));
 select t.typing('manager', 'ar');
 select public.fn_item_save(t.id('NILE'), '{"item_code":"PEN2","description":"قلم"}', true);
 select t.ok('language', 'Arabic text waits as Arabic', (select lang = 'ar' from public.record_texts where typed = 'قلم'));
 select t.translated('ar', 'Pencil');
 select t.ok('language', 'Arabic stays exactly as typed, English is the description', (select description = 'Pencil' and n ->> 'ar' = 'قلم' and n ->> 'de' = 'Pencil de'
-  from (select description, goods_services.names(company_uid, item_code, name_i18n) n from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN2') x));
+  from (select description, goods_services.names(organization_uid, item_code, name_i18n) n from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN2') x));
 select public.fn_item_save(t.id('NILE'), '{"item_code":"PEN2","description":"قلم","barcode":"X1"}');
-select t.ok('language', 'saved unchanged from an Arabic screen: nothing is asked again', (select description = 'Pencil' and barcode = 'X1' and name_i18n ? 'en' from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN2')
+select t.ok('language', 'saved unchanged from an Arabic screen: nothing is asked again', (select description = 'Pencil' and barcode = 'X1' and name_i18n ? 'en' from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN2')
   and not exists (select 1 from public.record_texts where state = 'waiting'));
 select public.fn_item_save(t.id('NILE'), '{"item_code":"PEN2","description":"قلم أزرق","description_ar":"قلم"}');
-select t.ok('language', 'a new text drops the old names', (select not coalesce(name_i18n ? 'en', false) from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN2'));
+select t.ok('language', 'a new text drops the old names', (select not coalesce(name_i18n ? 'en', false) from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN2'));
 select t.translated('ar', 'Blue pen');
-select t.ok('language', 'and gets new ones', (select description = 'Blue pen' and name_i18n ->> 'ar' = 'قلم أزرق' from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN2'));
+select t.ok('language', 'and gets new ones', (select description = 'Blue pen' and name_i18n ->> 'ar' = 'قلم أزرق' from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN2'));
 
 select public.fn_item_save(t.id('NILE'), '{"item_code":"PEN3","description":"مسطرة"}', true);
 select t.translated('en', 'Ruler');
-select t.ok('language', 'the letters win over the language the service reports', (select description = 'Ruler' and name_i18n ->> 'ar' = 'مسطرة' from goods_services.goods_services where company_uid = :'nile' and item_code = 'PEN3'));
+select t.ok('language', 'the letters win over the language the service reports', (select description = 'Ruler' and name_i18n ->> 'ar' = 'مسطرة' from goods_services.goods_services where organization_uid = :'nile' and item_code = 'PEN3'));
 
 -- a category in French
 select t.typing('manager', 'fr');
 select public.fn_itemx_category_save(t.id('NILE'), '{"code":"STY","name":"Stylos"}', true);
 select t.translated('fr', 'Pens');
-select t.ok('language', 'a category typed in French', (select name_en = 'Pens' and name_ar = 'Pens ar' from goods_services.goods_services_category where company_uid = :'nile' and category_code = 'STY'));
+select t.ok('language', 'a category typed in French', (select name_en = 'Pens' and name_ar = 'Pens ar' from goods_services.goods_services_category where organization_uid = :'nile' and category_code = 'STY'));
 select t.ok('language', 'a French reader sees the typed word', t.shown('Pens', 'fr') = 'Stylos' and t.shown('PENS', 'zh-CN') = 'Pens zh' and t.shown('Pens', 'en') is null);
 select public.fn_itemx_category_save(t.id('NILE'), '{"code":"STY","name":"Stylos","name_ar":"Pens ar","sort":"5"}');
 select t.ok('language', 'saved unchanged from a French screen', (select name_en = 'Pens' and sort_order = 5 from goods_services.goods_services_category where category_code = 'STY') and not exists (select 1 from public.record_texts where state = 'waiting'));
 
 select set_config('byk.text_job', 'on', false);
-insert into goods_services.goods_services_category (company_uid, category_code, name_en, name_ar) values (:'nile', 'OLD', 'Old name', 'اسم قديم');
+insert into goods_services.goods_services_category (organization_uid, category_code, name_en, name_ar) values (:'nile', 'OLD', 'Old name', 'اسم قديم');
 delete from public.record_texts where typed = 'Old name';
 select set_config('byk.text_job', '', false), t.typing('manager', 'ar');
 select public.fn_itemx_category_save(t.id('NILE'), '{"code":"OLD","name":"اسم قديم","name_ar":"اسم قديم"}');
@@ -65,7 +65,7 @@ select t.ok('language', 'an older name saved unchanged from an Arabic screen', (
 insert into public.languages (code, name) values ('es', 'Spanish') on conflict do nothing;
 select t.as_person('manager'), set_config('request.headers', '', false);
 update public.users set language = 'es' where id = t.id('manager');
-insert into public.departments (company_id, name) values (t.id('NILE'), 'Compras del norte');
+insert into public.departments (organization_id, name) values (t.id('NILE'), 'Compras del norte');
 select t.ok('language', 'the language of the profile', (select lang = 'es' from public.record_texts where typed = 'Compras del norte'));
 select t.translated('es', 'Northern purchasing');
 select t.ok('language', 'a department keeps the typed name', exists (select 1 from public.departments where name = 'Compras del norte'));
@@ -76,7 +76,7 @@ update public.users set language = null where id = t.id('manager');
 -- the same text again needs no question; deleting frees it
 select t.typing('manager', 'es');
 delete from public.departments where name = 'Compras del norte';
-insert into public.departments (company_id, name) values (t.id('OTHER'), 'Compras del norte');
+insert into public.departments (organization_id, name) values (t.id('OTHER'), 'Compras del norte');
 select t.ok('language', 'the same text is not translated twice', (select state = 'done' and en = 'Northern purchasing' from public.record_texts where typed = 'Compras del norte' and gone_at is null));
 
 -- Master Data: an Arabic name in the English column moves to the Arabic column

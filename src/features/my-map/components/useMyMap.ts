@@ -123,7 +123,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     if (byCompany && list.length) {
       const n: Record<string, number> = {}
       list.forEach(s => {
-        n[s.company_id] = (n[s.company_id] || 0) + 1
+        n[s.organization_id] = (n[s.organization_id] || 0) + 1
       })
       const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0]
       return Object.keys(n).length > 1 ? '#64748B' : compColor[top] || '#64748B'

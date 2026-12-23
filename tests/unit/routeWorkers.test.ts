@@ -174,7 +174,7 @@ describe('reading a mailbox', () => {
   }
   const job = (cursor: object | null = null) => ({
     id: ID,
-    company_id: 'C',
+    organization_id: 'C',
     kind: 'shared',
     host: 'mail',
     port: 993,
@@ -546,7 +546,9 @@ describe('the search of the portal', () => {
           removed_at: 'x',
         },
       ],
-      sales_orders: [{ id: 'S', order_no: 'N/1', tenant_id: 'N', party_company_id: null, order_date: '2026-12-01' }],
+      sales_orders: [
+        { id: 'S', order_no: 'N/1', tenant_id: 'N', party_organization_id: null, order_date: '2026-12-01' },
+      ],
       email_threads: [{ id: 'E', subject: null, from_address: 'a@nile.example' }],
     })
     const hits = res.hits as { type: string; title: string; sub: string; href: string }[]

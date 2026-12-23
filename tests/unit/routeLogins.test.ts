@@ -26,7 +26,13 @@ const person = (portal_role: string, more: object = {}) => ({
   ...more,
 })
 const login = (more: object = {}) => ({
-  ...{ username: 'mona', password: GOOD, company_id: NILE, full_name: 'Mona Adel', portal_role: 'stakeholder_user' },
+  ...{
+    username: 'mona',
+    password: GOOD,
+    organization_id: NILE,
+    full_name: 'Mona Adel',
+    portal_role: 'stakeholder_user',
+  },
   ...more,
 })
 
@@ -54,7 +60,13 @@ describe('making a login', () => {
     })
     expect(db.writes()).toEqual(['portal_invites.insert', 'auth.createUser'])
     expect(db.last('portal_invites', 'insert')).toMatchObject({
-      ...{ company_id: NILE, email: 'mona@login.example', passport_number: 'A1', national_id: null, nationality: 'EG' },
+      ...{
+        organization_id: NILE,
+        email: 'mona@login.example',
+        passport_number: 'A1',
+        national_id: null,
+        nationality: 'EG',
+      },
     })
   })
 
@@ -150,7 +162,7 @@ describe('making a login', () => {
     expect(await answer(await POST(sent(login())))).toEqual({ status: 400, ok: false, error: 'mail server' })
     expect(made.writes().at(-1)).toBe('portal_invites.delete')
 
-    const invite = { id: uuid(5), company_id: NILE, full_name: 'Mona', portal_role: 'stakeholder_user' }
+    const invite = { id: uuid(5), organization_id: NILE, full_name: 'Mona', portal_role: 'stakeholder_user' }
     const older = world(person('portal_admin'), 'client', { ...failed, portal_invites: invite })
     expect((await POST(sent(login({ invite_id: uuid(5) })))).status).toBe(400)
     expect(older.writes()).toEqual(['portal_invites.update', 'auth.createUser', 'portal_invites.update'])

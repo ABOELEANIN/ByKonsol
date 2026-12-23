@@ -56,7 +56,7 @@ export function ItemDrawer({
       open
       onClose={onClose}
       width={600}
-      kicker={`GOODS & SERVICES · ${(meta.company_name || '').toUpperCase()}`}
+      kicker={`GOODS & SERVICES · ${(meta.organization_name || '').toUpperCase()}`}
       title={isNew ? 'New goods/service' : row.item_code}
       footer={
         <>
@@ -78,7 +78,7 @@ export function ItemDrawer({
       {meta.columns.length > 0 && <OwnColumns {...form} setF={setF} />}
       {row && (
         <div style={{ ...lab, marginTop: 10 }}>
-          {row.company_uid} · ADDED {new Date(row.created_at).toLocaleDateString()}
+          {row.organization_uid} · ADDED {new Date(row.created_at).toLocaleDateString()}
           {row.approved_at ? ` · APPROVED ${new Date(row.approved_at).toLocaleDateString()}` : ''}
         </div>
       )}

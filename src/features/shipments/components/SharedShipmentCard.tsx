@@ -12,7 +12,7 @@ import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } fro
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { rowsOf } from '@/shared/lib/answers'
 
-type Party = { company_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
+type Party = { organization_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
 type Milestone = {
   step: string
   company: string
@@ -79,14 +79,14 @@ export default function SharedShipmentCard({
   const supabase = createClient()
   const router = useRouter()
   const [data, setData] = useState<Shared>(initial)
-  const [candidates, setCandidates] = useState<{ company_id: string; name: string }[]>([])
+  const [candidates, setCandidates] = useState<{ organization_id: string; name: string }[]>([])
   const [pick, setPick] = useState('')
   const [mod, setMod] = useState('FIN')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null)
 
   const isOwner = data.owner_id === data.my_company
-  const iAmParty = data.parties.some(p => p.company_id === data.my_company)
+  const iAmParty = data.parties.some(p => p.organization_id === data.my_company)
   const onRun = shipmentId === data.my_run
 
   const reload = async () => {
@@ -96,7 +96,7 @@ export default function SharedShipmentCard({
   useEffect(() => {
     if (!isOwner || !isLogisticsManager) return
     partyCandidates(supabase, data.root).then(({ data: c }) =>
-      setCandidates(rowsOf<{ company_id: string; name: string }>(c)),
+      setCandidates(rowsOf<{ organization_id: string; name: string }>(c)),
     )
   }, [isOwner, isLogisticsManager, data.parties.length, supabase, data.root])
 
@@ -125,7 +125,7 @@ export default function SharedShipmentCard({
   }
 
   const date = (s: string | null) => (s ? new Date(s).toLocaleDateString() : '')
-  const others = data.parties.filter(p => p.company_id !== data.my_company)
+  const others = data.parties.filter(p => p.organization_id !== data.my_company)
 
   return (
     <CollapseCard
@@ -158,7 +158,7 @@ export default function SharedShipmentCard({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
         {data.parties.map(p => (
           <div
-            key={p.company_id}
+            key={p.organization_id}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -170,7 +170,7 @@ export default function SharedShipmentCard({
           >
             <span style={{ fontFamily: F, fontWeight: 600, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>
               {p.name}
-              {p.company_id === data.my_company && (
+              {p.organization_id === data.my_company && (
                 <span style={{ color: 'var(--byk-dim)', fontWeight: 400 }}> (your organization)</span>
               )}
             </span>
@@ -303,7 +303,7 @@ export default function SharedShipmentCard({
             >
               <option value="">Add a Portal Client…</option>
               {candidates.map(c => (
-                <option key={c.company_id} value={c.company_id}>
+                <option key={c.organization_id} value={c.organization_id}>
                   {c.name}
                 </option>
               ))}

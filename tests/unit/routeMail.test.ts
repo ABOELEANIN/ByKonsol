@@ -240,7 +240,7 @@ it('an unknown action is refused', async () => {
 
 describe('sending an e-mail', () => {
   const COMPANY = uuid(8)
-  const cred = { ...LOGIN, company_id: COMPANY, email: 'Sales@Nile.example', display_name: 'Nile Sales' }
+  const cred = { ...LOGIN, organization_id: COMPANY, email: 'Sales@Nile.example', display_name: 'Nile Sales' }
   const mine = { 'rpc.fn_email_my_mailboxes': [{ mailbox_id: BOX, kind: 'shared', is_active: true }] }
   const mail = (more: object = {}) => ({
     ...{

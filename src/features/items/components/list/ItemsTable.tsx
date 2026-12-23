@@ -50,13 +50,13 @@ export function ItemsTable({
       <tbody>
         {rows.map(r => (
           <tr
-            key={r.company_uid + '/' + r.item_code}
+            key={r.organization_uid + '/' + r.item_code}
             {...pressRow(() => onOpen(r))}
             style={{ cursor: 'pointer' }}
             onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >
-            {allView && <Td style={{ whiteSpace: 'nowrap' }}>{r.company_name}</Td>}
+            {allView && <Td style={{ whiteSpace: 'nowrap' }}>{r.organization_name}</Td>}
             <Td style={{ fontFamily: mono, color: C.text, whiteSpace: 'nowrap' }}>{r.item_code}</Td>
             <Td
               style={{
