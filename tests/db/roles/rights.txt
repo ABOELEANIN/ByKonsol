@@ -2,7 +2,6 @@
 # S Super Admin, L Logistics Manager, D Department Manager, I Internal user, X eXternal partner, O inactive (switched Off), U Unassigned user
 # read, add, change, delete: the table. run: the function changed a row of A for this person.
 # A changed line is a changed right: say in the pull request why it is right.
-add | agent_email_threads | L
 add | bl_checks | SLDI
 add | cities | S
 add | contact_points | S
@@ -105,7 +104,6 @@ add | ops.shipment_reference | SLDI
 add | order_import_profiles | SL
 add | org_units | S
 add | organization_columns | SL
-add | organization_mailboxes | L
 add | organization_party_departments | SL
 add | partner_contacts | S
 add | partner_review_queue | S
@@ -117,7 +115,6 @@ add | quotations | SLDI
 add | role_grants | S
 add | role_permissions | S
 add | role_terms | S
-add | shipment_steps | SLDI
 add | shipments | SLDI
 add | site_content | S
 add | step_assignments | S
@@ -134,7 +131,6 @@ add | ui_table_layout_defaults | S
 add | unit_types | S
 add | workflow_knowledge | S
 add | workflow_nodes | S
-change | agent_email_threads | L
 change | bl_checks | SLDI
 change | cities | S
 change | contact_points | S
@@ -232,7 +228,6 @@ change | ops.shipment_reference | SLDI
 change | order_import_profiles | SL
 change | org_units | S
 change | organization_columns | SL
-change | organization_mailboxes | L
 change | organization_party_departments | SL
 change | partner_contacts | S
 change | partner_review_queue | S
@@ -244,7 +239,6 @@ change | quotations | SLDI
 change | role_grants | S
 change | role_permissions | S
 change | role_terms | S
-change | shipment_steps | SL
 change | shipments | SLDI
 change | site_content | S
 change | step_assignments | S
@@ -261,7 +255,6 @@ change | ui_table_layout_defaults | S
 change | unit_types | S
 change | workflow_knowledge | S
 change | workflow_nodes | S
-delete | agent_email_threads | L
 delete | bl_checks | SL
 delete | cities | S
 delete | contact_points | S
@@ -343,7 +336,6 @@ delete | ops.shipment_line | SL
 delete | ops.shipment_reference | SL
 delete | order_import_profiles | SL
 delete | org_units | S
-delete | organization_mailboxes | L
 delete | organization_party_departments | SL
 delete | partner_contacts | S
 delete | partner_review_queue | S
@@ -354,7 +346,6 @@ delete | quotations | SL
 delete | role_grants | S
 delete | role_permissions | S
 delete | role_terms | S
-delete | shipment_steps | S
 delete | shipments | S
 delete | site_content | S
 delete | step_assignments | S
