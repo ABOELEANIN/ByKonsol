@@ -12,6 +12,11 @@ describe('messages the database writes itself are replaced', () => {
       'insert or update on table "stock_move" violates foreign key constraint "stock_move_company_uid_item_code_lot_no_fkey"',
       /^This lot does not exist/,
     ],
+    [
+      '23503',
+      'insert or update on table "commercial_invoice_line" violates foreign key constraint "commercial_invoice_line_company_uid_item_code_fkey"',
+      /^This goods\/service code is not on/,
+    ],
     ['23502', 'null value in column "tenant_id" of relation "shipments" violates not-null constraint', /missing/],
     ['23514', 'new row for relation "items" violates check constraint "items_qty_check"', /not valid/],
     ['42501', 'permission denied for table users', /permission/],

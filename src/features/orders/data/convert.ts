@@ -10,6 +10,19 @@ interface Scope {
   say: (text: string) => void
 }
 
+/** What the converter answers for an uploaded file; an error says why there are no rows. */
+async function convert(supabase: Db, path: string) {
+  const { data } = await supabase.auth.getSession()
+  const res = await fetch('/api/xls2csv', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
+    body: JSON.stringify({ path }),
+  }).catch(() => null)
+  if (!res) return { error: 'The converter did not answer' }
+  const said = (await res.json().catch(() => null)) ?? {}
+  return res.ok ? said : { error: said.error || `The converter answered ${res.status}` }
+}
+
 /** Sends a big or old spreadsheet to the server converter and gets its rows back. */
 export async function convertOnServer(
   f: File,
@@ -24,16 +37,10 @@ export async function convertOnServer(
   const up = await uploadImportFile(supabase, path, gz)
   if (up.error) throw new Error(`Upload failed: ${up.error.message}`)
   say('Converting the spreadsheet on the server…')
-  const { data: sess } = await supabase.auth.getSession()
-  const res = await fetch('/api/xls2csv', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sess.session?.access_token || ''}` },
-    body: JSON.stringify({ path }),
-  })
-  const j = await res.json().catch(() => ({}))
-  if (!res.ok) {
+  const j = await convert(supabase, path)
+  if (j.error) {
     await removeImportFiles(supabase, [path])
-    throw new Error(j.error || `The converter answered ${res.status}`)
+    throw new Error(j.error)
   }
   say(`Reading ${Number(j.rows || 0).toLocaleString()} rows…`)
   const dl = await downloadImportFile(supabase, j.csv_path)

@@ -6,7 +6,7 @@ import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
 import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
-import { whyNot, rowsOf } from '@/shared/lib/answers'
+import { whyNot, rowsOf, unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 export interface RunRow {
@@ -397,6 +397,56 @@ export function RunPicker({
   )
 }
 
+/** What the run wrote down about one box, read again when its state changes */
+function WhatHappened({ runId, nodeId, status }: { runId: string; nodeId?: string; status?: string }) {
+  const supabase = createClient()
+  const [events, setEvents] = useState<{ kind: string; detail: EventDetail | null; at: string }[]>([])
+  const [unreadEvents, setUnreadEvents] = useState('')
+  const readEvents = useCallback(async () => {
+    if (!nodeId) return
+    const answer = await nodeEvents(supabase, runId, nodeId)
+    setUnreadEvents(unread(answer))
+    setEvents(rowsOf(answer.data))
+  }, [runId, nodeId, supabase])
+  useEffect(() => {
+    readEvents()
+  }, [readEvents, status])
+  return (
+    <>
+      <NoAnswer why={unreadEvents} again={readEvents} />
+      {events.length > 0 && (
+        <Field label="WHAT HAPPENED">
+          <div>
+            {events.map((e, i) => (
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  gap: 10,
+                  padding: '4px 0',
+                  borderBottom: `1px solid ${C.border}`,
+                  fontSize: 13,
+                  color: C.sec,
+                }}
+              >
+                <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, minWidth: 64 }}>
+                  {new Date(e.at).toLocaleTimeString()}
+                </span>
+                <span style={{ color: C.text }}>{e.kind.replace(/_/g, ' ').toLowerCase()}</span>
+                {e.detail && Object.keys(e.detail).length > 0 && (
+                  <span style={{ color: C.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {e.detail.note || e.detail.error || e.detail.outcome || ''}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Field>
+      )}
+    </>
+  )
+}
+
 // ── Inspect one box of a run ─────────────────────────────────────────────────
 export function InspectDrawer({
   run,
@@ -421,7 +471,6 @@ export function InspectDrawer({
 }) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()
-  const [events, setEvents] = useState<{ kind: string; detail: EventDetail | null; at: string }[]>([])
   const formKeys = fields.filter(
     f => f.step_id === node.step_id && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD'].includes(f.field_type),
   )
@@ -429,10 +478,6 @@ export function InspectDrawer({
     JSON.stringify(Object.fromEntries(formKeys.map(f => [f.field_key, ''])), null, 2),
   )
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    if (!runNodeId) return
-    nodeEvents(supabase, run.id, runNodeId).then(({ data }) => setEvents((data || []) as typeof events))
-  }, [run.id, runNodeId, row?.status, supabase])
   const k = KIND[node.kind]
   const waitingForPerson =
     run.is_test && row?.status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)
@@ -662,35 +707,7 @@ export function InspectDrawer({
           <JsonView v={row.data.last_response} />
         </Field>
       )}
-      {events.length > 0 && (
-        <Field label="WHAT HAPPENED">
-          <div>
-            {events.map((e, i) => (
-              <div
-                key={i}
-                style={{
-                  display: 'flex',
-                  gap: 10,
-                  padding: '4px 0',
-                  borderBottom: `1px solid ${C.border}`,
-                  fontSize: 13,
-                  color: C.sec,
-                }}
-              >
-                <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, minWidth: 64 }}>
-                  {new Date(e.at).toLocaleTimeString()}
-                </span>
-                <span style={{ color: C.text }}>{e.kind.replace(/_/g, ' ').toLowerCase()}</span>
-                {e.detail && Object.keys(e.detail).length > 0 && (
-                  <span style={{ color: C.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {e.detail.note || e.detail.error || e.detail.outcome || ''}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </Field>
-      )}
+      <WhatHappened runId={run.id} nodeId={runNodeId} status={row?.status} />
     </Drawer>
   )
 }

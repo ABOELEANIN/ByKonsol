@@ -95,9 +95,9 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     const id = new URLSearchParams(window.location.search).get('thread')
     if (!id) return
     deepLinked.current = true
-    threadById(supabase, id).then(async ({ data }) => {
+    threadById(supabase, id).then(async ({ data, error }) => {
       if (!data) {
-        toast('That email is not in a mailbox you can open', 'error')
+        toast(error ? errMsg(error) : 'That email is not in a mailbox you can open', 'error')
         return
       }
       const t = data as Thread

@@ -3,6 +3,7 @@
  * same moment. So every path first saves the message, and only the delivery that saved it acts and answers.
  */
 import { createHash } from 'crypto'
+import { needed } from '@/shared/lib/answers'
 import type { AnyDb } from '@/infra/supabase/types'
 import { waConfirmLink, waMatchShipment, waOpenShipments, waStepAction, waUserByPhone } from '../data/api'
 import {
@@ -115,9 +116,7 @@ async function stepButton(i: Known, act: string, step: string, shipment: string 
 async function findPlace(i: Known): Promise<Place> {
   const orig = i.row.context_wa_id ? await shipmentOfMessage(i.db, i.row.context_wa_id) : null
   if (orig?.shipment_id) return { shipment: orig.shipment_id, step: orig.shipment_step_id }
-  const { data: hit } = i.text
-    ? await waMatchShipment(i.db, { p_company: i.who.organization_id, p_text: i.text })
-    : { data: null }
+  const hit = i.text ? needed(await waMatchShipment(i.db, { p_company: i.who.organization_id, p_text: i.text })) : null
   const shipment = hit || (await lastShipmentOfPhone(i.db, i.from, new Date(Date.now() - SAME_SHIPMENT_MS)))
   return { shipment, step: orig?.shipment_step_id || null }
 }
@@ -174,8 +173,8 @@ export async function handleIncoming(db: AnyDb, m: WaMessage) {
   const code = /^\s*LINK\s+(\d{6})\s*$/i.exec(m.text?.body || '')
   if (code) return link(i, code[1])
 
-  const { data: w } = await waUserByPhone(db, { p_phone: from })
-  const who = w as Who | null
+  // a sender who cannot be looked up now is not a stranger: nothing is saved yet, so Meta delivers it again
+  const who = needed(await waUserByPhone(db, { p_phone: from })) as Who | null
   if (!who) return unknownSender(i)
   const known: Known = { ...i, who, row: { ...row, organization_id: who.organization_id, user_id: who.user_id } }
 

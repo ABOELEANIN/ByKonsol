@@ -5341,5 +5341,12 @@
  "No shipment has this reference": "لا توجد شحنة بهذا المرجع",
  "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه",
  "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد.",
- "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "لا يوجد مخزون كافٍ من {a} في الموقع {b}: المتوفر {c} في هذا الرف وهذه الدفعة، والمطلوب {d}. تحقق من الكمية والرف والدفعة."
+ "The Google sign-in cannot be read now. Try again in a moment.": "لا يمكن قراءة تسجيل الدخول إلى Google الآن. حاول مرة أخرى بعد لحظات.",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "لا يمكن قراءة تسجيل الدخول إلى Microsoft الآن. حاول مرة أخرى بعد لحظات.",
+ "Google did not answer. Try again in a moment.": "لم يرد Google. حاول مرة أخرى بعد لحظات.",
+ "Microsoft did not answer. Try again in a moment.": "لم يرد Microsoft. حاول مرة أخرى بعد لحظات.",
+ "The converter did not answer": "لم يرد المحوّل",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "لا يوجد مخزون كافٍ من {a} في الموقع {b}: المتوفر {c} في هذا الرف وهذه الدفعة، والمطلوب {d}. تحقق من الكمية والرف والدفعة.",
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "رمز السلعة/الخدمة هذا غير موجود في صفحة السلع والخدمات. أضفه هناك أولاً، أو اترك الرمز فارغًا.",
+ "Already fully declared. Add it again?": "تم التصريح به بالكامل بالفعل. هل تريد إضافته مرة أخرى؟"
 }

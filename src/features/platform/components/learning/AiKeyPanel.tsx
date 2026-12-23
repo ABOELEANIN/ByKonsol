@@ -1,6 +1,8 @@
 'use client'
 import type { Db } from '@/infra/supabase/types'
 import { flowAiStatus, setAiKey } from '../../data/platform'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Btn, C, PasswordInput, Panel, errMsg, exo } from '@/shared/ui/kit'
 
@@ -11,14 +13,16 @@ export function AiKeyPanel({ supabase, flash }: { supabase: Db; flash: (m: strin
   const [st, setSt] = useState<St | null>(null)
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const { data } = await flowAiStatus(supabase)
-    if (data) setSt(data as St)
+    const answer = await flowAiStatus(supabase)
+    setFailed(unread(answer))
+    if (answer.data) setSt(answer.data as St)
   }, [supabase])
   useEffect(() => {
     load()
   }, [load])
-  if (!st) return null
+  if (!st) return <NoAnswer why={failed} again={load} />
   const save = async (clear = false) => {
     setBusy(true)
     const { error } = await setAiKey(supabase, { p_key: clear ? '' : key.trim(), p_model: null })

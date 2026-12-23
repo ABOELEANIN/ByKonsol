@@ -1,4 +1,5 @@
 // WhatsApp messages that people send to ByKonsol: what the webhook reads and writes (server side, service role).
+import { found, needed } from '@/shared/lib/answers'
 import type { AnyDb } from '@/infra/supabase/types'
 import type { Database } from '@/infra/supabase/database.types'
 
@@ -42,19 +43,17 @@ export const saveDeliveryStatus = (db: AnyDb, waId: string, status: string, erro
 
 /** public.shipment_steps: the shipment of a step. */
 export async function stepShipment(db: AnyDb, stepId: string) {
-  const { data } = await db.from('shipment_steps').select('id, shipment_id').eq('id', stepId).maybeSingle()
-  return data
+  return found(await db.from('shipment_steps').select('id, shipment_id').eq('id', stepId).maybeSingle())
 }
 
 /** public.wa_messages: the shipment of the message somebody replied to. */
 export async function shipmentOfMessage(db: AnyDb, waId: string) {
-  const { data } = await db.from('wa_messages').select('shipment_id, shipment_step_id').eq('wa_id', waId).maybeSingle()
-  return data
+  return needed(await db.from('wa_messages').select('shipment_id, shipment_step_id').eq('wa_id', waId).maybeSingle())
 }
 
 /** public.wa_messages: the last shipment this phone filed something on since `since`. */
 export async function lastShipmentOfPhone(db: AnyDb, phone: string, since: Date): Promise<string | null> {
-  const { data } = await db
+  const last = await db
     .from('wa_messages')
     .select('shipment_id')
     .eq('phone', phone)
@@ -64,7 +63,7 @@ export async function lastShipmentOfPhone(db: AnyDb, phone: string, since: Date)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  return data?.shipment_id || null
+  return needed(last)?.shipment_id || null
 }
 
 /** public.shipments: the reference people know a shipment by. */

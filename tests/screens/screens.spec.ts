@@ -489,6 +489,49 @@ test.describe('the workflow of one template', () => {
     await page.goto('/templates')
     await page.getByText('Import by sea').first().click()
     const drawer = page.getByRole('dialog')
+    const put = (hint: string | RegExp, text: string, n = 0) => drawer.getByPlaceholder(hint).nth(n).fill(text)
+    const press = (name: string) => drawer.getByRole('button', { name, exact: true }).first().click()
+    /** What an AI box is told to do */
+    const fillAi = async (kind: string) => {
+      if (kind === 'AI WORKER') {
+        await put(/Check the status of shipment/, 'Answer the customer')
+        await put(/remembers each customer/, 'customer')
+        await press('+ ADD TOOL')
+        await drawer
+          .locator('select')
+          .filter({ hasText: 'webhook' })
+          .or(drawer.locator('select'))
+          .first()
+          .selectOption('webhook')
+        await put(/^Name, e\.g\./, 'Stock')
+        await put('https://…', 'https://stock.example/ask')
+        await put(/so the AI knows when/, 'Tells what is in stock')
+        await drawer.getByLabel('Ask a person first').uncheck()
+        await press('+ ADD TOOL')
+        await drawer.getByRole('button', { name: 'Remove tool' }).last().click()
+        await drawer.locator('input[type="number"]').first().fill('3')
+        await put('e.g. invoice', 'reply')
+      }
+      if (kind === 'AI SORTER') {
+        await put(/trigger\.subject/, '{{trigger.body}}')
+        const lines = drawer.getByRole('button', { name: 'Remove', exact: true })
+        const before = await lines.count()
+        await press('+ ADD')
+        await press('+ ADD')
+        await expect(lines).toHaveCount(before + 2)
+        await lines.last().click()
+        await lines.last().locator('..').locator('input').first().fill('Complaint')
+      }
+      if (kind === 'AI READER') {
+        await put(/a link to a PDF/, '{{trigger.body}}')
+        await press('+ ADD')
+        const line = drawer.getByRole('button', { name: 'Remove', exact: true }).last().locator('..')
+        await line.locator('input').first().fill('invoice_no')
+        await line.locator('select').selectOption({ index: 1 })
+      }
+      if (kind === 'AI WRITER') await put(/Summarise the customer/, 'Say it in two lines')
+      if (kind === 'SAFETY CHECK') await drawer.getByRole('checkbox').first().click()
+    }
     for (const [kind, first, more] of BOXES) {
       await page.getByRole('button', { name: kind, exact: true }).click()
       await drawer.getByRole('textbox').fill(`My ${kind}`)
@@ -503,9 +546,56 @@ test.describe('the workflow of one template', () => {
         await expect(page.getByText(/Headers must be valid JSON/)).toBeVisible()
         await headers.fill('{"X-Key": "1"}')
       }
+      await fillAi(kind)
       await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
       await expect(drawer, kind).toHaveCount(0)
     }
+    const kept = (kind: string) =>
+      JSON.parse(
+        screenSql(
+          `select config from public.workflow_nodes where version = 0 and label = 'My ${kind}' order by created_at desc limit 1`,
+        ),
+      )
+    expect(kept('AI WORKER')).toMatchObject({
+      ...{ goal: 'Answer the customer', memory_key: 'customer', out_key: 'reply' },
+      tools: [{ type: 'webhook', name: 'Stock', url: 'https://stock.example/ask', approval: false }],
+    })
+    expect(kept('AI SORTER').categories.at(-1)).toMatchObject({ name: 'Complaint' })
+    expect(kept('AI READER').fields.at(-1)).toMatchObject({ key: 'invoice_no' })
+  })
+
+  test('steps and phases are dragged to another place', async ({ page }) => {
+    screenSql(`with p as (insert into public.phases (template_id, tenant_id, name, position)
+        select t.id, t.tenant_id, v.name, v.position from (select * from public.templates where name = 'Import by sea' limit 1) t,
+          (values ('Drag one', 91), ('Drag two', 92)) v (name, position) returning id, tenant_id, name)
+      insert into public.steps (phase_id, tenant_id, name, position)
+        select id, tenant_id, 'Drag step ' || n, n from p, generate_series(1, 2) n where name = 'Drag one'`)
+    const steps = (phase: string) =>
+      screenSql(`select coalesce(string_agg(s.name, ',' order by s.position), '') from public.steps s
+        join public.phases p on p.id = s.phase_id where p.name = '${phase}'`)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    const phase = (name: string) => page.getByTitle('Drag to reorder phases').locator('..').filter({ hasText: name })
+    const handle = (name: string) =>
+      page
+        .getByTitle('Drag to reorder — you can also drop it into another phase')
+        .and(page.locator(':visible'))
+        .locator(`xpath=self::*[contains(.., "${name}")]`)
+    const open = page.getByRole('button', { name: 'Expand phase' })
+    await open.nth(-2).click()
+    await expect(page.getByText('Drag step 1')).toBeVisible()
+    // into a closed phase, which puts it at its end
+    await handle('Drag step 1').dragTo(phase('Drag two'))
+    await expect.poll(() => steps('Drag two')).toBe('Drag step 1')
+    await expect.poll(() => steps('Drag one')).toBe('Drag step 2')
+    // a phase before another one
+    await page.getByTitle('Drag to reorder phases').last().dragTo(phase('Drag one'))
+    const order = () =>
+      screenSql(`select string_agg(name, ',' order by position) from public.phases where name like 'Drag %'`)
+    await expect.poll(order).toBe('Drag two,Drag one')
+    screenSql(`delete from public.phases where name like 'Drag %'`)
   })
 
   test('boxes are moved, chosen, joined and put in folders with the mouse; a refused change goes back', async ({
@@ -2863,9 +2953,23 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await field('DECLARATION NO').fill('SCR-1')
   await cell(0, 3).fill('7')
   const invoice = form.locator('select', { hasText: 'Add lines from a purchase invoice' })
-  await invoice.selectOption({
-    index: await invoice.locator('option', { hasText: 'INV-1 ·' }).evaluate(o => (o as HTMLOptionElement).index),
+  const addInvoice = async () =>
+    invoice.selectOption({
+      index: await invoice.locator('option', { hasText: 'INV-1 ·' }).evaluate(o => (o as HTMLOptionElement).index),
+    })
+  // the line of this invoice is fully declared already: a no leaves it out, a yes adds it again
+  const questions: string[] = []
+  let yes = false
+  page.on('dialog', async d => {
+    questions.push(d.message())
+    await (yes ? d.accept() : d.dismiss())
   })
+  await addInvoice()
+  await expect.poll(() => questions).toHaveLength(1)
+  expect(questions[0]).toMatch(/^Already fully declared\. Add it again\?\nINV-1 \/ 1/)
+  await expect(lines).toHaveCount(1)
+  yes = true
+  await addInvoice()
   await expect(lines).toHaveCount(2)
   await expect(cell(0, 3)).toHaveValue('7')
   await expect(lines.nth(1)).toContainText('🔗 1')
@@ -3099,7 +3203,7 @@ test('order upload: matching the columns, the check, the import, and a file read
   await upload('list.txt', Array.from({ length: 150 }, (_, i) => `line ${i}`).join('\n'))
   await expect(drawer.getByText('✗ Part 3 could not be read')).toBeVisible()
   await drawer.getByRole('button', { name: 'IMPORT 1 POS' }).click()
-  await says(/1 order imported/)
+  await expect(drawer).toHaveCount(0) // the message of the import before this one may still be there
   expect(
     screenSql(`select string_agg(l.item_code, ' ' order by l.line_no) from public.purchase_order_lines l
       join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-AI'`),
@@ -3942,6 +4046,86 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   await expect(main.getByText('Which ports accept form 4?')).toBeVisible()
   await expect.soft(ask).toHaveValue('And the next one?')
   expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
+})
+
+test('the legal registry page: the newest search counts, and an instrument that cannot be read says so', async ({
+  page,
+}) => {
+  addPerson('legal_reader', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const row = (id: string) => ({
+    ...{ inst_id: id, title_en: `Title of ${id}`, title_ar: null, title_fr: null, status: 'in_force', depth: 1 },
+    ...{ domain_tags: [], coverage: 'none', source_tier: 1, confidence: 'high', verified_at: null, source_url: null },
+  })
+  let release = () => {}
+  const held = new Promise<void>(done => (release = done))
+  await page.route('**/rpc/fn_lex_search', async r => {
+    const q = r.request().postDataJSON().p_q
+    if (q === 'slow') await held
+    if (q === 'lost') return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    return r.fulfill({ json: { total: 1, rows: [row(q ? `LAW-${q}` : 'LAW-1')] } })
+  })
+  let refuse = true
+  await page.route('**/rpc/fn_lex_instrument', r =>
+    refuse
+      ? r.fulfill({ status: 400, json: { message: 'No answer yet' } })
+      : r.fulfill({ json: { current: row('LAW-new'), changes: [], history: [] } }),
+  )
+  await signIn(page, 'legal_reader')
+  await page.goto('/platform/learning/legal')
+  const search = main.getByPlaceholder(/^Number, id or title/)
+  await expect(async () => {
+    if (!(await search.isVisible())) await main.getByText('REGISTRY', { exact: true }).click()
+    await expect(search).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await expect(main.getByText('Any status')).toBeAttached()
+  const slow = page.waitForRequest(r => r.url().includes('fn_lex_search') && r.postDataJSON().p_q === 'slow')
+  await search.fill('slow')
+  await slow
+  await search.fill('new')
+  await expect(main.getByText('Title of LAW-new')).toBeVisible()
+  const late = page.waitForResponse('**/rpc/fn_lex_search')
+  release()
+  await late
+  await page.waitForTimeout(300)
+  await expect(main.getByText('Title of LAW-new')).toBeVisible()
+
+  await search.fill('lost')
+  await expect(main.getByText('Not now')).toBeVisible()
+  await expect(main.getByText('NO INSTRUMENTS MATCH')).toHaveCount(0)
+  await search.fill('new')
+  await main.getByText('Title of LAW-new').click()
+  await expect(drawer.getByText('No answer yet')).toBeVisible()
+  refuse = false
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(drawer.getByText('Title of LAW-new')).toBeVisible()
+})
+
+test('the type of an organization, the AI key and the recovery e-mail say when they cannot be read', async ({
+  page,
+}) => {
+  addPerson('asker', 'super_admin', 'platform')
+  await signIn(page, 'asker')
+  const main = page.getByRole('main')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  /** The first answer is a refusal; asked again it comes, and then the page shows this */
+  const lost = async (rpc: string, address: string, then: Locator, opens = async () => {}) => {
+    await page.route(`**/rpc/${rpc}`, r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+    await page.goto(address)
+    await opens()
+    await expect(main.getByText('Not now')).toBeVisible()
+    await page.unroute(`**/rpc/${rpc}`)
+    await again.click()
+    await expect(main.getByText('Not now')).toHaveCount(0)
+    await expect(then).toBeVisible()
+  }
+  await lost('fn_flow_ai_status', '/platform/learning', main.getByText(/^AI KEY · /))
+  await lost('fn_recovery_mine', '/profile', main.getByText('RECOVERY E-MAIL'))
+  await lost('fn_org_type_of', '/platform/organizations', main.getByText('ORGANIZATION TYPE'), async () => {
+    await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+    await page.getByRole('button', { name: /Delta Mills/ }).click()
+  })
 })
 
 test('the legal registry page: sources, search words, links and messages are added, changed and stopped', async ({
@@ -5578,6 +5762,10 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
     join public.users u on u.id = l.user_id where u.username = 'column_one' and pref ? 'hidden'`),
     )
     .toBe('t')
+  // the last change goes to the account a moment later; one that is not there yet is brought there at the next visit
+  await expect
+    .poll(() => page.evaluate(() => Object.values(localStorage).some(kept => kept.includes('"unsaved":{}'))))
+    .toBe(true)
   screenSql(`delete from public.ui_table_layouts where pref ? 'hidden'`)
   await page.reload()
   await page.waitForLoadState('networkidle')
@@ -5747,18 +5935,21 @@ test('settings: a ready theme, a theme of my own, and a colour that is none', as
   await choose('SAVE AND USE')
   await expect(card.getByText('✓ NILE GREEN')).toBeVisible()
   // text size and font; then the own theme is deleted, which is asked twice
+  // the page opens again so quickly that the way to the account can be cut off: the page then sends the choice once more
+  const kept = (what: string) =>
+    screenSql(`select pref->>'${what}' from public.ui_table_layouts l join public.users u on u.id = l.user_id
+      where u.username = 'painter' and table_key = '_appearance'`)
+  await page.route('**/rest/v1/ui_table_layouts*', r => (r.request().method() === 'POST' ? r.abort() : r.fallback()), {
+    times: 1,
+  })
   await choose('LARGE')
+  await expect.poll(() => kept('size')).toBe('112')
   await press('DELETE')
   await choose('SURE?')
   await expect(card.getByText('NILE GREEN')).toHaveCount(0)
   await expect(card.getByText('VOID DARK (DEFAULT)')).toBeVisible()
   await choose('RESET TO DEFAULT')
-  await expect
-    .poll(() =>
-      screenSql(`select pref->>'theme' from public.ui_table_layouts l join public.users u on u.id = l.user_id
-        where u.username = 'painter' and table_key = '_appearance'`),
-    )
-    .toBe('void')
+  await expect.poll(() => kept('theme')).toBe('void')
 })
 
 test('truck route: places are searched, a shipment fills in its own places only, and a refusal is told', async ({
@@ -6679,6 +6870,8 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 /** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
 async function closeUps(page: Page) {
   test.setTimeout(240_000) // without a graphics card the drawings take their time
+  // the processor draws every point of the picture itself: a small window is drawn sooner
+  await page.setViewportSize({ width: 1200, height: 560 })
   const now = new Date().toISOString()
   const carrier = (key: string, kind: string, name: string, more: object = {}) => ({
     ...{ key, kind, name, lat: 28, lon: 33, progress: 0.5, state: 'UNDERWAY', speed_kmh: 30, heading: 90, nav: null },
@@ -6744,66 +6937,69 @@ async function closeUps(page: Page) {
   return { seen, button, row, back }
 }
 
-// drawing takes long without a graphics card: two tests, so that neither runs out of time on a slow machine
-for (const [what, from, to, cargo] of [
-  ['ships, planes and trucks', 0, 5, 'CARGO ON BOARD'],
-  ['places', 5, 10, 'CARGO AT THIS PLACE'],
-] as const)
-  test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
-    const { seen, button, row, back } = await closeUps(page)
-    for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
-      await row(`CLOSE-${i}`).first().click()
-      await button('Close-up view').click()
-      await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
-      await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
-      await expect(page.getByText(cargo)).toBeVisible()
-      await back.click()
-      await expect(back).toHaveCount(0)
-    }
+// drawing takes long without a graphics card: three tests, one after another, so that they do not wait for each other
+test.describe('My MAP close-ups', () => {
+  test.describe.configure({ mode: 'default' })
+  for (const [what, from, to, cargo] of [
+    ['ships, planes and trucks', 0, 5, 'CARGO ON BOARD'],
+    ['places', 5, 10, 'CARGO AT THIS PLACE'],
+  ] as const)
+    test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
+      const { seen, button, row, back } = await closeUps(page)
+      for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
+        await row(`CLOSE-${i}`).first().click()
+        await button('Close-up view').click()
+        await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
+        await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
+        await expect(page.getByText(cargo)).toBeVisible()
+        await back.click()
+        await expect(back).toHaveCount(0)
+      }
+    })
+
+  test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
+    page,
+  }) => {
+    const { button, row, back } = await closeUps(page)
+    // one shipment among the cargo is marked, and unmarked
+    await row('ALSO-1').first().click()
+    await button('Close-up view').click()
+    await expect(button('Show all cargo')).toBeVisible()
+    await button('Show all cargo').click()
+    await expect(button('Show all cargo')).toHaveCount(0)
+    await row('CLOSE-0').click()
+    await expect(button('Show all cargo')).toBeVisible()
+    // turned with the mouse; scrolling out far enough goes back to the map
+    const drawing = page.locator('canvas:not(.cesium-widget canvas)').last()
+    const box = (await drawing.boundingBox())!
+    await page.mouse.move(box.x + 300, box.y + 300)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 380, box.y + 340, { steps: 3 })
+    await page.mouse.up()
+    await expect(async () => {
+      await page.mouse.wheel(0, 1500)
+      await expect(back).toHaveCount(0, { timeout: 100 })
+    }).toPass()
+
+    // the border crossing: both sides, and their close-up
+    const pin = page.getByTitle(/Sallum/).first()
+    await pin.evaluate((el: HTMLElement) => {
+      el.click()
+      el.click()
+    })
+    await expect(page.getByText('Musaid').first()).toBeVisible()
+    await button('Zoom in here').click()
+    await expect(page.getByText('No cargo of yours here right now.')).toBeVisible()
+    await back.click()
+
+    // the globe is moved with its buttons
+    for (const name of ['Zoom in', 'Zoom out', 'Tilt the view', 'View from above', 'Turn left', 'Turn right'])
+      await button(name).click()
+    await button('North up, reset the view').click()
+    await button('Day and night').click()
+    await button('Day and night').click()
+    await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
   })
-
-test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
-  page,
-}) => {
-  const { button, row, back } = await closeUps(page)
-  // one shipment among the cargo is marked, and unmarked
-  await row('ALSO-1').first().click()
-  await button('Close-up view').click()
-  await expect(button('Show all cargo')).toBeVisible()
-  await button('Show all cargo').click()
-  await expect(button('Show all cargo')).toHaveCount(0)
-  await row('CLOSE-0').click()
-  await expect(button('Show all cargo')).toBeVisible()
-  // turned with the mouse; scrolling out far enough goes back to the map
-  const drawing = page.locator('canvas:not(.cesium-widget canvas)').last()
-  const box = (await drawing.boundingBox())!
-  await page.mouse.move(box.x + 300, box.y + 300)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 380, box.y + 340, { steps: 3 })
-  await page.mouse.up()
-  await expect(async () => {
-    await page.mouse.wheel(0, 1500)
-    await expect(back).toHaveCount(0, { timeout: 100 })
-  }).toPass()
-
-  // the border crossing: both sides, and their close-up
-  const pin = page.getByTitle(/Sallum/).first()
-  await pin.evaluate((el: HTMLElement) => {
-    el.click()
-    el.click()
-  })
-  await expect(page.getByText('Musaid').first()).toBeVisible()
-  await button('Zoom in here').click()
-  await expect(page.getByText('No cargo of yours here right now.')).toBeVisible()
-  await back.click()
-
-  // the globe is moved with its buttons
-  for (const name of ['Zoom in', 'Zoom out', 'Tilt the view', 'View from above', 'Turn left', 'Turn right'])
-    await button(name).click()
-  await button('North up, reset the view').click()
-  await button('Day and night').click()
-  await button('Day and night').click()
-  await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
 })
 
 test('My MAP: the replay shows where everything was, and goes back to live', async ({ page }) => {
@@ -8130,4 +8326,347 @@ test("the browser's own yes/no question is asked in the language of the person",
       return asked.at(-1)
     })
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
+})
+
+test('order entry, compliance modules: a refusal is told, one way of entering stays on, and the orders page follows', async ({
+  page,
+}) => {
+  await signIn(page, 'other_manager')
+  await page.goto('/settings')
+  const main = page.getByRole('main')
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await flip('READ FROM A SOURCE').first().click()
+  await flip('MANUAL ENTRY').first().click()
+  await expect(page.getByText('At least one way of entering orders must stay on')).toBeVisible()
+  await expect(flip('MANUAL ENTRY').first()).toHaveAttribute('aria-checked', 'true')
+  await page.route('**/rpc/fn_order_entry_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await save.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await page.unroute('**/rpc/fn_order_entry_save*')
+  await save.click()
+  await expect(page.getByText('Order entry settings saved')).toBeVisible()
+  await expect(save).toBeDisabled()
+
+  // the card closes from its header, with the keyboard too, and stays closed
+  const header = main.getByRole('button', { name: /^ORDER ENTRY/ })
+  await header.click()
+  await expect(save).toBeHidden()
+  await page.reload()
+  await expect(header).toHaveAttribute('aria-expanded', 'false')
+  await header.press('Enter')
+  await expect(save).toBeVisible()
+
+  // customs first, then what is built on it
+  const customs = flip('Customs')
+  await expect(customs).toBeVisible()
+  if ((await customs.getAttribute('aria-checked')) === 'true') {
+    await customs.click()
+    await expect(customs).toHaveAttribute('aria-checked', 'false')
+  }
+  await page.route('**/rpc/fn_module_save*', r => r.fulfill({ status: 400, json: { message: 'Not today' } }))
+  await customs.click()
+  await expect(page.getByText('Not today')).toBeVisible()
+  await expect(customs).toHaveAttribute('aria-checked', 'false')
+  await page.unroute('**/rpc/fn_module_save*')
+  await customs.click()
+  await expect(customs).toHaveAttribute('aria-checked', 'true')
+
+  await page.goto('/orders/purchase')
+  await expect(
+    page.getByText('Purchase orders are entered by hand only. Uploading is switched off in Settings.'),
+  ).toBeVisible()
+})
+
+test('registration: an address that is none, no mail service, a refusal, and the link that was sent', async ({
+  page,
+}) => {
+  let answer: object = { ok: false, code: 'mail_off' }
+  await page.route('**/api/account/signup', r =>
+    r.fulfill({ status: 'ok' in answer && answer.ok ? 200 : 400, json: answer }),
+  )
+  await page.route('**/auth/v1/authorize*', r => r.fulfill({ body: 'the page of the provider' }))
+  await page.goto('/signup')
+  const email = page.locator('input[type="email"]')
+  const send = page.locator('button[type="submit"]')
+  await email.fill('mona@portal.bykonsol.com')
+  await send.click()
+  await expect(page.getByText('Enter your work email, for example you@company.com')).toBeVisible()
+  await email.fill('mona@nile.example')
+  await send.click()
+  await expect(page.getByText('Enter your work email, for example you@company.com')).toHaveCount(0)
+  answer = { ok: false, error: 'Too many registrations today' }
+  await send.click()
+  await expect(page.getByText('Too many registrations today')).toBeVisible()
+  answer = { ok: true }
+  await send.click()
+  await expect(page.getByText('Check your email')).toBeVisible()
+  await expect(page.getByText('mona@nile.example')).toBeVisible()
+  await page.getByRole('button', { name: 'Use another email' }).click()
+  await expect(email).toHaveValue('mona@nile.example')
+
+  const left = page.waitForRequest(r => r.url().includes('/auth/v1/authorize'))
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  expect((await left).url()).toMatch(/provider=google.*prompt=select_account/)
+})
+
+test('the assistant of the website: answers, what it may not answer, and a lost connection', async ({ page }) => {
+  // the language was chosen in this tab before
+  await page.addInitScript(() => sessionStorage.setItem('byk_gate_tab', '1'))
+  await page.context().addCookies(
+    ['byk_lang en', 'byk_gate 1'].map(c => {
+      const [name, value] = c.split(' ')
+      return { name, value, domain: 'localhost', path: '/' }
+    }),
+  )
+  const ASK = /^Ask (about ByKONSOL|Nile)$/ // another test changes this name
+  const asked: { q: string; session: string; history: { role: string; content: string }[] }[] = []
+  await page.route('**/api/assistant', r => {
+    const body = r.request().postDataJSON()
+    asked.push(body)
+    if (body.q === 'lost?') return r.abort()
+    if (body.q === 'off topic?')
+      return r.fulfill({ json: { reply: 'I only talk about ByKONSOL.', verdict: 'off_topic' } })
+    return r.fulfill({ json: { reply: 'It plans shipments.', verdict: 'answer' } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: ASK }).click()
+  const box = page.getByRole('dialog', { name: ASK })
+  const question = box.getByLabel('Your question')
+  await expect(question).toBeFocused()
+  await expect(box.getByRole('button', { name: 'Send' })).toBeDisabled()
+  await question.fill('off topic?')
+  await question.press('Enter')
+  await expect(box.getByText('I only talk about ByKONSOL.')).toBeVisible()
+  await question.fill('What does it do?')
+  await box.getByRole('button', { name: 'Send' }).click()
+  await expect(box.getByText('It plans shipments.')).toBeVisible()
+  await question.fill('lost?')
+  await question.press('Enter')
+  await expect(box.getByText(/could not be reached/)).toBeVisible()
+  // the conversation goes along, without the refusals
+  expect(asked[2].history.map(m => m.content)).toEqual(['off topic?', 'What does it do?', 'It plans shipments.'])
+  expect(new Set(asked.map(a => a.session)).size).toBe(1)
+  await box.getByRole('button', { name: 'Close' }).click()
+  await expect(box).toHaveCount(0)
+})
+
+test('the functions of an organization are added, renamed and deleted, and a refusal keeps the window', async ({
+  page,
+}) => {
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await page.getByRole('button', { name: /Other Trading/ }).click()
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await main.getByText(/^PEOPLE · \d/).click()
+  const add = main.getByRole('button', { name: '+ NEW FUNCTION' })
+  await main.getByText(/^FUNCTIONS · \d/).click()
+  await add.click()
+  const name = drawer.getByPlaceholder('e.g. Foreign Inbound')
+  await name.fill('Night desk')
+  await page.route('**/rpc/fn_function_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await name.press('Enter')
+  await expect(page.getByText('Not now')).toBeVisible()
+  await expect(name).toHaveValue('Night desk')
+  await page.unroute('**/rpc/fn_function_save*')
+  await name.press('Enter')
+  await expect(page.getByText('Function added')).toBeVisible()
+  const row = main
+    .locator('div')
+    .filter({ hasText: 'Night desk' })
+    .filter({ has: page.getByRole('button', { name: 'RENAME', exact: true }) })
+    .last()
+  const press = (button: string) => row.getByRole('button', { name: button, exact: true }).click()
+  await press('RENAME')
+  await name.fill('Day desk')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Function renamed')).toBeVisible()
+  const day = main
+    .locator('div')
+    .filter({ hasText: 'Day desk' })
+    .filter({ has: page.getByRole('button', { name: 'RENAME', exact: true }) })
+    .last()
+  await day.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(drawer.getByText(/Nobody holds this function/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+  await day.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(page.getByText('Function deleted')).toBeVisible()
+  await expect(main.getByText('Day desk', { exact: true })).toHaveCount(0)
+})
+
+test('a goods/service type is added, changed and removed', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/recipes')
+  const drawer = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'GOODS & SERVICES TYPES' }).click()
+  await page.getByRole('button', { name: '+ NEW TYPE' }).click()
+  const save = drawer.getByRole('button', { name: 'SAVE', exact: true })
+  await drawer.getByLabel('TYPE CODE').fill('half made!')
+  await expect(drawer.getByLabel('TYPE CODE')).toHaveValue('HALFMADE')
+  await expect(save).toBeDisabled()
+  await drawer.getByLabel(/^NAME/).fill('Half made')
+  await drawer.getByLabel('CODE PREFIX').fill('hm-')
+  await drawer.getByLabel('KEPT IN STOCK').uncheck()
+  await save.click()
+  await expect(page.getByText('Goods/service type added')).toBeVisible()
+  const type = () =>
+    screenSql(
+      `select t.number_prefix || ' ' || t.is_stocked || ' ' || t.name_en from goods_services.goods_services_type t where t.type_code = 'HALFMADE'`,
+    )
+  expect(type()).toBe('HM- false Half made')
+  await page.getByRole('row', { name: /HALFMADE/ }).click()
+  await drawer.getByLabel('KEPT IN STOCK').check()
+  await save.click()
+  await expect(page.getByText('Goods/service type saved')).toBeVisible()
+  expect(type()).toBe('HM- true Half made')
+  page.on('dialog', d => d.accept())
+  await page.getByRole('row', { name: /HALFMADE/ }).click()
+  await drawer.getByRole('button', { name: /^(REMOVE|DELETE)$/ }).click()
+  await expect(page.getByText('Goods/service type removed')).toBeVisible()
+  await expect(page.getByRole('row', { name: /HALFMADE/ })).toHaveCount(0)
+})
+
+test('the phone view of the Super Admin: other phones, turned, reloaded, and gone with ESC', async ({ page }) => {
+  addPerson('phone_viewer', 'super_admin', 'platform')
+  await signIn(page, 'phone_viewer')
+  await page.goto('/profile')
+  const open = page.getByRole('button', { name: 'Mobile view' })
+  await open.click()
+  const press = (name: string | RegExp) => page.getByRole('button', { name }).click()
+  const size = page.getByText(/^\d+ × \d+/)
+  const inside = page.frameLocator('iframe')
+  await expect(size).toContainText('393 × 852')
+  await expect(inside.getByText('RECOVERY E-MAIL')).toBeAttached()
+  await press('Galaxy S')
+  await expect(size).toContainText('360 × 780')
+  await press(/ROTATE/)
+  await expect(size).toContainText('780 × 360')
+  await press('ACTUAL SIZE')
+  await expect(size).not.toContainText('%')
+  await inside.locator('body').evaluate(() => window.location.assign('/security'))
+  await expect.poll(() => page.frames().at(-1)?.url()).toContain('/security')
+  await press(/RELOAD/)
+  await expect(page.locator('iframe')).toHaveAttribute('src', /\/security/)
+  await page.keyboard.press('Escape')
+  await expect(size).toHaveCount(0)
+  await open.click()
+  await expect(page.locator('iframe')).toHaveAttribute('src', /\/profile/)
+  await press(/EXIT MOBILE VIEW/)
+  await expect(open).toBeVisible()
+})
+
+test('a button of the website leads to the sign-in, an e-mail, a section or another page', async ({ page }) => {
+  addPerson('link_designer', 'super_admin', 'platform')
+  await signIn(page, 'link_designer')
+  await page.goto('/platform/website')
+  const land = page.locator('.byk-land')
+  const ask = page.getByRole('dialog', { name: 'Edit button' })
+  const draft = () => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')
+  const apply = ask.getByRole('button', { name: 'Apply' })
+  await land.getByRole('button', { name: 'Request a Demo' }).last().click()
+  const text = ask.getByLabel('Button text')
+  await expect(text).toBeFocused()
+  await text.fill(' ')
+  await expect(apply).toBeDisabled()
+  await text.fill('See more')
+  await ask.getByLabel('Another web page').check()
+  await expect(apply).toBeDisabled()
+  await ask.getByLabel('Web address').fill('https://news.example/today')
+  await apply.click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(draft).toContain('https://news.example/today')
+
+  await land.getByRole('button', { name: 'See more' }).click()
+  await expect(ask.getByLabel('Web address')).toHaveValue('https://news.example/today')
+  await ask.getByLabel('A section of this page').check()
+  await ask.getByLabel('Section', { exact: true }).selectOption('platform')
+  await text.press('Enter')
+  await expect.poll(draft).toContain('"#platform"')
+  await expect.poll(draft).not.toContain('https://news.example/today')
+
+  await land.getByRole('button', { name: 'See more' }).click()
+  await ask.getByLabel(/A demo-request/).check()
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await expect(ask).toHaveCount(0)
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+})
+
+test('the start page of each role is chosen, undone, refused and saved', async ({ page }) => {
+  addPerson('menu_maker', 'super_admin', 'platform')
+  await signIn(page, 'menu_maker')
+  // the choice would count for everybody in these tests: the database only answers here
+  let refused = true
+  const saved: { scope: string; href: string }[][] = []
+  await page.route('**/rpc/fn_nav_start_get*', r => r.fulfill({ json: saved.at(-1) || [] }))
+  await page.route('**/rpc/fn_nav_start_save*', r => {
+    if (refused) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    saved.push(r.request().postDataJSON().p_rows)
+    return r.fulfill({ json: null })
+  })
+  await page.goto('/platform/menu')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).last().click()
+  const everyone = page.locator('select').filter({ hasText: 'Usual start page' })
+  const save = page.getByRole('button', { name: 'SAVE START PAGES' })
+  await expect(save).toBeDisabled()
+  await everyone.selectOption({ label: 'CUSTOMS' })
+  await page.getByRole('button', { name: 'UNDO CHANGES' }).last().click()
+  await expect(everyone).toHaveValue('')
+  await everyone.selectOption({ label: 'CUSTOMS' })
+  await save.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await expect(everyone).toHaveValue('/customs')
+  refused = false
+  await save.click()
+  await expect(page.getByText('Start pages saved. They apply from the next sign-in.')).toBeVisible()
+  expect(saved).toEqual([[{ scope: '*', href: '/customs' }]])
+  await expect(save).toBeDisabled()
+})
+
+test('an invoice of a sale with every field, and the lines are counted', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/customs')
+  await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
+  const form = page.getByRole('dialog')
+  await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
+  await form.getByLabel(/^TYPE/).selectOption('SALE')
+  await form.getByPlaceholder('Type 2 letters of the name').fill('Delta')
+  await form.getByText(/^Delta Mills · /).click()
+  await form.getByLabel('INVOICE NO').fill('SALE-FULL')
+  await form.getByLabel('INVOICE DATE').fill('2026-12-01')
+  await form.getByLabel('CURRENCY').fill('usd')
+  await form.getByLabel('INCOTERM').fill('cif')
+  await form.getByLabel('REMARK').fill('Second part follows')
+  const cells = form.locator('tbody tr').first().locator('input')
+  for (const [n, text] of [
+    ...[
+      [0, 'YARN'],
+      [1, 'Cotton yarn'],
+      [3, 'egypt'],
+      [4, '10'],
+      [5, 'kgm'],
+      [6, '2.5'],
+      [8, '9'],
+      [9, '10'],
+    ],
+  ] as [number, string][])
+    await cells.nth(n).fill(text)
+  await form.getByRole('button', { name: '+ ADD LINE' }).click()
+  await expect(form.locator('tbody tr')).toHaveCount(2)
+  await form.locator('tbody tr').last().getByRole('button').last().click()
+  await expect(form.locator('tbody tr')).toHaveCount(1)
+  // a code that is not on the list is refused in words that help
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText(/This goods\/service code is not on the GOODS & SERVICES page/)).toBeVisible()
+  await cells.nth(0).fill('')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('✓ Saved')).toBeVisible()
+  const kept = (what: string) =>
+    screenSql(`select ${what} from ops.commercial_invoice i join ops.commercial_invoice_line l on l.invoice_id = i.id
+      where i.invoice_no = 'SALE-FULL'`)
+  expect(
+    kept(`concat_ws(' ', i.direction, i.currency, i.incoterm, l.origin_country, l.uom, l.quantity * l.unit_price)`),
+  ).toMatch(/^SALE USD CIF EG KGM 25/)
 })

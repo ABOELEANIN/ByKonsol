@@ -5341,5 +5341,12 @@
  "No shipment has this reference": "没有使用此编号的货运",
  "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除",
  "There is no process for this module yet.": "此模块还没有流程。",
- "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "站点 {b} 的 {a} 库存不足：此货位和批次有 {c}，需要 {d}。请检查数量、货位和批次。"
+ "The Google sign-in cannot be read now. Try again in a moment.": "现在无法读取 Google 登录信息。请稍后重试。",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "现在无法读取 Microsoft 登录信息。请稍后重试。",
+ "Google did not answer. Try again in a moment.": "Google 没有响应。请稍后重试。",
+ "Microsoft did not answer. Try again in a moment.": "Microsoft 没有响应。请稍后重试。",
+ "The converter did not answer": "转换器没有响应",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "站点 {b} 的 {a} 库存不足：此货位和批次有 {c}，需要 {d}。请检查数量、货位和批次。",
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "此商品/服务编码不在“商品与服务”页面中。请先在那里添加，或将编码留空。",
+ "Already fully declared. Add it again?": "已全部申报。要再次添加吗？"
 }

@@ -1,7 +1,8 @@
 // Item setup: shared types, lists and small building blocks used by every tab.
 import { searchItemList } from '../../data/items'
 import { useEffect, useState, type ReactNode } from 'react'
-import { C, Panel, mono } from '@/shared/ui/kit'
+import { C, Panel, exo, mono } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import type { Db } from '@/infra/supabase/types'
 
 /** One record of the Item Setup screen: an item, price, tax code, stock line, pack, variant, routing or file. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
@@ -371,6 +372,7 @@ export function Search({
 }) {
   const [q, setQ] = useState(value)
   const [hits, setHits] = useState<Any[]>([])
+  const [why, setWhy] = useState('')
   const [show, setShow] = useState(false)
   useEffect(() => {
     setQ(value)
@@ -378,12 +380,15 @@ export function Search({
   useEffect(() => {
     if (!show) {
       setHits([])
+      setWhy('')
       return
     }
     let live = true
     const t = setTimeout(async () => {
-      const { data } = await searchItemList(supabase, rpc, tenant, q.trim() || null)
-      if (live) setHits((data || []) as Any[])
+      const answer = await searchItemList(supabase, rpc, tenant, q.trim() || null)
+      if (!live) return
+      setWhy(unread(answer))
+      setHits(rowsOf<Any>(answer.data))
     }, 250)
     return () => {
       live = false
@@ -404,6 +409,11 @@ export function Search({
         placeholder={placeholder || 'Code or words…'}
         style={inp}
       />
+      {why && (
+        <div role="alert" style={{ fontFamily: exo, fontSize: 12, color: C.red, marginTop: 4 }}>
+          {why}
+        </div>
+      )}
       {show && hits.length > 0 && (
         <div
           style={{

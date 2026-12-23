@@ -49,6 +49,8 @@ export function FilesSection({
         is_primary: kind === 'PHOTO' && !(d.files || []).some((x: Any) => x.is_primary),
       },
     })
+    // eslint-disable-next-line local/answer-read -- the person reads why the file was not added; a left-over harms nobody
+    if (error) await removeItemFile(supabase, path)
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('File added')

@@ -336,7 +336,7 @@
       "requirement": "All mandatory tests pass",
       "threshold": "100%",
       "method": "Every suite of check, database and screens",
-      "result": "1,475 unit, 776 process, 80 screen, 8 picture, 15 smoke, 4 Python tests: all passed",
+      "result": "2,292 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed",
       "status": "pass",
       "action": "Keep"
     },
@@ -346,9 +346,9 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
-      "result": "30% of all lines; together with the browser tests 85.1%",
-      "status": "fail",
-      "action": "ENG-014"
+      "result": "91.1% of all lines together with the browser tests; the unit tests alone 45%",
+      "status": "partial",
+      "action": "ENG-014: the unit tests alone are still below 90%"
     },
     {
       "id": "TST-3",
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "25.9% of all branches",
+      "result": "35.2% of all branches",
       "status": "fail",
       "action": "ENG-014"
     },

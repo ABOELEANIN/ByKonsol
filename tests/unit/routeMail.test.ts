@@ -172,6 +172,16 @@ describe('a folder deleted', () => {
     expect(res).toMatchObject({ status: 200, ok: true, warning: expect.stringMatching(/still holds 3 other/) })
     expect(server.did).not.toContain('delete Customs')
   })
+  it('stays when its e-mails cannot be listed, else they would not go back to the Inbox', async () => {
+    const db = world({ email_folders: folder(), email_threads: { error: { message: 'lost' } } })
+    const server = mailServer(['INBOX', 'Customs'])
+    expect(await run({ action: 'delete', id: FOLDER })).toEqual({ status: 400, ok: false, error: 'lost' })
+    expect([...server.did, ...db.own.writes()]).toEqual([])
+    const half = { email_threads: [{ id: THREAD }], email_messages: { error: { message: 'lost' } } }
+    world({ email_folders: folder(), ...half })
+    expect((await run({ action: 'delete', id: FOLDER })).warning).toMatch(/lost/)
+    expect(server.did).not.toContain('delete Customs')
+  })
   it('a refusal of the database is told', async () => {
     world({ email_folders: folder({ imap_path: null }), 'email_folders.delete': { error: { message: 'no right' } } })
     expect(await run({ action: 'delete', id: FOLDER })).toEqual({ status: 400, ok: false, error: 'no right' })
@@ -352,6 +362,22 @@ describe('sending an e-mail', () => {
       {},
       400,
       /Could not read x/,
+    ],
+    [
+      'to forward without the files of the original',
+      mail({ forward_files: [{ message_id: uuid(6), index: 0 }] }),
+      { email_messages: { attachments: [{ storage_path: 'old/x.txt', name: 'old.txt' }] } },
+      {},
+      400,
+      /Could not read old\.txt/,
+    ],
+    [
+      'to forward when these cannot be listed',
+      mail({ forward_files: [{ message_id: uuid(6), index: 0 }] }),
+      { email_messages: { error: { message: 'lost' } } },
+      {},
+      400,
+      /Could not read the file/,
     ],
   ])('refuses %s, and sends nothing', async (_, body, own, admin, status, error) => {
     const { res } = await send(body, own, admin)

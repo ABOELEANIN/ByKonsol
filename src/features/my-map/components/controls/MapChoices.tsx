@@ -56,6 +56,8 @@ export function CountryPicker({ m }: { m: MyMap }) {
         background: 'rgba(255,255,255,.92)',
         borderRadius: 8,
         padding: '3px 4px 3px 8px',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
         boxShadow: '0 2px 8px rgba(0,0,0,.2)',
         fontSize: 11,
         fontWeight: 700,
@@ -81,6 +83,7 @@ export function CountryPicker({ m }: { m: MyMap }) {
           color: '#0F172A',
           background: '#fff',
           maxWidth: narrow ? 150 : 210,
+          minWidth: 0,
           cursor: 'pointer',
         }}
       >

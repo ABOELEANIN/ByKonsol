@@ -5,12 +5,20 @@ import { emailRotateRefresh, googleOauthClient, microsoftOauthClient } from '../
 
 export const GOOGLE_SCOPES = ['https://mail.google.com/', 'openid', 'email', 'profile']
 
-export async function googleClient(): Promise<{ client_id: string; client_secret: string } | null> {
-  const admin = createAdminClient()
-  const { data } = await googleOauthClient(admin)
-  const c = data as { client_id?: string; client_secret?: string } | null
-  return c?.client_id && c?.client_secret ? { client_id: c.client_id, client_secret: c.client_secret } : null
+type Keys = { client_id: string; client_secret: string }
+type Asked = PromiseLike<{ data: unknown; error: { message: string } | null }>
+
+/** The keys of a sign-in service, null when it is not set up; `unread` when the database did not answer. */
+async function keysOf(asked: Asked): Promise<{ keys: Keys | null; unread: boolean }> {
+  const { data, error } = await asked
+  const c = data as Partial<Keys> | null
+  const keys = c?.client_id && c.client_secret ? { client_id: c.client_id, client_secret: c.client_secret } : null
+  return { keys, unread: !!error }
 }
+const googleKeys = () => keysOf(googleOauthClient(createAdminClient()))
+const microsoftKeys = () => keysOf(microsoftOauthClient(createAdminClient()))
+export const googleClient = async () => (await googleKeys()).keys
+export const microsoftClient = async () => (await microsoftKeys()).keys
 
 export function redirectUri(origin: string) {
   return `${origin.replace(/\/$/, '')}/api/email/oauth/google/callback`
@@ -18,32 +26,49 @@ export function redirectUri(origin: string) {
 
 const cache = new Map<string, { token: string; exp: number }>()
 
-/** Turns a stored refresh token into a short-lived access token (cached for its lifetime). */
-async function googleAccessToken(refreshToken: string): Promise<string> {
-  const hit = cache.get(refreshToken)
-  if (hit && hit.exp > Date.now() + 60_000) return hit.token
-  const c = await googleClient()
-  if (!c) throw new Error('Google sign-in is not set up. The Portal Super Admin adds it in Email Setup.')
-  const r = await fetch('https://oauth2.googleapis.com/token', {
+/** Google and Microsoft normally answer within a second; a call that hangs must not hold the mailboxes behind it. */
+const TIMEOUT_MS = 15_000
+type Tokens = { access_token: string; expires_in?: number; refresh_token?: string }
+
+/** Asks Google or Microsoft for a new access token. */
+async function refreshed(
+  who: 'Google' | 'Microsoft',
+  url: string,
+  { keys, unread }: Awaited<ReturnType<typeof keysOf>>,
+  more: Record<string, string>,
+): Promise<Tokens> {
+  if (unread) throw new Error(`The ${who} sign-in cannot be read now. Try again in a moment.`)
+  if (!keys) throw new Error(`${who} sign-in is not set up. The Portal Super Admin adds it in Email Setup.`)
+  const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: c.client_id,
-      client_secret: c.client_secret,
-      refresh_token: refreshToken,
-      grant_type: 'refresh_token',
-    }),
-  })
+    body: new URLSearchParams({ ...keys, grant_type: 'refresh_token', ...more }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null)
+  if (!r) throw new Error(`${who} did not answer. Try again in a moment.`)
   const j = await r.json().catch(() => ({}))
-  if (!r.ok || !j.access_token) {
-    throw new Error(
-      j.error === 'invalid_grant'
-        ? 'Google sign-in expired or was removed. Reconnect the mailbox with "Sign in with Google" in Email Setup.'
-        : `Google sign-in failed: ${j.error_description || j.error || r.status}`,
-    )
-  }
-  cache.set(refreshToken, { token: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3000) * 1000 })
-  return j.access_token
+  if (r.ok && j.access_token) return j
+  throw new Error(
+    j.error === 'invalid_grant'
+      ? `${who} sign-in expired or was removed. Reconnect the mailbox with "Sign in with ${who}" in Email Setup.`
+      : `${who} sign-in failed: ${String(j.error_description || j.error || r.status).split('\r\n')[0]}`,
+  )
+}
+
+const endOf = (t: Tokens) => Date.now() + (Number(t.expires_in) || 3000) * 1000
+const known = (refreshToken: string) => {
+  const hit = cache.get(refreshToken)
+  return hit && hit.exp > Date.now() + 60_000 ? hit.token : null
+}
+
+/** Turns a stored refresh token into a short-lived access token (cached for its lifetime). */
+async function googleAccessToken(refreshToken: string): Promise<string> {
+  const hit = known(refreshToken)
+  if (hit) return hit
+  const more = { refresh_token: refreshToken }
+  const t = await refreshed('Google', 'https://oauth2.googleapis.com/token', await googleKeys(), more)
+  cache.set(refreshToken, { token: t.access_token, exp: endOf(t) })
+  return t.access_token
 }
 
 // ---------- Microsoft (Outlook.com and Microsoft 365) ----------
@@ -58,48 +83,23 @@ export const MS_SCOPES = [
 ]
 export const MS_AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0'
 
-export async function microsoftClient(): Promise<{ client_id: string; client_secret: string } | null> {
-  const admin = createAdminClient()
-  const { data } = await microsoftOauthClient(admin)
-  const c = data as { client_id?: string; client_secret?: string } | null
-  return c?.client_id && c?.client_secret ? { client_id: c.client_id, client_secret: c.client_secret } : null
-}
 export function msRedirectUri(origin: string) {
   return `${origin.replace(/\/$/, '')}/api/email/oauth/microsoft/callback`
 }
 
 /** Microsoft issues a new refresh token on each refresh; the newest is saved so access never lapses. */
 async function microsoftAccessToken(refreshToken: string): Promise<string> {
-  const hit = cache.get(refreshToken)
-  if (hit && hit.exp > Date.now() + 60_000) return hit.token
-  const c = await microsoftClient()
-  if (!c) throw new Error('Microsoft sign-in is not set up. The Portal Super Admin adds it in Email Setup.')
-  const r = await fetch(`${MS_AUTH}/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: c.client_id,
-      client_secret: c.client_secret,
-      refresh_token: refreshToken,
-      grant_type: 'refresh_token',
-      scope: MS_SCOPES.join(' '),
-    }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok || !j.access_token) {
-    throw new Error(
-      j.error === 'invalid_grant'
-        ? 'Microsoft sign-in expired or was removed. Reconnect the mailbox with "Sign in with Microsoft" in Email Setup.'
-        : `Microsoft sign-in failed: ${(j.error_description || j.error || r.status).toString().split('\r\n')[0]}`,
-    )
+  const hit = known(refreshToken)
+  if (hit) return hit
+  const more = { refresh_token: refreshToken, scope: MS_SCOPES.join(' ') }
+  const t = await refreshed('Microsoft', `${MS_AUTH}/token`, await microsoftKeys(), more)
+  const entry = { token: t.access_token, exp: endOf(t) }
+  cache.set(refreshToken, entry)
+  if (t.refresh_token && t.refresh_token !== refreshToken) {
+    cache.set(t.refresh_token, entry)
+    await emailRotateRefresh(createAdminClient(), { p_old: refreshToken, p_new: t.refresh_token })
   }
-  const exp = Date.now() + (Number(j.expires_in) || 3000) * 1000
-  cache.set(refreshToken, { token: j.access_token, exp })
-  if (j.refresh_token && j.refresh_token !== refreshToken) {
-    cache.set(j.refresh_token, { token: j.access_token, exp })
-    await emailRotateRefresh(createAdminClient(), { p_old: refreshToken, p_new: j.refresh_token })
-  }
-  return j.access_token
+  return t.access_token
 }
 
 /** Reads the signed-in address from the id_token Microsoft returned directly to us over TLS. */

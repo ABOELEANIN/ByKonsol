@@ -131,6 +131,14 @@ describe('making a login', () => {
       /belongs to Omar/,
     ],
     [
+      'an ID that cannot be looked up now',
+      login({ id_number: '1' }),
+      {},
+      { 'rpc.fn_person_id_owner': { error: { message: 'lost' } } },
+      400,
+      /^lost$/,
+    ],
+    [
       'a department of others',
       login({ department_ids: [uuid(3)] }),
       { departments: [] },

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf, rowsOf } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg, useToast } from '@/shared/ui/kit'
 import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../../data/admin'
 import type { ApiAnswer, DataRow, Kind, Monitor, Provider, ProviderDetail, Tab } from './types'
@@ -26,8 +27,12 @@ export function useIntegrations() {
   const [rows, setRows] = useState<DataRow[]>([])
   const [dataLoading, setDataLoading] = useState(false)
   const [allOn, setAllOn] = useState<boolean | null>(null)
+  const latestList = useLatest()
+  const latestData = useLatest()
 
+  // A read that fails leaves what was shown; the answer to the newest question counts.
   const loadProviders = useCallback(async () => {
+    const newest = latestList()
     setLoading(true)
     const { data, error } = await intelProviders(supabase, {
       p_q: q || null,
@@ -35,14 +40,15 @@ export function useIntegrations() {
       p_category: category || null,
       p_free: free || null,
     })
+    if (!newest()) return
     if (error) flash(errMsg(error), false)
-    setProviders(rowsOf<Provider>(data))
+    else setProviders(rowsOf<Provider>(data))
     setLoading(false)
-  }, [supabase, q, industry, category, free, flash])
+  }, [supabase, q, industry, category, free, flash, latestList])
 
   const loadMonitor = useCallback(async () => {
     const { data, error } = await intelMonitor(supabase)
-    if (error) flash(errMsg(error), false)
+    if (error) return flash(errMsg(error), false)
     setMonitor(recordOf<Monitor>(data))
   }, [supabase, flash])
 
@@ -59,6 +65,7 @@ export function useIntegrations() {
   )
 
   const loadData = useCallback(async () => {
+    const newest = latestData()
     setDataLoading(true)
     const b = box
       .split(/[\s,]+/)
@@ -72,10 +79,11 @@ export function useIntegrations() {
     }
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
     const { data, error } = await intelSearch(supabase, args)
+    if (!newest()) return
     if (error) flash(errMsg(error), false)
-    setRows(rowsOf<DataRow>(data))
+    setRows(rowsOf<DataRow>(data)) // never the rows of the kind that was shown before
     setDataLoading(false)
-  }, [supabase, kind, dq, box, since, flash])
+  }, [supabase, kind, dq, box, since, flash, latestData])
 
   const loadAll = useCallback(async () => {
     const { data, error } = await intelAllGet(supabase)
@@ -108,6 +116,9 @@ export function useIntegrations() {
         return j
       }
       return j
+    } catch (e) {
+      flash(errMsg(e), false)
+      return {}
     } finally {
       setBusy('')
     }
