@@ -1,3 +1,4 @@
+import type { AnyDb } from '@/infra/supabase/types'
 import { NextResponse } from 'next/server'
 import type { TablesUpdate } from '@/infra/supabase/database.types'
 import { refuse } from '@/infra/http/refuse'
@@ -65,6 +66,22 @@ function deptFields(body: NewLogin) {
   const sent = body.department_ids.length ? body.department_ids : [body.department_id]
   const uniq = Array.from(new Set(sent.filter(Boolean)))
   return { department_ids: uniq.length ? uniq : null, department_id: uniq[0] || null }
+}
+
+/** Why this ID cannot be used: no country, somebody else has it, or it cannot be looked up now. */
+async function idProblem(
+  db: AnyDb,
+  p: { nationality: string | null; national_id: string | null; passport_number: string | null },
+) {
+  if (!/^[A-Z]{2}$/.test(p.nationality || ''))
+    return refuse('Choose the country that issued the ID (2 letters, e.g. EG)', 400)
+  const { data: owner, error } = await personIdOwner(db, {
+    p_country: p.nationality,
+    p_national_id: p.national_id,
+    p_passport: p.passport_number,
+  })
+  if (error) return refuse(error.message, 400)
+  return owner ? refuse(`This ID already belongs to ${owner}`, 409) : null
 }
 
 export async function POST(req: Request) {
@@ -146,15 +163,8 @@ export async function POST(req: Request) {
 
   // The person's ID (country + number) must not belong to someone else
   if (!body.invite_id && (invite.national_id || invite.passport_number)) {
-    if (!/^[A-Z]{2}$/.test(invite.nationality || ''))
-      return refuse('Choose the country that issued the ID (2 letters, e.g. EG)', 400)
-    const { data: owner, error: unread } = await personIdOwner(supabase, {
-      p_country: invite.nationality,
-      p_national_id: invite.national_id,
-      p_passport: invite.passport_number,
-    })
-    if (unread) return refuse(unread.message, 400)
-    if (owner) return refuse(`This ID already belongs to ${owner}`, 409)
+    const taken = await idProblem(supabase, invite)
+    if (taken) return taken
   }
 
   // Departments must belong to the person's company

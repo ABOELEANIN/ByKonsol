@@ -68,26 +68,32 @@ export function apSave(a: Ap) {
   return v
 }
 
-/** The account's copy, when it is newer than this browser's (null otherwise). A newer choice of this browser goes up: the page opens
- *  again right after a choice, which can cut off its first way to the account. */
-export async function apFromAccount(local: Ap): Promise<Ap | null> {
+/** What the account holds: null when there is nothing yet, undefined when nobody can say. */
+async function inAccount(): Promise<Ap | null | undefined> {
   try {
     const sb = createClient()
     const {
       data: { user },
     } = await sb.auth.getUser()
-    if (!user) return null
+    if (!user) return undefined
     const { data, error } = await sb.from('ui_table_layouts').select('pref').eq('table_key', DB_KEY).maybeSingle()
-    if (error) return null
-    const remote = data?.pref ? upgrade(data.pref) : null
-    if (!remote) {
-      if (local.ts || local.theme || local.custom?.length) apSave(local)
-      return null
-    }
-    if ((remote.ts || 0) > (local.ts || 0)) return remote
-    if ((local.ts || 0) > (remote.ts || 0)) void toAccount(local)
-    return null
+    if (error) return undefined
+    return data?.pref ? upgrade(data.pref) : null
   } catch {
-    return null
+    return undefined
   }
+}
+
+const changed = (a: Ap | null) => a?.ts || 0
+
+/** The account's copy, when it is newer than this browser's (null otherwise). A newer choice of this browser goes up: the
+ *  page opens again right after a choice, which can cut off its first way to the account. */
+export async function apFromAccount(local: Ap): Promise<Ap | null> {
+  const remote = await inAccount()
+  if (remote === undefined) return null
+  if (changed(remote) > changed(local)) return remote
+  if (changed(local) > changed(remote)) void toAccount(local)
+  // a choice of before the account kept them has no time yet
+  else if (!remote && (local.theme || local.custom?.length)) apSave(local)
+  return null
 }
