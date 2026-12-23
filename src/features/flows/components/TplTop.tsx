@@ -1,7 +1,10 @@
 'use client'
+import dynamic from 'next/dynamic'
 import type { TplEditor } from './useTemplateEditor'
 import Link from 'next/link'
-import FormBuilder from './FormBuilder'
+
+// opened by a click: loaded at that moment, so the page itself stays light
+const FormBuilder = dynamic(() => import('./FormBuilder'))
 
 export default function TplTop({ m }: { m: TplEditor }) {
   const {
