@@ -2514,3 +2514,48 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
   await unfold('SIZES & COLOURS OF THIS STYLE')
   await expect(main.getByText('ADD AN AXIS SUCH AS COLOUR AND SIZE')).toBeVisible()
 })
+
+test('the AI manager page: a legal update is logged and reviewed, and a refresh that fails closes nothing', async ({
+  page,
+}) => {
+  addPerson('teacher', 'super_admin', 'platform')
+  const drawer = page.getByRole('dialog')
+  const main = page.getByRole('main')
+  await signIn(page, 'teacher')
+  await page.clock.install()
+  await page.goto('/platform/learning')
+  await main.getByRole('button', { name: 'LOG AN UPDATE' }).click()
+  await drawer.getByLabel('TITLE').fill('Circular on test goods')
+  await drawer.getByLabel('REFERENCE').fill('77')
+
+  // the page asks again every 30 seconds; this time there is no answer
+  await page.route('**/rpc/fn_learn_dashboard*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  const asked = page.waitForResponse('**/rpc/fn_learn_dashboard*')
+  await page.clock.fastForward(31_000)
+  await asked
+  await page.waitForTimeout(300)
+  await expect(drawer.getByLabel('TITLE')).toHaveValue('Circular on test goods')
+  await page.unroute('**/rpc/fn_learn_dashboard*')
+
+  await drawer.getByLabel('RULE TAGS (COMMA SEPARATED)').fill('ACI, , form 4')
+  await drawer.getByRole('button', { name: 'LOG & FLAG SHIPMENTS' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(screenSql(`select reference || ' ' || array_to_string(rule_tags, '+') from public.legal_updates`)).toBe(
+    '77 ACI+form 4',
+  )
+  screenSql(`insert into public.legal_update_flags (update_id, shipment_id, company_id)
+    select u.id, s.id, s.tenant_id from public.legal_updates u, (select * from public.shipments limit 1) s
+    on conflict do nothing`)
+  await main.getByRole('button', { name: 'REFRESH' }).first().click()
+  await main.getByText('LEGAL & REGULATORY UPDATES', { exact: true }).click() // the part starts folded
+  await main.getByRole('button', { name: 'SHIPMENTS', exact: true }).click()
+  const mark = drawer.getByRole('button', { name: 'MARK REVIEWED' }).first()
+
+  // a change that is refused is told
+  await page.route('**/rpc/fn_learn_legal_review*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await mark.click()
+  await expect(drawer.getByText('Not now')).toBeVisible()
+  await page.unroute('**/rpc/fn_learn_legal_review*')
+  await mark.click()
+  await expect(drawer.getByRole('button', { name: 'REOPEN' }).first()).toBeVisible()
+})

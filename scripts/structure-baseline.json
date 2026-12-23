@@ -33,7 +33,6 @@
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
     "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
     "src/features/partners/components/PartnersClient.tsx PartnersClient": 303,
-    "src/features/platform/components/learning/LearningClient.tsx LearningClient": 348,
     "src/features/platform/components/legal/LegalClient.tsx LegalClient": 421,
     "src/features/platform/components/website/WebsiteEditor.tsx WebsiteEditor": 441,
     "src/features/shipments/components/RunPanel.tsx RunPanel": 382,
