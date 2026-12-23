@@ -146,7 +146,7 @@
       "requirement": "The agreed business processes work as described",
       "threshold": "0 failed checks",
       "method": "npm run test:process",
-      "result": "690 checks, 0 failed",
+      "result": "742 checks, 0 failed",
       "status": "pass",
       "action": "Keep"
     },
@@ -185,10 +185,10 @@
       "weight": 2,
       "requirement": "Tests notice mistakes in critical rules",
       "threshold": "Mutation score at least 80%",
-      "method": "Mutation test of the order, duty and tax rules",
-      "result": "Not measured",
-      "status": "unverified",
-      "action": "ENG-013"
+      "method": "npm run test:mutation:db: one deliberate mistake at a time in 13 order, customs, duty and tax rules",
+      "result": "92.6% of 337 mistakes noticed (67% before the added tests)",
+      "status": "pass",
+      "action": "Add the next rules to tests/db/mutation.json; the app code stands at 53% (ENG-013)"
     },
     {
       "id": "BUS-6",

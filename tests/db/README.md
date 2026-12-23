@@ -41,6 +41,13 @@ internal user, external partner, inactive user, unassigned user? Both sides are 
 A Department Manager is an internal user to whom others report (`users.manager_id`). The app gives no extra rights for that, and
 the test holds it to it. New tables and functions are included without any work; a new operation of a screen gets a line in `duties.sql`.
 
+## Do the tests notice a mistake? (`npm run test:mutation:db`)
+
+Puts one deliberate mistake at a time into the rules listed in `mutation.json` (a `=` becomes `<>`, a refusal disappears, ...), runs
+the process tests on a copy and lists the mistakes that no test noticed. It takes about 8 minutes on 4 processors, so it is not part
+of the checks of a pull request: run it after a change to one of these rules, or for one rule with
+`npm run test:mutation:db -- cst.fn_duty_pct`. It fails below the agreed share.
+
 ## Business processes (`npm run test:process`)
 
 A small world (`process/01_world.sql`): a client with a manager, a purchaser, a seller and a warehouse person, its vendor, and
