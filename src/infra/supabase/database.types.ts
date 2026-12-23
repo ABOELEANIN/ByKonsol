@@ -3745,6 +3745,18 @@ export type Database = {
         }
         Returns: number
       }
+      fn_engineering_health: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          key: string | null
+          value: number | null
+          n: number | null
+          measured_at: string | null
+          previous: number | null
+          previous_on: string | null
+          trend: number[] | null
+        }[]
+      }
       fn_export_consumption_build: {
         Args: {
           p_tenant: string | null

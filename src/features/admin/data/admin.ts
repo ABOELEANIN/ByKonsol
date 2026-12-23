@@ -47,3 +47,6 @@ export const realSpeedAdd = (db: Db, args: RpcArgs<'fn_real_speed_add'>) => db.r
 
 /** public.fn_real_speed: page and server speed as people got it in the last 7 days (Portal Super Admin / Portal Admins). */
 export const realSpeed = (db: Db) => db.rpc('fn_real_speed', { p_days: 7 })
+
+/** public.fn_engineering_health: the measures of ENGINEERING HEALTH, now, before and over 30 days (Portal Super Admin). */
+export const engineeringHealth = (db: Db) => db.rpc('fn_engineering_health')

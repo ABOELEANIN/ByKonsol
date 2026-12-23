@@ -1,4 +1,5 @@
 {
+  "measuredOn": "2026-12-23",
   "functions": {
     "src/app/(auth)/login/page.tsx LoginPage": 592,
     "src/app/(dashboard)/shipments/[id]/page.tsx ShipmentDetailPage": 430,
