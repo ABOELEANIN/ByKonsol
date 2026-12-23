@@ -3246,7 +3246,15 @@ test('goods and services setup: nothing of one price list, type or organization 
   ).toBe('1200')
 
   // stock: two sites, goods in, goods moved, found with the keyboard only
+  await page.route('**/rpc/fn_itemx_stock', r => r.fulfill({ status: 500, json: { message: 'Stock not known now' } }), {
+    times: 1,
+  })
   await button('STOCK').click()
+  await expect(main.getByText('Stock not known now')).toBeVisible()
+  await unfold()
+  await expect(main.getByText('NO STOCK YET')).toHaveCount(0)
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('NO STOCK YET')).toBeVisible()
   for (const code of ['STKONE', 'STKTWO']) {
     await button('+ NEW SITE').click()
     await field('SITE CODE').fill(code)
@@ -3265,6 +3273,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await page.keyboard.press('Enter')
   await field('QUANTITY').fill('10')
   await field('UNIT COST').fill('2.5')
+  await drawer.getByLabel('BIN', { exact: true }).fill('A-1')
   await field('LOT').fill('L-1')
   await post.click()
   await says(/This lot does not exist/)
@@ -3280,6 +3289,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await field('QUANTITY').fill('4')
   await expect(post).toBeDisabled()
   await drawer.getByLabel('TO SITE', { exact: false }).selectOption('STKTWO')
+  await drawer.getByLabel('BIN', { exact: true }).fill('A-1') // the bin that the goods leave
   await post.click()
   await expect(drawer).toHaveCount(0)
   await unfold()
@@ -3287,9 +3297,9 @@ test('goods and services setup: nothing of one price list, type or organization 
   await main.getByRole('button', { name: /^STKTWO/ }).click()
   await expect(line('Good in stock')).toContainText('4 PCS')
   expect(
-    screenSql(`select string_agg(move_type || ' ' || site_code || ' ' || qty::float, ', ' order by id)
+    screenSql(`select string_agg(move_type || ' ' || site_code || coalesce(' ' || bin_code, '') || ' ' || qty::float, ', ' order by id)
     from goods_services.stock_move where item_code = 'STK-GOOD'`),
-  ).toBe('RECEIPT STKONE 10, TRANSFER_OUT STKONE -4, TRANSFER_IN STKTWO 4')
+  ).toBe('RECEIPT STKONE A-1 10, TRANSFER_OUT STKONE A-1 -4, TRANSFER_IN STKTWO 4')
 })
 
 test('goods and services setup: another organization starts with nothing of the one before', async ({ page }) => {

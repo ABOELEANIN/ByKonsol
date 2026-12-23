@@ -2,14 +2,19 @@
 import { RecordButtons, useSaving } from './record'
 import { shownText } from '@/infra/i18n/shown'
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { useCallback, useEffect, useState } from 'react'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
 import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { press } from '@/shared/ui/press'
 import { useLatest } from '@/shared/lib/useLatest'
 import { COSTED, moveReady, moveToPost } from '../../lib/setupRules'
+
+/** An empty list; nothing when it is not known whether it is empty */
+const NothingYet = ({ why, text }: { why: string; text: string }) => (why ? null : <Empty>{text}</Empty>)
 
 // ================================================================ STOCK
 export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -20,8 +25,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [move, setMove] = useState<Any | null>(null)
   const [siteEdit, setSiteEdit] = useState<Any | null>(null)
   const w = !!meta.can_write
-  const flashRef = useRef(flash)
-  flashRef.current = flash
+  const [why, setWhy] = useState('')
   const ask = useLatest()
   const load = useCallback(async () => {
     const latest = ask()
@@ -32,10 +36,8 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       p_limit: 500,
     })
     if (!latest()) return
-    if (error) {
-      flashRef.current(errMsg(error), false)
-      return
-    }
+    setWhy(unread({ error }))
+    if (error) return
     setData(data as Any)
   }, [ask, supabase, tenant, q, site])
   useEffect(() => {
@@ -77,6 +79,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           </div>
         )}
       </Section>
+      <NoAnswer why={why} again={load} />
       {(data.below_reorder || []).length > 0 && (
         <Section title="BELOW REORDER POINT" sub="FROM GOODS_SERVICES.GOODS_SERVICES_TRADE">
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -123,7 +126,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         }
       >
         {(data.balances || []).length === 0 ? (
-          <Empty>NO STOCK YET</Empty>
+          <NothingYet why={why} text="NO STOCK YET" />
         ) : (
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
@@ -171,7 +174,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       </Section>
       <Section title="LATEST STOCK MOVES" sub="GOODS_SERVICES.STOCK_MOVE · NEVER EDITED, CORRECT WITH A NEW MOVE">
         {(data.moves || []).length === 0 ? (
-          <Empty>NO MOVES YET</Empty>
+          <NothingYet why={why} text="NO MOVES YET" />
         ) : (
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
@@ -395,7 +398,7 @@ function MoveDrawer({
         <Field label="SITE" required>
           <Select value={f.site_code} onChange={(v: string) => up({ site_code: v })} options={siteOpts} />
         </Field>
-        {f.move_type === 'TRANSFER' ? (
+        {f.move_type === 'TRANSFER' && (
           <Field label="TO SITE" required>
             <Select
               value={f.to_site}
@@ -403,11 +406,11 @@ function MoveDrawer({
               options={[{ value: '', label: '—' }, ...siteOpts]}
             />
           </Field>
-        ) : (
-          <Field label="BIN">
-            <Input value={f.bin_code} onChange={e => up({ bin_code: e.target.value })} />
-          </Field>
         )}
+        {/* for a transfer: the bin that the goods leave */}
+        <Field label="BIN">
+          <Input value={f.bin_code} onChange={e => up({ bin_code: e.target.value })} />
+        </Field>
         <Field label={f.move_type === 'ADJUST' ? 'QUANTITY (+ OR −)' : 'QUANTITY'} required>
           <Input type="number" value={f.qty} onChange={e => up({ qty: e.target.value })} />
         </Field>
