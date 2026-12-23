@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { itemxMeta } from '../data/items'
+import { orgLabel } from '../lib/itemForm'
 import { C, Empty, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { type Any, type Tab, s } from './setup/shared'
 import { DetailsTab } from './setup/DetailsTab'
@@ -88,11 +89,11 @@ export default function ItemSetupClient({
               <Select
                 value={company}
                 onChange={(v: string) => setCompany(v)}
-                style={{ width: 240 }}
+                style={{ width: 380, maxWidth: '100%' }}
                 placeholder="Pick an organization"
                 options={((meta?.companies || []) as Any[]).map(c => ({
                   value: c.tenant_id,
-                  label: `${c.name} (${c.items})`,
+                  label: orgLabel({ ...c, items: Number(c.items) }),
                 }))}
               />
             )}
