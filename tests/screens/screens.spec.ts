@@ -41,6 +41,7 @@ const SCREENS: Record<string, string[]> = {
     ...[
       '/platform/organizations',
       '/platform/menu',
+      '/whatsapp-setup',
       '/tenants',
       '/templates',
       '/admin',

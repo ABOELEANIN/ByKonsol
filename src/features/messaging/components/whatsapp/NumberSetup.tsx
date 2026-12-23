@@ -123,7 +123,12 @@ export function NumberSetup({
               {STEPS.map(s => (
                 <li key={s.text}>
                   <span>{s.text}</span>{' '}
-                  <a href={s.href} target="_blank" rel="noreferrer" style={{ color: C.blue }}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: C.blue, textDecoration: 'underline' }}
+                  >
                     {s.link}
                   </a>
                 </li>
