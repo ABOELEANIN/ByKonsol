@@ -9,7 +9,7 @@ import type { EarthGlobe } from '../lib/globe'
 import type { W3Port } from '../lib/w3-types'
 import type { W3CloseUp } from '../lib/closeup'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
-import { STATUS, CAT, CAT_ORDER, COMPANY_COLORS, catOf, worstCat, font, fmtNum } from '../lib/mapLib'
+import { CAT, CAT_ORDER, COMPANY_COLORS, catOf, worstCat, fmtNum } from '../lib/mapLib'
 import { snapshotAt, trackUntil } from './Replay'
 import type { ReplayData } from './Replay'
 import {
@@ -17,7 +17,6 @@ import {
   POLL_MS,
   VIEW_KEY,
   zDist,
-  STATUS_ORDER,
   FLOW_KEY,
   placeKind,
   CARGO_COLORS,
@@ -135,20 +134,6 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const w3El = useRef<HTMLDivElement>(null)
   const w3Ref = useRef<MapSource | null>(null)
   const stageRef = useRef<CloseUpStage | null>(null)
-  // tilt, turn and compass buttons of the 3D world
-  const vbtn: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: 'none',
-    borderTop: '1px solid #E2E8F0',
-    background: 'transparent',
-    width: 32,
-    height: 30,
-    cursor: 'pointer',
-    color: '#334155',
-    padding: 0,
-  }
   const pickRef = useRef<(p: { type: 'carrier' | 'place'; key: string }) => void>(() => undefined)
   const mapEl = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LMap | null>(null)
@@ -810,57 +795,6 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const anySample = (data?.shipments || []).some(s => s.is_sample)
   const total = data?.shipments.length || 0
 
-  const chip = (active: boolean, color: string) => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '4px 10px',
-    borderRadius: 999,
-    cursor: 'pointer',
-    fontFamily: font,
-    fontSize: 12,
-    letterSpacing: '0.02em',
-    border: `1px solid ${active ? color : 'var(--byk-border)'}`,
-    background: active ? color + '22' : 'var(--byk-surface)',
-    color: active ? color : 'var(--byk-sub)',
-    whiteSpace: 'nowrap' as const,
-  })
-  const seg = (val: string, cur: string, set: (v: string) => void, label: string) => (
-    <button
-      key={val || 'all'}
-      type="button"
-      onClick={() => set(val)}
-      style={{
-        padding: '5px 10px',
-        fontFamily: font,
-        fontSize: 12,
-        cursor: 'pointer',
-        border: 'none',
-        borderRadius: 5,
-        background: cur === val ? '#38BDF8' : 'transparent',
-        color: cur === val ? '#06080D' : 'var(--byk-sub)',
-        fontWeight: cur === val ? 700 : 400,
-      }}
-    >
-      {label}
-    </button>
-  )
-
-  const statusChips = STATUS_ORDER.map(k => (
-    <button
-      key={k}
-      type="button"
-      onClick={() => setStatus(status === k ? '' : k)}
-      style={{ ...chip(status === k, STATUS[k].color), flexShrink: 0 }}
-    >
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: STATUS[k].color }} />
-      {STATUS[k].label}
-      <b style={{ color: 'var(--byk-text)', fontWeight: 700 }} translate="no">
-        {counts[k] || 0}
-      </b>
-    </button>
-  ))
-
   return {
     companyName,
     liveData,
@@ -872,6 +806,8 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     mode,
     setMode,
     status,
+    setStatus,
+    counts,
     company,
     setCompany,
     sel,
@@ -932,7 +868,6 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     wrapRef,
     w3El,
     w3Ref,
-    vbtn,
     mapEl,
     sat,
     satBusy,
@@ -974,9 +909,6 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     resetView,
     anySample,
     total,
-    chip,
-    seg,
-    statusChips,
   }
 }
 export type MyMap = ReturnType<typeof useMyMap>
