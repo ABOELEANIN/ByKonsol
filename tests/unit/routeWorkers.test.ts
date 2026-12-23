@@ -324,7 +324,7 @@ it('learning from e-mails: facts are kept, and a failure is written with the job
   expect(await wake('learn/email')).toEqual({ status: 200, ok: true, done: 1, jobs: 2 })
   expect(db.admin.calls.filter(c => c.on === 'rpc.fn_learn_email_done').map(c => c.value)).toEqual([
     { p_secret: 's', p_id: 'a', p_result: { ok: 1 }, p_error: null },
-    { p_secret: 's', p_id: 'b', p_result: null, p_error: 'AI service answered 500' },
+    { p_secret: 's', p_id: 'b', p_result: null, p_error: 'The AI service answered 500' },
   ])
 })
 

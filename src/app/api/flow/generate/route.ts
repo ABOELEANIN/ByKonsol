@@ -1,6 +1,8 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { askClaude } from '@/infra/http/aiService'
+import { errorText } from '@/shared/lib/format'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -45,62 +47,61 @@ export async function POST(req: NextRequest) {
     return refuse('Too many tries. Please wait an hour and try again', 429)
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: st?.model || 'claude-sonnet-5-5',
-      max_tokens: 4000,
-      system: GUIDE,
-      messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
-      tools: [
-        {
-          name: 'build',
-          description: 'The workflow to draw',
-          input_schema: {
-            type: 'object',
-            properties: {
-              nodes: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    key: { type: 'string' },
-                    kind: { type: 'string' },
-                    label: { type: 'string' },
-                    description: { type: 'string' },
-                    sla_hours: { type: 'number' },
-                    config: { type: 'object' },
-                    fields: { type: 'array', items: { type: 'object' } },
-                  },
-                  required: ['key', 'kind'],
+  const question = {
+    model: st?.model || 'claude-sonnet-5-5',
+    max_tokens: 4000,
+    system: GUIDE,
+    messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
+    tools: [
+      {
+        name: 'build',
+        description: 'The workflow to draw',
+        input_schema: {
+          type: 'object',
+          properties: {
+            nodes: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  key: { type: 'string' },
+                  kind: { type: 'string' },
+                  label: { type: 'string' },
+                  description: { type: 'string' },
+                  sla_hours: { type: 'number' },
+                  config: { type: 'object' },
+                  fields: { type: 'array', items: { type: 'object' } },
                 },
+                required: ['key', 'kind'],
               },
-              edges: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    from: { type: 'string' },
-                    to: { type: 'string' },
-                    branch: { type: 'string' },
-                    config: { type: 'object' },
-                  },
-                  required: ['from', 'to'],
-                },
-              },
-              summary: { type: 'string', description: 'One sentence describing what was built' },
             },
-            required: ['nodes', 'edges', 'summary'],
+            edges: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  from: { type: 'string' },
+                  to: { type: 'string' },
+                  branch: { type: 'string' },
+                  config: { type: 'object' },
+                },
+                required: ['from', 'to'],
+              },
+            },
+            summary: { type: 'string', description: 'One sentence describing what was built' },
           },
+          required: ['nodes', 'edges', 'summary'],
         },
-      ],
-      tool_choice: { type: 'tool', name: 'build' },
-    }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) return refuse(j?.error?.message || `The AI service answered ${r.status}`, 502)
-  const spec = toolUseInput<{ nodes?: unknown[] }>(j)
+      },
+    ],
+    tool_choice: { type: 'tool', name: 'build' },
+  }
+  let spec: { nodes?: unknown[] } | undefined
+  try {
+    spec = toolUseInput(await askClaude(String(key), question, 50_000))
+  } catch (e) {
+    return refuse(errorText(e), 502)
+  }
   if (!spec?.nodes?.length) return refuse('The AI did not return a workflow. Try describing it differently.', 502)
   return NextResponse.json({ ok: true, spec: withQuestions(spec) })
 }

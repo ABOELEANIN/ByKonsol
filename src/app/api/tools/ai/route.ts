@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { askClaude } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -92,21 +93,15 @@ const RUN_SCHEMA = {
 }
 
 async function ask(key: string, model: string, system: string, user: string, name: string, schema: object) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      max_tokens: 3000,
-      system,
-      messages: [{ role: 'user', content: user }],
-      tools: [{ name, description: 'Your answer', input_schema: schema }],
-      tool_choice: { type: 'tool', name },
-    }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j?.error?.message || `The AI service answered ${r.status}`)
-  return toolUseInput(j)
+  const question = {
+    model,
+    max_tokens: 3000,
+    system,
+    messages: [{ role: 'user', content: user }],
+    tools: [{ name, description: 'Your answer', input_schema: schema }],
+    tool_choice: { type: 'tool', name },
+  }
+  return toolUseInput(await askClaude(key, question, 50_000))
 }
 
 // current and data are only quoted, cut to length, in the question to the AI
