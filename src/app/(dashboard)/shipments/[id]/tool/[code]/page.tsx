@@ -5,16 +5,17 @@ import Link from 'next/link'
 import { ToolRunForm } from '@/features/shipments/tool'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { shipmentView, systemTool, toolRun } from '@/features/shipments/pages'
-import { needed, recordOf } from '@/shared/lib/answers'
+import { found, needed, recordOf } from '@/shared/lib/answers'
 
 export default async function ToolRunPage(props: { params: Promise<{ id: string; code: string }> }) {
   const params = await props.params
   const supabase = await createClient()
-  const [{ data: shipment }, { data: tool }] = await Promise.all([
+  const [view, tool] = await Promise.all([
     shipmentView(supabase, params.id).maybeSingle(),
     systemTool(supabase, decodeURIComponent(params.code).toUpperCase()),
   ])
-  const t = recordOf<SystemTool>(tool)
+  const shipment = found(view)
+  const t = recordOf<SystemTool>(found(tool))
   if (!shipment || !t) notFound()
   if (t.kind === 'BUILT_IN' || t.kind === 'LINK') redirect(toolHref(t, params.id, shipment.reference))
   const run = needed(await toolRun(supabase, t.id, params.id))

@@ -1,5 +1,6 @@
 // The test of Playwright, which can also write down what ran in the browser: `npm run test:reach` asks for it with MEASURE_REACH.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { mergeProcessCovs, type ScriptCov } from '@bcoe/v8-coverage'
 import { test as plain, type BrowserContext, type Page } from '@playwright/test'
 
@@ -19,7 +20,28 @@ async function listen(page: Page) {
   }
 }
 
-const measured = plain.extend<{ reach: void }>({
+// The globe of My MAP comes from the public library site cdn.jsdelivr.net. A computer that may not open that site can give the same
+// files from a folder (MAP_LIBRARIES, see README.md); the page still checks that they are the right ones.
+const LIBRARIES = process.env.MAP_LIBRARIES
+const local = plain.extend<{ libraries: void }>({
+  libraries: [
+    async ({ context }, use) => {
+      if (LIBRARIES)
+        await context.route('https://cdn.jsdelivr.net/npm/**', route => {
+          const file = join(
+            LIBRARIES,
+            decodeURIComponent(new URL(route.request().url()).pathname).slice('/npm/'.length),
+          )
+          const headers = { 'access-control-allow-origin': '*' }
+          return existsSync(file) ? route.fulfill({ path: file, headers }) : route.fulfill({ status: 404, headers })
+        })
+      await use()
+    },
+    { auto: true },
+  ],
+})
+
+const measured = local.extend<{ reach: void }>({
   reach: [
     async ({ browser, context }, use, info) => {
       const ends: Array<() => Promise<ScriptCov[]>> = []
@@ -46,4 +68,4 @@ const measured = plain.extend<{ reach: void }>({
   ],
 })
 
-export const test = process.env.MEASURE_REACH === '1' ? measured : plain
+export const test = process.env.MEASURE_REACH === '1' ? measured : local

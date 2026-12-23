@@ -166,7 +166,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   }, [])
 
   useMapSetup({
-    ...{ supabase, setErr, sel, setMapReady, listOpen, view, setView, setW3Ready, setNote, full, wrapH },
+    ...{ supabase, setErr, sel, setSel, setMapReady, listOpen, view, setView, setW3Ready, setNote, full, wrapH },
     ...{ setPortInfo, setZ2, setSpider, ...parts },
   })
 

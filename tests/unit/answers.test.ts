@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { needed, recordOf, rowsOf, whyNot } from '@/shared/lib/answers'
+import { found, needed, recordOf, rowsOf, whyNot } from '@/shared/lib/answers'
 
 describe('answers of the database', () => {
   it('gives the rows of a list', () => {
@@ -31,4 +31,13 @@ describe('the answer of a save and of a read', () => {
     expect(needed({ data: null, error: null })).toBeNull()
     expect(() => needed({ data: null, error: { message: 'no connection' } })).toThrow('no connection')
   })
+})
+
+it('the record of a page: not there for this person, or not known', () => {
+  const failed = (code: string) => ({ data: null, error: { message: 'no answer', code } })
+  expect(found({ data: { id: 1 }, error: null })).toEqual({ id: 1 })
+  expect(found({ data: null, error: null })).toBeNull()
+  for (const code of ['PGRST116', '22P02', 'P0001', '42501']) expect(found(failed(code))).toBeNull()
+  for (const code of ['', '57014', 'PGRST002']) expect(() => found(failed(code))).toThrow('no answer')
+  expect(() => found({ data: null, error: { message: 'no connection' } })).toThrow('no connection')
 })

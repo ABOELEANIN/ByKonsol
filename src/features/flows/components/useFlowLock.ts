@@ -17,8 +17,10 @@ export function useFlowLock(p: {
     let alive = true
     let mine = false
     const take = async () => {
-      const { data } = await flowLock(supabase, { p_template: templateId, p_action: 'take' })
-      if (!alive || !data) return
+      const { data, error } = await flowLock(supabase, { p_template: templateId, p_action: 'take' })
+      if (!alive) return
+      if (error) flash(errMsg(error), false) // asked again after 30 seconds
+      if (!data) return
       const was = mine
       mine = !!(data as Lock).mine
       setLock(data as Lock)
@@ -36,7 +38,7 @@ export function useFlowLock(p: {
       window.removeEventListener('beforeunload', release)
       release()
     }
-  }, [load, supabase, templateId])
+  }, [load, supabase, templateId, flash])
 
   async function takeOver() {
     if (!window.confirm(`Take over editing from ${lock?.by || 'the other person'}? Their next change will be refused.`))

@@ -2,6 +2,7 @@
 // The folders of the inbox: make, rename, delete, and move an e-mail into one (by dragging or from a list).
 import { useCallback, useEffect, useState, type Dispatch, type DragEvent, type SetStateAction } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { emailFolders } from '../data/reads'
 import { boxKey, boxName, ownerKey, type Box, type Folder, type Thread, type UFolder } from '../lib/inbox'
@@ -36,9 +37,10 @@ export function useInboxFolders({
   const [dragging, setDragging] = useState<string | null>(null)
 
   const loadFolders = useCallback(async () => {
-    const { data } = await emailFolders(supabase)
-    setFolders((data || []) as UFolder[])
-  }, [supabase])
+    const answer = await emailFolders(supabase)
+    if (answer.error) return toast(unread(answer), 'error') // the folders known before stay
+    setFolders((answer.data || []) as UFolder[])
+  }, [supabase, toast])
   useEffect(() => {
     loadFolders()
   }, [loadFolders])

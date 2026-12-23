@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } from '../data/sharing'
 import { CollapseCard } from '@/shared/ui/Collapse'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 
 type Party = { organization_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
 type Milestone = {
@@ -90,14 +90,16 @@ export default function SharedShipmentCard({
   const onRun = shipmentId === data.my_run
 
   const reload = async () => {
-    const { data: d } = await getShared(supabase, shipmentId)
-    if (d) setData(d as Shared)
+    const answer = await getShared(supabase, shipmentId)
+    if (answer.data) setData(answer.data as Shared)
+    else if (answer.error) setMsg({ t: unread(answer), ok: false })
   }
   useEffect(() => {
     if (!isOwner || !isLogisticsManager) return
-    partyCandidates(supabase, data.root).then(({ data: c }) =>
-      setCandidates(rowsOf<{ organization_id: string; name: string }>(c)),
-    )
+    partyCandidates(supabase, data.root).then(answer => {
+      if (answer.error) return setMsg({ t: unread(answer), ok: false })
+      setCandidates(rowsOf<{ organization_id: string; name: string }>(answer.data))
+    })
   }, [isOwner, isLogisticsManager, data.parties.length, supabase, data.root])
 
   const addParty = async () => {
@@ -140,8 +142,8 @@ export default function SharedShipmentCard({
             SHARED SHIPMENT
           </span>
           <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)' }}>
-            {data.parties.length} {data.parties.length === 1 ? 'company' : 'companies'} · {data.milestones.length}{' '}
-            common milestone{data.milestones.length === 1 ? '' : 's'}
+            {data.parties.length} {data.parties.length === 1 ? 'organization' : 'organizations'} ·{' '}
+            {data.milestones.length} common milestone{data.milestones.length === 1 ? '' : 's'}
           </span>
         </div>
       }

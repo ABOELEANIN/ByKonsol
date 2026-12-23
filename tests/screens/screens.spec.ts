@@ -1767,7 +1767,20 @@ test.describe('the shared inbox', () => {
       .poll(() => screenSql(`select is_read from public.email_threads where id = md5('mail-first')::uuid`))
       .toBe('t')
     await page.getByRole('button', { name: 'Link to shipment' }).click()
-    await page.getByPlaceholder('Find a shipment by reference or counterparty').fill('mail-1')
+    const find = page.getByPlaceholder('Find a shipment by reference or counterparty')
+    // an earlier word is answered last: the shipments of the newest word stay
+    await page.route('**/rest/v1/*shipment*ilike.*slow*', async r => {
+      await new Promise(go => setTimeout(go, 1200))
+      await r.fulfill({ json: [{ id: '1', reference: 'OLD-ANSWER', module_code: 'FIN', counterparty_name: '' }] })
+    })
+    const asked = page.waitForRequest(r => r.url().includes('slow'))
+    const late = page.waitForResponse(r => r.url().includes('slow'))
+    await find.fill('slow')
+    await asked
+    await find.fill('mail-1')
+    await late
+    await page.waitForTimeout(200)
+    await expect(page.getByRole('button', { name: /OLD-ANSWER/ })).toHaveCount(0)
     await page.getByRole('button', { name: /MAIL-1/ }).click()
     await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toBeVisible()
     await page.getByTitle('Unlink from the whole conversation').click()
@@ -3852,6 +3865,83 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
 })
 
+test('a shipment is shared: an organization is added, starts its own process, and messages that cannot be read are told', async ({
+  page,
+}) => {
+  // a shipment of its own, with a message on it
+  const shipment = screenSql(`set session_replication_role = replica;
+    insert into public.shipments select (jsonb_populate_record(null::public.shipments, to_jsonb(s) ||
+      '{"id": "00000000-0000-4000-8000-00000000abcd", "reference": "SHARE-1"}')).* from public.shipments s
+      join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1;
+    insert into public.shipment_parties (shipment_id, organization_id, role, run_id)
+      select id, tenant_id, 'owner', id from public.shipments where reference = 'SHARE-1' on conflict do nothing;
+    insert into public.wa_messages (organization_id, shipment_id, direction, kind, body, status, phone, media_name, media_path)
+      select tenant_id, id, 'in', 'image', 'Seal is broken', 'received', '201001234567', 'seal.jpg', 'x/seal.jpg'
+        from public.shipments where reference = 'SHARE-1';
+    insert into public.templates select (jsonb_populate_record(t, jsonb_build_object('id', gen_random_uuid(), 'name', 'Process of Delta',
+      'tenant_id', (select tenant_id from public.users where username = 'delta_manager')))).* from public.templates t
+      join public.shipments s on s.template_id = t.id where s.reference = 'SHARE-1';
+    select id from public.shipments where reference = 'SHARE-1'`)
+  const main = page.getByRole('main')
+  const card = main.getByText('SHARED SHIPMENT', { exact: true })
+  const add = main.getByRole('button', { name: 'ADD ORGANIZATION' })
+  let refuse = true
+  await page.route('**/rest/v1/wa_messages*', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'Messages not known now' } }) : r.continue(),
+  )
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${shipment}`)
+
+  // messages of the shipment: not read is not the same as none
+  await expect(main.getByText('Messages not known now')).toBeVisible()
+  refuse = false
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await main.getByText('WHATSAPP · 1').click()
+  await expect(main.getByText('Seal is broken')).toBeVisible()
+  await page.route('**/storage/v1/object/sign/**', r => r.fulfill({ status: 400, json: { message: 'File is gone' } }))
+  await main.getByRole('button', { name: /seal\.jpg/ }).click()
+  await expect(page.getByText('File is gone')).toBeVisible()
+
+  // another organization joins; the card then says that it could not be read again
+  await card.click()
+  await expect(add).toBeDisabled()
+  await main.getByRole('combobox').filter({ hasText: 'Add a Portal Customer' }).selectOption({ label: 'Delta Mills' })
+  await page.route('**/rpc/fn_shipment_shared', r => r.fulfill({ status: 500, json: { message: 'Not known now' } }), {
+    times: 1,
+  })
+  await add.click()
+  await expect(main.getByText('Not known now')).toBeVisible()
+  await page.reload()
+  await card.click()
+  await expect(main.getByText('NOT STARTED')).toBeVisible()
+
+  // that organization sees only the shared part, and starts its own process
+  await page.context().clearCookies()
+  await signIn(page, 'delta_manager')
+  await page.goto(`/shipments/${shipment}`)
+  await expect(main.getByText('SHARED BY NILE FOODS')).toBeVisible()
+  await expect(main.getByText('Seal is broken')).toHaveCount(0)
+  await card.click()
+  await main.getByRole('combobox').selectOption('LOU')
+  await main.getByRole('button', { name: 'START OUR PROCESS' }).click()
+  await expect(main.getByText('Unknown process LOU')).toBeVisible()
+  await main
+    .getByRole('combobox')
+    .selectOption(
+      screenSql(
+        `select m.code from public.shipments s join public.modules m on m.id = s.module_id where s.reference = 'SHARE-1'`,
+      ),
+    )
+  await main.getByRole('button', { name: 'START OUR PROCESS' }).click()
+  await expect(page).not.toHaveURL(new RegExp(shipment))
+  await expect(main.getByText('SHARE-1').first()).toBeVisible()
+  await page.goto(`/shipments/${shipment}`)
+  await card.click()
+  await expect(main.getByRole('link', { name: 'OPEN OUR STEPS' })).toBeVisible()
+  await page.goto('/shipments/no-such-shipment')
+  await expect(page.getByText(/404|not found/i).first()).toBeVisible()
+})
+
 test('the e-mails of a shipment: no answer is not the same as no e-mails, and the newest search counts', async ({
   page,
 }) => {
@@ -5439,6 +5529,164 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await row('Goods 2').last().focus()
   await page.keyboard.press(' ')
   await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
+})
+
+test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
+  test.setTimeout(240_000) // without a graphics card the drawings take their time
+  const now = new Date().toISOString()
+  const carrier = (key: string, kind: string, name: string, more: object = {}) => ({
+    ...{ key, kind, name, lat: 28, lon: 33, progress: 0.5, state: 'UNDERWAY', speed_kmh: 30, heading: 90, nav: null },
+    ...{ altitude_m: null, from: 'Jeddah', to: 'Alexandria', route: null, trail: null, eta: now, position_at: now },
+    ...{ is_sample: false, ...more },
+  })
+  const carriers = [
+    carrier('v1', 'VESSEL', 'Blue Whale', { vessel_type: 'CONTAINER' }),
+    carrier('v2', 'VESSEL', 'Black Pearl', { vessel_type: 'TANKER', lat: 27 }),
+    carrier('f1', 'FLIGHT', 'High Bird', { lat: 26 }),
+    carrier('f2', 'FLIGHT', 'Tired Bird', { state: 'ARRIVED', lat: 30, lon: 31 }),
+    carrier('t1', 'TRUCK', 'Road Runner', { lat: 29, lon: 31 }),
+  ]
+  const place = (code: string, name: string, kind: string, lat: number) => ({
+    ...{ status: 'AT_CUSTOMS', carrier_key: null, place_code: code, place: name, place_kind: kind, lat, lon: 30 },
+  })
+  const seen: [string, object][] = [
+    ['Blue Whale', { carrier_key: 'v1', mode: 'SEA', containers: ['C1', 'C2'], gross_kg: 24000 }],
+    ['Black Pearl', { carrier_key: 'v2', mode: 'SEA', packages: 3 }],
+    ['High Bird', { carrier_key: 'f1', mode: 'AIR', packages: 12, cbm: 4 }],
+    ['Tired Bird', { carrier_key: 'f2', mode: 'AIR', packages: 2 }],
+    ['Road Runner', { carrier_key: 't1', mode: 'LAND', packages: 30, gross_kg: 900 }],
+    ['Alexandria port', { ...place('EGALY', 'Alexandria port', 'PORT', 31.2), mode: 'SEA', containers: ['C3'] }],
+    ['Cairo airport', { ...place('EGCAI', 'Cairo airport', 'AIRPORT', 30.1), mode: 'AIR', packages: 4 }],
+    ['Sallum border', { ...place('EGSLM', 'Sallum border', 'CUSTOMS', 31.5), mode: 'LAND', packages: 4 }],
+    ['Nile factory', { ...place('F1', 'Nile factory', 'SITE', 29), status: 'DELIVERED', mode: 'LAND', packages: 9 }],
+    ['Nile head office', { ...place('O1', 'Nile head office', 'SITE', 28), status: 'DELIVERED', mode: 'LAND' }],
+  ]
+  const shipments = seen.map(([, more], i) => ({
+    ...{ id: `s${i}`, organization_id: 'c', company: 'Nile', reference: `CLOSE-${i}`, acid: null, direction: 'IMPORT' },
+    ...{ module: 'FIN', status: 'IN_TRANSIT', status_at: now, containers: [], goods: `Goods ${i}`, lat: 28, lon: 33 },
+    ...{ origin_code: 'SAJED', origin: 'Jeddah', dest_code: 'EGALY', dest: 'Alexandria', eta: now, is_sample: false },
+    ...more,
+  }))
+  // a second shipment on the first ship
+  shipments.push({ ...shipments[0], id: 's10', reference: 'ALSO-1', goods: 'More goods' })
+  await page.route('**/rpc/fn_my_map', r =>
+    r.fulfill({ json: { is_admin: false, now, companies: null, carriers, shipments } }),
+  )
+  // the country with a port and a border crossing that has another side
+  await page.route('**/rpc/fn_map_country_geo', r =>
+    r.fulfill({
+      json: {
+        ...{ cc: 'EG', home: 'EG' },
+        ports: [
+          { k: 'S', c: 'PSD', n: 'Port Said', la: 31.26, lo: 32.3, r: 1 },
+          { k: 'B', c: 'SLM', n: 'Sallum', la: 31.57, lo: 25.16, r: 1, x: 'MSD', xc: 'LY', xn: 'Musaid' },
+        ],
+      },
+    }),
+  )
+  await page.route('**/rpc/fn_map_port_info', r =>
+    r.fulfill({
+      json: { name: r.request().postDataJSON().p_code === 'MSD' ? 'Musaid' : 'Sallum', lat: 31.5, lon: 25 },
+    }),
+  )
+  await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
+  const back = button('Back to map').first()
+
+  for (const [i, [name]] of seen.entries()) {
+    await row(`CLOSE-${i}`).first().click()
+    await button('Close-up view').click()
+    await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
+    await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
+    await expect(page.getByText(i < 5 ? 'CARGO ON BOARD' : 'CARGO AT THIS PLACE')).toBeVisible()
+    await back.click()
+    await expect(back).toHaveCount(0)
+  }
+
+  // one shipment among the cargo is marked, and unmarked
+  await row('ALSO-1').first().click()
+  await button('Close-up view').click()
+  await expect(button('Show all cargo')).toBeVisible()
+  await button('Show all cargo').click()
+  await expect(button('Show all cargo')).toHaveCount(0)
+  await row('CLOSE-0').click()
+  await expect(button('Show all cargo')).toBeVisible()
+  // turned with the mouse; scrolling out far enough goes back to the map
+  const drawing = page.locator('canvas:not(.cesium-widget canvas)').last()
+  const box = (await drawing.boundingBox())!
+  await page.mouse.move(box.x + 300, box.y + 300)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 380, box.y + 340, { steps: 3 })
+  await page.mouse.up()
+  await expect(async () => {
+    await page.mouse.wheel(0, 1500)
+    await expect(back).toHaveCount(0, { timeout: 100 })
+  }).toPass()
+
+  // the border crossing: both sides, and their close-up
+  const pin = page.getByTitle(/Sallum/).first()
+  await pin.evaluate((el: HTMLElement) => {
+    el.click()
+    el.click()
+  })
+  await expect(page.getByText('Musaid').first()).toBeVisible()
+  await button('Zoom in here').click()
+  await expect(page.getByText('No cargo of yours here right now.')).toBeVisible()
+  await back.click()
+
+  // the globe is moved with its buttons
+  for (const name of ['Zoom in', 'Zoom out', 'Tilt the view', 'View from above', 'Turn left', 'Turn right'])
+    await button(name).click()
+  await button('North up, reset the view').click()
+  await button('Day and night').click()
+  await button('Day and night').click()
+  await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
+})
+
+test('My MAP: the flat map takes over where the globe cannot start, with the same shipments', async ({ page }) => {
+  test.setTimeout(120_000)
+  const now = new Date().toISOString()
+  const ship = (n: number, more: object) => ({
+    ...{ id: `s${n}`, organization_id: 'c', company: 'Nile', reference: `FLAT-${n}`, acid: null, direction: 'IMPORT' },
+    ...{ module: 'FIN', mode: 'SEA', status: 'AT_CUSTOMS', status_at: now, containers: [], goods: `Goods ${n}` },
+    ...{ origin_code: 'CNSHA', origin: 'Shanghai', dest_code: 'EGALY', dest: 'Alexandria', eta: now, is_sample: false },
+    ...{ carrier_key: null, lat: 31.2, lon: 29.9, place_code: `P${n}`, place: `Place ${n}`, place_kind: 'PORT' },
+    ...more,
+  })
+  const carrier = {
+    ...{ key: 'v1', kind: 'VESSEL', name: 'Blue <b>Whale', lat: 15, lon: 60, progress: 0.5, state: 'UNDERWAY' },
+    ...{ speed_kmh: 30, heading: 90, altitude_m: null, nav: null, from: 'Shanghai', to: 'Alexandria', route: null },
+    ...{ trail: null, eta: now, position_at: now, is_sample: false },
+  }
+  const aboard = { status: 'IN_TRANSIT', carrier_key: 'v1', lat: 15, lon: 60, place_code: null, place: null }
+  const shipments = [ship(1, {}), ship(2, { lat: 31.21 }), ship(3, aboard), ship(4, aboard)]
+  await page.route('**/rpc/fn_my_map', r =>
+    r.fulfill({ json: { is_admin: false, now, companies: null, carriers: [carrier], shipments } }),
+  )
+  await page.route('**/rpc/fn_map_country_geo', r => r.fulfill({ json: null }))
+  await page.route('**/cesium@*/**', r => r.abort())
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  await expect(page.getByText('The 3D map could not start on this device, so the 2D map is shown.')).toBeVisible()
+
+  // two places so close together are one mark, which lists both and spreads out
+  const marks = page.locator('.byk-mm')
+  await expect(marks).toHaveCount(2)
+  const both = marks.filter({ hasText: /^2$/ }).last()
+  await both.hover()
+  const list = page.locator('.byk-mm-pop')
+  await expect(list.getByText('Place 1')).toBeVisible()
+  await list.getByText('Place 2').click()
+  await expect(page.getByText('Customs inspection and duty payment').first()).toBeVisible()
+  await expect(list).toHaveCount(0)
+
+  // a ship with its name exactly as written, and its shipments
+  await page.getByTitle('Blue <b>Whale').dispatchEvent('click')
+  await expect(page.getByText('SHIPMENTS ON BOARD OR HERE')).toBeVisible()
+  await expect(page.locator('.byk-mm-row').filter({ hasText: 'FLAT-4' }).last()).toBeVisible()
 })
 
 test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {

@@ -15,6 +15,10 @@ npm run build
 POSTGREST=/path/to/postgrest npm run test:screens      # https://github.com/PostgREST/postgrest/releases (v14.1)
 ```
 
+The globe of My MAP loads its library from `cdn.jsdelivr.net`. Where that site is blocked, take the same packages from npm and say
+where they are: a folder with `cesium@1.148.1`, `world-atlas@2.0.2` and `leaflet@1.9.4` (each `npm pack`, unpacked), and
+`MAP_LIBRARIES=/that/folder`.
+
 A new screen: add its address to `SCREENS` in `screens.spec.ts`.
 
 ## Pictures

@@ -30,6 +30,7 @@ type UseMapSetupIn = {
   routeLayerRef: React.RefObject<LLayers | null>
   flowLayerRef: React.RefObject<LLayers | null>
   tileRef: React.RefObject<LTiles | null>
+  setSel: (sel: Sel) => void
   setPortInfo: React.Dispatch<
     React.SetStateAction<{
       p: W3Port
@@ -46,6 +47,7 @@ export function useMapSetup(p: UseMapSetupIn) {
     supabase,
     setErr,
     sel,
+    setSel,
     setMapReady,
     listOpen,
     view,
@@ -80,6 +82,7 @@ export function useMapSetup(p: UseMapSetupIn) {
           const w = (w3Ref.current = new MapSource(countries, p => pickRef.current(p)))
           w.onZoomIn = p => zoomInRef.current(p)
           w.onPortInfo = p => {
+            setSel(null) // its details stand in the same place
             setPortInfo({ p, d: null })
             const put = (d: unknown) =>
               setPortInfo(cur => (cur && cur.p === p ? { ...cur, d: (d as PortDetail) || {} } : cur))
@@ -119,7 +122,7 @@ export function useMapSetup(p: UseMapSetupIn) {
         stageRef.current = null
       }
     }
-  }, [supabase, view, pickRef, setNote, setPortInfo, setView, setW3Ready, stageRef, w3El, w3Ref, zoomInRef])
+  }, [supabase, view, pickRef, setNote, setPortInfo, setSel, setView, setW3Ready, stageRef, w3El, w3Ref, zoomInRef])
 
   // 2D map setup
   useEffect(() => {

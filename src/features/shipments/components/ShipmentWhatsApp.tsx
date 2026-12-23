@@ -1,11 +1,13 @@
 'use client'
 /** WhatsApp and WeCom messages filed on a shipment (alerts, replies, photos, documents), a card for each. Hidden when there are none. */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { listWhatsApp, whatsAppMediaUrl } from '../data/messages'
 import { CollapseCard } from '@/shared/ui/Collapse'
-import { Badge, C, mono } from '@/shared/ui/kit'
-import { rowsOf } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { Badge, C, mono, useToast } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 
 type Channel = 'whatsapp' | 'wecom'
 const CARDS: { channel: Channel; title: string }[] = [
@@ -35,17 +37,34 @@ const personOf = (m: Msg) =>
 
 export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string }) {
   const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
   const [msgs, setMsgs] = useState<Msg[]>([])
+  const [why, setWhy] = useState('')
+  const latest = useLatest()
+  const load = useCallback(async () => {
+    const newest = latest()
+    const answer = await listWhatsApp(supabase, shipmentId)
+    if (!newest()) return
+    setWhy(unread(answer))
+    setMsgs(rowsOf<Msg>(answer.data))
+  }, [supabase, shipmentId, latest])
   useEffect(() => {
-    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs(rowsOf<Msg>(data)))
-  }, [supabase, shipmentId])
+    load()
+  }, [load])
   const open = async (p: string) => {
-    const { data } = await whatsAppMediaUrl(supabase, p)
-    if (data) window.open(data.signedUrl, '_blank', 'noopener')
+    const answer = await whatsAppMediaUrl(supabase, p)
+    if (answer.data) window.open(answer.data.signedUrl, '_blank', 'noopener')
+    else flash(unread(answer), false)
   }
-  return CARDS.map(c => (
-    <MessageCard key={c.channel} {...c} msgs={msgs.filter(m => m.channel === c.channel)} onFile={open} />
-  ))
+  return (
+    <>
+      {node}
+      <NoAnswer why={why} again={load} />
+      {CARDS.map(c => (
+        <MessageCard key={c.channel} {...c} msgs={msgs.filter(m => m.channel === c.channel)} onFile={open} />
+      ))}
+    </>
+  )
 }
 
 function MessageCard({

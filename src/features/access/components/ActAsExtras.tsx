@@ -4,6 +4,7 @@ import { AppIcon } from '@/shared/ui/PageIcon'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
+import { unread } from '@/shared/lib/answers'
 import { errMsg, mono, C, exo, Btn, Input } from '@/shared/ui/kit'
 import { useActAs, ACT_EVENT, ACT_COLOR, ACT_TYPE, ACT_OPEN } from './actAsShared'
 
@@ -368,8 +369,9 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const load = useCallback(async () => {
-    const { data } = await upgradeRequests(supabase)
-    setRows(((data as UpReq[]) || []).filter(r => r.status === 'pending'))
+    const answer = await upgradeRequests(supabase)
+    if (answer.error) return setMsg(unread(answer))
+    setRows(((answer.data as UpReq[]) || []).filter(r => r.status === 'pending'))
   }, [supabase])
   useEffect(() => {
     load()

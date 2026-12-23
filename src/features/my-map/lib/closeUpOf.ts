@@ -65,6 +65,7 @@ export function closeUpSpec(
       kind: carrier.kind,
       name: carrier.name,
       sub: carrier.operator || undefined,
+      vtype: carrier.vessel_type,
       state: carrier.state,
       cargo,
       seed: seedOf(carrier.key),

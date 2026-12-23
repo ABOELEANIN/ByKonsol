@@ -27,18 +27,19 @@ import {
 } from '@/features/shipments/pages'
 import { getMe } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
-import { rowsOf } from '@/shared/lib/answers'
+import { found, needed, rowsOf } from '@/shared/lib/answers'
 
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
   const supabase = await createClient()
-  const [me, { data: shipment }, { data: sharedRaw }] = await Promise.all([
+  const [me, view, sharedView] = await Promise.all([
     getMe(),
     shipmentView(supabase, id).maybeSingle(),
     // the organizations on it and the common milestones (no private steps or documents)
     getShared(supabase, id),
   ])
-  const shared = (sharedRaw || null) as Shared | null
+  const shipment = found(view)
+  const shared = found(sharedView) as Shared | null
   const isManager = me?.portal_role === 'logistics_manager' || !!me?.isPlatformAdmin
 
   if (!shipment) {
@@ -46,21 +47,16 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  const [
-    { data: toolRows },
-    { data: detail },
-    { data: steps },
-    { data: journey },
-    { data: days },
-    { data: contracts },
-  ] = await Promise.all([
-    systemTools(supabase),
-    shipmentDetail(supabase, id),
-    shipmentSteps(supabase, id),
-    shipmentJourney(supabase, id),
-    shipmentPortDays(supabase, id),
-    contractChoices(supabase),
-  ])
+  const [{ data: toolRows }, details, stepList, { data: journey }, { data: days }, { data: contracts }] =
+    await Promise.all([
+      systemTools(supabase),
+      shipmentDetail(supabase, id),
+      shipmentSteps(supabase, id),
+      shipmentJourney(supabase, id),
+      shipmentPortDays(supabase, id),
+      contractChoices(supabase),
+    ])
+  const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
 

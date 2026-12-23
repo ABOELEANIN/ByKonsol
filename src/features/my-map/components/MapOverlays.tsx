@@ -8,13 +8,13 @@ import { PortPanel } from './overlays/PortPanel'
 
 /** Everything that lies over the map: legends, hints, search and panels */
 export default function MapOverlays({ m }: { m: MyMap }) {
-  const { view, w3Ready, portInfo, inCloseUp, home, sel, replayOn, narrow, listOpen, cuSpec, exitCloseUp } = m
+  const { view, w3Ready, inCloseUp, home, sel, replayOn, narrow, listOpen, cuSpec, exitCloseUp } = m
   const { full, note, legendOpen, selCarrier, selPlace } = m
   const globe = view === '3D' && w3Ready
   const legend = narrow ? legendOpen && !sel && !replayOn : true
   return (
     <>
-      {globe && portInfo && !inCloseUp && <PortPanel m={m} info={portInfo} />}
+      <PortWindow m={m} />
       {globe && home && !inCloseUp && !sel && !replayOn && !narrow && (
         <PortLegend ports={home.ports} listOpen={listOpen} />
       )}
@@ -28,4 +28,11 @@ export default function MapOverlays({ m }: { m: MyMap }) {
       <SidePanel m={m} />
     </>
   )
+}
+
+/** About the port that was clicked, unless the details of a shipment stand in the same place */
+function PortWindow({ m }: { m: MyMap }) {
+  const { view, w3Ready, portInfo, inCloseUp, sel } = m
+  if (view !== '3D' || !w3Ready || !portInfo || inCloseUp || sel) return null
+  return <PortPanel m={m} info={portInfo} />
 }
