@@ -5347,5 +5347,6 @@
  "Microsoft did not answer. Try again in a moment.": "Microsoft 没有响应。请稍后重试。",
  "The converter did not answer": "转换器没有响应",
  "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "站点 {b} 的 {a} 库存不足：此货位和批次有 {c}，需要 {d}。请检查数量、货位和批次。",
- "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "此商品/服务编码不在“商品与服务”页面中。请先在那里添加，或将编码留空。"
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "此商品/服务编码不在“商品与服务”页面中。请先在那里添加，或将编码留空。",
+ "Already fully declared. Add it again?": "已全部申报。要再次添加吗？"
 }

@@ -5347,5 +5347,6 @@
  "Microsoft did not answer. Try again in a moment.": "Microsoft n’a pas répondu. Réessayez dans un moment.",
  "The converter did not answer": "Le convertisseur n’a pas répondu",
  "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "Stock insuffisant de {a} sur le site {b} : {c} dans cet emplacement et ce lot, {d} nécessaires. Vérifiez la quantité, l’emplacement et le lot.",
- "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Ce code bien/service n’est pas sur la page BIENS ET SERVICES. Ajoutez-le d’abord là-bas, ou laissez le code vide."
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Ce code bien/service n’est pas sur la page BIENS ET SERVICES. Ajoutez-le d’abord là-bas, ou laissez le code vide.",
+ "Already fully declared. Add it again?": "Déjà entièrement déclaré. L’ajouter de nouveau ?"
 }

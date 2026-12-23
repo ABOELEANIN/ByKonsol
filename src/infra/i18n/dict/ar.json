@@ -5347,5 +5347,6 @@
  "Microsoft did not answer. Try again in a moment.": "لم يرد Microsoft. حاول مرة أخرى بعد لحظات.",
  "The converter did not answer": "لم يرد المحوّل",
  "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "لا يوجد مخزون كافٍ من {a} في الموقع {b}: المتوفر {c} في هذا الرف وهذه الدفعة، والمطلوب {d}. تحقق من الكمية والرف والدفعة.",
- "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "رمز السلعة/الخدمة هذا غير موجود في صفحة السلع والخدمات. أضفه هناك أولاً، أو اترك الرمز فارغًا."
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "رمز السلعة/الخدمة هذا غير موجود في صفحة السلع والخدمات. أضفه هناك أولاً، أو اترك الرمز فارغًا.",
+ "Already fully declared. Add it again?": "تم التصريح به بالكامل بالفعل. هل تريد إضافته مرة أخرى؟"
 }

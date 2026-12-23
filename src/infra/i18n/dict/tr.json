@@ -5347,5 +5347,6 @@
  "Microsoft did not answer. Try again in a moment.": "Microsoft yanıt vermedi. Birazdan yeniden deneyin.",
  "The converter did not answer": "Dönüştürücü yanıt vermedi",
  "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "{b} yerinde yeterli {a} stoğu yok: bu rafta ve partide {c} var, {d} gerekiyor. Miktarı, rafı ve partiyi kontrol edin.",
- "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Bu mal/hizmet kodu MAL VE HİZMETLER sayfasında yok. Önce oraya ekleyin veya kodu boş bırakın."
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Bu mal/hizmet kodu MAL VE HİZMETLER sayfasında yok. Önce oraya ekleyin veya kodu boş bırakın.",
+ "Already fully declared. Add it again?": "Zaten tamamen beyan edildi. Yeniden eklensin mi?"
 }
