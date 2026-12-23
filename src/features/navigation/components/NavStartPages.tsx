@@ -7,6 +7,7 @@ import { createClient } from '@/infra/supabase/client'
 import { MAP_FULL } from '@/infra/session/auth'
 import { navStartGet, navStartSave } from '../data/menuEditor'
 import { Btn, C, Panel, errMsg, exo } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useT } from '@/infra/i18n/client'
 
 type Item = { href: string; label: string; roles: string[] }
@@ -25,12 +26,11 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
   const [val, setVal] = useState<Record<string, string> | null>(null)
   const [saved, setSaved] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
   const load = async () => {
     const { data, error } = await navStartGet(createClient())
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
+    setWhy(error ? errMsg(error) : '')
+    if (error) return
     const v: Record<string, string> = {}
     ;(Array.isArray(data) ? data : []).forEach(r => {
       if (r?.scope && r?.href) v[r.scope] = r.href
@@ -41,7 +41,7 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
   useEffect(() => {
     load()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- loads once when the screen opens; load is also called after saving
-  if (!val) return null
+  if (!val) return <NoAnswer why={why} again={load} />
   const dirty = JSON.stringify(val) !== JSON.stringify(saved)
   const save = async () => {
     setBusy(true)

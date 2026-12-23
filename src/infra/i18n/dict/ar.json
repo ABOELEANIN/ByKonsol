@@ -2709,6 +2709,7 @@
  "Remove rule": "إزالة القاعدة",
  "Remove the AI key? AI boxes will take their fallback arrows.": "إزالة مفتاح الذكاء الاصطناعي؟ ستسلك مربعات الذكاء الاصطناعي أسهمها البديلة.",
  "Remove this box? The boxes before and after it are joined.": "إزالة هذا المربع؟ سيتم وصل المربعين قبله وبعده.",
+ "Remove this file?": "هل تريد إزالة هذا الملف؟",
  "Remove this whole section from the page?": "إزالة هذا القسم بالكامل من الصفحة؟",
  "Remove tool": "إزالة الأداة",
  "Remove value": "إزالة القيمة",
