@@ -68,28 +68,27 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   return row
 }
 
-/** FAA flight category from ceiling (lowest BKN/OVC/VV) and visibility. */
-function flightCategory(raw: string): string | null {
-  let visSm: number | null = null
-  if (/\sCAVOK(\s|$)/.test(raw)) visSm = 10
-  const m = raw.match(/\s(\d{4})(?:NDV)?\s/)
-  if (visSm == null && m) visSm = Number(m[1]) / 1609.34
+/** Statute miles a report says one can see, null when it does not say. */
+function milesSeen(raw: string): number | null {
+  if (/\sCAVOK(\s|$)/.test(raw)) return 10
+  const metres = raw.match(/\s(\d{4})(?:NDV)?\s/)
+  if (metres) return Number(metres[1]) / 1609.34
   // "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter
   const sm = raw.match(/\s(?:(\d+)\s)?[PM]?(\d+)(?:\/(\d+))?SM\s/)
-  if (visSm == null && sm) visSm = sm[3] ? Number(sm[1] ?? 0) + Number(sm[2]) / Number(sm[3]) : Number(sm[2])
-  let ceil: number | null = null
-  const cre = /\s(BKN|OVC|VV)(\d{3})/g
-  let c: RegExpExecArray | null
-  while ((c = cre.exec(raw)) !== null) {
-    const ft = Number(c[2]) * 100
-    if (ceil == null || ft < ceil) ceil = ft
-  }
-  if (visSm == null && ceil == null) return null
-  const v = visSm ?? 99,
-    cl = ceil ?? 99999
-  if (cl < 500 || v < 1) return 'LIFR'
-  if (cl < 1000 || v < 3) return 'IFR'
-  if (cl <= 3000 || v <= 5) return 'MVFR'
+  if (!sm) return null
+  return sm[3] ? Number(sm[1] ?? 0) + Number(sm[2]) / Number(sm[3]) : Number(sm[2])
+}
+
+/** FAA flight category from ceiling (lowest BKN/OVC/VV, in feet) and visibility. */
+function flightCategory(raw: string): string | null {
+  const miles = milesSeen(raw)
+  const layers = Array.from(raw.matchAll(/\s(?:BKN|OVC|VV)(\d{3})/g), m => Number(m[1]) * 100)
+  if (miles == null && !layers.length) return null
+  const v = miles ?? 99
+  const ceiling = Math.min(99999, ...layers)
+  if (ceiling < 500 || v < 1) return 'LIFR'
+  if (ceiling < 1000 || v < 3) return 'IFR'
+  if (ceiling <= 3000 || v <= 5) return 'MVFR'
   return 'VFR'
 }
 

@@ -130,7 +130,7 @@
     "src/features/flows/lib/flowVars.ts": 8,
     "src/features/flows/lib/formFields.ts": 24,
     "src/features/flows/lib/nodeConfig.ts": 15,
-    "src/features/intel/lib/connectors/awc.ts": 17,
+    "src/features/intel/lib/connectors/awc.ts": 8,
     "src/features/intel/lib/connectors/opensky.ts": 4,
     "src/features/intel/lib/connectors/ourairports.ts": 13,
     "src/features/intel/lib/http.ts": 27,
