@@ -303,6 +303,7 @@ Empty: nobody.
 | user_whatsapp                                | S       |      |        |        |
 | users                                        | SLDIU   |      |        |        |
 | wa_messages                                  | SLDIU   |      |        |        |
+| workflow_ai_recipients                       | SLDIU   | S    |        | S      |
 | workflow_annotations                         | SLDIU   |      |        |        |
 | workflow_edges                               | SLDIU   |      |        | S      |
 | workflow_events                              | SLDIU   |      |        |        |
