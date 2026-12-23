@@ -1,7 +1,5 @@
 {
   "measuredOn": "2026-12-23",
-  "functions": {
-    "src/components/landing/LandingView.tsx LandingView": 656
-  },
+  "functions": {},
   "rawAccess": {}
 }
