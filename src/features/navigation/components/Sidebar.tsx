@@ -27,8 +27,9 @@ import {
   ROLE_LABEL,
 } from './sidebarNav'
 import type { Role, NavItem } from './sidebarNav'
-import { BykMark, SocialLinks } from './SidebarParts'
-import { PageIcon } from '@/shared/ui/PageIcon'
+import { BykMark, ModuleBadge, SocialLinks } from './SidebarParts'
+import { AppIcon, PageIcon } from '@/shared/ui/PageIcon'
+import { GROUP_ICONS } from '@/shared/ui/iconMap'
 
 interface SidebarMe {
   full_name: string
@@ -146,7 +147,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
         transition: 'background .15s, color .15s',
       }}
     >
-      <PageIcon href={item.href} glyph={item.icon} active={active} />
+      <PageIcon href={item.href} glyph={item.icon} size={28} />
       {open && t(item.label)}
     </Link>
   )
@@ -338,7 +339,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                 flexShrink: 0,
               }}
             >
-              {pinned ? '◧' : '◨'}
+              <AppIcon name="sidebar" size={20} style={{ display: 'block' }} />
             </button>
           )}
         </div>
@@ -358,20 +359,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
             }}
           >
             {modules.map(m => (
-              <span
-                key={m.code}
-                style={{
-                  fontFamily: "'Poppins',sans-serif",
-                  fontSize: 12,
-                  color: m.color,
-                  border: `1px solid ${m.color}33`,
-                  borderRadius: 4,
-                  padding: '2px 6px',
-                  background: `${m.color}10`,
-                }}
-              >
-                {m.code}
-              </span>
+              <ModuleBadge key={m.code} code={m.code} color={m.color} />
             ))}
           </div>
         )}
@@ -426,6 +414,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                         }}
                       >
                         <PlusBox open={isOpen} color={hasActive ? g.color : 'var(--byk-dim2)'} size={14} />
+                        {GROUP_ICONS[g.key] && <AppIcon name={GROUP_ICONS[g.key]} size={26} />}
                         <span style={{ flex: 1 }}>{t(g.label)}</span>
                         {!isOpen && (
                           <span style={{ fontWeight: 500, fontSize: 11, color: 'var(--byk-dim2)' }}>
@@ -656,7 +645,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                     cursor: 'pointer',
                   }}
                 >
-                  ⏻
+                  <AppIcon name="sign-out" size={22} style={{ display: 'block' }} />
                 </button>
               </form>
             </>

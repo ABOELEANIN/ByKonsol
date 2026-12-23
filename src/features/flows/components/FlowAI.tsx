@@ -1,4 +1,6 @@
 'use client'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { Json } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -408,24 +410,12 @@ function SpecPreview({ spec }: { spec: FlowSpec | null }) {
   return (
     <div style={{ display: 'grid', gap: 4 }}>
       {ns.map((n, i) => {
-        const k = KIND[String(n.kind || 'TASK').toUpperCase() as Kind] || KIND.TASK
+        const asked = String(n.kind || 'TASK').toUpperCase()
+        const kind = asked in KIND ? (asked as Kind) : 'TASK'
+        const k = KIND[kind]
         return (
           <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec }}>
-            <span
-              aria-hidden
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: '50%',
-                display: 'grid',
-                placeItems: 'center',
-                background: `${k.color}22`,
-                color: k.color,
-                fontSize: 12,
-              }}
-            >
-              {k.icon}
-            </span>
+            <AppIcon name={WORKFLOW_ICONS[kind]} size={24} />
             <Badge color={k.color}>{k.label}</Badge>
             <span style={{ color: C.text }}>{n.label || (n.kind === 'START' ? 'Trigger' : '')}</span>
           </div>
