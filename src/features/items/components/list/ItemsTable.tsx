@@ -4,6 +4,7 @@ import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { PAGE, type ItemsList } from '../../hooks/useItemsList'
 import { fmtAttr, s, type ItemRow, type Meta } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
+import { pressRow } from '@/shared/ui/press'
 
 const STATUS_COLOR: Record<string, string> = {
   DRAFT: '#94A3B8',
@@ -50,7 +51,7 @@ export function ItemsTable({
         {rows.map(r => (
           <tr
             key={r.company_uid + '/' + r.item_code}
-            onClick={() => onOpen(r)}
+            {...pressRow(() => onOpen(r))}
             style={{ cursor: 'pointer' }}
             onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

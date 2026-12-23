@@ -287,6 +287,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
       </button>
       {open && (
         <div
+          role="presentation"
           onClick={() => setOpen(false)}
           style={{
             position: 'fixed',
@@ -299,6 +300,10 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="UPGRADE TO CLIENT"
+            onKeyDown={e => e.key === 'Escape' && setOpen(false)}
             onClick={e => e.stopPropagation()}
             style={{
               background: C.surface,

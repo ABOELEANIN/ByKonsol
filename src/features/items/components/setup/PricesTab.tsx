@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
 import { type Any, s, lab, fmt, codeOf, opt, grid, Section, Check, Search, type P } from './shared'
+import { press, pressRow } from '@/shared/ui/press'
 
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -60,27 +61,24 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             {lists.map(l => (
               <div
                 key={l.code}
-                onClick={() => setList(l.code)}
                 style={{
-                  cursor: 'pointer',
                   padding: '8px 12px',
                   borderRadius: 6,
                   border: `1px solid ${l.code === list ? '#38BDF8' : C.border}`,
                 }}
               >
-                <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{l.code}</span>{' '}
-                <span style={lab}>
-                  {l.currency} · {fmt(l.prices)} PRICES{l.is_default ? ' · DEFAULT' : ''}
-                  {l.incl_tax ? ' · INCL. TAX' : ''}
-                  {!l.active ? ' · INACTIVE' : ''}
+                <span {...press(() => setList(l.code))} style={{ cursor: 'pointer' }}>
+                  <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{l.code}</span>{' '}
+                  <span style={lab}>
+                    {l.currency} · {fmt(l.prices)} PRICES{l.is_default ? ' · DEFAULT' : ''}
+                    {l.incl_tax ? ' · INCL. TAX' : ''}
+                    {!l.active ? ' · INACTIVE' : ''}
+                  </span>
                 </span>
                 {w && (
                   <span
-                    onClick={e => {
-                      e.stopPropagation()
-                      setEditList(l)
-                    }}
-                    style={{ ...lab, color: '#38BDF8', marginLeft: 8 }}
+                    {...press(() => setEditList(l))}
+                    style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}
                   >
                     EDIT
                   </span>
@@ -132,7 +130,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                 {rows.map(r => (
                   <tr
                     key={r.id}
-                    onClick={() => w && setEditPrice({ ...r, list: cur.code })}
+                    {...pressRow(w && (() => setEditPrice({ ...r, list: cur.code })))}
                     style={{ cursor: w ? 'pointer' : 'default' }}
                   >
                     <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>

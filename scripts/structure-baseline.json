@@ -1,6 +1,8 @@
 {
   "measuredOn": "2026-12-23",
-  "functions": {},
+  "functions": {
+    "src/features/master-data/components/CompanyColumns.tsx CompanyColumnsButton": 302
+  },
   "rawAccess": {},
   "complexity": {
     "src/app/(dashboard)/dashboard/page.tsx": 3,
@@ -204,7 +206,7 @@
     "src/features/navigation/components/side/Brand.tsx": 2,
     "src/features/navigation/components/side/MenuTree.tsx": 16,
     "src/features/orders/components/ImportMapper.tsx": 1,
-    "src/features/orders/components/ItemCell.tsx": 1,
+    "src/features/orders/components/ItemCell.tsx": 4,
     "src/features/orders/components/OrderEditor.tsx": 1,
     "src/features/orders/components/OrderEntry.tsx": 1,
     "src/features/orders/components/OrderLinks.tsx": 21,

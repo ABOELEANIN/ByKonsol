@@ -331,6 +331,7 @@ export default function CompanyColumnsButton({
       </Btn>
       {open && (
         <div
+          role="presentation"
           onClick={() => setOpen(false)}
           style={{
             position: 'fixed',
@@ -342,6 +343,10 @@ export default function CompanyColumnsButton({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="COLUMNS"
+            onKeyDown={e => e.key === 'Escape' && setOpen(false)}
             onClick={e => e.stopPropagation()}
             style={{
               width: 'min(520px, 100vw)',

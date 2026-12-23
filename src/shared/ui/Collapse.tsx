@@ -91,6 +91,7 @@ export function CollapseCard({
       }}
     >
       <div
+        role="presentation"
         onClick={() => setCollapsed(!collapsed)}
         style={{
           display: 'flex',

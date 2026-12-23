@@ -1,7 +1,7 @@
 'use client'
 // Order line item picker: links a PO/SO line to the company's item master, and creates a missing item in place.
 // rpc fn_order_item_search / fn_order_item_create / fn_item_meta. Added 2026-12-15 (thread "Link PO and SO lines to items").
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono } from '@/shared/ui/kit'
 import { useItemLookup } from '../hooks/useItemLookup'
@@ -47,10 +47,18 @@ export default function ItemCell({
   const inRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [box, setBox] = useState<{ left: number; top: number; width: number } | null>(null)
+  const [on, setOn] = useState(-1) // the line of the list that the arrow keys are on
+  const listId = useId()
   const [adding, setAdding] = useState<NewItem | null>(null)
   const code = line.item_code || ''
   const { hits, state, setLinked } = useItemLookup(supabase, company, code)
 
+  const listed = open && !!box && hits.length > 0
+  const show = () => {
+    place()
+    setOpen(true)
+    setOn(-1)
+  }
   const place = () => {
     const r = inRef.current?.getBoundingClientRect()
     if (r) setBox({ left: r.left, top: r.bottom + 2, width: Math.max(r.width, 360) })
@@ -72,12 +80,22 @@ export default function ItemCell({
         placeholder="Search goods & services…"
         onChange={e => {
           onPatch({ item_code: e.target.value })
-          place()
-          setOpen(true)
+          show()
         }}
-        onFocus={() => {
-          place()
-          setOpen(true)
+        onFocus={show}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={listed}
+        aria-controls={listed ? listId : undefined}
+        aria-activedescendant={listed && hits[on] ? `${listId}-${on}` : undefined}
+        onKeyDown={e => {
+          const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+          if (e.key === 'Escape' && listed) e.stopPropagation()
+          if (e.key === 'Escape') setOpen(false)
+          else if (step && listed) setOn(Math.max(0, Math.min(on + step, hits.length - 1)))
+          else if (e.key === 'Enter' && listed && hits[on]) pick(hits[on])
+          else return
+          e.preventDefault()
         }}
         onBlur={() => setTimeout(() => setOpen(false), 180)}
         style={style}
@@ -109,7 +127,7 @@ export default function ItemCell({
           )}
         </div>
       )}
-      {open && box && hits.length > 0 && <HitList hits={hits} box={box} onPick={pick} />}
+      {listed && <HitList id={listId} on={on} hits={hits} box={box} onPick={pick} />}
       {adding && (
         <NewItemForm
           {...{ supabase, kind, company, uoms, style }}

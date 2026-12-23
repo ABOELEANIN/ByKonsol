@@ -66,6 +66,19 @@ const oneRefusal = {
     Object.fromEntries(NO_BY_HAND.map(at => [at, node => context.report({ node, messageId: 'byHand' })])),
 }
 
+/** A table row that opens something on a click also opens it with the keyboard (WCAG 2.1.1). */
+const rowKeys = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { keys: 'Use {...pressRow(...)} (src/shared/ui/press.ts), so the row also opens with the keyboard.' },
+  },
+  create: context => ({
+    "JSXOpeningElement[name.name='tr'] > JSXAttribute[name.name='onClick']": node =>
+      context.report({ node, messageId: 'keys' }),
+  }),
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const local = {
   rules: {
@@ -73,6 +86,7 @@ const local = {
     'off-needs-reason': offNeedsReason,
     'checked-input': checkedInput,
     'one-refusal': oneRefusal,
+    'row-keys': rowKeys,
   },
 }
 export default local

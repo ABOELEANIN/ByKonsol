@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react'
 import { appDocLiveMap } from '../data/documents'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg, exo, C, mono } from '@/shared/ui/kit'
+import { press } from '@/shared/ui/press'
 
 // Doc section bodies are admin-authored HTML; sanitize before rendering so a stored
 // <script>/onerror/javascript: payload cannot run in a reader's session.
@@ -154,12 +155,8 @@ export function LiveMap() {
               return (
                 <div key={k} style={{ border: `1px solid ${C.border}`, borderRadius: 6, marginBottom: 6 }}>
                   <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setOpen(o => ({ ...o, [k]: !o[k] }))}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') setOpen(o => ({ ...o, [k]: !o[k] }))
-                    }}
+                    {...press(() => setOpen(o => ({ ...o, [k]: !o[k] })))}
+                    aria-expanded={on}
                     style={{
                       display: 'flex',
                       gap: 10,

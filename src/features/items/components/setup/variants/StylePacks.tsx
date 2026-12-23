@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { shortCode } from '../../../lib/variants'
 import { asRow, fmt, lab, Section, type Any } from '../shared'
+import { pressRow } from '@/shared/ui/press'
 
 export function VariantLinks({ variants }: { variants: Any[] }) {
   return (
@@ -78,7 +79,7 @@ export function StylePacks({
             {packs.map(x => (
               <tr
                 key={x.code}
-                onClick={() => w && onEdit({ ...x, parent: style })}
+                {...pressRow(w && (() => onEdit({ ...x, parent: style })))}
                 style={{ cursor: w ? 'pointer' : 'default' }}
               >
                 <Td style={{ fontFamily: mono, color: C.text }}>{x.code}</Td>

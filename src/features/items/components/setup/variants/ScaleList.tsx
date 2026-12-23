@@ -1,6 +1,7 @@
 'use client'
 import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { asRow, Section, type Any } from '../shared'
+import { pressRow } from '@/shared/ui/press'
 
 function ValueTag({ v }: { v: Any }) {
   return (
@@ -54,7 +55,7 @@ export function ScaleList({ scales, w, onEdit }: { scales: Any[]; w: boolean; on
           </thead>
           <tbody>
             {scales.map(x => (
-              <tr key={x.code} onClick={() => onEdit(x)} style={{ cursor: 'pointer' }}>
+              <tr key={x.code} {...pressRow(() => onEdit(x))} style={{ cursor: 'pointer' }}>
                 <Td style={{ fontFamily: mono, color: C.text }}>{x.code}</Td>
                 <Td>
                   <Badge color={x.kind === 'COLOUR' ? '#F472B6' : '#38BDF8'}>{x.kind}</Badge>

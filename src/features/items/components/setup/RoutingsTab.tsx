@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { type Any, asRow, s, lab, fmt, codeOf, grid, Section, Check, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { pressRow } from '@/shared/ui/press'
 
 // ================================================================ ROUTINGS
 export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -34,7 +35,7 @@ export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             </thead>
             <tbody>
               {rts.map(r => (
-                <tr key={r.code} onClick={() => setEdit(r)} style={{ cursor: 'pointer' }}>
+                <tr key={r.code} {...pressRow(() => setEdit(r))} style={{ cursor: 'pointer' }}>
                   <Td style={{ fontFamily: mono, color: C.text }}>{r.code}</Td>
                   <Td style={{ fontFamily: exo }}>{r.name}</Td>
                   <Td style={{ fontFamily: mono }}>{(r.steps || []).length}</Td>

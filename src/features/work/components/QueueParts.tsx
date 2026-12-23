@@ -3,6 +3,7 @@
 import { C, Panel, Td, Th, mono, orb } from '@/shared/ui/kit'
 import { ALL, isLate, isOpen, type QueueRow } from '../lib/queue'
 import type { Queue } from './useQueue'
+import { pressRow } from '@/shared/ui/press'
 
 function PortalTab({ label, rows, on, onPick }: { label: string; rows: QueueRow[]; on: boolean; onPick: () => void }) {
   const lateN = rows.filter(isLate).length
@@ -117,7 +118,7 @@ export function QueueBreakdown({ m }: { m: Queue }) {
           {m.breakdown.map(b => (
             <tr
               key={b.id}
-              onClick={all ? () => m.pick(b.id) : undefined}
+              {...pressRow(all ? () => m.pick(b.id) : undefined)}
               style={{ cursor: all ? 'pointer' : undefined }}
             >
               <Td style={{ color: C.text, fontWeight: 600 }}>

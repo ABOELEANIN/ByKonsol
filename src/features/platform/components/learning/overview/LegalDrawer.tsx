@@ -4,6 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Drawer, Field, Input, errMsg, exo, mono } from '@/shared/ui/kit'
 import { learnLegalAdd } from '../../../data/platform'
 import { tagsOf, toggled, type Dash } from '../../../lib/aiManager'
+import { press } from '@/shared/ui/press'
 
 const chip = (on: boolean) =>
   ({
@@ -35,7 +36,12 @@ function Chips({
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {choices.map(c => (
-          <span key={c.id} onClick={() => onChange(toggled(picked, c.id))} style={chip(picked.includes(c.id))}>
+          <span
+            key={c.id}
+            {...press(() => onChange(toggled(picked, c.id)))}
+            aria-pressed={picked.includes(c.id)}
+            style={chip(picked.includes(c.id))}
+          >
             {c.name}
           </span>
         ))}

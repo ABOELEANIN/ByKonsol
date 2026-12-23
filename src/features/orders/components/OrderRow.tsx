@@ -8,6 +8,7 @@ import { STATUS, money, qtyFmt, type Line, type Order } from '../lib/ordersShare
 import { LinkCompare, type LinkInfo } from './OrderLinks'
 import { num, tag, td, th } from './orderStyles'
 import type { OrdersM } from './useOrders'
+import { pressRow } from '@/shared/ui/press'
 
 export function HeadRow({ names }: { names: string[] }) {
   return (
@@ -193,7 +194,7 @@ export function OrderRow({ m, o }: RowProps) {
   return (
     <>
       <tr
-        onClick={() => setOpenRow(open ? null : o.id)}
+        {...pressRow(() => setOpenRow(open ? null : o.id))}
         style={{ cursor: 'pointer', background: open ? 'rgba(56,189,248,0.05)' : undefined }}
       >
         <OrderNo no={o.order_no} open={open} />

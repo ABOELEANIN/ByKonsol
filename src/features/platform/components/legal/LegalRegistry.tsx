@@ -4,6 +4,7 @@ import { lexInstrument, lexSearch } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { LegalRow, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
+import { pressRow } from '@/shared/ui/press'
 
 export function Registry({
   supabase,
@@ -91,7 +92,7 @@ export function Registry({
             </thead>
             <tbody>
               {res.rows.map(r => (
-                <tr key={r.inst_id} onClick={() => open(r.inst_id)} style={{ cursor: 'pointer' }}>
+                <tr key={r.inst_id} {...pressRow(() => open(r.inst_id))} style={{ cursor: 'pointer' }}>
                   <Td>
                     <span style={{ fontFamily: mono, fontSize: 12 }}>{r.inst_id}</span>
                   </Td>

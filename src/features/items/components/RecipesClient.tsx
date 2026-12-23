@@ -27,6 +27,7 @@ import type { Meta, Any } from './recipesShared'
 import { num } from '../lib/recipeRules'
 import { TypesTable, TypeDrawer } from './RecipeTypes'
 import { RecipeDrawer } from './RecipeDrawer'
+import { pressRow } from '@/shared/ui/press'
 
 export default function RecipesClient({
   isPlatformAdmin,
@@ -189,7 +190,7 @@ export default function RecipesClient({
                     {(list.recipes as Any[]).map(r => (
                       <tr
                         key={r.recipe_id}
-                        onClick={() => setOpen({ id: r.recipe_id })}
+                        {...pressRow(() => setOpen({ id: r.recipe_id }))}
                         style={{ cursor: 'pointer' }}
                         onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

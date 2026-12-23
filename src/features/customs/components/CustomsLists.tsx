@@ -3,6 +3,7 @@ import { Badge, C, Empty, mono, Td, Th } from '@/shared/ui/kit'
 import { CH_COLOR, dt, money, REGIMES } from '../lib/customs'
 import type { Home, Opt } from '../lib/customs'
 import { numTd } from './customsCells'
+import { pressRow } from '@/shared/ui/press'
 
 export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; onOpen: (id: string) => void }) {
   if (!rows.length) return <Empty>NO DECLARATIONS YET</Empty>
@@ -29,7 +30,7 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
         </thead>
         <tbody>
           {rows.map(d => (
-            <tr key={d.id} onClick={() => onOpen(d.id)} style={{ cursor: 'pointer' }}>
+            <tr key={d.id} {...pressRow(() => onOpen(d.id))} style={{ cursor: 'pointer' }}>
               <Td>
                 <Badge color={d.decl_type === 'ECD' ? C.blue : C.orange}>
                   {d.decl_type || (d.direction === 'EXPORT' ? 'ECD' : 'ICD')}
@@ -78,7 +79,7 @@ export function InvoiceList({
         </thead>
         <tbody>
           {rows.map(i => (
-            <tr key={i.id} onClick={() => onOpen(i.id)} style={{ cursor: 'pointer' }}>
+            <tr key={i.id} {...pressRow(() => onOpen(i.id))} style={{ cursor: 'pointer' }}>
               <Td style={{ fontFamily: mono, fontSize: 12 }}>{i.invoice_no}</Td>
               <Td>
                 <Badge color={i.direction === 'SALE' ? C.blue : C.orange}>

@@ -195,24 +195,45 @@ export default function BLCheckForm({
                 cursor: 'pointer',
               }}
             >
-              <div
-                onClick={() => setValues(v => ({ ...v, [check.key]: !v[check.key] }))}
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: 4,
-                  flexShrink: 0,
-                  border: `1px solid ${values[check.key] ? '#22C55E' : 'var(--byk-border)'}`,
-                  background: values[check.key] ? '#22C55E22' : 'var(--byk-bg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                }}
-              >
-                {values[check.key] && <span style={{ color: '#22C55E', fontSize: 13, lineHeight: 1 }}>✓</span>}
-              </div>
+              <span style={{ position: 'relative', width: 18, height: 18, flexShrink: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={!!values[check.key]}
+                  onChange={() => setValues(v => ({ ...v, [check.key]: !v[check.key] }))}
+                  style={{
+                    appearance: 'none',
+                    boxSizing: 'border-box',
+                    display: 'block',
+                    margin: 0,
+                    padding: 0,
+                    width: 18,
+                    height: 18,
+                    borderRadius: 4,
+                    border: `1px solid ${values[check.key] ? '#22C55E' : 'var(--byk-border)'}`,
+                    background: values[check.key] ? '#22C55E22' : 'var(--byk-bg)',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                  }}
+                />
+                {values[check.key] && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      pointerEvents: 'none',
+                      color: '#22C55E',
+                      fontSize: 13,
+                      lineHeight: 1,
+                    }}
+                  >
+                    ✓
+                  </span>
+                )}
+              </span>
               <span
                 style={{
                   fontFamily: "'Poppins',sans-serif",

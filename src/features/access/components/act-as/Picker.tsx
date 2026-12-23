@@ -11,6 +11,7 @@ import { PickerTop } from './PickerTop'
 export function Picker({ st, picker, acting }: { st: ActAsState; picker: ActPicker; acting: Acting }) {
   return (
     <div
+      role="presentation"
       onClick={picker.close}
       style={{
         position: 'fixed',
@@ -25,6 +26,7 @@ export function Picker({ st, picker, acting }: { st: ActAsState; picker: ActPick
         role="dialog"
         aria-modal="true"
         aria-label="ACT AS"
+        onKeyDown={e => e.key === 'Escape' && picker.close()}
         onClick={e => e.stopPropagation()}
         style={{
           width: 'min(520px, 100vw)',

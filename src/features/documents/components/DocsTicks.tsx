@@ -13,6 +13,7 @@ export function DocsTicks({ m, secs, small = false }: { m: DocsLibraryModel; sec
   return (
     <span
       style={{ display: 'inline-flex', gap: small ? 6 : 10, alignItems: 'center' }}
+      role="presentation"
       onClick={e => e.stopPropagation()}
     >
       {AUDS.map(a => {
