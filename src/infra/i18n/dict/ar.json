@@ -4479,5 +4479,15 @@
  "Your account is not linked to an organization": "حسابك غير مرتبط بمؤسسة",
  "Your organization sign-in worked, but no ByKonsol account uses": "نجح تسجيل الدخول عبر مؤسستك، لكن لا يوجد حساب ByKonsol يستخدم",
  "CLASSIFICATIONS & UNITS": "التصنيفات ووحدات القياس",
- "This city is not in the city list, so it was not saved": "هذه المدينة غير موجودة في قائمة المدن، لذلك لم يتم حفظها"
+ "This city is not in the city list, so it was not saved": "هذه المدينة غير موجودة في قائمة المدن، لذلك لم يتم حفظها",
+ "{a} is now a portal client": "{a} أصبحت الآن عميلًا للبوابة",
+ "{n} connection request sent": "تم إرسال {n} طلب ربط",
+ "{n} connection requests sent": "تم إرسال {n} طلبات ربط",
+ "{a} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.": "تحتفظ {a} بمعرّفها، لذلك يبقى كل طلب وشحنة ورابط بيانات أساسية يشير إليها كما هو.",
+ "It gets its default departments.": "تحصل على أقسامها الافتراضية.",
+ "The client that lists it as an external organization gets a connection request it can accept or decline.": "العميل الذي يدرجها كمؤسسة خارجية يتلقى طلب ربط يمكنه قبوله أو رفضه.",
+ "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "العملاء الذين يدرجونها كمؤسسة خارجية، وعددهم {n}، يتلقون طلب ربط يمكنهم قبوله أو رفضه.",
+ "Then add its Logistics Manager below.": "ثم أضف مسؤول اللوجستيات الخاص بها أدناه.",
+ "{a} (no login yet)": "{a} (لا يوجد حساب دخول بعد)",
+ "DEPTS": "أقسام"
 }

@@ -4479,5 +4479,15 @@
  "Your account is not linked to an organization": "Su cuenta no está vinculada a una organización",
  "Your organization sign-in worked, but no ByKonsol account uses": "El inicio de sesión de su organización funcionó, pero ninguna cuenta de ByKonsol usa",
  "CLASSIFICATIONS & UNITS": "CLASIFICACIONES Y UNIDADES",
- "This city is not in the city list, so it was not saved": "Esta ciudad no está en la lista de ciudades, por lo que no se ha guardado"
+ "This city is not in the city list, so it was not saved": "Esta ciudad no está en la lista de ciudades, por lo que no se ha guardado",
+ "{a} is now a portal client": "{a} ahora es un cliente del portal",
+ "{n} connection request sent": "{n} solicitud de conexión enviada",
+ "{n} connection requests sent": "{n} solicitudes de conexión enviadas",
+ "{a} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.": "{a} conserva su ID, así que cada pedido, envío y enlace de datos maestros que ya apunta a ella se mantiene.",
+ "It gets its default departments.": "Recibe sus departamentos predeterminados.",
+ "The client that lists it as an external organization gets a connection request it can accept or decline.": "El cliente que la tiene como organización externa recibe una solicitud de conexión que puede aceptar o rechazar.",
+ "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "Los {n} clientes que la tienen como organización externa reciben una solicitud de conexión que pueden aceptar o rechazar.",
+ "Then add its Logistics Manager below.": "Después agregue abajo su gerente de logística.",
+ "{a} (no login yet)": "{a} (aún sin acceso)",
+ "DEPTS": "DEPTOS"
 }
