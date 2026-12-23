@@ -4,6 +4,12 @@ import { execFileSync } from 'node:child_process'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+/** Runs SQL in the database of the screen tests and gives back the answer. */
+const screenSql = (q: string) =>
+  execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+    encoding: 'utf8',
+  }).trim()
+
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const SCREENS: Record<string, string[]> = {
@@ -466,10 +472,6 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
 test.describe('the window of one external organization', () => {
   test.describe.configure({ mode: 'default' })
   test.setTimeout(30_000)
-  const sql = (q: string) =>
-    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
-      encoding: 'utf8',
-    }).trim()
   const open = async (page: Page, name = 'Fresh') => {
     await signIn(page, 'manager')
     await page.goto(`/external-organizations?q=${name}`)
@@ -499,7 +501,7 @@ test.describe('the window of one external organization', () => {
 
   test.beforeAll(() => {
     // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
-    sql(`set session_replication_role = replica;
+    screenSql(`set session_replication_role = replica;
       insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
@@ -511,7 +513,7 @@ test.describe('the window of one external organization', () => {
 
   test('a site keeps its city when something else is changed', async ({ page }) => {
     const city = () =>
-      sql(
+      screenSql(
         `select coalesce(c.name, 'none') from public.sites s left join public.cities c on c.id = s.city_id where s.name = 'Mill'`,
       )
     const { drawer, field, save, edit } = await open(page)
@@ -540,7 +542,7 @@ test.describe('the window of one external organization', () => {
       .first()
       .click()
     await page.getByRole('alertdialog').getByRole('button').last().click()
-    await expect.poll(() => sql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
+    await expect.poll(() => screenSql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
   })
 
   test('a role of an external organization is ended', async ({ page }) => {
@@ -559,9 +561,9 @@ test.describe('the window of one external organization', () => {
     await code.fill('DELTA-1')
     await drawer.getByRole('button', { name: /^save$/i }).click()
     await expect(page.getByRole('dialog', { name: 'The mill' })).toBeVisible()
-    expect(sql(`select partner_code || ' ' || alias from public.partner_relationships where alias = 'The mill'`)).toBe(
-      'DELTA-1 The mill',
-    )
+    expect(
+      screenSql(`select partner_code || ' ' || alias from public.partner_relationships where alias = 'The mill'`),
+    ).toBe('DELTA-1 The mill')
     await drawer.getByRole('button', { name: /^request connection$/i }).click()
     await expect(drawer.getByText('Pending', { exact: true })).toBeVisible()
   })
@@ -586,7 +588,7 @@ test.describe('the window of one external organization', () => {
     await expect(drawer.getByRole('button', { name: /^end role$/i })).not.toHaveCount(0)
     await expect
       .poll(() =>
-        sql(`select count(*) from public.relationship_roles rr join public.partner_relationships r on r.id = rr.relationship_id
+        screenSql(`select count(*) from public.relationship_roles rr join public.partner_relationships r on r.id = rr.relationship_id
             join core.organizations c on c.company_id = r.partner_org_id where c.legal_name_en = 'Fresh Vendor' and rr.role_type = 'CUS'`),
       )
       .toBe('1')
@@ -607,6 +609,119 @@ test.describe('the window of one external organization', () => {
     await field('Email').fill('mona@example.com')
     await save()
     await expect(drawer.getByText('+20 100 000 0000 · mona@example.com')).toBeVisible()
+  })
+})
+
+test.describe('the documentation library', () => {
+  test.beforeAll(() => {
+    screenSql(`update public.users set portal_role = 'super_admin'
+        where id = (select id from auth.users where email = 'delta_manager@example.com');
+      insert into public.app_docs (code, group_no, group_title, sort_order, title, kind, style) values
+        ('scr_guide', 1, 'Screen guides', 1, 'Reading guide', 'text', null),
+        ('scr_more', 1, 'Screen guides', 2, 'Second guide', 'text', null),
+        ('scr_deck', 2, 'Screen decks', 1, 'Short deck', 'slides', 'p{color:red}'),
+        ('scr_page', 3, 'Screen pages', 1, 'One page', 'page', null),
+        ('scr_live', 4, 'Screen tables', 1, 'Live tables', 'live', null)
+      on conflict (code) do nothing;
+      insert into public.app_doc_sections (doc_id, sort_order, level, heading, body)
+      select d.id, v.no, v.level, v.heading, v.body from (values
+        ('scr_guide', 1, 1, 'Introduction', '<p>Start here. <a href="/documentation?doc=scr_more">Go on</a></p><img src="x" onerror="window.hurt=1">'),
+        ('scr_guide', 2, 2, 'First chapter', '<p>Chapter text</p>'),
+        ('scr_more', 1, 2, 'Only chapter', '<p>Second text <a href="https://example.com/">Outside</a></p>'),
+        ('scr_deck', 1, 2, 'Slide one', '<p>Deck text</p>'),
+        ('scr_deck', 2, 2, 'Slide two', '<p>More deck text</p>'),
+        ('scr_page', 1, 2, 'Page', '<p>Page text</p>'),
+        ('scr_live', 1, 2, 'Tables', '')) v (code, no, level, heading, body)
+      join public.app_docs d on d.code = v.code
+      on conflict (doc_id, sort_order) do nothing`)
+  })
+
+  const open = async (page: Page, who: string, doc = 'scr_guide') => {
+    await signIn(page, who)
+    await page.goto(`/documentation?doc=${doc}`)
+    return { nav: page.locator('.byk-docs-nav'), body: page.locator('.byk-docs-body') }
+  }
+
+  test('documents are found, read and followed', async ({ page }) => {
+    const { nav, body } = await open(page, 'delta_manager')
+    await expect(body.getByText('Chapter text')).toBeVisible()
+    await expect(body.getByText('First chapter')).toBeVisible()
+    expect(await page.evaluate(() => 'hurt' in window)).toBe(false)
+
+    await body.getByRole('link', { name: 'Go on' }).click()
+    await expect(body.getByText('Second text')).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('doc')).toBe('scr_more')
+    await body.getByRole('button', { name: 'Reading guide' }).click()
+    await expect(body.getByText('Chapter text')).toBeVisible()
+
+    await nav.getByRole('textbox').fill('one pa')
+    await expect(nav.getByRole('button', { name: /SCREEN GUIDES/ })).toHaveCount(0)
+    await nav.getByRole('button', { name: /SCREEN PAGES/ }).focus()
+    await page.keyboard.press('Enter')
+    await expect(body.locator('iframe[title="One page"]').contentFrame().getByText('Page text')).toBeVisible()
+    await nav.getByRole('textbox').fill('')
+    await nav.getByRole('button', { name: /SCREEN TABLES/ }).click()
+    await expect(body.getByRole('textbox', { name: 'Search tables and columns' })).toBeVisible()
+  })
+
+  test('a document is shown as a presentation and printed', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.print = () => document.body.setAttribute('data-printed', 'yes')
+    })
+    const { nav, body } = await open(page, 'delta_manager')
+    await expect(body.getByRole('button', { name: 'DOWNLOAD PDF' })).toHaveCount(0)
+    await body.getByRole('button', { name: 'PRESENTATION' }).click()
+    await expect(body.getByText('16:9 · 3 slides')).toBeVisible()
+    await expect(body.locator('.byk-cover-t')).toHaveText('Reading guide')
+    await expect(body.locator('.byk-slide')).toHaveCount(3)
+    await expect(body.locator('.byk-slide-h').last()).toHaveText('First chapter')
+
+    const slide = body.locator('.byk-frame').first()
+    const small = (await slide.boundingBox())!.width
+    await body.getByRole('checkbox', { name: 'Actual size (100%)' }).check()
+    await expect.poll(async () => (await slide.boundingBox())!.width).toBe(1280)
+    expect(small).toBeLessThan(1280)
+    await body.getByRole('button', { name: 'DOWNLOAD PDF' }).click()
+    await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes')
+    await body.getByRole('button', { name: 'READ', exact: true }).click()
+    await expect(body.locator('.byk-slide')).toHaveCount(0)
+
+    await nav.getByRole('button', { name: /SCREEN DECKS/ }).click()
+    await expect(body.getByText('16:9 · 2 slides')).toBeVisible()
+    await expect(body.locator('.byk-pslide')).toHaveCount(2)
+    await expect(body.getByText('2 / 2')).toBeVisible()
+  })
+
+  test('one section, then the whole document, is published to an audience', async ({ page, browser }) => {
+    await page.route('**/rpc/fn_app_doc_watch_run_now', r => r.fulfill({ json: { queued: 2 } }))
+    const { nav, body } = await open(page, 'delta_manager')
+    const clients = body.getByRole('checkbox', { name: /^PORTAL CLIENTS/ })
+    const shared = () =>
+      screenSql(`select string_agg(s.to_clients::text, ',' order by s.sort_order) from public.app_doc_sections s
+        join public.app_docs d on d.id = s.doc_id where d.code = 'scr_guide'`)
+    await expect(clients).toHaveCount(3) // the document, then its two sections
+    await clients.nth(2).click()
+    await expect(page.getByText('Published.')).toBeVisible()
+    expect(shared()).toBe('false,true')
+    expect(await clients.first().evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true)
+
+    // a client sees that section and nothing else, and has no boxes to tick
+    const client = await (await browser.newContext()).newPage()
+    const seen = await open(client, 'manager')
+    await expect(seen.body.getByText('Chapter text')).toBeVisible()
+    await expect(seen.body.getByText('Start here.')).toHaveCount(0)
+    await expect(seen.nav.getByRole('button')).toHaveCount(1)
+    await expect(seen.body.getByRole('checkbox')).toHaveCount(0)
+
+    await clients.first().click()
+    await expect.poll(shared).toBe('true,true')
+    await expect(clients.nth(1)).toBeChecked()
+    await clients.first().click()
+    await expect(page.getByText('Unpublished.')).toBeVisible()
+    await expect.poll(shared).toBe('false,false')
+
+    await nav.getByRole('button', { name: 'CHECK NOW' }).click()
+    await expect(page.getByText(/^✓ Check started/)).toBeVisible()
   })
 })
 
@@ -683,10 +798,6 @@ test('the start address opens the usual page when no start page is chosen', asyn
 })
 
 test('a description typed in Arabic is shown in the language of each viewer', async ({ browser }) => {
-  const sql = (q: string) =>
-    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
-      encoding: 'utf8',
-    }).trim()
   const open = async (lang: string) => {
     const context = await browser.newContext()
     await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
@@ -702,9 +813,9 @@ test('a description typed in Arabic is shown in the language of each viewer', as
   await form.locator('input').nth(1).fill('قلم رصاص')
   await form.locator('button').last().click()
   await expect(form).toHaveCount(0)
-  expect(sql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
+  expect(screenSql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
   // what the translation service would answer
-  sql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
+  screenSql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
     zh = '铅笔', de = 'Bleistift', hi = 'पेंसिल', pt = 'Lápis', ja = '鉛筆', ru = 'Карандаш', ko = '연필' where typed = 'قلم رصاص';
     select public.fn_texts_collect()`)
   for (const [lang, name] of [
