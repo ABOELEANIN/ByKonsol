@@ -31,6 +31,7 @@ export default defineConfig({
       env: {
         NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321',
         NEXT_PUBLIC_SUPABASE_ANON_KEY: 'dummy',
+        SUPABASE_SECRET_KEY: 'screen-tests', // tests/screens/backend.mjs gives it the rights of the server
         ...(process.env.MEASURE_REACH === '1' && { NODE_V8_COVERAGE: 'reports/reach/server' }),
       },
       gracefulShutdown: { signal: 'SIGTERM', timeout: 20_000 }, // time to write down what ran, with MEASURE_REACH
