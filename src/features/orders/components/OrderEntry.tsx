@@ -5,9 +5,11 @@
 // v4 (18 Dec): Settings shows 2 cards per row; this card is a grid item (outer div display: contents).
 // v6 (18 Dec): SettingsCollapse makes every Settings card open/close from its header (remembered per browser).
 // Set by the company's Logistics Manager on the Settings page; the Orders screens follow it.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, exo, useToast, Switch } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { getEntryMode, saveEntryMode } from '../data/entryMode'
 
 /** A card heading that opens and closes its card. */
@@ -61,15 +63,21 @@ export default function OrderEntrySettings() {
   const [saved, setSaved] = useState<{ po: EntryMode; so: EntryMode } | null>(null)
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    getEntryMode(supabase, null).then(({ data }) => {
-      if (!data) return
-      setPo(data.po_mode)
-      setSo(data.so_mode)
-      setSaved({ po: data.po_mode, so: data.so_mode })
-      setCanEdit(!!data.can_edit)
-    })
+  const [why, setWhy] = useState('')
+  const load = useCallback(async () => {
+    const answer = await getEntryMode(supabase, null)
+    setWhy(unread(answer))
+    const data = answer.data
+    if (!data) return
+    setPo(data.po_mode)
+    setSo(data.so_mode)
+    setSaved({ po: data.po_mode, so: data.so_mode })
+    setCanEdit(!!data.can_edit)
   }, [supabase])
+  useEffect(() => {
+    void load()
+  }, [load])
+  if (why && !saved) return <NoAnswer why={why} again={() => void load()} />
   if (!canEdit || !saved) return null
   async function save() {
     setBusy(true)

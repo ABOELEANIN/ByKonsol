@@ -7,6 +7,9 @@ import { createClient } from '@/infra/supabase/client'
 import { directorPeople, directorTakeLm, lmldOverview, setLogisticsManager } from '../data/director'
 import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
 import { DirectorsAdmin } from './DirectorsAdmin'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const GOLD = '#EAB308'
 const GREEN = '#22C55E'
@@ -53,10 +56,12 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
   const [pick, setPick] = useState<{ co: string; mode: 'assign' | 'me'; people: Person[]; user: string } | null>(null)
+  const [why, setWhy] = useState('')
+  const latest = useLatest()
   const load = useCallback(() => {
-    lmldOverview(supabase).then(({ data, error }) => {
-      if (error) setMsg(errMsg(error))
-      setRows((data || []) as Row[])
+    lmldOverview(supabase).then(answer => {
+      setWhy(unread(answer))
+      if (!answer.error) setRows((answer.data || []) as Row[])
     })
   }, [supabase])
   useEffect(() => {
@@ -66,7 +71,9 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
   async function openAssign(co: string) {
     setMsg('')
     setOk('')
+    const current = latest()
     const { data, error } = await directorPeople(supabase, { p_company: co })
+    if (!current()) return
     if (error) {
       setMsg(errMsg(error))
       return
@@ -128,8 +135,9 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
 
       <div style={card}>
         <div style={{ ...lab, color: GREEN, marginBottom: 10 }}>LOGISTICS MANAGERS</div>
+        <NoAnswer why={why} again={load} />
         {!rows ? (
-          <div style={lab}>LOADING…</div>
+          !why && <div style={lab}>LOADING…</div>
         ) : rows.length === 0 ? (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
             No organizations are linked to you yet. Ask the Portal Super Admin to add your organizations.
@@ -224,6 +232,7 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
                                 onClick={() => {
                                   setMsg('')
                                   setOk('')
+                                  latest()
                                   setPick({ co: r.id, mode: 'me', people: [], user: '' })
                                 }}
                               >

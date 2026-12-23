@@ -5687,3 +5687,135 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   await flip('WhatsApp').click()
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
 })
+
+test('LD/LM management: unsaved ticks stay, the people of another organization never show, and no answer is told', async ({
+  page,
+}) => {
+  addPerson('chief', 'super_admin', 'platform')
+  for (const who of ['ruling_one', 'ruling_two']) addPerson(who, 'logistics_director', 'delta_manager')
+  addPerson('successor', 'stakeholder_user', 'delta_manager')
+  const directed = (who: string) =>
+    screenSql(`select count(*) from public.director_organizations d join public.users u on u.id = d.user_id
+      where u.username = '${who}' and d.ended_at is null`)
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'Down' } })
+  await page.route('**/rpc/fn_lmld_overview*', refuse)
+  await page.route('**/rpc/fn_director_list*', refuse)
+  await signIn(page, 'chief')
+  await page.goto('/lm-ld')
+  await expect(main.getByRole('button', { name: 'TRY AGAIN' })).toHaveCount(2)
+  await expect(main.getByText(/No organizations are linked|No Logistics Directors yet/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_lmld_overview*')
+  await page.unroute('**/rpc/fn_director_list*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).first().click()
+  await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+
+  // two directors get an organization; saving the first keeps the tick of the second
+  const box = (who: string) =>
+    main
+      .locator('div', { has: page.getByRole('checkbox') })
+      .filter({ hasText: `${who} · ${who}` })
+      .last()
+  for (const who of ['ruling_one', 'ruling_two']) await box(who).getByLabel('Other Trading').check()
+  await box('ruling_one').getByRole('button', { name: 'SAVE ORGANIZATIONS' }).click()
+  await expect(box('ruling_one').getByRole('button', { name: 'SET AS ITS LM' }).first()).toBeVisible()
+  await expect(box('ruling_two').getByLabel('Other Trading')).toBeChecked()
+  expect([directed('ruling_one'), directed('ruling_two')]).toEqual(['2', '0'])
+
+  // the answer for the organization chosen first comes last
+  const person = main.getByLabel('Choose a person').last()
+  let first = true
+  await page.route('**/rpc/fn_director_people*', async r => {
+    if (!first) return r.continue()
+    first = false
+    await new Promise(done => setTimeout(done, 1500))
+    await r.fulfill({
+      json: [{ id: 'x', full_name: 'Late Person', username: 'late', portal_role: null, is_active: true }],
+    })
+  })
+  const choice = main.getByLabel('Choose an organization')
+  const late = page.waitForResponse('**/rpc/fn_director_people*')
+  await choice.selectOption({ label: 'Nile Foods' })
+  await choice.selectOption({ label: 'Delta Mills' })
+  await expect(person.getByRole('option', { name: 'successor' })).toBeAttached()
+  await late
+  await page.waitForTimeout(1600)
+  await expect(person.getByRole('option', { name: 'Late Person' })).toHaveCount(0)
+  await person.selectOption({ label: 'successor' })
+  await main.getByRole('button', { name: 'MAKE LOGISTICS DIRECTOR' }).click()
+  await expect(box('successor')).toBeVisible()
+  await expect(box('ruling_two').getByLabel('Other Trading')).toBeChecked()
+  await box('successor').getByRole('button', { name: 'STOP AS DIRECTOR' }).click()
+  await expect(box('successor')).toHaveCount(0)
+  expect(directed('successor')).toBe('0')
+})
+
+test('a new password: a lost connection keeps the link, a used link says so, and the second step is asked', async ({
+  page,
+}) => {
+  let answer: 'lost' | 'used' | 'good' = 'lost'
+  let changed = 0
+  const token = [{ alg: 'HS256' }, { sub: 'x', aal: 'aal1', amr: [], exp: 4102444800, session_id: 's' }, 'x']
+    .map(p => Buffer.from(typeof p === 'string' ? p : JSON.stringify(p)).toString('base64url'))
+    .join('.')
+  const factor = { id: 'f', factor_type: 'totp', status: 'verified', created_at: '2026-01-01T00:00:00Z' }
+  const user = {
+    id: 'x',
+    aud: 'authenticated',
+    email: 'x@example.com',
+    app_metadata: {},
+    user_metadata: {},
+    factors: [factor],
+  }
+  const session = { access_token: token, token_type: 'bearer', expires_in: 7200, refresh_token: 'r', user }
+  await page.route('**/auth/v1/verify*', r =>
+    answer === 'lost'
+      ? r.abort()
+      : answer === 'used'
+        ? r.fulfill({ status: 403, json: { code: 403, error_code: 'otp_expired', msg: 'Token has expired' } })
+        : r.fulfill({ json: session }),
+  )
+  await page.route('**/auth/v1/user*', r => {
+    if (r.request().method() === 'PUT') changed++
+    return r.fulfill({ json: user })
+  })
+  await page.route('**/auth/v1/factors/f/challenge*', r => r.fulfill({ json: { id: 'c', expires_at: 4102444800 } }))
+  await page.route('**/auth/v1/factors/f/verify*', r =>
+    r.request().postDataJSON().code === '123456'
+      ? r.fulfill({ json: session })
+      : r.fulfill({ status: 422, json: { error_code: 'mfa_verification_failed', msg: 'Invalid TOTP code' } }),
+  )
+  // the list of leaked passwords stands outside
+  await page.route('**/api.pwnedpasswords.com/**', r => r.fulfill({ body: '' }))
+  const write = async (one: string, two: string) => {
+    await page.getByLabel('New password', { exact: true }).fill(one)
+    await page.getByLabel('Confirm new password', { exact: true }).fill(two)
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+  }
+  await page.goto('/reset')
+  await expect(page.getByText('This link no longer works')).toBeVisible()
+  await page.goto('/reset?token_hash=abc')
+  await expect(page).toHaveURL(/\/reset$/) // the key does not stay in the address
+  await write('short1', 'short1')
+  await expect(page.getByText('Use at least 8 characters, with letters and numbers').last()).toBeVisible()
+  await write('Harbour-2026', 'Harbour-2027')
+  await expect(page.getByText('The two passwords do not match')).toBeVisible()
+  await write('Harbour-2026', 'Harbour-2026')
+  await expect(page.getByText('Something went wrong. Please try again')).toBeVisible()
+
+  answer = 'good'
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await page.getByLabel('Code').fill('000 000')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/That code did not work/)).toBeVisible()
+  expect(changed).toBe(0)
+  await page.getByLabel('Code').fill('123456')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect.poll(() => changed).toBe(1)
+
+  answer = 'used'
+  await page.context().clearCookies()
+  await page.goto('/reset?token_hash=abc')
+  await write('Harbour-2026', 'Harbour-2026')
+  await expect(page.getByText('This link no longer works')).toBeVisible()
+})
