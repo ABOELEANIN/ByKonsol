@@ -47,26 +47,29 @@ export function apSetLocal(a: Ap) {
   } catch {}
 }
 
+async function toAccount(v: Ap) {
+  try {
+    const sb = createClient()
+    const {
+      data: { user },
+    } = await sb.auth.getUser()
+    if (!user) return
+    await sb
+      .from('ui_table_layouts')
+      .upsert({ user_id: user.id, table_key: DB_KEY, pref: v as Json, updated_at: new Date().toISOString() })
+  } catch {}
+}
+
 /** Saves in this browser now and in the account in the background. */
 export function apSave(a: Ap) {
   const v = { ...a, ts: Date.now() }
   apSetLocal(v)
-  void (async () => {
-    try {
-      const sb = createClient()
-      const {
-        data: { user },
-      } = await sb.auth.getUser()
-      if (!user) return
-      await sb
-        .from('ui_table_layouts')
-        .upsert({ user_id: user.id, table_key: DB_KEY, pref: v as Json, updated_at: new Date().toISOString() })
-    } catch {}
-  })()
+  void toAccount(v)
   return v
 }
 
-/** The account's copy, when it is newer than this browser's (null otherwise). Moves a browser-only copy up. */
+/** The account's copy, when it is newer than this browser's (null otherwise). A newer choice of this browser goes up: the page opens
+ *  again right after a choice, which can cut off its first way to the account. */
 export async function apFromAccount(local: Ap): Promise<Ap | null> {
   try {
     const sb = createClient()
@@ -81,7 +84,9 @@ export async function apFromAccount(local: Ap): Promise<Ap | null> {
       if (local.ts || local.theme || local.custom?.length) apSave(local)
       return null
     }
-    return (remote.ts || 0) > (local.ts || 0) ? remote : null
+    if ((remote.ts || 0) > (local.ts || 0)) return remote
+    if ((local.ts || 0) > (remote.ts || 0)) void toAccount(local)
+    return null
   } catch {
     return null
   }

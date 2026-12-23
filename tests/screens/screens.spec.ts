@@ -5744,18 +5744,21 @@ test('settings: a ready theme, a theme of my own, and a colour that is none', as
   await choose('SAVE AND USE')
   await expect(card.getByText('✓ NILE GREEN')).toBeVisible()
   // text size and font; then the own theme is deleted, which is asked twice
+  // the page opens again so quickly that the way to the account can be cut off: the page then sends the choice once more
+  const kept = (what: string) =>
+    screenSql(`select pref->>'${what}' from public.ui_table_layouts l join public.users u on u.id = l.user_id
+      where u.username = 'painter' and table_key = '_appearance'`)
+  await page.route('**/rest/v1/ui_table_layouts*', r => (r.request().method() === 'POST' ? r.abort() : r.fallback()), {
+    times: 1,
+  })
   await choose('LARGE')
+  await expect.poll(() => kept('size')).toBe('112')
   await press('DELETE')
   await choose('SURE?')
   await expect(card.getByText('NILE GREEN')).toHaveCount(0)
   await expect(card.getByText('VOID DARK (DEFAULT)')).toBeVisible()
   await choose('RESET TO DEFAULT')
-  await expect
-    .poll(() =>
-      screenSql(`select pref->>'theme' from public.ui_table_layouts l join public.users u on u.id = l.user_id
-        where u.username = 'painter' and table_key = '_appearance'`),
-    )
-    .toBe('void')
+  await expect.poll(() => kept('theme')).toBe('void')
 })
 
 test('truck route: places are searched, a shipment fills in its own places only, and a refusal is told', async ({
