@@ -4660,5 +4660,6 @@
  "The icon library is only for the Portal Super Admin.": "Simge kitaplığı yalnızca Portal Süper Yöneticisi içindir.",
  "Side menu": "Yan menü",
  "Buttons": "Düğmeler",
- "Workflow editor": "İş akışı düzenleyicisi"
+ "Workflow editor": "İş akışı düzenleyicisi",
+ "This row was changed or deleted by somebody else. Reload the page.": "Bu satır başka biri tarafından değiştirildi veya silindi. Sayfayı yeniden yükleyin."
 }

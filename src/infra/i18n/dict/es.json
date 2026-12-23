@@ -4660,5 +4660,6 @@
  "The icon library is only for the Portal Super Admin.": "La biblioteca de iconos es solo para el superadministrador del portal.",
  "Side menu": "Menú lateral",
  "Buttons": "Botones",
- "Workflow editor": "Editor de flujos de trabajo"
+ "Workflow editor": "Editor de flujos de trabajo",
+ "This row was changed or deleted by somebody else. Reload the page.": "Otra persona ha cambiado o eliminado esta fila. Vuelva a cargar la página."
 }

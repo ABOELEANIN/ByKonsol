@@ -4660,5 +4660,6 @@
  "The icon library is only for the Portal Super Admin.": "图标库仅供门户超级管理员使用。",
  "Side menu": "侧边菜单",
  "Buttons": "按钮",
- "Workflow editor": "工作流编辑器"
+ "Workflow editor": "工作流编辑器",
+ "This row was changed or deleted by somebody else. Reload the page.": "此行已被他人更改或删除。请重新加载页面。"
 }
