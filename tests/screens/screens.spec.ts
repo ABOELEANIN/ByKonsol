@@ -661,6 +661,17 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
+/** The rights of a Logistics Manager on the external organizations, one organization that NILE added itself, and two cities. */
+const partnerRights = () =>
+  screenSql(`set session_replication_role = replica;
+      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
+      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
+      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
+      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
+      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
+
 // one after another: they change the same organization
 test.describe('the window of one external organization', () => {
   test.describe.configure({ mode: 'default' })
@@ -692,17 +703,7 @@ test.describe('the window of one external organization', () => {
     }
   }
 
-  test.beforeAll(() => {
-    // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
-    screenSql(`set session_replication_role = replica;
-      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
-      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
-      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
-      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
-      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
-      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
-  })
+  test.beforeAll(partnerRights)
 
   test('a site keeps its city when something else is changed', async ({ page }) => {
     const city = () =>
@@ -2261,7 +2262,7 @@ test('order editor: small amounts, a new goods/service, a new external organizat
   await drawer.getByLabel('External organization').fill('Screen Cables')
   await drawer.getByRole('button', { name: /CREATE A NEW EXTERNAL ORGANIZATION/ }).click()
   await expect(drawer.getByLabel('NAME*', { exact: true })).toHaveValue('Screen Cables')
-  await drawer.getByLabel('TAX ID*', { exact: true }).fill('900000077')
+  await drawer.getByLabel(/^tax id/i).fill('900000077')
   await drawer.getByLabel(/PURCHASE ORDER NUMBER/).fill('SCR-PO')
   await drawer.getByRole('button', { name: 'SAVE PO' }).click()
   await says(/SCR-PO saved/)
@@ -2661,4 +2662,83 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   await main.getByPlaceholder('Search…').fill('nothing like this')
   await main.getByText(/WHATSAPP MESSAGES · \d+$/).click()
   await expect(main.getByText('NOTHING MATCHES')).toBeVisible()
+})
+
+test('external organizations: those waiting for approval are found on any page, and a late answer changes nothing', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const row = (n: number, status = 'approved') => ({
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    partner_code: `C${n}`,
+    name: `Listed ${n}`,
+    country_code: 'EG',
+    is_active: true,
+    approval_status: status,
+    roles: ['VND'],
+  })
+  let refuse = false
+  await page.route('**/rpc/fn_pv2_list*', async r => {
+    if (refuse) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    const after = r.request().postDataJSON().p_after
+    const rows = after ? [row(101, 'pending')] : Array.from({ length: 100 }, (_, i) => row(i + 1))
+    await r.fulfill({ json: { rows, next: after ? null : 'C100' } })
+  })
+  await page.route('**/rpc/fn_pv2_counts*', async r => {
+    if (refuse) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    const countries = [{ code: 'EG', name: 'Egypt', n: 101 }]
+    await r.fulfill({ json: { total: 101, roles: { VND: 101 }, countries, types: {}, pending: 1, review: null } })
+  })
+  partnerRights()
+  await signIn(page, 'manager')
+  await page.goto('/external-organizations')
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  await main.getByRole('button', { name: /^WAITING FOR APPROVAL/i }).click()
+  await expect.soft(main.getByText('Listed 101', { exact: true })).toBeVisible()
+  await main.getByRole('button', { name: /^WAITING FOR APPROVAL/i }).click()
+
+  // without an answer the chosen country stays, and the screen does not say that there is nothing
+  const country = main.getByLabel('Country', { exact: true }).first()
+  await country.selectOption('EG')
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  refuse = true
+  await main.getByRole('button', { name: /^VENDOR/i }).click()
+  await expect.soft(main.getByRole('button', { name: 'TRY AGAIN' })).toBeVisible()
+  await expect.soft(country).toHaveValue('EG')
+  refuse = false
+  if (await main.getByRole('button', { name: 'TRY AGAIN' }).isVisible())
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('Listed 1', { exact: true })).toBeVisible()
+  await page.unroute('**/rpc/fn_pv2_list*')
+  await page.unroute('**/rpc/fn_pv2_counts*')
+
+  // the answer for a tax ID that was corrected meanwhile does not count
+  let go = false
+  let held = false
+  await page.route('**/rpc/fn_org_lookup_by_identifier*', async r => {
+    if (r.request().postDataJSON().p_value !== '700-111-222') return r.fulfill({ json: [] })
+    held = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: [{ org_id: row(1).id, name: 'Somebody Else', is_tenant: false }] })
+  })
+  await main.getByRole('button', { name: 'ADD EXTERNAL ORGANIZATION' }).click()
+  const drawer = page.getByRole('dialog')
+  const tax = drawer.getByLabel(/^tax id/i)
+  const name = drawer.getByLabel(/^legal name/i)
+  await tax.fill('700-111-222')
+  await expect.poll(() => held).toBe(true)
+  await tax.fill('700-111-333')
+  const late = page.waitForResponse('**/rpc/fn_org_lookup_by_identifier*')
+  go = true
+  await late
+  await page.waitForTimeout(700)
+  await expect.soft(name).toHaveValue('')
+  // the name that came with a tax ID goes with it
+  await tax.fill('700-111-222')
+  await expect(name).toHaveValue('Somebody Else')
+  await tax.fill('700-111-333')
+  await expect.soft(name).toHaveValue('')
+  await name.fill('Late Answer Trading')
+  await drawer.getByRole('button', { name: /^save$/i }).click()
+  await expect(page.getByRole('dialog').getByText('Late Answer Trading').first()).toBeVisible()
 })
