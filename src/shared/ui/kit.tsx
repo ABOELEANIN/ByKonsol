@@ -262,6 +262,12 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   )
 }
 
+/** A larger text box. It takes its name from the Field around it; its look is the caller's. */
+export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const label = useContext(FieldLabel)
+  return <textarea aria-labelledby={props['aria-label'] ? undefined : label} {...props} />
+}
+
 /** Input for a password, with the eye that shows it. */
 export function PasswordInput(props: React.ComponentProps<typeof PasswordBox>) {
   const label = useContext(FieldLabel)

@@ -59,6 +59,7 @@ export function useReplay(p: UseReplayIn) {
       if (gone) return
       setRLoading(false)
       if (error) {
+        setRp(null) // the history of the period chosen before is not the one asked for now
         setRErr(error.message)
         return
       }

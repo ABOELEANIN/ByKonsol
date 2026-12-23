@@ -8,7 +8,7 @@ import { knowledgeDocs } from '../data/reads'
 import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
-import { Badge, Btn, C, Drawer, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Field, Input, PasswordInput, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { unread, whyNot } from '@/shared/lib/answers'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { AiRecipients } from './AiRecipients'
@@ -643,7 +643,7 @@ export function DescribeDrawer({
         </div>
       )}
       <Field label="DESCRIBE IT">
-        <textarea
+        <TextArea
           rows={6}
           value={prompt}
           onChange={e => setPrompt(e.target.value)}

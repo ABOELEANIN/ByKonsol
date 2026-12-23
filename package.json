@@ -71,7 +71,6 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "ast-v8-to-istanbul": "1.1.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",
     "eslint-plugin-security": "^4.2.1",

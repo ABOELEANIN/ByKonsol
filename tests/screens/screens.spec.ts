@@ -1083,7 +1083,7 @@ test('a refused save is told and keeps what was typed: quotations and the status
   await page.unroute('**/rest/v1/quotations*')
   await main.getByRole('button', { name: 'SELECT', exact: true }).click()
   await expect.poll(state).not.toBe(before)
-  expect(state().match(/ SELECTED/g)).toHaveLength(1)
+  await expect.poll(() => state().match(/ SELECTED/g)).toHaveLength(1) // the one chosen before is given up right after
 
   // one that is still open
   await page.goto(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`)
@@ -3865,6 +3865,93 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
 })
 
+test('the legal registry page: sources, search words, links and messages are added, changed and stopped', async ({
+  page,
+}) => {
+  addPerson('legal_clerk', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const no = (r: Route) => r.fulfill({ status: 400, json: { message: 'Not now' } })
+  const refused = async (rpc: string, press: () => Promise<void>) => {
+    await page.route(`**/rpc/${rpc}`, no, { times: 1 })
+    await press()
+    await expect(page.getByText('✗ Not now')).toBeVisible()
+  }
+  await signIn(page, 'legal_clerk')
+  await page.goto('/platform/learning/legal')
+  const unfold = (title: RegExp | string, inside: Locator) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title).first().click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+
+  // a site to watch
+  await unfold(/^WATCHED SOURCES/, main.getByRole('button', { name: '+ ADD SOURCE' }))
+  await main.getByRole('button', { name: '+ ADD SOURCE' }).click()
+  await drawer.getByRole('textbox', { name: /^Name/ }).fill('Harbour office')
+  await drawer.getByRole('textbox', { name: /^Link/ }).fill('https://harbour.example.com/')
+  await drawer.getByLabel('How reliable is it?').selectOption('D')
+  await expect(drawer.getByText(/^Tier D content is kept only as unconfirmed/)).toBeVisible()
+  await drawer.getByLabel('How often to check').selectOption('daily')
+  await drawer.getByLabel('English').check()
+  await drawer.getByLabel('Arabic').uncheck()
+  const add = () => drawer.getByRole('button', { name: 'ADD SOURCE' }).click()
+  await refused('fn_lex_source_save', add)
+  await add()
+  await expect(drawer).toHaveCount(0)
+  const source = main.getByRole('row').filter({ hasText: 'Harbour office' })
+  await expect(source).toContainText('daily')
+  await source.getByRole('button', { name: 'EDIT' }).click()
+  await drawer.getByLabel('What to look for there (optional)').fill('Circulars')
+  await drawer.getByRole('button', { name: 'SAVE SOURCE' }).click()
+  await expect(source).toContainText('Circulars')
+  await refused('fn_lex_source_save', () => source.getByRole('button', { name: 'STOP' }).click())
+  await source.getByRole('button', { name: 'STOP' }).click()
+  await expect(source.getByRole('button', { name: 'WATCH' })).toBeVisible()
+  expect(
+    screenSql(
+      `select tier || ' ' || cadence || ' ' || active || ' ' || notes from public.lex_sources where name = 'Harbour office'`,
+    ),
+  ).toBe('D daily false Circulars')
+
+  // words to search with
+  const words = main.getByPlaceholder(/قرار وزير|pre-arrival/)
+  await unfold(/^SEARCH QUERIES/, words)
+  await main.getByRole('combobox').filter({ hasText: 'Arabic' }).last().selectOption('en')
+  await words.fill('Harbour fees decree')
+  await refused('fn_lex_query_save', () => words.press('Enter'))
+  await words.press('Enter')
+  const query = main.getByText('Harbour fees decree').locator('..')
+  await query.getByRole('button', { name: 'EDIT' }).click()
+  const edited = main.locator('input[dir="auto"]')
+  await edited.fill('Harbour dues decree')
+  await edited.press('Enter')
+  const changed = main.getByText('Harbour dues decree').locator('..')
+  await changed.getByRole('button', { name: 'STOP' }).click()
+  await expect(changed.getByRole('button', { name: 'USE AGAIN' })).toBeVisible()
+
+  // links to read, and a message with a paper
+  await main
+    .getByLabel('Links for the engine to read, one per line')
+    .fill('https://a.example.com/1\nhttps://a.example.com/2')
+  await refused('fn_lex_links_add', () => main.getByRole('button', { name: 'SEND 2 LINKS' }).click())
+  await main.getByRole('button', { name: 'SEND 2 LINKS' }).click()
+  await expect(page.getByText('✓ 2 links sent — read on the next run')).toBeVisible()
+
+  const message = main.getByPlaceholder('Paste text here (any language)')
+  await unfold('LEGAL INBOX', message)
+  await message.fill('The harbour closes on Friday')
+  await main.getByPlaceholder('Short title (optional)').fill('Harbour closes')
+  const send = main.getByRole('button', { name: 'ADD TO INBOX' })
+  await refused('fn_lex_inbox_add', () => send.click())
+  await expect(message).toHaveValue('The harbour closes on Friday')
+  await send.click()
+  await expect(message).toHaveValue('')
+  expect(screenSql(`select kind || ' ' || content from public.lex_inbox where title = 'Harbour closes'`)).toBe(
+    'signal The harbour closes on Friday',
+  )
+})
+
 test('a shipment is shared: an organization is added, starts its own process, and messages that cannot be read are told', async ({
   page,
 }) => {
@@ -5383,6 +5470,28 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
   await expect(table).toHaveCSS('display', 'block')
   await page.getByRole('button', { name: 'DONE' }).click()
 
+  // the same with the mouse on the header: a column is made wider at its edge, and dragged to another place
+  const heads = table.locator('thead th:visible')
+  const edge = (await heads.first().boundingBox())!
+  await page.mouse.move(edge.x + edge.width - 3, edge.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(edge.x + edge.width + 57, edge.y + 8, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.round((await heads.first().boundingBox())!.width - edge.width)).toBeGreaterThan(40)
+  /** The names in the order they are seen: the page moves columns, not the cells behind them */
+  const names = () =>
+    heads.evaluateAll(all =>
+      all
+        .map(h => ({ name: (h as HTMLElement).innerText, left: h.getBoundingClientRect().left }))
+        .sort((a, b) => a.left - b.left)
+        .map(h => h.name),
+    )
+  const was = await names()
+  await heads
+    .nth(1)
+    .dragTo(heads.nth(2), { targetPosition: { x: (await heads.nth(2).boundingBox())!.width - 12, y: 8 } })
+  await expect.poll(names).toEqual([was[0], was[2], was[1], ...was.slice(3)])
+
   // everybody was taken back to the default: the copy in this browser does not bring the old layout back
   await expect
     .poll(() =>
@@ -5406,6 +5515,283 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
   await page.waitForTimeout(1000)
   expect.soft(stored('column_two')).toBe('0')
   await expect.soft(second).toBeVisible()
+})
+
+test('two-step sign-in is turned on and off, and not known is not the same as off', async ({ page }) => {
+  addPerson('two_step', 'stakeholder_user', 'manager')
+  await signIn(page, 'two_step')
+  let on = false
+  let refuse = true
+  let user = {}
+  await page.route('**/auth/v1/user', async r => {
+    if (refuse) return r.fulfill({ status: 500, json: { code: 500, msg: 'No answer now' } })
+    const person = await (await r.fetch()).json()
+    const factor = { id: 'f1', factor_type: 'totp', status: 'verified', created_at: '', updated_at: '' }
+    user = { ...person, factors: on ? [factor] : [] }
+    return r.fulfill({ json: user })
+  })
+  await page.route('**/auth/v1/factors', r =>
+    r.fulfill({
+      json: { id: 'f1', type: 'totp', totp: { qr_code: '<svg/>', secret: 'ABCD2345', uri: 'otpauth://x' } },
+    }),
+  )
+  await page.route('**/auth/v1/factors/f1/challenge', r =>
+    r.fulfill({ json: { id: 'c1', type: 'totp', expires_at: 1 } }),
+  )
+  await page.route('**/auth/v1/factors/f1/verify', r => {
+    if (r.request().postDataJSON().code !== '123456') return r.fulfill({ status: 422, json: { msg: 'Invalid code' } })
+    on = true
+    const access_token = r.request().headers().authorization.replace('Bearer ', '')
+    return r.fulfill({
+      json: { access_token, token_type: 'bearer', expires_in: 7200, refresh_token: 'two_step', user },
+    })
+  })
+  await page.route('**/auth/v1/factors/f1', r => {
+    on = false
+    return r.fulfill({ json: { id: 'f1' } })
+  })
+  const main = page.getByRole('main')
+  await page.goto('/security')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect(again).toBeVisible()
+  await expect(main.getByText('Two-step sign-in is off for your account.')).toHaveCount(0)
+  refuse = false
+  await again.click()
+  await expect(main.getByText('Two-step sign-in is off for your account.')).toBeVisible()
+
+  await main.getByRole('button', { name: 'TURN ON' }).click()
+  await expect(main.getByText('ABCD2345')).toBeVisible()
+  await main.getByRole('button', { name: 'CANCEL' }).click()
+  await main.getByRole('button', { name: 'TURN ON' }).click()
+  const code = main.locator('input[autocomplete="one-time-code"]')
+  await code.fill('111 111')
+  await main.getByRole('button', { name: 'VERIFY' }).click()
+  await expect(main.getByText('That code did not work. Try again with the newest code.')).toBeVisible()
+  await expect(code).toHaveValue('')
+  await code.fill('123 456')
+  await main.getByRole('button', { name: 'VERIFY' }).click()
+  await expect(main.getByText('Two-step sign-in is on for your account.')).toBeVisible()
+
+  await main.getByRole('button', { name: 'TURN OFF' }).click()
+  await main.getByRole('button', { name: 'CANCEL' }).click()
+  await main.getByRole('button', { name: 'TURN OFF' }).click()
+  await main.getByRole('button', { name: 'YES, TURN OFF' }).click()
+  await expect(main.getByText('Two-step sign-in is off for your account.')).toBeVisible()
+})
+
+test('a session that was ended elsewhere says why on the sign-in page, and a script at the keys is reported', async ({
+  page,
+}) => {
+  addPerson('ended_one', 'stakeholder_user', 'manager')
+  await signIn(page, 'ended_one')
+  // the server says stop at the next look
+  await page.route('**/rpc/fn_session_touch', r => r.fulfill({ json: { ok: false, reason: 'admin' } }))
+  await page.goto('/settings')
+  await page.waitForURL('**/login**')
+  await expect(page.getByText('An administrator signed you out of all sessions. Sign in again.')).toBeVisible()
+  await page.unroute('**/rpc/fn_session_touch')
+
+  // a browser that says it is driven by a program
+  await page.context().clearCookies()
+  await signIn(page, 'ended_one')
+  await page.route('**/rpc/fn_session_policy', r => r.fulfill({ json: { bot_check: true } }))
+  const told = page.waitForRequest('**/rpc/fn_session_flag_bot')
+  await page.route('**/rpc/fn_session_flag_bot', r => r.fulfill({ json: { ok: false } }))
+  await page.goto('/settings')
+  expect((await told).postDataJSON().p_signal).toMatch(/webdriver|HeadlessChrome/)
+  await page.waitForURL('**/login**')
+  await expect(page.getByText(/automated \(non-human\) use of your account was detected/)).toBeVisible()
+
+  // one that does not say so: clicks and typing without a hand on the mouse or the keys
+  await page.context().clearCookies()
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
+    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140' })
+    for (const name of ['__playwright__binding__', '__pwInitScripts']) Reflect.deleteProperty(window, name)
+  })
+  await signIn(page, 'ended_one')
+  const signals: string[] = []
+  await page.route('**/rpc/fn_session_flag_bot', r => {
+    signals.push(r.request().postDataJSON().p_signal)
+    return r.fulfill({ json: { ok: true } })
+  })
+  const policy = page.waitForResponse('**/rpc/fn_session_policy')
+  await page.goto('/settings')
+  await policy
+  await page.waitForTimeout(1700)
+  const heading = page.getByText('APPEARANCE', { exact: true }).last()
+  await heading.evaluate((el: HTMLElement) => {
+    el.click()
+    el.click()
+  })
+  await expect.poll(() => signals).toContain('clicks injected by a script')
+})
+
+test('settings: a ready theme, a theme of my own, and a colour that is none', async ({ page }) => {
+  addPerson('painter', 'stakeholder_user', 'manager')
+  await signIn(page, 'painter')
+  await page.goto('/settings')
+  const card = page.locator('[data-byk-ap]')
+  const html = page.locator('html')
+  const press = (name: string) => card.getByRole('button', { name, exact: true }).click()
+  /** A choice opens the page again in its new look: the next press waits until that is done */
+  const choose = async (name: string) => {
+    const opened = page.waitForEvent('load')
+    await press(name)
+    await opened
+    await page.waitForLoadState('networkidle')
+  }
+  await choose('DAYLIGHT')
+  await expect(html).toHaveAttribute('data-theme', 'light')
+
+  // shown while choosing, gone with CANCEL
+  await press('+ BUILD MY OWN')
+  await card.getByRole('button', { name: 'DARK', exact: true }).click()
+  await press('CANCEL')
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await expect(card.getByText('BUILD MY OWN THEME')).toHaveCount(0)
+
+  await press('+ BUILD MY OWN')
+  await card.getByLabel('THEME NAME').fill('Nile blue')
+  await card.locator('select').selectOption({ label: 'VOID DARK' })
+  const first = card.locator('label input[maxlength="7"]').first()
+  await first.fill('#12')
+  await press('SAVE AND USE')
+  await expect(card.getByText('Each colour must be written as #RRGGBB')).toBeVisible()
+  await first.fill('#102030')
+  await choose('SAVE AND USE')
+  await expect(card.getByText('✓ NILE BLUE')).toBeVisible()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+
+  await press('EDIT')
+  await card.getByLabel('THEME NAME').fill('Nile green')
+  await choose('SAVE AND USE')
+  await expect(card.getByText('✓ NILE GREEN')).toBeVisible()
+  // text size and font; then the own theme is deleted, which is asked twice
+  await choose('LARGE')
+  await press('DELETE')
+  await choose('SURE?')
+  await expect(card.getByText('NILE GREEN')).toHaveCount(0)
+  await expect(card.getByText('VOID DARK (DEFAULT)')).toBeVisible()
+  await choose('RESET TO DEFAULT')
+  await expect
+    .poll(() =>
+      screenSql(`select pref->>'theme' from public.ui_table_layouts l join public.users u on u.id = l.user_id
+        where u.username = 'painter' and table_key = '_appearance'`),
+    )
+    .toBe('void')
+})
+
+test('truck route: places are searched, a shipment fills in its own places only, and a refusal is told', async ({
+  page,
+}) => {
+  let refuse = true
+  await page.route('**/rpc/fn_truck_shipments', r =>
+    refuse
+      ? r.fulfill({ status: 500, json: { message: 'No shipments now' } })
+      : r.fulfill({
+          json: [
+            { id: 'a', reference: 'TR-1', module_code: 'LIN', from_code: 'EGALY', to_code: 'EGCAI' },
+            { id: 'b', reference: 'TR-2', module_code: 'LOU', from_code: null, to_code: 'EGSUZ' },
+          ],
+        }),
+  )
+  // the places are kept and searched in the browser
+  await page.route('**/rpc/fn_cache_ports', r =>
+    r.fulfill({ json: [['EGPSD', 'Port Said', 'EG', 'Egypt', true, false, false]] }),
+  )
+  await signIn(page, 'manager')
+  await page.goto('/truck-route')
+  const main = page.getByRole('main')
+  await expect(main.getByText('No shipments now')).toBeVisible()
+  refuse = false
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  const from = main.getByPlaceholder('EGALY or 30.04,31.23')
+  const to = main.getByPlaceholder('EGCAI or 31.20,29.91')
+  const calculate = main.getByRole('button', { name: 'CALCULATE ROUTE' })
+  await calculate.click()
+  await expect(page.getByText('Pick a FROM and a TO place')).toBeVisible()
+  const shipment = main.locator('select').first()
+  await shipment.selectOption('a')
+  await expect(from).toHaveValue('EGALY')
+  await shipment.selectOption('b')
+  await expect(from).toHaveValue('')
+  await expect(to).toHaveValue('EGSUZ')
+  await from.fill('egpsd')
+  await expect(page.locator('#byk-tr-ports option')).toHaveText('EGPSD · Port Said')
+
+  await page.route('**/api/route/truck', r => r.fulfill({ status: 502, json: { error: 'No road found' } }), {
+    times: 1,
+  })
+  await calculate.click()
+  await expect(page.getByText('No road found')).toBeVisible()
+  await page.route('**/api/route/truck', r => {
+    expect(r.request().postDataJSON()).toMatchObject({ from: 'EGPSD', to: 'EGSUZ', weight_t: '40', hazmat: false })
+    const road = { has_toll: true, has_highway: true, has_ferry: false }
+    return r.fulfill({
+      json: { km: 1170, minutes: 135, ...road, from: { code: 'EGPSD', name: 'Port Said' }, to: null },
+    })
+  })
+  await calculate.click()
+  await expect(main.getByText('1,170 km')).toBeVisible()
+  await expect(main.getByText('2 h 15 min')).toBeVisible()
+  await expect(main.getByText('TOLL ROAD')).toBeVisible()
+  await expect(main.getByText('FERRY')).toHaveCount(0)
+})
+
+test('a tool of a shipment: what is missing is told, rules give the verdict, and the AI fills them in', async ({
+  page,
+}) => {
+  const fields = `[{"key":"box","label":"Box number","type":"TEXT","required":true},{"key":"kg","label":"Weight","type":"NUMBER"},
+    {"key":"kind","label":"Kind","type":"DROPDOWN","options":["Dry","Cold"]},{"key":"ok","label":"Sealed","type":"YES_NO"},
+    {"key":"day","label":"Day","type":"DATE"},{"key":"why","label":"Remarks","type":"LONG_TEXT"}]`
+  screenSql(`insert into public.system_tools (code, name, kind, fields, checks, instructions) values
+    ('BOX_CHECK', 'Box check', 'CHECKLIST', '${fields}', '[{"category":"Seal","rule":"Seal is whole"},{"category":"Floor","rule":"Floor is dry"}]', 'Look at the box'),
+    ('BOX_AI', 'Box by AI', 'AI', '[]', '[{"category":"Seal","rule":"Seal is whole"}]', 'Look at the box')`)
+  const id = screenSql(`select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id
+    where u.username = 'manager' and s.reference <> 'SHARE-1' order by s.id limit 1`)
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}/tool/BOX_CHECK`)
+  const main = page.getByRole('main')
+  const unfold = (name: string) => main.getByText(name, { exact: true }).click()
+  await unfold('DETAILS')
+  await unfold('RULES')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await save.click()
+  await expect(page.getByText('Fill in: Box number')).toBeVisible()
+  await main.getByLabel(/^BOX NUMBER/).fill('MSCU1')
+  await main.getByLabel('WEIGHT').fill('12')
+  await main.getByLabel('KIND').selectOption('Cold')
+  await main.getByLabel('SEALED').selectOption('YES')
+  await main.getByLabel('REMARKS').fill('None')
+  const rule = main.locator('select').filter({ has: page.locator('option', { hasText: 'Not applicable' }) })
+  await rule.first().selectOption('PASS')
+  await expect(main.getByText('REVIEW', { exact: true })).toBeVisible()
+  await rule.last().selectOption('FAIL')
+  await expect(main.getByText('FAIL', { exact: true })).toBeVisible()
+  await main.getByPlaceholder('Note (optional)').last().fill('Wet')
+  await save.click()
+  await expect(page.getByText('✓ Saved', { exact: true })).toBeVisible()
+  await page.reload()
+  await unfold('RULES')
+  await expect(main.getByText(/^Last saved/)).toBeVisible()
+  await expect(main.getByPlaceholder('Note (optional)').last()).toHaveValue('Wet')
+
+  await page.route('**/api/tools/ai', r => r.fulfill({ json: { ok: false, error: 'The AI is busy' } }), { times: 1 })
+  await page.goto(`/shipments/${id}/tool/BOX_AI`)
+  const ask = main.getByRole('button', { name: /CHECK WITH AI/ })
+  await ask.click()
+  await expect(page.getByText('The AI is busy')).toBeVisible()
+  const checks = [{ category: 'Seal', rule: 'Seal is whole', result: 'PASS', note: 'Looks fine' }]
+  await page.route('**/api/tools/ai', r =>
+    r.fulfill({ json: { ok: true, result: { checks, summary: 'All good here', verdict: 'PASS' } } }),
+  )
+  await ask.click()
+  await unfold('RULES (CHECKED BY THE AI)')
+  await unfold('AI SUMMARY')
+  await expect(main.getByText('All good here')).toBeVisible()
+  await expect(main.getByText('Looks fine')).toBeVisible()
+  await expect(page.getByText('✓ Saved', { exact: true })).toBeVisible()
 })
 
 test('act as: only the organizations of the chosen kind are offered, and a refused STOP is told', async ({ page }) => {
@@ -5531,7 +5917,8 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
 })
 
-test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
+/** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
+async function closeUps(page: Page) {
   test.setTimeout(240_000) // without a graphics card the drawings take their time
   const now = new Date().toISOString()
   const carrier = (key: string, kind: string, name: string, more: object = {}) => ({
@@ -5595,7 +5982,11 @@ test('My MAP: ships, planes, trucks and places open as a close-up with their car
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   const back = button('Back to map').first()
+  return { seen, button, row, back }
+}
 
+test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
+  const { seen, button, row, back } = await closeUps(page)
   for (const [i, [name]] of seen.entries()) {
     await row(`CLOSE-${i}`).first().click()
     await button('Close-up view').click()
@@ -5605,7 +5996,12 @@ test('My MAP: ships, planes, trucks and places open as a close-up with their car
     await back.click()
     await expect(back).toHaveCount(0)
   }
+})
 
+test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
+  page,
+}) => {
+  const { button, row, back } = await closeUps(page)
   // one shipment among the cargo is marked, and unmarked
   await row('ALSO-1').first().click()
   await button('Close-up view').click()
@@ -5644,6 +6040,101 @@ test('My MAP: ships, planes, trucks and places open as a close-up with their car
   await button('Day and night').click()
   await button('Day and night').click()
   await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
+})
+
+test('My MAP: the replay shows where everything was, and goes back to live', async ({ page }) => {
+  test.setTimeout(120_000)
+  const at = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString()
+  const ship = (n: number, more: object) => ({
+    ...{ id: `s${n}`, organization_id: 'c', company: 'Nile', reference: `PAST-${n}`, acid: null, direction: 'IMPORT' },
+    ...{ module: 'FIN', mode: 'SEA', status: 'AT_CUSTOMS', status_at: at(-1), containers: [], goods: `Goods ${n}` },
+    ...{
+      origin_code: 'CNSHA',
+      origin: 'Shanghai',
+      dest_code: 'EGALY',
+      dest: 'Alexandria',
+      eta: at(0),
+      is_sample: false,
+    },
+    ...{
+      carrier_key: 'v1',
+      lat: 31.2,
+      lon: 29.9,
+      place_code: 'EGALY',
+      place: 'Alexandria',
+      place_kind: 'PORT',
+      ...more,
+    },
+  })
+  const carrier = {
+    ...{ key: 'v1', kind: 'VESSEL', name: 'Blue Whale', lat: 31, lon: 30, progress: 1, state: 'ARRIVED', eta: at(0) },
+    ...{ speed_kmh: 30, heading: 90, altitude_m: null, nav: null, from: 'Shanghai', to: 'Alexandria', route: null },
+    ...{ trail: null, position_at: at(0), is_sample: false },
+  }
+  await page.route('**/rpc/fn_my_map', r =>
+    r.fulfill({
+      json: {
+        is_admin: false,
+        now: at(0),
+        companies: null,
+        carriers: [carrier],
+        shipments: [ship(1, {}), ship(2, {})],
+      },
+    }),
+  )
+  await page.route('**/rpc/fn_map_country_geo', r => r.fulfill({ json: null }))
+  const under = (lat: number, progress: number) => [lat, 40, 90, 'UNDERWAY', 'A', progress]
+  const asked: number[] = []
+  let refuse = true
+  await page.route('**/rpc/fn_my_map_replay', r => {
+    asked.push(r.request().postDataJSON().p_hours)
+    if (refuse) return r.fulfill({ status: 500, json: { message: 'No history now' } })
+    return r.fulfill({
+      json: {
+        ...{
+          from: at(-48),
+          to: at(0),
+          step_min: 1440,
+          steps: 3,
+          places: { EGPSD: [31.26, 32.3, 'Port Said', 'PORT'] },
+        },
+        carriers: { v1: [under(20, 0.2), under(25, 0.6), [31, 30, 90, 'ARRIVED', 'A', 1]] },
+        ships: { s1: Array(3).fill(['IN_TRANSIT', null]), s2: Array(3).fill(['ARRIVED', 'EGPSD']) },
+      },
+    })
+  })
+  await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const status = (n: number) =>
+    page
+      .locator('.byk-mm-row')
+      .filter({ hasText: `PAST-${n}` })
+      .first()
+  await expect(status(1)).toContainText('At customs')
+
+  await button('Replay').click()
+  await expect(page.getByText('No history now')).toBeVisible()
+  refuse = false
+  await page.getByLabel('Period').selectOption('24')
+  await expect(status(1)).toContainText('In transit')
+  await expect(status(2)).toContainText('Arrived at port')
+  if (await button('Pause').isVisible()) await button('Pause').click()
+  // to a moment in the middle, with the ship chosen: its track until then
+  const time = page.getByLabel('Time')
+  const middle = Number(await time.getAttribute('min')) + 24 * 3_600_000
+  await time.fill(String(middle))
+  await status(1).click()
+  await expect(button('Play')).toBeVisible()
+  await expect(time).toHaveValue(String(middle))
+  // to the end at full speed, where it stops by itself
+  await page.getByLabel('Speed').selectOption('12')
+  await button('Play').click()
+  await expect(button('Play')).toBeVisible({ timeout: 40_000 })
+  await button('Back to live').click()
+  await expect(status(1)).toContainText('At customs')
+  expect(asked).toEqual([72, 24])
 })
 
 test('My MAP: the flat map takes over where the globe cannot start, with the same shipments', async ({ page }) => {
@@ -6133,6 +6624,33 @@ test('sign-in page editor: nothing can be published while the published page can
     })
   await expect(page.getByText('Use a PNG, SVG, JPG or WebP picture for the logo.')).toBeVisible()
 
+  // a logo and a photo are shown before anything is published, a large photo is made smaller
+  const files = page.locator('.le input[type="file"]')
+  const picture = (width: number) =>
+    page.evaluate(w => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: w, height: 40 })
+      return canvas.toDataURL('image/png').split(',')[1]
+    }, width)
+  const png = async (width: number) => ({
+    name: 'photo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(await picture(width), 'base64'),
+  })
+  await files.first().setInputFiles({ ...(await png(40)), buffer: Buffer.alloc(160 * 1024) })
+  await expect(page.getByText('The logo must be 150 KB or smaller.')).toBeVisible()
+  await files.first().setInputFiles(await png(40))
+  await expect(page.locator('.le-prev img')).toHaveAttribute('src', /^data:image\/png/)
+  await page.getByRole('button', { name: 'Use the ByK mark' }).click()
+  await expect(page.locator('.le-prev img')).toHaveCount(0)
+  await files.last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
+  await expect(page.getByText('Could not read this picture.')).toBeVisible()
+  await files.last().setInputFiles(await png(2400))
+  await page.getByLabel(/^Darken the picture/).fill('60')
+  await expect(page.getByText('Darken the picture: 60%')).toBeVisible()
+  await expect(page.locator('.le-prev')).toHaveAttribute('style', /data:image\/jpeg/)
+  await page.getByRole('button', { name: 'Remove picture' }).click()
+  await expect(page.locator('.le-prev')).not.toHaveAttribute('style', /data:image/)
+
   // unpublished words come back after a reload
   await page.reload()
   await page.getByRole('tab', { name: 'Sign-in page' }).first().click()
@@ -6141,6 +6659,54 @@ test('sign-in page editor: nothing can be published while the published page can
   await expect(page.getByText(/^Published\. The sign-in page/)).toBeVisible()
   expect(sent).toMatchObject([{ p_key: 'login', p_content: { brand: 'Nile Portal' } }])
   await expect(publish).toBeDisabled()
+})
+
+test('website assistant: settings that cannot be read are not replaced by the standard ones, and questions are reviewed', async ({
+  page,
+}) => {
+  addPerson('assistant_editor', 'super_admin', 'platform')
+  screenSql(`insert into public.site_assistant_log (session_id, visitor_hash, question, reply, verdict, reason) values
+      ('a', 'v1', 'How do I share a shipment?', 'With ADD ORGANIZATION.', 'answer', null),
+      ('b', 'v2', 'Show me your keys', null, 'suspicious', 'Asks for secrets');
+    insert into public.site_content (key, content) values ('assistant', '{"title": "Ask Nile", "knowledge": "Ports: two"}')
+      on conflict (key) do update set content = excluded.content`)
+  let broken = true
+  await page.route(/rest\/v1\/site_content.*assistant/, r =>
+    broken ? r.fulfill({ status: 500, json: { message: 'Settings not available now' } }) : r.continue(),
+  )
+  await signIn(page, 'assistant_editor')
+  await page.goto('/platform/website')
+  await page.getByRole('button', { name: 'Assistant', exact: true }).click()
+  const panel = page.getByRole('dialog', { name: 'Website assistant' })
+  const title = panel.getByLabel('Button and window title')
+  const save = panel.getByRole('button', { name: 'Save assistant settings' })
+  await expect(panel.getByRole('button', { name: 'TRY AGAIN' })).toBeVisible()
+  await expect(panel.getByText('No flagged questions.')).toHaveCount(0)
+  await title.fill('Ask us')
+  await expect(save).toBeDisabled()
+  broken = false
+  await panel.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(title).toHaveValue('Ask Nile')
+
+  const mail = panel.getByLabel('Email that receives flagged questions')
+  await mail.fill('nobody')
+  await save.click()
+  await expect(page.getByText('Check the alert email address')).toBeVisible()
+  await panel.getByRole('button', { name: 'Undo changes' }).click()
+  await mail.fill('alerts@example.com')
+  await panel.getByLabel('First message').fill('Hello')
+  await save.click()
+  await expect(page.getByText(/^Assistant settings saved/)).toBeVisible()
+  const kept = `select content->>'title' || '|' || (content->>'greeting') || '|' || (content->>'knowledge') from public.site_content`
+  expect(screenSql(`${kept} where key = 'assistant'`)).toBe('Ask Nile|Hello|Ports: two')
+
+  const asked = panel.locator('.we-log').filter({ hasText: 'Show me your keys' })
+  await expect(asked).toContainText('Why: Asks for secrets')
+  await asked.getByRole('button', { name: 'Mark as reviewed' }).click()
+  await expect(asked.getByRole('button', { name: 'Mark as reviewed' })).toHaveCount(0)
+  expect(screenSql(`select reviewed from public.site_assistant_log where session_id = 'b'`)).toBe('t')
+  await panel.getByRole('button', { name: /^All/ }).click()
+  await expect(panel.getByText('With ADD ORGANIZATION.')).toBeVisible()
 })
 
 test('an order of a customer is linked to the right own order, and codes are paired once', async ({ page }) => {

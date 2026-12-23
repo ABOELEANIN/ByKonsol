@@ -4,7 +4,7 @@ import type { Json } from '@/infra/supabase/database.types'
 import { createClient } from '@/infra/supabase/client'
 import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
-import { Badge, Btn, C, Drawer, Field, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
 import { whyNot, rowsOf } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
@@ -183,7 +183,7 @@ export function TestDrawer({
     >
       {toast}
       <Field label="STARTING DATA (JSON)">
-        <textarea rows={7} value={payload} onChange={e => setPayload(e.target.value)} style={area} />
+        <TextArea rows={7} value={payload} onChange={e => setPayload(e.target.value)} style={area} />
       </Field>
       <div style={{ fontSize: 13, color: C.faint, marginTop: -6 }}>
         Fields here become {'{{trigger.…}}'}, and fill form fields with the same name in automatic answers.
@@ -572,7 +572,7 @@ export function InspectDrawer({
           </div>
           {node.kind === 'TASK' && formKeys.length > 0 && (
             <Field label="FORM DATA (JSON)">
-              <textarea rows={5} value={formJson} onChange={e => setFormJson(e.target.value)} style={area} />
+              <TextArea rows={5} value={formJson} onChange={e => setFormJson(e.target.value)} style={area} />
             </Field>
           )}
           <div style={{ display: 'flex', gap: 8 }}>

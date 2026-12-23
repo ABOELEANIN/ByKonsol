@@ -3,7 +3,7 @@ import { errorText } from '@/shared/lib/format'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { saveToolRun } from '../data/checks'
-import { Badge, Btn, C, Field, Input, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Field, Input, Panel, Select, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import type { SystemTool } from '@/lib/tools'
 
 type CheckResult = { category: string; rule: string; result: 'PASS' | 'FAIL' | 'NA' | ''; note?: string }
@@ -147,7 +147,7 @@ export default function ToolRunForm({
                 <div key={f.key} style={wide ? { gridColumn: '1 / -1' } : undefined}>
                   <Field label={f.label.toUpperCase()} required={f.required}>
                     {f.type === 'LONG_TEXT' ? (
-                      <textarea rows={6} value={val} onChange={e => put(e.target.value)} style={area} />
+                      <TextArea rows={6} value={val} onChange={e => put(e.target.value)} style={area} />
                     ) : f.type === 'DROPDOWN' ? (
                       <Select
                         value={String(val)}

@@ -1,5 +1,5 @@
 'use client'
-import { Btn, C, Drawer, Field, Input } from '@/shared/ui/kit'
+import { Btn, C, Drawer, Field, Input, TextArea } from '@/shared/ui/kit'
 import type { ToolDraft, ToolUsage } from '../../lib/toolSpec'
 import { ToolAddress, ToolLooks, ToolNames, ToolPlaces } from './ToolBasics'
 import { ToolFields, ToolRules } from './ToolLists'
@@ -61,7 +61,7 @@ export function ToolDrawer({ tool, usage, onClose, onSaved, flash }: Props) {
       <ToolAddress m={m} />
       <ToolPlaces m={m} />
       <Field label={t.kind === 'AI' ? 'INSTRUCTIONS FOR THE AI' : 'INSTRUCTIONS FOR THE PERSON USING IT'}>
-        <textarea
+        <TextArea
           rows={4}
           value={t.instructions || ''}
           onChange={e => m.set({ instructions: e.target.value })}
