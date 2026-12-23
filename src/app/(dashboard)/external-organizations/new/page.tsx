@@ -22,7 +22,7 @@ export default async function NewStakeholderPage() {
             letterSpacing: '0.01em',
           }}
         >
-          NEW PARTNER
+          NEW EXTERNAL ORGANIZATION
         </h1>
         <div
           style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}

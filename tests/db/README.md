@@ -59,6 +59,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `13_currencies.sql`   | exchange rates in the currency list, rates without a date, budget rates                       |
 | `13_fast_lists.sql`   | kept lists and counts equal a fresh read, follow changes, stay in the organization            |
 | `14_documents.sql`    | own documents, CargoX types and UN codes in one list                                          |
+| `14_fx_daily.sql`     | daily exchange rates: the switch, a good answer, bad answers                                  |
 | `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones            |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |

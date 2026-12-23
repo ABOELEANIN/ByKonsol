@@ -58,12 +58,17 @@ const HEADER_COLS = (k: OrderKind) => [
   { key: 'order_date', label: `${KIND_LABEL[k].date} *`, width: 20, note: 'A date, for example 2026-12-01.' },
   {
     key: 'tax_id',
-    label: 'Partner Tax ID *',
-    width: 26,
-    note: 'The tax ID of the partner. An unknown tax ID asks the Logistics Manager to approve a new partner.',
+    label: 'External Organization Tax ID *',
+    width: 34,
+    note: 'The tax ID of the external organization. An unknown tax ID asks the Logistics Manager to approve a new external organization.',
   },
-  { key: 'name', label: 'Partner Name', width: 32, note: 'Needed only for a new partner.' },
-  { key: 'country', label: 'Partner Country', width: 18, note: 'Two letters, for example EG, CN, TR. Empty means EG.' },
+  { key: 'name', label: 'External Organization Name', width: 32, note: 'Needed only for a new external organization.' },
+  {
+    key: 'country',
+    label: 'External Organization Country',
+    width: 32,
+    note: 'Two letters, for example EG, CN, TR. Empty means EG.',
+  },
   { key: 'incoterm', label: 'Incoterm', width: 12, note: 'Optional. Pick from the list.' },
   { key: 'currency', label: 'Currency', width: 12, note: 'Optional, for example USD, EUR, EGP.' },
 ]
@@ -279,7 +284,12 @@ export async function parseOrderWorkbook(
   const colMap = (ws: Worksheet, cols: { key: string; label: string }[]) => {
     const m: Record<string, number> = {}
     ws.getRow(1).eachCell((c, i) => {
-      const t = text(c.value).replace(/\*/g, '').trim().toLowerCase()
+      // forms downloaded before 23 Dec 2026 say "Partner Tax ID", "Partner Name" and "Partner Country"
+      const t = text(c.value)
+        .replace(/\*/g, '')
+        .trim()
+        .toLowerCase()
+        .replace(/^partner /, 'external organization ')
       const hit = cols.find(x => x.label.replace(/\*/g, '').trim().toLowerCase() === t)
       if (hit) m[hit.key] = i
     })
@@ -326,7 +336,7 @@ export async function parseOrderWorkbook(
     }
     if (!no) o.problems.push(`Header row ${r}: order number is empty`)
     if (!o.order_date) o.problems.push('Order date is missing or not a date')
-    if (!o.stakeholder!.tax_id) o.problems.push('Partner tax ID is empty')
+    if (!o.stakeholder!.tax_id) o.problems.push('External organization tax ID is empty')
     const key = no.toUpperCase()
     if (byNo.has(key)) o.problems.push(`Order number ${no} appears twice on the Header tab`)
     else byNo.set(key, o)

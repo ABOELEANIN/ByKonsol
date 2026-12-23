@@ -10,7 +10,7 @@ describe('pagePattern', () => {
     ['/', '/'],
     ['/orders/purchase', '/orders/purchase'],
     ['/shipments/5f0c1a52-7a77-4a07-9d1e-0c5b6b1f2a11/quotations', '/shipments/[id]/quotations'],
-    ['/stakeholders/12345/edit', '/stakeholders/[id]/edit'],
+    ['/external-organizations/12345/edit', '/external-organizations/[id]/edit'],
     ['/shipments/PO-20261222', '/shipments/[id]'],
     ['/partners/شركة', '/partners/[id]'],
     ['/inbox?q=secret#x', '/inbox'],

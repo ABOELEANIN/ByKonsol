@@ -89,7 +89,6 @@ add | item.stock_move | SL
 add | item.variant_axis | SL
 add | item.variant_scale | SL
 add | item.variant_scale_value | SL
-add | items | SLDI
 add | languages | S
 add | map_shipments | S
 add | mdx_tables | S
@@ -115,11 +114,9 @@ add | phases | S
 add | portal_invites | S
 add | portal_roles | S
 add | quotations | SLDI
-add | rate_comparisons | SLDI
 add | role_grants | S
 add | role_permissions | S
 add | role_terms | S
-add | shipment_step_data | SLDI
 add | shipment_steps | SLDI
 add | shipments | SLDI
 add | site_content | S
@@ -219,7 +216,6 @@ change | item.standard_cost | SL
 change | item.variant_axis | SL
 change | item.variant_scale | SL
 change | item.variant_scale_value | SL
-change | items | SLDI
 change | languages | S
 change | map_shipments | S
 change | mdx_tables | S
@@ -245,11 +241,9 @@ change | phases | S
 change | portal_invites | S
 change | portal_roles | S
 change | quotations | SLDI
-change | rate_comparisons | SLDI
 change | role_grants | S
 change | role_permissions | S
 change | role_terms | S
-change | shipment_step_data | SLDI
 change | shipment_steps | SL
 change | shipments | SLDI
 change | site_content | S
@@ -334,7 +328,6 @@ delete | item.size_pack_line | SL
 delete | item.variant_axis | SL
 delete | item.variant_scale | SL
 delete | item.variant_scale_value | SL
-delete | items | SL
 delete | languages | S
 delete | map_shipments | S
 delete | mdx_tables | S
@@ -358,11 +351,9 @@ delete | permissions | S
 delete | portal_invites | S
 delete | portal_roles | S
 delete | quotations | SL
-delete | rate_comparisons | SL
 delete | role_grants | S
 delete | role_permissions | S
 delete | role_terms | S
-delete | shipment_step_data | SL
 delete | shipment_steps | S
 delete | shipments | S
 delete | site_content | S
@@ -492,7 +483,6 @@ read | item.variant_axis | SLDIU
 read | item.variant_scale | SLDIU
 read | item.variant_scale_value | SLDIU
 read | item_xref | SLDIU
-read | items | SLDIU
 read | languages | SLDIXOU
 read | map_places | SLDIXOU
 read | map_shipments | SLDIU
@@ -535,7 +525,6 @@ read | portal_roles | SLDIXOU
 read | purchase_order_lines | SLDIU
 read | purchase_orders | SLDIU
 read | quotations | SLDIU
-read | rate_comparisons | SLDIU
 read | role_grants | SLDIU
 read | role_permissions | SLDIXOU
 read | role_terms | S
@@ -543,7 +532,6 @@ read | sales_order_lines | SLDIU
 read | sales_orders | SLDIU
 read | shipment_flow | SLDIU
 read | shipment_parties | SLDIU
-read | shipment_step_data | SLDIU
 read | shipment_steps | SLDIU
 read | shipments | SLDIU
 read | site_content | SLDIXOU

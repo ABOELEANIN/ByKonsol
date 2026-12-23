@@ -80,7 +80,7 @@ export const td: CSSProperties = {
 
 export const TABS = [
   'OVERVIEW',
-  'PARTNERS',
+  'EXTERNAL ORGANIZATIONS',
   'ITEMS',
   'LOCATIONS',
   'PURCHASE ORDERS',

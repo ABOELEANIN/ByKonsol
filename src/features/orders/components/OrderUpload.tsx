@@ -4,6 +4,8 @@ import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 import ImportMapper from './ImportMapper'
 import { money } from '../lib/ordersShared'
 
+const COLS = ['ORDER NO', 'DATE', 'EXTERNAL ORGANIZATION', 'TAX ID', 'INCOTERM', 'ITEMS', 'TOTAL', 'CHECK']
+
 export default function OrderUpload({ m }: { m: OrdersM }) {
   const {
     kind,
@@ -64,8 +66,8 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
             {preview.ai && (
               <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
                 AI organised this file into {preview.orders.length} {preview.orders.length === 1 ? 'order' : 'orders'}.
-                Check it before importing: fix the header values here if needed. A partner without a tax ID gets a
-                temporary ID (TMP-…) that you verify later.
+                Check it before importing: fix the header values here if needed. An external organization without a tax
+                ID gets a temporary ID (TMP-…) that you verify later.
               </div>
             )}
             {preview.notes.length > 0 && (
@@ -170,7 +172,7 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 980 }}>
                 <thead>
                   <tr>
-                    {['ORDER NO', 'DATE', 'PARTNER', 'TAX ID', 'INCOTERM', 'ITEMS', 'TOTAL', 'CHECK'].map(h => (
+                    {COLS.map(h => (
                       <th key={h} style={th}>
                         {h}
                       </th>
@@ -212,7 +214,7 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
                               <span style={{ color: C.text }}>{p.name}</span>
                             ) : (
                               <input
-                                aria-label="Partner name"
+                                aria-label="External organization name"
                                 value={o.stakeholder?.name || ''}
                                 onChange={e =>
                                   editPreview(o.row, x => ({
@@ -236,7 +238,7 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
                               <span style={{ fontFamily: mono, fontSize: 13 }}>{p.tax_id}</span>
                             ) : (
                               <input
-                                aria-label="Partner tax ID"
+                                aria-label="External organization tax ID"
                                 placeholder="Empty = temporary ID"
                                 value={o.stakeholder?.tax_id || ''}
                                 onChange={e =>

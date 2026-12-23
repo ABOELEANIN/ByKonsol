@@ -244,7 +244,7 @@ export const DEFAULT_CONTENT: LandingContent = {
           icon: 'database',
           color: '#22C55E',
           title: 'Master Data Registry',
-          text: 'Centralised partner database — LSPs, suppliers, clients, ports, and customs authorities. One place to govern, one place to trust.',
+          text: 'Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.',
         },
       ],
     },
