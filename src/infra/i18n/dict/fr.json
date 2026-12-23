@@ -4593,5 +4593,8 @@
  "Warehouse Management": "Gestion d’entrepôt",
  "Which modules does your organization need? Choose all that apply.": "De quels modules votre organisation a-t-elle besoin ? Choisissez tout ce qui s’applique.",
  "The newest {n} are shown": "Les {n} plus récents sont affichés",
- "{n} RECORDS": "{n} ENREGISTREMENTS"
+ "{n} RECORDS": "{n} ENREGISTREMENTS",
+ "Attachments are over 20 MB in total": "Les pièces jointes dépassent 20 Mo au total",
+ "{a} is over 20 MB": "{a} dépasse 20 Mo",
+ "Could not upload {a}: {b}": "Impossible de téléverser {a} : {b}"
 }

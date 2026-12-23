@@ -4593,5 +4593,8 @@
  "Warehouse Management": "إدارة المستودعات",
  "Which modules does your organization need? Choose all that apply.": "ما الوحدات التي تحتاجها مؤسستك؟ اختر كل ما ينطبق.",
  "The newest {n} are shown": "يظهر أحدث {n}",
- "{n} RECORDS": "{n} سجل"
+ "{n} RECORDS": "{n} سجل",
+ "Attachments are over 20 MB in total": "المرفقات أكبر من 20 ميجابايت إجمالاً",
+ "{a} is over 20 MB": "{a} أكبر من 20 ميجابايت",
+ "Could not upload {a}: {b}": "تعذر رفع {a}: {b}"
 }

@@ -4,7 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { removeAttachments, uploadAttachment } from '../data/files'
 import { tooLarge } from '../lib/compose'
 
-export type Upload = { path: string; name: string; mime: string; size: number }
+type Upload = { path: string; name: string; mime: string; size: number }
 
 /** The files uploaded for one e-mail. `original` is the size of the attachments that go along from a forwarded one. */
 export function useAttachments(companyId: string, original: number) {

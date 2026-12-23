@@ -4593,5 +4593,8 @@
  "Warehouse Management": "Depo Yönetimi",
  "Which modules does your organization need? Choose all that apply.": "Kuruluşunuzun hangi modüllere ihtiyacı var? Uygun olanların hepsini seçin.",
  "The newest {n} are shown": "En yeni {n} kayıt gösteriliyor",
- "{n} RECORDS": "{n} KAYIT"
+ "{n} RECORDS": "{n} KAYIT",
+ "Attachments are over 20 MB in total": "Ekler toplamda 20 MB’ı aşıyor",
+ "{a} is over 20 MB": "{a}, 20 MB’tan büyük",
+ "Could not upload {a}: {b}": "{a} yüklenemedi: {b}"
 }

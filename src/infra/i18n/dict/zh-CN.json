@@ -4593,5 +4593,8 @@
  "Warehouse Management": "仓库管理",
  "Which modules does your organization need? Choose all that apply.": "贵组织需要哪些模块？请选择所有适用项。",
  "The newest {n} are shown": "显示最新的 {n} 条",
- "{n} RECORDS": "{n} 条记录"
+ "{n} RECORDS": "{n} 条记录",
+ "Attachments are over 20 MB in total": "附件总大小超过 20 MB",
+ "{a} is over 20 MB": "{a} 超过 20 MB",
+ "Could not upload {a}: {b}": "无法上传 {a}：{b}"
 }
