@@ -7,7 +7,7 @@ import { useT, useLocale } from '@/infra/i18n/client'
 import { errMsg, Field, Input, Select } from '@/shared/ui/kit'
 import { listOrgTypes, orgTypeOf, orgTypeSet } from '../data/orgTypes'
 
-export type OrgType = { code: string; name: string }
+type OrgType = { code: string; name: string }
 
 /** The organization types in the language of the viewer, and the name of one. */
 export function useOrgTypes() {
