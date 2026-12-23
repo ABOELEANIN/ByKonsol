@@ -3,16 +3,16 @@
 import type { Enums, TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
-/** public.templates: the company's active process for a module, default first. */
-export const findCompanyTemplate = (db: Db, tenantId: string, moduleId: string) =>
+/** public.templates: the active processes for a module, the organization's own and the recommended one, recommended first. */
+export const findProcess = (db: Db, tenantId: string, moduleCode: string) =>
   db
     .from('templates')
-    .select('id, is_default')
-    .eq('tenant_id', tenantId)
-    .eq('module_id', moduleId)
+    .select('id, tenant_id, module_id, modules!inner(code)')
+    .eq('modules.code', moduleCode as Enums<'module_code'>)
     .eq('is_active', true)
+    .or(`tenant_id.eq.${tenantId},is_default.eq.true`)
     .order('is_default', { ascending: false })
-    .limit(1)
+    .order('created_at')
 
 /** public.shipments: creates a shipment. */
 export const createShipment = (db: Db, row: TablesInsert<'shipments'>) =>

@@ -5339,5 +5339,6 @@
  "Only a manager of the organization can change this": "只有组织的经理可以更改",
  "This contact was not found": "未找到此联系人",
  "No shipment has this reference": "没有使用此编号的货运",
- "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除"
+ "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除",
+ "There is no process for this module yet.": "此模块还没有流程。"
 }

@@ -5848,6 +5848,280 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await expect(bar).toBeHidden()
 })
 
+test('an external organization asks to become a Portal Customer: refused, asked again, approved', async ({
+  browser,
+}) => {
+  addPerson('ext_admin', 'stakeholder_admin', 'manager')
+  addPerson('approver', 'super_admin', 'platform')
+  const org = `(select organization_id from core.organizations where legal_name_en = 'Fresh Vendor')`
+  screenSql(
+    `set session_replication_role = replica; update public.users set tenant_id = ${org} where username = 'ext_admin'`,
+  )
+  const [asks, decides] = [await browser.newPage(), await browser.newPage()]
+  await signIn(asks, 'ext_admin')
+  const open = asks.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' })
+  const drawer = asks.getByRole('dialog', { name: 'UPGRADE TO PORTAL CUSTOMER' })
+  const send = drawer.getByRole('button', { name: 'SEND REQUEST' })
+  await open.click()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+  await open.click()
+  await drawer.getByPlaceholder('Message to ByKonsol (optional)').fill('We grow')
+  await asks.route('**/rpc/fn_upgrade_request', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await send.click()
+  await expect(drawer.getByText('Not now')).toBeVisible()
+  await expect(drawer.getByPlaceholder('Message to ByKonsol (optional)')).toHaveValue('We grow')
+  await send.click()
+  await expect(asks.getByRole('button', { name: 'UPGRADE REQUESTED' })).toBeVisible()
+
+  await signIn(decides, 'approver')
+  const list = async () => {
+    await decides.goto('/platform/organizations')
+    await expect(decides.getByText('UPGRADE REQUESTS · 1')).toBeVisible()
+  }
+  await list()
+  await expect(decides.getByText('“We grow”')).toBeVisible()
+  await decides.getByRole('button', { name: 'REJECT', exact: true }).first().click()
+  await expect(decides.getByText('Request rejected')).toBeVisible()
+  await expect(decides.getByText('“We grow”')).toHaveCount(0)
+
+  // told at the next visit, and asked once more
+  await asks.reload()
+  await open.click()
+  await expect(drawer.getByText('Your last request was not approved')).toBeVisible()
+  await drawer.getByPlaceholder('Message to ByKonsol (optional)').fill('We grew')
+  await send.click()
+  await expect(asks.getByRole('button', { name: 'UPGRADE REQUESTED' })).toBeVisible()
+  await list()
+  await decides.route('**/rpc/fn_upgrade_decide', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  const approve = decides.getByRole('button', { name: 'APPROVE', exact: true }).first()
+  await approve.click()
+  await expect(decides.getByText('Not now')).toBeVisible()
+  // taken back in the end: other tests need this organization as it is
+  await decides.route('**/rpc/fn_upgrade_decide', r => r.fulfill({ json: { status: 'approved' } }))
+  await approve.click()
+  await expect(decides.getByText(/^Approved\. The organization is now a Portal Customer/)).toBeVisible()
+})
+
+test('tasks done on behalf of an external organization: started, completed, decided, and a refusal is told', async ({
+  page,
+}) => {
+  addPerson('on_behalf', 'super_admin', 'platform')
+  const step = (n: number, more: object) => ({
+    ...{ ss_id: `s${n}`, shipment_id: 'x', reference: `BEHALF-${n}`, description: null, step_name: `Task ${n}` },
+    ...{ phase_name: null, status: 'PENDING', due_at: '2026-12-24T10:00:00Z', kind: null, party_named: true, ...more },
+  })
+  let steps = [step(1, {}), step(2, { kind: 'APPROVAL' }), step(3, { kind: 'DECISION', party_named: false })]
+  let refuse = true
+  const sent: object[] = []
+  await signIn(page, 'on_behalf')
+  await page.route('**/rpc/fn_act_as_current', r =>
+    r.fulfill({
+      json: {
+        types: ['VND'],
+        active: true,
+        party_type: 'VND',
+        name: 'Fresh Vendor',
+        prt_code: 'V1',
+        organization_id: 'x',
+      },
+    }),
+  )
+  await page.route('**/rpc/fn_act_as_steps', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'No tasks now' } }) : r.fulfill({ json: steps }),
+  )
+  await page.route('**/rpc/fn_act_as_set_step', r => {
+    const asked = r.request().postDataJSON()
+    sent.push([asked.p_ss, asked.p_status, asked.p_outcome])
+    if (asked.p_ss === 's3') return r.fulfill({ status: 400, json: { message: 'Not your step' } })
+    steps = steps.flatMap(s =>
+      s.ss_id !== asked.p_ss ? [s] : asked.p_status === 'COMPLETED' ? [] : [{ ...s, status: 'IN_PROGRESS' }],
+    )
+    return r.fulfill({ json: {} })
+  })
+  await page.goto('/act-as')
+  await expect(page.getByText('No tasks now').first()).toBeVisible()
+  await expect(page.getByText('No open steps for this external organization right now.')).toHaveCount(0)
+  refuse = false
+  // the portal of the external organization covers every page
+  await page.goto('/profile')
+  await expect(page.getByRole('button', { name: 'STOP · BACK TO MY PAGE' })).toBeVisible()
+  const task = (n: number) => page.getByRole('row').filter({ hasText: `BEHALF-${n}` })
+  const press = (n: number, name: string) => task(n).getByRole('button', { name, exact: true }).click()
+  await press(1, 'START')
+  await expect(task(1)).toContainText('IN PROGRESS')
+  await press(1, 'COMPLETE')
+  await expect(page.getByText('Step completed on their behalf.').first()).toBeVisible()
+  await expect(task(1)).toHaveCount(0)
+  await press(2, 'REJECT')
+  await expect(task(2)).toHaveCount(0)
+  await expect(task(3)).toContainText('NO EXTERNAL ORGANIZATION NAMED YET')
+  await press(3, 'YES')
+  await expect(page.getByText('Not your step').first()).toBeVisible()
+  await expect(task(3)).toBeVisible()
+  expect(sent).toEqual([
+    ['s1', 'IN_PROGRESS', null],
+    ['s1', 'COMPLETED', null],
+    ['s2', 'COMPLETED', 'NO'],
+    ['s3', 'COMPLETED', 'YES'],
+  ])
+})
+
+test("the director's desk: one new good, external organization and location for several organizations", async ({
+  page,
+}) => {
+  addPerson('desk_head', 'logistics_director', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select d.id, m.tenant_id from public.users d, public.users m
+     where d.username = 'desk_head' and m.username in ('manager', 'delta_manager') on conflict do nothing`)
+  screenSql(`insert into public.role_types (code, name) values ('CRR', 'Carrier') on conflict do nothing`)
+  const main = page.getByRole('main')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await signIn(page, 'desk_head')
+  await page.goto('/director')
+  const open = async (tab: string) => {
+    await main.getByRole('button', { name: tab, exact: true }).click()
+    await main.getByRole('button', { name: '+ NEW' }).click()
+  }
+  const done = (name: string) => expect(main.getByText(new RegExp(`^✓ ${name}`))).toBeVisible()
+
+  await open('GOODS & SERVICES')
+  await main.getByLabel('GOODS/SERVICE CODE').fill('SHARED-1')
+  await expect(save).toBeDisabled()
+  await main.getByLabel('DESCRIPTION').fill('Shared good')
+  await main.getByRole('combobox', { name: 'TYPE', exact: true }).selectOption('RAW')
+  await main.getByLabel('Delta Mills').uncheck()
+  await main.getByLabel('Nile Foods').uncheck()
+  await expect(main.getByText('Tick at least one organization.')).toBeVisible()
+  await expect(save).toBeDisabled()
+  for (const o of ['Nile Foods', 'Delta Mills']) await main.getByLabel(o).check()
+  await page.route('**/rpc/fn_director_item_add', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await save.click()
+  await expect(main.getByText('Not now')).toBeVisible()
+  await save.click()
+  await done('Nile Foods')
+  await done('Delta Mills')
+  // the same code once more: each organization says why not
+  await save.click()
+  await expect(main.getByText(/^✕ Nile Foods: /)).toBeVisible()
+  expect(screenSql(`select count(*) from goods_services.goods_services where item_code = 'SHARED-1'`)).toBe('2')
+
+  await open('EXTERNAL ORGANIZATIONS')
+  await main.getByLabel('NAME', { exact: true }).fill('Shared Carrier')
+  await expect(save).toBeDisabled() // a tax ID, or the answer that it has none
+  await main.getByLabel('This organization has no tax ID').check()
+  await main.getByRole('checkbox', { name: 'CARRIER', exact: true }).check()
+  await main.getByRole('checkbox', { name: 'VENDOR', exact: true }).uncheck()
+  await save.click()
+  await done('Nile Foods')
+  expect(screenSql(`select count(*) from core.organizations where legal_name_en = 'Shared Carrier'`)).toBe('1')
+
+  await open('LOCATIONS')
+  await main.getByLabel('LOCATION CODE').fill('SHLOC')
+  await main.getByLabel('NAME', { exact: true }).fill('Shared yard')
+  await main.getByLabel('CITY').fill('Tanta')
+  await save.click()
+  // these organizations have no list of locations here: each one says so, and the form stays
+  await expect(main.getByText(/^✕ Delta Mills: /)).toBeVisible()
+  await expect(main.getByText(/^✕ Nile Foods: /)).toBeVisible()
+  await expect(main.getByLabel('CITY')).toHaveValue('Tanta')
+})
+
+test('a new process: a copy, and a ready-made one that opens its map', async ({ page }) => {
+  addPerson('process_maker', 'portal_admin', 'platform')
+  const drawer = page.getByRole('dialog')
+  const create = drawer.getByRole('button', { name: 'CREATE AND OPEN' })
+  await signIn(page, 'process_maker')
+  await page.goto('/templates')
+  const open = async () => {
+    await page.getByRole('button', { name: '+ NEW TEMPLATE' }).click()
+    await drawer.getByLabel('ORGANIZATION*').selectOption({ label: 'Nile Foods' })
+  }
+  await open()
+  await drawer.getByRole('button', { name: /^Copy a template/ }).click()
+  await expect(create).toBeDisabled()
+  await drawer.getByLabel('TEMPLATE TO COPY*').selectOption({ label: 'FIN · Import by sea' })
+  await expect(drawer.getByLabel('NAME*')).toHaveValue('Import by sea (copy)')
+  await drawer.getByLabel('NAME*').fill('Copied process')
+  await page.route('**/rpc/fn_template_create', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await create.click()
+  await expect(page.getByText('✗ Not now')).toBeVisible()
+  await expect(drawer.getByLabel('NAME*')).toHaveValue('Copied process')
+  await create.click()
+  await page.waitForURL('**/templates/*-*')
+  const steps = (name: string) =>
+    Number(
+      screenSql(`select count(*) from public.steps s join public.phases p on p.id = s.phase_id
+        join public.templates t on t.id = p.template_id where t.name = '${name}'`),
+    )
+  expect(steps('Copied process')).toBeGreaterThan(0)
+
+  await page.goto('/templates')
+  await open()
+  await drawer.getByRole('button', { name: /^Ready-made workflow/ }).click()
+  await drawer.getByLabel('READY-MADE WORKFLOW*').selectOption({ index: 1 })
+  const name = await drawer.getByLabel('NAME*').inputValue()
+  expect(name).not.toBe('')
+  await drawer.getByLabel('MODULE*').selectOption({ index: 1 })
+  await drawer.getByLabel('NAME*').fill('Ready-made process')
+  await create.click()
+  await page.waitForURL('**/templates/*-*')
+  expect(steps('Ready-made process')).toBeGreaterThan(0)
+})
+
+test('a new shipment: the ports are searched, and what is refused is told', async ({ page }) => {
+  await page.route('**/rpc/fn_cache_ports', r => r.fulfill({ status: 500, json: {} }))
+  let refuse = true
+  const port = { code: 'EGPSD', name: 'Port Said', country: 'EG', country_name: 'Egypt', seaport: true }
+  await page.route('**/rpc/fn_unlocode_search', r => {
+    if (refuse) return r.fulfill({ status: 500, json: { message: 'No places now' } })
+    return r.fulfill({ json: r.request().postDataJSON().p_q.startsWith('zz') ? [] : [port] })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/shipments/new')
+  const main = page.getByRole('main')
+  const ports = main.getByPlaceholder('Search port, city or UN/LOCODE')
+  const list = main.getByRole('listbox')
+  await ports.first().fill('port')
+  await expect(list.getByText('No places now')).toBeVisible()
+  await expect(list.getByText('No matching port in UN/LOCODE')).toHaveCount(0)
+  refuse = false
+  await ports.first().fill('zzz')
+  await expect(list.getByText('No matching port in UN/LOCODE')).toBeVisible()
+  await ports.first().fill('port s')
+  await list.getByRole('option', { name: /EGPSD/ }).click()
+  await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
+  await main.getByTitle('Change port').click()
+  await main.getByText('NEW SHIPMENT', { exact: true }).click()
+  await expect(main.getByText('EGPSD · Port Said (Egypt)')).toBeVisible()
+  await main.getByTitle('Clear').click()
+  await expect(ports).toHaveCount(2)
+
+  // the module chosen first has no process here
+  await main.getByPlaceholder('e.g. FOU-2026-001').fill('NEW-SHIP')
+  await main.locator('button[type="submit"]').click()
+  await expect(main.getByText('There is no process for this module yet.')).toBeVisible()
+  await main.getByRole('button', { name: 'FIN', exact: true }).click()
+  await main.getByPlaceholder('Brief shipment description').fill('Tea')
+  await page.route('**/rest/v1/shipments*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }), {
+    times: 1,
+  })
+  const create = main.locator('button[type="submit"]')
+  await create.click()
+  await expect(main.getByText('Not for you')).toBeVisible()
+  await expect(main.getByPlaceholder('e.g. FOU-2026-001')).toHaveValue('NEW-SHIP')
+  await create.click()
+  await page.waitForURL(/shipments\/[0-9a-f-]{36}/)
+  expect(screenSql(`select description from public.shipments where reference = 'NEW-SHIP'`)).toBe('Tea')
+})
+
 test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
   test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()

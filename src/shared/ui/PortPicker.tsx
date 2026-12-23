@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { unlocodeSearch } from '@/shared/data/reference'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { Input } from '@/shared/ui/kit'
 
 type Port = {
   code: string
@@ -44,6 +46,8 @@ export default function PortPicker({
   const [list, setList] = useState<Port[]>([])
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  /** What an empty list says: nothing found, or why the search has no answer */
+  const [none, setNone] = useState('')
   const wrap = useRef<HTMLDivElement>(null)
 
   // show the place name of a code that is already set
@@ -71,9 +75,10 @@ export default function PortPicker({
     let off = false
     setBusy(true)
     const h = setTimeout(async () => {
-      const { data } = await unlocodeSearch(supabase, { p_q: t, p_limit: 20 })
+      const answer = await unlocodeSearch(supabase, { p_q: t, p_limit: 20 })
       if (!off) {
-        setList((data || []) as Port[])
+        setNone(unread(answer) || 'No matching port in UN/LOCODE')
+        setList(rowsOf<Port>(answer.data))
         setBusy(false)
       }
     }, 250)
@@ -129,7 +134,7 @@ export default function PortPicker({
           </button>
         </div>
       ) : (
-        <input
+        <Input
           style={box}
           autoFocus={open}
           value={q}
@@ -162,9 +167,7 @@ export default function PortPicker({
             <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>Searching…</div>
           )}
           {!busy && !list.length && (
-            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>
-              No matching port in UN/LOCODE
-            </div>
+            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>{none}</div>
           )}
           {list.map(p => (
             <button

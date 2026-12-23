@@ -5339,5 +5339,6 @@
  "Only a manager of the organization can change this": "Bunu yalnızca kuruluşun yöneticisi değiştirebilir",
  "This contact was not found": "Bu kişi bulunamadı",
  "No shipment has this reference": "Bu referansa sahip sevkiyat yok",
- "A line is not finished: fill it in or remove it": "Bir satır tamamlanmamış: doldurun veya kaldırın"
+ "A line is not finished: fill it in or remove it": "Bir satır tamamlanmamış: doldurun veya kaldırın",
+ "There is no process for this module yet.": "Bu modül için henüz bir süreç yok."
 }

@@ -5339,5 +5339,6 @@
  "Only a manager of the organization can change this": "Solo un gerente de la organización puede cambiar esto",
  "This contact was not found": "No se encontró este contacto",
  "No shipment has this reference": "Ningún envío tiene esta referencia",
- "A line is not finished: fill it in or remove it": "Una línea no está completa: complétela o quítela"
+ "A line is not finished: fill it in or remove it": "Una línea no está completa: complétela o quítela",
+ "There is no process for this module yet.": "Todavía no hay un proceso para este módulo."
 }

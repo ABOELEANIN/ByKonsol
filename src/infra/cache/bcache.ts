@@ -79,6 +79,11 @@ function failSet(k: string, t: number | null) {
 }
 const WRITE_RE =
   /(save|create|upsert|insert|update|delete|remove|import|merge|approve|decide|new_version|_start|_stop|cancel|restore|set_|_set)/i
+/** Changes whose names say it at the end or as a whole word: "fn_upgrade_request" changes, "fn_upgrade_requests" reads. */
+const WRITE_WORD_RE =
+  /_(add|assign|build|close|disconnect|discard|join|link|make|paste|post|publish|reject|reorder|request|reset|reverse|submit|unassign|unlink|verify)(_|$)|^fn_recipe_status$/i
+/** True for a database function that changes something: what this browser has kept is read again after it. */
+export const isWrite = (fn: string) => WRITE_RE.test(fn) || WRITE_WORD_RE.test(fn)
 
 let rawRpc: RawRpc | null = null
 let clientRef: Patchable | null = null
@@ -697,7 +702,7 @@ export function wrapClient<C extends object>(client: C): C {
       )
     }
     if (!LOCAL.has(fn) || opts) {
-      if (WRITE_RE.test(fn) && !fn.startsWith('fn_cache_')) {
+      if (isWrite(fn) && !fn.startsWith('fn_cache_')) {
         dirty = true
         shared.clear()
         clearSettings().catch(() => {})

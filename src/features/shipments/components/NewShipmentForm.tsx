@@ -4,24 +4,13 @@ import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { createShipment, findCompanyTemplate, startShipment } from '../data/shipments'
+import { needed } from '@/shared/lib/answers'
+import { createShipment, findProcess, startShipment } from '../data/shipments'
 import { useRouter } from 'next/navigation'
 
 import { getTenantId } from '@/infra/session/tenantClient'
 
-const MODULE_MAP: Record<string, string> = {
-  FOU: '565e0f39-82a0-4094-9267-1e8d70355ad4',
-  FIN: 'b2342ba8-d044-411d-b335-db1e798fbf16',
-  LOU: '585e685c-8ab0-4373-a840-0fa1bd4a9dda',
-  LIN: '73c40bb8-a2cf-4223-98fa-443381b7c5d3',
-}
-
-const MODULE_TEMPLATE_MAP: Record<string, string> = {
-  FOU: 'f9153a95-e0fa-4762-ba2d-284c08fb395b',
-  FIN: 'd5b1c813-2136-4230-b89e-313f5edf9eed',
-  LOU: 'c199c7c2-1353-43bf-b084-51f861a60bc8',
-  LIN: '53cb6b8e-5b9a-4dcb-9171-9dfde54e9ff6',
-}
+const MODULES = ['FOU', 'FIN', 'LOU', 'LIN']
 
 const moduleColor: Record<string, string> = {
   FOU: '#38BDF8',
@@ -84,17 +73,17 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
     setError('')
     try {
       const supabase = createClient()
-      const module_id = MODULE_MAP[form.module_code]
       const tenantId = await getTenantId()
-      // Use this company's default process for the module; ByKonsol keeps its seeded templates
-      const { data: ownTpl } = await findCompanyTemplate(supabase, tenantId, module_id)
-      const template_id = ownTpl?.[0]?.id ?? MODULE_TEMPLATE_MAP[form.module_code] ?? null
+      // The organization's own process for the module, else the one ByKonsol recommends to everyone
+      const found = needed(await findProcess(supabase, tenantId, form.module_code))
+      const process = found?.find(p => p.tenant_id === tenantId) ?? found?.[0]
+      if (!process) throw new Error('There is no process for this module yet.')
 
       // 1. Create shipment
       const { data: shipment, error: err } = await createShipment(supabase, {
         tenant_id: tenantId,
-        module_id,
-        template_id,
+        module_id: process.module_id,
+        template_id: process.id,
         reference: form.reference.trim(),
         description: form.description || null,
         counterparty_id: form.counterparty_id || null,
@@ -125,7 +114,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
       {/* Module selector */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 28 }}>
-        {Object.keys(MODULE_MAP).map(m => (
+        {MODULES.map(m => (
           <button
             key={m}
             type="button"
