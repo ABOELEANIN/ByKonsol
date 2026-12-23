@@ -86,7 +86,7 @@ describe('registration', () => {
   const me: PersonForm = { full_name: 'Ann', phone: '100', phone_country: 'EG', requested_role: 'LM' }
   const org = (over: Partial<OrgForm> = {}): OrgForm => ({
     ...EMPTY_ORG,
-    company_name: 'Nile',
+    organization_name: 'Nile',
     country_code: 'EG',
     tax_id: '100-200',
     ...over,
@@ -101,29 +101,32 @@ describe('registration', () => {
     expect(stepProblem(0, { ...me, ...over }, [], countries)).toEqual({ text })
   })
   it('looks at the organizations from the second step', () => {
-    expect(stepProblem(0, me, [org({ company_name: '' })], countries)).toBeNull()
+    expect(stepProblem(0, me, [org({ organization_name: '' })], countries)).toBeNull()
     expect(stepProblem(1, me, [org()], countries)).toBeNull()
-    expect(stepProblem(1, me, [org(), org({ company_name: ' N ', tax_id: '1' })], countries)).toEqual({
+    expect(stepProblem(1, me, [org(), org({ organization_name: ' N ', tax_id: '1' })], countries)).toEqual({
       text: 'Enter the organization name',
       org: 1,
     })
   })
   it.each([
-    [[org({ company_name: 'AB' })], null],
+    [[org({ organization_name: 'AB' })], null],
     [[org({ country_code: '' })], { text: 'Choose the country', org: 0 }],
     [[org({ tax_id: ' ' })], { text: 'Enter the organization Tax ID', org: 0 }],
     [[org({ tax_id: '', country_code: 'XX' })], { text: 'Enter the organization Tax ID', org: 0 }],
     [[org({ tax_id: '', country_code: 'AE' })], null],
     [
-      [org({ tax_id: 'ab-1' }), org({ company_name: 'Other', tax_id: 'AB 1' })],
+      [org({ tax_id: 'ab-1' }), org({ organization_name: 'Other', tax_id: 'AB 1' })],
       { text: 'The same organization is listed twice', org: 1 },
     ],
     [[org(), org({ country_code: 'AE' })], null],
     [
-      [org({ tax_id: '', country_code: 'AE' }), org({ tax_id: '', country_code: 'AE', company_name: ' NILE ' })],
+      [org({ tax_id: '', country_code: 'AE' }), org({ tax_id: '', country_code: 'AE', organization_name: ' NILE ' })],
       { text: 'The same organization is listed twice', org: 1 },
     ],
-    [[org({ tax_id: '', country_code: 'AE' }), org({ tax_id: '', country_code: 'AE', company_name: 'Other' })], null],
+    [
+      [org({ tax_id: '', country_code: 'AE' }), org({ tax_id: '', country_code: 'AE', organization_name: 'Other' })],
+      null,
+    ],
   ] as const)('organizations %#', (orgs, problem) => expect(stepProblem(1, me, [...orgs], countries)).toEqual(problem))
   it('offers the choices the database accepts', () => {
     expect(FUNCTIONS.map(f => f[0])).toEqual(['LD', 'LM'])

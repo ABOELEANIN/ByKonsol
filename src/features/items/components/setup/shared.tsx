@@ -25,8 +25,8 @@ export type SetupRow = {
   cogs_account: string
   color_hex: string
   companies: SetupRow[]
-  company_name: string
-  company_uid: string
+  organization_name: string
+  organization_uid: string
   component: string
   cost_per_hour: number | string
   countries: SetupRow[]

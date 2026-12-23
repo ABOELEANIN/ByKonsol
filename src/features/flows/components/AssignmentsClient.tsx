@@ -35,7 +35,7 @@ interface Phase {
 interface Dept {
   id: string
   name: string
-  company_id: string
+  organization_id: string
 }
 interface Assign {
   id: string
@@ -90,7 +90,7 @@ export default function AssignmentsClient({
       myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }),
       companyRows(supabase).select('id,name').neq('account_type', 'none'),
     ])
-    const linkedIds = ((ts.data || []) as { company_id: string }[]).map(r => r.company_id)
+    const linkedIds = ((ts.data || []) as { organization_id: string }[]).map(r => r.organization_id)
     const { data: d } = await departmentsOf(supabase, [owner, ...linkedIds])
     // Functions offered per department = the functions its people hold (from the company's Functions list)
     const dIds = (d || []).map(x => x.id)
@@ -141,9 +141,9 @@ export default function AssignmentsClient({
     return depts
       .flatMap(d => {
         const group =
-          d.company_id === tpl.tenant_id
-            ? `INTERNAL — ${companyNames[d.company_id] || ''}`
-            : `EXTERNAL — ${companyNames[d.company_id] || 'External organization'}`
+          d.organization_id === tpl.tenant_id
+            ? `INTERNAL — ${companyNames[d.organization_id] || ''}`
+            : `EXTERNAL — ${companyNames[d.organization_id] || 'External organization'}`
         const own = fns.filter(f => f.department_id === d.id)
         return [
           { value: d.id, label: own.length ? `${d.name} — whole department` : d.name, group },
@@ -262,7 +262,7 @@ export default function AssignmentsClient({
                           ) : (
                             mine.map(a => {
                               const d = depts.find(x => x.id === a.department_id)
-                              const internal = d?.company_id === tpl.tenant_id
+                              const internal = d?.organization_id === tpl.tenant_id
                               return (
                                 <span
                                   key={a.id}
@@ -279,7 +279,7 @@ export default function AssignmentsClient({
                                   }}
                                 >
                                   {d
-                                    ? `${internal ? '' : (companyNames[d.company_id] || '') + ' · '}${d.name}${a.function_id ? ' › ' + (allFnNames[a.function_id] || '') : ''}`
+                                    ? `${internal ? '' : (companyNames[d.organization_id] || '') + ' · '}${d.name}${a.function_id ? ' › ' + (allFnNames[a.function_id] || '') : ''}`
                                     : 'Department'}
                                   <button
                                     onClick={() => unassign(a)}

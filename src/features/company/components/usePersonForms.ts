@@ -91,7 +91,7 @@ export function usePersonForms({
   const createInvitedLogin = () => createLogin({ invite_id: loginFor?.id })
   const addPerson = () =>
     createLogin({
-      company_id: companyId,
+      organization_id: companyId,
       full_name: form.full_name,
       id_type: form.id_type || 'NID',
       id_country: form.id_country || 'EG',

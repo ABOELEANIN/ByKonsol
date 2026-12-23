@@ -36,7 +36,7 @@ export function useOrgEdits({
     const { error } = deptForm.id
       ? await updateDepartment(supabase, deptForm.id, { name, updated_at: new Date().toISOString() })
       : await insertDepartment(supabase, {
-          company_id: companyId,
+          organization_id: companyId,
           name,
           owned_by_manager_id: null,
           display_order: depts.length + 10,

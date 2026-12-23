@@ -11,7 +11,7 @@ select t.id(k), t.id(org), r::public.tenant_role, k, k || '@example.com', k, pr:
   ('super', 'BYK', 'ADMIN', 'super_admin', true), ('dept_manager', 'NILE', 'OPERATOR', 'stakeholder_user', true),
   ('inactive', 'NILE', 'ADMIN', 'logistics_manager', false), ('unassigned', 'NILE', 'OPERATOR', 'stakeholder_user', true)) v (k, org, r, pr, active);
 -- The department manager leads Purchasing: the purchaser reports to this person
-insert into public.user_departments (user_id, department_id) select t.id('dept_manager'), id from public.departments where company_id = t.id('NILE') and name = 'Purchasing' on conflict do nothing;
+insert into public.user_departments (user_id, department_id) select t.id('dept_manager'), id from public.departments where organization_id = t.id('NILE') and name = 'Purchasing' on conflict do nothing;
 update public.users set manager_id = t.id('dept_manager') where id = t.id('purchaser');
 insert into public.modules (code, name, direction, scope, family) values ('CST', 'Customs', 'INBOUND', 'FOREIGN', 'COMPLIANCE') on conflict do nothing;
 
@@ -32,7 +32,7 @@ select 'a1000000-0000-0000-0000-000000000001', c, c, c, 'EG', true, true from (v
 set session_replication_role = origin;
 -- a plan the database keeps shows every table a function reads; without this a missing right is found only now and then
 select set_config('plan_cache_mode', 'force_generic_plan', false);
-select t.keep('dep', id) from public.departments where company_id = t.id('NILE') and name = 'Purchasing';
+select t.keep('dep', id) from public.departments where organization_id = t.id('NILE') and name = 'Purchasing';
 
 create table t.duty (n int generated always as identity, area text, what text, may text, sql text);
 -- One statement as one person, undone. A function must be called for its value (fn()::text): the planner skips "fn() is null or true". 'y' = it did something, 'n: why' = refused or it reached nothing.

@@ -221,7 +221,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
 // UPGRADE TO CLIENT (beside SIGN OUT): a partner's External Admin asks ByKonsol to make the company a Portal Client.
 type UpStatus = {
   can_request: boolean
-  company_name?: string
+  organization_name?: string
   status?: string | null
   requested_at?: string | null
   decision_note?: string | null
@@ -320,7 +320,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
               UPGRADE TO CLIENT
             </div>
             <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.company_name}</div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.organization_name}</div>
               <div>
                 Ask ByKonsol to make this organization a Portal Client. As a client you get a Logistics Manager, your
                 own processes and your own external organizations.
@@ -352,8 +352,8 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
 // Platform > Organizations: open upgrade requests for Portal Admins / Super Admin to approve or reject.
 type UpReq = {
   id: string
-  company_id: string
-  company_name: string
+  organization_id: string
+  organization_name: string
   tax_id: string
   country_code: string | null
   requested_by_name: string
@@ -411,7 +411,7 @@ export function UpgradeRequests({ onChanged }: { onChanged?: () => void }) {
       {rows.map(r => (
         <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 220 }}>
-            <div style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600 }}>{r.company_name}</div>
+            <div style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600 }}>{r.organization_name}</div>
             <div style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>
               TAX ID {r.tax_id} · {r.country_code || '—'} · {r.requested_by_name} ·{' '}
               {new Date(r.requested_at).toLocaleString()}

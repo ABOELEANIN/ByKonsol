@@ -23,7 +23,7 @@ const col = (key: string, type: string, required = false) => ({ key, label: key,
 
 describe('an organization in a picker', () => {
   it('shows its name and its code', () => {
-    expect(orgLabel({ name: 'Lotus Trading', company_uid: 'EG000000001' })).toBe('Lotus Trading · EG000000001')
+    expect(orgLabel({ name: 'Lotus Trading', organization_uid: 'EG000000001' })).toBe('Lotus Trading · EG000000001')
   })
 })
 

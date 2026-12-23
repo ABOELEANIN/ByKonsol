@@ -2,13 +2,13 @@
 import { docTypesOf, withDefaults, type DocPart, type DocSettings, type DocTypeCfg } from './doc-letterhead'
 
 type Details = { name?: string; name_local?: string; tax_id?: string; email?: string; phone?: string }
-type Answer = { settings: DocSettings; saved: boolean; company_name: string; company: Details }
+type Answer = { settings: DocSettings; saved: boolean; organization_name: string; company: Details }
 
 /** The settings to start from: the saved ones, or the first time a head and foot with the organization's own details. */
-export function firstDraft({ settings, saved, company, company_name }: Answer): DocSettings {
+export function firstDraft({ settings, saved, company, organization_name }: Answer): DocSettings {
   if (saved) return settings || {}
   const c = company || {}
-  const name = c.name || company_name || ''
+  const name = c.name || organization_name || ''
   return {
     ...(settings || {}),
     header: {

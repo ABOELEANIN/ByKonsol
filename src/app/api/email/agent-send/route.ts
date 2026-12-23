@@ -33,7 +33,7 @@ const human = (intent: string) => intent.replace(/_/g, ' ').replace(/^\w/, c => 
 
 type Job = {
   id: string
-  company_id: string
+  organization_id: string
   mailbox_id: string
   kind: 'initial' | 'follow_up'
   agent_thread_id: string | null

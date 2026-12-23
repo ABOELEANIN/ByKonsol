@@ -29,7 +29,7 @@ insert into public.users (id, tenant_id, role, full_name, email, username, porta
     name <> 'inactive_user'
   from test.identity;
 update public.users set manager_id = (select id from test.identity where name = 'department_manager') where id = (select id from test.identity where name = 'internal_user');
-insert into public.departments (id, company_id, name) values (md5('department of A')::uuid, test.u('A'), 'Purchasing');
+insert into public.departments (id, organization_id, name) values (md5('department of A')::uuid, test.u('A'), 'Purchasing');
 insert into public.user_departments (user_id, department_id)
   select id, md5('department of A')::uuid from test.identity where name in ('department_manager', 'internal_user');
 set session_replication_role = origin;

@@ -20,8 +20,8 @@ export interface SignupMe {
   tax_problems: TaxProblem[]
   job_title: string | null
   language: string | null
-  company_name: string | null
-  company_name_local: string | null
+  organization_name: string | null
+  organization_name_local: string | null
   country_code: string | null
   tax_id: string | null
   city: string | null
@@ -41,15 +41,15 @@ export interface Registration {
   phone: string | null
   job_title: string | null
   language: string
-  company_name: string
-  company_name_local: string | null
+  organization_name: string
+  organization_name_local: string | null
   country_code: string
   tax_id: string
   city: string | null
   address: string | null
   website: string | null
   modules: string[]
-  company_id: string | null
+  organization_id: string | null
   joined_existing: boolean
   submitted_at: string
   match: { name: string; account: 'platform' | 'client' | 'partner' | 'none' } | null

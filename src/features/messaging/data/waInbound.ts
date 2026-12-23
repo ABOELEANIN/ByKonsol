@@ -21,10 +21,10 @@ export async function saveIncoming(db: AnyDb, row: WaRow): Promise<boolean> {
 }
 
 /** public.wa_messages: who sent a message, known only after it was saved (linking a phone). */
-export const saveSender = (db: AnyDb, waId: string, who: { user_id: string; company_id: string }) =>
+export const saveSender = (db: AnyDb, waId: string, who: { user_id: string; organization_id: string }) =>
   db
     .from('wa_messages')
-    .update({ user_id: who.user_id, company_id: who.company_id || null })
+    .update({ user_id: who.user_id, organization_id: who.organization_id || null })
     .eq('wa_id', waId)
 
 /** public.wa_messages: our answer to a message. */

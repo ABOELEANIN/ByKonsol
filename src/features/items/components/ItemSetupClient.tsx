@@ -60,7 +60,7 @@ export default function ItemSetupClient({
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
       <PageHeader
-        kicker={s(meta?.company_name).toUpperCase()}
+        kicker={s(meta?.organization_name).toUpperCase()}
         title="GOODS & SERVICES SETUP"
         sub="PRICES · TAX · STOCK · CATEGORIES · TRADING, MANUFACTURING AND SERVICE DETAILS · VARIANTS"
         right={
@@ -140,7 +140,7 @@ function SetupTab({
   initialItem,
   ...rest
 }: Omit<P, 'meta'> & { tab: Tab; meta: Any | null; initialItem?: string }) {
-  if (!meta?.company_uid)
+  if (!meta?.organization_uid)
     return (
       <Panel>
         <Empty>{meta ? 'PICK AN ORGANIZATION' : 'LOADING…'}</Empty>

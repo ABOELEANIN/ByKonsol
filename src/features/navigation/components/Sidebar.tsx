@@ -12,7 +12,7 @@ import { modules, type Role } from './sidebarNav'
 interface SidebarMe {
   full_name: string
   username: string | null
-  company_name: string
+  organization_name: string
   portal_role: Role | null
   isPlatformAdmin: boolean
   canBuildProcesses: boolean
