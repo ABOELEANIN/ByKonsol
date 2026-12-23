@@ -13,12 +13,11 @@ In this order. Each task is one or more small pull requests. Details per task: [
 
 ## Decisions that only the owner can take
 
-| Decision                                                          | Needed for    | Cost          |
-| ----------------------------------------------------------------- | ------------- | ------------- |
-| Go live of each pull request that changes the app or the database | All of step 1 | None          |
-| A separate staging project with its own database                  | PER-3, CIC-4  | To be asked   |
-| Backups that lose at most 15 minutes                              | REL-3         | Subscription  |
-| An independent security assessment                                | SEC-9         | Outside party |
-| A person who tests with a screen reader and in Arabic             | TST-7         | Outside party |
+| Decision                                                    | Needed for | Cost          |
+| ----------------------------------------------------------- | ---------- | ------------- |
+| A copy of the whole service in the cloud, for the load test | PER-3      | To be asked   |
+| Backups that lose at most 15 minutes                        | REL-3      | Subscription  |
+| An independent security assessment                          | SEC-9      | Outside party |
+| A person who tests with a screen reader and in Arabic       | TST-7      | Outside party |
 
 Without the last four, a score of 100 is not possible, whatever the code looks like.

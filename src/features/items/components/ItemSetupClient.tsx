@@ -93,7 +93,7 @@ export default function ItemSetupClient({
                 placeholder="Pick an organization"
                 options={((meta?.companies || []) as Any[]).map(c => ({
                   value: c.tenant_id,
-                  label: orgLabel({ ...c, items: Number(c.items) }),
+                  label: orgLabel(c),
                 }))}
               />
             )}
