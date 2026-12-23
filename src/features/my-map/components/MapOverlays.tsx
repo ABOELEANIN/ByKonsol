@@ -4,6 +4,7 @@ import { KIND_COLOR, CAT, CAT_ORDER, font, lang } from '../lib/mapLib'
 import { ReplayBar } from './Replay'
 import { PLACE_COLOR, FLOW_COLOR } from '../lib/map-helpers'
 import { CloseUpPanel, Details } from './MapPanels'
+import { usePlaceNames } from '../lib/placeNames'
 
 export default function MapOverlays({ m }: { m: MyMap }) {
   const {
@@ -64,6 +65,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
     inCloseUp,
     focusShip,
   } = m
+  const tp = usePlaceNames()
   return (
     <>
       {view === '3D' &&
@@ -115,7 +117,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
           const [kn, kc] = KN[p.kind] || KN.M
           const la = d && d.lat != null ? d.lat : p.lat,
             lo = d && d.lon != null ? d.lon : p.lon
-          const cc = (d && d.cc) || ''
+          const cc = d?.cc || home?.cc || ''
           let cn = d && d.country ? String(d.country) : ''
           try {
             if (cc) cn = new Intl.DisplayNames([lang()], { type: 'region' }).of(cc) || cn
@@ -197,7 +199,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
                     {kn}
                   </div>
                   <div translate="no" style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', lineHeight: 1.25 }}>
-                    {(d && d.name) || p.name}
+                    {tp(cc, (d && d.name) || p.name)}
                   </div>
                   {p.nb && (
                     <div translate="no" style={{ fontSize: 12, fontWeight: 700, color: '#B91C1C', marginTop: 2 }}>
@@ -232,7 +234,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
                 {(d ? d.iata : p.kind === 'A' ? p.code : null) && row('IATA code', (d ? d.iata : p.code) || '', true)}
                 {d && d.icao && row('ICAO code', d.icao, true)}
                 {cn && row('Country', cn + (cc ? ' (' + cc + ')' : ''), true)}
-                {d && d.city && row('City', d.city, true)}
+                {d && d.city && row('City', tp(cc, d.city), true)}
                 {types.length > 0 && row('Functions', types.join(' · '))}
                 {d && d.size && SZ[d.size] && row('Size', SZ[d.size])}
                 {svc.length > 0 && row('Handles', svc.join(' · '))}
@@ -299,13 +301,13 @@ export default function MapOverlays({ m }: { m: MyMap }) {
                               translate="no"
                               style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', lineHeight: 1.25 }}
                             >
-                              {(e && e.name) || (q.code ? q.name : qcn) || q.name || q.cc}
+                              {q.code ? tp(q.cc, (e && e.name) || q.name || q.cc) : qcn || q.name || q.cc}
                             </div>
                           </div>
                         </div>
                         {q.code && row('UN/LOCODE', (e && e.unl) || q.code, true)}
                         {qcn && row('Country', qcn + ' (' + qcc + ')', true)}
-                        {e && e.city && row('City', e.city, true)}
+                        {e && e.city && row('City', tp(qcc, e.city), true)}
                         {qt.length > 0 && row('Functions', qt.join(' · '))}
                         {qla != null &&
                           qlo != null &&
@@ -320,9 +322,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
                               (qlo >= 0 ? 'E' : 'W'),
                             true,
                           )}
-                        {q.code && !e && (
-                          <div style={{ padding: '6px 0', color: '#64748B', fontSize: 12 }}>Loading…</div>
-                        )}
+                        {q.code && !e && row('', 'Loading…')}
                       </div>
                     )
                   })()}

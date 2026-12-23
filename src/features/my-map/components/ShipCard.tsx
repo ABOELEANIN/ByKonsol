@@ -323,7 +323,7 @@ export default function ShipCard({
                   {cur && (
                     <div style={{ fontSize: 11, color: 'var(--byk-sub)' }}>
                       <span>Since</span> <span translate="no">{fmtDate(s.status_at)}</span>
-                      {s.place ? <span translate="no"> · {s.place}</span> : null}
+                      {s.place ? <span> · {s.place}</span> : null}
                     </div>
                   )}
                   {k === 'IN_TRANSIT' && s.carrier_name && (
