@@ -2,11 +2,11 @@
 
 # Engineering scorecard
 
-Measured 2026-12-23 at commit `9528b4d`. Self-assessed: this is not a certification.
+Measured 2026-12-23 at commit `0f18419`. Self-assessed: this is not a certification.
 
-- **Verified score: 65.5 of 100 (6.5 of 10)**
+- **Verified score: 69.5 of 100 (7.0 of 10)**
 - Evidence completeness: 90% of the weight has a measured result
-- Criteria met in full: 30 of 51
+- Criteria met in full: 34 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
 A score of 100 needs every criterion met, including an independent security assessment, a verified restore and a representative
@@ -18,11 +18,11 @@ load test.
 | Business logic and data integrity     | 15     | 14     |
 | Software architecture                 | 10     | 10     |
 | Code quality and maintainability      | 10     | 8      |
-| Automated testing                     | 15     | 7      |
+| Automated testing                     | 15     | 8      |
 | Performance and scalability           | 10     | 4      |
 | Reliability and disaster recovery     | 10     | 4.5    |
-| CI/CD and deployment governance       | 5      | 3      |
-| Documentation and compliance evidence | 5      | 3      |
+| CI/CD and deployment governance       | 5      | 5      |
+| Documentation and compliance evidence | 5      | 4      |
 
 ## Security and tenant isolation
 
@@ -68,54 +68,54 @@ load test.
 | COD-3 | 1      | No unjustified double type assertion          | 0                                                     | ESLint local/no-double-assertion                    | 0; one is left, in the function that gives the reason                                 | pass    | Keep                                 |
 | COD-4 | 1      | Every switched-off rule says why              | 0 without a reason                                    | ESLint local/off-needs-reason                       | 0; a local ESLint rule checks it                                                      | pass    | Keep                                 |
 | COD-5 | 2      | Functions stay readable                       | 0 over 300 lines; over 100 only with a reason         | npm run structure:check, ESLint                     | 0 over 300 (75 at the start). Functions of 100 to 300 lines do not yet carry a reason | partial | Take parts out when they are touched |
-| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 341 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow     | fail    | ENG-008                              |
+| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 343 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow     | fail    | ENG-008                              |
 | COD-7 | 1      | Little duplicated code                        | Below 2%                                              | npm run duplicates:check (jscpd 4.3.0, .jscpd.json) | 1.35% of the lines; 2.99% at the start, measured with the same settings               | pass    |                                      |
 | COD-8 | 1      | No dead code and no unused production package | 0                                                     | npm run unused:check (knip)                         | 0 unused packages, exports and types                                                  | pass    | Keep                                 |
 
 ## Automated testing
 
-| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                | Result                                                                           | Status     | Next step                  |
-| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- | ---------- | -------------------------- |
-| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens | 165 unit, 265 process, 15 smoke, 4 Python: all passed                            | pass       | Keep                       |
-| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | vitest --coverage over all of src          | 9.0% of all lines (85.7% of the seven selected parts)                            | fail       | ENG-014                    |
-| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src          | 7.4% of all branches (72.4% of the selected parts)                               | fail       | ENG-014                    |
-| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                       | 0 violations in the check of 23 Dec                                              | pass       | Keep                       |
-| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | None yet                                   | Not implemented                                                                  | fail       | ENG-015                    |
-| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                         | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database | pass       | Keep                       |
-| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                              | Not done                                                                         | unverified | Owner or an outside tester |
+| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                | Result                                                                                           | Status     | Next step                  |
+| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------- | -------------------------- |
+| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens | 1,475 unit, 776 process, 80 screen, 8 picture, 15 smoke, 4 Python tests: all passed              | pass       | Keep                       |
+| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | vitest --coverage over all of src          | 9.0% of all lines (85.7% of the seven selected parts)                                            | fail       | ENG-014                    |
+| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src          | 7.4% of all branches (72.4% of the selected parts)                                               | fail       | ENG-014                    |
+| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                       | 0 violations in the check of 23 Dec                                                              | pass       | Keep                       |
+| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | npm run test:pictures                      | 11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed | pass       | Keep                       |
+| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                         | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database                 | pass       | Keep                       |
+| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                              | Not done                                                                                         | unverified | Owner or an outside tester |
 
 ## Performance and scalability
 
-| Id    | Weight | Requirement                      | Threshold                                     | Measured by                                             | Result                                             | Status     | Next step                                   |
-| ----- | ------ | -------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------- | ---------- | ------------------------------------------- |
-| PER-1 | 2      | No page is too heavy             | At most 240 KB per page                       | npm run test:weight                                     | 0 of 72 pages over the limit                       | pass       | Keep                                        |
-| PER-2 | 3      | Real people get the agreed speed | P75: LCP 2.5 s, INP 200 ms, CLS 0.10          | /admin/speed (audit.real_speed)                         | Collected since 22 Dec; too few visits for a P75   | unverified | Read after 7 days                           |
-| PER-3 | 4      | The service holds its load       | P95 at 50 to 2,000 people, failure below 0.1% | Load test in a separate environment with synthetic data | Database only, 100 and 500 people, on a local copy | partial    | A staging project is needed: owner decision |
-| PER-4 | 1      | Standard database calls are fast | P95 at most 100 ms                            | Database statistics                                     | Some list calls take 0.4 to 2.2 s                  | fail       | PR 50 and later                             |
+| Id    | Weight | Requirement                      | Threshold                                     | Measured by                                                                      | Result                                                                                                                          | Status     | Next step                                             |
+| ----- | ------ | -------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------- |
+| PER-1 | 2      | No page is too heavy             | At most 240 KB per page                       | npm run test:weight                                                              | 0 of 72 pages over the limit                                                                                                    | pass       | Keep                                                  |
+| PER-2 | 3      | Real people get the agreed speed | P75: LCP 2.5 s, INP 200 ms, CLS 0.10          | /admin/speed (audit.real_speed)                                                  | Collected since 22 Dec; too few visits for a P75                                                                                | unverified | Read after 7 days                                     |
+| PER-3 | 4      | The service holds its load       | P95 at 50 to 2,000 people, failure below 0.1% | npm run test:load on a local copy; the live service needs a separate environment | Database only, on a computer with 4 processors: 95% within 370 ms at 500 people, 1.7 s at 1,000, 7.9 s at 2,000; no failed call | partial    | The whole service in the cloud: owner decision (cost) |
+| PER-4 | 1      | Standard database calls are fast | P95 at most 100 ms                            | Database statistics                                                              | Some list calls take 0.4 to 2.2 s                                                                                               | fail       | PR 50 and later                                       |
 
 ## Reliability and disaster recovery
 
-| Id    | Weight | Requirement                       | Threshold                               | Measured by     | Result                                                         | Status     | Next step             |
-| ----- | ------ | --------------------------------- | --------------------------------------- | --------------- | -------------------------------------------------------------- | ---------- | --------------------- |
-| REL-1 | 2      | A backup is made every night      | 100% of nights                          | Backup job      | Nightly and encrypted; success rate over a month not known yet | partial    | Read after 30 days    |
-| REL-2 | 3      | A backup can be restored          | All tables, checked                     | Restore drill   | 21 Dec: 301 of 301 tables                                      | pass       | Repeat every month    |
-| REL-3 | 2      | Little data is lost in a disaster | RPO 15 minutes                          | Backup interval | 24 hours                                                       | fail       | Owner decision (cost) |
-| REL-4 | 2      | The service is back soon          | RTO 60 minutes, app rollback 10 minutes | Timed exercise  | Not timed                                                      | unverified | ENG-016               |
-| REL-5 | 1      | An outage is noticed              | Within 5 minutes                        | uptime.yml      | Checked every hour                                             | partial    | ENG-016               |
+| Id    | Weight | Requirement                       | Threshold                               | Measured by                    | Result                                                                                    | Status     | Next step             |
+| ----- | ------ | --------------------------------- | --------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------- | ---------- | --------------------- |
+| REL-1 | 2      | A backup is made every night      | 100% of nights                          | Backup job                     | Nightly and encrypted; success rate over a month not known yet                            | partial    | Read after 30 days    |
+| REL-2 | 3      | A backup can be restored          | All tables, checked                     | Restore drill                  | 21 Dec: 301 of 301 tables                                                                 | pass       | Repeat every month    |
+| REL-3 | 2      | Little data is lost in a disaster | RPO 15 minutes                          | Backup interval                | 24 hours                                                                                  | fail       | Owner decision (cost) |
+| REL-4 | 2      | The service is back soon          | RTO 60 minutes, app rollback 10 minutes | Timed exercise                 | Not timed                                                                                 | unverified | ENG-016               |
+| REL-5 | 1      | An outage is noticed              | Within 5 minutes                        | Job uptime, audit.uptime_state | The database asks the sign-in page every 5 minutes and keeps the answer; nobody is called | partial    | ENG-016               |
 
 ## CI/CD and deployment governance
 
-| Id    | Weight | Requirement                                               | Threshold        | Measured by                        | Result                                                                         | Status | Next step               |
-| ----- | ------ | --------------------------------------------------------- | ---------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ------ | ----------------------- |
-| CIC-1 | 2      | Every pull request runs all mandatory checks              | All              | check, screens, security, database | All run                                                                        | pass   | Keep                    |
-| CIC-2 | 1      | Each release has notes and a parts list                   | Every release    | release.yml                        | The job exists; no release has been made                                       | fail   | Run at the next go-live |
-| CIC-3 | 1      | Complexity, duplication, dead code and cycles cannot grow | A check for each | check.yml                          | Size, complexity, queries, dead code, cycles and duplication each have a check | pass   |                         |
-| CIC-4 | 1      | Development, staging and production are separate          | Three databases  | Environment list                   | No separate staging database                                                   | fail   | Owner decision (cost)   |
+| Id    | Weight | Requirement                                               | Threshold        | Measured by                                     | Result                                                                                                    | Status | Next step                 |
+| ----- | ------ | --------------------------------------------------------- | ---------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | ------------------------- |
+| CIC-1 | 2      | Every pull request runs all mandatory checks              | All              | check, screens, security, database              | All run                                                                                                   | pass   | Keep                      |
+| CIC-2 | 1      | Each release has notes and a parts list                   | Every release    | release.yml                                     | 0.2.0 on 23 Dec 2026, with notes, parts list and checksums                                                | pass   | Repeat with every release |
+| CIC-3 | 1      | Complexity, duplication, dead code and cycles cannot grow | A check for each | check.yml                                       | Size, complexity, queries, dead code, cycles and duplication each have a check                            | pass   |                           |
+| CIC-4 | 1      | Development, staging and production are separate          | Three databases  | supabase/README.md, tests/db/testsite/README.md | Development: built from nothing on each computer; staging: ByKONSOL-test behind the test site; production | pass   | Keep                      |
 
 ## Documentation and compliance evidence
 
-| Id    | Weight | Requirement                                         | Threshold             | Measured by                        | Result                         | Status  | Next step            |
-| ----- | ------ | --------------------------------------------------- | --------------------- | ---------------------------------- | ------------------------------ | ------- | -------------------- |
-| DOC-1 | 2      | The agreed documents exist and are current          | 16 of 16              | docs/                              | See README.md in this folder   | partial | ENG-017              |
-| DOC-2 | 2      | Rules, rights and API are described from the source | Generated and checked | docs/                              | Database dictionary only       | partial | ENG-017              |
-| DOC-3 | 1      | Standards are mapped to evidence                    | 6 of 6 standards      | Private compliance pages, ADR 0007 | Self-assessed, never certified | pass    | Repeat every quarter |
+| Id    | Weight | Requirement                                         | Threshold             | Measured by                        | Result                                                                                                                 | Status  | Next step            |
+| ----- | ------ | --------------------------------------------------- | --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- | -------------------- |
+| DOC-1 | 2      | The agreed documents exist and are current          | 16 of 16              | docs/                              | 15 of 16; TEST_COVERAGE is missing                                                                                     | partial | ENG-017              |
+| DOC-2 | 2      | Rules, rights and API are described from the source | Generated and checked | npm run docs:reference -- --check  | Server routes and rights are made from the source, and a check compares them. The rules name the test that proves them | pass    | Keep                 |
+| DOC-3 | 1      | Standards are mapped to evidence                    | 6 of 6 standards      | Private compliance pages, ADR 0007 | Self-assessed, never certified                                                                                         | pass    | Repeat every quarter |
