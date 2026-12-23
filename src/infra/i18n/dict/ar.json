@@ -4427,5 +4427,9 @@
  "External organization departments": "أقسام المؤسسات الخارجية",
  "External organization users": "مستخدمو المؤسسات الخارجية",
  "Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.": "قاعدة بيانات مركزية للمؤسسات الخارجية — مزودو الخدمات اللوجستية والموردون والعملاء والموانئ وسلطات الجمارك. مكان واحد للإدارة ومكان واحد للثقة.",
- "Assign each step to a department, or to one function in it — internal or a linked external organization": "أسند كل خطوة إلى قسم أو إلى وظيفة فيه — داخلي أو لدى مؤسسة خارجية مرتبطة"
+ "Assign each step to a department, or to one function in it — internal or a linked external organization": "أسند كل خطوة إلى قسم أو إلى وظيفة فيه — داخلي أو لدى مؤسسة خارجية مرتبطة",
+ "Organization type": "نوع المؤسسة",
+ "ORGANIZATION TYPE": "نوع المؤسسة",
+ "All organization types": "كل أنواع المؤسسات",
+ "No type yet": "بدون نوع بعد"
 }

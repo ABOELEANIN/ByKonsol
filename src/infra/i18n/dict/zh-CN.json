@@ -4427,5 +4427,9 @@
  "External organization departments": "外部组织部门",
  "External organization users": "外部组织用户",
  "Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.": "集中的外部组织数据库——物流服务商、供应商、客户、港口和海关。一处管理，一处可信。",
- "Assign each step to a department, or to one function in it — internal or a linked external organization": "将每个步骤分配给部门或其中一个职能——内部或关联的外部组织"
+ "Assign each step to a department, or to one function in it — internal or a linked external organization": "将每个步骤分配给部门或其中一个职能——内部或关联的外部组织",
+ "Organization type": "组织类型",
+ "ORGANIZATION TYPE": "组织类型",
+ "All organization types": "所有组织类型",
+ "No type yet": "尚无类型"
 }

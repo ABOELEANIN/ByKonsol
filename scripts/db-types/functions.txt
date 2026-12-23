@@ -255,6 +255,9 @@ fn_org_lookup_by_identifier(p_type text, p_country text, p_value text)>TABLE(org
 fn_org_reorder(p_company uuid, p_kind text, p_ids uuid[])>void
 fn_org_restore_defaults(p_company uuid)>jsonb
 fn_org_tree(p_company uuid)>jsonb
+fn_org_type_of(p_ids uuid[])>TABLE(id uuid, org_type text)
+fn_org_type_set(p_company uuid, p_type text)>void
+fn_org_types(p_lang text DEFAULT 'en'::text)>TABLE(code text, name text)
 fn_partner_delete_row(p_tenant uuid, p_code text, p_key text)>void
 fn_partner_list_v2(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_partner_my_customers()>TABLE(tenant_id uuid, customer text, prt_code text, prt_name text, cnt_code text)
@@ -265,10 +268,10 @@ fn_password_changed()>void
 fn_person_id_owner(p_country text, p_national_id text, p_passport text, p_except_user uuid DEFAULT NULL::uuid)>text
 fn_portal_company_candidates(p_q text)>jsonb
 fn_publish_site(p_key text, p_content jsonb)>timestamp with time zone
-fn_pv2_counts(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text)>json
+fn_pv2_counts(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_type text DEFAULT NULL::text)>json
 fn_pv2_decide(p_rel uuid, p_approve boolean)>void
 fn_pv2_detail(p_rel uuid)>json
-fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_after text DEFAULT NULL::text, p_limit integer DEFAULT 100)>json
+fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_country text DEFAULT NULL::text, p_q text DEFAULT NULL::text, p_after text DEFAULT NULL::text, p_limit integer DEFAULT 100, p_type text DEFAULT NULL::text)>json
 fn_pv2_request_connection(p_rel uuid)>void
 fn_pv2_save_partner(p jsonb)>uuid
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, client_company_id uuid, client_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)

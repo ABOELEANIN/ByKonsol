@@ -26,6 +26,8 @@ import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import { companyCreate, makePortalCompany, portalCompanyCandidates } from '../data/structure'
 import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
+import { orgTypeSet } from '../data/orgTypes'
+import { OrgTypeEditor, OrgTypeSelect, useOrgTypes } from './OrgTypes'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface Company {
@@ -57,9 +59,22 @@ interface DeptRow {
 const becameText = (r: { name: string; type: string }) =>
   `${r.name} is now ${r.type === 'client' ? 'a portal client' : 'an external organization'}`
 
+function ManagerOf({ lm }: { lm: { name: string; pending: boolean } | null }) {
+  return (
+    <div style={{ textAlign: 'right' }}>
+      <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em' }}>LOGISTICS MANAGER</div>
+      <div style={{ fontFamily: exo, fontSize: 14, color: lm ? C.green : C.amber, fontWeight: 600 }}>
+        {lm ? lm.name : 'Not assigned'}
+      </div>
+      {lm?.pending && <div style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>AWAITING LOGIN</div>}
+    </div>
+  )
+}
+
 export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: string; viewerRole: Role | null }) {
   const supabase = createClient()
   const { flash, node } = useToast()
+  const { types } = useOrgTypes()
   const [companies, setCompanies] = useState<Company[]>([])
   const [users, setUsers] = useState<UserRow[]>([])
   const [invites, setInvites] = useState<InviteRow[]>([])
@@ -180,7 +195,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
 
   async function createCompany() {
     setBusy(true)
-    const { error } = await companyCreate(supabase, {
+    const { data: newId, error } = await companyCreate(supabase, {
       p_name: form.name?.trim(),
       p_tax: form.tax_id?.trim(),
       p_country: form.country_code || 'EG',
@@ -196,7 +211,8 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       )
       return
     }
-    flash('Organization created')
+    const typed = form.org_type ? await orgTypeSet(supabase, { p_company: newId, p_type: form.org_type }) : null
+    flash(typed?.error ? errMsg(typed.error) : 'Organization created', !typed?.error)
     setCreating(false)
     setForm({ company_type: 'client', country_code: 'EG' })
     load()
@@ -336,25 +352,10 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                       UPGRADE TO CLIENT
                     </Btn>
                   )}
-                  {sel.company_type === 'client' &&
-                    (() => {
-                      const lm = lmOf(sel.id)
-                      return (
-                        <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em' }}>
-                            LOGISTICS MANAGER
-                          </div>
-                          <div
-                            style={{ fontFamily: exo, fontSize: 14, color: lm ? C.green : C.amber, fontWeight: 600 }}
-                          >
-                            {lm ? lm.name : 'Not assigned'}
-                          </div>
-                          {lm?.pending && (
-                            <div style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>AWAITING LOGIN</div>
-                          )}
-                        </div>
-                      )
-                    })()}
+                  {sel.company_type === 'client' && <ManagerOf lm={lmOf(sel.id)} />}
+                </div>
+                <div style={{ padding: '0 20px 16px', maxWidth: 420 }}>
+                  <OrgTypeEditor companyId={sel.id} flash={flash} />
                 </div>
               </Panel>
               <CompanyDepartments
@@ -413,6 +414,13 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
               { value: 'client', label: 'Client — has a logistics manager and processes' },
               { value: 'stakeholder', label: 'External organization — receives step assignments' },
             ]}
+          />
+        </Field>
+        <Field label="ORGANIZATION TYPE">
+          <OrgTypeSelect
+            value={form.org_type || ''}
+            onChange={v => setForm(f => ({ ...f, org_type: v }))}
+            types={types}
           />
         </Field>
         <Field label="COUNTRY (ISO-2)">

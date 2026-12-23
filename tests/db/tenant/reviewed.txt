@@ -6,6 +6,7 @@
 # Reference lists: the same for every organization, no organization's data in them
 read | cities | account | world list of cities
 read | core.org_role_type | account | the kinds of organization roles
+read | core.org_type | account | the kinds of organizations
 read | intel.airports | account | world list of airports
 read | intel.api_endpoints | account | list of data services, no keys
 read | intel.api_providers | account | list of data services, no keys
@@ -42,6 +43,7 @@ read | fn_app_docs_list(text) | member | in-app help
 read | fn_form_save_targets() | account | names of shipment fields
 read | fn_intel_providers(text,text,text,text) | account | list of data services, no keys
 read | fn_nav_menu_get() | account | second pass: the menu, whose top entries have no parent
+read | fn_org_types(text) | account | the kinds of organizations, no organization in it
 read | fn_name_translations() | visitor | translated words, also used by the sign-in page
 read | fn_name_translations_x() | visitor | translated words, also used by the sign-in page
 read | fn_schema_fingerprint() | visitor | one md5 per group of database objects, no data

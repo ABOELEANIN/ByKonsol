@@ -4427,5 +4427,9 @@
  "External organization departments": "Dış kuruluş departmanları",
  "External organization users": "Dış kuruluş kullanıcıları",
  "Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.": "Dış kuruluşların merkezi veritabanı — LSP'ler, tedarikçiler, müşteriler, limanlar ve gümrük idareleri. Yönetmek için tek yer, güvenmek için tek yer.",
- "Assign each step to a department, or to one function in it — internal or a linked external organization": "Her adımı bir departmana veya içindeki bir göreve atayın — iç ya da bağlı bir dış kuruluş"
+ "Assign each step to a department, or to one function in it — internal or a linked external organization": "Her adımı bir departmana veya içindeki bir göreve atayın — iç ya da bağlı bir dış kuruluş",
+ "Organization type": "Kuruluş türü",
+ "ORGANIZATION TYPE": "KURULUŞ TÜRÜ",
+ "All organization types": "Tüm kuruluş türleri",
+ "No type yet": "Henüz tür yok"
 }

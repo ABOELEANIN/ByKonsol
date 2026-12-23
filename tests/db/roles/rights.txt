@@ -389,6 +389,7 @@ read | core.org_locations | SLDIU
 read | core.org_role | SLDIU
 read | core.org_role_type | SLDIXOU
 read | core.org_tenant_link | SLDIU
+read | core.org_type | SLDIXOU
 read | core.organization_partner_roles | S
 read | core.organization_partners | S
 read | core.organizations | SLDIU

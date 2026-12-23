@@ -4427,5 +4427,9 @@
  "External organization departments": "Departamentos de organizaciones externas",
  "External organization users": "Usuarios de organizaciones externas",
  "Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.": "Base de datos centralizada de organizaciones externas — proveedores logísticos, proveedores, clientes, puertos y autoridades aduaneras. Un solo lugar que gobernar, un solo lugar en que confiar.",
- "Assign each step to a department, or to one function in it — internal or a linked external organization": "Asigne cada paso a un departamento o a una función de este — interno o de una organización externa vinculada"
+ "Assign each step to a department, or to one function in it — internal or a linked external organization": "Asigne cada paso a un departamento o a una función de este — interno o de una organización externa vinculada",
+ "Organization type": "Tipo de organización",
+ "ORGANIZATION TYPE": "TIPO DE ORGANIZACIÓN",
+ "All organization types": "Todos los tipos de organización",
+ "No type yet": "Sin tipo todavía"
 }
