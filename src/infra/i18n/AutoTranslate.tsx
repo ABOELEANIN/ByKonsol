@@ -3,13 +3,15 @@ import { useEffect } from 'react'
 import { MESSAGES, type Locale } from './messages'
 import { SB_URL, SB_KEY } from './name-source'
 import { loadBuiltinDict } from './dict'
+import { forgetShown, shownAsker, shownOf } from './shown'
 import { NAMES_KEY } from '@/infra/cache/privateKeys'
 
 /*
  * Translates every screen's interface text in the browser, from the built-in dictionary of the viewer's language (dict/<lang>.json)
  * plus translations held in the database.
  * English is the base: text with no translation stays English. Data (names, codes, numbers) is left alone
- * because only exact dictionary matches change. Mark an element translate="no" to keep it untouched.
+ * because only exact dictionary matches change. Texts people typed come from the database in the viewer's language (shown.ts),
+ * also on an English screen. Mark an element translate="no" to keep it untouched.
  */
 
 const LATIN = new Set(['tr', 'fr', 'es', 'de', 'pt', 'ru'])
@@ -101,6 +103,25 @@ function tr(m: Dict, s: string, _lang = '', depth = 0): string {
   return pre + t + punct(suf)
 }
 
+/** Interface words first, then texts people typed; `ask` gets every part that has no translation yet. */
+function trShown(m: Dict, s: string, ask: (text: string) => void): string {
+  if (!s.trim()) return s
+  const one = (p: string) => {
+    const t = tr(m, p)
+    const text = p.trim()
+    if (t !== p || !text) return t
+    const own = shownOf(text)
+    if (own === undefined) {
+      if (!m.has(key(split(text).core))) ask(text)
+      return p
+    }
+    const caps = LATIN.has(LANG) && /[A-Z]{2}/.test(text) && text === text.toUpperCase()
+    return p.replace(text, () => (caps ? own.toLocaleUpperCase(LANG) : own))
+  }
+  if (!s.includes(' · ') || m.has(key(split(s).core)) || shownOf(s.trim()) !== undefined) return one(s)
+  return s.split(' · ').map(one).join(' · ')
+}
+
 function skipped(el: Element | null): boolean {
   for (let e = el; e; e = e.parentElement) {
     if (SKIP.has(e.tagName.toUpperCase())) return true
@@ -112,24 +133,29 @@ function skipped(el: Element | null): boolean {
 
 export default function AutoTranslate({ locale }: { locale: Locale }) {
   useEffect(() => {
-    if (locale === 'en' || typeof document === 'undefined') return
+    if (typeof document === 'undefined') return
     let alive = true
     let obs: MutationObserver | null = null
     const texts = new Map<Text, { o: string; t: string }>()
     const attrs = new Map<Element, Record<string, { o: string; t: string }>>()
 
-    loadBuiltinDict(locale)
+    let asker: ReturnType<typeof shownAsker> | null = null
+    forgetShown()
+
+    const builtinDict = locale === 'en' ? Promise.resolve({}) : loadBuiltinDict(locale)
+    builtinDict
       .then(builtin => {
         if (!alive) return
         LANG = locale
         const m = buildDict(locale, builtin)
+        const show = (v: string) => trShown(m, v, t => asker?.ask(t))
 
         const doText = (n: Text) => {
           const v = n.nodeValue || ''
           const rec = texts.get(n)
           if (rec && v === rec.t) return
           if (skipped(n.parentElement)) return
-          const t = tr(m, v)
+          const t = show(v)
           if (t !== v) {
             texts.set(n, { o: v, t })
             n.nodeValue = t
@@ -140,7 +166,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           if (!v) return
           const rec = attrs.get(el)?.[a]
           if (rec && v === rec.t) return
-          const t = tr(m, v)
+          const t = show(v)
           if (t !== v) {
             const r = attrs.get(el) || {}
             r[a] = { o: v, t }
@@ -172,7 +198,63 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           }
         }
 
+        const observe = () => {
+          obs = new MutationObserver(list => {
+            for (const mu of list) {
+              if (mu.type === 'characterData') doText(mu.target as Text)
+              else if (mu.type === 'attributes' && mu.attributeName) {
+                const el = mu.target as Element
+                if (
+                  mu.attributeName === 'value' &&
+                  !(el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type))
+                )
+                  continue
+                if (!skipped(el)) doAttr(el, mu.attributeName)
+              } else mu.addedNodes.forEach(walk)
+            }
+            if (texts.size > 20000)
+              texts.forEach((_, n) => {
+                if (!n.isConnected) texts.delete(n)
+              })
+          })
+          obs.observe(document.body, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: [...ATTRS, 'value'],
+          })
+        }
+        // new translations also replace texts already shown
+        const refresh = () => {
+          if (!alive) return
+          // corrections from the database also replace texts already shown from the built-in dictionary
+          texts.forEach((r, n) => {
+            if (n.isConnected && n.nodeValue === r.t) {
+              const t = show(r.o)
+              if (t !== r.t) {
+                r.t = t
+                n.nodeValue = t
+              }
+            }
+          })
+          attrs.forEach((rec, el) => {
+            for (const [a, v] of Object.entries(rec))
+              if (el.getAttribute(a) === v.t) {
+                const t = show(v.o)
+                if (t !== v.t) {
+                  v.t = t
+                  el.setAttribute(a, t)
+                }
+              }
+          })
+          walk(document.body)
+        }
+        asker = shownAsker(locale, signedInKey, refresh)
+
         walk(document.body)
+        observe()
+        if (locale === 'en') return
 
         // Names people create (departments, functions, ...) are translated in the database: add them too.
         const col = locale === 'zh-CN' ? 'zh_cn' : locale
@@ -187,29 +269,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
               added++
             }
           }
-          if (added && alive) {
-            // corrections from the database also replace texts already shown from the built-in dictionary
-            texts.forEach((r, n) => {
-              if (n.isConnected && n.nodeValue === r.t) {
-                const t = tr(m, r.o)
-                if (t !== r.t) {
-                  r.t = t
-                  n.nodeValue = t
-                }
-              }
-            })
-            attrs.forEach((rec, el) => {
-              for (const [a, v] of Object.entries(rec))
-                if (el.getAttribute(a) === v.t) {
-                  const t = tr(m, v.o)
-                  if (t !== v.t) {
-                    v.t = t
-                    el.setAttribute(a, t)
-                  }
-                }
-            })
-            walk(document.body)
-          }
+          if (added) refresh()
         }
         let cachedVersion: number | null = null
         let cachedOwn = false
@@ -271,36 +331,12 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
             if (alive) addNames(mine)
           })().catch(() => {})
         }
-        obs = new MutationObserver(list => {
-          for (const mu of list) {
-            if (mu.type === 'characterData') doText(mu.target as Text)
-            else if (mu.type === 'attributes' && mu.attributeName) {
-              const el = mu.target as Element
-              if (
-                mu.attributeName === 'value' &&
-                !(el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test((el as HTMLInputElement).type))
-              )
-                continue
-              if (!skipped(el)) doAttr(el, mu.attributeName)
-            } else mu.addedNodes.forEach(walk)
-          }
-          if (texts.size > 20000)
-            texts.forEach((_, n) => {
-              if (!n.isConnected) texts.delete(n)
-            })
-        })
-        obs.observe(document.body, {
-          subtree: true,
-          childList: true,
-          characterData: true,
-          attributes: true,
-          attributeFilter: [...ATTRS, 'value'],
-        })
       })
       .catch(() => {})
 
     return () => {
       alive = false
+      asker?.stop()
       obs?.disconnect()
       texts.forEach((r, n) => {
         if (n.isConnected && n.nodeValue === r.t) n.nodeValue = r.o

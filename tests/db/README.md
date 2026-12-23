@@ -62,6 +62,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `14_fx_daily.sql`     | daily exchange rates: the switch, a good answer, bad answers                                  |
 | `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones            |
 | `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                            |
+| `18_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
 

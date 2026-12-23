@@ -154,7 +154,7 @@ export default function ItemCell({
   }
   async function create() {
     if (!adding) return
-    if (!adding.item_code.trim() || !(adding.description.trim() || adding.description_ar.trim())) {
+    if (!adding.item_code.trim() || !adding.description.trim()) {
       setErr('Goods/service code and a description are required')
       return
     }
@@ -368,22 +368,11 @@ export default function ItemCell({
                 </select>
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <div style={lab}>DESCRIPTION (ENGLISH) *</div>
+                <div style={lab}>DESCRIPTION *</div>
                 <input
-                  aria-label="Description English"
+                  aria-label="Description"
                   value={adding.description}
                   onChange={e => setAdding({ ...adding, description: e.target.value })}
-                  style={fld}
-                />
-              </div>
-              <div style={{ gridColumn: '1 / -1' }}>
-                <div style={lab}>DESCRIPTION (ARABIC)</div>
-                <input
-                  aria-label="Description Arabic"
-                  dir="rtl"
-                  lang="ar"
-                  value={adding.description_ar}
-                  onChange={e => setAdding({ ...adding, description_ar: e.target.value })}
                   style={fld}
                 />
               </div>

@@ -1,0 +1,68 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/infra/i18n/name-source', () => ({ SB_URL: 'https://db.example', SB_KEY: 'public' }))
+import { forgetShown, isTyped, screenLanguage, shownAsker, shownText } from '@/infra/i18n/shown'
+import { typingFetch } from '@/infra/supabase/safeErrors'
+
+const answer = (rows: unknown) => new Response(JSON.stringify(rows), { status: 200 })
+const fetchMock = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+  forgetShown()
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('texts in the language of the viewer', () => {
+  it('asks once for all texts of the screen and remembers the answers', async () => {
+    fetchMock.mockImplementation(async () => answer([{ t: 'قلم', v: 'Pen' }]))
+    const onNew = vi.fn()
+    const asker = shownAsker('en', async () => 'jwt', onNew)
+    asker.ask('قلم')
+    asker.ask('Blue box')
+    asker.ask('قلم')
+    asker.ask('AB-1200')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ p_texts: ['قلم', 'Blue box'], p_lang: 'en' })
+    expect(onNew).toHaveBeenCalledTimes(1)
+    expect(shownText(' قلم ')).toBe('Pen')
+    expect(shownText('Blue box')).toBe('Blue box')
+  })
+
+  it('asks nothing for a visitor', async () => {
+    const asker = shownAsker('fr', async () => null, vi.fn())
+    asker.ask('Pen')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('leaves codes, numbers and addresses alone', () => {
+    expect(['AB-1200', '12.5', 'a@example.com', 'https://example.com/a', '—'].filter(isTyped)).toEqual([])
+    expect(['Pen', 'قلم', '箱', 'Box 12'].every(isTyped)).toBe(true)
+  })
+})
+
+describe('the language a person types in', () => {
+  it('comes from the cookie of the language switch', () => {
+    expect(screenLanguage('a=1; byk_lang=zh-CN; b=2')).toBe('zh-CN')
+    expect(screenLanguage('byk_lang=<x>')).toBeNull()
+    expect(screenLanguage('')).toBeNull()
+  })
+
+  it('goes along when something is saved, and not when it is read', async () => {
+    fetchMock.mockImplementation(async () => answer([]))
+    const f = typingFetch(() => 'ar')
+    await f('https://db.example/rest/v1/rpc/fn_item_save', { method: 'POST', headers: { apikey: 'k' } })
+    await f('https://db.example/rest/v1/steps', { method: 'GET' })
+    await f('https://db.example/auth/v1/token', { method: 'POST' })
+    const sent = fetchMock.mock.calls.map(c => new Headers(c[1]?.headers).get('x-byk-lang'))
+    expect(sent).toEqual(['ar', null, null])
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get('apikey')).toBe('k')
+  })
+})

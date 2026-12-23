@@ -1,5 +1,6 @@
 // The main screens, signed in, with invented data, in the dark and the light theme. Each screen must open without an error and
 // pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
+import { execFileSync } from 'node:child_process'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -300,4 +301,43 @@ test('the start address opens the usual page when no start page is chosen', asyn
   await signIn(page, 'manager')
   await page.goto('/start')
   expect(new URL(page.url()).pathname).toMatch(/^\/inbox/)
+})
+
+test('a description typed in Arabic is shown in the language of each viewer', async ({ browser }) => {
+  const sql = (q: string) =>
+    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+      encoding: 'utf8',
+    }).trim()
+  const open = async (lang: string) => {
+    const context = await browser.newContext()
+    await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
+    const page = await context.newPage()
+    await signIn(page, 'manager')
+    await page.goto('/admin/goods&services')
+    return page
+  }
+  const arabic = await open('ar')
+  await arabic.getByRole('button', { name: '+ سلعة/خدمة جديدة' }).click()
+  const form = arabic.getByRole('dialog')
+  await form.locator('input').nth(0).fill('PEN-SCREEN')
+  await form.locator('input').nth(1).fill('قلم رصاص')
+  await form.locator('button').last().click()
+  await expect(form).toHaveCount(0)
+  expect(sql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
+  // what the translation service would answer
+  sql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
+    zh = '铅笔', de = 'Bleistift', hi = 'पेंसिल', pt = 'Lápis', ja = '鉛筆', ru = 'Карандаш', ko = '연필' where typed = 'قلم رصاص';
+    select public.fn_texts_collect()`)
+  for (const [lang, name] of [
+    ['en', 'Pencil'],
+    ['fr', 'Crayon'],
+    ['ar', 'قلم رصاص'],
+  ]) {
+    const page = await open(lang)
+    await page.locator('main input').first().fill('PEN-SCREEN')
+    await page.locator('main button').last().click() // the list starts closed
+    await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
+    await page.getByText('PEN-SCREEN', { exact: true }).first().click()
+    await expect(page.getByRole('dialog').locator('input').first()).toHaveValue(name)
+  }
 })
