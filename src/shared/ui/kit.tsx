@@ -1,16 +1,8 @@
 'use client'
 import { errorText } from '@/shared/lib/format'
-import {
-  Children,
-  createContext,
-  useCallback,
-  useContext,
-  useId,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react'
+import { Children, createContext, useCallback, useContext, useId, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import { useBriefly } from './useBriefly'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
 export const C = {
@@ -458,12 +450,9 @@ export function Drawer({
 }
 
 export function useToast() {
-  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
+  const [toast, setToast] = useBriefly<{ msg: string; ok: boolean }>(3800)
   // Stable across renders, so screens can list it in hook dependencies.
-  const flash = useCallback((msg: string, ok = true) => {
-    setToast({ msg, ok })
-    setTimeout(() => setToast(null), 3800)
-  }, [])
+  const flash = useCallback((msg: string, ok = true) => setToast({ msg, ok }), [setToast])
   const node = toast ? (
     <div
       style={{

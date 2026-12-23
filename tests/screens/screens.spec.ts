@@ -319,6 +319,7 @@ test.describe('the workflow of one template', () => {
 })
 
 test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {
+  await page.clock.install() // the time a message stays is checked below
   // The data sources are invented here: the test database has none, and no outside service is called.
   const source = {
     code: 'AIR_ONE',
@@ -405,8 +406,16 @@ test('the API integrations screen: filter, details, switch, data and jobs', asyn
   await expect(page.locator('tr', { hasText: 'air_one.positions' })).toContainText('9 / 5 / 4')
   await page.getByRole('button', { name: 'SYNC NOW' }).click()
   await expect(page.getByText('air_one.positions: 3 fetched, 2 new, 1 updated')).toBeVisible()
+  // two messages shortly after each other: the end of the first (after 3.8 seconds) does not take the second one away
+  await page.clock.fastForward(2000)
   await page.getByRole('switch').first().click()
-  await expect(page.getByText('All APIs switched off')).toBeVisible()
+  const off = page.getByText('All APIs switched off')
+  await expect(off).toBeVisible()
+  await page.clock.fastForward(2500)
+  await page.waitForTimeout(200) // a message that goes away needs a moment to do so
+  await expect(off).toBeVisible()
+  await page.clock.fastForward(2500)
+  await expect(off).toBeHidden()
 })
 
 test('one person at a time edits an order', async ({ browser }) => {

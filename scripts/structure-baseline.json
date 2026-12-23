@@ -26,7 +26,7 @@
     "src/features/flows/components/FlowPanels.tsx FlowPanels": 303,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
     "src/features/flows/components/useFlowBuilder.tsx useFlowBuilder": 914,
-    "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 489,
+    "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 486,
     "src/features/items/components/ItemsClient.tsx ItemDrawer": 342,
     "src/features/items/components/ItemsClient.tsx ItemsClient": 314,
     "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
@@ -64,7 +64,7 @@
     "src/features/shipments/components/ShipmentEmails.tsx ShipmentEmails": 309,
     "src/features/work/components/QueueClient.tsx QueueClient": 412,
     "src/shared/ui/GlobalSearch.tsx GlobalSearch": 466,
-    "src/shared/ui/TableKit.tsx TableKit": 604
+    "src/shared/ui/TableKit.tsx TableKit": 599
   },
   "rawAccess": {}
 }
