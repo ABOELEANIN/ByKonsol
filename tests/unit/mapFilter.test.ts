@@ -1,0 +1,170 @@
+import { describe, expect, it } from 'vitest'
+import {
+  carriersOf,
+  choicesOf,
+  flowsOf,
+  hasMissing,
+  inKpi,
+  kpiCountsOf,
+  passes,
+  perOrganization,
+  placesOf,
+  pointsOf,
+  shipsOf,
+  statusCountsOf,
+  type MapFilter,
+} from '@/features/my-map/lib/mapFilter'
+import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '@/features/my-map/lib/closeUpOf'
+import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
+
+const NOW = Date.parse('2026-06-10T12:00:00Z')
+const day = (n: number) => new Date(NOW + n * 86_400_000).toISOString()
+const ship = (id: string, more: Partial<Ship> = {}) =>
+  ({ id, company_id: 'c', reference: id, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT', ...more }) as Ship
+const carrier = (key: string) => ({ key, kind: 'VESSEL', name: key, lat: 1, lon: 2, state: 'UNDERWAY' }) as Carrier
+const NONE: MapFilter = { dir: '', mode: '', module: '', partner: '', lsp: '', port: '', customs: false, q: '' }
+const ids = (list: Ship[]) => list.map(s => s.id)
+
+describe('filters of My MAP', () => {
+  const s = ship('1', { module: 'FIN', shipper: 'Lotus', consignee: 'Nile', lsp: 'Fast', dest_code: 'EGALY' })
+
+  it('shows everything without a filter', () => expect(passes(s, NONE)).toBe(true))
+
+  it.each([
+    [{ dir: 'IMPORT' }, true],
+    [{ dir: 'EXPORT' }, false],
+    [{ mode: 'AIR' }, false],
+    [{ module: 'FOU' }, false],
+    [{ partner: 'Lotus' }, true],
+    [{ partner: 'Nile' }, true],
+    [{ partner: 'Other' }, false],
+    [{ lsp: 'Fast' }, true],
+    [{ lsp: 'Slow' }, false],
+    [{ port: 'EGALY' }, true],
+    [{ port: 'CNSHA' }, false],
+    [{ customs: true }, false],
+    [{ q: ' lotus ' }, true],
+    [{ q: 'nothing' }, false],
+  ])('%j gives %s', (f, shown) => expect(passes(s, { ...NONE, ...f })).toBe(shown))
+
+  it('the customs layer keeps what is at the border and what misses a document', () => {
+    const f = { ...NONE, customs: true }
+    expect(passes(ship('2', { status: 'CLEARED' }), f)).toBe(true)
+    const missing = { docs: [{ code: 'INVOICE', state: 'MISSING' }] } as Ship['cx']
+    expect(passes(ship('3', { cx: missing }), f)).toBe(true)
+    expect(hasMissing(ship('4', { cx: { hold: true } as Ship['cx'] }))).toBe(true)
+    expect(hasMissing(ship('5'))).toBe(false)
+  })
+})
+
+describe('counts of My MAP', () => {
+  it('counts arrivals of the next 7 days, not the past, not what has arrived', () => {
+    const soon = (more: Partial<Ship>) => inKpi(ship('x', more), 'ARRIVING', NOW)
+    expect(soon({ eta: day(0) })).toBe(true)
+    expect(soon({ eta: day(7) })).toBe(true)
+    expect(soon({ eta: day(7.1) })).toBe(false)
+    expect(soon({ eta: day(-0.1) })).toBe(false)
+    expect(soon({ eta: null })).toBe(false)
+    expect(soon({ eta: day(1), status: 'AT_CUSTOMS' })).toBe(false)
+  })
+
+  it('counts deliveries of the last 7 days', () => {
+    const list = [
+      ship('1', { status: 'DELIVERED', status_at: day(-6) }),
+      ship('2', { status: 'DELIVERED', status_at: day(-8) }),
+      ship('3', { status: 'DELIVERED', status_at: null as unknown as string }),
+      ship('4', { status: 'EXPORT_CUSTOMS' }),
+    ]
+    expect(kpiCountsOf(list, NOW)).toMatchObject({ DELIVERED_WEEK: 1, CUSTOMS: 1, IN_TRANSIT: 0, HOLD: 0 })
+    expect(statusCountsOf(list)).toEqual({ DELIVERED: 3, EXPORT_CUSTOMS: 1 })
+    expect(inKpi(list[0], '', NOW)).toBe(true)
+  })
+
+  it('counts each organization, also one without shipments', () => {
+    const list = [ship('1', { company_id: 'a' }), ship('2', { company_id: 'a', status: 'AT_CUSTOMS' })]
+    const [a, b] = perOrganization(
+      [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      list,
+      NOW,
+    )
+    expect(a).toMatchObject({ n: 2, transit: 1, customs: 1 })
+    expect(b).toMatchObject({ n: 0, transit: 0, customs: 0, delayed: 0 })
+  })
+})
+
+describe('what is drawn on My MAP', () => {
+  const list = [
+    ship('1', { carrier_key: 'v', lat: 1, lon: 1 }),
+    ship('2', { carrier_key: 'w', status: 'BOOKED', lat: 5, lon: 6, place: 'Suez', place_code: 'EGSUZ' }),
+    ship('3', { status: 'ARRIVED', lat: 5, lon: 6, place: 'Suez', place_code: 'EGSUZ', direction: 'EXPORT' }),
+    ship('4', { status: 'ARRIVED', lat: null, lon: null }),
+  ]
+
+  it('shows a carrier with goods on board, and while searching also the one waited for', () => {
+    const all = [carrier('v'), carrier('w'), carrier('z')]
+    expect(carriersOf(all, list, false).map(x => [x.c.key, ids(x.ships)])).toEqual([['v', ['1']]])
+    expect(carriersOf(all, list, true).map(x => x.c.key)).toEqual(['v', 'w'])
+  })
+
+  it('puts shipments at the same place together and leaves out those without a position', () => {
+    const places = placesOf(list)
+    expect(places).toHaveLength(1)
+    expect(places[0]).toMatchObject({ key: 'EGSUZ', name: 'Suez', kind: 'SITE' })
+    expect(ids(places[0].ships)).toEqual(['2', '3'])
+    expect(pointsOf(list)).toEqual([
+      [1, 1],
+      [5, 6],
+      [5, 6],
+    ])
+  })
+
+  it('colours a carrier by what it brings', () => {
+    const on = (...dirs: Ship['direction'][]) =>
+      flowsOf(dirs.map((d, i) => ship(String(i), { carrier_key: 'v', direction: d }))).v
+    expect(on('IMPORT', 'IMPORT')).toBe('IMPORT')
+    expect(on('LOCAL')).toBe('LOCAL')
+    expect(on('LOCAL', 'EXPORT')).toBe('EXPORT')
+    expect(on('IMPORT', 'EXPORT')).toBe('MIXED')
+    expect(on('IMPORT', 'EXPORT', 'LOCAL')).toBe('MIXED')
+  })
+
+  it('finds the shipments of what was chosen', () => {
+    const data = { shipments: list, carriers: [] as Carrier[] } as MapData
+    expect(ids(shipsOf({ type: 'ship', id: '4' }, data, []))).toEqual(['4'])
+    expect(ids(shipsOf({ type: 'carrier', key: 'v' }, data, list))).toEqual(['1'])
+    expect(ids(shipsOf({ type: 'place', key: 'EGSUZ' }, data, list))).toEqual(['2', '3'])
+  })
+
+  it('lists the choices once and in order', () => {
+    const c = choicesOf([
+      ship('1', { module: 'FOU', shipper: 'B', consignee: 'A', origin_code: 'X', origin: 'Zeta' }),
+      ship('2', { module: 'FIN', shipper: 'A', consignee: null as unknown as string, dest_code: 'Y', dest: 'Alpha' }),
+    ])
+    expect(c).toEqual({
+      ...{ mods: ['FIN', 'FOU'], parts: ['A', 'B'], lsps: [] },
+      ports: [
+        ['Y', 'Alpha'],
+        ['X', 'Zeta'],
+      ],
+    })
+  })
+
+  it('draws the close-up of a carrier, a place and a clicked port', () => {
+    const data = { shipments: list, carriers: [carrier('v')] } as MapData
+    const pin = { code: 'SUZ', unl: 'EGSUZ', kind: 'PORT', name: 'Suez port' }
+    const at = (key: string, port = null as typeof pin | null) => {
+      const to = { type: 'place' as const, key }
+      return closeUpSpec(key, closeUpShips(to, data, port), null, closeUpPlace(to, data, port))
+    }
+    expect(at('EGSUZ')).toMatchObject({ type: 'place', name: 'Suez', cargo: [{ ref: '2' }, { ref: '3' }] })
+    expect(at('pin:SUZ', pin)).toMatchObject({ kind: 'PORT', name: 'Suez port', cargo: [{ ref: '2' }, { ref: '3' }] })
+    expect(at('pin:SUZ')).toBeNull()
+    expect(at('GONE')).toBeNull()
+    const aboard = closeUpShips({ type: 'carrier', key: 'v' }, data, null)
+    expect(closeUpSpec('v', aboard, carrier('v'), null)).toMatchObject({ type: 'carrier', cargo: [{ ref: '1' }] })
+    expect(new Set(Object.values(cargoColors(list))).size).toBe(4)
+  })
+})

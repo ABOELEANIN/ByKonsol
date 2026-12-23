@@ -1,0 +1,102 @@
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { CloseUpStage, loadThree } from '../../lib/closeup'
+import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/closeUpOf'
+import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
+import { placeKey, type Sel } from '../../lib/map-helpers'
+import type { MapData } from '../../lib/mapLib'
+
+/** What is looked at from close by, and which cargo is marked there */
+export function useCloseUpTarget() {
+  const [closeUp, setCloseUp] = useState<CloseUpTarget | null>(null)
+  const [cargoSel, setCargoSel] = useState<string | null>(null)
+  const exitCloseUp = () => {
+    setCloseUp(null)
+    setCargoSel(null)
+  }
+  return { closeUp, setCloseUp, cargoSel, setCargoSel, exitCloseUp }
+}
+
+type In = {
+  target: ReturnType<typeof useCloseUpTarget>
+  data: MapData | null
+  globe: boolean
+  w3Ready: boolean
+  w3El: RefObject<HTMLDivElement | null>
+  stageRef: RefObject<CloseUpStage | null>
+  setSel: (sel: Sel) => void
+}
+
+/** One carrier or place on its own, with every shipment of the organization on it */
+export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSel }: In) {
+  const { closeUp, setCloseUp, cargoSel, setCargoSel, exitCloseUp } = target
+  const [portCu, setPortCu] = useState<PortPin | null>(null)
+  const closeUpRef = useRef(closeUp)
+  closeUpRef.current = closeUp
+  const leaveRef = useRef(exitCloseUp)
+  leaveRef.current = exitCloseUp
+
+  const openCloseUp = (to: Sel) => {
+    if (!to || !data || !globe) return
+    if (to.type !== 'ship') {
+      setSel(to)
+      setCargoSel(null)
+      setCloseUp(to)
+      return
+    }
+    const s = data.shipments.find(x => x.id === to.id)
+    if (!s) return
+    setSel(to)
+    setCargoSel(s.reference)
+    if (s.status === 'IN_TRANSIT' && s.carrier_key) setCloseUp({ type: 'carrier', key: s.carrier_key })
+    else if (s.lat != null && s.lon != null) setCloseUp({ type: 'place', key: placeKey(s) })
+  }
+  const cuShips = useMemo(() => closeUpShips(closeUp, data, portCu), [closeUp, data, portCu])
+  const cuColor = useMemo(() => cargoColors(cuShips), [cuShips])
+  const cuCarrier = closeUp?.type === 'carrier' ? data?.carriers.find(c => c.key === closeUp.key) || null : null
+  const cuPlace = useMemo(() => closeUpPlace(closeUp, data, portCu), [closeUp, data, portCu])
+  const cuSpec = useMemo(
+    () => closeUp && closeUpSpec(closeUp.key, cuShips, cuCarrier, cuPlace),
+    [closeUp, cuShips, cuCarrier, cuPlace],
+  )
+  const cuSig = cuSpec ? JSON.stringify(cuSpec) : ''
+  // the close-up is drawn with three.js, loaded the first time one opens
+  const [stageReady, setStageReady] = useState(false)
+  useEffect(() => {
+    if (!w3Ready || !cuSpec || stageRef.current) return
+    let gone = false
+    loadThree()
+      .then(T => {
+        if (gone || stageRef.current || !w3El.current) return
+        const st = (stageRef.current = new CloseUpStage(w3El.current, T))
+        st.onZoomOut = () => {
+          leaveRef.current()
+        }
+        st.onCargo = ref => setCargoSel(ref)
+        setStageReady(true)
+      })
+      .catch(() => {
+        if (!gone) setCloseUp(null)
+      })
+    return () => {
+      gone = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
+  }, [w3Ready, cuSig])
+  useEffect(() => {
+    const st = stageRef.current
+    if (!stageReady || !st) return
+    if (cuSpec) st.openCloseUp(cuSpec)
+    else {
+      st.closeCloseUp()
+      if (closeUpRef.current) setCloseUp(null)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cuSig is the key of cuSpec
+  }, [stageReady, cuSig])
+  useEffect(() => {
+    if (stageReady) stageRef.current?.focusCargo(cargoSel)
+  }, [stageReady, cuSig, cargoSel, stageRef])
+  return {
+    ...{ setPortCu, openCloseUp, cuShips, cuColor, cuCarrier, cuPlace, cuSpec, stageReady },
+    inCloseUp: !!(closeUp && cuSpec && globe),
+  }
+}
