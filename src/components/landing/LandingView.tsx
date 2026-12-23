@@ -1,18 +1,11 @@
 'use client'
 
-import {
-  LandingContent,
-  Section,
-  newId,
-  IconName,
-  ICONS,
-  type CtaSection,
-  type EditableSection,
-  editable,
-} from './content'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WEBSITE_ICONS } from '@/shared/ui/iconMap'
+import { LandingContent, Section, newId, IconName, type CtaSection, type EditableSection, editable } from './content'
 import { CSSProperties } from 'react'
 import NextLink from 'next/link'
-import { clone, CSS, Mark, T, A, ItemTools, Icon } from './LandingParts'
+import { clone, CSS, Mark, T, A, ItemTools } from './LandingParts'
 import type { EditApi } from './LandingParts'
 export type { EditApi } from './LandingParts'
 
@@ -520,7 +513,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                               })
                             }}
                           >
-                            {(Object.keys(ICONS) as IconName[]).map(k => (
+                            {(Object.keys(WEBSITE_ICONS) as IconName[]).map(k => (
                               <option key={k} value={k}>
                                 {k}
                               </option>
@@ -530,7 +523,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
                       />
                     )}
                     <div className="feature-icon" style={{ background: `${f.color}1f` }}>
-                      <Icon name={f.icon} color={f.color} />
+                      <AppIcon name={WEBSITE_ICONS[f.icon] || 'operations'} size={34} on="dark" />
                     </div>
                     <T
                       as="h3"

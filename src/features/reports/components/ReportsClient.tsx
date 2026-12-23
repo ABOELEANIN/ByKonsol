@@ -203,7 +203,7 @@ export default function ReportsClient({ view }: { view: string }) {
                 color: on ? C.text : C.sec,
               }}
             >
-              <PageIcon href={`/reports/${r.key}`} active={on} />
+              <PageIcon href={`/reports/${r.key}`} />
               {r.label}
             </Link>
           )
