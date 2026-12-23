@@ -67,6 +67,14 @@ const SCREENS: Record<string, string[]> = {
 }
 
 async function signIn(page: Page, who: string) {
+  // after the sign-in the app opens the start page of the person by itself; when that comes late, it can break off
+  // the page the test asks for: then that page is asked for once more
+  const open = page.goto.bind(page)
+  page.goto = (url, options) =>
+    open(url, options).catch(e => {
+      if (!/ERR_ABORTED|interrupted by another navigation/.test(String(e))) throw e
+      return open(url, options)
+    })
   await page.goto('/login')
   await page.locator('input[autocomplete="username"]').fill(who)
   await page.locator('input[type="password"]').fill('screen-test')
