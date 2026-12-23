@@ -150,7 +150,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
                   overflowWrap: 'anywhere',
                 }}
               >
-                {v}
+                {noTr ? <bdi>{v}</bdi> : v}
               </span>
             </div>
           )

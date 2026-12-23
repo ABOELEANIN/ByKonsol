@@ -76,6 +76,7 @@ export function buildDict(locale: Locale, builtin: Record<string, string>): Dict
 
 function lookPattern(m: Dict, core: string, depth: number): string | undefined {
   const text = core.replace(/\s+/g, ' ').trim()
+  if (text.length > 1000) return undefined // no text of the app is that long; keeps the search short
   const k = text.toUpperCase()
   let best: { p: Pattern; hit: RegExpExecArray } | undefined
   for (const bucket of new Set([firstWord(k), lastWord(k), '']))
