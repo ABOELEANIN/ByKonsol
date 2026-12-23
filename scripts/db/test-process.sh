@@ -12,7 +12,7 @@ COPY="${DB}_process"
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "drop database if exists \"$COPY\"" -c "create database \"$COPY\" template \"$DB\""
 # counts which functions the tests really run (coverage)
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "alter database \"$COPY\" set track_functions = 'all'"
-for f in tests/db/process/[01]*.sql; do
+for f in tests/db/process/[012]*.sql; do
   psql -X -q -At -v ON_ERROR_STOP=1 -d "$COPY" -o /dev/null -f "$f"
 done
 tests/db/process/concurrent.sh "$COPY"
