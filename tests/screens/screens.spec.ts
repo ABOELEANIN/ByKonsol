@@ -3619,3 +3619,76 @@ test('Master Data: a new key keeps the row, only the chosen list is shown, and n
   await expect(drawer).toHaveCount(0)
   expect(keys()).not.toContain('C1')
 })
+
+test('table columns: a choice follows its person only, stays reset, and a refused save is tried again', async ({
+  page,
+}) => {
+  addPerson('column_one', 'super_admin', 'platform')
+  addPerson('column_two', 'super_admin', 'platform')
+  const stored = (who: string) =>
+    screenSql(`select count(*) from public.ui_table_layouts l join public.users u on u.id = l.user_id
+      where u.username = '${who}' and l.pref ? 'hidden'`)
+  const chooser = page.getByRole('button', { name: /COLUMNS/ })
+  const table = page.locator('.byk-main table[data-tk]').first()
+  const second = table.locator('thead th').nth(1)
+  const show = async () => {
+    await expect(async () => {
+      await page.mouse.move(5, 5)
+      await table.locator('thead th').first().hover()
+      await expect(chooser).toBeVisible({ timeout: 500 })
+    }).toPass()
+    await chooser.click()
+  }
+  const open = async (who: string) => {
+    await signIn(page, who)
+    await page.goto('/admin/change-log')
+    await expect(table).toBeVisible()
+    await page.waitForLoadState('networkidle')
+  }
+  const saves = '**/rest/v1/ui_table_layouts*'
+
+  // the account does not take the first change: it is kept, and brought there at the next visit
+  await open('column_one')
+  await page.route(saves, r => (r.request().method() === 'POST' ? r.fulfill({ status: 500, json: {} }) : r.fallback()))
+  await show()
+  await page.getByRole('checkbox', { name: /^Show/ }).nth(1).uncheck()
+  await expect(second).toBeHidden()
+  await page.waitForTimeout(1000)
+  await page.unroute(saves)
+  await page.reload()
+  await expect.poll(() => stored('column_one')).toBe('1')
+  await expect(second).toBeHidden()
+
+  // moved and widened columns
+  await show()
+  await page
+    .getByRole('button', { name: /^Move .* right$/ })
+    .first()
+    .click()
+  await expect(table).toHaveCSS('display', 'block')
+  await page.getByRole('button', { name: 'DONE' }).click()
+
+  // everybody was taken back to the default: the copy in this browser does not bring the old layout back
+  await expect
+    .poll(() =>
+      screenSql(`select pref ? 'order' from public.ui_table_layouts l
+    join public.users u on u.id = l.user_id where u.username = 'column_one' and pref ? 'hidden'`),
+    )
+    .toBe('t')
+  screenSql(`delete from public.ui_table_layouts where pref ? 'hidden'`)
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(1000)
+  expect.soft(stored('column_one')).toBe('0')
+  await expect.soft(second).toBeVisible()
+
+  // another person in the same browser
+  await show()
+  if (await second.isVisible()) await page.getByRole('checkbox', { name: /^Show/ }).nth(1).uncheck()
+  await expect.poll(() => stored('column_one')).toBe('1')
+  await page.context().clearCookies()
+  await open('column_two')
+  await page.waitForTimeout(1000)
+  expect.soft(stored('column_two')).toBe('0')
+  await expect.soft(second).toBeVisible()
+})
