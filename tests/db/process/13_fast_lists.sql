@@ -44,7 +44,28 @@ begin
                       and (public.mdx_level(m) = 'F' or (public.mdx_level(m) = 'O' and r.tenant_id = v_tid)
                            or (public.mdx_level(m) = 'R' and r.tenant_id = any(public.mdx_linked_tenants()))))));
 end $$;
+-- every count and the search in the ports, against the rules of public.mdx_can_see and public.mdx_level read row by row
+create function t.light(p_who text) returns void language plpgsql as $$
+declare x text;
+begin
+  perform t.as_person(p_who);
+  perform t.ok('fast lists', p_who || ': counts are given for exactly the lists this person may see',
+    (select array_agg(c.table_id order by c.table_id) from public.mdx_counts() c)
+      is not distinct from (select array_agg(m.id order by m.id) from public.mdx_tables m where public.mdx_can_see(m)));
+  perform t.ok('fast lists', p_who || ': every count is the number of rows the list shows', not exists (
+    select 1 from public.mdx_counts() c
+     where c.n <> coalesce((select p.total from public.mdx_page(c.table_id, null, 0, 1) p limit 1), 0)));
+  foreach x in array array['EGA', 'egb', 'EG', 'New', '%', 'nothing here'] loop
+    perform t.ok('fast lists', p_who || ': port search for "' || x || '" finds what reading all rows finds',
+      (select array_agg(p.row_key order by p.row_key) from public.mdx_page((select id from public.mdx_tables where code = 'UNL'), x, 0, 500) p)
+        is not distinct from (select array_agg(r.row_key order by r.row_key) from public.mdx_rows r
+          where r.table_id = (select id from public.mdx_tables m where code = 'UNL' and public.mdx_can_see(m))
+            and (r.row_key ilike '%' || x || '%' or r.data::text ilike '%' || x || '%')));
+  end loop;
+end $$;
+
 select t.fast(k) from unnest(array['platform', 'manager', 'purchaser', 'other_manager']) k;
+select t.light(k) from unnest(array['platform', 'manager', 'purchaser', 'other_manager']) k;
 
 select t.as_person('manager');
 select t.ok('fast lists', 'the currencies are kept once for all clients', (select count(*) from public.cache_mdx_blob where code = 'CUR') = 2, (select string_agg(ctx, ' ') from public.cache_mdx_blob where code = 'CUR'));
