@@ -4477,5 +4477,6 @@
  "This organization manages its own card on ByKONSOL; only it can change these details.": "Esta organización gestiona su propia ficha en ByKONSOL; solo ella puede cambiar estos datos.",
  "You can only reset passwords of internal users in your own organization": "Solo puede restablecer las contraseñas de los usuarios internos de su propia organización",
  "Your account is not linked to an organization": "Su cuenta no está vinculada a una organización",
- "Your organization sign-in worked, but no ByKonsol account uses": "El inicio de sesión de su organización funcionó, pero ninguna cuenta de ByKonsol usa"
+ "Your organization sign-in worked, but no ByKonsol account uses": "El inicio de sesión de su organización funcionó, pero ninguna cuenta de ByKonsol usa",
+ "This city is not in the city list, so it was not saved": "Esta ciudad no está en la lista de ciudades, por lo que no se ha guardado"
 }

@@ -28,6 +28,15 @@ export const pv2RequestConnection = (db: Db, args: RpcArgs<'fn_pv2_request_conne
 /** public.fn_pv2_save_partner */
 export const pv2SavePartner = (db: Db, args: RpcArgs<'fn_pv2_save_partner'>) => db.rpc('fn_pv2_save_partner', args)
 
+/** public.fn_pv2_save_site */
+export const pv2SaveSite = (db: Db, args: RpcArgs<'fn_pv2_save_site'>) => db.rpc('fn_pv2_save_site', args)
+
+/** public.fn_pv2_delete_site */
+export const pv2DeleteSite = (db: Db, args: RpcArgs<'fn_pv2_delete_site'>) => db.rpc('fn_pv2_delete_site', args)
+
+/** public.fn_pv2_end_role */
+export const pv2EndRole = (db: Db, args: RpcArgs<'fn_pv2_end_role'>) => db.rpc('fn_pv2_end_role', args)
+
 /** public.fn_request_stakeholder */
 export const requestStakeholder = (db: Db, args: RpcArgs<'fn_request_stakeholder'>) =>
   db.rpc('fn_request_stakeholder', args)

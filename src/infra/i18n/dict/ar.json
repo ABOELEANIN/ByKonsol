@@ -4477,5 +4477,6 @@
  "This organization manages its own card on ByKONSOL; only it can change these details.": "تدير هذه المؤسسة بطاقتها بنفسها على ByKONSOL، ولا يمكن لغيرها تغيير هذه البيانات.",
  "You can only reset passwords of internal users in your own organization": "يمكنك فقط إعادة تعيين كلمات مرور المستخدمين الداخليين في مؤسستك",
  "Your account is not linked to an organization": "حسابك غير مرتبط بمؤسسة",
- "Your organization sign-in worked, but no ByKonsol account uses": "نجح تسجيل الدخول عبر مؤسستك، لكن لا يوجد حساب ByKonsol يستخدم"
+ "Your organization sign-in worked, but no ByKonsol account uses": "نجح تسجيل الدخول عبر مؤسستك، لكن لا يوجد حساب ByKonsol يستخدم",
+ "This city is not in the city list, so it was not saved": "هذه المدينة غير موجودة في قائمة المدن، لذلك لم يتم حفظها"
 }

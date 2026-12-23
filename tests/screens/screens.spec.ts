@@ -462,6 +462,99 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
+test.describe('the window of one external organization', () => {
+  test.setTimeout(30_000)
+  const sql = (q: string) =>
+    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+      encoding: 'utf8',
+    }).trim()
+  const open = async (page: Page) => {
+    await signIn(page, 'manager')
+    await page.goto('/external-organizations?q=Fresh')
+    await page.getByText('Fresh Vendor').filter({ visible: true }).first().click()
+    const drawer = page.getByRole('dialog')
+    return {
+      drawer,
+      field: (name: string) => drawer.getByLabel(new RegExp(`^${name}`)).last(),
+      save: async () => {
+        await drawer
+          .getByRole('button', { name: /^save$/i })
+          .last()
+          .click()
+        await expect(drawer.getByRole('button', { name: /^cancel$/i })).toHaveCount(0)
+      },
+      edit: () =>
+        drawer
+          .getByRole('button', { name: /^edit$/i })
+          .first()
+          .click(),
+    }
+  }
+
+  test.beforeAll(() => {
+    // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
+    sql(`set session_replication_role = replica;
+      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
+      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
+      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
+      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
+      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
+  })
+
+  test('a site keeps its city when something else is changed', async ({ page }) => {
+    const city = () =>
+      sql(
+        `select coalesce(c.name, 'none') from public.sites s left join public.cities c on c.id = s.city_id where s.name = 'Mill'`,
+      )
+    const { drawer, field, save, edit } = await open(page)
+    await drawer.getByRole('button', { name: /ADD SITE/i }).click()
+    await field('Site name').fill('Mill')
+    await field('City').fill('giza')
+    await save()
+    await expect.poll(city).toBe('Giza')
+    await edit()
+    await field('Address').fill('Gate 4')
+    await save()
+    await expect(drawer.getByText('Gate 4')).toBeVisible()
+    expect(city()).toBe('Giza')
+    await edit()
+    await field('City').fill('Suez')
+    await save()
+    await expect.poll(city).toBe('Suez')
+    // a city that is not in the list is not dropped in silence
+    await edit()
+    await field('City').fill('Nowhere')
+    await save()
+    await expect(page.getByText('This city is not in the city list, so it was not saved')).toBeVisible()
+    expect(city()).toBe('Suez')
+    await drawer
+      .getByRole('button', { name: /^delete$/i })
+      .first()
+      .click()
+    await page.getByRole('alertdialog').getByRole('button').last().click()
+    await expect.poll(() => sql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
+  })
+
+  test('a role of an external organization is ended', async ({ page }) => {
+    const { drawer } = await open(page)
+    await drawer.getByRole('button', { name: /^end role$/i }).click()
+    await expect(drawer.getByText(/Until \d{4}-\d{2}-\d{2}/)).toBeVisible()
+    await expect(drawer.getByRole('button', { name: /^end role$/i })).toHaveCount(0)
+  })
+
+  test('the phone and e-mail of a new contact are stored and shown', async ({ page }) => {
+    const { drawer, field, save } = await open(page)
+    await drawer.getByRole('button', { name: /ADD CONTACT/i }).click()
+    await field('Full name').fill('Mona Contact')
+    await field('Phone').fill('+20 100 000 0000')
+    await field('Email').fill('mona@example.com')
+    await save()
+    await expect(drawer.getByText('+20 100 000 0000 · mona@example.com')).toBeVisible()
+  })
+})
+
 test('the speed that a person gets reaches the SPEED screen, without who it was', async ({ browser }) => {
   const person = await (await browser.newContext()).newPage()
   await signIn(person, 'purchaser')

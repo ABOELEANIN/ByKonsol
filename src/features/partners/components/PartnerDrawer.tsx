@@ -4,21 +4,17 @@ import { todayIso } from '@/shared/lib/format'
 import { useMemo, useState, useCallback, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
-import { pv2Detail, pv2SavePartner, pv2Decide, pv2RequestConnection } from '../data/partners'
-import { errMsg, Drawer, Empty, Btn, C, Badge, Field, Input, mono } from '@/shared/ui/kit'
-import { findCity } from '../data/reads'
 import {
-  updateSite,
-  insertSite,
-  updateContact,
-  insertContact,
-  insertContactPoints,
-  insertIdentifier,
-  insertRole,
-  updateRole,
-  deleteSite,
-  deleteContact,
-} from '../data/tables'
+  pv2Detail,
+  pv2SavePartner,
+  pv2SaveSite,
+  pv2DeleteSite,
+  pv2EndRole,
+  pv2Decide,
+  pv2RequestConnection,
+} from '../data/partners'
+import { errMsg, Drawer, Empty, Btn, C, Badge, Field, Input, mono } from '@/shared/ui/kit'
+import { updateContact, insertContact, insertIdentifier, insertRole, deleteContact } from '../data/tables'
 import { Section, line, select, meta, ROLE_COLOR } from './partnersShared'
 import type { RoleType, Detail } from './partnersShared'
 import { OrgTypeField } from '@/features/company/orgTypes'
@@ -131,22 +127,26 @@ export function PartnerDrawer({
 
   const saveSite = async () => {
     if (!site?.name?.trim()) return
-    let city_id: string | null = null
-    if (site.city_name?.trim() && site.country_code) {
-      const { data } = await findCity(supabase, site.country_code, site.city_name.trim())
-      city_id = data?.id || null
-    }
-    const row = {
-      org_id: d.org.id,
-      name: site.name.trim(),
-      site_type: site.site_type || null,
-      country_code: site.country_code || null,
-      city_id,
-      address: site.address || null,
-      is_hq: !!site.is_hq,
-    }
-    const okd = await run(() => (site.id ? updateSite(supabase, site.id, row) : insertSite(supabase, row)))
-    if (okd) setSite(null)
+    let cityFound = true
+    const okd = await run(async () => {
+      const res = await pv2SaveSite(supabase, {
+        p: {
+          rel_id: rel.id,
+          id: site.id,
+          name: site.name,
+          site_type: site.site_type,
+          country: site.country_code,
+          city: site.city_name ?? site.city,
+          address: site.address,
+          is_hq: !!site.is_hq,
+        },
+      })
+      cityFound = (res.data as { city_found: boolean } | null)?.city_found ?? true
+      return res
+    })
+    if (!okd) return
+    setSite(null)
+    if (!cityFound) flash(t('This city is not in the city list, so it was not saved'), false)
   }
   const saveContact = async () => {
     if (!contact?.full_name?.trim()) return
@@ -159,38 +159,12 @@ export function PartnerDrawer({
       is_main: !!contact.is_main,
       site_id: contact.site_id || null,
     }
-    setBusy(true)
-    const res = contact.id
-      ? await updateContact(supabase, contact.id, row).select('id').single()
-      : await insertContact(supabase, row).select('id').single()
-    if (res.error) {
-      setBusy(false)
-      flash(errMsg(res.error), false)
-      return
-    }
-    const cid = res.data.id
-    const pts = [
-      contact.phone?.trim() && {
-        owner_type: 'contact',
-        owner_id: cid,
-        channel: 'phone',
-        value: contact.phone.trim(),
-        is_primary: true,
-      },
-      contact.email?.trim() && {
-        owner_type: 'contact',
-        owner_id: cid,
-        channel: 'email',
-        value: contact.email.trim(),
-        is_primary: true,
-      },
-    ].filter(Boolean)
-    if (pts.length) await insertContactPoints(supabase, pts as Exclude<(typeof pts)[number], '' | undefined | false>[])
-    setBusy(false)
-    flash(t('Saved'))
-    setContact(null)
-    await load()
-    onChanged()
+    // phone and e-mail are asked only for a new contact
+    const added = { ...row, phone: contact.phone?.trim() || null, email: contact.email?.trim() || null }
+    const okd = await run(() =>
+      contact.id ? updateContact(supabase, contact.id, row) : insertContact(supabase, added),
+    )
+    if (okd) setContact(null)
   }
 
   const verification =
@@ -454,14 +428,7 @@ export function PartnerDrawer({
                     color={C.red}
                     disabled={busy}
                     title={t('Ends today. History is kept.')}
-                    onClick={() =>
-                      run(() =>
-                        updateRole(supabase, r.id, {
-                          valid_to: todayIso(),
-                          is_active: false,
-                        }),
-                      )
-                    }
+                    onClick={() => run(() => pv2EndRole(supabase, { p_role: r.id, p_day: todayIso() }))}
                   >
                     {t('End role')}
                   </Btn>
@@ -589,7 +556,7 @@ export function PartnerDrawer({
                     setConfirm({
                       msg: t('Delete this site?'),
                       run: async () => {
-                        await run(() => deleteSite(supabase, s.id))
+                        await run(() => pv2DeleteSite(supabase, { p_rel: rel.id, p_site: s.id }))
                       },
                     })
                   }
