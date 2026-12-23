@@ -1,6 +1,7 @@
 // The main screens, signed in, with invented data, in the dark and the light theme. Each screen must open without an error and
 // pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -1736,4 +1737,54 @@ test('the portal search: keys, completion, kinds, last searches, and nothing old
   await box.click()
   await page.getByRole('button', { name: 'master data', exact: true }).click()
   await expect(box).toHaveValue('master data')
+})
+
+test('my profile: details, and a new password that keeps what is typed and refuses a leaked one', async ({ page }) => {
+  screenSql(`update auth.users set encrypted_password = extensions.crypt('screen-test', extensions.gen_salt('bf', 4))
+    where id = (select id from public.users where username = 'seller')`)
+  // the list of leaked passwords holds one of the two that are tried
+  const leaked = createHash('sha1').update('sunflower2024').digest('hex').toUpperCase()
+  await page.route('https://api.pwnedpasswords.com/range/*', r =>
+    r.fulfill({ body: `${leaked.slice(5)}:7`, headers: { 'access-control-allow-origin': '*' } }),
+  )
+  await signIn(page, 'seller')
+  await page.goto('/profile')
+  const main = page.getByRole('main')
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const says = (text: string) => expect(main.getByText(text, { exact: true }).last()).toBeVisible()
+  const phone = main.getByLabel('PHONE')
+  await expect(main.getByLabel('FULL NAME')).toHaveValue('seller')
+  await expect(main.getByText('INTERNAL USER')).toBeVisible()
+
+  // the details: cancel, a name that is too short, saved
+  await expect(button('SAVE DETAILS')).toBeDisabled()
+  await main.getByLabel('FULL NAME').fill('x')
+  await button('SAVE DETAILS').click()
+  await expect(page.getByText(/Enter your full name/)).toBeVisible()
+  await button('CANCEL').click()
+  await expect(main.getByLabel('FULL NAME')).toHaveValue('seller')
+  await phone.fill('+20 100 000 0000')
+  await button('SAVE DETAILS').click()
+  await expect(page.getByText(/Your details are saved/)).toBeVisible()
+  await expect(button('SAVE DETAILS')).toBeDisabled()
+
+  // the password, with a phone number typed and not saved yet
+  await phone.fill('+20 111 111 1111')
+  const change = async (current: string, next: string, again = next) => {
+    await main.getByLabel('CURRENT PASSWORD', { exact: true }).fill(current)
+    await main.getByLabel('NEW PASSWORD', { exact: true }).fill(next)
+    await main.getByLabel('CONFIRM NEW PASSWORD', { exact: true }).fill(again)
+    await button('CHANGE PASSWORD').click()
+  }
+  await change('screen-test', 'river42lamp', 'river42lamb')
+  await says('The two new passwords are not the same')
+  await change('wrong', 'river42lamp')
+  await says('Current password is wrong')
+  await change('screen-test', 'sunflower2024')
+  await says('This password was found in a data leak. Choose another one')
+  await change('screen-test', 'river42lamp')
+  await expect(main.getByText(/^Password changed/).last()).toBeVisible()
+  await expect(main.getByLabel('CURRENT PASSWORD', { exact: true })).toHaveValue('')
+  await page.waitForTimeout(500)
+  await expect(phone).toHaveValue('+20 111 111 1111')
 })
