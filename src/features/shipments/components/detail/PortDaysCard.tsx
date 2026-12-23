@@ -1,0 +1,111 @@
+'use client'
+import { createClient } from '@/infra/supabase/client'
+import CurrencySelect from '@/shared/ui/CurrencySelect'
+import { savePortDays } from '../../data/shipments'
+import {
+  choicesFor,
+  portDaysForm,
+  portDaysToSave,
+  type ContractChoice,
+  type PortDays,
+  type PortDaysForm,
+} from '../../lib/portDays'
+import { EditCard } from './EditCard'
+import { box, Field, grid, Moment, Shown } from './fields'
+
+type Key = keyof PortDaysForm
+type Kind = 'days' | 'price' | 'count' | 'currency' | 'date' | 'size' | 'DDEM' | 'DSTG'
+const BOXES: [Key, string, Kind][] = [
+  ['contract', 'CONTRACT FOR DEMURRAGE', 'DDEM'],
+  ['store_contract', 'CONTRACT FOR STORAGE', 'DSTG'],
+  ['size', 'CONTAINER SIZE', 'size'],
+  ['count', 'NUMBER OF CONTAINERS', 'count'],
+  ['free', 'FREE DAYS OF THE CONTAINER', 'days'],
+  ['day', 'DEMURRAGE PER DAY', 'price'],
+  ['cur', 'DEMURRAGE CURRENCY', 'currency'],
+  ['back', 'EMPTY CONTAINER RETURNED', 'date'],
+  ['store_free', 'FREE STORAGE DAYS', 'days'],
+  ['store_day', 'STORAGE PER DAY', 'price'],
+  ['store_cur', 'STORAGE CURRENCY', 'currency'],
+  ['out', 'LEFT THE PORT', 'date'],
+]
+const SIZES = [
+  { value: '20', label: '20 ft' },
+  { value: '40', label: '40 ft' },
+  { value: '45', label: '45 ft' },
+]
+const choicesOf = (kind: Kind, contracts: ContractChoice[]) =>
+  kind === 'size' ? SIZES : kind === 'DDEM' || kind === 'DSTG' ? choicesFor(contracts, kind) : null
+
+function Saved({ p, k, kind, contracts }: { p: PortDays; k: Key; kind: Kind; contracts: ContractChoice[] }) {
+  const value = p[k] == null ? '' : String(p[k])
+  if (kind === 'date') return <Moment at={value || null} />
+  const choice = choicesOf(kind, contracts)?.find(c => c.value === value)
+  return <Shown value={choice ? choice.label : value} words={kind === 'size'} />
+}
+
+type BoxProps = { kind: Kind; value: string; onChange: (v: string) => void; contracts: ContractChoice[] }
+const NUMBER = {
+  days: { min: 0, max: 365, step: 1 },
+  count: { min: 1, max: 9999, step: 1 },
+  price: { min: 0, step: 'any' },
+}
+
+function Box({ kind, value, onChange, contracts }: BoxProps) {
+  const choices = choicesOf(kind, contracts)
+  if (choices)
+    return (
+      <select style={box} value={value} onChange={e => onChange(e.target.value)}>
+        <option value="">—</option>
+        {choices.map(c => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+    )
+  if (kind === 'currency') return <CurrencySelect style={box} value={value} onChange={onChange} />
+  const type = kind === 'date' ? { type: 'datetime-local' } : { type: 'number', ...NUMBER[kind as keyof typeof NUMBER] }
+  return <input {...type} style={box} value={value} onChange={e => onChange(e.target.value)} />
+}
+
+/** Free days, storage and their prices of an import. My MAP counts the days from the actual arrival. */
+export default function PortDaysCard({
+  shipmentId,
+  days,
+  contracts,
+}: {
+  shipmentId: string
+  days: PortDays | null
+  contracts: ContractChoice[]
+}) {
+  if (!days) return null
+  return (
+    <EditCard<PortDays, PortDaysForm>
+      id="shipment-port-days"
+      title="DEMURRAGE AND STORAGE"
+      note="My MAP counts these days from the actual arrival. Without a price it shows days only."
+      first={days}
+      formOf={portDaysForm}
+      view={p => (
+        <div style={grid}>
+          {BOXES.map(([k, label, kind]) => (
+            <Field shown key={k} label={label}>
+              <Saved p={p} k={k} kind={kind} contracts={contracts} />
+            </Field>
+          ))}
+        </div>
+      )}
+      boxes={(f, set) => (
+        <div style={grid}>
+          {BOXES.map(([k, label, kind]) => (
+            <Field key={k} label={label} shown={kind === 'currency'}>
+              <Box kind={kind} value={f[k]} onChange={v => set(k, v)} contracts={contracts} />
+            </Field>
+          ))}
+        </div>
+      )}
+      save={f => savePortDays(createClient(), { p_shipment: shipmentId, p_data: portDaysToSave(f) })}
+    />
+  )
+}
