@@ -1,4 +1,5 @@
 assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_work bigint)
+fn__session_end_all(p_user uuid, p_reason text)>integer
 fn_aal2_ok()>boolean
 fn_act_as_clients()>TABLE(client_id uuid, name text, manager text)
 fn_act_as_current()>jsonb
@@ -265,6 +266,7 @@ fn_partner_rows(p_tenant uuid, p_code text)>TABLE(row_key text, data jsonb, upda
 fn_partner_save_row(p_tenant uuid, p_code text, p_key text, p_data jsonb)>text
 fn_partner_tables()>TABLE(code text, title text, cols jsonb, key_cols text[])
 fn_password_changed()>void
+fn_people_ids(p_company uuid)>TABLE(id uuid, national_id text, passport_number text)
 fn_person_id_owner(p_country text, p_national_id text, p_passport text, p_except_user uuid DEFAULT NULL::uuid)>text
 fn_portal_company_candidates(p_q text)>jsonb
 fn_publish_site(p_key text, p_content jsonb)>timestamp with time zone

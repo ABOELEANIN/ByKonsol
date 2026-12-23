@@ -32,15 +32,6 @@ interface Me {
   actingAsInternal?: boolean
 }
 
-export const ROLE_LABELS: Record<PortalRole, string> = {
-  ...{ logistics_director: 'LOGISTICS DIRECTOR' },
-  super_admin: 'SUPER ADMIN',
-  portal_admin: 'PORTAL ADMIN',
-  logistics_manager: 'LOGISTICS MANAGER',
-  stakeholder_admin: 'EXTERNAL ADMIN',
-  stakeholder_user: 'INTERNAL USER',
-}
-
 /** The signed-in user's portal profile, or null if not signed in / not provisioned.
  *  Asked once per server request (React cache): the layout and the page share one answer instead of each
  *  reading users, companies and act-as sessions again (21 Dec 2026). */

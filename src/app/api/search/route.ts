@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { Json } from '@/infra/supabase/database.types'
-import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
+import { getMe, type PortalRole } from '@/infra/session/me'
+import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'

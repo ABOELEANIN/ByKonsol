@@ -1,6 +1,7 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 import {
@@ -81,6 +82,9 @@ export async function POST(req: NextRequest) {
     )
 
   const admin = createAdminClient()
+  // one file is read in several parts, so the limit is per organization and generous
+  if (!(await rateOk(admin, rateKey('ai-import', String(company)), 200, 60)))
+    return NextResponse.json({ error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
   const [{ data: key }, { data: st }, inc, uom, parties] = await Promise.all([
     flowAiKey(admin),
     flowAiStatus(supabase),

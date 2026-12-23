@@ -23,6 +23,8 @@ import {
 } from '@/shared/ui/kit'
 import { companyMap } from '@/infra/session/companies'
 import { rowsOf } from '@/shared/lib/answers'
+import { roleLabel } from '@/shared/lib/roleLabel'
+import { useT } from '@/infra/i18n/client'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface QueueRow {
@@ -47,6 +49,17 @@ interface QueueRow {
   function_id: string | null
   function_name: string | null
 }
+interface Person {
+  id: string
+  full_name: string
+  portal_role: Role
+  company: string
+}
+const personOption = (p: Person, t: (text: string) => string) => ({
+  value: p.id,
+  label: `${p.full_name} · ${t(roleLabel(p.portal_role))}`,
+  group: p.company,
+})
 interface Dept {
   id: string
   name: string
@@ -83,6 +96,7 @@ export default function QueueClient({
 }: {
   me: { id: string; portal_role: Role | null; company_name: string; isPlatformAdmin: boolean }
 }) {
+  const t = useT()
   const supabase = createClient()
   const { flash, node } = useToast()
   const [rows, setRows] = useState<QueueRow[]>([])
@@ -93,7 +107,7 @@ export default function QueueClient({
   const [status, setStatus] = useState('OPEN')
   const [q, setQ] = useState('')
   const [actingAs, setActingAs] = useState('')
-  const [people, setPeople] = useState<{ id: string; full_name: string; portal_role: Role; company: string }[]>([])
+  const [people, setPeople] = useState<Person[]>([])
 
   useEffect(() => {
     if (!me.isPlatformAdmin) return
@@ -289,11 +303,7 @@ export default function QueueClient({
                   setTab('')
                 }}
                 placeholder="— myself (Super Admin) —"
-                options={people.map(p => ({
-                  value: p.id,
-                  label: `${p.full_name} · ${p.portal_role.replace('_', ' ')}`,
-                  group: p.company,
-                }))}
+                options={people.map(p => personOption(p, t))}
               />
             </div>
           ) : undefined

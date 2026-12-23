@@ -180,14 +180,7 @@ export const GROUPS: Group[] = [
 export const isActive = (path: string, href: string) =>
   path === href || (href !== '/dashboard' && href !== '/admin' && path.startsWith(href + '/'))
 
-export const ROLE_LABEL: Record<Role, string> = {
-  logistics_director: 'LOGISTICS DIRECTOR',
-  super_admin: 'SUPER ADMIN',
-  portal_admin: 'PORTAL ADMIN',
-  logistics_manager: 'LOGISTICS MANAGER',
-  stakeholder_admin: 'EXTERNAL ADMIN',
-  stakeholder_user: 'INTERNAL USER',
-}
+export { ROLE_LABELS as ROLE_LABEL } from '@/shared/lib/roleLabel'
 
 export const ROLE_COLOR: Record<Role, string> = {
   logistics_director: '#EAB308',
