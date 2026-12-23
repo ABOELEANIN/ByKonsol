@@ -1,6 +1,7 @@
 import { FeatureSettings } from '@/features/company/features'
 import { ComplianceSettings } from '@/features/customs/settings'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
+import { FxScheduleSettings } from '@/features/master-data/settings'
 import { getSignedIn } from '@/infra/session/user'
 import { AppearanceCard } from '@/features/appearance'
 
@@ -149,6 +150,7 @@ export default async function SettingsPage() {
       </div>
       <AppearanceCard />
       <OrderEntrySettings />
+      <FxScheduleSettings />
       <ComplianceSettings />
       <FeatureSettings />
       <SettingsCollapse />
