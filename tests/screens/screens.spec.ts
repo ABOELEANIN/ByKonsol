@@ -70,6 +70,15 @@ async function signIn(page: Page, who: string) {
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
 }
 
+/** A person of its own for a test that changes the role or the sessions of somebody: the tests run side by side. */
+const addPerson = (who: string, role: string, colleague: string) =>
+  screenSql(`set session_replication_role = replica;
+    insert into auth.users (id, email, aud, role)
+      values (md5('${who}')::uuid, '${who}@example.com', 'authenticated', 'authenticated') on conflict (id) do nothing;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5('${who}')::uuid, tenant_id, role, '${who}', '${who}@example.com', '${who}', '${role}'
+        from public.users where username = '${colleague}' on conflict (id) do nothing`)
+
 for (const theme of ['void', 'daylight']) {
   for (const [who, paths] of Object.entries(SCREENS)) {
     test(`${who}, ${theme === 'void' ? 'dark' : 'light'} theme`, async ({ page }) => {
@@ -1345,9 +1354,8 @@ test.describe('the shared inbox', () => {
 
 test.describe('the documentation library', () => {
   test.beforeAll(() => {
-    screenSql(`update public.users set portal_role = 'super_admin'
-        where id = (select id from auth.users where email = 'delta_manager@example.com');
-      insert into public.app_docs (code, group_no, group_title, sort_order, title, kind, style) values
+    addPerson('librarian', 'super_admin', 'platform')
+    screenSql(`insert into public.app_docs (code, group_no, group_title, sort_order, title, kind, style) values
         ('scr_guide', 1, 'Screen guides', 1, 'Reading guide', 'text', null),
         ('scr_more', 1, 'Screen guides', 2, 'Second guide', 'text', null),
         ('scr_deck', 2, 'Screen decks', 1, 'Short deck', 'slides', 'p{color:red}'),
@@ -1374,7 +1382,7 @@ test.describe('the documentation library', () => {
   }
 
   test('documents are found, read and followed', async ({ page }) => {
-    const { nav, body } = await open(page, 'delta_manager')
+    const { nav, body } = await open(page, 'librarian')
     await expect(body.getByText('Chapter text')).toBeVisible()
     await expect(body.getByText('First chapter')).toBeVisible()
     expect(await page.evaluate(() => 'hurt' in window)).toBe(false)
@@ -1399,7 +1407,7 @@ test.describe('the documentation library', () => {
     await page.addInitScript(() => {
       window.print = () => document.body.setAttribute('data-printed', 'yes')
     })
-    const { nav, body } = await open(page, 'delta_manager')
+    const { nav, body } = await open(page, 'librarian')
     await expect(body.getByRole('button', { name: 'DOWNLOAD PDF' })).toHaveCount(0)
     await body.getByRole('button', { name: 'PRESENTATION' }).click()
     await expect(body.getByText('16:9 · 3 slides')).toBeVisible()
@@ -1425,7 +1433,7 @@ test.describe('the documentation library', () => {
 
   test('one section, then the whole document, is published to an audience', async ({ page, browser }) => {
     await page.route('**/rpc/fn_app_doc_watch_run_now', r => r.fulfill({ json: { queued: 2 } }))
-    const { nav, body } = await open(page, 'delta_manager')
+    const { nav, body } = await open(page, 'librarian')
     const clients = body.getByRole('checkbox', { name: /^PORTAL CLIENTS/ })
     const shared = () =>
       screenSql(`select string_agg(s.to_clients::text, ',' order by s.sort_order) from public.app_doc_sections s
@@ -1852,4 +1860,92 @@ test('my profile: details, and a new password that keeps what is typed and refus
   await expect(main.getByLabel('CURRENT PASSWORD', { exact: true })).toHaveValue('')
   await page.waitForTimeout(500)
   await expect(phone).toHaveValue('+20 111 111 1111')
+})
+
+test('sessions: who is signed in, the devices, and signing somebody out everywhere', async ({ page }) => {
+  addPerson('phone_person', 'stakeholder_user', 'manager')
+  screenSql(`insert into public.session_limits (id, enabled, bot_check, idle_minutes) values (1, false, false, 1440) on conflict do nothing;
+    with s as (insert into auth.sessions (id, user_id)
+      select gen_random_uuid(), id from public.users where username = 'phone_person' returning id, user_id)
+    insert into public.user_sessions (session_id, user_id, device_class, user_agent, ip)
+      select id, user_id, 'mobile', 'Mozilla/5.0 (iPhone; like Mac OS X) Version/17 Safari/604', '10.1.2.3' from s`)
+  await signIn(page, 'platform')
+  await page.goto('/admin/sessions')
+  const main = page.getByRole('main')
+  const row = main.getByRole('row').filter({ hasText: 'phone_person' })
+  const open = async () => {
+    const closed = page.locator('main button[aria-expanded="false"]')
+    while (await closed.count()) await closed.first().click()
+  }
+  await expect(main.getByText('PHONE SESSIONS').locator('..')).toContainText('1')
+  await open()
+  await main.getByPlaceholder('Search', { exact: true }).fill('phone_per')
+  await expect(row).toHaveCount(1)
+  await row.getByRole('button', { name: 'DETAILS' }).click()
+  await expect(main.getByText('Safari · iOS')).toBeVisible()
+  await expect(main.getByText('10.1.2.3')).toBeVisible()
+
+  await row.getByRole('button', { name: 'END ALL SESSIONS' }).click()
+  await row.getByRole('button', { name: 'CANCEL' }).click()
+  await row.getByRole('button', { name: 'END ALL SESSIONS' }).click()
+  await row.getByRole('button', { name: 'CONFIRM' }).click()
+  await expect(page.getByText(/All sessions ended/)).toBeVisible()
+  await expect(main.getByText('Nobody is signed in right now.')).toBeVisible()
+  await expect(main.getByText('ENDED BY AN ADMIN')).toBeVisible()
+  // everybody again: the person is there, without an empty list of devices
+  await main.getByLabel('Only users signed in now').uncheck()
+  await expect(row.first()).toBeVisible()
+  await expect(main.getByText('IP ADDRESS')).toHaveCount(0)
+})
+
+test('translation audit: filters, a correction that stays open, and the last page', async ({ page }) => {
+  // a Portal Super Admin, who alone may open it, and 101 texts: one more than a page
+  addPerson('auditor', 'super_admin', 'platform')
+  screenSql(`insert into public.name_translations (en, kind, source, ar)
+    select 'Zz audit ' || lpad(n::text, 3, '0'), 'name', 'ai', 'كلمة' from generate_series(1, 101) n`)
+  await signIn(page, 'auditor')
+  await page.goto('/admin/translations')
+  const main = page.getByRole('main')
+  /** The card and the table start closed: open them until the row is there. */
+  const open = async (n: string) => {
+    await expect(async () => {
+      const closed = main.getByRole('button', { name: 'EXPAND', exact: true }).first()
+      if (!(await row(n).isVisible())) await closed.click({ timeout: 300 })
+      await expect(row(n)).toBeVisible({ timeout: 300 })
+    }).toPass()
+  }
+  const row = (n: string) => main.getByRole('row').filter({ hasText: `Zz audit ${n}` })
+  const button = (n: string, name: string) => row(n).getByRole('button', { name, exact: true })
+  await expect(main.getByRole('button', { name: /^NOT REVIEWED [1-9]/ })).toBeVisible() // the list is loaded
+  await main.getByLabel('Search translations').fill('zz audit')
+  await expect(main.getByText('101 TEXTS · PAGE 1 OF 2')).toBeVisible()
+  await main.getByLabel('Status').selectOption({ label: 'AI errors' })
+  await expect(main.getByText('0 TEXTS · PAGE 1 OF 1', { exact: true })).toBeVisible()
+  await main.getByRole('button', { name: /^NOT REVIEWED/ }).click()
+  await expect(main.getByLabel('Status')).toHaveValue('unreviewed')
+  await main.getByLabel('Type').selectOption('name')
+  await open('001')
+
+  // the last text of the last page is reviewed: the page before it is shown
+  await main.getByRole('button', { name: 'NEXT' }).click()
+  await open('101')
+  const saved = page.waitForResponse(r => r.url().includes('fn_tr_audit_save'))
+  await button('101', 'MARK REVIEWED').click()
+  expect((await saved).status(), await (await saved).text()).toBe(200)
+  await expect(main.getByText('100 TEXTS · PAGE 1 OF 1')).toBeVisible()
+  await open('001')
+
+  // a correction stays open while another text is marked
+  await button('001', 'EDIT').click()
+  await row('001').getByRole('textbox').nth(5).fill('Prüfwort')
+  await button('002', 'MARK REVIEWED').click()
+  await expect(row('002')).toHaveCount(0)
+  await expect(row('001').getByRole('textbox').nth(5)).toHaveValue('Prüfwort')
+  await button('001', 'SAVE').click()
+  await expect(row('001')).toHaveCount(0)
+  await main.getByRole('button', { name: /^EDITED/ }).click()
+  await open('001')
+  await expect(row('001')).toContainText('Prüfwort')
+  await button('001', 'UNMARK').click()
+  await expect(row('001')).toContainText('NOT REVIEWED')
 })
