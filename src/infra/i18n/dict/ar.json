@@ -4478,7 +4478,7 @@
  "Criteria met in full": "معايير مستوفاة بالكامل",
  "AVAILABILITY": "الإتاحة",
  "Sign-in page answers, 7 days": "استجابة صفحة الدخول، 7 أيام",
- "Request every 5 minutes": "طلب كل 5 دقائق",
+ "Request every minute": "طلب كل دقيقة",
  "Look into it": "يجب الفحص",
  "Background jobs that succeed, 24 hours": "مهام الخلفية الناجحة، 24 ساعة",
  "Job history of the database": "سجل مهام قاعدة البيانات",
