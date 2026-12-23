@@ -18,6 +18,10 @@ production deploy ship everything on `main`. The steps are in [`docs/deploy-lane
 This replaces the slots of ADR 0005. The rest of it stays: a change reaches `main` and production only after the owner says "go
 live", with a backup first.
 
+Changed on 23 December 2026, after a thread that was not ready held the `DB` lane while others waited: a lane is free 10 minutes
+after it was last kept (was up to 60), the `DB` lane asks for a recorded passing run on the test site, and a report is kept of
+every day.
+
 ## Consequences
 
 Waiting takes as long as the work before you, not longer. The lock is an agreement: the database does not stop a thread that
