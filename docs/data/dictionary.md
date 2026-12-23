@@ -163,7 +163,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.place_name` | table | Names of ports, border posts, airports and cities in 11 languages, per country |
 | `md.pdt`        | table | DEPARTMENT TYPE (PDT)                                                          |
 | `md.prf`        | table | PAYMENT REFERENCE (PRF)                                                        |
-| `md.pty`        | table | PARTNER TYPE (PTY)                                                             |
 | `md.pym`        | table | PAYMENT MODE (PYM)                                                             |
 | `md.rtl`        | table | SERVICE RATE LINES (RTL)                                                       |
 | `md.set`        | table | SETTINGS (SET)                                                                 |

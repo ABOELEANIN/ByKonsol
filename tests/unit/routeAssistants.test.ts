@@ -126,11 +126,48 @@ describe('the assistant of the website', () => {
     const asked = service({})
     world({ site_content: { content: { enabled: false } } })
     expect((await ask('Hello')).status).toBe(403)
-    world({ site_assistant_log: Array.from({ length: 30 }, () => ({})) })
+    world({ 'rpc.fn_auth_rate_ok': false })
     expect((await ask('Hello')).reply).toMatch(/a lot of questions/)
     expect((await ask('x'.repeat(601))).reply).toMatch(/under 600/)
     expect((await ask(' ')).status).toBe(400)
     expect(asked).toEqual([])
+  })
+})
+
+describe('many questions to the assistant at the same moment', () => {
+  /** The counter of the database (public.fn_auth_rate_ok), and a visitor per question. */
+  const flood = async (questions: number, visitors: number) => {
+    const counted: Record<string, number> = {}
+    const limits: Record<string, unknown> = {}
+    world({
+      'rpc.fn_auth_rate_ok': (c: Call) => {
+        const { p_key, p_max, p_minutes } = c.value as { p_key: string; p_max: number; p_minutes: number }
+        limits[p_key.split(':')[0]] = [p_max, p_minutes]
+        return (counted[p_key] = (counted[p_key] || 0) + 1) <= p_max
+      },
+    })
+    const asked = service({ choices: [{ message: { content: '{"verdict":"answer","reply":"Yes"}' } }] })
+    const replies = await Promise.all(
+      Array.from({ length: questions }, async (_, i) => {
+        const req = sent({ q: 'How does customs work?' })
+        req.headers.set('x-forwarded-for', `10.0.${Math.floor((i % visitors) / 250)}.${(i % visitors) % 250}`)
+        return (await answer(await ASSISTANT(req as never))).reply as string
+      }),
+    )
+    return { asked, replies, limits, keys: Object.keys(counted) }
+  }
+
+  it('one visitor gets 30 answers an hour, however fast the questions come', async () => {
+    const { asked, replies } = await flood(100, 1)
+    expect(asked).toHaveLength(30)
+    expect(replies.filter(r => /a lot of questions/.test(r))).toHaveLength(70)
+  })
+
+  it('the whole website gets 500 a day, however many visitors ask', async () => {
+    const { asked, replies, keys } = await flood(600, 600)
+    expect(asked).toHaveLength(500)
+    expect(replies.filter(r => /for today/.test(r))).toHaveLength(100)
+    expect(keys).toHaveLength(601)
   })
 })
 
