@@ -201,6 +201,7 @@ test('an invoice asks for its seller, and the same number is refused', async ({ 
   await form.getByRole('button', { name: 'SAVE' }).click()
   await expect(page.getByText('✓ Saved')).toBeVisible()
   await form.getByRole('button', { name: 'CANCEL' }).click()
+  await page.getByRole('button', { name: 'EXPAND' }).click()
   await expect(page.locator('tr', { hasText: 'INV-SELLER' }).getByText('Delta Mills')).toBeVisible()
 })
 
