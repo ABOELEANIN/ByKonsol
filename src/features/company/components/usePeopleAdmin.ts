@@ -2,6 +2,7 @@
 // The people of one organization and what can be done with them. The Organisation page and the user card in Users share it.
 import { useCallback, useRef, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import {
   directorMake,
@@ -53,24 +54,26 @@ export function usePeopleAdmin({
   const [people, setPeople] = useState<Person[]>([])
   const [invites, setInvites] = useState<Invite[]>([])
   const [userDepts, setUserDepts] = useState<Record<string, string[]>>({})
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true) // stays true while there is no answer; `why` says the reason
+  const [why, setWhy] = useState('')
   const round = useRef(0)
 
   const load = useCallback(async () => {
     const mine = ++round.current // a slower answer for an organization that was left must not replace this one
     setLoading(true)
+    setWhy('')
     const [u, i] = await Promise.all([companyPeople(supabase, companyId), openInvites(supabase, companyId)])
     const found = (u.data || []) as Person[]
     const ids = found.map(x => x.id)
-    const places = ids.length ? (await userDepartments(supabase, ids).order('created_at')).data : []
+    const places = ids.length ? await userDepartments(supabase, ids).order('created_at') : { data: [], error: null }
     if (mine !== round.current) return
-    const error = u.error || i.error
-    if (error) flash(errMsg(error), false)
+    const failed = unread(u, i, places)
+    if (failed) return setWhy(failed)
     setPeople(found)
-    setUserDepts(departmentsByPerson(places || []))
+    setUserDepts(departmentsByPerson(places.data || []))
     setInvites((i.data || []) as Invite[])
     setLoading(false)
-  }, [supabase, companyId, flash])
+  }, [supabase, companyId])
 
   const reload = () => {
     load()
@@ -132,6 +135,7 @@ export function usePeopleAdmin({
     userDepts,
     loading,
     load,
+    why,
     grantable: grantableRoles(viewer),
     rights: (p: Person) => personRights(viewer, p),
     inviteRights: (i: Invite) => inviteRights(viewer, i),

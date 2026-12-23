@@ -2,6 +2,7 @@
 // The user card in Users: the people of the chosen organization as a sorted list and as reporting lines.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { unread } from '@/shared/lib/answers'
 import { useToast } from '@/shared/ui/kit'
 import { companyFunctions, departmentNames, userCompany } from '../data/reads'
 import { roleName, sortPeople, type CompanyType, type Item, type Person, type Role, type Sort } from '../lib/people'
@@ -14,6 +15,8 @@ export interface CompanyPeopleProps {
   viewerId: string
   /** true when the viewer manages this company (their own). Another company's people are only managed by that company or a Portal Admin. */
   ownCompany?: boolean
+  /** a new number: the departments were changed, read everything again */
+  rev?: number
 }
 
 export function useCompanyPeople({
@@ -22,12 +25,14 @@ export function useCompanyPeople({
   viewerRole,
   viewerId,
   ownCompany = false,
+  rev = 0,
 }: CompanyPeopleProps) {
   const [supabase] = useState(createClient)
   const { flash, node } = useToast()
   const [depts, setDepts] = useState<Item[]>([])
   const [fns, setFns] = useState<Item[]>([])
   const [placesLoading, setPlacesLoading] = useState(true)
+  const [placesWhy, setPlacesWhy] = useState('')
   const [showRemoved, setShowRemoved] = useState(false)
   const [folded, setFolded] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState<Sort>({ key: 'name', dir: 'asc' })
@@ -40,6 +45,9 @@ export function useCompanyPeople({
 
   const loadPlaces = useCallback(async () => {
     const [d, f] = await Promise.all([departmentNames(supabase, companyId), companyFunctions(supabase, companyId)])
+    const failed = unread(d, f)
+    setPlacesWhy(failed)
+    if (failed) return setPlacesLoading(true)
     setDepts((d.data || []) as Item[])
     setFns((f.data || []) as Item[])
     setPlacesLoading(false)
@@ -55,7 +63,7 @@ export function useCompanyPeople({
   }, [loadPlaces, load])
   useEffect(() => {
     loadAll()
-  }, [loadAll])
+  }, [loadAll, rev])
 
   const names = (items: Item[], ids: string[] | null) =>
     (ids || []).map(id => items.find(x => x.id === id)?.name).filter((n): n is string => !!n)
@@ -75,6 +83,7 @@ export function useCompanyPeople({
     ...admin,
     node,
     companyId,
+    why: placesWhy || admin.why,
     loading: admin.loading || placesLoading,
     loadAll,
     showRemoved,

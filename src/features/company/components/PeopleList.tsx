@@ -1,6 +1,7 @@
 'use client'
 import { Badge, Btn, C, Empty, Panel, Select, Td, Th, mono } from '@/shared/ui/kit'
-import { isPlatformRole, nextSort, type Sort, type SortKey } from '../lib/people'
+import { Waiting } from '@/shared/ui/NoAnswer'
+import { counted, isPlatformRole, nextSort, type Sort, type SortKey } from '../lib/people'
 import CompanyFunctions from './CompanyFunctions'
 import { Chips, PersonActions, RoleBadge } from './PeopleParts'
 import type { PeopleM } from './useCompanyPeople'
@@ -61,7 +62,7 @@ export default function PeopleList({ m }: { m: PeopleM }) {
   return (
     <>
       <Panel
-        title={`PEOPLE · ${people.length - removedCount}`}
+        title={counted('PEOPLE', people.length - removedCount, m.why)}
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             {removedCount > 0 && (
@@ -78,7 +79,7 @@ export default function PeopleList({ m }: { m: PeopleM }) {
         }
       >
         {loading ? (
-          <Empty>LOADING…</Empty>
+          <Waiting why={m.why} again={m.loadAll} />
         ) : listed.length === 0 ? (
           <Empty>NO ACTIVE USERS YET</Empty>
         ) : (

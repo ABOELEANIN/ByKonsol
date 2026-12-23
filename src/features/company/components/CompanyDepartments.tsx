@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { assignmentCounts, forceDelete } from '../data/structure'
+import { counted } from '../lib/people'
 import { companyDepartments, departmentMembers } from '../data/reads'
 import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
 
@@ -35,6 +39,8 @@ export default function CompanyDepartments({
   const [members, setMembers] = useState<Record<string, number>>({})
   const [assigned, setAssigned] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
+  const latest = useLatest()
   const [editing, setEditing] = useState<Dept | null>(null)
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -42,36 +48,35 @@ export default function CompanyDepartments({
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
+    const newest = latest()
     setLoading(true)
-    const { data } = await companyDepartments(supabase, companyId)
-    const list = (data || []) as Dept[]
+    setWhy('')
+    const answer = await companyDepartments(supabase, companyId)
+    const list = (answer.data || []) as Dept[]
+    const ids = list.map(d => d.id)
+    const [people, ...counts] = await Promise.all([
+      ids.length ? departmentMembers(supabase, ids) : undefined,
+      ...ids.map(id => assignmentCounts(supabase, { p_kind: 'department', p_id: id })),
+    ])
+    if (!newest()) return
+    // a count that could not be read is not 0: a department with steps would look free to delete
+    const failed = unread(answer, people, ...counts)
+    if (failed) return setWhy(failed)
+    const m: Record<string, number> = {}
+    for (const r of (people?.data || []) as { department_id: string }[])
+      m[r.department_id] = (m[r.department_id] || 0) + 1
     setDepts(list)
-    const m: Record<string, number> = {},
-      a: Record<string, number> = {}
-    if (list.length) {
-      const { data: ud } = await departmentMembers(
-        supabase,
-        list.map(d => d.id),
-      )
-      for (const r of (ud || []) as { department_id: string }[]) m[r.department_id] = (m[r.department_id] || 0) + 1
-      await Promise.all(
-        list.map(async d => {
-          const { data: c } = await assignmentCounts(supabase, { p_kind: 'department', p_id: d.id })
-          a[d.id] = Number(c?.[0]?.active_assignments || 0)
-        }),
-      )
-    }
     setMembers(m)
-    setAssigned(a)
+    setAssigned(Object.fromEntries(ids.map((id, n) => [id, Number(counts[n].data?.[0]?.active_assignments || 0)])))
     setLoading(false)
-  }, [companyId, supabase])
+  }, [companyId, supabase, latest])
   useEffect(() => {
     load()
   }, [load])
 
   async function save() {
     const n = name.trim()
-    if (!n) return
+    if (!n || busy) return
     setBusy(true)
     const { error } = editing
       ? await updateDepartment(supabase, editing.id, { name: n, updated_at: new Date().toISOString() })
@@ -108,7 +113,7 @@ export default function CompanyDepartments({
   return (
     <>
       <Panel
-        title={`DEPARTMENTS · ${depts.length}`}
+        title={counted('DEPARTMENTS', depts.length, why)}
         right={
           <Btn
             small
@@ -123,7 +128,7 @@ export default function CompanyDepartments({
         }
       >
         {loading ? (
-          <Empty>LOADING…</Empty>
+          <Waiting why={why} again={load} />
         ) : depts.length === 0 ? (
           <Empty>NO DEPARTMENTS YET</Empty>
         ) : (

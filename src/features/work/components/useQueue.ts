@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
 import { companyMap } from '@/infra/session/companies'
-import { rowsOf } from '@/shared/lib/answers'
-import { errMsg } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import { companyDepartmentNames, queueUsers, userCompanyRole, userDepartmentNames } from '../data/reads'
 import { queue } from '../data/work'
 import {
@@ -51,17 +50,19 @@ async function peopleToActAs(supabase: Db): Promise<Person[]> {
 }
 
 /** The person's own departments; who manages an organization gets every department of it. */
-async function departmentsOf(supabase: Db, uid: string): Promise<Dept[]> {
-  const { data: u } = await userCompanyRole(supabase, uid)
+async function departmentsOf(supabase: Db, uid: string): Promise<{ list: Dept[]; why: string }> {
+  const person = await userCompanyRole(supabase, uid)
+  const u = person.data
   if (u?.tenant_id && (u.portal_role === 'logistics_manager' || u.portal_role === 'stakeholder_admin')) {
-    const { data } = await companyDepartmentNames(supabase, u.tenant_id)
-    return data || []
+    const all = await companyDepartmentNames(supabase, u.tenant_id)
+    return { list: all.data || [], why: unread(all) }
   }
-  const { data } = await userDepartmentNames(supabase, uid)
-  return (data || []).map(r => ({
+  const own = await userDepartmentNames(supabase, uid)
+  const list = (own.data || []).map(r => ({
     id: r.department_id,
     name: (Array.isArray(r.departments) ? r.departments[0] : r.departments)?.name || '?',
   }))
+  return { list, why: unread(person, own) }
 }
 
 const addressed = () => new URLSearchParams(window.location.search).get('d') || ''
@@ -86,21 +87,22 @@ export function useQueue(me: QueueMe, flash: (message: string, ok?: boolean) => 
   const load = useCallback(async () => {
     const mine = ++round.current
     setLoading(true)
-    const [{ data, error }, own] = await Promise.all([
+    const [steps, own] = await Promise.all([
       queue(supabase, actingAs ? { p_user: actingAs } : {}),
       departmentsOf(supabase, actingAs || me.id),
     ])
     if (mine !== round.current) return // another person was chosen meanwhile
-    if (error) flash(errMsg(error), false)
+    const failed = unread(steps) || own.why
+    if (failed) flash(failed, false)
     setRows(
-      rowsOf<QueueRow>(data).map(r => ({
+      rowsOf<QueueRow>(steps.data).map(r => ({
         ...r,
         department_id: r.department_id || 'ME',
         department_name: r.department_name || 'Assigned to me',
         record_count: Number(r.record_count),
       })),
     )
-    setMyDepts(own)
+    setMyDepts(own.list)
     setLoading(false)
   }, [actingAs, flash, me.id, supabase])
   useEffect(() => {

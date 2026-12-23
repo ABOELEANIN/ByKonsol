@@ -64,7 +64,8 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
               }}
             />
             <CompanyPeople
-              key={open.id + ':' + peopleRev}
+              key={'p' + open.id}
+              rev={peopleRev}
               companyId={open.id}
               companyType={open.company_type}
               viewerRole={viewerRole}

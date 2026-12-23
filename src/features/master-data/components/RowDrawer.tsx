@@ -6,9 +6,118 @@ import { useState, useEffect } from 'react'
 import { myPartnerCompaniesJ, mdxPage } from '../data/masterData'
 import { departmentNames } from '../data/tables'
 import { Drawer, Btn, C, Field, Select, Input, mono, exo } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import PortPicker from '@/shared/ui/PortPicker'
 import { blank, Chip, Picture } from './masterTablesShared'
 import type { EditRow, Tbl } from './masterTablesShared'
+
+type Named = { id: string; name: string }
+/** Who a row of this organization can be assigned to: its departments, and the external organizations linked to it. */
+function useAssignees(supabase: Db, owner: string) {
+  const [extCos, setExtCos] = useState<Named[]>([])
+  const [depts, setDepts] = useState<Named[]>([])
+  const [why, setWhy] = useState('')
+  const [round, setRound] = useState(0)
+  useEffect(() => {
+    if (!owner) return
+    let live = true // the answer for the organization chosen before does not count
+    setExtCos([])
+    setDepts([])
+    setWhy('')
+    // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
+    Promise.all([
+      myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }),
+      departmentNames(supabase, owner),
+    ]).then(([partners, own]) => {
+      if (!live) return
+      setWhy(unread(partners, own))
+      setExtCos(
+        rowsOf<{ organization_id: string; name: string }>(partners.data).map(r => ({
+          id: r.organization_id,
+          name: r.name,
+        })),
+      )
+      setDepts(rowsOf<Named>(own.data))
+    })
+    return () => {
+      live = false
+    }
+  }, [owner, supabase, round])
+  return { extCos, depts, why, again: () => setRound(n => n + 1) }
+}
+
+/** The people a row is shown to: chosen departments inside, chosen organizations outside. */
+function AssignedTo({
+  supabase,
+  owner,
+  editRow,
+  setEditRow,
+  canWrite,
+}: {
+  supabase: Db
+  owner: string
+  editRow: EditRow
+  setEditRow: (v: EditRow) => void
+  canWrite: boolean
+}) {
+  const { extCos, depts, why, again } = useAssignees(supabase, owner)
+  const toggle = (k: 'at' | 'ad', id: string) => {
+    const cur = new Set(editRow[k] || [])
+    if (cur.has(id)) cur.delete(id)
+    else cur.add(id)
+    setEditRow({ ...editRow, [k]: Array.from(cur) })
+  }
+  return (
+    <div
+      style={{
+        borderTop: `1px solid ${C.border}`,
+        paddingTop: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={{ fontFamily: mono, fontSize: 12, color: '#FBBF24', letterSpacing: '0.03em' }}>
+        ASSIGNED TO · EXTERNAL ORGANIZATIONS SEE ONLY RECORDS ASSIGNED TO THEM
+      </div>
+      {!owner ? (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the organization first.</div>
+      ) : why ? (
+        <NoAnswer why={why} again={again} />
+      ) : (
+        <>
+          <Field label="INTERNAL · DEPARTMENTS">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {depts.length === 0 && (
+                <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>No departments yet</span>
+              )}
+              {depts.map(d => (
+                <Chip key={d.id} on={(editRow.ad || []).includes(d.id)} onClick={() => canWrite && toggle('ad', d.id)}>
+                  {d.name}
+                </Chip>
+              ))}
+            </div>
+          </Field>
+          <Field label="EXTERNAL · LINKED ORGANIZATIONS">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {extCos.length === 0 && (
+                <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+                  No linked external organizations yet
+                </span>
+              )}
+              {extCos.map(c => (
+                <Chip key={c.id} on={(editRow.at || []).includes(c.id)} onClick={() => canWrite && toggle('at', c.id)}>
+                  {c.name}
+                </Chip>
+              ))}
+            </div>
+          </Field>
+        </>
+      )}
+    </div>
+  )
+}
 
 // ─── Row drawer ─────────────────────────────────────────────────────────────
 export function RowDrawer({
@@ -43,28 +152,7 @@ export function RowDrawer({
   onDelete: () => void
 }) {
   const [refKeys, setRefKeys] = useState<Record<string, string[]>>({})
-  const [extCos, setExtCos] = useState<{ id: string; name: string }[]>([])
-  const [depts, setDepts] = useState<{ id: string; name: string }[]>([])
   const owner = editRow.tenant || (isAdmin ? '' : myTenant)
-  useEffect(() => {
-    if (!assignable || !owner) return
-    // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
-    myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }) =>
-      setExtCos(
-        ((data || []) as { organization_id: string; name: string }[]).map(r => ({
-          id: r.organization_id,
-          name: r.name,
-        })),
-      ),
-    )
-    departmentNames(supabase, owner).then(({ data }) => setDepts((data || []) as { id: string; name: string }[]))
-  }, [assignable, owner, supabase])
-  const toggle = (k: 'at' | 'ad', id: string) => {
-    const cur = new Set(editRow[k] || [])
-    if (cur.has(id)) cur.delete(id)
-    else cur.add(id)
-    setEditRow({ ...editRow, [k]: Array.from(cur) })
-  }
   useEffect(() => {
     // offer the referenced table's keys as suggestions
     const refs = Array.from(new Set(t.cols.map(c => c.ref).filter(Boolean))) as string[]
@@ -167,59 +255,7 @@ export function RowDrawer({
         )
       })}
       {assignable && (
-        <div
-          style={{
-            borderTop: `1px solid ${C.border}`,
-            paddingTop: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-          }}
-        >
-          <div style={{ fontFamily: mono, fontSize: 12, color: '#FBBF24', letterSpacing: '0.03em' }}>
-            ASSIGNED TO · EXTERNAL ORGANIZATIONS SEE ONLY RECORDS ASSIGNED TO THEM
-          </div>
-          {!owner ? (
-            <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Choose the organization first.</div>
-          ) : (
-            <>
-              <Field label="INTERNAL · DEPARTMENTS">
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {depts.length === 0 && (
-                    <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>No departments yet</span>
-                  )}
-                  {depts.map(d => (
-                    <Chip
-                      key={d.id}
-                      on={(editRow.ad || []).includes(d.id)}
-                      onClick={() => canWrite && toggle('ad', d.id)}
-                    >
-                      {d.name}
-                    </Chip>
-                  ))}
-                </div>
-              </Field>
-              <Field label="EXTERNAL · LINKED ORGANIZATIONS">
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {extCos.length === 0 && (
-                    <span style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-                      No linked external organizations yet
-                    </span>
-                  )}
-                  {extCos.map(c => (
-                    <Chip
-                      key={c.id}
-                      on={(editRow.at || []).includes(c.id)}
-                      onClick={() => canWrite && toggle('at', c.id)}
-                    >
-                      {c.name}
-                    </Chip>
-                  ))}
-                </div>
-              </Field>
-            </>
-          )}
-        </div>
+        <AssignedTo supabase={supabase} owner={owner} editRow={editRow} setEditRow={setEditRow} canWrite={canWrite} />
       )}
       {editRow.row && (
         <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>

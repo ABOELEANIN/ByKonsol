@@ -1,6 +1,7 @@
 'use client'
 import type { OrgM } from './useOrganisation'
-import { Btn, C, Empty, PageHeader, Panel, Select } from '@/shared/ui/kit'
+import { Btn, C, PageHeader, Panel, Select } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { DeptDiagram, ReportingDiagram } from './OrgDiagrams'
 import { meta, plural, TREE_CSS } from './OrganisationClientParts'
 
@@ -13,7 +14,6 @@ export default function OrgTop({ m }: { m: OrgM }) {
     setCompanyId,
     depts,
     fns,
-    loading,
     setOpen,
     setDeptForm,
     busy,
@@ -106,8 +106,8 @@ export default function OrgTop({ m }: { m: OrgM }) {
         }
       >
         {diagramOpen &&
-          (loading && depts.length === 0 ? (
-            <Empty>LOADING…</Empty>
+          (m.waiting ? (
+            <Waiting why={m.why} again={m.reload} />
           ) : view === 'dept' ? (
             <DeptDiagram m={m} />
           ) : (

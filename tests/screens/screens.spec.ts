@@ -1526,6 +1526,30 @@ test('users and logins: a link to a person, filters, a new role and a new passwo
   await expect(page.getByLabel('Filter people')).toHaveValue('example.com') // the filters stay
 })
 
+test('the organisation page says so when it cannot be read, and asks again', async ({ page }) => {
+  let refuse = 'assignment_counts'
+  await page.route(/\/rpc\/(assignment_counts|fn_org_tree)/, r =>
+    refuse && r.request().url().includes(refuse)
+      ? r.fulfill({ status: 500, json: { message: 'The steps are not known now' } })
+      : r.continue(),
+  )
+  await signIn(page, 'manager')
+  await page.goto('/organisation')
+  const main = page.getByRole('main')
+  // the steps of a department are not known: the department is not offered as free to delete
+  for (const name of ['assignment_counts', 'fn_org_tree']) {
+    refuse = name
+    await page.reload()
+    await expect(main.getByText('The steps are not known now').last()).toBeVisible()
+    await expect(main.getByText(/NO DEPARTMENTS YET/)).toHaveCount(0)
+    await expect(main.getByText('WAREHOUSE', { exact: true })).toHaveCount(0)
+  }
+  refuse = ''
+  await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+  await expect(main.getByText('The steps are not known now')).toHaveCount(0)
+  await expect(main.getByText(/^Warehouse$/i).first()).toBeVisible()
+})
+
 test('the organisation page shows the organization that was chosen last', async ({ page }) => {
   await signIn(page, 'platform')
   await page.goto('/organisation')
@@ -2206,6 +2230,92 @@ test('organizations: the list, a new one, and an external organization that beco
   await drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
   await says(/Grow Delta is now a portal customer/)
   await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
+})
+
+test('departments and functions: added once, renamed, removed, and an unread list never looks empty', async ({
+  page,
+}) => {
+  const kept = (table: string) =>
+    screenSql(
+      `select coalesce(string_agg(name, ',' order by name), '') from public.${table} where name ~ '^(Quay|Yard|Berth)'`,
+    )
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const unfold = async () => {
+    const folded = main.getByRole('button', { name: /^expand$/i })
+    await expect(main.getByRole('button', { name: /^(expand|collapse)$/i }).first()).toBeVisible()
+    while (await folded.count()) await folded.first().click()
+  }
+  await signIn(page, 'platform')
+
+  // how many steps a department has cannot be read: it does not look free to delete
+  let refuse = true
+  await page.route('**/rpc/assignment_counts', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'Steps cannot be counted now' } }) : r.continue(),
+  )
+  await page.goto('/platform/organizations')
+  await unfold()
+  await main.getByRole('button', { name: /Other Trading \d+ USERS/ }).click()
+  await expect(button('+ NEW DEPARTMENT')).toBeVisible()
+  await expect(main.getByText('DEPARTMENTS · 0')).toHaveCount(0)
+  await unfold()
+  await expect(main.getByText('Steps cannot be counted now')).toBeVisible()
+  await expect(main.getByText(/^\d+ MEMBERS/)).toHaveCount(0)
+  await expect(main.getByText('NO DEPARTMENTS YET')).toHaveCount(0)
+  refuse = false
+  await main.getByRole('button', { name: 'TRY AGAIN' }).first().click()
+  await expect(main.getByText(/^\d+ MEMBERS/).first()).toBeVisible()
+
+  // Enter pressed twice adds one department; it is renamed and removed
+  await page.route('**/rest/v1/departments*', async r => {
+    if (r.request().method() === 'POST') await new Promise(done => setTimeout(done, 400))
+    await r.continue()
+  })
+  const line = (name: string) =>
+    main
+      .locator('div')
+      .filter({ hasText: new RegExp(`^${name}\\s*0 MEMBERS`) })
+      .last()
+  await button('+ NEW DEPARTMENT').click()
+  await drawer.getByRole('textbox').fill('Quay')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Department added').last()).toBeVisible()
+  await expect(line('Quay')).toBeVisible()
+  expect(kept('departments')).toBe('Quay')
+  await line('Quay').getByRole('button', { name: 'RENAME' }).click()
+  await drawer.getByRole('textbox').fill('Yard')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Department renamed').last()).toBeVisible()
+  await line('Yard').getByRole('button', { name: 'DELETE' }).click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(page.getByText('Department deleted').last()).toBeVisible()
+  expect(kept('departments')).toBe('')
+
+  // the same for a function
+  // (the parts opened before stay open)
+  await button('+ NEW FUNCTION').click()
+  await drawer.getByRole('textbox').fill('Berth planner')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Function added').last()).toBeVisible()
+  await expect(main.getByText('Berth planner', { exact: true }).last()).toBeVisible()
+  expect(kept('functions')).toBe('Berth planner')
+
+  // people that cannot be read do not look like an organization without people
+  refuse = true
+  await page.route('**/rest/v1/users*', r =>
+    refuse && r.request().url().includes('manager_id')
+      ? r.fulfill({ status: 500, json: { message: 'People cannot be read now' } })
+      : r.continue(),
+  )
+  await main.getByRole('button', { name: /Nile Foods \d+ USERS/ }).click()
+  await unfold()
+  await expect(main.getByText('People cannot be read now')).toBeVisible()
+  await expect(main.getByText('NO ACTIVE USERS YET')).toHaveCount(0)
+  refuse = false
+  await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+  await expect(main.getByRole('row').filter({ hasText: 'manager' }).first()).toBeVisible()
 })
 
 test('department portals: one for each department, all together, filters, and acting as somebody', async ({ page }) => {

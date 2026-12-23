@@ -2,6 +2,7 @@
 import type { OrgM } from './useOrganisation'
 import { Invites } from './PeopleParts'
 import { Badge, Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { OrgFunction } from './OrgFunction'
 import { OrgPerson } from './OrgPerson'
 import { NO_FN, LOCK_TIP, meta, plural, Toggle } from './OrganisationClientParts'
@@ -12,7 +13,6 @@ export default function OrgTree({ m }: { m: OrgM }) {
     depts,
     counts,
     assigned,
-    loading,
     setDeptForm,
     setFnForm,
     setConfirmDept,
@@ -31,9 +31,9 @@ export default function OrgTree({ m }: { m: OrgM }) {
   } = m
   return (
     <>
-      {loading && depts.length === 0 ? (
+      {m.waiting ? (
         <Panel>
-          <Empty>LOADING…</Empty>
+          <Waiting why={m.why} again={m.reload} />
         </Panel>
       ) : groups.length === 0 ? (
         <Panel>

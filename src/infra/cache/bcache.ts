@@ -382,6 +382,10 @@ function pgText(v: unknown): string {
 const field = (d: Json, k: string) => (d && typeof d === 'object' && !Array.isArray(d) ? d[k] : undefined)
 const txt = (v: unknown) => (v === null || v === undefined ? null : typeof v === 'object' ? pgText(v) : String(v))
 
+/** How many rows are asked for: at least one, at most what the database gives. */
+const limitOf = (a: Args, usual: number, most: number) =>
+  Math.min(Math.max(Number(a?.p_limit ?? usual) || usual, 1), most)
+
 function mdxLookup(code: string, a: Args) {
   const data = mem.get('mdx:' + code)?.data as MdxData | undefined
   if (!data) return undefined
@@ -391,7 +395,7 @@ function mdxLookup(code: string, a: Args) {
   const key = a?.p_key ?? null
   const fc = a?.p_filter_col ? String(a.p_filter_col) : null,
     fv = a?.p_filter_val || null
-  const lim = Math.min(Math.max(Number(a?.p_limit ?? 30) || 30, 1), 100)
+  const lim = limitOf(a, 30, 100)
   const ql = q ? q.toLowerCase() : ''
   let out = rows.filter(
     ([rk, d]) =>
@@ -470,7 +474,7 @@ function portSearch(a: Args) {
   if (t.length < 2) return []
   const u = t.toUpperCase(),
     tl = t.toLowerCase()
-  const lim = Math.min(Math.max(Number(a?.p_limit ?? 20) || 20, 1), 50)
+  const lim = limitOf(a, 20, 50)
   const hit = (ports as PortRow[]).filter(
     r =>
       String(r[0]).startsWith(u) ||
@@ -520,6 +524,7 @@ function answer(fn: string, a: Args): unknown {
   switch (fn) {
     case 'mdx_lookup': {
       const c = String(a?.p_code || '').toUpperCase()
+      if (a?.p_once) return undefined // each value once: only the database can say which row stands for it
       return MDX.includes(c) || c === 'PRT' ? mdxLookup(c, a) : undefined
     }
     case 'fn_master_uoms':
