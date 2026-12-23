@@ -113,7 +113,7 @@ function apply(file) {
   const head = [
     'begin;',
     "set local lock_timeout = '5s';",
-    "set local statement_timeout = '10min';",
+    "set local statement_timeout = '8min';",
     '\\o /dev/null',
     `\\restrict ${key}`,
     '',
