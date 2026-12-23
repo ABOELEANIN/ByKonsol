@@ -4015,9 +4015,10 @@ test('the type of an organization, the AI key and the recovery e-mail say when t
   }
   await lost('fn_flow_ai_status', '/platform/learning', main.getByText(/^AI KEY · /))
   await lost('fn_recovery_mine', '/profile', main.getByText('RECOVERY E-MAIL'))
-  await lost('fn_org_type_of', '/platform/organizations', main.getByText('ORGANIZATION TYPE'), () =>
-    main.getByText('Delta').first().click(),
-  )
+  await lost('fn_org_type_of', '/platform/organizations', main.getByText('ORGANIZATION TYPE'), async () => {
+    await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+    await page.getByRole('button', { name: /Delta Mills/ }).click()
+  })
 })
 
 test('the legal registry page: sources, search words, links and messages are added, changed and stopped', async ({
