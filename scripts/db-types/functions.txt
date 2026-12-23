@@ -395,3 +395,13 @@ fn_order_edit_open(p_kind text, p_id uuid)>jsonb
 fn_order_editors(p_kind text, p_company uuid DEFAULT NULL::uuid)>TABLE(order_id uuid, name text, opened_at timestamp with time zone)
 fn_fx_schedule_get()>jsonb
 fn_fx_schedule_set(p_enabled boolean)>jsonb
+fn_set_wecom(p_corp_id text, p_secret text, p_relay_url text, p_relay_key text)>void
+fn_set_wecom_account(p_open_kfid text, p_name text, p_link text, p_organization uuid)>uuid
+fn_wecom_callback_seen()>void
+fn_wecom_client()>jsonb
+fn_wecom_contact_save(p_contact uuid, p_name text, p_partner_contact uuid)>void
+fn_wecom_conversations(p_limit integer DEFAULT 200)>TABLE(id uuid, organization_id uuid, organization text, name text, nickname text, partner_contact_id uuid, shipment_id uuid, shipment text, last_inbound_at timestamp with time zone, last_at timestamp with time zone, last_body text, last_direction text, replies_left integer, can_answer boolean)
+fn_wecom_file(p_contact uuid, p_reference text)>uuid
+fn_wecom_save(p_account uuid, p_message jsonb)>boolean
+fn_wecom_send_start(p_contact uuid, p_body text, p_media_path text DEFAULT NULL::text, p_media_name text DEFAULT NULL::text, p_media_mime text DEFAULT NULL::text)>jsonb
+fn_wecom_status()>jsonb

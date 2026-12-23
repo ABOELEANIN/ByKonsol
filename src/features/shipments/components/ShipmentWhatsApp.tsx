@@ -1,5 +1,5 @@
 'use client'
-/** WhatsApp messages filed on a shipment (alerts, replies, photos, documents). Hidden when there are none. */
+/** WhatsApp and WeCom messages filed on a shipment (alerts, replies, photos, documents), a card for each. Hidden when there are none. */
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { listWhatsApp, whatsAppMediaUrl } from '../data/messages'
@@ -7,17 +7,31 @@ import { CollapseCard } from '@/shared/ui/Collapse'
 import { Badge, C, mono } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
 
+type Channel = 'whatsapp' | 'wecom'
+const CARDS: { channel: Channel; title: string }[] = [
+  { channel: 'whatsapp', title: 'WHATSAPP' },
+  { channel: 'wecom', title: 'WECOM' },
+]
+
 type Msg = {
   id: string
+  channel: Channel
   direction: 'in' | 'out'
   body: string | null
   event: string | null
   created_at: string
-  phone: string
+  phone: string | null
   media_name: string | null
   media_path: string | null
   users: { full_name: string } | null
+  wecom_contacts: { nickname: string | null; display_name: string | null } | null
 }
+
+const personOf = (m: Msg) =>
+  m.users?.full_name ||
+  m.wecom_contacts?.display_name ||
+  m.wecom_contacts?.nickname ||
+  (m.phone ? `+${m.phone}` : 'WeChat')
 
 export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string }) {
   const supabase = useMemo(() => createClient(), [])
@@ -25,14 +39,30 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
   useEffect(() => {
     listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs(rowsOf<Msg>(data)))
   }, [supabase, shipmentId])
-  if (msgs.length === 0) return null
   const open = async (p: string) => {
     const { data } = await whatsAppMediaUrl(supabase, p)
     if (data) window.open(data.signedUrl, '_blank', 'noopener')
   }
+  return CARDS.map(c => (
+    <MessageCard key={c.channel} {...c} msgs={msgs.filter(m => m.channel === c.channel)} onFile={open} />
+  ))
+}
+
+function MessageCard({
+  channel,
+  title,
+  msgs,
+  onFile,
+}: {
+  channel: Channel
+  title: string
+  msgs: Msg[]
+  onFile: (path: string) => void
+}) {
+  if (msgs.length === 0) return null
   return (
     <CollapseCard
-      id="shipment-whatsapp"
+      id={`shipment-${channel}`}
       style={{ padding: '16px 20px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 10 }}
       header={
@@ -45,7 +75,7 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
             letterSpacing: '0.03em',
           }}
         >
-          WHATSAPP · {msgs.length}
+          {title} · {msgs.length}
         </div>
       }
     >
@@ -68,7 +98,7 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
               {m.media_path && (
                 <button
                   type="button"
-                  onClick={() => open(m.media_path!)}
+                  onClick={() => onFile(m.media_path!)}
                   style={{
                     marginLeft: 6,
                     background: 'none',
@@ -83,7 +113,7 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
               )}
             </div>
             <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginTop: 2 }}>
-              {m.users?.full_name || `+${m.phone}`} · {new Date(m.created_at).toLocaleString()}
+              {personOf(m)} · {new Date(m.created_at).toLocaleString()}
             </div>
           </div>
         </div>

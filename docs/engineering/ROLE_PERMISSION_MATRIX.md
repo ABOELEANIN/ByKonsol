@@ -303,6 +303,8 @@ Empty: nobody.
 | user_whatsapp                                | S       |      |        |        |
 | users                                        | SLDIU   |      |        |        |
 | wa_messages                                  | SLDIU   |      |        |        |
+| wecom_accounts                               | SLDIU   |      |        |        |
+| wecom_contacts                               | SLDIU   |      |        |        |
 | workflow_annotations                         | SLDIU   |      |        |        |
 | workflow_edges                               | SLDIU   |      |        | S      |
 | workflow_events                              | SLDIU   |      |        |        |
@@ -316,7 +318,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-56 functions changed a record of the organization for these people.
+57 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -375,4 +377,5 @@ Empty: nobody.
 | fn_tr_audit_save12(text,jsonb,boolean)                                 | S      |
 | fn_unassign_step(uuid)                                                 | S      |
 | fn_upgrade_decide(uuid,boolean,text)                                   | S      |
+| fn_wecom_contact_save(uuid,text,uuid)                                  | SL     |
 | goods_services.ensure_item_types(text)                                 | SL     |

@@ -53,28 +53,29 @@ of the checks of a pull request: run it after a change to one of these rules, or
 A small world (`process/01_world.sql`): a client with a manager, a purchaser, a seller and a warehouse person, its vendor, and
 an organization that must see nothing. The tests act as these people, with the functions that the screens call:
 
-| File                  | What it checks                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `02_orders.sql`       | orders by hand and from Excel, new partners, connections, order links                         |
-| `03_shipments.sql`    | a process step by step, forms, documents, WhatsApp alerts, pause and cancel                   |
-| `04_customs_mail.sql` | invoices, ICD and ECD declarations, e-mails with a fake sender, registration                  |
-| `05_history.sql`      | every table has a change history or a reason why not, no id numbers in it                     |
-| `09_deploy_lanes.sql` | threads take turns: one per lane, a backup before a change, time limits                       |
-| `10_registration.sql` | first form to manager: who decides, holds, refusals; recovery e-mail and forgot password      |
-| `11_units.sql`        | fixed factors, packages without one, other spellings of a unit                                |
-| `12_names.sql`        | list names in 12 languages: filled in, translated by the job, corrected by hand               |
-| `13_currencies.sql`   | exchange rates in the currency list, rates without a date, budget rates                       |
-| `13_fast_lists.sql`   | kept lists and counts equal a fresh read, follow changes, stay in the organization            |
-| `14_documents.sql`    | own documents, CargoX types and UN codes in one list                                          |
-| `14_fx_daily.sql`     | daily exchange rates: the switch, a good answer, bad answers                                  |
-| `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones            |
-| `17_operations.sql`   | each operation: broken off halfway, again, wrong input, who did it                            |
-| `18_rules.sql`        | duty, tax, custody, recipe versions, invoice lines and orders, value by value                 |
-| `matrix.txt`          | the operations against eight cases; a case without a proof fails the run                      |
-| `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                            |
-| `19_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens |
-| `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
-| `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
+| File                  | What it checks                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `02_orders.sql`       | orders by hand and from Excel, new partners, connections, order links                          |
+| `03_shipments.sql`    | a process step by step, forms, documents, WhatsApp alerts, pause and cancel                    |
+| `04_customs_mail.sql` | invoices, ICD and ECD declarations, e-mails with a fake sender, registration                   |
+| `05_history.sql`      | every table has a change history or a reason why not, no id numbers in it                      |
+| `09_deploy_lanes.sql` | threads take turns: one per lane, a backup before a change, time limits                        |
+| `10_registration.sql` | first form to manager: who decides, holds, refusals; recovery e-mail and forgot password       |
+| `11_units.sql`        | fixed factors, packages without one, other spellings of a unit                                 |
+| `12_names.sql`        | list names in 12 languages: filled in, translated by the job, corrected by hand                |
+| `13_currencies.sql`   | exchange rates in the currency list, rates without a date, budget rates                        |
+| `13_fast_lists.sql`   | kept lists and counts equal a fresh read, follow changes, stay in the organization             |
+| `14_documents.sql`    | own documents, CargoX types and UN codes in one list                                           |
+| `14_fx_daily.sql`     | daily exchange rates: the switch, a good answer, bad answers                                   |
+| `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones             |
+| `17_operations.sql`   | each operation: broken off halfway, again, wrong input, who did it                             |
+| `18_rules.sql`        | duty, tax, custody, recipe versions, invoice lines and orders, value by value                  |
+| `matrix.txt`          | the operations against eight cases; a case without a proof fails the run                       |
+| `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                             |
+| `19_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens  |
+| `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue    |
+| `22_wecom.sql`        | WeCom: who reads and answers, 5 answers in 48 hours, a message only once, filing on a shipment |
+| `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits)  |
 
 Nothing is sent: the fake sender only confirms. Add a check with `t.ok(area, what, true or false)`, or with
 `t.refused(area, what, sql, message)` for something that must be stopped.

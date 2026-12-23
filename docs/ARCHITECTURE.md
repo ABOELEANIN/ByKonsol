@@ -32,7 +32,7 @@ modifiability and testability. Each is measured in CI or in the quality report (
       └──────────────────────────►  Supabase (eu-west-1): Postgres, Auth, Storage
                                          │  row level security + fn_* functions
                                          ▼
-       External services: e-mail (IMAP/SMTP, Google, Microsoft), WhatsApp Business API,
+       External services: e-mail (IMAP/SMTP, Google, Microsoft), WhatsApp Business API, WeCom,
        AI Gateway, aviation/maritime data APIs, Valhalla truck routing
 ```
 
@@ -76,7 +76,7 @@ Dependency rule (enforced by ESLint, `no-restricted-imports` in `eslint.config.m
 | customs     | Customs, custody, compliance, COO                         | yes    |
 | items       | Item master, setup tabs, recipes (BOM)                    | yes    |
 | my-map      | Map, globe, pins, replay, truck route                     | yes    |
-| messaging   | E-mail, inbox, WhatsApp                                   | yes    |
+| messaging   | E-mail, inbox, WhatsApp, WeCom                            | yes    |
 | company     | Organisation, departments, people, functions, logins      | yes    |
 | access      | Sessions, security, sign-in, MFA, act-as                  | yes    |
 | platform    | Super Admin: website, menu, learning, legal               | yes    |

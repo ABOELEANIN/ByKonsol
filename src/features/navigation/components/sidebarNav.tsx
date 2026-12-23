@@ -47,6 +47,7 @@ export const navItems: NavItem[] = [
   { href: '/inbox/personal', label: 'CORPORATE PERSONAL INBOX', icon: '✉', roles: ALL },
   { href: '/inbox/shared', label: 'CORPORATE SHARED INBOX', icon: '✉', roles: ALL },
   { href: '/whatsapp', label: 'WHATSAPP', icon: '✆', roles: ALL },
+  { href: '/wecom', label: 'WECOM', icon: '✆', roles: ALL },
   { href: '/dashboard', label: 'DASHBOARD', icon: '◈', roles: MANAGERS },
   { href: '/shipments', label: 'SHIPMENTS', icon: '◧', roles: MANAGERS },
   { href: '/orders/purchase', label: 'PURCHASE ORDERS', icon: '⇲', roles: ALL },
@@ -89,6 +90,7 @@ export const navItems: NavItem[] = [
   },
   { href: '/email-setup', label: 'EMAIL SETUP', icon: '⚙', roles: ALL },
   { href: '/whatsapp-setup', label: 'WHATSAPP SETUP', icon: '⚙', roles: ALL },
+  { href: '/wecom-setup', label: 'WECOM SETUP', icon: '⚙', roles: ['super_admin', 'portal_admin'] },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
   { href: '/settings', label: 'SETTINGS', icon: '◎', roles: MANAGERS },
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
@@ -127,7 +129,10 @@ export const GROUPS: Group[] = [
     key: 'mail',
     label: 'MAIL BOX',
     color: '#EF4444',
-    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup', '/whatsapp-setup'),
+    items: byHref(
+      navItems,
+      ...['/inbox/personal', '/inbox/shared', '/whatsapp', '/wecom', '/email-setup', '/whatsapp-setup'],
+    ),
   },
   {
     key: 'director',
@@ -188,6 +193,7 @@ export const GROUPS: Group[] = [
     items: [
       ...byHref(platformItems, '/platform/website', '/platform/icons', '/admin/translations'),
       ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
+      ...byHref(navItems, '/wecom-setup'),
     ],
   },
   {

@@ -2461,7 +2461,7 @@ export type Database = {
           direction: string
           organization_id: string | null
           user_id: string | null
-          phone: string
+          phone: string | null
           kind: string
           body: string | null
           media_id: string | null
@@ -2478,13 +2478,15 @@ export type Database = {
           error: string | null
           created_at: string
           sent_at: string | null
+          channel: string
+          wecom_contact_id: string | null
         }
         Insert: {
           id?: string
           direction: string
           organization_id?: string | null
           user_id?: string | null
-          phone: string
+          phone?: string | null
           kind?: string
           body?: string | null
           media_id?: string | null
@@ -2501,13 +2503,15 @@ export type Database = {
           error?: string | null
           created_at?: string
           sent_at?: string | null
+          channel?: string
+          wecom_contact_id?: string | null
         }
         Update: {
           id?: string
           direction?: string
           organization_id?: string | null
           user_id?: string | null
-          phone?: string
+          phone?: string | null
           kind?: string
           body?: string | null
           media_id?: string | null
@@ -2524,6 +2528,83 @@ export type Database = {
           error?: string | null
           created_at?: string
           sent_at?: string | null
+          channel?: string
+          wecom_contact_id?: string | null
+        }
+        Relationships: []
+      }
+      wecom_accounts: {
+        Row: {
+          id: string
+          open_kfid: string
+          name: string
+          organization_id: string | null
+          link_url: string | null
+          sync_cursor: string | null
+          synced_at: string | null
+          sync_error: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          open_kfid: string
+          name: string
+          organization_id?: string | null
+          link_url?: string | null
+          sync_cursor?: string | null
+          synced_at?: string | null
+          sync_error?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          open_kfid?: string
+          name?: string
+          organization_id?: string | null
+          link_url?: string | null
+          sync_cursor?: string | null
+          synced_at?: string | null
+          sync_error?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      wecom_contacts: {
+        Row: {
+          id: string
+          account_id: string
+          organization_id: string
+          external_userid: string
+          nickname: string | null
+          display_name: string | null
+          partner_contact_id: string | null
+          shipment_id: string | null
+          last_inbound_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          account_id: string
+          organization_id: string
+          external_userid: string
+          nickname?: string | null
+          display_name?: string | null
+          partner_contact_id?: string | null
+          shipment_id?: string | null
+          last_inbound_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          account_id?: string
+          organization_id?: string
+          external_userid?: string
+          nickname?: string | null
+          display_name?: string | null
+          partner_contact_id?: string | null
+          shipment_id?: string | null
+          last_inbound_at?: string | null
+          created_at?: string
         }
         Relationships: []
       }
@@ -5498,6 +5579,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_set_wecom: {
+        Args: {
+          p_corp_id: string | null
+          p_secret: string | null
+          p_relay_url: string | null
+          p_relay_key: string | null
+        }
+        Returns: undefined
+      }
+      fn_set_wecom_account: {
+        Args: {
+          p_open_kfid: string | null
+          p_name: string | null
+          p_link: string | null
+          p_organization: string | null
+        }
+        Returns: string
+      }
       fn_set_whatsapp: {
         Args: {
           p_phone_id: string | null
@@ -5894,6 +5993,71 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_wecom_callback_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      fn_wecom_client: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_wecom_contact_save: {
+        Args: {
+          p_contact: string | null
+          p_name: string | null
+          p_partner_contact: string | null
+        }
+        Returns: undefined
+      }
+      fn_wecom_conversations: {
+        Args: {
+          p_limit?: number | null
+        }
+        Returns: {
+          id: string | null
+          organization_id: string | null
+          organization: string | null
+          name: string | null
+          nickname: string | null
+          partner_contact_id: string | null
+          shipment_id: string | null
+          shipment: string | null
+          last_inbound_at: string | null
+          last_at: string | null
+          last_body: string | null
+          last_direction: string | null
+          replies_left: number | null
+          can_answer: boolean | null
+        }[]
+      }
+      fn_wecom_file: {
+        Args: {
+          p_contact: string | null
+          p_reference: string | null
+        }
+        Returns: string
+      }
+      fn_wecom_save: {
+        Args: {
+          p_account: string | null
+          p_message: JsonInput | null
+        }
+        Returns: boolean
+      }
+      fn_wecom_send_start: {
+        Args: {
+          p_contact: string | null
+          p_body: string | null
+          p_media_path?: string | null
+          p_media_name?: string | null
+          p_media_mime?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_wecom_status: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_whatsapp_client: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -6016,6 +6180,7 @@ export type Database = {
         | 'MAIL_P'
         | 'MAIL_S'
         | 'MAIL_W'
+        | 'MAIL_C'
       party_code: 'SAL' | 'LOG' | 'DIR' | 'WHS' | 'FIN' | 'LSP' | 'CNE' | 'EDF' | 'PUR' | 'VND' | 'CMP'
       portal_role:
         | 'super_admin'

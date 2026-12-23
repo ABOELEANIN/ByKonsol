@@ -35,7 +35,7 @@ const routes = readdirSync(root, { recursive: true, encoding: 'utf8' })
   .map(f => f.replaceAll('\\', '/'))
   .sort()
 /** Plain text on purpose (ADR 0014). */
-const PLAIN = ['intel/export/route.ts', 'whatsapp/webhook/route.ts']
+const PLAIN = ['intel/export/route.ts', 'wecom/callback/route.ts', 'whatsapp/webhook/route.ts']
 
 describe('refuse', () => {
   it('has a reason, a status and what the caller needs beside them', async () => {
