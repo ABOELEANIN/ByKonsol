@@ -1,7 +1,7 @@
 -- Owner's choice, 23 Dec 2026: "client" is "customer" in names and stored words too, after the texts (customer23_01).
 -- Names only: no row is added or removed. Everything that says the word goes with it in one transaction: columns,
 -- the partner category CLIENT, function names, arguments and answers, views, access rules and document codes.
--- The app keeps the technical word where it is somebody else's: OAuth client id and secret, WhatsApp keys, database clients.
+-- The app keeps the technical word where it is somebody else's: OAuth client id and secret, WhatsApp and WeCom keys, database clients.
 set local lock_timeout = '8s';
 set local check_function_bodies = off;
 
@@ -15,7 +15,7 @@ $f$;
 do $rename$
 declare
   ours constant text := '^(pg_|information_schema$|auth$|storage$|realtime$|vault$|extensions$|graphql|cron$|net$|supabase_|retired)';
-  theirs constant text := '(google|microsoft|whatsapp|oauth)';
+  theirs constant text := '(google|microsoft|whatsapp|wecom|oauth)';
   r record;
   g record;
   def text;
