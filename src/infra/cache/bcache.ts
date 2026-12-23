@@ -503,10 +503,12 @@ function hsSearch(a: Args) {
   if (q == null) return []
   const ql = String(q).toLowerCase()
   const d = String(q).replace(/[^0-9]/g, '')
-  return (hs as HsRow[])
+  const hit = (hs as HsRow[])
     .filter(r => (d !== '' && String(r[0]).startsWith(d)) || lc(r[1]).includes(ql))
     .slice(0, 30)
     .map(r => ({ code: r[0], description: r[1] }))
+  // the kept list has only the English texts: words in another language are looked up in the database
+  return hit.length || d !== '' ? hit : undefined
 }
 
 const ownItems = (a: Args) =>
