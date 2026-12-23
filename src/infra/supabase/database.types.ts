@@ -226,6 +226,30 @@ export type Database = {
         }
         Relationships: []
       }
+      app_icons: {
+        Row: {
+          name: string
+          dark: string
+          light: string | null
+          note: string | null
+          updated_at: string
+        }
+        Insert: {
+          name: string
+          dark: string
+          light?: string | null
+          note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          name?: string
+          dark?: string
+          light?: string | null
+          note?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bl_checks: {
         Row: {
           id: string

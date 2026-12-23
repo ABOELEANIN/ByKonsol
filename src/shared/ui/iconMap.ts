@@ -108,7 +108,39 @@ export const ICON_NAMES = [
   'whatsapp',
   'yes-no',
 ] as const
-export type IconName = (typeof ICON_NAMES)[number]
+type PictureName = (typeof ICON_NAMES)[number]
+
+/** Icons the app needs and the set does not have yet. The Portal Super Admin sees them in PLATFORM > ICON LIBRARY and
+ *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
+ *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
+export const NEEDED_ICONS = [
+  { name: 'icon-library', label: 'ICON LIBRARY', place: 'Side menu', standIn: 'file' },
+  { name: 'whatsapp-setup', label: 'WHATSAPP SETUP', place: 'Side menu', standIn: 'whatsapp' },
+  { name: 'data-quality', label: 'DATA QUALITY', place: 'ADMIN PANEL', standIn: 'approval' },
+  { name: 'speed', label: 'SPEED', place: 'ADMIN PANEL', standIn: 'step-performance' },
+  { name: 'engineering-health', label: 'ENGINEERING HEALTH', place: 'ADMIN PANEL', standIn: 'pulse' },
+  { name: 'map-full-screen', label: 'Full screen', place: 'MY MAP' },
+  { name: 'map-tilt', label: 'Tilt the view', place: 'MY MAP' },
+  { name: 'map-from-above', label: 'View from above', place: 'MY MAP' },
+  { name: 'map-turn-left', label: 'Turn left', place: 'MY MAP' },
+  { name: 'map-turn-right', label: 'Turn right', place: 'MY MAP' },
+  { name: 'module-cst', label: 'CST', place: 'COMPLIANCE MODULES' },
+  { name: 'module-lcm', label: 'LCM', place: 'COMPLIANCE MODULES' },
+  { name: 'module-edf', label: 'EDF', place: 'COMPLIANCE MODULES' },
+  { name: 'module-qiz', label: 'QIZ', place: 'COMPLIANCE MODULES' },
+  { name: 'module-coo', label: 'COO', place: 'COMPLIANCE MODULES' },
+  { name: 'module-drw', label: 'DRW', place: 'COMPLIANCE MODULES' },
+  { name: 'module-tad', label: 'TAD', place: 'COMPLIANCE MODULES' },
+  { name: 'module-fzn', label: 'FZN', place: 'COMPLIANCE MODULES' },
+  { name: 'module-ezn', label: 'EZN', place: 'COMPLIANCE MODULES' },
+  { name: 'module-tmp', label: 'TMP', place: 'COMPLIANCE MODULES' },
+] as const satisfies readonly { name: string; label: string; place: string; standIn?: PictureName }[]
+
+export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
+
+const STAND_IN = new Map<string, string | null>(NEEDED_ICONS.map(n => [n.name, 'standIn' in n ? n.standIn : null]))
+/** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
+export const pictureOf = (name: IconName): string | null => (STAND_IN.has(name) ? STAND_IN.get(name)! : name)
 
 export const PAGE_ICONS: Record<string, IconName> = {
   '/platform/menu': 'menu-layout',
@@ -126,7 +158,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/inbox/personal': 'corporate-personal-inbox',
   '/inbox/shared': 'corporate-shared-inbox',
   '/whatsapp': 'whatsapp',
-  '/whatsapp-setup': 'whatsapp',
+  '/whatsapp-setup': 'whatsapp-setup',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/orders/purchase': 'purchase-orders',
@@ -160,10 +192,10 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/admin/change-log': 'change-log',
   '/admin/tools': 'tools',
   '/director': 'my-organizations',
-  // no picture of their own yet: the nearest one stands in
-  '/admin/data-quality': 'approval',
-  '/admin/speed': 'step-performance',
-  '/admin/engineering-health': 'pulse',
+  '/platform/icons': 'icon-library',
+  '/admin/data-quality': 'data-quality',
+  '/admin/speed': 'speed',
+  '/admin/engineering-health': 'engineering-health',
 }
 
 /** Menu groups, by the key in sidebarNav.tsx. */

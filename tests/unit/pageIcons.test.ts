@@ -3,8 +3,12 @@ import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { GROUPS, TOP, adminItems, modules, navItems, platformItems } from '@/features/navigation/components/sidebarNav'
 import { FIELD_TYPES } from '@/features/work/forms'
-import { FIELD_ICONS, GROUP_ICONS, ICON_NAMES, MODULE_ICONS, PAGE_ICONS } from '@/shared/ui/iconMap'
+import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
+import { ownIconsCss } from '@/shared/lib/ownIcons'
+import { FIELD_ICONS, GROUP_ICONS, ICON_NAMES, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS } from '@/shared/ui/iconMap'
 
+// A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
+// in ICON LIBRARY and uploads the picture.
 it('every menu page, group and module, and every field type has a picture', () => {
   const pages = [...TOP, ...GROUPS.flatMap(g => g.items), ...navItems, ...adminItems, ...platformItems].map(i => i.href)
   expect(pages.filter(h => !PAGE_ICONS[h])).toEqual([])
@@ -16,4 +20,26 @@ it('every menu page, group and module, and every field type has a picture', () =
 it('every picture exists in dark and light', () => {
   const missing = ICON_NAMES.flatMap(n => ['dark', 'light'].map(t => `public/icons/v1/${t}/${n}.webp`))
   expect(missing.filter(f => !existsSync(f))).toEqual([])
+})
+
+it('ICON LIBRARY lists every icon once, with the place that shows it', () => {
+  const all = iconEntries()
+  expect(new Set(all.map(i => i.name)).size).toBe(ICON_NAMES.length + NEEDED_ICONS.length)
+  expect(all.filter(i => !i.uses.length).map(i => i.name)).toEqual([])
+  const shipments = all.find(i => i.name === 'shipments')
+  expect(shipments?.uses).toEqual([{ place: 'Side menu', label: 'SHIPMENTS' }, { place: 'Website' }])
+  expect(findIcons(all, 'menu speed', s => s)).toEqual([])
+  expect(findIcons(all, 'admin speed', s => s).map(i => i.name)).toEqual(['speed'])
+  expect(findIcons(all, 'geschwindigkeit', s => (s === 'SPEED' ? 'Geschwindigkeit' : s)).length).toBe(1)
+})
+
+it('an uploaded picture replaces the built-in one, and a name cannot carry style text', () => {
+  const at = '2026-12-23T10:00:00Z'
+  const css = ownIconsCss([
+    { name: 'speed', updated_at: at },
+    { name: "x']{}body{display:none}", updated_at: at },
+  ])
+  expect(css).toContain(`--icon-dark:url(/icons/own/speed/dark/${Date.parse(at)})!important`)
+  expect(css).not.toContain('body')
+  expect(css).not.toMatch(/['"<>&]/)
 })

@@ -2,6 +2,7 @@
 # S Super Admin, L Logistics Manager, D Department Manager, I Internal user, X eXternal partner, O inactive (switched Off), U Unassigned user
 # read, add, change, delete: the table. run: the function changed a row of A for this person.
 # A changed line is a changed right: say in the pull request why it is right.
+add | app_icons | S
 add | bl_checks | SLDI
 add | cities | S
 add | contact_points | S
@@ -131,6 +132,7 @@ add | ui_table_layout_defaults | S
 add | unit_types | S
 add | workflow_knowledge | S
 add | workflow_nodes | S
+change | app_icons | S
 change | bl_checks | SLDI
 change | cities | S
 change | contact_points | S
@@ -256,6 +258,7 @@ change | ui_table_layout_defaults | S
 change | unit_types | S
 change | workflow_knowledge | S
 change | workflow_nodes | S
+delete | app_icons | S
 delete | bl_checks | SL
 delete | cities | S
 delete | contact_points | S
@@ -370,6 +373,7 @@ read | app_doc_section_i18n | SLDIXU
 read | app_doc_sections | SLDIXU
 read | app_docs | SLDIXU
 read | app_error_log | S
+read | app_icons | SLDIXOU
 read | audit.change_log | S
 read | audit.retention_log | S
 read | audit_log | S

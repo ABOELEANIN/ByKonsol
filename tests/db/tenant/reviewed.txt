@@ -27,6 +27,7 @@ read | ops.field_dictionary | account | names of shipment fields
 read | permissions | account | the list of permissions
 read | portal_roles | account | the list of roles
 read | role_permissions | account | which role has which permission
+read | app_icons | visitor | icon pictures, also on the public pages
 read | site_content | visitor | texts of the public pages
 read | system_tools | account | list of tools
 read | ui_table_layout_defaults | account | standard column layouts
