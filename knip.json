@@ -8,7 +8,7 @@
     "tests/db/load/summary.mjs",
     "tests/screens/*.spec.ts"
   ],
-  "ignore": ["src/infra/supabase/database.types.ts"],
+  "ignore": ["src/infra/supabase/database.types.ts", "supabase/functions/**"],
   "ignoreDependencies": [
     "eslint-config-next",
     "@typescript-eslint/parser",
