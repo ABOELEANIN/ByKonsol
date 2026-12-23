@@ -3975,3 +3975,79 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await page.keyboard.press(' ')
   await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
 })
+
+test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const ship = (n: number, company_id: string, more: object) => ({
+    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `FIND-${n}` },
+    ...{ acid: null, direction: 'IMPORT', module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3) },
+    ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
+    ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, shipper: 'Lotus Trading', lsp: 'Fast Line' },
+    ...{ lat: 20, lon: 60, place: null, place_code: null, eta: day(5), is_sample: false, ...more },
+  })
+  const all = [
+    ship(1, 'a', {}),
+    ship(2, 'a', { direction: 'EXPORT', mode: 'AIR', module: 'FOU', shipper: 'Rose Export', eta: day(20) }),
+    ship(3, 'b', { status: 'AT_CUSTOMS', eta: day(-1), lsp: 'Slow Line' }),
+    ship(4, 'b', { status: 'DELIVERED', status_at: day(-1), mode: 'LAND', direction: 'LOCAL' }),
+  ]
+  const companies = [
+    { id: 'a', name: 'Nile Foods' },
+    { id: 'b', name: 'Delta Steel' },
+  ]
+  await page.route('**/rpc/fn_my_map', r => {
+    const one = r.request().postDataJSON().p_company
+    const shipments = one ? all.filter(s => s.company_id === one) : all
+    return r.fulfill({
+      json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
+    })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const shown = () =>
+    page.locator('.byk-mm-row').evaluateAll(l => l.map(x => x.textContent?.match(/FIND-\d/)?.[0]).sort())
+  const see = (...n: number[]) => expect.poll(shown).toEqual(n.map(x => `FIND-${x}`))
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+  await see(1, 2, 3, 4)
+
+  // direction and way of transport
+  await button('Export').click()
+  await see(2)
+  await expect.soft(button('Export')).toHaveAttribute('aria-pressed', 'true')
+  await button('Clear all').click()
+  await button('Land').click()
+  await see(4)
+  await button('Clear all').click()
+
+  // the counts, and a click on one of them
+  const count = (n: number, name: string) => button(new RegExp(`^${n}\\s*${name}`))
+  await expect(count(1, 'At customs')).toBeVisible()
+  await expect(count(1, 'Delivered this week')).toBeVisible()
+  await count(2, 'In transit').click()
+  await see(1, 2)
+  await count(2, 'In transit').click()
+  await see(1, 2, 3, 4)
+
+  // search and the folded filters
+  await page.getByRole('searchbox', { name: 'Search' }).last().fill('goods 3')
+  await see(3)
+  await page.getByRole('searchbox', { name: 'Search' }).last().fill('')
+  await button('Filters').click()
+  await page.getByLabel('External organization').selectOption('Rose Export')
+  await see(2)
+  await button('Clear all').click()
+  await page.getByLabel('Carrier / LSP').selectOption('Slow Line')
+  await see(3)
+  await button('Clear all').click()
+
+  // one organization
+  await page.getByTitle('Show only this organization').filter({ hasText: 'Delta Steel' }).click()
+  await see(3, 4)
+
+  // on a phone the list, the legend and the settings are opened with buttons
+  await page.setViewportSize({ width: 390, height: 800 })
+  await button('Legend').click()
+  await expect(page.getByText('Port / airport')).toBeVisible()
+  await button('Legend').click()
+  await expect(page.getByText('Port / airport')).toHaveCount(0)
+})

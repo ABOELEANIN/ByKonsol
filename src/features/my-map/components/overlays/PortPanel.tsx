@@ -1,0 +1,217 @@
+import type { ReactNode } from 'react'
+import { usePlaceNames } from '../../lib/placeNames'
+import { font } from '../../lib/mapLib'
+import type { PortDetail } from '../../lib/map-helpers'
+import { kindOf } from '../../lib/portKinds'
+import { closeUpKind, coordinates, countryName, functionsOf, servicesOf, sizeOf } from '../../lib/portWords'
+import type { W3Port } from '../../lib/w3-types'
+import type { MyMap } from '../useMyMap'
+
+type Neighbour = NonNullable<W3Port['nb']>
+
+/** What is known about the port, airport or border crossing that was clicked */
+export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['portInfo']> }) {
+  const { narrow, w3Ref, setPortInfo, setPortCu, setCargoSel, setCloseUp, home } = m
+  const { p, d, d2 } = info
+  const placed = (d?.lat ?? p.lat) != null && (d?.lon ?? p.lon) != null
+  const close = () => {
+    setPortInfo(null)
+    w3Ref.current?.markPort(null)
+  }
+  const zoomIn = () => {
+    const twin = p.nb && ['TWIN', d?.cc || '', p.nb.cc, d2?.name || p.nb.name || p.nb.cc, p.nb.code || ''].join('|')
+    setPortCu({ code: p.code, unl: d?.unl || p.code, kind: closeUpKind(p.kind), name: d?.name || p.name, twin })
+    setCargoSel(null)
+    setCloseUp({ type: 'place', key: 'pin:' + p.code })
+  }
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        zIndex: 1001,
+        ...(narrow ? { left: 10, right: 10, bottom: 10 } : { top: 56, insetInlineEnd: 12, width: 300 }),
+        background: '#fff',
+        borderRadius: 10,
+        boxShadow: '0 6px 24px rgba(15,23,42,.25)',
+        fontFamily: font,
+        padding: '10px 12px 12px',
+        maxHeight: narrow ? '55%' : 'calc(100% - 80px)',
+        overflowY: 'auto',
+      }}
+    >
+      <PortFacts p={p} d={d} country={home?.cc || ''} onClose={close} />
+      {p.nb && <OtherSide q={p.nb} e={d2 || null} kind={kindOf(p.kind).name} />}
+      {placed && (
+        <button
+          type="button"
+          onClick={zoomIn}
+          style={{
+            marginTop: 10,
+            width: '100%',
+            border: 'none',
+            borderRadius: 8,
+            padding: '8px 10px',
+            cursor: 'pointer',
+            fontFamily: font,
+            fontSize: 12,
+            fontWeight: 700,
+            background: '#0EA5E9',
+            color: '#fff',
+          }}
+        >
+          Zoom in here
+        </button>
+      )}
+    </div>
+  )
+}
+
+function PortFacts({
+  p,
+  d,
+  country,
+  onClose,
+}: {
+  p: W3Port
+  d: PortDetail | null
+  country: string
+  onClose: () => void
+}) {
+  const tp = usePlaceNames()
+  const kind = kindOf(p.kind)
+  const cc = d?.cc || country
+  const [lat, lon] = [d?.lat ?? p.lat, d?.lon ?? p.lon]
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+        <Heading kind={kind.name} color={kind.color} name={tp(cc, d?.name || p.name)}>
+          {p.nb && (
+            <div translate="no" style={{ fontSize: 12, fontWeight: 700, color: '#B91C1C', marginTop: 2 }}>
+              {p.code + ' ⇄ ' + (p.nb.code || p.nb.cc)}
+            </div>
+          )}
+        </Heading>
+        <button
+          type="button"
+          aria-label="Close"
+          title="Close"
+          onClick={onClose}
+          style={{
+            border: 'none',
+            background: '#F1F5F9',
+            borderRadius: 6,
+            width: 26,
+            height: 26,
+            cursor: 'pointer',
+            color: '#475569',
+            fontSize: 16,
+            lineHeight: '26px',
+            padding: 0,
+          }}
+        >
+          ×
+        </button>
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <Fact k="UN/LOCODE" v={d ? d.unl : p.kind !== 'A' && p.code} plain />
+        <Fact k="IATA code" v={d ? d.iata : p.kind === 'A' && p.code} plain />
+        <Fact k="ICAO code" v={d?.icao} plain />
+        <Country cc={cc} stored={d?.country} />
+        <Fact k="City" v={d?.city && tp(cc, d.city)} plain />
+        <Fact k="Functions" v={functionsOf(d).join(' · ')} />
+        <Fact k="Size" v={sizeOf(d)} />
+        <Fact k="Handles" v={servicesOf(d).join(' · ')} />
+        <Fact k="Coordinates" v={lat != null && lon != null && coordinates(lat, lon)} plain />
+        {!d && <div style={{ padding: '6px 0', color: '#64748B', fontSize: 12 }}>Loading…</div>}
+      </div>
+    </>
+  )
+}
+
+/** The crossing on the other side of the border */
+function OtherSide({ q, e, kind }: { q: Neighbour; e: PortDetail | null; kind: string }) {
+  const tp = usePlaceNames()
+  const cc = e?.cc || q.cc
+  const name = q.code ? tp(q.cc, e?.name || q.name || q.cc) : countryName(cc, e?.country) || q.name || q.cc
+  return (
+    <div style={{ marginTop: 10, paddingTop: 8, borderTop: '2px solid #FCA5A5' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 4 }}>
+        <Heading kind={kind} color="#7F1D1D" name={name} small />
+      </div>
+      <Fact k="UN/LOCODE" v={q.code && (e?.unl || q.code)} plain />
+      <Country cc={cc} stored={e?.country} />
+      <Fact k="City" v={e?.city && tp(cc, e.city)} plain />
+      <Fact k="Functions" v={functionsOf(e).join(' · ')} />
+      <Fact k="Coordinates" v={e?.lat != null && e.lon != null && coordinates(Number(e.lat), Number(e.lon))} plain />
+      {q.code && !e && <Fact k="" v="Loading…" />}
+    </div>
+  )
+}
+
+function Heading({
+  kind,
+  color,
+  name,
+  small,
+  children,
+}: {
+  kind: string
+  color: string
+  name: string
+  small?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <>
+      <span
+        style={{
+          marginTop: 3,
+          width: 12,
+          height: 12,
+          borderRadius: '50%',
+          background: color,
+          border: '2px solid #fff',
+          boxShadow: '0 0 0 1px ' + color,
+          flex: '0 0 auto',
+        }}
+      />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color }}>
+          {kind}
+        </div>
+        <div translate="no" style={{ fontSize: small ? 14 : 15, fontWeight: 700, color: '#0F172A', lineHeight: 1.25 }}>
+          {name}
+        </div>
+        {children}
+      </div>
+    </>
+  )
+}
+
+const Country = ({ cc, stored }: { cc: string; stored: string | null | undefined }) => {
+  const name = countryName(cc, stored)
+  return <Fact k="Country" v={name && name + (cc ? ` (${cc})` : '')} plain />
+}
+
+/** One named value, nothing when it is not known; `plain` values are not translated */
+function Fact({ k, v, plain }: { k: string; v: string | null | undefined | false; plain?: boolean }) {
+  if (!v) return null
+  return (
+    <div style={{ display: 'flex', gap: 10, padding: '4px 0', borderTop: '1px solid #F1F5F9' }}>
+      <span style={{ flex: '0 0 92px', color: '#64748B', fontSize: 11.5 }}>{k}</span>
+      <span
+        translate={plain ? 'no' : undefined}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          color: '#0F172A',
+          fontSize: 12.5,
+          fontWeight: 600,
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {plain ? <bdi>{v}</bdi> : v}
+      </span>
+    </div>
+  )
+}
