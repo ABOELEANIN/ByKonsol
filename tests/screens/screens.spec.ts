@@ -2622,3 +2622,43 @@ test('e-mail setup: servers that were typed stay, only what stands in the form c
   await expect(mine.getByText('mine@nile.example')).toBeVisible()
   screenSql(`delete from public.user_mailboxes where email_address = 'mine@nile.example'`)
 })
+
+test('WhatsApp: a phone is linked, stays shown without an answer, and the search tells when nothing matches', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const me = `(select u.id from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com')`
+  await page.route('**/api/whatsapp/status', r => r.fulfill({ json: { ready: true, number: '4915' } }))
+  screenSql(`insert into public.wa_messages (user_id, company_id, direction, kind, body, status, phone)
+    select id, tenant_id, 'in', 'text', 'Photo of the seal', 'received', '201001234567' from public.users where id = ${me}`)
+  await signIn(page, 'manager')
+  await page.goto('/whatsapp')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText('MY WHATSAPP', { exact: true }).click()
+  await main.getByLabel('MOBILE NUMBER ON WHATSAPP').fill('+20 100 123 4567')
+  await main.getByRole('button', { name: 'LINK WHATSAPP' }).click()
+  await expect(main.getByText(/^LINK \d{6}$/)).toBeVisible()
+
+  // the message arrives: the screen notices by itself
+  screenSql(`insert into public.user_whatsapp (user_id, phone) values (${me}, '201001234567')`)
+  await expect(main.getByText('✓ LINKED')).toBeVisible()
+  const alert = main.getByLabel(/^A step is ready/)
+  await alert.uncheck()
+  await expect
+    .poll(() => screenSql(`select alerts ->> 'step_ready' from public.user_whatsapp where user_id = ${me}`))
+    .toBe('false')
+
+  // a change that is refused asks for the state again; without an answer the phone stays shown
+  await page.route('**/rpc/fn_wa_set_alerts*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await page.route('**/rest/v1/user_whatsapp*', r => r.fulfill({ status: 500, json: { message: 'no answer' } }))
+  const asked = page.waitForResponse('**/rest/v1/user_whatsapp*')
+  await alert.click()
+  await asked
+  await page.waitForTimeout(300)
+  await expect(main.getByText('✓ LINKED')).toBeVisible()
+  await expect(alert).not.toBeChecked()
+
+  await main.getByPlaceholder('Search…').fill('nothing like this')
+  await main.getByText(/WHATSAPP MESSAGES · \d+$/).click()
+  await expect(main.getByText('NOTHING MATCHES')).toBeVisible()
+})
