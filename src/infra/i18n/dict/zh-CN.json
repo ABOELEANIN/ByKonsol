@@ -4483,7 +4483,7 @@
  "Criteria met in full": "完全达标的标准",
  "AVAILABILITY": "可用性",
  "Sign-in page answers, 7 days": "登录页响应率，7 天",
- "Request every 5 minutes": "每 5 分钟请求一次",
+ "Request every minute": "每分钟请求一次",
  "Look into it": "需要检查",
  "Background jobs that succeed, 24 hours": "后台任务成功率，24 小时",
  "Job history of the database": "数据库任务历史",

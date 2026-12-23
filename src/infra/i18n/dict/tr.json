@@ -4483,7 +4483,7 @@
  "Criteria met in full": "Tamamen karşılanan ölçütler",
  "AVAILABILITY": "ERİŞİLEBİLİRLİK",
  "Sign-in page answers, 7 days": "Giriş sayfasının yanıtları, 7 gün",
- "Request every 5 minutes": "Her 5 dakikada bir istek",
+ "Request every minute": "Her dakika bir istek",
  "Look into it": "İncelenmeli",
  "Background jobs that succeed, 24 hours": "Başarılı arka plan işleri, 24 saat",
  "Job history of the database": "Veritabanının iş geçmişi",

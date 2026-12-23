@@ -59,7 +59,7 @@ export const SECTIONS: { title: string; measures: Measure[] }[] = [
   {
     title: 'AVAILABILITY',
     measures: [
-      high('uptime.pct', 'Sign-in page answers, 7 days', 99.9, '%', 'HIGH', 'Request every 5 minutes', LOOK),
+      high('uptime.pct', 'Sign-in page answers, 7 days', 99.9, '%', 'HIGH', 'Request every minute', LOOK),
       high(
         'jobs.pct',
         'Background jobs that succeed, 24 hours',
