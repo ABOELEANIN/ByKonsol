@@ -431,7 +431,8 @@ test.describe('the workflow of one template', () => {
     const steps = () =>
       screenSql(`select count(*) from public.steps s join public.phases p on p.id = s.phase_id where p.name = 'Kept'`)
     screenSql(`with p as (insert into public.phases (template_id, tenant_id, name, position)
-        select id, tenant_id, 'Kept', 90 from public.templates where name = 'Import by sea' limit 1 returning id, tenant_id)
+        select id, tenant_id, 'Kept', 90 from public.templates where name = 'Import by sea'
+          order by tenant_id = (select tenant_id from public.users where username = 'manager') desc limit 1 returning id, tenant_id)
       insert into public.steps (phase_id, tenant_id, name, position, sla_hours)
         select id, tenant_id, 'Kept step ' || n, n, 0 from p, generate_series(1, 2) n`)
     await signIn(page, 'platform')
@@ -6244,7 +6245,7 @@ test('step assignment: to a department, to a function, cleared, and never under 
   screenSql(`set session_replication_role = replica;
     insert into public.templates (id, tenant_id, module_id, name, is_active)
       select md5(n)::uuid, tenant_id, module_id, n, true from public.templates, unnest(array['Route one', 'Route two']) n
-       where name = 'Import by sea';
+       where name = 'Import by sea' and tenant_id = (select tenant_id from public.users where username = 'manager');
     insert into public.phases (id, template_id, tenant_id, name, position)
       select md5(name || ' phase')::uuid, id, tenant_id, name || ' phase', 1 from public.templates where name like 'Route %';
     insert into public.steps (id, phase_id, tenant_id, name, position)
