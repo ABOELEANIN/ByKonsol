@@ -15,8 +15,6 @@
     "src/features/flows/components/FlowNodes.tsx FlowNodes": 306,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 486,
-    "src/features/items/components/ItemsClient.tsx ItemDrawer": 342,
-    "src/features/items/components/ItemsClient.tsx ItemsClient": 314,
     "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
     "src/features/items/components/setup/VariantsTab.tsx VariantsTab": 436,
     "src/features/master-data/components/MasterTables.tsx MasterTables": 556,
