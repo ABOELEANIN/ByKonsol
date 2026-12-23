@@ -1,13 +1,15 @@
 'use client'
 
+import { RecordButtons, useSaving } from './setup/record'
 import { shownText } from '@/infra/i18n/shown'
-import { Panel, C, Th, Td, mono, exo, Badge, errMsg, Drawer, Btn, Field, Input, Select } from '@/shared/ui/kit'
+import { Panel, C, Th, Td, mono, exo, Badge, Drawer, Field, Input, Select } from '@/shared/ui/kit'
 import { useState } from 'react'
 import { itemTypeSave, itemTypeRemove } from '../data/items'
 import { KIND_COLOR, fmt, lab, s, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
 import { num } from '../lib/recipeRules'
 import type { Db } from '@/infra/supabase/types'
+import { pressRow } from '@/shared/ui/press'
 
 export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => void }) {
   return (
@@ -28,7 +30,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
             {meta.types.map(t => (
               <tr
                 key={t.code}
-                onClick={() => onOpen(asRow(t))}
+                {...pressRow(() => onOpen(asRow(t)))}
                 style={{ cursor: 'pointer' }}
                 onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -84,25 +86,17 @@ export function TypeDrawer({
         is_stocked: row.is_stocked !== false,
       }) as Any,
   )
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const w = meta.can_write
   const up = (p: Partial<Any>) => setF(x => ({ ...x, ...p }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemTypeSave(supabase, { p_tenant: tenant, p_type: f, p_is_new: isNew })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash(isNew ? 'Goods/service type added' : 'Goods/service type saved')
-    onSaved()
-  }
-  async function remove() {
-    setBusy(true)
-    const { error } = await itemTypeRemove(supabase, { p_tenant: tenant, p_code: row.code })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Goods/service type removed')
-    onSaved()
-  }
+  const save = () =>
+    run(
+      itemTypeSave(supabase, { p_tenant: tenant, p_type: f, p_is_new: isNew }),
+      isNew ? 'Goods/service type added' : 'Goods/service type saved',
+      onSaved,
+    )
+  const remove = () =>
+    run(itemTypeRemove(supabase, { p_tenant: tenant, p_code: row.code }), 'Goods/service type removed', onSaved)
   return (
     <Drawer
       open
@@ -111,21 +105,14 @@ export function TypeDrawer({
       kicker="GOODS & SERVICES TYPES"
       title={isNew ? 'New goods/service type' : row.code}
       footer={
-        <>
-          {!isNew && w && num(row.items) === 0 && (
-            <Btn variant="ghost" color="#FB7185" onClick={remove} disabled={busy}>
-              REMOVE
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            {w ? 'CANCEL' : 'CLOSE'}
-          </Btn>
-          {w && (
-            <Btn disabled={busy || !f.name.trim() || !f.code.trim()} onClick={save}>
-              {busy ? 'SAVING…' : 'SAVE'}
-            </Btn>
-          )}
-        </>
+        <RecordButtons
+          busy={busy}
+          write={w}
+          ready={!!(f.name.trim() && f.code.trim())}
+          onSave={save}
+          onClose={onClose}
+          onRemove={!isNew && num(row.items) === 0 && remove}
+        />
       }
     >
       {isNew && (

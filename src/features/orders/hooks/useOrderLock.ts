@@ -56,6 +56,7 @@ export function useOrderLock(db: Db, kind: OrderKind, company: string, editable:
     const h = held.current
     held.current = null
     setLost(false)
+    // eslint-disable-next-line local/answer-read -- a lock that is not given back ends by itself
     if (h) await closeOrderEdit(db, { p_id: h.id, p_token: h.token })
   }, [db])
 

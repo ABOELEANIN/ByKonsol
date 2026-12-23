@@ -7,6 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- My MAP shows the real shipments. A sea route between the two ports is worked out without crossing land, and the ship is placed on it from its
+  departure and arrival dates (marked ESTIMATED). An organization's sample shipments go away with its first real shipment that has both ports.
+- JOURNEY on the page of a shipment: how it travels, ship or flight, ports, planned and actual departure and arrival.
+- My MAP: ships, planes and trucks glide between two updates instead of jumping, and the globe shows day and night with city lights
+  (button "Day and night"), also at the time of the replay.
 - ICON LIBRARY (PLATFORM, Portal Super Admin only): every icon in use and where, the icons still needed, and the upload of a dark and a
   light picture that shows for everybody without a release.
 - WHATSAPP SETUP beside EMAIL SETUP: the keys of the ByKonsol WhatsApp number are typed in the app, tested with Meta and stored encrypted

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { attrsOf, fmtAttr, formOf, payloadOf, typeName, type ItemRow, type Meta } from '@/features/items/lib/itemForm'
+import {
+  attrsOf,
+  fmtAttr,
+  formOf,
+  orgLabel,
+  payloadOf,
+  typeName,
+  type ItemRow,
+  type Meta,
+} from '@/features/items/lib/itemForm'
 
 const row = (p: Record<string, unknown> = {}) =>
   ({
@@ -11,6 +20,12 @@ const row = (p: Record<string, unknown> = {}) =>
     ...p,
   }) as unknown as ItemRow
 const col = (key: string, type: string, required = false) => ({ key, label: key, type, options: null, required })
+
+describe('an organization in a picker', () => {
+  it('shows its name and its code', () => {
+    expect(orgLabel({ name: 'Lotus Trading', company_uid: 'EG000000001' })).toBe('Lotus Trading · EG000000001')
+  })
+})
 
 describe('the form of a goods/service', () => {
   it('starts empty, or as a copy of the record', () => {

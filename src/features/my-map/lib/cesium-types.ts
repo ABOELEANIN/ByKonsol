@@ -28,15 +28,24 @@ type Camera = {
 export type CzScene = {
   camera: Camera
   canvas: HTMLCanvasElement
-  imageryLayers: { add(l: unknown): void }
+  imageryLayers: { add(l: unknown): void; remove(l: unknown, destroy: boolean): void }
   primitives: { add<T>(p: T): T }
-  globe: { baseColor: CzColor; showGroundAtmosphere: boolean; enableLighting: boolean; maximumScreenSpaceError: number }
+  globe: {
+    baseColor: CzColor
+    showGroundAtmosphere: boolean
+    enableLighting: boolean
+    maximumScreenSpaceError: number
+    lightingFadeOutDistance: number
+    lightingFadeInDistance: number
+    dynamicAtmosphereLighting: boolean
+  }
   highDynamicRange: boolean
   screenSpaceCameraController: { minimumZoomDistance: number; maximumZoomDistance: number }
   postRender: { addEventListener(f: () => void): void; removeEventListener(f: () => void): void }
   requestRender(): void
 }
-export type CesiumWidget = { scene: CzScene; destroy(): void }
+type JulianDate = { readonly __julian: true }
+export type CesiumWidget = { scene: CzScene; clock: { currentTime: JulianDate }; destroy(): void }
 
 type New<A extends unknown[], R> = new (...a: A) => R
 
@@ -56,6 +65,7 @@ export type Cesium = {
   Credit: New<[string, boolean], unknown>
   UrlTemplateImageryProvider: New<[{ url: string; maximumLevel: number; credit: unknown }], unknown>
   ImageryLayer: New<[unknown, Record<string, unknown>?], unknown>
+  JulianDate: { fromDate(d: Date): JulianDate }
   EllipsoidTerrainProvider: New<[], unknown>
   CesiumWidget: New<[HTMLElement, Record<string, unknown>], CesiumWidget>
   Ellipsoid: { WGS84: { scaleToGeodeticSurface(c: Cartesian3, out: Cartesian3): Cartesian3 | undefined } }

@@ -6,6 +6,7 @@ import { LinkCompare, tagStyle, type SharedOrder } from './OrderLinks'
 import { HeadRow, OrderNo } from './OrderRow'
 import { num, tag, td } from './orderStyles'
 import type { OrdersM } from './useOrders'
+import { pressRow } from '@/shared/ui/press'
 
 type RowProps = { m: OrdersM; o: SharedOrder }
 
@@ -121,7 +122,7 @@ export function TheirOrderRow({ m, o }: RowProps) {
   return (
     <>
       <tr
-        onClick={() => setOpenRow(open ? null : o.id)}
+        {...pressRow(() => setOpenRow(open ? null : o.id))}
         style={{
           cursor: 'pointer',
           background: open ? 'rgba(45,212,191,0.06)' : 'rgba(45,212,191,0.025)',

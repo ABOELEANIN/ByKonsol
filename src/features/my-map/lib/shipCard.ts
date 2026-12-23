@@ -14,6 +14,14 @@ export function journeyDone(s: Ship, carrier: Carrier | null): number {
   return Math.min(1, (at + leg) / Math.max(1, steps.length - 1))
 }
 
+/** How a real shipment got its place on the map, or what is missing before it can be shown there */
+export function placeNote(s: Ship, estimated: boolean): string {
+  if (!s.ends) return ''
+  if (s.ends.some(x => x == null)) return 'Add the ports to show this shipment on the map'
+  if (!s.etd) return 'Add the departure and arrival dates to see it move on the map'
+  return estimated ? 'The position is estimated from the ports and dates. It is not a satellite position.' : ''
+}
+
 export const isMoving = (c: Carrier) => c.state === 'UNDERWAY' || c.nav === 'active' || /under way/i.test(c.nav || '')
 
 /** Moving or not, in the word for this kind of carrier */

@@ -47,6 +47,7 @@ export default function PhaseHeader({
           <PlusBox open={!isCollapsed} color={accent} />
         </button>
         <span
+          role="presentation"
           onClick={() => toggleCollapse(phase.id)}
           style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}
         >

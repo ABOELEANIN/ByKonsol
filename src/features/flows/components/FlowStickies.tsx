@@ -2,6 +2,7 @@
 import { PointerEvent as RPE } from 'react'
 import { C, exo } from '@/shared/ui/kit'
 import { Ann, NOTE_COLORS } from './flowShared'
+import { press } from '@/shared/ui/press'
 
 // Sticky notes on the workflow canvas (workflow_annotations of kind NOTE).
 export function FlowStickies({
@@ -125,12 +126,11 @@ export function FlowStickies({
             ) : (
               <div
                 onPointerDown={e => e.stopPropagation()}
-                onClick={() => {
-                  if (!ro) {
+                {...(!ro &&
+                  press(() => {
                     setNoteEdit(a.id)
                     setNoteText(a.text)
-                  }
-                }}
+                  }))}
                 style={{
                   padding: 8,
                   fontSize: 13,

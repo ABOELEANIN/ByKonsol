@@ -1,14 +1,19 @@
-// Two weaknesses that a file move does not solve, measured so that they can only shrink (docs/adr/0011-structure-limits.md):
+// Three weaknesses that a file move does not solve, measured so that they can only shrink (docs/adr/0011-structure-limits.md):
 //   functions   functions and components of more than 300 lines
 //   rawAccess   places outside a data/ folder that build their own database query on a table handle (xxxTable(db).select()...)
 //               or name a database function in a text (callRpc(db, 'fn_x'))
+//   complexity  per file, how far its functions together go over a complexity of 10 (ESLint counts the branches of each)
 // A new one, or one that grew, fails. Usage: node scripts/structure-check.mjs [--update]
 import { execSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { relative } from 'node:path'
+import parser from '@typescript-eslint/parser'
+import { ESLint } from 'eslint'
 import ts from 'typescript'
 
 const BASE = 'scripts/structure-baseline.json'
 const MAX_LINES = 300
+const MAX_COMPLEXITY = 10
 const files = execSync("git ls-files -co --exclude-standard 'src/*.ts' 'src/*.tsx'", { encoding: 'utf8' })
   .split('\n')
   .filter(f => f && !f.endsWith('database.types.ts'))
@@ -40,9 +45,32 @@ for (const file of files) {
   }
   visit(src)
 }
+
+// Own settings, without the comments in the code: nobody can switch this count off for one function
+const eslint = new ESLint({
+  overrideConfigFile: true,
+  overrideConfig: [
+    {
+      files: ['**/*.ts', '**/*.tsx'],
+      languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+      linterOptions: { noInlineConfig: true },
+      rules: { complexity: ['error', MAX_COMPLEXITY] },
+    },
+  ],
+})
+const complexity = {}
+let complexFunctions = 0
+for (const { filePath, messages } of await eslint.lintFiles(files)) {
+  const over = messages
+    .filter(m => m.ruleId === 'complexity')
+    .map(m => Number(m.message.match(/complexity of (\d+)/)[1]))
+  complexFunctions += over.length
+  if (over.length) complexity[relative('.', filePath)] = over.reduce((sum, n) => sum + n - MAX_COMPLEXITY, 0)
+}
+
 const total = o => Object.values(o).reduce((a, b) => a + b, 0)
 const sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)))
-const now = { functions: sorted(functions), rawAccess: sorted(rawAccess) }
+const now = { functions: sorted(functions), rawAccess: sorted(rawAccess), complexity: sorted(complexity) }
 // the day is shown on the ENGINEERING HEALTH screen
 if (process.argv.includes('--update'))
   writeFileSync(BASE, JSON.stringify({ measuredOn: new Date().toISOString().slice(0, 10), ...now }, null, 2) + '\n')
@@ -52,7 +80,10 @@ console.log(
   `Functions over ${MAX_LINES} lines: ${Object.keys(functions).length} (agreed ${Object.keys(base.functions).length}).`,
 )
 console.log(`Own queries outside data/: ${total(rawAccess)} (agreed ${total(base.rawAccess)}).`)
-const worse = ['functions', 'rawAccess'].flatMap(k =>
+console.log(
+  `Functions over a complexity of ${MAX_COMPLEXITY}: ${complexFunctions}, together ${total(complexity)} over (agreed ${total(base.complexity)}).`,
+)
+const worse = ['functions', 'rawAccess', 'complexity'].flatMap(k =>
   Object.entries(now[k])
     .filter(([key, n]) => n > (base[k][key] || 0))
     .map(([key, n]) => `  ${key}: ${n}, agreed ${base[k][key] || (k === 'functions' ? MAX_LINES : 0)}`),
@@ -60,10 +91,10 @@ const worse = ['functions', 'rawAccess'].flatMap(k =>
 if (worse.length) {
   console.log(worse.join('\n'))
   console.log(
-    'Split the function, or move the query to the data/ folder of the feature (docs/adr/0011-structure-limits.md).',
+    'Split the function, give its rules a name in lib/, or move the query to data/ (docs/adr/0011-structure-limits.md).',
   )
   process.exit(1)
 }
 const better = k => Object.entries(base[k]).some(([key, n]) => (now[k][key] || 0) < n)
-if (better('functions') || better('rawAccess'))
+if (['functions', 'rawAccess', 'complexity'].some(better))
   console.log('Better than agreed: run `npm run structure:update` and commit scripts/structure-baseline.json.')

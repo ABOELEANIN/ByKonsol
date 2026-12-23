@@ -40,6 +40,9 @@ export const shipmentDetail = (db: Db, id: string) =>
     .eq('id', id)
     .single()
 
+/** public.fn_shipment_journey: ship or flight, ports and dates of one shipment. */
+export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journey', { p_shipment: id })
+
 /** Steps of one shipment with their template step and phase, by step id. */
 export const shipmentSteps = (db: Db, id: string) =>
   db
@@ -70,7 +73,13 @@ export const shipmentQuotations = (db: Db, shipmentId: string, by: 'submitted_at
 
 /** The B/L check of one shipment, if any (public.bl_checks). */
 export const blCheckOf = (db: Db, shipmentId: string) =>
-  db.from('bl_checks').select('*').eq('shipment_id', shipmentId).maybeSingle()
+  db
+    .from('bl_checks')
+    .select('*')
+    .eq('shipment_id', shipmentId)
+    .order('checked_at', { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle()
 
 /** public.fn_my_partner_companies_j */
 export const myPartnerCompanies = (db: Db, args: RpcArgs<'fn_my_partner_companies_j'>) =>

@@ -20,6 +20,7 @@ import {
   useToast,
 } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
+import { pressRow } from '@/shared/ui/press'
 
 type Code = 'PRB' | 'PDP' | 'PUS'
 interface Col {
@@ -302,7 +303,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
                   {rows[tab].map(r => (
                     <tr
                       key={r.row_key}
-                      onClick={() => setEdit({ key: r.row_key, data: { ...r.data } })}
+                      {...pressRow(() => setEdit({ key: r.row_key, data: { ...r.data } }))}
                       style={{ cursor: 'pointer' }}
                     >
                       {LIST[tab].map(c => (

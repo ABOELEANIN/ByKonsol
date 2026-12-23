@@ -2,9 +2,12 @@
 // (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { Db } from '@/infra/supabase/types'
 
-/** Master data tables a lookup field can point at. */
-export const lookupTables = (db: Db) =>
-  db.from('mdx_tables').select('id,code,title,grp,cols,key_cols,access').order('position')
+/** Master Data lists a lookup field can point at. */
+export const lookupLists = (db: Db) =>
+  db.from('mdx_tables').select('code,title,grp,cols,key_cols,access').order('position')
+
+/** The other tables of the app a lookup field can point at: orders, shipments, invoices, users ... */
+export const lookupAppTables = (db: Db) => db.rpc('fn_app_tables', {})
 
 /** My newest 15 notifications of the last 14 days. */
 export const recentNotifications = (db: Db) =>

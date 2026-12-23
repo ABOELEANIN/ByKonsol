@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, opt, grid, Section, Check, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { pressRow } from '@/shared/ui/press'
 
 // ================================================================ TAX & ACCOUNTS
 export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -70,7 +71,11 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           </thead>
           <tbody>
             {((meta.tax_codes || []) as Any[]).map(t => (
-              <tr key={t.tax_code} onClick={() => sa && setEdit(t)} style={{ cursor: sa ? 'pointer' : 'default' }}>
+              <tr
+                key={t.tax_code}
+                {...pressRow(sa && (() => setEdit(t)))}
+                style={{ cursor: sa ? 'pointer' : 'default' }}
+              >
                 <Td style={{ fontFamily: mono, color: C.text }}>{t.tax_code}</Td>
                 <Td style={{ fontFamily: mono }}>{t.country_code}</Td>
                 <Td>

@@ -66,6 +66,42 @@ const oneRefusal = {
     Object.fromEntries(NO_BY_HAND.map(at => [at, node => context.report({ node, messageId: 'byHand' })])),
 }
 
+/** A table row that opens something on a click also opens it with the keyboard (WCAG 2.1.1). */
+const rowKeys = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { keys: 'Use {...pressRow(...)} (src/shared/ui/press.ts), so the row also opens with the keyboard.' },
+  },
+  create: context => ({
+    "JSXOpeningElement[name.name='tr'] > JSXAttribute[name.name='onClick']": node =>
+      context.report({ node, messageId: 'keys' }),
+  }),
+}
+
+/** A screen that saves something looks at the answer: a refused save that nobody is told about is lost work. */
+const FROM_DATA = /(^|\/)data\//
+const answerRead = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      lost: 'Look at the answer (whyNot in src/shared/lib/answers.ts) and tell the person. An exception needs a reason.',
+    },
+  },
+  create: context => {
+    const saves = new Set()
+    return {
+      ImportDeclaration: node => {
+        if (FROM_DATA.test(node.source.value)) for (const s of node.specifiers) saves.add(s.local.name)
+      },
+      'ExpressionStatement > AwaitExpression > CallExpression': node => {
+        if (saves.has(node.callee.name)) context.report({ node, messageId: 'lost' })
+      },
+    }
+  },
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const local = {
   rules: {
@@ -73,6 +109,8 @@ const local = {
     'off-needs-reason': offNeedsReason,
     'checked-input': checkedInput,
     'one-refusal': oneRefusal,
+    'row-keys': rowKeys,
+    'answer-read': answerRead,
   },
 }
 export default local

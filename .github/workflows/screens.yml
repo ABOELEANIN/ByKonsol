@@ -59,5 +59,16 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the test browser
         run: npx playwright install --only-shell chromium # the runner image already has the system libraries
+      - name: The main screens look the same (tests/pictures)
+        run: npm run test:pictures
+      - name: The pictures that differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: test-results
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Screens and accessibility
+        if: success() || failure()
         run: npm run test:screens

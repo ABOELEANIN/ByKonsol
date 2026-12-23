@@ -36,7 +36,7 @@ export const FIELD_TYPES: { type: FieldType; label: string; hint: string }[] = [
   { type: 'ATTACHMENT', label: 'Attachment', hint: 'One or more files: B/L, invoice, packing list' },
   { type: 'OLE_OBJECT', label: 'OLE Object', hint: 'One embedded file shown inline: photo, scan' },
   { type: 'CALCULATED', label: 'Calculated', hint: 'Formula from other fields' },
-  { type: 'MASTER_DATA', label: 'Data Lookup', hint: 'Search master data, auto-fill' },
+  { type: 'MASTER_DATA', label: 'Data Lookup', hint: 'Search any table, auto-fill' },
   { type: 'DROPDOWN', label: 'Value List', hint: 'Pick one from a fixed list' },
 ]
 export const TYPE_LABEL: Record<FieldType, string> = {

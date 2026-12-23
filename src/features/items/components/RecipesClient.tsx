@@ -19,6 +19,7 @@ import {
   Badge,
 } from '@/shared/ui/kit'
 import { bomMeta, recipeList } from '../data/items'
+import { orgLabel } from '../lib/itemForm'
 import Link from 'next/link'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, asRow } from './recipesShared'
@@ -26,6 +27,7 @@ import type { Meta, Any } from './recipesShared'
 import { num } from '../lib/recipeRules'
 import { TypesTable, TypeDrawer } from './RecipeTypes'
 import { RecipeDrawer } from './RecipeDrawer'
+import { pressRow } from '@/shared/ui/press'
 
 export default function RecipesClient({
   isPlatformAdmin,
@@ -114,9 +116,9 @@ export default function RecipesClient({
               <Select
                 value={company}
                 onChange={(v: string) => setCompany(v)}
-                style={{ width: 240 }}
+                style={{ width: 380, maxWidth: '100%' }}
                 placeholder="Pick an organization"
-                options={(meta?.companies || []).map(c => ({ value: c.tenant_id, label: `${c.name} (${c.items})` }))}
+                options={(meta?.companies || []).map(c => ({ value: c.tenant_id, label: orgLabel(c) }))}
               />
             )}
             <Link
@@ -188,7 +190,7 @@ export default function RecipesClient({
                     {(list.recipes as Any[]).map(r => (
                       <tr
                         key={r.recipe_id}
-                        onClick={() => setOpen({ id: r.recipe_id })}
+                        {...pressRow(() => setOpen({ id: r.recipe_id }))}
                         style={{ cursor: 'pointer' }}
                         onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

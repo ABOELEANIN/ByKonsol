@@ -1,7 +1,8 @@
 'use client'
+import { RecordButtons, useSaving } from '../record'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { shownText } from '@/infra/i18n/shown'
-import { Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg } from '@/shared/ui/kit'
+import { Btn, Drawer, Field, Input, Select, Td, Th } from '@/shared/ui/kit'
 import { itemxScaleRemove, itemxScaleSave } from '../../../data/items'
 import { axisCode, moved, valueCode } from '../../../lib/variants'
 import { asRow, AXIS_KINDS, grid, lab, opt, s, type Any, type P } from '../shared'
@@ -140,29 +141,20 @@ export function ScaleDrawer({
     active: row.active !== false,
   } as Any)
   const [vals, setVals] = useState(() => valuesOf(row))
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const w = !!meta.can_write
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxScaleSave(supabase, {
-      p_tenant: tenant,
-      p_s: { ...f, values: vals.map((v, k) => ({ ...v, sort_order: k + 1 })) },
-      p_is_new: isNew,
-    })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash(isNew ? 'List added' : 'List saved')
-    onSaved()
-  }
-  async function remove() {
-    setBusy(true)
-    const { error } = await itemxScaleRemove(supabase, { p_tenant: tenant, p_code: row.code })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('List removed')
-    onSaved()
-  }
+  const save = () =>
+    run(
+      itemxScaleSave(supabase, {
+        p_tenant: tenant,
+        p_s: { ...f, values: vals.map((v, k) => ({ ...v, sort_order: k + 1 })) },
+        p_is_new: isNew,
+      }),
+      isNew ? 'List added' : 'List saved',
+      onSaved,
+    )
+  const remove = () => run(itemxScaleRemove(supabase, { p_tenant: tenant, p_code: row.code }), 'List removed', onSaved)
   return (
     <Drawer
       open
@@ -171,21 +163,14 @@ export function ScaleDrawer({
       kicker="SIZE RUNS & COLOUR LISTS"
       title={isNew ? 'New list' : row.code}
       footer={
-        <>
-          {!isNew && w && (
-            <Btn variant="ghost" color="#FB7185" onClick={remove} disabled={busy}>
-              REMOVE
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            {w ? 'CANCEL' : 'CLOSE'}
-          </Btn>
-          {w && (
-            <Btn disabled={busy || !f.name.trim() || !f.code.trim()} onClick={save}>
-              {busy ? 'SAVING…' : 'SAVE'}
-            </Btn>
-          )}
-        </>
+        <RecordButtons
+          busy={busy}
+          write={w}
+          ready={!!(f.name.trim() && f.code.trim())}
+          onSave={save}
+          onClose={onClose}
+          onRemove={!isNew && remove}
+        />
       }
     >
       <div style={grid(2)}>

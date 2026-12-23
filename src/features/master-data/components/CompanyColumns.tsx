@@ -226,6 +226,46 @@ const TITLE: Record<string, string> = {
   SO_LINE: 'SALES ORDER GOODS & SERVICES',
 }
 
+/** One column of the organization, with EDIT and REMOVE */
+function OwnColumn({
+  c,
+  busy,
+  onEdit,
+  onRemove,
+}: {
+  c: CustomCol
+  busy: boolean
+  onEdit: () => void
+  onRemove: () => void
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        border: `1px solid ${C.border}`,
+        borderRadius: 6,
+        padding: '8px 10px',
+      }}
+    >
+      <span style={{ fontFamily: exo, fontSize: 14, color: C.text, flex: 1 }}>
+        {c.label}
+        {c.required ? ' *' : ''}
+      </span>
+      <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
+        {(TYPES.find(t => t.v === c.type)?.l || c.type).toUpperCase()}
+      </span>
+      <Btn small variant="ghost" color={C.sec} disabled={busy} onClick={onEdit}>
+        EDIT
+      </Btn>
+      <Btn small variant="ghost" color={C.red} disabled={busy} onClick={onRemove}>
+        REMOVE
+      </Btn>
+    </div>
+  )
+}
+
 /** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
 export default function CompanyColumnsButton({
   code,
@@ -331,6 +371,7 @@ export default function CompanyColumnsButton({
       </Btn>
       {open && (
         <div
+          role="presentation"
           onClick={() => setOpen(false)}
           style={{
             position: 'fixed',
@@ -342,6 +383,10 @@ export default function CompanyColumnsButton({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="COLUMNS"
+            onKeyDown={e => e.key === 'Escape' && setOpen(false)}
             onClick={e => e.stopPropagation()}
             style={{
               width: 'min(520px, 100vw)',
@@ -369,45 +414,21 @@ export default function CompanyColumnsButton({
                 <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>None yet.</div>
               )}
               {info.custom.map(c => (
-                <div
+                <OwnColumn
                   key={c.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    border: `1px solid ${C.border}`,
-                    borderRadius: 6,
-                    padding: '8px 10px',
-                  }}
-                >
-                  <span style={{ fontFamily: exo, fontSize: 14, color: C.text, flex: 1 }}>
-                    {c.label}
-                    {c.required ? ' *' : ''}
-                  </span>
-                  <span style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>
-                    {(TYPES.find(t => t.v === c.type)?.l || c.type).toUpperCase()}
-                  </span>
-                  <Btn
-                    small
-                    variant="ghost"
-                    color={C.sec}
-                    disabled={busy}
-                    onClick={() =>
-                      setF({
-                        id: c.id,
-                        label: c.label,
-                        type: c.type,
-                        options: (c.options || []).join(', '),
-                        required: !!c.required,
-                      })
-                    }
-                  >
-                    EDIT
-                  </Btn>
-                  <Btn small variant="ghost" color={C.red} disabled={busy} onClick={() => remove(c)}>
-                    REMOVE
-                  </Btn>
-                </div>
+                  c={c}
+                  busy={busy}
+                  onRemove={() => remove(c)}
+                  onEdit={() =>
+                    setF({
+                      id: c.id,
+                      label: c.label,
+                      type: c.type,
+                      options: (c.options || []).join(', '),
+                      required: !!c.required,
+                    })
+                  }
+                />
               ))}
               {f ? (
                 <div

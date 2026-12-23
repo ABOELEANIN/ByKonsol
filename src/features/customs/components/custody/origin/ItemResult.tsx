@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Badge, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { type Row, dt, qty } from '../../../lib/custody'
 import { Heading, allocTable, contentTable, monoTd, note, rulesTable } from '../custody-tables'
+import { pressRow } from '@/shared/ui/press'
 
 const Agreement = ({ x }: { x: Row }) => (
   <>
@@ -43,7 +44,7 @@ export function ItemResult({ res }: { res: Row }) {
             {(res.schemes || []).map((x: Row) => (
               <tr
                 key={x.scheme_code}
-                onClick={() => setSel(x.scheme_code ?? '')}
+                {...pressRow(() => setSel(x.scheme_code ?? ''))}
                 style={{
                   cursor: 'pointer',
                   background: sel === x.scheme_code ? 'rgba(249,115,22,0.08)' : undefined,

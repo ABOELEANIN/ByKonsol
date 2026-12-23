@@ -7,3 +7,13 @@ export const rowsOf = <T>(data: unknown): T[] => (Array.isArray(data) ? (data as
 /** A single record; null when the answer is empty or not a record. */
 export const recordOf = <T extends object>(data: unknown): T | null =>
   data !== null && typeof data === 'object' && !Array.isArray(data) ? (data as T) : null
+
+/** Why a save did not work, for the person; empty when it did. Ask for the saved rows: none back means that it was not allowed. */
+export const whyNot = ({ error, data }: { error: { message: string } | null; data?: unknown }): string =>
+  error ? error.message || 'Not saved' : Array.isArray(data) && !data.length ? 'Not saved' : ''
+
+/** The data a page cannot do without. A read that failed must not look like "there is nothing yet": the page says so (src/app/error.tsx). */
+export const needed = <T>({ data, error }: { data: T; error: { message: string } | null }): T => {
+  if (error) throw new Error(error.message)
+  return data
+}

@@ -3226,6 +3226,32 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_app_table_rows: {
+        Args: {
+          p_code: string | null
+          p_value: string | null
+          p_show?: string[] | null
+          p_q?: string | null
+          p_filter_col?: string | null
+          p_filter_val?: string | null
+          p_key?: string | null
+          p_limit?: number | null
+        }
+        Returns: { row_key: string | null; data: Json | null }[]
+      }
+      fn_app_tables: {
+        Args: {
+          p_code?: string | null
+        }
+        Returns: {
+          code: string | null
+          title: string | null
+          grp: string | null
+          cols: Json | null
+          key_cols: string[] | null
+          show_cols: string[] | null
+        }[]
+      }
       fn_assign_step: {
         Args: {
           p_step: string | null
@@ -5491,6 +5517,19 @@ export type Database = {
           p_module: string | null
         }
         Returns: string
+      }
+      fn_shipment_journey: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_journey_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_shipment_party_candidates: {
         Args: {
