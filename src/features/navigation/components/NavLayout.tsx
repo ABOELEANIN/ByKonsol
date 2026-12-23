@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { GROUP_ICONS } from '@/shared/ui/iconMap'
 import { getNavMenu } from '../data/menu'
 
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
@@ -236,6 +238,7 @@ export function NavTree({
             }}
           >
             <PlusBox open={isOpen} color={hasActive ? n.color : 'var(--byk-dim2)'} size={depth ? 12 : 14} />
+            {GROUP_ICONS[n.key] && <AppIcon name={GROUP_ICONS[n.key]} size={depth ? 24 : 26} />}
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(n.label)}</span>
             {!isOpen && (
               <span style={{ fontWeight: 500, fontSize: 11, color: 'var(--byk-dim2)' }}>{countLinks(n)}</span>

@@ -204,7 +204,7 @@ export default function FormBuilder({
               overflowY: 'auto',
             }}
           >
-            <FbPalette accent={accent} addField={addField} startDrag={setDragFrom} endDrag={endDrag} />
+            <FbPalette addField={addField} startDrag={setDragFrom} endDrag={endDrag} />
             <FbCanvas
               fields={fields}
               targets={targets}

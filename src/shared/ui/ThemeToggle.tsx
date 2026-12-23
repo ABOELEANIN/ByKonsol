@@ -1,4 +1,5 @@
 'use client'
+import { AppIcon } from './PageIcon'
 import { useEffect, useState } from 'react'
 
 type Theme = 'dark' | 'light'
@@ -44,7 +45,7 @@ export default function ThemeToggle({ floating = false }: { floating?: boolean }
         ...(floating ? { position: 'fixed', top: 14, right: 14, zIndex: 50 } : {}),
       }}
     >
-      <span style={{ fontSize: 13, lineHeight: 1 }}>{isDark ? '☀' : '☾'}</span>
+      <AppIcon name={isDark ? 'light-mode' : 'dark-mode'} size={18} />
       {isDark ? 'LIGHT' : 'DARK'}
     </button>
   )
