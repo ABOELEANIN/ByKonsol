@@ -7,7 +7,8 @@ import type { LookupCfg } from '@/features/work/forms'
  * from app data instead of free text. Keep in step with
  * bykonsol/formlookups/sql/01_form_fields_to_lookups.sql.
  */
-const RULES: { re: RegExp; code: string; value: string; show: string[] }[] = [
+/** Transport modes and the equipment under them share one list; `only` is the ROW_TYPE a field offers. */
+const RULES: { re: RegExp; code: string; value: string; show: string[]; only?: 'Mode' | 'Equipment' }[] = [
   {
     re: /\b(port|pol|pod|depot|airport)\b|port of (loading|discharge)/,
     code: 'UNL',
@@ -18,8 +19,20 @@ const RULES: { re: RegExp; code: string; value: string; show: string[] }[] = [
   { re: /\bcurrenc(y|ies)\b/, code: 'CUR', value: 'CUR_CODE', show: ['CUR_NAME'] },
   { re: /\bincoterms?\b/, code: 'INC', value: 'INC_CODE', show: ['INC_NAME'] },
   { re: /\bpayment (terms?|method|mode)\b/, code: 'PYM', value: 'PYM_CODE', show: ['PYM_NAME'] },
-  { re: /\b(container|equipment|truck) ?type\b|\bequipment\b/, code: 'EQU', value: 'EQU_CODE', show: ['EQU_NAME'] },
-  { re: /\b(mode|modes|shipping method|transport mode)\b/, code: 'MOT', value: 'MOT_CODE', show: ['MOT_NAME'] },
+  {
+    re: /\b(container|equipment|truck) ?type\b|\bequipment\b/,
+    code: 'MOT',
+    value: 'EQU_CODE',
+    show: ['MOT_NAME'],
+    only: 'Equipment',
+  },
+  {
+    re: /\b(mode|modes|shipping method|transport mode)\b/,
+    code: 'MOT',
+    value: 'MOT_CODE',
+    show: ['MOT_NAME'],
+    only: 'Mode',
+  },
   { re: /\bhs ?codes?\b/, code: 'HSC', value: 'HSC_CODE', show: ['HSC_DESC'] },
   { re: /\b(supplier|vendor)s?\b/, code: 'VND', value: 'VND_CODE', show: ['VND_NAME'] },
   { re: /\b(customer|consignee)s?\b/, code: 'CUS', value: 'CUS_CODE', show: ['CUS_NAME'] },
@@ -40,5 +53,9 @@ export function suggestLookup(label: string, key: string): LookupCfg | null {
   const text = `${label} ${key.replace(/_/g, ' ')}`.toLowerCase()
   if (NOT_DATA.test(text)) return null
   const r = RULES.find(x => x.re.test(text))
-  return r ? { table: r.code, value: r.value, show: r.show, filter: null, fill: [] } : null
+  if (!r) return null
+  const filter = r.only ? { col: 'ROW_TYPE', field: '', is: r.only } : null
+  // an equipment has a row under every mode that uses it
+  const once = r.only === 'Equipment' ? { once: true } : {}
+  return { table: r.code, value: r.value, show: r.show, filter, ...once, fill: [] }
 }

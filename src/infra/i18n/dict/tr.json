@@ -5145,5 +5145,9 @@
  "Wind direction (degrees)": "Rüzgar yönü (derece)",
  "Wind speed (knots)": "Rüzgar hızı (knot)",
  "Work center": "İş merkezi",
- "Working hours": "Çalışma saatleri"
+ "Working hours": "Çalışma saatleri",
+ "ONLY SOME OF THE ROWS (OPTIONAL)": "YALNIZCA BAZI SATIRLAR (İSTEĞE BAĞLI)",
+ "Always the same value": "Her zaman aynı değer",
+ "Value, for example Y": "Değer, örneğin Y",
+ "choose the field or the value for the filter": "filtre için alanı veya değeri seçin"
 }

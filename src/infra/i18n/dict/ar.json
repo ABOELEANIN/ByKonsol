@@ -5145,5 +5145,9 @@
  "Wind direction (degrees)": "اتجاه الريح (درجات)",
  "Wind speed (knots)": "سرعة الريح (عقدة)",
  "Work center": "مركز العمل",
- "Working hours": "ساعات العمل"
+ "Working hours": "ساعات العمل",
+ "ONLY SOME OF THE ROWS (OPTIONAL)": "بعض الصفوف فقط (اختياري)",
+ "Always the same value": "نفس القيمة دائمًا",
+ "Value, for example Y": "القيمة، مثل Y",
+ "choose the field or the value for the filter": "اختر الحقل أو القيمة للتصفية"
 }

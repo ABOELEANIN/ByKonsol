@@ -5145,5 +5145,9 @@
  "Wind direction (degrees)": "风向（度）",
  "Wind speed (knots)": "风速（节）",
  "Work center": "工作中心",
- "Working hours": "工作时间"
+ "Working hours": "工作时间",
+ "ONLY SOME OF THE ROWS (OPTIONAL)": "仅部分行（可选）",
+ "Always the same value": "始终为同一值",
+ "Value, for example Y": "值，例如 Y",
+ "choose the field or the value for the filter": "请选择筛选的字段或值"
 }

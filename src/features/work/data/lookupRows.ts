@@ -15,5 +15,5 @@ export const findRows = (db: Db, cfg: LookupCfg, find: { key?: string; q?: strin
   }
   return isAppTable(cfg.table)
     ? appTableRows(db, { ...args, p_value: cfg.value, p_show: cfg.show })
-    : mdxLookup(db, args)
+    : mdxLookup(db, { ...args, ...(cfg.once ? { p_once: cfg.value } : {}) })
 }

@@ -143,7 +143,6 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.coo`        | table | CERTIFICATE OF ORIGIN (COO)                                                    |
 | `md.cur`        | table | CURRENCY (CUR)                                                                 |
 | `md.doc`        | table | DOCUMENT TYPE (DOC)                                                            |
-| `md.equ`        | table | EQUIPMENT (EQU)                                                                |
 | `md.flw`        | table | FLOW (FLW)                                                                     |
 | `md.fx_job`     | table | Daily exchange rate update: the switch and the last run                        |
 | `md.hsc`        | table | HS CODE (HSC)                                                                  |
@@ -156,7 +155,7 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.mc2`        | table | MATERIAL SUB DIVISION (MC2)                                                    |
 | `md.mc3`        | table | MATERIAL CATEGORY (MC3)                                                        |
 | `md.mc4`        | table | MATERIAL SUB CATEGORY (MC4)                                                    |
-| `md.mot`        | table | MODE OF TRANSPORT (MOT)                                                        |
+| `md.mot`        | table | TRANSPORT MODES AND EQUIPMENT (MOT)                                            |
 | `md.name_job`   | table | Names that wait for the translation job                                        |
 | `md.pay`        | table | PAYMENT TERM (PAY)                                                             |
 | `md.pct`        | table | PARTNER CATEGORY (PCT)                                                         |

@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form
+  offer only modes, container and truck fields each equipment once. A lookup field can be limited to rows with a fixed value.
 - My MAP shows the real shipments. A sea route between the two ports is worked out without crossing land, and the ship is placed on it from its
   departure and arrival dates (marked ESTIMATED). An organization's sample shipments go away with its first real shipment that has both ports.
 - JOURNEY on the page of a shipment: how it travels, ship or flight, ports, planned and actual departure and arrival.
