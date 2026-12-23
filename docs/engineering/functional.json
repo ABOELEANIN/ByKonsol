@@ -1,0 +1,819 @@
+{
+  "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
+  "measuredAt": "2026-12-23",
+  "baseline": "eeaeb7b",
+  "commit": "the branch of release 1 (guarantees and claims), tested, not live",
+  "target": 100,
+  "dimensions": [
+    {
+      "id": "db",
+      "name": "Database",
+      "weight": 20
+    },
+    {
+      "id": "logic",
+      "name": "Logic",
+      "weight": 20
+    },
+    {
+      "id": "regulatory",
+      "name": "Regulatory basis",
+      "weight": 20
+    },
+    {
+      "id": "automation",
+      "name": "Automation",
+      "weight": 15
+    },
+    {
+      "id": "reports",
+      "name": "Reports",
+      "weight": 10
+    },
+    {
+      "id": "tests",
+      "name": "Tests",
+      "weight": 15
+    }
+  ],
+  "functional": [
+    {
+      "id": "F-0",
+      "requirement": "Phase 0, starting point",
+      "weight": 4,
+      "status": "pass",
+      "evidence": "Audit against the live structure; defects listed in MASTER_AUDIT.md",
+      "outstanding": ""
+    },
+    {
+      "id": "F-1",
+      "requirement": "Phase 1, foundation: rights, separation, sources",
+      "weight": 12,
+      "status": "partial",
+      "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
+      "outstanding": "No source is confirmed by a person"
+    },
+    {
+      "id": "F-2",
+      "requirement": "Phase 2, shared records",
+      "weight": 10,
+      "status": "partial",
+      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules",
+      "outstanding": "Periods, programmes and certificates"
+    },
+    {
+      "id": "F-3",
+      "requirement": "Phase 3, shared services",
+      "weight": 18,
+      "status": "partial",
+      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency",
+      "outstanding": "Compatibility rules, messages before a last day, documents of a claim"
+    },
+    {
+      "id": "F-4",
+      "requirement": "Phase 4, TAD, DRW, FZN and EZN",
+      "weight": 18,
+      "status": "partial",
+      "evidence": "Scenarios 1, 2 and 5",
+      "outstanding": "Scenario 6, period reconciliation"
+    },
+    {
+      "id": "F-5",
+      "requirement": "Phase 5, COO, QIZ and EDF",
+      "weight": 14,
+      "status": "partial",
+      "evidence": "Scenario 4",
+      "outstanding": "Scenarios 3 and 8"
+    },
+    {
+      "id": "F-6",
+      "requirement": "Phase 6, landed cost",
+      "weight": 8,
+      "status": "fail",
+      "evidence": "Not started",
+      "outstanding": "Scenario 7"
+    },
+    {
+      "id": "F-7",
+      "requirement": "Phase 7, joined-up view",
+      "weight": 8,
+      "status": "partial",
+      "evidence": "Overview with money and deadlines per organization",
+      "outstanding": "Scenario 9, net cost, export"
+    },
+    {
+      "id": "F-8",
+      "requirement": "Phase 8, checked as a whole",
+      "weight": 8,
+      "status": "partial",
+      "evidence": "Scenario 10; 176 of 176 cases of the operations matrix",
+      "outstanding": "The scenarios still open; acceptance by a user"
+    }
+  ],
+  "modules": {
+    "TAD": {
+      "name": "Temporary admission",
+      "purpose": "Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+      ],
+      "objects": [
+        "cst.declaration",
+        "cst.declaration_line",
+        "goods_services.lot",
+        "goods_services.custody_release",
+        "goods_services.lot_period_extension",
+        "goods_services.export_consumption",
+        "cst.guarantee",
+        "cst.guarantee_move"
+      ],
+      "criteria": [
+        {
+          "id": "TAD-1",
+          "dimension": "db",
+          "requirement": "Imports, lots in custody, consumption, waste and extensions are kept with their import line",
+          "before": "pass",
+          "status": "pass",
+          "evidence": "tests/db/process/18_rules.sql, 29_claims.sql",
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-2",
+          "dimension": "db",
+          "requirement": "Guarantees and every use, release, extension and reversal of them are kept, without deletes",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql; test:tenant 0 problems",
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-3",
+          "dimension": "logic",
+          "requirement": "1,000 imported less 600, 250 and 50 approved waste leaves 100 in custody",
+          "before": "partial",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 1\"",
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-4",
+          "dimension": "logic",
+          "requirement": "An import declaration is taken into custody from the screen, in the unit of the goods",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"custody\"",
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-5",
+          "dimension": "logic",
+          "requirement": "A guarantee is released only with the reference of customs, never by production or export",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"guarantees\"",
+          "outstanding": ""
+        },
+        {
+          "id": "TAD-6",
+          "dimension": "regulatory",
+          "requirement": "The period of 18 months and one more year has a source",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, article 33, in a translation",
+          "outstanding": "A person has to compare it with the Official Gazette"
+        },
+        {
+          "id": "TAD-7",
+          "dimension": "regulatory",
+          "requirement": "The yearly charge for machinery released temporarily (article 34) is worked out",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Only recorded as a source",
+          "outstanding": "Calculation and confirmation of the rates"
+        },
+        {
+          "id": "TAD-8",
+          "dimension": "automation",
+          "requirement": "Last days of goods and guarantees are listed with the days left",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "29_claims.sql \"deadlines\"; shown on the page",
+          "outstanding": "No e-mail or inbox message before the day"
+        },
+        {
+          "id": "TAD-9",
+          "dimension": "reports",
+          "requirement": "Suspended duty, used guarantees and what no guarantee covers, per currency",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "29_claims.sql \"money\"; the overview of GUARANTEES & CLAIMS",
+          "outstanding": "No reconciliation report to print or export"
+        },
+        {
+          "id": "TAD-10",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
+          "before": "partial",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt",
+          "outstanding": ""
+        }
+      ]
+    },
+    "DRW": {
+      "name": "Drawback",
+      "purpose": "Duty that was paid on materials is claimed back after the products are exported.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+      ],
+      "objects": [
+        "cst.declaration_tax",
+        "cst.claim",
+        "cst.claim_line",
+        "cst.claim_event",
+        "goods_services.export_consumption_alloc",
+        "goods_services.entitlement_scheme"
+      ],
+      "criteria": [
+        {
+          "id": "DRW-1",
+          "dimension": "db",
+          "requirement": "Duty really paid is kept beside the estimate, with the customs receipt",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"duty paid\"",
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-2",
+          "dimension": "db",
+          "requirement": "Claims with lines and a history that is only added to",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql; test:tenant 0 problems",
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-3",
+          "dimension": "logic",
+          "requirement": "Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 2\"; tests/db/process/concurrent.sh for two people at the same time",
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-4",
+          "dimension": "logic",
+          "requirement": "Only goods used in an export that customs released prove a claim",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"claims\"",
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-5",
+          "dimension": "logic",
+          "requirement": "Foreign goods that are exported again unchanged (article 37)",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Own rule and own last day"
+        },
+        {
+          "id": "DRW-6",
+          "dimension": "regulatory",
+          "requirement": "The period of 18 months has a source",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation",
+          "outstanding": "Confirmation; the extra year is not in the scheme EG-DRW"
+        },
+        {
+          "id": "DRW-7",
+          "dimension": "automation",
+          "requirement": "Claim with approval by a second person, dispatch, decision, appeal, receipt, write-off and reversal",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql; browser test \"guarantees and claims\"",
+          "outstanding": ""
+        },
+        {
+          "id": "DRW-8",
+          "dimension": "automation",
+          "requirement": "The claim fills itself with every line that is proven",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "One button per line takes all that is left",
+          "outstanding": "One button for all lines; the form of the authority"
+        },
+        {
+          "id": "DRW-9",
+          "dimension": "reports",
+          "requirement": "Claimed, approved, refused, received and open amounts per currency",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "29_claims.sql \"money\"; the overview",
+          "outstanding": "No list to print or export"
+        },
+        {
+          "id": "DRW-10",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt",
+          "outstanding": ""
+        }
+      ]
+    },
+    "QIZ": {
+      "name": "Qualifying industrial zones",
+      "purpose": "Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.",
+      "files": ["src/features/claims/components/Sources.tsx"],
+      "objects": ["goods_services.origin_rule", "goods_services.origin_scheme", "cst.reg_source"],
+      "criteria": [
+        {
+          "id": "QIZ-1",
+          "dimension": "db",
+          "requirement": "Factories, periods, shares per period and evidence are kept",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Only the module switch exists",
+          "outstanding": "Tables for factories, quarters and purchases"
+        },
+        {
+          "id": "QIZ-2",
+          "dimension": "logic",
+          "requirement": "Shares above, at and below the limit, with missing or ended evidence",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Scenario 3 with invented rules"
+        },
+        {
+          "id": "QIZ-3",
+          "dimension": "regulatory",
+          "requirement": "The shares have a source",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %",
+          "outstanding": "How periods are counted; talks of 2026 about the Israeli share"
+        },
+        {
+          "id": "QIZ-4",
+          "dimension": "automation",
+          "requirement": "Warning before a period fails",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "After the calculation"
+        },
+        {
+          "id": "QIZ-5",
+          "dimension": "reports",
+          "requirement": "Statement of one period",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "After the calculation"
+        },
+        {
+          "id": "QIZ-6",
+          "dimension": "tests",
+          "requirement": "Scenario 3",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "After the calculation"
+        }
+      ]
+    },
+    "EDF": {
+      "name": "Export support",
+      "purpose": "A share of the export value that a support programme pays back.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+      ],
+      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line"],
+      "criteria": [
+        {
+          "id": "EDF-1",
+          "dimension": "db",
+          "requirement": "Claims per programme with value, rate and amount per export line",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql; test:tenant 0 problems",
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-2",
+          "dimension": "db",
+          "requirement": "Programmes with rates, ceilings and last days",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "The rate is typed in the claim",
+          "outstanding": "Table of programmes, filled from papers of the Fund"
+        },
+        {
+          "id": "EDF-3",
+          "dimension": "logic",
+          "requirement": "500,000 claimed, 450,000 approved, 300,000 received leaves 150,000 to receive and 50,000 undecided",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 4\"; tests/unit/claims.test.ts",
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-4",
+          "dimension": "logic",
+          "requirement": "The same export value is claimed once in a programme",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql \"claims\"",
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-5",
+          "dimension": "logic",
+          "requirement": "Exports of free zones are left out",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not enforced",
+          "outstanding": "Rule in the programme table"
+        },
+        {
+          "id": "EDF-6",
+          "dimension": "regulatory",
+          "requirement": "Rates, ceilings and conditions have a source",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "State Information Service: no rate on the page. No source for 40 % local content",
+          "outstanding": "Papers of the Export Development Fund"
+        },
+        {
+          "id": "EDF-7",
+          "dimension": "automation",
+          "requirement": "Claim with approval, dispatch, decision, appeal, receipt and reversal",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "29_claims.sql; browser test \"guarantees and claims\"",
+          "outstanding": ""
+        },
+        {
+          "id": "EDF-8",
+          "dimension": "reports",
+          "requirement": "Claimed, approved, refused, received and open amounts per currency",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "29_claims.sql \"money\"; the overview",
+          "outstanding": "No list to print or export"
+        },
+        {
+          "id": "EDF-9",
+          "dimension": "tests",
+          "requirement": "Rights, wrong input, repeats, cuts and people working at the same time",
+          "before": "fail",
+          "status": "pass",
+          "evidence": "tests/db/process/matrix.txt",
+          "outstanding": ""
+        }
+      ]
+    },
+    "FZN": {
+      "name": "Free zone",
+      "purpose": "Goods in a free zone are outside the customs area; what leaves it is counted against what came in.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+      ],
+      "objects": ["goods_services.lot", "goods_services.custody_balance", "goods_services.custody_release"],
+      "criteria": [
+        {
+          "id": "FZN-1",
+          "dimension": "db",
+          "requirement": "Receipts, use and balances are kept with their import line",
+          "before": "pass",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 5\"",
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-2",
+          "dimension": "db",
+          "requirement": "Stock counts and approved differences per period",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Table of period closings"
+        },
+        {
+          "id": "FZN-3",
+          "dimension": "logic",
+          "requirement": "1,000 and 500 received less 800 used leaves 700",
+          "before": "partial",
+          "status": "pass",
+          "evidence": "29_claims.sql \"V5.0 5\"",
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-4",
+          "dimension": "logic",
+          "requirement": "Duty on foreign parts when the product is sold in Egypt",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Rule has to be read first"
+        },
+        {
+          "id": "FZN-5",
+          "dimension": "regulatory",
+          "requirement": "The rules of Investment Law 72 of 2017 have a source",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "The page of the authority did not open",
+          "outstanding": "Read the law"
+        },
+        {
+          "id": "FZN-6",
+          "dimension": "automation",
+          "requirement": "Warning when goods stay too long",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "DEADLINES on the overview",
+          "outstanding": "No message by itself"
+        },
+        {
+          "id": "FZN-7",
+          "dimension": "reports",
+          "requirement": "Reconciliation of a period",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Opening, in, used, out, waste, difference, closing"
+        },
+        {
+          "id": "FZN-8",
+          "dimension": "tests",
+          "requirement": "Balance and rights",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "29_claims.sql",
+          "outstanding": "Period closing"
+        }
+      ]
+    },
+    "EZN": {
+      "name": "Economic zone",
+      "purpose": "Goods in a special economic zone; a sale to Egypt is an import.",
+      "files": [
+        "src/features/claims/",
+        "src/features/customs/components/custody/",
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+      ],
+      "objects": ["goods_services.lot", "cst.guarantee", "cst.reg_source"],
+      "criteria": [
+        {
+          "id": "EZN-1",
+          "dimension": "db",
+          "requirement": "Receipts, use and balances are kept with their import line",
+          "before": "pass",
+          "status": "pass",
+          "evidence": "Same tables as the free zone",
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-2",
+          "dimension": "db",
+          "requirement": "Certificate of the foreign parts of a product",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Component certificate"
+        },
+        {
+          "id": "EZN-3",
+          "dimension": "logic",
+          "requirement": "Values are kept apart and a set rule chooses the basis",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Scenario 6"
+        },
+        {
+          "id": "EZN-4",
+          "dimension": "regulatory",
+          "requirement": "Basis, ceiling and day of the rate have a source",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg",
+          "outstanding": "Confirmation by a person"
+        },
+        {
+          "id": "EZN-5",
+          "dimension": "regulatory",
+          "requirement": "The insurance policy for moved goods has a source and can be kept as a guarantee",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "Article 25; guarantee of the kind INSURANCE",
+          "outstanding": "Confirmation by a person"
+        },
+        {
+          "id": "EZN-6",
+          "dimension": "automation",
+          "requirement": "Warning when goods stay too long",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "DEADLINES on the overview",
+          "outstanding": "No message by itself"
+        },
+        {
+          "id": "EZN-7",
+          "dimension": "reports",
+          "requirement": "Reconciliation of a period",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "With the free zone"
+        },
+        {
+          "id": "EZN-8",
+          "dimension": "tests",
+          "requirement": "Scenario 6",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "After the calculation"
+        }
+      ]
+    },
+    "LCM": {
+      "name": "Landed cost",
+      "purpose": "All cost of bringing goods in, divided over the goods.",
+      "files": ["supabase/migrations/"],
+      "objects": [
+        "goods_services.landed_charge",
+        "goods_services.landed_run",
+        "goods_services.landed_allocation",
+        "goods_services.charge_type"
+      ],
+      "criteria": [
+        {
+          "id": "LCM-1",
+          "dimension": "db",
+          "requirement": "Charges, runs and divided amounts are kept",
+          "before": "pass",
+          "status": "pass",
+          "evidence": "test:tenant 0 problems",
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-2",
+          "dimension": "logic",
+          "requirement": "A cost of 100,000 divided 60, 30 and 10 % over the goods",
+          "before": "unverified",
+          "status": "unverified",
+          "evidence": "goods_services.allocate_landed_cost exists; no test of its result",
+          "outstanding": "Scenario 7"
+        },
+        {
+          "id": "LCM-3",
+          "dimension": "logic",
+          "requirement": "Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "My MAP works out demurrage per shipment",
+          "outstanding": "Per container; scenario 7"
+        },
+        {
+          "id": "LCM-4",
+          "dimension": "regulatory",
+          "requirement": "Duty is taken from the declaration and never counted twice with a refund",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Net cost after drawback"
+        },
+        {
+          "id": "LCM-5",
+          "dimension": "automation",
+          "requirement": "A new charge divides itself",
+          "before": "unverified",
+          "status": "unverified",
+          "evidence": "No screen",
+          "outstanding": "Screen of charges"
+        },
+        {
+          "id": "LCM-6",
+          "dimension": "reports",
+          "requirement": "Landed cost per unit with its parts",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "No screen",
+          "outstanding": "Screen and export"
+        },
+        {
+          "id": "LCM-7",
+          "dimension": "tests",
+          "requirement": "Scenario 7",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Write it first"
+        }
+      ]
+    },
+    "COO": {
+      "name": "Certificate of origin",
+      "purpose": "Whether goods have the origin a trade agreement asks for, and the paper that says so.",
+      "files": ["src/features/customs/components/custody/"],
+      "objects": [
+        "goods_services.origin_scheme",
+        "goods_services.origin_rule",
+        "goods_services.origin_determination",
+        "goods_services.lot_origin_history"
+      ],
+      "criteria": [
+        {
+          "id": "COO-1",
+          "dimension": "db",
+          "requirement": "Agreements, rules and decisions are kept",
+          "before": "pass",
+          "status": "pass",
+          "evidence": "test:tenant 0 problems",
+          "outstanding": ""
+        },
+        {
+          "id": "COO-2",
+          "dimension": "db",
+          "requirement": "Register of certificates with number, dates, issuer and state",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "Table of certificates"
+        },
+        {
+          "id": "COO-3",
+          "dimension": "logic",
+          "requirement": "The origin check works out the content per agreement",
+          "before": "unverified",
+          "status": "unverified",
+          "evidence": "public.fn_cmp_origin_check exists; no test of its result",
+          "outstanding": "Tests with invented rules"
+        },
+        {
+          "id": "COO-4",
+          "dimension": "logic",
+          "requirement": "One product under several agreements",
+          "before": "unverified",
+          "status": "unverified",
+          "evidence": "No test",
+          "outstanding": "Scenario 8"
+        },
+        {
+          "id": "COO-5",
+          "dimension": "regulatory",
+          "requirement": "Every rule of an agreement has a source",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "The nine agreements have no entry in the register",
+          "outstanding": "One source per agreement"
+        },
+        {
+          "id": "COO-6",
+          "dimension": "automation",
+          "requirement": "Warning before a certificate ends",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "With the register"
+        },
+        {
+          "id": "COO-7",
+          "dimension": "reports",
+          "requirement": "Page of one check with its reasons",
+          "before": "partial",
+          "status": "partial",
+          "evidence": "Origin check on CUSTODY & DUTY RECOVERY",
+          "outstanding": "No page to print"
+        },
+        {
+          "id": "COO-8",
+          "dimension": "tests",
+          "requirement": "Scenario 8",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built",
+          "outstanding": "After the register"
+        }
+      ]
+    }
+  }
+}

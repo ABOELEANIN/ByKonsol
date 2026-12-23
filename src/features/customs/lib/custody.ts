@@ -134,6 +134,17 @@ export type Home = {
 }
 
 /** The export consumption form. */
+/** A line of an export declaration (public.fn_rcv_lines) */
+export type ExportProof = {
+  line_id: string
+  declaration_no: string | null
+  line_no: number
+  item_code: string | null
+  quantity: number | null
+  uom: string | null
+  status: string
+}
+
 export type ExForm = {
   item_code: string
   qty: string
@@ -143,6 +154,8 @@ export type ExForm = {
   batch_qty: string
   output_lot: string
   pick: string
+  /** The line of the export declaration that proves the export */
+  declaration_line_id: string
 }
 
 type Opt = { value: string; label: string }

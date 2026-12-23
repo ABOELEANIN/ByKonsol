@@ -1,0 +1,18 @@
+// Database calls for customs guarantees, duty paid, drawback and export support claims, and the legal sources (schema cst).
+// Components call these instead of .rpc() (docs/adr/0006-data-access.md).
+import type { Json } from '@/infra/supabase/database.types'
+import type { Db } from '@/infra/supabase/types'
+
+/** public.fn_rcv_home: guarantees, claims, deadlines, money per currency and legal sources of the organization. */
+export const claimsHome = (db: Db) => db.rpc('fn_rcv_home')
+
+/** public.fn_rcv_lines: declaration lines to choose from. PAY = duty paid, DRW = duty back, EDF = exports. */
+export const claimLines = (db: Db, kind: 'PAY' | 'DRW' | 'EDF') => db.rpc('fn_rcv_lines', { p_kind: kind })
+
+export const saveGuarantee = (db: Db, p: Json) => db.rpc('fn_rcv_guarantee_save', { p })
+export const saveGuaranteeMove = (db: Db, p: Json) => db.rpc('fn_rcv_guarantee_move_save', { p })
+export const saveClaim = (db: Db, p: Json) => db.rpc('fn_rcv_claim_save', { p })
+export const saveClaimStep = (db: Db, p: Json) => db.rpc('fn_rcv_claim_event_save', { p })
+export const savePayment = (db: Db, p: Json) => db.rpc('fn_rcv_payment_save', { p })
+export const saveTwoPeople = (db: Db, on: boolean) => db.rpc('fn_rcv_setting_save', { p_two_people: on })
+export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })

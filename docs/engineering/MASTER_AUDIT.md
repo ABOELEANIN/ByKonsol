@@ -1,0 +1,44 @@
+# Audit of the compliance modules
+
+What was there on 23 December 2026 at commit `eeaeb7b`, measured against the owner's programme V5.0, and what was done about it.
+Security findings are kept in the private records.
+
+## What existed and is used again
+
+| Need                             | Existing tables and functions                                                               | Decision                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Declarations and tax estimates   | `cst.declaration`, `cst.declaration_line`, `cst.declaration_tax`, `cst.acid`                | Kept, three columns added                                                      |
+| Goods in custody                 | `goods_services.lot`, `custody_release`, `lot_period_extension`, view `custody_balance`     | Kept                                                                           |
+| What an export used              | `goods_services.export_consumption`, `_line`, `_alloc`                                      | Kept, export line now checked                                                  |
+| Recipes, losses, schemes         | `goods_services.recipe`, `recipe_line_loss`, `entitlement_scheme`, `scheme_loss_treatment`  | Kept                                                                           |
+| Quantity entitled under a scheme | `goods_services.entitlement_claim`, `entitlement_claim_line`                                | Kept; no money, no state, no screen, so it cannot be the claim on an authority |
+| Origin                           | `goods_services.origin_scheme`, `origin_rule`, `origin_determination`, `lot_origin_history` | Kept, next release                                                             |
+| Landed cost                      | `goods_services.landed_charge`, `landed_run`, `landed_allocation`, `charge_type`            | Kept, no screen yet                                                            |
+| Approval by a second person      | Nothing for customs                                                                         | Built with the claims                                                          |
+
+## Defects found and corrected
+
+| Defect                                                                                               | Correction                                                          | Proven by                     |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------- |
+| A declaration with a line in custody could not be saved again                                        | Lines keep their id; goods in custody keep code, quantity, unit     | `29_claims.sql` "declaration" |
+| IMPORT DECLARATIONS on the custody page was always empty and taking goods into custody always failed | `fn_cmp_icd_home` and `fn_cmp_icd_receive` use the own organization | `29_claims.sql` "custody"     |
+| Duty that was really paid could not be recorded, only the estimate                                   | `cst.declaration_tax.paid_amount`, page PAID DUTY                   | `29_claims.sql` "duty paid"   |
+| An import in another unit came into custody without conversion                                       | Converted, or refused with the reason                               | `29_claims.sql` "custody"     |
+| An export consumption could not name its export declaration, and any declaration line was accepted   | Choice of own export lines, checked in the database                 | `29_claims.sql`, browser test |
+
+## Tables that were missing
+
+| Table                                              | For                                     | State   |
+| -------------------------------------------------- | --------------------------------------- | ------- |
+| `cst.guarantee`, `cst.guarantee_move`              | Guarantees and their use                | Built   |
+| `cst.claim`, `cst.claim_line`, `cst.claim_event`   | Claims for duty back and export support | Built   |
+| `cst.reg_source`                                   | Where a rule comes from                 | Built   |
+| `cst.compliance_setting`                           | Two people for every claim              | Built   |
+| Support programmes with rates, ceilings, last days | EDF                                     | Missing |
+| Period closings with counts and differences        | FZN, EZN                                | Missing |
+| Certificate of foreign parts                       | EZN                                     | Missing |
+| Register of certificates of origin                 | COO                                     | Missing |
+| Factories, periods and shares                      | QIZ                                     | Missing |
+| Which regimes exclude each other                   | All                                     | Missing |
+
+The scores are in [MODULE_SCORECARD.md](MODULE_SCORECARD.md), what comes next in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

@@ -25,6 +25,7 @@ const SCREENS: Record<string, string[]> = {
       '/orders/sales',
       '/customs',
       '/customs/custody',
+      '/customs/claims',
       '/my-map',
     ],
     ...[
@@ -5242,6 +5243,144 @@ test('details of a good: every part is saved, shown again, and an unfinished lin
   expect(stored('goods_services', "is_hazardous || coalesce(un_number, '-')")).toBe('false-')
   expect(stored('goods_services_trade', 'count(*)') + stored('goods_services_pack', 'count(*)')).toBe('00')
   expect(stored('goods_services_manufacture', 'count(*)')).toBe('1')
+})
+
+test('guarantees and claims: a guarantee, the duty paid, and a claim from draft to money received', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)) // required boxes have a star
+  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+  const no = `Q${Date.now() % 1000000}`
+  const claims = (q: string) =>
+    screenSql(`select ${q} from cst.claim c, lateral (select sum(amount) as claimed from cst.claim_line l where l.claim_id = c.id) l,
+      lateral (select sum(amount) filter (where action = 'DECIDE') as approved, sum(rejected) as rejected,
+        sum(amount) filter (where action = 'RECEIVE') as received from cst.claim_event e where e.claim_id = c.id) e where claim_no = '${no}'`)
+  // an import with an estimate of the duty and an export, both released by customs
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'EDF', 'Export support', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'EDF')`)
+  const lines = [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }]
+  const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: '2026-12-10', lines }
+  const icd = {
+    ...both,
+    decl_type: 'ICD',
+    regime: 'HOME_USE',
+    declaration_no: `ICD-${no}`,
+    acid_no: '1234567890123456789',
+  }
+  const ecd = { ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `ECD-${no}`, ucr_no: `UCR-${no}` }
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('EDF', true),
+      public.fn_cst_declaration_save('${JSON.stringify(icd)}'), public.fn_cst_declaration_save('${JSON.stringify(ecd)}')`)
+  screenSql(`
+    insert into cst.reg_source (module, jurisdiction, authority, regulation, says, evidence)
+    select 'EDF', 'EG', 'Fund', 'Rule ${no}', 'Only for the test', 'NONE'`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/claims')
+
+  // a guarantee: more than is free cannot be used, and a use is taken back with a reason
+  await tab('GUARANTEES')
+  await main.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
+  await field('GUARANTEE NUMBER').fill(no)
+  await field('AMOUNT').fill('1000')
+  await field('FIRST DAY').fill('2026-01-01')
+  await save()
+  await expect(form).toHaveCount(0)
+  const row = main.locator('tr', { hasText: no }).first()
+  await expect(row).toContainText('1,000.00 EGP')
+  await row.getByRole('button', { name: 'USE OR RELEASE' }).click()
+  await field('AMOUNT').fill('1500')
+  await save()
+  await expect(page.getByText('Only 1000.00 of this guarantee is free')).toBeVisible()
+  await field('AMOUNT').fill('400')
+  await save()
+  await expect(form).toHaveCount(0)
+  await expect(row).toContainText('600.00')
+  await row.getByRole('button', { name: 'HISTORY' }).click()
+  await main.getByRole('button', { name: 'REVERSE' }).click()
+  await main.getByLabel('Reason').fill('typed twice')
+  await main.getByRole('button', { name: 'REVERSE' }).click()
+  await expect(main.getByText('REVERSED')).toBeVisible()
+  await expect(row).toContainText('1,000.00')
+
+  // the duty really paid stands beside the estimate
+  await tab('PAID DUTY')
+  const paid = main.locator('tr', { hasText: `ICD-${no}` })
+  await paid.getByRole('button', { name: 'RECORD PAYMENT' }).click()
+  await field('CUSTOMS RECEIPT').fill('R-77')
+  await field('Paid duty for line 1').fill('48.50')
+  await save()
+  await expect(form).toHaveCount(0)
+  await expect(paid).toContainText('48.50 EGP')
+  await expect(paid).toContainText('R-77')
+
+  // a claim: 8% of 900 of the 1,000 exported
+  await tab('CLAIMS')
+  await main.getByRole('button', { name: '+ CLAIM EXPORT SUPPORT' }).click()
+  await field('CLAIM NUMBER').fill(no)
+  await field('SUPPORT PROGRAMME').fill('Programme ' + no)
+  await field(`Value for ECD-${no} / 1`).fill('900')
+  await field(`Rate for ECD-${no} / 1`).fill('8')
+  await expect(form).toContainText('72.00')
+  await save()
+  await expect(form).toHaveCount(0)
+  expect(claims('trim_scale(claimed) || status')).toBe('72DRAFT')
+  const mine = main.locator('tr', { hasText: no }).first()
+  await mine.getByRole('button', { name: 'OPEN' }).click()
+  const step = async (name: string, fill: Record<string, string> = {}) => {
+    await main.getByRole('button', { name, exact: true }).click()
+    for (const [label, value] of Object.entries(fill)) await field(label).fill(value)
+    await save()
+  }
+  await step('Send for approval')
+  await expect(mine).toContainText('Waits for approval')
+
+  // the one who prepared it cannot approve it, unless the manager switches the rule off
+  await step('Approve', { REASON: 'agreed' })
+  await expect(page.getByText('Another person than the one who prepared the claim has to approve it')).toBeVisible()
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await tab('OVERVIEW')
+  const two = main.getByRole('switch', { name: 'Two people for every claim' })
+  await two.click()
+  await expect(two).not.toBeChecked()
+  await tab('CLAIMS')
+  await mine.getByRole('button', { name: 'OPEN' }).click()
+  await step('Approve', { REASON: 'agreed' })
+  await expect(mine).toContainText('Approved by us')
+  await step('Record that it was sent', { REFERENCE: 'S-1' })
+  await expect(mine).toContainText('Sent')
+  await step('Record the decision', { 'APPROVED AMOUNT': '60', 'REFUSED AMOUNT': '12', REFERENCE: 'L-1' })
+  await expect(mine).toContainText('60.00')
+  await step('Record money received', { AMOUNT: '61', REFERENCE: 'B-1' })
+  await expect(page.getByText('Only 60.00 is still to be received')).toBeVisible()
+  await field('AMOUNT').fill('45')
+  await save()
+  await expect(form).toHaveCount(0)
+  expect(claims("status || trim_scale(approved) || '/' || trim_scale(rejected) || '/' || trim_scale(received)")).toBe(
+    'PART_APPROVED60/12/45',
+  )
+
+  // the money of the organization, and the sources nobody confirmed
+  await tab('OVERVIEW')
+  await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
+  await tab('LEGAL SOURCES')
+  await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
+  await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
+})
+
+test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {
+  await signIn(page, 'manager')
+  let ok = false
+  await page.route('**/rpc/fn_rcv_home*', r => (ok ? r.continue() : r.fulfill({ status: 500, json: { message: 'x' } })))
+  await page.goto('/customs/claims')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('alert')).toBeVisible()
+  ok = true
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('DEADLINES', { exact: true })).toBeVisible()
 })
 
 test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {

@@ -1,0 +1,128 @@
+import { Badge, Btn, C, Empty, Field, Input, Select, Td, TextArea } from '@/shared/ui/kit'
+import type { Claims } from '../hooks/useClaims'
+import { EVIDENCE, labelIn, MODULES, type Home, type Source } from '../lib/claims'
+import { Card, FormWindow, grid, Hint, nowrap, Table, Value, Word } from './parts'
+
+/** Where each customs rule comes from. A rule nobody confirmed says so. */
+export function Sources({ m, home }: { m: Claims; home: Home }) {
+  return (
+    <Card
+      title="LEGAL SOURCES"
+
+      right={
+        home.is_admin && (
+          <Btn small onClick={() => m.source.open({ module: 'CST', jurisdiction: 'EG', evidence: 'NONE' })}>
+            + NEW SOURCE
+          </Btn>
+        )
+      }
+    >
+      <div style={{ padding: '10px 14px' }}>
+        <Hint>
+          Texts of laws are kept in the language in which they were read. A source counts as confirmed only after a
+          person has compared it with the law.
+        </Hint>
+      </div>
+      {home.sources.length === 0 ? (
+        <Empty>No legal sources yet.</Empty>
+      ) : (
+        <Table heads={['FOR', 'LAW AND ARTICLE', 'WHAT IT SAYS', 'WHERE FROM', 'CONFIRMED', '']}>
+          {home.sources.map(s => (
+            <tr key={s.id}>
+              <Td>
+                <Word>{labelIn(MODULES, s.module)}</Word>
+              </Td>
+              <Td style={{ color: C.text }}>
+                <Value>{s.regulation + (s.article ? ` · ${s.article}` : '')}</Value>
+                <div style={{ color: C.faint, fontSize: 12 }}>
+                  <Value>
+                    {s.authority} · {s.jurisdiction}
+                  </Value>
+                </div>
+              </Td>
+              <Td>
+                <Value>{s.says}</Value>
+              </Td>
+              <Td>
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noreferrer noopener" style={{ color: C.blue }}>
+                    {labelIn(EVIDENCE, s.evidence)}
+                  </a>
+                ) : (
+                  <Word>{labelIn(EVIDENCE, s.evidence)}</Word>
+                )}
+              </Td>
+              <Td style={nowrap}>
+                {s.verified_on ? <Value>{s.verified_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
+              </Td>
+              <Td>
+                {home.is_admin && (
+                  <Btn small variant="ghost" onClick={() => m.source.open(s)}>
+                    EDIT
+                  </Btn>
+                )}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </Card>
+  )
+}
+
+export function SourceWindow({ m }: { m: Claims }) {
+  const { row: s, change, close } = m.source
+  if (!s) return null
+  const set = (part: Partial<Source>) => change(x => ({ ...x, ...part }))
+  const box = (key: keyof Source, max: number, type?: string) => (
+    <Input
+      type={type}
+      value={s[key] || ''}
+      maxLength={type ? undefined : max}
+      onChange={e => set({ [key]: e.target.value })}
+    />
+  )
+  return (
+    <FormWindow
+      title={s.id ? 'EDIT SOURCE' : 'NEW SOURCE'}
+      busy={m.busy}
+      close={close}
+      save={() => m.saveSource({ ...s, verified: !!s.verified_on })}
+    >
+      <div style={grid}>
+        <Field label="FOR">
+          <Select value={s.module || ''} onChange={module => set({ module })} options={MODULES} />
+        </Field>
+        <Field label="COUNTRY CODE" required>
+          {box('jurisdiction', 2)}
+        </Field>
+        <Field label="AUTHORITY" required>
+          {box('authority', 200)}
+        </Field>
+        <Field label="LAW" required>
+          {box('regulation', 300)}
+        </Field>
+        <Field label="ARTICLE">{box('article', 100)}</Field>
+        <Field label="LINK">{box('url', 500)}</Field>
+        <Field label="WHERE FROM">
+          <Select value={s.evidence || ''} onChange={evidence => set({ evidence })} options={EVIDENCE} />
+        </Field>
+        <Field label="VALID FROM">{box('effective_from', 0, 'date')}</Field>
+        <Field label="VALID TO">{box('effective_to', 0, 'date')}</Field>
+        <Field label="CHECK AGAIN ON">{box('review_on', 0, 'date')}</Field>
+      </div>
+      <Field label="WHAT IT SAYS" required>
+        <TextArea value={s.says || ''} maxLength={2000} rows={4} onChange={e => set({ says: e.target.value })} />
+      </Field>
+      <Field label="NOTE">{box('note', 2000)}</Field>
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
+        <input
+          type="checkbox"
+          checked={!!s.verified_on}
+          onChange={e => set({ verified_on: e.target.checked ? 'now' : null })}
+        />
+        <span>I have read the law itself and it says this</span>
+      </label>
+    </FormWindow>
+  )
+}

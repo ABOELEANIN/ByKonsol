@@ -1,0 +1,403 @@
+// Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
+type Opt = { value: string; label: string }
+
+export type Move = {
+  id: number
+  kind: string
+  amount: number | null
+  new_expiry: string | null
+  moved_on: string
+  reference: string | null
+  note: string | null
+  declaration_id: string | null
+  declaration_no: string | null
+  reversed: boolean
+}
+export type Guarantee = {
+  id: string
+  guarantee_no: string
+  kind: string
+  issuer: string | null
+  scheme: string
+  currency: string
+  amount: number
+  issued_on: string
+  expires_on: string | null
+  last_day: string | null
+  note: string | null
+  used: number
+  moves: Move[]
+}
+export type ClaimLine = {
+  declaration_line_id: string
+  basis: number | null
+  rate_pct: number | null
+  amount: number
+  declaration_no: string | null
+  line_no: number
+  item_code: string | null
+  description: string | null
+}
+export type ClaimEvent = {
+  id: number
+  action: string
+  to_status: string
+  amount: number | null
+  rejected: number | null
+  happened_on: string
+  reference: string | null
+  note: string | null
+  by: string | null
+  reversed: boolean
+}
+export type Claim = {
+  id: string
+  module: 'DRW' | 'EDF'
+  claim_no: string
+  programme: string | null
+  authority: string | null
+  authority_ref: string | null
+  currency: string
+  status: string
+  submitted_on: string | null
+  due_on: string | null
+  source_id: string | null
+  note: string | null
+  prepared_by: string | null
+  claimed: number
+  approved: number
+  rejected: number
+  received: number
+  written_off: number
+  lines: ClaimLine[]
+  events: ClaimEvent[]
+}
+export type Money = {
+  currency: string
+  suspended: number
+  suspended_unknown: number
+  guaranteed: number
+  guarantee_used: number
+  guarantee_expired: number
+  duty_paid: number
+  duty_back: number
+  duty_claimed: number
+  not_sent: number
+  pending: number
+  outstanding: number
+  received: number
+  refused: number
+}
+export type Deadline = { kind: string; what: string; due: string; days_left: number }
+export type Source = {
+  id: string
+  module: string
+  jurisdiction: string
+  authority: string
+  regulation: string
+  article: string | null
+  says: string
+  url: string | null
+  effective_from: string | null
+  effective_to: string | null
+  evidence: string
+  verified_on: string | null
+  review_on: string | null
+  note: string | null
+}
+export type Home = {
+  on: { CST: boolean; DRW: boolean; EDF: boolean }
+  two_people: boolean
+  me: string | null
+  is_admin: boolean
+  guarantees: Guarantee[]
+  claims: Claim[]
+  deadlines: Deadline[]
+  money: Money[]
+  sources: Source[]
+}
+/** An import line with paid duty: what is proven and what other claims already ask for */
+export type DutyLine = {
+  line_id: string
+  declaration_no: string | null
+  line_no: number
+  item_code: string | null
+  description: string | null
+  currency: string
+  paid: number
+  last_day: string | null
+  share_used: number
+  share_proven: number
+  entitled: number
+  claimed: number
+}
+export type ExportLine = {
+  line_id: string
+  declaration_no: string | null
+  line_no: number
+  item_code: string | null
+  description: string | null
+  quantity: number | null
+  uom: string | null
+  status: string
+  currency: string
+  value: number | null
+  claimed: Record<string, number>
+}
+export type Payment = {
+  declaration_id: string
+  declaration_no: string | null
+  regime: string
+  status: string
+  paid_on: string | null
+  payment_ref: string | null
+  currency: string
+  suspended: boolean
+  lines: {
+    line_id: string
+    line_no: number
+    item_code: string | null
+    description: string | null
+    duty_estimate: number | null
+    /** a number from the database, a text while it is typed */
+    duty_paid: number | string | null
+  }[]
+}
+
+export const GUARANTEE_KINDS: Opt[] = [
+  { value: 'BANK', label: 'Bank guarantee' },
+  { value: 'INSURANCE', label: 'Insurance policy' },
+  { value: 'CASH', label: 'Cash deposit' },
+  { value: 'CORPORATE', label: 'Corporate guarantee' },
+  { value: 'OTHER', label: 'Other' },
+]
+/** A guarantee in the boxes of its window */
+export type GuaranteeForm = Record<
+  'id' | 'guarantee_no' | 'kind' | 'issuer' | 'scheme' | 'currency' | 'amount' | 'issued_on' | 'expires_on' | 'note',
+  string
+>
+export const newGuarantee: GuaranteeForm = {
+  id: '',
+  guarantee_no: '',
+  kind: 'BANK',
+  issuer: '',
+  scheme: 'ANY',
+  currency: 'EGP',
+  amount: '',
+  issued_on: '',
+  expires_on: '',
+  note: '',
+}
+export const guaranteeForm = (g: Guarantee) =>
+  Object.fromEntries(Object.keys(newGuarantee).map(k => [k, String(g[k as keyof Guarantee] ?? '')])) as GuaranteeForm
+
+export const SCHEMES: Opt[] = [
+  { value: 'ANY', label: 'Any regime' },
+  { value: 'TAD', label: 'Temporary admission' },
+  { value: 'DRW', label: 'Drawback' },
+  { value: 'FZN', label: 'Free zone' },
+  { value: 'EZN', label: 'Economic zone' },
+  { value: 'TRANSIT', label: 'Transit' },
+]
+export const MOVES: Opt[] = [
+  { value: 'USE', label: 'Use for a declaration' },
+  { value: 'RELEASE', label: 'Released by customs' },
+  { value: 'EXTEND', label: 'New last day' },
+]
+export const CLAIM_KINDS: Opt[] = [
+  { value: 'DRW', label: 'Duty back on exports (drawback)' },
+  { value: 'EDF', label: 'Export support' },
+]
+export const STATUSES: Opt[] = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'REVIEW', label: 'Waits for approval' },
+  { value: 'READY', label: 'Approved by us' },
+  { value: 'SUBMITTED', label: 'Sent' },
+  { value: 'UNDER_REVIEW', label: 'Being examined' },
+  { value: 'INFO_REQUESTED', label: 'Documents asked' },
+  { value: 'PART_APPROVED', label: 'Partly approved' },
+  { value: 'APPROVED', label: 'Approved by the authority' },
+  { value: 'REJECTED', label: 'Refused' },
+  { value: 'APPEALED', label: 'Appealed' },
+  { value: 'CLOSED', label: 'Closed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+]
+export const DEADLINES: Opt[] = [
+  { value: 'CUSTODY', label: 'Goods in customs custody' },
+  { value: 'GUARANTEE', label: 'Guarantee ends' },
+  { value: 'ACID', label: 'ACID number ends' },
+  { value: 'CLAIM', label: 'Claim' },
+  { value: 'SOURCE', label: 'Check the legal source' },
+]
+export const MODULES: Opt[] = [
+  { value: 'CST', label: 'Customs' },
+  { value: 'TAD', label: 'Temporary admission' },
+  { value: 'DRW', label: 'Drawback' },
+  { value: 'QIZ', label: 'QIZ' },
+  { value: 'EDF', label: 'Export support' },
+  { value: 'FZN', label: 'Free zone' },
+  { value: 'EZN', label: 'Economic zone' },
+  { value: 'LCM', label: 'Landed cost' },
+  { value: 'COO', label: 'Certificate of origin' },
+]
+export const EVIDENCE: Opt[] = [
+  { value: 'OFFICIAL', label: 'Page of the authority' },
+  { value: 'SECONDARY', label: 'Translation or summary' },
+  { value: 'NONE', label: 'No source found' },
+]
+export const labelIn = (list: Opt[], value: string) => list.find(x => x.value === value)?.label || value
+
+/** What the window of a step asks for */
+export type Step = {
+  action: string
+  label: string
+  from: string[]
+  amount?: string
+  refused?: boolean
+  reference?: 'must' | 'may'
+  reason?: 'must' | 'may'
+  due?: boolean
+  danger?: boolean
+}
+const OPEN = ['SUBMITTED', 'UNDER_REVIEW', 'INFO_REQUESTED', 'PART_APPROVED', 'APPEALED']
+const STEPS: Step[] = [
+  { action: 'REVIEW', label: 'Send for approval', from: ['DRAFT'], reason: 'may' },
+  { action: 'APPROVE', label: 'Approve', from: ['REVIEW'], reason: 'may' },
+  { action: 'SUBMIT', label: 'Record that it was sent', from: ['READY'], reference: 'must', due: true },
+  { action: 'EXAMINE', label: 'The authority examines it', from: ['SUBMITTED', 'INFO_REQUESTED'], due: true },
+  {
+    action: 'ASK',
+    label: 'The authority asks for documents',
+    from: ['SUBMITTED', 'UNDER_REVIEW', 'APPEALED'],
+    reason: 'may',
+    due: true,
+  },
+  {
+    action: 'DECIDE',
+    label: 'Record the decision',
+    from: OPEN,
+    amount: 'APPROVED AMOUNT',
+    refused: true,
+    reference: 'must',
+  },
+  {
+    action: 'RECEIVE',
+    label: 'Record money received',
+    from: ['PART_APPROVED', 'APPROVED', 'APPEALED'],
+    amount: 'AMOUNT',
+    reference: 'must',
+  },
+  {
+    action: 'APPEAL',
+    label: 'Appeal',
+    from: ['PART_APPROVED', 'REJECTED'],
+    reason: 'must',
+    reference: 'may',
+    due: true,
+  },
+  { action: 'CLOSE', label: 'Close the claim', from: ['PART_APPROVED', 'APPROVED', 'REJECTED'], reason: 'may' },
+  {
+    action: 'WRITE_OFF',
+    label: 'Write off the rest',
+    from: ['PART_APPROVED', 'APPROVED'],
+    amount: 'AMOUNT',
+    reason: 'must',
+    danger: true,
+  },
+  { action: 'BACK', label: 'Send back to draft', from: ['REVIEW', 'READY'], reason: 'must' },
+  {
+    action: 'CANCEL',
+    label: 'Cancel the claim',
+    from: ['DRAFT', 'REVIEW', 'READY', 'SUBMITTED', 'UNDER_REVIEW', 'INFO_REQUESTED'],
+    reason: 'must',
+    danger: true,
+  },
+]
+export const stepsFor = (c: Pick<Claim, 'status'>) => STEPS.filter(s => s.from.includes(c.status))
+
+/** Steps of the history that have no window of their own */
+export const stepLabel = (action: string) =>
+  action === 'REVERSE' ? 'Reversed' : STEPS.find(s => s.action === action)?.label || action
+
+export const undecided = (c: Pick<Claim, 'claimed' | 'approved' | 'rejected'>) => c.claimed - c.approved - c.rejected
+export const toReceive = (c: Pick<Claim, 'approved' | 'received' | 'written_off'>) =>
+  c.approved - c.received - c.written_off
+
+/** The amount a step usually has: all that is still open */
+export const usualAmount = (c: Claim, action: string) => {
+  if (action === 'DECIDE') return c.status === 'APPEALED' && undecided(c) === 0 ? c.rejected : undecided(c)
+  return action === 'RECEIVE' || action === 'WRITE_OFF' ? toReceive(c) : 0
+}
+
+export type LineForm = { declaration_line_id: string; amount: string; basis: string; rate_pct: string }
+export type ClaimForm = {
+  id?: string
+  module: 'DRW' | 'EDF'
+  claim_no: string
+  programme: string
+  authority: string
+  due_on: string
+  source_id: string
+  note: string
+  lines: LineForm[]
+}
+export const newClaim = (module: 'DRW' | 'EDF'): ClaimForm => ({
+  module,
+  claim_no: '',
+  programme: '',
+  authority: '',
+  due_on: '',
+  source_id: '',
+  note: '',
+  lines: [],
+})
+const text = (v: string | number | null) => (v === null ? '' : String(v))
+export const claimForm = (c: Claim): ClaimForm => ({
+  id: c.id,
+  module: c.module,
+  claim_no: c.claim_no,
+  programme: text(c.programme),
+  authority: text(c.authority),
+  due_on: text(c.due_on),
+  source_id: text(c.source_id),
+  note: text(c.note),
+  lines: c.lines.map(l => ({
+    declaration_line_id: l.declaration_line_id,
+    amount: text(l.amount),
+    basis: text(l.basis),
+    rate_pct: text(l.rate_pct),
+  })),
+})
+
+/** The claim with one line changed, added, or (empty) taken out */
+export function withLine(f: ClaimForm, id: string, part: Partial<LineForm> | null): ClaimForm {
+  const others = f.lines.filter(l => l.declaration_line_id !== id)
+  if (!part) return { ...f, lines: others }
+  const was = f.lines.find(l => l.declaration_line_id === id)
+  return {
+    ...f,
+    lines: [...others, { amount: '', basis: '', rate_pct: '', ...was, ...part, declaration_line_id: id }],
+  }
+}
+
+/** What is left of an import line for this claim; its own amount counts as free, because the save replaces it */
+export const dutyLeft = (l: DutyLine, mine = 0) => Math.max(0, Math.round((l.entitled - l.claimed + mine) * 100) / 100)
+
+/** What is left of the value of an export line in a programme */
+export const valueLeft = (l: ExportLine, programme: string, mine = 0) =>
+  Math.max(0, Math.round(((l.value || 0) - (l.claimed[programme.trim().toUpperCase()] || 0) + mine) * 100) / 100)
+
+export const support = (l: Pick<LineForm, 'basis' | 'rate_pct'>) =>
+  Math.round(Number(l.basis) * Number(l.rate_pct)) / 100 || 0
+
+export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
+
+/** Suspended duty that no guarantee in the same currency covers */
+export const uncovered = (m: Pick<Money, 'suspended' | 'guarantee_used' | 'guarantee_expired'>) =>
+  Math.max(0, m.suspended - (m.guarantee_used - m.guarantee_expired))
+
+export const lineName = (l: { declaration_no: string | null; line_no: number; item_code: string | null }) =>
+  `${l.declaration_no || '—'} / ${l.line_no}${l.item_code ? ` · ${l.item_code}` : ''}`
+
+export const money = (n?: number | string | null) =>
+  (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })

@@ -39,6 +39,7 @@ describe('side menu', () => {
       'ORGANIZATIONS & USERS',
       'ARTIFICIAL INTELLIGENCE',
       'ADMIN PANEL',
+      'CUSTOMS & COMPLIANCE',
     ])
       for (const l of ['ar', 'tr', 'fr', 'es', 'zh-CN'] as const) expect(MESSAGES[l]?.[label]).toBeTruthy()
   })

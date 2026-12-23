@@ -50,6 +50,13 @@ const T: Record<string, [string, string, string, string, string]> = {
   ],
   'ADMIN PANEL': ['لوحة الإدارة', 'YÖNETİM PANELİ', "PANNEAU D'ADMINISTRATION", 'PANEL DE ADMINISTRACIÓN', '管理面板'],
   OPERATIONS: ['العمليات', 'OPERASYONLAR', 'OPÉRATIONS', 'OPERACIONES', '运营'],
+  'CUSTOMS & COMPLIANCE': [
+    'الجمارك والامتثال',
+    'GÜMRÜK VE UYUM',
+    'DOUANE ET CONFORMITÉ',
+    'ADUANA Y CUMPLIMIENTO',
+    '海关与合规',
+  ],
   REPORTS: ['التقارير', 'RAPORLAR', 'RAPPORTS', 'INFORMES', '报告'],
   'MY ORGANIZATION DATA': [
     'بيانات مؤسستي',

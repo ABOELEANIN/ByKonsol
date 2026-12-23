@@ -1,6 +1,6 @@
 'use client'
 import type { CustodyM } from '../../../hooks/useCustody'
-import { Btn, C, Field, Input, mono } from '@/shared/ui/kit'
+import { Btn, C, Field, Input, Select, mono } from '@/shared/ui/kit'
 import { type Row, nameOf } from '../../../lib/custody'
 import { Search } from '../Search'
 import { note } from '../custody-tables'
@@ -9,7 +9,7 @@ import { ExportResult, SavedExports } from './ExportResult'
 /** EXPORT CONSUMPTION: what an exported quantity used, shown first and then frozen. */
 export function ExportTab({ m }: { m: CustodyM }) {
   const { supabase, busy, schemes, canEdit, exp } = m
-  const { ex, res, change, build } = exp
+  const { ex, res, change, build, proofs } = exp
   return (
     <div style={{ padding: 12 }}>
       {note(
@@ -24,8 +24,8 @@ export function ExportTab({ m }: { m: CustodyM }) {
             placeholder="Code or name"
             keyOf={h => h.item_code}
             render={h => `${h.item_code} · ${nameOf(h)}${h.has_recipe ? '' : ' · NO RECIPE'}`}
-            onPick={h => change(x => ({ ...x, item_code: h.item_code }))}
-            onType={() => change(x => ({ ...x, item_code: '' }))}
+            onPick={h => change(x => ({ ...x, item_code: h.item_code, declaration_line_id: '' }))}
+            onType={() => change(x => ({ ...x, item_code: '', declaration_line_id: '' }))}
           />
         </Field>
         <Field label="QUANTITY" required>
@@ -59,6 +59,17 @@ export function ExportTab({ m }: { m: CustodyM }) {
             value={ex.pick}
             placeholder="ITEM=ICD/1, ICD/2; ITEM2=ICD/3"
             onChange={e => change(x => ({ ...x, pick: e.target.value }))}
+          />
+        </Field>
+        <Field label="EXPORT DECLARATION LINE">
+          <Select
+            value={ex.declaration_line_id}
+            onChange={v => change(x => ({ ...x, declaration_line_id: v }))}
+            placeholder={ex.item_code && !proofs.length ? 'No export declaration for these goods' : 'None'}
+            options={(ex.item_code ? proofs : []).map(l => ({
+              value: l.line_id,
+              label: `${l.declaration_no || '—'} / ${l.line_no} · ${Number(l.quantity) || ''} ${l.uom || ''} · ${l.status}`,
+            }))}
           />
         </Field>
         <Field label="SCHEMES">

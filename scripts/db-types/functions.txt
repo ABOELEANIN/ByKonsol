@@ -288,6 +288,15 @@ fn_pv2_request_connection(p_rel uuid)>void
 fn_pv2_save_partner(p jsonb)>uuid
 fn_pv2_save_site(p jsonb)>json
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
+fn_rcv_claim_event_save(p jsonb)>void
+fn_rcv_claim_save(p jsonb)>uuid
+fn_rcv_guarantee_move_save(p jsonb)>void
+fn_rcv_guarantee_save(p jsonb)>uuid
+fn_rcv_home()>jsonb
+fn_rcv_lines(p_kind text)>jsonb
+fn_rcv_payment_save(p jsonb)>void
+fn_rcv_setting_save(p_two_people boolean)>void
+fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
 fn_recipe_list(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb
 fn_recipe_new_version(p_tenant uuid, p_recipe_id bigint)>jsonb

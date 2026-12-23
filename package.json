@@ -12,7 +12,7 @@
     "structure:check": "node scripts/structure-check.mjs",
     "structure:update": "node scripts/structure-check.mjs --update",
     "duplicates:check": "jscpd src --config .jscpd.json",
-    "scorecard": "node scripts/scorecard.mjs",
+    "scorecard": "node scripts/scorecard.mjs && node scripts/functional-scorecard.mjs",
     "docs:reference": "node scripts/reference-docs.mjs",
     "unused:check": "knip --include files,exports,types,dependencies,unlisted",
     "i18n:check": "node scripts/check-i18n.mjs",

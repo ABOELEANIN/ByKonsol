@@ -173,7 +173,7 @@ begin
     perform audit.fn_attach(format('cst.%I', t)::regclass, '{updated_at}');
   end loop;
 end $$;
-create policy read_all on cst.reg_source for select to authenticated using (true);
+create policy managers_read on cst.reg_source for select to authenticated using ((select public.fn_is_manager()));
 create trigger trg_10_append_only before update or delete on cst.guarantee_move for each row execute function goods_services.guard_append_only();
 create trigger trg_10_append_only before update or delete on cst.claim_event for each row execute function goods_services.guard_append_only();
 

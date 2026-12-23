@@ -7,6 +7,11 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- GUARANTEES & CLAIMS (new menu group CUSTOMS & COMPLIANCE): customs guarantees with every use and release, the duty that was really paid
+  beside its estimate, claims for duty back (drawback) and export support from draft to money received with approval by a second person,
+  deadlines, amounts per currency, and a register of the legal sources with what nobody has confirmed yet.
+- CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
+  again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form
   offer only modes, container and truck fields each equipment once. A lookup field can be limited to rows with a fixed value.
 - My MAP shows the real shipments. A sea route between the two ports is worked out without crossing land, and the ship is placed on it from its

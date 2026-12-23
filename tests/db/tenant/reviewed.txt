@@ -64,3 +64,7 @@ read old company | nav_start_pages | account | the start page of each role
 read old company | fn_nav_start_get() | account | the start page of each role
 read old company | fn_nav_start_page() | account | the start page of each role
 read old company | fn_my_profile() | account | the person's own profile
+
+# Legal sources of customs rules: the same for every organization, written by portal admins only
+read | cst.reg_source | member | public laws and what they say, for the managers of every organization
+read | fn_rcv_home() | member | the guarantees and claims of the own organization, and the legal sources that are the same for all

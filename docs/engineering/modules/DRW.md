@@ -1,0 +1,50 @@
+<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+
+# DRW: Drawback
+
+Duty that was paid on materials is claimed back after the products are exported.
+
+**7.5 of 10** (before: 0.0). Measured 2026-12-23 on the branch of release 1 (guarantees and claims), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+
+- Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`
+- Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`
+
+## Database
+
+| Id    | Requirement                                                            | Status        | Evidence                              | Still open |
+| ----- | ---------------------------------------------------------------------- | ------------- | ------------------------------------- | ---------- |
+| DRW-1 | Duty really paid is kept beside the estimate, with the customs receipt | VERIFIED PASS | 29_claims.sql "duty paid"             |            |
+| DRW-2 | Claims with lines and a history that is only added to                  | VERIFIED PASS | 29_claims.sql; test:tenant 0 problems |            |
+
+## Logic
+
+| Id    | Requirement                                                                          | Status        | Evidence                                                                               | Still open                |
+| ----- | ------------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------------------------------- | ------------------------- |
+| DRW-3 | Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused | VERIFIED PASS | 29_claims.sql "V5.0 2"; tests/db/process/concurrent.sh for two people at the same time |                           |
+| DRW-4 | Only goods used in an export that customs released prove a claim                     | VERIFIED PASS | 29_claims.sql "claims"                                                                 |                           |
+| DRW-5 | Foreign goods that are exported again unchanged (article 37)                         | FAILED        | Not built                                                                              | Own rule and own last day |
+
+## Regulatory basis
+
+| Id    | Requirement                          | Status  | Evidence                                              | Still open                                               |
+| ----- | ------------------------------------ | ------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation | Confirmation; the extra year is not in the scheme EG-DRW |
+
+## Automation
+
+| Id    | Requirement                                                                                         | Status        | Evidence                                            | Still open                                          |
+| ----- | --------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- | --------------------------------------------------- |
+| DRW-7 | Claim with approval by a second person, dispatch, decision, appeal, receipt, write-off and reversal | VERIFIED PASS | 29_claims.sql; browser test "guarantees and claims" |                                                     |
+| DRW-8 | The claim fills itself with every line that is proven                                               | PARTIAL       | One button per line takes all that is left          | One button for all lines; the form of the authority |
+
+## Reports
+
+| Id    | Requirement                                                        | Status  | Evidence                            | Still open                 |
+| ----- | ------------------------------------------------------------------ | ------- | ----------------------------------- | -------------------------- |
+| DRW-9 | Claimed, approved, refused, received and open amounts per currency | PARTIAL | 29_claims.sql "money"; the overview | No list to print or export |
+
+## Tests
+
+| Id     | Requirement                                                            | Status        | Evidence                    | Still open |
+| ------ | ---------------------------------------------------------------------- | ------------- | --------------------------- | ---------- |
+| DRW-10 | Rights, wrong input, repeats, cuts and people working at the same time | VERIFIED PASS | tests/db/process/matrix.txt |            |

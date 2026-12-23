@@ -5376,6 +5376,52 @@ export type Database = {
           function_name: string | null
         }[]
       }
+      fn_rcv_claim_event_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_claim_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rcv_guarantee_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_guarantee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rcv_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_rcv_lines: {
+        Args: {
+          p_kind: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_rcv_payment_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_setting_save: {
+        Args: {
+          p_two_people: boolean | null
+        }
+        Returns: undefined
+      }
       fn_real_speed: {
         Args: {
           p_days?: number | null
@@ -5468,6 +5514,12 @@ export type Database = {
           p_code_hash: string | null
         }
         Returns: JsonResult
+      }
+      fn_reg_source_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_reorder_phases: {
         Args: {
