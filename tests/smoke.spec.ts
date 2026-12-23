@@ -17,6 +17,21 @@ test('sign-in page shows the sign-in form', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('the eye shows and hides the typed password', async ({ page }) => {
+  await page.goto('/login')
+  const field = page.locator('#login-password')
+  const eye = page.getByRole('button', { name: 'Show password' })
+  await field.fill('made-up-1')
+  await expect(field).toHaveAttribute('type', 'password')
+  await eye.click()
+  await expect(field).toHaveAttribute('type', 'text')
+  await expect(eye).toHaveAttribute('aria-pressed', 'true')
+  await expect(field).toHaveValue('made-up-1')
+  await eye.click()
+  await expect(field).toHaveAttribute('type', 'password')
+  await expect(page).toHaveURL(/\/login$/)
+})
+
 test('home page loads', async ({ page }) => {
   const errors = watchErrors(page)
   const res = await page.goto('/')

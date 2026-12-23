@@ -1,5 +1,5 @@
 'use client'
-import { C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
+import { C, Field, Input, PasswordInput, Select, exo, mono } from '@/shared/ui/kit'
 import type { ConnectForm, TestPart } from '../../hooks/useConnectForm'
 import { PRESETS, type Func, type Kind } from '../../lib/emailSetup'
 
@@ -100,12 +100,7 @@ export function ImapForm({ form, kind, func }: { form: ConnectForm; kind: Kind; 
         label={reconnect ? 'PASSWORD (LEAVE EMPTY TO KEEP THE SAVED ONE)' : 'PASSWORD OR APP PASSWORD'}
         required={!reconnect}
       >
-        <Input
-          type="password"
-          autoComplete="new-password"
-          value={f.password}
-          onChange={e => set('password', e.target.value)}
-        />
+        <PasswordInput autoComplete="new-password" value={f.password} onChange={e => set('password', e.target.value)} />
       </Field>
       <Field label="SENDER NAME (OPTIONAL)">
         <Input
