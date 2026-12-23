@@ -58,7 +58,7 @@ export default async function AccessPage() {
       .select('id, name, company_type, is_platform, is_active, tax_id')
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
-      .order('company_type') // clients before the thousands of partners: at most 1,000 rows come back
+      .order('company_type') // Portal Customers before the thousands of partners: at most 1,000 rows come back
       .order('name'),
     allUsers(supabase),
     openInvites(supabase),

@@ -18,7 +18,7 @@ begin
     json_build_object('sub', seed.id(k), 'role', 'authenticated', 'aal', 'aal2')::text end, false);
 end $$;
 
--- The platform has a fixed id (public lists belong to it); the others are clients
+-- The platform has a fixed id (public lists belong to it); the others are Portal Customers
 insert into core.organizations (org_uid, legal_name_ar, legal_name_en, org_kind, status, is_active, tax_id_verified, organization_id)
 values (core.assign_unregistered_uid('EG'), 'المنصة التجريبية', 'ByKonsol Test Platform', 'COMPANY', 'UNREGISTERED', true, true, 'a1000000-0000-0000-0000-000000000001');
 insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, organization_id, now() from core.organizations;
@@ -54,7 +54,7 @@ insert into public.user_departments (user_id, department_id)
 -- Partners of Nile Foods: Delta Mills, 40 vendors, 40 customers
 select seed.as_person('manager');
 insert into seed.ids select 'V' || g, (public.fn_request_stakeholder('Vendor ' || lpad(g::text, 2, '0') || ' Ltd', (910000000 + g)::text, 'EG', 'VENDOR')->>'id')::uuid from generate_series(1, 40) g;
-insert into seed.ids select 'C' || g, (public.fn_request_stakeholder('Customer ' || lpad(g::text, 2, '0') || ' Ltd', (920000000 + g)::text, 'EG', 'CLIENT')->>'id')::uuid from generate_series(1, 40) g;
+insert into seed.ids select 'C' || g, (public.fn_request_stakeholder('Customer ' || lpad(g::text, 2, '0') || ' Ltd', (920000000 + g)::text, 'EG', 'CUSTOMER')->>'id')::uuid from generate_series(1, 40) g;
 select public.fn_request_stakeholder('Delta Mills', '900000002', 'EG', 'VENDOR');
 select seed.as_person(null);
 

@@ -9,7 +9,7 @@ const ALL: Role[] = ['super_admin', 'portal_admin', 'logistics_manager', 'stakeh
 
 const ADMINS: Role[] = ['super_admin', 'portal_admin']
 
-/** Process builder pages: Portal Super Admin and Portal Admins only (also while acting as a client's
+/** Process builder pages: Portal Super Admin and Portal Admins only (also while acting as a Portal Customer's
  *  Logistics Manager), never Portal Customers, their users or Logistics Directors (owner rule 21 Dec 2026). */
 export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-map']
 

@@ -34,7 +34,7 @@ export type Fn = {
   mailbox: Mailbox | null
 }
 export type FnForm = { id: string | null; name: string; department_id: string; module_code: string; is_active: boolean }
-export type AssignedStep = { id: string; step_name: string; process_name: string; client: string }
+export type AssignedStep = { id: string; step_name: string; process_name: string; customer: string }
 export type Counts = { active: number; open: number }
 
 export const NO_DEPT = '__none__'

@@ -12,7 +12,7 @@ import { press } from '@/shared/ui/press'
 // <script>/onerror/javascript: payload cannot run in a reader's session.
 export const cleanHtml = (html?: string) => DOMPurify.sanitize(html || '')
 
-export type Aud = 'clients' | 'users' | 'admins'
+export type Aud = 'customers' | 'users' | 'admins'
 
 export type Sec = {
   id: string
@@ -20,7 +20,7 @@ export type Sec = {
   level: number
   heading: string
   body?: string
-  to_clients: boolean
+  to_customers: boolean
   to_users: boolean
   to_admins: boolean
 }
@@ -39,7 +39,7 @@ export type Full = Doc & { style: string | null; meta: { fonts?: string[] } }
 
 export const AUDS: {
   key: Aud
-  col: 'to_clients' | 'to_users' | 'to_admins'
+  col: 'to_customers' | 'to_users' | 'to_admins'
   label: string
   short: string
   color: string
@@ -47,8 +47,8 @@ export const AUDS: {
 }[] = [
   { key: 'admins', col: 'to_admins', label: 'PORTAL ADMINS', short: 'A', color: '#38BDF8', who: 'Portal Admins' },
   {
-    key: 'clients',
-    col: 'to_clients',
+    key: 'customers',
+    col: 'to_customers',
     label: 'PORTAL CUSTOMERS',
     short: 'C',
     color: '#22C55E',

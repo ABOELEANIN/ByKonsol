@@ -18,7 +18,7 @@ const day = (n: number) => new Date(NOW.getTime() + n * 86400000).toISOString()
 const row = (more: Partial<QueueRow> = {}): QueueRow => ({
   ...{ shipment_step_id: 'x', status: 'PENDING', due_at: null, started_at: null, completed_at: null, step_id: 's' },
   ...{ step_name: 'Unload', step_description: null, phase_name: 'Arrival', process_name: 'Import' },
-  ...{ shipment_id: 'ship1', shipment_reference: 'SHIP-1', client_company_id: 'c1', client_company: 'Nile Foods' },
+  ...{ shipment_id: 'ship1', shipment_reference: 'SHIP-1', customer_company_id: 'c1', customer_company: 'Nile Foods' },
   ...{ department_id: 'd1', department_name: 'Warehouse', record_count: 0, has_form: false },
   ...{ function_id: null, function_name: null },
   ...more,
@@ -88,7 +88,7 @@ describe('the list', () => {
   const rows = [
     row({ shipment_step_id: '1' }),
     row({ shipment_step_id: '2', status: 'COMPLETED', shipment_reference: 'AB-7' }),
-    row({ shipment_step_id: '3', client_company_id: 'c2', process_name: 'Export' }),
+    row({ shipment_step_id: '3', customer_company_id: 'c2', process_name: 'Export' }),
   ]
   const ids = (f: Partial<Parameters<typeof filterSteps>[1]>) =>
     filterSteps(rows, { company: '', status: 'ALL', q: '', ...f }).map(r => r.shipment_step_id)

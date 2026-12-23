@@ -212,7 +212,7 @@ export default function OrgTree({ m }: { m: OrgM }) {
                             {s.step_name}{' '}
                             <span style={{ color: C.faint }}>
                               · {s.process_name}
-                              {s.client && s.client !== companyName ? ` · ${s.client}` : ''}
+                              {s.customer && s.customer !== companyName ? ` · ${s.customer}` : ''}
                             </span>
                           </div>
                         ))}

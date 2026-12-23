@@ -87,7 +87,7 @@ select t.ok('registration', 'the reason reaches the person', public.fn_signup_me
 reset role;
 select t.ok('registration', 'the director has the first organization and the two new ones', (select array_agg(o.legal_name_en order by o.legal_name_en) from public.director_organizations d
   join core.organizations o on o.organization_id = d.tenant_id where d.user_id = t.id('reg_ld') and d.ended_at is null) = array['Lotus Freight', 'Lotus Islands', 'Lotus Trucking']);
-select t.ok('registration', 'they are clients of the portal', (select bool_and(core.portal_account(tenant_id) = 'client') from public.director_organizations where user_id = t.id('reg_ld')));
+select t.ok('registration', 'they are Portal Customers', (select bool_and(core.portal_account(tenant_id) = 'customer') from public.director_organizations where user_id = t.id('reg_ld')));
 select t.ok('registration', 'a matched person joins the existing organization', (select tenant_id from public.users where id = t.id('reg_tax')) = t.id('NILE') and t.role_of('reg_tax') = 'stakeholder_user');
 select t.ok('registration', 'a refused person and organization are switched off', not (select is_active from public.users where id = t.id('reg_bad')) and not (select o.is_active from core.organizations o join public.users u on u.tenant_id = o.organization_id where u.id = t.id('reg_bad')));
 select t.ok('registration', 'approval switches on the chosen modules, and Customs with a compliance module', t.modules_of(t.signup_org('reg_lm')) = 'CST FIN LCM', t.modules_of(t.signup_org('reg_lm')));

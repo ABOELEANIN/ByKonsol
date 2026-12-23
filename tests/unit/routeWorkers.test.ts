@@ -546,7 +546,7 @@ describe('the search of the portal', () => {
         c.filters.some(f => f[2] === 'P')
           ? [{ row_key: 'V1', tenant_id: 'N', data: { PRT_NAME: 'Nile Mills', TAX_ID: 9 } }]
           : [],
-      'rpc.fn_companies': [{ id: 'N', name: 'Nile Foods', company_type: 'client', tax_id: '1' }],
+      'rpc.fn_companies': [{ id: 'N', name: 'Nile Foods', company_type: 'customer', tax_id: '1' }],
       users: [
         {
           id: 'U',
