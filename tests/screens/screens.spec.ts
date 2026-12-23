@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page, type Route } from './reach'
+import { expect, test, type Locator, type Page, type Request, type Route } from './reach'
 
 /** Runs SQL in the database of the screen tests and gives back the answer. */
 const screenSql = (q: string) =>
@@ -66,6 +66,28 @@ const SCREENS: Record<string, string[]> = {
   purchaser: ['/inbox', '/orders/purchase', '/shipments'],
 }
 
+/** Counts the requests of the page from now on; the answer waits until none was open for half a second (at most 8 s).
+ *  waitForLoadState('networkidle') does not wait after a move inside the app: the sign-in page was idle already. A
+ *  page.goto during that move is aborted, because Next.js opens the start page again when its request is cut off. */
+function requestsQuiet(page: Page) {
+  const open = new Set<Request>()
+  let last = Date.now()
+  const start = (r: Request) => {
+    open.add(r)
+    last = Date.now()
+  }
+  const end = (r: Request) => {
+    open.delete(r)
+    last = Date.now()
+  }
+  page.on('request', start).on('requestfinished', end).on('requestfailed', end)
+  return async () => {
+    const until = Date.now() + 8000
+    while (Date.now() < until && (open.size > 0 || Date.now() - last < 500)) await page.waitForTimeout(50)
+    page.off('request', start).off('requestfinished', end).off('requestfailed', end)
+  }
+}
+
 async function signIn(page: Page, who: string) {
   // after the sign-in the app opens the start page of the person by itself; when that comes late, it can break off
   // the page the test asks for: then that page is asked for once more
@@ -78,9 +100,10 @@ async function signIn(page: Page, who: string) {
   await page.goto('/login')
   await page.locator('input[autocomplete="username"]').fill(who)
   await page.locator('input[type="password"]').fill('screen-test')
+  const quiet = requestsQuiet(page)
   await page.locator('button[type="submit"]').first().click()
   await page.waitForURL(u => !u.pathname.startsWith('/login'))
-  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  await quiet()
 }
 
 /** A person of its own for a test that changes the role or the sessions of somebody: the tests run side by side. */
