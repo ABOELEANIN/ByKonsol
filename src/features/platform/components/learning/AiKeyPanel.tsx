@@ -2,7 +2,7 @@
 import type { Db } from '@/infra/supabase/types'
 import { flowAiStatus, setAiKey } from '../../data/platform'
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
+import { Badge, Btn, C, PasswordInput, Panel, errMsg, exo } from '@/shared/ui/kit'
 
 type St = { connected: boolean; model: string | null; can_set: boolean }
 
@@ -47,16 +47,17 @@ export function AiKeyPanel({ supabase, flash }: { supabase: Db; flash: (m: strin
             }}
             style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
           >
-            <Input
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={key}
-              onChange={e => setKey(e.target.value)}
-              placeholder={st.connected ? 'Paste a new key to replace the saved one' : 'sk-ant-…'}
-              aria-label="Anthropic API key"
-              style={{ flex: '1 1 320px' }}
-            />
+            <div style={{ flex: '1 1 320px' }}>
+              <PasswordInput
+                eyeName="Show"
+                autoComplete="off"
+                spellCheck={false}
+                value={key}
+                onChange={e => setKey(e.target.value)}
+                placeholder={st.connected ? 'Paste a new key to replace the saved one' : 'sk-ant-…'}
+                aria-label="Anthropic API key"
+              />
+            </div>
             <Btn type="submit" disabled={busy || !key.trim()}>
               {busy ? 'SAVING…' : st.connected ? 'REPLACE KEY' : 'SAVE KEY'}
             </Btn>
