@@ -102,7 +102,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
     <div style={{ display: 'grid', gap: 14 }}>
       <Section
         title="SIZE RUNS & COLOUR LISTS"
-        sub="ITEM.VARIANT_SCALE · DEFINE ONCE, USE ON EVERY STYLE"
+        sub="GOODS_SERVICES.VARIANT_SCALE · DEFINE ONCE, USE ON EVERY STYLE"
         right={w && <Btn onClick={() => setScaleEdit(asRow({ kind: 'SIZE', values: [] }))}>+ NEW LIST</Btn>}
       >
         {scales.length === 0 ? (
@@ -176,7 +176,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
               tenant={tenant}
               value={style}
               onPick={h => setStyle(h.code)}
-              placeholder="Search the style (parent item)…"
+              placeholder="Search the style (parent goods)…"
               keyOf={h => h.code}
               render={h => (
                 <>
@@ -202,17 +202,17 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       </Panel>
 
       {d && !i.is_template && (
-        <Section title="MAKE THIS ITEM A STYLE">
+        <Section title="MAKE THIS A STYLE">
           {i.parent_code ? (
-            <div style={lab}>THIS ITEM IS A VARIANT OF {i.parent_code}</div>
+            <div style={lab}>THIS IS A VARIANT OF {i.parent_code}</div>
           ) : i.status !== 'DRAFT' ? (
-            <div style={lab}>ONLY A DRAFT ITEM CAN BECOME A STYLE · CREATE A NEW DRAFT ITEM FOR THE STYLE</div>
+            <div style={lab}>ONLY A DRAFT CAN BECOME A STYLE · CREATE A NEW DRAFT FOR THE STYLE</div>
           ) : (
             w && (
               <Btn
                 disabled={busy}
                 onClick={async () => {
-                  const r = await call('fn_itemx_template_set', { p_item: style, p_on: true }, 'Item is now a style')
+                  const r = await call('fn_itemx_template_set', { p_item: style, p_on: true }, 'This is now a style')
                   if (r) load(style)
                 }}
               >
@@ -227,7 +227,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         <>
           <Section
             title="SIZES & COLOURS OF THIS STYLE"
-            sub="ITEM.VARIANT_AXIS"
+            sub="GOODS_SERVICES.VARIANT_AXIS"
             right={
               w && (
                 <>
@@ -386,7 +386,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
 
           <Section
             title="SIZE RATIO PACKS (PREPACKS)"
-            sub="ITEM.SIZE_PACK · E.G. S1 M2 L2 XL1 IN ONE CARTON"
+            sub="GOODS_SERVICES.SIZE_PACK · E.G. S1 M2 L2 XL1 IN ONE CARTON"
             right={
               w &&
               (packs.variants || []).length > 0 && (
@@ -406,7 +406,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
                     <Th>NAME</Th>
                     <Th>MIX</Th>
                     <Th>UNITS</Th>
-                    <Th>PACK ITEM</Th>
+                    <Th>PACK GOODS</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -540,7 +540,7 @@ function SizeQtySection({
   return (
     <Section
       title="RECIPE QUANTITIES BY SIZE"
-      sub="ITEM.RECIPE_LINE_VARIANT_QTY · EMPTY = THE LINE'S NORMAL QUANTITY"
+      sub="GOODS_SERVICES.RECIPE_LINE_VARIANT_QTY · EMPTY = THE LINE'S NORMAL QUANTITY"
       right={
         w && (
           <Btn small disabled={busy} onClick={save}>
@@ -948,7 +948,7 @@ function PackDrawer({
         ) : (
           <div />
         )}
-        <Field label="PACK ITEM (OPTIONAL)">
+        <Field label="PACK GOODS (OPTIONAL)">
           <Search
             rpc="fn_itemx_item_search"
             supabase={supabase}

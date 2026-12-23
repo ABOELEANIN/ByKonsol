@@ -18,7 +18,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   const [om, setOm] = useState<Row | null>(null)
   const [oc, setOc] = useState({ consumption_id: '', scheme_code: '', ex_works: '', reference: '' })
   const [ores, setOres] = useState<Row | null>(null)
-  const [omode, setOmode] = useState<'ITEM' | 'EXP'>('ITEM')
+  const [omode, setOmode] = useState<'GOODS/SERVICE' | 'EXP'>('GOODS/SERVICE')
   const [ic, setIc] = useState({
     item_code: '',
     qty: '1',
@@ -39,7 +39,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   }
   async function checkItem() {
     if (!ic.item_code || !(Number(ic.qty) > 0)) {
-      flash('Pick the exported item and a quantity', false)
+      flash('Pick the exported goods and a quantity', false)
       return
     }
     setBusy(true)
@@ -94,20 +94,20 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   return (
     <div style={{ padding: 12 }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-        <Btn variant={omode === 'ITEM' ? undefined : 'ghost'} onClick={() => setOmode('ITEM')}>
-          PER ITEM
+        <Btn variant={omode === 'GOODS/SERVICE' ? undefined : 'ghost'} onClick={() => setOmode('GOODS/SERVICE')}>
+          PER GOODS/SERVICE
         </Btn>
         <Btn variant={omode === 'EXP' ? undefined : 'ghost'} onClick={() => setOmode('EXP')}>
           PER SAVED EXPORT
         </Btn>
       </div>
-      {omode === 'ITEM' && (
+      {omode === 'GOODS/SERVICE' && (
         <div>
           {note(
-            'What-if before you export: the item is broken down through its recipe (with losses), each input is taken from the import declarations (ICD) you hold now, nearest deadline first unless you hand-pick, and every agreement is checked. Nothing is saved and no ICD is deducted.',
+            'What-if before you export: the goods are broken down through their recipe (with losses), each input is taken from the import declarations (ICD) you hold now, nearest deadline first unless you hand-pick, and every agreement is checked. Nothing is saved and no ICD is deducted.',
           )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
-            <Field label="EXPORTED ITEM" required>
+            <Field label="EXPORTED GOODS" required>
               <Search
                 rpc="fn_bom_item_search"
                 supabase={supabase}
@@ -173,7 +173,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
               </div>
               {!ires.hs_code &&
                 note(
-                  'This item has no HS code: agreements with rules by HS chapter (PEM) cannot be checked until it has one.',
+                  'These goods have no HS code: agreements with rules by HS chapter (PEM) cannot be checked until they have one.',
                 )}
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -339,9 +339,11 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                {['#', 'EXPORT', 'ITEM', 'AGREEMENT', 'DATE', 'EX-WORKS VALUE', 'REFERENCE', 'RESULT'].map(h => (
-                  <Th key={h}>{h}</Th>
-                ))}
+                {['#', 'EXPORT', 'GOODS/SERVICE', 'AGREEMENT', 'DATE', 'EX-WORKS VALUE', 'REFERENCE', 'RESULT'].map(
+                  h => (
+                    <Th key={h}>{h}</Th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>

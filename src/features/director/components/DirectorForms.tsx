@@ -50,7 +50,7 @@ export function NewShared({
   start,
   onDone,
 }: {
-  kind: 'EXTERNAL ORGANIZATIONS' | 'ITEMS' | 'LOCATIONS'
+  kind: 'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS'
   cos: Co[]
   start: string
   onDone: () => void
@@ -77,7 +77,7 @@ export function NewShared({
     setErr('')
     setRes(null)
     let r: { data: unknown; error: { message: string } | null }
-    if (kind === 'ITEMS')
+    if (kind === 'GOODS & SERVICES')
       r = await directorItemAdd(supabase, {
         p_companies: pick,
         p_item: {
@@ -109,10 +109,14 @@ export function NewShared({
     onDone()
   }
   const title =
-    kind === 'ITEMS' ? 'NEW ITEM' : kind === 'EXTERNAL ORGANIZATIONS' ? 'NEW EXTERNAL ORGANIZATION' : 'NEW LOCATION'
+    kind === 'GOODS & SERVICES'
+      ? 'NEW GOODS/SERVICE'
+      : kind === 'EXTERNAL ORGANIZATIONS'
+        ? 'NEW EXTERNAL ORGANIZATION'
+        : 'NEW LOCATION'
   const ready =
     pick.length > 0 &&
-    (kind === 'ITEMS'
+    (kind === 'GOODS & SERVICES'
       ? !!(v.item_code && v.description)
       : kind === 'EXTERNAL ORGANIZATIONS'
         ? !!(v.name && roles.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax }))
@@ -162,9 +166,9 @@ export function NewShared({
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
-        {kind === 'ITEMS' && (
+        {kind === 'GOODS & SERVICES' && (
           <>
-            <F label="ITEM CODE">
+            <F label="GOODS/SERVICE CODE">
               <input style={fieldS} value={v.item_code || ''} onChange={set('item_code')} />
             </F>
             <F label="DESCRIPTION">

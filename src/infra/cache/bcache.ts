@@ -161,8 +161,8 @@ function lists(m: Me): ListDef[] {
   out.push({ key: 'hs', ver: x => x.v['mdx:HSC'], load: () => call('fn_cache_hs'), bg: true })
   if (m.item_company)
     out.push({
-      key: 'items:' + lang,
-      ver: x => x.v['items:' + x.item_company],
+      key: 'goods & Services:' + lang,
+      ver: x => x.v['goods & Services:' + x.item_company],
       load: () => call('fn_cache_items', { p_lang: lang }),
     })
   return out
@@ -416,7 +416,7 @@ function mdxLookup(code: string, a: Args) {
 const norm = (s: string) => s.replace(/\*/g, 'X').replace(/ /g, '-').trim().toUpperCase()
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 function itemSearch(a: Args, max: number, shape: 'order' | 'bom') {
-  const rows = (mem.get('items:' + lang)?.data as { rows?: ItemRow[] } | undefined)?.rows
+  const rows = (mem.get('goods & Services:' + lang)?.data as { rows?: ItemRow[] } | undefined)?.rows
   if (!rows) return undefined
   const q = str(a?.p_q).trim()
   if (!q) return []

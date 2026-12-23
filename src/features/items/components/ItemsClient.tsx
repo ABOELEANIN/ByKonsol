@@ -202,8 +202,8 @@ export default function ItemsClient({
       {toast}
       <PageHeader
         kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.company_name || '').toUpperCase()}
-        title="ITEMS"
-        sub="ITEM MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
+        title="GOODS & SERVICES"
+        sub="GOODS & SERVICES MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {isPlatformAdmin && (
@@ -237,7 +237,7 @@ export default function ItemsClient({
                 letterSpacing: '0.03em',
               }}
             >
-              BILL OF MATERIAL &amp; ITEM TYPES →
+              BILL OF MATERIAL &amp; GOODS/SERVICE TYPES →
             </Link>
             <Link
               href="/admin/items/setup"
@@ -249,7 +249,7 @@ export default function ItemsClient({
                 letterSpacing: '0.03em',
               }}
             >
-              ITEM SETUP, PRICES &amp; STOCK →
+              GOODS &amp; SERVICES SETUP, PRICES &amp; STOCK →
             </Link>
             {!isPlatformAdmin && meta?.can_write && (
               <CompanyColumnsButton
@@ -260,7 +260,7 @@ export default function ItemsClient({
                 }}
               />
             )}
-            {canAdd && <Btn onClick={() => open(null)}>+ NEW ITEM</Btn>}
+            {canAdd && <Btn onClick={() => open(null)}>+ NEW GOODS/SERVICE</Btn>}
           </div>
         }
       />
@@ -309,12 +309,14 @@ export default function ItemsClient({
             ]}
           />
           <span style={{ ...lab, marginLeft: 'auto' }}>
-            {loading ? 'LOADING…' : `${total.toLocaleString()} ITEM${total === 1 ? '' : 'S'}`}
+            {loading ? 'LOADING…' : `${total.toLocaleString()} ${total === 1 ? 'GOODS/SERVICE' : 'GOODS & SERVICES'}`}
           </span>
         </div>
         <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 290px)' }}>
           {rows.length === 0 ? (
-            <Empty>{loading ? 'LOADING…' : qx || type || status ? 'NO ITEMS MATCH' : 'NO ITEMS YET'}</Empty>
+            <Empty>
+              {loading ? 'LOADING…' : qx || type || status ? 'NO GOODS & SERVICES MATCH' : 'NO GOODS & SERVICES YET'}
+            </Empty>
           ) : (
             <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
               <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
@@ -537,7 +539,7 @@ function ItemDrawer({
     })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    flash(isNew ? `Item ${item.item_code} added` : `Item ${item.item_code} saved`)
+    flash(isNew ? `${item.item_code} added` : `${item.item_code} saved`)
     onSaved()
   }
 
@@ -547,8 +549,8 @@ function ItemDrawer({
       open
       onClose={onClose}
       width={600}
-      kicker={`ITEMS · ${(meta.company_name || '').toUpperCase()}`}
-      title={isNew ? 'New item' : row!.item_code}
+      kicker={`GOODS & SERVICES · ${(meta.company_name || '').toUpperCase()}`}
+      title={isNew ? 'New goods/service' : row!.item_code}
       footer={
         <>
           <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
@@ -562,9 +564,13 @@ function ItemDrawer({
         </>
       }
     >
-      {!w && <div style={{ ...lab, marginBottom: 10 }}>READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE ITEMS</div>}
+      {!w && (
+        <div style={{ ...lab, marginBottom: 10 }}>
+          READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS &amp; SERVICES
+        </div>
+      )}
       {isNew && (
-        <Field label="ITEM CODE" required>
+        <Field label="GOODS/SERVICE CODE" required>
           <Input
             value={f.item_code}
             onChange={e => up({ item_code: e.target.value.toUpperCase() })}

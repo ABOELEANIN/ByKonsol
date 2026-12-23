@@ -877,7 +877,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                   <tr>
                     {[
                       '#',
-                      'ITEM CODE',
+                      'GOODS/SERVICE CODE',
                       'DESCRIPTION',
                       'HS CODE',
                       'ORIGIN',

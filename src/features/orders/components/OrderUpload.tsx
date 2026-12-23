@@ -4,7 +4,7 @@ import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 import ImportMapper from './ImportMapper'
 import { money } from '../lib/ordersShared'
 
-const COLS = ['ORDER NO', 'DATE', 'EXTERNAL ORGANIZATION', 'TAX ID', 'INCOTERM', 'ITEMS', 'TOTAL', 'CHECK']
+const COLS = ['ORDER NO', 'DATE', 'EXTERNAL ORGANIZATION', 'TAX ID', 'INCOTERM', 'GOODS & SERVICES', 'TOTAL', 'CHECK']
 
 export default function OrderUpload({ m }: { m: OrdersM }) {
   const {
@@ -99,7 +99,7 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
                   <span>{preview.stats.noOrder.toLocaleString()} rows without an order number left out</span>
                 )}
                 {preview.stats.noItem > 0 && (
-                  <span>{preview.stats.noItem.toLocaleString()} lines without an item code skipped</span>
+                  <span>{preview.stats.noItem.toLocaleString()} lines without a goods/service code skipped</span>
                 )}
                 {preview.stats.duplicates > 0 && (
                   <span>{preview.stats.duplicates.toLocaleString()} repeated rows counted once</span>

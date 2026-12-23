@@ -54,9 +54,11 @@ describe('the Excel form', () => {
       'PO',
     )
     expect(orders[0].problems.join('; ')).toMatch(/UOM, QTY above 0/)
-    expect(orders[0].problems.join('; ')).toMatch(/Item No 1 is used twice/)
+    expect(orders[0].problems.join('; ')).toMatch(/Line No 1 is used twice/)
     expect(orders[1].problems.join('; ')).toMatch(/appears twice on the Header tab/)
-    expect(orders[2].problems.join('; ')).toMatch(/not a date; External organization tax ID is empty; No items/)
+    expect(orders[2].problems.join('; ')).toMatch(
+      /not a date; External organization tax ID is empty; No goods & services/,
+    )
   })
   it('still reads a form downloaded when the titles said "Partner"', async () => {
     const ExcelJS: any = await import('exceljs/dist/exceljs.min.js')
@@ -158,8 +160,8 @@ describe('the CSV download', () => {
     const csv = await ordersToCsv('PO', [order('PO-1')]).text()
     const [head, row] = parseCsv(csv)
     expect(head[0]).toBe('Purchase Order Number')
-    expect(row[head.indexOf('Item Description (English)')]).toBe('Flour, "fine"')
-    expect(row[head.indexOf('Item Description (Arabic)')]).toBe('دقيق')
-    expect(row[head.indexOf('Total Item Price')]).toBe('1')
+    expect(row[head.indexOf('Goods/Service Description (English)')]).toBe('Flour, "fine"')
+    expect(row[head.indexOf('Goods/Service Description (Arabic)')]).toBe('دقيق')
+    expect(row[head.indexOf('Total Goods/Service Price')]).toBe('1')
   })
 })

@@ -13,7 +13,7 @@ export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   return (
     <Section
       title="ROUTINGS"
-      sub="PRODUCTION STEPS, TIMES AND COSTS · LINKED FROM ITEM.ITEM_MANFACTURE"
+      sub="PRODUCTION STEPS, TIMES AND COSTS · LINKED FROM GOODS_SERVICES.GOODS_SERVICES_MANUFACTURE"
       right={w && <Btn onClick={() => setEdit(asRow({ steps: [] }))}>+ NEW ROUTING</Btn>}
     >
       {rts.length === 0 ? (

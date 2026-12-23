@@ -34,7 +34,7 @@ Flows: FIN Foreign Inbound (imports), FOU Foreign Outbound (exports), LIN Local 
 Compliance modules: TAD temporary admission, DRW drawback, FZN free zones, SCZ Suez Canal Economic Zone, EDF export development fund (export rebate), QIZ Qualified Industrial Zones, CST customs. Warehouse: WMS.
 Each flow is a process of steps. Steps are assigned to departments; anyone in the department can action them. Steps carry forms, documents, approvals and deadlines, so every shipment has a clear owner and a full history.
 External Organizations: every organization that is not a Portal Client, such as suppliers (vendors), customers and logistics service providers, is kept in one External Organizations list with their countries, branches, departments and contacts. External organizations are found by country and Tax ID so the same organization is never entered twice. External organizations can get their own logins and see only the work assigned to them.
-Master Data: one registry for external organizations, items, locations, ports, currencies, incoterms and codes, shared by every module.
+Master Data: one registry for external organizations, goods and services (called items before), locations, ports, currencies, incoterms and codes, shared by every module.
 Organisation: departments, job functions and people; the Logistics Manager sets who does what.
 Email and WhatsApp: shared and personal mailboxes are connected so messages about a shipment sit with that shipment.
 AI: workflow steps can include AI boxes that sort incoming messages, pull data out of documents and draft replies; a legal learning engine tracks Egyptian customs and trade law changes.

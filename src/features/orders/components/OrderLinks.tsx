@@ -236,11 +236,11 @@ export function LinkCompare({
             <tr>
               {[
                 'THEIR LINE',
-                'THEIR ITEM',
+                'THEIR GOODS/SERVICE',
                 'DESCRIPTION',
                 'THEIR QTY',
                 'THEIR PRICE',
-                'YOUR ITEM',
+                'YOUR GOODS/SERVICE',
                 'YOUR QTY',
                 'YOUR PRICE',
                 'CHECK',
@@ -274,7 +274,7 @@ export function LinkCompare({
                   <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>
                     {side === 'linker' && canEdit && r.missing_mine && r.o_item ? (
                       <select
-                        aria-label={`Your item for ${r.o_item}`}
+                        aria-label={`Your goods/service for ${r.o_item}`}
                         disabled={busy || freeMine.length === 0}
                         defaultValue=""
                         onChange={e => e.target.value && mapItem(r.o_item!, e.target.value)}
@@ -288,7 +288,9 @@ export function LinkCompare({
                           fontSize: 13,
                         }}
                       >
-                        <option value="">{freeMine.length ? 'Match to your item…' : 'No free item to match'}</option>
+                        <option value="">
+                          {freeMine.length ? 'Match to your goods/service…' : 'No free goods/service to match'}
+                        </option>
                         {freeMine.map(c => (
                           <option key={c} value={c}>
                             {c}
@@ -343,8 +345,8 @@ export function LinkCompare({
       </div>
       {side === 'linker' && canEdit && freeMine.length > 0 && cmp.lines.some(r => r.missing_mine) && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, marginTop: 6 }}>
-          Item codes differ between organizations. Match a line once and the pairing is remembered for every future{' '}
-          {myKind === 'SO' ? 'order from this customer' : 'order from this supplier'}.
+          Goods/service codes differ between organizations. Match a line once and the pairing is remembered for every
+          future {myKind === 'SO' ? 'order from this customer' : 'order from this supplier'}.
         </div>
       )}
     </div>
@@ -415,7 +417,7 @@ export function LinkPicker({
     [
       s.ref_hit && `mentions ${order?.order_no}`,
       s.same_partner && `same ${myKind === 'SO' ? 'customer' : 'supplier'}`,
-      s.item_hits > 0 && `${s.item_hits} matching item${s.item_hits === 1 ? '' : 's'}`,
+      s.item_hits > 0 && `${s.item_hits} matching goods/service code${s.item_hits === 1 ? '' : 's'}`,
     ]
       .filter(Boolean)
       .join(' · ')

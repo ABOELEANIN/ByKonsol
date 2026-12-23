@@ -1,4 +1,4 @@
-// Item setup: PRICES tab (item.price_list, item.sales_price).
+// Item setup: PRICES tab (goods_services.price_list, goods_services.sales_price).
 import type { Db } from '@/infra/supabase/types'
 import {
   itemxPriceListRemove,
@@ -94,7 +94,12 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           sub={cur.name}
           right={
             <>
-              <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
+              <Input
+                value={q}
+                onChange={e => setQ(e.target.value)}
+                placeholder="Search goods/service…"
+                style={{ width: 240 }}
+              />
               {w && (
                 <Btn
                   onClick={() => setEditPrice({ list: cur.code, from: todayIso(), min_qty: '0', per_qty: '1' } as Any)}
@@ -111,7 +116,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             <table style={{ borderCollapse: 'collapse', width: '100%' }}>
               <thead>
                 <tr>
-                  <Th>ITEM</Th>
+                  <Th>GOODS/SERVICE</Th>
                   <Th>DESCRIPTION</Th>
                   <Th>CUSTOMER</Th>
                   <Th>FROM QTY</Th>
@@ -359,7 +364,7 @@ function PriceDrawer({
         </>
       }
     >
-      <Field label="ITEM" required>
+      <Field label="GOODS/SERVICE" required>
         {isNew ? (
           <Search
             rpc="fn_itemx_item_search"

@@ -39,7 +39,7 @@ const PAGES: Hit[] = [
   ['Process Map', '/admin/process-map', 'map flows'],
   ['Master Data', '/admin/master-data', 'countries ports airports uom codes tables'],
   ['Locations', '/admin/locations', 'warehouses sites ports'],
-  ['Items', '/admin/items', 'products sku hs codes'],
+  ['Goods & Services', '/admin/items', 'items products sku hs codes'],
   ['Change Log', '/admin/change-log', 'audit history'],
   ['Tools', '/admin/tools', 'utilities'],
 ].map(([title, href, keys]) => ({ type: 'Page', id: href, title, href, keys }))
@@ -65,7 +65,7 @@ const SCOPES: { key: string; label: string; types: string[] }[] = [
   {
     key: 'data',
     label: 'Master data',
-    types: ['External organization', 'Party', 'Location', 'Item', 'Department', 'Process'],
+    types: ['External organization', 'Party', 'Location', 'Goods/service', 'Department', 'Process'],
   },
   { key: 'email', label: 'Email', types: ['Email'] },
 ]
@@ -96,7 +96,7 @@ const GROUP_LABEL: Record<string, string> = {
   Partner: 'EXTERNAL ORGANIZATIONS',
   Party: 'PARTIES',
   Location: 'LOCATIONS',
-  Item: 'ITEMS',
+  'Goods/service': 'GOODS & SERVICES',
   Process: 'PROCESSES',
   Department: 'DEPARTMENTS',
   Email: 'EMAIL',

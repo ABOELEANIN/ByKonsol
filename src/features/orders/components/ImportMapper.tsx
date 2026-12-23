@@ -257,7 +257,7 @@ export default function ImportMapper({
             checked={map.skipNoItemCode}
             onChange={e => setMap(m => ({ ...m, skipNoItemCode: e.target.checked }))}
           />{' '}
-          Skip lines without an item code
+          Skip lines without a goods/service code
         </label>
         <span style={{ flex: 1 }} />
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>MAPPING NAME</span>

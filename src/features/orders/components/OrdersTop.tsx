@@ -86,7 +86,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
               </Btn>
             )}
             {orders.length > 0 && (
-              <Btn variant="ghost" color={C.sec} onClick={() => exportShown('csv')} title="One row per item">
+              <Btn variant="ghost" color={C.sec} onClick={() => exportShown('csv')} title="One row per goods/service">
                 DOWNLOAD CSV
               </Btn>
             )}
@@ -278,7 +278,7 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Filter by order number, external organization, tax ID, item code, description or HS code"
+          placeholder="Filter by order number, external organization, tax ID, goods/service code, description or HS code"
           aria-label="Filter orders"
           style={{ ...sel, flex: '1 1 320px' }}
         />
