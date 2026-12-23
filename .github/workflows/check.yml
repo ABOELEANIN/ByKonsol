@@ -44,6 +44,8 @@ jobs:
         run: npm run any:check
       - name: No new oversized function, no new query outside the data layer (scripts/structure-baseline.json)
         run: npm run structure:check
+      - name: The scorecard matches its criteria
+        run: node scripts/scorecard.mjs --check
       - name: Unit tests (Vitest)
         run: npm test
       - name: Spreadsheet converter tests (Python)
