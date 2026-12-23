@@ -115,13 +115,59 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   on_existing: onExisting,
 })
 
-export interface ImportResult {
+interface ImportResult {
   saved: number
   skipped: number
   failures: string[]
+  /** the orders that were refused, in the order of the failures: they stay in the preview, to be corrected or tried again */
+  refused: ParsedOrder[]
 }
+
+const BATCH = 100
+type Saved = { saved: number; skipped: number; wrong: string }
+
+/** Saves the orders in batches. One bad order stops its batch: that batch is saved one by one, keeping the reasons. */
+export async function saveInBatches(
+  orders: ParsedOrder[],
+  save: (part: ParsedOrder[]) => Promise<Saved>,
+  say: (done: number) => void,
+): Promise<ImportResult> {
+  const result: ImportResult = { saved: 0, skipped: 0, failures: [], refused: [] }
+  const add = async (part: ParsedOrder[]) => {
+    const { saved, skipped, wrong } = await save(part)
+    if (!wrong) {
+      result.saved += saved
+      result.skipped += skipped
+    }
+    return wrong
+  }
+  for (let i = 0; i < orders.length; i += BATCH) {
+    say(i)
+    const part = orders.slice(i, i + BATCH)
+    if (!(await add(part))) continue
+    for (const o of part) {
+      const wrong = await add([o])
+      if (!wrong) continue
+      result.failures.push(wrong)
+      result.refused.push(o)
+    }
+  }
+  return result
+}
+
+/** The preview after an import: closed when all went in, else what is still to be corrected, with the reasons */
+export function previewAfter(pv: Preview | null, { failures, refused }: ImportResult): Preview | null {
+  if (!pv || !failures.length) return null
+  const rows = new Set(refused.map(o => o.row))
+  return { ...pv, orders: pv.orders.filter(o => !isReady(o) || rows.has(o.row)), failures }
+}
+
 /** What is said after the import */
-export function importSummary({ saved, skipped, failures }: ImportResult, orders: ParsedOrder[], on: OnExisting) {
+export function importSummary(
+  { saved, skipped, failures }: Omit<ImportResult, 'refused'>,
+  orders: ParsedOrder[],
+  on: OnExisting,
+) {
   const temp = orders.some(o => !o.stakeholder_id && !o.partner_key && !o.stakeholder?.tax_id)
   return `${saved.toLocaleString()} ${saved === 1 ? 'order' : 'orders'} ${on === 'update' ? 'imported or updated' : 'imported'}${skipped ? `, ${skipped.toLocaleString()} already in the portal skipped` : ''}${failures.length ? `, ${failures.length} failed` : ''}${temp ? '. External organizations without a tax ID got a temporary ID; verify them at the top of the page' : ''}`
 }

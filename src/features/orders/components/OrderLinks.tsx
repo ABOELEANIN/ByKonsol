@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { compareLink, linkOrder, setItemXref, suggestLinks } from '../data/links'
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useLatest } from '@/shared/lib/useLatest'
 import { errorText } from '@/shared/lib/format'
 
@@ -230,12 +231,7 @@ export function LinkCompare({
   }
   const right: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
   const bad = (on: boolean): React.CSSProperties => (on ? { color: C.amber, fontWeight: 600 } : {})
-  if (failed)
-    return (
-      <div role="alert" style={{ fontFamily: exo, fontSize: 13, color: C.red, padding: 8 }}>
-        {failed}
-      </div>
-    )
+  if (failed) return <NoAnswer why={failed} again={load} />
   if (!cmp) return <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, padding: 8 }}>COMPARING…</div>
   return (
     <div style={{ marginTop: 8 }}>
@@ -286,7 +282,7 @@ export function LinkCompare({
                       <select
                         aria-label={`Your goods/service for ${r.o_item}`}
                         disabled={busy || freeMine.length === 0}
-                        defaultValue=""
+                        value=""
                         onChange={e => e.target.value && mapItem(r.o_item!, e.target.value)}
                         style={{
                           background: 'var(--byk-bg)',
@@ -363,103 +359,30 @@ export function LinkCompare({
   )
 }
 
-/** Choose which of my orders a shared order belongs to. */
-export function LinkPicker({
-  supabase,
-  order,
+/** The own orders that look like the shared one, best first, with the reason */
+function Suggested({
+  sugs,
   myKind,
-  myOrders,
-  flash,
-  onClose,
-  onLinked,
+  pick,
+  setPick,
+  orderNo,
 }: {
-  supabase: Db
-  order: SharedOrder | null
+  sugs: Suggestion[] | null
   myKind: Kind
-  myOrders: { id: string; order_no: string; order_date: string; partner: string; status: string }[]
-  flash: (m: string, ok?: boolean) => void
-  onClose: () => void
-  onLinked: () => void
+  pick: string
+  setPick: (id: string) => void
+  orderNo?: string
 }) {
-  const [sugs, setSugs] = useState<Suggestion[] | null>(null)
-  const [pick, setPick] = useState('')
-  const [busy, setBusy] = useState(false)
-  const ask = useLatest()
-  useEffect(() => {
-    const newest = ask() // a late answer about the order before must not choose one of my orders for this one
-    setSugs(null)
-    setPick('')
-    if (!order) return
-    suggestLinks(supabase, { p_other_kind: order.their_kind, p_other_order: order.id }).then(({ data, error }) => {
-      if (!newest()) return
-      if (error) {
-        flash(errText(error), false)
-        setSugs([])
-        return
-      }
-      const list = (data || []) as Suggestion[]
-      setSugs(list)
-      const best = list.find(s => !s.already)
-      if (best) setPick(chosen => chosen || best.id)
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- suggests again only for another order
-  }, [order?.id])
-
-  async function link() {
-    if (!order || !pick) return
-    setBusy(true)
-    const { error } = await linkOrder(supabase, {
-      p_other_kind: order.their_kind,
-      p_other_order: order.id,
-      p_my_order: pick,
-    })
-    setBusy(false)
-    if (error) {
-      flash(errText(error), false)
-      return
-    }
-    const no = myOrders.find(o => o.id === pick)?.order_no || sugs?.find(s => s.id === pick)?.order_no || ''
-    flash(
-      `${order.company}'s ${order.their_kind} ${order.order_no} is linked to your ${myKind} ${no}. ${order.company} can see the link.`,
-    )
-    onLinked()
-    onClose()
-  }
-
   const why = (s: Suggestion) =>
     [
-      s.ref_hit && `mentions ${order?.order_no}`,
+      s.ref_hit && `mentions ${orderNo}`,
       s.same_partner && `same ${myKind === 'SO' ? 'customer' : 'supplier'}`,
       s.item_hits > 0 && `${s.item_hits} matching goods/service code${s.item_hits === 1 ? '' : 's'}`,
     ]
       .filter(Boolean)
       .join(' · ')
-  const others = myOrders.filter(o => o.status !== 'cancelled' && !(sugs || []).some(s => s.id === o.id))
   return (
-    <Drawer
-      open={!!order}
-      onClose={onClose}
-      width={560}
-      kicker={`LINK TO MY ${myKind}`}
-      title={order ? `${order.company.toUpperCase()} · ${order.their_kind} ${order.order_no}` : ''}
-      footer={
-        <>
-          <Btn variant="ghost" color={C.muted} onClick={onClose}>
-            CANCEL
-          </Btn>
-          <Btn disabled={busy || !pick} onClick={link}>
-            {busy ? 'LINKING…' : `LINK TO MY ${myKind}`}
-          </Btn>
-        </>
-      }
-    >
-      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
-        Each organization keeps its own order. The link only pairs them, so lines can be compared and {order?.company}{' '}
-        sees which of your orders covers theirs, with its status.
-      </div>
-      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 6 }}>
-        SUGGESTED
-      </div>
+    <>
       {sugs === null ? (
         <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>LOOKING FOR MATCHES…</div>
       ) : sugs.length === 0 ? (
@@ -505,6 +428,103 @@ export function LinkPicker({
           </label>
         ))
       )}
+    </>
+  )
+}
+
+/** Choose which of my orders a shared order belongs to. */
+export function LinkPicker({
+  supabase,
+  order,
+  myKind,
+  myOrders,
+  flash,
+  onClose,
+  onLinked,
+}: {
+  supabase: Db
+  order: SharedOrder | null
+  myKind: Kind
+  myOrders: { id: string; order_no: string; order_date: string; partner: string; status: string }[]
+  flash: (m: string, ok?: boolean) => void
+  onClose: () => void
+  onLinked: () => void
+}) {
+  const [sugs, setSugs] = useState<Suggestion[] | null>(null)
+  const [unread, setUnread] = useState('')
+  const [again, setAgain] = useState(0)
+  const [pick, setPick] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ask = useLatest()
+  useEffect(() => {
+    const newest = ask() // a late answer about the order before must not choose one of my orders for this one
+    setSugs(null)
+    setUnread('')
+    setPick('')
+    if (!order) return
+    suggestLinks(supabase, { p_other_kind: order.their_kind, p_other_order: order.id }).then(({ data, error }) => {
+      if (!newest()) return
+      if (error) {
+        setUnread(errText(error))
+        return
+      }
+      const list = (data || []) as Suggestion[]
+      setSugs(list)
+      const best = list.find(s => !s.already)
+      if (best) setPick(chosen => chosen || best.id)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- suggests again only for another order, or when asked
+  }, [order?.id, again])
+
+  async function link() {
+    if (!order || !pick) return
+    setBusy(true)
+    const { error } = await linkOrder(supabase, {
+      p_other_kind: order.their_kind,
+      p_other_order: order.id,
+      p_my_order: pick,
+    })
+    setBusy(false)
+    if (error) {
+      flash(errText(error), false)
+      return
+    }
+    const no = myOrders.find(o => o.id === pick)?.order_no || sugs?.find(s => s.id === pick)?.order_no || ''
+    flash(
+      `${order.company}'s ${order.their_kind} ${order.order_no} is linked to your ${myKind} ${no}. ${order.company} can see the link.`,
+    )
+    onLinked()
+    onClose()
+  }
+
+  const others = myOrders.filter(o => o.status !== 'cancelled' && !(sugs || []).some(s => s.id === o.id))
+  return (
+    <Drawer
+      open={!!order}
+      onClose={onClose}
+      width={560}
+      kicker={`LINK TO MY ${myKind}`}
+      title={order ? `${order.company.toUpperCase()} · ${order.their_kind} ${order.order_no}` : ''}
+      footer={
+        <>
+          <Btn variant="ghost" color={C.muted} onClick={onClose}>
+            CANCEL
+          </Btn>
+          <Btn disabled={busy || !pick} onClick={link}>
+            {busy ? 'LINKING…' : `LINK TO MY ${myKind}`}
+          </Btn>
+        </>
+      }
+    >
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
+        Each organization keeps its own order. The link only pairs them, so lines can be compared and {order?.company}{' '}
+        sees which of your orders covers theirs, with its status.
+      </div>
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 6 }}>
+        SUGGESTED
+      </div>
+      <NoAnswer why={unread} again={() => setAgain(n => n + 1)} />
+      {!unread && <Suggested sugs={sugs} myKind={myKind} pick={pick} setPick={setPick} orderNo={order?.order_no} />}
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em', marginTop: 8 }}>
         OR CHOOSE ANY OF YOUR {myKind === 'SO' ? 'SALES' : 'PURCHASE'} ORDERS
       </div>

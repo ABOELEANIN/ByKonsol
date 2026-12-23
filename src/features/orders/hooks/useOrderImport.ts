@@ -2,6 +2,7 @@
 // Excel, CSV and any-format upload of orders: reading files, the preview and saving it.
 import { useRef, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { readWithAi } from '../data/aiImport'
 import { convertOnServer } from '../data/convert'
@@ -11,8 +12,9 @@ import {
   importPayload,
   importSummary,
   isReady,
+  previewAfter,
   rowChunks,
-  type ImportResult,
+  saveInBatches,
   type Lists,
   type OnExisting,
   type Preview,
@@ -129,32 +131,15 @@ function useFileReader(scope: Scope, bulk: boolean, show: Show, setReading: SetR
   return { fileRef, readFile, mapper, setMapper, mapperDone, mapperAi }
 }
 
-const BATCH = 100
-
-/** Saves the orders in batches. One bad order stops its batch: that batch is saved one by one, keeping the reasons. */
-async function saveAll(scope: Scope, orders: ParsedOrder[], on: OnExisting, setReading: SetReading) {
-  const result: ImportResult = { saved: 0, skipped: 0, failures: [] }
-  const save = async (part: ParsedOrder[]) => {
-    const { data, error } = await saveOrders(scope.supabase, {
-      p_kind: scope.kind,
-      p_orders: part.map(o => importPayload(o, scope.kind, on)),
-      p_company: scope.company,
-    })
-    if (error) return error.message
-    result.saved += data?.saved?.length || 0
-    result.skipped += data?.skipped?.length || 0
-    return ''
-  }
-  for (let i = 0; i < orders.length; i += BATCH) {
-    setReading(`Importing… ${i.toLocaleString()} of ${orders.length.toLocaleString()} orders`)
-    const part = orders.slice(i, i + BATCH)
-    if (!(await save(part))) continue
-    for (const o of part) {
-      const wrong = await save([o])
-      if (wrong) result.failures.push(wrong)
-    }
-  }
-  return result
+/** One question to the database with these orders */
+const saver = (scope: Scope, on: OnExisting) => async (part: ParsedOrder[]) => {
+  const answer = await saveOrders(scope.supabase, {
+    p_kind: scope.kind,
+    p_orders: part.map(o => importPayload(o, scope.kind, on)),
+    p_company: scope.company,
+  })
+  const { saved, skipped } = answer.data || {}
+  return { saved: saved?.length || 0, skipped: skipped?.length || 0, wrong: unread(answer) }
 }
 
 export function useOrderImport({
@@ -175,14 +160,13 @@ export function useOrderImport({
     const good = (view.preview?.orders || []).filter(isReady)
     if (!good.length) return
     setBusy(true)
-    const result = await saveAll(scope, good, onExisting, setReading)
+    const result = await saveInBatches(good, saver(scope, onExisting), done =>
+      setReading(`Importing… ${done.toLocaleString()} of ${good.length.toLocaleString()} orders`),
+    )
     setReading('')
     setBusy(false)
-    const { failures } = result
-    scope.flash(importSummary(result, good, onExisting), !failures.length)
-    view.setPreview(pv =>
-      pv && failures.length ? { ...pv, orders: pv.orders.filter(o => !isReady(o)), failures } : null,
-    )
+    scope.flash(importSummary(result, good, onExisting), !result.failures.length)
+    view.setPreview(pv => previewAfter(pv, result))
     load()
   }
   return { ...view, ...reader, reading, onExisting, setOnExisting, importPreview }
