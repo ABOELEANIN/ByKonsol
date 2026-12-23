@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { startPageOr } from '@/infra/session/auth'
 import {
   actAsCurrent,
   actAsInternalStop,
@@ -73,7 +74,7 @@ export default function DirectorHome() {
     setPicked()
     setSeats(null)
     window.dispatchEvent(new Event('bykonsol-act-as'))
-    router.replace('/director')
+    router.replace(await startPageOr(supabase, '/director'))
     router.refresh()
   }
   async function asManager(id: string) {
@@ -87,7 +88,7 @@ export default function DirectorHome() {
       return
     }
     setPicked()
-    window.location.href = '/home'
+    window.location.href = '/start'
   }
 
   if (!seats) return null
@@ -112,7 +113,7 @@ export default function DirectorHome() {
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 1000,
+        zIndex: 10000, // above My MAP in full screen
         background: 'var(--byk-bg)',
         display: 'flex',
         alignItems: 'center',

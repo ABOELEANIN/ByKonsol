@@ -13,7 +13,21 @@ export const authLoginForEmail = (db: AnyDb, args: RpcArgs<'fn_auth_login_for_em
   db.rpc('fn_auth_login_for_email', args)
 
 /** public.fn_nav_start_page: the page to open after sign-in. */
-export const navStartPage = (db: AnyDb) => db.rpc('fn_nav_start_page')
+const navStartPage = (db: AnyDb) => db.rpc('fn_nav_start_page')
+
+/** My MAP over the whole window, one of the pages that can be chosen as the start page. */
+export const MAP_FULL = '/my-map/full'
+
+/** The page the Portal Super Admin chose to open after sign-in, or `usual` when none is chosen. */
+export async function startPageOr(db: AnyDb, usual: string): Promise<string> {
+  try {
+    const { data } = await navStartPage(db)
+    if (typeof data === 'string' && /^\/[A-Za-z0-9]/.test(data)) return data
+  } catch {
+    /* the usual page */
+  }
+  return usual
+}
 
 /** public.me_role: the signed-in user's role (the acting role while acting as someone). */
 export const myRole = (db: AnyDb) => db.rpc('me_role')

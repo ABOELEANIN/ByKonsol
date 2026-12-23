@@ -249,3 +249,51 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
   await expect(admin.getByRole('cell', { name: '/shipments', exact: true }).first()).toBeVisible()
   await expect(admin.getByText('First answer of the server').first()).toBeVisible()
 })
+
+test('My MAP as the start page: full screen after signing in, from CONTINUE, and on the first click', async ({
+  page,
+}) => {
+  // a browser that knows its theme: otherwise the first screen after signing in loads twice, and that ends full screen
+  await page.addInitScript(() => {
+    localStorage.setItem('byk-theme', 'dark')
+    localStorage.setItem('byk-appearance', JSON.stringify({ theme: 'void', ts: Date.now() }))
+  })
+  await page.route(/^https:/, r => r.abort()) // the globe itself is tested above; without it this test stays light
+  await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
+  // somebody without two-step sign-in: nothing stands between the password and the map
+  await page.route('**/auth/v1/token*', async r => {
+    const answer = await r.fetch()
+    const json = await answer.json()
+    await r.fulfill({ response: answer, json: { ...json, user: { ...json.user, factors: [] } } })
+  })
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement)
+  const map = page.locator('.byk-mapwrap')
+  await signIn(page, 'manager')
+  expect(new URL(page.url()).pathname).toBe('/my-map/full')
+  expect(await isFull()).toBe(true)
+  // the map covers the whole window, the side menu too
+  const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  expect(await map.boundingBox()).toEqual({ x: 0, y: 0, ...size })
+  await page.getByRole('button', { name: 'Exit full screen' }).click()
+  await expect.poll(isFull).toBe(false)
+  await expect.poll(async () => (await map.boundingBox())?.x).toBeGreaterThan(0)
+
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'CONTINUE', exact: true }).click()
+  await page.waitForURL('**/my-map/full')
+  await expect.poll(isFull).toBe(true)
+
+  // after a reload (or Google, LinkedIn) the browser waits for a click
+  await page.evaluate(() => document.exitFullscreen())
+  await page.goto('/my-map/full')
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  expect(await isFull()).toBe(false)
+  await map.click({ position: { x: 700, y: 500 } })
+  await expect.poll(isFull).toBe(true)
+})
+
+test('the start address opens the usual page when no start page is chosen', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/start')
+  expect(new URL(page.url()).pathname).toMatch(/^\/inbox/)
+})
