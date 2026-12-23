@@ -4,7 +4,7 @@ import { Badge, Btn, C, Field, Input, Panel, Select, Td, Th, mono } from '@/shar
 import type { Invite, Item, Person, Role } from '../lib/people'
 import type { PeopleAdmin } from './usePeopleAdmin'
 
-const ROLE_COLOR: Record<Role, string> = {
+export const ROLE_COLOR: Record<Role, string> = {
   logistics_director: '#EAB308',
   super_admin: C.purple,
   portal_admin: C.blue,
