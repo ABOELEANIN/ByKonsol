@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
+import { rateKey, rateOk } from '@/features/signup/server'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { fields, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
@@ -15,7 +16,6 @@ import {
   markWarned,
   markWarningFailed,
   siteContent,
-  questionsSince,
   logQuestion,
 } from '@/features/platform/api'
 
@@ -33,6 +33,8 @@ const MODEL = 'anthropic/claude-haiku-5.5'
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions'
 const MAX_Q = 600
 const PER_HOUR = 30
+/** The AI answers at most this many questions a day for the whole website: what a flood of visitors can cost. */
+const SITE_PER_DAY = 500
 const OFF_TOPIC =
   'I can only help with how ByKONSOL works and what it offers logistics teams. Ask me about shipments, compliance, external organizations, workflows or the modules, or press Request Demo to talk to the team.'
 const REFUSE =
@@ -192,14 +194,20 @@ export async function POST(req: NextRequest) {
     (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
   // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
   const visitor = hash(ip)
-  const since = new Date(Date.now() - 3600_000).toISOString()
-  const { count } = await questionsSince(admin, visitor, since)
-  if ((count || 0) >= PER_HOUR)
+  // Counted in the database before the AI is asked, so many questions at the same moment cannot slip through together.
+  // The visitor comes first: a visitor who is over the limit takes nothing from the others.
+  if (!(await rateOk(admin, rateKey('assistant', visitor), PER_HOUR, 60)))
     return NextResponse.json({
       ok: true,
       verdict: 'off_topic',
       reply:
         'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.',
+    })
+  if (!(await rateOk(admin, rateKey('assistant-site', 'all'), SITE_PER_DAY, 24 * 60)))
+    return NextResponse.json({
+      ok: true,
+      verdict: 'off_topic',
+      reply: 'The assistant has answered all its questions for today. Please press Request Demo to talk to the team.',
     })
 
   const history: Turn[] = b.history
