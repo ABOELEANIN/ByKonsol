@@ -10,6 +10,7 @@ import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared
 import { useT } from '@/infra/i18n/client'
 import { roleLabel } from '@/shared/lib/roleLabel'
 import { NAV_CATALOG, currentHref, storeNavLayout, type LayoutRow, type NavLink } from '@/features/navigation'
+import { PageIcon } from '@/shared/ui/PageIcon'
 import NavStartPages from './NavStartPages'
 
 type D = {
@@ -356,7 +357,7 @@ export default function NavMenuEditor() {
             </>
           ) : (
             <>
-              <span style={{ width: 16, textAlign: 'center', color: C.muted }}>{item?.icon || '·'}</span>
+              <PageIcon href={currentHref(n.href || '')} glyph={item?.icon} />
               <span
                 className="byk-nav-name"
                 style={{ fontFamily: exo, fontWeight: 600, fontSize: 13, color: C.text, minWidth: 160 }}
