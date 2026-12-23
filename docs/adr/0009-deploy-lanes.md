@@ -19,9 +19,8 @@ This replaces the slots of ADR 0005. The rest of it stays: a change reaches `mai
 live", with a backup first.
 
 Changed on 23 December 2026, after a thread that was not ready held the `DB` lane while others waited: a lane is free 10 minutes
-after it was last kept (was up to 60), the `DB` lane asks for a recorded passing run on the test site, one backup serves 3 hours of changes (was 30 minutes, until the next
-change), and a report is kept of
-every day.
+after it was last kept (was up to 60), the `DB` lane asks for a recorded passing run on the test site, one backup serves 3 hours of
+changes (was 30 minutes, until the next change), and a report is kept of every day.
 
 ## Consequences
 
