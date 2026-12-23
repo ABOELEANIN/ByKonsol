@@ -15,7 +15,7 @@ export type ActAsState = {
   platform?: boolean
   client_id?: string | null
   client_name?: string | null
-  company_id?: string | null
+  organization_id?: string | null
   party_type?: string | null
   name?: string | null
   prt_code?: string | null

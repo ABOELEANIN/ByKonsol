@@ -79,7 +79,7 @@ export function useDocStore() {
     const sent = newest.current
     setBusy(true)
     err('')
-    const { data, error } = await docSettingsSave(supabase, { p_company: got.company_id, p_settings: sent })
+    const { data, error } = await docSettingsSave(supabase, { p_company: got.organization_id, p_settings: sent })
     setBusy(false)
     if (error) {
       err(errMsg(error))
@@ -94,7 +94,7 @@ export function useDocStore() {
         () => undefined,
         () => undefined,
       )
-    if (chosen.current !== got.company_id) return
+    if (chosen.current !== got.organization_id) return
     setGot(recordOf<Got>(data) || got)
     if (newest.current === sent) draft.setDirty(false) // else something was changed while it was being saved
     setOk('Document settings saved')
@@ -107,7 +107,7 @@ export function useDocStore() {
     }
     setBusy(true)
     err('')
-    const { error } = await docSettingsCopy(supabase, { p_from: got.company_id, p_to: Array.from(copyTo) })
+    const { error } = await docSettingsCopy(supabase, { p_from: got.organization_id, p_to: Array.from(copyTo) })
     setBusy(false)
     if (error) {
       err(errMsg(error))

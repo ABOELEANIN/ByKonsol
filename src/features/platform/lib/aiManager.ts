@@ -45,7 +45,7 @@ export type Dash = {
     effective_on: string | null
     summary: string | null
     module_codes: string[]
-    company_ids: string[]
+    organization_ids: string[]
     rule_tags: string[]
     open_flags: number
     total_flags: number

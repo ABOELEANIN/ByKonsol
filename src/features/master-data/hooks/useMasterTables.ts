@@ -153,7 +153,7 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     companyName: (id: string) =>
       id === PLATFORM
         ? 'Portal'
-        : companies.find(c => c.id === id)?.name || (id === me.tenant_id ? me.company_name : '—'),
+        : companies.find(c => c.id === id)?.name || (id === me.tenant_id ? me.organization_name : '—'),
     sel,
     choose: (id: string) => {
       setSelId(id)

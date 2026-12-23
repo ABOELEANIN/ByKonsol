@@ -35,7 +35,7 @@ export type Database = {
         Row: {
           user_id: string
           tenant_id: string
-          party_company_id: string
+          party_organization_id: string
           party_type: string
           started_at: string
           ended_at: string | null
@@ -44,7 +44,7 @@ export type Database = {
         Insert: {
           user_id: string
           tenant_id: string
-          party_company_id: string
+          party_organization_id: string
           party_type: string
           started_at?: string
           ended_at?: string | null
@@ -53,7 +53,7 @@ export type Database = {
         Update: {
           user_id?: string
           tenant_id?: string
-          party_company_id?: string
+          party_organization_id?: string
           party_type?: string
           started_at?: string
           ended_at?: string | null
@@ -64,7 +64,7 @@ export type Database = {
       agent_email_outbox: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           mailbox_id: string
           function_id: string | null
           kind: string
@@ -88,7 +88,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           mailbox_id: string
           function_id?: string | null
           kind?: string
@@ -112,7 +112,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           mailbox_id?: string
           function_id?: string | null
           kind?: string
@@ -139,7 +139,7 @@ export type Database = {
       agent_email_threads: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           thread_id: string
           function_id: string | null
           agent_id: string
@@ -168,7 +168,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           thread_id: string
           function_id?: string | null
           agent_id: string
@@ -197,7 +197,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           thread_id?: string
           function_id?: string | null
           agent_id?: string
@@ -388,7 +388,7 @@ export type Database = {
       departments: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           name: string
           owned_by_manager_id: string | null
           is_default: boolean
@@ -403,7 +403,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           name: string
           owned_by_manager_id?: string | null
           is_default?: boolean
@@ -418,7 +418,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           name?: string
           owned_by_manager_id?: string | null
           is_default?: boolean
@@ -490,7 +490,7 @@ export type Database = {
       email_folders: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           mailbox_id: string | null
           user_mailbox_id: string | null
           function_id: string | null
@@ -504,7 +504,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           mailbox_id?: string | null
           user_mailbox_id?: string | null
           function_id?: string | null
@@ -518,7 +518,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           mailbox_id?: string | null
           user_mailbox_id?: string | null
           function_id?: string | null
@@ -536,7 +536,7 @@ export type Database = {
         Row: {
           id: string
           thread_id: string
-          company_id: string
+          organization_id: string
           provider_message_id: string
           message_id_header: string | null
           in_reply_to: string | null
@@ -560,7 +560,7 @@ export type Database = {
         Insert: {
           id?: string
           thread_id: string
-          company_id: string
+          organization_id: string
           provider_message_id: string
           message_id_header?: string | null
           in_reply_to?: string | null
@@ -584,7 +584,7 @@ export type Database = {
         Update: {
           id?: string
           thread_id?: string
-          company_id?: string
+          organization_id?: string
           provider_message_id?: string
           message_id_header?: string | null
           in_reply_to?: string | null
@@ -610,7 +610,7 @@ export type Database = {
       email_threads: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           mailbox_id: string | null
           user_mailbox_id: string | null
           function_id: string | null
@@ -631,7 +631,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           mailbox_id?: string | null
           user_mailbox_id?: string | null
           function_id?: string | null
@@ -652,7 +652,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           mailbox_id?: string | null
           user_mailbox_id?: string | null
           function_id?: string | null
@@ -676,7 +676,7 @@ export type Database = {
       functions: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           name: string
           created_at: string
           department_id: string | null
@@ -687,7 +687,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           name: string
           created_at?: string
           department_id?: string | null
@@ -698,7 +698,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           name?: string
           created_at?: string
           department_id?: string | null
@@ -892,7 +892,7 @@ export type Database = {
       organization_mailboxes: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           function_id: string
           email_address: string
           display_name: string | null
@@ -918,7 +918,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           function_id: string
           email_address: string
           display_name?: string | null
@@ -944,7 +944,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           function_id?: string
           email_address?: string
           display_name?: string | null
@@ -982,8 +982,8 @@ export type Database = {
           extra_orgs: Json
           job_title: string | null
           language: string
-          company_name: string | null
-          company_name_local: string | null
+          organization_name: string | null
+          organization_name_local: string | null
           country_code: string | null
           tax_id: string | null
           city: string | null
@@ -992,8 +992,8 @@ export type Database = {
           modules: string[]
           status: string
           hold_reason: string | null
-          match_company: string | null
-          company_id: string | null
+          match_organization: string | null
+          organization_id: string | null
           joined_existing: boolean
           reason: string | null
           decided_by: string | null
@@ -1014,8 +1014,8 @@ export type Database = {
           extra_orgs?: JsonInput
           job_title?: string | null
           language?: string
-          company_name?: string | null
-          company_name_local?: string | null
+          organization_name?: string | null
+          organization_name_local?: string | null
           country_code?: string | null
           tax_id?: string | null
           city?: string | null
@@ -1024,8 +1024,8 @@ export type Database = {
           modules?: string[]
           status?: string
           hold_reason?: string | null
-          match_company?: string | null
-          company_id?: string | null
+          match_organization?: string | null
+          organization_id?: string | null
           joined_existing?: boolean
           reason?: string | null
           decided_by?: string | null
@@ -1046,8 +1046,8 @@ export type Database = {
           extra_orgs?: JsonInput
           job_title?: string | null
           language?: string
-          company_name?: string | null
-          company_name_local?: string | null
+          organization_name?: string | null
+          organization_name_local?: string | null
           country_code?: string | null
           tax_id?: string | null
           city?: string | null
@@ -1056,8 +1056,8 @@ export type Database = {
           modules?: string[]
           status?: string
           hold_reason?: string | null
-          match_company?: string | null
-          company_id?: string | null
+          match_organization?: string | null
+          organization_id?: string | null
           joined_existing?: boolean
           reason?: string | null
           decided_by?: string | null
@@ -1221,7 +1221,7 @@ export type Database = {
           id: string
           email: string | null
           full_name: string
-          company_id: string
+          organization_id: string
           portal_role: Database['public']['Enums']['portal_role']
           department_id: string | null
           invited_by: string | null
@@ -1239,7 +1239,7 @@ export type Database = {
           id?: string
           email?: string | null
           full_name: string
-          company_id: string
+          organization_id: string
           portal_role: Database['public']['Enums']['portal_role']
           department_id?: string | null
           invited_by?: string | null
@@ -1257,7 +1257,7 @@ export type Database = {
           id?: string
           email?: string | null
           full_name?: string
-          company_id?: string
+          organization_id?: string
           portal_role?: Database['public']['Enums']['portal_role']
           department_id?: string | null
           invited_by?: string | null
@@ -1288,7 +1288,7 @@ export type Database = {
           created_at: string
           updated_by: string | null
           updated_at: string
-          party_company_id: string | null
+          party_organization_id: string | null
           extra: Json
           vendor_role_id: string | null
           buying_entity_id: string | null
@@ -1309,7 +1309,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
-          party_company_id?: string | null
+          party_organization_id?: string | null
           extra?: JsonInput
           vendor_role_id?: string | null
           buying_entity_id?: string | null
@@ -1330,7 +1330,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
-          party_company_id?: string | null
+          party_organization_id?: string | null
           extra?: JsonInput
           vendor_role_id?: string | null
           buying_entity_id?: string | null
@@ -1423,7 +1423,7 @@ export type Database = {
           created_at: string
           updated_by: string | null
           updated_at: string
-          party_company_id: string | null
+          party_organization_id: string | null
           extra: Json
           customer_role_id: string | null
           selling_entity_id: string | null
@@ -1444,7 +1444,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
-          party_company_id?: string | null
+          party_organization_id?: string | null
           extra?: JsonInput
           customer_role_id?: string | null
           selling_entity_id?: string | null
@@ -1465,7 +1465,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
-          party_company_id?: string | null
+          party_organization_id?: string | null
           extra?: JsonInput
           customer_role_id?: string | null
           selling_entity_id?: string | null
@@ -1513,7 +1513,7 @@ export type Database = {
       shipment_email_links: {
         Row: {
           id: string
-          company_id: string
+          organization_id: string
           shipment_id: string
           thread_id: string
           linked_by_user_id: string | null
@@ -1524,7 +1524,7 @@ export type Database = {
         }
         Insert: {
           id?: string
-          company_id: string
+          organization_id: string
           shipment_id: string
           thread_id: string
           linked_by_user_id?: string | null
@@ -1535,7 +1535,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          company_id?: string
+          organization_id?: string
           shipment_id?: string
           thread_id?: string
           linked_by_user_id?: string | null
@@ -1684,8 +1684,8 @@ export type Database = {
           flow_vars: Json
           parent_ship: string | null
           parent_node: string | null
-          counterparty_company_id: string | null
-          consignee_company_id: string | null
+          counterparty_organization_id: string | null
+          consignee_organization_id: string | null
           lsp_role_id: string | null
           owning_unit_id: string | null
           connection_id: string | null
@@ -1725,8 +1725,8 @@ export type Database = {
           flow_vars?: JsonInput
           parent_ship?: string | null
           parent_node?: string | null
-          counterparty_company_id?: string | null
-          consignee_company_id?: string | null
+          counterparty_organization_id?: string | null
+          consignee_organization_id?: string | null
           lsp_role_id?: string | null
           owning_unit_id?: string | null
           connection_id?: string | null
@@ -1766,8 +1766,8 @@ export type Database = {
           flow_vars?: JsonInput
           parent_ship?: string | null
           parent_node?: string | null
-          counterparty_company_id?: string | null
-          consignee_company_id?: string | null
+          counterparty_organization_id?: string | null
+          consignee_organization_id?: string | null
           lsp_role_id?: string | null
           owning_unit_id?: string | null
           connection_id?: string | null
@@ -1859,7 +1859,7 @@ export type Database = {
           department_id: string | null
           assigned_by: string | null
           function_id: string | null
-          stakeholder_company_id: string | null
+          stakeholder_organization_id: string | null
         }
         Insert: {
           id?: string
@@ -1873,7 +1873,7 @@ export type Database = {
           department_id?: string | null
           assigned_by?: string | null
           function_id?: string | null
-          stakeholder_company_id?: string | null
+          stakeholder_organization_id?: string | null
         }
         Update: {
           id?: string
@@ -1887,7 +1887,7 @@ export type Database = {
           department_id?: string | null
           assigned_by?: string | null
           function_id?: string | null
-          stakeholder_company_id?: string | null
+          stakeholder_organization_id?: string | null
         }
         Relationships: []
       }
@@ -2279,7 +2279,7 @@ export type Database = {
         Row: {
           id: string
           user_id: string
-          company_id: string
+          organization_id: string
           email_address: string
           display_name: string | null
           provider: string
@@ -2304,7 +2304,7 @@ export type Database = {
         Insert: {
           id?: string
           user_id: string
-          company_id: string
+          organization_id: string
           email_address: string
           display_name?: string | null
           provider: string
@@ -2329,7 +2329,7 @@ export type Database = {
         Update: {
           id?: string
           user_id?: string
-          company_id?: string
+          organization_id?: string
           email_address?: string
           display_name?: string | null
           provider?: string
@@ -2459,7 +2459,7 @@ export type Database = {
         Row: {
           id: string
           direction: string
-          company_id: string | null
+          organization_id: string | null
           user_id: string | null
           phone: string
           kind: string
@@ -2482,7 +2482,7 @@ export type Database = {
         Insert: {
           id?: string
           direction: string
-          company_id?: string | null
+          organization_id?: string | null
           user_id?: string | null
           phone: string
           kind?: string
@@ -2505,7 +2505,7 @@ export type Database = {
         Update: {
           id?: string
           direction?: string
-          company_id?: string | null
+          organization_id?: string | null
           user_id?: string | null
           phone?: string
           kind?: string
@@ -3069,8 +3069,8 @@ export type Database = {
           full_name: string | null
           username: string | null
           portal_role: string | null
-          company_id: string | null
-          company_name: string | null
+          organization_id: string | null
+          organization_name: string | null
           departments: string | null
         }[]
       }
@@ -3090,14 +3090,24 @@ export type Database = {
           p_type: string | null
           p_q?: string | null
         }
-        Returns: { company_id: string | null; prt_code: string | null; name: string | null; country: string | null }[]
+        Returns: {
+          organization_id: string | null
+          prt_code: string | null
+          name: string | null
+          country: string | null
+        }[]
       }
       fn_act_as_parties_v2: {
         Args: {
           p_type: string | null
           p_q?: string | null
         }
-        Returns: { company_id: string | null; prt_code: string | null; name: string | null; country: string | null }[]
+        Returns: {
+          organization_id: string | null
+          prt_code: string | null
+          name: string | null
+          country: string | null
+        }[]
       }
       fn_act_as_set_step: {
         Args: {
@@ -5560,7 +5570,7 @@ export type Database = {
         Args: {
           p_shipment: string | null
         }
-        Returns: { company_id: string | null; name: string | null }[]
+        Returns: { organization_id: string | null; name: string | null }[]
       }
       fn_shipment_port_days: {
         Args: {
@@ -5807,8 +5817,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           id: string | null
-          company_id: string | null
-          company_name: string | null
+          organization_id: string | null
+          organization_name: string | null
           tax_id: string | null
           country_code: string | null
           requested_by_name: string | null

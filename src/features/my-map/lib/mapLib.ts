@@ -17,7 +17,7 @@ type Cx = {
 }
 export type Ship = {
   id: string
-  company_id: string
+  organization_id: string
   company: string | null
   acid: string | null
   reference: string

@@ -48,7 +48,7 @@ export type Order = {
   lines: Line[]
   entry_source?: string | null
   extra?: Record<string, unknown> | null
-  party_company_id?: string | null
+  party_organization_id?: string | null
 }
 
 export const STATUS: Record<Order['status'], { label: string; color: string }> = {

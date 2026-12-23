@@ -20,7 +20,7 @@ export default async function AccessPage() {
           marginBottom: 4,
         }}
       >
-        {me.company_name.toUpperCase()}
+        {me.organization_name.toUpperCase()}
       </div>
       <h1
         style={{
