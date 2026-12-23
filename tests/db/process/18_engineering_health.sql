@@ -1,4 +1,4 @@
--- ENGINEERING HEALTH: only counted values, only for the Portal Super Admin; the request for the sign-in page every 5 minutes.
+-- ENGINEERING HEALTH: only counted values, only for the Portal Super Admin; the request for the sign-in page every minute.
 set client_min_messages = warning;
 -- the uptime request: nothing is asked without an address
 select audit.fn_uptime_tick();
@@ -15,6 +15,27 @@ select audit.fn_uptime_tick();
 insert into net._http_response (id, status_code, timed_out, error_msg) select request_id, null, true, 'Timeout' from audit.uptime_state;
 select audit.fn_uptime_tick();
 select t.ok('health', 'answers and failures are counted per day', checks = 3 and answered = 1 and last_failure like '%Timeout', row_to_json(d)::text) from audit.uptime_day d;
+
+-- an outage: two failures in a row open one record, the next good answer closes it
+select t.ok('health', 'two failures in a row are an outage', count(*) = 1 and bool_and(ended_at is null and noticed_at >= started_at and reason = 'Timeout'))
+from audit.uptime_outage;
+insert into net._http_response (id, status_code, timed_out) select request_id, 500, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+select t.ok('health', 'a third failure opens no second record', count(*) = 1) from audit.uptime_outage;
+insert into net._http_response (id, status_code, timed_out) select request_id, 200, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+select t.ok('health', 'a good answer ends it', count(*) = 1 and bool_and(ended_at is not null)) from audit.uptime_outage;
+insert into net._http_response (id, status_code, timed_out) select request_id, 503, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+insert into net._http_response (id, status_code, timed_out) select request_id, 200, false from audit.uptime_state;
+select audit.fn_uptime_tick();
+select t.ok('health', 'one failure alone is no outage', count(*) = 1) from audit.uptime_outage;
+select t.ok('health', 'the page is asked for every minute', schedule = '* * * * *') from cron.job where jobname = 'uptime';
+select t.ok('health', 'nobody reads the outages or asks for the page', not exists (
+  select 1 from unnest(array['anon', 'authenticated', 'service_role']) r
+  where has_table_privilege(r, 'audit.uptime_outage', 'select') or has_function_privilege(r, 'audit.fn_uptime_tick()', 'execute')));
+delete from audit.uptime_day;
+insert into audit.uptime_day (checks, answered) values (3, 1);
 
 -- the measures
 select t.ok('health', 'the share of answers', (select value = 33.33 and n = 3 from audit.fn_engineering_health_measure() where key = 'uptime.pct'));

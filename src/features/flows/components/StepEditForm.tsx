@@ -1,6 +1,8 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Step } from './TemplateEditorParts'
 import { captionStyle, checkStyle } from './stepStyles'
+import ChoiceSelect from './ChoiceSelect'
+import { LSP_ROLES, PARTIES } from '../lib/stepParties'
 
 export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phaseId: string; step: Step }) {
   const {
@@ -64,20 +66,22 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div>
           <div style={captionStyle}>SENDER PARTY</div>
-          <input
+          <ChoiceSelect
             style={inputStyle}
-            value={stepDraft.sender_party || ''}
-            onChange={e => setStepDraft(d => ({ ...d, sender_party: e.target.value }))}
-            placeholder="e.g. SALES, LSP, CUSTOMS"
+            name="Sender party"
+            choices={PARTIES}
+            value={stepDraft.sender_party}
+            onChange={v => setStepDraft(d => ({ ...d, sender_party: v }))}
           />
         </div>
         <div>
           <div style={captionStyle}>LSP ROLE</div>
-          <input
+          <ChoiceSelect
             style={inputStyle}
-            value={stepDraft.lsp_role || ''}
-            onChange={e => setStepDraft(d => ({ ...d, lsp_role: e.target.value }))}
-            placeholder="e.g. FREIGHT_FORWARDER"
+            name="LSP role"
+            choices={LSP_ROLES}
+            value={stepDraft.lsp_role}
+            onChange={v => setStepDraft(d => ({ ...d, lsp_role: v }))}
           />
         </div>
       </div>
