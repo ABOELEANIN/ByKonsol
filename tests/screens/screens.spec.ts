@@ -612,6 +612,107 @@ test.describe('the window of one external organization', () => {
   })
 })
 
+test('the organisation: departments, functions and the people in them', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signIn(page, 'manager')
+  await page.goto('/organisation')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+  const save = async () => {
+    await drawer.getByRole('button', { name: 'SAVE' }).click()
+    await expect(drawer).toHaveCount(0)
+  }
+  /** The card of one department in the list under the diagram. */
+  const card = (name: string) =>
+    page.getByRole('button', { name: new RegExp(`^(Expand|Collapse) ${name}$`) }).locator('xpath=../..')
+
+  await button('+ DEPARTMENT').click()
+  await drawer.getByLabel(/^name/i).fill('Quality')
+  await save()
+  await says(/Department added/)
+  await button('Expand Quality').click()
+  await expect(card('Quality').getByText('No functions or members yet.')).toBeVisible()
+  await card('Quality').getByRole('button', { name: 'RENAME' }).click()
+  await drawer.getByLabel(/^name/i).fill('Quality control')
+  await drawer.getByLabel(/^name/i).press('Enter')
+  await says(/Department renamed/)
+  const quality = card('Quality control')
+
+  // the same name twice is refused in words
+  await button('+ DEPARTMENT').click()
+  await drawer.getByLabel(/^name/i).fill('Quality control')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await says(/There is already a department called "Quality control"/)
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  for (const [name, code] of [
+    ['Sampling', 'smp'],
+    ['Release', ''],
+  ]) {
+    await quality.getByRole('button', { name: '+ FUNCTION' }).click()
+    await drawer.getByLabel(/^name/i).fill(name)
+    await drawer.getByLabel(/^code/i).fill(code)
+    await save()
+    await expect(quality.getByRole('button', { name: `Expand ${name}` })).toBeVisible()
+  }
+  await expect(quality.getByText('2 FUNCTIONS · 0 MEMBERS')).toBeVisible()
+  await expect(quality.getByText('SMP', { exact: true })).toBeVisible()
+
+  // order, off and on, another name
+  const names = () => quality.getByRole('button', { name: /^(Expand|Collapse) (Sampling|Release)$/ })
+  const second = names().nth(1).locator('xpath=..')
+  const last = (await names().nth(1).getAttribute('aria-label'))!
+  await second.getByTitle('Move up').click()
+  await expect(names().first()).toHaveAttribute('aria-label', last)
+  const sampling = quality.getByRole('button', { name: /^(Expand|Collapse) Sampling$/ }).locator('xpath=../..')
+  await sampling.getByRole('button', { name: 'OFF', exact: true }).click()
+  await expect(sampling.getByRole('button', { name: 'ON', exact: true })).toBeVisible()
+  await sampling.getByRole('button', { name: 'ON', exact: true }).click()
+  await expect(sampling.getByRole('button', { name: 'OFF', exact: true })).toBeVisible()
+
+  // a person goes in: counted, in both diagrams, and out again
+  await sampling.getByRole('button', { name: 'Expand Sampling' }).click()
+  await expect(sampling.getByText('Nobody has this function yet.')).toBeVisible()
+  await sampling.getByRole('combobox').last().selectOption({ label: 'warehouse' })
+  await expect(quality.getByText('2 FUNCTIONS · 1 MEMBER')).toBeVisible()
+  await page.getByText('HIERARCHY', { exact: true }).click() // the title opens the card
+  const tree = page.locator('.byk-tree')
+  await expect(tree.locator('.byk-stack .byk-node', { hasText: 'Sampling · SMP' })).toContainText('warehouse')
+  await sampling.getByRole('button', { name: 'Expand warehouse' }).click()
+  await expect(sampling.getByText('DEPARTMENTS', { exact: true })).toBeVisible()
+  await button('REPORTING LINES').click()
+  await expect(tree.locator('.byk-node', { hasText: 'warehouse' }).last()).toContainText('Quality control · Sampling')
+  await button('HIDE').click()
+  await expect(tree).toHaveCount(0)
+  await sampling.getByRole('button', { name: 'TAKE OUT' }).click()
+  await expect(sampling.getByText('Nobody has this function yet.')).toBeVisible()
+
+  await sampling.getByRole('button', { name: 'DELETE' }).click()
+  await expect(drawer.getByText(/Nobody uses it yet/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Function deleted/)
+  await expect(quality.getByText(/^1 FUNCTION ·/)).toBeVisible()
+
+  await quality.getByRole('button', { name: 'SWITCH OFF' }).click()
+  await expect(quality.getByText('SWITCHED OFF')).toBeVisible()
+  await quality.getByRole('button', { name: 'DELETE', exact: true }).first().click()
+  await expect(drawer.getByText(/Its 1 function\(s\) stay/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Department deleted/)
+  await expect(button('Collapse Quality control')).toHaveCount(0)
+
+  // the function that stayed is taken away too, and the seven departments are locked
+  await button('EXPAND ALL').click()
+  const left = page.getByRole('button', { name: 'Collapse Release' }).locator('xpath=../..')
+  await left.getByRole('button', { name: 'DELETE' }).click()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Function deleted/)
+  await expect(card('Treasury').getByText(/Cannot be renamed, switched off or deleted/)).toBeVisible()
+  await button('COLLAPSE ALL').click()
+  await expect(page.getByText(/Cannot be renamed, switched off or deleted/)).toHaveCount(0)
+})
+
 test.describe('the bill of material', () => {
   test.beforeAll(() => {
     screenSql(`with co as (select core.tenant_org(u.tenant_id) uid from public.users u join auth.users a on a.id = u.id
