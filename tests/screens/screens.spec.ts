@@ -3772,3 +3772,57 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
   expect.soft(stored('column_two')).toBe('0')
   await expect.soft(second).toBeVisible()
 })
+
+test('act as: only the organizations of the chosen kind are offered, and a refused STOP is told', async ({ page }) => {
+  addPerson('act_for', 'super_admin', 'platform')
+  await signIn(page, 'act_for')
+  await page.goto('/shipments')
+  const party = (n: number, name: string) => ({
+    json: [{ company_id: `00000000-0000-4000-8000-00000000000${n}`, prt_code: `P${n}`, name, country: 'EG' }],
+  })
+  let vendors = 0
+  let answerLate = () => {}
+  const late = new Promise<void>(done => (answerLate = done))
+  await page.route('**/rest/v1/rpc/fn_act_as_parties_for_v2', async r => {
+    if (r.request().postDataJSON().p_type === 'CUS') {
+      await late
+      return r.fulfill(party(1, 'LATE CUSTOMER'))
+    }
+    return vendors++ ? r.fulfill(party(2, 'QUICK VENDOR')) : r.fulfill({ status: 500, json: { message: 'down' } })
+  })
+  await page
+    .getByRole('button', { name: /^ACT AS/ })
+    .first()
+    .click()
+  await expect(page.getByLabel('Portal Client')).toHaveValue(/.+/)
+  const asked = page.waitForRequest(r => r.url().includes('fn_act_as_parties_for_v2'))
+  await page.getByRole('button', { name: 'CUSTOMER', exact: true }).click()
+  await asked
+  await expect.soft(page.getByText('No customers found.')).toBeHidden({ timeout: 500 })
+  await page.getByRole('button', { name: 'VENDOR', exact: true }).click()
+  // no answer: said, and asked again
+  await expect.soft(page.getByText('No vendors found.')).toBeHidden()
+  const again = page.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  if (await again.isVisible()) await again.click()
+  else await page.getByPlaceholder('Search vendor name or code').fill('q')
+  await expect(page.getByText('QUICK VENDOR')).toBeVisible()
+  const answered = page.waitForResponse(async r => (await r.text()).includes('LATE CUSTOMER'))
+  answerLate()
+  await answered
+  await page.waitForTimeout(300)
+  await expect.soft(page.getByText('LATE CUSTOMER')).toBeHidden()
+  await expect.soft(page.getByText('QUICK VENDOR')).toBeVisible()
+
+  // for a client, and back
+  await page.getByRole('button', { name: 'ACT AS ITS LOGISTICS MANAGER' }).click()
+  const bar = page.locator('.byk-actbar')
+  await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')
+  await expect(page).toHaveURL(/company=/)
+  await page.route('**/rest/v1/rpc/fn_act_as_manager_stop', r => r.fulfill({ status: 500, json: { message: 'down' } }))
+  await bar.getByRole('button', { name: 'STOP' }).click()
+  await expect.soft(bar.getByRole('alert')).toBeVisible()
+  await page.unroute('**/rest/v1/rpc/fn_act_as_manager_stop')
+  await bar.getByRole('button', { name: 'STOP' }).click()
+  await expect(bar).toBeHidden()
+})
