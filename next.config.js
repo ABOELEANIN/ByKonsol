@@ -1,3 +1,6 @@
+// npm run test:reach needs to know which line of the source a line of the build is. Never on for the real app.
+const MEASURE = process.env.MEASURE_REACH === '1'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -5,7 +8,8 @@ const nextConfig = {
   serverExternalPackages: ['imapflow', 'mailparser', 'nodemailer'],
   // Going back to a page seen in the last 5 minutes shows it at once from the browser's memory;
   // src/components/RefreshOnReturn.tsx then reloads it behind the page.
-  experimental: { staleTimes: { dynamic: 300, static: 300 } },
+  experimental: { staleTimes: { dynamic: 300, static: 300 }, serverSourceMaps: MEASURE },
+  productionBrowserSourceMaps: MEASURE,
   // The Organizations screen used to live at /platform/companies: old links and bookmarks still open it.
   // /home always opens the inbox: sent there directly, so the server does not prepare two pages after sign-in.
   redirects: async () => [
