@@ -5748,6 +5748,10 @@ test('table columns: a choice follows its person only, stays reset, and a refuse
     join public.users u on u.id = l.user_id where u.username = 'column_one' and pref ? 'hidden'`),
     )
     .toBe('t')
+  // the last change goes to the account a moment later; one that is not there yet is brought there at the next visit
+  await expect
+    .poll(() => page.evaluate(() => Object.values(localStorage).some(kept => kept.includes('"unsaved":{}'))))
+    .toBe(true)
   screenSql(`delete from public.ui_table_layouts where pref ? 'hidden'`)
   await page.reload()
   await page.waitForLoadState('networkidle')
@@ -6852,6 +6856,8 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 /** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
 async function closeUps(page: Page) {
   test.setTimeout(240_000) // without a graphics card the drawings take their time
+  // the processor draws every point of the picture itself: a small window is drawn sooner
+  await page.setViewportSize({ width: 1200, height: 560 })
   const now = new Date().toISOString()
   const carrier = (key: string, kind: string, name: string, more: object = {}) => ({
     ...{ key, kind, name, lat: 28, lon: 33, progress: 0.5, state: 'UNDERWAY', speed_kmh: 30, heading: 90, nav: null },
@@ -6917,66 +6923,69 @@ async function closeUps(page: Page) {
   return { seen, button, row, back }
 }
 
-// drawing takes long without a graphics card: two tests, so that neither runs out of time on a slow machine
-for (const [what, from, to, cargo] of [
-  ['ships, planes and trucks', 0, 5, 'CARGO ON BOARD'],
-  ['places', 5, 10, 'CARGO AT THIS PLACE'],
-] as const)
-  test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
-    const { seen, button, row, back } = await closeUps(page)
-    for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
-      await row(`CLOSE-${i}`).first().click()
-      await button('Close-up view').click()
-      await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
-      await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
-      await expect(page.getByText(cargo)).toBeVisible()
-      await back.click()
-      await expect(back).toHaveCount(0)
-    }
+// drawing takes long without a graphics card: three tests, one after another, so that they do not wait for each other
+test.describe('My MAP close-ups', () => {
+  test.describe.configure({ mode: 'default' })
+  for (const [what, from, to, cargo] of [
+    ['ships, planes and trucks', 0, 5, 'CARGO ON BOARD'],
+    ['places', 5, 10, 'CARGO AT THIS PLACE'],
+  ] as const)
+    test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
+      const { seen, button, row, back } = await closeUps(page)
+      for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
+        await row(`CLOSE-${i}`).first().click()
+        await button('Close-up view').click()
+        await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
+        await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
+        await expect(page.getByText(cargo)).toBeVisible()
+        await back.click()
+        await expect(back).toHaveCount(0)
+      }
+    })
+
+  test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
+    page,
+  }) => {
+    const { button, row, back } = await closeUps(page)
+    // one shipment among the cargo is marked, and unmarked
+    await row('ALSO-1').first().click()
+    await button('Close-up view').click()
+    await expect(button('Show all cargo')).toBeVisible()
+    await button('Show all cargo').click()
+    await expect(button('Show all cargo')).toHaveCount(0)
+    await row('CLOSE-0').click()
+    await expect(button('Show all cargo')).toBeVisible()
+    // turned with the mouse; scrolling out far enough goes back to the map
+    const drawing = page.locator('canvas:not(.cesium-widget canvas)').last()
+    const box = (await drawing.boundingBox())!
+    await page.mouse.move(box.x + 300, box.y + 300)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 380, box.y + 340, { steps: 3 })
+    await page.mouse.up()
+    await expect(async () => {
+      await page.mouse.wheel(0, 1500)
+      await expect(back).toHaveCount(0, { timeout: 100 })
+    }).toPass()
+
+    // the border crossing: both sides, and their close-up
+    const pin = page.getByTitle(/Sallum/).first()
+    await pin.evaluate((el: HTMLElement) => {
+      el.click()
+      el.click()
+    })
+    await expect(page.getByText('Musaid').first()).toBeVisible()
+    await button('Zoom in here').click()
+    await expect(page.getByText('No cargo of yours here right now.')).toBeVisible()
+    await back.click()
+
+    // the globe is moved with its buttons
+    for (const name of ['Zoom in', 'Zoom out', 'Tilt the view', 'View from above', 'Turn left', 'Turn right'])
+      await button(name).click()
+    await button('North up, reset the view').click()
+    await button('Day and night').click()
+    await button('Day and night').click()
+    await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
   })
-
-test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
-  page,
-}) => {
-  const { button, row, back } = await closeUps(page)
-  // one shipment among the cargo is marked, and unmarked
-  await row('ALSO-1').first().click()
-  await button('Close-up view').click()
-  await expect(button('Show all cargo')).toBeVisible()
-  await button('Show all cargo').click()
-  await expect(button('Show all cargo')).toHaveCount(0)
-  await row('CLOSE-0').click()
-  await expect(button('Show all cargo')).toBeVisible()
-  // turned with the mouse; scrolling out far enough goes back to the map
-  const drawing = page.locator('canvas:not(.cesium-widget canvas)').last()
-  const box = (await drawing.boundingBox())!
-  await page.mouse.move(box.x + 300, box.y + 300)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 380, box.y + 340, { steps: 3 })
-  await page.mouse.up()
-  await expect(async () => {
-    await page.mouse.wheel(0, 1500)
-    await expect(back).toHaveCount(0, { timeout: 100 })
-  }).toPass()
-
-  // the border crossing: both sides, and their close-up
-  const pin = page.getByTitle(/Sallum/).first()
-  await pin.evaluate((el: HTMLElement) => {
-    el.click()
-    el.click()
-  })
-  await expect(page.getByText('Musaid').first()).toBeVisible()
-  await button('Zoom in here').click()
-  await expect(page.getByText('No cargo of yours here right now.')).toBeVisible()
-  await back.click()
-
-  // the globe is moved with its buttons
-  for (const name of ['Zoom in', 'Zoom out', 'Tilt the view', 'View from above', 'Turn left', 'Turn right'])
-    await button(name).click()
-  await button('North up, reset the view').click()
-  await button('Day and night').click()
-  await button('Day and night').click()
-  await expect(page.getByText('The 3D map could not start on this device')).toHaveCount(0)
 })
 
 test('My MAP: the replay shows where everything was, and goes back to live', async ({ page }) => {
@@ -8396,6 +8405,7 @@ test('the assistant of the website: answers, what it may not answer, and a lost 
       return { name, value, domain: 'localhost', path: '/' }
     }),
   )
+  const ASK = /^Ask (about ByKONSOL|Nile)$/ // another test changes this name
   const asked: { q: string; session: string; history: { role: string; content: string }[] }[] = []
   await page.route('**/api/assistant', r => {
     const body = r.request().postDataJSON()
@@ -8406,8 +8416,8 @@ test('the assistant of the website: answers, what it may not answer, and a lost 
     return r.fulfill({ json: { reply: 'It plans shipments.', verdict: 'answer' } })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Ask about ByKONSOL' }).click()
-  const box = page.getByRole('dialog', { name: 'Ask about ByKONSOL' })
+  await page.getByRole('button', { name: ASK }).click()
+  const box = page.getByRole('dialog', { name: ASK })
   const question = box.getByLabel('Your question')
   await expect(question).toBeFocused()
   await expect(box.getByRole('button', { name: 'Send' })).toBeDisabled()

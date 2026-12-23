@@ -57,7 +57,12 @@ export function ToolButtons({ m }: { m: MyMap }) {
   const { narrow, inCloseUp, multi, view, w3Ready, mapOpt, setMapOpt, flows, toggleFlows, full, toggleFull } = m
   const { sky, replayOn, toggleReplay, cxLayer, setCxLayer, cxMissing } = m
   return (
-    <div style={{ display: 'inline-flex', gap: narrow ? 4 : 6, order: narrow ? -1 : undefined }}>
+    <div
+      style={{
+        ...{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'flex-end' },
+        ...{ gap: narrow ? 4 : 6, order: narrow ? -1 : undefined },
+      }}
+    >
       {!inCloseUp && (
         <>
           {narrow && (multi || (view === '3D' && w3Ready)) && (

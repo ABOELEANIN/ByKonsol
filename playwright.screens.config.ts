@@ -14,6 +14,11 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: true, // each test signs in by itself, so they can run side by side
   workers: 4,
+  // the map is drawn by the processor on a machine without a graphics card: one map at a time, beside the other screens
+  projects: [
+    { name: 'screens', grepInvert: /My MAP/ },
+    { name: 'map', grep: /My MAP/, workers: 1 },
+  ],
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
