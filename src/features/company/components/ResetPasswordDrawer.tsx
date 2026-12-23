@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Btn, C, Drawer, Field, Input, errMsg } from '@/shared/ui/kit'
+import { Btn, C, Drawer, Field, PasswordInput, errMsg } from '@/shared/ui/kit'
 import { tempPasswordProblem } from '@/shared/lib/password'
 
 /** Drawer where an admin sets a temporary password for a person (People, Company people, Users & logins). */
@@ -16,10 +16,10 @@ export default function ResetPasswordDrawer({
   onDone?: (id: string) => void
   flash: (msg: string, ok?: boolean) => void
 }) {
-  const [rp, setRp] = useState({ a: '', b: '', show: false })
+  const [rp, setRp] = useState({ a: '', b: '' })
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    setRp({ a: '', b: '', show: false })
+    setRp({ a: '', b: '' })
   }, [person?.id])
 
   async function reset() {
@@ -70,8 +70,7 @@ export default function ResetPasswordDrawer({
         working now, and ByKonsol asks them to choose their own the next time they sign in.
       </div>
       <Field label="TEMPORARY PASSWORD" required>
-        <Input
-          type={rp.show ? 'text' : 'password'}
+        <PasswordInput
           autoComplete="new-password"
           value={rp.a}
           onChange={e => setRp(r => ({ ...r, a: e.target.value }))}
@@ -79,17 +78,12 @@ export default function ResetPasswordDrawer({
         />
       </Field>
       <Field label="TYPE IT AGAIN" required>
-        <Input
-          type={rp.show ? 'text' : 'password'}
+        <PasswordInput
           autoComplete="new-password"
           value={rp.b}
           onChange={e => setRp(r => ({ ...r, b: e.target.value }))}
         />
       </Field>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec, cursor: 'pointer' }}>
-        <input type="checkbox" checked={rp.show} onChange={e => setRp(r => ({ ...r, show: e.target.checked }))} /> Show
-        password
-      </label>
       {rp.b && rp.a !== rp.b && (
         <div style={{ color: C.red, fontSize: 13, marginTop: 8 }}>The two passwords do not match.</div>
       )}

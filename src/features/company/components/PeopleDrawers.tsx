@@ -1,6 +1,6 @@
 'use client'
 // The windows for one person: create a login, add, edit, remove, and set a temporary password.
-import { Btn, C, Drawer, Field, Input, Select, mono } from '@/shared/ui/kit'
+import { Btn, C, Drawer, Field, Input, PasswordInput, Select, mono } from '@/shared/ui/kit'
 import { canManage, editableRoles, isPlatformRole } from '../lib/people'
 import { ChipPick, IdFields } from './PeopleParts'
 import ResetPasswordDrawer from './ResetPasswordDrawer'
@@ -63,8 +63,7 @@ function LoginDrawer({ a }: Props) {
         <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="Karim.Ahmed" />
       </Field>
       <Field label="TEMPORARY PASSWORD" required>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           value={form.password || ''}
           onChange={e => set('password', e.target.value)}
@@ -229,8 +228,7 @@ function AddDrawer({ a }: Props) {
         <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="First.Last" />
       </Field>
       <Field label="TEMPORARY PASSWORD" required>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           value={form.password || ''}
           onChange={e => set('password', e.target.value)}

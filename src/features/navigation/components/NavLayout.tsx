@@ -175,7 +175,6 @@ export type LinkFn = (
   color: string,
   rgba: string,
   pad: string,
-  fs: number,
   dim?: boolean,
   nested?: boolean,
 ) => ReactNode
@@ -205,8 +204,8 @@ export function NavTree({
   const act = (href: string) => isActive(path, href)
   const node = (n: TreeNode, depth: number, parentColor: string | null): ReactNode => {
     if (n.type === 'link') {
-      if (!parentColor) return link(n.item, act(n.item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px', 14)
-      return link(n.item, act(n.item.href), parentColor, rgbaOf(parentColor), '7px 16px', 12, false, true)
+      if (!parentColor) return link(n.item, act(n.item.href), '#38BDF8', 'rgba(56,189,248,0.08)', '9px 16px')
+      return link(n.item, act(n.item.href), parentColor, rgbaOf(parentColor), '7px 16px', false, true)
     }
     const hasActive = hasActiveIn(n, act)
     const isOpen = !open || hasActive || (openGroups[n.key] ?? false)
