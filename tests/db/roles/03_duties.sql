@@ -21,7 +21,7 @@ select t.ship('DUTY');
 select t.ship('DUTY-2');
 select public.fn_set_my_step_status(t.ss('DUTY-2', 's_docs'), 'COMPLETED');
 select public.fn_module_save('CST', true);
-select t.keep('d_invoice', (public.fn_invoice_save('{"invoice_no": "D-1", "currency": "USD", "lines": [{"description": "x", "quantity": 1}]}')->>'id')::uuid);
+select t.keep('d_invoice', (public.fn_invoice_save(jsonb_build_object('invoice_no', 'D-1', 'seller_org_uid', t.org('DELTA'), 'currency', 'USD', 'lines', '[{"description": "x", "quantity": 1}]'::jsonb))->>'id')::uuid);
 select t.keep('d_decl', (public.fn_cst_declaration_save('{"decl_type": "ICD", "lines": [{"hs_code": "110100", "quantity": 1, "customs_value": 10}]}')->>'id')::uuid);
 reset role;
 insert into public.app_error_log (message) values ('an error');

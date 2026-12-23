@@ -27,4 +27,5 @@ for f in tests/db/process/0[123]_*.sql tests/db/roles/03_duties.sql; do
   run -At -o /dev/null -d "${DB}_duties" -f "$f" || { result=1; break; }
 done
 run -d "${DB}_duties" -f tests/db/roles/06_duties_verdict.sql || result=1
+node scripts/db/app-rights.mjs "$DB" || result=1
 exit $result

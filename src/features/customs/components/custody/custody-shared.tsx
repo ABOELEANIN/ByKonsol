@@ -283,6 +283,7 @@ export function Search({
   supabase,
   value,
   onPick,
+  onType,
   placeholder,
   render,
   keyOf,
@@ -292,6 +293,8 @@ export function Search({
   supabase: Db
   value: string
   onPick: (h: Hit) => void
+  /** Called when the text no longer is what was picked */
+  onType?: () => void
   placeholder?: string
   render: (h: Hit) => string
   keyOf: (h: Hit) => string
@@ -322,6 +325,7 @@ export function Search({
         onChange={e => {
           setQ(e.target.value)
           setShow(true)
+          onType?.()
         }}
         onFocus={() => setShow(true)}
         onBlur={() => setTimeout(() => setShow(false), 200)}

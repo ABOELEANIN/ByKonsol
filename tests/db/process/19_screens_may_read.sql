@@ -1,0 +1,23 @@
+-- Three tables that a screen reads directly: the right people see the rows, the others do not.
+insert into public.site_assistant_log (session_id, visitor_hash, question, verdict) values ('s', 'v', 'may be read', 'answer');
+insert into public.session_limits (id) values (1) on conflict do nothing;
+set session_replication_role = replica;
+update public.users set portal_role = 'super_admin' where id = t.id('platform');
+set session_replication_role = origin;
+set role authenticated;
+select t.as_person('platform');
+select public.fn_flow_save_point(t.id('template'), 'Saved for the test');
+select t.ok('access', 'who manages the workflow reads a saved version of it', (select count(*) from public.workflow_snapshots where label = 'Saved for the test' and snapshot ? 'nodes') = 1);
+select t.refused('access', 'a saved version is not changed directly', 'update public.workflow_snapshots set label = ''x''', 'permission denied');
+select t.ok('access', 'a Portal Super Admin reads the session limits', (select count(*) from public.session_limits) = 1);
+select t.refused('access', 'and does not change them directly', 'update public.session_limits set max_browser = 9', 'permission denied');
+select t.ok('access', 'a Portal Super Admin reads the questions to the website assistant', (select count(*) from public.site_assistant_log where question = 'may be read') = 1);
+select t.changes('access', 'marks one as reviewed', 'update public.site_assistant_log set reviewed = true where question = ''may be read''', 1);
+select t.refused('access', 'and changes nothing else in it', 'update public.site_assistant_log set question = ''x''', 'permission denied');
+select t.as_person('manager');
+select t.ok('access', 'a Logistics Manager sees none of the three', (select count(*) from public.workflow_snapshots) = 0 and (select count(*) from public.session_limits) = 0 and (select count(*) from public.site_assistant_log) = 0);
+select t.changes('access', 'and marks no question', 'update public.site_assistant_log set reviewed = true', 0);
+reset role;
+set session_replication_role = replica;
+update public.users set portal_role = 'portal_admin' where id = t.id('platform');
+set session_replication_role = origin;

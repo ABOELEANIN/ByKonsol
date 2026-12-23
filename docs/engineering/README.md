@@ -14,7 +14,8 @@ The programme that brings ByKonsol to a measured engineering quality of 10 out o
 | [DATABASE_DICTIONARY](../data/dictionary.md)          | Tables and columns                                                         | Exists          |
 | [CHANGELOG.md](../../CHANGELOG.md)                    | Changes per release                                                        | Exists          |
 | DEPLOYMENT_RUNBOOK                                    | [Deploy lanes](../deploy-lanes.md); rollback steps are still to be written | Partly          |
-| BUSINESS_RULES, API_CATALOGUE, ROLE_PERMISSION_MATRIX | Rules, routes and rights, made from the source                             | To do (ENG-017) |
+| [BUSINESS_RULES.md](BUSINESS_RULES.md)                | Who may do what, and what happens the second time                          | Current         |
+| API_CATALOGUE, ROLE_PERMISSION_MATRIX                 | Routes and rights, made from the source                                    | To do (ENG-017) |
 | TESTING_STRATEGY, TEST_COVERAGE, PERFORMANCE_BASELINE | How and what we test and measure                                           | To do (ENG-017) |
 | DISASTER_RECOVERY                                     | Public part of the recovery plan                                           | To do (ENG-016) |
 
