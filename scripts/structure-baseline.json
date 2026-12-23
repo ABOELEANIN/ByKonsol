@@ -6,7 +6,6 @@
     "src/components/landing/LandingView.tsx LandingView": 656,
     "src/features/access/components/ActAs.tsx ActAsBar": 525,
     "src/features/account/components/ProfileClient.tsx ProfileClient": 410,
-    "src/features/admin/components/IntegrationsClient.tsx IntegrationsClient": 811,
     "src/features/admin/components/SessionsClient.tsx SessionsClient": 313,
     "src/features/admin/components/ToolsClient.tsx ToolDrawer": 389,
     "src/features/admin/components/TranslationsClient.tsx TranslationsClient": 397,

@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
+import { errMsg, useToast } from '@/shared/ui/kit'
+import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../../data/admin'
+import type { ApiAnswer, DataRow, Kind, Monitor, Provider, ProviderDetail, Tab } from './types'
+
+/** The data and the actions of the API INTEGRATIONS screen. */
+export function useIntegrations() {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
+  const [tab, setTab] = useState<Tab>('REGISTRY')
+  const [providers, setProviders] = useState<Provider[]>([])
+  const [loading, setLoading] = useState(true)
+  const [q, setQ] = useState('')
+  const [industry, setIndustry] = useState('')
+  const [category, setCategory] = useState('')
+  const [free, setFree] = useState('')
+  const [open, setOpen] = useState<ProviderDetail | null>(null)
+  const [busy, setBusy] = useState('')
+  const [monitor, setMonitor] = useState<Monitor | null>(null)
+  const [kind, setKind] = useState<Kind>('WEATHER')
+  const [dq, setDq] = useState('')
+  const [box, setBox] = useState('')
+  const [since, setSince] = useState('')
+  const [rows, setRows] = useState<DataRow[]>([])
+  const [dataLoading, setDataLoading] = useState(false)
+  const [allOn, setAllOn] = useState<boolean | null>(null)
+
+  const loadProviders = useCallback(async () => {
+    setLoading(true)
+    const { data, error } = await intelProviders(supabase, {
+      p_q: q || null,
+      p_industry: industry || null,
+      p_category: category || null,
+      p_free: free || null,
+    })
+    if (error) flash(errMsg(error), false)
+    setProviders(rowsOf<Provider>(data))
+    setLoading(false)
+  }, [supabase, q, industry, category, free, flash])
+
+  const loadMonitor = useCallback(async () => {
+    const { data, error } = await intelMonitor(supabase)
+    if (error) flash(errMsg(error), false)
+    setMonitor(recordOf<Monitor>(data))
+  }, [supabase, flash])
+
+  const openProvider = useCallback(
+    async (code: string) => {
+      const { data, error } = await intelProvider(supabase, { p_code: code })
+      if (error) {
+        flash(errMsg(error), false)
+        return
+      }
+      setOpen(recordOf<ProviderDetail>(data))
+    },
+    [supabase, flash],
+  )
+
+  const loadData = useCallback(async () => {
+    setDataLoading(true)
+    const b = box
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter(n => Number.isFinite(n))
+    const args: Parameters<typeof intelSearch>[1] = {
+      p_kind: kind,
+      p_q: dq || null,
+      p_since: since ? new Date(since).toISOString() : null,
+      p_limit: 500,
+    }
+    if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
+    const { data, error } = await intelSearch(supabase, args)
+    if (error) flash(errMsg(error), false)
+    setRows(rowsOf<DataRow>(data))
+    setDataLoading(false)
+  }, [supabase, kind, dq, box, since, flash])
+
+  const loadAll = useCallback(async () => {
+    const { data, error } = await intelAllGet(supabase)
+    if (!error) setAllOn(data !== false)
+  }, [supabase])
+  useEffect(() => {
+    loadAll()
+  }, [loadAll])
+  useEffect(() => {
+    loadProviders()
+  }, [loadProviders])
+  useEffect(() => {
+    if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
+  }, [tab, loadMonitor])
+  useEffect(() => {
+    if (tab === 'DATA') loadData()
+  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
+
+  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
+    setBusy(label)
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const j: ApiAnswer = await r.json().catch(() => ({}))
+      if (!r.ok || j.error) {
+        flash(j.error || j.detail || `Failed (${r.status})`, false)
+        return j
+      }
+      return j
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const testConn = async (code: string) => {
+    const j = await post('/api/intel/test', { code }, 'test:' + code)
+    if (j && 'ok' in j) flash(`${code}: ${j.detail}`, !!j.ok)
+    if (open?.code === code) openProvider(code)
+    loadProviders()
+  }
+  const setEnabled = async (p: Provider, enabled: boolean) => {
+    let override = false
+    if (enabled && p.commercial_use_allowed !== 'YES') {
+      override = window.confirm(
+        `${p.provider_name}: commercial use is "${p.commercial_use_allowed || 'UNKNOWN'}". Licence: ${p.license || 'not stated'}.\n\nSwitch it on only if you have checked the licence covers ByKonsol. Continue?`,
+      )
+      if (!override) return
+    }
+    const j = await post('/api/intel/admin', { action: 'enable', code: p.code, enabled, override }, 'en:' + p.code)
+    if (j?.ok) {
+      flash(`${p.provider_name} ${enabled ? 'switched on' : 'switched off'}`, true)
+      loadProviders()
+      if (open?.code === p.code) openProvider(p.code)
+    }
+  }
+  const setAll = async (on: boolean) => {
+    const j = await post('/api/intel/admin', { action: 'all', enabled: on }, 'all')
+    if (j?.ok) {
+      setAllOn(on)
+      flash(on ? 'All APIs switched on' : 'All APIs switched off', true)
+      loadProviders()
+      if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
+    }
+  }
+  const jobSet = async (job_key: string, patch: Record<string, unknown>) => {
+    const j = await post('/api/intel/admin', { action: 'job', job_key, ...patch }, 'job:' + job_key)
+    if (j?.ok) {
+      loadMonitor()
+      if (open) openProvider(open.code)
+    }
+  }
+  const syncNow = async (job_key: string) => {
+    const j = await post('/api/intel/sync', { job_key }, 'sync:' + job_key)
+    const r = j?.results?.[0]
+    if (r)
+      flash(
+        r.ok ? `${job_key}: ${r.fetched} fetched, ${r.inserted} new, ${r.updated} updated` : `${job_key}: ${r.error}`,
+        r.ok,
+      )
+    loadMonitor()
+    if (open) openProvider(open.code)
+  }
+  const checkCreds = async () => {
+    const j = await post('/api/intel/admin', { action: 'check_credentials' }, 'creds')
+    if (j?.ok) {
+      flash(`${j.configured} of ${j.checked} credential variables are set on the server`, true)
+      loadProviders()
+    }
+  }
+
+  const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
+  const exportUrl = (what: string, format: 'csv' | 'json') =>
+    `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && dq ? '&q=' + encodeURIComponent(dq) : ''}`
+
+  return {
+    tab,
+    setTab,
+    providers,
+    loading,
+    q,
+    setQ,
+    industry,
+    setIndustry,
+    category,
+    setCategory,
+    free,
+    setFree,
+    open,
+    setOpen,
+    busy,
+    monitor,
+    kind,
+    setKind,
+    dq,
+    setDq,
+    box,
+    setBox,
+    since,
+    setSince,
+    rows,
+    dataLoading,
+    allOn,
+    loadData,
+    testConn,
+    setEnabled,
+    setAll,
+    jobSet,
+    syncNow,
+    checkCreds,
+    categories,
+    exportUrl,
+    openProvider,
+    node,
+  }
+}
+export type Integrations = ReturnType<typeof useIntegrations>

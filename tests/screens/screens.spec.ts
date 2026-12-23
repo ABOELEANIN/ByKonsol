@@ -312,6 +312,97 @@ test.describe('the workflow of one template', () => {
   })
 })
 
+test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {
+  // The data sources are invented here: the test database has none, and no outside service is called.
+  const source = {
+    code: 'AIR_ONE',
+    provider_name: 'Air One',
+    industry: 'AVIATION',
+    category: 'FLIGHT_POSITIONS',
+    free_access_status: 'FREE_LIMITED',
+    commercial_use_allowed: 'YES',
+    connector_key: 'air_one',
+    credentials_missing: 1,
+    enabled: false,
+    health: 'UP',
+    status: 'ACTIVE',
+    verification_status: 'VERIFIED',
+  }
+  const job = { id: 'j', job_key: 'air_one.positions', enabled: true, status: 'OK', sync_frequency: '1 hour' }
+  const asked: Record<string, unknown>[] = []
+  const answer = async (name: string, json: unknown) =>
+    page.route(`**/rpc/${name}`, route => {
+      asked.push({ name, ...route.request().postDataJSON() })
+      return route.fulfill({ json })
+    })
+  await answer('fn_intel_all_get', true)
+  await answer('fn_intel_providers', [source, { ...source, code: 'SEA_TWO', provider_name: 'Sea Two' }])
+  await answer('fn_intel_provider', {
+    ...source,
+    description: 'Positions of aircraft',
+    provider_website: 'https://air.example.com',
+    credentials: [{ name: 'key', env: 'AIR_ONE_KEY', status: 'MISSING' }],
+    endpoints: [
+      { id: 'e', endpoint_name: 'Positions', endpoint_status: 'OK', http_method: 'GET', endpoint_url: '/v1' },
+    ],
+    jobs: [job],
+    usage_7d: { calls: 12, errors: 1, avg_ms: 80 },
+  })
+  await answer('fn_intel_monitor', {
+    rows: { positions: 7 },
+    jobs: [{ ...job, fetched: 9, inserted: 5, updated: 4 }],
+    calls_24h: [{ code: 'AIR_ONE', calls: 12, errors: 1, avg_ms: 80, consumed: 3 }],
+    database_bytes: 200 * 1048576,
+    schema_bytes: 2 * 1048576,
+  })
+  await answer('fn_intel_search', [{ id: 'v', vessel_name: 'Nile Star', speed_knots: 12.346 }])
+  await page.route('**/api/intel/**', route => {
+    asked.push({ name: new URL(route.request().url()).pathname, ...route.request().postDataJSON() })
+    const results = [{ ok: true, fetched: 3, inserted: 2, updated: 1 }]
+    return route.fulfill({ json: { ok: true, detail: 'reached', checked: 2, configured: 1, results } })
+  })
+  await signIn(page, 'platform')
+  await page.goto('/admin/integrations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+
+  const row = page.locator('tr', { hasText: 'Air One' })
+  await expect(row).toContainText('FLIGHT POSITIONSFREE · LIMITEDYES')
+  await page.getByLabel('Search providers').fill('air')
+  await expect.poll(() => asked.at(-1)).toMatchObject({ name: 'fn_intel_providers', p_q: 'air' })
+  await row.getByRole('switch').click()
+  await expect(page.getByText('Air One switched on')).toBeVisible()
+  expect(asked).toContainEqual(expect.objectContaining({ action: 'enable', code: 'AIR_ONE', enabled: true }))
+
+  await row.click()
+  const drawer = page.getByRole('dialog')
+  for (const text of ['Positions of aircraft', 'https://air.example.com', 'AIR_ONE_KEY', 'ENDPOINTS (1)', '12 calls']) {
+    await expect(drawer.getByText(text).first()).toBeVisible()
+  }
+  await drawer.getByRole('button', { name: 'TEST CONNECTION' }).click()
+  await expect(page.getByText('AIR_ONE: reached')).toBeVisible()
+  await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+
+  await page.getByRole('button', { name: 'CONNECTIONS', exact: true }).click()
+  await expect(row).toContainText('1 MISSING')
+  await page.getByRole('button', { name: 'CHECK CREDENTIALS' }).click()
+  await expect(page.getByText('1 of 2 credential variables')).toBeVisible()
+
+  await page.getByRole('button', { name: 'DATA', exact: true }).click()
+  await page.getByRole('button', { name: 'VESSELS' }).click()
+  await page.getByLabel('Area').fill('10, 20, 30, 40')
+  await page.getByRole('button', { name: 'SEARCH', exact: true }).click()
+  await expect(page.locator('tr', { hasText: 'Nile Star' })).toContainText('12.35')
+  expect(asked.at(-1)).toMatchObject({ p_kind: 'MARITIME', p_min_lat: 10, p_min_lon: 20, p_max_lat: 30, p_max_lon: 40 })
+
+  await page.getByRole('button', { name: 'MONITORING' }).click()
+  await expect(page.getByText('200.0 MB')).toBeVisible()
+  await expect(page.locator('tr', { hasText: 'air_one.positions' })).toContainText('9 / 5 / 4')
+  await page.getByRole('button', { name: 'SYNC NOW' }).click()
+  await expect(page.getByText('air_one.positions: 3 fetched, 2 new, 1 updated')).toBeVisible()
+  await page.getByRole('switch').first().click()
+  await expect(page.getByText('All APIs switched off')).toBeVisible()
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
   let looks = false // the second screen looks at who is editing when it opens and every 30 seconds: not before the click below
