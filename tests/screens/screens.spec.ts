@@ -1492,11 +1492,10 @@ test('ENGINEERING HEALTH shows measured values to the Super Admin, and does not 
   page,
   browser,
 }) => {
-  screenSql(`update public.users set portal_role = 'super_admin'
-      where id = (select id from auth.users where email = 'delta_manager@example.com');
-    insert into audit.engineering_health (day, key, value, n) values
+  addPerson('engineer', 'super_admin', 'platform')
+  screenSql(`insert into audit.engineering_health (day, key, value, n) values
       (current_date - 2, 'infra.db_mb', 10, 1), (current_date - 1, 'infra.db_mb', 12, 1) on conflict do nothing`)
-  await signIn(page, 'delta_manager')
+  await signIn(page, 'engineer')
   await page.goto('/admin')
   await page.getByRole('link', { name: /ENGINEERING HEALTH/ }).click()
   await expect(page.getByRole('heading', { name: 'ENGINEERING HEALTH' })).toBeVisible()
