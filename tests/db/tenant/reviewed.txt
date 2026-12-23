@@ -12,11 +12,11 @@ read | intel.api_providers | account | list of data services, no keys
 read | intel.aviation_data | account | public flight data
 read | intel.aviation_weather | account | public weather data
 read | intel.maritime_data | account | public vessel data
-read | item.duty_rate | account | customs tariff
-read | item.entitlement_scheme | account | customs schemes
-read | item.origin_group_country | account | trade agreements
-read | item.origin_rule | account | trade agreements
-read | item.origin_scheme | account | trade agreements
+read | goods_services.duty_rate | account | customs tariff
+read | goods_services.entitlement_scheme | account | customs schemes
+read | goods_services.origin_group_country | account | trade agreements
+read | goods_services.origin_rule | account | trade agreements
+read | goods_services.origin_scheme | account | trade agreements
 read | languages | visitor | the language list on the sign-in page
 read | map_places | account | places on the map
 read | map_sim_carriers | account | sample carriers of the map simulator

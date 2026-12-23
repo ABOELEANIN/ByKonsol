@@ -14,10 +14,10 @@ export default async function ItemsPage(props: {
   if (searchParams?.view === 'classes' || (searchParams?.t && searchParams.t !== 'ITM')) {
     return (
       <MasterView
-        title="ITEMS · CLASSIFICATIONS"
+        title="GOODS & SERVICES · CLASSIFICATIONS"
         color="#34D399"
         searchParams={searchParams}
-        note="Master Data · item classes, units and HS codes · the item list itself is under ITEMS"
+        note="Master Data · goods & services classes, units and HS codes · the list itself is under GOODS & SERVICES"
         only={['MC1', 'MC2', 'MC3', 'MC4', 'IRL', 'HSC', 'UOM']}
       />
     )

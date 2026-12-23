@@ -13,8 +13,8 @@ import { VariantsTab } from './setup/VariantsTab'
 import { RoutingsTab } from './setup/RoutingsTab'
 import { TaxTab } from './setup/TaxTab'
 
-// Item setup (owner 17-18 Dec 2026): one item.item table + optional side tables item.item_manfacture, item.item_trade, item.item_service;
-// categories (item.item_category), price lists (item.price_list, item.sales_price), stock (item.site, item.stock_move, item.stock_balance),
+// Item setup (owner 17-18 Dec 2026): one goods_services.goods_services table + optional side tables goods_services.goods_services_manufacture, goods_services.goods_services_trade, goods_services.goods_services_service;
+// categories (goods_services.goods_services_category), price lists (goods_services.price_list, goods_services.sales_price), stock (goods_services.site, goods_services.stock_move, goods_services.stock_balance),
 // tax (md.tax_code), routings (item.routing), garment variants (item.variant_scale, item.variant_axis, item.size_pack, item.recipe_line_variant_qty).
 
 export default function ItemSetupClient({
@@ -80,7 +80,7 @@ export default function ItemSetupClient({
       {toast}
       <PageHeader
         kicker={s(meta?.company_name).toUpperCase()}
-        title="ITEM SETUP"
+        title="GOODS & SERVICES SETUP"
         sub="PRICES · TAX · STOCK · CATEGORIES · TRADING, MANUFACTURING AND SERVICE DETAILS · VARIANTS"
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -100,7 +100,7 @@ export default function ItemSetupClient({
               href="/admin/items"
               style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}
             >
-              ← ITEMS
+              ← GOODS &amp; SERVICES
             </Link>
             <Link
               href="/admin/items/recipes"
@@ -120,7 +120,7 @@ export default function ItemSetupClient({
       <div
         style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${C.border}`, marginBottom: 14, flexWrap: 'wrap' }}
       >
-        {tabBtn('details', 'ITEM DETAILS')}
+        {tabBtn('details', 'GOODS/SERVICE DETAILS')}
         {tabBtn('categories', 'CATEGORIES')}
         {tabBtn('prices', 'SALES PRICES')}
         {tabBtn('stock', 'STOCK')}

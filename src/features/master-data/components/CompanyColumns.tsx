@@ -214,16 +214,16 @@ export function CompanyValues({ cols, values }: { cols: CCol[]; values?: Record<
 }
 
 const TITLE: Record<string, string> = {
-  ITM: 'ITEMS',
+  ITM: 'GOODS & SERVICES',
   PRT: 'EXTERNAL ORGANIZATIONS',
   VND: 'VENDORS',
   CUS: 'CUSTOMERS',
   LSP: 'LSPS',
   LOC: 'LOCATIONS',
   PO: 'PURCHASE ORDERS',
-  PO_LINE: 'PURCHASE ORDER ITEMS',
+  PO_LINE: 'PURCHASE ORDER GOODS & SERVICES',
   SO: 'SALES ORDERS',
-  SO_LINE: 'SALES ORDER ITEMS',
+  SO_LINE: 'SALES ORDER GOODS & SERVICES',
 }
 
 /** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */

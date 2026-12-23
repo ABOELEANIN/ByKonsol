@@ -1,4 +1,4 @@
-// Item setup: DETAILS tab (item.item + side tables) and the item files section.
+// Item setup: DETAILS tab (goods_services.goods_services + side tables) and the item files section.
 import { itemxGet, itemxSave } from '../../data/items'
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Field, Input, errMsg } from '@/shared/ui/kit'
@@ -139,7 +139,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     apply(data as Any)
-    flash('Item details saved')
+    flash('Goods/service details saved')
   }
 
   const i = d?.item || ({} as Any)

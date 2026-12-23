@@ -294,7 +294,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
                   <tr>
                     {[
                       'NO',
-                      'ITEM CODE *',
+                      'GOODS/SERVICE CODE *',
                       'DESCRIPTION (ARABIC)',
                       'DESCRIPTION (ENGLISH)',
                       'UOM *',
@@ -316,7 +316,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
                     <tr key={i}>
                       <td style={{ ...td, width: 60 }}>
                         <input
-                          aria-label="Item number"
+                          aria-label="Line number"
                           type="number"
                           min={1}
                           value={l.line_no}
@@ -414,7 +414,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
                         {draft.lines.length > 1 && (
                           <button
                             type="button"
-                            aria-label={`Remove item ${l.line_no}`}
+                            aria-label={`Remove line ${l.line_no}`}
                             onClick={() => removeLine(i)}
                             style={{
                               background: 'transparent',
@@ -435,7 +435,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
             </div>
             <div>
               <Btn small variant="ghost" color={C.blue} onClick={addLine}>
-                + ADD ITEM
+                + ADD GOODS/SERVICE
               </Btn>
             </div>
             <Field label="NOTES">

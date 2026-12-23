@@ -54,21 +54,31 @@ describe('the Excel form', () => {
       'PO',
     )
     expect(orders[0].problems.join('; ')).toMatch(/UOM, QTY above 0/)
-    expect(orders[0].problems.join('; ')).toMatch(/Item No 1 is used twice/)
+    expect(orders[0].problems.join('; ')).toMatch(/Line No 1 is used twice/)
     expect(orders[1].problems.join('; ')).toMatch(/appears twice on the Header tab/)
-    expect(orders[2].problems.join('; ')).toMatch(/not a date; External organization tax ID is empty; No items/)
+    expect(orders[2].problems.join('; ')).toMatch(
+      /not a date; External organization tax ID is empty; No goods & services/,
+    )
   })
-  it('still reads a form downloaded when the titles said "Partner"', async () => {
+  it('still reads a form downloaded when the titles said "Partner" and "Item"', async () => {
     const ExcelJS: any = await import('exceljs/dist/exceljs.min.js')
     const wb = new (ExcelJS.default || ExcelJS).Workbook()
-    await wb.xlsx.load(await (await form([order('PO-1')])).arrayBuffer())
+    await wb.xlsx.load(await (await form([order('PO-1', [line(1)])])).arrayBuffer())
     const titles = wb.getWorksheet('Header').getRow(1)
     titles.eachCell((c: any) => (c.value = String(c.value).replace('External Organization', 'Partner')))
     expect(titles.values).toContain('Partner Tax ID *')
+    const detail = wb.getWorksheet('Detail').getRow(1)
+    detail.eachCell((c: any) => {
+      c.value = String(c.value)
+        .replace('Line no', 'Item No')
+        .replace(/goods\/service/i, 'Item')
+    })
+    expect(detail.values).toContain('Item Unit Price *')
     const old = new File([await wb.xlsx.writeBuffer()], 'old.xlsx')
     const { orders, problems } = await parseOrderWorkbook(old, 'PO')
     expect(problems).toEqual([])
     expect(orders[0].stakeholder).toMatchObject({ tax_id: '100-200-300', name: 'Delta Mills', country: 'EG' })
+    expect(orders[0].lines).toEqual([line(1)])
   })
   it('refuses the form of the other order type and a file without the two tabs', async () => {
     const po = await form([order('PO-1')])
@@ -158,8 +168,8 @@ describe('the CSV download', () => {
     const csv = await ordersToCsv('PO', [order('PO-1')]).text()
     const [head, row] = parseCsv(csv)
     expect(head[0]).toBe('Purchase Order Number')
-    expect(row[head.indexOf('Item Description (English)')]).toBe('Flour, "fine"')
-    expect(row[head.indexOf('Item Description (Arabic)')]).toBe('دقيق')
-    expect(row[head.indexOf('Total Item Price')]).toBe('1')
+    expect(row[head.indexOf('Goods/Service Description (English)')]).toBe('Flour, "fine"')
+    expect(row[head.indexOf('Goods/Service Description (Arabic)')]).toBe('دقيق')
+    expect(row[head.indexOf('Total Goods/Service Price')]).toBe('1')
   })
 })

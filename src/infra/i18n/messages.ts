@@ -120,7 +120,7 @@ const T: Record<string, [string, string, string, string, string]> = {
   'PROCESS MAP': ['خريطة الإجراءات', 'SÜREÇ HARİTASI', 'CARTE DES PROCESSUS', 'MAPA DE PROCESOS', '流程图'],
   'MASTER DATA': ['البيانات الرئيسية', 'ANA VERİLER', 'DONNÉES DE RÉFÉRENCE', 'DATOS MAESTROS', '主数据'],
   LOCATIONS: ['المواقع', 'KONUMLAR', 'EMPLACEMENTS', 'UBICACIONES', '地点'],
-  ITEMS: ['الأصناف', 'KALEMLER', 'ARTICLES', 'ARTÍCULOS', '物料'],
+  'GOODS & SERVICES': ['السلع والخدمات', 'MAL VE HİZMETLER', 'BIENS ET SERVICES', 'BIENES Y SERVICIOS', '商品与服务'],
   'CHANGE LOG': ['سجل التغييرات', 'DEĞİŞİKLİK KAYDI', 'JOURNAL DES MODIFICATIONS', 'REGISTRO DE CAMBIOS', '变更日志'],
   TOOLS: ['الأدوات', 'ARAÇLAR', 'OUTILS', 'HERRAMIENTAS', '工具'],
   'SIGN OUT': ['تسجيل الخروج', 'ÇIKIŞ YAP', 'SE DÉCONNECTER', 'CERRAR SESIÓN', '退出登录'],

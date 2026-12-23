@@ -61,7 +61,7 @@ export const SAMPLE = [
   'To',
   'Date',
   'Reference',
-  'Item',
+  'Goods/service',
   'Description',
   'Quantity',
   'Amount',
