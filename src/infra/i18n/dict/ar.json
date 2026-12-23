@@ -3364,6 +3364,7 @@
  "They sign in with the username and this password, then must choose their own password (8+ characters) before continuing.": "يسجلون الدخول باسم المستخدم وكلمة المرور هذه، ثم يجب أن يختاروا كلمة مرورهم (8 أحرف أو أكثر) قبل المتابعة.",
  "Third accent": "اللون الثالث",
  "This API is switched off": "هذه الواجهة البرمجية متوقفة",
+ "This ID already belongs to somebody else": "رقم الهوية هذا مسجّل لشخص آخر بالفعل",
  "This Tax ID is your own organization": "هذا الرقم الضريبي لمؤسستك أنت",
  "This arrow is the path for": "هذا السهم هو مسار",
  "This attachment was not stored": "لم يُحفظ هذا المرفق",

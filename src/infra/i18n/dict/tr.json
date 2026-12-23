@@ -3364,6 +3364,7 @@
  "They sign in with the username and this password, then must choose their own password (8+ characters) before continuing.": "Kullanıcı adı ve bu şifreyle giriş yaparlar, ardından devam etmeden önce kendi şifrelerini (8+ karakter) seçmeleri gerekir.",
  "Third accent": "Üçüncü vurgu rengi",
  "This API is switched off": "Bu API kapalı",
+ "This ID already belongs to somebody else": "Bu kimlik numarası zaten başka birine ait",
  "This Tax ID is your own organization": "Bu vergi numarası kendi kuruluşunuza ait",
  "This arrow is the path for": "Bu ok şunun yoludur:",
  "This attachment was not stored": "Bu ek saklanmadı",
