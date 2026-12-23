@@ -24,7 +24,7 @@
     "src/app/api/email/send/route.ts": 51,
     "src/app/api/email/sync/route.ts": 5,
     "src/app/api/email/test/route.ts": 1,
-    "src/app/api/flow/ai/route.ts": 64,
+    "src/app/api/flow/ai/route.ts": 62,
     "src/app/api/flow/generate/route.ts": 7,
     "src/app/api/flow/trigger/[token]/route.ts": 4,
     "src/app/api/intel/admin/route.ts": 4,

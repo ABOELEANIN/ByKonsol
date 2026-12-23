@@ -5,7 +5,7 @@ import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, readBody, text } from '@/infra/http/input'
-import { flowAiKey, flowAiStatus, flowSnapshot } from '@/features/flows/api'
+import { flowAiKey, flowAiStatus, flowSnapshot, withQuestions } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -26,7 +26,7 @@ Box kinds (field "kind"):
 - AI_EXTRACT: AI pulls config.fields [{key, label, type: string|number|date|boolean}] out of config.text. Results are {{vars.<out_key>.<key>}}. Add a fallback arrow.
 - AI_WRITE: AI writes text: config {style: summary|reply|translate|free, instruction, language}. Result {{vars.<out_key>.text}}.
 - AI_GUARD: checks config.text before sending; arrows branch YES (safe) and NO (blocked).
-- AI_AGENT: AI works toward config.goal using config.tools [{type: lookup|knowledge|email|notify|webhook, name, approval: true for risky actions}], config.max_steps 5. Add a fallback arrow to a human.
+- AI_AGENT: AI works toward config.goal using config.tools [{type: lookup|knowledge|email|notify|webhook, name}] (a person is asked before each email and webhook call), config.max_steps 5. Add a fallback arrow to a human.
 - END: finishes a path. Every path must end in an END.
 
 Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {...}}. Several plain arrows out of one box run in parallel. Use short, clear labels in the user's language. Give every box a unique "key". Keep it to what was asked; do not add extra steps.`
@@ -102,5 +102,5 @@ export async function POST(req: NextRequest) {
   if (!r.ok) return refuse(j?.error?.message || `The AI service answered ${r.status}`, 502)
   const spec = toolUseInput<{ nodes?: unknown[] }>(j)
   if (!spec?.nodes?.length) return refuse('The AI did not return a workflow. Try describing it differently.', 502)
-  return NextResponse.json({ ok: true, spec })
+  return NextResponse.json({ ok: true, spec: withQuestions(spec) })
 }

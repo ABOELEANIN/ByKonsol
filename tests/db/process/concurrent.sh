@@ -52,6 +52,13 @@ q "select t.ok('two at once', 'ten forms at once get ten different numbers', (se
 for _ in $(seq 20); do psql -X -q -At -d "$DB" -c "insert into t.ids select 'asked' || gen_random_uuid(), gen_random_uuid() where public.fn_auth_rate_ok('assistant:test', 5, 60)" & done
 wait
 q "select t.ok('two at once', 'a limit of five lets five of twenty questions through', (select count(*) = 5 from t.ids where k like 'asked%'))" >/dev/null
+# the same request of an AI box, delivered twice
+q "select t.agent('ai_box'); update public.workflow_nodes set config = '{\"tools\": [{\"type\": \"email\", \"approval\": false}]}' where id = t.id('ai_box')" >/dev/null
+for run in one two; do
+  psql -X -q -At -v ON_ERROR_STOP=1 -d "$DB" >/dev/null <<<"begin; select t.ai('ai_box', 'send_email', jsonb_build_object('to', 'race@log.example', 'subject', 's', 'body', '$run', '_run', '$run')); select pg_sleep(0.5); commit;" &
+done
+wait
+q "select t.ok('two at once', 'an AI box that runs twice sends one e-mail', t.sent('race@log.example') = 1)" >/dev/null
 
 # two senders share the e-mail queue
 q "insert into public.agent_email_outbox (organization_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at)

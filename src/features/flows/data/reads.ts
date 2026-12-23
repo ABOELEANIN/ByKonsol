@@ -87,6 +87,10 @@ export const jobFunctions = (db: Db, company: string) =>
 export const assignedSteps = (db: Db, stepIds: string[]) =>
   db.from('step_assignments').select('step_id').in('step_id', stepIds)
 
+/** public.workflow_ai_recipients: who the AI agents of an organization may e-mail. */
+export const aiRecipients = (db: Db, organization: string) =>
+  db.from('workflow_ai_recipients').select('id,pattern').eq('tenant_id', organization).order('pattern')
+
 /** public.workflow_knowledge: the company's AI knowledge documents (titles only). */
 export const knowledgeTitles = (db: Db, company: string) =>
   db.from('workflow_knowledge').select('id,title').eq('tenant_id', company).order('title')
