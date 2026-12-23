@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { roleLabel } from '@/shared/lib/roleLabel'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
-import { PageIcon } from '@/shared/ui/PageIcon'
+import { AppIcon, PageIcon } from '@/shared/ui/PageIcon'
+import { GROUP_ICONS } from '@/shared/ui/iconMap'
 import { currentHref } from '../NavLayout'
 import type { MenuEditor } from '../../hooks/useMenuEditor'
 import {
@@ -73,8 +74,10 @@ function GroupName({ n, m, draft }: RowProps) {
   const t = useT()
   const inside = withInside(draft, n.cid)
   const links = draft.filter(x => x.kind === 'link' && inside.has(x.cid)).length
+  const icon = GROUP_ICONS[n.group_key || '']
   return (
     <>
+      {icon && <AppIcon name={icon} size={28} />}
       <input
         value={n.label || ''}
         onChange={e => {
@@ -115,7 +118,7 @@ function LinkName({ n, m }: Pick<RowProps, 'n' | 'm'>) {
   const item = n.href ? m.cat.items.get(n.href) : undefined
   return (
     <>
-      <PageIcon href={currentHref(n.href || '')} glyph={item?.icon} />
+      <PageIcon href={currentHref(n.href || '')} glyph={item?.icon} size={28} />
       <span
         className="byk-nav-name"
         style={{ fontFamily: exo, fontWeight: 600, fontSize: 13, color: C.text, minWidth: 160 }}

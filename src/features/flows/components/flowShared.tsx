@@ -175,66 +175,57 @@ export const BRANCHING: Kind[] = ['CONDITION', 'DECISION', 'APPROVAL', 'AI_GUARD
 export const AI_KINDS: Kind[] = ['AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'AI_GUARD']
 export const FALLBACK_KINDS: Kind[] = ['AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'SUBFLOW']
 export const STEP_KINDS: Kind[] = ['TASK', 'DECISION', 'APPROVAL']
-export const KIND: Record<Kind, { label: string; color: string; icon: string; hint: string }> = {
-  START: { label: 'TRIGGER', color: C.amber, icon: '⚡', hint: 'What starts a run' },
-  TASK: { label: 'TASK', color: C.blue, icon: '☐', hint: 'Work for a department or function, with its form' },
+export const KIND: Record<Kind, { label: string; color: string; hint: string }> = {
+  START: { label: 'TRIGGER', color: C.amber, hint: 'What starts a run' },
+  TASK: { label: 'TASK', color: C.blue, hint: 'Work for a department or function, with its form' },
   DECISION: {
     label: 'YES / NO',
     color: C.purple,
-    icon: '?',
     hint: 'A person answers Yes or No; the flow follows the answer',
   },
-  APPROVAL: { label: 'APPROVAL', color: '#EC4899', icon: '✔', hint: 'Pauses and asks a manager to Approve or Reject' },
+  APPROVAL: { label: 'APPROVAL', color: '#EC4899', hint: 'Pauses and asks a manager to Approve or Reject' },
   CONDITION: {
     label: 'IF / ELSE',
     color: C.orange,
-    icon: '⑂',
     hint: 'Checks form data automatically and picks a path',
   },
-  WAIT: { label: 'WAIT', color: '#14B8A6', icon: '⏱', hint: 'Pauses for minutes, hours or days, then continues' },
-  EMAIL: { label: 'EMAIL', color: '#60A5FA', icon: '✉', hint: 'Sends an email; placeholders fill in real details' },
+  WAIT: { label: 'WAIT', color: '#14B8A6', hint: 'Pauses for minutes, hours or days, then continues' },
+  EMAIL: { label: 'EMAIL', color: '#60A5FA', hint: 'Sends an email; placeholders fill in real details' },
   WEBHOOK: {
     label: 'OUTSIDE TOOL',
     color: '#F472B6',
-    icon: '⇄',
     hint: 'Calls another app (web address); retries if it fails',
   },
-  NOTIFY: { label: 'NOTIFY', color: C.green, icon: '🔔', hint: 'In-app message to departments or functions' },
-  END: { label: 'END', color: '#94A3B8', icon: '■', hint: 'The run is finished on this path' },
+  NOTIFY: { label: 'NOTIFY', color: C.green, hint: 'In-app message to departments or functions' },
+  END: { label: 'END', color: '#94A3B8', hint: 'The run is finished on this path' },
   SUBFLOW: {
     label: 'SUB-WORKFLOW',
     color: '#0EA5E9',
-    icon: '⧉',
     hint: 'Runs another workflow as one block and waits for it to finish',
   },
   AI_AGENT: {
     label: 'AI WORKER',
     color: '#8B5CF6',
-    icon: '✦',
     hint: 'Give the AI a goal and tools; it decides the steps itself, within your limits',
   },
   AI_ROUTER: {
     label: 'AI SORTER',
     color: '#D946EF',
-    icon: '⤨',
     hint: 'Reads a message and sends the run down the arrow of the right category',
   },
   AI_EXTRACT: {
     label: 'AI READER',
     color: '#6366F1',
-    icon: '⊞',
     hint: 'Pulls clean fields (number, total, date…) out of an email, text or PDF',
   },
   AI_WRITE: {
     label: 'AI WRITER',
     color: '#A855F7',
-    icon: '✎',
     hint: 'Writes a summary, a reply or a translation from earlier data',
   },
   AI_GUARD: {
     label: 'SAFETY CHECK',
     color: '#F43F5E',
-    icon: '⛨',
     hint: 'Checks text before it goes out: secrets, card numbers, rude words, made-up facts',
   },
 }

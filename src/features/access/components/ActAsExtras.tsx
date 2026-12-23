@@ -1,5 +1,6 @@
 'use client'
 
+import { AppIcon } from '@/shared/ui/PageIcon'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
@@ -206,10 +207,14 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
         fontSize: compact ? 13 : 12,
         letterSpacing: '0.03em',
         cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 5,
         whiteSpace: 'nowrap',
       }}
     >
-      {compact ? '⇄' : 'ACT AS'}
+      <AppIcon name="act-as" size={compact ? 22 : 18} style={{ display: 'block' }} />
+      {!compact && 'ACT AS'}
     </button>
   )
 }

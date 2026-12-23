@@ -29,6 +29,7 @@ const isTile = u => u.startsWith(GIBS)
 const isApp = u =>
   (u.startsWith(self.location.origin + '/_next/static/') ||
     u.startsWith(self.location.origin + '/pwa/') ||
+    u.startsWith(self.location.origin + '/icons/') ||
     u.startsWith('https://fonts.gstatic.com/')) &&
   !u.includes('/_next/static/development/')
 const APP_MAX = 3000 // files kept; older releases' files are removed first

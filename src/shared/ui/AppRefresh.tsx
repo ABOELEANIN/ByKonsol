@@ -1,6 +1,7 @@
 'use client'
 // Refresh button for the top bar (the installed app window has no browser reload)
 // + "Install app" button shown only when Chrome/Edge offer installation and the app is not installed yet.
+import { AppIcon } from './PageIcon'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> }
@@ -76,9 +77,7 @@ export default function AppRefresh({ compact = false }: { compact?: boolean }) {
           aria-label="Install app"
           style={btn}
         >
-          <span aria-hidden style={{ fontSize: 14, lineHeight: 1 }}>
-            ⤓
-          </span>
+          <AppIcon name="download" size={20} />
           {!compact && <span>Install app</span>}
         </button>
       )}
@@ -86,14 +85,12 @@ export default function AppRefresh({ compact = false }: { compact?: boolean }) {
         <span
           aria-hidden
           style={{
-            fontSize: 15,
-            lineHeight: 1,
             display: 'inline-block',
             transition: 'transform .6s',
             transform: spin ? 'rotate(360deg)' : 'none',
           }}
         >
-          ↻
+          <AppIcon name="refresh" size={20} style={{ display: 'block' }} />
         </span>
         {!compact && <span>Refresh</span>}
       </button>

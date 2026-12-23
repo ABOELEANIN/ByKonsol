@@ -127,7 +127,7 @@ export default async function AdminPage() {
               }}
             >
               <div style={{ marginBottom: 14 }}>
-                <PageIcon href={mod.href} size={36} />
+                <PageIcon href={mod.href} size={44} />
               </div>
               <div
                 style={{

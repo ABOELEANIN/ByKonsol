@@ -1,4 +1,6 @@
 'use client'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import { C, mono } from '@/shared/ui/kit'
 import { AI_PALETTE, KIND, Kind, PALETTE } from './flowShared'
 
@@ -38,21 +40,7 @@ export function FlowPalette({
             color: C.text,
           }}
         >
-          <span
-            aria-hidden
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              display: 'grid',
-              placeItems: 'center',
-              background: `${KIND[k].color}26`,
-              color: KIND[k].color,
-              fontSize: 13,
-            }}
-          >
-            {KIND[k].icon}
-          </span>
+          <AppIcon name={WORKFLOW_ICONS[k]} size={26} />
           <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>{KIND[k].label}</span>
         </button>
       ))}
@@ -97,21 +85,7 @@ export function FlowPalette({
             color: C.text,
           }}
         >
-          <span
-            aria-hidden
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              display: 'grid',
-              placeItems: 'center',
-              background: `${KIND[k].color}26`,
-              color: KIND[k].color,
-              fontSize: 13,
-            }}
-          >
-            {KIND[k].icon}
-          </span>
+          <AppIcon name={WORKFLOW_ICONS[k]} size={26} />
           <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>{KIND[k].label}</span>
         </button>
       ))}
