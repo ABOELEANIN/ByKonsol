@@ -68,6 +68,7 @@ Rules of thumb:
 ## Architecture and how to contribute
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): context, modules, data access, languages and quality measures.
+- [`docs/engineering/`](docs/engineering/README.md): engineering programme: score, baseline, roadmap, debt register, progress.
 - [`docs/adr/`](docs/adr/README.md): the decisions behind the structure, one file each.
 - [`SECURITY.md`](SECURITY.md): reporting a weakness.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, commit message format, the checklist before a pull request.

@@ -11,6 +11,7 @@
     "any:update": "node scripts/any-count.mjs --update",
     "structure:check": "node scripts/structure-check.mjs",
     "structure:update": "node scripts/structure-check.mjs --update",
+    "scorecard": "node scripts/scorecard.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
