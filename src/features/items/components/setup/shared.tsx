@@ -380,11 +380,15 @@ export function Search({
       setHits([])
       return
     }
+    let live = true
     const t = setTimeout(async () => {
       const { data } = await searchItemList(supabase, rpc, tenant, q.trim() || null)
-      setHits((data || []) as Any[])
+      if (live) setHits((data || []) as Any[])
     }, 250)
-    return () => clearTimeout(t)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
   }, [q, show, supabase, tenant, rpc])
   return (
     <div style={{ position: 'relative' }}>

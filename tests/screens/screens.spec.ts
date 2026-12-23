@@ -2410,3 +2410,107 @@ test('goods and services: a new one, a change in another language, the filters a
   await search.fill('nothing like this')
   await expect(main.getByText('NO GOODS & SERVICES MATCH')).toBeVisible()
 })
+
+test('sizes and colours: a list, a style with its variants, a pack and quantities by size', async ({ page }) => {
+  test.setTimeout(90_000)
+  const org = `(select company_uid from goods_services.goods_services where item_code = 'STYLE-A')`
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(u.tenant_id))
+    from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
+  screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
+    select core.tenant_org(u.tenant_id), x.code, x.name, 'UNSORTED', 'PCS', x.code <> 'CLOTH-A', 'DRAFT'
+    from public.users u join auth.users a on a.id = u.id,
+      (values ('STYLE-A', 'First style'), ('STYLE-B', 'Second style'), ('CLOTH-A', 'Cloth')) x(code, name)
+    where a.email = 'manager@example.com'`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const pick = async (code: string) => {
+    await page.waitForTimeout(250) // the list of the search before closes 200 ms after a choice
+    await main.getByPlaceholder('Search the style (parent goods)…').fill(code)
+    await main.getByText(code, { exact: true }).click()
+  }
+  /** Parts of the page start folded */
+  const unfold = async (title: string) => {
+    await expect(main.getByText(title, { exact: true })).toBeVisible()
+    const folded = main.getByRole('button', { name: 'EXPAND' })
+    while (await folded.count()) await folded.first().click()
+  }
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/setup')
+  await button('SIZES & COLOURS').click()
+
+  // a list of sizes, put in order
+  await button('+ NEW LIST').click()
+  await drawer.getByLabel('LIST CODE').fill('letters 1')
+  await drawer.getByLabel('NAME', { exact: false }).last().fill('Letters')
+  for (const [k, code] of ['m', 's', 'l'].entries()) {
+    await drawer.getByRole('button', { name: '+ ADD VALUE' }).click()
+    await drawer.locator('tbody tr').nth(k).locator('input').first().fill(code)
+  }
+  await drawer.locator('tbody tr').nth(1).getByRole('button', { name: '↑' }).click()
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await says('List added')
+  await unfold('SIZE RUNS & COLOUR LISTS')
+  await expect(main.locator('tr', { hasText: 'LETTERS1' })).toContainText(/S\s*M\s*L/)
+
+  // two drafts become styles; the first one is answered late, after the second one was picked
+  for (const code of ['STYLE-B', 'STYLE-A']) {
+    await pick(code)
+    await unfold('MAKE THIS A STYLE')
+    await button('MAKE IT A STYLE').click()
+    await expect(main.getByText('SIZES & COLOURS OF THIS STYLE')).toBeVisible()
+  }
+  screenSql(`with r as (insert into goods_services.recipe (company_uid, item_code, version, base_qty, effective_from)
+      values (${org}, 'STYLE-A', 1, 1, current_date) returning recipe_id)
+    insert into goods_services.recipe_line (company_uid, recipe_id, line_no, component_code, qty)
+    select ${org}, recipe_id, 10, 'CLOTH-A', 2 from r`)
+
+  screenSql(`insert into goods_services.variant_axis (company_uid, parent_code, axis_code, label_en, label_ar, scale_code, position)
+    values (${org}, 'STYLE-A', 'SIZE', 'SIZE', 'SIZE', 'LETTERS1', 1)`)
+  await pick('STYLE-B')
+  await expect(main.getByText('Second style', { exact: true })).toBeVisible()
+  await pick('STYLE-A')
+  await unfold('SIZES & COLOURS OF THIS STYLE')
+  await expect(main.getByLabel('L', { exact: true })).toBeChecked()
+  await button('CREATE ALL VARIANTS').click()
+  await says('3 variants created')
+  await expect(main.getByRole('link', { name: /STYLE-A-L/ })).toBeVisible()
+
+  // a pack
+  await button('+ NEW PACK').click()
+  await drawer.getByLabel('PACK CODE').fill('style-a-pp')
+  await drawer.getByLabel('NAME', { exact: false }).last().fill('Three')
+  await drawer.getByLabel('S', { exact: true }).fill('1')
+  await drawer.getByLabel('M', { exact: true }).fill('2')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await says('Pack saved')
+  await expect(main.locator('tr', { hasText: 'STYLE-A-PP' })).toContainText('×2')
+
+  // quantities by size: the axis saved above is offered without opening the style again
+  const line = main.locator('tr', { hasText: 'CLOTH-A' })
+  await line.locator('select').selectOption('SIZE')
+  await line.getByLabel('L', { exact: true }).fill('2.5')
+  await button('SAVE').last().click()
+  await says('Quantities by size saved')
+  expect(screenSql(`select axis_value || qty::float from goods_services.recipe_line_variant_qty`)).toBe('L2.5')
+
+  // the answer for the first style comes after that of the second one: the second one stays
+  let answered = false
+  await page.route('**/rpc/fn_itemx_get*', async r => {
+    const answer = await r.fetch()
+    if (r.request().postDataJSON().p_item !== 'STYLE-A') return r.fulfill({ response: answer })
+    await new Promise(go => setTimeout(go, 2000))
+    await r.fulfill({ response: answer })
+    answered = true
+  })
+  await pick('STYLE-B')
+  await expect(main.getByText('Second style', { exact: true })).toBeVisible()
+  await pick('STYLE-A')
+  await pick('STYLE-B')
+  await expect.poll(() => answered).toBe(true)
+  await page.waitForTimeout(300)
+  await expect(main.getByText('Second style', { exact: true })).toBeVisible()
+  await unfold('SIZES & COLOURS OF THIS STYLE')
+  await expect(main.getByText('ADD AN AXIS SUCH AS COLOUR AND SIZE')).toBeVisible()
+})
