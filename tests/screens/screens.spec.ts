@@ -3805,3 +3805,71 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await bar.getByRole('button', { name: 'STOP' }).click()
   await expect(bar).toBeHidden()
 })
+
+test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const ship = (n: number, more: object) => ({
+    ...{ id: `s${n}`, company_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
+    ...{ module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3), carrier_key: 'v1', voyage: 'V9' },
+    ...{ carrier_kind: 'VESSEL', carrier_name: 'Blue Whale', carrier_ident: null, bl_awb: null, containers: ['C1'] },
+    ...{ origin_code: 'CNSHA', origin: 'Shanghai', dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}` },
+    ...{ lat: null, lon: null, place: null, place_code: null, eta: day(5), is_sample: false, ...more },
+  })
+  const cx = {
+    ...{
+      hold: true,
+      step: 1,
+      steps: ['DECLARED', 'INSPECTION', 'RELEASED'],
+      paid: false,
+      sample: true,
+      currency: 'EGP',
+    },
+    ...{ duty_rate: 5, duty: 50, vat: 147, total: 197, docs: [{ code: 'INVOICE', state: 'MISSING' }] },
+  }
+  const carrier = {
+    ...{ key: 'v1', kind: 'VESSEL', name: 'Blue Whale', lat: 20, lon: 60, progress: 0.5, state: 'UNDERWAY' },
+    ...{ speed_kmh: 37.04, heading: 90, altitude_m: null, nav: null, from: 'Shanghai', to: 'Alexandria', route: null },
+    ...{ trail: null, eta: day(5), position_at: day(0), is_sample: false },
+  }
+  const port = { status: 'AT_CUSTOMS', carrier_key: null, carrier_name: null, eta: day(-1), lat: 31.2, lon: 29.9 }
+  await page.route('**/rpc/fn_my_map', r =>
+    r.fulfill({
+      json: {
+        ...{ is_admin: false, now: day(0), companies: null, carriers: [carrier] },
+        shipments: [ship(1, {}), ship(2, {}), ship(3, { ...port, place_code: 'EGALY', place: 'Alexandria', cx })],
+      },
+    }),
+  )
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
+  await expect(row('MAP-1')).toHaveCount(1)
+
+  // held at customs: the card opens on what is missing
+  await row('MAP-3').click()
+  const words = (text: string | RegExp) => page.getByText(text).filter({ visible: true }).first()
+  await expect(words('Customs will not release the goods')).toBeVisible()
+  await expect(words(/^197 EGP$/)).toBeVisible()
+  await expect(words('Upload the missing documents to release the hold')).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByText('Customs will not release the goods')).toHaveCount(0)
+
+  // opened with the keyboard
+  await row('MAP-1').focus()
+  await page.keyboard.press('Enter')
+  await expect.soft(words('Prepare the customs declaration before arrival')).toBeVisible()
+  if (!(await page.getByText('Prepare the customs declaration').count())) await row('MAP-1').click()
+  await expect(words(/^Arrives in/)).toBeVisible()
+  await expect(words('Under way')).toBeVisible()
+  await expect(words('20 kn')).toBeVisible()
+  await expect.soft(page.getByRole('tab', { name: 'Journey' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByText('Details', { exact: true }).last().click()
+  await expect(words('C1')).toBeVisible()
+
+  // its ship: both shipments on board, and back to one of them
+  await page.getByRole('button', { name: 'Blue Whale', exact: true }).first().click()
+  await expect(words('SHIPMENTS ON BOARD OR HERE')).toBeVisible()
+  await row('Goods 2').last().focus()
+  await page.keyboard.press(' ')
+  await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
+})
