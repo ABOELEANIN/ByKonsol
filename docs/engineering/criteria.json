@@ -146,7 +146,7 @@
       "requirement": "The agreed business processes work as described",
       "threshold": "0 failed checks",
       "method": "npm run test:process",
-      "result": "685 checks, 0 failed",
+      "result": "690 checks, 0 failed",
       "status": "pass",
       "action": "Keep"
     },

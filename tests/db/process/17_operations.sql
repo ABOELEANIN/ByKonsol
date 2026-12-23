@@ -92,15 +92,17 @@ select t.breaks('start by a signal', 'platform', 'select public.fn_flow_webhook_
 
 -- customs
 create function t.invoice_sql(no text, more jsonb default '{}') returns text language sql as $$
-  select format('select public.fn_invoice_save(%L)', jsonb_build_object('invoice_no', no, 'direction', 'PURCHASE', 'invoice_date', '2026-12-11', 'currency', 'USD',
+  select format('select public.fn_invoice_save(%L)', jsonb_build_object('invoice_no', no, 'direction', 'PURCHASE', 'seller_org_uid', t.org('DELTA'), 'invoice_date', '2026-12-11', 'currency', 'USD',
     'lines', jsonb_build_array(jsonb_build_object('description', 'Flour', 'quantity', 10, 'uom', 'KG', 'unit_price', 1))) || more) $$;
 create function t.customs_tables() returns text[] language sql immutable as $$
   select '{ops.commercial_invoice,ops.commercial_invoice_line,cst.acid,cst.declaration,cst.declaration_line,cst.declaration_line_invoice,cst.declaration_tax}'::text[] $$;
 select t.breaks('save an invoice', 'purchaser', t.invoice_sql('INV-M1'), 'ops.commercial_invoice_line', t.customs_tables());
 select t.keep('inv_m1', id) from ops.commercial_invoice where invoice_no = 'INV-M1';
-create function t.seller() returns jsonb language sql stable security definer as $$ select jsonb_build_object('seller_org_uid', org_uid) from core.organizations where company_id = t.id('DELTA') $$;
-do $$ begin execute t.invoice_sql('INV-M2', t.seller()); end $$;
-select t.refused('again', 'the same invoice of the same seller twice', t.invoice_sql('INV-M2', t.seller()), 'duplicate key');
+do $$ begin execute t.invoice_sql('INV-M2'); end $$;
+select t.refused('again', 'the same invoice of the same seller twice', t.invoice_sql(' inv-m2'), 'already have an invoice');
+do $$ begin execute t.invoice_sql('INV-M2', jsonb_build_object('seller_org_uid', t.org('vendor_m'))); end $$;
+do $$ begin execute t.invoice_sql('INV-M2', jsonb_build_object('direction', 'SALE', 'buyer_org_uid', t.org('DELTA'))); end $$;
+select t.ok('works', 'another seller, or a sale, may have the same invoice number', (select count(*) = 3 from ops.commercial_invoice where invoice_no = 'INV-M2'));
 set role authenticated;
 select t.as_person('other_manager');
 select t.refused('no right', 'change the invoice of another organization', t.invoice_sql('INV-M1', jsonb_build_object('id', t.id('inv_m1'))), 'Invoice not found');

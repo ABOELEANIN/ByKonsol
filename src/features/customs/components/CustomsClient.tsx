@@ -21,17 +21,11 @@ import {
   Input,
 } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
-import {
-  cstHome,
-  hsSearch,
-  unlocodeSearch,
-  cstDeclarationGet,
-  cstDeclarationSave,
-  invoiceGet,
-  invoiceSave,
-} from '../data/customs'
-import { dt, money, REGIMES, CH_COLOR, TYPES, D_STATUS, CHANNELS, PREFS, qty, INV_DIRS } from './customsShared'
-import type { Home, Dec, Inv, Opt, Line, PickLine, Num, ILine } from './customsShared'
+import { cstHome, hsSearch, unlocodeSearch, cstDeclarationGet, cstDeclarationSave, invoiceGet } from '../data/customs'
+import { dt, money, REGIMES, CH_COLOR, TYPES, D_STATUS, CHANNELS, PREFS, qty } from './customsShared'
+import { textCell, hsCell } from './customsCells'
+import InvoiceDrawer from './InvoiceDrawer'
+import type { Home, Dec, Inv, Opt, Line, PickLine, Num } from './customsShared'
 
 export default function CustomsClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
@@ -143,23 +137,6 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       return
     }
     setInv({ ...data, lines: data.lines || [] })
-  }
-  async function saveInv() {
-    if (!inv) return
-    if (!inv.lines?.length) {
-      flash('Add at least one line', false)
-      return
-    }
-    setBusy(true)
-    const { data, error } = await invoiceSave(supabase, { p: inv })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setInv({ ...data, lines: data.lines || [] })
-    flash('Saved')
-    load()
   }
 
   if (!home)
@@ -306,14 +283,6 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
         },
     )
 
-  const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
-  const setIL = (i: number, k: keyof ILine, v: ILine[keyof ILine]) =>
-    setInv(d => d && { ...d, lines: d.lines.map((l: ILine, j: number) => (j === i ? { ...l, [k]: v } : l)) })
-  const lineVal = (l: ILine) =>
-    l.line_value !== '' && l.line_value != null
-      ? Number(l.line_value)
-      : (Number(l.unit_price) || 0) * (Number(l.quantity) || 0)
-
   const tabBtn = (k: 'DEC' | 'INV', label: string, n: number) => (
     <button
       key={k}
@@ -332,44 +301,6 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
     >
       {label} ({n})
     </button>
-  )
-  const inp = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo) => (
-    <input
-      value={v ?? ''}
-      placeholder={ph}
-      onChange={e => on(e.target.value)}
-      style={{
-        width: w,
-        background: C.bg,
-        color: C.text,
-        border: `1px solid ${C.border}`,
-        borderRadius: 6,
-        padding: '5px 8px',
-        fontFamily: font,
-        fontSize: 12,
-      }}
-    />
-  )
-  const hsInp = (v: Num | undefined, on: (s: string) => void, title = '') => (
-    <input
-      list="byk-cst-hs"
-      value={v ?? ''}
-      title={title}
-      onChange={e => {
-        on(e.target.value.replace(/[^0-9]/g, ''))
-        findHs(e.target.value)
-      }}
-      style={{
-        width: 110,
-        background: C.bg,
-        color: C.text,
-        border: `1px solid ${C.border}`,
-        borderRadius: 6,
-        padding: '5px 8px',
-        fontFamily: mono,
-        fontSize: 12,
-      }}
-    />
   )
   const selStyle = {
     background: C.bg,
@@ -462,7 +393,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  {['INVOICE NO', 'TYPE', 'DATE', 'SHIPMENT', 'LINES', 'VALUE'].map(h => (
+                  {['INVOICE NO', 'TYPE', 'SELLER / BUYER', 'DATE', 'SHIPMENT', 'LINES', 'VALUE'].map(h => (
                     <Th key={h}>{h}</Th>
                   ))}
                 </tr>
@@ -476,6 +407,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                         {i.direction === 'SALE' ? 'SALES INVOICE' : 'PURCHASE INVOICE'}
                       </Badge>
                     </Td>
+                    <Td>{i.other_name || ''}</Td>
                     <Td>{dt(i.invoice_date)}</Td>
                     <Td>{shipRef(i.shipment_id)}</Td>
                     <Td style={numTd}>{i.lines}</Td>
@@ -665,14 +597,19 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                     <Fragment key={i}>
                       <tr>
                         <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
-                        <Td>{hsInp(l.hs_code, v => setL(i, 'hs_code', v), l.hs_desc || '')}</Td>
-                        <Td>{inp(l.description, v => setL(i, 'description', v), 170)}</Td>
+                        <Td>{hsCell(findHs, l.hs_code, v => setL(i, 'hs_code', v), l.hs_desc || '')}</Td>
+                        <Td>{textCell(l.description, v => setL(i, 'description', v), 170)}</Td>
                         <Td>
-                          {inp(l.origin_country, v => setL(i, 'origin_country', v.toUpperCase().slice(0, 2)), 46, 'CN')}
+                          {textCell(
+                            l.origin_country,
+                            v => setL(i, 'origin_country', v.toUpperCase().slice(0, 2)),
+                            46,
+                            'CN',
+                          )}
                         </Td>
-                        <Td>{inp(l.quantity, v => setL(i, 'quantity', v), 70)}</Td>
-                        <Td>{inp(l.uom, v => setL(i, 'uom', v.toUpperCase()), 56, 'KGM')}</Td>
-                        <Td>{inp(l.customs_value, v => setL(i, 'customs_value', v), 100)}</Td>
+                        <Td>{textCell(l.quantity, v => setL(i, 'quantity', v), 70)}</Td>
+                        <Td>{textCell(l.uom, v => setL(i, 'uom', v.toUpperCase()), 56, 'KGM')}</Td>
+                        <Td>{textCell(l.customs_value, v => setL(i, 'customs_value', v), 100)}</Td>
                         <Td>
                           <select
                             value={l.preference || 'NONE'}
@@ -748,9 +685,9 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
                                 </span>
                                 <span style={{ flex: 1, color: C.muted }}>{k.description || ''}</span>
                                 <span style={{ color: C.faint }}>QTY</span>
-                                {inp(k.quantity, v => setK(i, x, 'quantity', v), 70, '', mono)}
+                                {textCell(k.quantity, v => setK(i, x, 'quantity', v), 70, '', mono)}
                                 <span style={{ color: C.faint }}>VALUE</span>
-                                {inp(k.value, v => setK(i, x, 'value', v), 90, '', mono)}
+                                {textCell(k.value, v => setK(i, x, 'value', v), 90, '', mono)}
                                 <Btn small variant="ghost" color={C.red} onClick={() => unK(i, x)}>
                                   ✕
                                 </Btn>
@@ -811,145 +748,15 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
         )}
       </Drawer>
 
-      <Drawer
-        open={!!inv}
-        onClose={() => setInv(null)}
-        kicker="COMMERCIAL INVOICE"
-        title={inv?.invoice_no || 'NEW'}
-        width={980}
-        footer={
-          <>
-            <span style={{ flex: 1 }} />
-            <Btn variant="ghost" color={C.muted} onClick={() => setInv(null)}>
-              CANCEL
-            </Btn>
-            <Btn disabled={busy} onClick={saveInv}>
-              {busy ? 'SAVING…' : 'SAVE'}
-            </Btn>
-          </>
-        }
-      >
-        {inv && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
-              <Field label="TYPE" required>
-                <Select value={inv.direction || ''} onChange={(v: string) => setI('direction', v)} options={INV_DIRS} />
-              </Field>
-              <Field label="INVOICE NO" required>
-                <Input value={inv.invoice_no || ''} onChange={e => setI('invoice_no', e.target.value)} />
-              </Field>
-              <Field label="INVOICE DATE">
-                <Input type="date" value={dt(inv.invoice_date)} onChange={e => setI('invoice_date', e.target.value)} />
-              </Field>
-              <Field label="CURRENCY">
-                <Input
-                  value={inv.currency || ''}
-                  maxLength={3}
-                  onChange={e => setI('currency', e.target.value.toUpperCase())}
-                />
-              </Field>
-              <Field label="INCOTERM">
-                <Input
-                  value={inv.incoterm || ''}
-                  maxLength={3}
-                  placeholder="FOB"
-                  onChange={e => setI('incoterm', e.target.value.toUpperCase())}
-                />
-              </Field>
-              <Field label="SHIPMENT">
-                <Select
-                  value={inv.shipment_id || ''}
-                  onChange={(v: string) => setI('shipment_id', v)}
-                  placeholder="None"
-                  options={shipOpts}
-                />
-              </Field>
-            </div>
-            <Field label="REMARK">
-              <Input value={inv.remark || ''} onChange={e => setI('remark', e.target.value)} />
-            </Field>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '16px 0 8px' }}>LINES</div>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    {[
-                      '#',
-                      'GOODS/SERVICE CODE',
-                      'DESCRIPTION',
-                      'HS CODE',
-                      'ORIGIN',
-                      'QTY',
-                      'UNIT',
-                      'UNIT PRICE',
-                      'LINE VALUE',
-                      'NET KG',
-                      'GROSS KG',
-                      '',
-                    ].map(h => (
-                      <Th key={h}>{h}</Th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {inv.lines.map((l: ILine, i: number) => (
-                    <tr key={l.id || 'n' + i}>
-                      <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
-                      <Td>{inp(l.item_code, v => setIL(i, 'item_code', v), 90, '', mono)}</Td>
-                      <Td>{inp(l.description, v => setIL(i, 'description', v), 170)}</Td>
-                      <Td>{hsInp(l.hs_code, v => setIL(i, 'hs_code', v))}</Td>
-                      <Td>
-                        {inp(l.origin_country, v => setIL(i, 'origin_country', v.toUpperCase().slice(0, 2)), 46, 'CN')}
-                      </Td>
-                      <Td>{inp(l.quantity, v => setIL(i, 'quantity', v), 70)}</Td>
-                      <Td>{inp(l.uom, v => setIL(i, 'uom', v.toUpperCase()), 56, 'PCE')}</Td>
-                      <Td>{inp(l.unit_price, v => setIL(i, 'unit_price', v), 80)}</Td>
-                      <Td>
-                        {inp(
-                          l.line_value,
-                          v => setIL(i, 'line_value', v),
-                          90,
-                          money(lineVal({ ...l, line_value: '' })),
-                        )}
-                      </Td>
-                      <Td>{inp(l.net_kg, v => setIL(i, 'net_kg', v), 64)}</Td>
-                      <Td>{inp(l.gross_kg, v => setIL(i, 'gross_kg', v), 64)}</Td>
-                      <Td>
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.red}
-                          onClick={() => setInv(d => d && { ...d, lines: d.lines.filter((_, j) => j !== i) })}
-                        >
-                          ✕
-                        </Btn>
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', marginTop: 10 }}>
-              <Btn
-                small
-                variant="ghost"
-                color={C.blue}
-                onClick={() => setInv(d => d && { ...d, lines: [...d.lines, { quantity: '' }] })}
-              >
-                + ADD LINE
-              </Btn>
-              <span style={{ flex: 1 }} />
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.text }}>
-                TOTAL {inv.currency || ''} {money(inv.lines.reduce((s: number, l: ILine) => s + lineVal(l), 0))}
-              </span>
-            </div>
-            <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
-              Purchase invoice lines link to import declarations (ICD); sales invoice lines link to export declarations
-              (ECD). A line that a declaration links to cannot be removed.
-            </div>
-          </>
-        )}
-      </Drawer>
+      <InvoiceDrawer
+        supabase={supabase}
+        inv={inv}
+        setInv={setInv}
+        shipOpts={shipOpts}
+        findHs={findHs}
+        flash={flash}
+        onSaved={load}
+      />
       {node}
     </div>
   )

@@ -173,6 +173,33 @@ test('the side menu shows how much is saved on this device, in a browser tab too
   ).toBeVisible()
 })
 
+test('an invoice asks for its seller, and the same number is refused', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/customs')
+  await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
+  const form = page.getByRole('dialog')
+  const fill = async (seller: string | null) => {
+    await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
+    await form.getByLabel('INVOICE NO').fill('inv-1')
+    await form.locator('tbody tr').first().locator('input').nth(4).fill('5')
+    if (seller) {
+      await form.getByPlaceholder('Type 2 letters of the name').fill(seller)
+      await form.getByText(/^Delta Mills · /).click()
+    }
+    await form.getByRole('button', { name: 'SAVE' }).click()
+  }
+  await fill(null)
+  await expect(page.getByText('Choose the seller')).toBeVisible()
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await fill('Delta')
+  await expect(page.getByText('You already have an invoice with this number for this organization')).toBeVisible()
+  await form.getByLabel('INVOICE NO').fill('INV-SELLER')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Saved')).toBeVisible()
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await expect(page.locator('tr', { hasText: 'INV-SELLER' }).getByText('Delta Mills')).toBeVisible()
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
   const [first, second] = await Promise.all(

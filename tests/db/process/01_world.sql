@@ -10,6 +10,7 @@ grant select, insert, update on t.checks, t.ids to public;
 create function t.id(k text) returns uuid language sql stable as $$ select id from t.ids where ids.k = $1 $$;
 create function t.keep(k text, id uuid) returns uuid language sql as $$
   insert into t.ids values (k, id) on conflict (k) do update set id = excluded.id returning id $$;
+create function t.org(k text) returns text language sql stable security definer as $$ select org_uid::text from core.organizations where company_id = t.id(k) $$;
 -- a check that must hold
 create function t.ok(area text, what text, ok boolean, detail text default null) returns void language sql as $$
   insert into t.checks (area, what, ok, detail) values (area, what, coalesce(ok, false), detail) $$;

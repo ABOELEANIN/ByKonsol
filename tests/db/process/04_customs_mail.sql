@@ -8,12 +8,16 @@ select t.refused('customs', 'an internal user does not switch it on', 'select pu
 select t.as_person('manager');
 select public.fn_module_save('CST', true);
 
-create temp table inv as select public.fn_invoice_save(jsonb_build_object('invoice_no', 'INV-1', 'direction', 'PURCHASE', 'invoice_date', '2026-12-05', 'currency', 'usd',
+create temp table inv as select public.fn_invoice_save(jsonb_build_object('invoice_no', 'INV-1', 'seller_org_uid', t.org('DELTA'), 'direction', 'PURCHASE', 'invoice_date', '2026-12-05', 'currency', 'usd',
   'lines', jsonb_build_array(jsonb_build_object('description', 'Flour', 'quantity', 1000, 'uom', 'KG', 'unit_price', 0.4)))) as j;
 select t.keep('invoice', (j->>'id')::uuid), t.keep('invoice_line', (j->'lines'->0->>'id')::uuid) from inv;
 select t.ok('customs', 'the invoice line is worth quantity times price', (select (j->'lines'->0->>'line_value')::numeric = 400 from inv));
 select t.refused('customs', 'an invoice needs a number', 'select public.fn_invoice_save(''{"direction": "PURCHASE"}'')', 'invoice number');
-select t.refused('customs', 'and quantities', 'select public.fn_invoice_save(''{"invoice_no": "I2", "lines": [{"description": "x", "quantity": 0}]}'')', 'enter the quantity');
+select t.ok('customs', 'the invoice shows the name of its seller', (select j->>'other_name' = 'Delta Mills' from inv));
+select t.refused('customs', 'a purchase invoice needs its seller', 'select public.fn_invoice_save(''{"invoice_no": "I2"}'')', 'Choose the seller');
+select t.refused('customs', 'a sales invoice needs its buyer', format('select public.fn_invoice_save(''{"invoice_no": "I2", "direction": "SALE", "seller_org_uid": "%s"}'')', t.org('DELTA')), 'Choose the buyer');
+select t.refused('customs', 'the seller is one of the external organizations', 'select public.fn_invoice_save(''{"invoice_no": "I2", "seller_org_uid": "EGX99999999"}'')', 'from your list');
+select t.refused('customs', 'and quantities', 'select public.fn_invoice_save(''{"invoice_no": "I2", "seller_org_uid": "' || t.org('DELTA') || '", "lines": [{"description": "x", "quantity": 0}]}'')', 'enter the quantity');
 
 create function pg_temp.icd(extra jsonb) returns jsonb language sql as $$
   select public.fn_cst_declaration_save(jsonb_build_object('decl_type', 'ICD', 'currency', 'USD', 'fx_rate', 50, 'lines', jsonb_build_array(jsonb_build_object(
@@ -29,7 +33,7 @@ select t.refused('customs', 'no lodging without the ACID number', 'select pg_tem
 select t.refused('customs', 'an export declaration needs the UCR number', 'select public.fn_cst_declaration_save(''{"decl_type": "ECD", "status": "LODGED"}'')', 'UCR number');
 select t.refused('customs', 'an export declaration takes no purchase invoice', 'select pg_temp.icd(''{"decl_type": "ECD"}'')', 'sales invoice lines');
 select t.refused('customs', 'an HS code on every line', 'select public.fn_cst_declaration_save(''{"lines": [{"quantity": 1}]}'')', 'HS code');
-select t.refused('customs', 'a declared invoice line cannot disappear', format('select public.fn_invoice_save(''{"id": "%s", "invoice_no": "INV-1", "lines": []}'')', t.id('invoice')), 'linked to a customs declaration');
+select t.refused('customs', 'a declared invoice line cannot disappear', format('select public.fn_invoice_save(''{"id": "%s", "invoice_no": "INV-1", "seller_org_uid": "%s", "lines": []}'')', t.id('invoice'), t.org('DELTA')), 'linked to a customs declaration');
 select t.as_person('other_manager');
 select public.fn_module_save('CST', true);
 select t.ok('customs', 'another organization does not see the declaration', public.fn_cst_declaration_get(t.id('icd')) is null and not exists (select 1 from cst.declaration));

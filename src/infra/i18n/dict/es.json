@@ -4445,5 +4445,13 @@
  "Total Goods/Service Price": "Precio total del bien/servicio",
  "{n} GOODS & SERVICES": "{n} BIENES Y SERVICIOS",
  "{n} GOODS/SERVICE": "{n} BIEN/SERVICIO",
- "Remove line {n}": "Quitar línea {n}"
+ "Remove line {n}": "Quitar línea {n}",
+ "Choose the seller": "Elija el vendedor",
+ "Choose the buyer": "Elija el comprador",
+ "Choose an organization from your list": "Elija una organización de su lista",
+ "You already have an invoice with this number for this organization": "Ya tiene una factura con este número para esta organización",
+ "SELLER": "VENDEDOR",
+ "BUYER": "COMPRADOR",
+ "SELLER / BUYER": "VENDEDOR / COMPRADOR",
+ "Type 2 letters of the name": "Escriba 2 letras del nombre"
 }

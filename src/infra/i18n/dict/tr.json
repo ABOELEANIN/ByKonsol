@@ -4445,5 +4445,13 @@
  "Total Goods/Service Price": "Mal/Hizmet Toplam Fiyatı",
  "{n} GOODS & SERVICES": "{n} MAL VE HİZMET",
  "{n} GOODS/SERVICE": "{n} MAL/HİZMET",
- "Remove line {n}": "{n}. satırı kaldır"
+ "Remove line {n}": "{n}. satırı kaldır",
+ "Choose the seller": "Satıcıyı seçin",
+ "Choose the buyer": "Alıcıyı seçin",
+ "Choose an organization from your list": "Listenizden bir kuruluş seçin",
+ "You already have an invoice with this number for this organization": "Bu kuruluş için bu numaralı bir faturanız zaten var",
+ "SELLER": "SATICI",
+ "BUYER": "ALICI",
+ "SELLER / BUYER": "SATICI / ALICI",
+ "Type 2 letters of the name": "Adın 2 harfini yazın"
 }

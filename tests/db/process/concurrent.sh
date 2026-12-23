@@ -92,9 +92,9 @@ q "select t.ok('two at once', 'cancelled while a step is completed: nothing stay
 q "select t.as_person('manager'); select t.ship('RACE-4')" >/dev/null
 together manager "select public.fn_run_cancel(t.id('RACE-4'), 'x')" purchaser "select public.fn_set_my_step_status(t.ss('RACE-4', 's_docs'), 'COMPLETED')"
 q "select t.ok('two at once', 'a step completed while the shipment is cancelled: nothing stays open', (select flow_status = 'CANCELLED' from public.shipments where id = t.id('RACE-4')) and not exists (select 1 from public.shipment_steps where shipment_id = t.id('RACE-4') and status::text in ('BLOCKED', 'PENDING', 'IN_PROGRESS')), (select string_agg(status::text, ' ') from public.shipment_steps where shipment_id = t.id('RACE-4')) || ' $(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
-invoice="do \$\$ begin execute t.invoice_sql('INV-RACE', t.seller()); end \$\$"
+invoice="do \$\$ begin execute t.invoice_sql('INV-RACE'); end \$\$"
 together purchaser "$invoice" manager "$invoice"
-q "select t.ok('two at once', 'the same invoice is saved once', (select count(*) = 1 from ops.commercial_invoice where invoice_no = 'INV-RACE') and $(says 'duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.ok('two at once', 'the same invoice is saved once', (select count(*) = 1 from ops.commercial_invoice where invoice_no = 'INV-RACE') and $(says 'already have an invoice'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 declaration="do \$\$ begin execute t.declaration_sql('D-RACE'); end \$\$"
 together purchaser "$declaration" manager "$declaration"
 q "select t.ok('two at once', 'the same declaration is saved once', (select count(*) = 1 from cst.declaration where declaration_no = 'D-RACE') and $(says 'duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null

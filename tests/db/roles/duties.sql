@@ -50,7 +50,7 @@ insert into t.duty (area, what, may, sql) values
   ('people', 'add a department', 'yynnnnn', format('insert into public.departments (company_id, name) values (%L, ''New'')', t.id('NILE'))),
   -- Customs and invoices
   ('customs', 'see a declaration', 'yyyynny', format('select count(*) from cst.declaration where id = %L', t.id('d_decl'))),
-  ('customs', 'save an invoice', 'yyyynnn', format('select public.fn_invoice_save(%L)->>''id''', jsonb_build_object('id', t.id('d_invoice'), 'invoice_no', 'D-2'))),
+  ('customs', 'save an invoice', 'yyyynnn', format('select public.fn_invoice_save(%L)->>''id''', jsonb_build_object('id', t.id('d_invoice'), 'seller_org_uid', t.org('DELTA'), 'invoice_no', 'D-2'))),
   ('customs', 'save a declaration', 'nyyynnn', format('select public.fn_cst_declaration_save(%L)->>''id''', jsonb_build_object('id', t.id('d_decl'), 'decl_type', 'ICD'))),
   ('customs', 'delete a declaration', 'yynnnnn', format('delete from cst.declaration where id = %L', t.id('d_decl'))),
   ('customs', 'delete an invoice', 'yynnnnn', format('delete from ops.commercial_invoice where id = %L', t.id('d_invoice'))),

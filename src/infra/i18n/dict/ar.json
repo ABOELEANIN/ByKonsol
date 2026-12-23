@@ -4445,5 +4445,13 @@
  "Total Goods/Service Price": "السعر الإجمالي للسلعة/الخدمة",
  "{n} GOODS & SERVICES": "{n} سلع وخدمات",
  "{n} GOODS/SERVICE": "{n} سلعة/خدمة",
- "Remove line {n}": "إزالة البند {n}"
+ "Remove line {n}": "إزالة البند {n}",
+ "Choose the seller": "اختر البائع",
+ "Choose the buyer": "اختر المشتري",
+ "Choose an organization from your list": "اختر مؤسسة من قائمتك",
+ "You already have an invoice with this number for this organization": "لديك بالفعل فاتورة بهذا الرقم لهذه المؤسسة",
+ "SELLER": "البائع",
+ "BUYER": "المشتري",
+ "SELLER / BUYER": "البائع / المشتري",
+ "Type 2 letters of the name": "اكتب حرفين من الاسم"
 }
