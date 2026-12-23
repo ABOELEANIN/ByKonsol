@@ -1,4 +1,4 @@
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import { PlusBox } from '@/shared/ui/Collapse'
 import type { Phase } from './TemplateEditorParts'
 

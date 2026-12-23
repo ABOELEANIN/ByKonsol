@@ -1,4 +1,4 @@
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import { captionStyle, checkStyle } from './stepStyles'
 
 export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: string }) {

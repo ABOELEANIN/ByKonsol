@@ -1,6 +1,6 @@
 'use client'
 import { Phase, Template } from './TemplateEditorParts'
-import { useTemplateEditor } from './useTemplateEditor'
+import { useTemplateEditor } from '../hooks/useTemplateEditor'
 import TplTop from './TplTop'
 import TplBody from './TplBody'
 

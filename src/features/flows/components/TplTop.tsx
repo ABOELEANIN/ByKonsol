@@ -1,6 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import Link from 'next/link'
 
 // opened by a click: loaded at that moment, so the page itself stays light
@@ -38,6 +38,7 @@ export default function TplTop({ m }: { m: TplEditor }) {
       {/* Flash message */}
       {msg && (
         <div
+          role={msg.ok ? 'status' : 'alert'}
           style={{
             position: 'fixed',
             top: 20,
@@ -101,7 +102,7 @@ export default function TplTop({ m }: { m: TplEditor }) {
               placeholder="Description (optional)"
             />
             <div style={{ display: 'flex', gap: 8 }}>
-              <button style={btnPrimary} onClick={saveTemplate} disabled={saving}>
+              <button style={btnPrimary} onClick={saveTemplate} disabled={saving || !tName.trim()}>
                 SAVE
               </button>
               <button
