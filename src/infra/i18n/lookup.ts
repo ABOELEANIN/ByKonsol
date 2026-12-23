@@ -1,0 +1,167 @@
+import { MESSAGES, type Locale } from './messages'
+
+/*
+ * Finds the translation of one text shown on a screen. Used by AutoTranslate.tsx.
+ * A key is an English text. It may hold {n} for a number ("{n} ORDERS") and {a}, {b}, … for any other changing part, such as a
+ * name ("Remove {a}"). Signs around the words ("+ ", ":", "…") are not part of the key: they are kept from the screen.
+ */
+
+const LATIN = new Set(['tr', 'fr', 'es', 'de', 'pt', 'ru'])
+const PRE = new RegExp('^[^\\p{L}\\p{N}(\\["“\'‘$\\{]*', 'u')
+const SUF = /[\s:：….!?？！؟。।*→←↑↓⇅↕·,(/–—×+]*$/
+const NUM = /\d+(?:[.,]\d+)*/g
+const HOLE = /\{[a-m]\}/i
+
+type Pattern = { re: RegExp; holes: string[]; text: string; weight: number }
+type Dict = {
+  exact: Map<string, string>
+  /** texts with {a}, {b}, … by the first word of the text, by its last word when it starts with a changing part, else under '' */
+  patterns: Map<string, Map<string, Pattern>>
+}
+
+const key = (s: string) => s.replace(/\s+/g, ' ').trim().toUpperCase()
+const split = (s: string) => {
+  const pre = (s.match(PRE) || [''])[0]
+  const rest = s.slice(pre.length)
+  const suf = (rest.match(SUF) || [''])[0]
+  return { pre, core: rest.slice(0, rest.length - suf.length), suf }
+}
+const firstWord = (k: string) => k.split(' ', 1)[0]
+const lastWord = (k: string) => k.slice(k.lastIndexOf(' ') + 1)
+
+function addPattern(m: Dict, en: string, text: string): boolean {
+  const k = key(en)
+  const holes: string[] = []
+  // capitals count here: "NEW {a}" is a button, "New Cairo Trading" is a name
+  const source = en
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/(\{[a-n]\})/)
+    .map(part => {
+      if (part === '{n}') return '(\\d+(?:[.,]\\d+)*)'
+      if (/^\{[a-m]\}$/.test(part)) return '(.+?)'
+      return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    })
+    .join('')
+  for (const h of k.match(/\{[A-N]\}/g) || []) holes.push(h.toLowerCase())
+  const literal = k.replace(/\{[A-N]\}/g, '')
+  if (!/\p{L}{3}/u.test(literal)) return false // nearly any text would match
+  const bucket = !/[{]/.test(firstWord(k)) ? firstWord(k) : !/[{]/.test(lastWord(k)) ? lastWord(k) : ''
+  let list = m.patterns.get(bucket)
+  if (!list) m.patterns.set(bucket, (list = new Map()))
+  if (list.get(k)?.text === text) return false
+  list.set(k, { re: new RegExp(`^${source}$`, 'u'), holes, text, weight: literal.length })
+  return true
+}
+
+/** Adds one translation; `replace` lets it take the place of an earlier one. Answers whether something changed. */
+export function addTranslation(m: Dict, en: string, translation: string | null | undefined, replace = false): boolean {
+  if (!translation) return false
+  const k = key(split(en).core)
+  const t = split(translation).core || translation
+  if (!k) return false
+  // {n} beside a fixed number ("{n} ready (3+ organizations)") cannot be found by its numbers alone
+  if (HOLE.test(k) || (k.includes('{N}') && /\d/.test(k))) return addPattern(m, split(en).core, t)
+  if (m.exact.has(k) && (!replace || m.exact.get(k) === t)) return false
+  m.exact.set(k, t)
+  return true
+}
+
+export function buildDict(locale: Locale, builtin: Record<string, string>): Dict {
+  const m: Dict = { exact: new Map(), patterns: new Map() }
+  for (const [en, tr] of Object.entries(MESSAGES[locale] || {})) addTranslation(m, en, tr)
+  for (const [en, tr] of Object.entries(builtin)) addTranslation(m, en, tr)
+  return m
+}
+
+function lookPattern(m: Dict, core: string, depth: number): string | undefined {
+  const text = core.replace(/\s+/g, ' ').trim()
+  if (text.length > 1000) return undefined // no text of the app is that long; keeps the search short
+  const k = text.toUpperCase()
+  let best: { p: Pattern; hit: RegExpExecArray } | undefined
+  for (const bucket of new Set([firstWord(k), lastWord(k), '']))
+    for (const p of m.patterns.get(bucket)?.values() || []) {
+      if (best && best.p.weight >= p.weight) continue
+      const hit = p.re.exec(text)
+      if (hit) best = { p, hit }
+    }
+  if (!best) return undefined
+  const { p, hit } = best
+  const used: Record<string, number> = {}
+  // the same sign can come back ({n} … {n}): the first one in the translation takes the first value, and so on
+  return p.text.replace(/\{[a-n]\}/gi, h => {
+    const name = h.toLowerCase()
+    const at = p.holes.flatMap((x, i) => (x === name ? [i] : []))
+    const i = at[Math.min(used[name] ?? 0, at.length - 1)]
+    used[name] = (used[name] ?? 0) + 1
+    return i === undefined ? '' : translateText(m, hit[i + 1], depth + 1)
+  })
+}
+
+function look(m: Dict, core: string, depth: number): string | undefined {
+  const hit = m.exact.get(key(core))
+  if (hit !== undefined) return hit
+  const nums: string[] = []
+  const pat = core.replace(NUM, d => {
+    nums.push(d)
+    return '{n}'
+  })
+  if (nums.length) {
+    const t = m.exact.get(key(pat))
+    if (t !== undefined) {
+      let k = 0
+      return t.replace(/\{n\}/g, () => nums[k++] ?? '')
+    }
+  }
+  // a count in front of a known word: "7 DEPARTMENTS"
+  const count = /^(\d+(?:[.,]\d+)*) (.+)$/.exec(core)
+  const counted = count && m.exact.get(key(count[2]))
+  if (counted) return `${count[1]} ${counted}`
+  const eg = /^e\.g\.\s+/i.exec(core)
+  if (eg && depth < 2) {
+    const p = m.exact.get('E.G')
+    if (p) return p + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
+  }
+  const byPattern = depth < 2 ? lookPattern(m, core, depth) : undefined
+  if (byPattern !== undefined) return byPattern
+  if (depth < 2)
+    for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
+      if (!core.includes(sep)) continue
+      const parts = core.split(sep)
+      let changed = false
+      const out = parts.map(p => {
+        const r = translateText(m, p, depth + 1)
+        if (r !== p) changed = true
+        return r
+      })
+      if (changed) return out.join(sep)
+    }
+  return undefined
+}
+
+let LANG = 'en'
+export function setLanguage(locale: Locale) {
+  LANG = locale
+}
+
+/** The signs after the words, the way the language writes them. */
+function punct(suf: string, core: string) {
+  if (LANG === 'ar') return suf.replace(/\?/g, '؟')
+  // a full stop after a sentence; "..." and short forms such as "No." stay
+  const stop = suf.trim() === '.' && core.includes(' ')
+  if (LANG === 'hi') return stop ? suf.replace('.', '।') : suf
+  if (LANG === 'zh-CN' || LANG === 'ja')
+    return (stop ? suf.replace('.', '。') : suf).replace(/:/g, '：').replace(/\?/g, '？')
+  return suf
+}
+
+/** The text in the language of `m`; the text itself when there is no translation. */
+export function translateText(m: Dict, s: string, depth = 0): string {
+  if (!s || !/[A-Za-z]{2}/.test(s)) return s
+  const { pre, core, suf } = split(s)
+  if (!core) return s
+  let t = look(m, core, depth)
+  if (t === undefined) return s
+  if (LATIN.has(LANG) && /[A-Z]{2}/.test(core) && core === core.toUpperCase()) t = t.toLocaleUpperCase(LANG)
+  return pre + t + punct(suf, core)
+}

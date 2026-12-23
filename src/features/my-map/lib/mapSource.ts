@@ -115,6 +115,10 @@ export class MapSource {
     this.portKinds = k
     this.sat?.setPortKinds(k)
   }
+  /** the names of the places came in, or the language changed */
+  namePorts() {
+    this.sat?.namePorts()
+  }
   markPort(p: W3Port | null) {
     this.sat?.markPort(p)
   }

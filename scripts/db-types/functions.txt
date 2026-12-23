@@ -223,6 +223,7 @@ fn_lex_source_save(p_id bigint, p_name text, p_url text, p_tier text, p_kind tex
 fn_lmld_overview()>jsonb
 fn_make_portal_company(p_company uuid, p_type text DEFAULT 'client'::text)>jsonb
 fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::text)>jsonb
+fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
 fn_map_port_info(p_kind text, p_code text)>jsonb
 fn_master_incoterms()>TABLE(code text, name text)
 fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_unit numeric)

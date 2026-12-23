@@ -4687,6 +4687,14 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_map_place_names: {
+        Args: {
+          p_lang: string | null
+          p_cc: string | null
+          p_border?: boolean | null
+        }
+        Returns: JsonResult
+      }
       fn_map_port_info: {
         Args: {
           p_kind: string | null

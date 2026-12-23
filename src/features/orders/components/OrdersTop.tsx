@@ -308,11 +308,9 @@ export default function OrdersTop({ m }: { m: OrdersM }) {
             onChange={e => setSrc(e.target.value as 'all' | 'ours' | 'shared')}
             style={sel}
           >
-            <option value="all">Ours and {T.who.toLowerCase()}s&apos;</option>
+            <option value="all">{`Ours and ${T.who.toLowerCase()}s'`}</option>
             <option value="ours">Ours only</option>
-            <option value="shared">
-              From {T.who.toLowerCase()}s only ({shared.length})
-            </option>
+            <option value="shared">{`From ${T.who.toLowerCase()}s only (${shared.length})`}</option>
           </select>
         )}
       </div>
