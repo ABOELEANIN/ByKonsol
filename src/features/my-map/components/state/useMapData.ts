@@ -49,7 +49,9 @@ export function useMapData(supabase: Db, company: string) {
   // until the answer is there, and when there is none: never the shipments of another organization
   const liveData = useMemo(
     () =>
-      answer && company ? { ...answer, shipments: answer.shipments.filter(s => s.company_id === company) } : answer,
+      answer && company
+        ? { ...answer, shipments: answer.shipments.filter(s => s.organization_id === company) }
+        : answer,
     [answer, company],
   )
   return { liveData, routes, err, setErr, updated }

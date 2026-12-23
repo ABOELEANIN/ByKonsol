@@ -61,7 +61,7 @@ async function readRouting(db: Db, tpl: Tpl): Promise<Routing> {
     ...p,
     steps: [...(p.steps || [])].sort((a, b) => a.position - b.position),
   }))
-  const linked = rowsOf<{ company_id: string }>(needed(partners)).map(r => r.company_id)
+  const linked = rowsOf<{ organization_id: string }>(needed(partners)).map(r => r.organization_id)
   const stepIds = phases.flatMap(p => p.steps.map(s => s.id))
   const [departments, functions, assigned] = await Promise.all([
     departmentsOf(db, [owner, ...linked]),

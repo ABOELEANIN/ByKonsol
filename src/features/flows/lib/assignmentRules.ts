@@ -3,7 +3,7 @@
 export interface Dept {
   id: string
   name: string
-  company_id: string
+  organization_id: string
 }
 export interface Assign {
   id: string
@@ -36,10 +36,10 @@ export function offeredFunctions(names: Names, members: Member[]): Fn[] {
 /** A step goes to a whole department, or to one function inside it ("Logistics › Foreign Inbound"); own departments first. */
 export function assignmentChoices(owner: string, depts: Dept[], fns: Fn[], companies: Names) {
   const group = (d: Dept) =>
-    d.company_id === owner
-      ? `INTERNAL — ${companies[d.company_id] || ''}`
-      : `EXTERNAL — ${companies[d.company_id] || 'External organization'}`
-  const inside = (d: Dept) => (d.company_id === owner ? 0 : 1)
+    d.organization_id === owner
+      ? `INTERNAL — ${companies[d.organization_id] || ''}`
+      : `EXTERNAL — ${companies[d.organization_id] || 'External organization'}`
+  const inside = (d: Dept) => (d.organization_id === owner ? 0 : 1)
   return [...depts]
     .sort((a, b) => inside(a) - inside(b) || group(a).localeCompare(group(b)))
     .flatMap(d => {
@@ -57,6 +57,6 @@ export const choiceOf = (a: Assign) => (a.function_id ? `${a.department_id}|${a.
 /** What stands on the label of an assignment. */
 export function assignmentLabel(a: Assign, d: Dept | undefined, owner: string, companies: Names, functions: Names) {
   if (!d) return 'Department'
-  const company = d.company_id === owner ? '' : `${companies[d.company_id] || ''} · `
+  const company = d.organization_id === owner ? '' : `${companies[d.organization_id] || ''} · `
   return `${company}${d.name}${a.function_id ? ` › ${functions[a.function_id] || ''}` : ''}`
 }

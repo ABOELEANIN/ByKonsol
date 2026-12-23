@@ -9,7 +9,7 @@ export default async function EmailSetupPage() {
   return (
     <EmailSetupClient
       companyId={me.tenant_id}
-      companyName={me.company_name}
+      companyName={me.organization_name}
       isCompanyAdmin={isCompanyAdmin}
       myEmail={me.email}
     />

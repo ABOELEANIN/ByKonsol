@@ -51,7 +51,10 @@ export function RowDrawer({
     // external companies linked to the row's company by Tax ID, and its departments (internal stakeholders)
     myPartnerCompaniesJ(supabase, { p_company: owner, p_with_users: true }).then(({ data }) =>
       setExtCos(
-        ((data || []) as { company_id: string; name: string }[]).map(r => ({ id: r.company_id, name: r.name })),
+        ((data || []) as { organization_id: string; name: string }[]).map(r => ({
+          id: r.organization_id,
+          name: r.name,
+        })),
       ),
     )
     departmentNames(supabase, owner).then(({ data }) => setDepts((data || []) as { id: string; name: string }[]))

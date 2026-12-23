@@ -14,7 +14,7 @@ export function RecipeDrawer({ onClose, ...props }: RecipeProps & { onClose: () 
       open
       onClose={onClose}
       width={1100}
-      kicker={`BILL OF MATERIAL · ${(meta.company_name || '').toUpperCase()}`}
+      kicker={`BILL OF MATERIAL · ${(meta.organization_name || '').toUpperCase()}`}
       title={id === null ? 'New bill of material' : `${h.item_code} · v${h.version}`}
       footer={
         <>

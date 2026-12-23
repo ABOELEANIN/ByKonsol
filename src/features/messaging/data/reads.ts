@@ -73,18 +73,18 @@ export const companyMailboxes = (db: Db, companyId: string) =>
   db
     .from('organization_mailboxes')
     .select(MAILBOX + ',function_id')
-    .eq('company_id', companyId)
+    .eq('organization_id', companyId)
 export const companyDepartments = (db: Db, companyId: string) =>
   db
     .from('departments')
     .select('id,name,display_order,is_active')
-    .eq('company_id', companyId)
+    .eq('organization_id', companyId)
     .order('display_order')
     .order('name')
 export const companyFunctions = (db: Db, companyId: string) =>
   db
     .from('functions')
     .select('id,name,module_code,department_id,display_order,is_active')
-    .eq('company_id', companyId)
+    .eq('organization_id', companyId)
     .order('display_order')
     .order('name')

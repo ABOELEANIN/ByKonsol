@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
 
   // 3. attachments: the sender's own uploads + (forward) attachments of the original message
   const files: { name: string; mime: string; content: Buffer; from?: string }[] = []
-  const outboxPrefix = `${cred.company_id}/outbox/${user.id}/`
+  const outboxPrefix = `${cred.organization_id}/outbox/${user.id}/`
   for (const a of b.attachments) {
     if (!a.path.startsWith(outboxPrefix)) return refuse('Attachment not found', 400)
     const { data, error } = await downloadAttachment(admin, a.path)

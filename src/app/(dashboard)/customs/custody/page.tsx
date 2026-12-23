@@ -30,5 +30,5 @@ export default async function CustodyPage() {
       </div>
     )
   }
-  return <CustodyClient companyName={me.company_name} />
+  return <CustodyClient companyName={me.organization_name} />
 }

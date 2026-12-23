@@ -218,11 +218,11 @@ describe('the end of a registration', () => {
   it('tells every Portal Super Admin with a real mailbox', async () => {
     world(
       { users: [{ email: 'owner@byk.example', language: 'ar' }, { email: 'x@portal.bykonsol.com' }, { email: null }] },
-      { 'rpc.fn_signup_submit': { full_name: 'Mona', company_name: 'Nile Foods', state: 'held' } },
+      { 'rpc.fn_signup_submit': { full_name: 'Mona', organization_name: 'Nile Foods', state: 'held' } },
     )
     expect(await answer(await REGISTRATION(post({})))).toMatchObject({
       status: 200,
-      me: { company_name: 'Nile Foods' },
+      me: { organization_name: 'Nile Foods' },
     })
     await afterwards()
     expect(mails().map(m => m.to)).toEqual(['owner@byk.example'])

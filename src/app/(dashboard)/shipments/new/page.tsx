@@ -5,7 +5,7 @@ import { myPartnerCompanies } from '@/features/shipments/pages'
 import { needed, rowsOf } from '@/shared/lib/answers'
 
 /** A row of public.fn_my_partner_companies_j. */
-type PartnerLink = { company_id: string; name: string | null; active: boolean | null }
+type PartnerLink = { organization_id: string; name: string | null; active: boolean | null }
 
 export default async function NewShipmentPage() {
   const supabase = await createClient()
@@ -20,7 +20,7 @@ export default async function NewShipmentPage() {
   )
   const counterparties = rowsOf<PartnerLink>(links)
     .filter(l => l.active)
-    .map(l => ({ id: l.company_id as string, name: (l.name || '') as string }))
+    .map(l => ({ id: l.organization_id as string, name: (l.name || '') as string }))
     .filter(c => c.name)
     .sort((a, b) => a.name.localeCompare(b.name))
 
