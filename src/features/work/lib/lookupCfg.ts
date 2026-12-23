@@ -1,9 +1,17 @@
+/** Only the rows where col has the value of another form field, or the fixed value in `is` (then field is empty) */
+export interface LookupFilter {
+  col: string
+  field: string
+  is?: string
+}
+
 /** Settings of a "Data lookup" form field, stored in step_form_fields.options */
 export interface LookupCfg {
   table: string // Master Data list, e.g. CUS, or a table of the app, e.g. public.purchase_orders
   value: string // column whose value is saved, e.g. CUS_CODE
   show: string[] // columns shown to the user, e.g. [CUS_NAME]
-  filter?: { col: string; field: string } | null // only rows where col = value of another form field
+  filter?: LookupFilter | null
+  once?: boolean // offer each saved value one time, also when several rows have it
   fill?: { col: string; field: string }[] // copy these columns into other fields when a row is picked
 }
 
@@ -13,7 +21,14 @@ export const isAppTable = (code: string) => code.includes('.')
 export function lookupCfg(options: unknown, table?: string | null): LookupCfg | null {
   const o =
     options && !Array.isArray(options) && typeof options === 'object'
-      ? (options as { table?: unknown; value?: string; show?: unknown; filter?: LookupCfg['filter']; fill?: unknown })
+      ? (options as {
+          table?: unknown
+          value?: string
+          show?: unknown
+          filter?: LookupCfg['filter']
+          fill?: unknown
+          once?: boolean
+        })
       : null
   const t = (o?.table || table || '').toString()
   if (!t) return null
@@ -22,9 +37,17 @@ export function lookupCfg(options: unknown, table?: string | null): LookupCfg | 
     value: o?.value || '',
     show: Array.isArray(o?.show) ? (o.show as string[]) : [],
     filter: o?.filter || null,
+    ...(o?.once ? { once: true } : {}),
     fill: Array.isArray(o?.fill) ? (o.fill as NonNullable<LookupCfg['fill']>) : [],
   }
 }
+
+/** Does the field show only some of the rows? Not while the builder still has to choose the value */
+export const isFiltered = ({ filter }: LookupCfg) => !!filter?.col && !!(filter.is || filter.field)
+
+/** The value the rows must have in the filter column: the fixed one, or what the form holds now */
+export const filterValue = ({ filter }: LookupCfg, form: Record<string, string>) =>
+  filter?.is || (filter?.field ? form[filter.field] : undefined)
 
 /** A Master Data list or another table of the app, as the builder offers it */
 export interface SourceTable {

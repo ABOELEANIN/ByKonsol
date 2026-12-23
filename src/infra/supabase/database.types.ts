@@ -6160,6 +6160,7 @@ export type Database = {
           p_filter_val?: string | null
           p_key?: string | null
           p_limit?: number | null
+          p_once?: string | null
         }
         Returns: { row_key: string | null; data: Json | null }[]
       }

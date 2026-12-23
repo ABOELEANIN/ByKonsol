@@ -221,6 +221,18 @@ export function moved(fields: BuilderField[], u: string, to: number): BuilderFie
 
 export const sectionsOf = (fields: BuilderField[]) => Array.from(new Set(fields.map(f => f.section_name)))
 
+/** What is still missing in the settings of a Data Lookup field. */
+function lookupProblems({ label, lookup }: BuilderField, others: string[]): string[] {
+  if (!lookup?.table) return [`"${label}" needs a source table`]
+  const p: string[] = []
+  const { filter } = lookup
+  if (filter?.col && !filter.is && !others.includes(filter.field))
+    p.push(`"${label}": choose the field or the value for the filter`)
+  if ((lookup.fill || []).some(m => !m.col || !others.includes(m.field)))
+    p.push(`"${label}": complete or remove the auto-fill rows`)
+  return p
+}
+
 /** What has to be corrected before the form can be saved. */
 export function formProblems(fields: BuilderField[]): string[] {
   const p: string[] = []
@@ -231,15 +243,7 @@ export function formProblems(fields: BuilderField[]): string[] {
     if (!f.label.trim()) p.push('A field has no label')
     if (f.field_type === 'DROPDOWN' && f.options.filter(o => o.trim()).length < 2)
       p.push(`"${f.label}" needs at least two options`)
-    if (f.field_type === 'MASTER_DATA') {
-      if (!f.lookup?.table) p.push(`"${f.label}" needs a source table`)
-      else {
-        if (f.lookup.filter?.col && !others.includes(f.lookup.filter.field))
-          p.push(`"${f.label}": choose which field the filter follows`)
-        if ((f.lookup.fill || []).some(m => !m.col || !others.includes(m.field)))
-          p.push(`"${f.label}": complete or remove the auto-fill rows`)
-      }
-    }
+    if (f.field_type === 'MASTER_DATA') p.push(...lookupProblems(f, others))
     if (f.field_type === 'CALCULATED') {
       const e = calcError(f, others)
       if (e) p.push(`"${f.label}": ${e}`)
@@ -274,20 +278,20 @@ export function toSaved(fields: BuilderField[]) {
   }))
 }
 
+function lookupSummary(l: BuilderField['lookup']): string {
+  const by = l?.filter?.field ? ` · by ${l.filter.field}` : ''
+  const only = l?.filter?.is ? ` · ${l.filter.col} = ${l.filter.is}` : ''
+  const filled = (l?.fill || []).map(m => m.field).filter(Boolean)
+  return `${l?.table || 'no table'}${by}${only}${l?.fill?.length ? ` · fills ${filled.join(', ')}` : ''}`
+}
+
 /** The settings of a field in a few words. */
 export function fieldSummary(f: BuilderField): string {
   switch (f.field_type) {
     case 'DROPDOWN':
       return f.options.filter(Boolean).join(' / ')
     case 'MASTER_DATA':
-      return `${f.lookup?.table || 'no table'}${f.lookup?.filter?.field ? ` · by ${f.lookup.filter.field}` : ''}${
-        f.lookup?.fill?.length
-          ? ` · fills ${f.lookup.fill
-              .map(m => m.field)
-              .filter(Boolean)
-              .join(', ')}`
-          : ''
-      }`
+      return lookupSummary(f.lookup)
     case 'CURRENCY':
       return `${f.props.currency || 'EGP'}${f.props.lockCurrency ? ' only' : ''}`
     case 'AUTO_NUMBER':

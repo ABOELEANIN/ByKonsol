@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { lookupAppTables, lookupLists } from '../data/reads'
 import { findRows } from '../data/lookupRows'
-import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
+import { Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { rowsOf, unread } from '@/shared/lib/answers'
-import { cfgFor, isAppTable, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
+import { cfgFor, isAppTable, isFiltered, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
 import { columnChoices } from '../lib/columnNames'
 
 export interface LookupRow {
@@ -47,7 +47,7 @@ export function LookupInput({
   const [label, setLabel] = useState('')
   const [hi, setHi] = useState(0)
   const box = useRef<HTMLDivElement>(null)
-  const needsFilter = !!cfg.filter?.col && !!cfg.filter?.field
+  const needsFilter = isFiltered(cfg)
   const blocked = needsFilter && !filterVal
   const showKey = cfg.show.join(',')
 
@@ -249,6 +249,60 @@ const hint: React.CSSProperties = {
 // shown at once when the panel opens again; the list itself is read every time, so a renamed or new table appears
 let lastTables: SourceTable[] = []
 
+/** Choice in the list of fields that asks for a fixed value instead; no field key looks like this */
+const FIXED = '='
+
+interface Choice {
+  value: string
+  label: string
+}
+/** Builder panel: show only the rows with the value of another field, or with one fixed value */
+function FilterChoice({
+  cfg,
+  onChange,
+  colOpts,
+  fieldOpts,
+}: {
+  cfg: LookupCfg
+  onChange: (c: LookupCfg) => void
+  colOpts: Choice[]
+  fieldOpts: Choice[]
+}) {
+  return (
+    <Field label="ONLY SOME OF THE ROWS (OPTIONAL)">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <Select
+          value={cfg.filter?.col || ''}
+          onChange={v => onChange({ ...cfg, filter: v ? { col: v, field: cfg.filter?.field || '' } : null })}
+          placeholder="— no filter —"
+          options={colOpts}
+        />
+        {cfg.filter?.col && (
+          <Select
+            value={cfg.filter.is === undefined ? cfg.filter.field : FIXED}
+            onChange={v =>
+              onChange({
+                ...cfg,
+                filter: { col: cfg.filter!.col, ...(v === FIXED ? { field: '', is: '' } : { field: v }) },
+              })
+            }
+            placeholder="— equals the value of field… —"
+            options={[{ value: FIXED, label: 'Always the same value' }, ...fieldOpts]}
+          />
+        )}
+        {cfg.filter?.is !== undefined && (
+          <Input
+            aria-label="Value"
+            placeholder="Value, for example Y"
+            value={cfg.filter.is}
+            onChange={e => onChange({ ...cfg, filter: { ...cfg.filter!, is: e.target.value } })}
+          />
+        )}
+      </div>
+    </Field>
+  )
+}
+
 /** Builder panel: choose source table, stored column, shown columns, filter and auto-fill */
 export function LookupSettings({
   cfg,
@@ -335,24 +389,7 @@ export function LookupSettings({
               })}
             </div>
           </Field>
-          <Field label="ONLY ROWS MATCHING ANOTHER FIELD (OPTIONAL)">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <Select
-                value={cfg.filter?.col || ''}
-                onChange={v => onChange({ ...cfg, filter: v ? { col: v, field: cfg.filter?.field || '' } : null })}
-                placeholder="— no filter —"
-                options={colOpts}
-              />
-              {cfg.filter?.col && (
-                <Select
-                  value={cfg.filter.field}
-                  onChange={v => onChange({ ...cfg, filter: { col: cfg.filter!.col, field: v } })}
-                  placeholder="— equals the value of field… —"
-                  options={fieldOpts}
-                />
-              )}
-            </div>
-          </Field>
+          <FilterChoice cfg={cfg} onChange={onChange} colOpts={colOpts} fieldOpts={fieldOpts} />
           <Field label="WHEN PICKED, FILL OTHER FIELDS">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {(cfg.fill || []).map((m, i) => (
