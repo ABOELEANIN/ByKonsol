@@ -3,7 +3,7 @@ import type { TablesUpdate } from '@/infra/supabase/database.types'
 import { getMe, usernameToEmail, type PortalRole } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { tempPasswordProblem } from '@/shared/lib/password'
+import { LEAKED_PASSWORD, leakedPassword, tempPasswordProblem } from '@/shared/lib/password'
 import { companyRows } from '@/infra/session/companies'
 import { jsonBody } from '@/infra/http/body'
 import {
@@ -67,6 +67,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
   const weak = tempPasswordProblem(password)
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })
+  if (await leakedPassword(password)) return NextResponse.json({ error: LEAKED_PASSWORD }, { status: 400 })
 
   const admin = createAdminClient()
   const supabase = await createClient()

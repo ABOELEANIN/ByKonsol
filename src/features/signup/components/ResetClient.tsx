@@ -7,6 +7,7 @@ import { createClient } from '@/infra/supabase/client'
 import { passwordChanged } from '../data/signup'
 import AuthShell, { fieldStyle, Labelled, LINK, Notice, primaryBtn } from './AuthShell'
 import { newPasswordProblem } from '../lib/rules'
+import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
 
 type Stage = 'loading' | 'form' | 'code' | 'dead'
 
@@ -55,6 +56,11 @@ export default function ResetClient() {
     }
     setBusy(true)
     try {
+      // before the link is spent
+      if (await leakedPassword(pw)) {
+        setErr(LEAKED_PASSWORD)
+        return
+      }
       if (token) {
         const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: token })
         if (error) {
