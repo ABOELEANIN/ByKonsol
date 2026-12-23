@@ -704,6 +704,63 @@ test.describe('the workflow of one template', () => {
     await page.waitForTimeout(1000) // the view moves a moment after the boxes
     expect((await boxes.first().boundingBox())!.width).toBeGreaterThan(60)
   })
+
+  test('a test run is started, answered and pinned; an older version is put back', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+
+    // the published version, the oldest one, becomes the draft
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await drawer.getByRole('button', { name: 'VERSIONS ONLY' }).click()
+    await drawer.getByRole('button', { name: 'RESTORE' }).last().click()
+    await says('Restored into the draft')
+    await expect(boxes).toHaveCount(
+      Number(screenSql(`select count(*) from public.workflow_nodes n join public.templates t on t.id = n.template_id
+        where t.name = 'Import by sea' and n.version = 1`)),
+    )
+    await page.getByRole('button', { name: 'TIDY UP' }).click() // the published boxes have no places here
+    await says('Tidied up')
+
+    await page.getByRole('button', { name: /TEST RUN$/ }).click()
+    await drawer.locator('textarea').fill('{ not json')
+    await drawer.getByRole('button', { name: /RUN THE TEST/ }).click()
+    await says('The sample data must be valid JSON')
+    await drawer.locator('textarea').fill('{ "reference": "PO-TEST-9" }')
+    await drawer.getByLabel(/Answer people boxes automatically/).uncheck()
+    await drawer.getByRole('button', { name: /RUN THE TEST/ }).click()
+    await says('Test run started')
+    await expect(page.getByRole('button', { name: 'EXIT REPLAY' })).toBeVisible()
+
+    // the first box of a person waits for an answer; its output is kept for the next test runs
+    const waiting = () =>
+      screenSql(`select f.node_id from public.shipment_flow f join public.shipments s on s.id = f.shipment_id where s.is_test and f.status = 'ACTIVE' order by f.entered_at desc limit 1`)
+    await expect.poll(waiting).not.toBe('')
+    const box = page.locator(`[data-node="${waiting()}"]`)
+    await box.click()
+    await expect(drawer.getByText('THIS TEST IS WAITING FOR YOUR ANSWER')).toBeVisible()
+    await drawer.getByRole('button', { name: 'MARK DONE' }).click()
+    await says('Answered · the run carries on')
+    await expect(drawer.getByText('THIS TEST IS WAITING FOR YOUR ANSWER')).toHaveCount(0)
+    await drawer.getByRole('button', { name: /PIN THIS OUTPUT/ }).click()
+    await says(/Pinned ·/)
+    await drawer.getByRole('button', { name: 'UNPIN' }).click()
+    await says('Unpinned')
+    await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await page.getByRole('button', { name: 'EXIT REPLAY' }).click()
+
+    // the run stands in the list until the tests are cleared
+    await page.getByRole('button', { name: 'REPLAY A RUN' }).click()
+    await expect(page.getByRole('button', { name: /PO-TEST-9/ })).toBeVisible()
+    await page.getByRole('button', { name: 'CLEAR TESTS' }).click()
+    await expect(page.getByRole('button', { name: /PO-TEST-9/ })).toHaveCount(0)
+    expect(screenSql(`select count(*) from public.shipments where reference like 'TEST-PO-TEST-9%'`)).toBe('0')
+  })
 })
 
 test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {

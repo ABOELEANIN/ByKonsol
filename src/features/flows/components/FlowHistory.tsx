@@ -4,6 +4,8 @@ import { createClient } from '@/infra/supabase/client'
 import { savedPoint } from '../data/reads'
 import { flowHistory, flowRestore, flowSavePoint, flowSnapshot } from '../data/flow'
 import { Badge, Btn, C, Drawer, Empty, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { ago, type Snapshot } from './flowShared'
 
 interface HRow {
@@ -30,19 +32,16 @@ export default function FlowHistory({
   const supabase = createClient()
   const { flash, node: toast } = useToast()
   const [rows, setRows] = useState<HRow[] | null>(null)
+  const [failed, setFailed] = useState('')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState<'ALL' | 'VERSIONS'>('ALL')
 
   const load = useCallback(async () => {
     const { data, error } = await flowHistory(supabase, { p_template: templateId })
-    if (error) {
-      flash(errMsg(error), false)
-      setRows([])
-      return
-    }
-    setRows((data || []) as HRow[])
-  }, [flash, supabase, templateId])
+    setFailed(error ? errMsg(error) : '')
+    if (!error) setRows(rowsOf<HRow>(data))
+  }, [supabase, templateId])
   useEffect(() => {
     load()
   }, [load, templateId])
@@ -160,7 +159,8 @@ export default function FlowHistory({
           </button>
         ))}
       </div>
-      {rows === null ? (
+      <NoAnswer why={failed} again={load} />
+      {failed ? null : rows === null ? (
         <Empty>LOADING…</Empty>
       ) : !shown.length ? (
         <Empty>NO HISTORY YET. CHANGES APPEAR HERE AS PEOPLE EDIT.</Empty>
