@@ -1,0 +1,240 @@
+// The close-up of My MAP: what stands on the stage, whose cargo is lit, and that nothing is left behind when it closes.
+// three.js is the real one; only the part that needs a graphics card, and the page around it, are stand-ins.
+import * as THREE from 'three'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CloseUpStage, loadThree, type W3CloseUp } from '@/features/my-map/lib/closeup'
+import { shareSlots, type Stage } from '@/features/my-map/lib/closeupScene'
+import type { Three } from '@/features/my-map/lib/three-types'
+
+/** An element that keeps its children and can be clicked: enough of a page for the stage */
+class El extends EventTarget {
+  children: El[] = []
+  parent: El | null = null
+  style: Record<string, string> = {}
+  innerHTML = ''
+  clientWidth = 1000
+  clientHeight = 500
+  width = 0
+  height = 0
+  appendChild(c: El) {
+    c.parent = this
+    this.children.push(c)
+  }
+  remove() {
+    if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this)
+  }
+  setPointerCapture() {}
+  getBoundingClientRect = () => ({ left: 0, top: 0, width: this.clientWidth, height: this.clientHeight })
+  getContext = () => {
+    const pen: Record<string, unknown> = { measureText: (t: string) => ({ width: t.length * 40 }) }
+    for (const does of ['fillRect', 'strokeRect', 'fillText']) pen[does] = () => {}
+    pen.createLinearGradient = () => ({ addColorStop() {} })
+    return pen
+  }
+}
+
+let drawn: THREE.Scene[]
+let next: ((now: number) => void) | null
+let gone: string[]
+let clock: number
+
+class Renderer {
+  domElement = new El()
+  shadowMap = {}
+  setPixelRatio() {}
+  setSize() {}
+  render(scene: THREE.Scene) {
+    drawn.push(scene)
+  }
+  dispose() {
+    gone.push('renderer')
+  }
+  forceContextLoss() {}
+}
+class Reflections {
+  fromScene = () => ({ texture: new THREE.Texture() })
+  dispose() {}
+}
+const T = { ...THREE, WebGLRenderer: Renderer, PMREMGenerator: Reflections } as unknown as Three
+
+beforeEach(() => {
+  drawn = []
+  gone = []
+  next = null
+  clock = performance.now()
+  const watcher = class {
+    observe() {}
+    disconnect() {
+      gone.push('watcher')
+    }
+  }
+  vi.stubGlobal('window', { devicePixelRatio: 2, ResizeObserver: watcher })
+  vi.stubGlobal('document', { createElement: () => new El(), hidden: false })
+  vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => ((next = f), 1))
+  vi.stubGlobal('cancelAnimationFrame', () => (next = null))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+/** The stage is private to the class; the tests look at it to know what is drawn. */
+const stageOf = (s: CloseUpStage) => (s as unknown as { stage: Stage | null }).stage!
+const open = (spec: Partial<W3CloseUp> = {}) => {
+  const box = new El()
+  const view = new CloseUpStage(box as unknown as HTMLElement, T)
+  const all: W3CloseUp = { type: 'carrier', key: 'k', kind: 'VESSEL', name: 'Nile Star', cargo: [], ...spec }
+  view.openCloseUp(all)
+  return { box, view, spec: all, canvas: box.children[0], stage: () => stageOf(view) }
+}
+const cargo = (ref: string, units: number, mode = 'SEA') => ({
+  ref,
+  units,
+  mode,
+  color: '#22C55E',
+  label: ref + ' & co',
+})
+const frames = (n: number, ms = 16) => {
+  for (let i = 0; i < n; i++) next?.((clock += ms))
+}
+const pointer = (canvas: El, type: string, x: number, y: number, id = 1) =>
+  canvas.dispatchEvent(Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: y }))
+const wheel = (canvas: El, deltaY: number) =>
+  canvas.dispatchEvent(Object.assign(new Event('wheel', { cancelable: true }), { deltaY, deltaMode: 0 }))
+const unitsOf = (s: Stage, ref: string) => s.units.filter(u => u.ref === ref).length
+
+describe('places for the cargo', () => {
+  it('everybody on board gets a place, and the largest gives way first', () => {
+    expect(shareSlots([2, 3], 14)).toEqual([2, 3])
+    expect(shareSlots([40, 2, 1], 14)).toEqual([11, 2, 1])
+    expect(shareSlots([0], 14)).toEqual([1])
+    expect(shareSlots([5, 5, 5], 2)).toEqual([1, 1, 1])
+    expect(shareSlots([], 14)).toEqual([])
+  })
+  it('a full truck still shows the small shipment behind the large one, with its name', () => {
+    const { stage } = open({ kind: 'TRUCK', cargo: [cargo('BIG', 40, 'ROAD'), cargo('SMALL', 1, 'ROAD')] })
+    expect([unitsOf(stage(), 'BIG'), unitsOf(stage(), 'SMALL')]).toEqual([13, 1])
+    expect(stage().tags.map(t => t.ref)).toEqual(['BIG', 'SMALL'])
+    expect(stage().tags[0].el.innerHTML).toContain('BIG &amp; co')
+  })
+})
+
+describe('the stage', () => {
+  it.each([
+    ['VESSEL', { state: 'UNDERWAY', vtype: 'Container Ship' }],
+    ['VESSEL', { state: 'MOORED', vtype: 'Tanker' }],
+    ['FLIGHT', { state: 'UNDERWAY' }],
+    ['FLIGHT', { state: 'LANDED' }],
+    ['TRUCK', { state: 'UNDERWAY', sub: 'Carrier' }],
+    ['PORT', { type: 'place' as const }],
+    ['AIRPORT', { type: 'place' as const }],
+    ['CUSTOMS', { type: 'place' as const }],
+    ['CUSTOMS', { type: 'place' as const, sub: 'TWIN|EG|LY|Customs|Salloum' }],
+    ['OFFICE', { type: 'place' as const }],
+    ['WAREHOUSE', { type: 'place' as const }],
+  ])('%s %o is drawn with its cargo, and everything has a place', (kind, more) => {
+    const { stage } = open({ kind, ...more, cargo: [cargo('A', 2), cargo('B', 1, 'AIR')] })
+    frames(4)
+    expect(drawn).toHaveLength(4)
+    expect([unitsOf(stage(), 'A'), unitsOf(stage(), 'B')]).toEqual([2, 1])
+    stage().scene.updateMatrixWorld(true)
+    stage().scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true))
+    expect(stage().cam.position.y).toBeGreaterThan(0)
+  })
+
+  it('a shipment that is lit dims the others and brings the view nearer; the same again shows all', () => {
+    const { view, stage } = open({ cargo: [cargo('A', 2), cargo('B', 1)] })
+    const seen: (string | null)[] = []
+    view.onCargo = ref => seen.push(ref)
+    const far = stage().dist
+    const tag = stage().tags[1].el as unknown as El
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().mats.A.opacity, stage().mats.B.opacity]).toEqual([0.28, 1])
+    expect(stage().dist).toBeLessThan(far)
+    expect(stage().tags.map(t => t.el.style.opacity)).toEqual(['0.45', '1'])
+    frames(2)
+    tag.dispatchEvent(new Event('click'))
+    expect([stage().mats.A.opacity, stage().dist]).toEqual([1, far])
+    expect(seen).toEqual(['B', null])
+  })
+
+  it('new facts about the same ship keep the view and the lit shipment; another ship starts anew', () => {
+    const { box, view, spec, stage } = open({ cargo: [cargo('A', 1), cargo('B', 1)] })
+    view.focusCargo('A')
+    stage().yaw = 1
+    view.openCloseUp({ ...spec, state: 'UNDERWAY' })
+    expect([stage().yaw, stage().focus]).toEqual([1, 'A'])
+    view.openCloseUp({ ...spec, key: 'other' })
+    expect([stage().yaw, stage().focus]).toEqual([2.3, null])
+    expect(box.children).toHaveLength(2) // the drawing, and the names of one ship only
+  })
+})
+
+describe('turning and zooming', () => {
+  it('a drag turns it and stops the slow turning; a second finger zooms', () => {
+    const { canvas, stage } = open()
+    const { yaw, pitch, dist } = stage()
+    frames(3)
+    expect(stage().yaw).toBeGreaterThan(yaw)
+    pointer(canvas, 'pointerdown', 100, 100)
+    const held = stage().yaw
+    frames(3)
+    expect(stage().yaw).toBe(held)
+    pointer(canvas, 'pointermove', 200, 150)
+    expect(stage().yaw).toBeCloseTo(held - 0.8)
+    expect(stage().pitch).toBeCloseTo(pitch + 0.3)
+    pointer(canvas, 'pointermove', 200, 5000)
+    expect(stage().pitch).toBe(1.45) // never over the top
+    pointer(canvas, 'pointerdown', 300, 5000, 2)
+    pointer(canvas, 'pointermove', 400, 5000, 2)
+    expect(stage().dist).toBeCloseTo(dist / 2)
+    pointer(canvas, 'pointerup', 400, 5000, 2)
+    pointer(canvas, 'pointercancel', 200, 5000)
+    pointer(canvas, 'pointermove', 900, 100)
+    expect(stage().pitch).toBe(1.45)
+  })
+  it('zooming out at the end leaves the close-up, zooming in has an end', () => {
+    const { view, canvas, stage } = open()
+    const left = vi.fn()
+    view.onZoomOut = left
+    wheel(canvas, -100_000)
+    expect(stage().dist).toBe(stage().minD)
+    wheel(canvas, 100_000)
+    expect(stage().dist).toBe(stage().maxD)
+    for (let i = 0; i < 3; i++) wheel(canvas, 100)
+    expect(left).not.toHaveBeenCalled()
+    wheel(canvas, 100)
+    expect(left).toHaveBeenCalledTimes(1)
+  })
+  it('a tap on a container lights its shipment, a tap beside it shows all', () => {
+    const { view, canvas, stage } = open({ cargo: [cargo('A', 1)] })
+    const seen: (string | null)[] = []
+    view.onCargo = ref => seen.push(ref)
+    frames(1, 0)
+    const s = stage()
+    s.scene.updateMatrixWorld(true)
+    const at = s.units[0].mesh.getWorldPosition(new THREE.Vector3()).project(s.cam)
+    const tap = (x: number, y: number) => {
+      pointer(canvas, 'pointerdown', x, y)
+      pointer(canvas, 'pointerup', x, y)
+    }
+    tap(((at.x + 1) / 2) * 1000, ((1 - at.y) / 2) * 500)
+    tap(1, 1)
+    expect(seen).toEqual(['A', null])
+  })
+})
+
+it('closing takes everything away, and nothing is drawn after it', () => {
+  const { box, view, canvas } = open({ cargo: [cargo('A', 1)] })
+  frames(1)
+  view.dispose()
+  frames(3)
+  wheel(canvas, 100)
+  expect(drawn).toHaveLength(1)
+  expect(box.children).toHaveLength(0)
+  expect(view.closeUpOpen).toBe(false)
+  expect(gone).toEqual(['watcher', 'renderer'])
+})
+
+it('the drawing library is loaded once', async () => {
+  const first = await loadThree()
+  expect(first.Scene).toBe(THREE.Scene)
+  expect(await loadThree()).toBe(first)
+})
