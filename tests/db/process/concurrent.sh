@@ -48,6 +48,11 @@ done
 wait
 q "select t.ok('two at once', 'ten forms at once get ten different numbers', (select count(*) = 10 and count(distinct data->>'file_no') = 10 from public.form_records where shipment_step_id = t.ss('RACE-2', 's_docs')))" >/dev/null
 
+# twenty questions to the website assistant at the same moment, five are allowed
+for _ in $(seq 20); do psql -X -q -At -d "$DB" -c "insert into t.ids select 'asked' || gen_random_uuid(), gen_random_uuid() where public.fn_auth_rate_ok('assistant:test', 5, 60)" & done
+wait
+q "select t.ok('two at once', 'a limit of five lets five of twenty questions through', (select count(*) = 5 from t.ids where k like 'asked%'))" >/dev/null
+
 # two senders share the e-mail queue
 q "insert into public.agent_email_outbox (company_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at)
    select company_id, id, function_id, 'initial', 'a', 'i', 's' || g, 'b', now() + interval '1 day' from public.organization_mailboxes, generate_series(1, 6) g where id = t.id('mailbox')" >/dev/null
