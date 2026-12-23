@@ -10,7 +10,7 @@
     "src/features/admin/components/SessionsClient.tsx SessionsClient": 313,
     "src/features/admin/components/ToolsClient.tsx ToolDrawer": 389,
     "src/features/admin/components/TranslationsClient.tsx TranslationsClient": 397,
-    "src/features/company/components/CompaniesClient.tsx CompaniesClient": 478,
+    "src/features/company/components/CompaniesClient.tsx CompaniesClient": 477,
     "src/features/company/components/PeopleAdmin.tsx usePeopleAdmin": 621,
     "src/features/company/components/UsersLoginsClient.tsx UsersLoginsClient": 554,
     "src/features/company/components/useCompanyPeople.tsx useCompanyPeople": 418,

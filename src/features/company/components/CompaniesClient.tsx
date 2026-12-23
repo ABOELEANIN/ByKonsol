@@ -333,6 +333,8 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                       TAX ID {sel.tax_id} · {sel.country_code || '—'} · {orgTypeLabel(sel.company_type)}
                     </div>
                   </div>
+                  {/* In the same row as the name: a second row would be folded away behind EXPAND */}
+                  <OrgTypeEditor companyId={sel.id} flash={flash} />
                   {sel.company_type === 'stakeholder' && (
                     <Btn
                       small
@@ -353,9 +355,6 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
                     </Btn>
                   )}
                   {sel.company_type === 'client' && <ManagerOf lm={lmOf(sel.id)} />}
-                </div>
-                <div style={{ padding: '0 20px 16px', maxWidth: 420 }}>
-                  <OrgTypeEditor companyId={sel.id} flash={flash} />
                 </div>
               </Panel>
               <CompanyDepartments

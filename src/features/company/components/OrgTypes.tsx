@@ -92,8 +92,10 @@ export function OrgTypeEditor({ companyId, flash }: { companyId: string; flash: 
     flash(error ? errMsg(error) : t('Saved'), !error)
   }
   return (
-    <Field label={t('ORGANIZATION TYPE')}>
-      <OrgTypeSelect value={type} onChange={save} types={types} />
-    </Field>
+    <div style={{ width: 280 }}>
+      <Field label={t('ORGANIZATION TYPE')}>
+        <OrgTypeSelect value={type} onChange={save} types={types} />
+      </Field>
+    </div>
   )
 }
