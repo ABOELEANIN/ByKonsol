@@ -6,7 +6,7 @@ select t.ok('speed', 'measurements are counted per time range', public.fn_real_s
 select t.ok('speed', 'wrong values are left out', public.fn_real_speed_add('[{"kind":"page","name":"<script>","metric":"LCP","value":1},{"kind":"page","name":"/x","metric":"NAME","value":1},
   {"kind":"api","name":"/x","metric":"LCP","value":1},{"kind":"page","name":"/x","metric":"LCP","value":-5},{"kind":"page","name":"/x","metric":"LCP","value":"1"},{"kind":"page"}, 7]') = 0);
 select t.ok('speed', 'and anything that is not a list', public.fn_real_speed_add('{"a": 1}') = 0 and public.fn_real_speed_add(null) = 0);
-select t.ok('speed', 'a Portal Customer does not read them', not exists (select 1 from public.fn_real_speed()));
+select t.ok('speed', 'a client does not read them', not exists (select 1 from public.fn_real_speed()));
 select t.refused('speed', 'nobody reads the table itself', 'select * from audit.real_speed', 'permission denied');
 reset role;
 insert into t.ids values ('nobody', gen_random_uuid());

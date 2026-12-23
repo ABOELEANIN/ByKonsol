@@ -8,7 +8,7 @@ import type { Full, Sec } from './DocsLibraryParts'
 import { DOC_CARD } from './docsLibraryCss'
 import type { DocsLibraryModel } from './useDocsLibrary'
 
-const shown = (s: Sec) => s.to_customers || s.to_users || s.to_admins
+const shown = (s: Sec) => s.to_clients || s.to_users || s.to_admins
 
 /** The open document to read: its sections, or a whole page in a closed frame. */
 export function DocsReader({ m, full }: { m: DocsLibraryModel; full: Full }) {

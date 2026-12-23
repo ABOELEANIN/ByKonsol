@@ -184,7 +184,7 @@ export default function OrgDrawers({ m }: { m: OrgM }) {
                     <tr key={s.id}>
                       <Td>{s.step_name}</Td>
                       <Td>{s.process_name}</Td>
-                      <Td>{s.customer}</Td>
+                      <Td>{s.client}</Td>
                     </tr>
                   ))}
                 </tbody>

@@ -9,7 +9,7 @@ const ACT_PICK = 'or pick one of its external organizations below'
 
 type Props = { st: ActAsState; picker: ActPicker; acting: Acting }
 
-/** Title, Portal Customer, kind of organization and search of the ACT AS window */
+/** Title, client, kind of organization and search of the ACT AS window */
 export function PickerTop({ st, picker, acting }: Props) {
   const { type, plat, q, setQ, pickType } = picker
   const kinds = [
@@ -31,7 +31,7 @@ export function PickerTop({ st, picker, acting }: Props) {
         </span>{' '}
         <span>Every step you do is recorded as done by you on their behalf.</span>
       </div>
-      {plat && <CustomerChoice {...{ st, picker, acting }} />}
+      {plat && <ClientChoice {...{ st, picker, acting }} />}
       <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
         {kinds.map(k => (
           <Btn
@@ -52,16 +52,16 @@ export function PickerTop({ st, picker, acting }: Props) {
   )
 }
 
-function CustomerChoice({ st, picker, acting }: Props) {
-  const { customer, customers, pickCustomer } = picker
+function ClientChoice({ st, picker, acting }: Props) {
+  const { client, clients, pickClient } = picker
   return (
     <div style={{ marginTop: 12 }}>
       <div style={lab}>PORTAL CUSTOMER</div>
-      <NoAnswer why={customers.why} again={customers.again} />
+      <NoAnswer why={clients.why} again={clients.again} />
       <select
         aria-label="Portal Customer"
-        value={customer}
-        onChange={e => pickCustomer(e.target.value)}
+        value={client}
+        onChange={e => pickClient(e.target.value)}
         style={{
           width: '100%',
           marginTop: 4,
@@ -74,20 +74,20 @@ function CustomerChoice({ st, picker, acting }: Props) {
           fontSize: 13,
         }}
       >
-        {(customers.rows ?? []).map(c => (
-          <option key={c.customer_id} value={c.customer_id ?? ''}>
+        {(clients.rows ?? []).map(c => (
+          <option key={c.client_id} value={c.client_id ?? ''}>
             {c.name}
             {c.manager ? ` · ${c.manager}` : ''}
           </option>
         ))}
       </select>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-        {st.manager_customer_id && st.manager_customer_id === customer ? (
+        {st.manager_client_id && st.manager_client_id === client ? (
           <span style={{ ...lab, color: ACT_COLOR }}>
             YOU ARE ACTING AS THIS PORTAL CUSTOMER&apos;S LOGISTICS MANAGER
           </span>
         ) : (
-          <Btn small color={ACT_COLOR} disabled={acting.busy || !customer} onClick={acting.startManager}>
+          <Btn small color={ACT_COLOR} disabled={acting.busy || !client} onClick={acting.startManager}>
             ACT AS ITS LOGISTICS MANAGER
           </Btn>
         )}

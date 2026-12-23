@@ -40,7 +40,7 @@ export const STATUS_LABELS = {
   removed: 'REMOVED',
 }
 export type Status = keyof typeof STATUS_LABELS
-export type OrgKind = 'platform' | 'customer' | 'stakeholder'
+export type OrgKind = 'platform' | 'client' | 'stakeholder'
 
 /** One line of the list: a user, or an invited person without a login (user is null). */
 export interface Row {
@@ -65,7 +65,7 @@ export interface Filters {
 export const NO_FILTERS: Filters = { q: '', kind: 'all', role: '', status: '', company: '' }
 export const isFiltering = (f: Filters) => !!(f.q.trim() || f.role || f.status || f.company || f.kind !== 'all')
 
-export const orgKind = (c: ULCompany) => (c.is_platform ? 'platform' : c.company_type || 'customer')
+export const orgKind = (c: ULCompany) => (c.is_platform ? 'platform' : c.company_type || 'client')
 
 /** The state of a login. `reset` holds the people whose password was reset just now. */
 export function loginStatus(u: ULUser, reset: ReadonlySet<string>): Status {
@@ -152,7 +152,7 @@ export function loginRights(viewer: { id: string; role: Role | null }, c: ULComp
   const here = !u.is_protected && !u.removed_at
   const seat =
     here &&
-    c.company_type === 'customer' &&
+    c.company_type === 'client' &&
     u.is_active !== false &&
     !isPlatformRole(u.portal_role) &&
     u.portal_role !== 'logistics_director'

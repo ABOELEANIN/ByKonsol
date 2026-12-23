@@ -5,7 +5,7 @@ import type { Company } from '../lib/companies'
 import type { Companies } from './useCompanies'
 
 function CompanyRow({ m, c }: { m: Companies; c: Company }) {
-  const lm = c.company_type === 'customer' ? m.lmOf(c.id) : null
+  const lm = c.company_type === 'client' ? m.lmOf(c.id) : null
   const active = c.id === m.selected
   return (
     <button
@@ -25,13 +25,13 @@ function CompanyRow({ m, c }: { m: Companies; c: Company }) {
       }}
     >
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4 }}>
-        <Badge color={c.company_type === 'customer' ? C.green : C.orange}>{orgTypeLabel(c.company_type)}</Badge>
+        <Badge color={c.company_type === 'client' ? C.green : C.orange}>{orgTypeLabel(c.company_type)}</Badge>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{c.tax_id}</span>
       </div>
       <div style={{ fontFamily: exo, fontWeight: 600, fontSize: 14, color: active ? C.text : C.sec }}>{c.name}</div>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginTop: 3 }}>
         {`${m.usersOf(c.id)} USERS · ${m.deptsOf(c.id)} DEPTS`}
-        {c.company_type === 'customer' && (
+        {c.company_type === 'client' && (
           <>
             {' '}
             · LM:{' '}
@@ -58,7 +58,7 @@ export function CompanyList({ m }: { m: Companies }) {
       >
         <Input value={m.search} onChange={e => m.setSearch(e.target.value)} placeholder="Search name or Tax ID…" />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {(['all', 'customer', 'stakeholder'] as const).map(f => (
+          {(['all', 'client', 'stakeholder'] as const).map(f => (
             <Btn
               key={f}
               small

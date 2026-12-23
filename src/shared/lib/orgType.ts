@@ -6,7 +6,7 @@
 const ORG_TYPE_LABEL: Record<string, string> = {
   all: 'ALL',
   platform: 'PLATFORM',
-  customer: 'PORTAL CUSTOMER',
+  client: 'PORTAL CUSTOMER',
   stakeholder: 'EXTERNAL ORGANIZATION',
 }
 

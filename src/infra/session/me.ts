@@ -11,18 +11,18 @@ interface Me {
   username: string | null
   tenant_id: string
   organization_name: string
-  company_type: 'customer' | 'stakeholder'
+  company_type: 'client' | 'stakeholder'
   portal_role: PortalRole | null
   department_id: string | null
   must_change_password: boolean
   isPlatformAdmin: boolean
   isSuperAdmin: boolean
-  /** Logistics Director (several Portal Customers) */
+  /** Logistics Director (several client companies) */
   isDirector?: boolean
   /** Portal admin acting as a Portal Customer's Logistics Manager: shown that manager's pages */
   actingAsManager?: boolean
   /** May open the process builder (processes, phases, steps, flow, step assignment, process map).
-   *  Only a Portal Super Admin or Portal Admin, also while acting as a Portal Customer's Logistics Manager.
+   *  Only a Portal Super Admin or Portal Admin, also while acting as a client's Logistics Manager.
    *  Portal Customers, their users and Logistics Directors never may (owner rule 21 Dec 2026;
    *  the database enforces the same rule in public.fn_can_build_processes). */
   canBuildProcesses: boolean
@@ -53,7 +53,7 @@ async function loadMe(): Promise<Me | null> {
     username: (data.username as string) || null,
     tenant_id: data.tenant_id as string,
     organization_name: '',
-    company_type: 'customer',
+    company_type: 'client',
     portal_role: role,
     department_id: (data.department_id as string) || null,
     must_change_password: !!data.must_change_password,
@@ -82,14 +82,14 @@ async function loadMe(): Promise<Me | null> {
     out.isPlatformAdmin || out.isDirector
       ? supabase
           .from('act_as_manager_sessions')
-          .select('customer_id')
+          .select('client_id')
           .eq('user_id', user.id)
           .is('ended_at', null)
           .maybeSingle()
       : null,
   ])
   out.organization_name = org.data?.name || ''
-  out.company_type = (org.data?.company_type || 'customer') as 'customer' | 'stakeholder'
+  out.company_type = (org.data?.company_type || 'client') as 'client' | 'stakeholder'
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
   // authenticator app is not treated as an admin by the server.
   if (out.isPlatformAdmin) {
@@ -116,7 +116,7 @@ async function loadMe(): Promise<Me | null> {
         username: x.username ?? out.username,
         tenant_id: x.tenant_id,
         organization_name: x.organization_name || '',
-        company_type: 'customer',
+        company_type: 'client',
         portal_role: x.portal_role,
         department_id: x.department_id || null,
         isPlatformAdmin: false,
@@ -147,7 +147,7 @@ async function loadMe(): Promise<Me | null> {
     }
   }
   if (out.isPlatformAdmin || (role as string) === 'logistics_director') {
-    const cid = manager?.data?.customer_id as string | undefined
+    const cid = manager?.data?.client_id as string | undefined
     if (cid) {
       const [{ data: co }, { data: lm }] = await Promise.all([
         companyRows(supabase, [cid]).select('name').maybeSingle(),
@@ -168,7 +168,7 @@ async function loadMe(): Promise<Me | null> {
         department_id: null,
         tenant_id: cid,
         organization_name: co?.name || '',
-        company_type: 'customer',
+        company_type: 'client',
         portal_role: 'logistics_manager',
         isPlatformAdmin: false,
         isSuperAdmin: false,

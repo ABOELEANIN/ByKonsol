@@ -6,15 +6,15 @@ import { actAsCurrent } from '../data/access'
 import { mono, C } from '@/shared/ui/kit'
 
 export type ActAsState = {
-  manager_customer_id?: string | null
-  manager_customer_name?: string | null
+  manager_client_id?: string | null
+  manager_client_name?: string | null
   manager_names?: string | null
   types: string[]
   active: boolean
   as_admin?: boolean
   platform?: boolean
-  customer_id?: string | null
-  customer_name?: string | null
+  client_id?: string | null
+  client_name?: string | null
   organization_id?: string | null
   party_type?: string | null
   name?: string | null
@@ -73,5 +73,5 @@ export function useActAs(): [ActAsState | null, () => void] {
 
 export const lab: CSSProperties = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' }
 
-/** Pages whose company picker (?company=) opens on the Portal Customer while acting as its Logistics Manager */
+/** Pages whose company picker (?company=) opens on the client while acting as its Logistics Manager */
 export const SCOPED = ['/templates', '/admin/process-map', '/shipments', '/shipments/new', '/external-organizations']

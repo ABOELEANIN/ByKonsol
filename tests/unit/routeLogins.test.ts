@@ -37,7 +37,7 @@ const login = (more: object = {}) => ({
 })
 
 /** The database of one test: an organization of this kind, and what else the test says. */
-function world(who: object | null, kind = 'customer', admin: object = {}, own: object = {}) {
+function world(who: object | null, kind = 'client', admin: object = {}, own: object = {}) {
   now.me = who
   const a = fakeDb({
     'rpc.fn_companies': [{ id: NILE, company_type: kind }],
@@ -72,20 +72,20 @@ describe('making a login', () => {
 
   // who, the role asked for, the kind of organization, may they
   it.each([
-    ['super_admin', 'super_admin', 'customer', false],
-    ['super_admin', 'portal_admin', 'customer', true],
-    ['portal_admin', 'portal_admin', 'customer', false],
-    ['super_admin', 'logistics_director', 'customer', true],
+    ['super_admin', 'super_admin', 'client', false],
+    ['super_admin', 'portal_admin', 'client', true],
+    ['portal_admin', 'portal_admin', 'client', false],
+    ['super_admin', 'logistics_director', 'client', true],
     ['super_admin', 'logistics_director', 'stakeholder', false],
-    ['portal_admin', 'logistics_director', 'customer', false],
-    ['portal_admin', 'logistics_manager', 'customer', true],
+    ['portal_admin', 'logistics_director', 'client', false],
+    ['portal_admin', 'logistics_manager', 'client', true],
     ['portal_admin', 'logistics_manager', 'stakeholder', false],
-    ['portal_admin', 'stakeholder_user', 'customer', true],
-    ['logistics_manager', 'logistics_manager', 'customer', false],
-    ['logistics_manager', 'stakeholder_admin', 'customer', false],
+    ['portal_admin', 'stakeholder_user', 'client', true],
+    ['logistics_manager', 'logistics_manager', 'client', false],
+    ['logistics_manager', 'stakeholder_admin', 'client', false],
     ['stakeholder_admin', 'stakeholder_user', 'stakeholder', true],
     ['stakeholder_admin', 'stakeholder_admin', 'stakeholder', false],
-    ['stakeholder_user', 'stakeholder_user', 'customer', false],
+    ['stakeholder_user', 'stakeholder_user', 'client', false],
   ])('%s makes a %s in a %s: %s', async (who, portal_role, kind, may) => {
     const db = world(person(who), kind)
     const res = await POST(sent(login({ portal_role })))
@@ -143,7 +143,7 @@ describe('making a login', () => {
     ['a name that is taken', login(), { users: { id: uuid(3) } }, {}, 409, /already in use/],
     ['a refused invitation', login(), { 'portal_invites.insert': { error: { message: 'no' } } }, {}, 400, /^no$/],
   ])('refuses %s, and makes no login', async (_, body, admin, own, status, error) => {
-    const db = world(person('portal_admin'), 'customer', admin, own)
+    const db = world(person('portal_admin'), 'client', admin, own)
     expect(await answer(await POST(sent(body)))).toEqual({ status, ok: false, error: expect.stringMatching(error) })
     expect(db.writes()).not.toContain('auth.createUser')
   })
@@ -158,12 +158,12 @@ describe('making a login', () => {
 
   it('a login that fails leaves no invitation behind, and an older invitation stays', async () => {
     const failed = { 'auth.createUser': { error: { message: 'mail server' } } }
-    const made = world(person('portal_admin'), 'customer', failed)
+    const made = world(person('portal_admin'), 'client', failed)
     expect(await answer(await POST(sent(login())))).toEqual({ status: 400, ok: false, error: 'mail server' })
     expect(made.writes().at(-1)).toBe('portal_invites.delete')
 
     const invite = { id: uuid(5), organization_id: NILE, full_name: 'Mona', portal_role: 'stakeholder_user' }
-    const older = world(person('portal_admin'), 'customer', { ...failed, portal_invites: invite })
+    const older = world(person('portal_admin'), 'client', { ...failed, portal_invites: invite })
     expect((await POST(sent(login({ invite_id: uuid(5) })))).status).toBe(400)
     expect(older.writes()).toEqual(['portal_invites.update', 'auth.createUser', 'portal_invites.update'])
     expect(older.last('portal_invites', 'update')).toEqual({ email: null })
@@ -171,7 +171,7 @@ describe('making a login', () => {
 })
 
 describe('changing a login', () => {
-  const change = (who: string, user: object, body: object, kind = 'customer', more: object = {}) => {
+  const change = (who: string, user: object, body: object, kind = 'client', more: object = {}) => {
     const users = {
       id: PERSON,
       tenant_id: NILE,
@@ -196,7 +196,7 @@ describe('changing a login', () => {
   })
 
   it('takes the new name back when the second place refuses it', async () => {
-    const { db, res } = change('portal_admin', {}, { username: 'nadia' }, 'customer', {
+    const { db, res } = change('portal_admin', {}, { username: 'nadia' }, 'client', {
       'users.update': { error: { message: 'no' } },
     })
     expect((await res).status).toBe(400)
@@ -211,25 +211,25 @@ describe('changing a login', () => {
   })
 
   it.each([
-    ['an organization manager', 'logistics_manager', {}, { username: 'x.y' }, 'customer', 403, /Only a Portal Admin/],
+    ['an organization manager', 'logistics_manager', {}, { username: 'x.y' }, 'client', 403, /Only a Portal Admin/],
     [
       'the protected account',
       'portal_admin',
       { is_protected: true },
       { username: 'x.y' },
-      'customer',
+      'client',
       403,
       /Super Admin account/,
     ],
-    ['a bad name', 'portal_admin', {}, { username: 'a b' }, 'customer', 400, /3–40/],
-    ['making a Super Admin', 'super_admin', {}, { portal_role: 'super_admin' }, 'customer', 403, /cannot be changed/],
-    ['making a Logistics Manager', 'super_admin', {}, { portal_role: 'logistics_manager' }, 'customer', 400, /MAKE LM/],
+    ['a bad name', 'portal_admin', {}, { username: 'a b' }, 'client', 400, /3–40/],
+    ['making a Super Admin', 'super_admin', {}, { portal_role: 'super_admin' }, 'client', 403, /cannot be changed/],
+    ['making a Logistics Manager', 'super_admin', {}, { portal_role: 'logistics_manager' }, 'client', 400, /MAKE LM/],
     [
       'a Portal Admin by a Portal Admin',
       'portal_admin',
       {},
       { portal_role: 'portal_admin' },
-      'customer',
+      'client',
       403,
       /Only the Super Admin/,
     ],
@@ -238,12 +238,12 @@ describe('changing a login', () => {
       'super_admin',
       {},
       { portal_role: 'stakeholder_admin' },
-      'customer',
+      'client',
       400,
       /does not fit/,
     ],
     [
-      'a director outside a customer',
+      'a director outside a client',
       'super_admin',
       {},
       { portal_role: 'logistics_director' },
@@ -267,7 +267,7 @@ describe('changing a login', () => {
   })
 
   it('a name of somebody else is refused', async () => {
-    const { res } = change('portal_admin', {}, { username: 'omar' }, 'customer', {
+    const { res } = change('portal_admin', {}, { username: 'omar' }, 'client', {
       users: { id: PERSON, username: 'mona' },
     })
     expect((await answer(await res)).error).toMatch(/already in use/)
@@ -284,7 +284,7 @@ describe('a new temporary password', () => {
       portal_role: 'stakeholder_user',
       ...user,
     }
-    const db = world(who, 'customer', { users, ...more })
+    const db = world(who, 'client', { users, ...more })
     return { db, res: RESET(sent({ user_id: PERSON, password: GOOD })) }
   }
 

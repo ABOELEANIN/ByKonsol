@@ -13,7 +13,7 @@ const note = (text: string) => <div style={{ fontFamily: exo, fontSize: 13, colo
 export function PartyList({ st, picker, acting }: Props) {
   const { rows, why, again } = picker.parties
   if (why) return <NoAnswer why={why} again={again} />
-  if (!rows) return picker.customer || !picker.plat ? note('Loading…') : null
+  if (!rows) return picker.client || !picker.plat ? note('Loading…') : null
   if (!rows.length) return note(ACT_NONE[picker.type] || 'No external organizations found.')
   return rows.map(({ organization_id, ...r }) =>
     organization_id ? (
@@ -23,13 +23,13 @@ export function PartyList({ st, picker, acting }: Props) {
 }
 
 function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
-  const { plat, customer, type } = picker
+  const { plat, client, type } = picker
   const current =
     st.active &&
     st.organization_id === r.organization_id &&
     st.party_type === type &&
-    (!plat || st.customer_id === customer)
-  const mayBeAdmin = plat || !!st.manager_customer_id || !!st.ext_ok
+    (!plat || st.client_id === client)
+  const mayBeAdmin = plat || !!st.manager_client_id || !!st.ext_ok
   return (
     <div
       style={{

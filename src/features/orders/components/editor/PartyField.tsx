@@ -38,7 +38,7 @@ export function PartyField({ m }: { m: OrdersM }) {
                 name: partyText.split(' · ')[0] || '',
                 tax_id: '',
                 country: 'EG',
-                category: kind === 'PO' ? 'VENDOR' : 'CUSTOMER',
+                category: kind === 'PO' ? 'VENDOR' : 'CLIENT',
               })
             }
             style={{

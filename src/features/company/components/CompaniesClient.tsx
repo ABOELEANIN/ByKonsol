@@ -31,7 +31,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
       <PageHeader
         kicker="PLATFORM"
         title="ORGANIZATIONS"
-        sub={`${count('customer')} PORTAL CUSTOMERS · ${count('stakeholder')} EXTERNAL ORGANIZATIONS`}
+        sub={`${count('client')} PORTAL CUSTOMERS · ${count('stakeholder')} EXTERNAL ORGANIZATIONS`}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => portal.start()}>

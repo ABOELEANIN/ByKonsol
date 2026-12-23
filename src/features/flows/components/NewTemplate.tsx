@@ -160,7 +160,7 @@ export default function NewTemplate({
                 label: c.name,
                 group: c.is_platform
                   ? 'PLATFORM'
-                  : c.company_type === 'customer'
+                  : c.company_type === 'client'
                     ? 'PORTAL CUSTOMERS'
                     : 'EXTERNAL ORGANIZATIONS',
               }))}

@@ -18,7 +18,7 @@ const STATUS_COLOR: Record<Status, string> = {
   inactive: 'var(--byk-dim2)',
   removed: C.red,
 }
-const KIND_COLOR: Record<string, string> = { platform: C.purple, customer: C.blue, stakeholder: C.orange }
+const KIND_COLOR: Record<string, string> = { platform: C.purple, client: C.blue, stakeholder: C.orange }
 
 export function LoginGroup({
   a,

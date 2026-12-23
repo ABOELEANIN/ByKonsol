@@ -31,7 +31,7 @@ export function CompanyNew({
       p_name: form.name?.trim(),
       p_tax: form.tax_id?.trim(),
       p_country: form.country_code || 'EG',
-      p_type: form.company_type === 'customer' ? 'customer' : 'partner',
+      p_type: form.company_type === 'client' ? 'client' : 'partner',
     })
     setBusy(false)
     if (error) {
@@ -72,7 +72,7 @@ export function CompanyNew({
           value={form.company_type}
           onChange={v => set('company_type', v)}
           options={[
-            { value: 'customer', label: 'Portal Customer — has a logistics manager and processes' },
+            { value: 'client', label: 'Portal Customer — has a logistics manager and processes' },
             { value: 'stakeholder', label: 'External organization — receives step assignments' },
           ]}
         />

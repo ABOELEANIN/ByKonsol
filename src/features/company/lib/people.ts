@@ -3,7 +3,7 @@
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 
 export type Role = keyof typeof ROLE_LABELS
-export type CompanyType = 'customer' | 'stakeholder'
+export type CompanyType = 'client' | 'stakeholder'
 export type Item = { id: string; name: string }
 
 export interface Person {
@@ -52,20 +52,20 @@ export const roleName = (role: Role, internal: boolean) =>
 
 /** The roles that this viewer can hand out here. */
 export function grantableRoles({ role, companyType }: Pick<Viewer, 'role' | 'companyType'>): Role[] {
-  const customer = companyType === 'customer'
+  const client = companyType === 'client'
   if (role === 'stakeholder_admin') return ['stakeholder_user']
   if (role !== 'logistics_manager' && !isPlatformRole(role)) return []
-  if (!customer) return ['stakeholder_admin', 'stakeholder_user']
+  if (!client) return ['stakeholder_admin', 'stakeholder_user']
   if (role === 'super_admin') return ['logistics_manager', 'logistics_director', 'stakeholder_user', 'portal_admin']
   return role === 'portal_admin' ? ['logistics_manager', 'stakeholder_user'] : ['stakeholder_user']
 }
 
 /** The roles a person can be switched to here. Logistics Manager is not one of them: that goes through MAKE LM. */
 export function editableRoles({ role, companyType }: Pick<Viewer, 'role' | 'companyType'>, p: Person): Role[] {
-  const base: Role[] = companyType === 'customer' ? ['stakeholder_user'] : ['stakeholder_admin', 'stakeholder_user']
-  if (companyType === 'customer' && (role === 'super_admin' || p.portal_role === 'portal_admin'))
+  const base: Role[] = companyType === 'client' ? ['stakeholder_user'] : ['stakeholder_admin', 'stakeholder_user']
+  if (companyType === 'client' && (role === 'super_admin' || p.portal_role === 'portal_admin'))
     base.push('portal_admin')
-  if (companyType === 'customer' && role === 'super_admin') base.push('logistics_director')
+  if (companyType === 'client' && role === 'super_admin') base.push('logistics_director')
   if (p.portal_role && !base.includes(p.portal_role)) base.unshift(p.portal_role)
   return base
 }
@@ -85,7 +85,7 @@ export function personRights(v: Viewer, p: Person) {
   const platform = isPlatformRole(v.role)
   const manage = canManage(v, p)
   const here = !p.removed_at
-  const promote = v.companyType === 'customer' && !p.is_protected && p.is_active && here
+  const promote = v.companyType === 'client' && !p.is_protected && p.is_active && here
   return {
     /** departments, functions and manager */
     change: here && (manage || (platform && !p.is_protected)),

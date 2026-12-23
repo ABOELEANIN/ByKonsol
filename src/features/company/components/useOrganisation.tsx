@@ -19,7 +19,7 @@ import { useOrgEdits } from './useOrgEdits'
 export function useOrganisation({
   myCompanyId,
   myCompanyName,
-  myCompanyType = 'customer',
+  myCompanyType = 'client',
   isPlatformAdmin,
   isSuperAdmin = false,
   viewerRole = null,
@@ -27,7 +27,7 @@ export function useOrganisation({
 }: {
   myCompanyId: string
   myCompanyName: string
-  myCompanyType?: 'customer' | 'stakeholder'
+  myCompanyType?: 'client' | 'stakeholder'
   isPlatformAdmin: boolean
   isSuperAdmin?: boolean
   viewerRole?: Role | null
@@ -59,7 +59,7 @@ export function useOrganisation({
       .then(({ data }) => {
         const list = rowsOf<(typeof companies)[number]>(data)
         setCompanies(list)
-        // The platform company has no organisation of its own; start on the first Portal Customer.
+        // The platform company has no organisation of its own; start on the first client.
         if (list.find(c => c.id === myCompanyId)?.is_platform) {
           const first = list.find(c => !c.is_platform)
           if (first) setCompanyId(first.id)
@@ -69,7 +69,7 @@ export function useOrganisation({
 
   const company = companies.find(c => c.id === companyId)
   const companyName = company?.name || myCompanyName
-  const companyType = (company?.company_type || myCompanyType) as 'customer' | 'stakeholder'
+  const companyType = (company?.company_type || myCompanyType) as 'client' | 'stakeholder'
 
   const round = useRef(0)
   const loadOrg = useCallback(async () => {
@@ -99,12 +99,12 @@ export function useOrganisation({
           assignment_id: string
           step_name: string
           process_name: string
-          customer_company: string
+          client_company: string
         }>(sa.data).map(r => ({
           id: r.assignment_id,
           step_name: r.step_name,
           process_name: r.process_name,
-          customer: r.customer_company,
+          client: r.client_company,
         }))
       }),
     )

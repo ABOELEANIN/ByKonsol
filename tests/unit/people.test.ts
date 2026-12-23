@@ -26,7 +26,7 @@ const person = (id: string, portal_role: Role | null, more: Partial<Person> = {}
   ...more,
 })
 const viewer = (role: Role | null, more: Partial<Viewer> = {}): Viewer => ({
-  ...{ id: 'me', role, companyType: 'customer' as const, ownCompany: true },
+  ...{ id: 'me', role, companyType: 'client' as const, ownCompany: true },
   ...more,
 })
 /** The buttons that are shown, in words. */
@@ -88,25 +88,25 @@ describe('the buttons of a person', () => {
 
 describe('roles', () => {
   it.each([
-    ['super_admin', 'customer', 'logistics_manager logistics_director stakeholder_user portal_admin'],
+    ['super_admin', 'client', 'logistics_manager logistics_director stakeholder_user portal_admin'],
     ['super_admin', 'stakeholder', 'stakeholder_admin stakeholder_user'],
-    ['portal_admin', 'customer', 'logistics_manager stakeholder_user'],
+    ['portal_admin', 'client', 'logistics_manager stakeholder_user'],
     ['portal_admin', 'stakeholder', 'stakeholder_admin stakeholder_user'],
-    ['logistics_manager', 'customer', 'stakeholder_user'],
+    ['logistics_manager', 'client', 'stakeholder_user'],
     ['logistics_manager', 'stakeholder', 'stakeholder_admin stakeholder_user'],
-    ['stakeholder_admin', 'customer', 'stakeholder_user'],
+    ['stakeholder_admin', 'client', 'stakeholder_user'],
     ['stakeholder_admin', 'stakeholder', 'stakeholder_user'],
-    ['stakeholder_user', 'customer', ''],
-    ['logistics_director', 'customer', ''],
+    ['stakeholder_user', 'client', ''],
+    ['logistics_director', 'client', ''],
     [null, 'stakeholder', ''],
   ] as const)('%s hands out, in a %s', (role, companyType, roles) =>
     expect(grantableRoles({ role, companyType }).join(' ')).toBe(roles),
   )
   it.each([
-    ['super_admin', 'customer', 'stakeholder_user', 'stakeholder_user portal_admin logistics_director'],
-    ['portal_admin', 'customer', 'stakeholder_user', 'stakeholder_user'],
-    ['portal_admin', 'customer', 'portal_admin', 'stakeholder_user portal_admin'],
-    ['portal_admin', 'customer', 'logistics_director', 'logistics_director stakeholder_user'],
+    ['super_admin', 'client', 'stakeholder_user', 'stakeholder_user portal_admin logistics_director'],
+    ['portal_admin', 'client', 'stakeholder_user', 'stakeholder_user'],
+    ['portal_admin', 'client', 'portal_admin', 'stakeholder_user portal_admin'],
+    ['portal_admin', 'client', 'logistics_director', 'logistics_director stakeholder_user'],
     ['super_admin', 'stakeholder', 'stakeholder_user', 'stakeholder_admin stakeholder_user'],
     ['super_admin', 'stakeholder', null, 'stakeholder_admin stakeholder_user'],
   ] as const)('%s in a %s can switch %s to', (role, companyType, now, roles) =>

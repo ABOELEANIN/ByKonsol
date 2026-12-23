@@ -145,7 +145,7 @@ export function useQueue(me: QueueMe, flash: (message: string, ok?: boolean) => 
     figures: useMemo(() => stats(inTab), [inTab]),
     breakdown: useMemo(() => breakdownOf(inTab, tab, depts), [inTab, tab, depts]),
     companies: useMemo(
-      () => Array.from(new Map(inTab.map(r => [r.customer_company_id, r.customer_company])).entries()),
+      () => Array.from(new Map(inTab.map(r => [r.client_company_id, r.client_company])).entries()),
       [inTab],
     ),
     groups: useMemo(() => byOrganization(filterSteps(inTab, { company, status, q })), [inTab, company, status, q]),

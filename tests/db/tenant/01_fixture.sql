@@ -1,4 +1,4 @@
--- Two Portal Customers, A and B, with one row each in every table that can hold one, and the people who try to
+-- Two client organizations, A and B, with one row each in every table that can hold one, and the people who try to
 -- reach B's rows. Loaded into a throw-away database only (npm run test:tenant).
 --
 -- The trick that keeps this short: every uuid in a row of B is the SAME uuid (test.u('B')), every text starts with
@@ -19,7 +19,7 @@ create table test.people (persona text primary key, id uuid, tenant text, role p
 
 set session_replication_role = replica;
 
--- The organizations. C is another customer of A's director, P is a partner of A, Z is the platform.
+-- The organizations. C is another client of A's director, P is a partner of A, Z is the platform.
 insert into core.organizations (org_uid, legal_name_ar, legal_name_en, organization_id, status)
   select test.org(t), 'LEAK_' || t || '_org', 'LEAK_' || t || '_org', test.u(t), 'VERIFIED' from unnest(array['A', 'B', 'C', 'P', 'Z']) t;
 insert into public.tenants (id) select test.u(t) from unnest(array['A', 'B', 'C', 'P', 'Z']) t on conflict do nothing;
@@ -49,7 +49,7 @@ insert into public.users (id, tenant_id, role, full_name, email, username, porta
     case persona when 'removed_user' then now() end
   from test.people where role is not null;
 insert into public.director_organizations (user_id, tenant_id) select id, test.u(t) from test.people, unnest(array['A', 'C']) t where persona = 'director';
-insert into public.act_as_manager_sessions (user_id, customer_id, started_at) select id, test.u('A'), now() from test.people where persona = 'admin_as_manager';
+insert into public.act_as_manager_sessions (user_id, client_id, started_at) select id, test.u('A'), now() from test.people where persona = 'admin_as_manager';
 
 -- A value of the right type for a column of tenant t
 create function test.val(t text, col text, typ oid, typmod int) returns text language plpgsql stable as $$

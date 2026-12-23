@@ -13,19 +13,19 @@ export type Database = {
       act_as_manager_sessions: {
         Row: {
           user_id: string
-          customer_id: string
+          client_id: string
           started_at: string
           ended_at: string | null
         }
         Insert: {
           user_id: string
-          customer_id: string
+          client_id: string
           started_at?: string
           ended_at?: string | null
         }
         Update: {
           user_id?: string
-          customer_id?: string
+          client_id?: string
           started_at?: string
           ended_at?: string | null
         }
@@ -3054,17 +3054,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      fn_act_as_clients: {
+        Args: Record<PropertyKey, never>
+        Returns: { client_id: string | null; name: string | null; manager: string | null }[]
+      }
       fn_act_as_current: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
-      fn_act_as_customers: {
-        Args: Record<PropertyKey, never>
-        Returns: { customer_id: string | null; name: string | null; manager: string | null }[]
-      }
       fn_act_as_external_start: {
         Args: {
-          p_customer: string | null
+          p_client: string | null
           p_company: string | null
           p_type: string | null
         }
@@ -3100,7 +3100,7 @@ export type Database = {
       }
       fn_act_as_manager_start: {
         Args: {
-          p_customer: string | null
+          p_client: string | null
         }
         Returns: JsonResult
       }
@@ -3110,7 +3110,7 @@ export type Database = {
       }
       fn_act_as_parties_for_v2: {
         Args: {
-          p_customer: string | null
+          p_client: string | null
           p_type: string | null
           p_q?: string | null
         }
@@ -3150,7 +3150,7 @@ export type Database = {
       }
       fn_act_as_start_for: {
         Args: {
-          p_customer: string | null
+          p_client: string | null
           p_company: string | null
           p_type: string | null
         }
@@ -3618,7 +3618,7 @@ export type Database = {
           assignment_id: string | null
           step_name: string | null
           process_name: string | null
-          customer_company: string | null
+          client_company: string | null
         }[]
       }
       fn_director_item_add: {
@@ -5254,8 +5254,8 @@ export type Database = {
           process_name: string | null
           shipment_id: string | null
           shipment_reference: string | null
-          customer_company_id: string | null
-          customer_company: string | null
+          client_company_id: string | null
+          client_company: string | null
           department_id: string | null
           department_name: string | null
           record_count: number | null
@@ -5638,7 +5638,7 @@ export type Database = {
           phase_name: string | null
           process_name: string | null
           shipment_reference: string | null
-          customer_company: string | null
+          client_company: string | null
           departments: string | null
           can_act: boolean | null
         }[]
@@ -6090,7 +6090,7 @@ export type Database = {
       shipment_direction: 'INBOUND' | 'OUTBOUND'
       shipment_scope: 'LOCAL' | 'FOREIGN'
       stakeholder_category:
-        'VENDOR' | 'CUSTOMER' | 'BROKER' | 'FREIGHT_2PL' | 'FREIGHT_3PL' | 'PORT_AUTHORITY' | 'GOVERNMENT' | 'OTHER'
+        'VENDOR' | 'CLIENT' | 'BROKER' | 'FREIGHT_2PL' | 'FREIGHT_3PL' | 'PORT_AUTHORITY' | 'GOVERNMENT' | 'OTHER'
       step_status:
         'PENDING' | 'IN_PROGRESS' | 'WAITING_EXTERNAL' | 'COMPLETED' | 'SKIPPED' | 'BLOCKED' | 'ON_HOLD' | 'CANCELLED'
       tenant_role: 'ADMIN' | 'OPERATOR' | 'VIEWER' | 'EXTERNAL'

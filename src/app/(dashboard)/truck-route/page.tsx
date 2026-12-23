@@ -10,7 +10,7 @@ export default async function TruckRoutePage() {
   const ok =
     me.isPlatformAdmin ||
     me.portal_role === 'logistics_manager' ||
-    (me.portal_role === 'stakeholder_user' && me.company_type === 'customer')
+    (me.portal_role === 'stakeholder_user' && me.company_type === 'client')
   if (!ok) {
     return (
       <div

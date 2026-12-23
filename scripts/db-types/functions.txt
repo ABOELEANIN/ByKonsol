@@ -1,20 +1,20 @@
 assignment_counts(p_kind text, p_id uuid)>TABLE(active_assignments bigint, open_work bigint)
 fn__session_end_all(p_user uuid, p_reason text)>integer
 fn_aal2_ok()>boolean
-fn_act_as_customers()>TABLE(customer_id uuid, name text, manager text)
+fn_act_as_clients()>TABLE(client_id uuid, name text, manager text)
 fn_act_as_current()>jsonb
-fn_act_as_external_start(p_customer uuid, p_company uuid, p_type text)>jsonb
+fn_act_as_external_start(p_client uuid, p_company uuid, p_type text)>jsonb
 fn_act_as_internal_me()>jsonb
 fn_act_as_internal_start(p_user uuid)>jsonb
 fn_act_as_internal_stop()>jsonb
 fn_act_as_internal_users(p_q text DEFAULT NULL::text)>TABLE(user_id uuid, full_name text, username text, portal_role text, organization_id uuid, organization_name text, departments text)
-fn_act_as_manager_start(p_customer uuid)>jsonb
+fn_act_as_manager_start(p_client uuid)>jsonb
 fn_act_as_manager_stop()>jsonb
-fn_act_as_parties_for_v2(p_customer uuid, p_type text, p_q text DEFAULT NULL::text)>TABLE(organization_id uuid, prt_code text, name text, country text)
+fn_act_as_parties_for_v2(p_client uuid, p_type text, p_q text DEFAULT NULL::text)>TABLE(organization_id uuid, prt_code text, name text, country text)
 fn_act_as_parties_v2(p_type text, p_q text DEFAULT NULL::text)>TABLE(organization_id uuid, prt_code text, name text, country text)
 fn_act_as_set_step(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
 fn_act_as_start(p_company uuid, p_type text)>jsonb
-fn_act_as_start_for(p_customer uuid, p_company uuid, p_type text)>jsonb
+fn_act_as_start_for(p_client uuid, p_company uuid, p_type text)>jsonb
 fn_act_as_steps()>TABLE(ss_id uuid, shipment_id uuid, reference text, description text, step_name text, phase_name text, status text, due_at timestamp with time zone, kind text, party_named boolean)
 fn_act_as_stop()>jsonb
 fn_agent_email_approve(p_outbox uuid, p_approve boolean)>text
@@ -62,7 +62,7 @@ fn_cmp_release_reverse(p_tenant uuid, p_release_id bigint)>jsonb
 fn_cmp_release_save(p_tenant uuid, p jsonb)>jsonb
 fn_cmp_site_save(p_tenant uuid, p jsonb)>jsonb
 fn_companies(p_ids uuid[] DEFAULT NULL::uuid[])>TABLE(id uuid, name text, legal_name_local text, tax_id text, country_code text, account_type text, company_type text, is_platform boolean, is_active boolean, plan text, verification text, tax_id_verified boolean, contact_email text, contact_phone text, created_by_tenant uuid, created_at timestamp with time zone, updated_at timestamp with time zone)
-fn_company_create(p_name text, p_tax text, p_country text DEFAULT 'EG'::text, p_type text DEFAULT 'customer'::text)>uuid
+fn_company_create(p_name text, p_tax text, p_country text DEFAULT 'EG'::text, p_type text DEFAULT 'client'::text)>uuid
 fn_company_update(p_id uuid, p jsonb)>void
 fn_contract_delete(p_id uuid)>void
 fn_contract_document(p_id uuid, p_path text, p_name text)>void
@@ -74,7 +74,7 @@ fn_cst_home()>jsonb
 fn_dashboard_summary(p_tenant uuid)>jsonb
 fn_data_quality_latest()>TABLE(measured_on date, area text, rule text, total bigint, passing bigint, score numeric, prev_score numeric)
 fn_decide_stakeholder(p_stakeholder uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_company uuid DEFAULT NULL::uuid)>void
-fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, customer_company text)
+fn_department_assignments(p_department uuid)>TABLE(assignment_id uuid, step_name text, process_name text, client_company text)
 fn_director_item_add(p_companies uuid[], p_item jsonb)>jsonb
 fn_director_list(p_user uuid DEFAULT NULL::uuid)>jsonb
 fn_director_location_add(p_companies uuid[], p jsonb)>jsonb
@@ -228,7 +228,7 @@ fn_lex_request_run()>jsonb
 fn_lex_search(p_q text DEFAULT NULL::text, p_year integer DEFAULT NULL::integer, p_type text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_domain text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)>jsonb
 fn_lex_source_save(p_id bigint, p_name text, p_url text, p_tier text, p_kind text, p_langs text[], p_cadence text, p_active boolean, p_notes text)>bigint
 fn_lmld_overview()>jsonb
-fn_make_portal_company(p_company uuid, p_type text DEFAULT 'customer'::text)>jsonb
+fn_make_portal_company(p_company uuid, p_type text DEFAULT 'client'::text)>jsonb
 fn_map_country_geo(p_company uuid DEFAULT NULL::uuid, p_cc text DEFAULT NULL::text)>jsonb
 fn_map_place_names(p_lang text, p_cc text, p_border boolean DEFAULT false)>jsonb
 fn_map_port_info(p_kind text, p_code text)>jsonb
@@ -287,7 +287,7 @@ fn_pv2_list(p_tenant uuid DEFAULT NULL::uuid, p_role text DEFAULT NULL::text, p_
 fn_pv2_request_connection(p_rel uuid)>void
 fn_pv2_save_partner(p jsonb)>uuid
 fn_pv2_save_site(p jsonb)>json
-fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
+fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, client_company_id uuid, client_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
 fn_recipe_list(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb
 fn_recipe_new_version(p_tenant uuid, p_recipe_id bigint)>jsonb
@@ -331,7 +331,7 @@ fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_party_candidates(p_shipment uuid)>TABLE(organization_id uuid, name text)
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void
-fn_shipment_step_detail(p_ss uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, notes text, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_reference text, customer_company text, departments text, can_act boolean)
+fn_shipment_step_detail(p_ss uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, notes text, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_reference text, client_company text, departments text, can_act boolean)
 fn_shipments_shared_with_me()>TABLE(shipment_id uuid, reference text, owner_name text, role text, status text, my_run uuid, created_at timestamp with time zone)
 fn_step_flow(p_ss uuid)>TABLE(kind text, question text, outcome text)
 fn_step_form(p_step uuid)>SETOF step_form_fields

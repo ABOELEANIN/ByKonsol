@@ -29,7 +29,7 @@ begin
   perform t.ok('fast lists', p_who || ': every portal account in the list follows core.portal_account', not exists (
     select 1 from jsonb_array_elements(public.fn_partner_list_v2(null)) p
      where (p ->> 'portal_company') is distinct from
-           case when core.portal_account((p ->> 'stakeholder_id')::uuid) in ('customer', 'partner') then p ->> 'stakeholder_id' end));
+           case when core.portal_account((p ->> 'stakeholder_id')::uuid) in ('client', 'partner') then p ->> 'stakeholder_id' end));
   perform t.ok('fast lists', p_who || ': linked organizations follow the rule for one pair', not exists (
     select 1 from core.organizations o cross join lateral (select o.organization_id = v_tid or exists (
         select 1 from public.tenant_stakeholders ts where ts.tenant_id = v_tid and ts.organization_id = o.organization_id
@@ -68,7 +68,7 @@ select t.fast(k) from unnest(array['platform', 'manager', 'purchaser', 'other_ma
 select t.light(k) from unnest(array['platform', 'manager', 'purchaser', 'other_manager']) k;
 
 select t.as_person('manager');
-select t.ok('fast lists', 'the currencies are kept once for all organizations', (select count(*) from public.cache_mdx_blob where code = 'CUR') = 2, (select string_agg(ctx, ' ') from public.cache_mdx_blob where code = 'CUR'));
+select t.ok('fast lists', 'the currencies are kept once for all clients', (select count(*) from public.cache_mdx_blob where code = 'CUR') = 2, (select string_agg(ctx, ' ') from public.cache_mdx_blob where code = 'CUR'));
 insert into md.cur (tenant_id, row_key, cur_code) select tenant_id, 'T9', 'T9' from public.users where id = t.id('platform');
 select t.ok('fast lists', 'a new currency is there at once', public.fn_cache_mdx('CUR') -> 'rows' @> '[["T9"]]');
 select t.ok('fast lists', 'ports: the active ones, one stored copy', (select jsonb_agg(p ->> 0) from jsonb_array_elements(public.fn_cache_ports()) p where p ->> 0 in ('EGAAA', 'EGBBB', 'EGOFF')) = '["EGAAA", "EGBBB"]');

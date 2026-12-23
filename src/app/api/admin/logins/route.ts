@@ -128,8 +128,8 @@ export async function POST(req: Request) {
   let allowed = false
   if (role === 'super_admin') allowed = false
   else if (role === 'portal_admin') allowed = me.isSuperAdmin
-  else if ((role as string) === 'logistics_director') allowed = me.isSuperAdmin && company.company_type === 'customer'
-  else if (role === 'logistics_manager') allowed = me.isPlatformAdmin && company.company_type === 'customer'
+  else if ((role as string) === 'logistics_director') allowed = me.isSuperAdmin && company.company_type === 'client'
+  else if (role === 'logistics_manager') allowed = me.isPlatformAdmin && company.company_type === 'client'
   else if (me.isPlatformAdmin) allowed = true
   else if (me.portal_role === 'stakeholder_admin')
     allowed = role === 'stakeholder_user' && invite.organization_id === me.tenant_id
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
     if (invite.organization_id === me.tenant_id) allowed = role === 'stakeholder_user'
     else {
       // A partner-only company this manager approved, and only until it has its own partner admin.
-      // A company that runs on the portal itself (a Portal Customer) is never managed from outside.
+      // A company that runs on the portal itself (a client) is never managed from outside.
       const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.organization_id })
       allowed = ok === true
     }
@@ -249,7 +249,7 @@ export async function PATCH(req: Request) {
     if ((to === 'portal_admin' || u.portal_role === 'portal_admin') && !me.isSuperAdmin)
       return refuse('Only the Super Admin can add or remove Portal Admins', 403)
     const okFor =
-      company?.company_type === 'customer'
+      company?.company_type === 'client'
         ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
         : ['stakeholder_admin', 'stakeholder_user']
     if (!okFor.includes(to)) return refuse('That role does not fit this organization', 400)

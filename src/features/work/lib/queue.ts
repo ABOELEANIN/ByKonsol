@@ -13,8 +13,8 @@ export interface QueueRow {
   process_name: string
   shipment_id: string
   shipment_reference: string
-  customer_company_id: string
-  customer_company: string
+  client_company_id: string
+  client_company: string
   department_id: string
   department_name: string
   record_count: number
@@ -76,7 +76,7 @@ interface QueueFilter {
 export const filterSteps = (rows: QueueRow[], f: QueueFilter) =>
   rows.filter(
     r =>
-      (!f.company || r.customer_company_id === f.company) &&
+      (!f.company || r.client_company_id === f.company) &&
       (f.status === 'ALL' || (f.status === 'OPEN' ? isOpen(r) : r.status === f.status)) &&
       (!f.q || `${r.step_name} ${r.shipment_reference} ${r.process_name}`.toLowerCase().includes(f.q.toLowerCase())),
   )
@@ -85,9 +85,9 @@ export const filterSteps = (rows: QueueRow[], f: QueueFilter) =>
 export function byOrganization(rows: QueueRow[]) {
   const m = new Map<string, { id: string; name: string; items: QueueRow[] }>()
   rows.forEach(r => {
-    const g = m.get(r.customer_company_id) || { id: r.customer_company_id, name: r.customer_company, items: [] }
+    const g = m.get(r.client_company_id) || { id: r.client_company_id, name: r.client_company, items: [] }
     g.items.push(r)
-    m.set(r.customer_company_id, g)
+    m.set(r.client_company_id, g)
   })
   return Array.from(m.values())
 }

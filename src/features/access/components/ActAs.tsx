@@ -46,7 +46,7 @@ export default function ActAsBar() {
                       · {st.prt_code}
                     </span>
                   ) : null}
-                  {st.customer_name ? <span style={light}> · {st.customer_name}</span> : null}
+                  {st.client_name ? <span style={light}> · {st.client_name}</span> : null}
                 </span>
               }
             />
@@ -60,14 +60,14 @@ export default function ActAsBar() {
               }}
             />
           )}
-          {st.manager_customer_id && !st.internal_user_id && (
+          {st.manager_client_id && !st.internal_user_id && (
             <PersonBar
               {...bar}
               title="ACTING AS LOGISTICS MANAGER"
               onStop={acting.stopManager}
               who={
                 <>
-                  {st.manager_customer_name}
+                  {st.manager_client_name}
                   {st.manager_names ? <span style={light}> · {st.manager_names}</span> : null}
                 </>
               }

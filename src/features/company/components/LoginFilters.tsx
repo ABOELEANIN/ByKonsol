@@ -17,7 +17,7 @@ const STATUSES = ['active', 'temp', 'awaiting', 'inactive', 'removed'] as const 
 const KINDS = [
   { kind: 'all', label: 'ALL ORGANIZATIONS', color: C.blue },
   { kind: 'platform', label: 'PLATFORM', color: C.purple },
-  { kind: 'customer', label: 'PORTAL CUSTOMERS', color: C.blue },
+  { kind: 'client', label: 'PORTAL CUSTOMERS', color: C.blue },
   { kind: 'stakeholder', label: 'EXTERNAL ORGANIZATIONS', color: C.orange },
 ] as const
 

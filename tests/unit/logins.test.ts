@@ -15,7 +15,7 @@ import {
 } from '@/features/company/lib/logins'
 
 const company = (id: string, more: Partial<ULCompany> = {}): ULCompany => ({
-  ...{ id, name: `${id} Ltd`, company_type: 'customer', is_platform: false, is_active: true, tax_id: null },
+  ...{ id, name: `${id} Ltd`, company_type: 'client', is_platform: false, is_active: true, tax_id: null },
   ...more,
 })
 const user = (id: string, tenant_id: string, more: Partial<ULUser> = {}): ULUser => ({
@@ -77,7 +77,7 @@ describe('filters', () => {
   it.each<[Partial<Filters>, string]>([
     [{}, 'hub root, nile ann bob i1, vendor eve, empty'],
     [{ q: ' ' }, 'hub root, nile ann bob i1, vendor eve, empty'],
-    [{ kind: 'customer' }, 'nile ann bob i1, empty'],
+    [{ kind: 'client' }, 'nile ann bob i1, empty'],
     [{ kind: 'platform' }, 'hub root'],
     [{ kind: 'stakeholder' }, 'vendor eve'],
     [{ company: 'empty' }, 'empty'],
@@ -95,17 +95,11 @@ describe('filters', () => {
   it('knows when something is filtered', () => {
     expect(isFiltering(NO_FILTERS)).toBe(false)
     expect(isFiltering({ ...NO_FILTERS, q: '  ' })).toBe(false)
-    for (const f of [
-      { q: 'a' },
-      { kind: 'customer' },
-      { role: 'super_admin' },
-      { status: 'temp' },
-      { company: 'nile' },
-    ])
+    for (const f of [{ q: 'a' }, { kind: 'client' }, { role: 'super_admin' }, { status: 'temp' }, { company: 'nile' }])
       expect(isFiltering({ ...NO_FILTERS, ...f } as Filters)).toBe(true)
   })
-  it('an organization without a type is a customer', () => {
-    expect(companies.map(orgKind)).toEqual(['platform', 'customer', 'stakeholder', 'customer'])
+  it('an organization without a type is a client', () => {
+    expect(companies.map(orgKind)).toEqual(['platform', 'client', 'stakeholder', 'client'])
   })
 })
 
