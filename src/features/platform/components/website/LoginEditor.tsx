@@ -151,6 +151,13 @@ function Preview({ c }: { c: LoginContent }) {
   )
 }
 
+/** The line under the title: what the visitors see now */
+function stateOf(dirty: boolean, publishedAt: string | null) {
+  if (dirty) return 'Unpublished changes'
+  if (!publishedAt) return 'Showing the original design'
+  return `Published ${new Date(publishedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
+}
+
 export default function LoginEditor() {
   const supabase = useMemo(() => createClient(), [])
   const [published, setPublished] = useState<LoginContent>(DEFAULT_LOGIN)
@@ -171,7 +178,11 @@ export default function LoginEditor() {
     ;(async () => {
       const { data, error } = await siteContent(supabase, 'login')
       if (off) return
-      if (error) flash(`Could not load the sign-in page: ${error.message}`, false)
+      // without the published page nothing may be changed: publishing would put the original design over it
+      if (error) {
+        setNote({ text: `Could not load the sign-in page: ${error.message}`, ok: false })
+        return
+      }
       const live = normalizeLogin(data?.content ?? null)
       setPublished(live)
       setHasRow(!!data)
@@ -270,7 +281,6 @@ export default function LoginEditor() {
     }
   }
 
-  const when = at ? new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null
   const text = (
     k: 'brand' | 'tagline' | 'userLabel' | 'userPlaceholder' | 'passLabel' | 'signIn' | 'footer',
     label: string,
@@ -294,15 +304,7 @@ export default function LoginEditor() {
       <div className="le-bar" role="toolbar" aria-label="Sign-in page editor">
         <div className="le-title">
           <strong>Sign-in page</strong>
-          <span>
-            {!loaded
-              ? 'Loading…'
-              : dirty
-                ? 'Unpublished changes'
-                : hasRow && when
-                  ? `Published ${when}`
-                  : 'Showing the original design'}
-          </span>
+          <span>{loaded ? stateOf(dirty, hasRow ? at : null) : !note && 'Loading…'}</span>
         </div>
         <div className="le-spacer" />
         <a className="le-btn" href="/login" target="_blank" rel="noopener noreferrer">
