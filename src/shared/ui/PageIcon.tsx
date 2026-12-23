@@ -21,6 +21,7 @@ export const PAGE_ICONS: Record<string, string> = {
   '/inbox/shared':
     'M22 12h-6l-2 3h-4l-2-3H2|M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
   '/whatsapp': 'M7.9 20A9 9 0 1 0 4 16.1L2 22z|M9 10h.01|M12 10h.01|M15 10h.01',
+  '/whatsapp-setup': 'M7.9 20A9 9 0 1 0 4 16.1L2 22z|M12 9v6|M9 12h6',
   '/dashboard': 'M3 3h7v9H3z|M14 3h7v5h-7z|M14 12h7v9h-7z|M3 16h7v5H3z',
   '/portal': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z|M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z|M6.2 18.4a7 7 0 0 1 11.6 0',
   '/shipments':

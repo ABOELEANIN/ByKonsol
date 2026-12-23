@@ -1,4 +1,4 @@
-// Server side (admin client): Google / Microsoft mail sign-in app settings and refresh-token rotation.
+// Server side (admin client): Google / Microsoft mail sign-in app settings, refresh-token rotation and the WhatsApp keys.
 // lib/ calls these instead of .rpc() (docs/adr/0006-data-access.md).
 import type { createAdminClient } from '@/infra/supabase/admin'
 import type { RpcArgs } from '@/infra/supabase/types'
@@ -12,3 +12,5 @@ export const microsoftOauthClient = (db: AdminDb) => db.rpc('fn_microsoft_oauth_
 /** public.fn_email_rotate_refresh */
 export const emailRotateRefresh = (db: AdminDb, args: RpcArgs<'fn_email_rotate_refresh'>) =>
   db.rpc('fn_email_rotate_refresh', args)
+/** public.fn_whatsapp_client: the keys of the ByKonsol WhatsApp number */
+export const whatsappClient = (db: AdminDb) => db.rpc('fn_whatsapp_client')

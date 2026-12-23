@@ -314,6 +314,7 @@ fn_set_my_language(p_lang text)>void
 fn_set_my_step_status(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
 fn_set_order_cancelled(p_kind text, p_id uuid, p_cancel boolean)>void
 fn_set_user_manager(p_user uuid, p_manager uuid)>void
+fn_set_whatsapp(p_phone_id text, p_account_id text, p_number text, p_token text, p_app_secret text)>void
 fn_shared_orders(p_kind text)>jsonb
 fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
@@ -358,6 +359,8 @@ fn_wa_set_alerts(p_alerts jsonb)>void
 fn_wa_step_action(p_user uuid, p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>jsonb
 fn_wa_unlink()>void
 fn_wa_user_by_phone(p_phone text)>jsonb
+fn_whatsapp_client()>jsonb
+fn_whatsapp_status()>jsonb
 is_platform_admin()>boolean
 is_super_admin()>boolean
 mdx_access_defaults()>TABLE(code text, lm text, "int" text, ext text)

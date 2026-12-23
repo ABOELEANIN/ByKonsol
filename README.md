@@ -92,7 +92,6 @@ English is the key. Every interface text is written in English in the code and t
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`) | Public Supabase key                        |
 | `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`)                      | Server-only admin key                      |
 | `AI_GATEWAY_API_KEY`                                                        | AI assistant and flow AI                   |
-| `WHATSAPP_*`                                                                | WhatsApp Business API                      |
 | `INTEL_CRON_SECRET`                                                         | Protects the scheduled intel sync endpoint |
 | `VALHALLA_URL`                                                              | Truck route engine (optional)              |
 
