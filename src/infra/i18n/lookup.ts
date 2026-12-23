@@ -28,6 +28,28 @@ const split = (s: string) => {
   return { pre, core: rest.slice(0, rest.length - suf.length), suf }
 }
 const firstWord = (k: string) => k.split(' ', 1)[0]
+const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec'
+// "23 Dec 2026", "Dec 23, 2026", with or without a time behind it
+const DAY_FIRST = new RegExp(`^(\\d{1,2}) (${MONTHS}) (\\d{4})(,? \\d{1,2}:\\d{2}.{0,6})?$`)
+const MONTH_FIRST = new RegExp(`^(${MONTHS}) (\\d{1,2}), (\\d{4})(,? \\d{1,2}:\\d{2}.{0,6})?$`)
+
+/** A date that the app wrote in English, in the language of the page. The time stays as it is. */
+function lookDate(core: string): string | undefined {
+  const a = DAY_FIRST.exec(core)
+  const b = a ? null : MONTH_FIRST.exec(core)
+  const [day, month, year, time] = a ? [a[1], a[2], a[3], a[4]] : b ? [b[2], b[1], b[3], b[4]] : []
+  if (!month) return undefined
+  const date = new Date(Date.UTC(Number(year), MONTHS.split('|').indexOf(month), Number(day)))
+  const text = new Intl.DateTimeFormat(LANG, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+    numberingSystem: 'latn',
+  }).format(date)
+  return text + (time || '')
+}
+
 const lastWord = (k: string) => k.slice(k.lastIndexOf(' ') + 1)
 
 function addPattern(m: Dict, en: string, text: string): boolean {
@@ -102,6 +124,8 @@ function lookPattern(m: Dict, core: string, depth: number): string | undefined {
 function look(m: Dict, core: string, depth: number): string | undefined {
   const hit = m.exact.get(key(core))
   if (hit !== undefined) return hit
+  const date = lookDate(core)
+  if (date) return date
   const nums: string[] = []
   const pat = core.replace(NUM, d => {
     nums.push(d)
