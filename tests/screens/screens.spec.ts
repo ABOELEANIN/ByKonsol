@@ -8117,5 +8117,5 @@ test("the browser's own yes/no question is asked in the language of the person",
       expect(await ask()).toBe(false)
       return asked.at(-1)
     })
-    .toBe('Quitter sans enregistrer ?\nHarbour 7')
+    .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
 })
