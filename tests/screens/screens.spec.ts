@@ -3569,6 +3569,77 @@ test('the website editor: undo, nothing is published blindly, and a draft surviv
   await expect(bar.getByRole('button', { name: 'Publish' })).toBeDisabled()
 })
 
+test('the start page is changed in place: texts, points, cards, buttons and sections', async ({ page }) => {
+  page.on('dialog', d => d.accept())
+  addPerson('designer', 'super_admin', 'platform')
+  await signIn(page, 'designer')
+  await page.goto('/platform/website')
+  const land = page.locator('.byk-land')
+  const box = (name: string) => land.getByRole('textbox', { name, exact: true })
+  const change = async (at: import('@playwright/test').Locator, text: string) => {
+    await at.fill(text)
+    await at.blur()
+  }
+  await change(box('Headline, first line'), 'GOODS')
+  await change(box('Tagline'), 'On the way')
+  await change(box('Footer note'), 'All rights kept')
+
+  // a card: its text, its points, moved, coloured, copied and removed
+  const cards = land.locator('.module-card')
+  const all = await cards.count()
+  const first = cards.first()
+  await change(first.getByRole('textbox', { name: 'Card title' }), 'Renamed card')
+  const points = first.locator('.module-feature')
+  const count = await points.count()
+  await first.getByRole('button', { name: '+ Add point' }).click()
+  await expect(points).toHaveCount(count + 1)
+  await change(points.last().getByRole('textbox'), '')
+  await expect(points).toHaveCount(count)
+  await first.getByRole('button', { name: 'Colour #22C55E' }).click()
+  await expect(first).toHaveCSS('--c', '#22C55E')
+  await first.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(cards).toHaveCount(all + 1)
+  await first.getByRole('button', { name: 'Remove card' }).click()
+  await first.getByRole('button', { name: 'Move later' }).click()
+  await expect(cards.nth(1)).toContainText('Renamed card')
+  await land.locator('.modules-grid').getByRole('button', { name: '+ Add card' }).click()
+  await expect(cards.last()).toContainText('New card')
+
+  // the small cards, and the icon of a feature
+  await land.getByRole('button', { name: '+ Add', exact: true }).click()
+  await expect(land.locator('.cdz-card').last()).toContainText('Item name')
+  await change(land.locator('.cdz-card').last().getByRole('textbox', { name: 'Name' }), 'Free zone')
+  await land.locator('.features-grid').getByRole('button', { name: '+ Add card' }).click()
+  const feature = land.locator('.feature-card').last()
+  await feature.getByLabel('Icon').selectOption({ index: 2 })
+  await change(feature.getByRole('textbox', { name: 'Card text' }), 'Faster at the port')
+
+  // sections: named in the menu, moved, hidden, shown and removed
+  const sections = land.locator('section')
+  const rail = (n: number) => sections.nth(n).getByRole('toolbar', { name: /^Section tools/ })
+  await rail(0).getByLabel('In menu as').fill('What we do')
+  await expect(land.locator('.nav-links')).toContainText('What we do')
+  await expect(rail(0).getByRole('button', { name: 'Move section up' })).toBeDisabled()
+  await rail(0).getByRole('button', { name: 'Move section down' }).click()
+  await expect(sections.nth(1)).toHaveClass(/modules-section/)
+  const shown = await sections.count()
+  await rail(1).getByRole('button', { name: 'Hide' }).click()
+  await expect(sections).toHaveCount(shown - 1)
+  await expect(land.locator('.nav-links')).not.toContainText('What we do')
+  await land.getByRole('button', { name: 'Show on page' }).click()
+  await change(land.locator('.cta-section').getByRole('textbox', { name: 'Closing headline' }), 'Start today')
+  await land.locator('.cdz-section').getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(land.locator('.cdz-section')).toHaveCount(0)
+
+  // everything is kept in the draft of this browser, as it was typed: lines shown in capitals are not saved in capitals
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')).toContain('Start today')
+  await page.reload()
+  for (const text of ['GOODS', 'On the way', 'All rights kept', 'Renamed card', 'Faster at the port', 'Start today'])
+    await expect.soft(land.getByText(text, { exact: true }).first()).toBeVisible()
+  await expect(sections.nth(0)).toHaveClass(/modules-section/)
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+})
+
 test('details of a good: nothing of one is saved under another, and typed fields stay', async ({ page }) => {
   const main = page.getByRole('main')
   const answer = (code: string, brand: string) => ({

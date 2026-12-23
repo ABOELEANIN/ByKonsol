@@ -6,7 +6,7 @@ export interface Link {
   href: string
 }
 
-interface ModuleItem {
+export interface ModuleItem {
   id: string
   code: string
   name: string
@@ -20,7 +20,7 @@ interface ZoneItem {
   name: string
   color: string
 }
-interface FeatureItem {
+export interface FeatureItem {
   id: string
   icon: IconName
   title: string
@@ -39,10 +39,10 @@ export type Section =
   | (SectionBase & { type: 'features'; label: string; title: string; items: FeatureItem[] })
   | (SectionBase & { type: 'cta'; title: string; sub: string; primary: Link; secondary: Link })
 export type SectionType = Section['type']
-/** The call-to-action section. */
-export type CtaSection = Extract<Section, { type: 'cta' }>
+/** A section of one type */
+export type SectionOf<K extends SectionType> = Extract<Section, { type: K }>
 /** Every field any section can have, for editor code that sets fields on the section it is showing. */
-export type EditableSection = SectionBase & {
+type EditableSection = SectionBase & {
   label: string
   title: string
   sub: string
