@@ -1,5 +1,7 @@
 'use client'
 
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { MODULE_ICONS } from '@/shared/ui/iconMap'
 import { useState, useEffect, useId } from 'react'
 import { createClient } from '@/infra/supabase/client'
 
@@ -104,5 +106,28 @@ export const BykMark = ({ size = 32 }: { size?: number }) => {
         By
       </text>
     </svg>
+  )
+}
+
+/** FOU, FIN, LOU or LIN with its picture. */
+export function ModuleBadge({ code, color }: { code: string; color: string }) {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        fontFamily: "'Poppins',sans-serif",
+        fontSize: 12,
+        color: color,
+        border: `1px solid ${color}33`,
+        borderRadius: 4,
+        padding: '2px 6px',
+        background: `${color}10`,
+      }}
+    >
+      <AppIcon name={MODULE_ICONS[code]} size={18} />
+      {code}
+    </span>
   )
 }

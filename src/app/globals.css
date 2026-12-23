@@ -741,3 +741,13 @@ body:has([aria-modal='true']) .byk-mv-open {
     height: calc(100dvh - 68px) !important;
   }
 }
+
+/* The picture icons (src/shared/ui/PageIcon.tsx): dark theme by default, like the rest of the app */
+.byk-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--icon-dark) center / contain no-repeat;
+}
+html[data-theme='light'] .byk-icon {
+  background-image: var(--icon-light);
+}

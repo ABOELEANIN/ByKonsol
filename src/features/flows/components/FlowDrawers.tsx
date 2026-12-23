@@ -1,5 +1,7 @@
 'use client'
 
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import {
   Kind,
   Slot,
@@ -83,21 +85,7 @@ export function AddDrawer({
                 background: on ? `${KIND[k].color}16` : 'transparent',
               }}
             >
-              <span
-                aria-hidden
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: `${KIND[k].color}22`,
-                  color: KIND[k].color,
-                  fontSize: 13,
-                }}
-              >
-                {KIND[k].icon}
-              </span>
+              <AppIcon name={WORKFLOW_ICONS[k]} size={28} />
               <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em', color: on ? C.text : C.sec }}>
                 {KIND[k].label}
               </span>

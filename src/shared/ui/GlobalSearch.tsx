@@ -1,4 +1,5 @@
 'use client'
+import { AppIcon } from './PageIcon'
 import AppRefresh from './AppRefresh'
 import { SearchResults } from './search/SearchResults'
 import { useGlobalSearch, type Search } from './search/useGlobalSearch'
@@ -14,15 +15,13 @@ function SearchField({ m }: { m: Search }) {
         aria-hidden
         style={{
           position: 'absolute',
-          left: 12,
+          left: 10,
           top: '50%',
           transform: 'translateY(-50%)',
-          color: 'var(--byk-dim)',
-          fontSize: 14,
           pointerEvents: 'none',
         }}
       >
-        ⌕
+        <AppIcon name="search" size={18} style={{ display: 'block' }} />
       </span>
       {/* Grey autofill text sits behind the input */}
       <div
