@@ -22,7 +22,7 @@ The programme that brings ByKonsol to a measured engineering quality of 10 out o
 | [TEST_COVERAGE.md](TEST_COVERAGE.md)                   | Which code is reached by which tests                                             | Current, `npm run test:reach` |
 | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)           | Public part of the recovery plan                                                 | Current; not timed (ENG-016)  |
 
-Security findings, recovery details and everything about clients are kept in a private place, never in this public repository.
+Security findings, recovery details and everything about portal customers are kept in a private place, never in this public repository.
 
 ## How the score is made
 

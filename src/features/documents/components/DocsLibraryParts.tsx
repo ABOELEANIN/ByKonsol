@@ -49,7 +49,7 @@ export const AUDS: {
   {
     key: 'clients',
     col: 'to_clients',
-    label: 'PORTAL CLIENTS',
+    label: 'PORTAL CUSTOMERS',
     short: 'C',
     color: '#22C55E',
     who: 'Logistics Directors and Logistics Managers',

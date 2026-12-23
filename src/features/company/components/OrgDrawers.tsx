@@ -176,7 +176,7 @@ export default function OrgDrawers({ m }: { m: OrgM }) {
                   <tr>
                     <Th>STEP</Th>
                     <Th>PROCESS</Th>
-                    <Th>CLIENT</Th>
+                    <Th>PORTAL CUSTOMER</Th>
                   </tr>
                 </thead>
                 <tbody>
