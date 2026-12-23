@@ -7,7 +7,7 @@ import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { fieldOpts, listOptions, type FormFieldDef } from '../lib/fieldTypes'
 import { checkFormula } from '../lib/formula'
 import { computeValues } from '../lib/formValues'
-import { lookupCfg } from '../lib/lookupCfg'
+import { filterValue, lookupCfg } from '../lib/lookupCfg'
 import { LookupInput, LookupRow } from './Lookup'
 
 interface FileRef {
@@ -450,7 +450,7 @@ export function FieldInput({
           onChange={pick}
           disabled={disabled}
           accent={accent}
-          filterVal={lk.filter?.field ? vals[lk.filter.field] : undefined}
+          filterVal={filterValue(lk, vals)}
         />
       )
     }

@@ -127,8 +127,6 @@ describe('the list proposed for a field', () => {
     ['Currency', 'CUR', 'CUR_CODE', ['CUR_NAME']],
     ['Incoterm', 'INC', 'INC_CODE', ['INC_NAME']],
     ['Payment terms', 'PYM', 'PYM_CODE', ['PYM_NAME']],
-    ['Container type', 'EQU', 'EQU_CODE', ['EQU_NAME']],
-    ['Transport mode', 'MOT', 'MOT_CODE', ['MOT_NAME']],
     ['HS code', 'HSC', 'HSC_CODE', ['HSC_DESC']],
     ['Vendor', 'VND', 'VND_CODE', ['VND_NAME']],
     ['Consignee', 'CUS', 'CUS_CODE', ['CUS_NAME']],
@@ -137,6 +135,15 @@ describe('the list proposed for a field', () => {
     ['UOM', 'UOM', 'UOM_CODE', ['UOM_NAME']],
   ])('%s: %s', (label, table, value, show) => {
     expect(suggestLookup(label, '')).toEqual({ table, value, show, filter: null, fill: [] })
+  })
+
+  it.each([
+    ['Container type', 'Equipment', 'EQU_CODE'],
+    ['Truck type', 'Equipment', 'EQU_CODE'],
+    ['Transport mode', 'Mode', 'MOT_CODE'],
+  ])('%s: the transport list, only rows of the type %s', (label, is, value) => {
+    expect(suggestLookup(label, '')).toMatchObject({ table: 'MOT', value, filter: { col: 'ROW_TYPE', field: '', is } })
+    expect(!!suggestLookup(label, '')?.once).toBe(is === 'Equipment')
   })
 
   it('also looks at the key of the field', () => {

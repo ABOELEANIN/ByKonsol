@@ -376,7 +376,7 @@ is_super_admin()>boolean
 mdx_access_defaults()>TABLE(code text, lm text, "int" text, ext text)
 mdx_counts()>TABLE(table_id uuid, n bigint)
 mdx_import(p_def jsonb, p_rows jsonb, p_tenant uuid DEFAULT NULL::uuid)>integer
-mdx_lookup(p_code text, p_q text DEFAULT NULL::text, p_filter_col text DEFAULT NULL::text, p_filter_val text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
+mdx_lookup(p_code text, p_q text DEFAULT NULL::text, p_filter_col text DEFAULT NULL::text, p_filter_val text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30, p_once text DEFAULT NULL::text)>TABLE(row_key text, data jsonb)
 mdx_my_levels()>TABLE(table_id uuid, lvl text)
 mdx_page(p_table uuid, p_q text, p_offset integer, p_limit integer)>TABLE(tenant_id uuid, row_key text, data jsonb, updated_at timestamp with time zone, assigned_tenants uuid[], assigned_departments uuid[], total bigint)
 mdx_upsert_row(p_row jsonb)>void

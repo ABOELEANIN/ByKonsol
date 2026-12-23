@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { findRows } from '@/features/work/data/lookupRows'
-import { cfgFor, startCfg } from '@/features/work/lib/lookupCfg'
+import { cfgFor, filterValue, lookupCfg, startCfg } from '@/features/work/lib/lookupCfg'
 import { LSP_ROLES, PARTIES, partyName } from '@/features/flows/lib/stepParties'
 
 const db = () => ({ rpc: vi.fn() })
@@ -44,6 +44,29 @@ describe('source table of a lookup field', () => {
       ...{ p_code: 'public.shipments', p_key: 'S-1', p_q: null, p_filter_col: null, p_filter_val: null, p_limit: 1 },
       ...{ p_value: 'reference', p_show: ['status'] },
     })
+  })
+})
+
+describe('a lookup that offers each value once', () => {
+  it('says so to the database', () => {
+    const a = db()
+    findRows(a as never, { table: 'MOT', value: 'EQU_CODE', show: [], once: true }, { q: '20' })
+    expect(a.rpc).toHaveBeenCalledWith('mdx_lookup', expect.objectContaining({ p_once: 'EQU_CODE' }))
+    expect(lookupCfg({ table: 'MOT', value: 'EQU_CODE', show: [], once: true })).toMatchObject({ once: true })
+  })
+})
+
+describe('the filter of a lookup field', () => {
+  const cfg = (filter: { col: string; field: string; is?: string } | null) => ({
+    table: 'MOT',
+    value: '',
+    show: [],
+    filter,
+  })
+  it('takes the fixed value, else what the form holds in the other field', () => {
+    expect(filterValue(cfg({ col: 'ROW_TYPE', field: '', is: 'Mode' }), {})).toBe('Mode')
+    expect(filterValue(cfg({ col: 'CNT_CODE', field: 'country' }), { country: 'EG' })).toBe('EG')
+    expect(filterValue(cfg(null), { country: 'EG' })).toBeUndefined()
   })
 })
 

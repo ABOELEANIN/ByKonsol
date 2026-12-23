@@ -329,7 +329,7 @@ describe('building a form', () => {
     [
       'a filter without a field',
       [field('MASTER_DATA', { lookup: { ...lookup, filter: { col: 'X', field: 'gone' } } })],
-      ['"Data Lookup": choose which field the filter follows'],
+      ['"Data Lookup": choose the field or the value for the filter'],
     ],
     [
       'a filter by a field',
