@@ -27,14 +27,14 @@ import {
 
 /**
  * Create a sign-in for a person: either an existing pending invite (invite_id)
- * or a new one (company_id + full_name + portal_role). The password is typed by
+ * or a new one (organization_id + full_name + portal_role). The password is typed by
  * the admin creating the login; the user is forced to change it on first sign-in.
  */
 const NEW_LOGIN = {
   username: text,
   password: rawText,
   invite_id: id,
-  company_id: id,
+  organization_id: id,
   full_name: text,
   portal_role: oneOf(...(Object.keys(ROLE_LABELS) as PortalRole[])),
   manager_id: id,
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
 
   // Resolve the invite (existing or new)
   type Invite = {
-    company_id: string
+    organization_id: string
     full_name: string
     portal_role: PortalRole
     id?: string
@@ -104,10 +104,11 @@ export async function POST(req: Request) {
     if (data.accepted_at) return refuse('This person already has a login', 409)
     invite = data as Invite
   } else {
-    const { company_id, full_name, portal_role } = body
-    if (!company_id || !full_name || !portal_role) return refuse('Organization, full name and role are required', 400)
+    const { organization_id, full_name, portal_role } = body
+    if (!organization_id || !full_name || !portal_role)
+      return refuse('Organization, full name and role are required', 400)
     invite = {
-      company_id,
+      organization_id,
       full_name,
       ...personId(body),
       portal_role,
@@ -118,9 +119,9 @@ export async function POST(req: Request) {
 
   // Permission check
   const role = invite.portal_role as PortalRole
-  const { data: company } = await companyRows(admin, [invite.company_id])
+  const { data: company } = await companyRows(admin, [invite.organization_id])
     .select('id, company_type')
-    .eq('id', invite.company_id)
+    .eq('id', invite.organization_id)
     .maybeSingle()
   if (!company) return refuse('Organization not found', 404)
 
@@ -131,13 +132,13 @@ export async function POST(req: Request) {
   else if (role === 'logistics_manager') allowed = me.isPlatformAdmin && company.company_type === 'client'
   else if (me.isPlatformAdmin) allowed = true
   else if (me.portal_role === 'stakeholder_admin')
-    allowed = role === 'stakeholder_user' && invite.company_id === me.tenant_id
+    allowed = role === 'stakeholder_user' && invite.organization_id === me.tenant_id
   else if (me.portal_role === 'logistics_manager') {
-    if (invite.company_id === me.tenant_id) allowed = role === 'stakeholder_user'
+    if (invite.organization_id === me.tenant_id) allowed = role === 'stakeholder_user'
     else {
       // A partner-only company this manager approved, and only until it has its own partner admin.
       // A company that runs on the portal itself (a client) is never managed from outside.
-      const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.company_id })
+      const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.organization_id })
       allowed = ok === true
     }
   }
@@ -157,7 +158,7 @@ export async function POST(req: Request) {
 
   // Departments must belong to the person's company
   if (invite.department_ids?.length) {
-    const { data: ok } = await departmentsOf(admin, invite.company_id, invite.department_ids)
+    const { data: ok } = await departmentsOf(admin, invite.organization_id, invite.department_ids)
     if ((ok || []).length !== invite.department_ids.length)
       return refuse('A chosen department belongs to another organization', 400)
   }
@@ -166,7 +167,7 @@ export async function POST(req: Request) {
   if (!body.invite_id) {
     const want = Array.from(new Set(body.function_ids.filter(Boolean)))
     if (want.length) {
-      const { data: ok } = await functionsOf(admin, invite.company_id, want)
+      const { data: ok } = await functionsOf(admin, invite.organization_id, want)
       if ((ok || []).length !== want.length) return refuse('A chosen function belongs to another organization', 400)
     }
     invite.function_ids = want.length ? want : null
@@ -174,7 +175,7 @@ export async function POST(req: Request) {
 
   // The manager must work in the same company
   if (invite.manager_id) {
-    const { data: m } = await personOf(admin, invite.manager_id, invite.company_id)
+    const { data: m } = await personOf(admin, invite.manager_id, invite.organization_id)
     if (!m) return refuse('The manager must work in the same organization', 400)
   }
 

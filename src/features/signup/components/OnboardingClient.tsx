@@ -287,7 +287,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
           <Notice tone="bad">
             <span>{err}</span>
             {errOrg !== undefined && listed.length > 1 && (
-              <span translate="no"> ({listed[errOrg]?.company_name || errOrg + 1})</span>
+              <span translate="no"> ({listed[errOrg]?.organization_name || errOrg + 1})</span>
             )}
           </Notice>
         )}

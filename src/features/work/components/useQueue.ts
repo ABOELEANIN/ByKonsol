@@ -30,7 +30,7 @@ export interface Person {
 export interface QueueMe {
   id: string
   portal_role: Role | null
-  company_name: string
+  organization_name: string
   isPlatformAdmin: boolean
 }
 

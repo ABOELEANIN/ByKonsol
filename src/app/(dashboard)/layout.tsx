@@ -32,7 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         me={{
           full_name: me.full_name,
           username: me.username,
-          company_name: me.company_name,
+          organization_name: me.organization_name,
           portal_role: me.portal_role,
           isPlatformAdmin: me.isPlatformAdmin,
           canBuildProcesses: me.canBuildProcesses,

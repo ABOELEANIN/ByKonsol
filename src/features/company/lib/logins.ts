@@ -26,7 +26,7 @@ export interface ULUser {
 export interface ULInvite {
   id: string
   full_name: string
-  company_id: string
+  organization_id: string
   portal_role: Role | null
   email: string | null
   username: string | null
@@ -100,7 +100,7 @@ export function rowsByCompany(
         name: i.full_name,
         login: i.username || i.email || '',
         email: i.email || '',
-        companyId: i.company_id,
+        companyId: i.organization_id,
       },
       ...{ role: i.portal_role, department: '', status: 'awaiting' as const, user: null },
     })),

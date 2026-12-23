@@ -30,6 +30,6 @@ export const queueUsers = (db: Db) =>
 export const userCompanyRole = (db: Db, userId: string) =>
   db.from('users').select('tenant_id,portal_role').eq('id', userId).maybeSingle()
 export const companyDepartmentNames = (db: Db, companyId: string) =>
-  db.from('departments').select('id,name').eq('company_id', companyId).order('name')
+  db.from('departments').select('id,name').eq('organization_id', companyId).order('name')
 export const userDepartmentNames = (db: Db, userId: string) =>
   db.from('user_departments').select('department_id, departments(name)').eq('user_id', userId)

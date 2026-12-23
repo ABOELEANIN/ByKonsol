@@ -9,7 +9,7 @@ $$;
 create function t.langs(i int, w text) returns jsonb language sql as $$
   select jsonb_object_agg(l, w || ' ' || l) || jsonb_build_object('i', i) from unnest(array['ar','tr','fr','es','zh','de','hi','pt','ja','ru','ko']) l
 $$;
-select company_id as org from core.organizations where company_id is not null limit 1 \gset
+select organization_id as org from core.organizations where organization_id is not null limit 1 \gset
 alter table md.mot disable trigger user;
 alter table md.mot enable trigger trg_names;
 

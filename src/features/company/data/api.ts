@@ -33,11 +33,11 @@ export const inviteById = (db: AnyDb, id: string) => portalInvitesTable(db).sele
 
 /** Those of these departments that belong to the organization */
 export const departmentsOf = (db: AnyDb, company: string, ids: string[]) =>
-  departmentsTable(db).select('id').eq('company_id', company).in('id', ids)
+  departmentsTable(db).select('id').eq('organization_id', company).in('id', ids)
 
 /** Those of these functions that belong to the organization */
 export const functionsOf = (db: AnyDb, company: string, ids: string[]) =>
-  functionsTable(db).select('id').eq('company_id', company).in('id', ids)
+  functionsTable(db).select('id').eq('organization_id', company).in('id', ids)
 
 /** The person, when they belong to the organization */
 export const personOf = (db: AnyDb, id: string, company: string) =>

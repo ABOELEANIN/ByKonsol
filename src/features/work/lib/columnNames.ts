@@ -87,7 +87,7 @@ const NAMES: Record<string, string> = {
     un_number: 'UN number',
   },
   ...{
-    company_uid: 'Organization',
+    organization_uid: 'Organization',
     org_uid: 'Organization',
     is_active: 'Active',
     is_hq: 'Headquarters',
@@ -160,7 +160,7 @@ const NAMES: Record<string, string> = {
   ...{
     importer_tax_id: 'Importer tax ID',
     exporter_cargox_id: 'Exporter CargoX ID',
-    item_company_uid: 'Organization of the item',
+    item_organization_uid: 'Organization of the item',
     months: 'Months',
   },
   ...{

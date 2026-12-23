@@ -43,7 +43,7 @@ export default function QueueClient({ me }: { me: QueueMe }) {
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
-        kicker={`${me.company_name.toUpperCase()} · ${all ? 'CONSOLIDATED PORTAL' : 'DEPARTMENT PORTAL'}`}
+        kicker={`${me.organization_name.toUpperCase()} · ${all ? 'CONSOLIDATED PORTAL' : 'DEPARTMENT PORTAL'}`}
         title={all ? 'ALL MY DEPARTMENTS' : m.depts.find(d => d.id === m.tab)?.name.toUpperCase() || 'MY STEPS'}
         sub={
           all

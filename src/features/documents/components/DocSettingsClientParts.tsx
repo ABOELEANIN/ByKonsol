@@ -46,8 +46,8 @@ export const chk: CSSProperties = {
 export const row: CSSProperties = { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }
 export type Co = { id: string; name: string }
 export type Got = {
-  company_id: string
-  company_name: string
+  organization_id: string
+  organization_name: string
   can_edit: boolean
   settings: DocSettings
   saved: boolean

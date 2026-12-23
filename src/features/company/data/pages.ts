@@ -15,7 +15,7 @@ export const allUsers = (db: Db) =>
 export const openInvites = (db: Db) =>
   db
     .from('portal_invites')
-    .select('id, full_name, company_id, portal_role, email, username')
+    .select('id, full_name, organization_id, portal_role, email, username')
     .is('accepted_at', null)
     .order('full_name')
 

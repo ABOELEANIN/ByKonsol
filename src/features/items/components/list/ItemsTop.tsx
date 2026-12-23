@@ -11,7 +11,7 @@ export function ItemsHeader({ m }: { m: ItemsList }) {
   const { isPlatformAdmin, allView, company, meta, canAdd } = m
   return (
     <PageHeader
-      kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.company_name || '').toUpperCase()}
+      kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.organization_name || '').toUpperCase()}
       title="GOODS & SERVICES"
       sub="GOODS & SERVICES MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
       right={
