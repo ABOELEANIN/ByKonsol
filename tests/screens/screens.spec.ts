@@ -2208,6 +2208,73 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
 })
 
+test('departments and functions: added once, renamed, removed, and an unread list never looks empty', async ({
+  page,
+}) => {
+  const kept = (table: string) =>
+    screenSql(
+      `select coalesce(string_agg(name, ',' order by name), '') from public.${table} where name ~ '^(Quay|Yard|Berth)'`,
+    )
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const unfold = async () => {
+    const folded = main.getByRole('button', { name: 'EXPAND', exact: true })
+    await expect(main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).first()).toBeVisible()
+    while (await folded.count()) await folded.first().click()
+  }
+  await signIn(page, 'platform')
+
+  // how many steps a department has cannot be read: it does not look free to delete
+  let refuse = true
+  await page.route('**/rpc/assignment_counts', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'Steps cannot be counted now' } }) : r.continue(),
+  )
+  await page.goto('/platform/organizations')
+  await unfold()
+  await main.getByRole('button', { name: /Delta Steel \d+ USERS/ }).click()
+  await unfold()
+  await expect(main.getByText('Steps cannot be counted now')).toBeVisible()
+  await expect(button('DELETE')).toHaveCount(0)
+  await expect(main.getByText('NO DEPARTMENTS YET')).toHaveCount(0)
+  refuse = false
+  await main.getByRole('button', { name: 'TRY AGAIN' }).first().click()
+
+  // Enter pressed twice adds one department; it is renamed and removed
+  await page.route('**/rest/v1/departments*', async r => {
+    if (r.request().method() === 'POST') await new Promise(done => setTimeout(done, 400))
+    await r.continue()
+  })
+  const line = (name: string) =>
+    main
+      .locator('div')
+      .filter({ hasText: new RegExp(`^${name}\\s*0 MEMBERS`) })
+      .last()
+  await button('+ NEW DEPARTMENT').click()
+  await drawer.getByRole('textbox').fill('Quay')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Department added').last()).toBeVisible()
+  await expect(line('Quay')).toBeVisible()
+  expect(kept('departments')).toBe('Quay')
+  await line('Quay').getByRole('button', { name: 'RENAME' }).click()
+  await drawer.getByRole('textbox').fill('Yard')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Department renamed').last()).toBeVisible()
+  await line('Yard').getByRole('button', { name: 'DELETE' }).click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(page.getByText('Department deleted').last()).toBeVisible()
+  expect(kept('departments')).toBe('')
+
+  // the same for a function
+  await button('+ NEW FUNCTION').click()
+  await drawer.getByRole('textbox').fill('Berth planner')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Function added').last()).toBeVisible()
+  await expect(main.getByText('Berth planner', { exact: true }).last()).toBeVisible()
+  expect(kept('functions')).toBe('Berth planner')
+})
+
 test('department portals: one for each department, all together, filters, and acting as somebody', async ({ page }) => {
   // one step that is late, and one of a second organization with the same name
   screenSql(`update public.shipment_steps ss set due_at = now() - interval '2 days' from public.shipments s

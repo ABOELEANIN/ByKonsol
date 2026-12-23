@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { functionDelete, functionSave } from '../data/structure'
 import { companyFunctions } from '../data/reads'
 
@@ -29,6 +32,8 @@ export default function CompanyFunctions({
   const { flash, node } = useToast()
   const [fns, setFns] = useState<Fn[]>([])
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
+  const latest = useLatest()
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState<Fn | null>(null)
   const [name, setName] = useState('')
@@ -37,10 +42,15 @@ export default function CompanyFunctions({
   const [shut, setShut] = useState(false)
 
   const load = useCallback(async () => {
-    const { data } = await companyFunctions(supabase, companyId)
-    setFns((data || []) as Fn[])
+    const newest = latest()
+    setLoading(true)
+    setWhy('')
+    const answer = await companyFunctions(supabase, companyId)
+    if (!newest()) return
+    if (answer.error) return setWhy(unread(answer))
+    setFns((answer.data || []) as Fn[])
     setLoading(false)
-  }, [companyId, supabase])
+  }, [companyId, supabase, latest])
   useEffect(() => {
     load()
   }, [load])
@@ -48,7 +58,7 @@ export default function CompanyFunctions({
   const holders = (id: string) => people.filter(p => p.function_ids.includes(id)).length
 
   async function save() {
-    if (!name.trim()) return
+    if (!name.trim() || busy) return
     setBusy(true)
     const { error } = await functionSave(supabase, {
       p_company: companyId,
@@ -105,7 +115,7 @@ export default function CompanyFunctions({
         }
       >
         {shut ? null : loading ? (
-          <Empty>LOADING…</Empty>
+          <Waiting why={why} again={load} />
         ) : fns.length === 0 ? (
           <Empty>NO FUNCTIONS YET</Empty>
         ) : (
