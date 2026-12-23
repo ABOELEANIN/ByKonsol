@@ -57,19 +57,19 @@ select t.ok('fast lists', 'a renamed port is there at once', public.fn_cache_por
 
 -- items: the stored copy, a change, and the job that has the new copy ready
 insert into md.uom (tenant_id, row_key, uom_code) select tenant_id, 'EA', 'EA' from public.users where id = t.id('platform') on conflict do nothing;
-insert into item.item_type (company_uid, type_code, name_en, name_ar, kind) values (item.screen_company(null), 'FASTL', 'Fast list', 'Fast list', 'RAW') on conflict do nothing;
-insert into item.item (company_uid, item_code, type_code, description, base_uom, name_i18n)
-select item.screen_company(null), 'FAST-' || g, 'FASTL', 'Item ' || g, 'EA', jsonb_build_object('en', 'Item ' || g) from generate_series(1, 3) g;
-insert into item.item_names (company_uid, block, names) values (item.screen_company(null), 'FAST-1', '{"tr": {"FAST-1": "Bir"}}');
+insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind) values (goods_services.screen_company(null), 'FASTL', 'Fast list', 'Fast list', 'RAW') on conflict do nothing;
+insert into goods_services.goods_services (company_uid, item_code, type_code, description, base_uom, name_i18n)
+select goods_services.screen_company(null), 'FAST-' || g, 'FASTL', 'Item ' || g, 'EA', jsonb_build_object('en', 'Item ' || g) from generate_series(1, 3) g;
+insert into goods_services.goods_services_names (company_uid, block, names) values (goods_services.screen_company(null), 'FAST-1', '{"tr": {"FAST-1": "Bir"}}');
 select t.ok('fast lists', 'a name kept apart is in the list of that language', public.fn_cache_items('tr')::text like '%"tr": "Bir"%');
-select t.ok('fast lists', 'items are the same as read again', public.fn_cache_items('en') = public.fn_cache_items_build(item.screen_company(null), 'en'));
+select t.ok('fast lists', 'items are the same as read again', public.fn_cache_items('en') = public.fn_cache_items_build(goods_services.screen_company(null), 'en'));
 select t.ok('fast lists', 'the manager''s organization has items in this test', jsonb_array_length(public.fn_cache_items('en') -> 'rows') > 0);
-update item.item set description = 'Changed for the fast list' where (company_uid, item_code) = (select company_uid, item_code from item.item where company_uid = item.screen_company(null) order by item_code limit 1);
+update goods_services.goods_services set description = 'Changed for the fast list' where (company_uid, item_code) = (select company_uid, item_code from goods_services.goods_services where company_uid = goods_services.screen_company(null) order by item_code limit 1);
 select t.ok('fast lists', 'the job waits for a quiet minute', public.fn_cache_prewarm() = 0);
 update public.cache_versions set changed_at = now() - interval '2 minutes' where list_key like 'items:%';
 select t.ok('fast lists', 'then it makes the new copy', public.fn_cache_prewarm() = 2 and public.fn_cache_prewarm() = 0);
 select t.ok('fast lists', 'and that copy has the change', (select b.body = public.fn_cache_items('en') and b.body::text like '%Changed for the fast list%'
-  from public.cache_items_blob b where b.company = item.screen_company(null) and b.lang = 'en'));
+  from public.cache_goods_services_blob b where b.company = goods_services.screen_company(null) and b.lang = 'en'));
 set role authenticated;
 select t.refused('fast lists', 'nobody builds another organization''s items', 'select public.fn_cache_items_build(''EGX00000001'', ''en'')', 'permission denied');
 select t.refused('fast lists', 'nobody starts the job', 'select public.fn_cache_prewarm()', 'permission denied');

@@ -29,7 +29,7 @@ create table test.calls_a as
 select p.oid as id, p.oid::regprocedure::text as fn, format('select count(*) from %s(%s) x', p.oid::regproc,
   (select string_agg(test.arg_a(coalesce(p.proargnames[o], ''), t), ', ' order by o) from unnest(p.proargtypes::oid[]) with ordinality a (t, o))) as sql
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname in ('public', 'core', 'item', 'ops', 'cst', 'audit', 'intel', 'md') and p.prokind = 'f' and p.provolatile = 'v'
+where n.nspname in ('public', 'core', 'goods_services', 'ops', 'cst', 'audit', 'intel', 'md') and p.prokind = 'f' and p.provolatile = 'v'
   and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)
   and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e');
 grant select on test.calls_a to public;

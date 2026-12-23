@@ -39,7 +39,7 @@ select p.oid, p.oid::regprocedure::text, v,
       else test.arg(coalesce(p.proargnames[o], ''), t) end, ', ' order by o)
      from unnest(p.proargtypes::oid[]) with ordinality a (t, o)))
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace, unnest(array['B arguments', 'text arguments empty']) v
-where n.nspname in ('public', 'core', 'item', 'ops', 'cst', 'audit', 'intel', 'md') and p.prokind = 'f'
+where n.nspname in ('public', 'core', 'goods_services', 'ops', 'cst', 'audit', 'intel', 'md') and p.prokind = 'f'
   and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)
   and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
   and (v = 'B arguments' or p.proargtypes::oid[] && array['text'::regtype::oid, 'jsonb'::regtype::oid]);

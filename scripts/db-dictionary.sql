@@ -4,7 +4,7 @@ with t as (
   select n.nspname s, c.relname t, c.oid, case c.relkind when 'v' then 'view' else 'table' end kind,
          coalesce(obj_description(c.oid, 'pg_class'), '') d
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('core', 'item', 'ops', 'cst', 'md', 'intel', 'public', 'audit')
+  where n.nspname in ('core', 'goods_services', 'ops', 'cst', 'md', 'intel', 'public', 'audit')
     and c.relkind in ('r', 'p', 'v') and not c.relispartition
 )
 select string_agg(line, E'\n' order by s, t, ord) from (
