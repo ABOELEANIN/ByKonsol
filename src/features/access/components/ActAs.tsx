@@ -29,7 +29,7 @@ import {
   ACT_PORTAL,
 } from './actAsShared'
 import { ActAsTasks } from './ActAsExtras'
-export { useActingClient } from './actAsShared'
+
 export { ActAsTasks, ActAsButton, UpgradeButton, UpgradeRequests } from './ActAsExtras'
 
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */

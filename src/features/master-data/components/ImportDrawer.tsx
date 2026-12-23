@@ -9,7 +9,7 @@ import { loadXLSX, isCompanyAccess, gc } from './masterTablesShared'
 import type { Cell, Col, Access } from './masterTablesShared'
 
 // ─── Import from the MyLogistics Master Data Excel (or any workbook) ────────
-export interface Plan {
+interface Plan {
   code: string
   title: string
   grp: string

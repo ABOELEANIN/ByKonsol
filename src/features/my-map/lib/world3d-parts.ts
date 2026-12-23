@@ -93,7 +93,7 @@ export class Kit {
   }
 }
 
-export function mergeKeep(T: Three, parts: Geo[]) {
+function mergeKeep(T: Three, parts: Geo[]) {
   let n = 0
   parts.forEach(p => {
     n += p.attributes.position.count

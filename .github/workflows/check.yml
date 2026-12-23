@@ -44,6 +44,8 @@ jobs:
         run: npm run any:check
       - name: No new oversized function, no new query outside the data layer (scripts/structure-baseline.json)
         run: npm run structure:check
+      - name: No unused code or package (knip.json)
+        run: npm run unused:check
       - name: Unit tests (Vitest)
         run: npm test
       - name: Spreadsheet converter tests (Python)

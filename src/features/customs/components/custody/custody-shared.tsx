@@ -148,7 +148,7 @@ export type ExForm = {
   pick: string
 }
 
-export type Opt = { value: string; label: string }
+type Opt = { value: string; label: string }
 
 export type Tab = 'CUS' | 'ICD' | 'LOSS' | 'EXP' | 'ORG'
 
@@ -267,7 +267,7 @@ export function nameOf(row: Row | null | undefined) {
 }
 
 /** One search hit: an item or a partner. */
-export type Hit = {
+type Hit = {
   item_code: string
   name: string
   base_uom?: string | null

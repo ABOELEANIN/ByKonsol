@@ -16,7 +16,7 @@ export const BOX_COLORS = [
   '#8C2F39',
 ]
 
-export const HULLS = [
+const HULLS = [
   ['#1F2F46', '#7A2A22'],
   ['#22262B', '#8A2E24'],
   ['#2B3B2E', '#6E2B26'],

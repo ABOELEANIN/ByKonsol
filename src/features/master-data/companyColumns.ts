@@ -2,8 +2,6 @@
 export {
   default,
   blankV,
-  withCompanyCols,
-  keepCompanyVals,
   useCompanyCols,
   CompanyCellInput,
   CompanyFields,

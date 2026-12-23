@@ -5,7 +5,7 @@
 import { readLimited } from './readLimited'
 
 /** Default size limit: 1 MB. Routes that receive files or long AI text pass a larger one (Vercel's cap is 4.5 MB). */
-export const BODY_MAX = 1_000_000
+const BODY_MAX = 1_000_000
 export const BODY_MAX_LARGE = 4_500_000
 
 /** The body as text; null when it is over `max` bytes. Stops reading at the limit, whatever Content-Length says. */

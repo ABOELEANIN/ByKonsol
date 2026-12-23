@@ -6,7 +6,7 @@ import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono }
 import { Row, Home, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
 import { numTd, monoTd, note, rulesTable, contentTable, allocTable } from './custody-tables'
 
-export type OriginProps = {
+type OriginProps = {
   supabase: ReturnType<typeof createClient>
   flash: (msg: string, ok?: boolean) => void
   home: Home

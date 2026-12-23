@@ -4,7 +4,7 @@ import type { FormCountry } from '../lib/phone'
 
 type Admin = ReturnType<typeof createAdminClient>
 
-export interface RecoveryTarget {
+interface RecoveryTarget {
   user_id: string
   /** The address the account signs in with (username accounts: name@portal.bykonsol.com) */
   login: string
@@ -73,7 +73,7 @@ export async function formCountries(admin: Admin, lang: string) {
 }
 
 /** Sign-in of a connected mailbox, as public.fn_email_smtp_creds returns it. */
-export type PortalMailCred = {
+type PortalMailCred = {
   email?: string | null
   smtp_host: string
   smtp_port: number

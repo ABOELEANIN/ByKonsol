@@ -14,7 +14,7 @@ import {
   splitRoute,
 } from '../lib/map-helpers'
 
-export type UseFlatMapIn = {
+type UseFlatMapIn = {
   routes: Record<string, [number, number, number][] | null>
   sel: Sel
   setSel: React.Dispatch<React.SetStateAction<Sel>>
