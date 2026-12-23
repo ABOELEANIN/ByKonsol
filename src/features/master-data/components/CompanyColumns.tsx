@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
 import { recordOf } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
@@ -87,13 +88,15 @@ export function keepCompanyVals<V>(
 /** The company's columns for one table (e.g. PO, PO_LINE), with a reload. */
 export function useCompanyCols(supabase: Db, target: string, tenant?: string | null): [CCol[], () => void] {
   const [cols, setCols] = useState<CCol[]>([])
+  const latest = useLatest()
   const load = useCallback(() => {
+    const current = latest()
     if (!tenant) {
       setCols([])
       return
     }
-    fetchCols(supabase, tenant, target).then(setCols)
-  }, [supabase, target, tenant])
+    fetchCols(supabase, tenant, target).then(own => current() && setCols(own))
+  }, [supabase, target, tenant, latest])
   useEffect(() => {
     load()
   }, [load])
@@ -289,14 +292,26 @@ export default function CompanyColumnsButton({
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null)
   const target = code.toUpperCase()
+  const latest = useLatest()
   const load = useCallback(async () => {
+    const current = latest()
     if (!CC_TARGETS.includes(target)) return
     const { data, error } = await tableColumns(supabase, { p_target: target })
-    if (!error && data) setInfo(recordOf<ColInfo>(data))
-  }, [supabase, target])
+    if (current() && !error && data) setInfo(recordOf<ColInfo>(data))
+  }, [supabase, target, latest])
   useEffect(() => {
-    load()
+    // the columns of another table are not shown under this one
+    setInfo(null)
+    setF(null)
+    void load()
   }, [load])
+  useEffect(() => {
+    if (!open) return
+    // on the whole page: the button that had the focus goes away when a column is saved
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [open])
   if (!CC_TARGETS.includes(target) || !info?.can_edit) return null
 
   async function save() {
@@ -372,7 +387,7 @@ export default function CompanyColumnsButton({
       {open && (
         <div
           role="presentation"
-          onClick={() => setOpen(false)}
+          onClick={e => e.target === e.currentTarget && setOpen(false)}
           style={{
             position: 'fixed',
             inset: 0,
@@ -386,8 +401,6 @@ export default function CompanyColumnsButton({
             role="dialog"
             aria-modal="true"
             aria-label="COLUMNS"
-            onKeyDown={e => e.key === 'Escape' && setOpen(false)}
-            onClick={e => e.stopPropagation()}
             style={{
               width: 'min(520px, 100vw)',
               height: '100%',
