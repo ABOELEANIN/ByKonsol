@@ -71,15 +71,8 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
                 options={REGIMES}
               />
             </Field>
-            <Field label="NAME (ENGLISH)" required>
+            <Field label="NAME" required>
               <Input value={site.name_en || ''} onChange={e => setSite(s => ({ ...s, name_en: e.target.value }))} />
-            </Field>
-            <Field label="NAME (ARABIC)">
-              <Input
-                dir="rtl"
-                value={site.name_ar || ''}
-                onChange={e => setSite(s => ({ ...s, name_ar: e.target.value }))}
-              />
             </Field>
             <Field label="VALID FROM">
               <Input

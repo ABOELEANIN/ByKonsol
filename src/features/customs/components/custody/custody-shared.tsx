@@ -1,4 +1,5 @@
 'use client'
+import { todayIso } from '@/shared/lib/format'
 import { searchCustodyList } from '../../data/customs'
 import { useEffect, useState } from 'react'
 import { C, Input, exo } from '@/shared/ui/kit'
@@ -231,7 +232,7 @@ export const dt = (s: unknown) => (s ? String(s).slice(0, 10) : '')
 /** The treatment code of a loss rule ('' when none). */
 export const ruleTr = (r?: Row) => (typeof r?.treatment === 'string' ? r.treatment : '')
 
-export const today = () => new Date().toISOString().slice(0, 10)
+export const today = todayIso
 
 export const regimeLabel = (v?: string | null) => REGIMES.find(r => r.value === v)?.label || v || ''
 

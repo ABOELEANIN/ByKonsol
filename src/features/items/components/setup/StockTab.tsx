@@ -1,4 +1,5 @@
 // Item setup: STOCK tab (goods_services.site, goods_services.stock_move, goods_services.stock_balance).
+import { shownText } from '@/infra/i18n/shown'
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -255,7 +256,7 @@ function SiteDrawer({
   const isNew = !row.code
   const [f, setF] = useState<Any>({
     code: s(row.code),
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     regime: s(row.regime) || 'DOMESTIC',
   } as Any)
@@ -281,7 +282,7 @@ function SiteDrawer({
           <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
             CANCEL
           </Btn>
-          <Btn disabled={busy || !f.code.trim() || !(f.name.trim() || f.name_ar.trim())} onClick={save}>
+          <Btn disabled={busy || !f.code.trim() || !f.name.trim()} onClick={save}>
             {busy ? 'SAVING…' : 'SAVE'}
           </Btn>
         </>
@@ -305,9 +306,6 @@ function SiteDrawer({
       )}
       <Field label="NAME" required>
         <Input value={f.name} onChange={e => up({ name: e.target.value })} />
-      </Field>
-      <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="CUSTOMS REGIME">
         {isNew ? (

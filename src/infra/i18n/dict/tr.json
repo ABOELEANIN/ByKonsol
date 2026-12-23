@@ -4478,6 +4478,7 @@
  "You can only reset passwords of internal users in your own organization": "Yalnızca kendi kuruluşunuzdaki dahili kullanıcıların parolalarını sıfırlayabilirsiniz",
  "Your account is not linked to an organization": "Hesabınız bir kuruluşa bağlı değil",
  "Your organization sign-in worked, but no ByKonsol account uses": "Kuruluş oturumunuz açıldı, ancak şunu kullanan bir ByKonsol hesabı yok:",
+ "This city is not in the city list, so it was not saved": "Bu şehir şehir listesinde yok, bu yüzden kaydedilmedi",
  "Choose the seller": "Satıcıyı seçin",
  "Choose the buyer": "Alıcıyı seçin",
  "Choose an organization from your list": "Listenizden bir kuruluş seçin",

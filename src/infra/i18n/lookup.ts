@@ -1,4 +1,5 @@
 import { MESSAGES, type Locale } from './messages'
+import { shownOf } from './shown'
 
 /*
  * Finds the translation of one text shown on a screen. Used by AutoTranslate.tsx.
@@ -155,13 +156,31 @@ function punct(suf: string, core: string) {
   return suf
 }
 
+const sameCapitals = (from: string, to: string) =>
+  LATIN.has(LANG) && /[A-Z]{2}/.test(from) && from === from.toUpperCase() ? to.toLocaleUpperCase(LANG) : to
+
 /** The text in the language of `m`; the text itself when there is no translation. */
 export function translateText(m: Dict, s: string, depth = 0): string {
   if (!s || !/[A-Za-z]{2}/.test(s)) return s
   const { pre, core, suf } = split(s)
   if (!core) return s
-  let t = look(m, core, depth)
+  const t = look(m, core, depth)
   if (t === undefined) return s
-  if (LATIN.has(LANG) && /[A-Z]{2}/.test(core) && core === core.toUpperCase()) t = t.toLocaleUpperCase(LANG)
-  return pre + t + punct(suf, core)
+  return pre + sameCapitals(core, t) + punct(suf, core)
+}
+
+/** Interface words first, then texts people typed (shown.ts); `ask` gets every part that has no translation yet. */
+export function translateShown(m: Dict, s: string, ask: (text: string) => void): string {
+  const isWord = (text: string) => m.exact.has(key(split(text).core))
+  const one = (part: string) => {
+    const text = part.trim()
+    const t = translateText(m, part)
+    if (t !== part || !text) return t
+    const own = shownOf(text)
+    if (own !== undefined) return part.replace(text, () => sameCapitals(text, own))
+    if (!isWord(text)) ask(text)
+    return part
+  }
+  if (!s.includes(' · ') || isWord(s) || shownOf(s.trim()) !== undefined) return one(s)
+  return s.split(' · ').map(one).join(' · ')
 }

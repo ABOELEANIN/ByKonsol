@@ -1,5 +1,6 @@
 // The main screens, signed in, with invented data, in the dark and the light theme. Each screen must open without an error and
 // pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
+import { execFileSync } from 'node:child_process'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -205,11 +206,240 @@ test('an invoice asks for its seller, and the same number is refused', async ({ 
   await expect(page.locator('tr', { hasText: 'INV-SELLER' }).getByText('Delta Mills')).toBeVisible()
 })
 
+// What a person fills in for each kind of box: its button, the first field, and one more field of that kind.
+const BOXES = [
+  ['TASK', 'STEP NAME', 'TOOL USED IN THIS STEP'],
+  ['YES / NO', 'QUESTION (ANSWERED YES OR NO)', 'INSTRUCTIONS'],
+  ['APPROVAL', 'WHAT IS BEING APPROVED', 'MESSAGE TO THE APPROVER'],
+  ['IF / ELSE', 'LABEL', 'GO DOWN THE YES PATH WHEN'],
+  ['WAIT', 'LABEL', 'UNIT'],
+  ['EMAIL', 'LABEL', 'SUBJECT'],
+  ['OUTSIDE TOOL', 'LABEL', 'HEADERS (JSON)'],
+  ['NOTIFY', 'LABEL', 'DEPARTMENTS'],
+  ['AI WORKER', 'LABEL', 'GOAL (PLAIN WORDS)'],
+  ['AI SORTER', 'LABEL', 'CATEGORIES'],
+  ['AI READER', 'LABEL', 'FIELDS TO PULL OUT'],
+  ['AI WRITER', 'LABEL', 'INSTRUCTION'],
+  ['SAFETY CHECK', 'LABEL', 'BLOCK IT WHEN IT HAS'],
+  ['SUB-WORKFLOW', 'LABEL', 'WORKFLOW TO RUN'],
+] as const
+
+test.describe('the workflow of one template', () => {
+  test.describe.configure({ mode: 'default' }) // one after another: all three change the same workflow
+
+  test('a form is built, looked at, saved and opened again', async ({ page }) => {
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+    await page.getByRole('button', { name: '+ FORM' }).last().click()
+    const form = page.getByRole('dialog', { name: /^Form builder/ })
+    const add = (type: string) => form.getByRole('button', { name: new RegExp(`^${type}`) }).click()
+    await add('Number')
+    await form.getByRole('textbox').first().fill('Boxes')
+    await add('Calculated')
+    await expect(form.getByText('"Calculated": write a formula')).toBeVisible()
+    await form.getByPlaceholder(/\[/).fill('[boxes]*2')
+    await expect(form.getByText('write a formula')).toHaveCount(0)
+    await add('Short Text')
+    await form.getByRole('button', { name: 'Move up' }).last().click()
+    const keys = form.getByText(/^(boxes|short_text|calculated)( |$)/)
+    await expect(keys).toHaveText(['boxes', 'short_text', /^calculated/])
+
+    await form.getByRole('button', { name: 'PREVIEW' }).click()
+    await form.locator('input[type="number"]').fill('4')
+    await expect(form.getByText('8', { exact: true })).toBeVisible()
+    await form.getByRole('button', { name: 'SAVE FORM' }).click()
+    await expect(page.getByText(/Form saved · 3 fields/)).toBeVisible()
+
+    await page.getByRole('button', { name: 'EDIT FORM' }).nth(1).click() // the other step had a form already
+    await expect(keys).toHaveText(['boxes', 'short_text', /^calculated · = \[boxes\]\*2/])
+  })
+
+  test('phases and steps are added, changed, moved and deleted', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: '+ ADD PHASE' }).click()
+    await page.getByPlaceholder(/phase name/i).fill('Closing')
+    await page.getByRole('button', { name: 'ADD PHASE', exact: true }).click()
+    await expect(page.getByText('Phase added')).toBeVisible()
+    await expect(page.getByText('0 STEPS')).toBeVisible()
+
+    // The new phase is open; the first one stays folded, so every step below is one of the new phase.
+    const step = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
+    for (const name of ['Pay the invoice', 'File the papers']) {
+      await page.getByRole('button', { name: '+ ADD STEP' }).click()
+      await expect(page.getByRole('button', { name: 'ADD STEP', exact: true })).toBeDisabled()
+      await page.getByPlaceholder('Step name').fill(name)
+      await page.getByPlaceholder('e.g. 24').fill('12')
+      await page.getByLabel('OPTIONAL').check()
+      await page.getByRole('button', { name: 'ADD STEP', exact: true }).click()
+      await expect(step.filter({ hasText: name })).toContainText('OPTIONALSLA 12H')
+    }
+    await step.last().getByRole('button', { name: '↑' }).click()
+    await expect(page.getByText('Step order saved')).toBeVisible()
+    await expect(step.first()).toContainText('File the papers')
+    await expect(step.first().getByRole('button', { name: '↑' })).toBeDisabled()
+
+    await step.first().getByRole('button', { name: '✏' }).click()
+    await page.getByPlaceholder('e.g. 24').fill('48')
+    await page.getByLabel('OPTIONAL').uncheck()
+    await page.getByLabel('MILESTONE').check()
+    await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(step.first()).toContainText('File the papers◆ MILESTONESLA 48H')
+
+    await step.last().locator('[draggable]').dragTo(step.first())
+    await expect(step.first()).toContainText('Pay the invoice')
+    await step.first().getByRole('button', { name: '✏' }).click()
+    await page.getByRole('button', { name: 'DELETE', exact: true }).click()
+    await expect(step).toHaveCount(1)
+
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByPlaceholder('Phase name').fill('End of the file')
+    await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(page.getByText('End of the file')).toBeVisible()
+    await page.reload() // what is shown now comes from the database
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await expect(page.getByText('End of the file')).toBeVisible()
+    await page.getByRole('button', { name: 'Expand phase' }).last().click()
+    await expect(step).toHaveCount(1)
+    await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'DELETE PHASE' }).click()
+    await expect(page.getByText('Phase deleted')).toBeVisible()
+    await expect(page.getByText('End of the file')).toHaveCount(0)
+  })
+
+  test('every kind of workflow box is added, filled in and saved', async ({ page }) => {
+    test.setTimeout(180_000)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const drawer = page.getByRole('dialog')
+    for (const [kind, first, more] of BOXES) {
+      await page.getByRole('button', { name: kind, exact: true }).click()
+      await drawer.getByRole('textbox').fill(`My ${kind}`)
+      await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+      await expect(drawer.getByText(first, { exact: false }).first(), kind).toBeVisible()
+      await expect(drawer.getByText(more).filter({ visible: true }).first(), kind).toBeVisible()
+      await expect(drawer.getByRole('textbox').first(), kind).toHaveValue(`My ${kind}`)
+      if (kind === 'OUTSIDE TOOL') {
+        const headers = drawer.getByPlaceholder(/Authorization/)
+        await headers.fill('X-Key: 1')
+        await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+        await expect(page.getByText(/Headers must be valid JSON/)).toBeVisible()
+        await headers.fill('{"X-Key": "1"}')
+      }
+      await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(drawer, kind).toHaveCount(0)
+    }
+  })
+})
+
+test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {
+  // The data sources are invented here: the test database has none, and no outside service is called.
+  const source = {
+    code: 'AIR_ONE',
+    provider_name: 'Air One',
+    industry: 'AVIATION',
+    category: 'FLIGHT_POSITIONS',
+    free_access_status: 'FREE_LIMITED',
+    commercial_use_allowed: 'YES',
+    connector_key: 'air_one',
+    credentials_missing: 1,
+    enabled: false,
+    health: 'UP',
+    status: 'ACTIVE',
+    verification_status: 'VERIFIED',
+  }
+  const job = { id: 'j', job_key: 'air_one.positions', enabled: true, status: 'OK', sync_frequency: '1 hour' }
+  const asked: Record<string, unknown>[] = []
+  const answer = async (name: string, json: unknown) =>
+    page.route(`**/rpc/${name}`, route => {
+      asked.push({ name, ...route.request().postDataJSON() })
+      return route.fulfill({ json })
+    })
+  await answer('fn_intel_all_get', true)
+  await answer('fn_intel_providers', [source, { ...source, code: 'SEA_TWO', provider_name: 'Sea Two' }])
+  await answer('fn_intel_provider', {
+    ...source,
+    description: 'Positions of aircraft',
+    provider_website: 'https://air.example.com',
+    credentials: [{ name: 'key', env: 'AIR_ONE_KEY', status: 'MISSING' }],
+    endpoints: [
+      { id: 'e', endpoint_name: 'Positions', endpoint_status: 'OK', http_method: 'GET', endpoint_url: '/v1' },
+    ],
+    jobs: [job],
+    usage_7d: { calls: 12, errors: 1, avg_ms: 80 },
+  })
+  await answer('fn_intel_monitor', {
+    rows: { positions: 7 },
+    jobs: [{ ...job, fetched: 9, inserted: 5, updated: 4 }],
+    calls_24h: [{ code: 'AIR_ONE', calls: 12, errors: 1, avg_ms: 80, consumed: 3 }],
+    database_bytes: 200 * 1048576,
+    schema_bytes: 2 * 1048576,
+  })
+  await answer('fn_intel_search', [{ id: 'v', vessel_name: 'Nile Star', speed_knots: 12.346 }])
+  await page.route('**/api/intel/**', route => {
+    asked.push({ name: new URL(route.request().url()).pathname, ...route.request().postDataJSON() })
+    const results = [{ ok: true, fetched: 3, inserted: 2, updated: 1 }]
+    return route.fulfill({ json: { ok: true, detail: 'reached', checked: 2, configured: 1, results } })
+  })
+  await signIn(page, 'platform')
+  await page.goto('/admin/integrations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+
+  const row = page.locator('tr', { hasText: 'Air One' })
+  await expect(row).toContainText('FLIGHT POSITIONSFREE · LIMITEDYES')
+  await page.getByLabel('Search providers').fill('air')
+  await expect.poll(() => asked.at(-1)).toMatchObject({ name: 'fn_intel_providers', p_q: 'air' })
+  await row.getByRole('switch').click()
+  await expect(page.getByText('Air One switched on')).toBeVisible()
+  expect(asked).toContainEqual(expect.objectContaining({ action: 'enable', code: 'AIR_ONE', enabled: true }))
+
+  await row.click()
+  const drawer = page.getByRole('dialog')
+  for (const text of ['Positions of aircraft', 'https://air.example.com', 'AIR_ONE_KEY', 'ENDPOINTS (1)', '12 calls']) {
+    await expect(drawer.getByText(text).first()).toBeVisible()
+  }
+  await drawer.getByRole('button', { name: 'TEST CONNECTION' }).click()
+  await expect(page.getByText('AIR_ONE: reached')).toBeVisible()
+  await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+
+  await page.getByRole('button', { name: 'CONNECTIONS', exact: true }).click()
+  await expect(row).toContainText('1 MISSING')
+  await page.getByRole('button', { name: 'CHECK CREDENTIALS' }).click()
+  await expect(page.getByText('1 of 2 credential variables')).toBeVisible()
+
+  await page.getByRole('button', { name: 'DATA', exact: true }).click()
+  await page.getByRole('button', { name: 'VESSELS' }).click()
+  await page.getByLabel('Area').fill('10, 20, 30, 40')
+  await page.getByRole('button', { name: 'SEARCH', exact: true }).click()
+  await expect(page.locator('tr', { hasText: 'Nile Star' })).toContainText('12.35')
+  expect(asked.at(-1)).toMatchObject({ p_kind: 'MARITIME', p_min_lat: 10, p_min_lon: 20, p_max_lat: 30, p_max_lon: 40 })
+
+  await page.getByRole('button', { name: 'MONITORING' }).click()
+  await expect(page.getByText('200.0 MB')).toBeVisible()
+  await expect(page.locator('tr', { hasText: 'air_one.positions' })).toContainText('9 / 5 / 4')
+  await page.getByRole('button', { name: 'SYNC NOW' }).click()
+  await expect(page.getByText('air_one.positions: 3 fetched, 2 new, 1 updated')).toBeVisible()
+  await page.getByRole('switch').first().click()
+  await expect(page.getByText('All APIs switched off')).toBeVisible()
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
+  let looks = false // the second screen looks at who is editing when it opens and every 30 seconds: not before the click below
   const [first, second] = await Promise.all(
     ['purchaser', 'manager'].map(async who => {
       const page = await (await browser.newContext()).newPage()
+      if (who === 'manager') {
+        await page.route('**/rpc/fn_order_editors*', route => (looks ? route.fallback() : route.fulfill({ json: [] })))
+      }
       await signIn(page, who)
       await page.goto('/orders/purchase')
       return page
@@ -221,6 +451,8 @@ test('one person at a time edits an order', async ({ browser }) => {
   await edit(first).click()
   await expect(first.getByRole('dialog')).toBeVisible()
   // the second screen still shows the button until its next look at the list, but the order does not open
+  await expect(edit(second)).toBeEnabled()
+  looks = true
   await edit(second).click()
   await expect(second.getByText('Editing this order right now, try again later')).toBeVisible()
   await expect(second.getByRole('dialog')).toHaveCount(0)
@@ -256,6 +488,99 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await page.getByLabel('This organization has no tax ID').check()
   await expect(page.getByPlaceholder('Tax registration number')).toBeDisabled()
   await expect(save).toBeEnabled()
+})
+
+test.describe('the window of one external organization', () => {
+  test.setTimeout(30_000)
+  const sql = (q: string) =>
+    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+      encoding: 'utf8',
+    }).trim()
+  const open = async (page: Page) => {
+    await signIn(page, 'manager')
+    await page.goto('/external-organizations?q=Fresh')
+    await page.getByText('Fresh Vendor').filter({ visible: true }).first().click()
+    const drawer = page.getByRole('dialog')
+    return {
+      drawer,
+      field: (name: string) => drawer.getByLabel(new RegExp(`^${name}`)).last(),
+      save: async () => {
+        await drawer
+          .getByRole('button', { name: /^save$/i })
+          .last()
+          .click()
+        await expect(drawer.getByRole('button', { name: /^cancel$/i })).toHaveCount(0)
+      },
+      edit: () =>
+        drawer
+          .getByRole('button', { name: /^edit$/i })
+          .first()
+          .click(),
+    }
+  }
+
+  test.beforeAll(() => {
+    // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
+    sql(`set session_replication_role = replica;
+      insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
+      with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
+      insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
+      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
+      update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
+      insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
+  })
+
+  test('a site keeps its city when something else is changed', async ({ page }) => {
+    const city = () =>
+      sql(
+        `select coalesce(c.name, 'none') from public.sites s left join public.cities c on c.id = s.city_id where s.name = 'Mill'`,
+      )
+    const { drawer, field, save, edit } = await open(page)
+    await drawer.getByRole('button', { name: /ADD SITE/i }).click()
+    await field('Site name').fill('Mill')
+    await field('City').fill('giza')
+    await save()
+    await expect.poll(city).toBe('Giza')
+    await edit()
+    await field('Address').fill('Gate 4')
+    await save()
+    await expect(drawer.getByText('Gate 4')).toBeVisible()
+    expect(city()).toBe('Giza')
+    await edit()
+    await field('City').fill('Suez')
+    await save()
+    await expect.poll(city).toBe('Suez')
+    // a city that is not in the list is not dropped in silence
+    await edit()
+    await field('City').fill('Nowhere')
+    await save()
+    await expect(page.getByText('This city is not in the city list, so it was not saved')).toBeVisible()
+    expect(city()).toBe('Suez')
+    await drawer
+      .getByRole('button', { name: /^delete$/i })
+      .first()
+      .click()
+    await page.getByRole('alertdialog').getByRole('button').last().click()
+    await expect.poll(() => sql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
+  })
+
+  test('a role of an external organization is ended', async ({ page }) => {
+    const { drawer } = await open(page)
+    await drawer.getByRole('button', { name: /^end role$/i }).click()
+    await expect(drawer.getByText(/Until \d{4}-\d{2}-\d{2}/)).toBeVisible()
+    await expect(drawer.getByRole('button', { name: /^end role$/i })).toHaveCount(0)
+  })
+
+  test('the phone and e-mail of a new contact are stored and shown', async ({ page }) => {
+    const { drawer, field, save } = await open(page)
+    await drawer.getByRole('button', { name: /ADD CONTACT/i }).click()
+    await field('Full name').fill('Mona Contact')
+    await field('Phone').fill('+20 100 000 0000')
+    await field('Email').fill('mona@example.com')
+    await save()
+    await expect(drawer.getByText('+20 100 000 0000 · mona@example.com')).toBeVisible()
+  })
 })
 
 test('the speed that a person gets reaches the SPEED screen, without who it was', async ({ browser }) => {
@@ -328,4 +653,43 @@ test('the start address opens the usual page when no start page is chosen', asyn
   await signIn(page, 'manager')
   await page.goto('/start')
   expect(new URL(page.url()).pathname).toMatch(/^\/inbox/)
+})
+
+test('a description typed in Arabic is shown in the language of each viewer', async ({ browser }) => {
+  const sql = (q: string) =>
+    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+      encoding: 'utf8',
+    }).trim()
+  const open = async (lang: string) => {
+    const context = await browser.newContext()
+    await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
+    const page = await context.newPage()
+    await signIn(page, 'manager')
+    await page.goto('/admin/goods&services')
+    return page
+  }
+  const arabic = await open('ar')
+  await arabic.getByRole('button', { name: '+ سلعة/خدمة جديدة' }).click()
+  const form = arabic.getByRole('dialog')
+  await form.locator('input').nth(0).fill('PEN-SCREEN')
+  await form.locator('input').nth(1).fill('قلم رصاص')
+  await form.locator('button').last().click()
+  await expect(form).toHaveCount(0)
+  expect(sql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
+  // what the translation service would answer
+  sql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
+    zh = '铅笔', de = 'Bleistift', hi = 'पेंसिल', pt = 'Lápis', ja = '鉛筆', ru = 'Карандаш', ko = '연필' where typed = 'قلم رصاص';
+    select public.fn_texts_collect()`)
+  for (const [lang, name] of [
+    ['en', 'Pencil'],
+    ['fr', 'Crayon'],
+    ['ar', 'قلم رصاص'],
+  ]) {
+    const page = await open(lang)
+    await page.locator('main input').first().fill('PEN-SCREEN')
+    await page.locator('main button').last().click() // the list starts closed
+    await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
+    await page.getByText('PEN-SCREEN', { exact: true }).first().click()
+    await expect(page.getByRole('dialog').locator('input').first()).toHaveValue(name)
+  }
 })

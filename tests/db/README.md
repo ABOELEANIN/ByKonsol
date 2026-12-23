@@ -72,6 +72,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `18_rules.sql`        | duty, tax, custody, recipe versions, invoice lines and orders, value by value                 |
 | `matrix.txt`          | the operations against eight cases; a case without a proof fails the run                      |
 | `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                            |
+| `19_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
 

@@ -1,4 +1,5 @@
 // Item setup: CATEGORIES tab (goods_services.goods_services_category).
+import { shownText } from '@/infra/i18n/shown'
 import { itemxCategoryRemove, itemxCategorySave } from '../../data/items'
 import { useMemo, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -98,7 +99,7 @@ function CategoryDrawer({
   const [f, setF] = useState<Any>({
     code: s(row.code),
     parent: s(row.parent),
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     sort: s(row.sort || 0),
     active: row.active !== false,
@@ -167,9 +168,6 @@ function CategoryDrawer({
       </Field>
       <Field label="NAME" required>
         <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
-      </Field>
-      <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="SORT ORDER">
         <Input type="number" value={f.sort} disabled={!w} onChange={e => up({ sort: e.target.value })} />

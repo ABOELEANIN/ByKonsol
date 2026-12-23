@@ -583,7 +583,6 @@ run | fn_learn_legal_review(uuid,uuid,boolean) | S
 run | fn_lex_question_add(text,text) | S
 run | fn_map_sample_remove() | S
 run | fn_my_profile_save(text,text) | SLDIXU
-run | fn_name_i18n(text) | SLDIXOU
 run | fn_nav_menu_reset() | S
 run | fn_order_link_reject(uuid,text) | LDI
 run | fn_order_unlink(uuid) | LDI

@@ -4478,6 +4478,7 @@
  "You can only reset passwords of internal users in your own organization": "Solo puede restablecer las contraseñas de los usuarios internos de su propia organización",
  "Your account is not linked to an organization": "Su cuenta no está vinculada a una organización",
  "Your organization sign-in worked, but no ByKonsol account uses": "El inicio de sesión de su organización funcionó, pero ninguna cuenta de ByKonsol usa",
+ "This city is not in the city list, so it was not saved": "Esta ciudad no está en la lista de ciudades, por lo que no se ha guardado",
  "Choose the seller": "Elija el vendedor",
  "Choose the buyer": "Elija el comprador",
  "Choose an organization from your list": "Elija una organización de su lista",
