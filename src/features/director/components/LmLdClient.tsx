@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { directorPeople, directorTakeLm, lmldOverview, setLogisticsManager } from '../data/director'
 import { Btn, C, exo, mono, errMsg } from '@/shared/ui/kit'
-import { DirectorsAdmin } from './DirectorClient'
+import { DirectorsAdmin } from './DirectorsAdmin'
 
 const GOLD = '#EAB308'
 const GREEN = '#22C55E'

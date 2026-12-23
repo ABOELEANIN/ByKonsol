@@ -10,5 +10,5 @@ export default async function DirectorPage() {
   if (!me) redirect('/login')
   if (me.isPlatformAdmin) redirect('/lm-ld')
   if (!me.isDirector) redirect('/home')
-  return <DirectorClient isAdmin={false} />
+  return <DirectorClient />
 }
