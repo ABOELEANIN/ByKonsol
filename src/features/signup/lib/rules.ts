@@ -78,16 +78,31 @@ export function stepProblem(
   return null
 }
 
-/** What a company can say it works with; the codes public.fn_signup_save accepts */
-export const WORK: [string, string][] = [
-  ['FIN', 'Imports'],
-  ['FOU', 'Exports'],
-  ['LIN', 'Local inbound'],
-  ['LOU', 'Local outbound'],
-  ['WMS', 'Warehouse'],
-  ['TAD', 'Temporary admission'],
-  ['DRW', 'Drawback'],
-  ['FZN', 'Free zone'],
-  ['SCZ', 'Suez Canal Economic Zone'],
-  ['EDF', 'Export Development Fund'],
+/** The modules an organization can ask for, in the groups the form shows; the codes public.fn_signup_save accepts */
+export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
+  {
+    title: 'Operations Modules',
+    modules: [
+      ['FIN', 'Foreign Inbound'],
+      ['FOU', 'Foreign Outbound'],
+      ['LIN', 'Local Inbound'],
+      ['LOU', 'Local Outbound'],
+      ['WMS', 'Warehouse Management'],
+    ],
+  },
+  {
+    title: 'Compliance Modules',
+    modules: [
+      ['CST', 'Customs'],
+      ['LCM', 'Landed Cost Management'],
+      ['EDF', 'Export Development Fund Management'],
+      ['QIZ', 'Qualifying Industrial Zone Management'],
+      ['COO', 'Certificate of Origin Management'],
+      ['DRW', 'Drawback Management'],
+      ['TAD', 'Temporary Admission Management'],
+      ['FZN', 'Free Zone Management'],
+      ['EZN', 'Economic Zone Management'],
+      ['TMP', 'Temporary Import Management'],
+    ],
+  },
 ]

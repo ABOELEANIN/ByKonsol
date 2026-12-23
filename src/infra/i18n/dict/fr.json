@@ -518,7 +518,7 @@
  "ORGANIZATION": "ORGANISATION",
  "ORGANIZATION STAMP": "CACHET DE L'ORGANISATION",
  "COMPLETE": "TERMINER",
- "COMPLIANCE MODULES": "MODULES DE CONFORMITÉ",
+ "Compliance Modules": "Modules de conformité",
  "COMPONENT": "COMPOSANT",
  "CONFIGURED": "CONFIGURÉ",
  "CONFIRM": "CONFIRMER",
@@ -4148,7 +4148,6 @@
  "Your recovery e-mail is confirmed": "Votre e-mail de récupération est confirmé",
  "Your registration was already sent": "Votre inscription a déjà été envoyée",
  "Your registration was not accepted": "Votre inscription n’a pas été acceptée",
- "Your work": "Votre activité",
  "Organization": "Organisation",
  "An organization with this Tax ID already exists": "Une organisation avec ce numéro fiscal existe déjà",
  "Organization created": "Organisation créée",
@@ -4185,7 +4184,6 @@
  "This organization already has a Logistics Manager": "Cette organisation a déjà un Responsable logistique",
  "This person already belongs to an organization": "Cette personne appartient déjà à une organisation",
  "We sent a link to this address. Open it to choose your password and register your organization.": "Nous avons envoyé un lien à cette adresse. Ouvrez-le pour choisir votre mot de passe et enregistrer votre organisation.",
- "What does your organization work with? Choose all that apply.": "Quelles sont les activités de votre organisation ? Choisissez tout ce qui s’applique.",
  "You already belong to an organization": "Vous appartenez déjà à une organisation",
  "Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.": "Votre organisation s’ouvre tout de suite et vous pouvez explorer. ByKonsol vous nomme ensuite Responsable logistique ou Directeur logistique.",
  "All organizations": "Toutes les organisations",
@@ -4497,5 +4495,9 @@
  "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "Les {n} clients qui la répertorient comme organisation externe reçoivent une demande de connexion qu’ils peuvent accepter ou refuser.",
  "Then add its Logistics Manager below.": "Ajoutez ensuite son responsable logistique ci-dessous.",
  "{a} (no login yet)": "{a} (pas encore d’accès)",
- "DEPTS": "DÉPTS"
+ "DEPTS": "DÉPTS",
+ "Modules required": "Modules requis",
+ "Operations Modules": "Modules d’opérations",
+ "Warehouse Management": "Gestion d’entrepôt",
+ "Which modules does your organization need? Choose all that apply.": "De quels modules votre organisation a-t-elle besoin ? Choisissez tout ce qui s’applique."
 }

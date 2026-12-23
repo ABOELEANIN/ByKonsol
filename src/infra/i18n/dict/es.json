@@ -518,7 +518,7 @@
  "ORGANIZATION": "ORGANIZACIÓN",
  "ORGANIZATION STAMP": "SELLO DE LA ORGANIZACIÓN",
  "COMPLETE": "COMPLETAR",
- "COMPLIANCE MODULES": "MÓDULOS DE CUMPLIMIENTO",
+ "Compliance Modules": "Módulos de cumplimiento",
  "COMPONENT": "COMPONENTE",
  "CONFIGURED": "CONFIGURADO",
  "CONFIRM": "CONFIRMAR",
@@ -4148,7 +4148,6 @@
  "Your recovery e-mail is confirmed": "Su correo de recuperación está confirmado",
  "Your registration was already sent": "Su registro ya se envió",
  "Your registration was not accepted": "Su registro no fue aceptado",
- "Your work": "Su actividad",
  "Organization": "Organización",
  "An organization with this Tax ID already exists": "Ya existe una organización con este NIF",
  "Organization created": "Organización creada",
@@ -4185,7 +4184,6 @@
  "This organization already has a Logistics Manager": "Esta organización ya tiene un Gerente de Logística",
  "This person already belongs to an organization": "Esta persona ya pertenece a una organización",
  "We sent a link to this address. Open it to choose your password and register your organization.": "Enviamos un enlace a esta dirección. Ábralo para elegir su contraseña y registrar su organización.",
- "What does your organization work with? Choose all that apply.": "¿Con qué trabaja su organización? Elija todo lo que corresponda.",
  "You already belong to an organization": "Ya pertenece a una organización",
  "Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.": "Su organización se abre de inmediato y puede explorar. Después ByKonsol le nombra Gerente o Director de Logística.",
  "All organizations": "Todas las organizaciones",
@@ -4497,5 +4495,9 @@
  "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "Los {n} clientes que la tienen como organización externa reciben una solicitud de conexión que pueden aceptar o rechazar.",
  "Then add its Logistics Manager below.": "Después agregue abajo su gerente de logística.",
  "{a} (no login yet)": "{a} (aún sin acceso)",
- "DEPTS": "DEPTOS"
+ "DEPTS": "DEPTOS",
+ "Modules required": "Módulos necesarios",
+ "Operations Modules": "Módulos de operaciones",
+ "Warehouse Management": "Gestión de almacenes",
+ "Which modules does your organization need? Choose all that apply.": "¿Qué módulos necesita su organización? Elija todo lo que corresponda."
 }

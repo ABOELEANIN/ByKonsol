@@ -12,6 +12,7 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - Company registration with onboarding (e-mail, Google or LinkedIn); the Portal Super Admin assigns LM or LD.
 - The registration form needs a phone number, with the dial prefix and number format of each country from Master Data, and shows the tax ID
   format of the chosen country. A Logistics Director can list up to 20 organizations; a Logistics Manager registers one.
+- The registration form asks which modules the organization needs, in two groups: Operations Modules and Compliance Modules.
 - Forgot password with a verified recovery e-mail.
 - The Companies page and menu entry are now called Organizations, in 12 languages (same address).
 - Every other screen, menu and message says organization instead of company, in 12 languages. The Organizations screen moved
