@@ -1,4 +1,4 @@
-// The ORGANIZATIONS screen: what the list shows, who manages a client and what is said after a change.
+// The ORGANIZATIONS screen: what the list shows, who manages a Portal Customer and what is said after a change.
 import { describe, expect, it } from 'vitest'
 import {
   asCandidate,
@@ -14,7 +14,7 @@ import {
 } from '@/features/company/lib/companies'
 
 const company = (id: string, more: Partial<Company> = {}): Company => ({
-  ...{ id, name: id, tax_id: '100', country_code: 'EG', company_type: 'client', is_active: true },
+  ...{ id, name: id, tax_id: '100', country_code: 'EG', company_type: 'customer', is_active: true },
   ...more,
 })
 const user = (more: Partial<CompanyUser> = {}): CompanyUser => ({
@@ -28,17 +28,17 @@ const invite = (more: Partial<CompanyInvite> = {}): CompanyInvite => ({
 
 describe('shownCompanies', () => {
   const all = [company('Nile Foods'), company('Delta', { company_type: 'stakeholder', tax_id: '205-7' })]
-  const names = (filter: 'all' | 'client' | 'stakeholder', search = '') =>
+  const names = (filter: 'all' | 'customer' | 'stakeholder', search = '') =>
     shownCompanies(all, filter, search).map(c => c.name)
   it('shows one type or all', () => {
     expect(names('all')).toEqual(['Nile Foods', 'Delta'])
-    expect(names('client')).toEqual(['Nile Foods'])
+    expect(names('customer')).toEqual(['Nile Foods'])
     expect(names('stakeholder')).toEqual(['Delta'])
   })
   it('finds a part of the name in any capitals, or a part of the tax ID', () => {
     expect(names('all', 'nILE f')).toEqual(['Nile Foods'])
     expect(names('all', '05-7')).toEqual(['Delta'])
-    expect(names('client', '05-7')).toEqual([])
+    expect(names('customer', '05-7')).toEqual([])
   })
   it('can search when an organization has no tax ID', () => {
     expect(shownCompanies([...all, company('Platform', { tax_id: null })], 'all', 'plat').map(c => c.name)).toEqual([
@@ -70,7 +70,7 @@ describe('managerOf', () => {
   })
 })
 
-describe('an external organization becomes a client', () => {
+describe('an external organization becomes a customer', () => {
   const pick: Candidate = { ...asCandidate(company('Delta')), listed_by: 0 }
   it('takes the open organization over', () => {
     expect(pick).toEqual({ id: 'Delta', name: 'Delta', tax_id: '100', country: 'EG', temporary: false, listed_by: 0 })

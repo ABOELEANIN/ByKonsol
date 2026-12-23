@@ -89,7 +89,7 @@ export default function StepDetailClient({
         <div style={{ padding: '18px 22px', display: 'flex', gap: 20, alignItems: 'flex-start' }}>
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
-              <Badge color={C.indigo}>{d.client_company.toUpperCase()}</Badge>
+              <Badge color={C.indigo}>{d.customer_company.toUpperCase()}</Badge>
               <Badge color={STATUS_COLORS[d.status] || C.sec}>{d.status.replace('_', ' ')}</Badge>
               {d.departments && (
                 <span style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>

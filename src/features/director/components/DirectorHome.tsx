@@ -39,7 +39,7 @@ export default function DirectorHome() {
   const path = usePathname()
   const router = useRouter()
   const [seats, setSeats] = useState<Co[] | null>(null)
-  const [cur, setCur] = useState<{ internal_user_id?: string | null; manager_client_id?: string | null } | null>(null)
+  const [cur, setCur] = useState<{ internal_user_id?: string | null; manager_customer_id?: string | null } | null>(null)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function DirectorHome() {
         }
         setPicked()
       }
-      if (home && !data?.manager_client_id) router.replace('/director')
+      if (home && !data?.manager_customer_id) router.replace('/director')
     })
     return () => {
       live = false
@@ -76,7 +76,7 @@ export default function DirectorHome() {
     setErr('')
     const refused =
       (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
-      (cur?.manager_client_id && whyNot(await actAsManagerStop(supabase)))
+      (cur?.manager_customer_id && whyNot(await actAsManagerStop(supabase)))
     if (refused) return stay(refused)
     setPicked()
     setSeats(null)
@@ -89,7 +89,7 @@ export default function DirectorHome() {
     setErr('')
     const refused =
       (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
-      whyNot(await actAsManagerStart(supabase, { p_client: id }))
+      whyNot(await actAsManagerStart(supabase, { p_customer: id }))
     if (refused) return stay(refused)
     setPicked()
     window.location.href = '/start'

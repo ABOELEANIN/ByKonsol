@@ -172,7 +172,7 @@ export function LegalDrawer({
       />
       <Chips
         title="ORGANIZATIONS AFFECTED (NONE = ALL PORTAL CUSTOMERS)"
-        choices={d.client_companies}
+        choices={d.customer_companies}
         picked={cos}
         onChange={setCos}
       />

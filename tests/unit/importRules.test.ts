@@ -70,7 +70,10 @@ describe('an uploaded order', () => {
     expect(importPayload(found, 'PO', 'skip')).toMatchObject({ stakeholder_id: 'p1', on_existing: 'skip' })
     expect(importPayload(found, 'PO', 'skip').stakeholder).toBeUndefined()
     expect(importPayload({ ...found, stakeholder_id: undefined }, 'PO', 'skip').partner_key).toBe('DEL')
-    expect(importPayload(order(), 'SO', 'update').stakeholder).toMatchObject({ name: 'Other name', category: 'CLIENT' })
+    expect(importPayload(order(), 'SO', 'update').stakeholder).toMatchObject({
+      name: 'Other name',
+      category: 'CUSTOMER',
+    })
     expect(importPayload(order(), 'PO', 'update').stakeholder).toMatchObject({ category: 'VENDOR' })
   })
   it('is counted in the message afterwards', () => {

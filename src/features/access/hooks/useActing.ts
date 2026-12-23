@@ -25,10 +25,10 @@ export function useActing(st: ActAsState | null, picker: ActPicker) {
   const router = useRouter()
   const path = usePathname() || ''
   const scoped = SCOPED.includes(path)
-  const { client, type, plat, close } = picker
+  const { customer, type, plat, close } = picker
 
-  /** Pages with an organization picker open on the client one acts for */
-  const managed = st?.manager_client_id
+  /** Pages with an organization picker open on the Portal Customer one acts for */
+  const managed = st?.manager_customer_id
   useEffect(() => {
     if (!managed || !SCOPED.includes(path)) return
     const u = new URLSearchParams(window.location.search)
@@ -60,8 +60,8 @@ export function useActing(st: ActAsState | null, picker: ActPicker) {
     forget: () => setMsg(''),
     startManager: () =>
       run(
-        () => actAsManagerStart(supabase, { p_client: client }),
-        () => showPage(path + '?company=' + client),
+        () => actAsManagerStart(supabase, { p_customer: customer }),
+        () => showPage(path + '?company=' + customer),
       ),
     stopManager: () =>
       run(
@@ -72,7 +72,7 @@ export function useActing(st: ActAsState | null, picker: ActPicker) {
       run(
         () =>
           plat
-            ? actAsStartFor(supabase, { p_client: client, p_company: id, p_type: type })
+            ? actAsStartFor(supabase, { p_customer: customer, p_company: id, p_type: type })
             : actAsStart(supabase, { p_company: id, p_type: type }),
         changed,
       ),
@@ -82,7 +82,7 @@ export function useActing(st: ActAsState | null, picker: ActPicker) {
       run(
         () =>
           actAsExternalStart(supabase, {
-            p_client: plat ? client : st?.manager_client_id || null,
+            p_customer: plat ? customer : st?.manager_customer_id || null,
             p_company: id,
             p_type: type,
           }),

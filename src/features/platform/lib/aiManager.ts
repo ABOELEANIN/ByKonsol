@@ -51,7 +51,7 @@ export type Dash = {
     total_flags: number
     created_at: string
   }[]
-  client_companies: { id: string; name: string }[]
+  customer_companies: { id: string; name: string }[]
   modules: string[]
 }
 

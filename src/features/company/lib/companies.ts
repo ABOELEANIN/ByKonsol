@@ -1,4 +1,4 @@
-// The rules of the ORGANIZATIONS screen: what the list shows, who manages a client and what is said after a change.
+// The rules of the ORGANIZATIONS screen: what the list shows, who manages a Portal Customer and what is said after a change.
 import type { CompanyType, Role } from './people'
 
 export interface Company {
@@ -22,7 +22,7 @@ export interface CompanyInvite {
   full_name: string
   portal_role: Role
 }
-/** An external organization that can become a client of the portal. */
+/** An external organization that can become a Portal Customer. */
 export interface Candidate {
   id: string
   name: string
@@ -34,7 +34,7 @@ export interface Candidate {
 export type CompanyFilter = 'all' | CompanyType
 export type Manager = { name: string; pending: boolean }
 
-export const NEW_COMPANY: Record<string, string> = { company_type: 'client', country_code: 'EG' }
+export const NEW_COMPANY: Record<string, string> = { company_type: 'customer', country_code: 'EG' }
 
 export const shownCompanies = (companies: Company[], filter: CompanyFilter, search: string) =>
   companies.filter(

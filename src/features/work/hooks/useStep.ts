@@ -17,7 +17,7 @@ interface Detail {
   phase_name: string
   process_name: string
   shipment_reference: string
-  client_company: string
+  customer_company: string
   departments: string | null
   can_act: boolean
 }

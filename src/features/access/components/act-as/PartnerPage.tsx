@@ -36,10 +36,10 @@ export function PartnerPage({ st, acting, onSwitch }: { st: ActAsState; acting: 
           <div style={{ ...lab, color: ACT_COLOR }}>
             <span>{ACT_PORTAL[st.party_type || ''] || 'EXTERNAL ORGANIZATION PORTAL'}</span> ·{' '}
             <span>YOU ARE ACTING ON THEIR BEHALF</span>
-            {st.platform && st.client_name ? (
+            {st.platform && st.customer_name ? (
               <>
                 {' '}
-                · <span>FOR</span> <span translate="no">{st.client_name.toUpperCase()}</span>
+                · <span>FOR</span> <span translate="no">{st.customer_name.toUpperCase()}</span>
               </>
             ) : null}
           </div>
@@ -54,7 +54,7 @@ export function PartnerPage({ st, acting, onSwitch }: { st: ActAsState; acting: 
           SWITCH EXTERNAL ORGANIZATION
         </Btn>
         <Btn small color={C.red} disabled={acting.busy} onClick={acting.stop}>
-          {st.manager_client_id ? 'STOP · BACK TO LOGISTICS MANAGER' : 'STOP · BACK TO MY PAGE'}
+          {st.manager_customer_id ? 'STOP · BACK TO LOGISTICS MANAGER' : 'STOP · BACK TO MY PAGE'}
         </Btn>
         <Refusal msg={acting.msg} />
       </div>

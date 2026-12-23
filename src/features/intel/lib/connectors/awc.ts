@@ -32,6 +32,17 @@ function dayTimeToIso(group: string, now = new Date()): string | null {
   return best ? best.toISOString() : null
 }
 
+/** The sight in statute miles: "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter. */
+function sightInMiles(raw: string): { text: string; miles: number } | null {
+  const words = raw.split(' ')
+  const at = words.findIndex(w => /^[PM]?\d[\d/]*SM$/.test(w))
+  if (at < 0) return null
+  const [part, of] = words[at].replace(/[PSM]/g, '').split('/').map(Number)
+  if (!of) return { text: words[at], miles: part }
+  const whole = /^\d{1,2}$/.test(words[at - 1] ?? '') ? words[at - 1] : ''
+  return { text: (whole && whole + ' ') + words[at], miles: Number(whole) + part / of }
+}
+
 /** Parse one raw METAR line into a weather row (station, time, wind, visibility, temperature, category). */
 function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const raw = line.trim().replace(/\s+/g, ' ')
@@ -59,10 +70,10 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   }
   const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
   if (temp) row.temp_c = Number(temp[1].replace('M', '-'))
+  const sight = sightInMiles(raw)
   const visM = raw.match(/\s(\d{4})(?:NDV)?\s/) // metres, e.g. 9999
-  const visSm = raw.match(/\s(\d+\s\d\/\d|[PM]?\d+(?:\/\d+)?)SM\s/) // statute miles
   if (/\sCAVOK(\s|$)/.test(raw)) row.visibility = 'CAVOK'
-  else if (visSm) row.visibility = visSm[1] + 'SM'
+  else if (sight) row.visibility = sight.text
   else if (visM) row.visibility = visM[1] + 'M'
   row.flight_category = flightCategory(raw)
   return row
@@ -73,10 +84,7 @@ function milesSeen(raw: string): number | null {
   if (/\sCAVOK(\s|$)/.test(raw)) return 10
   const metres = raw.match(/\s(\d{4})(?:NDV)?\s/)
   if (metres) return Number(metres[1]) / 1609.34
-  // "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter
-  const sm = raw.match(/\s(?:(\d+)\s)?[PM]?(\d+)(?:\/(\d+))?SM\s/)
-  if (!sm) return null
-  return sm[3] ? Number(sm[1] ?? 0) + Number(sm[2]) / Number(sm[3]) : Number(sm[2])
+  return sightInMiles(raw)?.miles ?? null
 }
 
 /** FAA flight category from ceiling (lowest BKN/OVC/VV, in feet) and visibility. */
