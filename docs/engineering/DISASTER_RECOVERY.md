@@ -16,13 +16,13 @@ Losing less than a day needs backups all day long, which the free plan does not 
 
 ## What is kept
 
-| Part              | Where                                                                                             | How long                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Database          | Encrypted file every night (AES-256), read back and compared after writing                        | 14 days, the first of a month one year     |
-| Structure         | `supabase/migrations`; `npm run db:rebuild` builds it in seconds                                  | In Git                                     |
-| App               | This repository, and the last deployments at Vercel                                               | In Git                                     |
-| Uploaded files    | Supabase storage. A nightly encrypted copy is prepared ([below](#the-copy-of-the-uploaded-files)) | **No second copy until it is switched on** |
-| Keys and settings | Vercel and Supabase; the list of names is private                                                 | —                                          |
+| Part              | Where                                                                                                | How long                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Database          | Encrypted file every night (AES-256), read back and compared after writing                           | 14 days, the first of a month one year |
+| Structure         | `supabase/migrations`; `npm run db:rebuild` builds it in seconds                                     | In Git                                 |
+| App               | This repository, and the last deployments at Vercel                                                  | In Git                                 |
+| Uploaded files    | Supabase storage, and every night on the owner's computer ([below](#the-copy-of-the-uploaded-files)) | Replaced and deleted files 30 days     |
+| Keys and settings | Vercel and Supabase; the list of names is private                                                    | —                                      |
 
 ## What to do
 
@@ -46,35 +46,33 @@ Resume. After a restart, count the newest orders and look at the history before 
 4. Put the new address and keys in the settings of Vercel and deploy the last good commit.
 5. Tell people which hours are missing.
 
-**Uploaded files are lost.** See [below](#the-copy-of-the-uploaded-files): a few files come from a restore into a folder, all of
-them go back with `restore-to-supabase`.
+**Uploaded files are lost.** See [below](#the-copy-of-the-uploaded-files): open a few files in the folder of the copy, or put all of
+them back with `restore.mjs`.
 
 **A key has become known.** Make a new one at its service first, put it in the settings, deploy, then end the old one. Look at the
 log for its use.
 
 ## The copy of the uploaded files
 
-`.github/workflows/files-copy.yml` runs `scripts/files-copy/run.mjs` every night. It encrypts each file on its own (AES-256-GCM),
-puts it in a folder of the owner's Google Drive and reads it back. Only new and replaced files are carried. Google sees neither
-names nor contents. A deleted file stays in the copy for 30 days. On the first of a month every copy is read back and compared.
+A Windows computer of the owner keeps it. The task "ByKonsol files copy" runs `scripts/files-copy/files-copy.ps1` every night at
+01:30; when the computer is off then, it runs as soon as it is on again. It asks the function `files-copy` at Supabase what there is,
+downloads what is new and compares every file, new and old, with its fingerprint. The files are plain files: whoever may sign in
+as the owner on that computer can open them.
 
-**Switch it on** (once): make an OAuth client in a Google Cloud project with the Drive API on, publishing status "In production"
-(under "Testing" the permission ends after 7 days), and give it the scope `drive.file`: it then sees only the files that it made.
-Put these secrets in the settings of the repository: `FILES_COPY_SUPABASE_URL`, `FILES_COPY_SUPABASE_KEY`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `FILES_COPY_PASSPHRASE` (24 characters or more, also kept outside GitHub: without
-it nobody can read the copy). Then start the workflow by hand with "copy" and with "check".
+In the folder: `current` (the files as they are now), `old` (replaced and deleted files, 30 days), `list of files.csv`,
+`LAST COPY.txt`, and `COPY FAILED.txt` when the last copy did not work. After three days without a copy the portal admins get a
+message in ByKonsol.
 
-**Bring files back**, with the same six settings in the environment (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` instead of the
-first two names):
+**Set it up** on a computer: put `files-copy.ps1` in an empty folder and run it with `-Setup`. It makes a key that only this person on
+this computer can read, and shows its fingerprint. Put the fingerprint in `audit.files_copy` (`key_hash`); one computer at a time has
+the right. The key can only read. To take the right away, delete the row.
 
-1. `node scripts/files-copy/run.mjs check` reads every copy and compares it with its fingerprint. It changes nothing.
-2. `node scripts/files-copy/run.mjs restore <new empty folder>` puts all files there, one folder per bucket.
-3. `node scripts/files-copy/run.mjs restore-to-supabase` puts them into the Supabase project of the settings. Restore the database
-   first, so that the buckets are there. A file that is already there stays as it is, so it can be started
-   again when it was cut off.
+**Bring files back.** A few: open them in `current` or `old`. All: restore the database first, so that the buckets are there, then run
+`node scripts/files-copy/restore.mjs <folder>` with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the environment. It compares every
+file before it sends the first one. A file that is already there stays as it is, so it can be started again.
 
 ## Practice
 
-Every quarter: restore the newest backup into an empty database, the uploaded files into an empty folder, and go back one version on
+Every quarter: restore the newest backup into an empty database, open a few files of the copy, and go back one version on
 the test site, all with a clock. Write
 the minutes in the table above.
