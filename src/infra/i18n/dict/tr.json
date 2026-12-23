@@ -518,7 +518,7 @@
  "ORGANIZATION": "KURULUŞ",
  "ORGANIZATION STAMP": "KURULUŞ KAŞESİ",
  "COMPLETE": "TAMAMLA",
- "COMPLIANCE MODULES": "UYUM MODÜLLERİ",
+ "Compliance Modules": "Uyum Modülleri",
  "COMPONENT": "BİLEŞEN",
  "CONFIGURED": "YAPILANDIRILDI",
  "CONFIRM": "ONAYLA",
@@ -4148,7 +4148,6 @@
  "Your recovery e-mail is confirmed": "Kurtarma e-postanız onaylandı",
  "Your registration was already sent": "Kaydınız zaten gönderildi",
  "Your registration was not accepted": "Kaydınız kabul edilmedi",
- "Your work": "İşiniz",
  "Organization": "Kuruluş",
  "An organization with this Tax ID already exists": "Bu vergi numarasıyla bir kuruluş zaten var",
  "Organization created": "Kuruluş oluşturuldu",
@@ -4185,7 +4184,6 @@
  "This organization already has a Logistics Manager": "Bu kuruluşun zaten bir Lojistik Yöneticisi var",
  "This person already belongs to an organization": "Bu kişi zaten bir kuruluşa ait",
  "We sent a link to this address. Open it to choose your password and register your organization.": "Bu adrese bir bağlantı gönderdik. Şifrenizi seçmek ve kuruluşunuzu kaydetmek için açın.",
- "What does your organization work with? Choose all that apply.": "Kuruluşunuz hangi işlerle uğraşıyor? Uygun olanların hepsini seçin.",
  "You already belong to an organization": "Zaten bir kuruluşa aitsiniz",
  "Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.": "Kuruluşunuz hemen açılır ve keşfedebilirsiniz. Ardından ByKonsol sizi Lojistik Yöneticisi veya Lojistik Direktörü yapar.",
  "All organizations": "Tüm kuruluşlar",
@@ -4590,5 +4588,9 @@
  "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "Onu dış kuruluş olarak listeleyen {n} müşteri, kabul edebilecekleri veya reddedebilecekleri bir bağlantı isteği alır.",
  "Then add its Logistics Manager below.": "Ardından aşağıda Lojistik Müdürünü ekleyin.",
  "{a} (no login yet)": "{a} (henüz girişi yok)",
- "DEPTS": "DEPARTMAN"
+ "DEPTS": "DEPARTMAN",
+ "Modules required": "Gerekli modüller",
+ "Operations Modules": "Operasyon Modülleri",
+ "Warehouse Management": "Depo Yönetimi",
+ "Which modules does your organization need? Choose all that apply.": "Kuruluşunuzun hangi modüllere ihtiyacı var? Uygun olanların hepsini seçin."
 }

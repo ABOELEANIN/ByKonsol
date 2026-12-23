@@ -1,11 +1,11 @@
 'use client'
 // Platform > Organizations, Portal Super Admin only: people who registered a company, and what to do with them.
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
 import { signupList, type Registration } from '../data/signup'
-import { FUNCTIONS, WORK } from '../lib/rules'
+import { FUNCTIONS, MODULE_GROUPS } from '../lib/rules'
 import { post } from '../lib/post'
 
 type Action = 'NEW' | 'MATCH' | 'INFO' | 'REJECT' | 'LM' | 'LD' | 'USER'
@@ -151,9 +151,14 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   </div>
                   {r.modules.length > 0 && (
                     <div style={line}>
-                      {WORK.filter(([c]) => r.modules.includes(c))
-                        .map(([, n]) => n)
-                        .join(' · ')}
+                      {MODULE_GROUPS.flatMap(g => g.modules)
+                        .filter(([c]) => r.modules.includes(c))
+                        .map(([, n], i) => (
+                          <Fragment key={n}>
+                            {i > 0 && ' · '}
+                            <span>{n}</span>
+                          </Fragment>
+                        ))}
                     </div>
                   )}
                   <div style={line} translate="no">

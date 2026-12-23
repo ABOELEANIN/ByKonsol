@@ -1,5 +1,5 @@
 'use client'
-// Onboarding of a person who signed in but has no organization yet: You, Organization, Your work, Review.
+// Onboarding of a person who signed in but has no organization yet: You, Organization, Modules required, Review.
 // Each step is kept in public.organization_signups, so they can stop and come back.
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -10,11 +10,11 @@ import AuthShell, { Notice, plainBtn, primaryBtn } from './AuthShell'
 import { EMPTY_ORG, FUNCTIONS, stepProblem, type OrgForm, type PersonForm } from '../lib/rules'
 import { phoneLocal, type FormCountry } from '../lib/phone'
 import OrganizationsStep, { ReviewOrganizations } from './OrganizationsStep'
-import WorkStep from './WorkStep'
+import ModulesStep from './ModulesStep'
 import YouStep from './YouStep'
 import { post, type PostAnswer } from '../lib/post'
 
-const STEPS = ['You', 'Organization', 'Your work', 'Review']
+const STEPS = ['You', 'Organization', 'Modules required', 'Review']
 const NOBODY: PersonForm = { full_name: '', phone: '', phone_country: '', requested_role: '' }
 const ORG_KEYS = Object.keys(EMPTY_ORG) as (keyof OrgForm)[]
 const orgOf = (m: Partial<Record<keyof OrgForm, string | null>>) =>
@@ -32,7 +32,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   const [me, setMe] = useState<SignupMe | null>(null)
   const [f, setF] = useState<PersonForm>(NOBODY)
   const [orgs, setOrgs] = useState<OrgForm[]>([EMPTY_ORG])
-  const [work, setWork] = useState<string[]>([])
+  const [modules, setModules] = useState<string[]>([])
   const [agree, setAgree] = useState(false)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -60,7 +60,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
       requested_role: m.requested_role || '',
     })
     setOrgs([orgOf(m), ...(m.extra_orgs || []).map(orgOf)])
-    setWork(m.modules || [])
+    setModules(m.modules || [])
   }, [supabase, countries])
   useEffect(() => {
     load()
@@ -91,7 +91,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
       ...f,
       ...listed[0],
       extra_orgs: listed.slice(1).map(o => ({ ...o })),
-      modules: work,
+      modules,
       language: locale,
     })
     setBusy(false)
@@ -206,7 +206,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   ]
 
   return (
-    <AuthShell title="Register your organization" width={560}>
+    <AuthShell title="Register your organization" width={880}>
       <ol style={{ display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 22px', padding: 0 }}>
         {STEPS.map((s, i) => (
           <li
@@ -248,7 +248,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
         {step === 1 && (
           <OrganizationsStep countries={countries} orgs={listed} director={director} odd={odd} onChange={changeOrgs} />
         )}
-        {step === 2 && <WorkStep work={work} onChange={setWork} />}
+        {step === 2 && <ModulesStep chosen={modules} onChange={setModules} />}
         {step === 3 && (
           <>
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 18px', fontSize: 14 }}>
