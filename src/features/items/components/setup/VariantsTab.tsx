@@ -622,8 +622,7 @@ function SizeQtySection({
         </>
       )}
       <div style={{ ...lab, marginTop: 8 }}>
-        EXPLODING A VARIANT ({style}-…) USES ITS SIZE'S QUANTITY AND PICKS THE MATCHING COLOUR OF "ANY COLOUR"
-        COMPONENTS
+        {`EXPLODING A VARIANT (${style}-…) USES ITS SIZE'S QUANTITY AND PICKS THE MATCHING COLOUR OF "ANY COLOUR" COMPONENTS`}
       </div>
     </Section>
   )

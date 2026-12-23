@@ -4477,5 +4477,6 @@
  "This organization manages its own card on ByKONSOL; only it can change these details.": "Bu kuruluş ByKONSOL'daki kartını kendisi yönetir; bu bilgileri yalnızca o değiştirebilir.",
  "You can only reset passwords of internal users in your own organization": "Yalnızca kendi kuruluşunuzdaki dahili kullanıcıların parolalarını sıfırlayabilirsiniz",
  "Your account is not linked to an organization": "Hesabınız bir kuruluşa bağlı değil",
- "Your organization sign-in worked, but no ByKonsol account uses": "Kuruluş oturumunuz açıldı, ancak şunu kullanan bir ByKonsol hesabı yok:"
+ "Your organization sign-in worked, but no ByKonsol account uses": "Kuruluş oturumunuz açıldı, ancak şunu kullanan bir ByKonsol hesabı yok:",
+ "CLASSIFICATIONS & UNITS": "SINIFLANDIRMALAR VE BİRİMLER"
 }

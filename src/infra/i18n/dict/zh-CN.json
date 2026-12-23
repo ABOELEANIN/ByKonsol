@@ -4477,5 +4477,6 @@
  "This organization manages its own card on ByKONSOL; only it can change these details.": "该组织在 ByKONSOL 上自行管理其资料卡；只有它可以更改这些信息。",
  "You can only reset passwords of internal users in your own organization": "您只能重置本组织内部用户的密码",
  "Your account is not linked to an organization": "您的账户未关联任何组织",
- "Your organization sign-in worked, but no ByKonsol account uses": "组织登录成功，但没有 ByKonsol 账户使用"
+ "Your organization sign-in worked, but no ByKonsol account uses": "组织登录成功，但没有 ByKonsol 账户使用",
+ "CLASSIFICATIONS & UNITS": "分类和单位"
 }

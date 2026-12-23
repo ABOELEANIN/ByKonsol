@@ -4477,5 +4477,6 @@
  "This organization manages its own card on ByKONSOL; only it can change these details.": "Cette organisation gère elle-même sa fiche sur ByKONSOL ; elle seule peut modifier ces informations.",
  "You can only reset passwords of internal users in your own organization": "Vous ne pouvez réinitialiser que les mots de passe des utilisateurs internes de votre organisation",
  "Your account is not linked to an organization": "Votre compte n'est lié à aucune organisation",
- "Your organization sign-in worked, but no ByKonsol account uses": "La connexion par votre organisation a réussi, mais aucun compte ByKonsol n'utilise"
+ "Your organization sign-in worked, but no ByKonsol account uses": "La connexion par votre organisation a réussi, mais aucun compte ByKonsol n'utilise",
+ "CLASSIFICATIONS & UNITS": "CLASSIFICATIONS ET UNITÉS"
 }
