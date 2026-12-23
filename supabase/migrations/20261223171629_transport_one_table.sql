@@ -112,6 +112,8 @@ begin
   lvl := public.mdx_level(t);
   b := public.mdx_branch_sql(t.id);
   if b is null then return; end if;
+  if t.code = 'HSC' and p_key is not null then b := b || ' where hsc.row_key = $6 or hsc.hsc_code = $6';
+  elsif t.code = 'HSC' and q is not null then b := b || ' where md.hsc_search(hsc) ilike ''%''||$10||''%'''; end if;  -- uses md.ix_hsc_search
   return query execute format($q$
   select r.row_key, r.data from (select %s r.row_key, r.data from (%s) r
   where ($1 = 'F'
