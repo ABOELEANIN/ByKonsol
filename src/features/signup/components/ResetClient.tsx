@@ -90,11 +90,12 @@ export default function ResetClient() {
     setErr('')
     setBusy(true)
     try {
-      const { data } = await supabase.auth.mfa.listFactors()
-      const factor = (data?.totp || []).find(f => f.status === 'verified')
+      const { data, error: unread } = await supabase.auth.mfa.listFactors()
+      const factor = data?.totp.find(f => f.status === 'verified')
       const { error } = factor
         ? await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.replace(/\s/g, '') })
-        : { error: new Error('no factor') }
+        : { error: unread ?? new Error('no factor') }
+      if (isAuthRetryableFetchError(error)) return setErr('Something went wrong. Please try again')
       if (error) {
         setCode('')
         setErr('That code did not work. Try again with the newest code.')

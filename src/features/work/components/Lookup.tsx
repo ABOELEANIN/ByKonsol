@@ -5,6 +5,7 @@ import { lookupAppTables, lookupLists } from '../data/reads'
 import { findRows } from '../data/lookupRows'
 import { Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { rowsOf, unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { cfgFor, isAppTable, isFiltered, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
 import { columnChoices } from '../lib/columnNames'
 
@@ -317,17 +318,21 @@ export function LookupSettings({
 }) {
   const supabase = createClient()
   const [tables, setTables] = useState(lastTables)
+  const [why, setWhy] = useState('')
+  const [round, setRound] = useState(0)
   useEffect(() => {
     let live = true
     Promise.all([lookupLists(supabase), lookupAppTables(supabase)]).then(([lists, others]) => {
-      const all = [...(lists.data || []), ...(others.data || [])] as SourceTable[]
-      if (all.length) lastTables = all
-      if (live) setTables(lastTables)
+      const missing = unread(lists, others)
+      if (!missing) lastTables = [...rowsOf<SourceTable>(lists.data), ...rowsOf<SourceTable>(others.data)]
+      if (!live) return
+      setWhy(missing)
+      setTables(lastTables)
     })
     return () => {
       live = false
     }
-  }, [supabase])
+  }, [supabase, round])
   const t = tables.find(x => x.code === cfg.table)
   const { options: colOpts, shown } = columnChoices(cfg, t?.cols || [])
   const fieldOpts = otherFields.map(f => ({ value: f.key, label: `${f.label} (${f.key})` }))
@@ -335,6 +340,7 @@ export function LookupSettings({
   const hidden = t?.access && (t.access.int === 'N' || t.access.ext === 'N')
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <NoAnswer why={why} again={() => setRound(n => n + 1)} />
       <Field label="SOURCE TABLE" required>
         <Select
           value={cfg.table}

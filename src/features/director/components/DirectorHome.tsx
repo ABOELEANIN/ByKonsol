@@ -13,7 +13,7 @@ import {
   actAsManagerStop,
   directorOverview,
 } from '../data/director'
-import { whyNot } from '@/shared/lib/answers'
+import { rowsOf, whyNot } from '@/shared/lib/answers'
 
 const GOLD = '#EAB308',
   GREEN = '#22C55E',
@@ -50,9 +50,9 @@ export default function DirectorHome() {
     actAsCurrent(supabase).then(async ({ data }) => {
       if (!live || !data?.director) return
       if (!picked()) {
-        const { data: ov } = await directorOverview(supabase)
-        const lm = ((ov || []) as Co[]).filter(c => c.i_am_lm)
-        if (!live) return
+        const { data: ov, error } = await directorOverview(supabase)
+        if (!live || error) return // unread: asked again on the next page, the choice is not skipped for the whole visit
+        const lm = rowsOf<Co>(ov).filter(c => c.i_am_lm)
         if (lm.length) {
           setCur(data)
           setSeats(lm)

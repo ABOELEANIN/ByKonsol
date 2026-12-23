@@ -73,7 +73,7 @@ const signed = claims => {
 /** What the server of the app sends as its key (playwright.screens.config.ts) */
 const SERVER_KEY = 'screen-tests'
 const serverToken = signed({ role: 'service_role' })
-function session(name) {
+function session(name, aal = name.startsWith('code_') ? 'aal1' : 'aal2') {
   if (!/^[a-z_]+$/.test(name || '')) return null
   const now = Math.floor(Date.now() / 1000)
   const id = randomUUID()
@@ -84,7 +84,7 @@ function session(name) {
     role: 'authenticated',
     aud: 'authenticated',
     email: person(name).email,
-    aal: 'aal2',
+    aal,
     amr: [{ method: 'password', timestamp: now }],
     session_id: id,
     iat: now,
@@ -134,7 +134,10 @@ createServer(async (req, res) => {
   for await (const c of req) text += c
   const body = text && /json/.test(req.headers['content-type'] || '') ? JSON.parse(text) : {}
   if (url.pathname === '/auth/v1/token') {
-    const name = url.searchParams.get('grant_type') === 'refresh_token' ? body.refresh_token : body.email?.split('@')[0]
+    const kind = url.searchParams.get('grant_type')
+    // coming back from Google: the code is the name of the person
+    const name =
+      kind === 'pkce' ? body.auth_code : kind === 'refresh_token' ? body.refresh_token : body.email?.split('@')[0]
     if (body.password && body.password !== 'screen-test')
       return send(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' })
     const s = session(name)
@@ -142,6 +145,11 @@ createServer(async (req, res) => {
   }
   if (url.pathname === '/auth/v1/user')
     return nameOf(req) ? send(200, person(nameOf(req))) : send(401, { msg: 'no session' })
+  // the second step of a person whose name starts with code_: 123456 is right
+  if (/^\/auth\/v1\/factors\/[^/]+\/challenge$/.test(url.pathname))
+    return send(200, { id: 'c1', type: 'totp', expires_at: 4102444800 })
+  if (/^\/auth\/v1\/factors\/[^/]+\/verify$/.test(url.pathname))
+    return body.code === '123456' ? send(200, session(nameOf(req), 'aal2')) : send(422, { msg: 'Invalid code' })
   if (url.pathname === '/auth/v1/logout') return res.writeHead(204, cors).end()
   if (url.pathname === '/health') return send(200, {})
   return send(404, { message: 'not part of the screen tests' })

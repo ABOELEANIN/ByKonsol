@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { createClient } from '@/infra/supabase/client'
 import { sessionLimits } from '../data/tables'
 import { sessionLimitsSave } from '../data/admin'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Lim = {
@@ -34,16 +36,16 @@ export default function SuperSettingsClient() {
   const [lim, setLim] = useState<Lim | null>(null)
   const [d, setD] = useState<Lim | null>(null)
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
 
   const load = useCallback(async () => {
-    const { data, error } = await sessionLimits(supabase)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
+    const answer = await sessionLimits(supabase)
+    setWhy(unread(answer))
+    const { data } = answer
+    if (!data) return
     setLim(data)
     setD(data)
-  }, [supabase, flash])
+  }, [supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -89,10 +91,11 @@ export default function SuperSettingsClient() {
       <div>{control}</div>
     </div>
   )
-  const sw = (on: boolean, set: (v: boolean) => void, disabled?: boolean) => (
+  const sw = (label: string, on: boolean, set: (v: boolean) => void, disabled?: boolean) => (
     <button
       type="button"
       role="switch"
+      aria-label={label}
       aria-checked={on}
       disabled={disabled}
       onClick={() => set(!on)}
@@ -123,6 +126,7 @@ export default function SuperSettingsClient() {
         title="SUPER ADMIN SETTINGS"
         sub="PLATFORM-WIDE SETTINGS. ONLY THE PORTAL SUPER ADMIN CAN CHANGE THEM"
       />
+      <NoAnswer why={why} again={load} />
       {d && (
         <Panel>
           <div style={{ padding: '16px 18px' }}>
@@ -141,13 +145,14 @@ export default function SuperSettingsClient() {
             {row(
               'Session limit',
               'A sign-in beyond the limits below signs the user out of all sessions.',
-              sw(d.enabled, v => setD({ ...d, enabled: v })),
+              sw('Session limit', d.enabled, v => setD({ ...d, enabled: v })),
             )}
             {row(
               'Phones per user',
               'Phones and tablets that may be signed in at the same time.',
               <input
                 type="number"
+                aria-label="Phones per user"
                 min={0}
                 max={5}
                 style={num}
@@ -160,6 +165,7 @@ export default function SuperSettingsClient() {
               'Computer browsers that may be signed in at the same time.',
               <input
                 type="number"
+                aria-label="Browsers per user"
                 min={0}
                 max={5}
                 style={num}
@@ -172,6 +178,7 @@ export default function SuperSettingsClient() {
               'A session with no activity for this long stops counting, so a user who forgot to sign out is not thrown out next time.',
               <input
                 type="number"
+                aria-label="Minutes without activity"
                 min={5}
                 max={1440}
                 style={num}
@@ -182,12 +189,17 @@ export default function SuperSettingsClient() {
             {row(
               'AI agent check',
               'Sign the user out of all sessions when an AI agent, script or other automation is detected in the browser.',
-              sw(d.bot_check, v => setD({ ...d, bot_check: v })),
+              sw('AI agent check', d.bot_check, v => setD({ ...d, bot_check: v })),
             )}
             {row(
               'Exempt the Portal Super Admin from the AI agent check',
               'When ON, Claude and other tools can still test the app under the Super Admin login.',
-              sw(d.bot_exempt_super, v => setD({ ...d, bot_exempt_super: v }), !d.bot_check),
+              sw(
+                'Exempt the Portal Super Admin from the AI agent check',
+                d.bot_exempt_super,
+                v => setD({ ...d, bot_exempt_super: v }),
+                !d.bot_check,
+              ),
             )}
             <div
               style={{

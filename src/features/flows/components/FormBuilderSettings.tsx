@@ -308,7 +308,8 @@ export function useSaveTargets() {
   const [list, setList] = useState<SaveTarget[]>(targetCache || [])
   useEffect(() => {
     if (targetCache) return
-    formSaveTargets(createClient()).then(({ data }) => {
+    formSaveTargets(createClient()).then(({ data, error }) => {
+      if (error) return // read again when the builder opens the next time
       targetCache = ((data || []) as SaveTarget[]).filter(t => t.std_field !== 'none')
       setList(targetCache)
     })
