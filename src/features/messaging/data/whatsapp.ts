@@ -19,6 +19,7 @@ export const whatsAppMessages = (db: Db) =>
     .select(
       'id, direction, kind, body, status, event, created_at, phone, media_name, media_path, shipment_id, user_id, shipments(reference), users(full_name)',
     )
+    .eq('channel', 'whatsapp')
     .order('created_at', { ascending: false })
     .limit(300)
 

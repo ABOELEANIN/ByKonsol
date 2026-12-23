@@ -35,14 +35,15 @@ async function run() {
   let sent = 0,
     failed = 0
   const windowOpen: Record<string, boolean> = {}
-  for (const q of queued) {
+  // only WeCom messages have no phone, and those never wait in this queue
+  for (const { phone, ...q } of queued.flatMap(q => (q.phone ? [{ ...q, phone: q.phone }] : []))) {
     // claim it, so two runs never send the same alert
     const { data: claimed } = await claimMessage(db, q.id)
     if (!claimed?.length) continue
-    if (windowOpen[q.phone] === undefined) {
+    if (windowOpen[phone] === undefined) {
       const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { count } = await messagesFromSince(db, q.phone, since)
-      windowOpen[q.phone] = (count || 0) > 0
+      const { count } = await messagesFromSince(db, phone, since)
+      windowOpen[phone] = (count || 0) > 0
     }
     const p = (q.payload || {}) as {
       url?: string
@@ -52,11 +53,11 @@ async function run() {
     }
     const link = p.url ? `${SITE}${p.url}` : ''
     let r: { id?: string; error?: string }
-    if (windowOpen[q.phone]) {
+    if (windowOpen[phone]) {
       const text = `${q.body || ''}${link ? `\n\nOpen: ${link}` : ''}`
-      r = p.buttons?.length ? await sendButtons(q.phone, text, p.buttons) : await sendText(q.phone, text)
+      r = p.buttons?.length ? await sendButtons(phone, text, p.buttons) : await sendText(phone, text)
     } else {
-      r = await sendTemplate(q.phone, p.template || 'byk_notice', p.params || [q.body || ''], p.buttons || [])
+      r = await sendTemplate(phone, p.template || 'byk_notice', p.params || [q.body || ''], p.buttons || [])
     }
     if (r.id) {
       sent++

@@ -1,7 +1,7 @@
 'use client'
 // DOCUMENT SETTINGS and MAIL settings cards (20 Dec 2026): company ON/OFF switches set by the Logistics Manager.
-// MAIL is the master switch; Personal mailbox, Shared mailbox and WhatsApp each have their own switch under it.
-// Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W) via fn_features_get / fn_feature_save.
+// MAIL is the master switch; Personal mailbox, Shared mailbox, WhatsApp and WeCom each have their own switch under it.
+// Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W, MAIL_C) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -18,6 +18,7 @@ const NAMES: Record<string, string> = {
   MAIL_P: 'Personal mailbox',
   MAIL_S: 'Shared mailbox',
   MAIL_W: 'WhatsApp',
+  MAIL_C: 'WeCom',
 }
 
 /** Which features are on for the signed-in company. Everything counts as ON until loaded. */
@@ -53,6 +54,7 @@ function featureForHref(href: string): string | null {
   if (has('/inbox/personal')) return 'MAIL_P'
   if (has('/inbox/shared')) return 'MAIL_S'
   if (has('/whatsapp') || has('/whatsapp-setup')) return 'MAIL_W'
+  if (has('/wecom')) return 'MAIL_C'
   if (has('/inbox') || has('/email-setup')) return 'MAIL'
   return null
 }
@@ -217,7 +219,7 @@ export default function FeatureSettings() {
           )}
         </div>
         <div style={{ padding: '14px 20px 6px', marginLeft: 16 }}>
-          {['MAIL_P', 'MAIL_S', 'MAIL_W'].map(c => row(get(c)))}
+          {['MAIL_P', 'MAIL_S', 'MAIL_W', 'MAIL_C'].map(c => row(get(c)))}
         </div>
         {node}
       </div>

@@ -24,6 +24,8 @@ export const PAGES: Hit[] = [
   ['Organizations', '/platform/organizations', 'organizations organisations companies clients tenants customers'],
   ['Users & Logins', '/admin/access', 'people accounts passwords reset'],
   ['WhatsApp', '/whatsapp', 'whatsapp messages alerts'],
+  ['WeCom', '/wecom', 'wecom wechat weixin messages chat china'],
+  ['WeCom Setup', '/wecom-setup', 'wecom wechat connect corp id secret callback relay account'],
   ['WhatsApp Setup', '/whatsapp-setup', 'whatsapp link phone mobile alerts number meta token connect'],
   ['Website', '/platform/website', 'public site content'],
   ['AI Logistics Manager', '/platform/learning', 'ai logistics manager learning engine knowledge training silent'],
