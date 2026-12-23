@@ -140,6 +140,8 @@ export class MapSource {
   }
 
   setData(carriers: W3Carrier[], places: W3Place[], selKey: string) {
+    // close-up pictures around every shipment and place are fetched ahead, so zooming in on your own cargo shows at once
+    import('@/infra/cache/mapcache').then(m => m.warmPoints([...carriers, ...places])).catch(() => {})
     this.carriers = carriers
     this.places = places
     this.selKey = selKey
