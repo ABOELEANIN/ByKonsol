@@ -4,9 +4,9 @@ create temp table ctx as select 'before' as at, t.ctx('seller') as c;
 grant all on ctx to public;
 insert into ctx select 'same', t.ctx('seller');
 insert into public.user_departments (user_id, department_id) select t.id('seller'), d.id from public.departments d
-  where d.company_id = t.id('NILE') and d.id not in (select department_id from public.user_departments where user_id = t.id('seller')) limit 1;
+  where d.organization_id = t.id('NILE') and d.id not in (select department_id from public.user_departments where user_id = t.id('seller')) limit 1;
 insert into ctx select 'department', t.ctx('seller');
-insert into public.functions (id, company_id, name) values (t.keep('f_rights', gen_random_uuid()), t.id('NILE'), 'Rights check');
+insert into public.functions (id, organization_id, name) values (t.keep('f_rights', gen_random_uuid()), t.id('NILE'), 'Rights check');
 select t.as_person('manager');
 update public.users set function_ids = function_ids || t.id('f_rights') where id = t.id('seller');
 insert into ctx select 'function', t.ctx('seller');

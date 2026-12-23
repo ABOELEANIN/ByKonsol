@@ -3364,6 +3364,7 @@
  "They sign in with the username and this password, then must choose their own password (8+ characters) before continuing.": "Ils se connectent avec l'identifiant et ce mot de passe, puis doivent choisir leur propre mot de passe (8 caractères ou plus) avant de continuer.",
  "Third accent": "Troisième accent",
  "This API is switched off": "Cette API est désactivée",
+ "This ID already belongs to somebody else": "Cette pièce d’identité appartient déjà à quelqu’un d’autre",
  "This Tax ID is your own organization": "Cet identifiant fiscal est celui de votre organisation",
  "This arrow is the path for": "Cette flèche est le chemin pour",
  "This attachment was not stored": "Cette pièce jointe n'a pas été stockée",

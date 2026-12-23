@@ -8,7 +8,7 @@ import { mailHost } from './mailHost'
 export type ImapJob = {
   kind: 'shared' | 'personal'
   id: string
-  company_id: string
+  organization_id: string
   email: string
   host: string
   port: number

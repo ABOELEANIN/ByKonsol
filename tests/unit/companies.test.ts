@@ -22,7 +22,7 @@ const user = (more: Partial<CompanyUser> = {}): CompanyUser => ({
   ...more,
 })
 const invite = (more: Partial<CompanyInvite> = {}): CompanyInvite => ({
-  ...{ id: 'i', company_id: 'nile', full_name: 'Ivy', portal_role: 'logistics_manager' },
+  ...{ id: 'i', organization_id: 'nile', full_name: 'Ivy', portal_role: 'logistics_manager' },
   ...more,
 })
 
@@ -65,7 +65,7 @@ describe('managerOf', () => {
   })
   it('is nobody when only others are there', () => {
     const users = [user({ tenant_id: 'delta' }), user({ portal_role: 'stakeholder_user' })]
-    const invites = [invite({ company_id: 'delta' }), invite({ portal_role: 'stakeholder_admin' })]
+    const invites = [invite({ organization_id: 'delta' }), invite({ portal_role: 'stakeholder_admin' })]
     expect(managerOf('nile', users, invites)).toBeNull()
   })
 })

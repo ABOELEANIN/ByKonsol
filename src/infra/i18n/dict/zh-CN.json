@@ -3364,6 +3364,7 @@
  "They sign in with the username and this password, then must choose their own password (8+ characters) before continuing.": "他们使用用户名和此密码登录，然后必须先设置自己的密码（8 位以上）才能继续。",
  "Third accent": "第三强调色",
  "This API is switched off": "此 API 已关闭",
+ "This ID already belongs to somebody else": "该证件号码已属于其他人",
  "This Tax ID is your own organization": "此税号属于您自己的组织",
  "This arrow is the path for": "此箭头是以下情况的路径",
  "This attachment was not stored": "此附件未保存",

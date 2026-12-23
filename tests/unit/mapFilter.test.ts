@@ -20,7 +20,7 @@ import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
 const NOW = Date.parse('2026-06-10T12:00:00Z')
 const day = (n: number) => new Date(NOW + n * 86_400_000).toISOString()
 const ship = (id: string, more: Partial<Ship> = {}) =>
-  ({ id, company_id: 'c', reference: id, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT', ...more }) as Ship
+  ({ id, organization_id: 'c', reference: id, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT', ...more }) as Ship
 const carrier = (key: string) => ({ key, kind: 'VESSEL', name: key, lat: 1, lon: 2, state: 'UNDERWAY' }) as Carrier
 const NONE: MapFilter = { dir: '', mode: '', module: '', partner: '', lsp: '', port: '', customs: false, q: '' }
 const ids = (list: Ship[]) => list.map(s => s.id)
@@ -81,7 +81,7 @@ describe('counts of My MAP', () => {
   })
 
   it('counts each organization, also one without shipments', () => {
-    const list = [ship('1', { company_id: 'a' }), ship('2', { company_id: 'a', status: 'AT_CUSTOMS' })]
+    const list = [ship('1', { organization_id: 'a' }), ship('2', { organization_id: 'a', status: 'AT_CUSTOMS' })]
     const [a, b] = perOrganization(
       [
         { id: 'a', name: 'A' },

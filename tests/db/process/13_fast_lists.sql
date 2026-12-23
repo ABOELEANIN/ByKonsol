@@ -12,7 +12,7 @@ insert into md.cur (tenant_id, row_key, cur_code) select tenant_id, 'T' || g, 'T
 insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, active, seaport)
 select tenant_id, v.c, v.c, v.c, 'EG', v.a, true from (select tenant_id from public.users where id = t.id('platform')) x, (values ('EGAAA', true), ('EGBBB', null), ('EGOFF', false)) v(c, a);
 insert into md.pdp (tenant_id, row_key)
-select l.tenant_id, cp.internal_code from core.organization_partners cp join core.org_tenant_link l on l.org_uid = cp.company_uid where cp.internal_code is not null on conflict do nothing;
+select l.tenant_id, cp.internal_code from core.organization_partners cp join core.org_tenant_link l on l.org_uid = cp.organization_uid where cp.internal_code is not null on conflict do nothing;
 
 create function t.fast(p_who text) returns void language plpgsql as $$
 declare v_co text; v_tid uuid; x text;
@@ -31,12 +31,12 @@ begin
      where (p ->> 'portal_company') is distinct from
            case when core.portal_account((p ->> 'stakeholder_id')::uuid) in ('client', 'partner') then p ->> 'stakeholder_id' end));
   perform t.ok('fast lists', p_who || ': linked organizations follow the rule for one pair', not exists (
-    select 1 from core.organizations o cross join lateral (select o.company_id = v_tid or exists (
-        select 1 from public.tenant_stakeholders ts where ts.tenant_id = v_tid and ts.company_id = o.company_id
-           and (core.portal_account(o.company_id) = 'partner' or public.fn_pair_approved(v_tid, o.company_id))) or exists (
-        select 1 from public.tenant_stakeholders ts where ts.company_id = v_tid and ts.tenant_id = o.company_id
-           and (core.portal_account(v_tid) = 'partner' or public.fn_pair_approved(v_tid, o.company_id))) as yes) r
-     where r.yes is distinct from (o.company_id = any(public.mdx_linked_tenants()))));
+    select 1 from core.organizations o cross join lateral (select o.organization_id = v_tid or exists (
+        select 1 from public.tenant_stakeholders ts where ts.tenant_id = v_tid and ts.organization_id = o.organization_id
+           and (core.portal_account(o.organization_id) = 'partner' or public.fn_pair_approved(v_tid, o.organization_id))) or exists (
+        select 1 from public.tenant_stakeholders ts where ts.organization_id = v_tid and ts.tenant_id = o.organization_id
+           and (core.portal_account(v_tid) = 'partner' or public.fn_pair_approved(v_tid, o.organization_id))) as yes) r
+     where r.yes is distinct from (o.organization_id = any(public.mdx_linked_tenants()))));
   perform t.ok('fast lists', p_who || ': the count of PDP hides what public.mdx_partner_hidden hides', not exists (
     select 1 from public.mdx_counts() c join public.mdx_tables m on m.id = c.table_id and m.code = 'PDP'
      where c.n <> (select count(*) from public.mdx_rows r where r.table_id = m.id
@@ -78,19 +78,19 @@ select t.ok('fast lists', 'a renamed port is there at once', public.fn_cache_por
 
 -- items: the stored copy, a change, and the job that has the new copy ready
 insert into md.uom (tenant_id, row_key, uom_code) select tenant_id, 'EA', 'EA' from public.users where id = t.id('platform') on conflict do nothing;
-insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind) values (goods_services.screen_company(null), 'FASTL', 'Fast list', 'Fast list', 'RAW') on conflict do nothing;
-insert into goods_services.goods_services (company_uid, item_code, type_code, description, base_uom, name_i18n)
+insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind) values (goods_services.screen_company(null), 'FASTL', 'Fast list', 'Fast list', 'RAW') on conflict do nothing;
+insert into goods_services.goods_services (organization_uid, item_code, type_code, description, base_uom, name_i18n)
 select goods_services.screen_company(null), 'FAST-' || g, 'FASTL', 'Item ' || g, 'EA', jsonb_build_object('en', 'Item ' || g) from generate_series(1, 3) g;
-insert into goods_services.goods_services_names (company_uid, block, names) values (goods_services.screen_company(null), 'FAST-1', '{"tr": {"FAST-1": "Bir"}}');
+insert into goods_services.goods_services_names (organization_uid, block, names) values (goods_services.screen_company(null), 'FAST-1', '{"tr": {"FAST-1": "Bir"}}');
 select t.ok('fast lists', 'a name kept apart is in the list of that language', public.fn_cache_items('tr')::text like '%"tr": "Bir"%');
 select t.ok('fast lists', 'items are the same as read again', public.fn_cache_items('en') = public.fn_cache_items_build(goods_services.screen_company(null), 'en'));
 select t.ok('fast lists', 'the manager''s organization has items in this test', jsonb_array_length(public.fn_cache_items('en') -> 'rows') > 0);
-update goods_services.goods_services set description = 'Changed for the fast list' where (company_uid, item_code) = (select company_uid, item_code from goods_services.goods_services where company_uid = goods_services.screen_company(null) order by item_code limit 1);
+update goods_services.goods_services set description = 'Changed for the fast list' where (organization_uid, item_code) = (select organization_uid, item_code from goods_services.goods_services where organization_uid = goods_services.screen_company(null) order by item_code limit 1);
 select t.ok('fast lists', 'the job waits for a quiet minute', public.fn_cache_prewarm() = 0);
 update public.cache_versions set changed_at = now() - interval '2 minutes' where list_key like 'items:%';
 select t.ok('fast lists', 'then it makes the new copy', public.fn_cache_prewarm() = 2 and public.fn_cache_prewarm() = 0);
 select t.ok('fast lists', 'and that copy has the change', (select b.body = public.fn_cache_items('en') and b.body::text like '%Changed for the fast list%'
-  from public.cache_goods_services_blob b where b.company = goods_services.screen_company(null) and b.lang = 'en'));
+  from public.cache_goods_services_blob b where b.organization = goods_services.screen_company(null) and b.lang = 'en'));
 set role authenticated;
 select t.refused('fast lists', 'nobody builds another organization''s items', 'select public.fn_cache_items_build(''EGX00000001'', ''en'')', 'permission denied');
 select t.refused('fast lists', 'nobody starts the job', 'select public.fn_cache_prewarm()', 'permission denied');

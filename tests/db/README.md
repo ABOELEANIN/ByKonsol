@@ -7,12 +7,14 @@ They run on a throw-away PostgreSQL 17 that is built from this repository (`npm 
 Can anybody reach another organization? The test fills every table with one row for organization A and one for B, and then
 tries as 11 kinds of people (manager, director, internal user, partner, removed user, someone who only signed up, a visitor):
 
-| File               | What it tries                                                                       |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `01_fixture.sql`   | makes the organizations, the people and the rows                                    |
-| `02_tables.sql`    | read, change, delete, add and hand over rows of B in every table                    |
-| `03_functions.sql` | call every function the person may call, with B's ids                               |
-| `04_verdict.sql`   | compares what got through with `reviewed.txt`, and checks that the test still works |
+| File                     | What it tries                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| `01_fixture.sql`         | makes the organizations, the people and the rows                                           |
+| `02_tables.sql`          | read, change, delete, add and hand over rows of B in every table                           |
+| `03_functions.sql`       | call every function the person may call, with B's ids                                      |
+| `03_person_ids.sql`      | ask for people by ID card and passport number: a name only inside the own organizations    |
+| `03_without_account.sql` | the same questions by people without an active account, with unknown ids and by tax number |
+| `04_verdict.sql`         | compares what got through with `reviewed.txt`, and checks that the test still works        |
 
 It runs twice: with every column filled, and with the optional links empty (nobody assigned, no approver).
 

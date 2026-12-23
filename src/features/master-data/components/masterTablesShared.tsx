@@ -57,7 +57,7 @@ export interface Row {
 
 export interface Me {
   tenant_id: string
-  company_name: string
+  organization_name: string
   role: string | null
   isSuperAdmin: boolean
   isPlatformAdmin: boolean

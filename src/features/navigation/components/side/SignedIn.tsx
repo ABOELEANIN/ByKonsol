@@ -8,7 +8,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { SocialLinks } from '../SidebarParts'
 import { ROLE_COLOR, ROLE_LABEL, type Role } from '../sidebarNav'
 
-type Me = { full_name: string; company_name: string }
+type Me = { full_name: string; organization_name: string }
 
 function ProfileLink() {
   const t = useT()
@@ -85,7 +85,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
           whiteSpace: 'nowrap',
         }}
       >
-        {me.company_name}
+        {me.organization_name}
       </div>
       <div
         style={{

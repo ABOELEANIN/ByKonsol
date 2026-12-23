@@ -48,9 +48,14 @@ done
 wait
 q "select t.ok('two at once', 'ten forms at once get ten different numbers', (select count(*) = 10 and count(distinct data->>'file_no') = 10 from public.form_records where shipment_step_id = t.ss('RACE-2', 's_docs')))" >/dev/null
 
+# twenty questions to the website assistant at the same moment, five are allowed
+for _ in $(seq 20); do psql -X -q -At -d "$DB" -c "insert into t.ids select 'asked' || gen_random_uuid(), gen_random_uuid() where public.fn_auth_rate_ok('assistant:test', 5, 60)" & done
+wait
+q "select t.ok('two at once', 'a limit of five lets five of twenty questions through', (select count(*) = 5 from t.ids where k like 'asked%'))" >/dev/null
+
 # two senders share the e-mail queue
-q "insert into public.agent_email_outbox (company_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at)
-   select company_id, id, function_id, 'initial', 'a', 'i', 's' || g, 'b', now() + interval '1 day' from public.organization_mailboxes, generate_series(1, 6) g where id = t.id('mailbox')" >/dev/null
+q "insert into public.agent_email_outbox (organization_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at)
+   select organization_id, id, function_id, 'initial', 'a', 'i', 's' || g, 'b', now() + interval '1 day' from public.organization_mailboxes, generate_series(1, 6) g where id = t.id('mailbox')" >/dev/null
 take="insert into t.ids select 'job' || id, id from public.fn_agent_email_jobs('test-secret', 4)"
 psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $take; select pg_sleep(1); commit;" & sleep 0.3
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$take" || true
@@ -115,7 +120,7 @@ q "select t.ok('two at once', 'an import comes into custody once', (select sum(q
 together manager "do \$\$ begin execute t.doc_sql('APPROVED'); end \$\$" manager "do \$\$ begin execute t.doc_sql('REJECTED'); end \$\$"
 q "select t.ok('two at once', 'yes and no to a document: the last answer stays, and it is in the history', (select status = 'REJECTED' from public.documents where id = t.id('doc_m'))
   and exists (select 1 from audit.change_log where table_name = 'public.documents' and actor = t.id('manager') and new_values->>'status' = 'REJECTED'))" >/dev/null
-q "delete from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')" >/dev/null
+q "delete from public.shipment_parties where shipment_id = t.id('SHIP-M2') and organization_id = t.id('DELTA')" >/dev/null
 share="do \$\$ begin execute t.share_sql('DELTA'); end \$\$"
 together manager "$share" manager "$share"
-q "select t.ok('two at once', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+q "select t.ok('two at once', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and organization_id = t.id('DELTA')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null

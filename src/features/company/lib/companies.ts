@@ -18,7 +18,7 @@ export interface CompanyUser {
 }
 export interface CompanyInvite {
   id: string
-  company_id: string
+  organization_id: string
   full_name: string
   portal_role: Role
 }
@@ -54,7 +54,7 @@ export function countBy<T>(rows: T[], companyOf: (row: T) => string): Map<string
 export function managerOf(companyId: string, users: CompanyUser[], invites: CompanyInvite[]): Manager | null {
   const user = users.find(u => u.tenant_id === companyId && u.portal_role === 'logistics_manager' && u.is_active)
   if (user) return { name: user.full_name, pending: false }
-  const invite = invites.find(i => i.company_id === companyId && i.portal_role === 'logistics_manager')
+  const invite = invites.find(i => i.organization_id === companyId && i.portal_role === 'logistics_manager')
   return invite ? { name: invite.full_name, pending: true } : null
 }
 

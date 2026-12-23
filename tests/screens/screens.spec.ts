@@ -1099,7 +1099,7 @@ const partnerRights = () =>
       insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
       insert into public.role_grants (membership_id, role_code) select id, 'logistics_manager' from m;
-      update core.organizations set created_by_company_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
+      update core.organizations set created_by_organization_id = (select tenant_id from public.users where username = 'manager') where legal_name_en = 'Fresh Vendor';
       update core.org_role_type set partner_role = true where code in ('VND', 'CUS');
       insert into public.cities (country_code, name) values ('EG', 'Giza'), ('EG', 'Suez') on conflict do nothing`)
 
@@ -1214,7 +1214,7 @@ test.describe('the window of one external organization', () => {
     await expect
       .poll(() =>
         screenSql(`select count(*) from public.relationship_roles rr join public.partner_relationships r on r.id = rr.relationship_id
-            join core.organizations c on c.company_id = r.partner_org_id where c.legal_name_en = 'Fresh Vendor' and rr.role_type = 'CUS'`),
+            join core.organizations c on c.organization_id = r.partner_org_id where c.legal_name_en = 'Fresh Vendor' and rr.role_type = 'CUS'`),
       )
       .toBe('1')
     await drawer.getByRole('button', { name: /ADD CONTACT/i }).click()
@@ -1346,7 +1346,7 @@ test('the people of an organization: added, changed, switched off, removed and r
     insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
       select md5(k)::uuid, '${org}', 'OPERATOR', k, k || '@example.com', replace(k, ' ', '.'), 'stakeholder_user'
       from unnest(array['Nora 10', 'Nora 2']) k on conflict do nothing;
-    insert into public.portal_invites (company_id, full_name, email, portal_role) select '${org}', k, k || '@example.com', 'stakeholder_user'
+    insert into public.portal_invites (organization_id, full_name, email, portal_role) select '${org}', k, k || '@example.com', 'stakeholder_user'
       from unnest(array['Ivy Invited', 'Ian Invited']) k`)
   // logins are made with the key of the server, which this back end does not have: the messages to it are checked
   const sent: Record<string, unknown>[] = []
@@ -1412,7 +1412,7 @@ test('the people of an organization: added, changed, switched off, removed and r
   await pressed('CREATE')
   await says(/Login created — Omar\.New must set a new password/)
   expect(sent.at(-1)).toMatchObject({
-    ...{ method: 'POST', company_id: org, full_name: 'Omar New', portal_role: 'stakeholder_user' },
+    ...{ method: 'POST', organization_id: org, full_name: 'Omar New', portal_role: 'stakeholder_user' },
     ...{ id_type: 'NID', id_country: 'EG', manager_id: null, department_ids: [], username: 'Omar.New' },
   })
   expect(sent.at(-1)?.function_ids).toHaveLength(1)
@@ -1444,7 +1444,7 @@ test('the people of an organization: added, changed, switched off, removed and r
 test('users and logins: a link to a person, filters, a new role and a new password', async ({ page }) => {
   // an organization of its own, so that the other tests keep their people
   screenSql(`create temp table org as select core.org_create('Login Tests', '300000001', 'EG') id;
-    insert into core.org_role (org_uid, role) select org_uid, 'PCL' from core.organizations where company_id = (select id from org);
+    insert into core.org_role (org_uid, role) select org_uid, 'PCL' from core.organizations where organization_id = (select id from org);
     set session_replication_role = replica;
     insert into auth.users (id, email, aud, role) select md5(k)::uuid, k || '@example.com', 'authenticated', 'authenticated'
       from unnest(array['Lina Leader', 'Uma User']) k on conflict do nothing;
@@ -1534,11 +1534,11 @@ test.describe('the bill of material', () => {
   test.beforeAll(() => {
     screenSql(`with co as (select core.tenant_org(u.tenant_id) uid from public.users u join auth.users a on a.id = u.id
         where a.email = 'other_manager@example.com'),
-      ty as (insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind)
+      ty as (insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
         select co.uid, v.code, v.name, v.name, v.kind from co, (values ('FG', 'Finished', 'FINISHED'), ('RM', 'Raw', 'RAW')) v (code, name, kind)
         on conflict do nothing returning 1)
       select count(*) from ty`)
-    screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
+    screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
       select core.tenant_org(u.tenant_id), v.code, v.name, v.type, 'KG', v.type = 'FG', 'DRAFT'
         from public.users u join auth.users a on a.id = u.id,
           (values ('CAKE1', 'Date cake', 'FG'), ('DATES1', 'Dates', 'RM'), ('FLOUR1', 'Flour', 'RM')) v (code, name, type)
@@ -1633,24 +1633,24 @@ test.describe('the shared inbox', () => {
     screenSql(`set session_replication_role = replica;
       create temp table who as select u.id, u.tenant_id org from public.users u join auth.users a on a.id = u.id
         where a.email = 'other_manager@example.com';
-      insert into public.functions (id, company_id, name, module_code)
+      insert into public.functions (id, organization_id, name, module_code)
       select md5('mail-function')::uuid, org, 'Rates desk', 'FOU' from who on conflict do nothing;
       update public.users set function_ids = array[md5('mail-function')::uuid] where id = (select id from who);
-      insert into public.organization_mailboxes (id, company_id, function_id, email_address, provider)
+      insert into public.organization_mailboxes (id, organization_id, function_id, email_address, provider)
       select md5('mail-box')::uuid, org, md5('mail-function')::uuid, 'rates@example.com', 'imap' from who on conflict do nothing;
-      insert into public.email_folders (id, company_id, mailbox_id, function_id, name)
+      insert into public.email_folders (id, organization_id, mailbox_id, function_id, name)
       select md5('mail-folder')::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, 'Offers' from who on conflict do nothing;
-      insert into public.email_threads (id, company_id, mailbox_id, function_id, provider_thread_id, subject, from_address,
+      insert into public.email_threads (id, organization_id, mailbox_id, function_id, provider_thread_id, subject, from_address,
         snippet, last_message_at, message_count, is_read, folder_id, initiated_by_agent)
       select md5('mail-' || k)::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, k, subject, sender, 'Text of ' || k,
         now() - no * interval '1 hour', 1, read, case when k = 'filed' then md5('mail-folder')::uuid end, k = 'ai'
       from who, (values (1, 'first', 'Rates to Hamburg', 'anna@first.example', false), (2, 'second', 'Booking 77', 'ben@second.example', true),
         (3, 'ai', 'Release of cargo', 'line@ship.example', true), (4, 'filed', 'Old offer', 'old@offer.example', true)) v (no, k, subject, sender, read)
       on conflict do nothing;
-      insert into public.email_messages (thread_id, company_id, provider_message_id, from_address, to_addresses, subject, body_text, sent_at)
-      select t.id, t.company_id, 'm-' || t.provider_thread_id, t.from_address, array['rates@example.com'], t.subject, t.snippet, t.last_message_at
+      insert into public.email_messages (thread_id, organization_id, provider_message_id, from_address, to_addresses, subject, body_text, sent_at)
+      select t.id, t.organization_id, 'm-' || t.provider_thread_id, t.from_address, array['rates@example.com'], t.subject, t.snippet, t.last_message_at
       from public.email_threads t where t.mailbox_id = md5('mail-box')::uuid on conflict do nothing;
-      insert into public.agent_email_threads (id, company_id, thread_id, function_id, agent_id, intent, status, escalation_reason)
+      insert into public.agent_email_threads (id, organization_id, thread_id, function_id, agent_id, intent, status, escalation_reason)
       select md5('mail-agent')::uuid, org, md5('mail-ai')::uuid, md5('mail-function')::uuid, 'a', 'ask_release', 'escalated', 'The answer was not clear'
       from who on conflict do nothing;
       insert into public.shipments
@@ -1678,7 +1678,7 @@ test.describe('the shared inbox', () => {
         folder_id?: string
       }
       const run = {
-        create: `insert into public.email_folders (id, company_id, mailbox_id, function_id, name) select md5('mail-new')::uuid, company_id,
+        create: `insert into public.email_folders (id, organization_id, mailbox_id, function_id, name) select md5('mail-new')::uuid, organization_id,
           mailbox_id, function_id, '${b.name}' from public.email_folders where id = md5('mail-folder')::uuid`,
         rename: `update public.email_folders set name = '${b.name}' where id = '${b.id}'`,
         move: `update public.email_threads set folder_id = ${b.folder_id ? `'${b.folder_id}'` : 'null'} where id = '${b.thread_id}'`,
@@ -2109,10 +2109,10 @@ test('a description typed in Arabic is shown in the language of each viewer', as
 
 test('organizations: the list, a new one, and an external organization that becomes a client', async ({ page }) => {
   screenSql(`select core.org_create(n, t, 'EG') from (values ('Grow Alpha', '900000001'), ('Grow Beta', '900000002'), ('Grow Delta', '900000004')) v(n, t);
-    insert into core.partner_code_link (company_uid, internal_code, partner_uid, prt_type)
+    insert into core.partner_code_link (organization_uid, internal_code, partner_uid, prt_type)
       select n.org_uid, right(g.legal_name_en, 5), g.org_uid, 'VND' from core.organizations g, core.organizations n
       where g.legal_name_en like 'Grow %' and n.legal_name_en = 'Nile Foods';
-    update core.organizations set org_uid = 'EG' || core.org_tax(company_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %'`)
+    update core.organizations set org_uid = 'EG' || core.org_tax(organization_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %'`)
   await signIn(page, 'platform')
   await page.goto('/platform/organizations')
   await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
@@ -2508,7 +2508,7 @@ test('orders: filters, a new order, cancel and reopen, the order of a client, an
   await expect(main.getByText('Two trucks')).toBeVisible()
 
   // another organization is chosen while the orders of the first are still on their way
-  const nile = screenSql(`select company_id from core.organizations where legal_name_en = 'Nile Foods'`)
+  const nile = screenSql(`select organization_id from core.organizations where legal_name_en = 'Nile Foods'`)
   await page.context().clearCookies()
   await page.route('**/rest/v1/purchase_orders*', async r => {
     if (r.request().url().includes(nile)) await new Promise(done => setTimeout(done, 1500))
@@ -2921,7 +2921,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   const org = `(select core.tenant_org(u.tenant_id) from public.users u join auth.users a on a.id = u.id
     where a.email = 'manager@example.com')`
   screenSql(`select goods_services.ensure_item_types(${org})`)
-  screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+  screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
     values (${org}, 'SET-GOOD', 'Good with a price', 'UNSORTED', 'PCS', 'DRAFT')`)
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
@@ -2933,6 +2933,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   /** Parts of the page start folded, and a window opens from a folded part too */
   const unfold = async () => {
     const folded = main.getByRole('button', { name: 'EXPAND' })
+    await expect(main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).first()).toBeVisible()
     await expect(async () => {
       while (await folded.count()) await folded.first().click()
       await page.waitForTimeout(300)
@@ -3014,7 +3015,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   test.setTimeout(90_000)
   const org = `(select org_uid from core.organizations where legal_name_en = 'Nile Foods')`
   screenSql(`select goods_services.ensure_item_types(${org});
-    insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
       values (${org}, 'STK-GOOD', 'Good in stock', 'UNSORTED', 'PCS', 'DRAFT')`)
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
@@ -3025,6 +3026,8 @@ test('goods and services setup: nothing of one price list, type or organization 
   const unfold = () =>
     expect(async () => {
       const folded = main.getByRole('button', { name: 'EXPAND' })
+      // the parts of the page are there: before that, nothing is folded either
+      expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
       while (await folded.count()) await folded.first().click()
       await page.waitForTimeout(200)
       expect(await folded.count()).toBe(0)
@@ -3079,7 +3082,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await expect(account('UNSORTED')).toHaveValue('1200')
   expect(
     screenSql(
-      `select inventory_account from goods_services.goods_services_type where company_uid = ${org} and type_code = 'UNSORTED'`,
+      `select inventory_account from goods_services.goods_services_type where organization_uid = ${org} and type_code = 'UNSORTED'`,
     ),
   ).toBe('1200')
 
@@ -3156,10 +3159,10 @@ test('goods and services setup: another organization starts with nothing of the 
 
 test('sizes and colours: a list, a style with its variants, a pack and quantities by size', async ({ page }) => {
   test.setTimeout(90_000)
-  const org = `(select company_uid from goods_services.goods_services where item_code = 'STYLE-A')`
+  const org = `(select organization_uid from goods_services.goods_services where item_code = 'STYLE-A')`
   screenSql(`select goods_services.ensure_item_types(core.tenant_org(u.tenant_id))
     from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
-  screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
+  screenSql(`insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
     select core.tenant_org(u.tenant_id), x.code, x.name, 'UNSORTED', 'PCS', x.code <> 'CLOTH-A', 'DRAFT'
     from public.users u join auth.users a on a.id = u.id,
       (values ('STYLE-A', 'First style'), ('STYLE-B', 'Second style'), ('CLOTH-A', 'Cloth')) x(code, name)
@@ -3209,9 +3212,9 @@ test('sizes and colours: a list, a style with its variants, a pack and quantitie
     await button('MAKE IT A STYLE').click()
     await expect(main.getByText('SIZES & COLOURS OF THIS STYLE')).toBeVisible()
   }
-  screenSql(`with r as (insert into goods_services.recipe (company_uid, item_code, version, base_qty, effective_from)
+  screenSql(`with r as (insert into goods_services.recipe (organization_uid, item_code, version, base_qty, effective_from)
       values (${org}, 'STYLE-A', 1, 1, current_date) returning recipe_id)
-    insert into goods_services.recipe_line (company_uid, recipe_id, line_no, component_code, qty)
+    insert into goods_services.recipe_line (organization_uid, recipe_id, line_no, component_code, qty)
     select ${org}, recipe_id, 10, 'CLOTH-A', 2 from r`)
 
   // an axis that is ticked and not saved yet is used by CREATE ALL VARIANTS
@@ -3292,7 +3295,7 @@ test('the AI manager page: a legal update is logged and reviewed, and a refresh 
   expect(screenSql(`select reference || ' ' || array_to_string(rule_tags, '+') from public.legal_updates`)).toBe(
     '77 ACI+form 4',
   )
-  screenSql(`insert into public.legal_update_flags (update_id, shipment_id, company_id)
+  screenSql(`insert into public.legal_update_flags (update_id, shipment_id, organization_id)
     select u.id, s.id, s.tenant_id from public.legal_updates u, (select * from public.shipments limit 1) s
     on conflict do nothing`)
   await main.getByRole('button', { name: 'REFRESH' }).first().click()
@@ -3352,7 +3355,7 @@ test('e-mail setup: servers that were typed stay, only what stands in the form c
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
 
   // no answer is not the same as no mailbox
-  screenSql(`insert into public.user_mailboxes (user_id, company_id, email_address, provider, sync_status, is_active)
+  screenSql(`insert into public.user_mailboxes (user_id, organization_id, email_address, provider, sync_status, is_active)
     select u.id, u.tenant_id, 'mine@nile.example', 'imap', 'pending', true from public.users u
       join auth.users a on a.id = u.id where a.email = 'manager@example.com'`)
   await page.reload()
@@ -3373,7 +3376,7 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   const main = page.getByRole('main')
   const me = `(select u.id from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com')`
   await page.route('**/api/whatsapp/status', r => r.fulfill({ json: { ready: true, number: '4915' } }))
-  screenSql(`insert into public.wa_messages (user_id, company_id, direction, kind, body, status, phone)
+  screenSql(`insert into public.wa_messages (user_id, organization_id, direction, kind, body, status, phone)
     select id, tenant_id, 'in', 'text', 'Photo of the seal', 'received', '201001234567' from public.users where id = ${me}`)
   await signIn(page, 'manager')
   await page.goto('/whatsapp-setup')
@@ -3734,7 +3737,7 @@ test('the form of a step: every kind of field, files, a lookup, and what is type
       select '${mine}', '${shipment}', t.id('NILE'), '${step}', 'PENDING' on conflict (shipment_id, step_id)
       do update set id = excluded.id, status = 'PENDING';
     insert into public.step_assignments (step_id, tenant_id, department_id)
-      select '${step}', t.id('NILE'), id from public.departments where company_id = t.id('NILE') and name = 'Purchasing'`)
+      select '${step}', t.id('NILE'), id from public.departments where organization_id = t.id('NILE') and name = 'Purchasing'`)
   await signIn(page, 'purchaser')
   await page.route('**/rpc/fn_step_form*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
   await page.goto(`/portal/${mine}`)
@@ -3848,7 +3851,7 @@ test('an external organization keeps its branches, departments and people at a c
   table('PUS', 'People', 3, 'PUS_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_CODE FULL_NAME ACTIVE')
   addPerson('vendor_admin', 'stakeholder_admin', 'manager')
   screenSql(`set session_replication_role = replica; update public.users set tenant_id =
-    (select company_id from core.organizations where legal_name_en = 'Fresh Vendor') where username = 'vendor_admin'`)
+    (select organization_id from core.organizations where legal_name_en = 'Fresh Vendor') where username = 'vendor_admin'`)
   const main = page.getByRole('main')
   const drawer = page.getByRole('dialog')
   const row = (text: string) => main.locator('tbody tr', { hasText: text })
@@ -4246,7 +4249,7 @@ test('document settings: another organization never shows the settings of the on
   const [one, two] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2']
   const main = page.getByRole('main')
   const answer = (id: string, name: string) => ({
-    ...{ company_id: id, company_name: name, can_edit: true, saved: true, updated_at: null, company: {} },
+    ...{ organization_id: id, organization_name: name, can_edit: true, saved: true, updated_at: null, company: {} },
     settings: { header: { name } },
   })
   await page.route('**/rpc/fn_doc_settings_companies*', r =>
@@ -4503,6 +4506,8 @@ test('details of a good: nothing of one is saved under another, and typed fields
   await expect(main.getByText('Name of GOOD-A')).toBeVisible()
   await expect(async () => {
     const folded = main.getByRole('button', { name: 'EXPAND' })
+    // the parts of the page are there: before that, nothing is folded either
+    expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
     while (await folded.count()) await folded.first().click()
     await expect(brand).toBeVisible({ timeout: 500 })
   }).toPass()
@@ -4539,7 +4544,7 @@ test('custody: a lot, a release, and an export that is saved once and as it was 
   const site = `Z${Date.now() % 100000}`
   const stored = (q: string) => screenSql(`select ${q} from goods_services.lot where site_code = '${site}'`)
   screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
-    insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
     select core.tenant_org(tenant_id), x, 'Goods of ' || x, 'UNSORTED', 'PCS', 'DRAFT'
       from public.users, (values ('CUST-IN'), ('CUST-OUT')) v(x) where username = 'manager' on conflict do nothing`)
   await signIn(page, 'manager')
@@ -4867,7 +4872,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await signIn(page, 'act_for')
   await page.goto('/shipments')
   const party = (n: number, name: string) => ({
-    json: [{ company_id: `00000000-0000-4000-8000-00000000000${n}`, prt_code: `P${n}`, name, country: 'EG' }],
+    json: [{ organization_id: `00000000-0000-4000-8000-00000000000${n}`, prt_code: `P${n}`, name, country: 'EG' }],
   })
   let vendors = 0
   let answerLate = () => {}
@@ -4920,7 +4925,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
   const ship = (n: number, more: object) => ({
-    ...{ id: `s${n}`, company_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
+    ...{ id: `s${n}`, organization_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
     ...{ module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3), carrier_key: 'v1', voyage: 'V9' },
     ...{ carrier_kind: 'VESSEL', carrier_name: 'Blue Whale', carrier_ident: null, bl_awb: null, containers: ['C1'] },
     ...{ origin_code: 'CNSHA', origin: 'Shanghai', dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}` },
@@ -4988,8 +4993,13 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {
   test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
-  const ship = (n: number, company_id: string, more: object) => ({
-    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `FIND-${n}` },
+  const ship = (n: number, organization_id: string, more: object) => ({
+    ...{
+      id: `s${n}`,
+      organization_id,
+      company: organization_id === 'a' ? 'Nile Foods' : 'Delta Steel',
+      reference: `FIND-${n}`,
+    },
     ...{ acid: null, direction: 'IMPORT', module: 'FIN', mode: 'SEA', status: 'IN_TRANSIT', status_at: day(-3) },
     ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
     ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, shipper: 'Lotus Trading', lsp: 'Fast Line' },
@@ -5007,7 +5017,7 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   ]
   await page.route('**/rpc/fn_my_map', r => {
     const one = r.request().postDataJSON().p_company
-    const shipments = one ? all.filter(s => s.company_id === one) : all
+    const shipments = one ? all.filter(s => s.organization_id === one) : all
     return r.fulfill({
       json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
     })
@@ -5066,8 +5076,13 @@ test('My MAP: search, filters, counts and organizations show the right shipments
 
 test('My MAP: another organization never shows the shipments or the filters of the one before', async ({ page }) => {
   const now = new Date().toISOString()
-  const ship = (n: number, company_id: string, module: string) => ({
-    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `ONLY-${n}` },
+  const ship = (n: number, organization_id: string, module: string) => ({
+    ...{
+      id: `s${n}`,
+      organization_id,
+      company: organization_id === 'a' ? 'Nile Foods' : 'Delta Steel',
+      reference: `ONLY-${n}`,
+    },
     ...{ acid: null, direction: 'IMPORT', module, mode: 'SEA', status: 'IN_TRANSIT', status_at: now, eta: null },
     ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
     ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, lat: 20, lon: 60, place: null },
@@ -5085,7 +5100,7 @@ test('My MAP: another organization never shows the shipments or the filters of t
     const one = r.request().postDataJSON().p_company
     if (one === 'a') await slow
     if (refuse) return r.fulfill({ status: 500, json: { message: 'The map is not available now' } })
-    const shipments = one ? all.filter(s => s.company_id === one) : all
+    const shipments = one ? all.filter(s => s.organization_id === one) : all
     return r.fulfill({ json: { is_admin: true, is_director: true, now, companies, carriers: [], shipments } })
   })
   await signIn(page, 'manager')
@@ -5199,7 +5214,8 @@ test.describe('registering an organization', () => {
     await signIn(page, 'newmanager')
     await page.goto('/onboarding')
     await fillYou(page, 'Omar Manager', /Logistics Manager/)
-    const known = screenSql(`select coalesce(legal_name_en, legal_name_ar) from core.organizations where company_id =
+    const known =
+      screenSql(`select coalesce(legal_name_en, legal_name_ar) from core.organizations where organization_id =
       (select tenant_id from public.users where username = 'manager')`)
     const name = page.getByLabel(/^Organization name\*/)
     await name.fill(known)
@@ -5512,7 +5528,7 @@ test('step assignment: to a department, to a function, cleared, and never under 
       select md5(name || ' phase')::uuid, id, tenant_id, name || ' phase', 1 from public.templates where name like 'Route %';
     insert into public.steps (id, phase_id, tenant_id, name, position)
       select md5(name || ' step')::uuid, id, tenant_id, replace(name, 'phase', 'step'), 1 from public.phases where name like 'Route %';
-    insert into public.functions (id, company_id, name)
+    insert into public.functions (id, organization_id, name)
       select md5('route function')::uuid, tenant_id, 'Route planner' from public.templates where name = 'Route one';
     update public.users set function_ids = array_append(coalesce(function_ids, '{}'), md5('route function')::uuid) where username = 'warehouse'`)
   const main = page.getByRole('main')

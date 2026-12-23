@@ -75,7 +75,7 @@ export default function CompanyDepartments({
     setBusy(true)
     const { error } = editing
       ? await updateDepartment(supabase, editing.id, { name: n, updated_at: new Date().toISOString() })
-      : await insertDepartment(supabase, { company_id: companyId, name: n, owned_by_manager_id: null })
+      : await insertDepartment(supabase, { organization_id: companyId, name: n, owned_by_manager_id: null })
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

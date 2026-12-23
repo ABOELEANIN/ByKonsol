@@ -38,12 +38,17 @@ export default function OrganizationFields({
           style={fieldStyle}
           autoComplete="organization"
           maxLength={200}
-          value={org.company_name}
-          onChange={set('company_name')}
+          value={org.organization_name}
+          onChange={set('organization_name')}
         />
       </Labelled>
       <Labelled label="Organization name in your language">
-        <input style={fieldStyle} maxLength={200} value={org.company_name_local} onChange={set('company_name_local')} />
+        <input
+          style={fieldStyle}
+          maxLength={200}
+          value={org.organization_name_local}
+          onChange={set('organization_name_local')}
+        />
       </Labelled>
       <Labelled label="Country" required>
         <select style={fieldStyle} translate="no" value={org.country_code} onChange={set('country_code')}>

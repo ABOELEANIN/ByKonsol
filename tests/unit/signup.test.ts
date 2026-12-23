@@ -51,7 +51,7 @@ describe('registration form', () => {
     phone_country: 'EG',
     requested_role: 'LM',
   }
-  const org = { ...EMPTY_ORG, company_name: 'Test Co', country_code: 'EG', tax_id: '123-456-789' }
+  const org = { ...EMPTY_ORG, organization_name: 'Test Co', country_code: 'EG', tax_id: '123-456-789' }
 
   it('splits a stored number into dial prefix and number', () => {
     expect(callingCode(AG)).toBe('+1')

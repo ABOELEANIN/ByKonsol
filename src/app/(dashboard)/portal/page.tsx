@@ -10,7 +10,7 @@ export default async function PortalPage() {
       me={{
         id: me.id,
         portal_role: me.portal_role,
-        company_name: me.company_name,
+        organization_name: me.organization_name,
         isPlatformAdmin: me.isPlatformAdmin,
       }}
     />

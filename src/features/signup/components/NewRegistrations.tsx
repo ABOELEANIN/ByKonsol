@@ -39,7 +39,9 @@ function ExtraOrganizations({ orgs }: { orgs: Registration['extra_orgs'] }) {
       <ul style={{ margin: 0, paddingInlineStart: 18 }}>
         {orgs.map((o, i) => (
           <li key={i}>
-            <span translate="no">{[o.company_name, o.country_code, o.city, o.tax_id].filter(Boolean).join(' · ')}</span>
+            <span translate="no">
+              {[o.organization_name, o.country_code, o.city, o.tax_id].filter(Boolean).join(' · ')}
+            </span>
             {!o.tax_fits && <TaxWarning />}
             {o.exists && (
               <span style={{ color: C.amber, marginInlineStart: 8 }}>
@@ -124,8 +126,8 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                 <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
                     <span translate="no" style={{ fontFamily: exo, fontSize: 15, fontWeight: 600, color: C.text }}>
-                      {r.company_name}
-                      {r.company_name_local ? ` (${r.company_name_local})` : ''}
+                      {r.organization_name}
+                      {r.organization_name_local ? ` (${r.organization_name_local})` : ''}
                     </span>
                     <Badge color={r.status === 'HELD' ? C.amber : C.blue}>
                       {r.status === 'HELD' ? 'ON HOLD' : 'WAITING FOR A ROLE'}
