@@ -17,7 +17,6 @@ const SCREENS: Record<string, string[]> = {
       '/customs',
       '/customs/custody',
       '/my-map',
-      '/my-map/full',
     ],
     ...[
       '/admin/items',
@@ -78,7 +77,7 @@ for (const theme of ['void', 'daylight']) {
           errors.length = 0
           await page.goto(path)
           await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
-          if (path.startsWith('/my-map')) {
+          if (path === '/my-map') {
             // the globe library comes from outside and is big: wait for it, our security policy may not stop it
             await page.waitForFunction(() => 'Cesium' in window, null, { timeout: 25_000 }).catch(() => {})
             await page.waitForTimeout(1500)
@@ -237,33 +236,40 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
   await expect(admin.getByText('First answer of the server').first()).toBeVisible()
 })
 
-test('My MAP as the start page opens in full screen right after signing in', async ({ page }) => {
+test('My MAP as the start page: full screen after signing in, from CONTINUE, and on the first click', async ({
+  page,
+}) => {
+  await page.route(/^https:/, r => r.abort()) // the globe itself is tested above; without it this test stays light
   await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
+  // somebody without two-step sign-in: nothing stands between the password and the map
+  await page.route('**/auth/v1/token*', async r => {
+    const answer = await r.fetch()
+    const json = await answer.json()
+    await r.fulfill({ response: answer, json: { ...json, user: { ...json.user, factors: [] } } })
+  })
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement)
+  const map = page.locator('.byk-mapwrap')
   await signIn(page, 'manager')
   expect(new URL(page.url()).pathname).toBe('/my-map/full')
-  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+  expect(await isFull()).toBe(true)
   // the map covers the whole window, the side menu too
-  const map = page.locator('.byk-mapwrap')
   const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
   expect(await map.boundingBox()).toEqual({ x: 0, y: 0, ...size })
   await page.getByRole('button', { name: 'Exit full screen' }).click()
-  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
+  await expect.poll(isFull).toBe(false)
   await expect.poll(async () => (await map.boundingBox())?.x).toBeGreaterThan(0)
-})
 
-test('My MAP goes to full screen from CONTINUE, and on the first click after a reload', async ({ page }) => {
-  await signIn(page, 'manager')
-  await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
-  const isFull = () => page.evaluate(() => !!document.fullscreenElement)
   await page.goto('/login')
   await page.getByRole('button', { name: 'CONTINUE', exact: true }).click()
   await page.waitForURL('**/my-map/full')
   await expect.poll(isFull).toBe(true)
+
+  // after a reload (or Google, LinkedIn) the browser waits for a click
   await page.evaluate(() => document.exitFullscreen())
   await page.goto('/my-map/full')
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   expect(await isFull()).toBe(false)
-  await page.locator('.byk-mapwrap').click({ position: { x: 700, y: 500 } })
+  await map.click({ position: { x: 700, y: 500 } })
   await expect.poll(isFull).toBe(true)
 })
 
