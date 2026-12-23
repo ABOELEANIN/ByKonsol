@@ -53,7 +53,8 @@ backup: `select ops.fn_lane_take('DB', '<thread>', '<title>', '<what>', 20, fals
 The `db-change` workflow in the backup repository applies merged migrations. Nobody has to confirm anything by hand.
 
 1. Commit the change as `supabase/migrations/<UTC time as YYYYMMDDHHMMSS>_<name>.sql`, with `set local lock_timeout = '3s';` for DDL
-   and without `begin` or `commit`. Its pull request is green, and the change worked on `ByKONSOL-test`.
+   and without `begin` or `commit`. Its pull request is green, the change worked on `ByKONSOL-test`,
+   and that run is recorded with `ops.fn_test_record`; `fn_lane_take` wants the same name in its text.
 2. `npm run db:check -- <file>` says what it does to data. `adds only`: take `DB` without a backup.
    `rewrites data`: take it with a backup. `deletes data`: with a backup and the owner's yes for exactly that.
 3. When the lane is `yours`, merge the pull request and start the workflow at once. Several files go in one run, in order, separated

@@ -39,7 +39,9 @@ run() {
 }
 
 run 'without the lane nothing happens' stop 'does not hold the DB lane' 29990101000001_add
-sql "select ops.fn_lane_take('DB', 'me', 'Test', 'test', 20, false)" > /dev/null
+# the lane is only for a change with a recorded test run, once that rule is in the database
+if [ "$(sql "select to_regproc('ops.fn_test_record') is not null")" = t ]; then sql "select ops.fn_test_record('me', 'apply_test', 'invented files')" > /dev/null; fi
+sql "select ops.fn_lane_take('DB', 'me', 'Test', 'apply_test: invented files', 10, false)" > /dev/null
 run 'nor for another thread' stop 'does not hold the DB lane' 29990101000001_add you
 run 'nor for a file that is not merged' stop 'Merge its pull request first' 29990101000009_missing
 run 'nor for a path outside the folder' stop 'A name must look like' ../../x
@@ -59,7 +61,7 @@ run 'rewriting data needs a backup' stop 'no fresh backup' 29990101000003_rewrit
 run 'deleting data needs the owner' stop "owner's message" 29990101000004_delete
 run 'deleting data needs a backup too' stop 'no fresh backup' 29990101000004_delete me cmsg_1
 sql "insert into ops.deploy_backup (thread, started_at, finished_at, ok) values ('me', now(), now(), true)"
-# the migration above has a version of the far future, which makes every backup look old
+# a version of the far future can make every backup look old
 sql "update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5)"
 run 'with a backup it goes live' pass '29990101000003_rewrite is live' 29990101000003_rewrite
 sql "update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5) where version > '2999'"
