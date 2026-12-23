@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { errorText } from '@/shared/lib/format'
 import { saveBlCheck } from '../data/checks'
 import { useRouter } from 'next/navigation'
 
@@ -63,6 +64,100 @@ const BL_SECTIONS = [
   },
 ]
 
+function SaveButton({ saving, save }: { saving: boolean; save: () => void }) {
+  return (
+    <button
+      onClick={save}
+      disabled={saving}
+      style={{
+        background: saving ? 'var(--byk-muted)' : '#38BDF8',
+        color: 'var(--byk-bg)',
+        border: 'none',
+        borderRadius: 6,
+        padding: '10px 24px',
+        fontFamily: "'Poppins',sans-serif",
+        fontWeight: 700,
+        fontSize: 13,
+        letterSpacing: '0.03em',
+        cursor: saving ? 'not-allowed' : 'pointer',
+      }}
+    >
+      {saving ? 'SAVING...' : 'SAVE B/L CHECK'}
+    </button>
+  )
+}
+
+/** Why a save did not work; no line back means that it was not allowed */
+const whyNot = (error: unknown, saved: unknown[] | null) =>
+  error ? errorText(error) : saved?.length ? '' : 'Not saved'
+
+/** One line to check: the box, the words and the keyboard tick it */
+function CheckLine({ label, on, onTick }: { label: string; on: boolean; onTick: () => void }) {
+  return (
+    <label
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '8px 0',
+        borderBottom: '1px solid var(--byk-bg)',
+        cursor: 'pointer',
+      }}
+    >
+      <span style={{ position: 'relative', width: 18, height: 18, flexShrink: 0 }}>
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={onTick}
+          style={{
+            appearance: 'none',
+            boxSizing: 'border-box',
+            display: 'block',
+            margin: 0,
+            padding: 0,
+            width: 18,
+            height: 18,
+            borderRadius: 4,
+            border: `1px solid ${on ? '#22C55E' : 'var(--byk-border)'}`,
+            background: on ? '#22C55E22' : 'var(--byk-bg)',
+            cursor: 'pointer',
+            transition: 'all 0.15s',
+          }}
+        />
+        {on && (
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+              color: '#22C55E',
+              fontSize: 13,
+              lineHeight: 1,
+            }}
+          >
+            ✓
+          </span>
+        )}
+      </span>
+      <span
+        style={{
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 14,
+          color: on ? 'var(--byk-sub)' : 'var(--byk-text)',
+          textDecoration: on ? 'line-through' : 'none',
+          transition: 'all 0.15s',
+        }}
+      >
+        {label}
+      </span>
+    </label>
+  )
+}
+
 export default function BLCheckForm({
   shipmentId,
   tenantId,
@@ -85,6 +180,7 @@ export default function BLCheckForm({
   const [values, setValues] = useState<Record<string, boolean>>(initValues)
   const [remarks, setRemarks] = useState(existing?.discrepancy_notes ?? '')
   const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState('')
 
   async function save() {
     setSaving(true)
@@ -97,8 +193,9 @@ export default function BLCheckForm({
       discrepancy_notes: remarks,
       checked_at: new Date().toISOString(),
     }
-    await saveBlCheck(supabase, existing?.id, payload)
-    router.refresh()
+    const { data, error } = await saveBlCheck(supabase, existing?.id, payload)
+    setFailed(whyNot(error, data))
+    if (!error) router.refresh()
     setSaving(false)
   }
 
@@ -184,68 +281,12 @@ export default function BLCheckForm({
             {section.section}
           </div>
           {section.checks.map(check => (
-            <label
+            <CheckLine
               key={check.key}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '8px 0',
-                borderBottom: '1px solid var(--byk-bg)',
-                cursor: 'pointer',
-              }}
-            >
-              <span style={{ position: 'relative', width: 18, height: 18, flexShrink: 0 }}>
-                <input
-                  type="checkbox"
-                  checked={!!values[check.key]}
-                  onChange={() => setValues(v => ({ ...v, [check.key]: !v[check.key] }))}
-                  style={{
-                    appearance: 'none',
-                    boxSizing: 'border-box',
-                    display: 'block',
-                    margin: 0,
-                    padding: 0,
-                    width: 18,
-                    height: 18,
-                    borderRadius: 4,
-                    border: `1px solid ${values[check.key] ? '#22C55E' : 'var(--byk-border)'}`,
-                    background: values[check.key] ? '#22C55E22' : 'var(--byk-bg)',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s',
-                  }}
-                />
-                {values[check.key] && (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      pointerEvents: 'none',
-                      color: '#22C55E',
-                      fontSize: 13,
-                      lineHeight: 1,
-                    }}
-                  >
-                    ✓
-                  </span>
-                )}
-              </span>
-              <span
-                style={{
-                  fontFamily: "'Poppins',sans-serif",
-                  fontSize: 14,
-                  color: values[check.key] ? 'var(--byk-sub)' : 'var(--byk-text)',
-                  textDecoration: values[check.key] ? 'line-through' : 'none',
-                  transition: 'all 0.15s',
-                }}
-              >
-                {check.label}
-              </span>
-            </label>
+              label={check.label}
+              on={!!values[check.key]}
+              onTick={() => setValues(v => ({ ...v, [check.key]: !v[check.key] }))}
+            />
           ))}
         </div>
       ))}
@@ -261,6 +302,7 @@ export default function BLCheckForm({
         }}
       >
         <label
+          htmlFor="bl-remarks"
           style={{
             display: 'block',
             fontFamily: "'Poppins',sans-serif",
@@ -273,6 +315,7 @@ export default function BLCheckForm({
           REMARKS / DISCREPANCIES
         </label>
         <textarea
+          id="bl-remarks"
           value={remarks}
           onChange={e => setRemarks(e.target.value)}
           placeholder="Note any discrepancies or issues found..."
@@ -292,24 +335,15 @@ export default function BLCheckForm({
         />
       </div>
 
-      <button
-        onClick={save}
-        disabled={saving}
-        style={{
-          background: saving ? 'var(--byk-muted)' : '#38BDF8',
-          color: 'var(--byk-bg)',
-          border: 'none',
-          borderRadius: 6,
-          padding: '10px 24px',
-          fontFamily: "'Poppins',sans-serif",
-          fontWeight: 700,
-          fontSize: 13,
-          letterSpacing: '0.03em',
-          cursor: saving ? 'not-allowed' : 'pointer',
-        }}
-      >
-        {saving ? 'SAVING...' : 'SAVE B/L CHECK'}
-      </button>
+      {failed && (
+        <div
+          role="alert"
+          style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: '#EF4444', marginBottom: 12 }}
+        >
+          {failed}
+        </div>
+      )}
+      <SaveButton saving={saving} save={save} />
     </div>
   )
 }

@@ -3542,6 +3542,15 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   await expect(tick('Notify party correct')).toBeChecked()
   await expect(tick('HS code correct')).toBeChecked()
   await expect(tick('CBM correct')).not.toBeChecked()
+  // a refused save is told, and the ticks stay
+  await page.route('**/rest/v1/bl_checks*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }))
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveText('Not for you')
+  await page.unroute('**/rest/v1/bl_checks*')
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveCount(0)
+  await page.reload()
+  await expect(tick('Notify party correct')).toBeChecked()
 
   // a shipment that does not exist
   const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
