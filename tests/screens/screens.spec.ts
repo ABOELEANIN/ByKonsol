@@ -8211,3 +8211,232 @@ test("the browser's own yes/no question is asked in the language of the person",
     })
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
 })
+
+test('order entry, compliance modules: a refusal is told, one way of entering stays on, and the orders page follows', async ({
+  page,
+}) => {
+  await signIn(page, 'other_manager')
+  await page.goto('/settings')
+  const main = page.getByRole('main')
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await flip('READ FROM A SOURCE').first().click()
+  await flip('MANUAL ENTRY').first().click()
+  await expect(page.getByText('At least one way of entering orders must stay on')).toBeVisible()
+  await expect(flip('MANUAL ENTRY').first()).toHaveAttribute('aria-checked', 'true')
+  await page.route('**/rpc/fn_order_entry_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await save.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await page.unroute('**/rpc/fn_order_entry_save*')
+  await save.click()
+  await expect(page.getByText('Order entry settings saved')).toBeVisible()
+  await expect(save).toBeDisabled()
+
+  // the card closes from its header, with the keyboard too, and stays closed
+  const header = main.getByRole('button', { name: /^ORDER ENTRY/ })
+  await header.click()
+  await expect(save).toBeHidden()
+  await page.reload()
+  await expect(header).toHaveAttribute('aria-expanded', 'false')
+  await header.press('Enter')
+  await expect(save).toBeVisible()
+
+  // customs first, then what is built on it
+  const customs = flip('Customs')
+  await expect(customs).toBeVisible()
+  if ((await customs.getAttribute('aria-checked')) === 'true') {
+    await customs.click()
+    await expect(customs).toHaveAttribute('aria-checked', 'false')
+  }
+  await page.route('**/rpc/fn_module_save*', r => r.fulfill({ status: 400, json: { message: 'Not today' } }))
+  await customs.click()
+  await expect(page.getByText('Not today')).toBeVisible()
+  await expect(customs).toHaveAttribute('aria-checked', 'false')
+  await page.unroute('**/rpc/fn_module_save*')
+  await customs.click()
+  await expect(customs).toHaveAttribute('aria-checked', 'true')
+
+  await page.goto('/orders/purchase')
+  await expect(
+    page.getByText('Purchase orders are entered by hand only. Uploading is switched off in Settings.'),
+  ).toBeVisible()
+})
+
+test('registration: an address that is none, no mail service, a refusal, and the link that was sent', async ({
+  page,
+}) => {
+  let answer: object = { ok: false, code: 'mail_off' }
+  await page.route('**/api/account/signup', r =>
+    r.fulfill({ status: 'ok' in answer && answer.ok ? 200 : 400, json: answer }),
+  )
+  await page.route('**/auth/v1/authorize*', r => r.fulfill({ body: 'the page of the provider' }))
+  await page.goto('/signup')
+  const email = page.locator('input[type="email"]')
+  const send = page.locator('button[type="submit"]')
+  await email.fill('mona@portal.bykonsol.com')
+  await send.click()
+  await expect(page.getByText('Enter your work email, for example you@company.com')).toBeVisible()
+  await email.fill('mona@nile.example')
+  await send.click()
+  await expect(page.getByText('Enter your work email, for example you@company.com')).toHaveCount(0)
+  answer = { ok: false, error: 'Too many registrations today' }
+  await send.click()
+  await expect(page.getByText('Too many registrations today')).toBeVisible()
+  answer = { ok: true }
+  await send.click()
+  await expect(page.getByText('Check your email')).toBeVisible()
+  await expect(page.getByText('mona@nile.example')).toBeVisible()
+  await page.getByRole('button', { name: 'Use another email' }).click()
+  await expect(email).toHaveValue('mona@nile.example')
+
+  const left = page.waitForRequest(r => r.url().includes('/auth/v1/authorize'))
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  expect((await left).url()).toMatch(/provider=google.*prompt=select_account/)
+})
+
+test('the assistant of the website: answers, what it may not answer, and a lost connection', async ({ page }) => {
+  // the language was chosen in this tab before
+  await page.addInitScript(() => sessionStorage.setItem('byk_gate_tab', '1'))
+  await page.context().addCookies(
+    ['byk_lang en', 'byk_gate 1'].map(c => {
+      const [name, value] = c.split(' ')
+      return { name, value, domain: 'localhost', path: '/' }
+    }),
+  )
+  const asked: { q: string; session: string; history: { role: string; content: string }[] }[] = []
+  await page.route('**/api/assistant', r => {
+    const body = r.request().postDataJSON()
+    asked.push(body)
+    if (body.q === 'lost?') return r.abort()
+    if (body.q === 'off topic?')
+      return r.fulfill({ json: { reply: 'I only talk about ByKONSOL.', verdict: 'off_topic' } })
+    return r.fulfill({ json: { reply: 'It plans shipments.', verdict: 'answer' } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Ask about ByKONSOL' }).click()
+  const box = page.getByRole('dialog', { name: 'Ask about ByKONSOL' })
+  const question = box.getByLabel('Your question')
+  await expect(question).toBeFocused()
+  await expect(box.getByRole('button', { name: 'Send' })).toBeDisabled()
+  await question.fill('off topic?')
+  await question.press('Enter')
+  await expect(box.getByText('I only talk about ByKONSOL.')).toBeVisible()
+  await question.fill('What does it do?')
+  await box.getByRole('button', { name: 'Send' }).click()
+  await expect(box.getByText('It plans shipments.')).toBeVisible()
+  await question.fill('lost?')
+  await question.press('Enter')
+  await expect(box.getByText(/could not be reached/)).toBeVisible()
+  // the conversation goes along, without the refusals
+  expect(asked[2].history.map(m => m.content)).toEqual(['off topic?', 'What does it do?', 'It plans shipments.'])
+  expect(new Set(asked.map(a => a.session)).size).toBe(1)
+  await box.getByRole('button', { name: 'Close' }).click()
+  await expect(box).toHaveCount(0)
+})
+
+test('the functions of an organization are added, renamed and deleted, and a refusal keeps the window', async ({
+  page,
+}) => {
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await page.getByRole('button', { name: /Other Trading/ }).click()
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await main.getByText(/^PEOPLE · \d/).click()
+  const add = main.getByRole('button', { name: '+ NEW FUNCTION' })
+  await main.getByText(/^FUNCTIONS · \d/).click()
+  await add.click()
+  const name = drawer.getByPlaceholder('e.g. Foreign Inbound')
+  await name.fill('Night desk')
+  await page.route('**/rpc/fn_function_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await name.press('Enter')
+  await expect(page.getByText('Not now')).toBeVisible()
+  await expect(name).toHaveValue('Night desk')
+  await page.unroute('**/rpc/fn_function_save*')
+  await name.press('Enter')
+  await expect(page.getByText('Function added')).toBeVisible()
+  const row = main
+    .locator('div')
+    .filter({ hasText: 'Night desk' })
+    .filter({ has: page.getByRole('button', { name: 'RENAME', exact: true }) })
+    .last()
+  const press = (button: string) => row.getByRole('button', { name: button, exact: true }).click()
+  await press('RENAME')
+  await name.fill('Day desk')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Function renamed')).toBeVisible()
+  const day = main
+    .locator('div')
+    .filter({ hasText: 'Day desk' })
+    .filter({ has: page.getByRole('button', { name: 'RENAME', exact: true }) })
+    .last()
+  await day.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(drawer.getByText(/Nobody holds this function/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+  await day.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(page.getByText('Function deleted')).toBeVisible()
+  await expect(main.getByText('Day desk', { exact: true })).toHaveCount(0)
+})
+
+test('a goods/service type is added, changed and removed', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/recipes')
+  const drawer = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'GOODS & SERVICES TYPES' }).click()
+  await page.getByRole('button', { name: '+ NEW TYPE' }).click()
+  const save = drawer.getByRole('button', { name: 'SAVE', exact: true })
+  await drawer.getByLabel('TYPE CODE').fill('half made!')
+  await expect(drawer.getByLabel('TYPE CODE')).toHaveValue('HALFMADE')
+  await expect(save).toBeDisabled()
+  await drawer.getByLabel(/^NAME/).fill('Half made')
+  await drawer.getByLabel('CODE PREFIX').fill('hm-')
+  await drawer.getByLabel('KEPT IN STOCK').uncheck()
+  await save.click()
+  await expect(page.getByText('Goods/service type added')).toBeVisible()
+  const type = () =>
+    screenSql(
+      `select t.number_prefix || ' ' || t.is_stocked || ' ' || t.name_en from goods_services.goods_services_type t where t.type_code = 'HALFMADE'`,
+    )
+  expect(type()).toBe('HM- false Half made')
+  await page.getByRole('row', { name: /HALFMADE/ }).click()
+  await drawer.getByLabel('KEPT IN STOCK').check()
+  await save.click()
+  await expect(page.getByText('Goods/service type saved')).toBeVisible()
+  expect(type()).toBe('HM- true Half made')
+  page.on('dialog', d => d.accept())
+  await page.getByRole('row', { name: /HALFMADE/ }).click()
+  await drawer.getByRole('button', { name: /^(REMOVE|DELETE)$/ }).click()
+  await expect(page.getByText('Goods/service type removed')).toBeVisible()
+  await expect(page.getByRole('row', { name: /HALFMADE/ })).toHaveCount(0)
+})
+
+test('the phone view of the Super Admin: other phones, turned, reloaded, and gone with ESC', async ({ page }) => {
+  addPerson('phone_viewer', 'super_admin', 'platform')
+  await signIn(page, 'phone_viewer')
+  await page.goto('/profile')
+  const open = page.getByRole('button', { name: 'Mobile view' })
+  await open.click()
+  const press = (name: string | RegExp) => page.getByRole('button', { name }).click()
+  const size = page.getByText(/^\d+ × \d+/)
+  const inside = page.frameLocator('iframe')
+  await expect(size).toContainText('393 × 852')
+  await expect(inside.getByText('RECOVERY E-MAIL')).toBeAttached()
+  await press('Galaxy S')
+  await expect(size).toContainText('360 × 780')
+  await press(/ROTATE/)
+  await expect(size).toContainText('780 × 360')
+  await press('ACTUAL SIZE')
+  await expect(size).not.toContainText('%')
+  await inside.locator('body').evaluate(() => window.location.assign('/security'))
+  await expect.poll(() => page.frames().at(-1)?.url()).toContain('/security')
+  await press(/RELOAD/)
+  await expect(page.locator('iframe')).toHaveAttribute('src', /\/security/)
+  await page.keyboard.press('Escape')
+  await expect(size).toHaveCount(0)
+  await open.click()
+  await expect(page.locator('iframe')).toHaveAttribute('src', /\/profile/)
+  await press(/EXIT MOBILE VIEW/)
+  await expect(open).toBeVisible()
+})
