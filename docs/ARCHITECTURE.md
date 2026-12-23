@@ -7,6 +7,10 @@ recorded separately in [`docs/adr/`](adr/README.md).
 Status: the code is grouped by business area since 22 Dec 2026 (see [ADR 0002](adr/0002-feature-folders.md)). What is left:
 oversized functions and queries built outside `data/`, both counted in CI ([ADR 0011](adr/0011-structure-limits.md)).
 
+**Architecture style: modular monolith.** One repository, one application, one database and one deploy, divided inside into
+business modules with borders checked in CI. The reasons, the benefits and the comparison with microservices, a monorepo with
+packages and an event-driven design are in [ADR 0015](adr/0015-modular-monolith.md).
+
 ## 1. Stakeholders and concerns
 
 | Stakeholder                                          | Main concerns                                                               |

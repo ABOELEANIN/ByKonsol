@@ -20,5 +20,6 @@ supersedes it.
 | [0012](0012-route-input.md)                 | One way to read what callers send to a server route    | Accepted |
 | [0013](0013-typed-texts-in-12-languages.md) | Texts people type are kept in 12 languages             | Accepted |
 | [0014](0014-one-refusal.md)                 | One answer when a server route says no                 | Accepted |
+| [0015](0015-modular-monolith.md)            | One application made of modules (modular monolith)     | Accepted |
 
 Template: copy [`template.md`](template.md).

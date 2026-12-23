@@ -35,7 +35,7 @@ test-results/
 playwright-report/
 
 # Security scan output (CI artifact)
-reports/
+/reports/
 sbom.cdx.json
 
 # Python
