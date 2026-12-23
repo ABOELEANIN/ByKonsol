@@ -19,11 +19,11 @@ interface Me {
   isSuperAdmin: boolean
   /** Logistics Director (several client companies) */
   isDirector?: boolean
-  /** Portal admin acting as a Portal Client's Logistics Manager: shown that manager's pages */
+  /** Portal admin acting as a Portal Customer's Logistics Manager: shown that manager's pages */
   actingAsManager?: boolean
   /** May open the process builder (processes, phases, steps, flow, step assignment, process map).
    *  Only a Portal Super Admin or Portal Admin, also while acting as a client's Logistics Manager.
-   *  Portal Clients, their users and Logistics Directors never may (owner rule 21 Dec 2026;
+   *  Portal Customers, their users and Logistics Directors never may (owner rule 21 Dec 2026;
    *  the database enforces the same rule in public.fn_can_build_processes). */
   canBuildProcesses: boolean
   /** Portal admin acting as a partner company's External Admin */

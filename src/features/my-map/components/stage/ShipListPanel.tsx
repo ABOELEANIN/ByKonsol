@@ -1,6 +1,7 @@
 import { asButton } from '../../lib/asButton'
 import { DIR_LABEL, font, mono, type Ship } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
+import { PortDaysLine } from '../ship/ShipPortDays'
 import type { MyMap } from '../useMyMap'
 
 /** The list of shipments beside the map; on a phone it covers the map */
@@ -121,7 +122,7 @@ function ListHead({ m }: { m: MyMap }) {
 }
 
 function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
-  const { sel, selShips, narrow, admin, focusShip, setListOpen } = m
+  const { sel, selShips, narrow, admin, focusShip, setListOpen, nowMs } = m
   const st = statusOf(s)
   const active = sel?.type === 'ship' ? sel.id === s.id : selShips.some(x => x.id === s.id)
   return (
@@ -176,6 +177,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
         {s.carrier_name || '—'} · {s.origin_code} → {s.dest_code}
         {admin && s.company ? ` · ${s.company}` : ''}
       </div>
+      <PortDaysLine s={s} now={nowMs} />
     </div>
   )
 }

@@ -64,6 +64,10 @@ fn_cmp_site_save(p_tenant uuid, p jsonb)>jsonb
 fn_companies(p_ids uuid[] DEFAULT NULL::uuid[])>TABLE(id uuid, name text, legal_name_local text, tax_id text, country_code text, account_type text, company_type text, is_platform boolean, is_active boolean, plan text, verification text, tax_id_verified boolean, contact_email text, contact_phone text, created_by_tenant uuid, created_at timestamp with time zone, updated_at timestamp with time zone)
 fn_company_create(p_name text, p_tax text, p_country text DEFAULT 'EG'::text, p_type text DEFAULT 'client'::text)>uuid
 fn_company_update(p_id uuid, p jsonb)>void
+fn_contract_delete(p_id uuid)>void
+fn_contract_document(p_id uuid, p_path text, p_name text)>void
+fn_contract_save(p_id uuid, p_data jsonb)>uuid
+fn_contracts()>jsonb
 fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
@@ -322,6 +326,8 @@ fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
 fn_shipment_journey(p_shipment uuid)>jsonb
 fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
+fn_shipment_port_days(p_shipment uuid)>jsonb
+fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_party_candidates(p_shipment uuid)>TABLE(organization_id uuid, name text)
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void

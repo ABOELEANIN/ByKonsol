@@ -10,7 +10,7 @@ export function BrainsPanel({ companies }: { companies: Dash['companies'] }) {
   return (
     <Panel title="ORGANIZATION BRAINS" style={WIDE}>
       {companies.length === 0 ? (
-        <Empty>NO CLIENT ORGANIZATIONS</Empty>
+        <Empty>NO PORTAL CUSTOMER ORGANIZATIONS</Empty>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>

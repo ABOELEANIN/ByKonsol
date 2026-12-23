@@ -1,12 +1,12 @@
 /**
  * What an organization is called on the screens, by its type.
- * An organization that is not a client of the portal is an External Organization (type 'stakeholder' in the database);
- * it becomes a client when it is onboarded.
+ * An organization that is not a customer of the portal is an External Organization (type 'stakeholder' in the database);
+ * it becomes a Portal Customer when it is onboarded.
  */
 const ORG_TYPE_LABEL: Record<string, string> = {
   all: 'ALL',
   platform: 'PLATFORM',
-  client: 'CLIENT',
+  client: 'PORTAL CUSTOMER',
   stakeholder: 'EXTERNAL ORGANIZATION',
 }
 
