@@ -29,11 +29,11 @@ export async function convertOnServer(
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sess.session?.access_token || ''}` },
     body: JSON.stringify({ path }),
-  })
-  const j = await res.json().catch(() => ({}))
-  if (!res.ok) {
+  }).catch(() => null)
+  const j = (await res?.json().catch(() => null)) ?? {}
+  if (!res?.ok) {
     await removeImportFiles(supabase, [path])
-    throw new Error(j.error || `The converter answered ${res.status}`)
+    throw new Error(j.error || (res ? `The converter answered ${res.status}` : 'The converter did not answer'))
   }
   say(`Reading ${Number(j.rows || 0).toLocaleString()} rows…`)
   const dl = await downloadImportFile(supabase, j.csv_path)
