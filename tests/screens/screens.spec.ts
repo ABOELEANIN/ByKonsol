@@ -4051,3 +4051,62 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await button('Legend').click()
   await expect(page.getByText('Port / airport')).toHaveCount(0)
 })
+
+test('My MAP: another organization never shows the shipments or the filters of the one before', async ({ page }) => {
+  const now = new Date().toISOString()
+  const ship = (n: number, company_id: string, module: string) => ({
+    ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `ONLY-${n}` },
+    ...{ acid: null, direction: 'IMPORT', module, mode: 'SEA', status: 'IN_TRANSIT', status_at: now, eta: null },
+    ...{ carrier_key: null, carrier_name: null, containers: [], origin_code: 'CNSHA', origin: 'Shanghai' },
+    ...{ dest_code: 'EGALY', dest: 'Alexandria', goods: `Goods ${n}`, lat: 20, lon: 60, place: null },
+    ...{ place_code: null, is_sample: false },
+  })
+  const all = [ship(1, 'a', 'FIN'), ship(2, 'b', 'FOU')]
+  const companies = [
+    { id: 'a', name: 'Nile Foods' },
+    { id: 'b', name: 'Delta Steel' },
+  ]
+  let answerSlow = () => {}
+  const slow = new Promise<void>(done => (answerSlow = done))
+  let refuse = false
+  await page.route('**/rpc/fn_my_map', async r => {
+    const one = r.request().postDataJSON().p_company
+    if (one === 'a') await slow
+    if (refuse) return r.fulfill({ status: 500, json: { message: 'The map is not available now' } })
+    const shipments = one ? all.filter(s => s.company_id === one) : all
+    return r.fulfill({ json: { is_admin: true, is_director: true, now, companies, carriers: [], shipments } })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/my-map')
+  const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
+  await expect(row('ONLY-2')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByLabel('Module').selectOption('FIN')
+  await expect(row('ONLY-2')).toHaveCount(0)
+
+  // the filter of the first list does not hide what the other organization has
+  const organization = page
+    .locator('select')
+    .filter({ has: page.locator('option', { hasText: 'Delta Steel' }) })
+    .first()
+  const late = page.waitForRequest(r => r.url().includes('/rpc/fn_my_map') && r.postDataJSON().p_company === 'a')
+  await organization.selectOption({ label: 'Nile Foods' })
+  await late
+  await organization.selectOption({ label: 'Delta Steel' })
+  await expect.soft(row('ONLY-2')).toHaveCount(1)
+  if (!(await row('ONLY-2').count())) await page.getByLabel('Module').selectOption('')
+
+  // the late answer of the organization chosen before
+  const answered = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map'))
+  answerSlow()
+  await answered
+  await page.waitForTimeout(500)
+  await expect.soft(row('ONLY-2')).toHaveCount(1)
+  await expect.soft(row('ONLY-1')).toHaveCount(0)
+
+  // no answer: the reason is told and nothing of another organization stands under the new name
+  refuse = true
+  await organization.selectOption({ label: 'Nile Foods' })
+  await expect(page.getByText('The map is not available now')).toBeVisible()
+  await expect.soft(row('ONLY-2')).toHaveCount(0)
+})
