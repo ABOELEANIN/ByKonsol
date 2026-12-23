@@ -32,7 +32,7 @@ export default function ChangePasswordPage() {
       return
     }
     await passwordChanged(supabase)
-    router.push('/home')
+    router.push('/start')
     router.refresh()
   }
 

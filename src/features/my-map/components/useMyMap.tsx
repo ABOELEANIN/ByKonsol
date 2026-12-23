@@ -38,7 +38,9 @@ import { useMapSetup } from './useMapSetup'
 
 import { useReplay } from './useReplay'
 
-export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyName: string }) {
+type Args = { isAdmin: boolean; companyName: string; startFull?: boolean }
+
+export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const supabase = useMemo(() => createClient(), [])
   const [liveData, setData] = useState<MapData | null>(null)
   const [routes, setRoutes] = useState<Record<string, Carrier['route']>>({})
@@ -56,7 +58,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
   const [w3Ready, setW3Ready] = useState(false)
   const [note, setNote] = useState('')
   const [flows, setFlows] = useState(true)
-  const [full, setFull] = useState<'' | 'api' | 'css'>('')
+  const [full, setFull] = useState<'' | 'api' | 'css'>(startFull ? 'css' : '')
   const [wrapH, setWrapH] = useState(0)
   const [closeUp, setCloseUp] = useState<{ type: 'carrier' | 'place'; key: string } | null>(null)
   const [cargoSel, setCargoSel] = useState<string | null>(null)
@@ -494,9 +496,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
 
   // full screen: the browser's own full screen, or a full-window view where that is not available
   useEffect(() => {
-    const onChange = () => {
-      if (!document.fullscreenElement) setFull(f => (f === 'api' ? '' : f))
-    }
+    const onChange = () => setFull(f => (document.fullscreenElement ? f : ''))
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (closeUpRef.current) {
@@ -520,6 +520,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
     }
     if (full === 'css') {
       setFull('')
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
       return
     }
     const el = wrapRef.current
