@@ -612,6 +612,102 @@ test.describe('the window of one external organization', () => {
   })
 })
 
+test.describe('the bill of material', () => {
+  test.beforeAll(() => {
+    screenSql(`with co as (select core.tenant_org(u.tenant_id) uid from public.users u join auth.users a on a.id = u.id
+        where a.email = 'other_manager@example.com'),
+      ty as (insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind)
+        select co.uid, v.code, v.name, v.name, v.kind from co, (values ('FG', 'Finished', 'FINISHED'), ('RM', 'Raw', 'RAW')) v (code, name, kind)
+        on conflict do nothing returning 1)
+      select count(*) from ty`)
+    screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
+      select core.tenant_org(u.tenant_id), v.code, v.name, v.type, 'KG', v.type = 'FG', 'DRAFT'
+        from public.users u join auth.users a on a.id = u.id,
+          (values ('CAKE1', 'Date cake', 'FG'), ('DATES1', 'Dates', 'RM'), ('FLOUR1', 'Flour', 'RM')) v (code, name, type)
+       where a.email = 'other_manager@example.com' on conflict do nothing`)
+    // a substitute must be in use to be chosen
+    for (const status of ['PENDING_APPROVAL', 'ACTIVE'])
+      screenSql(
+        `update goods_services.goods_services set status = '${status}' where item_code = 'FLOUR1' and status <> 'ACTIVE'`,
+      )
+  })
+
+  test('it is written, checked, approved, calculated, versioned and retired', async ({ page }) => {
+    test.setTimeout(90_000)
+    await signIn(page, 'other_manager')
+    await page.goto('/admin/goods&services/recipes')
+    await page.getByRole('button', { name: '+ CAKE1' }).click()
+    const drawer = page.getByRole('dialog')
+    const field = (label: RegExp) => drawer.getByLabel(label)
+    const button = (name: string) => drawer.getByRole('button', { name, exact: true })
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    const row = (n: number) => drawer.locator('tbody tr').nth(n)
+    const pick = async (n: number, words: string, code: string) => {
+      await row(n).getByPlaceholder('Code or words…').fill(words)
+      await drawer.getByText(code, { exact: true }).click()
+    }
+    const qty = (n: number) => row(n).locator('input[inputmode="decimal"]').first()
+
+    // every rule of the form, one after the other
+    await expect(drawer.getByPlaceholder('Code or words…').first()).toHaveValue('CAKE1')
+    await button('SAVE DRAFT').click()
+    await says(/Add at least one line/)
+    await pick(0, 'date', 'DATES1')
+    await expect(row(0).getByText('Dates', { exact: true })).toBeVisible()
+    await button('SAVE DRAFT').click()
+    await says(/DATES1: qty must be above 0/)
+    await qty(0).fill('9')
+    await row(0).getByRole('button', { name: '+ LOSS' }).click()
+    const loss = row(0).locator('input[inputmode="decimal"]').nth(1)
+    await loss.fill('100')
+    await button('SAVE DRAFT').click()
+    await says(/DATES1: the losses must add up to less than 100 %/)
+    await loss.fill('10')
+    await expect(row(0).getByText('10 %', { exact: true })).toBeVisible()
+
+    // a second line in a substitute group, a third one that is taken away again
+    await button('+ ADD LINE').click()
+    await pick(1, 'FLOUR', 'FLOUR1')
+    await qty(1).fill('2')
+    await row(1).locator('input').nth(2).fill('grp')
+    await expect(row(1).locator('input').nth(2)).toHaveValue('GRP')
+    await row(1).locator('input').nth(3).fill('1')
+    await button('+ ADD LINE').click()
+    await row(2).getByTitle('Remove line').click()
+    await expect(drawer.locator('tbody tr')).toHaveCount(2)
+    await field(/^makes/i).fill('10')
+    await field(/^note/i).fill('Screen test')
+    await button('SAVE DRAFT').click()
+    await says(/Bill of material saved as draft/)
+    await expect(drawer.getByText('CAKE1 · v1')).toBeVisible()
+    await expect(field(/^note/i)).toHaveValue('Screen test')
+    await expect(qty(1)).toHaveValue('2')
+
+    await button('APPROVE').click()
+    await says(/Bill of material approved/)
+    await expect(drawer.getByText(/AN APPROVED BILL OF MATERIAL IS NEVER CHANGED/)).toBeVisible()
+    await expect(qty(0)).toBeDisabled()
+
+    // for 20: 9 of 10 with 10 % loss = 20 of dates, 4 of flour
+    await field(/^qty to make/i).fill('20')
+    await button('SHOW ALL LEVELS').click()
+    const buy = drawer.locator('table').last()
+    await expect(buy.getByRole('row', { name: /DATES1/ })).toContainText('20 KG')
+    await expect(buy.getByRole('row', { name: /FLOUR1/ })).toContainText('4 KG')
+
+    await button('NEW VERSION').click()
+    await expect(drawer.getByText('CAKE1 · v2')).toBeVisible()
+    await button('DELETE DRAFT').click()
+    await says(/Draft deleted/)
+    await expect(drawer).toHaveCount(0)
+    await page.getByRole('button', { name: 'EXPAND' }).click() // the list starts folded
+    await page.getByRole('cell', { name: 'CAKE1', exact: true }).click()
+    await button('RETIRE').click()
+    await says(/Bill of material retired/)
+    await expect(drawer.getByText('RETIRED', { exact: true })).toBeVisible()
+  })
+})
+
 test.describe('the documentation library', () => {
   test.beforeAll(() => {
     screenSql(`update public.users set portal_role = 'super_admin'
