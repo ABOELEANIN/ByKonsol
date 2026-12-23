@@ -2980,13 +2980,13 @@ test('the menu layout editor: a change made while saving stays, and no answer is
   let stored: Node[] = []
   let silent = true
   let go = false
-  await signIn(page, 'arranger')
   await page.route('**/rpc/fn_nav_menu_get*', r => {
     if (silent) return r.fulfill({ status: 500, json: { message: 'no answer' } })
     return r.fulfill({
       json: stored.map((n, i) => ({ ...n, id: 's' + n.cid, parent_id: n.parent && 's' + n.parent, sort_order: i })),
     })
   })
+  await signIn(page, 'arranger') // after the route: the browser keeps the menu it has seen once
   await page.route('**/rpc/fn_nav_menu_save*', async r => {
     stored = r.request().postDataJSON().p_nodes
     while (!go) await new Promise(next => setTimeout(next, 50))
