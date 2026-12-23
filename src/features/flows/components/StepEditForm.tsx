@@ -1,4 +1,4 @@
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Step } from './TemplateEditorParts'
 import { captionStyle, checkStyle } from './stepStyles'
 
@@ -32,6 +32,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
           <div style={captionStyle}>NAME *</div>
           <input
             style={inputStyle}
+            aria-label="Step name"
             value={stepDraft.name || ''}
             onChange={e => setStepDraft(d => ({ ...d, name: e.target.value }))}
           />
@@ -109,7 +110,11 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
           MILESTONE
         </label>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-          <button style={btnPrimary} onClick={() => saveStep(phaseId, step.id)} disabled={saving}>
+          <button
+            style={btnPrimary}
+            onClick={() => saveStep(phaseId, step.id)}
+            disabled={saving || !stepDraft.name?.trim()}
+          >
             SAVE
           </button>
           <button style={btnGhost} onClick={() => setEditingStepId(null)}>
@@ -125,6 +130,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
                 ? `Assigned to ${counts[step.id].departments} department(s) — clear assignments first`
                 : 'Delete step'
             }
+            disabled={saving}
             onClick={() => deleteStep(phaseId, step.id)}
           >
             DELETE

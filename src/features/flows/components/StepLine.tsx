@@ -1,4 +1,4 @@
-import type { TplEditor } from './useTemplateEditor'
+import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Phase, Step } from './TemplateEditorParts'
 import StepBadges from './StepBadges'
 
