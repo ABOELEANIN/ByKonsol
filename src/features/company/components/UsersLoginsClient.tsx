@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Btn, C, Empty, exo, mono, orb, useToast } from '@/shared/ui/kit'
 import type { PortalRole } from '@/infra/session/me'
+import { orgTypeLabel } from '@/shared/lib/orgType'
 import { PlusBox } from '@/shared/ui/Collapse'
 import { createClient as _ulClient } from '@/infra/supabase/client'
 import ResetPasswordDrawer from './ResetPasswordDrawer'
@@ -336,7 +337,7 @@ export default function UsersLoginsClient({
           {chip(ctype === 'all', 'ALL ORGANIZATIONS', () => setCtype('all'))}
           {chip(ctype === 'platform', 'PLATFORM', () => setCtype('platform'), C.purple)}
           {chip(ctype === 'client', 'CLIENTS', () => setCtype('client'))}
-          {chip(ctype === 'stakeholder', 'PARTNERS', () => setCtype('stakeholder'), C.orange)}
+          {chip(ctype === 'stakeholder', 'EXTERNAL ORGANIZATIONS', () => setCtype('stakeholder'), C.orange)}
           <span style={{ flex: 1 }} />
           <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
             {total} {total === 1 ? 'PERSON' : 'PEOPLE'} IN {groups.length}{' '}
@@ -418,7 +419,7 @@ export default function UsersLoginsClient({
                       padding: '2px 6px',
                     }}
                   >
-                    {t.toUpperCase()}
+                    {orgTypeLabel(t)}
                   </span>
                   <span style={{ fontFamily: orb, fontWeight: 700, fontSize: 14, letterSpacing: '0.01em' }}>
                     {c.name}

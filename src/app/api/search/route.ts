@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type { Json } from '@/infra/supabase/database.types'
 import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import {
   listIds,
@@ -112,7 +113,7 @@ export async function GET(req: Request) {
       type: 'Organization',
       id: c.id ?? '',
       title: c.name ?? '',
-      sub: join(c.is_platform ? 'PLATFORM' : String(c.company_type || '').toUpperCase(), c.tax_id),
+      sub: join(orgTypeLabel(c.is_platform ? 'platform' : c.company_type), c.tax_id),
       href: `/platform/organizations?company=${c.id}`,
     })),
     ...(users.data || []).map(u => ({
@@ -151,18 +152,18 @@ export async function GET(req: Request) {
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...(stake.data || []).map(s => ({
-      type: 'Partner',
+      type: 'External organization',
       id: s.id,
       title: s.name,
       sub: join(s.category, s.country_code, s.tax_id),
-      href: `/stakeholders/${s.id}`,
+      href: `/external-organizations/${s.id}`,
     })),
     ...(partners.data || []).map(p => ({
-      type: 'Partner',
+      type: 'External organization',
       id: `prt-${p.tenant_id}-${p.row_key}`,
       title: val(p.data, 'PRT_NAME') || p.row_key,
       sub: join(p.row_key, co(p.tenant_id), val(p.data, 'PRT_TYPE'), val(p.data, 'CNT_CODE'), val(p.data, 'TAX_ID')),
-      href: `/stakeholders?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key ?? '')}`,
+      href: `/external-organizations?company=${p.tenant_id}&q=${encodeURIComponent(p.row_key ?? '')}`,
     })),
     ...(locs.data || []).map(l => ({
       type: 'Location',

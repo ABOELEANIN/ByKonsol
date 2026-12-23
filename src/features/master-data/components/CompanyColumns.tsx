@@ -215,7 +215,7 @@ export function CompanyValues({ cols, values }: { cols: CCol[]; values?: Record<
 
 const TITLE: Record<string, string> = {
   ITM: 'ITEMS',
-  PRT: 'PARTNERS',
+  PRT: 'EXTERNAL ORGANIZATIONS',
   VND: 'VENDORS',
   CUS: 'CUSTOMERS',
   LSP: 'LSPS',

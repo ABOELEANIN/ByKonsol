@@ -90,15 +90,15 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
                 </span>
               </>
             ) : (
-              'Act on behalf of a partner'
+              'Act on behalf of an external organization'
             )}
           </div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
             {st && !st.types.length
-              ? 'Your role cannot act on behalf of partners.'
+              ? 'Your role cannot act on behalf of external organizations.'
               : st?.active
-                ? "Open steps this partner must do on your organization's shipments. What you do here is recorded as done by you on their behalf."
-                : 'Choose a partner with ACT AS… beside SIGN OUT.'}
+                ? "Open steps this external organization must do on your organization's shipments. What you do here is recorded as done by you on their behalf."
+                : 'Choose an external organization with ACT AS… beside SIGN OUT.'}
           </div>
         </div>
       )}
@@ -112,7 +112,9 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
         (rows === null ? (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
         ) : rows.length === 0 ? (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>No open steps for this partner right now.</div>
+          <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+            No open steps for this external organization right now.
+          </div>
         ) : (
           <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 8 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -139,9 +141,9 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
                         {!r.party_named && (
                           <div
                             style={{ ...lab, color: C.muted }}
-                            title="No partner of this type is named on the shipment yet"
+                            title="No external organization of this type is named on the shipment yet"
                           >
-                            NO PARTNER NAMED YET
+                            NO EXTERNAL ORGANIZATION NAMED YET
                           </div>
                         )}
                       </td>
@@ -192,7 +194,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
   return (
     <button
       type="button"
-      title="Act on behalf of a partner"
+      title="Act on behalf of an external organization"
       onClick={() => window.dispatchEvent(new Event(ACT_OPEN))}
       style={{
         background: 'transparent',
@@ -312,7 +314,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.company_name}</div>
               <div>
                 Ask ByKonsol to make this organization a Portal Client. As a client you get a Logistics Manager, your
-                own processes and your own partners.
+                own processes and your own external organizations.
               </div>
             </div>
             {st.status === 'rejected' && (

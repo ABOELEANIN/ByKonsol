@@ -49,7 +49,7 @@
     "src/features/my-map/components/MapOverlays.tsx MapOverlays": 774,
     "src/features/my-map/components/MapPanels.tsx Details": 338,
     "src/features/my-map/components/MapStage.tsx MapStage": 306,
-    "src/features/my-map/components/MapTop.tsx MapTop": 462,
+    "src/features/my-map/components/MapTop.tsx MapTop": 460,
     "src/features/my-map/components/ShipCard.tsx ShipCard": 603,
     "src/features/my-map/components/useMyMap.tsx useMyMap": 940,
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,

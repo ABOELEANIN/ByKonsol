@@ -284,9 +284,9 @@ export function useOrders({
   async function saveDraft() {
     if (!draft) return
     const problems: string[] = []
-    if (!draft.stakeholder_id && !draft.partner_key && !newParty) problems.push('choose a partner from the list')
+    if (!draft.stakeholder_id && !draft.partner_key && !newParty) problems.push('choose an external organization')
     if (newParty && (!newParty.name.trim() || !newParty.tax_id.trim()))
-      problems.push('give the new partner a name and tax ID')
+      problems.push('give the new external organization a name and tax ID')
     if (!draft.order_no.trim()) problems.push('order number')
     if (!draft.order_date) problems.push('order date')
     draft.lines.forEach(l => {
@@ -344,7 +344,7 @@ export function useOrders({
     }
     flash(
       newParty && !isManager
-        ? `${L.one} saved. The new partner is waiting for the Logistics Manager's approval`
+        ? `${L.one} saved. The new external organization is waiting for the Logistics Manager's approval`
         : `${L.one} ${draft.order_no} saved`,
     )
     closeDraft()
@@ -441,7 +441,7 @@ export function useOrders({
     supabase,
   })
 
-  // ---------- Temporary stakeholder IDs ----------
+  // ---------- Temporary partner IDs ----------
   const [verify, setVerify] = useState<Record<string, { tax: string; country: string }>>({})
   async function verifyParty(p: Party) {
     const v = verify[p.id] || { tax: '', country: p.country_code }
@@ -464,7 +464,7 @@ export function useOrders({
     }
     flash(
       data?.merged
-        ? `${p.name} matched an existing partner with that tax ID; its orders were moved there`
+        ? `${p.name} matched an existing external organization with that tax ID; its orders were moved there`
         : `${p.name} verified`,
     )
     setVerify(s => {

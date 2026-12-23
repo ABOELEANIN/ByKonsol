@@ -33,6 +33,8 @@ import { ActAsTasks } from './ActAsExtras'
 export { ActAsTasks, ActAsButton, UpgradeButton, UpgradeRequests } from './ActAsExtras'
 
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
+const ACT_PICK = 'or pick one of its external organizations below'
+
 export default function ActAsBar() {
   const [supabase] = useState(() => createClient())
   const [st] = useActAs()
@@ -196,13 +198,13 @@ export default function ActAsBar() {
         <div style={{ padding: '18px 20px', borderBottom: `1px solid ${C.border}` }}>
           <div style={lab}>ACT AS · ON BEHALF</div>
           <div style={{ fontFamily: exo, fontSize: 18, fontWeight: 700, color: C.text, marginTop: 4 }}>
-            {type === 'INT' ? 'Act as an internal user' : 'Act on behalf of a partner'}
+            {type === 'INT' ? 'Act as an internal user' : 'Act on behalf of an external organization'}
           </div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
             <span>
               {plat
-                ? 'Choose the Portal Client you are working for (on behalf of its Logistics Manager), then one of its partners.'
-                : "Only partners in your organization's data are listed."}
+                ? 'Choose the Portal Client you are working for (on behalf of its Logistics Manager), then one of its external organizations.'
+                : "Only external organizations in your organization's data are listed."}
             </span>{' '}
             <span>Every step you do is recorded as done by you on their behalf.</span>
           </div>
@@ -245,7 +247,7 @@ export default function ActAsBar() {
                     ACT AS ITS LOGISTICS MANAGER
                   </Btn>
                 )}
-                <span style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>or pick one of its partners below</span>
+                <span style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>{ACT_PICK}</span>
               </div>
             </div>
           )}
@@ -294,7 +296,7 @@ export default function ActAsBar() {
               {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red, padding: 8 }}>{msg}</div>}
               {!msg && rows.length === 0 && (
                 <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, padding: 8 }}>
-                  {ACT_NONE[type] || 'No partners found.'}
+                  {ACT_NONE[type] || 'No external organizations found.'}
                 </div>
               )}
               {rows.map(r => {
@@ -420,7 +422,7 @@ export default function ActAsBar() {
           >
             <div style={{ flex: 1, minWidth: 220 }}>
               <div style={{ ...lab, color: ACT_COLOR }}>
-                <span>{ACT_PORTAL[st.party_type || ''] || 'PARTNER PORTAL'}</span> ·{' '}
+                <span>{ACT_PORTAL[st.party_type || ''] || 'EXTERNAL ORGANIZATION PORTAL'}</span> ·{' '}
                 <span>YOU ARE ACTING ON THEIR BEHALF</span>
                 {st.platform && st.client_name ? (
                   <>
@@ -449,7 +451,7 @@ export default function ActAsBar() {
                 setMsg('')
               }}
             >
-              SWITCH PARTNER
+              SWITCH EXTERNAL ORGANIZATION
             </Btn>
             <Btn small color={C.red} disabled={busy} onClick={stop}>
               {st.manager_client_id ? 'STOP · BACK TO LOGISTICS MANAGER' : 'STOP · BACK TO MY PAGE'}
@@ -547,7 +549,7 @@ export default function ActAsBar() {
               setMsg('')
             }}
           >
-            ACT AS PARTNER
+            ACT AS EXTERNAL ORGANIZATION
           </Btn>
           <Btn small color={C.red} disabled={busy} onClick={stopManager}>
             STOP

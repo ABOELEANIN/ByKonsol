@@ -12,11 +12,11 @@ describe('pagePattern', () => {
     ['/', '/'],
     ['/orders/purchase', '/orders/[kind]'],
     ['/shipments/5f0c1a52-7a77-4a07-9d1e-0c5b6b1f2a11/quotations', '/shipments/[id]/quotations'],
-    ['/stakeholders/12345/edit', '/stakeholders/[id]/edit'],
+    ['/external-organizations/12345/edit', '/external-organizations/[id]/edit'],
     ['/shipments/PO-20261222', '/shipments/[id]'],
     ['/shipments/new', '/shipments/new'],
     // a name in plain letters in the place of an id
-    ['/stakeholders/acme-trading/edit', '/stakeholders/[id]/edit'],
+    ['/external-organizations/acme-trading/edit', '/external-organizations/[id]/edit'],
     ['/shipments/acme', '/shipments/[id]'],
     ['/reports/acme', '/reports/[view]'],
     ['/partners/شركة', '/other'],

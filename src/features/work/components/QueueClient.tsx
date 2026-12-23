@@ -76,7 +76,7 @@ function stats(rows: QueueRow[]) {
 /**
  * Department portals. Every department a person belongs to has its own portal: a dashboard and its own list of steps.
  * Someone in more than one department also gets a consolidated portal that adds them all together.
- * Logistics Managers and Stakeholder Admins see a portal for each department of their company.
+ * Logistics Managers and External Admins see a portal for each department of their company.
  */
 export default function QueueClient({
   me,

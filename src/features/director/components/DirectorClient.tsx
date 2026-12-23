@@ -57,7 +57,7 @@ function DirectorDesk() {
     setBusy(true)
     try {
       const ids = co ? [co] : cos.map(c => c.id)
-      if (tab === 'PARTNERS') {
+      if (tab === 'EXTERNAL ORGANIZATIONS') {
         const { data, error } = await partnerListV2(supabase, { p_company: co || null })
         if (error) throw error
         const s = q.trim().toLowerCase()
@@ -223,7 +223,7 @@ function DirectorDesk() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                   {(
                     [
-                      ['PARTNERS', c.partners],
+                      ['EXTERNAL ORGANIZATIONS', c.partners],
                       ['ITEMS', c.items],
                       ['PURCHASE ORDERS', c.purchase_orders],
                       ['SALES ORDERS', c.sales_orders],
@@ -276,7 +276,7 @@ function DirectorDesk() {
               </div>
             )}
           </div>
-          {adding && (tab === 'PARTNERS' || tab === 'ITEMS' || tab === 'LOCATIONS') && (
+          {adding && (tab === 'EXTERNAL ORGANIZATIONS' || tab === 'ITEMS' || tab === 'LOCATIONS') && (
             <NewShared kind={tab} cos={cos} start={co} onDone={() => load()} />
           )}
           {adding && (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS') && (
@@ -290,13 +290,13 @@ function DirectorDesk() {
           )}
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              {tab === 'PARTNERS' && (
+              {tab === 'EXTERNAL ORGANIZATIONS' && (
                 <>
                   <thead>
                     <tr>
                       <th style={th}>ORGANIZATION</th>
                       <th style={th}>CODE</th>
-                      <th style={th}>PARTNER</th>
+                      <th style={th}>EXTERNAL ORGANIZATION</th>
                       <th style={th}>TYPE</th>
                       <th style={th}>COUNTRY</th>
                       <th style={th}>STATUS</th>
@@ -312,7 +312,7 @@ function DirectorDesk() {
                         <td style={td}>{r.type}</td>
                         <td style={td}>{r.country}</td>
                         <td style={td}>{r.active ? 'ACTIVE' : 'INACTIVE'}</td>
-                        <td style={td}>{work(r.tenant_id, '/stakeholders')}</td>
+                        <td style={td}>{work(r.tenant_id, '/external-organizations')}</td>
                       </tr>
                     ))}
                   </tbody>

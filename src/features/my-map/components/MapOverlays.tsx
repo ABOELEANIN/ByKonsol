@@ -549,7 +549,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
             onChange={e => setQ(e.target.value)}
             type="search"
             aria-label="Search"
-            placeholder="Search ACID, reference, vessel, flight, container, B/L, partner, port or goods"
+            placeholder="Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods"
             style={{
               width: '100%',
               background: 'rgba(255,255,255,.95)',

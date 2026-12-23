@@ -222,7 +222,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
 
       {customers.length === 0 && !loading ? (
         <Panel>
-          <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS A PARTNER YET</Empty>
+          <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS AN EXTERNAL ORGANIZATION YET</Empty>
         </Panel>
       ) : (
         <Panel>
@@ -259,7 +259,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
             </select>
             {me && (
               <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-                You are <b style={{ color: C.text }}>{me.prt_name}</b> · partner code {me.prt_code}
+                You are <b style={{ color: C.text }}>{me.prt_name}</b> · external organization code {me.prt_code}
               </span>
             )}
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
