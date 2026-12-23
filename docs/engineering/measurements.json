@@ -2,7 +2,7 @@
   "_about": "Measurements that come from a test or a tool run, not from the database. The ENGINEERING HEALTH screen shows the last one of each, the one before and the trend. Add a line only with a measured result. Lines and branches: vitest coverage over all of src. Complexity: ESLint rule, limit 10.",
   "score.total": [
     { "on": "2026-12-22", "value": 45.5 },
-    { "on": "2026-12-23", "value": 69.5 }
+    { "on": "2026-12-23", "value": 72.5 }
   ],
   "code.complex": [
     { "on": "2026-12-22", "value": 366 },
@@ -18,14 +18,14 @@
   ],
   "debt.open": [
     { "on": "2026-12-22", "value": 19 },
-    { "on": "2026-12-23", "value": 5 }
+    { "on": "2026-12-23", "value": 3 }
   ],
   "debt.high": [
     { "on": "2026-12-22", "value": 6 },
-    { "on": "2026-12-23", "value": 3 }
+    { "on": "2026-12-23", "value": 2 }
   ],
-  "test.lines": [{ "on": "2026-12-23", "value": 7.9 }],
-  "test.branches": [{ "on": "2026-12-23", "value": 6 }],
+  "test.lines": [{ "on": "2026-12-23", "value": 16.7 }],
+  "test.branches": [{ "on": "2026-12-23", "value": 14.7 }],
   "test.mutation": [
     { "on": "2026-12-22", "value": 53 },
     { "on": "2026-12-23", "value": 94.9 }

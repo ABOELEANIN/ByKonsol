@@ -31,6 +31,7 @@
     "test:screens": "playwright test -c playwright.screens.config.ts",
     "test:pictures": "playwright test -c playwright.pictures.config.ts",
     "map:sea": "node scripts/sea-mask.mjs",
+    "test:reach": "scripts/test-reach.sh",
     "test:weight": "node scripts/page-weight.mjs",
     "security:check": "npx eslint --no-config-lookup -c eslint.security.config.mjs -f json -o reports/eslint-security.json src; npm audit --json > reports/npm-audit.json; node scripts/cwe-report.mjs",
     "test": "vitest run --coverage"
@@ -57,6 +58,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@bcoe/v8-coverage": "1.0.2",
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
     "@types/leaflet": "^1.9.23",
@@ -66,6 +68,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "ast-v8-to-istanbul": "1.1.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",
     "eslint-plugin-security": "^4.2.1",
@@ -75,6 +78,7 @@
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "^5",
+    "vite": "8.4.5",
     "vitest": "^5.1.2"
   },
   "overrides": {

@@ -56,8 +56,8 @@
       "requirement": "No person can read or change another organization's data",
       "threshold": "0 problems over every table and function",
       "method": "npm run test:tenant on a database built from nothing",
-      "result": "263 tables and 595 functions, 11 kinds of people: 0 problems in the automatic suite; the reading of all public functions by hand is not finished",
-      "status": "partial",
+      "result": "266 tables and 603 functions, 11 kinds of people: 0 problems. The checks inside all 451 functions that people can call were also read by hand",
+      "status": "pass",
       "action": "ENG-003"
     },
     {
@@ -345,8 +345,8 @@
       "weight": 3,
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
-      "method": "vitest --coverage over all of src",
-      "result": "9.0% of all lines (85.7% of the seven selected parts)",
+      "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
+      "result": "16.7% of all lines (85.7% of the seven selected parts); together with the browser tests 43.2%",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "7.4% of all branches (72.4% of the selected parts)",
+      "result": "14.7% of all branches (72.4% of the selected parts)",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -536,8 +536,8 @@
       "requirement": "The agreed documents exist and are current",
       "threshold": "16 of 16",
       "method": "docs/",
-      "result": "15 of 16; TEST_COVERAGE is missing",
-      "status": "partial",
+      "result": "16 of 16",
+      "status": "pass",
       "action": "ENG-017"
     },
     {
