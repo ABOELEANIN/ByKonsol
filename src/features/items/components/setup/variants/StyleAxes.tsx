@@ -94,7 +94,7 @@ function AxisRow({
       <Td style={{ width: 220 }}>
         <Select
           value={a.scale}
-          style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+          disabled={!w}
           onChange={(v: string) => {
             const x = scales.find(z => z.code === v)
             set({ scale: v, values: [], axis: a.axis || (x ? x.kind : '') })

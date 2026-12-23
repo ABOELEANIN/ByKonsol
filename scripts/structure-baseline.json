@@ -10,7 +10,6 @@
     "src/features/flows/components/FlowNodes.tsx FlowNodes": 306,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 486,
-    "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
     "src/features/master-data/components/MasterTables.tsx MasterTables": 556,
     "src/features/my-map/components/MapControls.tsx MapControls": 649,
     "src/features/my-map/components/MapOverlays.tsx MapOverlays": 773,

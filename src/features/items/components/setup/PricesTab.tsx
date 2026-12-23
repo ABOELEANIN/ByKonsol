@@ -276,7 +276,7 @@ function PriceListDrawer({
       <Field label="CURRENCY" required>
         <Select
           value={f.currency}
-          style={!isNew && Number(row.prices) > 0 ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+          disabled={!isNew && Number(row.prices) > 0}
           onChange={(v: string) => up({ currency: v })}
           options={opt((meta.currencies || []) as string[])}
         />

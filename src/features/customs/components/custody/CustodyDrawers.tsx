@@ -58,7 +58,7 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
               <Input
                 value={site.site_code || ''}
                 maxLength={20}
-                style={!site._new ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                disabled={!site._new}
                 onChange={e =>
                   setSite(s => ({ ...s, site_code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') }))
                 }
@@ -78,7 +78,7 @@ export default function CustodyDrawers({ m }: { m: CustodyM }) {
               <Input
                 type="date"
                 value={dt(site.effective_from)}
-                style={!site._new ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                disabled={!site._new}
                 onChange={e => setSite(s => ({ ...s, effective_from: e.target.value }))}
               />
             </Field>

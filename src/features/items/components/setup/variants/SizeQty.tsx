@@ -27,7 +27,7 @@ function LineRow({ l, axes, w, set }: { l: Any; axes: Any[]; w: boolean; set: (x
       <Td style={{ width: 150 }}>
         <Select
           value={l.axis}
-          style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+          disabled={!w}
           onChange={(v: string) => set({ axis: v, by: {} })}
           options={[{ value: '', label: '—' }, ...axes.map(a => ({ value: a.axis, label: a.axis }))]}
         />

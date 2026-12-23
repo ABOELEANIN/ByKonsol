@@ -329,7 +329,7 @@ export function Search({
         }}
         onFocus={() => setShow(true)}
         onBlur={() => setTimeout(() => setShow(false), 200)}
-        style={disabled ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+        disabled={disabled}
       />
       {show && hits.length > 0 && (
         <div
