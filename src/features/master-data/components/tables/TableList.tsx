@@ -4,7 +4,7 @@ import { Btn, C, Empty, Input, exo, mono } from '@/shared/ui/kit'
 import { Chevron } from '@/shared/ui/Collapse'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { gc, type Me, type Tbl } from '../masterTablesShared'
-import { NoAnswer } from './NoAnswer'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const NEW_TABLE: Tbl = {
   id: '',
