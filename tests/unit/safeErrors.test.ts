@@ -7,6 +7,11 @@ describe('messages the database writes itself are replaced', () => {
   it.each([
     ['23505', 'duplicate key value violates unique constraint "purchase_orders_no_key"', 'This already exists.'],
     ['23503', 'update or delete on table "users" violates foreign key constraint "x" on table "y"', /still in use/],
+    [
+      '23503',
+      'insert or update on table "stock_move" violates foreign key constraint "stock_move_company_uid_item_code_lot_no_fkey"',
+      /^This lot does not exist/,
+    ],
     ['23502', 'null value in column "tenant_id" of relation "shipments" violates not-null constraint', /missing/],
     ['23514', 'new row for relation "items" violates check constraint "items_qty_check"', /not valid/],
     ['42501', 'permission denied for table users', /permission/],

@@ -4680,5 +4680,6 @@
  "An actual date cannot be in the future": "Une date réelle ne peut pas être dans le futur",
  "Enter the departure before the arrival": "Saisissez le départ avant l'arrivée",
  "The arrival cannot be before the departure": "L'arrivée ne peut pas précéder le départ",
- "You cannot change this shipment": "Vous ne pouvez pas modifier cette expédition"
+ "You cannot change this shipment": "Vous ne pouvez pas modifier cette expédition",
+ "This lot does not exist for this goods/service. Make it on the CUSTODY page first, or leave LOT empty.": "Ce lot n'existe pas pour ce bien/service. Créez-le d'abord sur la page GARDE, ou laissez LOT vide."
 }

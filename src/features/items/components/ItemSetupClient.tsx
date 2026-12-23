@@ -1,9 +1,10 @@
 'use client'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { itemxMeta } from '../data/items'
 import { orgLabel } from '../lib/itemForm'
+import { useLatest } from '@/shared/lib/useLatest'
 import { C, Empty, PageHeader, Panel, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { type Any, type Tab, s } from './setup/shared'
 import { DetailsTab } from './setup/DetailsTab'
@@ -34,7 +35,10 @@ export default function ItemSetupClient({
   const flashRef = useRef(flash)
   flashRef.current = flash
   const [company, setCompany] = useState<string>(initialCompany || '')
-  const [meta, setMeta] = useState<Any | null>(null)
+  // the setup with the organization it belongs to: nothing of one is shown or saved under another
+  const [got, setGot] = useState<{ company: string; meta: Any } | null>(null)
+  const meta = got?.company === company ? got.meta : null
+  const ask = useLatest()
   const [tab, setTab] = useState<Tab>(
     ((['details', 'categories', 'prices', 'stock', 'variants', 'routings', 'tax'] as Tab[]).includes(initialTab as Tab)
       ? initialTab
@@ -43,13 +47,15 @@ export default function ItemSetupClient({
   const tenant = company || null
 
   const loadMeta = useCallback(async () => {
-    const { data, error } = await itemxMeta(supabase, { p_tenant: tenant })
+    const latest = ask()
+    const { data, error } = await itemxMeta(supabase, { p_tenant: company || null })
+    if (!latest()) return
     if (error) {
       flashRef.current(errMsg(error), false)
       return
     }
-    setMeta(data as Any)
-  }, [supabase, tenant])
+    setGot({ company, meta: data as Any })
+  }, [ask, supabase, company])
   useEffect(() => {
     loadMeta()
   }, [loadMeta])
@@ -91,7 +97,7 @@ export default function ItemSetupClient({
                 onChange={(v: string) => setCompany(v)}
                 style={{ width: 380, maxWidth: '100%' }}
                 placeholder="Pick an organization"
-                options={((meta?.companies || []) as Any[]).map(c => ({
+                options={((got?.meta.companies || []) as Any[]).map(c => ({
                   value: c.tenant_id,
                   label: orgLabel(c),
                 }))}
@@ -138,15 +144,17 @@ export default function ItemSetupClient({
           <Empty>PICK AN ORGANIZATION</Empty>
         </Panel>
       ) : (
-        <>
-          {tab === 'details' && <DetailsTab {...p} initialItem={initialItem} />}
+        <Fragment key={company}>
+          {tab === 'details' && (
+            <DetailsTab {...p} initialItem={company === (initialCompany || '') ? initialItem : undefined} />
+          )}
           {tab === 'categories' && <CategoriesTab {...p} />}
           {tab === 'prices' && <PricesTab {...p} />}
           {tab === 'stock' && <StockTab {...p} />}
           {tab === 'variants' && <VariantsTab {...p} />}
           {tab === 'routings' && <RoutingsTab {...p} />}
           {tab === 'tax' && <TaxTab {...p} />}
-        </>
+        </Fragment>
       )}
     </div>
   )

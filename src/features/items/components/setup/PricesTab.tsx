@@ -14,43 +14,45 @@ import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono 
 import { todayIso } from '@/shared/lib/format'
 import { type Any, s, lab, fmt, codeOf, opt, grid, Section, Check, Search, type P } from './shared'
 import { press, pressRow } from '@/shared/ui/press'
+import { useLatest } from '@/shared/lib/useLatest'
+import { listShown } from '../../lib/setupRules'
 
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const lists = useMemo(() => (meta.price_lists || []) as Any[], [meta.price_lists])
-  const [list, setList] = useState<string>(s((lists.find(l => l.is_default) || lists[0])?.code))
+  const [chosen, setList] = useState('')
+  const cur = listShown(lists, chosen)
+  const list = s(cur?.code)
   const [q, setQ] = useState('')
-  const [rows, setRows] = useState<Any[]>([])
+  // the prices with the list they belong to: they are never shown under the name of another
+  const [found, setFound] = useState<{ list: string; rows: Any[] }>({ list: '', rows: [] })
+  const rows = found.list === list ? found.rows : []
+  const ask = useLatest()
   const [editList, setEditList] = useState<Any | null>(null)
   const [editPrice, setEditPrice] = useState<Any | null>(null)
   const w = !!meta.can_write
   const flashRef = useRef(flash)
   flashRef.current = flash
-  const cur = lists.find(l => l.code === list)
   const load = useCallback(async () => {
-    if (!list) {
-      setRows([])
-      return
-    }
+    const latest = ask()
+    if (!list) return
     const { data, error } = await itemxPrices(supabase, {
       p_tenant: tenant,
       p_list: list,
       p_q: q || null,
       p_limit: 500,
     })
+    if (!latest()) return
     if (error) {
       flashRef.current(errMsg(error), false)
       return
     }
-    setRows((data || []) as Any[])
-  }, [supabase, tenant, list, q])
+    setFound({ list, rows: (data || []) as Any[] })
+  }, [ask, supabase, tenant, list, q])
   useEffect(() => {
     const t = setTimeout(load, 250)
     return () => clearTimeout(t)
   }, [load])
-  useEffect(() => {
-    if (!list && lists.length) setList(lists[0].code)
-  }, [lists, list])
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <Section title="PRICE LISTS" right={w && <Btn onClick={() => setEditList({} as Any)}>+ NEW PRICE LIST</Btn>}>

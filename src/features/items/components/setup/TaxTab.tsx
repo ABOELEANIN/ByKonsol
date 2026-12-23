@@ -1,40 +1,27 @@
 // Item setup: TAX tab (md.tax_code).
 import { shownText } from '@/infra/i18n/shown'
 import { itemxTaxSave, itemxTypeAccountsSave } from '../../data/items'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, opt, grid, Section, Check, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
 import { pressRow } from '@/shared/ui/press'
+import { ACCOUNTS, accountsOf, type Accounts } from '../../lib/setupRules'
 
 // ================================================================ TAX & ACCOUNTS
 export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [edit, setEdit] = useState<Any | null>(null)
-  const [acc, setAcc] = useState<Record<string, Record<string, string>>>({})
+  // only what was typed: saving one type leaves what is typed for the others
+  const [typed, setTyped] = useState<Record<string, Partial<Accounts>>>({})
   const [busy, setBusy] = useState('')
   const sa = !!meta.is_platform_admin
   const w = !!meta.can_write
-  useEffect(() => {
-    setAcc(
-      Object.fromEntries(
-        ((meta.types || []) as Any[]).map(t => [
-          t.code,
-          {
-            inventory_account: s(t.inventory_account),
-            cogs_account: s(t.cogs_account),
-            revenue_account: s(t.revenue_account),
-            expense_account: s(t.expense_account),
-          },
-        ]),
-      ),
-    )
-  }, [meta.types])
-  async function saveAcc(code: string) {
+  async function saveAcc(code: string, acc: Accounts) {
     setBusy(code)
     const { error } = await itemxTypeAccountsSave(supabase, {
       p_tenant: tenant,
       p_type: code,
-      p_acc: acc[code],
+      p_acc: acc,
     })
     setBusy('')
     if (error) return flash(errMsg(error), false)
@@ -113,22 +100,22 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           </thead>
           <tbody>
             {((meta.types || []) as Any[]).map(t => {
-              const a = acc[t.code] || {}
-              const set = (x: Record<string, string>) => setAcc(v => ({ ...v, [t.code]: { ...a, ...x } }))
+              const a = accountsOf(t, typed[t.code])
+              const set = (x: Partial<Accounts>) => setTyped(v => ({ ...v, [t.code]: { ...v[t.code], ...x } }))
               return (
                 <tr key={t.code}>
                   <Td style={{ fontFamily: mono, color: C.text }}>{t.code}</Td>
                   <Td>
                     <Badge color={C.muted}>{t.kind}</Badge>
                   </Td>
-                  {(['inventory_account', 'cogs_account', 'revenue_account', 'expense_account'] as const).map(c => (
+                  {ACCOUNTS.map(c => (
                     <Td key={c}>
-                      <Input value={s(a[c])} disabled={!w} onChange={e => set({ [c]: e.target.value })} />
+                      <Input value={a[c]} disabled={!w} onChange={e => set({ [c]: e.target.value })} />
                     </Td>
                   ))}
                   <Td>
                     {w && (
-                      <Btn small disabled={busy === t.code} onClick={() => saveAcc(t.code)}>
+                      <Btn small disabled={busy === t.code} onClick={() => saveAcc(t.code, a)}>
                         SAVE
                       </Btn>
                     )}
