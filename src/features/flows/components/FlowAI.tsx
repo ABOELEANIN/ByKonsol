@@ -8,9 +8,9 @@ import { knowledgeDocs } from '../data/reads'
 import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
-import { whyNot } from '@/shared/lib/answers'
-import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { Badge, Btn, C, Drawer, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { unread, whyNot } from '@/shared/lib/answers'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { KIND, Kind } from './flowShared'
 
 /** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
@@ -564,15 +564,16 @@ export function DescribeDrawer({
   async function draft() {
     setBusy(true)
     setSpec(null)
-    const r = await fetch('/api/flow/generate', {
+    const j = await fetch('/api/flow/generate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ templateId, prompt }),
-    }).catch(() => null)
-    const j = await r?.json().catch(() => null)
+    })
+      .then(r => r.json())
+      .catch(() => ({ ok: false }))
     setBusy(false)
-    if (!j?.ok) {
-      flash(j?.error || 'Could not draft the workflow', false)
+    if (!j.ok) {
+      flash(j.error || 'Could not draft the workflow', false)
       return
     }
     setSpec(j.spec)
@@ -692,10 +693,9 @@ export function AiSettingsDrawer({
   const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
     const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
-    const error = status.error || texts.error
-    setFailed(error ? errMsg(error) : '')
-    if (error) return
-    setSt(status.data)
+    const why = unread(status, texts)
+    setFailed(why)
+    setSt(why ? null : status.data)
     setModel(status.data?.model || '')
     setDocs(texts.data || [])
   }, [company, supabase])
@@ -770,9 +770,8 @@ export function AiSettingsDrawer({
       }
     >
       {toast}
-      <NoAnswer why={failed} again={load} />
-      {failed ? null : !st ? (
-        <Empty>LOADING…</Empty>
+      {!st ? (
+        <Waiting why={failed} again={load} />
       ) : (
         <>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

@@ -4,6 +4,7 @@ import { createClient } from '@/infra/supabase/client'
 import { lookupAppTables, lookupLists } from '../data/reads'
 import { findRows } from '../data/lookupRows'
 import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import { cfgFor, isAppTable, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
 import { columnChoices } from '../lib/columnNames'
 
@@ -42,6 +43,7 @@ export function LookupInput({
   const [open, setOpen] = useState(false)
   const [rows, setRows] = useState<LookupRow[]>([])
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
   const [label, setLabel] = useState('')
   const [hi, setHi] = useState(0)
   const box = useRef<HTMLDivElement>(null)
@@ -71,10 +73,13 @@ export function LookupInput({
     if (!open || blocked) return
     let live = true
     setBusy(true)
+    setFailed('')
+    setRows([]) // Enter must not choose from the answer to the text before
     const t = setTimeout(async () => {
-      const { data } = await findRows(supabase, cfg, { q, filterVal: needsFilter ? filterVal : null })
+      const answer = await findRows(supabase, cfg, { q, filterVal: needsFilter ? filterVal : null })
       if (!live) return
-      setRows((data || []) as LookupRow[])
+      setFailed(unread(answer))
+      setRows(rowsOf<LookupRow>(answer.data))
       setHi(0)
       setBusy(false)
     }, 220)
@@ -190,7 +195,11 @@ export function LookupInput({
             boxShadow: '0 12px 30px rgba(0,0,0,.35)',
           }}
         >
-          {busy && rows.length === 0 ? (
+          {failed ? (
+            <div role="alert" style={hint}>
+              {failed}
+            </div>
+          ) : busy ? (
             <div style={hint}>SEARCHING…</div>
           ) : rows.length === 0 ? (
             <div style={hint}>NO MATCHES{needsFilter ? ` FOR ${filterVal}` : ''}</div>

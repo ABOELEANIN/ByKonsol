@@ -4,7 +4,7 @@ import type { CompanyType, Role } from './people'
 export interface Company {
   id: string
   name: string
-  tax_id: string
+  tax_id: string | null
   country_code: string | null
   company_type: CompanyType
   is_active: boolean
@@ -40,7 +40,7 @@ export const shownCompanies = (companies: Company[], filter: CompanyFilter, sear
   companies.filter(
     c =>
       (filter === 'all' || c.company_type === filter) &&
-      (!search || c.name.toLowerCase().includes(search.toLowerCase()) || c.tax_id.includes(search)),
+      (!search || c.name.toLowerCase().includes(search.toLowerCase()) || !!c.tax_id?.includes(search)),
   )
 
 /** How many rows belong to each organization. */
@@ -61,7 +61,7 @@ export function managerOf(companyId: string, users: CompanyUser[], invites: Comp
 export const asCandidate = (c: Company): Candidate => ({
   id: c.id,
   name: c.name,
-  tax_id: c.tax_id,
+  tax_id: c.tax_id ?? '',
   country: c.country_code,
   temporary: false,
   listed_by: 0,

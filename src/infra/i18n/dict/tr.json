@@ -5144,5 +5144,7 @@
  "Wind direction (degrees)": "Rüzgar yönü (derece)",
  "Wind speed (knots)": "Rüzgar hızı (knot)",
  "Work center": "İş merkezi",
- "Working hours": "Çalışma saatleri"
+ "Working hours": "Çalışma saatleri",
+  "{a} is over 25 MB": "{a} 25 MB’den büyük",
+  "Up to {n} files": "En fazla {n} dosya"
 }

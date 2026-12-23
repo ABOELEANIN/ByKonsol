@@ -1,4 +1,4 @@
-import { Btn, C, exo } from '@/shared/ui/kit'
+import { Btn, C, Empty, exo } from '@/shared/ui/kit'
 
 /** Says why there is no answer and asks again */
 export const NoAnswer = ({ why, again }: { why: string; again: () => void }) =>
@@ -10,3 +10,7 @@ export const NoAnswer = ({ why, again }: { why: string; again: () => void }) =>
       </Btn>
     </div>
   ) : null
+
+/** In the place of something that is not there yet: it is being read, or why it could not be read */
+export const Waiting = ({ why, again }: { why: string; again: () => void }) =>
+  why ? <NoAnswer why={why} again={again} /> : <Empty>LOADING…</Empty>

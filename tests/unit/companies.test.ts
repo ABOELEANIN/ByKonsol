@@ -40,6 +40,12 @@ describe('shownCompanies', () => {
     expect(names('all', '05-7')).toEqual(['Delta'])
     expect(names('client', '05-7')).toEqual([])
   })
+  it('can search when an organization has no tax ID', () => {
+    expect(shownCompanies([...all, company('Platform', { tax_id: null })], 'all', 'plat').map(c => c.name)).toEqual([
+      'Platform',
+    ])
+    expect(shownCompanies([company('Platform', { tax_id: null })], 'all', '205')).toEqual([])
+  })
 })
 
 it('counts the rows of each organization', () => {

@@ -5144,5 +5144,7 @@
  "Wind direction (degrees)": "اتجاه الريح (درجات)",
  "Wind speed (knots)": "سرعة الريح (عقدة)",
  "Work center": "مركز العمل",
- "Working hours": "ساعات العمل"
+ "Working hours": "ساعات العمل",
+  "{a} is over 25 MB": "{a} أكبر من 25 ميغابايت",
+  "Up to {n} files": "حتى {n} ملفات"
 }

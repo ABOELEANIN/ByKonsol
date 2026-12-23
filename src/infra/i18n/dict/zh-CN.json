@@ -5144,5 +5144,7 @@
  "Wind direction (degrees)": "风向（度）",
  "Wind speed (knots)": "风速（节）",
  "Work center": "工作中心",
- "Working hours": "工作时间"
+ "Working hours": "工作时间",
+  "{a} is over 25 MB": "{a} 超过 25 MB",
+  "Up to {n} files": "最多 {n} 个文件"
 }

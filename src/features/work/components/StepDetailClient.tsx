@@ -1,50 +1,15 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
-import { setMyStepStatus, shipmentStepDetail, stepFlow, stepForm, stepRecords, submitRecord } from '../data/work'
+import { setMyStepStatus, submitRecord } from '../data/work'
+import { statusText } from '../lib/stepStatus'
+import { useStep } from '../hooks/useStep'
 import { Badge, Btn, C, Empty, Field, Panel, STATUS_COLORS, errMsg, exo, mono, orb, useToast } from '@/shared/ui/kit'
-import { rowsOf } from '@/shared/lib/answers'
-import { buildPayload, initialValues, missingRequired } from '../lib/formValues'
+import { Waiting } from '@/shared/ui/NoAnswer'
+import { buildPayload, missingRequired } from '../lib/formValues'
 import { FieldInput, displayValue } from './FieldInput'
 import { FormGrid, withLayouts } from './FormGrid'
-
-interface Detail {
-  shipment_step_id: string
-  status: string
-  due_at: string | null
-  started_at: string | null
-  completed_at: string | null
-  notes: string | null
-  step_id: string
-  step_name: string
-  step_description: string | null
-  phase_name: string
-  process_name: string
-  shipment_reference: string
-  client_company: string
-  departments: string | null
-  can_act: boolean
-}
-interface FormField {
-  id: string
-  section_name: string | null
-  field_key: string
-  label: string
-  field_type: string
-  is_required: boolean
-  position: number
-  default_value: string | null
-  options: unknown
-  master_data_table?: string | null
-  layout?: unknown
-}
-interface Rec {
-  id: string
-  data: Record<string, unknown>
-  submitted_at: string
-  submitted_by_name: string | null
-}
 
 export default function StepDetailClient({
   shipmentStepId,
@@ -55,37 +20,8 @@ export default function StepDetailClient({
 }) {
   const supabase = createClient()
   const { flash, node } = useToast()
-  const [d, setD] = useState<Detail | null>(null)
-  const [fields, setFields] = useState<FormField[]>([])
-  const [records, setRecords] = useState<Rec[]>([])
-  const [vals, setVals] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(true)
+  const { d, fields, records, vals, setVals, flow, loading, failed, load } = useStep(shipmentStepId)
   const [busy, setBusy] = useState(false)
-  const [flow, setFlow] = useState<{ kind: string | null; question: string; outcome: string | null } | null>(null)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    const { data, error } = await shipmentStepDetail(supabase, { p_ss: shipmentStepId })
-    if (error) flash(errMsg(error), false)
-    const det = (data || [])[0] as Detail | undefined
-    setD(det || null)
-    if (det) {
-      const [f, r, w] = await Promise.all([
-        stepForm(supabase, { p_step: det.step_id }),
-        stepRecords(supabase, { p_ss: shipmentStepId }),
-        stepFlow(supabase, { p_ss: shipmentStepId }),
-      ])
-      setFlow(rowsOf<NonNullable<typeof flow>>(w.data)[0] || null)
-      const ff = (f.data || []) as FormField[]
-      setFields(ff)
-      setRecords((r.data || []) as Rec[])
-      setVals(initialValues(ff))
-    }
-    setLoading(false)
-  }, [flash, shipmentStepId, supabase])
-  useEffect(() => {
-    load()
-  }, [load])
 
   async function submit() {
     const missing = missingRequired(fields, vals)
@@ -106,40 +42,33 @@ export default function StepDetailClient({
   }
 
   async function setStatus(s: string, outcome?: 'YES' | 'NO') {
+    setBusy(true)
     const { error } = await setMyStepStatus(supabase, {
       p_ss: shipmentStepId,
       p_status: s,
       p_outcome: outcome || null,
     })
+    setBusy(false)
     if (error) flash(errMsg(error), false)
     else {
-      flash(
-        outcome
-          ? `${flow?.kind === 'APPROVAL' ? (outcome === 'YES' ? 'Approved' : 'Rejected') : `Answered ${outcome}`}; the workflow moves on`
-          : s === 'COMPLETED'
-            ? 'Step marked completed'
-            : 'Status updated',
-      )
-      load()
+      flash(statusText(s, outcome, isApproval))
+      load(false)
     }
   }
   const isDecision = flow?.kind === 'DECISION' || flow?.kind === 'APPROVAL'
   const isApproval = flow?.kind === 'APPROVAL'
 
-  if (loading)
+  if (failed || loading || !d)
     return (
       <div style={{ padding: 32 }}>
         <Panel>
-          <Empty>LOADING…</Empty>
+          {failed || loading ? (
+            <Waiting why={failed} again={() => load(!d)} />
+          ) : (
+            <Empty>THIS STEP IS NOT AVAILABLE TO YOU</Empty>
+          )}
         </Panel>
-      </div>
-    )
-  if (!d)
-    return (
-      <div style={{ padding: 32 }}>
-        <Panel>
-          <Empty>THIS STEP IS NOT AVAILABLE TO YOU</Empty>
-        </Panel>
+        {node}
       </div>
     )
 
@@ -195,21 +124,21 @@ export default function StepDetailClient({
               <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>SKIPPED BY THE WORKFLOW</span>
             )}
             {d.status === 'PENDING' && (
-              <Btn variant="ghost" color={C.blue} onClick={() => setStatus('IN_PROGRESS')}>
+              <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => setStatus('IN_PROGRESS')}>
                 START
               </Btn>
             )}
             {!done && !isDecision && !['BLOCKED', 'SKIPPED'].includes(d.status) && (
-              <Btn color={C.green} onClick={() => setStatus('COMPLETED')}>
+              <Btn color={C.green} disabled={busy} onClick={() => setStatus('COMPLETED')}>
                 MARK COMPLETED
               </Btn>
             )}
             {!done && isDecision && !['BLOCKED', 'SKIPPED'].includes(d.status) && (
               <>
-                <Btn color={C.green} onClick={() => setStatus('COMPLETED', 'YES')}>
+                <Btn color={C.green} disabled={busy} onClick={() => setStatus('COMPLETED', 'YES')}>
                   {isApproval ? '✓ APPROVE' : '✓ YES'}
                 </Btn>
-                <Btn color={C.red} onClick={() => setStatus('COMPLETED', 'NO')}>
+                <Btn color={C.red} disabled={busy} onClick={() => setStatus('COMPLETED', 'NO')}>
                   {isApproval ? '✕ REJECT' : '✕ NO'}
                 </Btn>
               </>
@@ -220,7 +149,7 @@ export default function StepDetailClient({
               </Badge>
             )}
             {done && !isDecision && (
-              <Btn variant="ghost" color={C.amber} onClick={() => setStatus('IN_PROGRESS')}>
+              <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => setStatus('IN_PROGRESS')}>
                 REOPEN
               </Btn>
             )}

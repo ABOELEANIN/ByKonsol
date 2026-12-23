@@ -5144,5 +5144,7 @@
  "Wind direction (degrees)": "Direction du vent (degrés)",
  "Wind speed (knots)": "Vitesse du vent (nœuds)",
  "Work center": "Poste de travail",
- "Working hours": "Heures de travail"
+ "Working hours": "Heures de travail",
+  "{a} is over 25 MB": "{a} dépasse 25 Mo",
+  "Up to {n} files": "Jusqu'à {n} fichiers"
 }

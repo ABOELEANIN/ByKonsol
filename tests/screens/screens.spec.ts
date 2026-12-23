@@ -65,6 +65,14 @@ const SCREENS: Record<string, string[]> = {
 }
 
 async function signIn(page: Page, who: string) {
+  // after the sign-in the app opens the start page of the person by itself; when that comes late, it can break off
+  // the page the test asks for: then that page is asked for once more
+  const open = page.goto.bind(page)
+  page.goto = (url, options) =>
+    open(url, options).catch(e => {
+      if (!/ERR_ABORTED|interrupted by another navigation/.test(String(e))) throw e
+      return open(url, options)
+    })
   await page.goto('/login')
   await page.locator('input[autocomplete="username"]').fill(who)
   await page.locator('input[type="password"]').fill('screen-test')
@@ -3704,6 +3712,126 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
   await expect.soft(again).toBeVisible()
   await expect.soft(main.getByText('NOTHING HAS RUN YET')).toHaveCount(0)
   await expect.soft(boxName).toBeVisible()
+})
+
+test('the form of a step: every kind of field, files, a lookup, and what is typed stays', async ({ page, browser }) => {
+  const uuid = (k: string) => screenSql(`select md5('step form ${k}')::uuid`)
+  const [template, phase, step, shipment, mine] = ['template', 'phase', 'step', 'shipment', 'mine'].map(uuid)
+  const field = (key: string, label: string, type: string, at: number, options = {}, needed = false) =>
+    `('${step}', t.id('NILE'), '${key}', '${label}', '${type}', ${at}, '${JSON.stringify(options)}', ${needed})`
+  screenSql(`insert into public.templates (id, tenant_id, module_id, name) values ('${template}', t.id('NILE'), t.id('module'), 'Weighing');
+    insert into public.phases (id, template_id, tenant_id, name, position) values ('${phase}', '${template}', t.id('NILE'), 'Main', 1);
+    insert into public.steps (id, phase_id, tenant_id, name, position) values ('${step}', '${phase}', t.id('NILE'), 'Weigh the goods', 1);
+    insert into public.step_form_fields (step_id, tenant_id, field_key, label, field_type, position, options, is_required) values
+      ${field('boxes', 'Boxes', 'NUMBER', 1, {}, true)}, ${field('seal', 'Seal number', 'LARGE_NUMBER', 2)},
+      ${field('cost', 'Cost', 'CURRENCY', 3, { currency: 'USD' })}, ${field('fine', 'In good order', 'YES_NO', 4)},
+      ${field('page', 'Tracking page', 'HYPERLINK', 5)}, ${field('papers', 'Papers', 'ATTACHMENT', 6, { maxFiles: 2 })},
+      ${field('port', 'Port', 'MASTER_DATA', 7, { table: 'TSTP', value: 'CODE', show: ['NAME'], fill: [{ col: 'NAME', field: 'place' }] })},
+      ${field('place', 'Place', 'TEXT', 8)}, ${field('double', 'Double', 'CALCULATED', 9, { expr: '[boxes] * 2' })};
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference) values
+      ('${shipment}', t.id('NILE'), t.id('module'), '${template}', 'WEIGH-1');
+    insert into public.shipment_steps (id, shipment_id, tenant_id, step_id, status)
+      select '${mine}', '${shipment}', t.id('NILE'), '${step}', 'PENDING' on conflict (shipment_id, step_id)
+      do update set id = excluded.id, status = 'PENDING';
+    insert into public.step_assignments (step_id, tenant_id, department_id)
+      select '${step}', t.id('NILE'), id from public.departments where company_id = t.id('NILE') and name = 'Purchasing'`)
+  await signIn(page, 'purchaser')
+  await page.route('**/rpc/fn_step_form*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await page.goto(`/portal/${mine}`)
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
+  await expect(page.getByText(/MARK IT COMPLETED/)).toHaveCount(0) // unreadable is not "this step has no form"
+  await page.unroute('**/rpc/fn_step_form*')
+  const main = page.getByRole('main')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await main.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await main.getByText('FORM', { exact: true }).click()
+
+  await main.getByRole('button', { name: 'SUBMIT RECORD' }).click()
+  await says('Required: Boxes')
+  await main.getByLabel('Boxes', { exact: true }).fill('12')
+  await expect(main.getByText('24', { exact: true })).toBeVisible()
+  await main.getByLabel('Seal number').fill('12a-34')
+  await expect(main.getByLabel('Seal number')).toHaveValue('1234')
+  await main.getByLabel('Cost amount').fill('9.5')
+  await main.getByRole('combobox').filter({ hasText: 'Yes' }).last().selectOption('YES')
+  await main.getByLabel('Tracking page').fill('track.example.com')
+
+  // the step is started while the form is half filled in
+  await main.getByRole('button', { name: 'START', exact: true }).click()
+  await says('Status updated')
+  await expect(main.getByRole('button', { name: 'START', exact: true })).toHaveCount(0)
+  await expect(main.getByLabel('Boxes', { exact: true })).toHaveValue('12')
+
+  // files: one more than there is room for, one that is refused, one taken away
+  await page.route('**/storage/v1/object/**', r => {
+    const url = r.request().url()
+    if (url.includes('/sign/')) return r.fulfill({ status: 404, json: { message: 'Object not found' } })
+    return url.includes('bad')
+      ? r.fulfill({ status: 400, json: { message: 'Not this kind' } })
+      : r.fulfill({ json: { Key: 'x' } })
+  })
+  const file = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+  const files = main.locator('input[type=file]')
+  await files.setInputFiles([file('one.txt'), file('two.txt'), file('three.txt')])
+  await says('Up to 2 files')
+  await expect(main.getByRole('button', { name: /three.txt/ })).toHaveCount(0)
+  await main.getByRole('button', { name: 'Remove two.txt' }).click()
+  await files.setInputFiles([file('bad.txt')])
+  await says('Not this kind')
+  await main.getByRole('button', { name: '⎘ one.txt' }).click()
+  await says('Object not found')
+
+  // the answer to the first letters comes late: Enter does not choose from it
+  const ports = [
+    { row_key: 'ALY', data: { CODE: 'ALY', NAME: 'Alexandria' } },
+    { row_key: 'PSD', data: { CODE: 'PSD', NAME: 'Port Said' } },
+  ]
+  await page.route('**/rpc/mdx_lookup*', async r => {
+    const { p_code, p_q, p_key } = r.request().postDataJSON()
+    if (p_code !== 'TSTP') return r.fulfill({ json: [] })
+    if (p_q === 'x') return r.fulfill({ status: 500, json: { message: 'Down' } })
+    if (p_q === 'port') await new Promise(done => setTimeout(done, 700))
+    const text = String(p_key ?? p_q ?? '').toLowerCase()
+    return r.fulfill({ json: ports.filter(x => JSON.stringify(x).toLowerCase().includes(text)) })
+  })
+  const search = main.getByLabel('Search', { exact: true })
+  await search.fill('x')
+  await expect(main.getByRole('listbox').getByRole('alert')).toBeVisible()
+  await search.fill('')
+  await expect(main.getByRole('listbox').getByRole('option')).toHaveCount(2)
+  await search.fill('port')
+  await search.press('Enter')
+  await expect(main.getByLabel('Place')).toHaveValue('')
+  await expect(main.getByRole('listbox').getByRole('option')).toHaveCount(1)
+  await search.press('Enter')
+  await expect(main.getByLabel('Place')).toHaveValue('Port Said')
+
+  await main.getByRole('button', { name: 'SUBMIT RECORD' }).click()
+  await says('Record submitted')
+  await expect(main.getByLabel('Boxes', { exact: true })).toHaveValue('')
+  const saved = JSON.parse(screenSql(`select data from public.form_records where shipment_step_id = '${mine}'`))
+  expect(saved).toMatchObject({
+    boxes: 12,
+    seal: '1234',
+    cost: 9.5,
+    cost__cur: 'USD',
+    fine: true,
+    port: 'PSD',
+    double: 24,
+  })
+  expect(saved.page).toBe('https://track.example.com')
+  expect(saved.papers).toHaveLength(1)
+
+  // a colleague whose department does not do this step looks at it and changes nothing
+  const other = await (await browser.newContext()).newPage()
+  await signIn(other, 'seller')
+  await other.goto(`/portal/${mine}`)
+  await other.getByRole('main').getByText('FORM', { exact: true }).click()
+  await expect(other.getByText(/^VIEW ONLY/)).toBeVisible()
+  await expect(other.getByRole('main').getByRole('combobox').first()).toBeDisabled()
+  await expect(other.getByRole('main').getByRole('combobox').last()).toBeDisabled()
+  await other.context().close()
 })
 
 test('an external organization keeps its branches, departments and people at a customer', async ({ page }) => {
