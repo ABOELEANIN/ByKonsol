@@ -427,7 +427,7 @@ function ToolDrawer({
     const { error } = isNew ? await insertSystemTool(supabase, row) : await updateSystemTool(supabase, tool.id!, row)
     setBusy(false)
     if (error) {
-      flash(/duplicate key/.test(error.message) ? 'Another tool already has this code' : errMsg(error), false)
+      flash(error.code === '23505' ? 'Another tool already has this code' : errMsg(error), false)
       return
     }
     onSaved()
