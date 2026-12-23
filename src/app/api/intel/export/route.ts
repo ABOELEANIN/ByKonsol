@@ -14,7 +14,7 @@ function toCsv(rows: Record<string, unknown>[]) {
   const cell = (v: unknown) => {
     if (v == null) return ''
     const s = typeof v === 'object' ? JSON.stringify(v) : String(v)
-    const safe = /^[=+\-@]/.test(s) ? "'" + s : s // no spreadsheet formulas
+    const safe = typeof v !== 'number' && /^[=+\-@]/.test(s) ? "'" + s : s // no spreadsheet formulas; -12.5 is a number
     return /[",\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe
   }
   return [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n')
