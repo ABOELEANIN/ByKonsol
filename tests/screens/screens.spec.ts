@@ -253,6 +253,11 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
 test('My MAP as the start page: full screen after signing in, from CONTINUE, and on the first click', async ({
   page,
 }) => {
+  // a browser that knows its theme: otherwise the first screen after signing in loads twice, and that ends full screen
+  await page.addInitScript(() => {
+    localStorage.setItem('byk-theme', 'dark')
+    localStorage.setItem('byk-appearance', JSON.stringify({ theme: 'void', ts: Date.now() }))
+  })
   await page.route(/^https:/, r => r.abort()) // the globe itself is tested above; without it this test stays light
   await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
   // somebody without two-step sign-in: nothing stands between the password and the map
