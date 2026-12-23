@@ -1,0 +1,87 @@
+// What ICON LIBRARY lists: every icon of the app and the places that show it.
+import { NAV_CATALOG } from '@/features/navigation/catalog'
+import { FIELD_TYPES } from '@/features/work/forms'
+import {
+  FIELD_ICONS,
+  GROUP_ICONS,
+  ICON_NAMES,
+  MODULE_ICONS,
+  NEEDED_ICONS,
+  PAGE_ICONS,
+  WEBSITE_ICONS,
+  WORKFLOW_ICONS,
+  type IconName,
+} from '@/shared/ui/iconMap'
+
+/** `place` and `label` are interface texts; an icon without a label is told apart by its place. */
+export type IconUse = { place: string; label?: string }
+export type IconEntry = { name: IconName; needed: boolean; uses: IconUse[] }
+
+const WORKFLOW_LABELS: Record<keyof typeof WORKFLOW_ICONS, string> = {
+  START: 'TRIGGER',
+  TASK: 'TASK',
+  DECISION: 'YES / NO',
+  APPROVAL: 'APPROVAL',
+  CONDITION: 'IF / ELSE',
+  WAIT: 'WAIT',
+  EMAIL: 'EMAIL',
+  WEBHOOK: 'OUTSIDE TOOL',
+  NOTIFY: 'NOTIFY',
+  END: 'END',
+  SUBFLOW: 'SUB-WORKFLOW',
+  AI_AGENT: 'AI WORKER',
+  AI_ROUTER: 'AI SORTER',
+  AI_EXTRACT: 'AI READER',
+  AI_WRITE: 'AI WRITER',
+  AI_GUARD: 'SAFETY CHECK',
+}
+
+const BUTTONS: [IconName, IconUse][] = [
+  ['search', { place: 'Buttons', label: 'Search' }],
+  ['refresh', { place: 'Buttons', label: 'Refresh' }],
+  ['download', { place: 'Buttons', label: 'Refresh' }],
+  ['dark-mode', { place: 'Buttons', label: 'DARK' }],
+  ['light-mode', { place: 'Buttons', label: 'LIGHT' }],
+  ['act-as', { place: 'Buttons', label: 'ACT AS' }],
+  ['sign-out', { place: 'Buttons', label: 'SIGN OUT' }],
+  ['sidebar', { place: 'Side menu' }],
+  ['my-profile', { place: 'Page', label: 'MY PROFILE' }],
+  ['departments', { place: 'Page', label: 'DEPARTMENTS' }],
+  ['settings', { place: 'MY MAP', label: 'Settings' }],
+  ['my-map', { place: 'MY MAP', label: 'Routes' }],
+  ['step-performance', { place: 'MY MAP', label: 'Replay' }],
+  ['customs', { place: 'MY MAP', label: 'Customs' }],
+  ['locations', { place: 'MY MAP', label: 'Back to my country' }],
+]
+
+export function iconEntries(): IconEntry[] {
+  const uses = new Map<IconName, IconUse[]>()
+  const add = (name: IconName | undefined, use: IconUse) => {
+    if (!name) return
+    const list = uses.get(name) ?? []
+    if (!list.some(u => u.place === use.place && u.label === use.label)) list.push(use)
+    uses.set(name, list)
+  }
+  const { top, groups } = NAV_CATALOG()
+  for (const p of [...top, ...groups.flatMap(g => g.items)])
+    add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label })
+  for (const g of groups) add(GROUP_ICONS[g.key], { place: 'Side menu', label: g.label })
+  for (const [code, name] of Object.entries(MODULE_ICONS)) add(name, { place: 'LOGISTICS MODULES', label: code })
+  for (const kind of Object.keys(WORKFLOW_ICONS) as (keyof typeof WORKFLOW_ICONS)[])
+    add(WORKFLOW_ICONS[kind], { place: 'Workflow editor', label: WORKFLOW_LABELS[kind] })
+  for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })
+  for (const [name, use] of BUTTONS) add(name, use)
+  for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
+  const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
+  return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
+}
+
+/** The icons whose name, place or label holds every word typed; `t` gives the texts in the language on screen. */
+export function findIcons(list: IconEntry[], typed: string, t: (s: string) => string): IconEntry[] {
+  const words = typed.toLowerCase().split(/\s+/).filter(Boolean)
+  return list.filter(i => {
+    const text = [i.name, ...i.uses.flatMap(u => [u.place, u.label ?? '', t(u.place), u.label ? t(u.label) : ''])]
+    const all = text.join(' ').toLowerCase()
+    return words.every(w => all.includes(w))
+  })
+}

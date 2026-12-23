@@ -1,10 +1,33 @@
 'use client'
+import type { ReactNode } from 'react'
 import { AppIcon } from '@/shared/ui/PageIcon'
+import type { IconName } from '@/shared/ui/iconMap'
 import type { MyMap } from './useMyMap'
 import { font } from '../lib/mapLib'
 
 /** Name of the full screen button, and the mark useFullOnFirstClick looks for */
 const fullButton = (name: string) => ({ 'aria-label': name, title: name, 'data-full-toggle': '' })
+
+/** Drawn sign of a map button, until its picture is uploaded in ICON LIBRARY. */
+function MapSign({ name, weight = 2, children }: { name: IconName; weight?: number; children: ReactNode }) {
+  return (
+    <AppIcon name={name} size={18} on="light">
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={weight}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ display: 'block' }}
+      >
+        {children}
+      </svg>
+    </AppIcon>
+  )
+}
 
 export default function MapControls({ m }: { m: MyMap }) {
   const {
@@ -383,18 +406,9 @@ export default function MapControls({ m }: { m: MyMap }) {
               boxShadow: '0 2px 8px rgba(0,0,0,.2)',
             }}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+            <MapSign name="map-full-screen" weight={2.2}>
               <path d={full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} />
-            </svg>
+            </MapSign>
           </button>
         </div>
         {view === '3D' && w3Ready && !inCloseUp && (
@@ -490,19 +504,10 @@ export default function MapControls({ m }: { m: MyMap }) {
               onClick={() => w3Ref.current?.tiltBy(-12)}
               style={vbtn}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <MapSign name="map-tilt">
                 <path d="M3 18l6-9h6l6 9z" />
                 <path d="M12 3v4M10 5l2 2 2-2" />
-              </svg>
+              </MapSign>
             </button>
             <button
               type="button"
@@ -511,19 +516,10 @@ export default function MapControls({ m }: { m: MyMap }) {
               onClick={() => w3Ref.current?.tiltBy(12)}
               style={vbtn}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <MapSign name="map-from-above">
                 <rect x="5" y="12" width="14" height="9" rx="1" />
                 <path d="M12 2v7M9 6l3 3 3-3" />
-              </svg>
+              </MapSign>
             </button>
             {home && (
               <button
@@ -548,19 +544,10 @@ export default function MapControls({ m }: { m: MyMap }) {
                 onClick={() => w3Ref.current?.turnBy(-30)}
                 style={vbtn}
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+                <MapSign name="map-turn-left">
                   <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                   <path d="M3 3v5h5" />
-                </svg>
+                </MapSign>
               </button>
             )}
             {!narrow && (
@@ -571,19 +558,10 @@ export default function MapControls({ m }: { m: MyMap }) {
                 onClick={() => w3Ref.current?.turnBy(30)}
                 style={vbtn}
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+                <MapSign name="map-turn-right">
                   <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
                   <path d="M21 3v5h-5" />
-                </svg>
+                </MapSign>
               </button>
             )}
           </div>

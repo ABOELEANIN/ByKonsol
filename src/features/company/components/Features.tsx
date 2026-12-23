@@ -301,6 +301,11 @@ export function useModuleBadgeSplit() {
           b.dataset.bykMb = 'b'
           b.textContent = m.code
           b.title = m.name
+          // its picture, once the Portal Super Admin uploaded one in ICON LIBRARY
+          const pic = document.createElement('span')
+          pic.className = 'byk-icon byk-icon-later'
+          pic.dataset.icon = 'module-' + m.code.toLowerCase()
+          b.prepend(pic)
           const col = MOD_COLORS[m.code] || '#64748B'
           const bg = getComputedStyle(first).backgroundColor
           const pm = /rgba?\(([^)]+)\)/.exec(bg || '')
