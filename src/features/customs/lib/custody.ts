@@ -1,10 +1,5 @@
-'use client'
+// Custody and duty recovery: what the database sends, the choices of the screens and the rules that need no screen.
 import { todayIso } from '@/shared/lib/format'
-import { searchCustodyList } from '../../data/customs'
-import { useEffect, useState } from 'react'
-import { C, Input, exo } from '@/shared/ui/kit'
-import type { Db } from '@/infra/supabase/types'
-import { rowsOf } from '@/shared/lib/answers'
 
 /** A number the database sends as a number, or a form keeps as typed text. */
 export type Num = number | string | null
@@ -261,114 +256,29 @@ export function pickMap(t: string) {
   return Object.keys(m).length ? m : null
 }
 
+/** VARIANT CHOICES as typed: "SIZE=XL, WIDTH=150" */
+export function choiceMap(t: string) {
+  const m: Record<string, string> = {}
+  for (const part of String(t || '').split(/[,;\n]/)) {
+    const [k, ...v] = part.split('=')
+    if (k && k.trim() && v.length) m[k.trim().toUpperCase()] = v.join('=').trim()
+  }
+  return m
+}
+
+/** The lots to show: those with a balance only, and those that hold the typed text. */
+export const shownLots = (lots: Row[], openOnly: boolean, q: string) =>
+  lots.filter(
+    b =>
+      (!openOnly || Number(b.balance_qty) > 0) &&
+      `${b.item_code} ${b.lot_no} ${b.description || ''} ${b.declaration_ref || ''}`
+        .toLowerCase()
+        .includes(q.toLowerCase()),
+  )
+
 export function nameOf(row: Row | null | undefined) {
   if (typeof document === 'undefined') return row?.description || ''
   const lang = (document.documentElement.lang || 'en').toLowerCase()
   const n: Record<string, string> = row?.names || {}
   return n[lang] || n[lang.split('-')[0]] || (lang.startsWith('zh') ? n['zh-CN'] : '') || row?.description || ''
-}
-
-/** One search hit: an item or a partner. */
-type Hit = {
-  item_code: string
-  name: string
-  base_uom?: string | null
-  country_code?: string | null
-  has_recipe?: boolean | null
-  partner_uid?: string
-}
-
-export function Search({
-  rpc,
-  supabase,
-  value,
-  onPick,
-  onType,
-  placeholder,
-  render,
-  keyOf,
-  disabled,
-}: {
-  rpc: string
-  supabase: Db
-  value: string
-  onPick: (h: Hit) => void
-  /** Called when the text no longer is what was picked */
-  onType?: () => void
-  placeholder?: string
-  render: (h: Hit) => string
-  keyOf: (h: Hit) => string
-  disabled?: boolean
-}) {
-  const [q, setQ] = useState(value || '')
-  const [hits, setHits] = useState<Hit[]>([])
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    setQ(value || '')
-  }, [value])
-  useEffect(() => {
-    if (!show || q.trim().length < 2) {
-      setHits([])
-      return
-    }
-    const t = setTimeout(async () => {
-      const { data } = await searchCustodyList(supabase, rpc, q.trim())
-      setHits(rowsOf<Hit>(data))
-    }, 250)
-    return () => clearTimeout(t)
-  }, [q, show, supabase, rpc])
-  return (
-    <div style={{ position: 'relative' }}>
-      <Input
-        value={q}
-        placeholder={placeholder}
-        onChange={e => {
-          setQ(e.target.value)
-          setShow(true)
-          onType?.()
-        }}
-        onFocus={() => setShow(true)}
-        onBlur={() => setTimeout(() => setShow(false), 200)}
-        disabled={disabled}
-      />
-      {show && hits.length > 0 && (
-        <div
-          style={{
-            position: 'absolute',
-            zIndex: 30,
-            left: 0,
-            right: 0,
-            top: '100%',
-            marginTop: 2,
-            background: C.bg,
-            border: `1px solid ${C.border}`,
-            borderRadius: 6,
-            maxHeight: 260,
-            overflowY: 'auto',
-          }}
-        >
-          {hits.map(h => (
-            <div
-              key={keyOf(h)}
-              onMouseDown={() => {
-                onPick(h)
-                setQ(keyOf(h))
-                setShow(false)
-              }}
-              style={{
-                padding: '6px 10px',
-                cursor: 'pointer',
-                fontFamily: exo,
-                fontSize: 12,
-                color: C.text,
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              {render(h)}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
