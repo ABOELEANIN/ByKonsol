@@ -99,7 +99,7 @@ it('the legal registry by year and kind, and how it grew', async () => {
   const grid = await partOf(Heatmap, { cells: [{ type: 'LAW', year, n: 4 }] as never })
   expect(grid.at.querySelector(`[title="LAW ${year}: 4"]`)).not.toBeNull()
   expect(grid.at.querySelector('[title="LAW 1952: 0"]')).not.toBeNull()
-  await grid.show({ cells: [] })
+  await grid.show({ cells: [] as never })
   expect(grid.text()).toContain('NOTHING REGISTERED YET')
   await grid.leave()
 
@@ -112,7 +112,7 @@ it('the legal registry by year and kind, and how it grew', async () => {
     '0,60 640,0',
     '0,120 640,90',
   ])
-  await line.show({ points: [] })
+  await line.show({ points: [] as never })
   expect(line.text()).toContain('AFTER THE SECOND RUN')
   await line.leave()
   expect(daysTo(new Date(Date.now() + 2.5 * 86400000).toISOString())).toBe(3)
