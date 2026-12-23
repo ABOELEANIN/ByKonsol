@@ -5917,7 +5917,8 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
   await expect.soft(page.getByText('SHIPMENTS ON BOARD OR HERE')).toHaveCount(0)
 })
 
-test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
+/** My MAP with a cargo in every kind of carrier and place, and a border crossing. */
+async function closeUps(page: Page) {
   test.setTimeout(240_000) // without a graphics card the drawings take their time
   const now = new Date().toISOString()
   const carrier = (key: string, kind: string, name: string, more: object = {}) => ({
@@ -5981,7 +5982,11 @@ test('My MAP: ships, planes, trucks and places open as a close-up with their car
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const row = (ref: string) => page.locator('.byk-mm-row').filter({ hasText: ref })
   const back = button('Back to map').first()
+  return { seen, button, row, back }
+}
 
+test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
+  const { seen, button, row, back } = await closeUps(page)
   for (const [i, [name]] of seen.entries()) {
     await row(`CLOSE-${i}`).first().click()
     await button('Close-up view').click()
@@ -5991,7 +5996,12 @@ test('My MAP: ships, planes, trucks and places open as a close-up with their car
     await back.click()
     await expect(back).toHaveCount(0)
   }
+})
 
+test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
+  page,
+}) => {
+  const { button, row, back } = await closeUps(page)
   // one shipment among the cargo is marked, and unmarked
   await row('ALSO-1').first().click()
   await button('Close-up view').click()
