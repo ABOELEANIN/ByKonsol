@@ -23,6 +23,7 @@ A new screen: add its address to `SCREENS` in `screens.spec.ts`.
 change of more than 0.2% of the points fails, which is about one button. After an intended change of the look, run it with
 `-- --update-snapshots`, look at the new pictures and commit them. When the check fails on GitHub, the run keeps the old picture,
 the new one and the difference for 7 days ("pictures").
+The fonts come from `tests/pictures/fonts` (DejaVu), not from the computer or the internet, so the pictures are the same everywhere.
 
 ## What a program cannot check
 
