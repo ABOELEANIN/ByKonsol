@@ -69,7 +69,10 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
         .neq('account_type', 'none')
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
-        .then(({ data }) => setCompanies((data || []) as typeof companies))
+        .then(({ data, error }) => {
+          if (error) flash(errMsg(error), false)
+          setCompanies((data || []) as typeof companies)
+        })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the screen opens; the address gives only the first list and search
   }, [])
 

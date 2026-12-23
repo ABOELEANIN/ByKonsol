@@ -30,6 +30,7 @@ export function useItemsList({
   const [rows, setRows] = useState<ItemRow[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const [edit, setEdit] = useState<{ row: ItemRow | null; meta: Meta } | null>(null)
   const metaCache = useRef<Record<string, Meta>>({})
   const round = useRef({ list: 0, meta: 0, open: 0 }).current
@@ -53,7 +54,7 @@ export function useItemsList({
   const showMeta = useCallback(async () => {
     const mine = ++round.meta
     const m = await loadMeta(tenant)
-    if (m && mine === round.meta) setMeta(m)
+    if (mine === round.meta) setMeta(m) // without an answer nobody adds with the lists of another organization
   }, [loadMeta, tenant, round])
   useEffect(() => {
     showMeta()
@@ -81,21 +82,18 @@ export function useItemsList({
     })
     if (mine !== round.list) return
     setLoading(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
+    setWhy(error ? errMsg(error) : '') // the rows of the choice before do not stay under this one
     const page = data as { rows?: ItemRow[]; total?: number | string } | null
     setRows(page?.rows || [])
     setTotal(Number(page?.total || 0))
-  }, [supabase, flash, tenant, qx, type, status, offset, round])
+  }, [supabase, tenant, qx, type, status, offset, round])
   useEffect(() => {
     load()
   }, [load])
 
   const allView = isPlatformAdmin && !company
   return {
-    ...{ supabase, flash, isPlatformAdmin, allView, tenant, meta, rows, total, loading, load, offset, setOffset },
+    ...{ supabase, flash, isPlatformAdmin, allView, tenant, meta, rows, total, loading, why, load, offset, setOffset },
     ...{ company, q, setQ, type, status, edit },
     filtered: !!(qx || type || status),
     /** The organization's own columns, which the list of all organizations does not have */
@@ -120,7 +118,7 @@ export function useItemsList({
     },
     open: async (row: ItemRow | null) => {
       const mine = ++round.open
-      const m = row ? await loadMeta(isPlatformAdmin ? row.tenant_id : tenant) : meta
+      const m = await loadMeta(row && isPlatformAdmin ? row.tenant_id : tenant)
       if (m && mine === round.open) setEdit({ row, meta: m })
     },
     close: () => setEdit(null),

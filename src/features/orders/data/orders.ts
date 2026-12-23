@@ -17,11 +17,25 @@ const withLines = (db: Db, kind: OrderKind) =>
 /** One order with its lines as it is now, or null. */
 export const getOrder = (db: Db, kind: OrderKind, id: string) => withLines(db, kind).eq('id', id).maybeSingle()
 
-/** public.purchase_orders / public.sales_orders with their lines, newest first (1000 rows at most). */
-export function listOrders(db: Db, kind: OrderKind, company: string | null | undefined) {
-  let q = withLines(db, kind).order('order_date', { ascending: false }).order('order_no').limit(1000)
+/** The data API gives 1,000 rows at most. */
+const PAGE = 1000
+
+/** public.purchase_orders / public.sales_orders with their lines, newest first: the 1,000 behind the first `after`. */
+function orderPage(db: Db, kind: OrderKind, company: string, after: number) {
+  let q = withLines(db, kind).order('order_date', { ascending: false }).order('order_no').order('id')
   if (company) q = q.eq('tenant_id', company)
-  return q
+  return q.range(after, after + PAGE - 1)
+}
+
+/** All orders with their lines, newest first. A page that cannot be read gives the error, never a part of the list. */
+export async function listOrders(db: Db, kind: OrderKind, company: string) {
+  const all = []
+  for (;;) {
+    const { data, error } = await orderPage(db, kind, company, all.length)
+    if (error) return { data: null, error }
+    all.push(...data)
+    if (data.length < PAGE) return { data: all, error: null }
+  }
 }
 
 /** public.fn_partner_list_v2: the company's Master Data partners. */

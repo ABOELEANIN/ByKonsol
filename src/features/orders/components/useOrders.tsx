@@ -61,7 +61,7 @@ export function useOrders({
   const [busy, setBusy] = useState(false)
 
   const scope = { supabase, kind, company, flash }
-  const { orders, parties, loading, load } = useOrderList(scope)
+  const { orders, parties, loading, why, load } = useOrderList(scope)
   const { shared, links, loadLinks } = useOrderLinks(scope, myCompany)
   const filter = useOrderFilter()
   const f = { q: filter.q, status: filter.status, origin: filter.originFilter, src: filter.src }
@@ -75,7 +75,7 @@ export function useOrders({
   const L = KIND_LABEL[kind]
   return {
     ...{ kind, canEdit, isManager, isPlatform, companies, incoterms, uoms, supabase, flash, node, L },
-    ...{ company, setCompany, headCols, reloadHead, lineCols, reloadLine, orders, parties, loading },
+    ...{ company, setCompany, headCols, reloadHead, lineCols, reloadLine, orders, parties, loading, why, load },
     ...{ openRow, setOpenRow, busy, shared, linking, setLinking, loadLinks, companyLabel, totalOf },
     ...{ shown, editable, lock, bulk, partyLabel, sel, cellIn, th, td, num, tag },
     ...filter,

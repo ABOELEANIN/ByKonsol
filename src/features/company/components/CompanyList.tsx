@@ -1,5 +1,6 @@
 'use client'
 import { Badge, Btn, C, Empty, Input, Panel, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import type { Company } from '../lib/companies'
 import type { Companies } from './useCompanies'
@@ -71,7 +72,11 @@ export function CompanyList({ m }: { m: Companies }) {
           ))}
         </div>
       </div>
-      {m.shown.length === 0 ? <Empty>NO ORGANIZATIONS</Empty> : m.shown.map(c => <CompanyRow key={c.id} m={m} c={c} />)}
+      {!m.asked ? <Waiting why={m.why} again={m.load} /> : <NoAnswer why={m.why} again={m.load} />}
+      {m.asked && m.shown.length === 0 && <Empty>NO ORGANIZATIONS</Empty>}
+      {m.shown.map(c => (
+        <CompanyRow key={c.id} m={m} c={c} />
+      ))}
     </Panel>
   )
 }
