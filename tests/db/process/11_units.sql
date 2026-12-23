@@ -8,14 +8,14 @@ from (values ('KGM', 'Weight', 'KGM', 1, 'T_KILO, t_kgs'), ('T_G', 'Weight', 'KG
 reset session_replication_role;
 
 create function t.convert(q numeric, f text, base text) returns numeric language sql as $$
-  select q * r.num / r.den from item.base_units_per(jsonb_populate_record(null::item.item, jsonb_build_object('company_uid', 'EG100000001', 'item_code', 'NO-FACTOR', 'base_uom', base)), f) r
+  select q * r.num / r.den from goods_services.base_units_per(jsonb_populate_record(null::goods_services.goods_services, jsonb_build_object('company_uid', 'EG100000001', 'item_code', 'NO-FACTOR', 'base_uom', base)), f) r
 $$;
 select t.ok('units', '2500 g are 2.5 kg', t.convert(2500, 'T_G', 'KGM') = 2.5);
 select t.ok('units', '3 pairs are 6 pieces', t.convert(3, 'T_PAIR', 'T_PC') = 6);
 select t.refused('units', 'a carton is not one piece', $$select t.convert(1, 'T_CTN', 'T_PC')$$, 'no conversion between');
 select t.refused('units', 'a litre has no fixed weight', $$select t.convert(1, 'T_L', 'KGM')$$, 'no conversion between');
-select t.ok('units', 'other spellings are read, in any case', item.uom_from_mdx(' t_kilo ') = 'KGM' and item.uom_from_mdx('T_KGS') = 'KGM' and item.uom_from_mdx('t_g') = 'T_G');
-select t.ok('units', 'an unknown or empty spelling gives nothing', item.uom_from_mdx('T_NOPE') is null and item.uom_from_mdx('') is null and item.uom_from_mdx(null) is null);
+select t.ok('units', 'other spellings are read, in any case', goods_services.uom_from_mdx(' t_kilo ') = 'KGM' and goods_services.uom_from_mdx('T_KGS') = 'KGM' and goods_services.uom_from_mdx('t_g') = 'T_G');
+select t.ok('units', 'an unknown or empty spelling gives nothing', goods_services.uom_from_mdx('T_NOPE') is null and goods_services.uom_from_mdx('') is null and goods_services.uom_from_mdx(null) is null);
 select t.ok('units', 'the order screen gets kg only for weights', (select kg_per_unit = 0.001 from public.fn_master_uoms() where code = 'T_G') and (select kg_per_unit is null from public.fn_master_uoms() where code = 'T_L'));
 select t.refused('units', 'a base unit must exist', $$update md.uom set base_uom = 'T_NOPE' where uom_code = 'T_CTN'$$, 'uom_base_uom_fkey');
 

@@ -38,9 +38,9 @@ const ROW = {
     currency: { type: 'string', description: 'ISO currency code like USD, EUR, EGP, or empty' },
     line_no: {
       type: 'number',
-      description: 'Item number within the order (1, 2, 3...). Use the source numbering if present.',
+      description: 'Line number within the order (1, 2, 3...). Use the source numbering if present.',
     },
-    item_code: { type: 'string', description: 'Internal item code / part number / SKU' },
+    item_code: { type: 'string', description: 'Internal goods/service code (item code) / part number / SKU' },
     description_ar: { type: 'string', description: 'Arabic description if present' },
     description_en: { type: 'string', description: 'English description if present' },
     uom: {

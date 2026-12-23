@@ -106,7 +106,7 @@ export default function RecipesClient({
       <PageHeader
         kicker={(meta?.company_name || '').toUpperCase()}
         title="BILL OF MATERIAL"
-        sub="WHAT EACH MADE ITEM IS BUILT FROM · ANY NUMBER OF LEVELS · QUANTITIES AND LOSSES"
+        sub="WHAT ALL MADE GOODS ARE BUILT FROM · ANY NUMBER OF LEVELS · QUANTITIES AND LOSSES"
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {isPlatformAdmin && (
@@ -122,7 +122,7 @@ export default function RecipesClient({
               href="/admin/items"
               style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}
             >
-              ← ITEMS
+              ← GOODS &amp; SERVICES
             </Link>
             {w && tab === 'recipes' && <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>}
             {w && tab === 'types' && <Btn onClick={() => setTypeEdit({} as Any)}>+ NEW TYPE</Btn>}
@@ -132,7 +132,7 @@ export default function RecipesClient({
 
       <div style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${C.border}`, marginBottom: 14 }}>
         {tabBtn('recipes', 'BILLS OF MATERIAL')}
-        {tabBtn('types', 'ITEM TYPES')}
+        {tabBtn('types', 'GOODS & SERVICES TYPES')}
       </div>
 
       {noCompany ? (
@@ -157,7 +157,7 @@ export default function RecipesClient({
               <Input
                 value={q}
                 onChange={e => setQ(e.target.value)}
-                placeholder="Search made item or component…"
+                placeholder="Search made goods or component…"
                 style={{ width: 320 }}
               />
               <span style={{ ...lab, marginLeft: 'auto' }}>
@@ -171,7 +171,7 @@ export default function RecipesClient({
                 <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
                   <thead style={{ position: 'sticky', top: 0, background: C.surface, zIndex: 1 }}>
                     <tr>
-                      <Th>MADE ITEM</Th>
+                      <Th>MADE GOODS</Th>
                       <Th>DESCRIPTION</Th>
                       <Th>TYPE</Th>
                       <Th>MAKES</Th>
@@ -229,7 +229,7 @@ export default function RecipesClient({
           {num(list.missing_total) > 0 && (
             <div style={{ marginTop: 14 }}>
               <div style={{ ...lab, marginBottom: 6 }}>
-                MADE IN-HOUSE ITEMS WITHOUT A BILL OF MATERIAL ·{' '}
+                MADE IN-HOUSE GOODS WITHOUT A BILL OF MATERIAL ·{' '}
                 <span style={{ color: C.text }}>{fmt(list.missing_total)}</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

@@ -7,7 +7,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
   const { supabase, tenant, it, w, up, i, kind, taxOpts, catOpts, ctyOpts } = m
   return (
     <>
-      <Section title="CLASSIFICATION" sub="ONE ITEM TABLE FOR GOODS AND SERVICES">
+      <Section title="CLASSIFICATION" sub="ONE TABLE FOR GOODS & SERVICES">
         <div style={grid(4)}>
           <Field label="CATEGORY">
             <Select
@@ -92,7 +92,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
               ]}
             />
           </Field>
-          <Field label="E-INVOICE ITEM CODE">
+          <Field label="E-INVOICE GOODS/SERVICE CODE">
             <Input
               value={it.einvoice_code}
               disabled={!w || !it.einvoice_code_type}
@@ -195,7 +195,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
             </Field>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Check
-                label="DUAL-USE ITEM"
+                label="DUAL-USE GOODS"
                 checked={!!it.is_dual_use}
                 disabled={!w}
                 onChange={v => up({ is_dual_use: v })}

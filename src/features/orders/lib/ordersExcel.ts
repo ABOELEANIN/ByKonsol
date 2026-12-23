@@ -74,20 +74,20 @@ const HEADER_COLS = (k: OrderKind) => [
 ]
 const DETAIL_COLS = (k: OrderKind) => [
   { key: 'order_no', label: `${KIND_LABEL[k].no} *`, width: 24, note: 'Must match an order number on the Header tab.' },
-  { key: 'line_no', label: 'Item No *', width: 10, note: '1, 2, 3 … within each order.' },
-  { key: 'item_code', label: 'Internal Item Code *', width: 22 },
+  { key: 'line_no', label: 'Line no *', width: 10, note: '1, 2, 3 … within each order.' },
+  { key: 'item_code', label: 'Internal goods/service code *', width: 22 },
   {
     key: 'description_ar',
-    label: 'Item Description (Arabic)',
+    label: 'Goods/Service Description (Arabic)',
     width: 34,
     note: 'Arabic or English description is required.',
   },
-  { key: 'description_en', label: 'Item Description (English)', width: 34 },
-  { key: 'uom', label: 'Item UOM *', width: 12, note: 'Pick from the list.' },
-  { key: 'qty', label: 'Item QTY *', width: 12 },
-  { key: 'hs_code', label: 'Item HS Code', width: 16 },
-  { key: 'unit_price', label: 'Item Unit Price *', width: 16 },
-  { key: 'total', label: 'Total Item Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
+  { key: 'description_en', label: 'Goods/Service Description (English)', width: 34 },
+  { key: 'uom', label: 'Goods/Service UOM *', width: 12, note: 'Pick from the list.' },
+  { key: 'qty', label: 'Goods/Service QTY *', width: 12 },
+  { key: 'hs_code', label: 'Goods/Service HS Code', width: 16 },
+  { key: 'unit_price', label: 'Goods/Service Unit Price *', width: 16 },
+  { key: 'total', label: 'Total Goods/Service Price', width: 18, note: 'Calculated: QTY × Unit Price.' },
 ]
 
 function styleHead(ws: Worksheet, cols: { label: string; width: number; note?: string }[], color: string) {
@@ -192,7 +192,7 @@ export async function buildOrderWorkbook(
       allowBlank: true,
       formulae: [0],
       showErrorMessage: true,
-      error: 'Item No is a whole number from 1',
+      error: 'Line No is a whole number from 1',
     }
     d.getCell(r, 7).dataValidation = {
       type: 'decimal',
@@ -284,12 +284,14 @@ export async function parseOrderWorkbook(
   const colMap = (ws: Worksheet, cols: { key: string; label: string }[]) => {
     const m: Record<string, number> = {}
     ws.getRow(1).eachCell((c, i) => {
-      // forms downloaded before 23 Dec 2026 say "Partner Tax ID", "Partner Name" and "Partner Country"
+      // forms downloaded before 23 Dec 2026 say "Partner Tax ID", "Item No", "Internal Item Code", "Total Item Price" ...
       const t = text(c.value)
         .replace(/\*/g, '')
         .trim()
         .toLowerCase()
         .replace(/^partner /, 'external organization ')
+        .replace(/^item no$/, 'line no')
+        .replace(/\bitem\b/, 'goods/service')
       const hit = cols.find(x => x.label.replace(/\*/g, '').trim().toLowerCase() === t)
       if (hit) m[hit.key] = i
     })
@@ -364,16 +366,16 @@ export async function parseOrderWorkbook(
       unit_price: num(g('unit_price')),
     }
     const bad: string[] = []
-    if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('item number')
-    if (!l.item_code) bad.push('item code')
+    if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('line number')
+    if (!l.item_code) bad.push('goods/service code')
     if (!l.description_ar && !l.description_en) bad.push('description')
     if (!l.uom) bad.push('UOM')
     if (!(l.qty > 0)) bad.push('QTY above 0')
     if (!(l.unit_price >= 0)) bad.push('unit price')
     if (bad.length) o.problems.push(`Detail row ${r}: check ${bad.join(', ')}`)
-    if (o.lines.some(x => x.line_no === l.line_no)) o.problems.push(`Item No ${l.line_no} is used twice`)
+    if (o.lines.some(x => x.line_no === l.line_no)) o.problems.push(`Line No ${l.line_no} is used twice`)
     o.lines.push(l)
   })
-  for (const o of orders) if (!o.lines.length) o.problems.push('No items on the Detail tab')
+  for (const o of orders) if (!o.lines.length) o.problems.push('No goods & services on the Detail tab')
   return { orders, problems }
 }

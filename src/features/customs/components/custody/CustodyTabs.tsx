@@ -67,7 +67,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
           <div style={{ padding: 12 }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
               <div style={{ width: 280 }}>
-                <Input value={q} placeholder="Search item, lot or declaration" onChange={e => setQ(e.target.value)} />
+                <Input value={q} placeholder="Search goods, lot or declaration" onChange={e => setQ(e.target.value)} />
               </div>
               <label
                 style={{
@@ -92,7 +92,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                   <thead>
                     <tr>
                       {[
-                        'ITEM',
+                        'GOODS/SERVICE',
                         'LOT',
                         'SITE',
                         'REGIME',
@@ -210,7 +210,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
-                      {['#', 'ITEM', 'LOT', 'REASON', 'QTY', 'DATE', 'DECLARATION', ''].map(h => (
+                      {['#', 'GOODS/SERVICE', 'LOT', 'REASON', 'QTY', 'DATE', 'DECLARATION', ''].map(h => (
                         <Th key={h}>{h}</Th>
                       ))}
                     </tr>
@@ -300,7 +300,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                           <tr>
                             {[
                               'LINE',
-                              'ITEM',
+                              'GOODS/SERVICE',
                               'ORIGIN',
                               'IMPORTED',
                               'UNIT',
@@ -451,7 +451,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
               'Works out which inputs an exported quantity used, through the customs-approved recipe valid on the export date, with losses, scrap and by-products, and deducts them from the import declarations (ICD) in custody: hand-picked ICDs first, then the nearest deadline. PREVIEW changes nothing; SAVE freezes it.',
             )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
-              <Field label="EXPORTED ITEM" required>
+              <Field label="EXPORTED GOODS" required>
                 <Search
                   rpc="fn_bom_item_search"
                   supabase={supabase}
@@ -561,7 +561,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                       <tr>
-                        {['ITEM', 'UNIT', 'TREATMENT'].map(h => (
+                        {['GOODS/SERVICE', 'UNIT', 'TREATMENT'].map(h => (
                           <Th key={h}>{h}</Th>
                         ))}
                       </tr>
@@ -611,7 +611,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
-                      {['#', 'ITEM', 'LOT', 'QTY', 'DATE', 'SCHEMES', 'LINES', 'STATUS'].map(h => (
+                      {['#', 'GOODS/SERVICE', 'LOT', 'QTY', 'DATE', 'SCHEMES', 'LINES', 'STATUS'].map(h => (
                         <Th key={h}>{h}</Th>
                       ))}
                     </tr>

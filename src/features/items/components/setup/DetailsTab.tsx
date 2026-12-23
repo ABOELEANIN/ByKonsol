@@ -1,4 +1,4 @@
-// Item setup: DETAILS tab (item.item + side tables) and the item files section.
+// Item setup: DETAILS tab (goods_services.goods_services + side tables) and the item files section.
 import { type P } from './shared'
 import { useDetailsTab } from './useDetailsTab'
 import DetailsView from './DetailsView'

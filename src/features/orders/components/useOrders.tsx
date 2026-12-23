@@ -297,21 +297,21 @@ export function useOrders({
         !(l.qty > 0) ||
         !(l.unit_price >= 0)
       )
-        problems.push(`item ${l.line_no}`)
+        problems.push(`line ${l.line_no}`)
     })
-    if (!draft.lines.length) problems.push('at least one item')
+    if (!draft.lines.length) problems.push('at least one goods/service line')
     headCols.filter(c => c.is_required && blankV(draft.extra?.[c.col_key])).forEach(c => problems.push(c.label))
     draft.lines.forEach(l =>
       lineCols
         .filter(c => c.is_required && blankV(l.extra?.[c.col_key]))
-        .forEach(c => problems.push(`item ${l.line_no} ${c.label}`)),
+        .forEach(c => problems.push(`line ${l.line_no} ${c.label}`)),
     )
     if (problems.length) {
       flash(`Check: ${problems.join(', ')}`, false)
       return
     }
     if (draft.lines.some(l => l.item_code.trim() && isMissingItem(l.item_code))) {
-      flash('Some item codes are not in items. Pick an item from the list or use + NEW ITEM.', false)
+      flash('Some codes are not in Goods & Services. Pick one from the list or use + NEW GOODS/SERVICE.', false)
       return
     }
     setBusy(true)

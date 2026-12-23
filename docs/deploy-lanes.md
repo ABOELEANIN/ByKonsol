@@ -76,6 +76,10 @@ If the deploy is broken, promote the previous deployment (its id is in `ops.depl
 Take `TEST`, build the branch on top of the newest `main`, point the address to it, release with the branch and deployment id. The
 last `TEST` line shows whose build is there. If the owner is still trying it out, ask that thread before you replace it.
 
+The test site has its own database, `ByKONSOL-test`, with invented data only. A migration goes there first, in the `TEST` lane,
+and to the live database after the go-live. The accounts and the rules are in
+[tests/db/testsite/README.md](../tests/db/testsite/README.md).
+
 ## When something is stuck
 
 A lane frees itself when its time runs out, at most 60 minutes after it was last kept. A waiting thread that has not asked for 2 hours leaves the queue. A
