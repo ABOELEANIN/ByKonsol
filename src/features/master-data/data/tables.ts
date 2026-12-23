@@ -10,7 +10,7 @@ export const allMdxTables = (db: Db) => db.from('mdx_tables').select('*').order(
 export const insertMasterList = (db: Db, row: TablesInsert<'mdx_tables'>) => db.from('mdx_tables').insert(row)
 export const updateMasterList = (db: Db, id: string, patch: TablesUpdate<'mdx_tables'>) =>
   db.from('mdx_tables').update(patch).eq('id', id)
-export const deleteMasterList = (db: Db, id: string) => db.from('mdx_tables').delete().eq('id', id)
+export const deleteMasterList = (db: Db, id: string) => db.from('mdx_tables').delete().eq('id', id).select('id')
 
 /** One row of a master data table, by company and key (or nothing). */
 export const findMdxRow = (db: Db, tableId: string, tenantId: string, rowKey: string) =>
@@ -21,8 +21,9 @@ export const findMdxRow = (db: Db, tableId: string, tenantId: string, rowKey: st
     .eq('tenant_id', tenantId)
     .eq('row_key', rowKey)
     .maybeSingle()
+/** Gives back nothing when the row is gone already, or is not this person's to delete. */
 export const deleteMdxRow = (db: Db, tableId: string, tenantId: string, rowKey: string) =>
-  db.from('mdx_rows').delete().eq('table_id', tableId).eq('tenant_id', tenantId).eq('row_key', rowKey)
+  db.from('mdx_rows').delete().eq('table_id', tableId).eq('tenant_id', tenantId).eq('row_key', rowKey).select('row_key')
 
 /** A row whose key changed: the database moves it in one step. Gives back nothing when the old row is gone. */
 export const moveMdxRow = (

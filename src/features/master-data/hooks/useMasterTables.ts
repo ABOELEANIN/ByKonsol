@@ -6,6 +6,7 @@ import { companyRows } from '@/infra/session/companies'
 import { rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
+import { refusal } from '@/shared/ui/refusal'
 import { withCompanyCols } from '../components/CompanyColumns'
 import { PLATFORM, type EditRow, type Level, type Me, type Tbl } from '../components/masterTablesShared'
 import { mdxCounts, mdxMyLevels, mdxUpsertRow } from '../data/masterData'
@@ -88,9 +89,7 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     }
     if (old && old.row_key !== now.key) {
       const from = { table: t.id, tenant: old.tenant_id, key: old.row_key }
-      const { data, error } = await moveMdxRow(supabase, from, { row_key: now.key, data: now.data, ...share })
-      if (error) return errMsg(error)
-      return data?.length ? null : 'This row was changed or deleted by somebody else. Reload the page.'
+      return refusal(await moveMdxRow(supabase, from, { row_key: now.key, data: now.data, ...share })) || null
     }
     const { error } = await mdxUpsertRow(supabase, {
       p_row: {
@@ -129,14 +128,14 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     if (!window.confirm(`Delete ${row.row_key} from ${sel.title}?`)) return
     await form.save(async () => {
       setBusy(true)
-      const { error } = await deleteMdxRow(supabase, sel.id, row.tenant_id, row.row_key)
+      const wrong = refusal(await deleteMdxRow(supabase, sel.id, row.tenant_id, row.row_key))
       setBusy(false)
-      if (error) flash(errMsg(error), false)
+      if (wrong) flash(wrong, false)
       else {
         flash('Deleted')
         changed()
       }
-      return !error
+      return !wrong
     })
   }
 

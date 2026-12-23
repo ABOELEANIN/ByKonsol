@@ -4,6 +4,7 @@ import { useT } from '@/infra/i18n/client'
 import { createClient } from '@/infra/supabase/client'
 import { OWN_ICONS_STYLE, ownIconsCss } from '@/shared/lib/ownIcons'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { ownIcons, removeOwnIcon, saveOwnIcon } from '../data/icons'
 
 export type OwnIconRow = { name: string; note: string | null; updated_at: string }
@@ -27,17 +28,17 @@ export function useIconLibrary(flash: (msg: string, ok?: boolean) => void) {
     load()
   }, [load])
 
-  const change = async (run: () => PromiseLike<{ error: unknown }>, done: string) => {
+  const change = async (run: () => PromiseLike<{ error: unknown; data?: unknown }>, done: string) => {
     setBusy(true)
-    const { error } = await run()
-    if (error) flash(errMsg(error), false)
+    const refused = refusal(await run())
+    if (refused) flash(refused, false)
     else {
       // without an answer the others see it a few minutes later
       await Promise.all([load(), fetch('/api/icons', { method: 'POST' }).catch(() => null)])
       flash(t(done))
     }
     setBusy(false)
-    return !error
+    return !refused
   }
   const save = (icon: { name: string; dark: string; light: string | null; note: string }) =>
     change(

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import {
   directorMake,
   inviteCancel,
@@ -84,8 +85,9 @@ export function usePeopleAdmin({
     reload()
   }
   /** Says what went wrong, or what was done. */
-  const tell = ({ error }: { error: unknown }, message: string) => {
-    if (error) flash(errMsg(error), false)
+  const tell = (answer: { error: unknown; data?: unknown }, message: string) => {
+    const refused = refusal(answer)
+    if (refused) flash(refused, false)
     else done(message)
   }
   const forms = usePersonForms({ supabase, companyId, viewer, userDepts, flash, done, reload })

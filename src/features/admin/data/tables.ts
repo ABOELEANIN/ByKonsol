@@ -8,5 +8,5 @@ export const sessionLimits = (db: Db) => db.from('session_limits').select('*').e
 export const systemTools = (db: Db) => db.from('system_tools').select('*').order('sort').order('name')
 export const insertSystemTool = (db: Db, row: TablesInsert<'system_tools'>) => db.from('system_tools').insert(row)
 export const updateSystemTool = (db: Db, id: string, patch: TablesUpdate<'system_tools'>) =>
-  db.from('system_tools').update(patch).eq('id', id)
-export const deleteSystemTool = (db: Db, id: string) => db.from('system_tools').delete().eq('id', id)
+  db.from('system_tools').update(patch).eq('id', id).select('id')
+export const deleteSystemTool = (db: Db, id: string) => db.from('system_tools').delete().eq('id', id).select('id')

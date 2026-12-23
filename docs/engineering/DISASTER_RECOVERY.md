@@ -4,13 +4,13 @@ The public part of the plan: what is kept and what to do. Where keys and passwor
 
 ## What we aim for, and what is true today
 
-| Aim                                | Today                                                                                                             | State       |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------- |
-| Lose at most 15 minutes of work    | Up to 24 hours: one encrypted backup a night                                                                      | **Not met** |
-| Back within 60 minutes             | Not timed yet as a whole                                                                                          | Not proven  |
-| Previous app version in 10 minutes | 8 seconds, answer included: test site, 23 December 2026 ([runbook](DEPLOYMENT_RUNBOOK.md#going-back))             | Met         |
-| An outage is noticed in 5 minutes  | Asked every minute; two failed answers in a row are an outage, and an e-mail goes to the owner (trial: 2 minutes) | Met         |
-| A backup can be restored           | 301 of 301 tables on 21 December 2026                                                                             | Met         |
+| Aim                                | Today                                                                                                             | State         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------- |
+| Lose at most 15 minutes of work    | Up to 24 hours: one encrypted backup a night                                                                      | **Not met**   |
+| Back within 60 minutes             | Restoring the database: 1 minute, 24 December 2026. Making a new project and entering the keys is not timed       | Partly proven |
+| Previous app version in 10 minutes | 8 seconds, answer included: test site, 23 December 2026 ([runbook](DEPLOYMENT_RUNBOOK.md#going-back))             | Met           |
+| An outage is noticed in 5 minutes  | Asked every minute; two failed answers in a row are an outage, and an e-mail goes to the owner (trial: 2 minutes) | Met           |
+| A backup can be restored           | 359 of 359 tables, every row, function and access rule, 24 December 2026                                          | Met           |
 
 Losing less than a day needs backups all day long, which the free plan does not have. That is a decision of the owner.
 
@@ -73,6 +73,9 @@ file before it sends the first one. A file that is already there stays as it is,
 
 ## Practice
 
-Every quarter: restore the newest backup into an empty database, open a few files of the copy, and go back one version on
+The newest backup is restored into an empty database on the 2nd of every month, compared with the file and timed (workflow "Restore
+drill" of the backup repository; it can be started by hand).
+
+Every quarter: make a new Supabase project and enter its keys in a preview of the app, open a few files of the copy, and go back one version on
 the test site, all with a clock. Write
 the minutes in the table above.

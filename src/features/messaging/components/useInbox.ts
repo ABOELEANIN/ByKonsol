@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useToast, errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { attachmentUrl } from '../data/files'
 import { emailMyMailboxes, emailSyncNow } from '../data/messaging'
 import { agentThreadOf, threadById, threadMessages } from '../data/reads'
@@ -187,11 +188,8 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     }, 20000)
   }
   const archive = async (t: Thread) => {
-    const { error } = await archiveThread(supabase, t.id)
-    if (error) {
-      toast(errMsg(error), 'error')
-      return
-    }
+    const refused = refusal(await archiveThread(supabase, t.id))
+    if (refused) return toast(refused, 'error')
     setThreads(ts => ts.filter(x => x.id !== t.id))
     if (open?.id === t.id) setOpen(null)
     toast('Archived. It comes back to the Inbox if someone replies')
