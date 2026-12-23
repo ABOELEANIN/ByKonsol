@@ -36,7 +36,6 @@ export default function OrganisationClient({
     viewerRole,
     viewerId,
   })
-  const {} = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <OrgTop m={m} />

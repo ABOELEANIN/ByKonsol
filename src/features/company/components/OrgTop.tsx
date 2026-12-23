@@ -1,6 +1,7 @@
 'use client'
 import type { OrgM } from './useOrganisation'
 import { Btn, C, Empty, PageHeader, Panel, Select } from '@/shared/ui/kit'
+import { DeptDiagram, ReportingDiagram } from './OrgDiagrams'
 import { meta, plural, TREE_CSS } from './OrganisationClientParts'
 
 export default function OrgTop({ m }: { m: OrgM }) {
@@ -28,8 +29,6 @@ export default function OrgTop({ m }: { m: OrgM }) {
     removed,
     restore,
     allKeys,
-    DeptDiagram,
-    ReportingDiagram,
   } = m
   return (
     <>
@@ -110,9 +109,9 @@ export default function OrgTop({ m }: { m: OrgM }) {
           (loading && depts.length === 0 ? (
             <Empty>LOADING…</Empty>
           ) : view === 'dept' ? (
-            <DeptDiagram />
+            <DeptDiagram m={m} />
           ) : (
-            <ReportingDiagram />
+            <ReportingDiagram m={m} />
           ))}
       </Panel>
 
