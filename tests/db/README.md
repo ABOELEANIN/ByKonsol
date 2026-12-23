@@ -59,8 +59,16 @@ an organization that must see nothing. The tests act as these people, with the f
 | `13_currencies.sql`   | exchange rates in the currency list, rates without a date, budget rates                       |
 | `13_fast_lists.sql`   | kept lists and counts equal a fresh read, follow changes, stay in the organization            |
 | `14_documents.sql`    | own documents, CargoX types and UN codes in one list                                          |
+| `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones            |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue   |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits) |
 
 Nothing is sent: the fake sender only confirms. Add a check with `t.ok(area, what, true or false)`, or with
 `t.refused(area, what, sql, message)` for something that must be stopped.
+
+## Many people at once (`npm run test:load`)
+
+Fills a copy of the test database with made-up data (`load/01_data.sql`: 8,000 organizations, 23,000 items, 41,000 ports, 40,000 orders,
+5,000 shipments) and lets 100, 200 and 500 people open the main screens. Each person opens one every 10 seconds on average.
+A screen is one file in `load/screens`; the number at the end of its name says how often it is opened. Run `db:rebuild` and
+`test:process` first. It is not part of the checks of a pull request: run it before a change to a function that many screens call.
