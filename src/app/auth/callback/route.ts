@@ -3,6 +3,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { readQuery, text } from '@/infra/http/input'
 import { authLoginForEmail, profileById } from '@/infra/session/auth'
+import { loginNoteCookie } from '@/infra/session/loginNote'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +16,11 @@ export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
   const p = readQuery(req, { link: text, error: text, error_description: text, code: text, provider: text })
   const linking = p.link === '1'
-  const toLogin = (m: string) => NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(m)}`)
+  const toLogin = (message: string) => {
+    const res = NextResponse.redirect(`${origin}/login`)
+    res.cookies.set(loginNoteCookie(message, req.nextUrl.protocol === 'https:'))
+    return res
+  }
 
   if (p.error) {
     const d = (p.error_description || p.error).replace(/\+/g, ' ')
