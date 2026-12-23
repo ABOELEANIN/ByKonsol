@@ -4,6 +4,7 @@ import { Children, createContext, useCallback, useContext, useId, type CSSProper
 import { usePathname } from 'next/navigation'
 import { PasswordBox } from './PasswordBox'
 import { useBriefly } from './useBriefly'
+import { useTyped } from './useTyped'
 import { useCollapsed, Chevron, PlusBox } from './Collapse'
 
 export const C = {
@@ -419,12 +420,18 @@ export function Drawer({
   footer?: ReactNode
   width?: number
 }) {
+  const { onInput, mayClose } = useTyped(open)
   if (!open) return null
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', justifyContent: 'flex-end' }}>
-      <div aria-hidden="true" onClick={onClose} style={{ flex: 1, background: 'rgba(0,0,0,0.55)' }} />
+      <div
+        aria-hidden="true"
+        onClick={() => mayClose() && onClose()}
+        style={{ flex: 1, background: 'rgba(0,0,0,0.55)' }}
+      />
       <div
         className="byk-drawer"
+        onInput={onInput}
         role="dialog"
         aria-modal="true"
         aria-label={title}

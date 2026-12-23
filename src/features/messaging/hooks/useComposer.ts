@@ -93,15 +93,9 @@ export function useComposer({ mailbox, source, mode = 'new', companyId, onClose,
   const editor = useMessage(source && mode !== 'new' ? quoted(source, mode === 'forward') : '', addFiles)
   useNoStrayDrops()
 
-  const written = () =>
-    !!editor?.can().undo() ||
-    files.uploads.length > 0 ||
-    [to, cc, bcc, subject].join('\n') !== [first.to, first.cc, '', first.subject].join('\n')
   // the files belong to the e-mail that is on its way: they stay until there is an answer
   const discard = async () => {
     if (sending) return
-    // a click beside the window closes it too: what was written is not thrown away without a question
-    if (written() && !window.confirm('Throw away this e-mail?')) return
     await files.remove(files.uploads)
     onClose()
   }
