@@ -3482,3 +3482,49 @@ test('custody: a lot, a release, and an export that is saved once and as it was 
     await expect(main.getByRole('button', { name: 'SAVE RESULT' })).toBeDisabled()
   }
 })
+
+test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/profile')
+  const side = page.locator('#byk-side')
+  const group = side.locator('nav button[aria-expanded]').first()
+  await expect(group).toBeVisible()
+  const was = await group.getAttribute('aria-expanded')
+  const now = was === 'true' ? 'false' : 'true'
+  await group.click()
+  await expect(group).toHaveAttribute('aria-expanded', now)
+  await page.reload()
+  await expect.soft(group).toHaveAttribute('aria-expanded', now)
+
+  // the pin
+  await side.locator('.byk-side-pin').click()
+  await page.mouse.move(900, 400)
+  await expect(group).toHaveCount(0)
+  await side.hover()
+  await expect(group).toBeVisible()
+  await side.locator('.byk-side-pin').click()
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  const opener = page.getByRole('button', { name: 'Open menu' })
+  await expect(opener).toBeVisible()
+  const inside = () => page.evaluate(() => !!document.activeElement?.closest('#byk-side'))
+  // closed: Tab does not go into the menu that is out of sight
+  await opener.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  let went = false
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab')
+    went = went || (await inside())
+  }
+  expect.soft(went).toBe(false)
+  await opener.click()
+  await expect.soft(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect.soft(opener).toBeFocused()
+  await opener.click()
+  await side.getByRole('link', { name: 'MY MAP' }).click()
+  await page.waitForURL('**/my-map**')
+})
