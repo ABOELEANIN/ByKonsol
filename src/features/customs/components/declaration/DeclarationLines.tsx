@@ -3,7 +3,16 @@ import { Fragment, useState } from 'react'
 import { Btn, C, exo, mono, Td, Th } from '@/shared/ui/kit'
 import { dt, money, PREFS } from '../../lib/customs'
 import type { Dec, Line } from '../../lib/customs'
-import { addInvoiceLines, addLine, invoiceSide, isExport, removeLine, taxOf, withLine } from '../../lib/declaration'
+import {
+  addInvoiceLines,
+  addLine,
+  agreed,
+  invoiceSide,
+  isExport,
+  removeLine,
+  taxOf,
+  withLine,
+} from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
 import { hsCell, numTd, selStyle, textCell } from '../customsCells'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
@@ -76,8 +85,10 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
       m.flash('This invoice has no lines', false)
       return
     }
+    const add = agreed(rows, q => window.confirm(q))
+    if (!add.length) return
     setOpen(null)
-    change(d => addInvoiceLines(d, rows))
+    change(d => addInvoiceLines(d, add))
   }
   return (
     <>

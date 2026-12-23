@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Dec, PickLine } from '@/features/customs/lib/customs'
 import {
   addInvoiceLines,
+  agreed,
   addLine,
   afterSave,
   forForm,
@@ -81,7 +82,7 @@ describe('a link to an invoice line', () => {
     const l = linkLine(start, 0, row({ declared_qty: 4 })).lines[0]!
     expect(l).toMatchObject({ hs_code: '850440', description: 'Mine', origin_country: 'CN', uom: 'PCE' })
     expect(l.invoice_links).toEqual([
-      ...[{ invoice_line_id: 'l1', quantity: 6, value: 500, invoice_no: 'INV-9', line_no: 1, description: 'Charger' }],
+      ...[{ invoice_line_id: 'l1', quantity: 6, value: 300, invoice_no: 'INV-9', line_no: 1, description: 'Charger' }],
     ])
   })
   it('is made once, can be changed and removed', () => {
@@ -91,6 +92,38 @@ describe('a link to an invoice line', () => {
     const two = linkLine(once, 0, row({ id: 'l2' }))
     expect(withLink(two, 0, 1, { quantity: '3' }).lines[0]!.invoice_links!.map(k => k.quantity)).toEqual([10, '3'])
     expect(unlink(two, 0, 0).lines[0]!.invoice_links!.map(k => k.invoice_line_id)).toEqual(['l2'])
+  })
+})
+
+describe('an invoice line that is declared already', () => {
+  const [open, part, full] = [
+    row(),
+    row({ id: 'l2', declared_qty: 4 }),
+    row({ id: 'l3', line_no: 3, declared_qty: 10 }),
+  ]
+  it('comes in with what is left, and its share of the value', () => {
+    const lines = addInvoiceLines(newDeclaration('ICD'), [open, part]).lines
+    expect(lines.map(l => [l.quantity, l.customs_value])).toEqual([
+      [10, 500],
+      [6, 300],
+    ])
+    expect(lines[1]!.invoice_links![0]).toMatchObject({ quantity: 6, value: 300 })
+  })
+  it('is asked about only when nothing is left', () => {
+    const asked: string[] = []
+    const say = (yes: boolean) => (q: string) => (asked.push(q), yes)
+    expect(agreed([open, part], say(false))).toEqual([open, part])
+    expect(asked).toEqual([])
+    expect(agreed([open, full], say(false))).toEqual([open])
+    expect(agreed([open, full], say(true))).toEqual([open, full])
+    expect(asked[0]).toBe('Already fully declared. Add it again?\nINV-9 / 3 · Charger')
+  })
+  it('comes in whole once more after a yes', () => {
+    expect(addInvoiceLines(newDeclaration('ICD'), [full]).lines[0]).toMatchObject({ quantity: 10, customs_value: 500 })
+  })
+  it('without a quantity is never held back', () => {
+    const none = row({ quantity: null, declared_qty: 0 })
+    expect(agreed([none], () => false)).toEqual([none])
   })
 })
 

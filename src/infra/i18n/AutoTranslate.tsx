@@ -35,11 +35,19 @@ function skipped(el: Element | null): boolean {
   return false
 }
 
+/** The browser's own yes/no window stands outside the page: its question is translated on the way in. Returns the undo. */
+function translateQuestions(show: (text: string) => string) {
+  const native = window.confirm
+  window.confirm = question => native.call(window, (question ?? '').split('\n').map(show).join('\n'))
+  return () => void (window.confirm = native)
+}
+
 export default function AutoTranslate({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (typeof document === 'undefined') return
     let alive = true
     let obs: MutationObserver | null = null
+    let untranslateQuestions = () => {}
     const texts = new Map<Text, { o: string; t: string }>()
     const attrs = new Map<Element, Record<string, { o: string; t: string }>>()
 
@@ -158,6 +166,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
 
         walk(document.body)
         observe()
+        untranslateQuestions = translateQuestions(show)
         if (locale === 'en') return
 
         // Names people create (departments, functions, ...) are translated in the database: add them too.
@@ -238,6 +247,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
       alive = false
       asker?.stop()
       obs?.disconnect()
+      untranslateQuestions()
       texts.forEach((r, n) => {
         if (n.isConnected && n.nodeValue === r.t) n.nodeValue = r.o
       })

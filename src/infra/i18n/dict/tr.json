@@ -5340,5 +5340,6 @@
  "This contact was not found": "Bu kişi bulunamadı",
  "No shipment has this reference": "Bu referansa sahip sevkiyat yok",
  "A line is not finished: fill it in or remove it": "Bir satır tamamlanmamış: doldurun veya kaldırın",
- "There is no process for this module yet.": "Bu modül için henüz bir süreç yok."
+ "There is no process for this module yet.": "Bu modül için henüz bir süreç yok.",
+ "Already fully declared. Add it again?": "Zaten tamamen beyan edildi. Yeniden eklensin mi?"
 }

@@ -5340,5 +5340,6 @@
  "This contact was not found": "未找到此联系人",
  "No shipment has this reference": "没有使用此编号的货运",
  "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除",
- "There is no process for this module yet.": "此模块还没有流程。"
+ "There is no process for this module yet.": "此模块还没有流程。",
+ "Already fully declared. Add it again?": "已全部申报。要再次添加吗？"
 }

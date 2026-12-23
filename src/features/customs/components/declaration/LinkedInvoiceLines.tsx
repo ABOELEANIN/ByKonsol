@@ -2,7 +2,7 @@
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { qty } from '../../lib/customs'
 import type { Dec, Line, PickLine } from '../../lib/customs'
-import { linkable, linkLine, unlink, withLink } from '../../lib/declaration'
+import { agreed, linkable, linkLine, unlink, withLink } from '../../lib/declaration'
 import { selStyle, textCell } from '../customsCells'
 
 /** The invoice lines that one line of a declaration links to */
@@ -60,7 +60,7 @@ export function LinkedInvoiceLines({
         value=""
         onChange={e => {
           const v = pick.find(p => p.id === e.target.value)
-          if (v) change(d => linkLine(d, i, v))
+          if (v && agreed([v], q => window.confirm(q)).length) change(d => linkLine(d, i, v))
         }}
         style={{ ...selStyle, marginTop: 4, maxWidth: 640 }}
       >
