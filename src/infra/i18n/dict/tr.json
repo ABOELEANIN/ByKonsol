@@ -4424,5 +4424,15 @@
  "Does not look like a tax ID of this country": "Bu ülkenin vergi numarasına benzemiyor",
  "Function asked for": "İstenen görev",
  "More organizations, created when you assign the Logistics Director": "Lojistik Direktörünü atadığınızda oluşturulacak diğer kuruluşlar",
- "Already in ByKonsol, will not be linked": "Zaten ByKonsol’da var, bağlanmayacak"
+ "Already in ByKonsol, will not be linked": "Zaten ByKonsol’da var, bağlanmayacak",
+ "EXCHANGE RATES": "DÖVİZ KURLARI",
+ "Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.": "Ana Veriler'deki EGP karşılığı döviz kurları, tüm kuruluşlar için aynıdır. Kaynak: ücretsiz, herkese açık günlük kur.",
+ "DAILY UPDATE": "GÜNLÜK GÜNCELLEME",
+ "Every day at 04:30 UTC. When it is off, rates change only by hand in Master Data.": "Her gün 04:30 UTC'de. Kapalıyken kurlar yalnızca Ana Veriler'de elle değişir.",
+ "DATE OF THE RATES": "KURLARIN TARİHİ",
+ "LAST UPDATE": "SON GÜNCELLEME",
+ "NOT CHANGED, PLEASE CHECK": "DEĞİŞTİRİLMEDİ, LÜTFEN KONTROL EDİN",
+ "LAST PROBLEM": "SON SORUN",
+ "Daily exchange rate update is on": "Günlük döviz kuru güncellemesi açık",
+ "Daily exchange rate update is off": "Günlük döviz kuru güncellemesi kapalı"
 }

@@ -4424,5 +4424,15 @@
  "Does not look like a tax ID of this country": "不像该国家的税号",
  "Function asked for": "申请的职能",
  "More organizations, created when you assign the Logistics Director": "其他组织，在您指定物流总监时创建",
- "Already in ByKonsol, will not be linked": "已在 ByKonsol 中，不会关联"
+ "Already in ByKonsol, will not be linked": "已在 ByKonsol 中，不会关联",
+ "EXCHANGE RATES": "汇率",
+ "Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.": "主数据中各货币兑埃及镑的汇率，所有组织通用。来源：免费公开的每日汇率。",
+ "DAILY UPDATE": "每日更新",
+ "Every day at 04:30 UTC. When it is off, rates change only by hand in Master Data.": "每天 04:30 UTC。关闭后，汇率只能在主数据中手动修改。",
+ "DATE OF THE RATES": "汇率日期",
+ "LAST UPDATE": "上次更新",
+ "NOT CHANGED, PLEASE CHECK": "未更改，请检查",
+ "LAST PROBLEM": "最近的问题",
+ "Daily exchange rate update is on": "汇率每日更新已开启",
+ "Daily exchange rate update is off": "汇率每日更新已关闭"
 }

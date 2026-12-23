@@ -145,6 +145,7 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.doc`      | table | DOCUMENT TYPE (DOC)                                             |
 | `md.equ`      | table | EQUIPMENT (EQU)                                                 |
 | `md.flw`      | table | FLOW (FLW)                                                      |
+| `md.fx_job`   | table | Daily exchange rate update: the switch and the last run         |
 | `md.hsc`      | table | HS CODE (HSC)                                                   |
 | `md.icr`      | table | INCOTERM COST RULES (ICR)                                       |
 | `md.inc`      | table | INCOTERM (INC)                                                  |

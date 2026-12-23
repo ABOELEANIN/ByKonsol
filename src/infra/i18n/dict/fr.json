@@ -4424,5 +4424,15 @@
  "Does not look like a tax ID of this country": "Ne ressemble pas à un identifiant fiscal de ce pays",
  "Function asked for": "Fonction demandée",
  "More organizations, created when you assign the Logistics Director": "Autres organisations, créées quand vous nommez le Directeur logistique",
- "Already in ByKonsol, will not be linked": "Déjà dans ByKonsol, ne sera pas liée"
+ "Already in ByKonsol, will not be linked": "Déjà dans ByKonsol, ne sera pas liée",
+ "EXCHANGE RATES": "TAUX DE CHANGE",
+ "Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.": "Taux des devises en EGP dans les données de base, identiques pour toutes les organisations. Source : un taux quotidien public et gratuit.",
+ "DAILY UPDATE": "MISE À JOUR QUOTIDIENNE",
+ "Every day at 04:30 UTC. When it is off, rates change only by hand in Master Data.": "Chaque jour à 04:30 UTC. Si elle est désactivée, les taux ne changent qu'à la main dans les données de base.",
+ "DATE OF THE RATES": "DATE DES TAUX",
+ "LAST UPDATE": "DERNIÈRE MISE À JOUR",
+ "NOT CHANGED, PLEASE CHECK": "NON MODIFIÉS, À VÉRIFIER",
+ "LAST PROBLEM": "DERNIER PROBLÈME",
+ "Daily exchange rate update is on": "La mise à jour quotidienne des taux est activée",
+ "Daily exchange rate update is off": "La mise à jour quotidienne des taux est désactivée"
 }
