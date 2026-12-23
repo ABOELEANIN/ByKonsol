@@ -3,7 +3,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/features/messaging/mailServer'
 import { withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
-import { emailAttachmentsBucket, emailSetAttachments, emailSyncJobs, emailSyncSave } from '@/features/messaging/api'
+import { emailSetAttachments, emailSyncJobs, emailSyncSave, uploadAttachment } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
           const f = list[i]
           const safe = f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120) || 'file'
           const path = `${job.company_id}/${s.thread}/${s.message}/${i}-${safe}`
-          const up = await emailAttachmentsBucket(admin).upload(path, f.content, { contentType: f.mime, upsert: true })
+          const up = await uploadAttachment(admin, path, f.content, f.mime)
           meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
         }
         await emailSetAttachments(admin, { p_secret: secret, p_message: s.message, p_attachments: meta })

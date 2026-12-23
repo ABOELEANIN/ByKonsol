@@ -8,12 +8,16 @@ import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/m
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
 import {
-  emailAttachmentsBucket,
-  emailMessagesTable,
   emailMyMailboxes,
   emailRecordSent,
   emailSmtpCreds,
-  emailThreadsTable,
+  threadMailbox,
+  lastMessageIds,
+  downloadAttachment,
+  messageAttachments,
+  uploadAttachment,
+  removeAttachment,
+  setMessageAttachments,
 } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
@@ -88,21 +92,13 @@ export async function POST(req: NextRequest) {
     references: string[] = []
   let thread: { id: string } | null = null
   if (b.thread_id) {
-    const { data: t } = await emailThreadsTable(supabase)
-      .select('id,mailbox_id,user_mailbox_id')
-      .eq('id', b.thread_id)
-      .maybeSingle()
+    const { data: t } = await threadMailbox(supabase, b.thread_id)
     if (!t || (b.kind === 'shared' ? t.mailbox_id : t.user_mailbox_id) !== b.mailbox_id) {
       return NextResponse.json({ ok: false, error: 'This conversation is not in that mailbox' }, { status: 403 })
     }
     thread = t
     if (b.mode !== 'forward') {
-      const { data: last } = await emailMessagesTable(supabase)
-        .select('message_id_header,references_ids')
-        .eq('thread_id', t.id)
-        .order('sent_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+      const { data: last } = await lastMessageIds(supabase, t.id)
       if (last?.message_id_header) {
         inReplyTo = last.message_id_header
         references = [...(last.references_ids || []), last.message_id_header].slice(-20)
@@ -133,7 +129,7 @@ export async function POST(req: NextRequest) {
   for (const a of b.attachments || []) {
     if (!a.path?.startsWith(outboxPrefix))
       return NextResponse.json({ ok: false, error: 'Attachment not found' }, { status: 400 })
-    const { data, error } = await emailAttachmentsBucket(admin).download(a.path)
+    const { data, error } = await downloadAttachment(admin, a.path)
     if (error || !data) return NextResponse.json({ ok: false, error: `Could not read ${a.name}` }, { status: 400 })
     files.push({
       name: a.name,
@@ -143,13 +139,10 @@ export async function POST(req: NextRequest) {
     })
   }
   for (const f of b.forward_files || []) {
-    const { data: m } = await emailMessagesTable(supabase)
-      .select('attachments,thread_id')
-      .eq('id', f.message_id)
-      .maybeSingle() // RLS: must see it
+    const { data: m } = await messageAttachments(supabase, f.message_id) // RLS: must see it
     const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
     if (!att?.storage_path) continue
-    const { data } = await emailAttachmentsBucket(admin).download(att.storage_path)
+    const { data } = await downloadAttachment(admin, att.storage_path)
     if (data)
       files.push({
         name: att.name || 'attachment',
@@ -250,11 +243,11 @@ export async function POST(req: NextRequest) {
     for (let i = 0; i < files.length; i++) {
       const f = files[i]
       const path = `${rec.company}/${rec.thread}/${rec.message}/${i}-${f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120)}`
-      const up = await emailAttachmentsBucket(admin).upload(path, f.content, { contentType: f.mime, upsert: true })
+      const up = await uploadAttachment(admin, path, f.content, f.mime)
       meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
-      if (f.from) await emailAttachmentsBucket(admin).remove([f.from])
+      if (f.from) await removeAttachment(admin, f.from)
     }
-    await emailMessagesTable(admin).update({ attachments: meta }).eq('id', rec.message)
+    await setMessageAttachments(admin, rec.message, meta)
   }
   return NextResponse.json({ ok: true, thread_id: rec?.thread, message_id: rec?.message, filed_in_sent: filed })
 }

@@ -2,7 +2,7 @@
 import type { RpcName } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { callRpc } from '../../data/customs'
+import { changeCustody } from '../../data/customs'
 import {
   cmpConsumptionGet,
   cmpHome,
@@ -65,7 +65,7 @@ export function useCustody({ companyName }: { companyName: string }) {
 
   async function call(fn: RpcName, args: Record<string, unknown>, ok: string) {
     setBusy(true)
-    const { data, error } = await callRpc(supabase, fn, { p_tenant: null, ...args })
+    const { data, error } = await changeCustody(supabase, fn, args)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

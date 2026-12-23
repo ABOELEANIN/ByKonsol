@@ -17,6 +17,14 @@ const functions = {}
 const rawAccess = {}
 for (const file of files) {
   const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
+  // only what comes from a data/ folder (directly, or through a feature's api.ts or pages.ts) is a query; a function with such
+  // a name that a screen declares draws a table
+  const handles = new Set()
+  for (const node of src.statements) {
+    if (!ts.isImportDeclaration(node) || !/\/(data(\/.*)?|api|pages)$/.test(node.moduleSpecifier.text)) continue
+    const names = node.importClause?.namedBindings
+    if (names && ts.isNamedImports(names)) names.elements.forEach(e => handles.add(e.name.text))
+  }
   const line = pos => src.getLineAndCharacterOfPosition(pos).line
   const visit = node => {
     if (ts.isFunctionLike(node) && node.body) {
@@ -25,7 +33,8 @@ for (const file of files) {
       if (name && lines > MAX_LINES) functions[`${file} ${name}`] = lines
     }
     if (ts.isCallExpression(node) && /^(\w+(Table|Bucket)|callRpc)$/.test(node.expression.getText())) {
-      if (!file.includes('/data/')) rawAccess[file] = (rawAccess[file] || 0) + 1
+      if (!file.includes('/data/') && handles.has(node.expression.getText()))
+        rawAccess[file] = (rawAccess[file] || 0) + 1
     }
     ts.forEachChild(node, visit)
   }

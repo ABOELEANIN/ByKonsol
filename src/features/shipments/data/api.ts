@@ -13,5 +13,10 @@ export const isSuperAdmin = (db: AnyDb) => db.rpc('is_super_admin')
 
 // Tables and storage buckets the shipment tools API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).
-export const systemToolsTable = (db: AnyDb) => db.from('system_tools')
-export const vShipmentsTable = (db: AnyDb) => db.from('v_shipments')
+const systemToolsTable = (db: AnyDb) => db.from('system_tools')
+const vShipmentsTable = (db: AnyDb) => db.from('v_shipments')
+
+// Reads and changes that one route or screen needs, each under its own name.
+export const toolById = (db: AnyDb, id: string) => systemToolsTable(db).select('*').eq('id', id).maybeSingle()
+
+export const shipmentForTool = (db: AnyDb, id: string) => vShipmentsTable(db).select('*').eq('id', id).maybeSingle()

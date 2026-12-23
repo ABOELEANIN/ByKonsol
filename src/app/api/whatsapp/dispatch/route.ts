@@ -2,7 +2,15 @@ import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { SITE, sendButtons, sendTemplate, sendText, waReady } from '@/features/messaging/whatsappServer'
-import { emailSecretOk, waMessagesTable } from '@/features/messaging/api'
+import {
+  emailSecretOk,
+  queuedMessages,
+  holdMessages,
+  claimMessage,
+  messagesFromSince,
+  markSent,
+  markFailed,
+} from '@/features/messaging/api'
 
 /**
  * Sends queued WhatsApp alerts. Called by the database when alerts are queued (and every 2 minutes).
@@ -14,20 +22,13 @@ export const maxDuration = 60
 
 async function run() {
   const db = createAdminClient()
-  const { data: queued } = await waMessagesTable(db)
-    .select('id, phone, body, payload, created_at')
-    .eq('status', 'queued')
-    .eq('direction', 'out')
-    .order('created_at')
-    .limit(40)
+  const { data: queued } = await queuedMessages(db)
   if (!queued?.length) return { sent: 0 }
   if (!waReady()) {
-    await waMessagesTable(db)
-      .update({ status: 'waiting_setup', error: 'WhatsApp is not connected yet' })
-      .in(
-        'id',
-        queued.map(q => q.id),
-      )
+    await holdMessages(
+      db,
+      queued.map(q => q.id),
+    )
     return { sent: 0, waiting_setup: queued.length }
   }
   let sent = 0,
@@ -35,19 +36,11 @@ async function run() {
   const windowOpen: Record<string, boolean> = {}
   for (const q of queued) {
     // claim it, so two runs never send the same alert
-    const { data: claimed } = await waMessagesTable(db)
-      .update({ status: 'sending' })
-      .eq('id', q.id)
-      .eq('status', 'queued')
-      .select('id')
+    const { data: claimed } = await claimMessage(db, q.id)
     if (!claimed?.length) continue
     if (windowOpen[q.phone] === undefined) {
       const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { count } = await waMessagesTable(db)
-        .select('id', { count: 'exact', head: true })
-        .eq('phone', q.phone)
-        .eq('direction', 'in')
-        .gte('created_at', since)
+      const { count } = await messagesFromSince(db, q.phone, since)
       windowOpen[q.phone] = (count || 0) > 0
     }
     const p = (q.payload || {}) as {
@@ -66,14 +59,10 @@ async function run() {
     }
     if (r.id) {
       sent++
-      await waMessagesTable(db)
-        .update({ status: 'sent', wa_id: r.id, sent_at: new Date().toISOString(), error: null })
-        .eq('id', q.id)
+      await markSent(db, q.id, r.id)
     } else {
       failed++
-      await waMessagesTable(db)
-        .update({ status: 'failed', error: r.error || 'Not sent' })
-        .eq('id', q.id)
+      await markFailed(db, q.id, r.error || 'Not sent')
     }
   }
   return { sent, failed }
