@@ -6,7 +6,10 @@ const PORT = 3123
 
 export default defineConfig({
   testDir: 'tests/screens',
-  timeout: 60_000,
+  timeout: 90_000,
+  // four tests share the processors of a small machine: an answer after 5 seconds is slow there, not wrong. What must not take
+  // long, or must not appear at all, has its own time in the test.
+  expect: { timeout: 15_000 },
   fullyParallel: true, // each test signs in by itself, so they can run side by side
   workers: 4,
   reporter: process.env.CI ? 'github' : 'list',
