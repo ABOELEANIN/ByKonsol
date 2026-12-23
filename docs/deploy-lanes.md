@@ -52,8 +52,8 @@ test site does not have is tried there on made-up rows of the same kind.
 
 ## Backup
 
-One good backup serves everybody for 30 minutes, until a database change after it is finished. `fn_lane_take` checks this for `DB`
-and `PROD`. When it answers `backup`:
+One good backup serves everybody for 3 hours: one per evening of work, and all changes after it use it. A change is taken back with
+its own undo SQL; restoring the backup would also lose every other change made after it. `fn_lane_take` checks this for `DB` and `PROD`. When it answers `backup`:
 
 1. `select ops.fn_backup_start('<thread>');` Go on only when it says `run it`.
 2. Start the workflow: `gh api -X POST repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-backup.yml/dispatches -f ref=main`.

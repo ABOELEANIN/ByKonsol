@@ -4,8 +4,6 @@ create function pg_temp.ask(lane text, who text, backup boolean default null) re
 create function pg_temp.later(gone interval) returns void language sql as $$
   update ops.deploy_lock set asked_at = asked_at - gone, seen_at = seen_at - gone, taken_at = taken_at - gone, expires_at = expires_at - gone, ended_at = ended_at - gone;
   update ops.deploy_backup set started_at = started_at - gone, finished_at = finished_at - gone $$;
--- a migration without the lane makes a backup old; the ones of this repository have their real time
-update supabase_migrations.schema_migrations set version = '2020' || substr(version, 5);
 
 -- the database lane is only for a change that passed on the test site
 select t.ok('lanes', 'no test run: no database lane', pg_temp.ask('DB', 'a') like 'test%');
@@ -33,13 +31,7 @@ select t.ok('lanes', 'production goes on beside it with the same backup', pg_tem
 select t.ok('lanes', 'no backup in the middle of a change', ops.fn_backup_start('d') ->> 'status' = 'wait');
 select t.refused('lanes', 'who does not hold it cannot keep it', 'select ops.fn_lane_keep(''DB'', ''b'')', 'you do not hold');
 select t.ok('lanes', 'giving it back names the next one', x ->> 'released' = 'true' and x -> 'tell' -> 0 ->> 'thread' = 'b', x::text) from ops.fn_lane_release('DB', 'a', 'migration x') x;
-select t.ok('lanes', 'the backup is older than that change', pg_temp.ask('DB', 'b') like 'backup%');
-select ops.fn_backup_start('b');
-select ops.fn_backup_done('b', '2', false);
-select t.ok('lanes', 'a failed backup does not count', pg_temp.ask('DB', 'b') like 'backup%');
-select ops.fn_backup_start('b');
-select ops.fn_backup_done('b', '3', true);
-select t.ok('lanes', 'a new one does', pg_temp.ask('DB', 'b') = 'yours');
+select t.ok('lanes', 'the same backup serves the next change', pg_temp.ask('DB', 'b') = 'yours');
 
 -- time
 select t.ok('lanes', 'ten minutes at most', (select expires_at <= clock_timestamp() + interval '10 minutes' from ops.deploy_lock where lane = 'DB' and ended_at is null));
@@ -56,15 +48,20 @@ select ops.fn_lane_release('DB', 'f', 'done');
 select pg_temp.later('3 hours');
 select t.ok('lanes', 'who stopped asking leaves the queue', ops.fn_lane_release('DB', 'e', '') ->> 'released' = 'false');
 
--- a migration that did not use the lane
+-- one backup serves 3 hours of changes
+select t.ok('lanes', 'more than 3 hours later it is too old', pg_temp.ask('DB', 'e') like 'backup%');
+select ops.fn_backup_start('e');
+select ops.fn_backup_done('e', '2', false);
+select t.ok('lanes', 'a failed backup does not count', pg_temp.ask('DB', 'e') like 'backup%');
+select ops.fn_lane_release('DB', 'e', '');
 select ops.fn_backup_start('g');
 select ops.fn_backup_done('g', '4', true);
-select t.ok('lanes', 'a good backup', ops.fn_backup_fresh());
 insert into supabase_migrations.schema_migrations (version, name) values (to_char((now() + interval '2 seconds') at time zone 'UTC', 'YYYYMMDDHH24MISS'), 'outside');
-select t.ok('lanes', 'is old after any migration', not ops.fn_backup_fresh());
+select t.ok('lanes', 'a migration after it does not make it old', ops.fn_backup_fresh());
 
 -- a later failed run takes the permission away, also from who waits already
-select t.ok('lanes', 'it may ask', pg_temp.ask('DB', 'a') not like 'test%');
+select pg_temp.ask('DB', 'b');
+select t.ok('lanes', 'it waits', pg_temp.ask('DB', 'a') = 'wait: in use');
 select ops.fn_test_record('a', 'a change', 'broke', false);
 select t.ok('lanes', 'not after a failed run', pg_temp.ask('DB', 'a') like 'test%');
 select ops.fn_test_record('a', 'a change', 'ran it');

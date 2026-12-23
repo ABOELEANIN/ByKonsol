@@ -1,6 +1,7 @@
 -- The queue of the deploy lanes watches itself (owner, 23 Dec 2026):
 --   a lane is free again 10 minutes after its holder last kept it, also when more time was asked for,
 --   the DB lane is only for a change with a recorded passing run on ByKONSOL-test,
+--   one good backup serves every change and deploy of the next 3 hours,
 --   and every night a report says how long each turn waited, why, and how long it took. How to use it: docs/deploy-lanes.md.
 set local lock_timeout = '3s';
 
@@ -38,6 +39,12 @@ create function ops.fn_test_passed(p_thread text, p_what text) returns boolean l
     order by lower(change), id desc) r
 $$;
 comment on function ops.fn_test_passed(text, text) is 'Did the change that this text names pass on ByKONSOL-test in the last 24 hours?';
+
+create or replace function ops.fn_backup_fresh() returns boolean language sql stable set search_path = pg_catalog, pg_temp as $$
+  select exists (select 1 from ops.deploy_backup where ok and finished_at > clock_timestamp() - interval '3 hours')
+$$;
+comment on function ops.fn_backup_fresh() is 'Is there a good backup of the last 3 hours? It serves all changes made after it: each change has its own undo SQL';
+comment on table ops.deploy_backup is 'Backups made before a change or a deploy. One good backup serves everybody for 3 hours. Used by ops.fn_backup_*';
 
 create or replace function ops.fn_lane_take(p_lane text, p_thread text, p_title text, p_what text, p_minutes integer default 10, p_backup boolean default null)
 returns jsonb language plpgsql set search_path = pg_catalog, pg_temp as $$
@@ -91,7 +98,7 @@ begin
       v_answer := jsonb_build_object('status', 'wait', 'why', 'needs a backup, and the database is being changed', 'by', db.title, 'thread', db.thread,
         'until', db.expires_at);
     else
-      v_answer := jsonb_build_object('status', 'backup', 'why', 'no backup of the last 30 minutes that has the latest database change');
+      v_answer := jsonb_build_object('status', 'backup', 'why', 'no backup of the last 3 hours');
     end if;
   end if;
 
