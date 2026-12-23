@@ -4,6 +4,7 @@
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
 import type { W3Carrier, W3Place, W3Port, W3Pick } from './w3-types'
 import { pinHtml, twinHtml } from './pins'
+import { placeName } from './placeNames'
 import type {
   Cartesian2,
   Cartesian3,
@@ -395,10 +396,6 @@ export class EarthGlobe {
       .forEach(p => {
         const st = info.pins[p.kind] || info.pins.M
         const el = document.createElement('div')
-        el.title =
-          p.name +
-          (p.code ? ' (' + p.code + ')' : '') +
-          (p.nb ? ' ⇄ ' + (p.nb.name || p.nb.cc) + (p.nb.code ? ' (' + p.nb.code + ')' : '') : '')
         el.style.cssText =
           'position:absolute;left:0;top:0;display:none;align-items:center;gap:4px;pointer-events:auto;cursor:pointer;user-select:none;white-space:nowrap;will-change:transform;'
         el.innerHTML =
@@ -406,7 +403,6 @@ export class EarthGlobe {
             ? twinHtml(st, p.rank, '0 1px 3px rgba(0,0,0,.5)')
             : pinHtml(st, p.kind, p.rank, '0 1px 3px rgba(0,0,0,.5)')) +
           `<span style="font:600 10.5px/1.1 'Poppins',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px rgba(0,0,0,.8)"></span>`
-        ;(el.lastChild as HTMLElement).textContent = p.nb ? p.code + ' ⇄ ' + (p.nb.code || p.nb.cc) : p.code || p.name
         let last = 0
         el.addEventListener('click', e => {
           e.stopPropagation()
@@ -422,6 +418,25 @@ export class EarthGlobe {
         else this.layer.appendChild(el)
         this.pMarks.push({ el, pos: this.cart(p.lat, p.lon), on: false, w: 0, p })
       })
+    this.namePorts()
+  }
+  namePorts() {
+    const info = this.src.satInfo(),
+      lang = document.documentElement.lang || 'en'
+    this.pMarks.forEach(m => {
+      const p = m.p,
+        name = placeName(info.homeCc, p.name)
+      m.el.title =
+        name +
+        (p.code ? ' (' + p.code + ')' : '') +
+        (!p.nb
+          ? ''
+          : p.nb.code
+            ? ' ⇄ ' + placeName(p.nb.cc, p.nb.name || p.nb.cc) + ' (' + p.nb.code + ')'
+            : ' ⇄ ' + info.cname(p.nb.cc, p.nb.name || p.nb.cc, lang))
+      ;(m.el.lastChild as HTMLElement).textContent = p.nb ? p.code + ' ⇄ ' + (p.nb.code || p.nb.cc) : p.code || name
+      m.w = 0
+    })
     this.scene.requestRender()
   }
   markPort(p: W3Port | null) {

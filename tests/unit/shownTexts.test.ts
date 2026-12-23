@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/infra/i18n/name-source', () => ({ SB_URL: 'https://db.example', SB_KEY: 'public' }))
+import { addTranslation, buildDict, setLanguage, translateShown } from '@/infra/i18n/lookup'
 import { forgetShown, isTyped, screenLanguage, shownAsker, shownText } from '@/infra/i18n/shown'
 import { typingFetch } from '@/infra/supabase/safeErrors'
 
@@ -33,6 +34,21 @@ describe('texts in the language of the viewer', () => {
     expect(onNew).toHaveBeenCalledTimes(1)
     expect(shownText(' قلم ')).toBe('Pen')
     expect(shownText('Blue box')).toBe('Blue box')
+  })
+
+  it('keeps interface words, and shows typed texts between them', async () => {
+    fetchMock.mockImplementation(async () => answer([{ t: 'Blue box', v: 'Boîte bleue' }]))
+    const asker = shownAsker('fr', async () => 'jwt', vi.fn())
+    setLanguage('fr')
+    const words = buildDict('fr', {})
+    addTranslation(words, 'Test word', 'Mot')
+    const show = (s: string) => translateShown(words, s, asker.ask)
+    expect(show('Test word · Blue box')).toBe('Mot · Blue box')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).p_texts).toEqual(['Blue box'])
+    expect(show('Test word · Blue box')).toBe('Mot · Boîte bleue')
+    expect(show('BLUE BOX')).toBe('BOÎTE BLEUE')
+    setLanguage('en')
   })
 
   it('asks nothing for a visitor', async () => {

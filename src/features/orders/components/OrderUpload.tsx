@@ -118,12 +118,12 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
                 }}
               >
                 <div style={{ marginBottom: 4 }}>
-                  {preview.failures.length} {preview.failures.length === 1 ? 'order was' : 'orders were'} not imported:
+                  {`${preview.failures.length} ${preview.failures.length === 1 ? 'order was' : 'orders were'} not imported:`}
                 </div>
                 {preview.failures.slice(0, 15).map((x, i) => (
                   <div key={i}>• {x}</div>
                 ))}
-                {preview.failures.length > 15 && <div>…and {preview.failures.length - 15} more</div>}
+                {preview.failures.length > 15 && <div>{`…and ${preview.failures.length - 15} more`}</div>}
               </div>
             )}
             {preview.orders.length > 0 && (

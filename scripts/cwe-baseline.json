@@ -138,12 +138,20 @@
       "code": ["070c47f23b20"]
     },
     {
-      "file": "src/infra/i18n/AutoTranslate.tsx",
+      "file": "src/infra/i18n/lookup.ts",
       "rule": "security/detect-unsafe-regex",
-      "count": 1,
-      "reason": "Linear number pattern on short interface texts, in the browser.",
+      "count": 2,
+      "reason": "Linear number patterns (digits, then optional groups that start with a sign) on short interface texts, in the browser.",
       "date": "2026-12-23",
-      "code": ["0b8473d9e7ce"]
+      "code": ["0b8473d9e7ce", "0a56b5251824"]
+    },
+    {
+      "file": "src/infra/i18n/lookup.ts",
+      "rule": "security/detect-non-literal-regexp",
+      "count": 1,
+      "reason": "Built from the app's own texts with every sign escaped, anchored, used on texts up to 1,000 characters, in the browser.",
+      "date": "2026-12-23",
+      "code": ["b70e2f369b45"]
     },
     {
       "file": "src/features/intel/lib/connectors/awc.ts",
