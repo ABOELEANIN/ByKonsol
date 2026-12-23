@@ -2,6 +2,7 @@
 // Two-step sign-in settings (2026-12-17): turn an authenticator app (TOTP) on or off for your own account.
 // Since 2026-12-21 it is required for the roles in MFA_ROLES: they cannot turn it off.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { MFA_ROLES } from '@/features/access'
 import { myRole } from '@/infra/session/auth'
@@ -24,6 +25,7 @@ const txt: CSSProperties = { fontSize: 13, color: 'var(--byk-sub)', lineHeight: 
 
 export default function SecurityPage() {
   const [supabase] = useState(() => createClient())
+  const router = useRouter()
   const [loaded, setLoaded] = useState(false)
   const [factor, setFactor] = useState<string | null>(null)
   const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null)
@@ -81,6 +83,8 @@ export default function SecurityPage() {
       sessionStorage.removeItem('byk_mfa_later')
     } catch {}
     load()
+    // The sign-in now counts as confirmed: show the admin menus without a new sign-in
+    router.refresh()
   }
   async function cancel() {
     if (enroll) await supabase.auth.mfa.unenroll({ factorId: enroll.id })
