@@ -3393,7 +3393,11 @@ test('the journey of a shipment is typed on its page, and My MAP gets it', async
   const card = page.getByRole('main')
   await signIn(page, 'manager')
   await page.goto(`/shipments/${id}`)
-  await card.getByRole('button', { name: 'EDIT', exact: true }).click()
+  const edit = card.getByRole('button', { name: 'EDIT', exact: true })
+  await expect(async () => {
+    if (!(await edit.isVisible())) await card.getByText('JOURNEY', { exact: true }).click() // every card starts closed
+    await edit.click({ timeout: 500 })
+  }).toPass()
   await card.getByLabel('HOW IT TRAVELS').selectOption('SEA')
   await card.getByLabel('SHIP OR FLIGHT').fill('Test Star')
   await card.getByLabel('PLANNED DEPARTURE').fill('2026-12-01T08:00')
@@ -4136,6 +4140,8 @@ test('My MAP: search, filters, counts and organizations show the right shipments
       json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
     })
   })
+  // in daylight: the test machine draws without a graphics card, and night is not what this test is about
+  await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const shown = () =>
