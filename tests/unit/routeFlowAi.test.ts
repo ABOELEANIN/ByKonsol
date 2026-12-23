@@ -1,0 +1,335 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { answer, fakeDb } from './support/fakeDb'
+
+// The AI boxes of a workflow (src/app/api/flow/ai): what each box gives back, and when it stops and asks a person.
+const now = vi.hoisted(() => ({ admin: {}, web: vi.fn(), pdf: vi.fn() }))
+vi.mock('@/infra/supabase/admin', () => ({ createAdminClient: () => now.admin }))
+vi.mock('@/infra/http/fetchPublic', () => ({ callPublic: now.web, fetchPublic: now.pdf }))
+const { POST } = await import('@/app/api/flow/ai/route')
+
+type Block = { type: string; [more: string]: unknown }
+const uses = (name: string, input: object, id = 'u1'): Block => ({ type: 'tool_use', id, name, input })
+const says = (text: string): Block => ({ type: 'text', text })
+const JOB = {
+  ...{
+    api_key: 'key',
+    model: 'claude-sonnet',
+    kind: 'AI_AGENT',
+    label: null,
+    config: {},
+    is_test: false,
+    test_opts: null,
+  },
+  ...{
+    context: { company: 'Nile' },
+    knowledge: [{ title: 'Prices', content: 'FOB only' }],
+    memory_key: null,
+    memory: [],
+  },
+  ...{ state: null, decision: null, goal: 'Ask for the B/L', text: 'Where is my container?', instruction: 'Answer it' },
+}
+
+/** Runs one box: these answers of the AI service, one after the other. */
+async function box(job: object, answers: (Block[] | Response)[], more: object = {}) {
+  const asked: { messages: { role: string; content: unknown }[]; system: string; [k: string]: unknown }[] = []
+  vi.stubGlobal('fetch', async (_: string, init: { body: string }) => {
+    asked.push(JSON.parse(init.body))
+    const next = answers.shift()
+    if (next instanceof Response) return next
+    return Response.json({ content: next, usage: { input_tokens: 1000, output_tokens: 100 } })
+  })
+  const db = fakeDb({ 'rpc.fn_flow_ai_job': { ...JOB, ...job }, ...more })
+  now.admin = db.db
+  const res = await answer(
+    await POST(
+      new Request('https://example.com', {
+        ...{ method: 'POST', headers: { 'x-flow-secret': 's' }, body: JSON.stringify({ ship: 'S', node: 'N' }) },
+      }) as never,
+    ),
+  )
+  const done = db.last('rpc.fn_flow_ai_done', 'call') as { p_result: Record<string, never> } | undefined
+  const paused = db.last('rpc.fn_flow_ai_pause', 'call') as { p_pending: object; p_ai: object } | undefined
+  return { db, res, asked, result: done?.p_result as Record<string, unknown> | undefined, paused }
+}
+afterEach(() => {
+  now.web.mockReset()
+  now.pdf.mockReset()
+})
+
+describe('sorting', () => {
+  const config = { categories: [{ name: 'DELAY', description: 'late' }, { name: 'PRICE' }] }
+  it('takes the path of the category', async () => {
+    const { result, asked } = await box({ kind: 'AI_ROUTER', config }, [
+      [uses('choose', { category: 'DELAY', confidence: 0.9, reason: 'late' })],
+    ])
+    expect(result).toMatchObject({
+      outcome: 'DELAY',
+      vars: { category: 'DELAY', confidence: 0.9 },
+      note: 'Chose DELAY',
+    })
+    expect(result?.ai).toMatchObject({ usage: { input: 1000, output: 100 }, cost_usd: 0.0045 })
+    expect(asked[0].system).toMatch(/FOB only/)
+    expect(asked[0].tool_choice).toEqual({ type: 'tool', name: 'choose' })
+  })
+  it.each([
+    [0.59, {}, 'FALLBACK'],
+    [0.6, {}, 'PRICE'],
+    [0.6, { min_confidence: 0.8 }, 'FALLBACK'],
+  ])('sure for %d with %o: %s', async (confidence, more, outcome) => {
+    const { result } = await box({ kind: 'AI_ROUTER', config: { ...config, ...more } }, [
+      [uses('choose', { category: 'PRICE', confidence, reason: '' })],
+    ])
+    expect(result?.outcome).toBe(outcome)
+  })
+})
+
+describe('reading fields', () => {
+  const config = {
+    fields: [
+      { key: 'bl', label: 'B/L' },
+      { key: 'eta', type: 'date' },
+      { key: 'boxes', type: 'number' },
+    ],
+  }
+  const found = [uses('fields', { bl: 'M1', eta: '', boxes: 2, confidence: 0.9 })]
+  it('gives the values and counts the ones it found', async () => {
+    const { result, asked } = await box({ kind: 'AI_EXTRACT', config }, [found])
+    expect(result).toMatchObject({ outcome: null, vars: { bl: 'M1', boxes: 2 }, note: 'Found 2 of 3 fields' })
+    const [tool] = asked[0].tools as { input_schema: { properties: object } }[]
+    expect(tool.input_schema.properties).toMatchObject({
+      boxes: { type: 'number' },
+      eta: { description: 'YYYY-MM-DD' },
+    })
+    expect(now.pdf).not.toHaveBeenCalled()
+  })
+  it('reads the PDF behind a link, and the text alone when the PDF cannot be fetched', async () => {
+    const text = 'See https://files.example/bl.pdf?x=1 please'
+    now.pdf.mockResolvedValueOnce(new TextEncoder().encode('PDF').buffer).mockResolvedValueOnce(null)
+    const kinds = (asked: { messages: { content: unknown }[] }[]) =>
+      (asked[0].messages[0].content as Block[]).map(b => b.type)
+    const one = await box({ kind: 'AI_EXTRACT', config, text }, [[...found]])
+    expect(now.pdf).toHaveBeenCalledWith('https://files.example/bl.pdf?x=1', { maxBytes: 10_000_000 })
+    expect(kinds(one.asked)).toEqual(['document', 'text'])
+    expect(kinds((await box({ kind: 'AI_EXTRACT', config, text }, [[...found]])).asked)).toEqual(['text'])
+  })
+})
+
+describe('writing and checking', () => {
+  it.each([
+    [{ style: 'translate', language: 'Arabic' }, /Translate into Arabic/, false],
+    [{ style: 'summary', language: 'French' }, /short, clear summary/, true],
+    [{ style: 'reply' }, /polite, professional reply/, false],
+  ])('%o', async (config, how, inSystem) => {
+    const { asked, result } = await box({ kind: 'AI_WRITE', config }, [[says('Dear all')]])
+    expect(asked[0].messages[0].content).toMatch(how)
+    expect(/Write in French/.test(asked[0].system)).toBe(inSystem)
+    expect(result).toMatchObject({ outcome: null, vars: { text: 'Dear all' }, note: '8 characters written' })
+  })
+  it('no text: the fallback path', async () => {
+    expect((await box({ kind: 'AI_WRITE' }, [[]])).result?.outcome).toBe('FALLBACK')
+  })
+  it.each([
+    [{ safe: true, problems: [], confidence: 0.9 }, 'YES', 'Passed the checks'],
+    [{ safe: true, problems: [], confidence: 0.4 }, 'NO', 'Blocked: '],
+    [{ safe: false, problems: ['rude', 'made up'], confidence: 1 }, 'NO', 'Blocked: rude; made up'],
+    [{}, 'NO', 'Blocked: '],
+  ])('the guard with the verdict %o says %s', async (verdict, outcome, note) => {
+    const { result, asked } = await box(
+      { kind: 'AI_GUARD', config: { checks: { tone: false, personal: true, custom: 'no prices' } } },
+      [[uses('verdict', verdict)]],
+    )
+    expect(result).toMatchObject({ outcome, note })
+    expect(asked[0].messages[0].content).toMatch(/made-up facts.*personal data.*this rule: no prices/)
+    expect(asked[0].messages[0].content).not.toMatch(/abusive/)
+  })
+})
+
+describe('the agent', () => {
+  const finish = (confidence: number) => [says('done'), uses('finish', { answer: 'Sent', confidence })]
+  const email = { type: 'email' }
+  const hook = { type: 'webhook', name: 'Port Site!', url: 'https://port.example', headers: { a: 'b' } }
+
+  it('uses a tool of the database, then finishes, and remembers the talk', async () => {
+    const { result, db, asked } = await box(
+      {
+        config: { tools: [{ type: 'notify', department_ids: ['D'] }, { type: 'lookup' }, { type: 'knowledge' }] },
+        memory_key: 'k',
+        memory: [{ role: 'user', content: 'before' }],
+      },
+      [[uses('notify_team', { message: 'hi' })], finish(0.9)],
+      { 'rpc.fn_flow_ai_tool': { sent: 3 } },
+    )
+    expect(db.last('rpc.fn_flow_ai_tool', 'call')).toMatchObject({
+      p_tool: 'notify',
+      p_args: { message: 'hi', department_ids: ['D'] },
+    })
+    expect((asked[0].tools as { name: string }[]).map(t => t.name)).toEqual([
+      'notify_team',
+      'lookup_shipment',
+      'search_knowledge',
+      'finish',
+    ])
+    expect(asked[1].messages.at(-1)).toEqual({
+      role: 'user',
+      content: [{ type: 'tool_result', tool_use_id: 'u1', content: '{"sent":3}' }],
+    })
+    expect(result).toMatchObject({
+      outcome: null,
+      vars: { answer: 'Sent', confidence: 0.9 },
+      note: 'Goal done',
+      memory_key: 'k',
+    })
+    expect(result?.memory).toEqual([
+      { role: 'user', content: 'before' },
+      { role: 'user', content: 'Ask for the B/L' },
+      { role: 'assistant', content: 'Sent' },
+    ])
+  })
+
+  it('unsure, or stopping without an end: the fallback path', async () => {
+    expect((await box({}, [finish(0.2)])).result).toMatchObject({
+      outcome: 'FALLBACK',
+      note: expect.stringMatching(/^Unsure/),
+    })
+    expect((await box({}, [[says('hmm')]])).result).toMatchObject({
+      outcome: 'FALLBACK',
+      note: 'The AI stopped without finishing',
+    })
+  })
+
+  it('stops at its limits of actions and of cost', async () => {
+    const again = () => [uses('search_knowledge', { query: 'x' })]
+    const config = { tools: [{ type: 'knowledge' }] }
+    const steps = await box({ config: { ...config, max_steps: 2 } }, [again(), again(), again()])
+    expect(steps.asked).toHaveLength(2)
+    expect(steps.result?.note).toBe('Stopped: reached the limit of 2 actions')
+    const cost = await box({ config: { ...config, max_cost: 0.004 } }, [again(), again()])
+    expect(cost.asked).toHaveLength(1)
+    expect(cost.result?.note).toBe('Stopped: the AI cost went over $0.004')
+  })
+
+  it('an unknown tool is told to the AI, not run', async () => {
+    const { asked, db } = await box({}, [[uses('drop_tables', {})], finish(1)])
+    expect(asked[1].messages.at(-1)?.content).toEqual([
+      { type: 'tool_result', tool_use_id: 'u1', content: 'Unknown tool', is_error: true },
+    ])
+    expect(db.calls.some(c => c.on === 'rpc.fn_flow_ai_tool')).toBe(false)
+  })
+
+  it('calls an outside tool, and in a test run only when asked to', async () => {
+    now.web.mockResolvedValue({ status: 200, text: 'ok' })
+    const call = () => [uses('call_port_site_', { payload: { bl: 1 } })]
+    await box({ config: { tools: [hook] } }, [call(), finish(1)])
+    expect(now.web).toHaveBeenCalledWith(
+      'https://port.example',
+      expect.objectContaining({
+        method: 'POST',
+        body: '{"bl":1}',
+        headers: { 'content-type': 'application/json', a: 'b' },
+      }),
+    )
+    now.web.mockClear()
+    const test = await box({ config: { tools: [hook] }, is_test: true }, [call(), finish(1)])
+    expect(now.web).not.toHaveBeenCalled()
+    expect(test.asked[1].messages.at(-1)?.content).toEqual([
+      expect.objectContaining({ content: expect.stringMatching(/dry_run/) }),
+    ])
+    now.web.mockResolvedValue(null)
+    const down = await box({ config: { tools: [hook] }, is_test: true, test_opts: { live_calls: true } }, [
+      call(),
+      finish(1),
+    ])
+    expect(down.asked[1].messages.at(-1)?.content).toEqual([
+      expect.objectContaining({ content: expect.stringMatching(/could not be reached/) }),
+    ])
+  })
+
+  it('a risky tool waits for a person, and nothing after it is run', async () => {
+    const { res, paused, result, db } = await box(
+      { config: { tools: [{ ...email, approval: true }, { type: 'lookup' }] } },
+      [
+        [
+          says('I will write'),
+          uses('send_email', { to: 'a@b.example' }),
+          uses('lookup_shipment', { reference: 'R' }, 'u2'),
+        ],
+      ],
+    )
+    expect(res).toEqual({ status: 200, ok: true, paused: true })
+    expect(result).toBeUndefined()
+    expect(paused?.p_pending).toMatchObject({
+      id: 'u1',
+      name: 'send_email',
+      summary: 'The AI wants to email a@b.example',
+    })
+    expect(paused?.p_ai).toMatchObject({
+      actions: 0,
+      partial: [{ tool_use_id: 'u2', content: expect.stringMatching(/^Not run/) }],
+    })
+    expect(db.calls.some(c => c.on === 'rpc.fn_flow_ai_tool')).toBe(false)
+  })
+
+  it.each([
+    [true, 1, 'allowed by Mona'],
+    [false, 0, 'refused by Mona'],
+  ])('goes on after the answer %s', async (approve, sent, note) => {
+    const pending = { id: 'u1', name: 'send_email', input: { to: 'a@b.example' }, tool: 'send_email', summary: '' }
+    const state = {
+      pending,
+      steps: [],
+      usage: { input: 5, output: 5 },
+      messages: [{ role: 'user', content: 'Goal' }],
+      actions: 0,
+      partial: [],
+    }
+    const { result, db, asked } = await box(
+      { config: { tools: [{ ...email, approval: true }] }, state, decision: { approve, by: 'Mona' } },
+      [finish(1)],
+    )
+    expect(db.calls.filter(c => c.on === 'rpc.fn_flow_ai_tool')).toHaveLength(sent)
+    expect(result?.ai).toMatchObject({ steps: [{ note }, { note: 'finished' }], usage: { input: 1005, output: 105 } })
+    expect(JSON.stringify(asked[0].messages)).toMatch(approve ? /u1/ : /refused this action/)
+  })
+})
+
+describe('when something is wrong', () => {
+  const post = (secret: string, body: object) =>
+    POST(
+      new Request('https://example.com', {
+        method: 'POST',
+        headers: { 'x-flow-secret': secret },
+        body: JSON.stringify(body),
+      }) as never,
+    )
+  it('refuses without the secret, and with a wrong one', async () => {
+    expect((await post('', { ship: 'S', node: 'N' })).status).toBe(400)
+    now.admin = fakeDb({ 'rpc.fn_flow_ai_job': { error: { message: 'Wrong secret' } } }).db
+    expect(await answer(await post('x', { ship: 'S', node: 'N' }))).toEqual({
+      status: 403,
+      ok: false,
+      error: 'Wrong secret',
+    })
+  })
+  it('a box that is answered already is left alone', async () => {
+    const { res, result } = await box({ skip: true }, [])
+    expect(res).toEqual({ status: 200, ok: true, skipped: true })
+    expect(result).toBeUndefined()
+  })
+  it.each([
+    ['AI_GUARD', { api_key: '' }, 'NO', 'No AI service key is saved'],
+    ['AI_WRITE', {}, 'FALLBACK', 'Overloaded'],
+    ['AI_WRITE', { bare: true }, 'FALLBACK', 'The AI service answered 529'],
+  ])('%s with %o takes the safe path %s', async (kind, more, outcome, error) => {
+    const refused =
+      'bare' in more
+        ? new Response('x', { status: 529 })
+        : Response.json({ error: { message: 'Overloaded' } }, { status: 529 })
+    expect((await box({ kind, ...more }, [refused])).result).toMatchObject({ outcome, error, note: error })
+  })
+  it('an answer the database refuses is told', async () => {
+    const { res } = await box({ kind: 'AI_WRITE' }, [[says('x')]], {
+      'rpc.fn_flow_ai_done': { error: { message: 'gone' } },
+    })
+    expect(res).toEqual({ status: 500, ok: false, error: 'gone' })
+  })
+})

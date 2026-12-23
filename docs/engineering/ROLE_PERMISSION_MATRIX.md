@@ -8,7 +8,7 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-52 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+54 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
@@ -95,9 +95,11 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ### Organization
 
-|                                     | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ----------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| change its tax and register numbers | yes                | yes               |                    |               |                       |              |                      |
+|                                        | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| -------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| change its tax and register numbers    | yes                | yes               |                    |               |                       |              |                      |
+| change its telephone number            | yes                | yes               |                    |               |                       |              |                      |
+| choose what kind of organization it is | yes                | yes               |                    |               |                       |              |                      |
 
 ### Platform
 
