@@ -109,6 +109,7 @@ const config = [
   { files: ['src/**'], rules: { 'import/no-cycle': ['error', { ignoreExternal: true }] } },
   { plugins: { local }, rules: { 'local/off-needs-reason': 'error' } },
   { files: ['src/**'], rules: { 'local/no-double-assertion': 'error' } },
+  { files: ['src/app/**/route.ts'], rules: { 'local/checked-input': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]
 

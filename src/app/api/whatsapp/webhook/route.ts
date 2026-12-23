@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
-import { BODY_MAX_LARGE, textBody } from '@/infra/http/body'
+import { BODY_MAX_LARGE, textBody } from '@/infra/http/body' // eslint-disable-line local/checked-input -- the signature is over the exact text
+import { readQuery, text } from '@/infra/http/input'
 import { createAdminClient } from '@/infra/supabase/admin'
 import {
   handleIncoming,
@@ -19,10 +20,10 @@ export const maxDuration = 60
 
 /** Meta's one-time check when the webhook is set up. */
 export async function GET(req: NextRequest) {
-  const q = req.nextUrl.searchParams
+  const q = readQuery(req, { 'hub.mode': text, 'hub.verify_token': text, 'hub.challenge': text })
   const token = waEnv().verifyToken
-  if (token && q.get('hub.mode') === 'subscribe' && q.get('hub.verify_token') === token) {
-    return new NextResponse(q.get('hub.challenge') || '', { status: 200 })
+  if (token && q['hub.mode'] === 'subscribe' && q['hub.verify_token'] === token) {
+    return new NextResponse(q['hub.challenge'], { status: 200 })
   }
   return new NextResponse('Forbidden', { status: 403 })
 }

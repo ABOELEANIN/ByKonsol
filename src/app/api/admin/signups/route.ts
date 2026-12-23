@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { createClient } from '@/infra/supabase/server'
-import { jsonBody } from '@/infra/http/body'
+import { id, NO_ID, oneOf, readBody, text } from '@/infra/http/input'
 import { buildMail, hasProfile, linkOrigin, mailReady, sendMail, type MailKind } from '@/features/signup/server'
 import { signupDecide } from '@/features/signup/server'
 
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-const ACTIONS = ['NEW', 'MATCH', 'INFO', 'REJECT', 'LM', 'LD', 'USER']
+const DECISION = { id, action: oneOf('NEW', 'MATCH', 'INFO', 'REJECT', 'LM', 'LD', 'USER'), reason: text }
 const MAILS: Record<string, MailKind | undefined> = {
   NEW: 'open',
   MATCH: 'open',
@@ -29,16 +29,15 @@ export async function POST(req: NextRequest) {
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   if (!me.isSuperAdmin)
     return NextResponse.json({ error: 'Only the Portal Super Admin can decide on new registrations' }, { status: 403 })
-  const b = await jsonBody(req, { max: 10_000 })
-  const action = String(b.action || '')
-  if (!/^[0-9a-f-]{36}$/i.test(String(b.id || '')) || !ACTIONS.includes(action))
-    return NextResponse.json({ error: 'Unknown request' }, { status: 400 })
+  const b = await readBody(req, DECISION, { max: 10_000 })
+  const { action } = b
+  if (!b.id || b.id === NO_ID || !action) return NextResponse.json({ error: 'Unknown request' }, { status: 400 })
 
   const supabase = await createClient()
   const { data, error } = await signupDecide(supabase, {
-    p_id: b.id as string | null,
+    p_id: b.id,
     p_action: action,
-    p_reason: String(b.reason || '') || null,
+    p_reason: b.reason || null,
   })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   const r = (data || {}) as {

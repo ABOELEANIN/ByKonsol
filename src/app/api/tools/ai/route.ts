@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { asSent, id, readBody, text } from '@/infra/http/input' // eslint-disable-line local/checked-input -- see REQUEST
 import { flowAiKey, flowAiStatus, isSuperAdmin, toolById, shipmentForTool } from '@/features/shipments/api'
 
 export const dynamic = 'force-dynamic'
@@ -108,8 +108,11 @@ async function ask(key: string, model: string, system: string, user: string, nam
   return toolUseInput(j)
 }
 
+// current and data are only quoted, cut to length, in the question to the AI
+const REQUEST = { mode: text, prompt: text, toolId: id, shipmentId: id, current: asSent, data: asSent }
+
 export async function POST(req: NextRequest) {
-  const body = await jsonBody(req, { max: BODY_MAX_LARGE })
+  const body = await readBody(req, REQUEST, { large: true })
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
@@ -133,7 +136,7 @@ export async function POST(req: NextRequest) {
       const { data: isSA } = await isSuperAdmin(supabase)
       if (!isSA)
         return NextResponse.json({ ok: false, error: 'Only the Portal Super Admin can design tools' }, { status: 403 })
-      const prompt = String(body.prompt || '').trim()
+      const prompt = body.prompt
       if (prompt.length < 8)
         return NextResponse.json({ ok: false, error: 'Describe the tool in a sentence or two' }, { status: 400 })
       const current = body.current
@@ -149,9 +152,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.mode === 'run') {
-      const { data: tool } = await toolById(supabase, body.toolId as string)
+      const { data: tool } = await toolById(supabase, body.toolId)
       if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
-      const { data: ship } = await shipmentForTool(supabase, body.shipmentId as string)
+      const { data: ship } = await shipmentForTool(supabase, body.shipmentId)
       if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
       const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
