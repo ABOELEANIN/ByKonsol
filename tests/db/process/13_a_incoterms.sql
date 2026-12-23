@@ -1,4 +1,4 @@
--- Incoterms: the list shows the details of Incoterms 2020.
+-- Incoterms: the list shows the details of Incoterms 2020. Runs before 13_fast_lists and 21_role_lists, which leave only some lists in the view.
 set session_replication_role = replica;
 insert into md.inc (tenant_id, row_key, inc_code, inc_name, description, description_ko, icc_rule, container_ok, use_instead)
 values ('a1000000-0000-0000-0000-000000000001', 'XTI', 'XTI', 'Test rule', 'What it means', '설명', 'FCA', false, 'CPT');
