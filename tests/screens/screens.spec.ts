@@ -1879,6 +1879,75 @@ test.describe('the shared inbox', () => {
     expect(removed.join()).toContain('one.pdf')
   })
 
+  test('folders: a taken or reserved name stays to be corrected, a dragged e-mail stays within its mailbox', async ({
+    page,
+  }) => {
+    // the server route itself answers; the mailboxes have no saved sign-in, so the mail server is not told
+    screenSql(`set session_replication_role = replica;
+      insert into public.organization_mailboxes (id, organization_id, function_id, email_address, provider)
+        select md5('mail-box-2')::uuid, organization_id, function_id, 'claims@example.com', provider from public.organization_mailboxes
+         where id = md5('mail-box')::uuid on conflict do nothing;
+      insert into public.email_folders (id, organization_id, mailbox_id, function_id, name)
+        select md5('mail-folder-2')::uuid, organization_id, md5('mail-box-2')::uuid, function_id, 'Other desk' from public.email_folders
+         where id = md5('mail-folder')::uuid on conflict do nothing`)
+    const folderOf = (k: string) =>
+      screenSql(`select coalesce(f.name, '-') from public.email_threads t left join public.email_folders f on f.id = t.folder_id
+        where t.id = md5('mail-${k}')::uuid`)
+    const mail = await open(page)
+    const nav = page.getByRole('navigation', { name: 'Folders' })
+    const name = nav.getByPlaceholder('Folder name')
+    await nav.getByRole('button', { name: '+ New' }).click()
+    await name.press('Escape')
+    await expect(name).toHaveCount(0)
+    await nav.getByRole('button', { name: '+ New' }).click()
+    await nav.getByRole('combobox').selectOption({ label: 'In rates@example.com' })
+    await name.fill('Sent')
+    await nav.getByRole('button', { name: 'Create' }).click()
+    await expect(page.getByText('"Sent" is a reserved name')).toBeVisible()
+    await expect(name).toHaveValue('Sent')
+    await name.fill('Offers')
+    await name.press('Enter')
+    await expect(page.getByText('There is already a folder called "Offers"')).toBeVisible()
+    await name.fill('Quotes')
+    await name.press('Enter')
+    await expect(page.getByText(/Folder created in ByKonsol, but not on the mail server/)).toBeVisible()
+    const quotes = nav.getByRole('button', { name: /Quotes/ })
+    await expect(quotes).toBeVisible()
+
+    // a refused new name stays in the field
+    await quotes.dblclick()
+    const rename = nav.getByRole('textbox')
+    await rename.fill('Offers')
+    await rename.press('Enter')
+    await expect(page.getByText('There is already a folder called "Offers"')).toBeVisible()
+    await expect(rename).toHaveValue('Offers')
+    await rename.fill('Prices')
+    await rename.press('Enter')
+    await expect(page.getByText(/Renamed in ByKonsol, but not on the mail server/)).toBeVisible()
+    const prices = nav.getByRole('button', { name: /Prices/ })
+
+    // dragged: not into the folder of another mailbox, then into its own and back
+    await nav.getByRole('button', { name: /^Inbox/ }).click()
+    await mail('Booking 77').dragTo(nav.getByRole('button', { name: /Other desk/ }))
+    await expect(page.getByText(/Emails can only move within their own mailbox/)).toBeVisible()
+    expect(folderOf('second')).toBe('-')
+    await mail('Booking 77').dragTo(prices)
+    await expect(page.getByText(/Moved in ByKonsol, but not on the mail server/)).toBeVisible()
+    await expect(mail('Booking 77')).toHaveCount(0)
+    expect(folderOf('second')).toBe('Prices')
+
+    // a deleted folder gives its e-mails back
+    await prices.hover()
+    await nav.locator('.byk-folder', { hasText: 'Prices' }).getByTitle('Delete folder').click()
+    await nav.getByRole('button', { name: 'Keep' }).click()
+    await nav.locator('.byk-folder', { hasText: 'Prices' }).getByTitle('Delete folder').click()
+    await nav.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(prices).toHaveCount(0)
+    await nav.getByRole('button', { name: /^Inbox/ }).click()
+    await expect(mail('Booking 77')).toBeVisible()
+    expect(folderOf('second')).toBe('-')
+  })
+
   test('a slow answer for an e-mail or folder that was left does not replace what is open', async ({ page }) => {
     screenSql(`update public.email_threads set folder_id = null where id = md5('mail-first')::uuid`)
     const mail = await open(page)
@@ -7789,4 +7858,164 @@ test('a new password: a lost connection keeps the link, a used link says so, and
   await page.goto('/reset?token_hash=abc')
   await write('Harbour-2026', 'Harbour-2026')
   await expect(page.getByText('This link no longer works')).toBeVisible()
+})
+
+test('sign-in security: unread settings say so, a refused save stays to be corrected, a saved one is kept', async ({
+  page,
+}) => {
+  addPerson('gatekeeper', 'super_admin', 'platform')
+  screenSql(
+    `insert into public.session_limits (id, enabled, bot_check, idle_minutes) values (1, false, false, 1440) on conflict do nothing`,
+  )
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'Down' } })
+  await signIn(page, 'gatekeeper')
+  await page.route('**/rest/v1/session_limits*', refuse)
+  await page.goto('/admin/settings')
+  await expect(main.getByText('Down')).toBeVisible()
+  await expect(main.getByText('SIGN-IN SECURITY')).toHaveCount(0)
+  await page.unroute('**/rest/v1/session_limits*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('SIGN-IN SECURITY')).toBeVisible()
+
+  const save = main.getByRole('button', { name: 'SAVE SETTINGS' })
+  const [phones, browsers, idle] = ['Phones per user', 'Browsers per user', 'Minutes without activity'].map(name =>
+    main.getByRole('spinbutton', { name }),
+  )
+  const [limit, , exempt] = ['Session limit', 'AI agent check', 'Exempt the Portal Super Admin'].map(name =>
+    main.getByRole('switch', { name }),
+  )
+  await expect(save).toBeDisabled()
+  await expect(exempt).toBeDisabled() // there is nothing to be exempt from
+  const before = await phones.inputValue()
+  await phones.fill('4')
+  await limit.click()
+  await expect(limit).toHaveAttribute('aria-checked', 'true')
+  await main.getByRole('button', { name: 'CANCEL' }).click()
+  await expect(phones).toHaveValue(before)
+  await expect(limit).toHaveAttribute('aria-checked', 'false')
+
+  // the limit itself stays off: the other tests sign in side by side
+  await phones.fill('3')
+  await browsers.fill('4')
+  await idle.fill('1439')
+  await page.route('**/rpc/fn_session_limits_save*', refuse, { times: 1 })
+  await save.click()
+  await expect(page.getByText('Down')).toBeVisible()
+  await expect(phones).toHaveValue('3')
+  await save.click()
+  await expect(page.getByText('Settings saved')).toBeVisible()
+  await expect(save).toBeDisabled()
+  expect(
+    screenSql(
+      `select max_mobile || ' ' || max_browser || ' ' || idle_minutes || ' ' || enabled from public.session_limits`,
+    ),
+  ).toBe('3 4 1439 false')
+})
+
+test('a session that was ended from outside goes to the sign-in page and says why', async ({ page }) => {
+  addPerson('watched', 'stakeholder_user', 'manager')
+  const ended = (answer: object) => (r: Route) => r.fulfill({ json: answer })
+  await signIn(page, 'watched')
+  await page.route('**/rpc/fn_session_touch', ended({ ok: false, reason: 'limit' }))
+  await page.goto('/profile')
+  await page.waitForURL('**/login*')
+  await expect(page.getByText(/your account was opened on more devices than allowed/)).toBeVisible()
+  await page.unroute('**/rpc/fn_session_touch')
+
+  // a program at work in the browser is told to the server, which decides
+  await signIn(page, 'watched')
+  let signal = ''
+  await page.route('**/rpc/fn_session_policy', ended({ bot_check: true }))
+  await page.route('**/rpc/fn_session_flag_bot', r => {
+    signal = r.request().postDataJSON().p_signal
+    return r.fulfill({ json: { ok: false } })
+  })
+  await page.goto('/profile')
+  await page.waitForURL('**/login*')
+  expect(signal).not.toBe('')
+  await expect(page.getByText(/automated \(non-human\) use of your account was detected/)).toBeVisible()
+})
+
+test('director and manager at once: the choice is asked again when it could not be read, and each way leads on', async ({
+  page,
+}) => {
+  addPerson('two_seats', 'logistics_director', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select id, tenant_id from public.users where username = 'two_seats' on conflict do nothing`)
+  const down = (r: Route) => r.fulfill({ status: 500, json: { message: 'Not now' } })
+  let silent = true
+  await page.route('**/rpc/fn_director_overview*', async r => {
+    if (silent) return down(r)
+    const answer = await r.fetch()
+    const rows = (await answer.json()) as object[]
+    return r.fulfill({ response: answer, json: rows.map(o => ({ ...o, i_am_lm: true })) })
+  })
+  const question = page.getByText('HOW DO YOU WANT TO WORK?')
+  await signIn(page, 'two_seats')
+  await page.goto('/profile')
+  await expect(page.getByRole('main').getByText('two_seats').first()).toBeVisible()
+  await expect(question).toHaveCount(0)
+  silent = false
+  await page.goto('/profile')
+  await expect(question).toBeVisible()
+
+  const asManager = page.getByRole('button', { name: /^LOGISTICS MANAGER/ })
+  await page.route('**/rpc/fn_act_as_manager_start', down, { times: 1 })
+  await asManager.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await page.getByRole('button', { name: /^LOGISTICS DIRECTOR/ }).click()
+  await page.waitForURL(u => u.pathname !== '/profile')
+  await expect(question).toHaveCount(0)
+
+  // another browser tab asks again; now as the manager
+  await page.evaluate(() => sessionStorage.clear())
+  await page.goto('/profile')
+  await asManager.click()
+  await page.waitForURL(u => u.pathname !== '/profile')
+  await expect(question).toHaveCount(0)
+  expect(
+    screenSql(`select count(*) from public.users where username = 'two_seats' and portal_role = 'logistics_director'`),
+  ).toBe('1')
+})
+
+test('tax codes: a refused one stays open, a saved one is changed again', async ({ page }) => {
+  addPerson('tax_keeper', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const code = `T-${Date.now() % 100000}`
+  const stored = () =>
+    screenSql(`select name_en || ' ' || rate_pct || ' ' || active from md.tax_code where tax_code = '${code}'`)
+  await signIn(page, 'tax_keeper')
+  await page.goto('/admin/goods&services/setup?tab=tax')
+  await main.getByText('TAX CODES', { exact: true }).click()
+  await main.getByRole('button', { name: '+ NEW TAX CODE' }).click()
+  const save = form.getByRole('button', { name: 'SAVE', exact: true })
+  await expect(save).toBeDisabled()
+  await form.getByLabel('TAX CODE').fill(code.toLowerCase() + ' !')
+  await expect(form.getByLabel('TAX CODE')).toHaveValue(code)
+  await form.getByLabel('COUNTRY').fill('eg1')
+  await expect(form.getByLabel('COUNTRY')).toHaveValue('EG')
+  await form.getByRole('combobox', { name: 'KIND' }).selectOption('TABLE_TAX')
+  await form.getByLabel('RATE %').fill('8')
+  await form.getByLabel('NAME', { exact: true }).fill('Table tax')
+  await form.getByLabel('E-INVOICE TAX TYPE').fill('T2')
+  await form.getByLabel('FROM').fill('2026-01-01')
+  await form.getByLabel('TO').fill('2027-12-31')
+  await page.route('**/rpc/fn_itemx_tax_save*', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await save.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await save.click()
+  await expect(page.getByText('Tax code saved')).toBeVisible()
+  await expect(form).toHaveCount(0)
+  expect(stored()).toMatch(/^Table tax 8(\.0+)? true$/)
+
+  await main.getByRole('row', { name: new RegExp(code) }).click()
+  await form.getByLabel('RATE %').fill('9')
+  await form.getByLabel('ACTIVE').uncheck()
+  await save.click()
+  await expect(form).toHaveCount(0)
+  expect(stored()).toMatch(/^Table tax 9(\.0+)? false$/)
 })

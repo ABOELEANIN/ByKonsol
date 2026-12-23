@@ -50,7 +50,8 @@ export default function DirectorHome() {
     actAsCurrent(supabase).then(async ({ data }) => {
       if (!live || !data?.director) return
       if (!picked()) {
-        const { data: ov } = await directorOverview(supabase)
+        const { data: ov, error } = await directorOverview(supabase)
+        if (error) return // asked again on the next page: the choice is not skipped for the whole visit
         const lm = ((ov || []) as Co[]).filter(c => c.i_am_lm)
         if (!live) return
         if (lm.length) {

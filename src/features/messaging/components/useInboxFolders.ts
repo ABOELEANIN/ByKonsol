@@ -98,7 +98,8 @@ export function useInboxFolders({
     }
     const id = editing.id
     setEditing(null)
-    await folderApi({ action: 'rename', id, name })
+    const j = await folderApi({ action: 'rename', id, name })
+    if (!j.ok) setEditing({ id, name }) // the typed name stays to be corrected
     loadFolders()
   }
   const deleteFolder = async (id: string) => {
