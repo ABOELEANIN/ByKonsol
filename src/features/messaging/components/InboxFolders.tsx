@@ -1,5 +1,7 @@
 'use client'
 import type { InboxM } from './useInbox'
+import { boxKey, ownerKey } from '../lib/inbox'
+import { iconBtn, navItem } from './inboxStyles'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 
 export default function InboxFolders({ m }: { m: InboxM }) {
@@ -17,8 +19,6 @@ export default function InboxFolders({ m }: { m: InboxM }) {
     setConfirmDel,
     dropOn,
     dragging,
-    boxKey,
-    folderBoxKey,
     boxLabel,
     visibleFolders,
     createFolder,
@@ -27,8 +27,6 @@ export default function InboxFolders({ m }: { m: InboxM }) {
     dropProps,
     unread,
     defaultBox,
-    navItem,
-    iconBtn,
   } = m
   return (
     <>
@@ -197,10 +195,10 @@ export default function InboxFolders({ m }: { m: InboxM }) {
                 }}
                 onDoubleClick={() => setEditing({ id: f.id, name: f.name })}
                 {...dropProps(f.id)}
-                title={scope === 'all' && boxes.length > 1 ? `${f.name} · ${boxLabel(folderBoxKey(f))}` : f.name}
+                title={scope === 'all' && boxes.length > 1 ? `${f.name} · ${boxLabel(ownerKey(f))}` : f.name}
                 style={{
                   ...navItem(folder === f.id, dropOn === f.id),
-                  opacity: dragging && dragging !== folderBoxKey(f) ? 0.4 : 1,
+                  opacity: dragging && dragging !== ownerKey(f) ? 0.4 : 1,
                 }}
               >
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

@@ -4,10 +4,11 @@
  * with the same person actions as the user card in Users, plus a full hierarchy diagram.
  * The seven mandatory departments of a Portal Client cannot be renamed, switched off or deleted.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg, useToast } from '@/shared/ui/kit'
-import { usePeopleAdmin, type Person, type Role } from './PeopleAdmin'
+import type { Person, Role } from '../lib/people'
+import { usePeopleAdmin } from './usePeopleAdmin'
 import { companyRows } from '@/infra/session/companies'
 import { rowsOf } from '@/shared/lib/answers'
 import { assignmentCounts, departmentAssignments, orgTree } from '../data/structure'
@@ -70,9 +71,12 @@ export function useOrganisation({
   const companyName = company?.name || myCompanyName
   const companyType = (company?.company_type || myCompanyType) as 'client' | 'stakeholder'
 
+  const round = useRef(0)
   const loadOrg = useCallback(async () => {
+    const mine = ++round.current // a slower answer for an organization that was left must not replace this one
     setLoading(true)
     const tree = await orgTree(supabase, { p_company: companyId })
+    if (mine !== round.current) return
     if (tree.error) {
       flash(errMsg(tree.error), false)
       setLoading(false)
@@ -104,6 +108,7 @@ export function useOrganisation({
         }))
       }),
     )
+    if (mine !== round.current) return
     setCounts(c)
     setAssigned(a)
     setLoading(false)
@@ -112,10 +117,8 @@ export function useOrganisation({
   const pa = usePeopleAdmin({
     supabase,
     companyId,
-    companyType,
-    viewerRole,
-    viewerId,
-    ownCompany: companyId === myCompanyId,
+    viewer: { id: viewerId, role: viewerRole, companyType, ownCompany: companyId === myCompanyId },
+    internal: companyId === myCompanyId,
     depts: depts.map(d => ({ id: d.id, name: d.name })),
     fns: fns.map(f => ({ id: f.id, name: f.name })),
     flash,

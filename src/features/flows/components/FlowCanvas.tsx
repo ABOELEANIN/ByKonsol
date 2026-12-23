@@ -8,6 +8,34 @@ import { FlowPalette } from './FlowPalette'
 import { FlowStickies } from './FlowStickies'
 import FlowNodes from './FlowNodes'
 
+const tbtn = (
+  label: string,
+  onClick: () => void,
+  opts: { disabled?: boolean; title?: string; color?: string } = {},
+) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={opts.disabled}
+    title={opts.title}
+    style={{
+      cursor: opts.disabled ? 'default' : 'pointer',
+      opacity: opts.disabled ? 0.4 : 1,
+      fontFamily: mono,
+      fontSize: 12,
+      minWidth: 28,
+      height: 26,
+      padding: '0 8px',
+      borderRadius: 6,
+      border: `1px solid ${C.border}`,
+      background: C.surface,
+      color: opts.color || C.sec,
+    }}
+  >
+    {label}
+  </button>
+)
+
 export default function FlowCanvas({ m }: { m: FlowB }) {
   const {
     templateId,
@@ -25,8 +53,8 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
     sel,
     setSel,
     marquee,
-    undoS,
-    redoS,
+    undoCount,
+    redoCount,
     lock,
     ro,
     diff,
@@ -38,7 +66,7 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
     picker,
     setPicker,
     replay,
-    setReplay,
+    exitReplay,
     rmap,
     setInspect,
     ai,
@@ -78,7 +106,6 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
     mmItems,
     mm,
     mmJump,
-    tbtn,
   } = m
   return (
     <>
@@ -586,7 +613,7 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
                 </span>
                 {tbtn('CHANGE RUN', () => setPicker(true))}
                 {tbtn('EXIT REPLAY', () => {
-                  setReplay(null)
+                  exitReplay()
                   setInspect(null)
                 })}
               </div>
@@ -705,10 +732,10 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
             onPointerDown={e => e.stopPropagation()}
           >
             {tbtn('↶', undo, {
-              disabled: ro || busy || !undoS.current.length,
-              title: `Undo (Ctrl+Z)${undoS.current.length ? ` · ${undoS.current.length} step${undoS.current.length > 1 ? 's' : ''}` : ''}`,
+              disabled: ro || busy || !undoCount,
+              title: `Undo (Ctrl+Z)${undoCount ? ` · ${undoCount} step${undoCount > 1 ? 's' : ''}` : ''}`,
             })}
-            {tbtn('↷', redo, { disabled: ro || busy || !redoS.current.length, title: 'Redo (Ctrl+Y)' })}
+            {tbtn('↷', redo, { disabled: ro || busy || !redoCount, title: 'Redo (Ctrl+Y)' })}
             <span style={{ width: 6 }} />
             {tbtn('−', () => zoomAt(zoom * 0.85), { title: 'Zoom out' })}
             <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, minWidth: 34, textAlign: 'center' }}>

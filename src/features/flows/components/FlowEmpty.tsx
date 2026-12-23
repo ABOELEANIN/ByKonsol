@@ -21,7 +21,7 @@ export default function FlowEmpty({ m }: { m: FlowB }) {
     setShowDescribe,
     ai,
     load,
-    centred,
+    recentre,
     start,
     run,
   } = m
@@ -67,7 +67,7 @@ export default function FlowEmpty({ m }: { m: FlowB }) {
             onClose={() => setShowGallery(false)}
             onBuilt={async () => {
               setShowGallery(false)
-              centred.current = false
+              recentre()
               await load()
               onChanged?.()
             }}
@@ -81,7 +81,7 @@ export default function FlowEmpty({ m }: { m: FlowB }) {
             onClose={() => setShowDescribe(false)}
             onBuilt={async () => {
               setShowDescribe(false)
-              centred.current = false
+              recentre()
               await load()
               onChanged?.()
             }}

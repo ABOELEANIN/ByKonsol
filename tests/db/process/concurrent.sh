@@ -70,3 +70,52 @@ psql -X -q -At -d "$DB" >/dev/null 2>"$ERR" <<<"begin; $hook; select pg_sleep(1)
 psql -X -q -At -d "$DB" >/dev/null 2>>"$ERR" <<<"$hook" || true
 wait
 q "select t.ok('two at once', 'the same start signal starts one run, and one sender is told it was a repeat', $([ -s "$ERR" ] && echo false || echo true) and (select count(*) = 2 and count(distinct r->>'shipment_id') = 1 and count(*) filter (where (r->>'duplicate')::boolean) = 1 from t.hooks))" >/dev/null
+
+# the other operations of matrix.txt, each by two people at the same moment
+order_m="t.id('po_m1')"
+together purchaser "select public.fn_set_order_cancelled('PO', $order_m, true)" manager "do \$\$ begin execute replace(t.order_sql('PO', 'PO-M1', 'DELTA'), '\"order_no\"', '\"id\": \"' || $order_m || '\", \"order_no\"'); end \$\$"
+q "select t.ok('two at once', 'an order that is being cancelled is not changed', (select status = 'cancelled' and updated_by = t.id('purchaser') from public.purchase_orders where id = $order_m) and $(says 'not found or cancelled'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "delete from public.order_links; select t.as_person('purchaser'); select public.fn_set_order_cancelled('PO', $order_m, false)" >/dev/null
+link="select public.fn_order_link('PO', $order_m, t.id('so_m1'))"
+together delta_manager "$link" delta_manager "$link"
+q "select t.ok('two at once', 'two orders linked twice have one link', (select count(*) = 1 from public.order_links where other_order = $order_m) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+q "update public.tenant_stakeholders set approval_status = 'pending' where stakeholder_id = t.id('vendor_m')" >/dev/null
+together manager "select public.fn_decide_stakeholder(t.id('vendor_m'), false)" manager "select public.fn_decide_stakeholder(t.id('vendor_m'), true)"
+q "select t.ok('two at once', 'yes and no to an external organization: the last answer stays, both are in the history', (select approval_status = 'approved' from public.tenant_stakeholders where stakeholder_id = t.id('vendor_m'))
+  and (select count(*) = 2 from (select new_values->>'approval_status' s from audit.change_log where table_name = 'core.organization_partners' and actor = t.id('manager') order by id desc limit 2) x where s in ('approved', 'rejected')))" >/dev/null
+q "insert into public.shipments (id, tenant_id, template_id, module_id, reference, incoterm) values (t.keep('RACE-3', gen_random_uuid()), t.id('NILE'), t.id('template'), t.id('module'), 'RACE-3', 'FOB')" >/dev/null
+start="select public.fn_shipment_start(t.id('RACE-3'))"
+together purchaser "$start" manager "$start"
+q "select t.ok('two at once', 'a shipment started twice runs once', (select count(*) = 1 from public.workflow_events where shipment_id = t.id('RACE-3') and kind = 'RUN_STARTED') and (select count(*) = 3 from public.shipment_steps where shipment_id = t.id('RACE-3')))" >/dev/null
+together purchaser "select public.fn_set_my_step_status(t.ss('RACE-3', 's_docs'), 'COMPLETED')" manager "select public.fn_run_cancel(t.id('RACE-3'), 'x')"
+q "select t.ok('two at once', 'cancelled while a step is completed: nothing stays open', (select flow_status = 'CANCELLED' from public.shipments where id = t.id('RACE-3')) and not exists (select 1 from public.shipment_steps where shipment_id = t.id('RACE-3') and status::text in ('BLOCKED', 'PENDING', 'IN_PROGRESS')), (select string_agg(status::text, ' ') from public.shipment_steps where shipment_id = t.id('RACE-3')) || ' $(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); select t.ship('RACE-4')" >/dev/null
+together manager "select public.fn_run_cancel(t.id('RACE-4'), 'x')" purchaser "select public.fn_set_my_step_status(t.ss('RACE-4', 's_docs'), 'COMPLETED')"
+q "select t.ok('two at once', 'a step completed while the shipment is cancelled: nothing stays open', (select flow_status = 'CANCELLED' from public.shipments where id = t.id('RACE-4')) and not exists (select 1 from public.shipment_steps where shipment_id = t.id('RACE-4') and status::text in ('BLOCKED', 'PENDING', 'IN_PROGRESS')), (select string_agg(status::text, ' ') from public.shipment_steps where shipment_id = t.id('RACE-4')) || ' $(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+invoice="do \$\$ begin execute t.invoice_sql('INV-RACE'); end \$\$"
+together purchaser "$invoice" manager "$invoice"
+q "select t.ok('two at once', 'the same invoice is saved once', (select count(*) = 1 from ops.commercial_invoice where invoice_no = 'INV-RACE') and $(says 'already have an invoice'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+declaration="do \$\$ begin execute t.declaration_sql('D-RACE'); end \$\$"
+together purchaser "$declaration" manager "$declaration"
+q "select t.ok('two at once', 'the same declaration is saved once', (select count(*) = 1 from cst.declaration where declaration_no = 'D-RACE') and $(says 'duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "insert into auth.users (id, email, email_confirmed_at, aud, role) values (t.keep('reg_race', gen_random_uuid()), 'reg_race@example.com', now(), 'authenticated', 'authenticated')" >/dev/null
+q "select t.register('reg_race', 'Race Trading', '700000022')" >/dev/null
+together reg_admin "select public.fn_signup_decide(t.signup('reg_race'), 'LM')" reg_admin "select public.fn_signup_decide(t.signup('reg_race'), 'REJECT', 'no')"
+q "select t.ok('two at once', 'a registration is decided once', t.role_of('reg_race') = 'logistics_manager' and (select is_active from public.users where id = t.id('reg_race')) and $(says 'already handled'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+good="do \$\$ begin execute t.good_sql('M-RACE'); end \$\$"
+together manager "$good" manager "$good"
+q "select t.ok('two at once', 'the same goods code is saved once', (select count(*) = 1 from goods_services.goods_services where item_code = 'M-RACE') and $(says 'already exists\|duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin execute t.recipe_sql(3); end \$\$; update goods_services.recipe set effective_from = current_date + 1 where status = 'DRAFT'" >/dev/null
+recipe="do \$\$ begin execute t.approve_sql(); end \$\$"
+together manager "$recipe" manager "$recipe"
+q "select t.ok('two at once', 'a recipe is approved once, and the version before it ends', (select count(*) = 2 and count(*) filter (where effective_to is null) = 1 from goods_services.recipe where item_code = 'M-BREAD' and status = 'APPROVED') and $(says 'Only a DRAFT'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+receive="do \$\$ begin execute t.receive_sql('custody_race'); end \$\$"
+together manager "$receive" manager "$receive"
+q "select t.ok('two at once', 'an import comes into custody once', (select sum(qty) = 10 from goods_services.lot where lot_no like 'D-M3/%') and $(says 'already in custody\|duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+together manager "do \$\$ begin execute t.doc_sql('APPROVED'); end \$\$" manager "do \$\$ begin execute t.doc_sql('REJECTED'); end \$\$"
+q "select t.ok('two at once', 'yes and no to a document: the last answer stays, and it is in the history', (select status = 'REJECTED' from public.documents where id = t.id('doc_m'))
+  and exists (select 1 from audit.change_log where table_name = 'public.documents' and actor = t.id('manager') and new_values->>'status' = 'REJECTED'))" >/dev/null
+q "delete from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')" >/dev/null
+share="do \$\$ begin execute t.share_sql('DELTA'); end \$\$"
+together manager "$share" manager "$share"
+q "select t.ok('two at once', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null

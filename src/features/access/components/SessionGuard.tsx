@@ -3,6 +3,7 @@
 // Registers this sign-in as a phone or computer-browser session, keeps it alive every minute,
 // and signs out when the server says the session was ended (limit, admin, idle, automation).
 import { useEffect, useRef } from 'react'
+import { leaveLoginNote } from '@/infra/session/loginNote'
 import { createClient } from '@/infra/supabase/client'
 import { sessionFlagBot, sessionPolicy, sessionTouch } from '../data/access'
 
@@ -91,7 +92,8 @@ export default function SessionGuard() {
       try {
         await supabase.auth.signOut({ scope: 'local' })
       } catch {}
-      window.location.href = '/login?error=' + encodeURIComponent(MSG[reason] || MSG.signed_out)
+      leaveLoginNote(MSG[reason] || MSG.signed_out)
+      window.location.href = '/login'
     }
     async function touch() {
       if (ended.current) return

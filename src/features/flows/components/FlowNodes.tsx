@@ -2,6 +2,7 @@
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { RUN_COLOR, RUN_WORD, dur } from './FlowDebug'
+import { speedKey } from '../lib/flowGraph'
 import { BRANCHING, H, KIND, W, branchLabel, ruleText } from './flowShared'
 
 export default function FlowNodes({ m }: { m: FlowB }) {
@@ -25,7 +26,6 @@ export default function FlowNodes({ m }: { m: FlowB }) {
     title,
     visible,
     onDown,
-    speedKey,
     slowest,
   } = m
   return (

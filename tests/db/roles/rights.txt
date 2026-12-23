@@ -240,6 +240,7 @@ change | role_grants | S
 change | role_permissions | S
 change | role_terms | S
 change | shipments | SLDI
+change | site_assistant_log | S
 change | site_content | S
 change | step_assignments | S
 change | step_dependencies | S
@@ -522,10 +523,12 @@ read | role_permissions | SLDIXOU
 read | role_terms | S
 read | sales_order_lines | SLDIU
 read | sales_orders | SLDIU
+read | session_limits | S
 read | shipment_flow | SLDIU
 read | shipment_parties | SLDIU
 read | shipment_steps | SLDIU
 read | shipments | SLDIU
+read | site_assistant_log | S
 read | site_content | SLDIXOU
 read | site_content_history | S
 read | step_assignments | SLDIU
@@ -554,6 +557,7 @@ read | workflow_notifications | S
 read | workflow_run_edges | SLDIU
 read | workflow_schedules | SLDIU
 read | workflow_settings | SLDIXOU
+read | workflow_snapshots | S
 run | cst.fn_estimate_taxes(uuid,numeric) | SLDI
 run | fn_act_as_manager_start(uuid) | S
 run | fn_agent_email_take_over(uuid) | L
