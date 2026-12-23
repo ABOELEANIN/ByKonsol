@@ -10,7 +10,7 @@ type Read<S extends Spec> = { [K in keyof S]: ReturnType<S[K]> }
 
 /** The id of nothing: what an unreadable id becomes, so that it is refused as "not found" and never as "not given". */
 export const NO_ID = '00000000-0000-0000-0000-000000000000'
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Text exactly as typed, for passwords and message bodies. A number becomes text; a list or an object does not. */
 export const rawText: Reader<string> = sent =>
