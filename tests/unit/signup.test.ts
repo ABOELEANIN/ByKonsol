@@ -1,6 +1,14 @@
 // ASC-06, ASC-22, ASC-23 (security framework): registration and forgotten passwords.
 import { describe, expect, it } from 'vitest'
-import { isEmail, isPortalAddress, newPasswordProblem, stepProblem } from '@/features/signup/lib/rules'
+import {
+  EMPTY_ORG,
+  isEmail,
+  isPortalAddress,
+  newPasswordProblem,
+  stepProblem,
+  type PersonForm,
+} from '@/features/signup/lib/rules'
+import { callingCode, phoneLocal, type FormCountry } from '@/features/signup/lib/phone'
 import { codeHash, linkOrigin, rateKey } from '@/features/signup/lib/guard.server'
 import { buildMail, MAIL_TEXTS, ownerMail, type MailKind } from '@/features/signup/lib/mailTexts'
 import { LOCALES } from '@/infra/i18n/messages'
@@ -21,12 +29,45 @@ describe('rules', () => {
     expect(newPasswordProblem('river42lantern', 'river42lanterm')).toBeTruthy()
     expect(newPasswordProblem('river42lantern', 'river42lantern')).toBeNull()
   })
-  it('stops an onboarding step until it is filled in', () => {
-    const f = { full_name: 'Test Person', company_name: 'Test Co', country_code: 'EG', tax_id: '123-456-789' }
-    expect(stepProblem(1, f)).toBeNull()
-    expect(stepProblem(0, { ...f, full_name: '' })).toBeTruthy()
-    expect(stepProblem(0, { ...f, tax_id: '' })).toBeNull()
-    expect(stepProblem(1, { ...f, tax_id: '--1--' })).toBeTruthy()
+})
+
+describe('registration form', () => {
+  const country = (code: string, dial: string, rest: Partial<FormCountry> = {}): FormCountry => ({
+    code,
+    name: code,
+    dial,
+    phone_format: null,
+    tax_format: null,
+    no_tax: false,
+    flag: null,
+    ...rest,
+  })
+  const EG = country('EG', '+20')
+  const AG = country('AG', '+1 268', { no_tax: true })
+  const all = [EG, AG]
+  const you: PersonForm = {
+    full_name: 'Test Person',
+    phone: '0100 123 4567',
+    phone_country: 'EG',
+    requested_role: 'LM',
+  }
+  const org = { ...EMPTY_ORG, company_name: 'Test Co', country_code: 'EG', tax_id: '123-456-789' }
+
+  it('splits a stored number into dial prefix and number', () => {
+    expect(callingCode(AG)).toBe('+1')
+    expect(phoneLocal(AG, '+12684641234')).toBe('2684641234')
+    expect(phoneLocal(EG, '+201001234567')).toBe('1001234567')
+  })
+  it('stops the first step until name, phone and function are filled in', () => {
+    expect(stepProblem(0, you, [EMPTY_ORG], all)).toBeNull()
+    for (const gap of [{ full_name: '' }, { phone: '' }, { phone_country: '' }, { requested_role: '' as const }])
+      expect(stepProblem(0, { ...you, ...gap }, [EMPTY_ORG], all)).toBeTruthy()
+  })
+  it('checks every organization of a Logistics Director', () => {
+    expect(stepProblem(1, you, [org], all)).toBeNull()
+    expect(stepProblem(1, you, [org, { ...org, tax_id: '' }], all)?.org).toBe(1)
+    expect(stepProblem(1, you, [org, { ...org, tax_id: '123456789' }], all)?.text).toMatch(/twice/)
+    expect(stepProblem(1, you, [org, { ...org, country_code: 'AG', tax_id: '' }], all)).toBeNull()
   })
 })
 

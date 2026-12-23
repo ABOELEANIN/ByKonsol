@@ -18,7 +18,7 @@ export const fieldStyle: CSSProperties = {
   fontFamily: FONT,
   fontSize: 14,
 }
-const labelStyle: CSSProperties = {
+export const labelStyle: CSSProperties = {
   display: 'block',
   fontSize: 13,
   color: 'var(--byk-sub)',
@@ -53,7 +53,7 @@ export function Labelled({
 }: {
   label: string
   required?: boolean
-  hint?: string
+  hint?: ReactNode
   children: ReactNode
 }) {
   return (

@@ -1,7 +1,7 @@
 /*
  * Browser preload cache (owner 16 Dec 2026, option B).
  * After sign-in the browser copies a few lists into IndexedDB, then answers some read-only RPCs locally:
- *   mdx_lookup for CUR, CNT, UOM, INC, DTY, PRT  (pickers that search on every key press)
+ *   mdx_lookup for CUR, CNT, UOM, INC, PRT  (pickers that search on every key press)
  *   fn_master_uoms, fn_master_incoterms, fn_partner_list_v2 (own company)
  *   fn_order_item_search, fn_bom_item_search      (item pickers, own company)
  *   fn_unlocode_search, fn_hs_search              (port and HS pickers; lists loaded behind the page, 21 Dec)
@@ -14,6 +14,8 @@
  * (partners, items and the partner list are removed); fn_my_profile is shared like the other "who am I" answers.
  * 21 Dec 2026 (owner "utilize the maximum browser memory"): partners and items are kept after sign-out too (see KEEP_RE),
  * ports and HS codes are kept and searched locally.
+ * 23 Dec 2026 (owner "the app started to be very slow"): the lists load ONE AT A TIME, over all open tabs together.
+ * Six at once kept the database so busy that pages opened meanwhile waited many seconds.
  */
 import { lastClear } from '@/infra/cache/lastSeen'
 
@@ -46,7 +48,7 @@ type MdxData = { key_col: string | null; rows: [string, Json][] }
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 type ItemRow = [string, string, string, string, string, string, string, string, Json, string, boolean, boolean]
 // ports row: [code, name, country, country_name, seaport, airport, dryport]
-type PortRow = [string, string, string, string, boolean, boolean, boolean]
+type PortRow = [string, string, string, string, boolean, boolean, boolean, string?]
 // HS row: [code, description]
 type HsRow = [string, string]
 const str = (v: unknown) => (v == null ? '' : String(v))
@@ -57,9 +59,10 @@ const DB = 'byk-cache',
 const RECHECK_MS = 60_000 // re-ask the versions at most once a minute before a local answer
 const FAIL_MS = 10 * 60_000 // after a list fails to load, wait 10 minutes before asking for it again (20 Dec: stops repeat heavy calls)
 const FAIL_KEY = 'byk-cache-fail'
+// localStorage: a list that failed in one tab is not asked for again by the next tab
 function failGet(): Record<string, number> {
   try {
-    return JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{}') || {}
+    return JSON.parse(localStorage.getItem(FAIL_KEY) || '{}') || {}
   } catch {
     return {}
   }
@@ -69,7 +72,7 @@ function failSet(k: string, t: number | null) {
     const f = failGet()
     if (t == null) delete f[k]
     else f[k] = t
-    sessionStorage.setItem(FAIL_KEY, JSON.stringify(f))
+    localStorage.setItem(FAIL_KEY, JSON.stringify(f))
   } catch {}
 }
 const WRITE_RE =
@@ -135,12 +138,12 @@ const idbKeys = () => idbDo<IDBValidKey[]>('readonly', s => s.getAllKeys())
 // kept after sign-out (21 Dec, owner "utilize the maximum browser memory"): reference lists, ports, HS codes,
 // page settings, and the company's partners and items. A different person or context signing in next still
 // starts empty: sync() compares the user and context before any of it is used.
-const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|DTY|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
+const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
 
 /* ---------- lists ---------- */
 // bg: loaded after the others without the "preparing" screen (big lists the first pages do not need)
 type ListDef = { key: string; ver: (m: Me) => number | undefined; load: () => Promise<unknown>; bg?: boolean }
-const MDX = ['CUR', 'CNT', 'UOM', 'INC', 'DTY']
+const MDX = ['CUR', 'CNT', 'UOM', 'INC']
 function lists(m: Me): ListDef[] {
   const out: ListDef[] = MDX.map(c => ({
     key: 'mdx:' + c,
@@ -195,7 +198,7 @@ export async function clearCache() {
   me = null
   checkedAt = 0
   try {
-    sessionStorage.removeItem(FAIL_KEY)
+    localStorage.removeItem(FAIL_KEY)
   } catch {}
   for (const k of Array.from(mem.keys())) if (!KEEP_RE.test(k)) mem.delete(k)
   const ks = (await idbKeys()) || []
@@ -262,6 +265,16 @@ async function setGet(
   return { hit: false, data: await setRefresh(key, uid, load) }
 }
 
+/** Run f while no other list is loading, in this tab or another one (browsers without Web Locks: this tab only). */
+let turn: Promise<unknown> = Promise.resolve()
+function oneAtATime(f: () => Promise<void>): Promise<void> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  if (locks) return locks.request('byk-cache-load', f).then(() => {})
+  const p = turn.then(f, f)
+  turn = p.catch(() => {})
+  return p
+}
+
 /** Ask the database who we are and what changed; fetch what is missing or old. true = cache usable. */
 export function sync(force = false): Promise<boolean> {
   if (syncing) return syncing
@@ -297,9 +310,18 @@ export function sync(force = false): Promise<boolean> {
         if (!e || e.ver !== want) need.push(d)
       }
       const fetchOne = async (d: ListDef) => {
+        const want = d.ver(m) ?? 0
         try {
+          // another tab may have loaded it, or failed to, while this one waited for its turn
+          const kept = await idbGet<Entry>(d.key)
+          const owner = await idbGet<{ ctx: string; uid: string }>(META)
+          if (kept && kept.ver === want && owner?.ctx === m.ctx && owner.uid === m.uid) {
+            mem.set(d.key, kept)
+            return
+          }
+          if (Date.now() - (failGet()[d.key] ?? 0) < FAIL_MS) return
           const data = await d.load()
-          const e = { ver: d.ver(m) ?? 0, data }
+          const e = { ver: want, data }
           mem.set(d.key, e)
           await idbPut(d.key, e)
           failSet(d.key, null)
@@ -313,19 +335,17 @@ export function sync(force = false): Promise<boolean> {
       const first = now1.length > 0 && now1.length === defs.filter(d => !d.bg).length
       let done = 0
       if (now1.length) emit({ busy: true, done, total: now1.length, first })
-      await Promise.all(
-        now1.map(async d => {
-          await fetchOne(d)
-          done++
-          emit({ busy: done < now1.length, done, total: now1.length, first })
-        }),
-      )
+      for (const d of now1) {
+        await oneAtATime(() => fetchOne(d))
+        done++
+        emit({ busy: done < now1.length, done, total: now1.length, first })
+      }
       // big lists: one at a time, behind the page
       if (later.length) {
         later.forEach(d => bgBusy.add(d.key))
         ;(async () => {
           for (const d of later) {
-            await fetchOne(d)
+            await oneAtATime(() => fetchOne(d))
             bgBusy.delete(d.key)
           }
         })().catch(() => later.forEach(d => bgBusy.delete(d.key)))
@@ -439,7 +459,7 @@ function itemSearch(a: Args, max: number, shape: 'order' | 'bom') {
   )
 }
 
-// ports row: [code, name, country, country_name, seaport, airport, dryport] (same answer as public.fn_unlocode_search)
+// ports row: [code, name, country, country_name, seaport, airport, dryport, airports of the city?] (same answer as public.fn_unlocode_search)
 function portSearch(a: Args) {
   const ports = mem.get('ports')?.data
   if (!Array.isArray(ports)) return undefined
@@ -449,7 +469,11 @@ function portSearch(a: Args) {
     tl = t.toLowerCase()
   const lim = Math.min(Math.max(Number(a?.p_limit ?? 20) || 20, 1), 50)
   const hit = (ports as PortRow[]).filter(
-    r => String(r[0]).startsWith(u) || lc(r[1]).includes(tl) || lc(r[3]).startsWith(tl),
+    r =>
+      String(r[0]).startsWith(u) ||
+      lc(r[1]).includes(tl) ||
+      lc(r[3]).startsWith(tl) ||
+      (!!r[7] && lc(r[7]).includes(tl)),
   )
   hit.sort(
     (x, y) =>

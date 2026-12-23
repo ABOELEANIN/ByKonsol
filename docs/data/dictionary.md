@@ -142,13 +142,9 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.cnt`      | table | COUNTRY (CNT)                                                   |
 | `md.coo`      | table | CERTIFICATE OF ORIGIN (COO)                                     |
 | `md.cur`      | table | CURRENCY (CUR)                                                  |
-| `md.cxd`      | table | CARGOX DOCUMENT TYPE (CXD)                                      |
 | `md.doc`      | table | DOCUMENT TYPE (DOC)                                             |
-| `md.dtc`      | table | DUTY CATEGORY (DTC)                                             |
-| `md.dty`      | table | DUTY (DTY)                                                      |
 | `md.equ`      | table | EQUIPMENT (EQU)                                                 |
 | `md.flw`      | table | FLOW (FLW)                                                      |
-| `md.fxe`      | table | EXCHANGE RATE (FXE)                                             |
 | `md.hsc`      | table | HS CODE (HSC)                                                   |
 | `md.icr`      | table | INCOTERM COST RULES (ICR)                                       |
 | `md.inc`      | table | INCOTERM (INC)                                                  |
@@ -176,9 +172,7 @@ Master Data lists. Each `md.<code>` table holds one list; the list code is in ca
 | `md.sty`      | table | SITE TYPE (STY)                                                 |
 | `md.sub`      | table | Country subdivisions (governorates, states, provinces).         |
 | `md.svc`      | table | SERVICE CODE (SVC)                                              |
-| `md.tag`      | table | COLOR (TAG)                                                     |
 | `md.tax_code` | table | Tax codes used on items and invoices (e-invoice and VAT codes). |
-| `md.und`      | table | UN DOCUMENT CODE (UND)                                          |
 | `md.unl`      | table | UN/LOCODE (UNL)                                                 |
 | `md.uom`      | table | UNIT OF MEASURE (UOM)                                           |
 
@@ -258,7 +252,7 @@ Groups of similar tables are shown once with a `*` pattern.
 | `public.item_xref`, `public.items`                                                                                                                                                                           | table | Old item list and cross-reference used by order links (item master is item.item).                                                        |
 | `public.job_state`                                                                                                                                                                                           | table | Last run state of background jobs.                                                                                                       |
 | `public.languages`                                                                                                                                                                                           | table | Languages the app supports.                                                                                                              |
-| `public.lex_*`, `public.learning_*`, `public.legal_update*`, `public.email_intelligence`, `public.organization_process_benchmarks`, `public.organization_stakeholder_profiles`, `public.platform_benchmarks` | view  | Old names kept as aliases. The data lives in the aim_* tables.                                                                           |
+| `public.lex_*`, `public.learning_*`, `public.legal_update*`, `public.email_intelligence`, `public.organization_process_benchmarks`, `public.organization_stakeholder_profiles`, `public.platform_benchmarks` | view  | Old names kept as aliases. The data lives in the aim\_\* tables.                                                                         |
 | `public.map_places`                                                                                                                                                                                          | table | Places shown on My MAP.                                                                                                                  |
 | `public.map_shipments`                                                                                                                                                                                       | table | My MAP: one row per shipment shown on the company map.                                                                                   |
 | `public.map_sim_carriers`                                                                                                                                                                                    | table | Sample carriers for the My MAP simulator.                                                                                                |
