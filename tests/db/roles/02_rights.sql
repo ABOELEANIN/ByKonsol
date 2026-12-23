@@ -26,15 +26,15 @@ do $$
 declare s record; cols text; vals text; dst text;
 begin
   for s in select * from test.seeded where t = 'A' loop
-    select quote_ident(attname) into dst from pg_attribute where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a' order by attnum limit 1;
+    select quote_ident(attname) into dst from pg_attribute where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a' and test.usable(s.tab, attname, 'update') order by attnum limit 1;
     select string_agg(format('coalesce(quote_literal(%I::text), ''null'')', attname), ' || '','' || ' order by attnum),
       string_agg(quote_ident(attname), ',' order by attnum) into vals, cols from pg_attribute
-      where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '';
+      where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and test.usable(s.tab, attname, 'insert');
     execute format('select %s from %s where ctid = %L', vals, s.tab, s.row_ctid) into vals;
     insert into test.row_attempts values
-      (s.tab::text, 'read', format('select count(*) from %s where ctid = %L', s.tab, s.row_ctid)),
-      (s.tab::text, 'change', format('update %s set %s = %2$s where ctid = %L', s.tab, dst, s.row_ctid)),
-      (s.tab::text, 'delete', format('delete from %s where ctid = %L', s.tab, s.row_ctid)),
+      (s.tab::text, 'read', format('select count(*) from %s where %s', s.tab, test.row_where(s.tab, s.row_ctid))),
+      (s.tab::text, 'change', format('update %s set %s = %2$s where %s', s.tab, dst, test.row_where(s.tab, s.row_ctid))),
+      (s.tab::text, 'delete', format('delete from %s where %s', s.tab, test.row_where(s.tab, s.row_ctid))),
       (s.tab::text, 'add', format('insert into %s (%s) overriding system value values (%s)', s.tab, cols, vals));
   end loop;
 end $$;

@@ -1,6 +1,7 @@
 import { ImapFlow, type FetchMessageObject } from 'imapflow'
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 import nodemailer from 'nodemailer'
+import { mailHost } from './mailHost'
 
 /** Server-only helpers for IMAP/SMTP mailboxes (custom domains, Gmail with an app password, M365 with IMAP). */
 
@@ -56,10 +57,9 @@ type MailAuth = {
   accessToken?: string | null
 }
 
-export function imapClient(o: MailAuth) {
+export async function imapClient(o: MailAuth) {
   return new ImapFlow({
-    host: o.host,
-    port: o.port || 993,
+    ...(await mailHost('imap', o.host, o.port || 993)),
     secure: o.secure !== false,
     auth: o.accessToken ? { user: o.user, accessToken: o.accessToken } : { user: o.user, pass: o.password || '' },
     logger: false,
@@ -99,24 +99,24 @@ export function friendlyError(err: unknown, what: 'IMAP' | 'SMTP' = 'IMAP'): str
 }
 
 export async function testImap(o: { host: string; port: number; secure: boolean; user: string; password: string }) {
-  const c = imapClient(o)
+  let c: ImapFlow | undefined
   try {
+    c = await imapClient(o)
     await c.connect()
     const list = await c.list()
     await c.logout()
     return { ok: true as const, folders: list.length }
   } catch (e) {
     try {
-      c.close()
+      c?.close()
     } catch {}
     return { ok: false as const, error: friendlyError(e, 'IMAP') }
   }
 }
 
-export function smtpTransport(o: MailAuth) {
+export async function smtpTransport(o: MailAuth) {
   return nodemailer.createTransport({
-    host: o.host,
-    port: o.port || 465,
+    ...(await mailHost('smtp', o.host, o.port || 465)),
     secure: o.secure !== false,
     auth: o.accessToken
       ? { type: 'OAuth2', user: o.user, accessToken: o.accessToken }
@@ -129,7 +129,7 @@ export function smtpTransport(o: MailAuth) {
 
 export async function testSmtp(o: { host: string; port: number; secure: boolean; user: string; password: string }) {
   try {
-    await smtpTransport(o).verify()
+    await (await smtpTransport(o)).verify()
     return { ok: true as const }
   } catch (e) {
     return { ok: false as const, error: friendlyError(e, 'SMTP') }
@@ -193,7 +193,7 @@ export async function syncImap(
   save: (batch: OutMessage[], cursor: ImapJob['cursor']) => Promise<void>,
 ) {
   const cursor: ImapJob['cursor'] = { folders: { ...(job.cursor?.folders || {}) } }
-  const client = imapClient({
+  const client = await imapClient({
     host: job.host,
     port: job.port,
     secure: job.secure,
