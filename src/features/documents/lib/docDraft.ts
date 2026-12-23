@@ -2,7 +2,7 @@
 import { docTypesOf, withDefaults, type DocPart, type DocSettings, type DocTypeCfg } from './doc-letterhead'
 
 type Details = { name?: string; name_local?: string; tax_id?: string; email?: string; phone?: string }
-export type Answer = { settings: DocSettings; saved: boolean; company_name: string; company: Details }
+type Answer = { settings: DocSettings; saved: boolean; company_name: string; company: Details }
 
 /** The settings to start from: the saved ones, or the first time a head and foot with the organization's own details. */
 export function firstDraft({ settings, saved, company, company_name }: Answer): DocSettings {
