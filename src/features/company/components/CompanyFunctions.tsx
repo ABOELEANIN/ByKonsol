@@ -5,6 +5,7 @@ import { Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast
 import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { Waiting } from '@/shared/ui/NoAnswer'
+import { counted } from '../lib/people'
 import { functionDelete, functionSave } from '../data/structure'
 import { companyFunctions } from '../data/reads'
 
@@ -93,7 +94,7 @@ export default function CompanyFunctions({
     <>
       {node}
       <Panel
-        title={`FUNCTIONS · ${fns.length}`}
+        title={counted('FUNCTIONS', fns.length, why)}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
             {canManage && !shut && (

@@ -6,15 +6,53 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { errMsg, useToast } from '@/shared/ui/kit'
+import type { Db } from '@/infra/supabase/types'
+import { useToast } from '@/shared/ui/kit'
 import type { Person, Role } from '../lib/people'
 import { usePeopleAdmin } from './usePeopleAdmin'
 import { companyRows } from '@/infra/session/companies'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import { assignmentCounts, departmentAssignments, orgTree } from '../data/structure'
 import { orgGroups } from '../lib/orgTree'
 import { Dept, Fn, AssignedStep, Counts, NO_DEPT, NO_FN } from './OrganisationClientParts'
 import { useOrgEdits } from './useOrgEdits'
+
+/** Nothing to show yet, or not known: `why` says the reason */
+const unanswered = (loading: boolean, depts: Dept[], ...reasons: string[]) => {
+  const why = reasons.find(Boolean) || ''
+  return { why, waiting: !!why || (loading && depts.length === 0) }
+}
+
+/** The departments, functions and steps of an organization, or why they are not known: a department whose steps are not known must not look free to delete */
+async function readOrg(db: Db, companyId: string) {
+  const tree = await orgTree(db, { p_company: companyId })
+  const depts = (tree.data?.departments || []) as Dept[]
+  const counts: Record<string, Counts> = {}
+  const assigned: Record<string, AssignedStep[]> = {}
+  const steps = await Promise.all(
+    depts.map(async dep => {
+      const [cnt, sa] = await Promise.all([
+        assignmentCounts(db, { p_kind: 'department', p_id: dep.id }),
+        departmentAssignments(db, { p_department: dep.id }),
+      ])
+      const row = cnt.data?.[0]
+      counts[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
+      assigned[dep.id] = rowsOf<{
+        assignment_id: string
+        step_name: string
+        process_name: string
+        customer_company: string
+      }>(sa.data).map(r => ({
+        id: r.assignment_id,
+        step_name: r.step_name,
+        process_name: r.process_name,
+        customer: r.customer_company,
+      }))
+      return [cnt, sa]
+    }),
+  )
+  return { why: unread(tree, ...steps.flat()), depts, fns: (tree.data?.functions || []) as Fn[], counts, assigned }
+}
 
 export function useOrganisation({
   myCompanyId,
@@ -44,6 +82,7 @@ export function useOrganisation({
   const [counts, setCounts] = useState<Record<string, Counts>>({})
   const [assigned, setAssigned] = useState<Record<string, AssignedStep[]>>({})
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [view, setView] = useState<'dept' | 'reporting'>('dept')
   const [diagramOpen, setDiagramOpen] = useState(true)
@@ -75,44 +114,16 @@ export function useOrganisation({
   const loadOrg = useCallback(async () => {
     const mine = ++round.current // a slower answer for an organization that was left must not replace this one
     setLoading(true)
-    const tree = await orgTree(supabase, { p_company: companyId })
+    const org = await readOrg(supabase, companyId)
     if (mine !== round.current) return
-    if (tree.error) {
-      flash(errMsg(tree.error), false)
-      setLoading(false)
-      return
-    }
-    const d = (tree.data?.departments || []) as Dept[]
-    setDepts(d)
-    setFns((tree.data?.functions || []) as Fn[])
-    const c: Record<string, Counts> = {}
-    const a: Record<string, AssignedStep[]> = {}
-    await Promise.all(
-      d.map(async dep => {
-        const [cnt, sa] = await Promise.all([
-          assignmentCounts(supabase, { p_kind: 'department', p_id: dep.id }),
-          departmentAssignments(supabase, { p_department: dep.id }),
-        ])
-        const row = cnt.data?.[0]
-        c[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
-        a[dep.id] = rowsOf<{
-          assignment_id: string
-          step_name: string
-          process_name: string
-          customer_company: string
-        }>(sa.data).map(r => ({
-          id: r.assignment_id,
-          step_name: r.step_name,
-          process_name: r.process_name,
-          customer: r.customer_company,
-        }))
-      }),
-    )
-    if (mine !== round.current) return
-    setCounts(c)
-    setAssigned(a)
+    setWhy(org.why)
+    if (org.why) return
+    setDepts(org.depts)
+    setFns(org.fns)
+    setCounts(org.counts)
+    setAssigned(org.assigned)
     setLoading(false)
-  }, [supabase, companyId, flash])
+  }, [supabase, companyId])
 
   const pa = usePeopleAdmin({
     supabase,
@@ -166,12 +177,18 @@ export function useOrganisation({
     node,
     companies,
     companyId,
-    setCompanyId,
+    /** another organization: nothing of the one before stays on the screen */
+    setCompanyId: (id: string) => {
+      setDepts([])
+      setFns([])
+      setCompanyId(id)
+    },
     depts,
     fns,
     counts,
     assigned,
-    loading,
+    ...unanswered(loading, depts, why, pa.why),
+    reload,
     setOpen,
     view,
     setView,

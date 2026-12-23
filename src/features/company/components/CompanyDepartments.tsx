@@ -6,6 +6,7 @@ import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { assignmentCounts, forceDelete } from '../data/structure'
+import { counted } from '../lib/people'
 import { companyDepartments, departmentMembers } from '../data/reads'
 import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
 
@@ -112,7 +113,7 @@ export default function CompanyDepartments({
   return (
     <>
       <Panel
-        title={`DEPARTMENTS · ${depts.length}`}
+        title={counted('DEPARTMENTS', depts.length, why)}
         right={
           <Btn
             small

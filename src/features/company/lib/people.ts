@@ -164,3 +164,6 @@ export function sortPeople(people: Person[], valueOf: (p: Person) => string, dir
     return (dir === 'asc' ? c : -c) || a.full_name.localeCompare(b.full_name)
   })
 }
+
+/** The heading of a list with its number; without the number when the list could not be read */
+export const counted = (title: string, n: number, why: string) => (why ? title : `${title} · ${n}`)
