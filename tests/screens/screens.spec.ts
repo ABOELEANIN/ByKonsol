@@ -6744,18 +6744,23 @@ async function closeUps(page: Page) {
   return { seen, button, row, back }
 }
 
-test('My MAP: ships, planes, trucks and places open as a close-up with their cargo', async ({ page }) => {
-  const { seen, button, row, back } = await closeUps(page)
-  for (const [i, [name]] of seen.entries()) {
-    await row(`CLOSE-${i}`).first().click()
-    await button('Close-up view').click()
-    await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
-    await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
-    await expect(page.getByText(i < 5 ? 'CARGO ON BOARD' : 'CARGO AT THIS PLACE')).toBeVisible()
-    await back.click()
-    await expect(back).toHaveCount(0)
-  }
-})
+// drawing takes long without a graphics card: two tests, so that neither runs out of time on a slow machine
+for (const [what, from, to, cargo] of [
+  ['ships, planes and trucks', 0, 5, 'CARGO ON BOARD'],
+  ['places', 5, 10, 'CARGO AT THIS PLACE'],
+] as const)
+  test(`My MAP: ${what} open as a close-up with their cargo`, async ({ page }) => {
+    const { seen, button, row, back } = await closeUps(page)
+    for (const [i, [name]] of [...seen.entries()].slice(from, to)) {
+      await row(`CLOSE-${i}`).first().click()
+      await button('Close-up view').click()
+      await expect(page.getByText('CLOSE-UP', { exact: true }).first()).toBeVisible()
+      await expect(page.locator('b').filter({ hasText: name })).toBeVisible()
+      await expect(page.getByText(cargo)).toBeVisible()
+      await back.click()
+      await expect(back).toHaveCount(0)
+    }
+  })
 
 test('My MAP: a close-up is turned and left with the mouse, a border crossing shows both sides, the globe moves', async ({
   page,
@@ -7279,7 +7284,11 @@ test.describe('reports', () => {
     await expect(rows).toContainText('REG-8')
 
     // the other filters keep the search
+    // the page of the new period has come before the next question is refused: what stood there before looks the same
+    const month = page.waitForResponse(r => r.url().includes('/rpc/fn_reports'))
     await page.getByLabel('Period').selectOption('30')
+    await month
+    await page.waitForLoadState('networkidle')
     await expect(page.getByText('SHIPMENTS (1)')).toBeVisible()
     await expect(rows).toContainText('REG-8')
 
