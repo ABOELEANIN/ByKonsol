@@ -75,7 +75,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                             |
 | `19_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens  |
 | `concurrent.sh`       | two people at the same moment: same order number, same step, yes and no, numbers, the queue    |
-| `22_wecom.sql`        | WeCom: who reads and answers, 5 answers in 48 hours, a message only once, filing on a shipment |
+| `23_wecom.sql`        | WeCom: who reads and answers, 5 answers in 48 hours, a message only once, filing on a shipment |
 | `99_verdict.sql`      | the failed checks, and how many functions of each process ran (`coverage.txt` has the limits)  |
 
 Nothing is sent: the fake sender only confirms. Add a check with `t.ok(area, what, true or false)`, or with
