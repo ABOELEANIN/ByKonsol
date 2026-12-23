@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { setMyStepStatus, shipmentStepDetail, stepFlow, stepForm, stepRecords, submitRecord } from '../data/work'
 import { Badge, Btn, C, Empty, Field, Panel, STATUS_COLORS, errMsg, exo, mono, orb, useToast } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 import { FieldInput, buildPayload, displayValue, initialValues, missingRequired } from './FieldInput'
 import { FormGrid, withLayouts } from './FormGrid'
 
@@ -73,7 +74,7 @@ export default function StepDetailClient({
         stepRecords(supabase, { p_ss: shipmentStepId }),
         stepFlow(supabase, { p_ss: shipmentStepId }),
       ])
-      setFlow(((w.data || []) as unknown as NonNullable<typeof flow>[])[0] || null)
+      setFlow(rowsOf<NonNullable<typeof flow>>(w.data)[0] || null)
       const ff = (f.data || []) as FormField[]
       setFields(ff)
       setRecords((r.data || []) as Rec[])

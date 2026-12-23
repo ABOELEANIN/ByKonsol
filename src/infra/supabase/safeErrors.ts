@@ -1,0 +1,79 @@
+// Screens and API answers show the message of a database error. Messages that our own functions raise are written for people
+// and pass unchanged. The ones PostgreSQL, the data API and the file storage write themselves name tables, columns, rules and values:
+// here, before any screen or route sees them, they are replaced. The code stays, so `error.code === '23505'` still works.
+
+const AGAIN = 'Something went wrong. Please try again.'
+/** Texts by error code: all of them are in the 12 app languages. */
+const TEXT: Record<string, string> = {
+  '23505': 'This already exists.',
+  '23503': 'It is still in use, or something it needs is missing.',
+  '23502': 'A value is missing.',
+  '23514': 'A value is not valid.',
+  '42501': 'You do not have permission to do this.',
+  '57014': 'This took too long. Please try again.',
+  PGRST003: 'This took too long. Please try again.',
+}
+
+/** Codes that our database functions use for messages of their own. With any other code the message is never theirs. */
+const OWN_CODES = new Set('P0001 P0002 22004 22012 22023 22P02 23502 23503 23505 23514 23P01 42501'.split(' '))
+/** How PostgreSQL, PostgREST and the storage service word their messages. */
+const TECHNICAL = [
+  /violates .*(constraint|policy)/i,
+  /permission denied (for|to) /i,
+  /must be owner of|no privileges/i,
+  /\b(relation|column|function|table|type|schema|operator|role|record|trigger|constraint) .*(does not exist|has no field|is not unique)/i,
+  /invalid input (syntax|value)|malformed|syntax error/i,
+  /invalid (value|name|byte sequence|parameter value) for|cannot (cast|extract|call|get|subscript|deconstruct) /i,
+  /too long for type|out of range|field overflow|^division by zero|null value (in|not allowed)/i,
+  /query returned (no|more than one) row|JSON object requested|schema cache/i,
+  /canceling statement|deadlock|could not (serialize|obtain)|connection (refused|terminated|to server)/i,
+]
+
+/** The text to show for a database or storage error, or null when its own message is meant for people. */
+export function safeMessage(code: string | undefined, message: string): string | null {
+  const own = (!code || OWN_CODES.has(code)) && message && !TECHNICAL.some(t => t.test(message))
+  if (own) return null
+  if (!code && /policy|permission/i.test(message)) return TEXT['42501']
+  return TEXT[code || ''] || (code?.startsWith('22') ? TEXT['23514'] : AGAIN)
+}
+
+type ErrorBody = { code?: string; message?: string; error?: string; details?: unknown; hint?: unknown }
+
+/** For the server log: what happened, without the values that a message about wrong input repeats. */
+function logServerSide(url: string, code: string | undefined, message: string) {
+  if (typeof window !== 'undefined') return
+  console.error(
+    'database error',
+    code || '-',
+    new URL(url).pathname,
+    code?.startsWith('22') ? '' : message.slice(0, 300),
+  )
+}
+
+async function safeAnswer(url: string, res: Response): Promise<Response> {
+  const text = await res.text()
+  const again = (body: string) =>
+    new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
+  let body: ErrorBody
+  try {
+    body = JSON.parse(text)
+  } catch {
+    // not from the database: a proxy's HTML page, for example
+    return again(JSON.stringify({ message: AGAIN }))
+  }
+  if (typeof body?.message !== 'string') return again(text)
+  // the storage service puts its own words ("Duplicate") where the database has a code
+  const code = typeof body.code === 'string' && /^[0-9A-Z]{5,8}$/.test(body.code) ? body.code : undefined
+  const safe = safeMessage(code, body.message)
+  if (safe === null) return again(text)
+  logServerSide(url, code, body.message)
+  return again(JSON.stringify({ ...body, message: safe, details: null, hint: null }))
+}
+
+/** `fetch` for a Supabase client: answers of the data API and the file storage carry only messages that people may read. */
+export const safeFetch: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init)
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  if (res.ok || res.status === 304 || !res.body || !/\/(rest|storage)\/v1\//.test(url)) return res
+  return safeAnswer(url, res)
+}

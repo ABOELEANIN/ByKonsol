@@ -1,0 +1,564 @@
+{
+  "_about": "Acceptance criteria of the engineering programme. SCORECARD.md is made from this file by `npm run scorecard`. Never set `pass` without a result that was measured.",
+  "measuredAt": "2026-12-23",
+  "commit": "778ff5b",
+  "areas": [
+    {
+      "id": "SEC",
+      "name": "Security and tenant isolation",
+      "weight": 20
+    },
+    {
+      "id": "BUS",
+      "name": "Business logic and data integrity",
+      "weight": 15
+    },
+    {
+      "id": "ARC",
+      "name": "Software architecture",
+      "weight": 10
+    },
+    {
+      "id": "COD",
+      "name": "Code quality and maintainability",
+      "weight": 10
+    },
+    {
+      "id": "TST",
+      "name": "Automated testing",
+      "weight": 15
+    },
+    {
+      "id": "PER",
+      "name": "Performance and scalability",
+      "weight": 10
+    },
+    {
+      "id": "REL",
+      "name": "Reliability and disaster recovery",
+      "weight": 10
+    },
+    {
+      "id": "CIC",
+      "name": "CI/CD and deployment governance",
+      "weight": 5
+    },
+    {
+      "id": "DOC",
+      "name": "Documentation and compliance evidence",
+      "weight": 5
+    }
+  ],
+  "criteria": [
+    {
+      "id": "SEC-1",
+      "weight": 4,
+      "requirement": "No person can read or change another organization's data",
+      "threshold": "0 problems over every table and function",
+      "method": "npm run test:tenant on a database built from nothing",
+      "result": "263 tables and 595 functions, 11 kinds of people: 0 problems in the automatic suite; the reading of all public functions by hand is not finished",
+      "status": "partial",
+      "action": "ENG-003"
+    },
+    {
+      "id": "SEC-2",
+      "weight": 3,
+      "requirement": "Nobody can do more or less than their role allows",
+      "threshold": "0 differences from the agreed rights",
+      "method": "npm run test:roles",
+      "result": "7,364 table rights, 368 functions and 357 duties, 7 kinds of people: 0 differences",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "SEC-3",
+      "weight": 2,
+      "requirement": "No open finding of the code scanners or of the package audit",
+      "threshold": "0 open findings",
+      "method": "security.yml (Semgrep, ESLint security, npm audit)",
+      "result": "0 open, 26 accepted with a reason; all read again on 23 Dec",
+      "status": "pass",
+      "action": "PR 54: an accepted finding opens again when its code changes"
+    },
+    {
+      "id": "SEC-4",
+      "weight": 1,
+      "requirement": "No secret in the repository",
+      "threshold": "0 findings",
+      "method": "security.yml, job secrets, every pull request",
+      "result": "0 findings",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "SEC-5",
+      "weight": 2,
+      "requirement": "Confidential lists leave the browser at sign-out and after a change of rights",
+      "threshold": "0 private lists left",
+      "method": "tests/unit/cacheSignOut.test.ts, tests/db/process/15_cache_rights.sql",
+      "result": "Built and tested, not live",
+      "status": "partial",
+      "action": "PR 49"
+    },
+    {
+      "id": "SEC-6",
+      "weight": 1,
+      "requirement": "People never see a raw database error",
+      "threshold": "0 raw texts",
+      "method": "tests/unit/safeErrors.test.ts",
+      "result": "Built and tested, not live",
+      "status": "partial",
+      "action": "PR 52"
+    },
+    {
+      "id": "SEC-7",
+      "weight": 1,
+      "requirement": "Speed measurements hold no customer reference, and their limit holds under concurrency",
+      "threshold": "0 identifiers, at most 500 names",
+      "method": "tests/unit/realSpeed.test.ts, tests/db/process/concurrent.sh",
+      "result": "Built and tested, not live; the live table held none",
+      "status": "partial",
+      "action": "PR 47"
+    },
+    {
+      "id": "SEC-8",
+      "weight": 3,
+      "requirement": "No open critical or high item in the private risk register",
+      "threshold": "0 open",
+      "method": "Private register, reviewed with the owner",
+      "result": "Not all items are closed",
+      "status": "fail",
+      "action": "Kept outside this public repository"
+    },
+    {
+      "id": "SEC-9",
+      "weight": 3,
+      "requirement": "An independent party has assessed the security",
+      "threshold": "Report with no open critical or high finding",
+      "method": "External report",
+      "result": "Not done",
+      "status": "unverified",
+      "action": "Owner decision (cost)"
+    },
+    {
+      "id": "BUS-1",
+      "weight": 3,
+      "requirement": "The agreed business processes work as described",
+      "threshold": "0 failed checks",
+      "method": "npm run test:process",
+      "result": "265 checks, 0 failed",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "BUS-2",
+      "weight": 4,
+      "requirement": "Every critical operation is tested for success, wrong input, no right, concurrency, repetition, partial failure, recovery and history",
+      "threshold": "100% of the matrix",
+      "method": "Scenario matrix in BUSINESS_RULES.md",
+      "result": "Matrix not made yet, so coverage is unknown",
+      "status": "unverified",
+      "action": "ENG-012"
+    },
+    {
+      "id": "BUS-3",
+      "weight": 2,
+      "requirement": "A repeated or simultaneous message is handled once",
+      "threshold": "1 effect for n deliveries",
+      "method": "tests/db/process/14_trigger_once.sql, concurrent.sh",
+      "result": "Built and tested, not live",
+      "status": "partial",
+      "action": "PR 48"
+    },
+    {
+      "id": "BUS-4",
+      "weight": 2,
+      "requirement": "The database can be built from nothing and equals the live one",
+      "threshold": "Build without error, 0 differences",
+      "method": "npm run db:rebuild; nightly npm run db:drift",
+      "result": "Build passes in 9 seconds; no nightly comparison has run yet in this repository",
+      "status": "partial",
+      "action": "Read the first nightly run"
+    },
+    {
+      "id": "BUS-5",
+      "weight": 2,
+      "requirement": "Tests notice mistakes in critical rules",
+      "threshold": "Mutation score at least 80%",
+      "method": "Mutation test of the order, duty and tax rules",
+      "result": "Not measured",
+      "status": "unverified",
+      "action": "ENG-013"
+    },
+    {
+      "id": "BUS-6",
+      "weight": 2,
+      "requirement": "Every table keeps its history or states why not",
+      "threshold": "0 tables without either",
+      "method": "tests/db/process/05_history.sql",
+      "result": "0",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "ARC-1",
+      "weight": 3,
+      "requirement": "Areas use each other only through public entries; shared code never imports an area",
+      "threshold": "0 violations",
+      "method": "ESLint no-restricted-imports",
+      "result": "0",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "ARC-2",
+      "weight": 3,
+      "requirement": "No query is built outside the data layer",
+      "threshold": "0",
+      "method": "npm run structure:check",
+      "result": "90 in 21 files (76 with PR 48)",
+      "status": "fail",
+      "action": "ENG-004"
+    },
+    {
+      "id": "ARC-3",
+      "weight": 1,
+      "requirement": "No circular import",
+      "threshold": "0",
+      "method": "madge",
+      "result": "1 (my-map: globe.ts and mapSource.ts)",
+      "status": "fail",
+      "action": "ENG-005"
+    },
+    {
+      "id": "ARC-4",
+      "weight": 1,
+      "requirement": "Every lasting decision has a record",
+      "threshold": "All",
+      "method": "docs/adr",
+      "result": "11 records",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "ARC-5",
+      "weight": 2,
+      "requirement": "Input checks and error handling are done one way in every API route",
+      "threshold": "38 of 38 routes",
+      "method": "Review of src/app/api",
+      "result": "Shared body reader exists; use per route not counted yet",
+      "status": "unverified",
+      "action": "ENG-011"
+    },
+    {
+      "id": "COD-1",
+      "weight": 2,
+      "requirement": "Strict types and code rules without errors",
+      "threshold": "0 errors, 0 warnings",
+      "method": "tsc --noEmit, eslint .",
+      "result": "0 and 0",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "COD-2",
+      "weight": 1,
+      "requirement": "No explicit any in handwritten code",
+      "threshold": "0",
+      "method": "npm run any:check",
+      "result": "0",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "COD-3",
+      "weight": 1,
+      "requirement": "No unjustified double type assertion",
+      "threshold": "0",
+      "method": "Count of `as unknown as`",
+      "result": "68",
+      "status": "fail",
+      "action": "ENG-006"
+    },
+    {
+      "id": "COD-4",
+      "weight": 1,
+      "requirement": "Every switched-off rule says why",
+      "threshold": "0 without a reason",
+      "method": "Count of eslint-disable",
+      "result": "Several without a reason",
+      "status": "fail",
+      "action": "ENG-007"
+    },
+    {
+      "id": "COD-5",
+      "weight": 2,
+      "requirement": "Functions stay readable",
+      "threshold": "0 over 300 lines; over 100 only with a reason",
+      "method": "npm run structure:check, ESLint",
+      "result": "75 over 300; 262 over 100",
+      "status": "fail",
+      "action": "ENG-008"
+    },
+    {
+      "id": "COD-6",
+      "weight": 1,
+      "requirement": "Functions stay simple",
+      "threshold": "Complexity at most 10, nesting at most 3, or a reason",
+      "method": "ESLint complexity and max-depth",
+      "result": "366 over 10 (20 over 50); 39 nested deeper than 3",
+      "status": "fail",
+      "action": "ENG-008"
+    },
+    {
+      "id": "COD-7",
+      "weight": 1,
+      "requirement": "Little duplicated code",
+      "threshold": "Below 2%",
+      "method": "jscpd",
+      "result": "3.02% (4,312 lines)",
+      "status": "fail",
+      "action": "ENG-009"
+    },
+    {
+      "id": "COD-8",
+      "weight": 1,
+      "requirement": "No dead code and no unused production package",
+      "threshold": "0",
+      "method": "knip",
+      "result": "0 unused packages; 51 unused exports and 45 unused types",
+      "status": "partial",
+      "action": "ENG-010"
+    },
+    {
+      "id": "TST-1",
+      "weight": 3,
+      "requirement": "All mandatory tests pass",
+      "threshold": "100%",
+      "method": "Every suite of check, database and screens",
+      "result": "165 unit, 265 process, 15 smoke, 4 Python: all passed",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "TST-2",
+      "weight": 3,
+      "requirement": "Unit tests reach the code",
+      "threshold": "90% of lines",
+      "method": "vitest --coverage over all of src",
+      "result": "9.0% of all lines (85.7% of the seven selected parts)",
+      "status": "fail",
+      "action": "ENG-014"
+    },
+    {
+      "id": "TST-3",
+      "weight": 2,
+      "requirement": "Unit tests reach the branches",
+      "threshold": "85% of branches",
+      "method": "vitest --coverage over all of src",
+      "result": "7.4% of all branches (72.4% of the selected parts)",
+      "status": "fail",
+      "action": "ENG-014"
+    },
+    {
+      "id": "TST-4",
+      "weight": 3,
+      "requirement": "Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules",
+      "threshold": "0 violations",
+      "method": "npm run test:screens",
+      "result": "0 violations in the check of 23 Dec",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "TST-5",
+      "weight": 1,
+      "requirement": "An unintended change of the look is noticed",
+      "threshold": "Picture comparison of the main screens",
+      "method": "None yet",
+      "result": "Not implemented",
+      "status": "fail",
+      "action": "ENG-015"
+    },
+    {
+      "id": "TST-6",
+      "weight": 1,
+      "requirement": "Every text exists in the languages kept in the repository",
+      "threshold": "0 missing",
+      "method": "npm run i18n:check",
+      "result": "0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "TST-7",
+      "weight": 2,
+      "requirement": "A person has used the main journeys with a screen reader and in Arabic",
+      "threshold": "No blocker",
+      "method": "Manual record",
+      "result": "Not done",
+      "status": "unverified",
+      "action": "Owner or an outside tester"
+    },
+    {
+      "id": "PER-1",
+      "weight": 2,
+      "requirement": "No page is too heavy",
+      "threshold": "At most 240 KB per page",
+      "method": "npm run test:weight",
+      "result": "0 of 72 pages over the limit",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "PER-2",
+      "weight": 3,
+      "requirement": "Real people get the agreed speed",
+      "threshold": "P75: LCP 2.5 s, INP 200 ms, CLS 0.10",
+      "method": "/admin/speed (audit.real_speed)",
+      "result": "Collected since 22 Dec; too few visits for a P75",
+      "status": "unverified",
+      "action": "Read after 7 days"
+    },
+    {
+      "id": "PER-3",
+      "weight": 4,
+      "requirement": "The service holds its load",
+      "threshold": "P95 at 50 to 2,000 people, failure below 0.1%",
+      "method": "Load test in a separate environment with synthetic data",
+      "result": "Database only, 100 and 500 people, on a local copy",
+      "status": "partial",
+      "action": "A staging project is needed: owner decision"
+    },
+    {
+      "id": "PER-4",
+      "weight": 1,
+      "requirement": "Standard database calls are fast",
+      "threshold": "P95 at most 100 ms",
+      "method": "Database statistics",
+      "result": "Some list calls take 0.4 to 2.2 s",
+      "status": "fail",
+      "action": "PR 50 and later"
+    },
+    {
+      "id": "REL-1",
+      "weight": 2,
+      "requirement": "A backup is made every night",
+      "threshold": "100% of nights",
+      "method": "Backup job",
+      "result": "Nightly and encrypted; success rate over a month not known yet",
+      "status": "partial",
+      "action": "Read after 30 days"
+    },
+    {
+      "id": "REL-2",
+      "weight": 3,
+      "requirement": "A backup can be restored",
+      "threshold": "All tables, checked",
+      "method": "Restore drill",
+      "result": "21 Dec: 301 of 301 tables",
+      "status": "pass",
+      "action": "Repeat every month"
+    },
+    {
+      "id": "REL-3",
+      "weight": 2,
+      "requirement": "Little data is lost in a disaster",
+      "threshold": "RPO 15 minutes",
+      "method": "Backup interval",
+      "result": "24 hours",
+      "status": "fail",
+      "action": "Owner decision (cost)"
+    },
+    {
+      "id": "REL-4",
+      "weight": 2,
+      "requirement": "The service is back soon",
+      "threshold": "RTO 60 minutes, app rollback 10 minutes",
+      "method": "Timed exercise",
+      "result": "Not timed",
+      "status": "unverified",
+      "action": "ENG-016"
+    },
+    {
+      "id": "REL-5",
+      "weight": 1,
+      "requirement": "An outage is noticed",
+      "threshold": "Within 5 minutes",
+      "method": "uptime.yml",
+      "result": "Checked every hour",
+      "status": "partial",
+      "action": "ENG-016"
+    },
+    {
+      "id": "CIC-1",
+      "weight": 2,
+      "requirement": "Every pull request runs all mandatory checks",
+      "threshold": "All",
+      "method": "check, screens, security, database",
+      "result": "All run",
+      "status": "pass",
+      "action": "Keep"
+    },
+    {
+      "id": "CIC-2",
+      "weight": 1,
+      "requirement": "Each release has notes and a parts list",
+      "threshold": "Every release",
+      "method": "release.yml",
+      "result": "The job exists; no release has been made",
+      "status": "fail",
+      "action": "Run at the next go-live"
+    },
+    {
+      "id": "CIC-3",
+      "weight": 1,
+      "requirement": "Complexity, duplication, dead code and cycles cannot grow",
+      "threshold": "A check for each",
+      "method": "check.yml",
+      "result": "Size and queries only",
+      "status": "partial",
+      "action": "ENG-005 to ENG-010"
+    },
+    {
+      "id": "CIC-4",
+      "weight": 1,
+      "requirement": "Development, staging and production are separate",
+      "threshold": "Three databases",
+      "method": "Environment list",
+      "result": "No separate staging database",
+      "status": "fail",
+      "action": "Owner decision (cost)"
+    },
+    {
+      "id": "DOC-1",
+      "weight": 2,
+      "requirement": "The agreed documents exist and are current",
+      "threshold": "16 of 16",
+      "method": "docs/",
+      "result": "See README.md in this folder",
+      "status": "partial",
+      "action": "ENG-017"
+    },
+    {
+      "id": "DOC-2",
+      "weight": 2,
+      "requirement": "Rules, rights and API are described from the source",
+      "threshold": "Generated and checked",
+      "method": "docs/",
+      "result": "Database dictionary only",
+      "status": "partial",
+      "action": "ENG-017"
+    },
+    {
+      "id": "DOC-3",
+      "weight": 1,
+      "requirement": "Standards are mapped to evidence",
+      "threshold": "6 of 6 standards",
+      "method": "Private compliance pages, ADR 0007",
+      "result": "Self-assessed, never certified",
+      "status": "pass",
+      "action": "Repeat every quarter"
+    }
+  ]
+}

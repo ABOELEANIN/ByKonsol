@@ -35,6 +35,7 @@ import {
 import { C, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FlowRow, RunRow } from './FlowDebug'
 import type { Json } from '@/infra/supabase/database.types'
+import { rowsOf } from '@/shared/lib/answers'
 import {
   AI_KINDS,
   Ann,
@@ -171,7 +172,7 @@ export function useFlowBuilder({
       templateState(supabase, templateId),
       listAnnotations(supabase, templateId),
     ])
-    const phs = (ph.data || []) as unknown as (Phase & { steps?: Step[] })[]
+    const phs = rowsOf<Phase & { steps?: Step[] }>(ph.data)
     const st = phs.flatMap(p => p.steps || []) as Step[]
     setNodes((n.data || []) as WNode[])
     setEdges((e.data || []) as WEdge[])

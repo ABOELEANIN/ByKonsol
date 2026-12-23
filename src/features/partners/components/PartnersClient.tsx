@@ -24,6 +24,7 @@ import { companyMap } from '@/infra/session/companies'
 import { pv2Counts, pv2List, orgLookupByIdentifier, pv2SavePartner } from '../data/partners'
 import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
+import { rowsOf } from '@/shared/lib/answers'
 import { setReviewStatus } from '../data/tables'
 import { ROLE_LABEL, PAGE, select, Chip, ROLE_COLOR, meta } from './partnersShared'
 import type { RoleType, Counts, ListRow } from './partnersShared'
@@ -370,14 +371,14 @@ function AddPartner({
         p_country: f.country,
         p_value: f.tax,
       })
-      const hit = ((data || []) as unknown as NonNullable<typeof found>[])[0]
+      const hit = rowsOf<NonNullable<typeof found>>(data)[0]
       if (hit) {
         setFound(hit)
-        if (!f.name) setF(x => ({ ...x, name: hit.name }))
+        setF(x => (x.name ? x : { ...x, name: hit.name })) // a name typed meanwhile stays
       }
     }, 400)
     return () => clearTimeout(h)
-  }, [f.tax, f.country, supabase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [f.tax, f.country, supabase])
 
   const save = async () => {
     setBusy(true)
@@ -496,7 +497,7 @@ function ReviewList({ onClose, flash }: { onClose: () => void; flash: (m: string
     { id: string; legacy_prt_code: string; name: string; country_code: string | null; reason: string }[]
   >([])
   const load = useCallback(() => {
-    openReviewItems(supabase).then(({ data }) => setRows((data || []) as unknown as typeof rows))
+    openReviewItems(supabase).then(({ data }) => setRows(rowsOf<(typeof rows)[number]>(data)))
   }, [supabase])
   useEffect(() => {
     load()

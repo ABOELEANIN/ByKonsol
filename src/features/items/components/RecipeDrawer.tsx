@@ -9,7 +9,7 @@ import { KIND_COLOR, lab, s, num, STATUS_COLOR, LOSS_LABEL, fmt } from './recipe
 import type { Any, Meta } from './recipesShared'
 import type { Db } from '@/infra/supabase/types'
 
-export function ItemPick({
+function ItemPick({
   supabase,
   tenant,
   value,
@@ -123,7 +123,7 @@ export function ItemPick({
   )
 }
 
-export type Line = {
+type Line = {
   component_code: string
   description: string
   type_code: string
@@ -137,7 +137,7 @@ export type Line = {
   has_recipe?: boolean
 }
 
-export const blankLine = (): Line => ({
+const blankLine = (): Line => ({
   component_code: '',
   description: '',
   type_code: '',

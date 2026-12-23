@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 import { directorOverview, partnerListV2, itemsPage, directorLocations, actAsManagerStart } from '../data/director'
 import { errMsg, Btn, exo, C, mono, Input } from '@/shared/ui/kit'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { companiesOrders, companiesShipments } from '../data/reads'
 import Link from 'next/link'
 import { DirectorsAdmin } from './DirectorsAdmin'
@@ -17,7 +18,7 @@ export { DirectorsAdmin } from './DirectorsAdmin'
 type DirCell = string | number | boolean | null | undefined
 type DirRow = { tenant_id: string; id?: string; [key: string]: DirCell }
 /** Location columns of a md row (its data column). */
-const locData = (r: DirRow) => (r as unknown as { data?: Record<string, DirCell> }).data
+const locData = (r: DirRow) => recordOf<Record<string, DirCell>>((r as Record<string, unknown>).data)
 
 export default function DirectorClient({ isAdmin }: { isAdmin: boolean }) {
   return isAdmin ? <DirectorsAdmin /> : <DirectorDesk />
@@ -60,7 +61,7 @@ function DirectorDesk() {
         const { data, error } = await partnerListV2(supabase, { p_company: co || null })
         if (error) throw error
         const s = q.trim().toLowerCase()
-        const l = ((data || []) as unknown as DirRow[]).filter(
+        const l = rowsOf<DirRow>(data).filter(
           r =>
             !s ||
             String(r.name || '')
@@ -99,14 +100,14 @@ function DirectorDesk() {
         const { data, error, count } = await r.order('order_date', { ascending: false, nullsFirst: false }).limit(300)
         if (error) throw error
         setTotal(count ?? null)
-        setRows((data || []) as unknown as DirRow[])
+        setRows(rowsOf<DirRow>(data))
       } else if (tab === 'SHIPMENTS') {
         let r = companiesShipments(supabase, ids)
         if (q.trim()) r = r.or(`reference.ilike.%${q.trim()}%,description.ilike.%${q.trim()}%`)
         const { data, error, count } = await r.order('created_at', { ascending: false }).limit(300)
         if (error) throw error
         setTotal(count ?? null)
-        setRows((data || []) as unknown as DirRow[])
+        setRows(rowsOf<DirRow>(data))
       }
     } catch (e) {
       setMsg(errMsg(e))

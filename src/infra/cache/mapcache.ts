@@ -253,9 +253,9 @@ async function ddo<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
     }
   })
 }
-export function clearMapData() {
+export async function clearMapData() {
   if (typeof indexedDB !== 'undefined')
-    ddo('readwrite', s => {
+    await ddo('readwrite', s => {
       s.clear()
     })
 }
@@ -273,7 +273,7 @@ export async function mapRpc<T = unknown>(
   args: Record<string, unknown>,
   early?: (data: T) => void,
 ): Promise<RpcRes<T>> {
-  const sb = db as unknown as RpcClient
+  const sb = db as RpcClient
   let uid = ''
   try {
     const { data } = await sb.auth.getSession()

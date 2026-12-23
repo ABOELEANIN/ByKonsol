@@ -69,8 +69,7 @@ export default function OrderEntrySettings() {
       setSaved({ po: data.po_mode, so: data.so_mode })
       setCanEdit(!!data.can_edit)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [supabase])
   if (!canEdit || !saved) return null
   async function save() {
     setBusy(true)

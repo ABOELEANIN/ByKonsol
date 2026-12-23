@@ -15,6 +15,7 @@ import { getMe } from '@/infra/session/me'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { getShared, shipmentDetail, shipmentSteps, shipmentView, systemTools } from '@/features/shipments/pages'
 import type { StepDef } from '@/features/shipments/pages'
+import { rowsOf } from '@/shared/lib/answers'
 
 const moduleColor: Record<string, string> = {
   FOU: '#38BDF8',
@@ -87,7 +88,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
 
   // Tools to offer on this shipment
   const { data: toolRows } = await systemTools(supabase)
-  const allTools = (toolRows || []) as unknown as SystemTool[]
+  const allTools = rowsOf<SystemTool>(toolRows)
   const modCode = shipment.module_code as string | undefined
   const shipTools = allTools.filter(
     t =>

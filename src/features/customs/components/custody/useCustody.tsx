@@ -2,7 +2,7 @@
 import type { RpcName } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { callRpc } from '../../data/customs'
+import { changeCustody } from '../../data/customs'
 import {
   cmpConsumptionGet,
   cmpHome,
@@ -12,6 +12,7 @@ import {
   exportConsumptionReverse,
 } from '../../data/customs'
 import { C, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { recordOf } from '@/shared/lib/answers'
 import { Row, Home, ExForm, Tab, today, pickMap } from './custody-shared'
 
 export function useCustody({ companyName }: { companyName: string }) {
@@ -50,7 +51,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       return
     }
     setErr('')
-    setHome(data as unknown as Home)
+    setHome(recordOf<Home>(data))
   }, [supabase])
   useEffect(() => {
     load()
@@ -60,17 +61,17 @@ export function useCustody({ companyName }: { companyName: string }) {
   }, [tab])
   useEffect(() => {
     if (tab === 'ICD' && !icd) loadIcd()
-  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps -- loads when the tab opens for the first time; later changes set the answer themselves
 
   async function call(fn: RpcName, args: Record<string, unknown>, ok: string) {
     setBusy(true)
-    const { data, error } = await callRpc(supabase, fn, { p_tenant: null, ...args })
+    const { data, error } = await changeCustody(supabase, fn, args)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
       return false
     }
-    if (data && typeof data === 'object' && 'custody' in data) setHome(data as unknown as Home)
+    if (data && typeof data === 'object' && 'custody' in data) setHome(recordOf<Home>(data))
     flash(ok)
     return true
   }
@@ -119,7 +120,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setIcd(data as unknown as Home)
+    setIcd(recordOf<Home>(data))
   }
   async function receiveIcd() {
     if (!recv?.site_code) {
@@ -138,7 +139,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setIcd(data as unknown as Home)
+    setIcd(recordOf<Home>(data))
     setRecv(null)
     flash('Saved')
     load()
@@ -173,7 +174,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setRes(data as unknown as Row)
+    setRes(recordOf<Row>(data))
     if (commit) {
       flash('Saved. Custody written off.')
       load()
@@ -186,7 +187,7 @@ export function useCustody({ companyName }: { companyName: string }) {
       flash(errMsg(error), false)
       return
     }
-    setView(data as unknown as Row)
+    setView(recordOf<Row>(data))
   }
   async function reverse(id: number) {
     if (!window.confirm('Reverse this export consumption? The custody comes back to the lots.')) return

@@ -12,12 +12,14 @@
  * 20 Dec 2026 (owner "fix all 4"): page settings (modules, features, side menu, table layouts) are kept too and shown
  * at once, then checked against the 'settings' version; signing out keeps only the shared reference lists and settings
  * (partners, items and the partner list are removed); fn_my_profile is shared like the other "who am I" answers.
- * 21 Dec 2026 (owner "utilize the maximum browser memory"): partners and items are kept after sign-out too (see KEEP_RE),
- * ports and HS codes are kept and searched locally.
+ * 21 Dec 2026 (owner "utilize the maximum browser memory"): ports and HS codes are kept and searched locally.
+ * 23 Dec 2026 (owner's engineering programme): signing out removes everything that belongs to an organization (see KEEP_RE).
  * 23 Dec 2026 (owner "the app started to be very slow"): the lists load ONE AT A TIME, over all open tabs together.
  * Six at once kept the database so busy that pages opened meanwhile waited many seconds.
  */
 import { lastClear } from '@/infra/cache/lastSeen'
+import { clearMapData } from '@/infra/cache/mapcache'
+import { clearPrivateKeys } from '@/infra/cache/privateKeys'
 
 type Me = {
   ctx: string
@@ -135,10 +137,9 @@ const idbDel = (k: string) =>
     s.delete(k)
   })
 const idbKeys = () => idbDo<IDBValidKey[]>('readonly', s => s.getAllKeys())
-// kept after sign-out (21 Dec, owner "utilize the maximum browser memory"): reference lists, ports, HS codes,
-// page settings, and the company's partners and items. A different person or context signing in next still
-// starts empty: sync() compares the user and context before any of it is used.
-const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC|PRT)$|master:|set:|ports$|hs$|partners$|items:)/
+// Kept after sign-out: only what is the same for every organization (reference lists, ports, HS codes) and which menu entries
+// to show. Partners, items and table layouts belong to an organization and go. Add nothing here that names one.
+const KEEP_RE = /^(__meta$|mdx:(CUR|CNT|UOM|INC)$|master:|set:rpc:|ports$|hs$)/
 
 /* ---------- lists ---------- */
 // bg: loaded after the others without the "preparing" screen (big lists the first pages do not need)
@@ -161,8 +162,8 @@ function lists(m: Me): ListDef[] {
   out.push({ key: 'hs', ver: x => x.v['mdx:HSC'], load: () => call('fn_cache_hs'), bg: true })
   if (m.item_company)
     out.push({
-      key: 'goods & Services:' + lang,
-      ver: x => x.v['goods & Services:' + x.item_company],
+      key: 'items:' + lang,
+      ver: x => x.v['items:' + x.item_company],
       load: () => call('fn_cache_items', { p_lang: lang }),
     })
   return out
@@ -190,11 +191,11 @@ export function onProgress(f: (p: { busy: boolean; done: number; total: number; 
   }
 }
 
-/** Sign-out (and no session): keep the lists in KEEP_RE for the next sign-in, forget the rest and the last-seen pages.
- *  A different person signing in next still gets an empty cache (sync() compares the user and context). */
+/** Sign-out (and no session): forget everything of the organization and the person, keep the lists in KEEP_RE. */
 export async function clearCache() {
   shared.clear()
-  lastClear().catch(() => {})
+  clearPrivateKeys()
+  await Promise.all([lastClear(), clearMapData()])
   me = null
   checkedAt = 0
   try {
@@ -243,7 +244,7 @@ async function setGet(
 ): Promise<{ hit: boolean; data: unknown }> {
   const uid = await sessionUid()
   if (!uid) return { hit: false, data: (await load()).data }
-  let e = mem.get(key) as unknown as SetEntry | undefined
+  let e = mem.get(key) as SetEntry | undefined
   if (!e) {
     e = await idbGet<SetEntry>(key)
     if (e) mem.set(key, e)
@@ -291,6 +292,8 @@ export function sync(force = false): Promise<boolean> {
       if (!meta || meta.ctx !== m.ctx || meta.uid !== m.uid) {
         mem.clear()
         await idbClear()
+        // another person, organization, role or set of rights: the last-seen pages and the map copies were made with the old ones
+        await Promise.all([lastClear(), clearMapData()])
         await idbPut(META, { ctx: m.ctx, uid: m.uid })
       }
       me = m
@@ -416,7 +419,7 @@ function mdxLookup(code: string, a: Args) {
 const norm = (s: string) => s.replace(/\*/g, 'X').replace(/ /g, '-').trim().toUpperCase()
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 function itemSearch(a: Args, max: number, shape: 'order' | 'bom') {
-  const rows = (mem.get('goods & Services:' + lang)?.data as { rows?: ItemRow[] } | undefined)?.rows
+  const rows = (mem.get('items:' + lang)?.data as { rows?: ItemRow[] } | undefined)?.rows
   if (!rows) return undefined
   const q = str(a?.p_q).trim()
   if (!q) return []
@@ -590,7 +593,7 @@ class Local<T> implements PromiseLike<T> {
 }
 
 export function wrapClient<C extends object>(client: C): C {
-  const c = client as unknown as Patchable
+  const c = client as Patchable
   if (typeof window === 'undefined' || !client || c.__bykCache) return client
   const orig: RawRpc = c.rpc.bind(client)
   rawRpc = orig

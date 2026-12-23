@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ToolRunForm } from '@/features/shipments/tool'
 import { toolHref, type SystemTool } from '@/lib/tools'
 import { shipmentView, systemTool, toolRun } from '@/features/shipments/pages'
+import { recordOf } from '@/shared/lib/answers'
 
 export default async function ToolRunPage(props: { params: Promise<{ id: string; code: string }> }) {
   const params = await props.params
@@ -13,8 +14,8 @@ export default async function ToolRunPage(props: { params: Promise<{ id: string;
     shipmentView(supabase, params.id).maybeSingle(),
     systemTool(supabase, decodeURIComponent(params.code).toUpperCase()),
   ])
-  if (!shipment || !tool) notFound()
-  const t = tool as unknown as SystemTool
+  const t = recordOf<SystemTool>(tool)
+  if (!shipment || !t) notFound()
   if (t.kind === 'BUILT_IN' || t.kind === 'LINK') redirect(toolHref(t, params.id, shipment.reference))
   const { data: run } = await toolRun(supabase, t.id, params.id)
 
@@ -45,7 +46,7 @@ export default async function ToolRunPage(props: { params: Promise<{ id: string;
         <ToolRunForm
           tool={t}
           shipmentId={params.id}
-          existing={run as unknown as ComponentProps<typeof ToolRunForm>['existing']}
+          existing={recordOf<NonNullable<ComponentProps<typeof ToolRunForm>['existing']>>(run)}
         />
       )}
     </div>

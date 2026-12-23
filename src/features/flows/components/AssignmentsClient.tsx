@@ -12,6 +12,7 @@ import {
 import { assignStep, myPartnerCompaniesJ, unassignStep } from '../data/assignments'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Select, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { companyRows } from '@/infra/session/companies'
+import { rowsOf } from '@/shared/lib/answers'
 
 interface Tpl {
   id: string
@@ -72,7 +73,7 @@ export default function AssignmentsClient({
 
   useEffect(() => {
     activeTemplates(supabase).then(({ data }) => {
-      const list = (data || []) as unknown as Tpl[]
+      const list = rowsOf<Tpl>(data)
       setTpls(list)
       if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
     })
@@ -111,7 +112,7 @@ export default function AssignmentsClient({
     const allFns = fl || []
     setFns(pairs.sort((a, b) => a.name.localeCompare(b.name)))
     setAllFnNames(Object.fromEntries(allFns.map(x => [x.id, x.name])))
-    const phaseRows = (ph.data || []) as unknown as Phase[]
+    const phaseRows = rowsOf<Phase>(ph.data)
     const stepIds = phaseRows.flatMap(p => (p.steps || []).map(s => s.id))
     const { data: sa } = stepIds.length ? await stepAssignmentsOf(supabase, stepIds) : { data: [] }
     setPhases(

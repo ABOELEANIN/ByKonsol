@@ -1,10 +1,11 @@
 // Service-role calls of registration and forgot password. Server only.
 import { createAdminClient } from '@/infra/supabase/admin'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 import type { FormCountry } from '../lib/phone'
 
 type Admin = ReturnType<typeof createAdminClient>
 
-export interface RecoveryTarget {
+interface RecoveryTarget {
   user_id: string
   /** The address the account signs in with (username accounts: name@portal.bykonsol.com) */
   login: string
@@ -23,7 +24,7 @@ export async function rateOk(admin: Admin, key: string, max: number, minutes: nu
 export async function recoveryTarget(admin: Admin, login: string) {
   const { data, error } = await admin.rpc('fn_recovery_target', { p_login: login })
   if (error) throw new Error(error.message)
-  return (data as unknown as RecoveryTarget | null) || null
+  return recordOf<RecoveryTarget>(data)
 }
 
 /** public.fn_recovery_start: checks the current password and keeps a hashed code */
@@ -69,11 +70,11 @@ export async function superAdminMails(admin: Admin) {
 export async function formCountries(admin: Admin, lang: string) {
   const { data, error } = await admin.rpc('fn_signup_countries', { p_lang: lang })
   if (error) throw new Error(error.message)
-  return (data as unknown as FormCountry[]).sort((a, b) => a.name.localeCompare(b.name, lang))
+  return rowsOf<FormCountry>(data).sort((a, b) => a.name.localeCompare(b.name, lang))
 }
 
 /** Sign-in of a connected mailbox, as public.fn_email_smtp_creds returns it. */
-export type PortalMailCred = {
+type PortalMailCred = {
   email?: string | null
   smtp_host: string
   smtp_port: number

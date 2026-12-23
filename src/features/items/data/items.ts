@@ -4,8 +4,7 @@ import type { RpcName } from '@/infra/supabase/database.types'
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** A function chosen at run time (search boxes and action buttons pass its name). */
-export const callRpc = (db: Db, fn: RpcName | string, args: Record<string, unknown>) =>
-  db.rpc(fn as RpcName, args as never)
+const callRpc = (db: Db, fn: RpcName | string, args: Record<string, unknown>) => db.rpc(fn as RpcName, args as never)
 
 /** public.fn_bom_explode */
 export const bomExplode = (db: Db, args: RpcArgs<'fn_bom_explode'>) => db.rpc('fn_bom_explode', args)
@@ -137,3 +136,12 @@ export const recipeSave = (db: Db, args: RpcArgs<'fn_recipe_save'>) => db.rpc('f
 
 /** public.fn_recipe_status */
 export const recipeStatus = (db: Db, args: RpcArgs<'fn_recipe_status'>) => db.rpc('fn_recipe_status', args)
+
+// Reads and changes that one route or screen needs, each under its own name.
+/** Saves one change; the database function decides who may */
+export const changeVariants = (db: Db, fn: string, tenant: string | null, args: Record<string, unknown>) =>
+  callRpc(db, fn, { p_tenant: tenant, ...args })
+
+/** The first rows of a list that match the typed text */
+export const searchItemList = (db: Db, list: string, tenant: string | null, text: string | null) =>
+  callRpc(db, list, { p_tenant: tenant, p_q: text, p_limit: 15 })

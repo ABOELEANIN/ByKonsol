@@ -102,8 +102,7 @@ export default function ProfileClient() {
       setPhone(d.phone || '')
     }
     // load once: flash (toast) is a new function on every redraw, so it must not re-create load
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase])
+  }, [flash, supabase])
   useEffect(() => {
     load()
   }, [load])

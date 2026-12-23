@@ -30,7 +30,7 @@ import type { Role, NavItem } from './sidebarNav'
 import { NavIcon, BykMark, SocialLinks } from './SidebarParts'
 export { NAV_CATALOG } from './sidebarNav'
 
-export interface SidebarMe {
+interface SidebarMe {
   full_name: string
   username: string | null
   company_name: string
@@ -384,7 +384,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               tree={navTree}
               path={path}
               open={open}
-              link={link as unknown as LinkFn}
+              link={link as LinkFn}
               PlusBox={PlusBox}
               t={t}
               isActive={isActive}

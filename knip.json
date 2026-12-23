@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["public/map-sw.js", "tests/screens/backend.mjs", "tests/db/load/summary.mjs", "tests/screens/*.spec.ts"],
+  "ignore": ["src/infra/supabase/database.types.ts"],
+  "ignoreDependencies": [
+    "eslint-config-next",
+    "@typescript-eslint/parser",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks"
+  ]
+}

@@ -5,11 +5,12 @@ import { errorText } from '@/shared/lib/format'
 import { useState, useEffect } from 'react'
 import { mdxAccessDefaults, mdxImport } from '../data/masterData'
 import { Drawer, Btn, C, exo, Field, Select, mono, Badge } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 import { loadXLSX, isCompanyAccess, gc } from './masterTablesShared'
 import type { Cell, Col, Access } from './masterTablesShared'
 
 // ─── Import from the MyLogistics Master Data Excel (or any workbook) ────────
-export interface Plan {
+interface Plan {
   code: string
   title: string
   grp: string
@@ -43,10 +44,7 @@ export function ImportDrawer({
     mdxAccessDefaults(supabase).then(({ data }) =>
       setMatrix(
         Object.fromEntries(
-          ((data || []) as unknown as ({ code: string } & Access)[]).map(m => [
-            m.code,
-            { lm: m.lm, int: m.int, ext: m.ext },
-          ]),
+          rowsOf<{ code: string } & Access>(data).map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }]),
         ),
       ),
     )

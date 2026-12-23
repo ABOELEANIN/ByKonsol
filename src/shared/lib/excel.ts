@@ -1,8 +1,8 @@
 // ExcelJS in the browser: the browser build is loaded on first use, typed with the package's own types.
 import type * as ExcelJS from 'exceljs'
 
-export type ExcelNS = typeof ExcelJS
-export type { Workbook, Worksheet, Row, Cell, CellValue } from 'exceljs'
+type ExcelNS = typeof ExcelJS
+export type { Workbook, Worksheet } from 'exceljs'
 
 /** Loads the browser build of ExcelJS (it avoids Node-only modules). */
 export async function loadExcel(): Promise<ExcelNS> {

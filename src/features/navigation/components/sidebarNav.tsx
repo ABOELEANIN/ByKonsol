@@ -5,15 +5,15 @@ export type Role =
 
 export type NavItem = { href: string; label: string; icon: string; roles: Role[] }
 
-export const ALL: Role[] = ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin', 'stakeholder_user']
+const ALL: Role[] = ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin', 'stakeholder_user']
 
-export const ADMINS: Role[] = ['super_admin', 'portal_admin']
+const ADMINS: Role[] = ['super_admin', 'portal_admin']
 
 /** Process builder pages: Portal Super Admin and Portal Admins only (also while acting as a client's
  *  Logistics Manager), never Portal Clients, their users or Logistics Directors (owner rule 21 Dec 2026). */
 export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-map']
 
-export const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
+const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
 export const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
@@ -92,7 +92,7 @@ export const navItems: NavItem[] = [
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
 ]
 
-export const reportItems: NavItem[] = [
+const reportItems: NavItem[] = [
   { href: '/reports/overview', label: 'OVERVIEW', icon: '◈', roles: MANAGERS },
   { href: '/reports/shipments', label: 'SHIPMENT REGISTER', icon: '◧', roles: MANAGERS },
   { href: '/reports/steps', label: 'STEP PERFORMANCE', icon: '⏱', roles: MANAGERS },
@@ -113,9 +113,9 @@ export const adminItems: NavItem[] = [
 ]
 
 /** The menu, grouped. Top items stay loose; every group opens and closes with a + / − box. */
-export type Group = { key: string; label: string; color: string; items: NavItem[] }
+type Group = { key: string; label: string; color: string; items: NavItem[] }
 
-export const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
+const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
 
 export const TOP: NavItem[] = byHref(
   navItems,

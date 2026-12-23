@@ -132,7 +132,7 @@ export function Sec({
 }
 
 /** Reads a picture and makes it small enough to keep with the settings (keeps transparency). */
-export function readImage(file: File, max = 900): Promise<string> {
+function readImage(file: File, max = 900): Promise<string> {
   return new Promise((res, rej) => {
     if (!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type)) {
       rej(new Error('Use a PNG, JPG, WEBP, GIF or SVG picture'))

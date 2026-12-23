@@ -92,8 +92,7 @@ export default function FeatureSettings() {
       setFeats(data.features || [])
       setCanEdit(!!data.can_edit)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [supabase])
   if (!canEdit || !feats) return null
   const get = (c: string) => feats.find(f => f.code === c)
   const mailOn = !!get('MAIL')?.saved
