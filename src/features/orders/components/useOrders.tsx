@@ -6,6 +6,7 @@ import { useCompanyCols } from '@/features/master-data/companyColumns'
 import { useToast } from '@/shared/ui/kit'
 import { useOrderActions } from '../hooks/useOrderActions'
 import { useOrderDraft } from '../hooks/useOrderDraft'
+import { useOrderExport } from '../hooks/useOrderExport'
 import { useOrderImport } from '../hooks/useOrderImport'
 import { useOrderLinks, useOrderList } from '../hooks/useOrderList'
 import { useOrderLock } from '../hooks/useOrderLock'
@@ -80,7 +81,8 @@ export function useOrders({
     ...filter,
     ...useOrderDraft({ ...scope, parties, headCols, lineCols, isManager, lock, load, setBusy }),
     ...useOrderActions({ ...scope, load, loadLinks, setBusy }),
-    ...useOrderImport({ ...scope, L, bulk, companyLabel, load, parties, incoterms, uoms, setBusy, shown }),
+    ...useOrderImport({ ...scope, bulk, load, parties, incoterms, uoms, setBusy }),
+    ...useOrderExport({ kind, company, companyLabel, flash, incoterms, uoms, shown }),
     T: theirLabel(kind),
     shownShared: theirOrders(shared, f),
     linksOf: (orderId: string) => links.filter(k => k.order_id === orderId),

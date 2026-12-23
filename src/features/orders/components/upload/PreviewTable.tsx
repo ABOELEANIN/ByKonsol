@@ -1,0 +1,144 @@
+'use client'
+import { C, exo, mono } from '@/shared/ui/kit'
+import { isReady, type Preview } from '../../lib/importRules'
+import { draftTotalOf } from '../../lib/orderRules'
+import type { ParsedOrder } from '../../lib/ordersExcel'
+import { money } from '../../lib/ordersShared'
+import { cellIn, num, td, th } from '../orderStyles'
+import type { OrdersM } from '../useOrders'
+
+const COLS = ['ORDER NO', 'DATE', 'EXTERNAL ORGANIZATION', 'TAX ID', 'INCOTERM', 'GOODS & SERVICES', 'TOTAL', 'CHECK']
+const SHOWN = 200
+type Patch = Parameters<OrdersM['editPreview']>[1]
+
+function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
+  const { parties, incoterms, isManager } = m
+  const p = parties.find(
+    x => (o.partner_key && x.key === o.partner_key) || (!!o.stakeholder_id && x.id === o.stakeholder_id),
+  )
+  const ok = isReady(o)
+  const edit = (patch: Patch) => m.editPreview(o.row, patch)
+  return (
+    <tr style={{ background: ok ? undefined : 'rgba(239,68,68,0.04)' }}>
+      <td style={td}>
+        <input
+          aria-label="Order number"
+          value={o.order_no}
+          onChange={e => edit({ order_no: e.target.value })}
+          style={{ ...cellIn, minWidth: 120 }}
+        />
+      </td>
+      <td style={td}>
+        <input
+          aria-label="Order date"
+          type="date"
+          value={o.order_date}
+          onChange={e => edit({ order_date: e.target.value })}
+          style={{ ...cellIn, minWidth: 130 }}
+        />
+      </td>
+      <td style={td}>
+        {p ? (
+          <span style={{ color: C.text }}>{p.name}</span>
+        ) : (
+          <input
+            aria-label="External organization name"
+            value={o.stakeholder?.name || ''}
+            onChange={e =>
+              edit(x => ({
+                stakeholder: {
+                  ...(x.stakeholder || { tax_id: '', country: 'EG' }),
+                  name: e.target.value,
+                },
+              }))
+            }
+            style={{ ...cellIn, minWidth: 160 }}
+          />
+        )}
+        {!p && (
+          <div style={{ fontFamily: mono, fontSize: 11, color: C.amber, marginTop: 3 }}>
+            NEW{isManager ? '' : ' · NEEDS APPROVAL'}
+          </div>
+        )}
+      </td>
+      <td style={td}>
+        {p ? (
+          <span style={{ fontFamily: mono, fontSize: 13 }}>{p.tax_id}</span>
+        ) : (
+          <input
+            aria-label="External organization tax ID"
+            placeholder="Empty = temporary ID"
+            value={o.stakeholder?.tax_id || ''}
+            onChange={e =>
+              edit(x => ({
+                stakeholder: {
+                  ...(x.stakeholder || { name: '', country: 'EG' }),
+                  tax_id: e.target.value,
+                },
+              }))
+            }
+            style={{ ...cellIn, minWidth: 140 }}
+          />
+        )}
+        {!p && !o.stakeholder?.tax_id && (
+          <div style={{ fontFamily: mono, fontSize: 11, color: C.purple, marginTop: 3 }}>TEMP ID UNTIL VERIFIED</div>
+        )}
+      </td>
+      <td style={td}>
+        <select
+          aria-label="Incoterm"
+          value={o.incoterm}
+          onChange={e => edit({ incoterm: e.target.value })}
+          style={{ ...cellIn, minWidth: 80 }}
+        >
+          <option value="">—</option>
+          {incoterms.map(i => (
+            <option key={i.code} value={i.code}>
+              {i.code}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td style={{ ...td, ...num }}>{o.lines.length}</td>
+      <td style={{ ...td, ...num }}>
+        {money(draftTotalOf(o))}
+        {o.currency ? ` ${o.currency}` : ''}
+      </td>
+      <td style={{ ...td, color: ok ? C.green : C.red, fontSize: 13, maxWidth: 260 }}>
+        {ok ? 'Ready' : o.problems.map(x => <div key={x}>{x}</div>)}
+      </td>
+    </tr>
+  )
+}
+
+/** The orders of the file, the first 200 of them; the header values can be corrected here */
+export function PreviewTable({ m, preview }: { m: OrdersM; preview: Preview }) {
+  const rows = preview.orders.filter(o => !m.onlyProblems || !isReady(o))
+  return (
+    <>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 980 }}>
+          <thead>
+            <tr>
+              {COLS.map(h => (
+                <th key={h} style={th}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, SHOWN).map(o => (
+              <PreviewRow key={o.row} m={m} o={o} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > SHOWN && (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+          Showing the first 200 orders. All {rows.length.toLocaleString()} are included when you import.
+        </div>
+      )}
+    </>
+  )
+}

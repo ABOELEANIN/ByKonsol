@@ -1,7 +1,7 @@
 'use client'
 /** Bulk upload in any format (sent to AI in parts) and CSV download for purchase and sales orders. */
 import type { OrderKind, ParsedOrder, OrderLineIn } from './ordersExcel'
-import { loadExcel, richText, type Workbook } from '@/shared/lib/excel'
+import { cellText, loadExcel, type Workbook } from '@/shared/lib/excel'
 
 export type Chunk = { text?: string; file?: string; mediaType?: string }
 export type AiRow = {
@@ -25,17 +25,7 @@ export type AiRow = {
 const ROWS_PER_PART = 60
 const MAX_BINARY = 3.5 * 1024 * 1024
 
-const cellText = (v: unknown): string => {
-  if (v == null) return ''
-  if (v instanceof Date) return v.toISOString().slice(0, 10)
-  if (typeof v === 'object') {
-    if ('result' in v) return cellText(v.result)
-    if ('text' in v) return String(v.text)
-    if ('richText' in v) return richText(v.richText)
-    if ('error' in v) return ''
-  }
-  return String(v).replace(/\s+/g, ' ').trim()
-}
+const oneLine = (v: unknown) => cellText(v).replace(/\s+/g, ' ').trim()
 const toB64 = async (f: File) => {
   const bytes = new Uint8Array(await f.arrayBuffer())
   let s = ''
@@ -75,7 +65,7 @@ export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: C
       ws.eachRow({ includeEmpty: false }, row => {
         const cells: string[] = []
         row.eachCell({ includeEmpty: true }, (c, i) => {
-          cells[i - 1] = cellText(c.value)
+          cells[i - 1] = oneLine(c.value)
         })
         lines.push(cells.map(x => x || '').join('\t'))
       })

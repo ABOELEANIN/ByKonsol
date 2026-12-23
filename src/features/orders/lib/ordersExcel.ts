@@ -1,6 +1,6 @@
 'use client'
 /** Excel form for purchase and sales orders: two tabs, Header and Detail. Runs in the browser. */
-import { loadExcel, richText, type Worksheet } from '@/shared/lib/excel'
+import { loadExcel, cellText, type Worksheet } from '@/shared/lib/excel'
 
 export type OrderKind = 'PO' | 'SO'
 export const KIND_LABEL: Record<
@@ -233,16 +233,7 @@ export function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-const text = (v: unknown): string => {
-  if (v == null) return ''
-  if (typeof v === 'object') {
-    if (v instanceof Date) return v.toISOString().slice(0, 10)
-    if ('result' in v) return text(v.result)
-    if ('text' in v) return String(v.text)
-    if ('richText' in v) return richText(v.richText)
-  }
-  return String(v).trim()
-}
+const text = (v: unknown) => cellText(v).trim()
 const num = (v: unknown): number => {
   const t = text(v).replace(/,/g, '')
   return t === '' ? NaN : Number(t)

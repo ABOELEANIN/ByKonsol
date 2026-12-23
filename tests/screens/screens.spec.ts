@@ -2270,3 +2270,78 @@ test('order editor: small amounts, a new goods/service, a new external organizat
       from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-PO'`),
   ).toBe('100 x 1.005, 0.025 x 40')
 })
+
+test('order upload: matching the columns, the check, the import, and a file read by AI in parts', async ({ page }) => {
+  test.setTimeout(60_000)
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+  const upload = (name: string, text: string) =>
+    page.locator('input[type="file"]').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  await expect(page.getByRole('button', { name: 'NEW PO', exact: true })).toBeVisible()
+
+  // a report of another system: its titles are recognised, and what is missing is named
+  const report = [
+    'Order No,Order Date,Vendor Name,Item Code,Description,Unit,Qty,Unit Price',
+    'SCR-UP1,23/12/2026,Delta Mills,FLOUR,Flour,KILO,5,"1,200.5"',
+    'SCR-UP1,23/12/2026,Delta Mills,SUGAR,Sugar,KILO,2,3',
+    'SCR-UP2,not a date,Delta Mills,FLOUR,Flour,KILO,1,1',
+  ].join('\n')
+  await upload('Screen report.csv', report)
+  await expect(drawer.getByLabel('Source for Order number')).toHaveValue('0')
+  await expect(drawer.getByLabel('Portal UOM for KILO')).toHaveValue('KG')
+  await drawer.getByLabel('Source for Quantity').selectOption('')
+  await expect(drawer.getByText('Still needed: Quantity.')).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'CHECK 3 ROWS' })).toBeDisabled()
+  await drawer.getByLabel('Source for Quantity').selectOption('fixed')
+  await expect(drawer.getByText('Still needed: Quantity.')).toBeVisible() // no value yet
+  await drawer.getByLabel('Source for Quantity').selectOption('6')
+  await drawer.getByRole('button', { name: 'CHECK 3 ROWS' }).click()
+
+  // one order is ready, the other is corrected here
+  await expect(drawer.getByText('1 ready · 1 with a problem (skipped)')).toBeVisible()
+  await expect(drawer.getByText('Order date is missing or not a date')).toBeVisible()
+  await drawer.getByLabel('Show only problems').check()
+  await expect(drawer.getByLabel('Order number')).toHaveCount(1)
+  await drawer.getByLabel('Order date').fill('2026-12-24')
+  await drawer.getByRole('button', { name: 'IMPORT 2 POS' }).click()
+  await says(/2 orders imported/)
+  await expect(drawer).toHaveCount(0)
+  expect(
+    screenSql(`select string_agg(o.order_no || ' ' || l.item_code || ' ' || l.qty::float || ' ' || l.unit_price::float, ', '
+      order by o.order_no, l.line_no) from public.purchase_orders o join public.purchase_order_lines l on l.order_id = o.id
+      where o.order_no like 'SCR-UP%'`),
+  ).toBe('SCR-UP1 FLOUR 5 1200.5, SCR-UP1 SUGAR 2 3, SCR-UP2 FLOUR 1 1')
+
+  // the same layout again: the first row is unticked, and that choice is remembered too
+  await upload('Screen report.csv', report)
+  await expect(drawer.getByText('SAVED MAPPING LOADED')).toBeVisible()
+  await drawer.getByLabel('First row is column titles').uncheck()
+  await drawer.getByLabel('Portal UOM for UNIT').selectOption({ index: 1 })
+  await drawer.getByRole('button', { name: 'CHECK 4 ROWS' }).click()
+  await drawer.getByRole('button', { name: 'CLOSE' }).click()
+  await upload('Screen report.csv', report)
+  await expect(drawer.getByText('SAVED MAPPING LOADED')).toBeVisible()
+  await expect(drawer.getByLabel('First row is column titles')).not.toBeChecked()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // AI reads a long list in parts: the first part answers last, and one part gets no answer
+  await page.route('**/api/orders/ai-import', async r => {
+    const { part } = r.request().postDataJSON()
+    if (part === 3) return r.abort()
+    if (part === 1) await new Promise(go => setTimeout(go, 600))
+    const row = { order_no: 'SCR-AI', order_date: '2026-12-23', stakeholder_name: 'Delta Mills', qty: 1, unit_price: 1 }
+    return r.fulfill({
+      json: { rows: [{ ...row, item_code: `P${part}`, description_en: `Part ${part}`, uom: 'KG' }] },
+    })
+  })
+  await upload('list.txt', Array.from({ length: 150 }, (_, i) => `line ${i}`).join('\n'))
+  await expect(drawer.getByText('✗ Part 3 could not be read')).toBeVisible()
+  await drawer.getByRole('button', { name: 'IMPORT 1 POS' }).click()
+  await says(/1 order imported/)
+  expect(
+    screenSql(`select string_agg(l.item_code, ' ' order by l.line_no) from public.purchase_order_lines l
+      join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-AI'`),
+  ).toBe('P1 P2')
+})
