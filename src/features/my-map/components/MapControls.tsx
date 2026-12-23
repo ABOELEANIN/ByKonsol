@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import type { IconName } from '@/shared/ui/iconMap'
+import { SkyAndRoutes } from './SkyAndRoutes'
 import type { MyMap } from './useMyMap'
 import { font } from '../lib/mapLib'
 
@@ -35,7 +36,6 @@ export default function MapControls({ m }: { m: MyMap }) {
     setSel,
     view,
     w3Ready,
-    flows,
     full,
     narrow,
     mapOpt,
@@ -57,7 +57,6 @@ export default function MapControls({ m }: { m: MyMap }) {
     toggleReplay,
     cxMissing,
     toggleFull,
-    toggleFlows,
     inCloseUp,
   } = m
   return (
@@ -292,32 +291,7 @@ export default function MapControls({ m }: { m: MyMap }) {
               <AppIcon name="settings" size={20} on={mapOpt ? 'dark' : 'light'} />
             </button>
           )}
-          {!inCloseUp && (
-            <button
-              type="button"
-              onClick={toggleFlows}
-              aria-pressed={flows}
-              title={flows ? 'Hide routes' : 'Show routes'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                border: 'none',
-                borderRadius: 8,
-                padding: '6px 10px',
-                cursor: 'pointer',
-                fontFamily: font,
-                fontSize: 12,
-                fontWeight: 700,
-                background: flows ? '#0369A1' : 'rgba(255,255,255,.92)',
-                color: flows ? '#fff' : '#1E293B',
-                boxShadow: '0 2px 8px rgba(0,0,0,.2)',
-              }}
-            >
-              <AppIcon name="my-map" size={20} on={flows ? 'dark' : 'light'} />
-              {narrow ? null : 'Routes'}
-            </button>
-          )}
+          <SkyAndRoutes m={m} />
           {!inCloseUp && (
             <button
               type="button"

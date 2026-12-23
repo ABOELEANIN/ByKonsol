@@ -610,6 +610,7 @@ run | fn_run_pause(uuid) | SL
 run | fn_run_rewind(uuid,uuid) | SL
 run | fn_run_skip(uuid,uuid) | SL
 run | fn_session_admin_end(uuid) | S
+run | fn_shipment_journey_save(uuid,jsonb) | SLDI
 run | fn_shipment_start(uuid) | SLDI
 run | fn_submit_record(uuid,jsonb) | SL
 run | fn_table_column_remove(uuid) | L

@@ -10,7 +10,7 @@ import type { W3Port } from '../lib/w3-types'
 import type { W3CloseUp } from '../lib/closeup'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import { STATUS, CAT, CAT_ORDER, COMPANY_COLORS, catOf, worstCat, font, fmtNum } from '../lib/mapLib'
-import { snapshotAt, trackUntil } from './Replay'
+import { trackUntil } from './Replay'
 import type { ReplayData } from './Replay'
 import {
   type Sel,
@@ -30,6 +30,12 @@ import {
   type PortDetail,
 } from '../lib/map-helpers'
 
+import type { Ways } from '../lib/estimate'
+
+import { useDayNight } from './useDayNight'
+
+import { useEstimates } from './useEstimates'
+
 import { useFlatMap } from './useFlatMap'
 
 import { useGlobeMap } from './useGlobeMap'
@@ -43,7 +49,7 @@ type Args = { isAdmin: boolean; companyName: string; startFull?: boolean }
 export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const supabase = useMemo(() => createClient(), [])
   const [liveData, setData] = useState<MapData | null>(null)
-  const [routes, setRoutes] = useState<Record<string, Carrier['route']>>({})
+  const [liveRoutes, setRoutes] = useState<Record<string, Carrier['route']>>({})
   const [err, setErr] = useState('')
   const [q, setQ] = useState('')
   const [dir, setDir] = useState('')
@@ -86,10 +92,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const [rLoading, setRLoading] = useState(false)
   const [rErr, setRErr] = useState('')
   const rtRef = useRef(0)
-  const data = useMemo(
-    () => (liveData && replayOn && rp ? snapshotAt(liveData, rp, rt) : liveData),
-    [liveData, replayOn, rp, rt],
-  )
+  const { data, routes } = useEstimates(liveData, liveRoutes as Ways, replayOn ? rp : null, rt)
   const nowMs = data ? Date.parse(data.now) : Date.now()
   const admin = isAdmin || !!liveData?.is_admin
   const director = !!liveData?.is_director
@@ -551,6 +554,8 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     if (w3Ready) w3Ref.current?.setFlowsVisible(flows)
   }, [w3Ready, flows])
 
+  const sky = useDayNight(w3Ref, w3Ready, nowMs)
+
   useFlatMap({
     routes,
     sel,
@@ -961,6 +966,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     selPlace,
     toggleFull,
     toggleFlows,
+    sky,
     flyTo,
     openCloseUp,
     exitCloseUp,

@@ -46,6 +46,7 @@ export class MapSource {
   private cShapes: Record<string, [number, number][][]> = {}
   private cLabels: CountryLabel[] = []
   private lastRoute: W3Carrier | null = null
+  private sun: number | null = null
   private lastTrack: { lat: number; lon: number }[] | null = null
   private flowsOn = true
   private compass: HTMLElement | null = null
@@ -78,6 +79,7 @@ export class MapSource {
       route: this.lastRoute,
       flows: this.flowsOn,
       track: this.lastTrack,
+      sun: this.sun,
       pins: PORT_PIN,
       cname: countryName,
       view: this.last,
@@ -102,6 +104,11 @@ export class MapSource {
   setRoute(c: W3Carrier | null) {
     this.lastRoute = c
     this.sat?.setRoute(c)
+  }
+  /** day and night as at this moment, or null for daylight everywhere */
+  setSun(at: number | null) {
+    this.sun = at
+    this.sat?.setSun(at)
   }
   setTrack(list: { lat: number; lon: number; f?: number | null }[] | null) {
     this.lastTrack = list
