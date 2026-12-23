@@ -4596,5 +4596,6 @@
  "{n} RECORDS": "{n} سجل",
  "Attachments are over 20 MB in total": "المرفقات أكبر من 20 ميجابايت إجمالاً",
  "{a} is over 20 MB": "{a} أكبر من 20 ميجابايت",
- "Could not upload {a}: {b}": "تعذر رفع {a}: {b}"
+ "Could not upload {a}: {b}": "تعذر رفع {a}: {b}",
+ "This row was changed or deleted by somebody else. Reload the page.": "قام شخص آخر بتغيير هذا الصف أو حذفه. أعد تحميل الصفحة."
 }

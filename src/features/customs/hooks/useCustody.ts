@@ -14,7 +14,7 @@ import {
 } from '../data/customs'
 import { type Home, type Row, type Tab, shownLots } from '../lib/custody'
 import { useExport } from './useExport'
-import { useWindow } from './useWindow'
+import { useWindow } from '@/shared/ui/useWindow'
 
 /** The import declarations: asked when their tab opens, and again after the custody changed. */
 function useDeclarations(supabase: ReturnType<typeof createClient>, shown: boolean) {

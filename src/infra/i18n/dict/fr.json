@@ -4596,5 +4596,6 @@
  "{n} RECORDS": "{n} ENREGISTREMENTS",
  "Attachments are over 20 MB in total": "Les pièces jointes dépassent 20 Mo au total",
  "{a} is over 20 MB": "{a} dépasse 20 Mo",
- "Could not upload {a}: {b}": "Impossible de téléverser {a} : {b}"
+ "Could not upload {a}: {b}": "Impossible de téléverser {a} : {b}",
+ "This row was changed or deleted by somebody else. Reload the page.": "Quelqu’un d’autre a modifié ou supprimé cette ligne. Rechargez la page."
 }

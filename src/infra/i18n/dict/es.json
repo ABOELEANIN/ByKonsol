@@ -4596,5 +4596,6 @@
  "{n} RECORDS": "{n} REGISTROS",
  "Attachments are over 20 MB in total": "Los adjuntos superan los 20 MB en total",
  "{a} is over 20 MB": "{a} supera los 20 MB",
- "Could not upload {a}: {b}": "No se pudo subir {a}: {b}"
+ "Could not upload {a}: {b}": "No se pudo subir {a}: {b}",
+ "This row was changed or deleted by somebody else. Reload the page.": "Otra persona ha cambiado o eliminado esta fila. Vuelva a cargar la página."
 }

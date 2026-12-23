@@ -4596,5 +4596,6 @@
  "{n} RECORDS": "{n} KAYIT",
  "Attachments are over 20 MB in total": "Ekler toplamda 20 MB’ı aşıyor",
  "{a} is over 20 MB": "{a}, 20 MB’tan büyük",
- "Could not upload {a}: {b}": "{a} yüklenemedi: {b}"
+ "Could not upload {a}: {b}": "{a} yüklenemedi: {b}",
+ "This row was changed or deleted by somebody else. Reload the page.": "Bu satır başka biri tarafından değiştirildi veya silindi. Sayfayı yeniden yükleyin."
 }

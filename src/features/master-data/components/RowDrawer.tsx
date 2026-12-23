@@ -23,6 +23,7 @@ export function RowDrawer({
   assignable,
   myTenant,
   isAdmin,
+  busy,
   onSave,
   onDelete,
 }: {
@@ -37,6 +38,7 @@ export function RowDrawer({
   assignable: boolean
   myTenant: string
   isAdmin: boolean
+  busy: boolean
   onSave: () => void
   onDelete: () => void
 }) {
@@ -82,14 +84,18 @@ export function RowDrawer({
       footer={
         <>
           {editRow.row && canWrite && (
-            <Btn variant="ghost" color={C.red} onClick={onDelete}>
+            <Btn variant="ghost" color={C.red} disabled={busy} onClick={onDelete}>
               DELETE
             </Btn>
           )}
           <Btn variant="ghost" color={C.sec} onClick={() => setEditRow(null)}>
             {canWrite ? 'CANCEL' : 'CLOSE'}
           </Btn>
-          {canWrite && <Btn onClick={onSave}>SAVE</Btn>}
+          {canWrite && (
+            <Btn disabled={busy} onClick={onSave}>
+              SAVE
+            </Btn>
+          )}
         </>
       }
     >

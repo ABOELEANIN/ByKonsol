@@ -3231,7 +3231,7 @@ test('document settings: another organization never shows the settings of the on
 
   // the other organization gives no answer
   if (await save.isEnabled()) await save.click()
-  await expect(save).toBeDisabled()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled() // saved, not still saving
   await main.getByRole('combobox').first().selectOption(two)
   await expect(main.getByText('no answer')).toBeVisible()
   await expect.soft(name).toHaveCount(0)
@@ -3527,4 +3527,95 @@ test('side menu: opened groups are remembered, and on a phone the keyboard goes 
   await opener.click()
   await side.getByRole('link', { name: 'MY MAP' }).click()
   await page.waitForURL('**/my-map**')
+})
+
+test('Master Data: a new key keeps the row, only the chosen list is shown, and no answer is told', async ({ page }) => {
+  addPerson('lister', 'super_admin', 'platform')
+  for (const c of ['TSTONE', 'TSTTWO'])
+    screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, tenant_id)
+      select '${c}', 'List ${c}', 'Custom', 'Lookup', '[{"n":"CODE","t":"text","req":true},{"n":"NAME","t":"text"}]', '{CODE}',
+             'custom', '{"lm":"O","int":"R","ext":"N"}', tenant_id from public.users where username = 'manager'`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const code = drawer.getByLabel('CODE*', { exact: true })
+  const keys = () =>
+    screenSql(`select coalesce(string_agg(r.row_key || '=' || coalesce(r.data ->> 'NAME', ''), ' ' order by r.row_key), '')
+      from public.mdx_rows r join public.mdx_tables t on t.id = r.table_id where t.code = 'TSTONE'`)
+  await signIn(page, 'lister')
+  await page.goto('/admin/master-data?t=TSTONE')
+  await expect(main.getByText('NO ROWS YET')).toBeVisible()
+  for (const k of ['A1', 'B1']) {
+    await main.getByRole('button', { name: '+ ROW' }).click()
+    await code.fill(k)
+    await drawer.getByLabel('NAME', { exact: true }).fill('Name ' + k)
+    await drawer.getByRole('button', { name: 'SAVE' }).click()
+    await expect(drawer).toHaveCount(0)
+  }
+  expect(keys()).toBe('A1=Name A1 B1=Name B1')
+  const row = (k: string) => main.locator('tbody tr', { hasText: 'Name ' + k })
+
+  // the key of another row is refused
+  await row('A1').click()
+  await code.fill('B1')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect.soft(page.getByText('B1 already exists')).toBeVisible()
+  expect.soft(keys()).toBe('A1=Name A1 B1=Name B1')
+  if (await drawer.count()) await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // a new key, and the database does not take it: the row is still there
+  const refuse = (r: Route) =>
+    ['PATCH', 'POST'].includes(r.request().method())
+      ? r.fulfill({ status: 400, json: { message: 'Not taken' } })
+      : r.fallback()
+  await page.route('**/rpc/mdx_upsert_row*', refuse)
+  await page.route('**/rest/v1/mdx_rows*', refuse)
+  const before = keys()
+  await main.locator('tbody tr').last().click()
+  await code.fill('C1')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('Not taken')).toBeVisible()
+  expect.soft(keys()).toBe(before)
+  await page.unroute('**/rpc/mdx_upsert_row*')
+  await page.unroute('**/rest/v1/mdx_rows*')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect.soft(keys()).toContain('C1=Name B1')
+  expect.soft(keys()).not.toContain('B1=')
+
+  // another list is chosen while the rows of this one are on their way
+  const c1 = main.locator('tbody tr', { hasText: 'C1' })
+  let free = () => {}
+  const slow = new Promise<void>(r => (free = r))
+  let fail = false
+  const two = screenSql(`select id from public.mdx_tables where code = 'TSTTWO'`)
+  await page.route('**/rpc/mdx_page*', async r => {
+    if (fail) return r.fulfill({ status: 500, json: { message: 'x' } })
+    if (r.request().postDataJSON().p_table === two) await slow
+    await r.continue()
+  })
+  await main.getByText('ORGANIZATION · CUSTOM', { exact: true }).click()
+  await main.getByRole('button', { name: /^TSTTWO/ }).click()
+  await expect(main.getByText('List TSTTWO').nth(1)).toBeVisible()
+  await expect.soft(c1).toHaveCount(0)
+  await main.getByRole('button', { name: /^TSTONE/ }).click()
+  await expect(c1).toBeVisible()
+  free()
+  await page.waitForTimeout(500)
+  await expect.soft(c1).toHaveCount(1)
+
+  fail = true
+  await main.getByPlaceholder('Search rows…').fill('zzz')
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByText('NO ROWS MATCH')).toHaveCount(0)
+  fail = false
+  if (await main.getByRole('alert').count()) {
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(main.getByText('NO ROWS MATCH')).toBeVisible()
+  }
+  page.on('dialog', d => d.accept())
+  await main.getByPlaceholder('Search rows…').fill('')
+  await c1.click()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(keys()).not.toContain('C1')
 })

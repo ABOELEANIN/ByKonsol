@@ -4596,5 +4596,6 @@
  "{n} RECORDS": "{n} 条记录",
  "Attachments are over 20 MB in total": "附件总大小超过 20 MB",
  "{a} is over 20 MB": "{a} 超过 20 MB",
- "Could not upload {a}: {b}": "无法上传 {a}：{b}"
+ "Could not upload {a}: {b}": "无法上传 {a}：{b}",
+ "This row was changed or deleted by somebody else. Reload the page.": "此行已被他人更改或删除。请重新加载页面。"
 }
