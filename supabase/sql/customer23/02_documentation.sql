@@ -19,7 +19,7 @@ with n as (
   select s.id, s.heading, s.body, w.w, pg_temp.cust(s.heading, w.w) as h2, pg_temp.cust(s.body, w.w) as b2
   from public.app_doc_sections s join public.app_docs d on d.id = s.doc_id
   cross join lateral (select case when d.code in ('revenue', 'investor_pitch', 'backup_plan', 'project44', 'incident_plan',
-    'security_req', 'problem', 'standards_compliance') then 'customer' else 'Portal Customer' end as w) w
+    'security_req', 'problem', 'standards_compliance', 'ceo_cfo_pitch', 'supply_chain_pitch') then 'customer' else 'Portal Customer' end as w) w
   where s.heading || ' ' || s.body ~* '\mclients?\M'
 ), h as (
   insert into public.app_doc_section_history (section_id, action, old_heading, old_body)
