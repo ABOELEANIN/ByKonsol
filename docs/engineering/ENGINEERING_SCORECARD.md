@@ -4,7 +4,7 @@
 
 Measured 2026-12-23 at commit `0f18419`. Self-assessed: this is not a certification.
 
-- **Verified score: 74 of 100 (7.4 of 10)**
+- **Verified score: 75.5 of 100 (7.5 of 10)**
 - Evidence completeness: 92% of the weight has a measured result
 - Criteria met in full: 37 of 51
 
@@ -18,7 +18,7 @@ load test.
 | Business logic and data integrity     | 15     | 14     |
 | Software architecture                 | 10     | 10     |
 | Code quality and maintainability      | 10     | 8      |
-| Automated testing                     | 15     | 8      |
+| Automated testing                     | 15     | 9.5    |
 | Performance and scalability           | 10     | 4      |
 | Reliability and disaster recovery     | 10     | 6      |
 | CI/CD and deployment governance       | 5      | 5      |
@@ -74,15 +74,15 @@ load test.
 
 ## Automated testing
 
-| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                            | Result                                                                                           | Status     | Next step                  |
-| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------- | -------------------------- |
-| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens             | 1,475 unit, 776 process, 80 screen, 8 picture, 15 smoke, 4 Python tests: all passed              | pass       | Keep                       |
-| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | npm run test:reach (docs/engineering/TEST_COVERAGE.md) | 32.8% of all lines; together with the browser tests 87.1%                                        | fail       | ENG-014                    |
-| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src                      | 25.9% of all branches                                                                            | fail       | ENG-014                    |
-| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                                   | 0 violations in the check of 23 Dec                                                              | pass       | Keep                       |
-| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | npm run test:pictures                                  | 11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed | pass       | Keep                       |
-| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                                     | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database                 | pass       | Keep                       |
-| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                                          | Not done                                                                                         | unverified | Owner or an outside tester |
+| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                            | Result                                                                                              | Status     | Next step                                         |
+| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
+| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens             | 2,292 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed | pass       | Keep                                              |
+| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | npm run test:reach (docs/engineering/TEST_COVERAGE.md) | 91.1% of all lines together with the browser tests; the unit tests alone 45%                        | partial    | ENG-014: the unit tests alone are still below 90% |
+| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src                      | 35.2% of all branches                                                                               | fail       | ENG-014                                           |
+| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                                   | 0 violations in the check of 23 Dec                                                                 | pass       | Keep                                              |
+| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | npm run test:pictures                                  | 11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed    | pass       | Keep                                              |
+| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                                     | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database                    | pass       | Keep                                              |
+| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                                          | Not done                                                                                            | unverified | Owner or an outside tester                        |
 
 ## Performance and scalability
 
