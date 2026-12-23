@@ -242,7 +242,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         </div>
       </CollapseCard>
 
-      {detail?.tenant_id && <ShipmentEmails shipmentId={params.id} companyId={detail.tenant_id} />}
+      {detail?.tenant_id && <ShipmentEmails shipmentId={params.id} />}
 
       {/* Phase accordion */}
       {phases.length > 0 && (
