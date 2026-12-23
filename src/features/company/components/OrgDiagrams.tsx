@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import { C, exo } from '@/shared/ui/kit'
 import { reportingTree, type ReportNode } from '../lib/orgTree'
 import { meta, plural } from './OrganisationClientParts'
-import type { Person } from './PeopleAdmin'
+import type { Person } from '../lib/people'
+import { RoleBadge } from './PeopleParts'
 import type { OrgM } from './useOrganisation'
 
 function NodeName({ children }: { children: ReactNode }) {
@@ -112,7 +113,9 @@ function Report({ m, node }: { m: OrgM; node: ReportNode<Person> }): ReactNode {
     <li>
       <div className="byk-node" style={{ opacity: p.is_active ? 1 : 0.5 }}>
         <NodeName>{p.full_name}</NodeName>
-        <div style={{ marginTop: 3 }}>{pa.roleBadge(p.portal_role)}</div>
+        <div style={{ marginTop: 3 }}>
+          <RoleBadge a={pa} role={p.portal_role} />
+        </div>
         {where && <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{where}</div>}
       </div>
       {node.reports.length > 0 && (

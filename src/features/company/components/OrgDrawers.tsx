@@ -2,6 +2,7 @@
 import type { OrgM } from './useOrganisation'
 import { Btn, C, Drawer, Field, Input, Select, Td, Th, exo } from '@/shared/ui/kit'
 import { NO_DEPT } from './OrganisationClientParts'
+import PeopleDrawers from './PeopleDrawers'
 
 export default function OrgDrawers({ m }: { m: OrgM }) {
   const {
@@ -28,7 +29,7 @@ export default function OrgDrawers({ m }: { m: OrgM }) {
   } = m
   return (
     <>
-      {pa.drawers}
+      <PeopleDrawers a={pa} />
 
       <Drawer
         open={!!deptForm}

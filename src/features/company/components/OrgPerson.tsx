@@ -1,7 +1,8 @@
 'use client'
 
 import { Badge, C, Select, exo, mono } from '@/shared/ui/kit'
-import { Chips, type Person } from './PeopleAdmin'
+import type { Person } from '../lib/people'
+import { Chips, PersonActions, RoleBadge } from './PeopleParts'
 import { meta, Toggle } from './OrganisationClientParts'
 import type { OrgM } from './useOrganisation'
 
@@ -21,7 +22,7 @@ export function OrgPerson({
 }) {
   const { pa, isOpen, flip, deptsOf, fnsOf, deptItems, fnItems } = m
   const o = isOpen(k)
-  const editable = pa.canChange(p)
+  const editable = pa.rights(p).change
   return (
     <div
       style={{
@@ -38,7 +39,7 @@ export function OrgPerson({
             ◆
           </span>
         )}
-        {pa.roleBadge(p.portal_role)}
+        <RoleBadge a={pa} role={p.portal_role} />
         <Badge color={p.removed_at ? C.red : p.is_active ? C.green : C.faint}>
           {p.removed_at ? 'REMOVED' : p.is_active ? 'ACTIVE' : 'INACTIVE'}
         </Badge>
@@ -119,7 +120,7 @@ export function OrgPerson({
               </div>
             </div>
           </div>
-          {pa.actions(p)}
+          <PersonActions a={pa} p={p} />
         </div>
       )}
     </div>
