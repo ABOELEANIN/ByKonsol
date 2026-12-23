@@ -15,6 +15,8 @@ const nextConfig = {
     { source: '/partner-data', destination: '/external-organization-data', permanent: true },
     // The Goods & Services screens used to live at /admin/items.
     { source: '/admin/items/:path*', destination: '/admin/goods&services/:path*', permanent: true },
+    // Some programs write the & of a link as %26.
+    { source: '/admin/goods%26services/:path*', destination: '/admin/goods&services/:path*', permanent: true },
     { source: '/home', destination: '/inbox', permanent: false },
   ],
 }
