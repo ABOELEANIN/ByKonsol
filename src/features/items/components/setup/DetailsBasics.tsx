@@ -12,7 +12,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
           <Field label="CATEGORY">
             <Select
               value={it.category_code}
-              style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+              disabled={!w}
               onChange={(v: string) => up({ category_code: v })}
               options={catOpts}
             />
@@ -65,17 +65,12 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
       <Section title="TAX & E-INVOICE">
         <div style={grid(4)}>
           <Field label="SALES TAX">
-            <Select
-              value={it.tax_code}
-              style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
-              onChange={(v: string) => up({ tax_code: v })}
-              options={taxOpts}
-            />
+            <Select value={it.tax_code} disabled={!w} onChange={(v: string) => up({ tax_code: v })} options={taxOpts} />
           </Field>
           <Field label="PURCHASE TAX">
             <Select
               value={it.purchase_tax_code}
-              style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+              disabled={!w}
               onChange={(v: string) => up({ purchase_tax_code: v })}
               options={taxOpts}
             />
@@ -83,7 +78,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
           <Field label="E-INVOICE CODE TYPE">
             <Select
               value={it.einvoice_code_type}
-              style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+              disabled={!w}
               onChange={(v: string) => up({ einvoice_code_type: v, einvoice_code: v ? it.einvoice_code : '' })}
               options={[
                 { value: '', label: '—' },
@@ -126,7 +121,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
             <Field label="DG CLASS">
               <Select
                 value={it.dg_class}
-                style={!w || !it.is_hazardous ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                disabled={!w || !it.is_hazardous}
                 onChange={(v: string) => up({ dg_class: v })}
                 options={[{ value: '', label: '—' }, ...opt(DG_CLASSES)]}
               />
@@ -134,7 +129,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
             <Field label="PACKING GROUP">
               <Select
                 value={it.packing_group}
-                style={!w || !it.is_hazardous ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                disabled={!w || !it.is_hazardous}
                 onChange={(v: string) => up({ packing_group: v })}
                 options={[{ value: '', label: '—' }, ...opt(['I', 'II', 'III'])]}
               />
@@ -180,7 +175,7 @@ export default function DetailsBasics({ m }: { m: DetailsM }) {
             <Field label="DEFAULT COUNTRY OF ORIGIN">
               <Select
                 value={it.default_origin_country}
-                style={!w ? { pointerEvents: 'none', opacity: 0.6 } : undefined}
+                disabled={!w}
                 onChange={(v: string) => up({ default_origin_country: v })}
                 options={ctyOpts}
               />
