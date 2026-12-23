@@ -80,6 +80,12 @@ export const navItems: NavItem[] = [
     icon: '⚖',
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
+  {
+    href: '/customs/zones',
+    label: 'FREE & ECONOMIC ZONES',
+    icon: '⚖',
+    roles: ['super_admin', 'portal_admin', 'logistics_manager'],
+  },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
   { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
   { href: '/external-organization-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
@@ -161,7 +167,7 @@ export const GROUPS: Group[] = [
     key: 'customs',
     label: 'CUSTOMS & COMPLIANCE',
     color: '#14B8A6',
-    items: byHref(navItems, '/customs', '/customs/custody', '/customs/claims'),
+    items: byHref(navItems, '/customs', '/customs/custody', '/customs/claims', '/customs/zones'),
   },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {

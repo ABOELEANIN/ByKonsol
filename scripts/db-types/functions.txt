@@ -424,3 +424,12 @@ fn_ai_start(p_tenant uuid, p_feature text, p_model text, p_usd numeric)>jsonb
 fn_ai_done(p_id uuid, p_in integer, p_out integer, p_usd numeric)>void
 fn_ai_spending(p_tenant uuid)>jsonb
 fn_ai_limit_set(p_tenant uuid, p_usd numeric)>void
+fn_zone_certificate_save(p jsonb)>uuid
+fn_zone_certificate_step(p jsonb)>void
+fn_zone_home()>jsonb
+fn_zone_period_close(p_period uuid, p_reference text)>void
+fn_zone_period_lines(p_period uuid)>jsonb
+fn_zone_period_reopen(p_period uuid, p_reason text)>void
+fn_zone_period_save(p jsonb)>uuid
+fn_zone_rule_end(p_rule uuid, p_last_day date)>void
+fn_zone_rule_save(p jsonb)>uuid

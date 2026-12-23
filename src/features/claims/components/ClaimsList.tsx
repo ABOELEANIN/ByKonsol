@@ -16,8 +16,8 @@ import {
   type Claim,
   type Home,
 } from '../lib/claims'
-import { Card, nowrap, num, Table, Value, Word } from './parts'
-import { ReverseButton } from './ReverseButton'
+import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { ReasonButton } from '@/shared/ui/ReasonButton'
 
 const COLOR: Record<string, string> = {
   APPROVED: C.green,
@@ -75,7 +75,7 @@ function Details({ c, m }: { c: Claim; m: Claims }) {
                 {['DECIDE', 'RECEIVE', 'WRITE_OFF'].includes(e.action) &&
                   !e.reversed &&
                   !['CLOSED', 'CANCELLED'].includes(c.status) && (
-                    <ReverseButton busy={m.busy} reverse={note => m.reverseStep(e.id, c.id, note)} />
+                    <ReasonButton busy={m.busy} run={note => m.reverseStep(e.id, c.id, note)} />
                   )}
               </Td>
             </tr>

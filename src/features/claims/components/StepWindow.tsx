@@ -3,7 +3,8 @@ import { todayIso } from '@/shared/lib/format'
 import { Field, Input } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { usualAmount, type Claim, type Step } from '../lib/claims'
-import { FormWindow, grid, Hint } from './parts'
+import { grid, Hint } from '@/shared/ui/register'
+import { FormWindow } from './parts'
 
 type Boxes = { amount: string; rejected: string }
 

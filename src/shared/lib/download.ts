@@ -1,4 +1,4 @@
-import { csvBlob, csvOf } from '@/shared/lib/csv'
+import { csvBlob, csvOf } from './csv'
 
 /** Saves rows as a CSV file with today's day in its name. */
 export function downloadCsv(name: string, rows: Record<string, unknown>[]) {

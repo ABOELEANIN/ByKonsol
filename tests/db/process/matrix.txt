@@ -177,3 +177,59 @@ Record the duty paid | again | duty paid: stays when the declaration is saved ag
 Record the duty paid | breaks off halfway | halfway: record the duty paid: nothing of it stays
 Record the duty paid | works afterwards | afterwards: record the duty paid
 Record the duty paid | history | who did it: record the duty paid
+Count a period | works | zones: the book of a period: opening, in, out and what should be there
+Count a period | wrong input | wrong input: count a lot that is not in the period
+Count a period | no right | no right: an internal user counts a period
+Count a period | two at once | two at once: two people count a lot: the last answer stays
+Count a period | again | zones: the counts of a closed period stay
+Count a period | breaks off halfway | halfway: save the counts of a period: nothing of it stays
+Count a period | works afterwards | afterwards: save the counts of a period
+Count a period | history | who did it: save the counts of a period
+Close a period | works | zones: a difference changes no balance
+Close a period | wrong input | zones: a difference needs its reason
+Close a period | no right | no right: an internal user closes a period
+Close a period | two at once | two at once: a period is closed once
+Close a period | again | again: close a closed period
+Close a period | breaks off halfway | halfway: close a period: nothing of it stays
+Close a period | works afterwards | afterwards: close a period
+Close a period | history | who did it: close a period
+Open a period again | works | zones: and movements are possible again
+Open a period again | wrong input | wrong input: open a period again without a reason
+Open a period again | no right | no right: an internal user opens a period
+Open a period again | two at once | two at once: a period is opened again once
+Open a period again | again | again: open an open period
+Open a period again | breaks off halfway | halfway: open a period again: nothing of it stays
+Open a period again | works afterwards | afterwards: open a period again
+Open a period again | history | who did it: open a period again
+Save a component certificate | works | V5.0: 6: each value stands alone: foreign parts 1,000, local parts 7,000, costs 3,000 and 2,000, price 40,000, margin 27,000, books 21,000
+Save a component certificate | wrong input | wrong input: a certificate without parts
+Save a component certificate | no right | no right: an internal user saves a certificate
+Save a component certificate | two at once | two at once: the same certificate number is saved once
+Save a component certificate | again | again: the same certificate number twice
+Save a component certificate | breaks off halfway | halfway: save a certificate: nothing of it stays
+Save a component certificate | works afterwards | afterwards: save a certificate
+Save a component certificate | history | who did it: save a certificate
+Release a component certificate | works | zones: only the foreign parts leave custody
+Release a component certificate | wrong input | wrong input: release without the paper of customs
+Release a component certificate | no right | no right: an internal user releases a certificate
+Release a component certificate | two at once | two at once: a certificate is released once
+Release a component certificate | again | again: release a certificate twice
+Release a component certificate | breaks off halfway | halfway: release a certificate: nothing of it stays
+Release a component certificate | works afterwards | afterwards: release a certificate
+Release a component certificate | history | who did it: release a certificate
+Save a valuation rule | works | V5.0: 6: rule on foreign parts: 10 % of 1,000
+Save a valuation rule | wrong input | wrong input: a valuation rule without a legal source
+Save a valuation rule | no right | no right: a manager changes no valuation rule
+Save a valuation rule | two at once | two at once: two valuation rules never start on the same day
+Save a valuation rule | again | again: two rules from the same day
+Save a valuation rule | breaks off halfway | halfway: save a valuation rule: nothing of it stays
+Save a valuation rule | works afterwards | afterwards: save a valuation rule
+Save a valuation rule | history | who did it: save a valuation rule
+End a valuation rule | works | afterwards: end a valuation rule
+End a valuation rule | wrong input | zones: and is not ended before the certificate
+End a valuation rule | no right | no right: nor ends one
+End a valuation rule | two at once | two at once: two people end a rule: the last answer stays
+End a valuation rule | again | zones: a rule that was used stays as it is
+End a valuation rule | breaks off halfway | halfway: end a valuation rule: nothing of it stays
+End a valuation rule | works afterwards | afterwards: end a valuation rule
+End a valuation rule | history | who did it: end a valuation rule

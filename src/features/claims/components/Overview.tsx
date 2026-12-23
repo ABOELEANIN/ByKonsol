@@ -1,7 +1,7 @@
 import { Badge, C, Empty, Switch, Td } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { colorOf, DEADLINES, labelIn, money, uncovered, type Home, type Money } from '../lib/claims'
-import { Card, grid, Hint, nowrap, Table, Value, Word } from './parts'
+import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 
 function Figure({
   label,

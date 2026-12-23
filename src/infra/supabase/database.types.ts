@@ -6211,6 +6211,61 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_zone_certificate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_certificate_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_zone_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_zone_period_close: {
+        Args: {
+          p_period: string | null
+          p_reference: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_period_lines: {
+        Args: {
+          p_period: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_zone_period_reopen: {
+        Args: {
+          p_period: string | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_rule_end: {
+        Args: {
+          p_rule: string | null
+          p_last_day: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       is_platform_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean

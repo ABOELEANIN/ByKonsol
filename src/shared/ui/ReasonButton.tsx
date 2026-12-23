@@ -1,13 +1,21 @@
 import { useState } from 'react'
-import { Btn, C, Input } from '@/shared/ui/kit'
+import { Btn, C, Input } from './kit'
 
 /** Asks for the reason before something is taken back. The row stays in the history. */
-export function ReverseButton({ busy, reverse }: { busy: boolean; reverse: (note: string) => Promise<boolean> }) {
+export function ReasonButton({
+  busy,
+  run,
+  label = 'REVERSE',
+}: {
+  busy: boolean
+  run: (note: string) => Promise<boolean>
+  label?: string
+}) {
   const [note, setNote] = useState<string | null>(null)
   if (note === null)
     return (
       <Btn small variant="ghost" color={C.red} onClick={() => setNote('')}>
-        REVERSE
+        {label}
       </Btn>
     )
   return (
@@ -25,10 +33,10 @@ export function ReverseButton({ busy, reverse }: { busy: boolean; reverse: (note
         color={C.red}
         disabled={busy || !note.trim()}
         onClick={async () => {
-          if (await reverse(note)) setNote(null)
+          if (await run(note)) setNote(null)
         }}
       >
-        REVERSE
+        {label}
       </Btn>
       <Btn small variant="ghost" onClick={() => setNote(null)}>
         CANCEL

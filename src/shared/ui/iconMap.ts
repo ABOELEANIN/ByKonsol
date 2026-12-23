@@ -181,6 +181,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs': 'customs',
   '/customs/custody': 'custody-and-duty-recovery',
   '/customs/claims': 'custody-and-duty-recovery',
+  '/customs/zones': 'custody-and-duty-recovery',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',

@@ -1,6 +1,7 @@
 'use client'
-import { C, PageHeader, useToast } from '@/shared/ui/kit'
+import { PageHeader, useToast } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { Tabs } from '@/shared/ui/register'
 import { useClaims, type Claims, type Tab } from '../hooks/useClaims'
 import type { Home } from '../lib/claims'
 import { ClaimsList } from './ClaimsList'
@@ -18,32 +19,6 @@ const TABS: [Tab, string][] = [
   ['PAID', 'PAID DUTY'],
   ['SOURCES', 'LEGAL SOURCES'],
 ]
-
-function Tabs({ m }: { m: Claims }) {
-  return (
-    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: `1px solid ${C.border}`, marginBottom: 14 }}>
-      {TABS.map(([key, label]) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={m.tab === key}
-          onClick={() => m.setTab(key)}
-          style={{
-            background: 'none',
-            border: 'none',
-            borderBottom: `2px solid ${m.tab === key ? C.orange : 'transparent'}`,
-            padding: '8px 12px',
-            color: m.tab === key ? C.text : C.muted,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 function Content({ m, home }: { m: Claims; home: Home }) {
   return (
@@ -79,7 +54,7 @@ export function ClaimsClient() {
       ) : (
         <>
           <NoAnswer why={m.why} again={m.load} />
-          <Tabs m={m} />
+          <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
           <Content m={m} home={m.home} />
         </>
       )}

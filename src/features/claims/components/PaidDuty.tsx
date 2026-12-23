@@ -4,7 +4,8 @@ import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import type { Claims } from '../hooks/useClaims'
 import { money, type Payment } from '../lib/claims'
-import { Card, FormWindow, grid, Hint, nowrap, num, Table, Value } from './parts'
+import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
+import { FormWindow } from './parts'
 
 const total = (p: Payment, key: 'duty_estimate' | 'duty_paid') => p.lines.reduce((n, l) => n + (Number(l[key]) || 0), 0)
 

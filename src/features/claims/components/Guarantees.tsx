@@ -16,8 +16,9 @@ import {
   type Move,
   type Payment,
 } from '../lib/claims'
-import { Card, FormWindow, grid, Hint, nowrap, num, Table, Value, Word } from './parts'
-import { ReverseButton } from './ReverseButton'
+import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { FormWindow } from './parts'
+import { ReasonButton } from '@/shared/ui/ReasonButton'
 
 const MOVE_NAMES = [...MOVES, { value: 'REVERSAL', label: 'Reversed' }]
 
@@ -43,7 +44,7 @@ function Moves({ g, m }: { g: Guarantee; m: Claims }) {
           </Td>
           <Td>
             {(x.kind === 'USE' || x.kind === 'RELEASE') && !x.reversed && (
-              <ReverseButton busy={m.busy} reverse={note => m.reverseMove(x.id, g.id, note)} />
+              <ReasonButton busy={m.busy} run={note => m.reverseMove(x.id, g.id, note)} />
             )}
           </Td>
         </tr>

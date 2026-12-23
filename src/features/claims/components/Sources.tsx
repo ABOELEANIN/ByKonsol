@@ -1,7 +1,8 @@
 import { Badge, Btn, C, Empty, Field, Input, Select, Td, TextArea } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { EVIDENCE, labelIn, MODULES, type Home, type Source } from '../lib/claims'
-import { Card, FormWindow, grid, Hint, nowrap, Table, Value, Word } from './parts'
+import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { FormWindow } from './parts'
 
 /** Where each customs rule comes from. A rule nobody confirmed says so. */
 export function Sources({ m, home }: { m: Claims; home: Home }) {

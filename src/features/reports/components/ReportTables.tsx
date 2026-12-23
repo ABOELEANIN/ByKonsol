@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Badge, C, Td, Th } from '@/shared/ui/kit'
 import type { Rep } from '../data/reports'
-import { downloadCsv } from '../lib/download'
+import { downloadCsv } from '@/shared/lib/download'
 import { PARTY, modColor, n } from '../lib/format'
 import TableCard from './TableCard'
 

@@ -15,7 +15,8 @@ import {
   type Home,
   type LineForm,
 } from '../lib/claims'
-import { FormWindow, grid, Hint, num, Table, Value } from './parts'
+import { grid, Hint, num, Table, Value } from '@/shared/ui/register'
+import { FormWindow } from './parts'
 
 type LineProps = { f: ClaimForm; mine: LineForm[]; setLine: (id: string, l: Partial<LineForm> | null) => void }
 const Amount = (p: React.InputHTMLAttributes<HTMLInputElement>) => (
