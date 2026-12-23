@@ -1894,15 +1894,14 @@ test.describe('the shared inbox', () => {
     const folderOf = (k: string) =>
       screenSql(`select coalesce(f.name, '-') from public.email_threads t left join public.email_folders f on f.id = t.folder_id
         where t.id = md5('mail-${k}')::uuid`)
-    await page.route(
-      '**/rpc/fn_email_my_mailboxes',
-      r => r.fulfill({ status: 500, json: { message: 'Mailboxes not known now' } }),
-      { times: 1 },
-    )
     await signIn(page, 'other_manager')
+    await page.route('**/rpc/fn_email_my_mailboxes', r =>
+      r.fulfill({ status: 500, json: { message: 'Mailboxes not known now' } }),
+    )
     await page.goto('/inbox/shared')
     await expect(page.getByText('Mailboxes not known now')).toBeVisible()
     await expect(page.getByText(/No shared mailbox is available|No mailbox connected/)).toHaveCount(0)
+    await page.unroute('**/rpc/fn_email_my_mailboxes')
     await page.getByRole('button', { name: 'TRY AGAIN' }).click()
     const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
     await expect(mail('Rates to Hamburg')).toBeVisible()
@@ -1912,7 +1911,7 @@ test.describe('the shared inbox', () => {
     await name.press('Escape')
     await expect(name).toHaveCount(0)
     await nav.getByRole('button', { name: '+ New' }).click()
-    await nav.getByRole('combobox').selectOption({ label: 'In rates@example.com' })
+    await nav.getByRole('combobox').selectOption({ label: 'In Rates desk' })
     await name.fill('Sent')
     await nav.getByRole('button', { name: 'Create' }).click()
     await expect(page.getByText('"Sent" is a reserved name')).toBeVisible()
@@ -7996,7 +7995,7 @@ test('tax codes: a refused one stays open, a saved one is changed again', async 
     screenSql(`select name_en || ' ' || rate_pct || ' ' || active from md.tax_code where tax_code = '${code}'`)
   await signIn(page, 'tax_keeper')
   await page.goto('/admin/goods&services/setup?tab=tax')
-  await main.getByText('TAX CODES', { exact: true }).click()
+  await main.getByRole('button', { name: 'EXPAND' }).first().click()
   await main.getByRole('button', { name: '+ NEW TAX CODE' }).click()
   const save = form.getByRole('button', { name: 'SAVE', exact: true })
   await expect(save).toBeDisabled()
@@ -8026,4 +8025,79 @@ test('tax codes: a refused one stays open, a saved one is changed again', async 
   await save.click()
   await expect(form).toHaveCount(0)
   expect(stored()).toMatch(/^Table tax 9(\.0+)? false$/)
+})
+
+test('the language: chosen before the website, changed there and on the sign-in page, and kept', async ({ page }) => {
+  const now = () => page.locator('html').getAttribute('lang')
+  await page.goto('/')
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(12)
+  await expect(page.locator('section')).toHaveCount(0)
+  await page.getByRole('button', { name: /Deutsch/ }).click()
+  const chip = page.getByRole('button', { name: 'Deutsch · Sprache ändern' })
+  await expect(chip).toBeVisible()
+  await expect.poll(now).toBe('de')
+  await page.reload()
+  await expect(chip).toBeVisible() // not asked again in the same visit
+
+  await chip.click()
+  await page.getByRole('button', { name: /العربية/ }).click()
+  await expect(page.getByRole('button', { name: /تغيير اللغة/ })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  // the sign-in page: closed with Escape and with a click beside it, then another language
+  await page.goto('/login')
+  const menu = page.getByRole('button', { name: /تغيير اللغة/ })
+  const list = page.getByRole('listbox')
+  await menu.click()
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+  await menu.click()
+  await page.mouse.click(900, 780)
+  await expect(list).toHaveCount(0)
+  await menu.click()
+  await list.getByRole('button', { name: /English/ }).click()
+  await expect(page.getByRole('button', { name: 'English · Change language' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test('LD/LM management: a director hands the seat to a person of the organization or takes it', async ({ page }) => {
+  addPerson('seat_giver', 'logistics_director', 'manager')
+  addPerson('seat_taker', 'stakeholder_user', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select id, tenant_id from public.users where username = 'seat_giver' on conflict do nothing`)
+  const down = (r: Route) => r.fulfill({ status: 500, json: { message: 'Not now' } })
+  const main = page.getByRole('main')
+  // the seat itself stays with the manager the other tests sign in with
+  const asked: Record<string, string>[] = []
+  const noted = (r: Route) => {
+    asked.push(r.request().postDataJSON())
+    return r.fulfill({ json: null })
+  }
+  await page.route('**/rpc/fn_set_logistics_manager', noted)
+  await page.route('**/rpc/fn_director_take_lm', noted)
+  await signIn(page, 'seat_giver')
+  await page.goto('/lm-ld')
+  const change = main.getByRole('button', { name: 'CHANGE LM' })
+  await page.route('**/rpc/fn_director_people', down, { times: 1 })
+  await change.click()
+  await expect(main.getByText('Not now')).toBeVisible()
+  await change.click()
+  const person = main.getByRole('combobox', { name: 'Choose a person' })
+  const confirm = main.getByRole('button', { name: 'CONFIRM' })
+  await expect(confirm).toBeDisabled()
+  await expect(person.getByRole('option', { name: /seat_giver/ })).toHaveCount(0) // a director is no candidate
+  await person.selectOption({ label: 'seat_taker (seat_taker)' })
+  await confirm.click()
+  await expect(main.getByText('Logistics Manager set')).toBeVisible()
+  await expect(person).toHaveCount(0)
+  expect(asked[0].p_user).toBe(screenSql(`select id from public.users where username = 'seat_taker'`))
+
+  await main.getByRole('button', { name: 'MAKE ME ITS LOGISTICS MANAGER' }).click()
+  await main.getByRole('button', { name: 'CANCEL' }).click()
+  expect(asked).toHaveLength(1)
+  await main.getByRole('button', { name: 'MAKE ME ITS LOGISTICS MANAGER' }).click()
+  await confirm.click()
+  await expect(main.getByText('Logistics Manager set')).toBeVisible()
+  expect(asked[1].p_company).toBe(asked[0].p_company)
 })
