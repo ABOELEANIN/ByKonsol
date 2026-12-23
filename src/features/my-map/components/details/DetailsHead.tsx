@@ -41,20 +41,8 @@ export function DetailsHead({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 11, letterSpacing: '0.1em', color, fontWeight: 700 }}>{kindLabel.toUpperCase()}</span>
-        {(one?.is_sample || c?.is_sample) && (
-          <span
-            style={{
-              fontSize: 10,
-              fontWeight: 700,
-              color: '#F59E0B',
-              border: '1px solid #F59E0B',
-              borderRadius: 3,
-              padding: '0 5px',
-            }}
-          >
-            SAMPLE
-          </span>
-        )}
+        {(one?.is_sample || c?.is_sample) && <Mark text="SAMPLE" color="#F59E0B" />}
+        {c?.estimated && <Mark text="ESTIMATED" color="#0EA5E9" />}
         <span style={{ flex: 1 }} />
         <button
           type="button"
@@ -90,6 +78,14 @@ export function DetailsHead({
     </div>
   )
 }
+
+const Mark = ({ text, color }: { text: string; color: string }) => (
+  <span
+    style={{ fontSize: 10, fontWeight: 700, color, border: `1px solid ${color}`, borderRadius: 3, padding: '0 5px' }}
+  >
+    {text}
+  </span>
+)
 
 const CloseUpButton = ({ color, onOpen }: { color: string; onOpen: () => void }) => (
   <button

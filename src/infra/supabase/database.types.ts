@@ -5492,6 +5492,19 @@ export type Database = {
         }
         Returns: string
       }
+      fn_shipment_journey: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_journey_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_party_candidates: {
         Args: {
           p_shipment: string | null

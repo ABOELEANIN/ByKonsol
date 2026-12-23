@@ -1,7 +1,7 @@
 // Database calls for shipments and their steps. Components call these instead of .rpc() / .from()
 // (docs/adr/0006-data-access.md). Each function returns the Supabase query unchanged.
 import type { Enums, TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
-import type { Db } from '@/infra/supabase/types'
+import type { Db, RpcArgs } from '@/infra/supabase/types'
 
 /** public.templates: the company's active process for a module, default first. */
 export const findCompanyTemplate = (db: Db, tenantId: string, moduleId: string) =>
@@ -20,6 +20,10 @@ export const createShipment = (db: Db, row: TablesInsert<'shipments'>) =>
 
 /** public.fn_shipment_start: opens the first steps (or all steps when the process has no workflow). */
 export const startShipment = (db: Db, shipmentId: string) => db.rpc('fn_shipment_start', { p_shipment: shipmentId })
+
+/** public.fn_shipment_journey_save: ship or flight, ports and dates of a shipment (My MAP shows it from these). */
+export const saveJourney = (db: Db, args: RpcArgs<'fn_shipment_journey_save'>) =>
+  db.rpc('fn_shipment_journey_save', args)
 
 /** public.shipments: sets the shipment status. */
 export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>

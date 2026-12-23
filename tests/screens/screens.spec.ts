@@ -3481,6 +3481,32 @@ test('the list of shipments tells how many there are, not only how many are show
   await page.waitForURL('**/shipments/*-*')
 })
 
+test('the journey of a shipment is typed on its page, and My MAP gets it', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const card = page.getByRole('main')
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  const edit = card.getByRole('button', { name: 'EDIT', exact: true })
+  await expect(async () => {
+    if (!(await edit.isVisible())) await card.getByText('JOURNEY', { exact: true }).click() // every card starts closed
+    await edit.click({ timeout: 500 })
+  }).toPass()
+  await card.getByLabel('HOW IT TRAVELS').selectOption('SEA')
+  await card.getByLabel('SHIP OR FLIGHT').fill('Test Star')
+  await card.getByLabel('PLANNED DEPARTURE').fill('2026-12-01T08:00')
+  await card.getByLabel('PLANNED ARRIVAL').fill('2026-11-01T08:00')
+  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(card.getByText('The arrival cannot be before the departure')).toBeVisible()
+  await card.getByLabel('PLANNED ARRIVAL').fill('2027-01-20T08:00')
+  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(card.getByText('Test Star')).toBeVisible()
+  const onMap = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map') && !r.url().includes('replay'))
+  await page.goto('/my-map')
+  const { shipments } = await (await onMap).json()
+  const mine = shipments.find((s: { id: string }) => s.id === id)
+  expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
+})
+
 test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
   const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
   const main = page.getByRole('main')
@@ -4278,6 +4304,8 @@ test('My MAP: search, filters, counts and organizations show the right shipments
       json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
     })
   })
+  // in daylight: the test machine draws without a graphics card, and night is not what this test is about
+  await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const shown = () =>
