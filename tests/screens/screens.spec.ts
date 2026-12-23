@@ -4703,6 +4703,115 @@ test('details of a good: nothing of one is saved under another, and typed fields
   await expect(main.getByText('Name of GOOD-B')).toBeVisible()
 })
 
+test('details of a good: every part is saved, shown again, and an unfinished line is not left out', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const code = `DET-${Date.now()}`
+  const mine = `organization_uid = (select core.tenant_org(tenant_id) from public.users where username = 'manager')`
+  const stored = (table: string, q: string) =>
+    screenSql(`select ${q} from goods_services.${table} where ${mine} and item_code = '${code}'`)
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    select core.tenant_org(tenant_id), c, 'Goods ' || c, 'UNSORTED', 'PCS', 'DRAFT'
+      from public.users, (values ('${code}'), ('${code}-B')) v(c) where username = 'manager'`)
+  const field = (name: string) => main.getByLabel(name, { exact: true })
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  const unfold = () =>
+    expect(async () => {
+      const folded = main.getByRole('button', { name: 'EXPAND' })
+      expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
+      while (await folded.count()) await folded.first().click()
+      await expect(field('BRAND')).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/setup?item=' + code)
+  await unfold()
+
+  // what it is, dangerous goods, size and origin
+  await field('BRAND').fill('Harbour')
+  await field('MANUFACTURER PART NO.').fill('HB-1')
+  await field('E-INVOICE CODE TYPE').selectOption('EGS')
+  await field('E-INVOICE GOODS/SERVICE CODE').fill('eg-1')
+  await expect(field('UN NUMBER')).toBeDisabled()
+  await field('DANGEROUS GOODS').check()
+  await field('UN NUMBER').fill('UN 1993')
+  await field('DG CLASS').selectOption('3')
+  await field('PACKING GROUP').selectOption('II')
+  await field('LENGTH (M)').first().fill('1.2')
+  await field('WIDTH (M)').first().fill('0.8')
+  await field('HEIGHT (M)').first().fill('0.5')
+  await field('MAX STACK').first().fill('4')
+  await field('DEFAULT COUNTRY OF ORIGIN').selectOption('EG')
+  await field('EXPORT CONTROL CLASS (ECCN)').fill('ear99')
+  await field('DUAL-USE GOODS').check()
+
+  // making it and keeping it on stock
+  const use = main.getByLabel('USE', { exact: true })
+  await use.nth(0).check()
+  await field('SHELF LIFE (DAYS)').fill('365')
+  await use.nth(1).check()
+  await field('REORDER POINT').fill('50')
+  await field('DEFAULT BIN').fill('A-01')
+  await use.nth(2).check()
+  await field('DEFAULT DURATION').fill('2')
+  await expect(field('DURATION UNIT')).toHaveValue('HOUR')
+  await field('SUBSCRIPTION (BILLED EVERY PERIOD)').check()
+  await expect(field('BILLING PERIOD')).toHaveValue('MONTH')
+
+  // a pack without its quantity is told, and nothing is saved until it is there
+  const add = main.getByRole('button', { name: '+ ADD', exact: true })
+  await add.nth(0).click()
+  await main.getByPlaceholder('CTN').fill('ctn 1')
+  await save.click()
+  await expect(page.getByText('A line is not finished: fill it in or remove it')).toBeVisible()
+  expect(stored('goods_services', 'brand')).toBe('')
+  await main
+    .getByRole('row')
+    .filter({ has: page.getByPlaceholder('CTN') })
+    .locator('input[type=number]')
+    .first()
+    .fill('12')
+
+  // a good that can take its place
+  await add.nth(2).click()
+  const other = main.getByRole('row').filter({ has: page.locator('input[type=date]') })
+  await other
+    .locator('input')
+    .first()
+    .fill(code + '-B')
+  await main.getByText('Goods ' + code + '-B', { exact: true }).click()
+  await save.click()
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  expect(
+    stored(
+      'goods_services',
+      "concat_ws('|', brand, einvoice_code, un_number, dg_class, packing_group, trim_scale(width_m), max_stack)",
+    ),
+  ).toBe('Harbour|EG-1|1993|3|II|0.8|4')
+  expect(stored('goods_services_manufacture', 'shelf_life_days')).toBe('365')
+  expect(stored('goods_services_trade', 'trim_scale(reorder_point) || default_bin')).toBe('50A-01')
+  expect(stored('goods_services_service', 'duration_unit || billing_period')).toBe('HOURMONTH')
+  expect(stored('goods_services_pack', 'pack_code || trim_scale(qty_in_base)')).toBe('CTN112')
+  expect(stored('goods_services_substitute', 'substitute_code')).toBe(code + '-B')
+
+  // shown again after the page is opened anew; what is switched off or removed is gone
+  await page.reload()
+  await unfold()
+  await expect(field('BRAND')).toHaveValue('Harbour')
+  await expect(field('UN NUMBER')).toHaveValue('1993')
+  await expect(field('REORDER POINT')).toHaveValue('50')
+  await field('DANGEROUS GOODS').uncheck()
+  await expect(field('UN NUMBER')).toHaveValue('')
+  await use.nth(1).uncheck()
+  await main.getByRole('button', { name: 'REMOVE', exact: true }).first().click()
+  await save.click()
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  expect(stored('goods_services', "is_hazardous || coalesce(un_number, '-')")).toBe('false-')
+  expect(stored('goods_services_trade', 'count(*)') + stored('goods_services_pack', 'count(*)')).toBe('00')
+  expect(stored('goods_services_manufacture', 'count(*)')).toBe('1')
+})
+
 test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {
   const main = page.getByRole('main')
   const form = page.getByRole('dialog')

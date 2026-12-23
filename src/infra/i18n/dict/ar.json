@@ -5320,5 +5320,6 @@
  "More than 48 hours have passed. The person has to write again first": "مر أكثر من 48 ساعة. يجب أن يكتب الشخص مرة أخرى أولًا",
  "Only a manager of the organization can change this": "مدير المؤسسة فقط يمكنه تغيير هذا",
  "This contact was not found": "لم يُعثر على جهة الاتصال هذه",
- "No shipment has this reference": "لا توجد شحنة بهذا المرجع"
+ "No shipment has this reference": "لا توجد شحنة بهذا المرجع",
+ "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه"
 }

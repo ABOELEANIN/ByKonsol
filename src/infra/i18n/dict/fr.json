@@ -5320,5 +5320,6 @@
  "More than 48 hours have passed. The person has to write again first": "Plus de 48 heures se sont écoulées. La personne doit d’abord réécrire",
  "Only a manager of the organization can change this": "Seul un responsable de l’organisation peut modifier ceci",
  "This contact was not found": "Ce contact est introuvable",
- "No shipment has this reference": "Aucune expédition ne porte cette référence"
+ "No shipment has this reference": "Aucune expédition ne porte cette référence",
+ "A line is not finished: fill it in or remove it": "Une ligne n'est pas complète : remplissez-la ou supprimez-la"
 }

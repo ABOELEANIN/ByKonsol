@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { Field, Input, errMsg } from '@/shared/ui/kit'
 import { type Any, asRow, s, type P } from './shared'
 
+/** Is there a line with something typed in it, that lacks one of the fields it cannot do without? */
+const unfinished = (rows: Any[], ...fields: string[]) =>
+  rows.some(r => fields.some(f => !r[f]) && Object.values(r).some(v => typeof v === 'string' && v.trim()))
+
 export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initialItem?: string }) {
   const [code, setCode] = useState(s(initialItem).toUpperCase())
   const [d, setD] = useState<Any | null>(null)
@@ -119,6 +123,9 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
   typed.current = JSON.stringify([it, mf, tr, sv, cust, subs, packs])
   async function save() {
     if (busy) return
+    // a half-filled line is not left out in silence, and a pack that lost its quantity is not removed
+    if (unfinished(packs, 'pack_code', 'qty_in_base') || unfinished(subs, 'code') || unfinished(cust, 'partner_uid'))
+      return flash('A line is not finished: fill it in or remove it', false)
     const sent = typed.current
     setBusy(true)
     const { manufacturer_name, ...item } = it

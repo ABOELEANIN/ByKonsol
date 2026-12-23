@@ -5320,5 +5320,6 @@
  "More than 48 hours have passed. The person has to write again first": "48 saatten fazla geçti. Önce kişinin tekrar yazması gerekir",
  "Only a manager of the organization can change this": "Bunu yalnızca kuruluşun yöneticisi değiştirebilir",
  "This contact was not found": "Bu kişi bulunamadı",
- "No shipment has this reference": "Bu referansa sahip sevkiyat yok"
+ "No shipment has this reference": "Bu referansa sahip sevkiyat yok",
+ "A line is not finished: fill it in or remove it": "Bir satır tamamlanmamış: doldurun veya kaldırın"
 }
