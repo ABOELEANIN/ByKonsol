@@ -53,7 +53,7 @@
     "src/features/my-map/components/ShipCard.tsx ShipCard": 603,
     "src/features/my-map/components/useMyMap.tsx useMyMap": 939,
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
-    "src/features/navigation/components/Sidebar.tsx Sidebar": 633,
+    "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
     "src/features/orders/components/ImportMapper.tsx ImportMapper": 363,
     "src/features/orders/components/ItemCell.tsx ItemCell": 370,
     "src/features/orders/components/OrderEditor.tsx OrderEditor": 440,

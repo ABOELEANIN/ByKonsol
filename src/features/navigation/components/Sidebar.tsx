@@ -5,7 +5,7 @@ import { useT } from '@/infra/i18n/client'
 import { useCustomsOn } from '@/features/customs/settings'
 import { useFeatures, useModuleBadgeSplit, featureAllows } from '@/features/company/features'
 import { useAppearance } from '@/features/appearance'
-import { useNavLayout, buildTree, NavTree, type LinkFn } from './NavLayout'
+import { useNavLayout, buildTree, rgbaOf, NavTree, type LinkFn } from './NavLayout'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import AppRefresh from '@/shared/ui/AppRefresh'
@@ -399,12 +399,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               {groupsVisible.map(g => {
                 const hasActive = g.items.some(i => isActive(path, i.href))
                 const isOpen = !open || hasActive || (openGroups[g.key] ?? false)
-                const rgba =
-                  g.color === '#A855F7'
-                    ? 'rgba(168,85,247,0.08)'
-                    : g.color === '#6366F1'
-                      ? 'rgba(99,102,241,0.08)'
-                      : 'rgba(56,189,248,0.08)'
+                const rgba = rgbaOf(g.color)
                 return (
                   <div key={g.key} style={{ marginTop: open ? 4 : 0 }}>
                     {open ? (
@@ -423,7 +418,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
                           border: 'none',
                           cursor: hasActive ? 'default' : 'pointer',
                           color: hasActive ? g.color : 'var(--byk-sub)',
-                          textAlign: 'left',
+                          textAlign: 'start',
                           fontFamily: "'Poppins',sans-serif",
                           fontWeight: 700,
                           fontSize: 12,
