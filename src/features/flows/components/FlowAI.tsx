@@ -6,7 +6,7 @@ import { knowledgeDocs } from '../data/reads'
 import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { KIND, Kind } from './flowShared'
 
 // ── Ready-made workflows ─────────────────────────────────────────────────────
@@ -781,8 +781,8 @@ export function AiSettingsDrawer({
           {st.can_set ? (
             <>
               <Field label={st.connected ? 'REPLACE THE AI SERVICE KEY (ANTHROPIC)' : 'AI SERVICE KEY (ANTHROPIC)'}>
-                <Input
-                  type="password"
+                <PasswordInput
+                  eyeName="Show"
                   autoComplete="off"
                   value={key}
                   onChange={e => setKey(e.target.value)}

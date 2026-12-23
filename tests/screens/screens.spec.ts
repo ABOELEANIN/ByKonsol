@@ -3061,3 +3061,49 @@ test('the menu layout editor: a change made while saving stays, and no answer is
   await expect.soft(save).toBeDisabled()
   expect.soft(stored.some(n => n.label === 'YARD TWO')).toBe(true)
 })
+
+test("the director's desk: no answer is told, and only the open list is shown", async ({ page }) => {
+  addPerson('steering', 'logistics_director', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select id, tenant_id from public.users where username = 'steering' on conflict do nothing`)
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
+  await signIn(page, 'steering')
+  await page.route('**/rpc/fn_director_overview*', refuse)
+  await page.goto('/director')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  await expect.soft(main.getByText(/No organizations are linked to you yet/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_director_overview*')
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+  await expect(main.locator('div').getByText('Nile Foods').and(page.locator(':not(option)')).first()).toBeVisible()
+
+  // the locations come late, when the purchase orders are already open
+  let asked = false
+  let go = false
+  await page.route('**/rpc/fn_director_locations*', async r => {
+    asked = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: Array.from({ length: 77 }, (_, i) => ({ tenant_id: 't', code: `LATE${i}`, data: {} })) })
+  })
+  await main.getByRole('button', { name: 'LOCATIONS', exact: true }).click()
+  await expect.poll(() => asked).toBe(true)
+  await main.getByRole('button', { name: 'PURCHASE ORDERS', exact: true }).click()
+  await expect(main.getByRole('columnheader', { name: 'ORDER NO' })).toBeVisible()
+  const rows = main.getByText(/^\d+ ROWS$/)
+  await expect(rows).toBeVisible()
+  const before = await rows.textContent()
+  const late = page.waitForResponse('**/rpc/fn_director_locations*')
+  go = true
+  await late
+  await page.waitForTimeout(300)
+  await expect.soft(rows).toHaveText(before || '')
+
+  // a search text with a comma and brackets
+  await main.getByRole('button', { name: 'SHIPMENTS', exact: true }).click()
+  const answer = page.waitForResponse(r => r.url().includes('/rest/v1/shipments') && r.url().includes('ilike'))
+  await main.getByPlaceholder('Search').fill('10,5 (left)')
+  expect.soft((await answer).status()).toBeLessThan(300)
+  await expect.soft(main.getByText('Nothing found.')).toBeVisible()
+})
