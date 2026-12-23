@@ -5,6 +5,7 @@ import { lookupAppTables, lookupLists } from '../data/reads'
 import { findRows } from '../data/lookupRows'
 import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
 import { cfgFor, isAppTable, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
+import { columnChoices } from '../lib/columnNames'
 
 export interface LookupRow {
   row_key: string
@@ -265,8 +266,7 @@ export function LookupSettings({
     }
   }, [supabase])
   const t = tables.find(x => x.code === cfg.table)
-  const cols = (t?.cols || []).map(c => c.n)
-  const colOpts = cols.map(c => ({ value: c, label: c }))
+  const { options: colOpts, shown } = columnChoices(cfg, t?.cols || [])
   const fieldOpts = otherFields.map(f => ({ value: f.key, label: `${f.label} (${f.key})` }))
 
   const hidden = t?.access && (t.access.int === 'N' || t.access.ext === 'N')
@@ -301,31 +301,29 @@ export function LookupSettings({
           </Field>
           <Field label="COLUMNS SHOWN WHEN PICKING">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-              {cols
-                .filter(c => c !== cfg.value)
-                .map(c => {
-                  const on = cfg.show.includes(c)
-                  return (
-                    <button
-                      type="button"
-                      key={c}
-                      aria-pressed={on}
-                      onClick={() => onChange({ ...cfg, show: on ? cfg.show.filter(x => x !== c) : [...cfg.show, c] })}
-                      style={{
-                        fontFamily: mono,
-                        fontSize: 12,
-                        padding: '4px 7px',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        border: `1px solid ${on ? accent : C.line}`,
-                        background: on ? `${accent}20` : 'transparent',
-                        color: on ? accent : C.muted,
-                      }}
-                    >
-                      {c}
-                    </button>
-                  )
-                })}
+              {shown.map(({ value: c, label }) => {
+                const on = cfg.show.includes(c)
+                return (
+                  <button
+                    type="button"
+                    key={c}
+                    aria-pressed={on}
+                    onClick={() => onChange({ ...cfg, show: on ? cfg.show.filter(x => x !== c) : [...cfg.show, c] })}
+                    style={{
+                      fontFamily: mono,
+                      fontSize: 12,
+                      padding: '4px 7px',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      border: `1px solid ${on ? accent : C.line}`,
+                      background: on ? `${accent}20` : 'transparent',
+                      color: on ? accent : C.muted,
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
             </div>
           </Field>
           <Field label="ONLY ROWS MATCHING ANOTHER FIELD (OPTIONAL)">
