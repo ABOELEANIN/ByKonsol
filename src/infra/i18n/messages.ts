@@ -26,6 +26,29 @@ type Dict = Record<string, string>
 const T: Record<string, [string, string, string, string, string]> = {
   // navigation groups and items
   PLATFORM: ['المنصة', 'PLATFORM', 'PLATEFORME', 'PLATAFORMA', '平台'],
+  'MAIL BOX': ['صندوق البريد', 'POSTA KUTUSU', 'MESSAGERIE', 'BUZÓN DE CORREO', '邮箱'],
+  'PROCESS SETUP': [
+    'إعداد الإجراءات',
+    'SÜREÇ AYARLARI',
+    'CONFIGURATION DES PROCESSUS',
+    'CONFIGURACIÓN DE PROCESOS',
+    '流程设置',
+  ],
+  'ORGANIZATIONS & USERS': [
+    'المؤسسات والمستخدمون',
+    'KURULUŞLAR VE KULLANICILAR',
+    'ORGANISATIONS ET UTILISATEURS',
+    'ORGANIZACIONES Y USUARIOS',
+    '组织与用户',
+  ],
+  'ARTIFICIAL INTELLIGENCE': [
+    'الذكاء الاصطناعي',
+    'YAPAY ZEKÂ',
+    'INTELLIGENCE ARTIFICIELLE',
+    'INTELIGENCIA ARTIFICIAL',
+    '人工智能',
+  ],
+  'ADMIN PANEL': ['لوحة الإدارة', 'YÖNETİM PANELİ', "PANNEAU D'ADMINISTRATION", 'PANEL DE ADMINISTRACIÓN', '管理面板'],
   OPERATIONS: ['العمليات', 'OPERASYONLAR', 'OPÉRATIONS', 'OPERACIONES', '运营'],
   REPORTS: ['التقارير', 'RAPORLAR', 'RAPPORTS', 'INFORMES', '报告'],
   'MY ORGANIZATION DATA': [
