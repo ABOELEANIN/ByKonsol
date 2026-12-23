@@ -2953,9 +2953,23 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await field('DECLARATION NO').fill('SCR-1')
   await cell(0, 3).fill('7')
   const invoice = form.locator('select', { hasText: 'Add lines from a purchase invoice' })
-  await invoice.selectOption({
-    index: await invoice.locator('option', { hasText: 'INV-1 ·' }).evaluate(o => (o as HTMLOptionElement).index),
+  const addInvoice = async () =>
+    invoice.selectOption({
+      index: await invoice.locator('option', { hasText: 'INV-1 ·' }).evaluate(o => (o as HTMLOptionElement).index),
+    })
+  // the line of this invoice is fully declared already: a no leaves it out, a yes adds it again
+  const questions: string[] = []
+  let yes = false
+  page.on('dialog', async d => {
+    questions.push(d.message())
+    await (yes ? d.accept() : d.dismiss())
   })
+  await addInvoice()
+  await expect.poll(() => questions).toHaveLength(1)
+  expect(questions[0]).toMatch(/^Already fully declared\. Add it again\?\nINV-1 \/ 1/)
+  await expect(lines).toHaveCount(1)
+  yes = true
+  await addInvoice()
   await expect(lines).toHaveCount(2)
   await expect(cell(0, 3)).toHaveValue('7')
   await expect(lines.nth(1)).toContainText('🔗 1')
