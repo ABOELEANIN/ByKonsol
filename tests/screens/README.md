@@ -17,6 +17,13 @@ POSTGREST=/path/to/postgrest npm run test:screens      # https://github.com/Post
 
 A new screen: add its address to `SCREENS` in `screens.spec.ts`.
 
+## Pictures
+
+`npm run test:pictures` compares the main screens with the pictures in `tests/pictures/look`: dark, light, Arabic and phone. A
+change of more than 0.2% of the points fails, which is about one button. After an intended change of the look, run it with
+`-- --update-snapshots`, look at the new pictures and commit them. When the check fails on GitHub, the run keeps the old picture,
+the new one and the difference for 7 days ("pictures").
+
 ## What a program cannot check
 
 The rules find about half of the accessibility problems. Once per quarter, or after a new main screen, a person checks with a
