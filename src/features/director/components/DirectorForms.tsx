@@ -83,7 +83,6 @@ export function NewShared({
         p_item: {
           item_code: v.item_code,
           description: v.description,
-          description_ar: v.description_ar,
           type_code: v.type_code,
           base_uom: v.base_uom,
           hs_code: v.hs_code,
@@ -173,9 +172,6 @@ export function NewShared({
             </F>
             <F label="DESCRIPTION">
               <input style={fieldS} value={v.description || ''} onChange={set('description')} />
-            </F>
-            <F label="ARABIC DESCRIPTION">
-              <input style={fieldS} dir="rtl" value={v.description_ar || ''} onChange={set('description_ar')} />
             </F>
             <F label="TYPE">
               <select style={fieldS} value={v.type_code} onChange={set('type_code')}>

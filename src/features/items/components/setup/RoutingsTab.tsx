@@ -1,4 +1,5 @@
 // Item setup: ROUTINGS tab (item.routing).
+import { shownText } from '@/infra/i18n/shown'
 import { itemxRoutingRemove, itemxRoutingSave } from '../../data/items'
 import { useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -82,7 +83,7 @@ function RoutingDrawer({
   const isNew = !row.code
   const [f, setF] = useState<Any>({
     code: s(row.code),
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     active: row.active !== false,
   } as Any)
@@ -147,9 +148,6 @@ function RoutingDrawer({
         )}
         <Field label="NAME" required>
           <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
-        </Field>
-        <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
       </div>
       <Check label="ACTIVE" checked={!!f.active} disabled={!w} onChange={v => up({ active: v })} />

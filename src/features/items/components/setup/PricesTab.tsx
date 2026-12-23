@@ -1,4 +1,5 @@
 // Item setup: PRICES tab (goods_services.price_list, goods_services.sales_price).
+import { shownText } from '@/infra/i18n/shown'
 import type { Db } from '@/infra/supabase/types'
 import {
   itemxPriceListRemove,
@@ -216,7 +217,7 @@ function PriceListDrawer({
   const isNew = !row.code
   const [f, setF] = useState<Any>({
     code: s(row.code),
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     currency: s(row.currency) || 'EGP',
     incl_tax: !!row.incl_tax,
@@ -271,9 +272,6 @@ function PriceListDrawer({
       )}
       <Field label="NAME" required>
         <Input value={f.name} onChange={e => up({ name: e.target.value })} />
-      </Field>
-      <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="CURRENCY" required>
         <Select

@@ -105,7 +105,7 @@ Until an area is moved, its code is where the [README folder guide](../README.md
 
 12 languages ([ADR 0004](adr/0004-twelve-languages.md)): English text in code is the key. ar, tr, fr,
 es and zh-CN come from `src/infra/i18n/dict/*.json` (checked by `npm run i18n:check`); de, hi, pt, ja,
-ru and ko and all user-typed names come from `public.name_translations`.
+ru and ko come from `public.name_translations`. Texts people type come from `public.record_texts` (ADR 0013).
 
 ## 6. Quality measures (ISO/IEC 25010 maintainability)
 

@@ -9,7 +9,7 @@ insert into t.not_logged values
   ('intel.air%', 'public reference and flight data, from outside'), ('intel.aviation%', 'flight and weather data, from outside'),
   ('intel.maritime_data', 'vessel data, from outside'), ('intel.track_points', 'positions, from outside'),
   ('intel.api_sync_jobs', 'run state of jobs'), ('intel.api_usage%', 'counters'),
-  ('md.name_job', 'run state of a job'), ('md.place_name', 'translations made by a job'), ('goods_services.goods_services_i18n_job', 'run state of a job'), ('goods_services.%_history', 'a history itself'),
+  ('md.name_job', 'run state of a job'), ('md.place_name', 'translations made by a job'), ('public.record_texts', 'translations made by a job; the typed text is in the history of its record'), ('goods_services.goods_services_i18n_job', 'run state of a job'), ('goods_services.%_history', 'a history itself'),
   ('public.act_as%', 'its own history: public.act_as_log'), ('public.aim_%', 'what the assistant learned, no client records'),
   ('public.app_change_notes', 'a history itself'), ('public.app_doc_%', 'help pages, own history'), ('public.app_error_log', 'a log'),
   ('public.audit_log', 'the history itself'), ('public.auth_rate_log', 'counters'), ('public.password_change_log', 'a log'),
