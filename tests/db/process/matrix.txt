@@ -1,0 +1,107 @@
+# Business operations against eight cases (ENG-012). operation | case | the check that proves it.
+# 99_verdict.sql fails when an operation misses a case, or when a check that is named here does not exist or fails.
+# A new business operation gets its eight lines here.
+Save an order | works | orders: a purchase order is saved with its lines, codes in capitals
+Save an order | wrong input | orders: an unknown unit
+Save an order | no right | orders: the seller makes no purchase orders
+Save an order | two at once | two at once: the same order number is saved once
+Save an order | again | orders: the same number twice for one partner
+Save an order | breaks off halfway | halfway: save an order: nothing of it stays
+Save an order | works afterwards | afterwards: save an order
+Save an order | history | who did it: save an order
+Cancel an order | works | works: a cancelled order says so
+Cancel an order | wrong input | wrong input: cancel an order that does not exist
+Cancel an order | no right | orders: the seller cancels no purchase order
+Cancel an order | two at once | two at once: an order that is being cancelled is not changed
+Cancel an order | again | again: cancelling an order twice leaves it cancelled
+Cancel an order | breaks off halfway | halfway: cancel an order: nothing of it stays
+Cancel an order | works afterwards | afterwards: cancel an order
+Cancel an order | history | who did it: cancel an order
+Link two orders | works | order links: the two orders are linked
+Link two orders | wrong input | wrong input: link an order that is not one's own
+Link two orders | no right | order links: a third organization links nothing
+Link two orders | two at once | two at once: two orders linked twice have one link
+Link two orders | again | again: linking two orders twice gives one link
+Link two orders | breaks off halfway | halfway: link two orders: nothing of it stays
+Link two orders | works afterwards | afterwards: link two orders
+Link two orders | history | who did it: link two orders
+Approve an external organization | works | partners: the manager approves it
+Approve an external organization | wrong input | wrong input: approve an external organization that nobody asked for
+Approve an external organization | no right | partners: the purchaser does not approve a partner
+Approve an external organization | two at once | two at once: yes and no to an external organization: the last answer stays, both are in the history
+Approve an external organization | again | again: approving an external organization twice leaves it approved, once
+Approve an external organization | breaks off halfway | halfway: approve an external organization: nothing of it stays
+Approve an external organization | works afterwards | afterwards: approve an external organization
+Approve an external organization | history | who did it: approve an external organization
+Start a shipment | works | shipments: only the first step is open at the start
+Start a shipment | wrong input | wrong input: start a shipment that does not exist
+Start a shipment | no right | shipments: another organization does not start it
+Start a shipment | two at once | two at once: a shipment started twice runs once
+Start a shipment | again | shipments: starting twice changes nothing
+Start a shipment | breaks off halfway | halfway: start a shipment: nothing of it stays
+Start a shipment | works afterwards | afterwards: start a shipment
+Start a shipment | history | who did it: start a shipment
+Complete or approve a step | works | shipments: completing a step opens the next one
+Complete or approve a step | wrong input | wrong input: an unknown state of a step
+Complete or approve a step | no right | shipments: or complete it
+Complete or approve a step | two at once | two at once: a step completed twice moves the shipment on once
+Complete or approve a step | again | again: completing a step twice opens the next one once
+Complete or approve a step | breaks off halfway | halfway: complete a step: nothing of it stays
+Complete or approve a step | works afterwards | afterwards: complete a step
+Complete or approve a step | history | who did it: complete a step
+Send in a form | works | shipments: the form is saved, its number comes from the counter
+Send in a form | wrong input | wrong input: a form for a step that does not exist
+Send in a form | no right | shipments: the warehouse does not fill in the step of purchasing
+Send in a form | two at once | two at once: ten forms at once get ten different numbers
+Send in a form | again | again: a form sent in twice is kept twice, the next number follows the first and none is lost
+Send in a form | breaks off halfway | halfway: send in a form: nothing of it stays
+Send in a form | works afterwards | afterwards: send in a form
+Send in a form | history | who did it: send in a form
+Cancel a shipment | works | shipments: cancelling closes the open steps
+Cancel a shipment | wrong input | wrong input: cancel a shipment that does not exist
+Cancel a shipment | no right | shipments: or cancel it
+Cancel a shipment | two at once | two at once: cancelled while a step is completed: nothing stays open
+Cancel a shipment | again | shipments: and it cannot be cancelled twice
+Cancel a shipment | breaks off halfway | halfway: cancel a shipment: nothing of it stays
+Cancel a shipment | works afterwards | afterwards: cancel a shipment
+Cancel a shipment | history | who did it: cancel a shipment
+Start by a signal from another app | works | shipments: the first signal starts a run
+Start by a signal from another app | wrong input | shipments: an unknown link starts nothing
+Start by a signal from another app | no right | shipments: a person cannot send a start signal past the link
+Start by a signal from another app | two at once | two at once: the same start signal starts one run, and one sender is told it was a repeat
+Start by a signal from another app | again | shipments: a repeat, also at once, is called a repeat and gives the same run
+Start by a signal from another app | breaks off halfway | halfway: start by a signal: nothing of it stays
+Start by a signal from another app | works afterwards | afterwards: start by a signal
+Start by a signal from another app | history | shipments: the repeat is in the history of the run
+Save an invoice | works | customs: the invoice line is worth quantity times price
+Save an invoice | wrong input | customs: an invoice needs a number
+Save an invoice | no right | no right: change the invoice of another organization
+Save an invoice | two at once | two at once: the same invoice is saved once
+Save an invoice | again | again: the same invoice of the same seller twice
+Save an invoice | breaks off halfway | halfway: save an invoice: nothing of it stays
+Save an invoice | works afterwards | afterwards: save an invoice
+Save an invoice | history | who did it: save an invoice
+Save a customs declaration | works | customs: the import declaration is saved with its ACID and the invoice line
+Save a customs declaration | wrong input | customs: an ACID number has 19 digits
+Save a customs declaration | no right | customs: or change it
+Save a customs declaration | two at once | two at once: the same declaration is saved once
+Save a customs declaration | again | again: the same declaration number twice
+Save a customs declaration | breaks off halfway | halfway: save a declaration: nothing of it stays
+Save a customs declaration | works afterwards | afterwards: save a declaration
+Save a customs declaration | history | who did it: save a declaration
+Send an e-mail about a shipment | works | e-mail: a sent e-mail is on the shipment
+Send an e-mail about a shipment | wrong input | wrong input: an e-mail without a text
+Send an e-mail about a shipment | no right | e-mail: no e-mail about the shipment of another organization
+Send an e-mail about a shipment | two at once | two at once: two senders never take the same e-mail
+Send an e-mail about a shipment | again | again: an e-mail reported as sent twice is on the shipment once
+Send an e-mail about a shipment | breaks off halfway | halfway: an e-mail that was sent but not recorded: nothing half recorded
+Send an e-mail about a shipment | works afterwards | afterwards: an e-mail that was sent but not recorded
+Send an e-mail about a shipment | history | who did it: the e-mail names its agent, its shipment and its time
+Decide on a registration | works | registration: the person becomes Logistics Manager
+Decide on a registration | wrong input | registration: a refusal needs a reason
+Decide on a registration | no right | registration: nobody gives a role to themselves
+Decide on a registration | two at once | two at once: a registration is decided once
+Decide on a registration | again | again: decide on the same registration twice
+Decide on a registration | breaks off halfway | halfway: decide on a registration: nothing of it stays
+Decide on a registration | works afterwards | afterwards: decide on a registration
+Decide on a registration | history | who did it: decide on a registration

@@ -146,7 +146,7 @@
       "requirement": "The agreed business processes work as described",
       "threshold": "0 failed checks",
       "method": "npm run test:process",
-      "result": "265 checks, 0 failed",
+      "result": "601 checks, 0 failed",
       "status": "pass",
       "action": "Keep"
     },
@@ -155,10 +155,10 @@
       "weight": 4,
       "requirement": "Every critical operation is tested for success, wrong input, no right, concurrency, repetition, partial failure, recovery and history",
       "threshold": "100% of the matrix",
-      "method": "Scenario matrix in BUSINESS_RULES.md",
-      "result": "Matrix not made yet, so coverage is unknown",
-      "status": "unverified",
-      "action": "ENG-012"
+      "method": "tests/db/process/matrix.txt, checked by npm run test:process",
+      "result": "13 operations, 104 of 104 cases proven. Not in the list yet: goods and recipes, customs custody, document approval, sharing a shipment",
+      "status": "partial",
+      "action": "ENG-012: add the four missing operations"
     },
     {
       "id": "BUS-3",

@@ -1,0 +1,24 @@
+# Business rules
+
+The rules that the database enforces, so that no screen, import or other app can go around them. Every operation below is tested by
+`npm run test:process` in eight cases: it works, wrong input, no right, two people at once, the same again, a failure halfway,
+working again afterwards, and the history. Which test proves which case is in
+[`matrix.txt`](../../tests/db/process/matrix.txt); the test run fails when a case has no proof.
+
+| Operation                          | Who may do it                                               | The same again                                                                    | Two at once                                |
+| ---------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ |
+| Save an order                      | Purchasing (PO), Sales (SO), the Logistics Manager          | Refused: number exists for this partner                                           | One is saved                               |
+| Cancel an order                    | As above                                                    | Stays cancelled                                                                   | A cancelled order is not changed           |
+| Link two orders                    | The other organization, for an order that is shared with it | One link                                                                          | One link                                   |
+| Approve an external organization   | The Logistics Manager                                       | Stays approved                                                                    | The last answer stays, both in the history |
+| Start a shipment                   | The organization that owns it                               | Nothing changes                                                                   | Runs once                                  |
+| Complete or approve a step         | The people of the step, the Logistics Manager               | An answer is final; next step opens once                                          | The first answer counts                    |
+| Send in a form                     | The people of the step                                      | Kept as a second form with the next number                                        | Every form has its own number              |
+| Cancel a shipment                  | The Logistics Manager                                       | Refused: already finished                                                         | Nothing stays open                         |
+| Start by a signal from another app | Whoever has the link                                        | Called a repeat, same run                                                         | One run                                    |
+| Save an invoice                    | The organization that owns it                               | Refused for the same seller, but the screen does not ask for the seller (ENG-020) | One is saved, for the same seller          |
+| Save a customs declaration         | The organization that owns it, with customs switched on     | Refused: number exists                                                            | One is saved                               |
+| Send an e-mail about a shipment    | The workflow, from the mailbox of the function              | Recorded once                                                                     | One sender takes it                        |
+| Decide on a registration           | The Portal Super Admin                                      | Refused: already handled                                                          | Decided once                               |
+
+Not in the list yet: goods and recipes, customs custody, approval of a document, sharing a shipment.

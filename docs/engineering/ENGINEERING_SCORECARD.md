@@ -4,8 +4,8 @@
 
 Measured 2026-12-23 at commit `9528b4d`. Self-assessed: this is not a certification.
 
-- **Verified score: 55 of 100 (5.5 of 10)**
-- Evidence completeness: 82% of the weight has a measured result
+- **Verified score: 57 of 100 (5.7 of 10)**
+- Evidence completeness: 86% of the weight has a measured result
 - Criteria met in full: 25 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
@@ -15,7 +15,7 @@ load test.
 | Area                                  | Weight | Points |
 | ------------------------------------- | ------ | ------ |
 | Security and tenant isolation         | 20     | 12     |
-| Business logic and data integrity     | 15     | 8      |
+| Business logic and data integrity     | 15     | 10     |
 | Software architecture                 | 10     | 8      |
 | Code quality and maintainability      | 10     | 6      |
 | Automated testing                     | 15     | 7      |
@@ -40,14 +40,14 @@ load test.
 
 ## Business logic and data integrity
 
-| Id    | Weight | Requirement                                                                                                                           | Threshold                          | Measured by                                         | Result                                                                          | Status     | Next step                  |
-| ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- | ---------- | -------------------------- |
-| BUS-1 | 3      | The agreed business processes work as described                                                                                       | 0 failed checks                    | npm run test:process                                | 265 checks, 0 failed                                                            | pass       | Keep                       |
-| BUS-2 | 4      | Every critical operation is tested for success, wrong input, no right, concurrency, repetition, partial failure, recovery and history | 100% of the matrix                 | Scenario matrix in BUSINESS_RULES.md                | Matrix not made yet, so coverage is unknown                                     | unverified | ENG-012                    |
-| BUS-3 | 2      | A repeated or simultaneous message is handled once                                                                                    | 1 effect for n deliveries          | tests/db/process/14_trigger_once.sql, concurrent.sh | 1 effect, also for simultaneous deliveries; live since 23 Dec 2026              | pass       | Keep                       |
-| BUS-4 | 2      | The database can be built from nothing and equals the live one                                                                        | Build without error, 0 differences | npm run db:rebuild; nightly npm run db:drift        | Build passes in 9 seconds; no nightly comparison has run yet in this repository | partial    | Read the first nightly run |
-| BUS-5 | 2      | Tests notice mistakes in critical rules                                                                                               | Mutation score at least 80%        | Mutation test of the order, duty and tax rules      | Not measured                                                                    | unverified | ENG-013                    |
-| BUS-6 | 2      | Every table keeps its history or states why not                                                                                       | 0 tables without either            | tests/db/process/05_history.sql                     | 0                                                                               | pass       | Keep                       |
+| Id    | Weight | Requirement                                                                                                                           | Threshold                          | Measured by                                                  | Result                                                                                                                                 | Status     | Next step                                |
+| ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------- |
+| BUS-1 | 3      | The agreed business processes work as described                                                                                       | 0 failed checks                    | npm run test:process                                         | 601 checks, 0 failed                                                                                                                   | pass       | Keep                                     |
+| BUS-2 | 4      | Every critical operation is tested for success, wrong input, no right, concurrency, repetition, partial failure, recovery and history | 100% of the matrix                 | tests/db/process/matrix.txt, checked by npm run test:process | 13 operations, 104 of 104 cases proven. Not in the list yet: goods and recipes, customs custody, document approval, sharing a shipment | partial    | ENG-012: add the four missing operations |
+| BUS-3 | 2      | A repeated or simultaneous message is handled once                                                                                    | 1 effect for n deliveries          | tests/db/process/14_trigger_once.sql, concurrent.sh          | 1 effect, also for simultaneous deliveries; live since 23 Dec 2026                                                                     | pass       | Keep                                     |
+| BUS-4 | 2      | The database can be built from nothing and equals the live one                                                                        | Build without error, 0 differences | npm run db:rebuild; nightly npm run db:drift                 | Build passes in 9 seconds; no nightly comparison has run yet in this repository                                                        | partial    | Read the first nightly run               |
+| BUS-5 | 2      | Tests notice mistakes in critical rules                                                                                               | Mutation score at least 80%        | Mutation test of the order, duty and tax rules               | Not measured                                                                                                                           | unverified | ENG-013                                  |
+| BUS-6 | 2      | Every table keeps its history or states why not                                                                                       | 0 tables without either            | tests/db/process/05_history.sql                              | 0                                                                                                                                      | pass       | Keep                                     |
 
 ## Software architecture
 
