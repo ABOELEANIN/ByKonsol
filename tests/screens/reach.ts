@@ -8,32 +8,69 @@ export * from '@playwright/test'
 
 const FOLDER = 'reports/reach/browser'
 
-/** Listens to one page and gives back how to end it. The browser forgets what ran on a page once another one is opened, so it is
- *  written down before every goto and reload. */
+/** What is used here of the Navigation API of the browser; TypeScript does not know it yet. */
+type Leaving = Event & {
+  destination: { url: string; sameDocument: boolean }
+  navigationType: 'push' | 'replace' | 'reload' | 'traverse'
+  formData: FormData | null
+  downloadRequest: string | null
+}
+type Measured = Window & {
+  writeWhatRan: () => Promise<void>
+  navigation: { addEventListener: (type: 'navigate', run: (to: Leaving) => void) => void }
+}
+
+/** Runs in the page. When the app itself opens another document (a link, window.location), what ran is written down first. */
+function leaveAfterWriting() {
+  if (window !== window.top) return
+  const page = window as Window as Measured
+  let last: Leaving | undefined
+  let written = false
+  page.navigation.addEventListener('navigate', to => {
+    if (written || !to.cancelable || to.destination.sameDocument || to.formData || to.downloadRequest !== null) return
+    to.preventDefault()
+    const first = !last
+    last = to
+    if (first)
+      void page.writeWhatRan().finally(() => {
+        written = true
+        const { navigationType, destination } = last ?? to
+        if (navigationType === 'reload') page.location.reload()
+        else if (navigationType === 'replace') page.location.replace(destination.url)
+        else page.location.assign(destination.url)
+      })
+  })
+}
+
+/** Listens to one page and gives back how to end it. The browser forgets what ran on a page once another document is opened, so it is
+ *  written down before: by goto and reload when the test asks for it, by the page when the app does. */
 async function listen(page: Page) {
   const ran: ScriptCov[][] = []
-  const start = () => page.coverage.startJSCoverage({ resetOnNavigation: false })
-  const stop = async () => {
-    const scripts = await page.coverage.stopJSCoverage()
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Profiler.enable')
+  await cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true })
+  const write = async () => {
+    const { result } = await cdp.send('Profiler.takePreciseCoverage')
     ran.push(
-      scripts
+      result
         .filter(script => script.url.includes('/_next/static/'))
         .map(({ url, scriptId, functions }) => ({ url: new URL(url).pathname, scriptId, functions })),
     )
   }
+  await page.exposeFunction('writeWhatRan', write)
+  await page.addInitScript(leaveAfterWriting)
   const goto = page.goto.bind(page)
   const reload = page.reload.bind(page)
   page.goto = async (...to) => {
-    await stop().then(start)
+    await write()
     return goto(...to)
   }
   page.reload = async (...how) => {
-    await stop().then(start)
+    await write()
     return reload(...how)
   }
-  await start()
   return async () => {
-    if (!page.isClosed()) await stop()
+    if (!page.isClosed()) await write()
     return ran
   }
 }
