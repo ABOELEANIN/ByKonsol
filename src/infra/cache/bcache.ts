@@ -520,6 +520,7 @@ function answer(fn: string, a: Args): unknown {
   switch (fn) {
     case 'mdx_lookup': {
       const c = String(a?.p_code || '').toUpperCase()
+      if (a?.p_once) return undefined // each value once: only the database can say which row stands for it
       return MDX.includes(c) || c === 'PRT' ? mdxLookup(c, a) : undefined
     }
     case 'fn_master_uoms':
