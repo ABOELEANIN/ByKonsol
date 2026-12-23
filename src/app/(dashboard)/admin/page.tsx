@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PageIcon } from '@/shared/ui/PageIcon'
 import { getMe } from '@/infra/session/me'
 
 const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools', '/admin/engineering-health']
@@ -9,56 +10,48 @@ const adminModules = [
     label: 'PROCESS MAP',
     desc: 'Workflow phases and step configuration',
     color: '#6366F1',
-    icon: '⬡',
   },
   {
     href: '/admin/master-data',
     label: 'MASTER DATA',
     desc: 'Ports, carriers, incoterms, HSCodes',
     color: '#A855F7',
-    icon: '◎',
   },
   {
     href: '/admin/access',
     label: 'ACCESS CONTROL',
     desc: 'Users, roles, and permissions',
     color: '#22C55E',
-    icon: '◆',
   },
   {
     href: '/admin/change-log',
     label: 'CHANGE LOG',
     desc: 'Full audit trail of system changes',
     color: '#FBBF24',
-    icon: '◉',
   },
   {
     href: '/admin/data-quality',
     label: 'DATA QUALITY',
     desc: 'Nightly score per data rule (ISO/IEC 25012)',
     color: '#22C55E',
-    icon: '◐',
   },
   {
     href: '/admin/speed',
     label: 'SPEED',
     desc: 'Slowest database calls of the last 7 days',
     color: '#0EA5E9',
-    icon: '◔',
   },
   {
     href: '/admin/engineering-health',
     label: 'ENGINEERING HEALTH',
     desc: 'Measured state of security, quality, speed and operation',
     color: '#14B8A6',
-    icon: '◍',
   },
   {
     href: '/admin/tools',
     label: 'SYSTEM TOOLS',
     desc: 'B/L checker, rate engine, diagnostics',
     color: '#F97316',
-    icon: '◈',
   },
 ]
 
@@ -133,8 +126,8 @@ export default async function AdminPage() {
                 transition: 'border-color 0.15s',
               }}
             >
-              <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 20, color: mod.color, marginBottom: 10 }}>
-                {mod.icon}
+              <div style={{ marginBottom: 14 }}>
+                <PageIcon href={mod.href} size={36} />
               </div>
               <div
                 style={{
