@@ -16,6 +16,7 @@ import {
   type ToolCheck,
   type ToolField,
 } from '@/lib/tools'
+import { rowsOf } from '@/shared/lib/answers'
 
 type Usage = { code: string; steps: number; templates: number; runs: number }
 const blank = (): Partial<SystemTool> => ({
@@ -61,7 +62,7 @@ export default function ToolsClient() {
   const load = useCallback(async () => {
     const [t, u] = await Promise.all([systemTools(supabase), toolUsage(supabase)])
     if (t.error) flash(errMsg(t.error), false)
-    setTools((t.data || []) as unknown as SystemTool[])
+    setTools(rowsOf<SystemTool>(t.data))
     setUsage(Object.fromEntries(((u.data || []) as Usage[]).map(x => [x.code, x])))
     setLoading(false)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

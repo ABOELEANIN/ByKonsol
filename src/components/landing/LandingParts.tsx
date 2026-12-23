@@ -1,6 +1,6 @@
 'use client'
 
-import { LandingContent, Link, IconName, ICONS, SWATCHES, newId } from './content'
+import { LandingContent, Link, IconName, ICONS, SWATCHES, newId, editable } from './content'
 import {
   CSSProperties,
   useRef,
@@ -195,7 +195,7 @@ export function ItemTools({
   extra?: ReactNode
   onRemoveLabel: string
 }) {
-  const items = (c: LandingContent) => (c.sections[si] as unknown as { items: SectionItem[] }).items
+  const items = (c: LandingContent) => editable(c.sections[si]).items as SectionItem[]
   const move = (d: number) =>
     edit.set(c => {
       const n = clone(c)

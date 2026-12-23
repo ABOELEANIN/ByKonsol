@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { addParty as addPartyRpc, getShared, joinShipment, partyCandidates } from '../data/sharing'
 import { CollapseCard } from '@/shared/ui/Collapse'
+import { rowsOf } from '@/shared/lib/answers'
 
 type Party = { company_id: string; name: string; role: string; run_id: string | null; run_status: string | null }
 type Milestone = {
@@ -95,7 +96,7 @@ export default function SharedShipmentCard({
   useEffect(() => {
     if (!isOwner || !isLogisticsManager) return
     partyCandidates(supabase, data.root).then(({ data: c }) =>
-      setCandidates((c || []) as unknown as { company_id: string; name: string }[]),
+      setCandidates(rowsOf<{ company_id: string; name: string }>(c)),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwner, isLogisticsManager, data.parties.length])

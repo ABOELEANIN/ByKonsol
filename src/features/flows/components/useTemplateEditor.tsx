@@ -21,6 +21,7 @@ import {
 } from '../data/templates'
 import { useRouter } from 'next/navigation'
 import { MODULE_COLORS } from '@/shared/lib/modules'
+import { rowsOf } from '@/shared/lib/answers'
 import { Step, Phase, Template } from './TemplateEditorParts'
 
 export function useTemplateEditor({
@@ -43,7 +44,7 @@ export function useTemplateEditor({
   const reloadPhases = useCallback(async () => {
     const { data } = await editorPhases(supabase, initialTemplate.id)
     setPhases(
-      ((data || []) as unknown as Phase[]).map(p => ({
+      rowsOf<Phase>(data).map(p => ({
         ...p,
         steps: [...(p.steps || [])].sort((a, b) => (a.position || 0) - (b.position || 0)),
       })),

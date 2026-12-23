@@ -384,7 +384,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
               tree={navTree}
               path={path}
               open={open}
-              link={link as unknown as LinkFn}
+              link={link as LinkFn}
               PlusBox={PlusBox}
               t={t}
               isActive={isActive}

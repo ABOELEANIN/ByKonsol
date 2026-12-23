@@ -3,6 +3,7 @@ import { createClient } from '@/infra/supabase/server'
 import { BLCheckForm } from '@/features/shipments/blCheck'
 import Link from 'next/link'
 import { blCheckOf, shipmentView } from '@/features/shipments/pages'
+import { recordOf } from '@/shared/lib/answers'
 
 export default async function BLCheckPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -48,7 +49,7 @@ export default async function BLCheckPage(props: { params: Promise<{ id: string 
       <BLCheckForm
         shipmentId={params.id}
         tenantId={shipment?.tenant_id ?? ''}
-        existing={existing as unknown as ComponentProps<typeof BLCheckForm>['existing']}
+        existing={recordOf<NonNullable<ComponentProps<typeof BLCheckForm>['existing']>>(existing)}
       />
     </div>
   )

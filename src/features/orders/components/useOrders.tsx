@@ -9,6 +9,7 @@ import { isMissingItem } from './ItemCell'
 import { blankV, useCompanyCols } from '@/features/master-data/companyColumns'
 import { theirLabel, type LinkInfo, type SharedOrder } from './OrderLinks'
 import { companyMap } from '@/infra/session/companies'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { Opt, Party, Line, Order, today, blankLine } from '../lib/ordersShared'
 import { useOrderImport } from '../hooks/useOrderImport'
 import { useOrderLock } from '../hooks/useOrderLock'
@@ -112,7 +113,7 @@ export function useOrders({
       company ? listPartners(supabase, company) : Promise.resolve({ data: [] }),
     ])
     if (o.error) flash(o.error.message, false)
-    const orderRows = (o.data || []) as unknown as (Omit<Order, 'stakeholders'> & { party_company_id: string | null })[]
+    const orderRows = rowsOf<Omit<Order, 'stakeholders'> & { party_company_id: string | null }>(o.data)
     const partyCos = await companyMap(
       supabase,
       orderRows.map(x => x.party_company_id),
@@ -125,7 +126,7 @@ export function useOrders({
     setOrders(nextOrders)
     if ('error' in p && p.error) flash(p.error.message, false)
     // Master Data PARTNERS: a partner not used yet counts as approved and verified
-    const partnerRows = (p.data || []) as unknown as PartnerRow[]
+    const partnerRows = rowsOf<PartnerRow>(p.data)
     const nextParties: Party[] = partnerRows.map(x => ({
       id: x.stakeholder_id || '',
       key: x.key,
@@ -248,13 +249,13 @@ export function useOrders({
     // the list can be older than the last change, so the editor starts from the order as it is now
     const fresh = r.error || r.heldBy !== undefined ? null : await getOrder(supabase, kind, row.id)
     setBusy(false)
-    if (!fresh?.data) {
+    const now = recordOf<Order>(fresh?.data)
+    if (!now) {
       if (fresh) lock.close()
       const held = r.heldBy !== undefined ? `${r.heldBy} · Editing this order right now, try again later` : ''
       flash(r.error || held || fresh?.error?.message || 'You cannot change this order', false)
       return
     }
-    const now = fresh.data as unknown as Order
     const o: Order = { ...row, ...now, lines: [...now.lines].sort((a, b) => a.line_no - b.line_no) }
     setNewParty(null)
     const sp = parties.find(x => x.id === o.stakeholder_id)

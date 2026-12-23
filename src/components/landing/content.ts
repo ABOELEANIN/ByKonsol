@@ -50,6 +50,11 @@ export type EditableSection = SectionBase & {
   secondary: Link
 }
 
+/** The section as the editor sees it. The editor shows only the fields of the section's own type, so no other field is read. */
+export const editable = (section: Section) =>
+  // eslint-disable-next-line local/no-double-assertion -- the four section types share no common shape with the merged one
+  section as unknown as EditableSection
+
 export interface LandingContent {
   v: 1
   theme: { bg: string; a1: string; a2: string; a3: string }

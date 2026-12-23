@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       .maybeSingle()
     if (!data) return NextResponse.json({ error: 'Invite not found' }, { status: 404 })
     if (data.accepted_at) return NextResponse.json({ error: 'This person already has a login' }, { status: 409 })
-    invite = data as unknown as Invite
+    invite = data as Invite
   } else {
     invite = {
       company_id: String(body.company_id || ''),
@@ -183,7 +183,7 @@ export async function POST(req: Request) {
       .select('*')
       .single()
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-    invite = data as unknown as Invite
+    invite = data as Invite
     createdInvite = true
   } else {
     const { error } = await portalInvitesTable(admin)

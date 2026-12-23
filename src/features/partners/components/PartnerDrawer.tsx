@@ -162,7 +162,7 @@ export function PartnerDrawer({
       flash(errMsg(res.error), false)
       return
     }
-    const cid = (res.data as unknown as { id: string }).id
+    const cid = res.data.id
     const pts = [
       contact.phone?.trim() && {
         owner_type: 'contact',

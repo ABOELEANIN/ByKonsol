@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { listWhatsApp, whatsAppMediaUrl } from '../data/messages'
 import { CollapseCard } from '@/shared/ui/Collapse'
 import { Badge, C, mono } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 
 type Msg = {
   id: string
@@ -22,7 +23,7 @@ export default function ShipmentWhatsApp({ shipmentId }: { shipmentId: string })
   const supabase = useMemo(() => createClient(), [])
   const [msgs, setMsgs] = useState<Msg[]>([])
   useEffect(() => {
-    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs((data || []) as unknown as Msg[]))
+    listWhatsApp(supabase, shipmentId).then(({ data }) => setMsgs(rowsOf<Msg>(data)))
   }, [supabase, shipmentId])
   if (msgs.length === 0) return null
   const open = async (p: string) => {
