@@ -43,7 +43,9 @@ class Renderer {
   shadowMap = {}
   setPixelRatio() {}
   setSize() {}
-  render(scene: THREE.Scene) {
+  render(scene: THREE.Scene, cam: THREE.Camera) {
+    scene.updateMatrixWorld()
+    cam.updateMatrixWorld()
     drawn.push(scene)
   }
   dispose() {
@@ -209,7 +211,6 @@ describe('turning and zooming', () => {
     view.onCargo = ref => seen.push(ref)
     frames(1, 0)
     const s = stage()
-    s.scene.updateMatrixWorld(true)
     const at = s.units[0].mesh.getWorldPosition(new THREE.Vector3()).project(s.cam)
     const tap = (x: number, y: number) => {
       pointer(canvas, 'pointerdown', x, y)
