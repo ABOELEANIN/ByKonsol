@@ -296,17 +296,17 @@
       "requirement": "Functions stay readable",
       "threshold": "0 over 300 lines; over 100 only with a reason",
       "method": "npm run structure:check, ESLint",
-      "result": "72 over 300; 262 over 100",
-      "status": "fail",
-      "action": "ENG-008"
+      "result": "0 over 300 (75 at the start). Functions of 100 to 300 lines do not yet carry a reason",
+      "status": "partial",
+      "action": "Take parts out when they are touched"
     },
     {
       "id": "COD-6",
       "weight": 1,
       "requirement": "Functions stay simple",
       "threshold": "Complexity at most 10, nesting at most 3, or a reason",
-      "method": "ESLint complexity and max-depth",
-      "result": "366 over 10 (20 over 50); 39 nested deeper than 3",
+      "method": "npm run structure:check (complexity)",
+      "result": "341 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow",
       "status": "fail",
       "action": "ENG-008"
     },
@@ -315,10 +315,10 @@
       "weight": 1,
       "requirement": "Little duplicated code",
       "threshold": "Below 2%",
-      "method": "jscpd",
-      "result": "3.02% (4,312 lines)",
-      "status": "fail",
-      "action": "ENG-009"
+      "method": "npm run duplicates:check (jscpd 4.3.0, .jscpd.json)",
+      "result": "1.35% of the lines; 2.99% at the start, measured with the same settings",
+      "status": "pass",
+      "action": ""
     },
     {
       "id": "COD-8",
@@ -516,9 +516,9 @@
       "requirement": "Complexity, duplication, dead code and cycles cannot grow",
       "threshold": "A check for each",
       "method": "check.yml",
-      "result": "Size, queries, dead code and cycles have a check; complexity and duplication do not",
-      "status": "partial",
-      "action": "ENG-008, ENG-009"
+      "result": "Size, complexity, queries, dead code, cycles and duplication each have a check",
+      "status": "pass",
+      "action": ""
     },
     {
       "id": "CIC-4",

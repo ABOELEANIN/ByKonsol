@@ -19,6 +19,10 @@ The feature folders (0002) and the data-access rule (0006) hold in ESLint. Two w
 When work touches such a function, take a part out: pure rules to `lib/` with a unit test, state to a smaller hook in `hooks/`,
 queries to a named function in `data/`. Then run `npm run structure:update`.
 
+Since 23 December 2026 the same check counts, for each file, how far its functions go over a complexity of 10 (ESLint's count of
+branches), and `npm run duplicates:check` fails when more than 2% of the lines in `src/` are copies (`.jscpd.json`; 2.99% at the
+start of the programme).
+
 ## Consequences
 
 The numbers only go down. The target is no function over 300 lines with more than ten state variables, and no query outside `data/`.

@@ -1,0 +1,8 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 2,
+  "format": ["typescript", "tsx", "javascript", "css"],
+  "ignore": ["**/database.types.ts", "**/dict/**"],
+  "reporters": ["console", "threshold"]
+}

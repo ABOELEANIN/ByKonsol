@@ -1,4 +1,5 @@
 // Item setup: STOCK tab (goods_services.site, goods_services.stock_move, goods_services.stock_balance).
+import { RecordButtons, useSaving } from './record'
 import { shownText } from '@/infra/i18n/shown'
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -260,16 +261,14 @@ function SiteDrawer({
     name_ar: s(row.name_ar),
     regime: s(row.regime) || 'DOMESTIC',
   } as Any)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxSiteSave(supabase, { p_tenant: tenant, p_site: f, p_is_new: isNew })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash(isNew ? 'Site added' : 'Site saved')
-    onSaved()
-  }
+  const save = () =>
+    run(
+      itemxSiteSave(supabase, { p_tenant: tenant, p_site: f, p_is_new: isNew }),
+      isNew ? 'Site added' : 'Site saved',
+      onSaved,
+    )
   return (
     <Drawer
       open
@@ -277,16 +276,7 @@ function SiteDrawer({
       width={480}
       kicker="SITES & WAREHOUSES"
       title={isNew ? 'New site' : row.code}
-      footer={
-        <>
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            CANCEL
-          </Btn>
-          <Btn disabled={busy || !f.code.trim() || !f.name.trim()} onClick={save}>
-            {busy ? 'SAVING…' : 'SAVE'}
-          </Btn>
-        </>
-      }
+      footer={<RecordButtons busy={busy} ready={!!(f.code.trim() && f.name.trim())} onSave={save} onClose={onClose} />}
     >
       {isNew && (
         <Field label="SITE CODE" required>
@@ -352,16 +342,9 @@ function MoveDrawer({
     unit_cost: '',
     currency: 'EGP',
   } as Any)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxStockPost(supabase, { p_tenant: tenant, p_move: f })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Stock move posted')
-    onSaved()
-  }
+  const save = () => run(itemxStockPost(supabase, { p_tenant: tenant, p_move: f }), 'Stock move posted', onSaved)
   const siteOpts = sites.map(x => ({ value: x.code, label: `${x.code} · ${x.name}` }))
   return (
     <Drawer
