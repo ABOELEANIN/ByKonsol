@@ -78,4 +78,3 @@ update public.portal_roles set name = replace(replace(name, 'Portal Client', 'Po
 where name ~ '\mClient\M';
 update public.modules set description = replace(description, 'clients', 'customers') where description ~ '\mclients\M';
 update md.pct set pct_name = replace(pct_name, 'client', 'customer') where pct_name ~ '\mclient\M';
-update md.pty set pty_name = 'Customer' where pty_name = 'Client / customer';
