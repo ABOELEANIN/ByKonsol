@@ -29,7 +29,6 @@
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 489,
     "src/features/items/components/ItemsClient.tsx ItemDrawer": 342,
     "src/features/items/components/ItemsClient.tsx ItemsClient": 314,
-    "src/features/items/components/RecipeDrawer.tsx RecipeDrawer": 601,
     "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
     "src/features/items/components/setup/VariantsTab.tsx VariantsTab": 436,
     "src/features/master-data/components/MasterTables.tsx MasterTables": 556,
