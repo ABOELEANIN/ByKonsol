@@ -180,9 +180,13 @@ test('the side menu shows how much is saved on this device, in a browser tab too
 
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
+  let looks = false // the second screen looks at who is editing when it opens and every 30 seconds: not before the click below
   const [first, second] = await Promise.all(
     ['purchaser', 'manager'].map(async who => {
       const page = await (await browser.newContext()).newPage()
+      if (who === 'manager') {
+        await page.route('**/rpc/fn_order_editors*', route => (looks ? route.fallback() : route.fulfill({ json: [] })))
+      }
       await signIn(page, who)
       await page.goto('/orders/purchase')
       return page
@@ -194,6 +198,8 @@ test('one person at a time edits an order', async ({ browser }) => {
   await edit(first).click()
   await expect(first.getByRole('dialog')).toBeVisible()
   // the second screen still shows the button until its next look at the list, but the order does not open
+  await expect(edit(second)).toBeEnabled()
+  looks = true
   await edit(second).click()
   await expect(second.getByText('Editing this order right now, try again later')).toBeVisible()
   await expect(second.getByRole('dialog')).toHaveCount(0)
