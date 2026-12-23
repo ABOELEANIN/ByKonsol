@@ -119,7 +119,16 @@ export function NumberSetup({
         </div>
         {open && (
           <>
-            <ol style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <ol
+              style={{
+                margin: 0,
+                paddingLeft: 18,
+                listStyle: 'decimal',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
               {STEPS.map(s => (
                 <li key={s.text}>
                   <span>{s.text}</span>{' '}
