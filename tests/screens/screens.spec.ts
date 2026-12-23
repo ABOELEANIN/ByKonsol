@@ -3090,3 +3090,30 @@ test('the list of shipments tells how many there are, not only how many are show
     .click()
   await page.waitForURL('**/shipments/*-*')
 })
+
+test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const main = page.getByRole('main')
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await expect(main.getByText('SHIP-1', { exact: true }).first()).toBeVisible()
+  const opened = async (title: string, inside: ReturnType<typeof main.getByText>) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title, { exact: true }).click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
+  await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
+  await expect(main.getByText('WORKFLOW PHASES')).toBeVisible()
+  await expect(main.getByText('3/3', { exact: true })).toBeVisible()
+  const steps = ['Check the documents', 'Approve the release', 'Unload the container']
+  await opened('Arrival', main.getByText(steps[0], { exact: true }).last())
+  const text = await main.innerText()
+  const at = steps.map(s => text.lastIndexOf(s))
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+
+  // a shipment that does not exist
+  const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
+  expect(gone?.status()).toBe(404)
+})
