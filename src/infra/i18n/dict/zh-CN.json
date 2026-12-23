@@ -5345,5 +5345,6 @@
  "The Microsoft sign-in cannot be read now. Try again in a moment.": "现在无法读取 Microsoft 登录信息。请稍后重试。",
  "Google did not answer. Try again in a moment.": "Google 没有响应。请稍后重试。",
  "Microsoft did not answer. Try again in a moment.": "Microsoft 没有响应。请稍后重试。",
- "The converter did not answer": "转换器没有响应"
+ "The converter did not answer": "转换器没有响应",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "站点 {b} 的 {a} 库存不足：此货位和批次有 {c}，需要 {d}。请检查数量、货位和批次。"
 }

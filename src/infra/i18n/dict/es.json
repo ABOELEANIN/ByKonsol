@@ -5345,5 +5345,6 @@
  "The Microsoft sign-in cannot be read now. Try again in a moment.": "No se puede leer ahora el inicio de sesión de Microsoft. Inténtelo de nuevo en un momento.",
  "Google did not answer. Try again in a moment.": "Google no respondió. Inténtelo de nuevo en un momento.",
  "Microsoft did not answer. Try again in a moment.": "Microsoft no respondió. Inténtelo de nuevo en un momento.",
- "The converter did not answer": "El convertidor no respondió"
+ "The converter did not answer": "El convertidor no respondió",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "No hay existencias suficientes de {a} en el sitio {b}: {c} en esta ubicación y este lote, se necesitan {d}. Compruebe la cantidad, la ubicación y el lote."
 }

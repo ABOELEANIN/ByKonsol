@@ -33,7 +33,16 @@ select t.ok('stock', 'received 100, issued 30, moved 25 to the other site, corre
 select t.refused('stock', 'a move of nothing', t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "move_type": "ISSUE", "qty": 0}'), 'more than 0');
 select t.refused('stock', 'a transfer to the same site', t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "to_site": "CAIRO", "move_type": "TRANSFER", "qty": 1}'), 'different site');
 select t.refused('stock', 'a transfer to a site that does not exist takes nothing away', t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "to_site": "MOON", "move_type": "TRANSFER", "qty": 1}') || '; set constraints all immediate', 'site');
-select t.ok('stock', 'after three refusals the stock is as before', t.stock('OIL-1') = '{"CAIRO": 45, "ALEX": 20}', t.stock('OIL-1')::text);
+-- goods that are not there cannot leave, whatever the move is called
+select t.refused('stock', 'issuing more than there is', t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "move_type": "ISSUE", "qty": 45.5}'), 'Not enough stock of OIL-1 at site CAIRO: 45 in this bin and lot, 45.5 needed');
+select t.refused('stock', 'moving more to another site than there is', t.move('{"item_code": "OIL-1", "site_code": "ALEX", "to_site": "CAIRO", "move_type": "TRANSFER", "qty": 21}'), 'Not enough stock');
+select t.refused('stock', format('%s of more than there is', k), t.move(jsonb_build_object('item_code', 'OIL-1', 'site_code', 'ALEX', 'move_type', k, 'qty', -21)), 'Not enough stock') from unnest(array['ADJUST', 'SCRAP', 'CONSUME', 'RETURN_OUT']) k;
+select t.refused('stock', 'issuing from a bin that is empty, when the goods lie elsewhere', t.move('{"item_code": "OIL-1", "site_code": "CAIRO", "bin_code": "A-1", "move_type": "ISSUE", "qty": 1}'), ': 0 in this bin and lot, 1 needed');
+select t.ok('stock', 'after the refusals the stock is as before', t.stock('OIL-1') = '{"CAIRO": 45, "ALEX": 20}', t.stock('OIL-1')::text);
+select t.move('{"item_code": "OIL-1", "site_code": "ALEX", "move_type": "ISSUE", "qty": 20}') as all_of_it, t.move('{"item_code": "OIL-1", "site_code": "ALEX", "move_type": "RETURN_IN", "qty": 20}') as back \gset
+:all_of_it;
+select t.ok('stock', 'everything there is may leave', (t.stock('OIL-1') ->> 'ALEX')::numeric = 0, t.stock('OIL-1')::text);
+:back;
 select t.refused('stock', 'not even the owner of the database rewrites a move', 'update goods_services.stock_move set qty = 1', 'never changed or deleted');
 select t.refused('stock', 'or deletes one', 'delete from goods_services.stock_move', 'never changed or deleted');
 

@@ -25,3 +25,7 @@ working again afterwards, and the history. Which test proves which case is in
 | Take an import into customs custody | People of the organization with access to origin data                        | Refused: already in custody                       | Comes in once                              |
 | Approve a document                  | Managers of the organization                                                 | Stays approved                                    | The last answer stays, both in the history |
 | Share a shipment                    | The Logistics Manager of its owner                                           | Shared once                                       | Shared once                                |
+
+Stock never goes below zero: an issue, transfer, scrap or correction that takes more than there is in that site, bin and lot is
+refused, also when two people do it at the same moment (`goods_services.guard_stock_move()`, tests in
+[`27_goods.sql`](../../tests/db/process/27_goods.sql) and [`concurrent.sh`](../../tests/db/process/concurrent.sh)).
