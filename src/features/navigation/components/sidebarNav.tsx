@@ -24,6 +24,7 @@ export const platformItems: NavItem[] = [
   { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◆', roles: ADMINS },
   { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
   { href: '/platform/website', label: 'WEBSITE', icon: '◩', roles: ['super_admin'] },
+  { href: '/platform/icons', label: 'ICON LIBRARY', icon: '◪', roles: ['super_admin'] },
   { href: '/admin/translations', label: 'TRANSLATION AUDIT', icon: '文', roles: ['super_admin'] },
   { href: '/platform/learning', label: 'AI LOGISTICS MANAGER', icon: '◬', roles: ['super_admin'] },
   { href: '/platform/learning/legal', label: 'AI · LEGAL & REGULATORY', icon: '⚖', roles: ['super_admin'] },
@@ -185,7 +186,7 @@ export const GROUPS: Group[] = [
     label: 'PLATFORM',
     color: '#A855F7',
     items: [
-      ...byHref(platformItems, '/platform/website', '/admin/translations'),
+      ...byHref(platformItems, '/platform/website', '/platform/icons', '/admin/translations'),
       ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
     ],
   },

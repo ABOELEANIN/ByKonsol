@@ -42,6 +42,7 @@ const SCREENS: Record<string, string[]> = {
       '/platform/organizations',
       '/platform/menu',
       '/whatsapp-setup',
+      '/platform/icons',
       '/tenants',
       '/templates',
       '/admin',
@@ -3280,6 +3281,45 @@ test('document settings: another organization never shows the settings of the on
   await expect.soft(again).toBeVisible()
   if (await again.isVisible()) await again.click()
   await expect.soft(name).toHaveValue('Second Org')
+})
+
+test('icon library: an uploaded picture shows in the menu for everybody, and goes away again', async ({ page }) => {
+  addPerson('illustrator', 'super_admin', 'platform')
+  screenSql("delete from public.app_icons where name in ('icon-library', 'map-tilt')")
+  const main = page.getByRole('main')
+  await signIn(page, 'illustrator')
+  await page.goto('/platform/icons')
+  await expect(main.getByRole('heading', { name: /ICONS NEEDED/ })).toBeVisible()
+  await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
+
+  const card = main.getByTestId('icon-icon-library')
+  await card.getByRole('button', { name: 'UPLOAD' }).click()
+  const window = page.getByRole('dialog')
+  const save = window.getByRole('button', { name: 'SAVE FOR EVERYONE' })
+  await expect(save).toBeDisabled()
+  const file = window.getByLabel(/Picture for the dark screen/)
+  await file.setInputFiles({ name: 'words.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') })
+  await expect(window.getByRole('alert')).toContainText('not a picture')
+  await file.setInputFiles('public/icons/v1/dark/globe.webp')
+  await window.getByLabel('Note').fill('Books with a map')
+  await save.click()
+  await expect(window).toBeHidden()
+  await expect(card).toContainText('Books with a map')
+
+  // the menu of the next page, and the picture itself
+  await page.goto('/admin/translations')
+  const picture = (await page.locator('#byk-own-icons').textContent())?.match(
+    /\/icons\/own\/icon-library\/dark\/\d+/,
+  )?.[0]
+  expect(picture).toBeTruthy()
+  const answer = await page.request.get(picture!)
+  expect([answer.status(), answer.headers()['content-type']]).toEqual([200, 'image/webp'])
+  expect((await page.request.get('/icons/own/map-tilt/dark/1')).status()).toBe(404)
+
+  await page.goto('/platform/icons')
+  await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
+  await expect(card.getByRole('button', { name: 'UPLOAD' })).toBeVisible()
+  await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
 })
 
 test('the website editor: undo, nothing is published blindly, and a draft survives a missing answer', async ({

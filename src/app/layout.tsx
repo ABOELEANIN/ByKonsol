@@ -8,6 +8,8 @@ import { I18nProvider } from '@/infra/i18n/client'
 import RefreshOnReturn from '@/components/RefreshOnReturn'
 import BCacheGate from '@/infra/cache/BCacheGate'
 import { STANDALONE_JS } from '@/lib/pwa'
+import { readOwnIconsCss } from '@/lib/siteIcons'
+import { OWN_ICONS_STYLE } from '@/shared/lib/ownIcons'
 
 // Every page shows the same tab: the title and icon the Portal Super Admin sets in the website editor
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,8 +37,8 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
   const nonce = (await headers()).get('x-nonce') || undefined
+  const [locale, ownIcons] = await Promise.all([getLocale(), readOwnIconsCss()])
   return (
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
       <head>
@@ -82,6 +84,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "try{var t=localStorage.getItem('byk-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var c=localStorage.getItem('byk-theme-css');if(c){var s=document.createElement('style');s.id='byk-theme-css';s.textContent=c;document.head.appendChild(s)}}catch(e){}",
           }}
         />
+        {/* pictures uploaded in PLATFORM > ICON LIBRARY; suppressed because the library itself refreshes the text */}
+        <style id={OWN_ICONS_STYLE} nonce={nonce} suppressHydrationWarning>
+          {ownIcons}
+        </style>
       </head>
       <body style={{ background: 'var(--byk-bg)', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
         <I18nProvider locale={locale}>
