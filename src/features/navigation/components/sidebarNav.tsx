@@ -102,7 +102,7 @@ const reportItems: NavItem[] = [
 ]
 
 export const adminItems: NavItem[] = [
-  { href: '/admin', label: 'OVERVIEW', icon: '⬡', roles: MANAGERS },
+  { href: '/admin', label: 'ADMIN PANEL', icon: '⬡', roles: MANAGERS },
   { href: '/admin/process-map', label: 'PROCESS MAP', icon: '⬣', roles: ADMINS },
   { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
   { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
@@ -117,18 +117,16 @@ type Group = { key: string; label: string; color: string; items: NavItem[] }
 
 const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
 
-export const TOP: NavItem[] = byHref(
-  navItems,
-  '/inbox/personal',
-  '/inbox/shared',
-  '/whatsapp',
-  '/dashboard',
-  '/my-map',
-  '/portal',
-  '/documentation',
-)
+export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/portal', '/documentation')
 
+/** Daily work first, setup and administration last (owner, 23 Dec 2026). */
 export const GROUPS: Group[] = [
+  {
+    key: 'mail',
+    label: 'MAIL BOX',
+    color: '#EF4444',
+    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/email-setup'),
+  },
   {
     key: 'director',
     label: 'DIRECTOR',
@@ -139,15 +137,19 @@ export const GROUPS: Group[] = [
       { href: '/my-map', label: 'MY MAP', icon: '◎', roles: ['logistics_director'] },
     ],
   },
-  { key: 'platform', label: 'PLATFORM', color: '#A855F7', items: platformItems },
   {
     key: 'operations',
     label: 'OPERATIONS',
     color: '#38BDF8',
-    items: [
-      ...byHref(navItems, '/shipments', '/templates', '/assignments', '/customs', '/customs/custody', '/truck-route'),
-      ...byHref(adminItems, '/admin/process-map'),
-    ],
+    items: byHref(
+      navItems,
+      '/shipments',
+      '/orders/purchase',
+      '/orders/sales',
+      '/customs',
+      '/customs/custody',
+      '/truck-route',
+    ),
   },
   { key: 'reports', label: 'REPORTS', color: '#22C55E', items: reportItems },
   {
@@ -155,15 +157,35 @@ export const GROUPS: Group[] = [
     label: 'MY ORGANIZATION DATA',
     color: '#6366F1',
     items: [
-      ...byHref(
-        navItems,
-        '/orders/purchase',
-        '/orders/sales',
-        '/organisation',
-        '/external-organizations',
-        '/external-organization-data',
-      ),
-      ...byHref(adminItems, '/admin', '/admin/master-data', '/admin/locations', '/admin/goods&services'),
+      ...byHref(navItems, '/organisation', '/external-organizations', '/external-organization-data'),
+      ...byHref(adminItems, '/admin/goods&services', '/admin/locations', '/admin/master-data'),
+    ],
+  },
+  {
+    key: 'processes',
+    label: 'PROCESS SETUP',
+    color: '#38BDF8',
+    items: [...byHref(navItems, '/templates', '/assignments'), ...byHref(adminItems, '/admin/process-map')],
+  },
+  {
+    key: 'users',
+    label: 'ORGANIZATIONS & USERS',
+    color: '#A855F7',
+    items: byHref(platformItems, '/platform/organizations', '/admin/access', '/lm-ld', '/admin/sessions'),
+  },
+  {
+    key: 'ai',
+    label: 'ARTIFICIAL INTELLIGENCE',
+    color: '#F97316',
+    items: byHref(platformItems, '/platform/learning', '/platform/learning/legal'),
+  },
+  {
+    key: 'platform',
+    label: 'PLATFORM',
+    color: '#A855F7',
+    items: [
+      ...byHref(platformItems, '/platform/website', '/admin/translations'),
+      ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
     ],
   },
   {
@@ -171,8 +193,9 @@ export const GROUPS: Group[] = [
     label: 'SETTINGS',
     color: '#6366F1',
     items: [
-      ...byHref(navItems, '/email-setup', '/settings', '/document-settings'),
-      ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
+      ...byHref(navItems, '/settings', '/document-settings'),
+      ...byHref(platformItems, '/admin/settings', '/platform/menu', '/admin/integrations'),
+      ...byHref(adminItems, '/admin'),
     ],
   },
 ]

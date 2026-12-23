@@ -78,7 +78,7 @@ export function storeNavLayout(rows: LayoutRow[] | null) {
   } catch {}
 }
 
-const rgbaOf = (hex: string, a = 0.08) => {
+export const rgbaOf = (hex: string, a = 0.08) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
   if (!m) return `rgba(56,189,248,${a})`
   const n = parseInt(m[1], 16)
@@ -228,7 +228,7 @@ export function NavTree({
               border: 'none',
               cursor: hasActive ? 'default' : 'pointer',
               color: hasActive ? n.color : 'var(--byk-sub)',
-              textAlign: 'left',
+              textAlign: 'start',
               fontFamily: "'Poppins',sans-serif",
               fontWeight: 700,
               fontSize: depth ? 11 : 12,

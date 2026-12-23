@@ -1,4 +1,5 @@
 {
+  "measuredOn": "2026-12-23",
   "functions": {
     "src/app/(dashboard)/shipments/[id]/page.tsx ShipmentDetailPage": 430,
     "src/app/(dashboard)/shipments/page.tsx ShipmentsPage": 322,
@@ -37,7 +38,7 @@
     "src/features/my-map/components/ShipCard.tsx ShipCard": 603,
     "src/features/my-map/components/useMyMap.tsx useMyMap": 939,
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
-    "src/features/navigation/components/Sidebar.tsx Sidebar": 633,
+    "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
     "src/features/orders/components/ImportMapper.tsx ImportMapper": 363,
     "src/features/orders/components/ItemCell.tsx ItemCell": 359,
     "src/features/orders/components/OrderEditor.tsx OrderEditor": 440,
