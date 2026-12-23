@@ -721,8 +721,10 @@ test.describe('the workflow of one template', () => {
     await drawer.getByRole('button', { name: 'RESTORE' }).last().click()
     await says('Restored into the draft')
     await expect(boxes).toHaveCount(
-      Number(screenSql(`select count(*) from public.workflow_nodes n join public.templates t on t.id = n.template_id
-        where t.name = 'Import by sea' and n.version = 1`)),
+      Number(
+        screenSql(`select count(*) from public.workflow_nodes n join public.templates t on t.id = n.template_id
+        where t.name = 'Import by sea' and n.version = 1`),
+      ),
     )
     await page.getByRole('button', { name: 'TIDY UP' }).click() // the published boxes have no places here
     await says('Tidied up')
@@ -739,7 +741,9 @@ test.describe('the workflow of one template', () => {
 
     // the first box of a person waits for an answer; its output is kept for the next test runs
     const waiting = () =>
-      screenSql(`select f.node_id from public.shipment_flow f join public.shipments s on s.id = f.shipment_id where s.is_test and f.status = 'ACTIVE' order by f.entered_at desc limit 1`)
+      screenSql(
+        `select f.node_id from public.shipment_flow f join public.shipments s on s.id = f.shipment_id where s.is_test and f.status = 'ACTIVE' order by f.entered_at desc limit 1`,
+      )
     await expect.poll(waiting).not.toBe('')
     const box = page.locator(`[data-node="${waiting()}"]`)
     await box.click()
@@ -760,6 +764,104 @@ test.describe('the workflow of one template', () => {
     await page.getByRole('button', { name: 'CLEAR TESTS' }).click()
     await expect(page.getByRole('button', { name: /PO-TEST-9/ })).toHaveCount(0)
     expect(screenSql(`select count(*) from public.shipments where reference like 'TEST-PO-TEST-9%'`)).toBe('0')
+  })
+
+  test('a ready-made workflow, a described one, and the texts the AI may use', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await page.route('**/rpc/fn_flow_ai_status', r =>
+      r.fulfill({ json: { connected: true, model: 'model-a', can_set: true } }),
+    )
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+    const before = await boxes.count()
+
+    // added below the boxes that are there, then in the place of all of them; the draft is kept each time
+    await page.getByRole('button', { name: 'READY-MADE', exact: true }).click()
+    await drawer.getByRole('button', { name: /^Employee onboarding/ }).click()
+    await expect(drawer.getByText('6 BOXES · 6 ARROWS')).toBeVisible()
+    await drawer.getByRole('button', { name: 'ADD BELOW MY BOXES' }).click()
+    await says('Ready-made workflow added')
+    await expect(boxes).toHaveCount(before + 5) // it has one start already
+    await page.getByRole('button', { name: 'READY-MADE', exact: true }).click()
+    await drawer.getByRole('button', { name: /^Lead follow-up/ }).click()
+    await expect(drawer.getByText(/^Uses AI boxes/)).toBeVisible()
+    await page.route('**/rpc/fn_flow_save_point', r => r.fulfill({ status: 400, json: { message: 'No room left' } }))
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await says('No room left')
+    await expect(boxes).toHaveCount(before + 5) // nothing is replaced that could not be kept
+    await page.unroute('**/rpc/fn_flow_save_point')
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await expect(boxes).toHaveCount(10)
+
+    // described in words: a lost connection is told, the second answer is drawn
+    let asked = 0
+    const spec = {
+      summary: 'Two steps',
+      nodes: [
+        { key: 'start', kind: 'START' },
+        { key: 'a', kind: 'TASK', label: 'Weigh the goods' },
+        { key: 'end', kind: 'END' },
+      ],
+      edges: [
+        { from: 'start', to: 'a' },
+        { from: 'a', to: 'end' },
+      ],
+    }
+    await page.route('**/api/flow/generate', r => (++asked === 1 ? r.abort() : r.fulfill({ json: { ok: true, spec } })))
+    await page.getByRole('button', { name: /DESCRIBE IT$/ }).click()
+    await expect(drawer.getByRole('button', { name: /DRAFT IT$/ })).toBeDisabled()
+    await drawer.locator('textarea').fill('Weigh the goods, then finish')
+    await drawer.getByRole('button', { name: /DRAFT IT$/ }).click()
+    await says('Could not draft the workflow')
+    await drawer.getByRole('button', { name: /DRAFT IT$/ }).click()
+    await expect(drawer.getByText('DRAFT · TWO STEPS')).toBeVisible()
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await expect(boxes).toHaveCount(3)
+    await expect(page.getByText('Weigh the goods')).toBeVisible()
+
+    // the settings: unreadable is not "no documents yet"; a text is uploaded, changed and deleted
+    await page.route('**/rest/v1/workflow_knowledge?*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+    await page.getByRole('button', { name: 'AI SETTINGS' }).click()
+    await expect(drawer.getByRole('alert')).toBeVisible()
+    await expect(drawer.getByText(/^No documents yet/)).toHaveCount(0)
+    await page.unroute('**/rest/v1/workflow_knowledge?*')
+    await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(drawer.getByText(/^No documents yet/)).toBeVisible()
+    const upload = drawer.locator('input[type=file]')
+    await upload.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') })
+    await says(/Upload a .txt, .md, .csv or .json file/)
+    await upload.setInputFiles({ name: 'Refunds.txt', mimeType: 'text/plain', buffer: Buffer.from('Within 30 days') })
+    await drawer.getByRole('button', { name: 'SAVE DOCUMENT' }).click()
+    await expect(drawer.getByText('Refunds', { exact: true })).toBeVisible()
+    await drawer.getByRole('button', { name: 'EDIT', exact: true }).click()
+    await drawer.getByPlaceholder('Paste the text here').fill('Within 60 days')
+    await drawer.getByRole('button', { name: 'SAVE DOCUMENT' }).click()
+    const texts = () => screenSql(`select title || ': ' || content from public.workflow_knowledge`)
+    await expect.poll(texts).toBe('Refunds: Within 60 days')
+    await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+    await expect.poll(texts).toBe('')
+
+    // the key of the AI service is sent once and not kept on the screen
+    const sent: unknown[] = []
+    await page.route('**/rpc/fn_set_ai_key', r => {
+      sent.push(r.request().postDataJSON())
+      return r.fulfill({ status: 204 })
+    })
+    await drawer.getByPlaceholder('sk-ant-…').fill('invented')
+    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(drawer.getByPlaceholder('sk-ant-…')).toHaveValue('')
+    await drawer.getByRole('button', { name: 'REMOVE KEY' }).click()
+    await expect
+      .poll(() => sent)
+      .toEqual([
+        { p_key: 'invented', p_model: 'model-a' },
+        { p_key: '', p_model: 'model-a' },
+      ])
   })
 })
 

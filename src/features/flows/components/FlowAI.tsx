@@ -10,6 +10,7 @@ import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { whyNot } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { KIND, Kind } from './flowShared'
 
 /** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
@@ -567,11 +568,11 @@ export function DescribeDrawer({
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ templateId, prompt }),
-    })
-    const j = await r.json().catch(() => ({}))
+    }).catch(() => null)
+    const j = await r?.json().catch(() => null)
     setBusy(false)
-    if (!j.ok) {
-      flash(j.error || 'Could not draft the workflow', false)
+    if (!j?.ok) {
+      flash(j?.error || 'Could not draft the workflow', false)
       return
     }
     setSpec(j.spec)
@@ -688,11 +689,15 @@ export function AiSettingsDrawer({
   const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
   const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const [{ data: s }, { data: d }] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
-    setSt(s)
-    setModel(s?.model || '')
-    setDocs(d || [])
+    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
+    const error = status.error || texts.error
+    setFailed(error ? errMsg(error) : '')
+    if (error) return
+    setSt(status.data)
+    setModel(status.data?.model || '')
+    setDocs(texts.data || [])
   }, [company, supabase])
   useEffect(() => {
     load()
@@ -765,7 +770,8 @@ export function AiSettingsDrawer({
       }
     >
       {toast}
-      {!st ? (
+      <NoAnswer why={failed} again={load} />
+      {failed ? null : !st ? (
         <Empty>LOADING…</Empty>
       ) : (
         <>
