@@ -457,7 +457,7 @@ function ItemDrawer({
   const [f, setF] = useState<Any>(
     () =>
       (row
-        ? { ...row, attrs: { ...(row.attrs || {}) } }
+        ? { ...row, description: itemDisplayName(row), attrs: { ...(row.attrs || {}) } }
         : {
             item_code: '',
             description: '',
@@ -578,14 +578,6 @@ function ItemDrawer({
       )}
       <Field label="DESCRIPTION" required>
         <Input value={s(f.description)} disabled={!w} onChange={e => up({ description: e.target.value })} />
-      </Field>
-      <Field label="DESCRIPTION (ARABIC)">
-        <Input
-          value={s(f.description_ar)}
-          disabled={!w}
-          dir="rtl"
-          onChange={e => up({ description_ar: e.target.value })}
-        />
       </Field>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <Field label={frozen ? 'TYPE · FIXED AFTER APPROVAL' : 'TYPE'} required>

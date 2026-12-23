@@ -51,7 +51,6 @@ read | fn_schema_fingerprint() | visitor | one md5 per group of database objects
 # Writing
 change | fn_cache_items(text) | member | the person's own organization's cached list; the test text is its language code
 change | fn_my_profile_save(text,text) | account | only the person's own name and phone; the test text is the new name
-change | fn_name_i18n(text) | account | puts a word without a translation on the translation list
 change | fn_act_as_manager_start(uuid) | admin | a portal admin may act for every client, and it is logged
 read | fn_act_as_manager_start(uuid) | admin | a portal admin may act for every client, and it is logged
 hand over | workflow_annotations | admin | a portal admin may edit the templates of every client

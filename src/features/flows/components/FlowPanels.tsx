@@ -1,16 +1,19 @@
 'use client'
+import dynamic from 'next/dynamic'
 import type { FlowB } from './useFlowBuilder'
 import { getNode } from '../data/reads'
 import { deleteEdge, updateEdge } from '../data/tables'
 import { flowAdd, flowDeleteNode } from '../data/flow'
-import FormBuilder from './FormBuilder'
 import { Badge, Btn, C, Panel } from '@/shared/ui/kit'
 import { AddDrawer, EdgeDrawer, NodeDrawer } from './FlowDrawers'
-import FlowHistory from './FlowHistory'
 import { InspectDrawer, TestDrawer } from './FlowDebug'
 import { WNode } from './flowShared'
 import { AiSettingsDrawer, DescribeDrawer, GalleryDrawer } from './FlowAI'
 import { varsFor } from '../lib/flowVars'
+
+// opened by a click: loaded at that moment, so the page itself stays light
+const FormBuilder = dynamic(() => import('./FormBuilder'))
+const FlowHistory = dynamic(() => import('./FlowHistory'))
 
 export default function FlowPanels({ m }: { m: FlowB }) {
   const {
