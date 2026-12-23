@@ -11,9 +11,9 @@ export const templatePhasesWithSteps = (db: Db, templateId: string) =>
     .eq('template_id', templateId)
     .order('position')
 export const departmentsOf = (db: Db, companyIds: string[]) =>
-  db.from('departments').select('id,name,company_id').in('company_id', companyIds).order('name')
+  db.from('departments').select('id,name,organization_id').in('organization_id', companyIds).order('name')
 export const functionsOf = (db: Db, companyIds: string[]) =>
-  db.from('functions').select('id,name,company_id').in('company_id', companyIds).order('name')
+  db.from('functions').select('id,name,organization_id').in('organization_id', companyIds).order('name')
 /** Members of the departments with their job functions (to count who can do a step). */
 export const departmentMembersWithFunctions = (db: Db, departmentIds: string[]) =>
   db.from('user_departments').select('department_id,users(function_ids,removed_at)').in('department_id', departmentIds)

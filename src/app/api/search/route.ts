@@ -89,13 +89,13 @@ export async function GET(req: Request) {
     if (id) ids.add(id)
   }
   for (const r of users.data || []) add(r.tenant_id)
-  for (const r of invites.data || []) add(r.company_id)
+  for (const r of invites.data || []) add(r.organization_id)
   for (const r of ships.data || []) add(r.tenant_id)
-  for (const r of depts.data || []) add(r.company_id)
+  for (const r of depts.data || []) add(r.organization_id)
   for (const r of partners.data || []) add(r.tenant_id)
   for (const r of [...(pos.data || []), ...(sos.data || [])]) {
     add(r.tenant_id)
-    add(r.party_company_id)
+    add(r.party_organization_id)
   }
   const names = new Map<string, string>()
   if (ids.size) {
@@ -125,8 +125,8 @@ export async function GET(req: Request) {
       type: 'Person',
       id: `i-${i.id}`,
       title: i.full_name,
-      sub: join(role(i.portal_role), co(i.company_id), 'AWAITING LOGIN'),
-      href: `/admin/access?company=${i.company_id}&q=${encodeURIComponent(i.full_name)}`,
+      sub: join(role(i.portal_role), co(i.organization_id), 'AWAITING LOGIN'),
+      href: `/admin/access?company=${i.organization_id}&q=${encodeURIComponent(i.full_name)}`,
     })),
     ...(ships.data || []).map(s => ({
       type: 'Shipment',
@@ -139,14 +139,14 @@ export async function GET(req: Request) {
       type: 'Purchase order',
       id: o.id,
       title: o.order_no,
-      sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
+      sub: join(co(o.party_organization_id), co(o.tenant_id), o.order_date),
       href: `/orders/purchase?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...(sos.data || []).map(o => ({
       type: 'Sales order',
       id: o.id,
       title: o.order_no,
-      sub: join(co(o.party_company_id), co(o.tenant_id), o.order_date),
+      sub: join(co(o.party_organization_id), co(o.tenant_id), o.order_date),
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
     ...(stake.data || []).map(s => ({
@@ -188,7 +188,7 @@ export async function GET(req: Request) {
       type: 'Department',
       id: d.id,
       title: d.name,
-      sub: co(d.company_id),
+      sub: co(d.organization_id),
       href: `/organisation#${d.id}`,
     })),
     ...(mails.data || []).map(m => ({

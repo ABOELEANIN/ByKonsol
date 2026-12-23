@@ -5,7 +5,7 @@ import type { ActPicker } from '../../hooks/useActPicker'
 import type { Acting } from '../../hooks/useActing'
 
 type Props = { st: ActAsState; picker: ActPicker; acting: Acting }
-type Party = { company_id: string; prt_code: string | null; name: string | null; country: string | null }
+type Party = { organization_id: string; prt_code: string | null; name: string | null; country: string | null }
 
 const note = (text: string) => <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, padding: 8 }}>{text}</div>
 
@@ -15,9 +15,9 @@ export function PartyList({ st, picker, acting }: Props) {
   if (why) return <NoAnswer why={why} again={again} />
   if (!rows) return picker.client || !picker.plat ? note('Loading…') : null
   if (!rows.length) return note(ACT_NONE[picker.type] || 'No external organizations found.')
-  return rows.map(({ company_id, ...r }) =>
-    company_id ? (
-      <PartyRow key={`${company_id}${r.prt_code}`} r={{ ...r, company_id }} {...{ st, picker, acting }} />
+  return rows.map(({ organization_id, ...r }) =>
+    organization_id ? (
+      <PartyRow key={`${organization_id}${r.prt_code}`} r={{ ...r, organization_id }} {...{ st, picker, acting }} />
     ) : null,
   )
 }
@@ -25,7 +25,10 @@ export function PartyList({ st, picker, acting }: Props) {
 function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
   const { plat, client, type } = picker
   const current =
-    st.active && st.company_id === r.company_id && st.party_type === type && (!plat || st.client_id === client)
+    st.active &&
+    st.organization_id === r.organization_id &&
+    st.party_type === type &&
+    (!plat || st.client_id === client)
   const mayBeAdmin = plat || !!st.manager_client_id || !!st.ext_ok
   return (
     <div
@@ -61,7 +64,7 @@ function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
         <span style={{ ...lab, color: ACT_COLOR }}>CURRENT</span>
       ) : (
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-          <Btn small color={ACT_COLOR} disabled={acting.busy} onClick={() => acting.start(r.company_id)}>
+          <Btn small color={ACT_COLOR} disabled={acting.busy} onClick={() => acting.start(r.organization_id)}>
             ACT AS
           </Btn>
           {mayBeAdmin && (
@@ -70,7 +73,7 @@ function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
               variant="ghost"
               color={ACT_COLOR}
               disabled={acting.busy}
-              onClick={() => acting.startExternal(r.company_id)}
+              onClick={() => acting.startExternal(r.organization_id)}
             >
               AS EXTERNAL ADMIN
             </Btn>

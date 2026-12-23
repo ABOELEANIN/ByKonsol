@@ -170,7 +170,7 @@ begin
 end $$;
 select t.as_person('manager');
 select t.keep('custody', t.custody_declaration('D-M2')), t.keep('custody_race', t.custody_declaration('D-M3'));
-insert into goods_services.site (company_uid, site_code, name_ar) select org_uid, 'WH1', 'المخزن' from core.organizations where company_id = t.id('NILE');
+insert into goods_services.site (organization_uid, site_code, name_ar) select org_uid, 'WH1', 'المخزن' from core.organizations where organization_id = t.id('NILE');
 create function t.receive_sql(k text) returns text language sql stable as $$
   select format('select public.fn_cmp_icd_receive(%L, %L, ''WH1'')', t.id('NILE'), t.id(k)) $$;
 select t.refused('wrong input', 'a declaration that is not released comes into custody', t.receive_sql('icd'), 'must be released');
@@ -200,7 +200,7 @@ select t.as_person('manager');
 select t.refused('wrong input', 'share a shipment with an organization that is not on the portal', t.share_sql('vendor_m'), 'Only Portal Clients');
 select t.breaks('share a shipment', 'manager', t.share_sql('DELTA'), 'public.shipment_parties', '{public.shipment_parties}');
 do $$ begin execute t.share_sql('DELTA'); end $$;
-select t.ok('again', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')));
+select t.ok('again', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and organization_id = t.id('DELTA')));
 set role authenticated;
 select t.as_person('delta_manager');
 select t.ok('works', 'the other organization finds the shared shipment', public.fn_shipments_shared_with_me()::text like '%SHIP-M2%');

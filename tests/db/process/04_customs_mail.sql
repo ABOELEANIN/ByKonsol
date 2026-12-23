@@ -43,9 +43,9 @@ reset role;
 
 -- E-mail: queued by the app, sent by a fake sender with the shared secret
 select vault.create_secret('test-secret', 'email_sync_secret');
-insert into public.organization_mailboxes (id, company_id, function_id, email_address, provider, credentials_secret_id)
+insert into public.organization_mailboxes (id, organization_id, function_id, email_address, provider, credentials_secret_id)
 select t.keep('mailbox', gen_random_uuid()), t.id('NILE'), f.id, 'inbound@example.com', 'imap', vault.create_secret('x', 'mailbox-test')
-from public.functions f where f.company_id = t.id('NILE') and f.module_code::text = 'FIN';
+from public.functions f where f.organization_id = t.id('NILE') and f.module_code::text = 'FIN';
 set role authenticated;
 select t.as_person('manager');
 select t.ship('SHIP-4');
@@ -79,7 +79,7 @@ insert into auth.users (id, email, email_confirmed_at, aud, role) values (t.keep
 set role authenticated;
 select t.as_person('newcomer');
 select t.ok('registration', 'before it registers a new sign-in sees nothing', not exists (select 1 from public.shipments) and not exists (select 1 from public.purchase_orders) and not exists (select 1 from core.organizations));
-select public.fn_signup_save('{"full_name": "New Person", "phone": "+201000000000", "company_name": "Brand New Org", "country_code": "EG", "tax_id": "555666777", "modules": ["FIN"]}');
+select public.fn_signup_save('{"full_name": "New Person", "phone": "+201000000000", "organization_name": "Brand New Org", "country_code": "EG", "tax_id": "555666777", "modules": ["FIN"]}');
 select t.ok('registration', 'the organization is made at once', public.fn_signup_submit()->>'state' = 'member');
 select t.as_person('newcomer');
 select t.ok('registration', 'its person is an internal user', public.me_role() = 'stakeholder_user');

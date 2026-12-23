@@ -17,8 +17,8 @@ type U = {
   full_name: string
   username: string | null
   portal_role: string
-  company_id: string
-  company_name: string
+  organization_id: string
+  organization_name: string
   departments: string | null
 }
 
@@ -55,7 +55,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
     }
     window.location.href = '/home'
   }
-  const multi = new Set(rows.map(r => r.company_id)).size > 1
+  const multi = new Set(rows.map(r => r.organization_id)).size > 1
   return (
     <>
       <div style={{ fontFamily: exo, fontSize: 12, color: C.sec, lineHeight: 1.6, padding: '0 4px 4px' }}>
@@ -102,7 +102,7 @@ export function InternalUserList({ q, currentId }: { q: string; currentId?: stri
                 {multi ? (
                   <>
                     {' '}
-                    · <span translate="no">{r.company_name}</span>
+                    · <span translate="no">{r.organization_name}</span>
                   </>
                 ) : null}
                 {r.portal_role === 'stakeholder_admin' ? (

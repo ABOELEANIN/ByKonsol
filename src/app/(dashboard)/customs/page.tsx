@@ -27,5 +27,5 @@ export default async function CustomsPage() {
       </div>
     )
   }
-  return <CustomsClient companyName={me.company_name} />
+  return <CustomsClient companyName={me.organization_name} />
 }

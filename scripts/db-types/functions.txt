@@ -7,11 +7,11 @@ fn_act_as_external_start(p_client uuid, p_company uuid, p_type text)>jsonb
 fn_act_as_internal_me()>jsonb
 fn_act_as_internal_start(p_user uuid)>jsonb
 fn_act_as_internal_stop()>jsonb
-fn_act_as_internal_users(p_q text DEFAULT NULL::text)>TABLE(user_id uuid, full_name text, username text, portal_role text, company_id uuid, company_name text, departments text)
+fn_act_as_internal_users(p_q text DEFAULT NULL::text)>TABLE(user_id uuid, full_name text, username text, portal_role text, organization_id uuid, organization_name text, departments text)
 fn_act_as_manager_start(p_client uuid)>jsonb
 fn_act_as_manager_stop()>jsonb
-fn_act_as_parties_for_v2(p_client uuid, p_type text, p_q text DEFAULT NULL::text)>TABLE(company_id uuid, prt_code text, name text, country text)
-fn_act_as_parties_v2(p_type text, p_q text DEFAULT NULL::text)>TABLE(company_id uuid, prt_code text, name text, country text)
+fn_act_as_parties_for_v2(p_client uuid, p_type text, p_q text DEFAULT NULL::text)>TABLE(organization_id uuid, prt_code text, name text, country text)
+fn_act_as_parties_v2(p_type text, p_q text DEFAULT NULL::text)>TABLE(organization_id uuid, prt_code text, name text, country text)
 fn_act_as_set_step(p_ss uuid, p_status text, p_outcome text DEFAULT NULL::text)>void
 fn_act_as_start(p_company uuid, p_type text)>jsonb
 fn_act_as_start_for(p_client uuid, p_company uuid, p_type text)>jsonb
@@ -322,7 +322,7 @@ fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
 fn_shipment_journey(p_shipment uuid)>jsonb
 fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
-fn_shipment_party_candidates(p_shipment uuid)>TABLE(company_id uuid, name text)
+fn_shipment_party_candidates(p_shipment uuid)>TABLE(organization_id uuid, name text)
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void
 fn_shipment_step_detail(p_ss uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, notes text, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_reference text, client_company text, departments text, can_act boolean)
@@ -347,7 +347,7 @@ fn_unassign_step(p_assignment uuid)>void
 fn_unlocode_search(p_q text, p_limit integer DEFAULT 20)>TABLE(code text, name text, country text, country_name text, seaport boolean, airport boolean, dryport boolean)
 fn_upgrade_decide(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::text)>jsonb
 fn_upgrade_request(p_note text DEFAULT NULL::text)>jsonb
-fn_upgrade_requests()>TABLE(id uuid, company_id uuid, company_name text, tax_id text, country_code text, requested_by_name text, requested_at timestamp with time zone, note text, status text, decided_at timestamp with time zone)
+fn_upgrade_requests()>TABLE(id uuid, organization_id uuid, organization_name text, tax_id text, country_code text, requested_by_name text, requested_at timestamp with time zone, note text, status text, decided_at timestamp with time zone)
 fn_upgrade_status()>jsonb
 fn_user_department_add(p_user uuid, p_department uuid)>void
 fn_user_department_remove(p_user uuid, p_department uuid)>void

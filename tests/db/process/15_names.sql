@@ -1,6 +1,6 @@
 -- public.fn_companies asked for a few organizations gives exactly the rows of the whole list, and nothing the person may not see.
 create function t.names(p_who text) returns void language plpgsql as $$
-declare v_all uuid[] := array(select company_id from core.organizations);
+declare v_all uuid[] := array(select organization_id from core.organizations);
 begin
   perform t.as_person(p_who);
   perform t.ok('names', p_who || ': asked by id = the whole list', not exists (

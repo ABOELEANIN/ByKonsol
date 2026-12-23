@@ -35,7 +35,14 @@ const users = [
   user('bob', 'nile', { must_change_password: true, username: null }),
   user('eve', 'vendor', { removed_at: 'x' }),
 ]
-const invite = { id: 'i1', full_name: 'Ivy New', company_id: 'nile', portal_role: null, email: null, username: null }
+const invite = {
+  id: 'i1',
+  full_name: 'Ivy New',
+  organization_id: 'nile',
+  portal_role: null,
+  email: null,
+  username: null,
+}
 const rows = rowsByCompany(users, [invite], [{ id: 'd1', name: 'Finance' }], new Set())
 
 it.each([

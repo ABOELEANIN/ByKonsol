@@ -84,7 +84,7 @@ export function ReviewOrganizations({ countries, orgs }: { countries: FormCountr
           }}
         >
           <div translate="no" style={{ fontWeight: 600 }}>
-            {o.company_name}
+            {o.organization_name}
           </div>
           <div style={{ color: 'var(--byk-sub)' }} translate="no">
             {[countries.find(c => c.code === o.country_code)?.name, o.city].filter(Boolean).join(' · ')}

@@ -11,7 +11,7 @@ const withLines = (db: Db, kind: OrderKind) =>
   db
     .from(HEAD[kind])
     .select(
-      `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,party_company_id,lines:${LINES[kind]}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
+      `id,tenant_id,stakeholder_id,order_no,order_date,incoterm,currency,status,notes,created_at,entry_source,extra,party_organization_id,lines:${LINES[kind]}(line_no,item_code,description_ar,description_en,uom,qty,hs_code,unit_price,total_price,line_key,extra)`,
     )
 
 /** One order with its lines as it is now, or null. */
