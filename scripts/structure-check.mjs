@@ -43,7 +43,9 @@ for (const file of files) {
 const total = o => Object.values(o).reduce((a, b) => a + b, 0)
 const sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)))
 const now = { functions: sorted(functions), rawAccess: sorted(rawAccess) }
-if (process.argv.includes('--update')) writeFileSync(BASE, JSON.stringify(now, null, 2) + '\n')
+// the day is shown on the ENGINEERING HEALTH screen
+if (process.argv.includes('--update'))
+  writeFileSync(BASE, JSON.stringify({ measuredOn: new Date().toISOString().slice(0, 10), ...now }, null, 2) + '\n')
 
 const base = JSON.parse(readFileSync(BASE, 'utf8'))
 console.log(
