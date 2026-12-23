@@ -1,7 +1,7 @@
 import { createClient } from '@/infra/supabase/server'
 import Link from 'next/link'
 import { changeLog } from '@/features/admin/pages'
-import { rowsOf } from '@/shared/lib/answers'
+import { needed, rowsOf } from '@/shared/lib/answers'
 
 /** A row of public.fn_change_log (audit.change_log). */
 type ChangeLogRow = {
@@ -18,7 +18,7 @@ type ChangeLogRow = {
 export default async function ChangeLogPage() {
   const supabase = await createClient()
   // The audit trail lives in audit.change_log; public.fn_change_log gives the newest rows to admins.
-  const { data: logs } = await changeLog(supabase, { p_limit: 100 })
+  const logs = needed(await changeLog(supabase, { p_limit: 100 }))
 
   const all = rowsOf<ChangeLogRow>(logs)
 

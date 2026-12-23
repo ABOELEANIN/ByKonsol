@@ -1,13 +1,16 @@
 import { createClient } from '@/infra/supabase/server'
 import { companyRows } from '@/infra/session/companies'
+import { needed } from '@/shared/lib/answers'
 
 export default async function TenantsPage() {
   const supabase = await createClient()
-  const { data: tenants } = await companyRows(supabase)
-    .select('*')
-    .neq('account_type', 'none')
-    .order('is_platform', { ascending: false })
-    .order('name', { ascending: true })
+  const tenants = needed(
+    await companyRows(supabase)
+      .select('*')
+      .neq('account_type', 'none')
+      .order('is_platform', { ascending: false })
+      .order('name', { ascending: true }),
+  )
   const all = tenants || []
 
   return (

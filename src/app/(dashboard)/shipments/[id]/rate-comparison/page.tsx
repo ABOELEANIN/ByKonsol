@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { RateComparisonActions } from '@/features/shipments/rateComparison'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { shipmentQuotations, shipmentView } from '@/features/shipments/pages'
+import { needed } from '@/shared/lib/answers'
 
 export default async function RateComparisonPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -11,7 +12,7 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
   const { data: shipment } = await shipmentView(supabase, params.id).single()
   if (!shipment) notFound()
 
-  const { data: quotations } = await shipmentQuotations(supabase, params.id, 'total_rate')
+  const quotations = needed(await shipmentQuotations(supabase, params.id, 'total_rate'))
 
   const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
   const allQuotes = quotations || []

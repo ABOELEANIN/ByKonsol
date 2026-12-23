@@ -6,6 +6,7 @@ import { PasswordBox } from '@/shared/ui/PasswordBox'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { passwordChanged } from '@/infra/session/auth'
 import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
+import { whyNot } from '@/shared/lib/answers'
 
 export default function ChangePasswordPage() {
   const [pw, setPw] = useState('')
@@ -38,7 +39,12 @@ export default function ChangePasswordPage() {
       setBusy(false)
       return
     }
-    await passwordChanged(supabase)
+    const refused = whyNot(await passwordChanged(supabase))
+    if (refused) {
+      setErr(refused)
+      setBusy(false)
+      return
+    }
     router.push('/start')
     router.refresh()
   }

@@ -1,15 +1,17 @@
 import type { ComponentProps } from 'react'
+import { notFound } from 'next/navigation'
 import { createClient } from '@/infra/supabase/server'
 import { BLCheckForm } from '@/features/shipments/blCheck'
 import Link from 'next/link'
 import { blCheckOf, shipmentView } from '@/features/shipments/pages'
-import { recordOf } from '@/shared/lib/answers'
+import { needed, recordOf } from '@/shared/lib/answers'
 
 export default async function BLCheckPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
   const supabase = await createClient()
   const { data: shipment } = await shipmentView(supabase, params.id).single()
-  const { data: existing } = await blCheckOf(supabase, params.id)
+  if (!shipment) notFound()
+  const existing = needed(await blCheckOf(supabase, params.id))
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: 800 }}>

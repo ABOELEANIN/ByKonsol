@@ -2,6 +2,8 @@
 import type { Enums } from '@/infra/supabase/database.types'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { whyNot } from '@/shared/lib/answers'
+import { useToast } from '@/shared/ui/kit'
 import { setShipmentStatus } from '../data/shipments'
 import { useRouter } from 'next/navigation'
 
@@ -26,12 +28,14 @@ const transitions: Record<string, { label: string; next: StepStatus; color: stri
 export default function ShipmentActions({ shipmentId, currentStatus }: { shipmentId: string; currentStatus: string }) {
   const router = useRouter()
   const [loading, setLoading] = useState('')
+  const { flash, node: toast } = useToast()
 
   async function transition(next: StepStatus) {
     setLoading(next)
     const supabase = createClient()
-    await setShipmentStatus(supabase, shipmentId, next)
-    router.refresh()
+    const refused = whyNot(await setShipmentStatus(supabase, shipmentId, next))
+    if (refused) flash(refused, false)
+    else router.refresh()
     setLoading('')
   }
 
@@ -62,6 +66,7 @@ export default function ShipmentActions({ shipmentId, currentStatus }: { shipmen
           {loading === a.next ? '…' : a.label}
         </button>
       ))}
+      {toast}
     </div>
   )
 }

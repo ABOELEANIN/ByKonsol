@@ -111,6 +111,7 @@ const config = [
   { files: ['src/**'], rules: { 'local/no-double-assertion': 'error' } },
   // What can be clicked can also be pressed with the keyboard (WCAG 2.1.1): a <button>, or press and pressRow.
   { files: ['src/**/*.tsx'], rules: { 'jsx-a11y/click-events-have-key-events': 'error', 'local/row-keys': 'error' } },
+  { files: ['src/features/*/{components,hooks}/**', 'src/app/**/*.tsx'], rules: { 'local/answer-read': 'error' } },
   { files: ['src/app/**/route.ts'], rules: { 'local/checked-input': 'error', 'local/one-refusal': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]
