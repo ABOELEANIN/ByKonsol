@@ -3203,7 +3203,7 @@ test('order upload: matching the columns, the check, the import, and a file read
   await upload('list.txt', Array.from({ length: 150 }, (_, i) => `line ${i}`).join('\n'))
   await expect(drawer.getByText('✗ Part 3 could not be read')).toBeVisible()
   await drawer.getByRole('button', { name: 'IMPORT 1 POS' }).click()
-  await says(/1 order imported/)
+  await expect(drawer).toHaveCount(0) // the message of the import before this one may still be there
   expect(
     screenSql(`select string_agg(l.item_code, ' ' order by l.line_no) from public.purchase_order_lines l
       join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-AI'`),
