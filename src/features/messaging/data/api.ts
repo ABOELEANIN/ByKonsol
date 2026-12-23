@@ -73,6 +73,19 @@ export const whatsappStatus = (db: AnyDb) => db.rpc('fn_whatsapp_status')
 /** public.fn_set_whatsapp: save the keys (Portal Super Admin and Portal Admins) */
 export const setWhatsapp = (db: AnyDb, args: RpcArgs<'fn_set_whatsapp'>) => db.rpc('fn_set_whatsapp', args)
 
+/** public.fn_wecom_status */
+export const wecomStatus = (db: AnyDb) => db.rpc('fn_wecom_status')
+
+/** public.fn_set_wecom: save the keys (Portal Super Admin and Portal Admins) */
+export const setWecom = (db: AnyDb, args: RpcArgs<'fn_set_wecom'>) => db.rpc('fn_set_wecom', args)
+
+/** public.fn_set_wecom_account: which organization an account belongs to */
+export const setWecomAccount = (db: AnyDb, args: RpcArgs<'fn_set_wecom_account'>) =>
+  db.rpc('fn_set_wecom_account', args)
+
+/** public.fn_wecom_send_start: checks an answer and writes it down; the server then sends it */
+export const wecomSendStart = (db: AnyDb, args: RpcArgs<'fn_wecom_send_start'>) => db.rpc('fn_wecom_send_start', args)
+
 /** public.is_platform_admin */
 export const callerIsPlatformAdmin = (db: AnyDb) => db.rpc('is_platform_admin')
 

@@ -33,6 +33,7 @@ const SCREENS: Record<string, string[]> = {
       '/reports/overview',
       '/documentation',
       '/whatsapp',
+      '/wecom',
       '/settings',
       '/document-settings',
     ],
@@ -43,6 +44,7 @@ const SCREENS: Record<string, string[]> = {
       '/platform/organizations',
       '/platform/menu',
       '/whatsapp-setup',
+      '/wecom-setup',
       '/platform/icons',
       '/tenants',
       '/templates',
@@ -3447,6 +3449,104 @@ test('WHATSAPP SETUP: keys that Meta refuses are not saved, and after saving the
   await save.click()
   await expect(main.getByLabel('VERIFY TOKEN')).toHaveValue('word-for-meta')
   await expect(main.getByLabel(/^ACCESS TOKEN/)).toHaveValue('')
+})
+
+test('WECOM: a manager answers within the limit, names the person and files the conversation on a shipment', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const org = `(select u.tenant_id from public.users u join auth.users a on a.id = u.id where a.email = 'manager@example.com')`
+  screenSql(`insert into public.wecom_accounts (open_kfid, name, organization_id, link_url)
+    values ('wk-screen', 'Nile on WeChat', ${org}, 'https://work.weixin.qq.com/kfid/screen')`)
+  const hello = (id: string, text: string) =>
+    screenSql(`select public.fn_wecom_save((select id from public.wecom_accounts where open_kfid = 'wk-screen'),
+      jsonb_build_object('msgid', '${id}', 'external_userid', 'wm-screen', 'nickname', 'Li', 'direction', 'in', 'body', '${text}',
+        'send_time', extract(epoch from now())::bigint))`)
+  hello('scr-1', 'The seal is broken')
+  // the server writes the answer down through the same function, then sends it; here nothing goes to WeCom
+  await page.route('**/api/wecom/send', async r => {
+    const sent = r.request().postDataJSON()
+    screenSql(`insert into public.wa_messages (channel, direction, organization_id, wecom_contact_id, body, event, status)
+      select 'wecom', 'out', organization_id, id, '${sent.text}', 'reply', 'sent' from public.wecom_contacts where id = '${sent.contact}'`)
+    await r.fulfill({ json: { ok: true } })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/wecom')
+  await main.getByText('YOUR WECHAT LINK').click()
+  await expect(main.getByRole('img', { name: 'QR code for WeChat' })).toBeVisible()
+  await main.getByRole('button', { name: /^Li/ }).click()
+  await expect(main.getByText('5 of 5 answers left')).toBeVisible()
+  await main.getByLabel('Your answer').fill('好'.repeat(700))
+  await expect(main.getByText('This message is too long for WeChat')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'SEND', exact: true })).toBeDisabled()
+  await main.getByLabel('Your answer').fill('Please send a photo')
+  await main.getByRole('button', { name: 'SEND', exact: true }).click()
+  await expect(main.getByText('4 of 5 answers left')).toBeVisible()
+  await expect(main.getByLabel('Your answer')).toHaveValue('')
+
+  await main.getByRole('button', { name: 'PERSON AND SHIPMENT' }).click()
+  await main.getByLabel('NAME', { exact: true }).fill('Li Wei')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(main.getByRole('button', { name: /^Li Wei/ })).toBeVisible()
+  const reference = screenSql(`select reference from public.shipments where tenant_id = ${org} and not is_test limit 1`)
+  await main.getByRole('button', { name: 'PERSON AND SHIPMENT' }).click()
+  await main.getByLabel('SHIPMENT REFERENCE').fill('NO-SUCH-1')
+  await main.getByRole('button', { name: 'FILE ON THIS SHIPMENT' }).click()
+  await expect(page.getByText('No shipment has this reference')).toBeVisible()
+  await main.getByLabel('SHIPMENT REFERENCE').fill(reference)
+  await main.getByRole('button', { name: 'FILE ON THIS SHIPMENT' }).click()
+  await main.getByRole('link', { name: reference }).click()
+  await expect(main.getByText('WECOM · 2')).toBeVisible()
+  screenSql(`delete from public.wecom_accounts where open_kfid = 'wk-screen'`)
+})
+
+test('WECOM SETUP: the corp id gives the callback values, keys that WeCom refuses are not saved, then accounts get organizations', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const setup = {
+    ...{ corp_id: null as string | null, token: null as string | null, aes_key: null as string | null },
+    ...{ relay_url: null, has_relay_key: false, callback_ok_at: null, callback: 'https://x.example/callback' },
+  }
+  let ready = false
+  let chosen: string | null = null
+  await page.route('**/api/wecom/status', r => r.fulfill({ json: { ready, setup } }))
+  await page.route('**/api/wecom/setup', async r => {
+    const f = r.request().postDataJSON()
+    if (f.secret === 'bad')
+      return r.fulfill({
+        status: 400,
+        json: { ok: false, error: 'The secret is wrong. Copy it again from the app in WeCom' },
+      })
+    ready = f.secret === 'good'
+    Object.assign(setup, { corp_id: f.corp_id, token: 'word-for-wecom', aes_key: 'A'.repeat(43) })
+    await r.fulfill({ json: { ok: true, connected: ready } })
+  })
+  await page.route('**/api/wecom/accounts', async r => {
+    if (r.request().method() === 'POST') chosen = r.request().postDataJSON().organization_id
+    const one = { open_kfid: 'wk1', name: 'Nile on WeChat', organization_id: chosen, link_url: null, sync_error: null }
+    await r.fulfill({ json: { ok: true, accounts: [one] } })
+  })
+  await signIn(page, 'platform')
+  await page.goto('/wecom-setup')
+  await main.getByText(/^WECOM CONNECTION/).click()
+  const save = main.getByRole('button', { name: 'TEST AND SAVE' })
+  await expect(save).toBeDisabled()
+  await main.getByLabel('CORP ID').fill('ww0123456789abcdef')
+  await save.click()
+  await expect(main.getByLabel('CALLBACK TOKEN')).toHaveValue('word-for-wecom')
+  await expect(main.getByText('WeCom has not checked this address yet.')).toBeVisible()
+  await main.getByLabel(/^SECRET OF THE APP/).fill('bad')
+  await save.click()
+  await expect(main.getByText(/^The secret is wrong/)).toBeVisible()
+  await expect(main.getByText('ACCOUNTS AND ORGANIZATIONS')).toHaveCount(0)
+  await main.getByLabel(/^SECRET OF THE APP/).fill('good')
+  await save.click()
+  await main.getByText('ACCOUNTS AND ORGANIZATIONS').click()
+  await expect(main.getByText('NOT IN USE', { exact: true })).toBeVisible()
+  await main.getByLabel('Organization of Nile on WeChat').selectOption({ index: 1 })
+  await expect(main.getByText('IN USE', { exact: true })).toBeVisible()
+  expect(chosen).toMatch(/^[0-9a-f-]{36}$/)
 })
 
 test('external organizations: those waiting for approval are found on any page, and a late answer changes nothing', async ({

@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Btn, C, Field, Input, Panel, PasswordInput, exo, mono } from '@/shared/ui/kit'
+import { Copyable } from '../Copyable'
 import { useWaSetup } from '../../hooks/useWaSetup'
 import { CHECK_LABEL, canSaveKeys, fmtPhone, type Check, type WaSetup } from '../../lib/waScreen'
 
@@ -27,25 +28,6 @@ const STEPS: { text: string; href: string; link: string }[] = [
     link: 'My apps',
   },
 ]
-
-function Copyable({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    navigator.clipboard?.writeText(value)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
-  return (
-    <Field label={label}>
-      <div style={{ display: 'flex', gap: 6 }}>
-        <Input value={value} readOnly onFocus={e => e.target.select()} />
-        <Btn small variant="ghost" onClick={copy}>
-          {copied ? 'COPIED' : 'COPY'}
-        </Btn>
-      </div>
-    </Field>
-  )
-}
 
 function Checks({ saved, checks }: { saved: boolean; checks: Check[] }) {
   return (

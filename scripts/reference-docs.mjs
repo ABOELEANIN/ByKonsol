@@ -38,6 +38,7 @@ const SAID = {
   '/api/assistant': 'Everybody, on the website; limited',
   '/api/flow/trigger/[token]': 'Whoever has the secret link of the workflow',
   '/api/site-icon': 'Everybody; a picture',
+  '/api/wecom/callback': 'WeCom only; each call is signed and sealed with our keys',
 }
 
 const answers = Object.fromEntries(

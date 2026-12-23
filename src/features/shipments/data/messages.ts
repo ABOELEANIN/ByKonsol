@@ -3,11 +3,13 @@ import type { Db } from '@/infra/supabase/types'
 
 const THREAD_COLS = 'id,subject,from_address,last_message_at,message_count,user_mailbox_id,is_read'
 
-/** public.wa_messages: the latest 100 WhatsApp messages of the shipment. */
+/** public.wa_messages: the latest 100 WhatsApp and WeCom messages of the shipment. */
 export const listWhatsApp = (db: Db, shipmentId: string) =>
   db
     .from('wa_messages')
-    .select('id, direction, body, event, created_at, phone, media_name, media_path, users(full_name)')
+    .select(
+      'id, channel, direction, body, event, created_at, phone, media_name, media_path, users(full_name), wecom_contacts(nickname, display_name)',
+    )
     .eq('shipment_id', shipmentId)
     .order('created_at', { ascending: false })
     .limit(100)

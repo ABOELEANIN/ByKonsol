@@ -14,3 +14,6 @@ export const emailRotateRefresh = (db: AdminDb, args: RpcArgs<'fn_email_rotate_r
   db.rpc('fn_email_rotate_refresh', args)
 /** public.fn_whatsapp_client: the keys of the ByKonsol WhatsApp number */
 export const whatsappClient = (db: AdminDb) => db.rpc('fn_whatsapp_client')
+
+/** public.fn_wecom_client: the keys of the ByKonsol app at WeCom */
+export const wecomClient = (db: AdminDb) => db.rpc('fn_wecom_client')
