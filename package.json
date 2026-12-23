@@ -75,6 +75,7 @@
     "eslint-config-next": "^15.5.31",
     "eslint-plugin-security": "^4.2.1",
     "jscpd": "4.3.0",
+    "jsdom": "^31.3.0",
     "knip": "5.88.1",
     "postcss": "8.5.35",
     "prettier": "^3.10.3",
