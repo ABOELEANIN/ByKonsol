@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
+import { recordOf } from '@/shared/lib/answers'
 import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
@@ -251,7 +252,7 @@ export default function CompanyColumnsButton({
   const load = useCallback(async () => {
     if (!CC_TARGETS.includes(target)) return
     const { data, error } = await tableColumns(supabase, { p_target: target })
-    if (!error && data) setInfo(data as unknown as ColInfo)
+    if (!error && data) setInfo(recordOf<ColInfo>(data))
   }, [supabase, target])
   useEffect(() => {
     load()

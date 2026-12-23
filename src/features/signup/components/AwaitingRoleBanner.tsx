@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C, exo } from '@/shared/ui/kit'
+import { recordOf } from '@/shared/lib/answers'
 import { signupMe, type SignupMe } from '../data/signup'
 
 const KEY = 'byk_no_signup'
@@ -16,7 +17,7 @@ export default function AwaitingRoleBanner() {
     } catch {}
     signupMe(createClient()).then(({ data, error }) => {
       if (error) return
-      const waiting = !!(data as unknown as SignupMe | null)?.awaiting_role
+      const waiting = !!recordOf<SignupMe>(data)?.awaiting_role
       setShow(waiting)
       try {
         if (!waiting) sessionStorage.setItem(KEY, '1')

@@ -29,7 +29,7 @@ const D2R = Math.PI / 180
 let czP: Promise<Cesium> | null = null
 /** load CesiumJS once (script + widget styles, both checked with SRI) */
 export function loadCesium(): Promise<Cesium> {
-  const w = window as unknown as Window & { Cesium?: Cesium; CESIUM_BASE_URL?: string; eval: (c: unknown) => unknown }
+  const w = window as Window & { Cesium?: Cesium; CESIUM_BASE_URL?: string; eval: (c: unknown) => unknown }
   if (w.Cesium) return Promise.resolve(w.Cesium)
   if (czP) return czP
   czP = new Promise((res, rej) => {

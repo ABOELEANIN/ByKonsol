@@ -22,6 +22,7 @@ import {
   useToast,
 } from '@/shared/ui/kit'
 import { companyMap } from '@/infra/session/companies'
+import { rowsOf } from '@/shared/lib/answers'
 
 type Role = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 interface QueueRow {
@@ -97,7 +98,7 @@ export default function QueueClient({
   useEffect(() => {
     if (!me.isPlatformAdmin) return
     queueUsers(supabase).then(async ({ data }) => {
-      const rows = (data || []) as unknown as { id: string; full_name: string; portal_role: Role; tenant_id: string }[]
+      const rows = rowsOf<{ id: string; full_name: string; portal_role: Role; tenant_id: string }>(data)
       const names = await companyMap(
         supabase,
         rows.map(u => u.tenant_id),
@@ -125,7 +126,7 @@ export default function QueueClient({
     ])
     if (error) flash(errMsg(error), false)
     setRows(
-      ((data || []) as unknown as QueueRow[]).map(r => ({
+      rowsOf<QueueRow>(data).map(r => ({
         ...r,
         department_id: r.department_id || 'ME',
         department_name: r.department_name || 'Assigned to me',

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Input, Panel, errMsg, exo } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 import { signupList, type Registration } from '../data/signup'
 import { FUNCTIONS, WORK } from '../lib/rules'
 import { post } from '../lib/post'
@@ -65,7 +66,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
   const load = useCallback(async () => {
     const { data, error } = await signupList(supabase)
     if (error) setMsg([errMsg(error), false])
-    else setRows((data as unknown as Registration[]) || [])
+    else setRows(rowsOf<Registration>(data))
   }, [supabase])
   useEffect(() => {
     load()

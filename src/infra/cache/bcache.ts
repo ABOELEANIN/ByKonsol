@@ -243,7 +243,7 @@ async function setGet(
 ): Promise<{ hit: boolean; data: unknown }> {
   const uid = await sessionUid()
   if (!uid) return { hit: false, data: (await load()).data }
-  let e = mem.get(key) as unknown as SetEntry | undefined
+  let e = mem.get(key) as SetEntry | undefined
   if (!e) {
     e = await idbGet<SetEntry>(key)
     if (e) mem.set(key, e)
@@ -586,7 +586,7 @@ class Local<T> implements PromiseLike<T> {
 }
 
 export function wrapClient<C extends object>(client: C): C {
-  const c = client as unknown as Patchable
+  const c = client as Patchable
   if (typeof window === 'undefined' || !client || c.__bykCache) return client
   const orig: RawRpc = c.rpc.bind(client)
   rawRpc = orig

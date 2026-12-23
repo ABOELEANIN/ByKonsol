@@ -8,6 +8,7 @@ import { mdxCounts, mdxMyLevels, mdxPage, mdxUpsertRow } from '../data/masterDat
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from './CompanyColumns'
 import { companyRows } from '@/infra/session/companies'
 import { Chevron } from '@/shared/ui/Collapse'
+import { rowsOf } from '@/shared/lib/answers'
 import { PLATFORM, PAGE, Picture, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
 import type { EditRow, Me, Tbl, Level, Row, RowData } from './masterTablesShared'
 import ListFooter from './ListFooter'
@@ -62,7 +63,7 @@ export default function MasterTables({
       if (c) setCounts(Object.fromEntries(c.map(r => [r.table_id, Number(r.n)])))
     })
     const [{ data: t }, { data: l }] = await Promise.all([allMdxTables(supabase), mdxMyLevels(supabase)])
-    let list = (await withCompanyCols(supabase, (t || []) as unknown as Tbl[], me.tenant_id)) as Tbl[]
+    let list = (await withCompanyCols(supabase, rowsOf<Tbl>(t), me.tenant_id)) as Tbl[]
     if (only?.length)
       list = list.filter(x => only.includes(x.code)).sort((a, b) => only.indexOf(a.code) - only.indexOf(b.code))
     setTables(list)
