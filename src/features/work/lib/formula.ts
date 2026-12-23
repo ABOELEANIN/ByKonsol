@@ -1,3 +1,5 @@
+import { todayIso } from '@/shared/lib/format'
+
 /* ---------------- Calculated fields: a small, safe formula language ----------------
    [field_key] refers to another field · numbers, "text" · + - * / % ^ · & joins text
    comparisons = <> < > <= >= · IF(cond, a, b) · ROUND(x, n) · MIN · MAX · ABS · SUM
@@ -129,7 +131,7 @@ export function evalFormula(expr: string, get: Get): unknown {
         case 'ABS':
           return Math.abs(toNum(args[0]))
         case 'TODAY':
-          return new Date().toISOString().slice(0, 10)
+          return todayIso()
         case 'DAYS': {
           const a = toDate(args[0]),
             b = toDate(args[1])
