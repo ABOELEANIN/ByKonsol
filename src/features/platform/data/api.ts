@@ -36,11 +36,4 @@ export const markWarningFailed = (db: AnyDb, ids: string[], error: string) =>
 export const siteContent = (db: AnyDb, key: string) =>
   siteContentTable(db).select('content').eq('key', key).maybeSingle()
 
-/** How many questions this visitor asked since then */
-export const questionsSince = (db: AnyDb, visitor: string, since: string) =>
-  siteAssistantLogTable(db)
-    .select('id', { count: 'exact', head: true })
-    .eq('visitor_hash', visitor)
-    .gte('created_at', since)
-
 export const logQuestion = (db: AnyDb, row: TablesInsert<'site_assistant_log'>) => siteAssistantLogTable(db).insert(row)
