@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import type { TablesUpdate } from '@/infra/supabase/database.types'
-import { getMe, usernameToEmail, type PortalRole } from '@/infra/session/me'
+import { getMe, ROLE_LABELS, usernameToEmail, type PortalRole } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { companyRows } from '@/infra/session/companies'
-import { jsonBody } from '@/infra/http/body'
+import { id, ifSent, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
   canManagePartnerCompany,
   personIdOwner,
@@ -28,31 +28,40 @@ import {
  * or a new one (company_id + full_name + portal_role). The password is typed by
  * the admin creating the login; the user is forced to change it on first sign-in.
  */
-/** National ID or passport, with the country that issued it. */
-type Body = Record<string, unknown>
+const NEW_LOGIN = {
+  username: text,
+  password: rawText,
+  invite_id: id,
+  company_id: id,
+  full_name: text,
+  portal_role: oneOf(...(Object.keys(ROLE_LABELS) as PortalRole[])),
+  manager_id: id,
+  function_ids: listOf(id),
+  department_ids: listOf(id),
+  department_id: id,
+  id_type: text,
+  id_number: text,
+  national_id: text,
+  id_country: text,
+}
+type NewLogin = Awaited<ReturnType<typeof readBody<typeof NEW_LOGIN>>>
 
-function personId(body: Body) {
-  const num = String(body.id_number ?? body.national_id ?? '').trim()
+/** National ID or passport, with the country that issued it. */
+function personId(body: NewLogin) {
+  const num = body.id_number || body.national_id
   if (!num) return { national_id: null, passport_number: null, nationality: null }
   const passport = body.id_type === 'PASSPORT'
   return {
     national_id: passport ? null : num,
     passport_number: passport ? num : null,
-    nationality: String(body.id_country || 'EG')
-      .trim()
-      .toUpperCase()
-      .slice(0, 2),
+    nationality: (body.id_country || 'EG').toUpperCase().slice(0, 2),
   }
 }
 
 /** One or more departments of the person's company. */
-function deptFields(body: Body) {
-  const ids: string[] = Array.isArray(body.department_ids)
-    ? body.department_ids.filter((x): x is string => typeof x === 'string' && !!x)
-    : body.department_id
-      ? [String(body.department_id)]
-      : []
-  const uniq = Array.from(new Set(ids))
+function deptFields(body: NewLogin) {
+  const sent = body.department_ids.length ? body.department_ids : [body.department_id]
+  const uniq = Array.from(new Set(sent.filter(Boolean)))
   return { department_ids: uniq.length ? uniq : null, department_id: uniq[0] || null }
 }
 
@@ -60,9 +69,8 @@ export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
-  const body = await jsonBody(req)
-  const username = String(body.username || '').trim()
-  const password = String(body.password || '')
+  const body = await readBody(req, NEW_LOGIN)
+  const { username, password } = body
   if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
     return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
   const weak = tempPasswordProblem(password)
@@ -88,21 +96,22 @@ export async function POST(req: Request) {
   let invite: Invite
   let createdInvite = false
   if (body.invite_id) {
-    const { data } = await inviteById(admin, body.invite_id as string)
+    const { data } = await inviteById(admin, body.invite_id)
     if (!data) return NextResponse.json({ error: 'Invite not found' }, { status: 404 })
     if (data.accepted_at) return NextResponse.json({ error: 'This person already has a login' }, { status: 409 })
     invite = data as Invite
   } else {
-    invite = {
-      company_id: String(body.company_id || ''),
-      full_name: String(body.full_name || '').trim(),
-      ...personId(body),
-      portal_role: body.portal_role as PortalRole,
-      ...deptFields(body),
-      manager_id: body.manager_id ? String(body.manager_id) : null,
-    }
-    if (!invite.company_id || !invite.full_name || !invite.portal_role)
+    const { company_id, full_name, portal_role } = body
+    if (!company_id || !full_name || !portal_role)
       return NextResponse.json({ error: 'Organization, full name and role are required' }, { status: 400 })
+    invite = {
+      company_id,
+      full_name,
+      ...personId(body),
+      portal_role,
+      ...deptFields(body),
+      manager_id: body.manager_id || null,
+    }
   }
 
   // Permission check
@@ -153,9 +162,7 @@ export async function POST(req: Request) {
 
   // The person's function(s), from the company's Functions list
   if (!body.invite_id) {
-    const want: string[] = Array.isArray(body.function_ids)
-      ? Array.from(new Set(body.function_ids.filter((x): x is string => typeof x === 'string' && !!x)))
-      : []
+    const want = Array.from(new Set(body.function_ids.filter(Boolean)))
     if (want.length) {
       const { data: ok } = await functionsOf(admin, invite.company_id, want)
       if ((ok || []).length !== want.length)
@@ -210,17 +217,17 @@ export async function PATCH(req: Request) {
   if (!me.isPlatformAdmin)
     return NextResponse.json({ error: 'Only a Portal Admin can change usernames and roles' }, { status: 403 })
 
-  const body = await jsonBody(req)
+  const body = await readBody(req, { user_id: id, username: ifSent(text), portal_role: text })
   const admin = createAdminClient()
-  const { data: u } = await loginOwner(admin, body.user_id as string)
+  const { data: u } = await loginOwner(admin, body.user_id)
   if (!u) return NextResponse.json({ error: 'User not found' }, { status: 404 })
   if (u.is_protected && u.id !== me.id)
     return NextResponse.json({ error: 'The Super Admin account cannot be changed by other users' }, { status: 403 })
 
   const patch: TablesUpdate<'users'> = {}
 
-  if (body.username !== undefined && String(body.username).trim() !== (u.username || '')) {
-    const username = String(body.username).trim()
+  if (body.username !== undefined && body.username !== (u.username || '')) {
+    const username = body.username
     if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
       return NextResponse.json({ error: 'Username: 3–40 letters, digits, dot, dash or underscore' }, { status: 400 })
     const { data: taken } = await otherUsernameOwner(admin, username, u.id)

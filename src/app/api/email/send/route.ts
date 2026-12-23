@@ -6,7 +6,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
-import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { fields, id, listOf, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
   emailMyMailboxes,
   emailRecordSent,
@@ -30,23 +30,23 @@ export const maxDuration = 60
  *         attachments: [{ path, name, mime }]            -- files the user uploaded to their outbox
  *         forward_files: [{ message_id, index }] }       -- attachments of an earlier message (forward)
  */
-type Body = {
-  kind: 'shared' | 'personal'
-  mailbox_id: string
-  thread_id?: string | null
-  mode: 'new' | 'reply' | 'reply_all' | 'forward'
-  to: string[]
-  cc?: string[]
-  bcc?: string[]
-  subject: string
-  html: string
-  attachments?: { path: string; name: string; mime?: string }[]
-  forward_files?: { message_id: string; index: number }[]
+const MAIL = {
+  kind: oneOf('shared', 'personal'),
+  mailbox_id: id,
+  thread_id: id,
+  mode: text,
+  to: listOf(text),
+  cc: listOf(text),
+  bcc: listOf(text),
+  subject: text,
+  html: rawText,
+  attachments: listOf(fields({ path: rawText, name: rawText, mime: text })),
+  forward_files: listOf(fields({ message_id: id, index: numberIn(0, 1000) })),
 }
 
 const EMAIL = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/
 const MAX_BYTES = 20 * 1024 * 1024
-const clean = (list?: string[]) => Array.from(new Set((list || []).map(s => s.trim().toLowerCase()).filter(Boolean)))
+const clean = (list: string[]) => Array.from(new Set(list.map(s => s.toLowerCase()).filter(Boolean)))
 const toText = (html: string) =>
   html
     .replace(/<(br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, '\n')
@@ -68,9 +68,8 @@ export async function POST(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ ok: false, error: 'Please sign in again' }, { status: 401 })
-  const b = (await jsonBody(req, { max: BODY_MAX_LARGE, fallback: null })) as Body | null
-  if (!b || !b.mailbox_id || !['shared', 'personal'].includes(b.kind))
-    return NextResponse.json({ ok: false, error: 'Choose a mailbox' }, { status: 400 })
+  const b = await readBody(req, MAIL, { large: true })
+  if (!b.mailbox_id || !b.kind) return NextResponse.json({ ok: false, error: 'Choose a mailbox' }, { status: 400 })
 
   const to = clean(b.to),
     cc = clean(b.cc),
@@ -126,8 +125,8 @@ export async function POST(req: NextRequest) {
   // 3. attachments: the sender's own uploads + (forward) attachments of the original message
   const files: { name: string; mime: string; content: Buffer; from?: string }[] = []
   const outboxPrefix = `${cred.company_id}/outbox/${user.id}/`
-  for (const a of b.attachments || []) {
-    if (!a.path?.startsWith(outboxPrefix))
+  for (const a of b.attachments) {
+    if (!a.path.startsWith(outboxPrefix))
       return NextResponse.json({ ok: false, error: 'Attachment not found' }, { status: 400 })
     const { data, error } = await downloadAttachment(admin, a.path)
     if (error || !data) return NextResponse.json({ ok: false, error: `Could not read ${a.name}` }, { status: 400 })
@@ -138,7 +137,8 @@ export async function POST(req: NextRequest) {
       from: a.path,
     })
   }
-  for (const f of b.forward_files || []) {
+  for (const f of b.forward_files) {
+    if (f.index === null) continue
     const { data: m } = await messageAttachments(supabase, f.message_id) // RLS: must see it
     const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
     if (!att?.storage_path) continue
@@ -156,8 +156,8 @@ export async function POST(req: NextRequest) {
   // 4. build the message once, send it, then file the same copy in Sent
   const domain = String(cred.email).split('@')[1] || 'bykonsol.app'
   const messageId = `<${randomUUID()}@${domain}>`
-  const subject = (b.subject || '').trim() || '(no subject)'
-  const html = b.html || ''
+  const subject = b.subject || '(no subject)'
+  const { html } = b
   const text = toText(html)
   const fromHeader = cred.display_name
     ? { name: String(cred.display_name), address: String(cred.email) }

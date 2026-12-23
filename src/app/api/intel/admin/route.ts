@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody } from '@/infra/http/body'
+import { flag, numberIn, readBody, text } from '@/infra/http/input'
 import {
   intelCredentialEnvNames,
   intelMarkCredentials,
@@ -24,12 +24,19 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   if (!me.isPlatformAdmin)
     return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
-  const b = await jsonBody(req)
+  const b = await readBody(req, {
+    action: text,
+    code: text,
+    enabled: flag,
+    override: flag,
+    job_key: text,
+    minutes: numberIn(0, 1_000_000),
+  })
   const supabase = await createClient()
 
   if (b.action === 'enable') {
     const { error } = await intelSetEnabled(supabase, {
-      p_code: String(b.code || ''),
+      p_code: b.code,
       p_enabled: !!b.enabled,
       p_override: !!b.override,
     })
@@ -43,9 +50,9 @@ export async function POST(req: Request) {
 
   if (b.action === 'job') {
     const { error } = await intelSetJob(supabase, {
-      p_job_key: String(b.job_key || ''),
-      p_enabled: typeof b.enabled === 'boolean' ? b.enabled : null,
-      p_minutes: Number.isFinite(Number(b.minutes)) ? Number(b.minutes) : null,
+      p_job_key: b.job_key,
+      p_enabled: b.enabled,
+      p_minutes: b.minutes,
     })
     return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
   }

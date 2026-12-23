@@ -2,7 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { id, readBody, text } from '@/infra/http/input'
 import { flowAiKey, flowAiStatus, flowSnapshot } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
@@ -30,11 +30,8 @@ Box kinds (field "kind"):
 Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {...}}. Several plain arrows out of one box run in parallel. Use short, clear labels in the user's language. Give every box a unique "key". Keep it to what was asked; do not add extra steps.`
 
 export async function POST(req: NextRequest) {
-  const { templateId, prompt } = (await jsonBody(req, { max: BODY_MAX_LARGE })) as {
-    templateId?: string
-    prompt?: unknown
-  }
-  if (!templateId || !prompt || String(prompt).trim().length < 8)
+  const { templateId, prompt } = await readBody(req, { templateId: id, prompt: text }, { large: true })
+  if (!templateId || prompt.length < 8)
     return NextResponse.json({ ok: false, error: 'Describe the workflow in a sentence or two' }, { status: 400 })
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
@@ -56,7 +53,7 @@ export async function POST(req: NextRequest) {
       model: st?.model || 'claude-sonnet-5-5',
       max_tokens: 4000,
       system: GUIDE,
-      messages: [{ role: 'user', content: String(prompt).slice(0, 4000) }],
+      messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
       tools: [
         {
           name: 'build',

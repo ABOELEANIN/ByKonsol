@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type { Json } from '@/infra/supabase/database.types'
 import { getMe, ROLE_LABELS, type PortalRole } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { readQuery, text } from '@/infra/http/input'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import {
@@ -32,9 +33,8 @@ export async function GET(req: Request) {
     )
 
   // Keep only characters that are safe inside a PostgREST or() filter
-  const raw = new URL(req.url).searchParams.get('q') || ''
-  const q = raw
-    .replace(/[,()*%\\"']/g, ' ')
+  const q = readQuery(req, { q: text })
+    .q.replace(/[,()*%\\"']/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 60)

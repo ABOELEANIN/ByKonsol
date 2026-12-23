@@ -6,7 +6,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { normalize, type Section } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
-import { jsonBody } from '@/infra/http/body'
+import { fields, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
   assistantAlertMailbox,
   emailSmtpCreds,
@@ -162,14 +162,16 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
   }
 }
 
+const QUESTION = {
+  q: text,
+  session: text,
+  page: text,
+  history: listOf(fields({ role: oneOf('user', 'assistant'), content: rawText })),
+}
+
 export async function POST(req: NextRequest) {
-  const b = (await jsonBody(req, { max: 64_000, fallback: null })) as {
-    q?: string
-    session?: string
-    history?: Turn[]
-    page?: string
-  } | null
-  const q = String(b?.q || '').trim()
+  const b = await readBody(req, QUESTION, { max: 64_000 })
+  const { q } = b
   if (!q) return NextResponse.json({ ok: false, error: 'Type a question' }, { status: 400 })
   if (q.length > MAX_Q)
     return NextResponse.json({
@@ -198,10 +200,9 @@ export async function POST(req: NextRequest) {
         'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.',
     })
 
-  const history: Turn[] = (Array.isArray(b?.history) ? b!.history! : [])
-    .filter(t => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
+  const history: Turn[] = b.history
+    .flatMap(({ role, content }) => (role && content ? [{ role, content: content.slice(0, 1500) }] : []))
     .slice(-6)
-    .map(t => ({ role: t.role, content: t.content.slice(0, 1500) }))
 
   let verdict: 'answer' | 'off_topic' | 'suspicious' | 'error' = 'answer',
     reply = '',
@@ -254,13 +255,13 @@ export async function POST(req: NextRequest) {
   }
 
   await logQuestion(admin, {
-    session_id: String(b?.session || '').slice(0, 64) || randomUUID(),
+    session_id: b.session.slice(0, 64) || randomUUID(),
     visitor_hash: visitor,
     question: q,
     reply,
     verdict,
     reason,
-    page: String(b?.page || '').slice(0, 200),
+    page: b.page.slice(0, 200),
     user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
     alert_status: verdict === 'suspicious' ? 'pending' : null,
   })
