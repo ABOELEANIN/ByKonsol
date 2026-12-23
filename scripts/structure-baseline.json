@@ -1,6 +1,6 @@
 {
   "functions": {
-    "src/app/(auth)/login/page.tsx LoginPage": 603,
+    "src/app/(auth)/login/page.tsx LoginPage": 599,
     "src/app/(dashboard)/shipments/[id]/page.tsx ShipmentDetailPage": 430,
     "src/app/(dashboard)/shipments/page.tsx ShipmentsPage": 322,
     "src/components/landing/LandingView.tsx LandingView": 656,
@@ -51,7 +51,7 @@
     "src/features/my-map/components/MapStage.tsx MapStage": 306,
     "src/features/my-map/components/MapTop.tsx MapTop": 462,
     "src/features/my-map/components/ShipCard.tsx ShipCard": 603,
-    "src/features/my-map/components/useMyMap.tsx useMyMap": 940,
+    "src/features/my-map/components/useMyMap.tsx useMyMap": 939,
     "src/features/my-map/lib/world3d-monuments.ts monuKit": 352,
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
     "src/features/navigation/components/Sidebar.tsx Sidebar": 633,
