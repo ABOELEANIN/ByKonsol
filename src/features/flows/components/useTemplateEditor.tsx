@@ -1,4 +1,5 @@
 'use client'
+import { useBriefly } from '@/shared/ui/useBriefly'
 import type { Enums } from '@/infra/supabase/database.types'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -50,7 +51,7 @@ export function useTemplateEditor({
       })),
     )
   }, [initialTemplate.id, supabase])
-  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null)
+  const [msg, setMsg] = useBriefly<{ text: string; ok: boolean }>(3000)
 
   // editing state
   const [editingTemplate, setEditingTemplate] = useState(false)
@@ -77,10 +78,7 @@ export function useTemplateEditor({
   const [addingPhase, setAddingPhase] = useState(false)
   const [newPhase, setNewPhase] = useState({ name: '', description: '' })
 
-  const flash = (text: string, ok = true) => {
-    setMsg({ text, ok })
-    setTimeout(() => setMsg(null), 3000)
-  }
+  const flash = (text: string, ok = true) => setMsg({ text, ok })
 
   // ── Assignment / form counts per step (delete guard + badges) ────────────
   const [counts, setCounts] = useState<Record<string, { departments: number; open: number; fields: number }>>({})

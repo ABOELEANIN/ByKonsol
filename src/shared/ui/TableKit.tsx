@@ -14,6 +14,7 @@
  * so they follow the person to any device. A table nobody has changed shows its default layout, which the
  * Portal Super Admin sets for every company; he can also reset everyone's saved layouts to the defaults.
  */
+import { useBriefly } from './useBriefly'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
@@ -96,7 +97,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   prefsRef.current = prefs
   const uidRef = useRef<string | null>(null)
   const pending = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
-  const [note, setNote] = useState('')
+  const [note, flash] = useBriefly<string>(3500)
   const [confirmReset, setConfirmReset] = useState(false)
   const [metas, setMetas] = useState<Meta[]>([])
   const metaRef = useRef<Map<string, Meta>>(new Map())
@@ -191,11 +192,6 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
     },
     [persist],
   )
-
-  const flash = (t: string) => {
-    setNote(t)
-    setTimeout(() => setNote(''), 3500)
-  }
 
   const setDefault = async (h: string, p: Pref | null) => {
     const { error } = await layoutSetDefault(supabase, { p_table_key: h, p_pref: p || {} })
