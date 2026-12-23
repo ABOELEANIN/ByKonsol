@@ -9,6 +9,7 @@ export type ListRow = {
   legal_name: string
   legal_name_local: string | null
   country_code: string | null
+  org_type: string | null
   is_active: boolean
   approval_status: string
   roles: string[]
@@ -21,6 +22,8 @@ export type ListRow = {
 export type Counts = {
   total: number
   roles: Record<string, number>
+  /** How many of each organization type (core.org_type); NONE = no type yet */
+  types?: Record<string, number>
   countries: { code: string | null; name: string | null; n: number }[]
   pending: number
   review: number | null
@@ -43,6 +46,7 @@ export type Detail = {
     name: string
     legal_name_local: string | null
     country_code: string | null
+    org_type: string | null
     verification: string
     is_tenant: boolean
     parent: string | null

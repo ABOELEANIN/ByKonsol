@@ -4445,5 +4445,9 @@
  "Total Goods/Service Price": "Mal/Hizmet Toplam Fiyatı",
  "{n} GOODS & SERVICES": "{n} MAL VE HİZMET",
  "{n} GOODS/SERVICE": "{n} MAL/HİZMET",
- "Remove line {n}": "{n}. satırı kaldır"
+ "Remove line {n}": "{n}. satırı kaldır",
+ "Organization type": "Kuruluş türü",
+ "ORGANIZATION TYPE": "KURULUŞ TÜRÜ",
+ "All organization types": "Tüm kuruluş türleri",
+ "No type yet": "Henüz tür yok"
 }

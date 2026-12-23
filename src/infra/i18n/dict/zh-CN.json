@@ -4445,5 +4445,9 @@
  "Total Goods/Service Price": "商品/服务总价",
  "{n} GOODS & SERVICES": "{n} 个商品与服务",
  "{n} GOODS/SERVICE": "{n} 个商品/服务",
- "Remove line {n}": "移除第 {n} 行"
+ "Remove line {n}": "移除第 {n} 行",
+ "Organization type": "组织类型",
+ "ORGANIZATION TYPE": "组织类型",
+ "All organization types": "所有组织类型",
+ "No type yet": "尚无类型"
 }

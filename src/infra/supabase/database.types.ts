@@ -4925,6 +4925,25 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_org_type_of: {
+        Args: {
+          p_ids: string[] | null
+        }
+        Returns: { id: string | null; org_type: string | null }[]
+      }
+      fn_org_type_set: {
+        Args: {
+          p_company: string | null
+          p_type: string | null
+        }
+        Returns: undefined
+      }
+      fn_org_types: {
+        Args: {
+          p_lang?: string | null
+        }
+        Returns: { code: string | null; name: string | null }[]
+      }
       fn_partner_delete_row: {
         Args: {
           p_tenant: string | null
@@ -4999,6 +5018,7 @@ export type Database = {
         Args: {
           p_tenant?: string | null
           p_role?: string | null
+          p_type?: string | null
         }
         Returns: JsonResult
       }
@@ -5023,6 +5043,7 @@ export type Database = {
           p_q?: string | null
           p_after?: string | null
           p_limit?: number | null
+          p_type?: string | null
         }
         Returns: JsonResult
       }

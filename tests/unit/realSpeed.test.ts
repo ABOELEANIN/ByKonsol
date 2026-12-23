@@ -23,6 +23,7 @@ describe('pagePattern', () => {
     ['/acme/secret', '/other'],
     ['/api/flow/trigger/plainsecret', '/api/flow/trigger/[token]'],
     ['/inbox?q=secret#x', '/inbox'],
+    ['/admin/goods&services/setup', '/admin/goods-services/setup'],
   ])('%s -> %s', (path, pattern) => expect(pagePattern(path)).toBe(pattern))
   it('knows every address of the app, and no other (a new page: add it to appRoutes.ts)', () => {
     const inApp = readdirSync('src/app', { recursive: true, encoding: 'utf8' })
@@ -31,7 +32,7 @@ describe('pagePattern', () => {
     expect([...APP_ROUTES].sort()).toEqual([...new Set(inApp)].sort())
   })
   it('stays within what the database accepts', () => {
-    for (const r of [...APP_ROUTES, pagePattern('/a'.repeat(200))]) expect(r).toMatch(/^[\]A-Za-z0-9/_[ -]{1,80}$/)
+    for (const r of [...APP_ROUTES, '/a'.repeat(200)]) expect(pagePattern(r)).toMatch(/^[\]A-Za-z0-9/_[ -]{1,80}$/)
   })
 })
 
