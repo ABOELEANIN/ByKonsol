@@ -1,9 +1,7 @@
 {
   "measuredOn": "2026-12-23",
   "functions": {
-    "src/components/landing/LandingView.tsx LandingView": 656,
-    "src/features/flows/components/FlowCanvas.tsx FlowCanvas": 713,
-    "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430
+    "src/components/landing/LandingView.tsx LandingView": 656
   },
   "rawAccess": {}
 }

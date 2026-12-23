@@ -474,6 +474,140 @@ test.describe('the workflow of one template', () => {
     }
   })
 
+  test('boxes are moved, chosen, joined and put in folders with the mouse; a refused change goes back', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width: 1400, height: 1300 }) // the whole canvas is in the window
+    page.on('dialog', d => (d.type() === 'prompt' ? d.accept('At the bank') : d.accept()))
+    await signIn(page, 'platform')
+    const open = async () => {
+      await page.goto('/templates')
+      await page.getByText('Import by sea').first().click()
+      await expect(page.locator('[data-node]').nth(1)).toBeVisible()
+      await page.getByRole('button', { name: 'FIT', exact: true }).click()
+      await page.waitForTimeout(500) // the view has moved and the boxes stand still
+    }
+    await open()
+    const boxes = page.locator('[data-node]')
+    const all = await boxes.count()
+    for (const name of ['First move', 'Second move']) {
+      await page.getByRole('button', { name: 'WAIT', exact: true }).click()
+      const drawer = page.getByRole('dialog')
+      await drawer.getByRole('textbox').fill(name)
+      await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+      await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(drawer).toHaveCount(0)
+    }
+    const box = (name: string) => boxes.filter({ hasText: name })
+    const at = async (name: string) => (await box(name).boundingBox())!
+    const drag = async (from: { x: number; y: number }, dx: number, dy: number, drop = true) => {
+      await page.mouse.move(from.x, from.y)
+      await page.mouse.down()
+      await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 3 })
+      await page.mouse.move(from.x + dx, from.y + dy, { steps: 3 })
+      if (drop) await page.mouse.up()
+    }
+    const middle = async (name: string) => {
+      const b = await at(name)
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    }
+    // two boxes beside the others, one above the other
+    screenSql(`update public.workflow_nodes set pos_x = 1400, pos_y = 100 where label = 'First move' and version = 0;
+      update public.workflow_nodes set pos_x = 1400, pos_y = 400 where label = 'Second move' and version = 0`)
+    await open()
+
+    // moved and saved
+    const saved = page.waitForResponse(r => r.url().includes('/workflow_nodes?') && r.request().method() === 'PATCH', {
+      timeout: 8000,
+    })
+    await drag(await middle('First move'), 0, 40)
+    await saved
+    const place = () => screenSql(`select pos_y from public.workflow_nodes where label = 'First move' and version = 0`)
+    await expect.poll(async () => Number(await place())).toBeGreaterThan(100)
+
+    // a refused place is told, and the box goes back
+    const before = await at('First move')
+    const down = (r: import('@playwright/test').Route) =>
+      r.request().method() === 'PATCH' ? r.fulfill({ status: 500, json: { message: 'Not now' } }) : r.continue()
+    await page.route('**/rest/v1/workflow_nodes?*', down)
+    await drag(await middle('First move'), -60, 0)
+    await expect.soft(page.getByText('Not now').last()).toBeVisible()
+    await expect.soft.poll(async () => Math.round((await at('First move')).x)).toBe(Math.round(before.x))
+    await page.unroute('**/rest/v1/workflow_nodes?*')
+    await page.waitForTimeout(500)
+    await open()
+
+    // the browser takes the finger away: nothing hangs on the mouse
+    const from = await middle('Second move')
+    await drag(from, 80, 0, false)
+    await box('Second move').dispatchEvent('pointercancel', { bubbles: true })
+    await page.mouse.move(from.x + 200, from.y + 40)
+    await expect.soft.poll(async () => Math.round((await middle('Second move')).x)).toBe(Math.round(from.x))
+    await page.mouse.up()
+    await page.waitForTimeout(500)
+    await open()
+
+    // an arrow from one to the other
+    const lines = page.locator('path[marker-end]')
+    const arrows = await lines.count()
+    await drag(
+      await box('First move')
+        .getByTitle('Drag to draw an arrow')
+        .boundingBox()
+        .then(b => ({ x: b!.x + 3, y: b!.y + 3 })),
+      0,
+      60,
+      false,
+    )
+    const end = await middle('Second move')
+    await page.mouse.move(end.x, end.y, { steps: 3 })
+    await page.mouse.up()
+    await expect(page.getByText('Arrow added')).toBeVisible()
+    await expect(lines).toHaveCount(arrows + 1)
+
+    // both chosen with a rectangle, and put in a folder
+    await box('First move').click({ modifiers: ['Shift'] })
+    await expect(page.getByText('1 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'SELECT WHAT FOLLOWS' }).click()
+    await expect(page.getByText('2 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'CLEAR', exact: true }).click()
+    const [a, b] = [await at('First move'), await at('Second move')]
+    await page.keyboard.down('Shift')
+    await drag({ x: a.x - 6, y: a.y - 6 }, b.x + b.width + 12 - a.x, b.y + b.height + 12 - a.y)
+    await page.keyboard.up('Shift')
+    await expect(page.getByText('2 SELECTED')).toBeVisible()
+    await page.getByRole('button', { name: 'PUT IN FOLDER' }).click()
+    await expect(box('At the bank')).toContainText('2 BOXES')
+    await expect(boxes).toHaveCount(all + 1)
+
+    // opening it is refused: it stays closed, as it is saved
+    await page.route('**/rest/v1/workflow_annotations?*', down)
+    await box('At the bank').click()
+    await expect.soft(page.getByText('Not now').last()).toBeVisible()
+    await expect.soft(box('At the bank')).toHaveCount(1)
+    await page.unroute('**/rest/v1/workflow_annotations?*')
+    if (await box('At the bank').count()) await box('At the bank').click()
+    await expect(box('First move')).toHaveCount(1)
+    await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await expect(box('At the bank')).toHaveCount(1)
+    await expect
+      .poll(() => screenSql(`select collapsed from public.workflow_annotations where text = 'At the bank'`))
+      .toMatch(/^t/)
+
+    // someone else is editing: a folder can still be opened to look inside
+    await page.route('**/rpc/fn_flow_lock', r =>
+      r.fulfill({ json: { mine: false, can_edit: true, by: 'Mona', since: new Date().toISOString() } }),
+    )
+    await open()
+    await expect(page.getByText(/Mona/).first()).toBeVisible()
+    await box('At the bank').click()
+    await expect.soft(box('First move')).toHaveCount(1)
+    await page.unroute('**/rpc/fn_flow_lock')
+    screenSql(`delete from public.workflow_annotations where text = 'At the bank';
+      delete from public.workflow_nodes where version = 0 and label in ('First move', 'Second move')`)
+  })
+
   test('the workflow is changed with the keyboard, undone, noted, compared, tidied and replayed', async ({ page }) => {
     page.on('dialog', d => d.accept())
     await signIn(page, 'platform')

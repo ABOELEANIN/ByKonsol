@@ -18,10 +18,11 @@ export function useFlowView(nodes: WNode[], loading: boolean) {
 
   const centred = useRef(false)
   useEffect(() => {
-    if (centred.current || !nodes.length || !boxRef.current) return
+    // the canvas is there one drawing after the boxes: without `loading` it would jump at the first move of a box
+    if (loading || centred.current || !nodes.length || !boxRef.current) return
     centred.current = true
     setPan(middle(nodes, boxRef.current.clientWidth))
-  }, [nodes])
+  }, [nodes, loading])
 
   return {
     ...{ zoom, setZoom, pan, setPan, box, boxRef },
