@@ -178,91 +178,138 @@ test('the side menu shows how much is saved on this device, in a browser tab too
   ).toBeVisible()
 })
 
-test('a form is built, looked at, saved and opened again', async ({ page }) => {
-  await signIn(page, 'platform')
-  await page.goto('/templates')
-  await page.getByText('Import by sea').first().click()
-  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
-  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
-  await page.getByRole('button', { name: '+ FORM' }).last().click()
-  const form = page.getByRole('dialog', { name: /^Form builder/ })
-  const add = (type: string) => form.getByRole('button', { name: new RegExp(`^${type}`) }).click()
-  await add('Number')
-  await form.getByRole('textbox').first().fill('Boxes')
-  await add('Calculated')
-  await expect(form.getByText('"Calculated": write a formula')).toBeVisible()
-  await form.getByPlaceholder(/\[/).fill('[boxes]*2')
-  await expect(form.getByText('write a formula')).toHaveCount(0)
-  await add('Short Text')
-  await form.getByRole('button', { name: 'Move up' }).last().click()
-  const keys = form.getByText(/^(boxes|short_text|calculated)( |$)/)
-  await expect(keys).toHaveText(['boxes', 'short_text', /^calculated/])
+// What a person fills in for each kind of box: its button, the first field, and one more field of that kind.
+const BOXES = [
+  ['TASK', 'STEP NAME', 'TOOL USED IN THIS STEP'],
+  ['YES / NO', 'QUESTION (ANSWERED YES OR NO)', 'INSTRUCTIONS'],
+  ['APPROVAL', 'WHAT IS BEING APPROVED', 'MESSAGE TO THE APPROVER'],
+  ['IF / ELSE', 'LABEL', 'GO DOWN THE YES PATH WHEN'],
+  ['WAIT', 'LABEL', 'UNIT'],
+  ['EMAIL', 'LABEL', 'SUBJECT'],
+  ['OUTSIDE TOOL', 'LABEL', 'HEADERS (JSON)'],
+  ['NOTIFY', 'LABEL', 'DEPARTMENTS'],
+  ['AI WORKER', 'LABEL', 'GOAL (PLAIN WORDS)'],
+  ['AI SORTER', 'LABEL', 'CATEGORIES'],
+  ['AI READER', 'LABEL', 'FIELDS TO PULL OUT'],
+  ['AI WRITER', 'LABEL', 'INSTRUCTION'],
+  ['SAFETY CHECK', 'LABEL', 'BLOCK IT WHEN IT HAS'],
+  ['SUB-WORKFLOW', 'LABEL', 'WORKFLOW TO RUN'],
+] as const
 
-  await form.getByRole('button', { name: 'PREVIEW' }).click()
-  await form.locator('input[type="number"]').fill('4')
-  await expect(form.getByText('8', { exact: true })).toBeVisible()
-  await form.getByRole('button', { name: 'SAVE FORM' }).click()
-  await expect(page.getByText(/Form saved · 3 fields/)).toBeVisible()
+test.describe('the workflow of one template', () => {
+  test.describe.configure({ mode: 'default' }) // one after another: all three change the same workflow
 
-  await page.getByRole('button', { name: 'EDIT FORM' }).nth(1).click() // the other step had a form already
-  await expect(keys).toHaveText(['boxes', 'short_text', /^calculated · = \[boxes\]\*2/])
-})
+  test('a form is built, looked at, saved and opened again', async ({ page }) => {
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+    await page.getByRole('button', { name: '+ FORM' }).last().click()
+    const form = page.getByRole('dialog', { name: /^Form builder/ })
+    const add = (type: string) => form.getByRole('button', { name: new RegExp(`^${type}`) }).click()
+    await add('Number')
+    await form.getByRole('textbox').first().fill('Boxes')
+    await add('Calculated')
+    await expect(form.getByText('"Calculated": write a formula')).toBeVisible()
+    await form.getByPlaceholder(/\[/).fill('[boxes]*2')
+    await expect(form.getByText('write a formula')).toHaveCount(0)
+    await add('Short Text')
+    await form.getByRole('button', { name: 'Move up' }).last().click()
+    const keys = form.getByText(/^(boxes|short_text|calculated)( |$)/)
+    await expect(keys).toHaveText(['boxes', 'short_text', /^calculated/])
 
-test('phases and steps are added, changed, moved and deleted', async ({ page }) => {
-  page.on('dialog', d => d.accept())
-  await signIn(page, 'platform')
-  await page.goto('/templates')
-  await page.getByText('Import by sea').first().click()
-  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
-  await page.getByRole('button', { name: '+ ADD PHASE' }).click()
-  await page.getByPlaceholder(/phase name/i).fill('Closing')
-  await page.getByRole('button', { name: 'ADD PHASE', exact: true }).click()
-  await expect(page.getByText('Phase added')).toBeVisible()
-  await expect(page.getByText('0 STEPS')).toBeVisible()
+    await form.getByRole('button', { name: 'PREVIEW' }).click()
+    await form.locator('input[type="number"]').fill('4')
+    await expect(form.getByText('8', { exact: true })).toBeVisible()
+    await form.getByRole('button', { name: 'SAVE FORM' }).click()
+    await expect(page.getByText(/Form saved · 3 fields/)).toBeVisible()
 
-  // The new phase is open; the first one stays folded, so every step below is one of the new phase.
-  const step = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
-  for (const name of ['Pay the invoice', 'File the papers']) {
-    await page.getByRole('button', { name: '+ ADD STEP' }).click()
-    await expect(page.getByRole('button', { name: 'ADD STEP', exact: true })).toBeDisabled()
-    await page.getByPlaceholder('Step name').fill(name)
-    await page.getByPlaceholder('e.g. 24').fill('12')
-    await page.getByLabel('OPTIONAL').check()
-    await page.getByRole('button', { name: 'ADD STEP', exact: true }).click()
-    await expect(step.filter({ hasText: name })).toContainText('OPTIONALSLA 12H')
-  }
-  await step.last().getByRole('button', { name: '↑' }).click()
-  await expect(page.getByText('Step order saved')).toBeVisible()
-  await expect(step.first()).toContainText('File the papers')
-  await expect(step.first().getByRole('button', { name: '↑' })).toBeDisabled()
+    await page.getByRole('button', { name: 'EDIT FORM' }).nth(1).click() // the other step had a form already
+    await expect(keys).toHaveText(['boxes', 'short_text', /^calculated · = \[boxes\]\*2/])
+  })
 
-  await step.first().getByRole('button', { name: '✏' }).click()
-  await page.getByPlaceholder('e.g. 24').fill('48')
-  await page.getByLabel('OPTIONAL').uncheck()
-  await page.getByLabel('MILESTONE').check()
-  await page.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(step.first()).toContainText('File the papers◆ MILESTONESLA 48H')
+  test('phases and steps are added, changed, moved and deleted', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await page.getByRole('button', { name: '+ ADD PHASE' }).click()
+    await page.getByPlaceholder(/phase name/i).fill('Closing')
+    await page.getByRole('button', { name: 'ADD PHASE', exact: true }).click()
+    await expect(page.getByText('Phase added')).toBeVisible()
+    await expect(page.getByText('0 STEPS')).toBeVisible()
 
-  await step.last().locator('[draggable]').dragTo(step.first())
-  await expect(step.first()).toContainText('Pay the invoice')
-  await step.first().getByRole('button', { name: '✏' }).click()
-  await page.getByRole('button', { name: 'DELETE', exact: true }).click()
-  await expect(step).toHaveCount(1)
+    // The new phase is open; the first one stays folded, so every step below is one of the new phase.
+    const step = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
+    for (const name of ['Pay the invoice', 'File the papers']) {
+      await page.getByRole('button', { name: '+ ADD STEP' }).click()
+      await expect(page.getByRole('button', { name: 'ADD STEP', exact: true })).toBeDisabled()
+      await page.getByPlaceholder('Step name').fill(name)
+      await page.getByPlaceholder('e.g. 24').fill('12')
+      await page.getByLabel('OPTIONAL').check()
+      await page.getByRole('button', { name: 'ADD STEP', exact: true }).click()
+      await expect(step.filter({ hasText: name })).toContainText('OPTIONALSLA 12H')
+    }
+    await step.last().getByRole('button', { name: '↑' }).click()
+    await expect(page.getByText('Step order saved')).toBeVisible()
+    await expect(step.first()).toContainText('File the papers')
+    await expect(step.first().getByRole('button', { name: '↑' })).toBeDisabled()
 
-  await page.getByRole('button', { name: '✏ EDIT' }).last().click()
-  await page.getByPlaceholder('Phase name').fill('End of the file')
-  await page.getByRole('button', { name: 'SAVE', exact: true }).click()
-  await expect(page.getByText('End of the file')).toBeVisible()
-  await page.reload() // what is shown now comes from the database
-  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
-  await expect(page.getByText('End of the file')).toBeVisible()
-  await page.getByRole('button', { name: 'Expand phase' }).last().click()
-  await expect(step).toHaveCount(1)
-  await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
-  await page.getByRole('button', { name: '✏ EDIT' }).last().click()
-  await page.getByRole('button', { name: 'DELETE PHASE' }).click()
-  await expect(page.getByText('Phase deleted')).toBeVisible()
-  await expect(page.getByText('End of the file')).toHaveCount(0)
+    await step.first().getByRole('button', { name: '✏' }).click()
+    await page.getByPlaceholder('e.g. 24').fill('48')
+    await page.getByLabel('OPTIONAL').uncheck()
+    await page.getByLabel('MILESTONE').check()
+    await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(step.first()).toContainText('File the papers◆ MILESTONESLA 48H')
+
+    await step.last().locator('[draggable]').dragTo(step.first())
+    await expect(step.first()).toContainText('Pay the invoice')
+    await step.first().getByRole('button', { name: '✏' }).click()
+    await page.getByRole('button', { name: 'DELETE', exact: true }).click()
+    await expect(step).toHaveCount(1)
+
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByPlaceholder('Phase name').fill('End of the file')
+    await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(page.getByText('End of the file')).toBeVisible()
+    await page.reload() // what is shown now comes from the database
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    await expect(page.getByText('End of the file')).toBeVisible()
+    await page.getByRole('button', { name: 'Expand phase' }).last().click()
+    await expect(step).toHaveCount(1)
+    await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
+    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'DELETE PHASE' }).click()
+    await expect(page.getByText('Phase deleted')).toBeVisible()
+    await expect(page.getByText('End of the file')).toHaveCount(0)
+  })
+
+  test('every kind of workflow box is added, filled in and saved', async ({ page }) => {
+    test.setTimeout(180_000)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const drawer = page.getByRole('dialog')
+    for (const [kind, first, more] of BOXES) {
+      await page.getByRole('button', { name: kind, exact: true }).click()
+      await drawer.getByRole('textbox').fill(`My ${kind}`)
+      await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+      await expect(drawer.getByText(first, { exact: false }).first(), kind).toBeVisible()
+      await expect(drawer.getByText(more).filter({ visible: true }).first(), kind).toBeVisible()
+      await expect(drawer.getByRole('textbox').first(), kind).toHaveValue(`My ${kind}`)
+      if (kind === 'OUTSIDE TOOL') {
+        const headers = drawer.getByPlaceholder(/Authorization/)
+        await headers.fill('X-Key: 1')
+        await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+        await expect(page.getByText(/Headers must be valid JSON/)).toBeVisible()
+        await headers.fill('{"X-Key": "1"}')
+      }
+      await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(drawer, kind).toHaveCount(0)
+    }
+  })
 })
 
 test('one person at a time edits an order', async ({ browser }) => {

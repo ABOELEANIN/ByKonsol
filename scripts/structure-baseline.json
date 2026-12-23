@@ -26,7 +26,6 @@
     "src/features/flows/components/FlowCanvas.tsx FlowCanvas": 714,
     "src/features/flows/components/FlowNodes.tsx FlowNodes": 307,
     "src/features/flows/components/FlowPanels.tsx FlowPanels": 303,
-    "src/features/flows/components/NodeDrawer.tsx NodeDrawer": 808,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
     "src/features/flows/components/useFlowBuilder.tsx useFlowBuilder": 914,
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 489,
