@@ -169,9 +169,6 @@ export default function MapStage({ m }: { m: MyMap }) {
                       focusShip(s)
                       if (narrow) setListOpen(false)
                     })}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') focusShip(s)
-                    }}
                     style={{
                       padding: '9px 12px',
                       borderBottom: '1px solid var(--byk-border)',
