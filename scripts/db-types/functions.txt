@@ -130,7 +130,7 @@ fn_flow_stats(p_template uuid)>TABLE(step_key text, runs bigint, avg_hours numer
 fn_flow_test_answer(p_ship uuid, p_node uuid, p_outcome text DEFAULT NULL::text, p_data jsonb DEFAULT NULL::jsonb, p_via text DEFAULT 'TESTER'::text)>void
 fn_flow_test_clear(p_template uuid)>integer
 fn_flow_test_start(p_template uuid, p_payload jsonb DEFAULT '{}'::jsonb, p_opts jsonb DEFAULT '{}'::jsonb)>uuid
-fn_flow_trigger_webhook(p_token text, p_key text, p_payload jsonb)>uuid
+fn_flow_webhook_start(p_token text, p_key text, p_payload jsonb)>jsonb
 fn_flow_validate(p_template uuid)>TABLE(severity text, node_id uuid, message text)
 fn_force_delete(p_kind text, p_id uuid)>void
 fn_form_save_targets()>TABLE(std_field text, target text, detail text, description text, aliases text[])
