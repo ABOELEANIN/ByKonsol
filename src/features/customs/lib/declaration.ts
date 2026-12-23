@@ -52,7 +52,7 @@ export const removeLine = (d: Dec, i: number): Dec => ({ ...d, lines: d.lines.fi
 const undeclared = (v: PickLine) => Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
 
 /** Nothing of this invoice line is left to declare: a person decides whether it is declared once more */
-export const allDeclared = (v: PickLine) => Number(v.quantity) > 0 && undeclared(v) === 0
+const allDeclared = (v: PickLine) => Number(v.quantity) > 0 && undeclared(v) === 0
 
 /** The quantity and value that a declaration proposes: what is not declared yet, or all of a line that is declared once more */
 const proposed = (v: PickLine): { quantity: Num | undefined; value: Num | undefined } => {
