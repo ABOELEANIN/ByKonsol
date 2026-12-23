@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The lists of orders, of goods and services, and of external organizations: which answer is shown, and what a list says that
+// The lists of orders, of goods and services, of external organizations and of all organizations: which answer is shown, and what a list says that
 // could not be read. An empty list means "there are none".
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Db } from '@/infra/supabase/types'
@@ -16,6 +16,7 @@ vi.mock('@/infra/cache/lastSeen', () => ({
   lastGet: async () => seen.list,
   lastPut: async (...of: unknown[]) => void seen.kept.push(of[1]),
 }))
+import { useCompanies } from '@/features/company/components/useCompanies'
 import { useItemsList } from '@/features/items/hooks/useItemsList'
 import { useOrderLinks, useOrderList } from '@/features/orders/hooks/useOrderList'
 import { usePartnerList } from '@/features/partners/hooks/usePartnerList'
@@ -155,5 +156,31 @@ describe('external organizations', () => {
     expect([now.is.failed, now.is.rows.length]).toEqual(['Not allowed', 1])
     await does(m => m.setCountry('EG'))
     expect([now.is.failed, now.is.rows.length]).toEqual(['Not allowed', 0])
+  })
+})
+
+describe('organizations', () => {
+  const GIVEN = {
+    'rpc.fn_companies': [{ id: 'c1', name: 'Cotton Mill', company_type: 'customer', tax_id: '100' }],
+    users: [{ id: 'u1', tenant_id: 'c1', full_name: 'Mona', portal_role: 'logistics_manager', is_active: true }],
+    portal_invites: [],
+    departments: [{ id: 'd1', organization_id: 'c1' }],
+  }
+
+  it('the number of people, of departments and the manager are of the same reading', async () => {
+    const { now } = await screen(() => useCompanies(), GIVEN)
+    expect([now.is.asked, now.is.shown.length, now.is.usersOf('c1'), now.is.deptsOf('c1')]).toEqual([true, 1, 1, 1])
+    expect(now.is.lmOf('c1')).toEqual({ name: 'Mona', pending: false })
+  })
+
+  it('people that cannot be read are not 0 people without a manager', async () => {
+    const { now, does, answers } = await screen(() => useCompanies(), { ...GIVEN, users: NO })
+    expect([now.is.asked, now.is.why, now.is.shown]).toEqual([false, 'Not allowed', []])
+    answers.users = GIVEN.users
+    await does(m => m.load())
+    expect([now.is.asked, now.is.why, now.is.usersOf('c1')]).toEqual([true, '', 1])
+    answers.users = NO
+    await does(m => m.load())
+    expect([now.is.why, now.is.usersOf('c1')]).toEqual(['Not allowed', 1])
   })
 })

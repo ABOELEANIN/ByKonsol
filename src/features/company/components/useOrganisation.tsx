@@ -95,8 +95,10 @@ export function useOrganisation({
       .neq('account_type', 'none')
       .order('is_platform', { ascending: false })
       .order('name')
-      .then(({ data }) => {
-        const list = rowsOf<(typeof companies)[number]>(data)
+      .then(answer => {
+        const failed = unread(answer)
+        if (failed) flash(failed, false)
+        const list = rowsOf<(typeof companies)[number]>(answer.data)
         setCompanies(list)
         // The platform company has no organisation of its own; start on the first Portal Customer.
         if (list.find(c => c.id === myCompanyId)?.is_platform) {
@@ -104,7 +106,7 @@ export function useOrganisation({
           if (first) setCompanyId(first.id)
         }
       })
-  }, [supabase, isPlatformAdmin, myCompanyId])
+  }, [flash, supabase, isPlatformAdmin, myCompanyId])
 
   const company = companies.find(c => c.id === companyId)
   const companyName = company?.name || myCompanyName

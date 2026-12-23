@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { companyRows } from '@/infra/session/companies'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
 import {
   countBy,
@@ -17,6 +19,9 @@ import {
 export function useCompanies() {
   const supabase = useMemo(() => createClient(), [])
   const [companies, setCompanies] = useState<Company[]>([])
+  const [asked, setAsked] = useState(false)
+  const [why, setWhy] = useState('')
+  const ask = useLatest()
   const [users, setUsers] = useState<CompanyUser[]>([])
   const [invites, setInvites] = useState<CompanyInvite[]>([])
   const [depts, setDepts] = useState<{ id: string; organization_id: string }[]>([])
@@ -25,6 +30,7 @@ export function useCompanies() {
   const [selected, setSelected] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    const latest = ask()
     const [c, u, i, d] = await Promise.all([
       // ByKonsol first, then the Portal Customers, then the partners, each A to Z. The data API returns 1,000 rows at most, so the
       // Portal Customers come before the thousands of partners. A column in .order() must also be in .select().
@@ -38,11 +44,16 @@ export function useCompanies() {
       allOpenInvites(supabase),
       allDepartments(supabase),
     ])
+    if (!latest()) return
+    const failed = unread(c, u, i, d)
+    setWhy(failed)
+    if (failed) return // 0 users or no manager would be wrong: what was read last time stays
+    setAsked(true)
     setCompanies((c.data || []) as Company[])
     setUsers((u.data || []) as CompanyUser[])
     setInvites((i.data || []) as CompanyInvite[])
     setDepts((d.data || []) as { id: string; organization_id: string }[])
-  }, [supabase])
+  }, [ask, supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -56,7 +67,7 @@ export function useCompanies() {
   const userCount = useMemo(() => countBy(users, u => u.tenant_id), [users])
   const deptCount = useMemo(() => countBy(depts, d => d.organization_id), [depts])
   return {
-    ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load },
+    ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load, asked, why },
     open: companies.find(c => c.id === selected) || null,
     usersOf: (id: string) => userCount.get(id) || 0,
     deptsOf: (id: string) => deptCount.get(id) || 0,
