@@ -1,10 +1,29 @@
 'use client'
-import { Badge, C, Td, Th, exo, mono } from '@/shared/ui/kit'
-import { Row, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from './custody-shared'
+import type { ReactNode } from 'react'
+import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Row, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from '../../lib/custody'
 
 export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
 
 export const monoTd = { fontFamily: mono, fontSize: 12 }
+
+/** The small heading above a table */
+export const Heading = ({ children, top = 14 }: { children: ReactNode; top?: number }) => (
+  <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: `${top}px 0 ${top > 14 ? 8 : 6}px` }}>
+    {children}
+  </div>
+)
+
+/** Says why there is no answer and asks again */
+export const NoAnswer = ({ why, again }: { why: string; again: () => void }) =>
+  why ? (
+    <div role="alert" style={{ padding: '10px 0', fontFamily: exo, fontSize: 13, color: C.sec }}>
+      {why}{' '}
+      <Btn small variant="ghost" onClick={again}>
+        TRY AGAIN
+      </Btn>
+    </div>
+  ) : null
 
 export const note = (t: string) => (
   <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, lineHeight: 1.6, margin: '6px 0' }}>{t}</div>
