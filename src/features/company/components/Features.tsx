@@ -52,7 +52,7 @@ function featureForHref(href: string): string | null {
   if (has('/document-settings')) return 'DOC'
   if (has('/inbox/personal')) return 'MAIL_P'
   if (has('/inbox/shared')) return 'MAIL_S'
-  if (has('/whatsapp')) return 'MAIL_W'
+  if (has('/whatsapp') || has('/whatsapp-setup')) return 'MAIL_W'
   if (has('/inbox') || has('/email-setup')) return 'MAIL'
   return null
 }

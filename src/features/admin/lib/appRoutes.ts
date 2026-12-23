@@ -56,6 +56,7 @@ export const APP_ROUTES = [
   '/api/speed',
   '/api/tools/ai',
   '/api/whatsapp/dispatch',
+  '/api/whatsapp/setup',
   '/api/whatsapp/status',
   '/api/whatsapp/webhook',
   '/assignments',
@@ -113,4 +114,5 @@ export const APP_ROUTES = [
   '/tenants',
   '/truck-route',
   '/whatsapp',
+  '/whatsapp-setup',
 ] as const

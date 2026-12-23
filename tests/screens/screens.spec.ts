@@ -35,12 +35,13 @@ const SCREENS: Record<string, string[]> = {
       '/settings',
       '/document-settings',
     ],
-    ...['/email-setup', '/profile', '/security'],
+    ...['/email-setup', '/whatsapp-setup', '/profile', '/security'],
   ],
   platform: [
     ...[
       '/platform/organizations',
       '/platform/menu',
+      '/whatsapp-setup',
       '/tenants',
       '/templates',
       '/admin',
@@ -2633,7 +2634,7 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   screenSql(`insert into public.wa_messages (user_id, company_id, direction, kind, body, status, phone)
     select id, tenant_id, 'in', 'text', 'Photo of the seal', 'received', '201001234567' from public.users where id = ${me}`)
   await signIn(page, 'manager')
-  await page.goto('/whatsapp')
+  await page.goto('/whatsapp-setup')
   await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByText('MY WHATSAPP', { exact: true }).click()
   await main.getByLabel('MOBILE NUMBER ON WHATSAPP').fill('+20 100 123 4567')
@@ -2659,9 +2660,48 @@ test('WhatsApp: a phone is linked, stays shown without an answer, and the search
   await expect(main.getByText('✓ LINKED')).toBeVisible()
   await expect(alert).not.toBeChecked()
 
+  await page.goto('/whatsapp')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
   await main.getByPlaceholder('Search…').fill('nothing like this')
   await main.getByText(/WHATSAPP MESSAGES · \d+$/).click()
   await expect(main.getByText('NOTHING MATCHES')).toBeVisible()
+})
+
+test('WHATSAPP SETUP: keys that Meta refuses are not saved, and after saving the webhook values are shown', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const setup = {
+    phone_id: null,
+    account_id: null,
+    verify_token: null as string | null,
+    webhook: 'https://x.example/hook',
+  }
+  let ready = false
+  await page.route('**/api/whatsapp/status', r => r.fulfill({ json: { ready, number: ready ? '4915' : null, setup } }))
+  await page.route('**/api/whatsapp/setup', async r => {
+    ready = r.request().postDataJSON().token === 'good'
+    if (ready) setup.verify_token = 'word-for-meta'
+    const checks = [{ key: 'number', ok: ready, ...(ready ? {} : { error: 'Invalid OAuth access token' }) }]
+    await r.fulfill({ json: { saved: ready, checks } })
+  })
+  await signIn(page, 'platform')
+  await page.goto('/whatsapp-setup')
+  await expect(main.getByRole('button', { name: 'Expand', exact: true }).first()).toBeVisible()
+  await main.getByText(/^BYKONSOL WHATSAPP NUMBER/).click()
+  const save = main.getByRole('button', { name: 'TEST AND SAVE' })
+  await main.getByLabel('PHONE NUMBER ID').fill('12345')
+  await main.getByLabel('WHATSAPP BUSINESS ACCOUNT ID').fill('67890')
+  await main.getByLabel(/^ACCESS TOKEN/).fill('bad')
+  await expect(save).toBeDisabled()
+  await main.getByLabel(/^APP SECRET/).fill('secret')
+  await save.click()
+  await expect(main.getByText('Invalid OAuth access token')).toBeVisible()
+  await expect(main.getByLabel('VERIFY TOKEN')).toHaveCount(0)
+  await main.getByLabel(/^ACCESS TOKEN/).fill('good')
+  await save.click()
+  await expect(main.getByLabel('VERIFY TOKEN')).toHaveValue('word-for-meta')
+  await expect(main.getByLabel(/^ACCESS TOKEN/)).toHaveValue('')
 })
 
 test('external organizations: those waiting for approval are found on any page, and a late answer changes nothing', async ({

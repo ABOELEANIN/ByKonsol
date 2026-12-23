@@ -126,6 +126,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/inbox/personal': 'corporate-personal-inbox',
   '/inbox/shared': 'corporate-shared-inbox',
   '/whatsapp': 'whatsapp',
+  '/whatsapp-setup': 'whatsapp',
   '/dashboard': 'dashboard',
   '/shipments': 'shipments',
   '/orders/purchase': 'purchase-orders',

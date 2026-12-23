@@ -7,7 +7,6 @@ export default async function WhatsAppPage() {
   if (!me) redirect('/login')
   return (
     <WhatsAppClient
-      myId={me.id}
       isPlatformAdmin={me.isPlatformAdmin}
       isManager={me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'}
     />

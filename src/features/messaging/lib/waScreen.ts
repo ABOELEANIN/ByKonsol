@@ -1,6 +1,37 @@
 // The rules of the WhatsApp screen. No React. (The server side is in whatsapp.ts and waInbound.ts.)
 
-export type WaStatus = { ready: boolean; number: string | null; setup?: Record<string, boolean>; webhook?: string }
+/** What only administrators of the portal see: the saved ids and what to paste at Meta */
+export type WaSetup = {
+  phone_id: string | null
+  account_id: string | null
+  verify_token: string | null
+  webhook: string
+}
+export type WaStatus = { ready: boolean; number: string | null; setup?: WaSetup }
+
+/** One line of the answer to TEST AND SAVE */
+export type Check = {
+  key: 'number' | 'account' | 'secret' | 'token' | 'registered' | 'connected' | 'templates'
+  ok: boolean
+  error?: string
+}
+export const CHECK_LABEL: Record<Check['key'], string> = {
+  number: 'Phone number and access token',
+  account: 'WhatsApp Business Account',
+  secret: 'App secret',
+  token: 'Life of the access token',
+  registered: 'Number registered for sending',
+  connected: 'Account connected to the app',
+  templates: 'Message templates sent to Meta for approval',
+}
+
+export type WaForm = { phone_id: string; account_id: string; token: string; app_secret: string; pin: string }
+/** Both ids, and for a new number also both secrets */
+export const canSaveKeys = (f: WaForm, ready: boolean) =>
+  /^\d{5,}$/.test(f.phone_id.trim()) &&
+  /^\d{5,}$/.test(f.account_id.trim()) &&
+  (ready || (!!f.token.trim() && !!f.app_secret.trim()))
+
 /** The WhatsApp that is linked to the person */
 export type Linked = { phone: string; verified_at: string; alerts: Record<string, boolean> }
 export type WaMessage = {
