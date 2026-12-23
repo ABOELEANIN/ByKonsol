@@ -40,7 +40,7 @@ const PAGES: Hit[] = [
   ['Process Map', '/admin/process-map', 'map flows'],
   ['Master Data', '/admin/master-data', 'countries ports airports uom codes tables'],
   ['Locations', '/admin/locations', 'warehouses sites ports'],
-  ['Goods & Services', '/admin/items', 'items products sku hs codes'],
+  ['Goods & Services', '/admin/goods&services', 'items products sku hs codes'],
   ['Change Log', '/admin/change-log', 'audit history'],
   ['Tools', '/admin/tools', 'utilities'],
 ].map(([title, href, keys]) => ({ type: 'Page', id: href, title, href, keys }))

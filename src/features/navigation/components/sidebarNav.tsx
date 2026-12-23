@@ -106,7 +106,7 @@ export const adminItems: NavItem[] = [
   { href: '/admin/process-map', label: 'PROCESS MAP', icon: '⬣', roles: ADMINS },
   { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
   { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
-  { href: '/admin/items', label: 'GOODS & SERVICES', icon: '◧', roles: MANAGERS },
+  { href: '/admin/goods&services', label: 'GOODS & SERVICES', icon: '◧', roles: MANAGERS },
   { href: '/admin/change-log', label: 'CHANGE LOG', icon: '◉', roles: ['super_admin'] },
   { href: '/admin/tools', label: 'TOOLS', icon: '◎', roles: ['super_admin'] },
   { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
@@ -163,7 +163,7 @@ export const GROUPS: Group[] = [
         '/external-organizations',
         '/external-organization-data',
       ),
-      ...byHref(adminItems, '/admin', '/admin/master-data', '/admin/locations', '/admin/items'),
+      ...byHref(adminItems, '/admin', '/admin/master-data', '/admin/locations', '/admin/goods&services'),
     ],
   },
   {
@@ -180,14 +180,7 @@ export const GROUPS: Group[] = [
 export const isActive = (path: string, href: string) =>
   path === href || (href !== '/dashboard' && href !== '/admin' && path.startsWith(href + '/'))
 
-export const ROLE_LABEL: Record<Role, string> = {
-  logistics_director: 'LOGISTICS DIRECTOR',
-  super_admin: 'SUPER ADMIN',
-  portal_admin: 'PORTAL ADMIN',
-  logistics_manager: 'LOGISTICS MANAGER',
-  stakeholder_admin: 'EXTERNAL ADMIN',
-  stakeholder_user: 'INTERNAL USER',
-}
+export { ROLE_LABELS as ROLE_LABEL } from '@/shared/lib/roleLabel'
 
 export const ROLE_COLOR: Record<Role, string> = {
   logistics_director: '#EAB308',

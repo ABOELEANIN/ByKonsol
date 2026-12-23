@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { asSent, id, readBody, text } from '@/infra/http/input' // eslint-disable-line local/checked-input -- see REQUEST
 import { flowAiKey, flowAiStatus, isSuperAdmin, toolById, shipmentForTool } from '@/features/shipments/api'
@@ -117,6 +118,8 @@ export async function POST(req: NextRequest) {
   if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
 
   const admin = createAdminClient()
+  if (!(await rateOk(admin, rateKey('ai-tool', auth.user.id), 60, 60)))
+    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
     return NextResponse.json(

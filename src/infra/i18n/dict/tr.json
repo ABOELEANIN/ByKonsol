@@ -4073,6 +4073,7 @@
  "Check your email": "E-postanızı kontrol edin",
  "Choose a country from the list": "Listeden bir ülke seçin",
  "Choose a password you have not used before": "Daha önce kullanmadığınız bir şifre seçin",
+ "This password was found in a data leak. Choose another one": "Bu şifre bir veri sızıntısında bulundu. Başka bir şifre seçin",
  "Choose the country": "Ülkeyi seçin",
  "Choose your password": "Şifrenizi seçin",
  "Confirm your e-mail first": "Önce e-postanızı onaylayın",
@@ -4445,5 +4446,9 @@
  "Total Goods/Service Price": "Mal/Hizmet Toplam Fiyatı",
  "{n} GOODS & SERVICES": "{n} MAL VE HİZMET",
  "{n} GOODS/SERVICE": "{n} MAL/HİZMET",
- "Remove line {n}": "{n}. satırı kaldır"
+ "Remove line {n}": "{n}. satırı kaldır",
+ "Organization type": "Kuruluş türü",
+ "ORGANIZATION TYPE": "KURULUŞ TÜRÜ",
+ "All organization types": "Tüm kuruluş türleri",
+ "No type yet": "Henüz tür yok"
 }

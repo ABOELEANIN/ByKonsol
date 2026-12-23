@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
-import { tempPasswordProblem } from '@/shared/lib/password'
+import { LEAKED_PASSWORD, leakedPassword, tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, rawText, readBody } from '@/infra/http/input'
-import { loginToReset, requirePasswordChange } from '@/features/company/api'
+import { endSessions, loginToReset, requirePasswordChange } from '@/features/company/api'
 
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   const { user_id, password } = await readBody(req, { user_id: id, password: rawText })
   const weak = tempPasswordProblem(password)
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })
+  if (await leakedPassword(password)) return NextResponse.json({ error: LEAKED_PASSWORD }, { status: 400 })
 
   const admin = createAdminClient()
   const { data: u } = await loginToReset(admin, user_id)
@@ -42,10 +43,17 @@ export async function POST(req: Request) {
 
   const { error } = await admin.auth.admin.updateUserById(u.id, { password })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  // whoever is signed in with the old password is signed out
+  const { error: e1 } = await endSessions(admin, u.id)
   const { error: e2 } = await requirePasswordChange(admin, u.id)
   if (e2)
     return NextResponse.json(
       { error: `Password reset, but could not require a new one: ${e2.message}` },
+      { status: 500 },
+    )
+  if (e1)
+    return NextResponse.json(
+      { error: `Password reset, but open sessions were not ended: ${e1.message}` },
       { status: 500 },
     )
   return NextResponse.json({ ok: true, username: u.username, full_name: u.full_name })

@@ -1,6 +1,7 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, readBody, text } from '@/infra/http/input'
 import { flowAiKey, flowAiStatus, flowSnapshot } from '@/features/flows/api'
@@ -40,6 +41,8 @@ export async function POST(req: NextRequest) {
   const { error: permErr } = await flowSnapshot(supabase, { p_template: templateId })
   if (permErr) return NextResponse.json({ ok: false, error: permErr.message }, { status: 403 })
   const admin = createAdminClient()
+  if (!(await rateOk(admin, rateKey('ai-flow', auth.user.id), 30, 60)))
+    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
     return NextResponse.json(

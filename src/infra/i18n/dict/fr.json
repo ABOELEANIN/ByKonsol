@@ -4073,6 +4073,7 @@
  "Check your email": "Consultez vos e-mails",
  "Choose a country from the list": "Choisissez un pays dans la liste",
  "Choose a password you have not used before": "Choisissez un mot de passe que vous n’avez jamais utilisé",
+ "This password was found in a data leak. Choose another one": "Ce mot de passe figure dans une fuite de données. Choisissez-en un autre",
  "Choose the country": "Choisissez le pays",
  "Choose your password": "Choisissez votre mot de passe",
  "Confirm your e-mail first": "Confirmez d’abord votre e-mail",
@@ -4445,5 +4446,9 @@
  "Total Goods/Service Price": "Prix total du bien/service",
  "{n} GOODS & SERVICES": "{n} BIENS ET SERVICES",
  "{n} GOODS/SERVICE": "{n} BIEN/SERVICE",
- "Remove line {n}": "Retirer la ligne {n}"
+ "Remove line {n}": "Retirer la ligne {n}",
+ "Organization type": "Type d'organisation",
+ "ORGANIZATION TYPE": "TYPE D'ORGANISATION",
+ "All organization types": "Tous les types d'organisation",
+ "No type yet": "Pas encore de type"
 }

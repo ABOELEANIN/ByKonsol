@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createAdminClient } from '@/infra/supabase/admin'
+import { rateKey, rateOk } from '@/features/signup/server'
 import { createClient } from '@/infra/supabase/server'
 import { testImap, testSmtp } from '@/features/messaging/mailServer'
 import { flag, numberIn, rawText, readBody, text } from '@/infra/http/input'
@@ -35,6 +37,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Enter the username and password' }, { status: 400 })
   if (!b.imap_host || !b.smtp_host)
     return NextResponse.json({ ok: false, error: 'Enter both servers' }, { status: 400 })
+
+  if (!(await rateOk(createAdminClient(), rateKey('mail-test', user.id), 20, 60)))
+    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
 
   const [imap, smtp] = await Promise.all([
     testImap({

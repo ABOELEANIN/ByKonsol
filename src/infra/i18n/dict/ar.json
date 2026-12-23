@@ -4073,6 +4073,7 @@
  "Check your email": "تحقق من بريدك الإلكتروني",
  "Choose a country from the list": "اختر دولة من القائمة",
  "Choose a password you have not used before": "اختر كلمة مرور لم تستخدمها من قبل",
+ "This password was found in a data leak. Choose another one": "ظهرت كلمة المرور هذه في تسريب بيانات. اختر كلمة أخرى",
  "Choose the country": "اختر الدولة",
  "Choose your password": "اختر كلمة المرور",
  "Confirm your e-mail first": "أكّد بريدك الإلكتروني أولًا",
@@ -4445,5 +4446,9 @@
  "Total Goods/Service Price": "السعر الإجمالي للسلعة/الخدمة",
  "{n} GOODS & SERVICES": "{n} سلع وخدمات",
  "{n} GOODS/SERVICE": "{n} سلعة/خدمة",
- "Remove line {n}": "إزالة البند {n}"
+ "Remove line {n}": "إزالة البند {n}",
+ "Organization type": "نوع المؤسسة",
+ "ORGANIZATION TYPE": "نوع المؤسسة",
+ "All organization types": "كل أنواع المؤسسات",
+ "No type yet": "بدون نوع بعد"
 }

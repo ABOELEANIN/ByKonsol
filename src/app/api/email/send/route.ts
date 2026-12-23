@@ -179,29 +179,32 @@ export async function POST(req: NextRequest) {
   const raw = built.message as Buffer
 
   try {
-    await smtpTransport({
-      host: cred.smtp_host,
-      port: cred.smtp_port,
-      secure: cred.smtp_ssl !== false,
-      user: cred.username,
-      password: cred.password,
-      accessToken,
-    }).sendMail({ envelope: { from: cred.email, to: [...to, ...cc, ...bcc] }, raw })
+    await (
+      await smtpTransport({
+        host: cred.smtp_host,
+        port: cred.smtp_port,
+        secure: cred.smtp_ssl !== false,
+        user: cred.username,
+        password: cred.password,
+        accessToken,
+      })
+    ).sendMail({ envelope: { from: cred.email, to: [...to, ...cc, ...bcc] }, raw })
   } catch (e) {
     return NextResponse.json({ ok: false, error: friendlyError(e, 'SMTP') }, { status: 502 })
   }
 
   let filed = AUTO_SENT.test(String(cred.smtp_host))
   if (!filed) {
-    const c = imapClient({
-      host: cred.imap_host,
-      port: cred.imap_port,
-      secure: cred.imap_ssl !== false,
-      user: cred.username,
-      password: cred.password,
-      accessToken,
-    })
+    let c: Awaited<ReturnType<typeof imapClient>> | undefined
     try {
+      c = await imapClient({
+        host: cred.imap_host,
+        port: cred.imap_port,
+        secure: cred.imap_ssl !== false,
+        user: cred.username,
+        password: cred.password,
+        accessToken,
+      })
       await c.connect()
       const sent = (await c.list()).find(f => f.specialUse === '\\Sent')?.path
       if (sent) {
@@ -211,7 +214,7 @@ export async function POST(req: NextRequest) {
       await c.logout()
     } catch {
       try {
-        c.close()
+        c?.close()
       } catch {}
     }
   }
