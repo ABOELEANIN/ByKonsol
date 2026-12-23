@@ -17,7 +17,6 @@
     "src/features/flows/components/useTemplateEditor.tsx useTemplateEditor": 486,
     "src/features/items/components/setup/DetailsMore.tsx DetailsMore": 380,
     "src/features/master-data/components/MasterTables.tsx MasterTables": 556,
-    "src/features/master-data/components/TableDesigner.tsx TableDesigner": 302,
     "src/features/messaging/components/Composer.tsx Composer": 417,
     "src/features/messaging/components/InboxReader.tsx InboxReader": 391,
     "src/features/my-map/components/MapControls.tsx MapControls": 649,

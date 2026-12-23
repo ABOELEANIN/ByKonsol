@@ -2931,3 +2931,43 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
   await expect.soft(main.getByText('NOTHING HAS RUN YET')).toHaveCount(0)
   await expect.soft(boxName).toBeVisible()
 })
+
+test('the table designer: the key stays on its column, and choices can be typed with commas', async ({ page }) => {
+  addPerson('designer', 'super_admin', 'platform')
+  // the data view of the lists needs one list that stays
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source)
+    values ('TSTKEEP', 'A list that stays', 'Custom', 'Lookup', '[{"n":"CODE","t":"text"}]', '{CODE}', 'custom')`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  await signIn(page, 'designer')
+  await page.goto('/admin/master-data')
+  await main.getByRole('button', { name: '+ NEW TABLE' }).click()
+  await drawer.getByLabel('CODE*', { exact: true }).fill('TSTDSN')
+  await drawer.getByLabel('TITLE*', { exact: true }).fill('Seal colours')
+
+  // while CODE_2 is typed, it is called CODE for a moment
+  await drawer.getByRole('button', { name: '+ COLUMN' }).click()
+  await drawer.getByPlaceholder('COLUMN_NAME').nth(2).pressSequentially('CODE_2')
+  const keys = drawer.getByRole('checkbox')
+  await expect.soft(keys.nth(0)).toBeChecked()
+  await expect.soft(keys.nth(2)).not.toBeChecked()
+
+  await drawer.getByRole('combobox').filter({ hasText: 'Yes / No' }).nth(2).selectOption('list')
+  const choices = drawer.getByPlaceholder('Choices, comma separated')
+  await choices.pressSequentially('Red, Dark blue')
+  await expect.soft(choices).toHaveValue('Red, Dark blue')
+  await drawer.getByRole('button', { name: 'CREATE TABLE' }).click()
+  await expect(drawer).toHaveCount(0)
+  const stored = () =>
+    screenSql(
+      `select array_to_string(key_cols, '+') || ' ' || (cols -> 2 ->> 'list') from public.mdx_tables where code = 'TSTDSN'`,
+    )
+  expect.soft(stored()).toBe('CODE ["Red", "Dark blue"]')
+
+  page.on('dialog', d => d.accept())
+  await main.getByRole('button', { name: '✎ TABLE' }).click()
+  await expect(drawer.getByText('TSTDSN · TABLE DESIGN')).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE TABLE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(stored()).toBe('')
+})
