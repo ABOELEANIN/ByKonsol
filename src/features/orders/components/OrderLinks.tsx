@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { compareLink, linkOrder, setItemXref, suggestLinks } from '../data/links'
 import { Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
+import { useLatest } from '@/shared/lib/useLatest'
 import { errorText } from '@/shared/lib/format'
 
 export type Kind = 'PO' | 'SO'
@@ -134,6 +135,27 @@ export function theirLabel(kind: Kind) {
     : { who: 'SUPPLIER', doc: 'SO', docLong: 'sales order' }
 }
 
+/** Where the two orders differ as a whole: the currency and the incoterm. */
+function HeaderDiff({ header, side }: { header: Cmp['header']; side: 'linker' | 'owner' }) {
+  if (!header.currency_diff && !header.incoterm_diff) return null
+  return (
+    <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, marginBottom: 6 }}>
+      {header.currency_diff && (
+        <>
+          Currency differs: theirs {side === 'linker' ? header.other_currency : header.my_currency}, yours{' '}
+          {side === 'linker' ? header.my_currency : header.other_currency}.{' '}
+        </>
+      )}
+      {header.incoterm_diff && (
+        <>
+          Incoterm differs: theirs {side === 'linker' ? header.other_incoterm : header.my_incoterm}, yours{' '}
+          {side === 'linker' ? header.my_incoterm : header.other_incoterm}.
+        </>
+      )}
+    </div>
+  )
+}
+
 /** Line-by-line comparison of one link, with actions for each side. */
 export function LinkCompare({
   supabase,
@@ -153,15 +175,13 @@ export function LinkCompare({
   onChanged: () => void
 }) {
   const [cmp, setCmp] = useState<Cmp | null>(null)
+  const [failed, setFailed] = useState('')
   const [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
     const { data, error } = await compareLink(supabase, linkId)
-    if (error) {
-      flash(errText(error), false)
-      return
-    }
-    setCmp(data as Cmp)
-  }, [flash, linkId, supabase])
+    setFailed(error ? errText(error) : '')
+    if (!error) setCmp(data as Cmp)
+  }, [linkId, supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -210,25 +230,16 @@ export function LinkCompare({
   }
   const right: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
   const bad = (on: boolean): React.CSSProperties => (on ? { color: C.amber, fontWeight: 600 } : {})
+  if (failed)
+    return (
+      <div role="alert" style={{ fontFamily: exo, fontSize: 13, color: C.red, padding: 8 }}>
+        {failed}
+      </div>
+    )
   if (!cmp) return <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, padding: 8 }}>COMPARING…</div>
   return (
     <div style={{ marginTop: 8 }}>
-      {(cmp.header.currency_diff || cmp.header.incoterm_diff) && (
-        <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, marginBottom: 6 }}>
-          {cmp.header.currency_diff && (
-            <>
-              Currency differs: theirs {side === 'linker' ? cmp.header.other_currency : cmp.header.my_currency}, yours{' '}
-              {side === 'linker' ? cmp.header.my_currency : cmp.header.other_currency}.{' '}
-            </>
-          )}
-          {cmp.header.incoterm_diff && (
-            <>
-              Incoterm differs: theirs {side === 'linker' ? cmp.header.other_incoterm : cmp.header.my_incoterm}, yours{' '}
-              {side === 'linker' ? cmp.header.my_incoterm : cmp.header.other_incoterm}.
-            </>
-          )}
-        </div>
-      )}
+      <HeaderDiff header={cmp.header} side={side} />
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
@@ -373,11 +384,14 @@ export function LinkPicker({
   const [sugs, setSugs] = useState<Suggestion[] | null>(null)
   const [pick, setPick] = useState('')
   const [busy, setBusy] = useState(false)
+  const ask = useLatest()
   useEffect(() => {
+    const newest = ask() // a late answer about the order before must not choose one of my orders for this one
     setSugs(null)
     setPick('')
     if (!order) return
     suggestLinks(supabase, { p_other_kind: order.their_kind, p_other_order: order.id }).then(({ data, error }) => {
+      if (!newest()) return
       if (error) {
         flash(errText(error), false)
         setSugs([])
@@ -386,7 +400,7 @@ export function LinkPicker({
       const list = (data || []) as Suggestion[]
       setSugs(list)
       const best = list.find(s => !s.already)
-      if (best) setPick(best.id)
+      if (best) setPick(chosen => chosen || best.id)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- suggests again only for another order
   }, [order?.id])

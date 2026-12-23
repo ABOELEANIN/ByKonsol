@@ -1,5 +1,6 @@
 'use client'
 /** Bulk upload in any format (sent to AI in parts) and CSV download for purchase and sales orders. */
+import { csvBlob, csvCell } from '@/shared/lib/csv'
 import type { OrderKind, ParsedOrder, OrderLineIn } from './ordersExcel'
 import { cellText, loadExcel, type Workbook } from '@/shared/lib/excel'
 
@@ -217,10 +218,6 @@ export function ordersToCsv(
     'Total Goods/Service Price',
     'Unique Key',
   ]
-  const q = (v: unknown) => {
-    const s = v == null ? '' : String(v)
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-  }
   const rows = orders.flatMap(o =>
     o.lines.map(l =>
       [
@@ -243,10 +240,9 @@ export function ordersToCsv(
         l.total_price ?? Math.round(l.qty * l.unit_price * 100) / 100,
         l.line_key || '',
       ]
-        .map(q)
+        .map(csvCell)
         .join(','),
     ),
   )
-  // The byte-order mark makes Excel read Arabic correctly
-  return new Blob(['﻿' + [head.map(q).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  return csvBlob([head.map(csvCell).join(','), ...rows].join('\r\n'))
 }
