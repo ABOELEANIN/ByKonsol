@@ -5879,6 +5879,10 @@ test('a new password: a lost connection keeps the link, a used link says so, and
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect.poll(() => changed).toBe(1)
 
+  // the app goes on by itself; the next page is asked for after that
+  await page.waitForURL(u => u.pathname !== '/reset')
+  await page.waitForLoadState('networkidle')
+
   answer = 'used'
   await page.context().clearCookies()
   await page.goto('/reset?token_hash=abc')
