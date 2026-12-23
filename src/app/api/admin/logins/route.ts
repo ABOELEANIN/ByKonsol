@@ -148,11 +148,12 @@ export async function POST(req: Request) {
   if (!body.invite_id && (invite.national_id || invite.passport_number)) {
     if (!/^[A-Z]{2}$/.test(invite.nationality || ''))
       return refuse('Choose the country that issued the ID (2 letters, e.g. EG)', 400)
-    const { data: owner } = await personIdOwner(supabase, {
+    const { data: owner, error: unread } = await personIdOwner(supabase, {
       p_country: invite.nationality,
       p_national_id: invite.national_id,
       p_passport: invite.passport_number,
     })
+    if (unread) return refuse(unread.message, 400)
     if (owner) return refuse(`This ID already belongs to ${owner}`, 409)
   }
 
@@ -238,10 +239,11 @@ export async function PATCH(req: Request) {
 
   if (body.portal_role && body.portal_role !== u.portal_role) {
     const to = body.portal_role as PortalRole
-    const { data: company } = await companyRows(admin, [u.tenant_id])
+    const { data: company, error: unread } = await companyRows(admin, [u.tenant_id])
       .select('company_type')
       .eq('id', u.tenant_id)
       .maybeSingle()
+    if (unread) return refuse(unread.message, 400)
     if (u.is_protected || u.portal_role === 'super_admin' || to === 'super_admin')
       return refuse('The Super Admin role cannot be changed', 403)
     if (u.portal_role === 'logistics_manager' || to === 'logistics_manager')

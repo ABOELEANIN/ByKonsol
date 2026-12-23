@@ -133,16 +133,18 @@ export async function POST(req: NextRequest) {
   }
   for (const f of b.forward_files) {
     if (f.index === null) continue
-    const { data: m } = await messageAttachments(supabase, f.message_id) // RLS: must see it
+    const { data: m, error: hidden } = await messageAttachments(supabase, f.message_id) // RLS: must see it
+    if (hidden) return refuse('Could not read the file', 400)
     const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
     if (!att?.storage_path) continue
-    const { data } = await downloadAttachment(admin, att.storage_path)
-    if (data)
-      files.push({
-        name: att.name || 'attachment',
-        mime: att.mime || 'application/octet-stream',
-        content: Buffer.from(await data.arrayBuffer()),
-      })
+    const name = att.name || 'attachment'
+    const { data, error } = await downloadAttachment(admin, att.storage_path)
+    if (error || !data) return refuse(`Could not read ${name}`, 400) // never sent without it in silence
+    files.push({
+      name,
+      mime: att.mime || 'application/octet-stream',
+      content: Buffer.from(await data.arrayBuffer()),
+    })
   }
   if (files.reduce((s, f) => s + f.content.length, 0) > MAX_BYTES)
     return refuse('Attachments are over 20 MB in total', 400)

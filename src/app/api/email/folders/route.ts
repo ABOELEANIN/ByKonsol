@@ -1,5 +1,6 @@
 import type { AnyDb } from '@/infra/supabase/types'
 import { refuse } from '@/infra/http/refuse'
+import { needed } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
@@ -161,8 +162,10 @@ async function mirrorMove(
 }
 
 async function threadIds(db: AnyDb, threadId: string) {
-  const { data } = await messageIdsOf(db, threadId)
-  const rows = (data || []) as { message_id_header: string | null; is_sent: boolean }[]
+  const rows = (needed(await messageIdsOf(db, threadId)) || []) as {
+    message_id_header: string | null
+    is_sent: boolean
+  }[]
   return {
     received: rows.filter(r => !r.is_sent && r.message_id_header).map(r => r.message_id_header as string),
     sent: rows.filter(r => r.is_sent && r.message_id_header).map(r => r.message_id_header as string),
@@ -244,7 +247,9 @@ export async function POST(req: NextRequest) {
     if (b.action === 'delete') {
       const f = await getFolder(b.id)
       if (!f) return refuse('Folder not found', 404)
-      const { data: ts } = await threadsInFolder(db, f.id)
+      // without this list the emails would not go back to the Inbox before the folder goes
+      const { data: ts, error: unread } = await threadsInFolder(db, f.id)
+      if (unread) return refuse(unread.message, 400)
       let warning: string | undefined
       if (f.imap_path) {
         try {

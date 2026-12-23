@@ -96,6 +96,13 @@ describe('where a message goes', () => {
   })
 })
 
+it('a sender who cannot be looked up now is no stranger: the message comes again', async () => {
+  vi.mocked(api.waUserByPhone).mockReturnValue({ data: null, error: { message: 'Connection lost' } } as never)
+  await expect(handleIncoming(db, DONE)).rejects.toThrow('Connection lost')
+  expect(saved).toEqual([])
+  expect(meta.sendText).not.toHaveBeenCalled()
+})
+
 it('a message that cannot be saved is not acted on, and the caller hears it', async () => {
   vi.mocked(data.saveIncoming).mockRejectedValue(new Error('wa_messages insert failed (57014)'))
   await expect(handleIncoming(db, DONE)).rejects.toThrow('insert failed')
