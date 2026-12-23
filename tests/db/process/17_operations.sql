@@ -197,7 +197,7 @@ create function t.share_sql(company text) returns text language sql stable as $$
 select t.as_person('delta_manager');
 select t.refused('no right', 'share the shipment of another organization', t.share_sql('DELTA'), 'Only the owner');
 select t.as_person('manager');
-select t.refused('wrong input', 'share a shipment with an organization that is not on the portal', t.share_sql('vendor_m'), 'Only Portal Clients');
+select t.refused('wrong input', 'share a shipment with an organization that is not on the portal', t.share_sql('vendor_m'), 'Only Portal Customers');
 select t.breaks('share a shipment', 'manager', t.share_sql('DELTA'), 'public.shipment_parties', '{public.shipment_parties}');
 do $$ begin execute t.share_sql('DELTA'); end $$;
 select t.ok('again', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')));
