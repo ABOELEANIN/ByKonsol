@@ -34,7 +34,9 @@ union all
 select 'TEST BROKEN: the portal admin does not see other organizations'
 where (select count(*) from test.result where persona = 'portal_admin' and action = 'read') < 100
 union all
-select 'NOT TESTED: no sample row for ' || tab || ': ' || why from test.not_seeded;
+select 'NOT TESTED: no sample row for ' || tab || ': ' || why from test.not_seeded
+union all
+select problem from test.id_problem;
 
 \pset tuples_only on
 \pset format unaligned
