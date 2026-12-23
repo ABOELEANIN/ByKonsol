@@ -6,7 +6,9 @@ import {
   importPayload,
   importSummary,
   isReady,
+  previewAfter,
   rowChunks,
+  saveInBatches,
 } from '@/features/orders/lib/importRules'
 import { EMPTY_MAPPING, profileName, samples, stillNeeded, withSource } from '@/features/orders/lib/mappingRules'
 import type { ParsedOrder } from '@/features/orders/lib/ordersExcel'
@@ -147,4 +149,40 @@ it('a cell is read as a person sees it, also when a formula gives a date', () =>
   expect([null, 5, day, { formula: 'x', result: day }, { text: rich }, { error: '#N/A' }, true].map(cellText)).toEqual([
     ...['', '5', '2026-12-23', '2026-12-23', 'ab', '', 'true'],
   ])
+})
+
+describe('saving an upload', () => {
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => order({ row: i + 1, order_no: `PO-${i + 1}` }))
+  const saves = (refused: string[]) =>
+    vi.fn(async (part: ParsedOrder[]) => {
+      const bad = part.find(o => refused.includes(o.order_no))
+      return bad
+        ? { saved: 0, skipped: 0, wrong: `${bad.order_no} refused` }
+        : { saved: part.length - 1, skipped: 1, wrong: '' }
+    })
+
+  it('goes in batches of a hundred and says how far it is', async () => {
+    const save = saves([])
+    const say = vi.fn()
+    expect(await saveInBatches(rows(250), save, say)).toEqual({ saved: 247, skipped: 3, failures: [], refused: [] })
+    expect(save.mock.calls.map(([part]) => part.length)).toEqual([100, 100, 50])
+    expect(say.mock.calls.flat()).toEqual([0, 100, 200])
+  })
+  it('saves the others of a batch one by one when one is refused, and names the refused one', async () => {
+    const save = saves(['PO-101'])
+    const result = await saveInBatches(rows(103), save, () => {})
+    expect(save).toHaveBeenCalledTimes(1 + 1 + 3)
+    expect(result).toMatchObject({ saved: 99, skipped: 3, failures: ['PO-101 refused'] })
+    expect(result.refused.map(o => o.row)).toEqual([101])
+  })
+  it('keeps the refused and the unfinished orders in the preview, and closes it when all went in', async () => {
+    const orders = [...rows(3), order({ row: 4, problems: ['Order number is missing'] })]
+    const preview = { orders, problems: [], notes: [], file: 'a.csv', ai: false }
+    const result = await saveInBatches(orders.filter(isReady), saves(['PO-2']), () => {})
+    const left = previewAfter(preview, result)
+    expect(left?.orders.map(o => o.row)).toEqual([2, 4])
+    expect(left?.failures).toEqual(['PO-2 refused'])
+    expect(previewAfter(preview, { ...result, failures: [], refused: [] })).toBeNull()
+    expect(previewAfter(null, result)).toBeNull()
+  })
 })

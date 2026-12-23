@@ -2961,6 +2961,30 @@ test('order upload: matching the columns, the check, the import, and a file read
       where o.order_no like 'SCR-UP%'`),
   ).toBe('SCR-UP1 FLOUR 5 1200.5, SCR-UP1 SUGAR 2 3, SCR-UP2 FLOUR 1 1')
 
+  // an order that the database refuses stays in the window, is corrected there and goes in
+  await page.route('**/rpc/fn_save_orders', r =>
+    r.request().postData()?.includes('SCR-UP4')
+      ? r.fulfill({ status: 400, json: { message: 'Order SCR-UP4 is locked' } })
+      : r.continue(),
+  )
+  await upload(
+    'Refused.csv',
+    report.replaceAll('SCR-UP1', 'SCR-UP3').replace('SCR-UP2,not a date', 'SCR-UP4,24/12/2026'),
+  )
+  await drawer.getByRole('button', { name: 'CHECK 3 ROWS' }).click()
+  await drawer.getByRole('button', { name: 'IMPORT 2 POS' }).click()
+  await says(/1 order imported, 1 failed/)
+  await expect(drawer.getByText('• Order SCR-UP4 is locked')).toBeVisible()
+  await expect(drawer.getByLabel('Order number')).toHaveCount(1)
+  await drawer.getByLabel('Order number').fill('SCR-UP5')
+  await drawer.getByRole('button', { name: 'IMPORT 1 POS' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(
+    screenSql(
+      `select string_agg(order_no, ' ' order by order_no) from public.purchase_orders where order_no like 'SCR-UP%'`,
+    ),
+  ).toBe('SCR-UP1 SCR-UP2 SCR-UP3 SCR-UP5')
+
   // the same layout again: the first row is unticked, and that choice is remembered too
   await upload('Screen report.csv', report)
   await expect(drawer.getByText('SAVED MAPPING LOADED')).toBeVisible()
@@ -3231,7 +3255,15 @@ test('goods and services setup: nothing of one price list, type or organization 
   ).toBe('1200')
 
   // stock: two sites, goods in, goods moved, found with the keyboard only
+  await page.route('**/rpc/fn_itemx_stock', r => r.fulfill({ status: 500, json: { message: 'Stock not known now' } }), {
+    times: 1,
+  })
   await button('STOCK').click()
+  await expect(main.getByText('Stock not known now')).toBeVisible()
+  await unfold()
+  await expect(main.getByText('NO STOCK YET')).toHaveCount(0)
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByText('NO STOCK YET')).toBeVisible()
   for (const code of ['STKONE', 'STKTWO']) {
     await button('+ NEW SITE').click()
     await field('SITE CODE').fill(code)
@@ -3250,6 +3282,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await page.keyboard.press('Enter')
   await field('QUANTITY').fill('10')
   await field('UNIT COST').fill('2.5')
+  await drawer.getByLabel('BIN', { exact: true }).fill('A-1')
   await field('LOT').fill('L-1')
   await post.click()
   await says(/This lot does not exist/)
@@ -3265,6 +3298,7 @@ test('goods and services setup: nothing of one price list, type or organization 
   await field('QUANTITY').fill('4')
   await expect(post).toBeDisabled()
   await drawer.getByLabel('TO SITE', { exact: false }).selectOption('STKTWO')
+  await drawer.getByLabel('BIN', { exact: true }).fill('A-1') // the bin that the goods leave
   await post.click()
   await expect(drawer).toHaveCount(0)
   await unfold()
@@ -3272,9 +3306,9 @@ test('goods and services setup: nothing of one price list, type or organization 
   await main.getByRole('button', { name: /^STKTWO/ }).click()
   await expect(line('Good in stock')).toContainText('4 PCS')
   expect(
-    screenSql(`select string_agg(move_type || ' ' || site_code || ' ' || qty::float, ', ' order by id)
+    screenSql(`select string_agg(move_type || ' ' || site_code || coalesce(' ' || bin_code, '') || ' ' || qty::float, ', ' order by id)
     from goods_services.stock_move where item_code = 'STK-GOOD'`),
-  ).toBe('RECEIPT STKONE 10, TRANSFER_OUT STKONE -4, TRANSFER_IN STKTWO 4')
+  ).toBe('RECEIPT STKONE A-1 10, TRANSFER_OUT STKONE A-1 -4, TRANSFER_IN STKTWO 4')
 })
 
 test('goods and services setup: another organization starts with nothing of the one before', async ({ page }) => {
@@ -5905,6 +5939,20 @@ test('an order of a customer is linked to the right own order, and codes are pai
   await drawer.getByRole('button', { name: 'LINK TO MY SO' }).click()
   await expect(page.getByText(/PO PO-LATER is linked to your SO SO-OTHER/).last()).toBeVisible()
 
+  // suggestions that cannot be read do not look like "no match", and can be asked again
+  let refuse = true
+  await page.unroute('**/rpc/fn_order_link_suggest')
+  await page.route('**/rpc/fn_order_link_suggest', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'No suggestions now' } }) : r.continue(),
+  )
+  await link('PO-PAIR')
+  await expect(drawer.getByText('No suggestions now')).toBeVisible()
+  await expect(drawer.getByText(/looks like a match/)).toHaveCount(0)
+  refuse = false
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(drawer.getByRole('radio').first()).toBeChecked()
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
   // the best suggestion is chosen; the lines are compared and an unknown code is paired
   await link('PO-PAIR')
   await expect(drawer.getByRole('radio').first()).toBeChecked()
@@ -5919,7 +5967,15 @@ test('an order of a customer is linked to the right own order, and codes are pai
       .last()
   await expect(compared('SAME-B')).toContainText('QTY')
   await expect(compared('THEIR-A')).toContainText('NOT IN YOUR ORDER')
-  await main.getByLabel('Your goods/service for THEIR-A').selectOption('MY-A')
+  // a pairing that was not saved does not stay chosen
+  const pairing = main.getByLabel('Your goods/service for THEIR-A')
+  await page.route('**/rpc/fn_item_xref_set', r => r.fulfill({ status: 400, json: { message: 'Not paired' } }), {
+    times: 1,
+  })
+  await pairing.selectOption('MY-A')
+  await expect(page.getByText('Not paired').last()).toBeVisible()
+  await expect(pairing).toHaveValue('')
+  await pairing.selectOption('MY-A')
   await expect(page.getByText('Remembered: their THEIR-A = your MY-A').last()).toBeVisible()
   await expect(compared('THEIR-A')).toContainText('MATCH')
   await main.getByRole('button', { name: 'UNPAIR' }).click()
