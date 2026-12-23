@@ -2856,3 +2856,78 @@ test('the e-mails of a shipment: no answer is not the same as no e-mails, and th
   if (await again.isVisible()) await again.click()
   await expect(main.getByRole('link', { name: 'Seal photo' })).toBeVisible()
 })
+
+test('the workflow run of a shipment stays shown without an answer, and the newest answer counts', async ({ page }) => {
+  const main = page.getByRole('main')
+  const at = '2026-01-01T10:00:00Z'
+  let answer: 'none' | 'ok' | 'late' = 'none'
+  let status = 'RUNNING'
+  let lateAsked = false
+  let lateDone = false
+  const none = (r: Route) => r.fulfill({ status: 500, json: { message: 'no answer' } })
+  await page.route('**/rest/v1/shipments?*flow_status*', async r => {
+    if (answer === 'none') return none(r)
+    const mine = answer
+    if (mine === 'late') lateAsked = true
+    const json = { flow_status: status, flow_version: 1, template_id: 't', trigger_type: 'FORM', started_at: at }
+    if (mine === 'late') await new Promise(next => setTimeout(next, 1500))
+    await r.fulfill({ json })
+    if (mine === 'late') lateDone = true
+  })
+  await page.route('**/rest/v1/workflow_nodes*', r =>
+    r.fulfill({ json: [{ id: 'n1', kind: 'TIMER', label: 'Wait for the gate', step_id: null }] }),
+  )
+  let boxes = true
+  await page.route('**/rest/v1/shipment_flow*', r =>
+    boxes ? r.fulfill({ json: [{ node_id: 'n1', status: 'ACTIVE', entered_at: at, attempts: 0, seq: 1 }] }) : none(r),
+  )
+  await page.route('**/rest/v1/workflow_events*', r =>
+    r.fulfill({ json: [{ id: 1, node_id: 'n1', kind: 'ENTERED', actor: null, detail: null, at }] }),
+  )
+  await page.route('**/rpc/fn_run_pause*', r => r.fulfill({ json: null }))
+  const shipment = screenSql(
+    `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
+  )
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${shipment}`)
+  const again = main.getByRole('button', { name: 'TRY AGAIN', exact: true })
+  const panel = main.getByText(/^WORKFLOW RUN/)
+  const boxName = main.getByText('Wait for the gate', { exact: true }).first()
+  await expect.soft(panel).toBeVisible()
+  if (await panel.isVisible())
+    await expect(async () => {
+      if (!(await again.isVisible())) await panel.click()
+      await expect(again).toBeVisible({ timeout: 500 })
+    }).toPass()
+  answer = 'ok'
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+  await expect(async () => {
+    if (!(await boxName.isVisible())) await panel.click()
+    await expect(boxName).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // the first answer after PAUSE comes late and still says RUNNING; the second one is newer
+  const pause = main.getByRole('button', { name: '❚❚ PAUSE' })
+  answer = 'late'
+  await pause.click()
+  await expect.poll(() => lateAsked).toBe(true)
+  answer = 'ok'
+  status = 'PAUSED'
+  await pause.click()
+  const resume = main.getByRole('button', { name: '▶ RESUME' })
+  await expect(resume).toBeVisible()
+  await expect.poll(() => lateDone).toBe(true)
+  await page.waitForTimeout(300)
+  await expect.soft(resume).toBeVisible()
+
+  // boxes that cannot be read are not the same as nothing has run
+  boxes = false
+  status = 'RUNNING'
+  await page.route('**/rpc/fn_run_resume*', r => r.fulfill({ json: null }))
+  if (await resume.isVisible()) await resume.click()
+  else await pause.click()
+  await expect.soft(again).toBeVisible()
+  await expect.soft(main.getByText('NOTHING HAS RUN YET')).toHaveCount(0)
+  await expect.soft(boxName).toBeVisible()
+})
