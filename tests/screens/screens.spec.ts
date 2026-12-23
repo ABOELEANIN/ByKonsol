@@ -208,6 +208,63 @@ test('a form is built, looked at, saved and opened again', async ({ page }) => {
   await expect(keys).toHaveText(['boxes', 'short_text', /^calculated · = \[boxes\]\*2/])
 })
 
+test('phases and steps are added, changed, moved and deleted', async ({ page }) => {
+  page.on('dialog', d => d.accept())
+  await signIn(page, 'platform')
+  await page.goto('/templates')
+  await page.getByText('Import by sea').first().click()
+  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+  await page.getByRole('button', { name: '+ ADD PHASE' }).click()
+  await page.getByPlaceholder(/phase name/i).fill('Closing')
+  await page.getByRole('button', { name: 'ADD PHASE', exact: true }).click()
+  await expect(page.getByText('Phase added')).toBeVisible()
+  await expect(page.getByText('0 STEPS')).toBeVisible()
+
+  // The new phase is open; the first one stays folded, so every step below is one of the new phase.
+  const step = page.getByTitle('Drag to reorder — you can also drop it into another phase').locator('..')
+  for (const name of ['Pay the invoice', 'File the papers']) {
+    await page.getByRole('button', { name: '+ ADD STEP' }).click()
+    await expect(page.getByRole('button', { name: 'ADD STEP', exact: true })).toBeDisabled()
+    await page.getByPlaceholder('Step name').fill(name)
+    await page.getByPlaceholder('e.g. 24').fill('12')
+    await page.getByLabel('OPTIONAL').check()
+    await page.getByRole('button', { name: 'ADD STEP', exact: true }).click()
+    await expect(step.filter({ hasText: name })).toContainText('OPTIONALSLA 12H')
+  }
+  await step.last().getByRole('button', { name: '↑' }).click()
+  await expect(page.getByText('Step order saved')).toBeVisible()
+  await expect(step.first()).toContainText('File the papers')
+  await expect(step.first().getByRole('button', { name: '↑' })).toBeDisabled()
+
+  await step.first().getByRole('button', { name: '✏' }).click()
+  await page.getByPlaceholder('e.g. 24').fill('48')
+  await page.getByLabel('OPTIONAL').uncheck()
+  await page.getByLabel('MILESTONE').check()
+  await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(step.first()).toContainText('File the papers◆ MILESTONESLA 48H')
+
+  await step.last().locator('[draggable]').dragTo(step.first())
+  await expect(step.first()).toContainText('Pay the invoice')
+  await step.first().getByRole('button', { name: '✏' }).click()
+  await page.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await expect(step).toHaveCount(1)
+
+  await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+  await page.getByPlaceholder('Phase name').fill('End of the file')
+  await page.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('End of the file')).toBeVisible()
+  await page.reload() // what is shown now comes from the database
+  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+  await expect(page.getByText('End of the file')).toBeVisible()
+  await page.getByRole('button', { name: 'Expand phase' }).last().click()
+  await expect(step).toHaveCount(1)
+  await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
+  await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+  await page.getByRole('button', { name: 'DELETE PHASE' }).click()
+  await expect(page.getByText('Phase deleted')).toBeVisible()
+  await expect(page.getByText('End of the file')).toHaveCount(0)
+})
+
 test('one person at a time edits an order', async ({ browser }) => {
   test.setTimeout(90_000)
   let looks = false // the second screen looks at who is editing when it opens and every 30 seconds: not before the click below
