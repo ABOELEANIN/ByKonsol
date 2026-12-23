@@ -1,0 +1,131 @@
+// The rules of a customs declaration while it is being filled in: its type, its lines and the invoice lines
+// they link to. Every function returns a new declaration.
+import type { Dec, Line, Link, Num, Opt, PickLine } from './customs'
+
+export const isExport = (d: Pick<Dec, 'decl_type'> | null) => d?.decl_type === 'ECD'
+
+/** The invoices an import links to are purchases, those of an export are sales */
+export const invoiceSide = (d: Dec | null) => (isExport(d) ? 'SALE' : 'PURCHASE')
+
+const regimeOf = (type: string) => (type === 'ECD' ? 'EXPORT' : 'HOME_USE')
+
+const blankLine = (): Line => ({ hs_code: '', preference: 'NONE', invoice_links: [] })
+
+export const newDeclaration = (type: 'ICD' | 'ECD'): Dec => ({
+  decl_type: type,
+  regime: regimeOf(type),
+  currency: 'USD',
+  status: 'DRAFT',
+  lines: [blankLine()],
+})
+
+/** A stored declaration as the form shows it: no empty values, an older one gets its type from its direction */
+export const forForm = (data: Dec): Dec => ({
+  ...data,
+  decl_type: data.decl_type || (data.direction === 'EXPORT' ? 'ECD' : 'ICD'),
+  lines: (data.lines || []).map(l => ({
+    ...l,
+    quantity: l.quantity ?? '',
+    customs_value: l.customs_value ?? '',
+    invoice_links: l.invoice_links || [],
+  })),
+})
+
+/** Another type: its usual regime, and no links, because the other type links to the other kind of invoice */
+export const withType = (d: Dec, type: string): Dec => ({
+  ...d,
+  decl_type: type,
+  regime: regimeOf(type),
+  lines: d.lines.map(l => ({ ...l, invoice_links: [] })),
+})
+
+const onLine = (d: Dec, i: number, change: (l: Line) => Line): Dec => ({
+  ...d,
+  lines: d.lines.map((l, j) => (j === i ? change(l) : l)),
+})
+
+export const withLine = (d: Dec, i: number, part: Partial<Line>) => onLine(d, i, l => ({ ...l, ...part }))
+export const addLine = (d: Dec): Dec => ({ ...d, lines: [...d.lines, blankLine()] })
+export const removeLine = (d: Dec, i: number): Dec => ({ ...d, lines: d.lines.filter((_, j) => j !== i) })
+
+const linkTo = (v: PickLine, quantity: Num | undefined): Link => ({
+  invoice_line_id: v.id,
+  quantity,
+  value: v.line_value,
+  invoice_no: v.invoice_no,
+  line_no: v.line_no,
+  description: v.description,
+})
+
+const fromInvoiceLine = (v: PickLine): Line => ({
+  hs_code: v.hs_code || '',
+  item_code: v.item_code || '',
+  description: v.description || '',
+  origin_country: v.origin_country || '',
+  quantity: v.quantity ?? '',
+  uom: v.uom || '',
+  customs_value: v.line_value ?? '',
+  preference: 'NONE',
+  invoice_links: [linkTo(v, v.quantity)],
+})
+
+const filled = (v: Num | undefined) => v != null && v !== ''
+
+/** Somebody typed something in this line */
+const isUsed = (l: Line) =>
+  !!(l.hs_code || l.description || l.origin_country || l.uom || (l.invoice_links || []).length) ||
+  filled(l.quantity) ||
+  filled(l.customs_value)
+
+/** The lines of an invoice behind the lines that are in use; empty lines go */
+export const addInvoiceLines = (d: Dec, rows: PickLine[]): Dec => ({
+  ...d,
+  lines: [...d.lines.filter(isUsed), ...rows.map(fromInvoiceLine)],
+})
+
+/** Links one invoice line, with what is not declared yet, and fills the empty fields of the line from it */
+export const linkLine = (d: Dec, i: number, v: PickLine) =>
+  onLine(d, i, l => {
+    const links = l.invoice_links || []
+    if (links.some(k => k.invoice_line_id === v.id)) return l
+    const left = Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
+    return {
+      ...l,
+      hs_code: l.hs_code || v.hs_code || '',
+      description: l.description || v.description,
+      origin_country: l.origin_country || v.origin_country,
+      uom: l.uom || v.uom,
+      invoice_links: [...links, linkTo(v, left || v.quantity)],
+    }
+  })
+
+export const withLink = (d: Dec, i: number, x: number, part: Partial<Link>) =>
+  onLine(d, i, l => ({ ...l, invoice_links: (l.invoice_links || []).map((k, y) => (y === x ? { ...k, ...part } : k)) }))
+
+export const unlink = (d: Dec, i: number, x: number) =>
+  onLine(d, i, l => ({ ...l, invoice_links: (l.invoice_links || []).filter((_, y) => y !== x) }))
+
+/** The invoice lines that this line can still link to */
+export const linkable = (l: Line, pick: PickLine[]) =>
+  pick.filter(v => !(l.invoice_links || []).some(k => k.invoice_line_id === v.id))
+
+export const taxOf = (l: Line, type: string) => (l.taxes || []).find(t => t.tax_type === type)?.amount
+
+/**
+ * What the form shows after a save. A closed form stays closed. What somebody typed while the save was running
+ * stays too; the form then only learns the id, so that the next save changes the same record.
+ */
+export function afterSave<T extends { id?: string }>(now: T | null, sent: T, saved: T): T | null {
+  if (!now) return null
+  return now === sent ? saved : { ...now, id: saved.id }
+}
+
+export const hsOptions = (rows: { code: string; description: string | null }[]): Opt[] =>
+  rows.map(h => ({ value: h.code, label: `${h.code} · ${h.description || ''}` }))
+
+export const portOptions = (
+  rows: { code: string; name: string; country: string; country_name?: string | null }[],
+): Opt[] => rows.map(p => ({ value: p.code, label: `${p.code} · ${p.name}, ${p.country_name || p.country}` }))
+
+/** Enough typed to look for an HS code: two digits, or three letters of its description */
+export const hsWorthAsking = (q: string) => q.replace(/\D/g, '').length >= 2 || q.length >= 3

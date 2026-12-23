@@ -1,13 +1,11 @@
 'use client'
 
-import { useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import type { Db } from '@/infra/supabase/types'
-import { errMsg, C, mono, exo, Btn, Th, Td, Drawer, Field, Select, Input } from '@/shared/ui/kit'
-import { invoiceSave } from '../data/customs'
+import { C, mono, exo, Btn, Th, Td, Drawer, Field, Select, Input } from '@/shared/ui/kit'
 import { textCell, hsCell } from './customsCells'
-import { dt, money, INV_DIRS } from './customsShared'
-import type { Inv, ILine, Opt } from './customsShared'
+import { dt, money, INV_DIRS } from '../lib/customs'
+import type { Customs } from '../hooks/useCustoms'
+import type { Inv, ILine } from '../lib/customs'
 import { Search } from './custody/custody-shared'
 
 type SetInv = Dispatch<SetStateAction<Inv | null>>
@@ -89,57 +87,26 @@ function InvoiceLines({ lines, setInv, findHs }: { lines: ILine[]; setInv: SetIn
 }
 
 /** The form of one commercial invoice */
-export default function InvoiceDrawer({
-  supabase,
-  inv,
-  setInv,
-  shipOpts,
-  findHs,
-  flash,
-  onSaved,
-}: {
-  supabase: Db
-  inv: Inv | null
-  setInv: SetInv
-  shipOpts: Opt[]
-  findHs: (text: string) => void
-  flash: (text: string, ok?: boolean) => void
-  onSaved: () => void
-}) {
-  const [busy, setBusy] = useState(false)
+export default function InvoiceDrawer({ m }: { m: Customs }) {
+  const { record: inv, setRecord: setInv, busy, show } = m.invoice
+  const { supabase, shipOpts } = m
+  const close = () => show(null)
   const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
-  async function saveInv() {
-    if (!inv) return
-    if (!inv.lines?.length) {
-      flash('Add at least one line', false)
-      return
-    }
-    setBusy(true)
-    const { data, error } = await invoiceSave(supabase, { p: inv })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setInv({ ...data, lines: data.lines || [] })
-    flash('Saved')
-    onSaved()
-  }
 
   return (
     <Drawer
       open={!!inv}
-      onClose={() => setInv(null)}
+      onClose={close}
       kicker="COMMERCIAL INVOICE"
       title={inv?.invoice_no || 'NEW'}
       width={980}
       footer={
         <>
           <span style={{ flex: 1 }} />
-          <Btn variant="ghost" color={C.muted} onClick={() => setInv(null)}>
+          <Btn variant="ghost" color={C.muted} onClick={close}>
             CANCEL
           </Btn>
-          <Btn disabled={busy} onClick={saveInv}>
+          <Btn disabled={busy} onClick={m.saveInvoice}>
             {busy ? 'SAVING…' : 'SAVE'}
           </Btn>
         </>
@@ -202,7 +169,7 @@ export default function InvoiceDrawer({
             <Input value={inv.remark || ''} onChange={e => setI('remark', e.target.value)} />
           </Field>
           <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '16px 0 8px' }}>LINES</div>
-          <InvoiceLines lines={inv.lines} setInv={setInv} findHs={findHs} />
+          <InvoiceLines lines={inv.lines} setInv={setInv} findHs={m.hs.find} />
           <div style={{ display: 'flex', alignItems: 'center', marginTop: 10 }}>
             <Btn
               small

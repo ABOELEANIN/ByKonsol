@@ -1,0 +1,161 @@
+'use client'
+import { Fragment, useState } from 'react'
+import { Btn, C, exo, mono, Td, Th } from '@/shared/ui/kit'
+import { dt, money, PREFS } from '../../lib/customs'
+import type { Dec, Line } from '../../lib/customs'
+import { addInvoiceLines, addLine, invoiceSide, isExport, removeLine, taxOf, withLine } from '../../lib/declaration'
+import type { Customs } from '../../hooks/useCustoms'
+import { hsCell, numTd, selStyle, textCell } from '../customsCells'
+import { LinkedInvoiceLines } from './LinkedInvoiceLines'
+
+function LineRow({
+  l,
+  i,
+  findHs,
+  set,
+  onOpen,
+  onRemove,
+}: {
+  l: Line
+  i: number
+  findHs: (text: string) => void
+  set: (part: Partial<Line>) => void
+  onOpen: () => void
+  onRemove: () => void
+}) {
+  const links = (l.invoice_links || []).length
+  return (
+    <tr>
+      <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
+      <Td>{hsCell(findHs, l.hs_code, v => set({ hs_code: v }), l.hs_desc || '')}</Td>
+      <Td>{textCell(l.description, v => set({ description: v }), 170)}</Td>
+      <Td>{textCell(l.origin_country, v => set({ origin_country: v.toUpperCase().slice(0, 2) }), 46, 'CN')}</Td>
+      <Td>{textCell(l.quantity, v => set({ quantity: v }), 70)}</Td>
+      <Td>{textCell(l.uom, v => set({ uom: v.toUpperCase() }), 56, 'KGM')}</Td>
+      <Td>{textCell(l.customs_value, v => set({ customs_value: v }), 100)}</Td>
+      <Td>
+        <select value={l.preference || 'NONE'} onChange={e => set({ preference: e.target.value })} style={selStyle}>
+          {PREFS.map(p => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </Td>
+      <Td>
+        <Btn small variant="ghost" color={links ? C.green : C.blue} onClick={() => onOpen()}>
+          {links ? `🔗 ${links}` : '+ LINK'}
+        </Btn>
+      </Td>
+      <Td style={numTd}>{taxOf(l, 'DUTY') != null ? money(taxOf(l, 'DUTY')) : ''}</Td>
+      <Td style={numTd}>{taxOf(l, 'VAT') != null ? money(taxOf(l, 'VAT')) : ''}</Td>
+      <Td>
+        <Btn small variant="ghost" color={C.red} onClick={onRemove}>
+          ✕
+        </Btn>
+      </Td>
+    </tr>
+  )
+}
+
+/** The lines of a declaration, by hand or from an invoice, with the invoice lines they link to */
+export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
+  const [open, setOpen] = useState<number | null>(null)
+  const isEcd = isExport(dec)
+  const pick = (m.home?.invoice_lines || []).filter(v => v.direction === invoiceSide(dec))
+  const invoices = (m.home?.invoices || [])
+    .filter(i => i.direction === invoiceSide(dec))
+    .map(i => ({
+      value: i.id,
+      label: `${i.invoice_no} · ${dt(i.invoice_date)} · ${i.currency || ''} ${money(i.value)}`,
+    }))
+  function addFrom(id: string) {
+    if (!id) return
+    const rows = pick.filter(v => v.invoice_id === id)
+    if (!rows.length) {
+      m.flash('This invoice has no lines', false)
+      return
+    }
+    setOpen(null)
+    change(d => addInvoiceLines(d, rows))
+  }
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0 8px' }}>
+        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 1 }}>LINES</span>
+        <select value="" onChange={e => addFrom(e.target.value)} style={selStyle}>
+          <option value="">{isEcd ? 'Add lines from a sales invoice…' : 'Add lines from a purchase invoice…'}</option>
+          {invoices.map(o => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              {[
+                '#',
+                'HS CODE',
+                'DESCRIPTION',
+                'ORIGIN',
+                'QTY',
+                'UNIT',
+                'CUSTOMS VALUE',
+                'PREFERENCE',
+                'INVOICE LINES',
+                'DUTY',
+                'VAT',
+                '',
+              ].map(h => (
+                <Th key={h}>{h}</Th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {dec.lines.map((l, i) => (
+              <Fragment key={i}>
+                <LineRow
+                  l={l}
+                  i={i}
+                  findHs={m.hs.find}
+                  set={part => change(d => withLine(d, i, part))}
+                  onOpen={() => setOpen(open === i ? null : i)}
+                  onRemove={() => {
+                    setOpen(null)
+                    change(d => removeLine(d, i))
+                  }}
+                />
+                {open === i && (
+                  <tr>
+                    <td
+                      colSpan={12}
+                      style={{
+                        padding: '6px 10px 12px 34px',
+                        background: C.bg,
+                        borderBottom: `1px solid ${C.border}`,
+                      }}
+                    >
+                      <LinkedInvoiceLines line={l} i={i} isEcd={isEcd} pick={pick} change={change} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ marginTop: 10 }}>
+        <Btn small variant="ghost" color={C.blue} onClick={() => change(addLine)}>
+          + ADD LINE
+        </Btn>
+      </div>
+      <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
+        Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
+        tariff; preference certificates (EUR.1, Agadir, QIZ…) count as zero duty; VAT is 14% of value plus duty.
+      </div>
+    </>
+  )
+}
