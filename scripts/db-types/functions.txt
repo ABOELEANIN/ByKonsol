@@ -30,6 +30,8 @@ fn_app_doc_live_map()>jsonb
 fn_app_doc_publish(p_section_ids uuid[], p_audience text, p_on boolean)>integer
 fn_app_doc_watch_run_now()>jsonb
 fn_app_docs_list(p_lang text DEFAULT NULL::text)>jsonb
+fn_app_table_rows(p_code text, p_value text, p_show text[] DEFAULT '{}'::text[], p_q text DEFAULT NULL::text, p_filter_col text DEFAULT NULL::text, p_filter_val text DEFAULT NULL::text, p_key text DEFAULT NULL::text, p_limit integer DEFAULT 30)>TABLE(row_key text, data jsonb)
+fn_app_tables(p_code text DEFAULT NULL::text)>TABLE(code text, title text, grp text, cols jsonb, key_cols text[], show_cols text[])
 fn_assign_step(p_step uuid, p_department uuid, p_function uuid DEFAULT NULL::uuid)>uuid
 fn_assistant_alert_mailbox()>TABLE(kind text, mailbox_id uuid)
 fn_auth_login_for_email(p_email text)>uuid
