@@ -4478,5 +4478,6 @@
  "You can only reset passwords of internal users in your own organization": "Vous ne pouvez réinitialiser que les mots de passe des utilisateurs internes de votre organisation",
  "Your account is not linked to an organization": "Votre compte n'est lié à aucune organisation",
  "Your organization sign-in worked, but no ByKonsol account uses": "La connexion par votre organisation a réussi, mais aucun compte ByKonsol n'utilise",
- "CLASSIFICATIONS & UNITS": "CLASSIFICATIONS ET UNITÉS"
+ "CLASSIFICATIONS & UNITS": "CLASSIFICATIONS ET UNITÉS",
+ "This city is not in the city list, so it was not saved": "Cette ville ne figure pas dans la liste des villes, elle n'a donc pas été enregistrée"
 }

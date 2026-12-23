@@ -5050,11 +5050,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_pv2_delete_site: {
+        Args: {
+          p_rel: string | null
+          p_site: string | null
+        }
+        Returns: undefined
+      }
       fn_pv2_detail: {
         Args: {
           p_rel: string | null
         }
         Returns: JsonResult
+      }
+      fn_pv2_end_role: {
+        Args: {
+          p_role: string | null
+          p_day: string | null
+        }
+        Returns: undefined
       }
       fn_pv2_list: {
         Args: {
@@ -5079,6 +5093,12 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_pv2_save_site: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: JsonResult
       }
       fn_query_speed: {
         Args: {
