@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import { PasswordBox } from '@/shared/ui/PasswordBox'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { passwordChanged } from '@/infra/session/auth'
 import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
@@ -116,9 +117,9 @@ export default function ChangePasswordPage() {
         </div>
         <div>
           <label style={lab}>NEW PASSWORD</label>
-          <input
-            type="password"
+          <PasswordBox
             autoComplete="new-password"
+            aria-label="NEW PASSWORD"
             value={pw}
             onChange={e => setPw(e.target.value)}
             style={inp}
@@ -127,9 +128,9 @@ export default function ChangePasswordPage() {
         </div>
         <div>
           <label style={lab}>CONFIRM PASSWORD</label>
-          <input
-            type="password"
+          <PasswordBox
             autoComplete="new-password"
+            aria-label="CONFIRM PASSWORD"
             value={pw2}
             onChange={e => setPw2(e.target.value)}
             style={inp}

@@ -1,0 +1,108 @@
+'use client'
+import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import type { ShipmentEmailsState } from '../../hooks/useShipmentEmails'
+import { canIntervene, canUnlink, needsPerson, type EmailLink, type EmailRow } from '../../lib/shipmentEmails'
+import { when } from './when'
+
+const CHIP: Record<string, { icon: string; label: string; color: string }> = {
+  awaiting_reply: { icon: '⏳', label: 'WAITING FOR REPLY', color: C.blue },
+  reply_received: { icon: '🤖', label: 'REPLY BEING READ', color: C.purple },
+  action_taken: { icon: '🤖', label: 'DONE BY AI', color: C.green },
+  escalated: { icon: '⚠️', label: 'NEEDS A PERSON', color: C.amber },
+  expired: { icon: '⚠️', label: 'NO REPLY', color: C.amber },
+  taken_over: { icon: '👤', label: 'TAKEN OVER', color: C.sec },
+}
+
+function LinkedHow({ link }: { link?: EmailLink }) {
+  if (link?.via_link_id)
+    return (
+      <span title="Linked automatically: same email conversation"> · linked automatically (same conversation)</span>
+    )
+  return link?.linked_by_agent_id ? <> · linked by AI</> : null
+}
+
+/** One conversation: subject, sender, what the AI did with it, and what a person can do. */
+export function EmailRowView({ row, m }: { row: EmailRow; m: ShipmentEmailsState }) {
+  const { id, thread, link, agent } = row
+  const chip = agent ? CHIP[agent.status] || { icon: '🤖', label: agent.status.toUpperCase(), color: C.sec } : null
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '10px 0',
+        borderTop: `1px solid ${C.border}`,
+        flexWrap: 'wrap',
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 220 }}>
+        <a
+          href={`/inbox?thread=${id}`}
+          style={{
+            fontFamily: exo,
+            fontSize: 14,
+            fontWeight: thread.is_read ? 500 : 700,
+            color: C.text,
+            textDecoration: 'none',
+          }}
+        >
+          {thread.subject || '(no subject)'}
+          {thread.message_count > 1 && (
+            <span style={{ color: C.faint, fontWeight: 400 }}> ({thread.message_count})</span>
+          )}
+        </a>
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 2 }}>
+          {thread.from_address} · {when(thread.last_message_at)}
+          {thread.user_mailbox_id ? ' · personal mailbox' : ''}
+          <LinkedHow link={link} />
+        </div>
+        {agent?.escalation_reason && needsPerson(agent) && (
+          <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, marginTop: 2 }}>{agent.escalation_reason}</div>
+        )}
+      </div>
+      {chip && (
+        <span
+          style={{
+            fontFamily: mono,
+            fontSize: 12,
+            letterSpacing: '0.03em',
+            color: chip.color,
+            border: `1px solid ${chip.color}`,
+            borderRadius: 4,
+            padding: '2px 7px',
+          }}
+        >
+          {chip.icon} {chip.label}
+        </span>
+      )}
+      <div style={{ display: 'flex', gap: 6 }}>
+        {agent && canIntervene(agent) && (
+          <Btn
+            small
+            color={needsPerson(agent) ? C.amber : undefined}
+            disabled={m.busy === agent.id}
+            onClick={() => m.intervene(agent)}
+            title="Stop the AI and handle this email yourself"
+          >
+            {m.busy === agent.id ? '…' : 'Intervene'}
+          </Btn>
+        )}
+        <a href={`/inbox?thread=${id}`} style={{ fontFamily: exo, fontSize: 13, color: C.blue, padding: '5px 6px' }}>
+          Open
+        </a>
+        {link && canUnlink(link) && (
+          <Btn
+            small
+            variant="ghost"
+            disabled={m.busy === link.id}
+            onClick={() => m.unlink(link)}
+            title="Unlink from the whole conversation"
+          >
+            Unlink
+          </Btn>
+        )}
+      </div>
+    </div>
+  )
+}

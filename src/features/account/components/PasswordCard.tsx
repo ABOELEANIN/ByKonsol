@@ -1,9 +1,8 @@
 'use client'
 // MY PROFILE: change the own password.
-import { useState } from 'react'
 import { Btn, C, Panel, exo } from '@/shared/ui/kit'
 import { strengthOf, type Profile } from '../lib/profile'
-import { CardTitle, TextInput, when } from './ProfileParts'
+import { CardTitle, PasswordText, when } from './ProfileParts'
 import { useOwnPassword } from './useProfile'
 
 function Strength({ password }: { password: string }) {
@@ -48,8 +47,6 @@ export function PasswordCard({
   onChanged: () => void
 }) {
   const w = useOwnPassword(flash, onChanged)
-  const [show, setShow] = useState(false)
-  const field = { type: show ? 'text' : 'password', disabled: readOnly }
   return (
     <Panel>
       <div style={{ padding: '16px 18px' }}>
@@ -70,19 +67,25 @@ export function PasswordCard({
             hidden
           />
 
-          <TextInput
-            {...field}
+          <PasswordText
+            disabled={readOnly}
             name="CURRENT PASSWORD"
             autoComplete="current-password"
             value={w.current}
             onText={w.setCurrent}
           />
           <div>
-            <TextInput {...field} name="NEW PASSWORD" autoComplete="new-password" value={w.next} onText={w.setNext} />
+            <PasswordText
+              disabled={readOnly}
+              name="NEW PASSWORD"
+              autoComplete="new-password"
+              value={w.next}
+              onText={w.setNext}
+            />
             {w.next && <Strength password={w.next} />}
           </div>
-          <TextInput
-            {...field}
+          <PasswordText
+            disabled={readOnly}
             name="CONFIRM NEW PASSWORD"
             autoComplete="new-password"
             value={w.again}
@@ -91,9 +94,6 @@ export function PasswordCard({
           <div style={{ fontFamily: exo, fontSize: 12, color: C.muted }}>
             At least 8 characters, with letters and numbers. Do not use your username.
           </div>
-          <Tick on={show} onTick={setShow}>
-            Show passwords
-          </Tick>
           <Tick on={w.others} onTick={w.setOthers}>
             Sign me out on my other devices
           </Tick>
