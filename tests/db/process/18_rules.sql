@@ -8,7 +8,7 @@ set session_replication_role = origin;
 delete from goods_services.duty_rate where hs_code in ('110100', '110311');
 insert into goods_services.duty_rate (country_code, hs_code, duty_pct, effective_from, effective_to) values
   ('EG', '110100', 5, '2026-01-01', '2026-06-30'), ('EG', '110100', 10, '2026-07-01', null), ('AE', '110100', 20, '2026-01-01', null), ('EG', '110311', 30, '2026-01-01', null);
-insert into goods_services.organization_duty_override (company_uid, hs_code, duty_pct, reason, effective_from, effective_to) values
+insert into goods_services.organization_duty_override (organization_uid, hs_code, duty_pct, reason, effective_from, effective_to) values
   (t.org('NILE'), '110100', 3, 'Free zone', '2026-03-01', '2026-03-31'), (t.org('NILE'), '110311', 1, 'Free zone', '2026-05-01', '2026-05-31'), (t.org('OTHER'), '110100', 2, 'Free zone', '2026-02-01', '2026-06-30');
 select t.ok('duty', format('%s, %s, product %s on %s: %s %%', who, country, hs, day, coalesce(pct::text, 'no')), cst.fn_duty_pct(t.org(who), country, hs, day::date) is not distinct from pct, cst.fn_duty_pct(t.org(who), country, hs, day::date)::text)
 from (values ('NILE', 'EG', '110100', '2025-12-31', null::numeric), ('NILE', 'EG', '110100', '2026-01-01', 5), ('NILE', 'EG', '110100', '2026-02-28', 5),
@@ -84,7 +84,7 @@ select t.refused('custody', 'a declaration that does not exist', format('select 
 
 -- Changing the lines of an invoice
 create function t.lines(no text) returns text language sql stable security definer as $$
-  select string_agg(concat_ws(' ', l.line_no, coalesce(l.item_code, '-'), coalesce(l.company_uid, '-'), l.description, round(l.quantity), round(l.line_value)), ', ' order by l.line_no)
+  select string_agg(concat_ws(' ', l.line_no, coalesce(l.item_code, '-'), coalesce(l.organization_uid, '-'), l.description, round(l.quantity), round(l.line_value)), ', ' order by l.line_no)
   from ops.commercial_invoice i join ops.commercial_invoice_line l on l.invoice_id = i.id where i.invoice_no = no $$;
 create function t.line_id(no text, n int) returns uuid language sql stable as $$ select l.id from ops.commercial_invoice i join ops.commercial_invoice_line l on l.invoice_id = i.id where i.invoice_no = no and l.line_no = n $$;
 do $$ declare l jsonb := '[{"item_code": "M-FLOUR", "description": "A", "quantity": 10, "unit_price": 3}, {"description": "B", "quantity": 5, "unit_price": 2, "line_value": 9}, {"description": "C", "quantity": 1, "unit_price": 4}]'; begin

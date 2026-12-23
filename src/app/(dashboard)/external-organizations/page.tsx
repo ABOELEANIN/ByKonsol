@@ -17,7 +17,7 @@ export default async function StakeholdersPage(props: { searchParams?: Promise<{
   if (!canView) redirect('/home')
   return (
     <PartnersClient
-      companyName={me.company_name}
+      companyName={me.organization_name}
       tenantId={me.tenant_id}
       isPlatformAdmin={me.isPlatformAdmin}
       canEdit={!!canEdit}

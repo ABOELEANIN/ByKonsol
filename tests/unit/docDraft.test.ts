@@ -7,13 +7,13 @@ const company = { name: 'Nile Foods', name_local: 'أغذية النيل', phone
 describe('changes to the document settings', () => {
   it('starts from what is saved, or the first time from the details of the organization', () => {
     const saved: DocSettings = { paper: 'A5' }
-    expect(d.firstDraft({ settings: saved, saved: true, company, company_name: 'X' })).toBe(saved)
-    expect(d.firstDraft({ settings: saved, saved: false, company, company_name: 'X' })).toEqual({
+    expect(d.firstDraft({ settings: saved, saved: true, company, organization_name: 'X' })).toBe(saved)
+    expect(d.firstDraft({ settings: saved, saved: false, company, organization_name: 'X' })).toEqual({
       paper: 'A5',
       header: { name: 'Nile Foods', name2: 'أغذية النيل', lines: '1\na@example.com\nTax ID: 9' },
       footer: { center: 'Nile Foods' },
     })
-    const bare = d.firstDraft({ settings: {}, saved: false, company: { name_local: '' }, company_name: 'X' })
+    const bare = d.firstDraft({ settings: {}, saved: false, company: { name_local: '' }, organization_name: 'X' })
     expect(bare).toEqual({ header: { name: 'X', name2: '', lines: '' }, footer: { center: 'X' } })
   })
 

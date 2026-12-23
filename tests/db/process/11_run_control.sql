@@ -88,8 +88,8 @@ select t.ok('whatsapp setup', 'an empty token keeps the saved one', public.fn_wh
 delete from vault.secrets where name = 'whatsapp_client';
 
 -- A follow-up e-mail waits for a yes
-insert into public.agent_email_outbox (id, company_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at, status)
-select t.keep(k, gen_random_uuid()), company_id, id, function_id, 'initial', 'a', 'i', k, 'b', now() + interval '1 day', 'needs_approval'
+insert into public.agent_email_outbox (id, organization_id, mailbox_id, function_id, kind, agent_id, intent, subject, body_html, expires_at, status)
+select t.keep(k, gen_random_uuid()), organization_id, id, function_id, 'initial', 'a', 'i', k, 'b', now() + interval '1 day', 'needs_approval'
 from public.organization_mailboxes, unnest(array['mail_yes', 'mail_no']) k where id = t.id('mailbox');
 set role authenticated;
 select t.as_person('other_manager');

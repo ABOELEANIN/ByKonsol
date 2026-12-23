@@ -81,7 +81,7 @@ export default function RecipesClient({
     load()
   }, [load])
 
-  const noCompany = !meta?.company_uid
+  const noCompany = !meta?.organization_uid
   const w = !!meta?.can_write
   const tabBtn = (k: 'recipes' | 'types', label: string) => (
     <button
@@ -107,7 +107,7 @@ export default function RecipesClient({
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
       <PageHeader
-        kicker={(meta?.company_name || '').toUpperCase()}
+        kicker={(meta?.organization_name || '').toUpperCase()}
         title="BILL OF MATERIAL"
         sub="WHAT ALL MADE GOODS ARE BUILT FROM · ANY NUMBER OF LEVELS · QUANTITIES AND LOSSES"
         right={

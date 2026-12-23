@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
         for (let i = 0; i < list.length; i++) {
           const f = list[i]
           const safe = f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120) || 'file'
-          const path = `${job.company_id}/${s.thread}/${s.message}/${i}-${safe}`
+          const path = `${job.organization_id}/${s.thread}/${s.message}/${i}-${safe}`
           const up = await uploadAttachment(admin, path, f.content, f.mime)
           meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
         }

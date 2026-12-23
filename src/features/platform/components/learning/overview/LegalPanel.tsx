@@ -23,7 +23,7 @@ function UpdateRow({ u, onShipments }: { u: LegalUpdate; onShipments: () => void
               {m}
             </Badge>
           ))}
-          {u.company_ids.length > 0 && <Badge color={C.purple}>{u.company_ids.length} ORGANIZATIONS</Badge>}
+          {u.organization_ids.length > 0 && <Badge color={C.purple}>{u.organization_ids.length} ORGANIZATIONS</Badge>}
           {u.rule_tags.map(t => (
             <Badge key={t}>{t}</Badge>
           ))}

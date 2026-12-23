@@ -39,4 +39,4 @@ export const moveMdxRow = (
     .select('row_key')
 
 export const departmentNames = (db: Db, companyId: string) =>
-  db.from('departments').select('id, name').eq('company_id', companyId).order('name')
+  db.from('departments').select('id, name').eq('organization_id', companyId).order('name')

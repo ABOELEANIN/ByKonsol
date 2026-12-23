@@ -10,7 +10,7 @@ export default async function OrganisationPage() {
   return (
     <OrganisationClient
       myCompanyId={me.tenant_id}
-      myCompanyName={me.company_name}
+      myCompanyName={me.organization_name}
       myCompanyType={me.company_type}
       isPlatformAdmin={me.isPlatformAdmin}
       isSuperAdmin={me.isSuperAdmin}

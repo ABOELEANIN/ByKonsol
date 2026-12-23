@@ -4,7 +4,7 @@ insert into public.phases (id, template_id, tenant_id, name, position) values (t
 insert into public.steps (id, phase_id, tenant_id, name, position) values (t.keep('other_step', gen_random_uuid()), t.id('other_phase'), t.id('OTHER'), 'S', 1);
 insert into public.shipments (id, tenant_id, module_id, template_id, reference, status)
 values (t.keep('other_ship', gen_random_uuid()), t.id('OTHER'), t.id('module'), t.id('other_template'), 'OTHER-1', 'PENDING');
-insert into public.user_mailboxes (id, user_id, company_id, email_address, provider, imap_host, imap_port, smtp_host, smtp_port, username, credentials_secret_id)
+insert into public.user_mailboxes (id, user_id, organization_id, email_address, provider, imap_host, imap_port, smtp_host, smtp_port, username, credentials_secret_id)
 values (t.keep('my_mailbox', gen_random_uuid()), t.id('purchaser'), t.id('NILE'), 'purchaser@example.com', 'imap', 'imap.example.com', 993, 'smtp.example.com', 465, 'purchaser@example.com', vault.create_secret('{"password":"x"}', 'mailbox-17'));
 set role authenticated;
 

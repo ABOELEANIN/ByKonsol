@@ -46,7 +46,7 @@ from audit.outage_mail;
 select t.ok('outage mail', 'a key nobody gave opens nothing', public.fn_outage_mail_take(gen_random_uuid()) is null);
 select t.ok('outage mail', 'without a mailbox nothing is sent', public.fn_outage_mail_take((select key from audit.outage_mail)) is null);
 select t.ok('outage mail', 'and it says why', error like 'no mailbox%') from audit.outage_mail;
-insert into public.user_mailboxes (user_id, company_id, email_address, provider, username, smtp_host, smtp_port, credentials_secret_id)
+insert into public.user_mailboxes (user_id, organization_id, email_address, provider, username, smtp_host, smtp_port, credentials_secret_id)
   select id, tenant_id, 'owner@example.com', 'imap', 'owner@example.com', 'smtp.example.com', 465, vault.create_secret('{"password": "test-only"}', 'outage-test')
   from public.users where portal_role = 'super_admin' limit 1;
 update audit.outage_mail set posted_at = now() - interval '3 minutes';

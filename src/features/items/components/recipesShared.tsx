@@ -56,9 +56,9 @@ export type Any = RecipeRow
 export const asRow = (o: object): Any => o as Any
 
 export interface Meta {
-  company_uid: string | null
+  organization_uid: string | null
   tenant_id: string | null
-  company_name: string | null
+  organization_name: string | null
   can_write: boolean
   kinds: string[]
   loss_classes: string[]
@@ -71,7 +71,7 @@ export interface Meta {
     is_stocked: boolean
     items: number
   }[]
-  companies: { tenant_id: string; company_uid: string; name: string; items: number }[] | null
+  companies: { tenant_id: string; organization_uid: string; name: string; items: number }[] | null
 }
 
 export const s = (v: unknown) => (v === null || v === undefined ? '' : String(v))

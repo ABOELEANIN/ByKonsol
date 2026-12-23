@@ -55,7 +55,7 @@ function StepRow({
         ) : (
           mine.map(a => {
             const d = r.depts.find(x => x.id === a.department_id)
-            const internal = d?.company_id === owner
+            const internal = d?.organization_id === owner
             return (
               <span
                 key={a.id}
