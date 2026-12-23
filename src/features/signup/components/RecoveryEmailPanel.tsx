@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, Input, PasswordInput, Panel, exo } from '@/shared/ui/kit'
 import { recoveryMine } from '../data/signup'
 import { post } from '../lib/post'
@@ -18,9 +20,11 @@ export default function RecoveryEmailPanel({ disabled }: { disabled?: boolean })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<[string, boolean] | null>(null)
 
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const { data } = await recoveryMine(supabase)
-    setNow((data as string | null) || null)
+    const answer = await recoveryMine(supabase)
+    setFailed(unread(answer))
+    setNow((answer.data as string | null) || null)
   }, [supabase])
   useEffect(() => {
     load()
@@ -46,6 +50,7 @@ export default function RecoveryEmailPanel({ disabled }: { disabled?: boolean })
         <div style={{ ...text, marginBottom: 14 }}>
           If you forget your password, we send the link to choose a new one to this address.
         </div>
+        <NoAnswer why={failed} again={load} />
         {now && (
           <div style={{ ...text, color: C.green, marginBottom: 14 }}>
             <span>Confirmed</span>: <span translate="no">{now}</span>

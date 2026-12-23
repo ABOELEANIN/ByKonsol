@@ -1,26 +1,23 @@
 'use client'
 import type { Db } from '@/infra/supabase/types'
 import { lexInstrument, lexSearch } from '../../data/platform'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { LegalRow, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { pressRow } from '@/shared/ui/press'
 
-export function Registry({
-  supabase,
-  flash,
-  open,
-}: {
-  supabase: Db
-  flash: (m: string, ok?: boolean) => void
-  open: (id: string) => void
-}) {
+export function Registry({ supabase, open }: { supabase: Db; open: (id: string) => void }) {
   const [q, setQ] = useState('')
   const [year, setYear] = useState('')
   const [status, setStatus] = useState('')
   const [domain, setDomain] = useState('')
   const [res, setRes] = useState<{ total: number; rows: LegalRow[] }>({ total: 0, rows: [] })
+  const [failed, setFailed] = useState('')
+  const asked = useRef(0)
   const run = useCallback(async () => {
+    const mine = ++asked.current // the answer of an earlier search may come last: only the newest counts
     const { data, error } = await lexSearch(supabase, {
       p_q: q || null,
       p_year: year ? Number(year) : null,
@@ -30,9 +27,10 @@ export function Registry({
       p_limit: 100,
       p_offset: 0,
     })
-    if (error) flash(errMsg(error), false)
-    else setRes(data)
-  }, [supabase, q, year, status, domain, flash])
+    if (mine !== asked.current) return
+    setFailed(error ? errMsg(error) : '')
+    if (!error) setRes(data)
+  }, [supabase, q, year, status, domain])
   useEffect(() => {
     run()
   }, [run])
@@ -62,19 +60,21 @@ export function Registry({
         <Select
           value={status}
           onChange={setStatus}
-          placeholder="LegalRow status"
+          placeholder="Any status"
           style={{ width: 170 }}
           options={Object.keys(STATUS_COLOR).map(s => ({ value: s, label: s.replace(/_/g, ' ') }))}
         />
         <Select
           value={domain}
           onChange={setDomain}
-          placeholder="LegalRow domain"
+          placeholder="Any domain"
           style={{ width: 220 }}
           options={Object.entries(DOMAIN_NAMES).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))}
         />
       </div>
-      {res.rows.length === 0 ? (
+      {failed ? (
+        <NoAnswer why={failed} again={run} />
+      ) : res.rows.length === 0 ? (
         <Empty>NO INSTRUMENTS MATCH</Empty>
       ) : (
         <div style={{ overflowX: 'auto' }}>
@@ -129,14 +129,21 @@ export function Registry({
 
 export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string; onClose: () => void }) {
   const [d, setD] = useState<LegalRow | null>(null)
-  useEffect(() => {
-    lexInstrument(supabase, { p_inst: id }).then(({ data }) => setD(data))
+  const [failed, setFailed] = useState('')
+  const load = useCallback(async () => {
+    setFailed('')
+    const answer = await lexInstrument(supabase, { p_inst: id })
+    setFailed(unread(answer))
+    setD(answer.data)
   }, [supabase, id])
+  useEffect(() => {
+    load()
+  }, [load])
   const i = d?.current
   return (
     <Drawer open onClose={onClose} kicker="INSTRUMENT" title={id} width={680}>
       {!i ? (
-        <Empty>LOADING…</Empty>
+        <Waiting why={failed} again={load} />
       ) : (
         <div
           style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: exo, fontSize: 14, color: C.text }}

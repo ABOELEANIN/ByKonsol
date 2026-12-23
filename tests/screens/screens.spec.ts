@@ -3941,6 +3941,85 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
 })
 
+test('the legal registry page: the newest search counts, and an instrument that cannot be read says so', async ({
+  page,
+}) => {
+  addPerson('legal_reader', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const row = (id: string) => ({
+    ...{ inst_id: id, title_en: `Title of ${id}`, title_ar: null, title_fr: null, status: 'in_force', depth: 1 },
+    ...{ domain_tags: [], coverage: 'none', source_tier: 1, confidence: 'high', verified_at: null, source_url: null },
+  })
+  let release = () => {}
+  const held = new Promise<void>(done => (release = done))
+  await page.route('**/rpc/fn_lex_search', async r => {
+    const q = r.request().postDataJSON().p_q
+    if (q === 'slow') await held
+    if (q === 'lost') return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    return r.fulfill({ json: { total: 1, rows: [row(q ? `LAW-${q}` : 'LAW-1')] } })
+  })
+  let refuse = true
+  await page.route('**/rpc/fn_lex_instrument', r =>
+    refuse
+      ? r.fulfill({ status: 400, json: { message: 'No answer yet' } })
+      : r.fulfill({ json: { current: row('LAW-new'), changes: [], history: [] } }),
+  )
+  await signIn(page, 'legal_reader')
+  await page.goto('/platform/learning/legal')
+  const search = main.getByPlaceholder(/^Number, id or title/)
+  await expect(async () => {
+    if (!(await search.isVisible())) await main.getByText('REGISTRY', { exact: true }).click()
+    await expect(search).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await expect(main.getByText('Any status')).toBeAttached()
+  const slow = page.waitForRequest(r => r.url().includes('fn_lex_search') && r.postDataJSON().p_q === 'slow')
+  await search.fill('slow')
+  await slow
+  await search.fill('new')
+  await expect(main.getByText('Title of LAW-new')).toBeVisible()
+  const late = page.waitForResponse('**/rpc/fn_lex_search')
+  release()
+  await late
+  await page.waitForTimeout(300)
+  await expect(main.getByText('Title of LAW-new')).toBeVisible()
+
+  await search.fill('lost')
+  await expect(main.getByText('Not now')).toBeVisible()
+  await expect(main.getByText('NO INSTRUMENTS MATCH')).toHaveCount(0)
+  await search.fill('new')
+  await main.getByText('Title of LAW-new').click()
+  await expect(drawer.getByText('No answer yet')).toBeVisible()
+  refuse = false
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(drawer.getByText('Title of LAW-new')).toBeVisible()
+})
+
+test('the type of an organization, the AI key and the recovery e-mail say when they cannot be read', async ({
+  page,
+}) => {
+  addPerson('asker', 'super_admin', 'platform')
+  await signIn(page, 'asker')
+  const main = page.getByRole('main')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  /** The first answer is a refusal; asked again it comes, and then the page shows this */
+  const lost = async (rpc: string, address: string, then: Locator, opens = async () => {}) => {
+    await page.route(`**/rpc/${rpc}`, r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+    await page.goto(address)
+    await opens()
+    await expect(main.getByText('Not now')).toBeVisible()
+    await page.unroute(`**/rpc/${rpc}`)
+    await again.click()
+    await expect(main.getByText('Not now')).toHaveCount(0)
+    await expect(then).toBeVisible()
+  }
+  await lost('fn_flow_ai_status', '/platform/learning', main.getByText(/^AI KEY · /))
+  await lost('fn_recovery_mine', '/profile', main.getByText('RECOVERY E-MAIL'))
+  await lost('fn_org_type_of', '/platform/organizations', main.getByText('ORGANIZATION TYPE'), () =>
+    main.getByText('Delta').first().click(),
+  )
+})
+
 test('the legal registry page: sources, search words, links and messages are added, changed and stopped', async ({
   page,
 }) => {
