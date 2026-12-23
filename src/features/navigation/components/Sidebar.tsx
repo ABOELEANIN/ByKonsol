@@ -29,7 +29,6 @@ import {
 import type { Role, NavItem } from './sidebarNav'
 import { BykMark, SocialLinks } from './SidebarParts'
 import { PageIcon } from '@/shared/ui/PageIcon'
-export { NAV_CATALOG } from './sidebarNav'
 
 interface SidebarMe {
   full_name: string

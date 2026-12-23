@@ -2971,3 +2971,54 @@ test('the table designer: the key stays on its column, and choices can be typed 
   await expect(drawer).toHaveCount(0)
   expect(stored()).toBe('')
 })
+
+test('the menu layout editor: a change made while saving stays, and no answer is told', async ({ page }) => {
+  // the menu is the same for everyone, so nothing of this reaches the database
+  addPerson('arranger', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  type Node = { cid: string; parent: string | null; label: string | null; href: string | null }
+  let stored: Node[] = []
+  let silent = true
+  let go = false
+  await page.route('**/rpc/fn_nav_menu_get*', r => {
+    if (silent) return r.fulfill({ status: 500, json: { message: 'no answer' } })
+    return r.fulfill({
+      json: stored.map((n, i) => ({ ...n, id: 's' + n.cid, parent_id: n.parent && 's' + n.parent, sort_order: i })),
+    })
+  })
+  await signIn(page, 'arranger') // after the route: the browser keeps the menu it has seen once
+  await page.route('**/rpc/fn_nav_menu_save*', async r => {
+    stored = r.request().postDataJSON().p_nodes
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: stored.length })
+  })
+  await page.goto('/platform/menu')
+  const again = main.getByRole('button', { name: /^try again$/i })
+  await expect.soft(again).toBeVisible()
+  silent = false
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+
+  await main.getByRole('button', { name: '+ NEW GROUP' }).click()
+  const group = main.getByLabel(/^group name$/i).last()
+  await group.fill('Yard')
+  await expect(group).toHaveValue('YARD')
+  const link = main.locator('.byk-nav-row').filter({ hasText: '/documentation' }).first()
+  await link.getByRole('combobox').selectOption({ label: 'YARD' })
+  const save = main.getByRole('button', { name: 'SAVE FOR EVERYONE' })
+  await save.click()
+  await expect.poll(() => stored.length).toBeGreaterThan(10)
+  const yard = stored.find(n => n.label === 'YARD')
+  expect(stored.find(n => n.href === '/documentation')?.parent).toBe(yard?.cid)
+
+  // typed while the menu is being saved
+  await group.fill('Yard two')
+  go = true
+  await expect(page.getByText(/Menu saved\./)).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect.soft(group).toHaveValue('YARD TWO')
+  await expect.soft(save).toBeEnabled()
+  if (await save.isEnabled()) await save.click()
+  await expect.soft(save).toBeDisabled()
+  expect.soft(stored.some(n => n.label === 'YARD TWO')).toBe(true)
+})
