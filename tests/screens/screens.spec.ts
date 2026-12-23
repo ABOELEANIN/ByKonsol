@@ -2836,6 +2836,152 @@ test('goods and services setup: categories, routings, price lists and sites are 
   expect(screenSql(`select count(*) from goods_services.site where site_code = 'SETSITE'`)).toBe('1')
 })
 
+test('goods and services setup: nothing of one price list, type or organization is shown or saved under another', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  const org = `(select org_uid from core.organizations where legal_name_en = 'Nile Foods')`
+  screenSql(`select goods_services.ensure_item_types(${org});
+    insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+      values (${org}, 'STK-GOOD', 'Good in stock', 'UNSORTED', 'PCS', 'DRAFT')`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const button = (name: string | RegExp) => main.getByRole('button', { name, exact: true })
+  const field = (name: string) => drawer.getByLabel(name, { exact: false }).first()
+  const line = (text: string) => main.locator('tr', { hasText: text })
+  const unfold = () =>
+    expect(async () => {
+      const folded = main.getByRole('button', { name: 'EXPAND' })
+      while (await folded.count()) await folded.first().click()
+      await page.waitForTimeout(200)
+      expect(await folded.count()).toBe(0)
+    }).toPass()
+  let letSlow = () => {}
+  const slow = new Promise<void>(r => (letSlow = r))
+  const price = (code: string) => ({ id: code, item_code: `ONLY-${code}`, item_name: code, price: 1, per_qty: 1 })
+  await page.route('**/rpc/fn_itemx_meta*', async r => {
+    const answer = await r.fetch()
+    const meta = await answer.json()
+    const list = (code: string, d: boolean) => ({
+      code,
+      name: code,
+      currency: 'EGP',
+      prices: 1,
+      is_default: d,
+      active: true,
+    })
+    await r.fulfill({ response: answer, json: { ...meta, price_lists: [list('LISTA', false), list('LISTB', true)] } })
+  })
+  await page.route('**/rpc/fn_itemx_prices*', async r => {
+    const code = r.request().postDataJSON().p_list
+    if (code === 'LISTA') await slow
+    await r.fulfill({ json: [price(code)] })
+  })
+  await signIn(page, 'manager')
+
+  // prices: the default list first; a late answer for the list that was left changes nothing
+  await page.goto('/admin/goods&services/setup?tab=prices')
+  await unfold()
+  await expect(line('ONLY-LISTB')).toBeVisible()
+  await main.getByRole('button', { name: /^LISTA/ }).click()
+  await expect(line('ONLY-LISTB')).toHaveCount(0)
+  await main.getByRole('button', { name: /^LISTB/ }).click()
+  await expect(line('ONLY-LISTB')).toBeVisible()
+  letSlow()
+  await page.waitForTimeout(400)
+  await expect(line('ONLY-LISTB')).toBeVisible()
+  await expect(line('ONLY-LISTA')).toHaveCount(0)
+
+  // accounts: saving one type keeps what is typed for another
+  await button('TAX & ACCOUNTS').click()
+  await unfold()
+  const account = (type: string) => line(type).getByRole('textbox').first()
+  await account('UNSORTED').fill('1200')
+  const other = main.locator('tr', { has: page.getByRole('textbox') }).first()
+  await other.getByRole('textbox').last().fill('7000')
+  await line('UNSORTED').getByRole('button', { name: 'SAVE' }).click()
+  await says('Accounts saved')
+  await page.waitForTimeout(500)
+  await expect(other.getByRole('textbox').last()).toHaveValue('7000')
+  await expect(account('UNSORTED')).toHaveValue('1200')
+  expect(
+    screenSql(
+      `select inventory_account from goods_services.goods_services_type where company_uid = ${org} and type_code = 'UNSORTED'`,
+    ),
+  ).toBe('1200')
+
+  // stock: two sites, goods in, goods moved, found with the keyboard only
+  await button('STOCK').click()
+  for (const code of ['STKONE', 'STKTWO']) {
+    await button('+ NEW SITE').click()
+    await field('SITE CODE').fill(code)
+    await field('NAME').fill(`Site ${code}`)
+    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(drawer).toHaveCount(0)
+  }
+  await unfold()
+  const post = drawer.getByRole('button', { name: 'POST', exact: true })
+  await main.getByRole('button', { name: /^STKONE/ }).click()
+  await button('+ POST STOCK MOVE').click()
+  await expect(post).toBeDisabled()
+  await drawer.getByPlaceholder('Code or words…').fill('STK-GOOD')
+  await expect(drawer.getByRole('button', { name: /STK-GOOD/ })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await field('QUANTITY').fill('10')
+  await field('UNIT COST').fill('2.5')
+  await field('LOT').fill('L-1')
+  await post.click()
+  await says(/This lot does not exist/)
+  await field('LOT').fill('')
+  await post.click()
+  await says('Stock move posted')
+  await unfold()
+  await expect(line('Good in stock')).toContainText('10 PCS')
+  await button('+ POST STOCK MOVE').click()
+  await drawer.getByRole('combobox').first().selectOption('TRANSFER')
+  await drawer.getByPlaceholder('Code or words…').fill('STK-GOOD')
+  await drawer.getByRole('button', { name: /STK-GOOD/ }).click()
+  await field('QUANTITY').fill('4')
+  await expect(post).toBeDisabled()
+  await drawer.getByLabel('TO SITE', { exact: false }).selectOption('STKTWO')
+  await post.click()
+  await expect(drawer).toHaveCount(0)
+  await unfold()
+  await expect(line('Good in stock')).toContainText('6 PCS')
+  await main.getByRole('button', { name: /^STKTWO/ }).click()
+  await expect(line('Good in stock')).toContainText('4 PCS')
+  expect(
+    screenSql(`select string_agg(move_type || ' ' || site_code || ' ' || qty::float, ', ' order by id)
+    from goods_services.stock_move where item_code = 'STK-GOOD'`),
+  ).toBe('RECEIPT STKONE 10, TRANSFER_OUT STKONE -4, TRANSFER_IN STKTWO 4')
+})
+
+test('goods and services setup: another organization starts with nothing of the one before', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/admin/goods&services/setup?tab=stock')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const choice = main.locator('select').first()
+  await main.getByRole('button', { name: '+ NEW SITE' }).click()
+  await drawer.getByLabel('SITE CODE', { exact: false }).first().fill('HALF')
+  let letGo = () => {}
+  const wait = new Promise<void>(r => (letGo = r))
+  await page.route('**/rpc/fn_itemx_meta*', async r => {
+    await wait
+    await r.continue()
+  })
+  await choice.selectOption({ index: 1 })
+  // until the other organization is there, nothing of the first one is open or can be saved
+  await expect(drawer).toHaveCount(0)
+  await expect(main.getByText('LOADING…')).toBeVisible()
+  await expect(main.getByRole('button', { name: '+ NEW SITE' })).toHaveCount(0)
+  letGo()
+  await expect(main.getByRole('button', { name: '+ NEW SITE' })).toBeVisible()
+  await expect(drawer).toHaveCount(0)
+})
+
 test('sizes and colours: a list, a style with its variants, a pack and quantities by size', async ({ page }) => {
   test.setTimeout(90_000)
   const org = `(select company_uid from goods_services.goods_services where item_code = 'STYLE-A')`

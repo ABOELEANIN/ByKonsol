@@ -4676,6 +4676,7 @@
  "Enter the departure before the arrival": "Varıştan önce kalkışı girin",
  "The arrival cannot be before the departure": "Varış kalkıştan önce olamaz",
  "You cannot change this shipment": "Bu sevkiyatı değiştiremezsiniz",
+ "This lot does not exist for this goods/service. Make it on the CUSTODY page first, or leave LOT empty.": "Bu parti bu mal/hizmet için yok. Önce GÖZETİM sayfasında oluşturun ya da PARTİ alanını boş bırakın.",
  "Purchase order lines": "Satın alma siparişi satırları",
  "Sales order lines": "Satış siparişi satırları",
  "Links between orders": "Siparişler arası bağlantılar",

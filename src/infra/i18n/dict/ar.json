@@ -4676,6 +4676,7 @@
  "Enter the departure before the arrival": "أدخل المغادرة قبل الوصول",
  "The arrival cannot be before the departure": "لا يمكن أن يكون الوصول قبل المغادرة",
  "You cannot change this shipment": "لا يمكنك تغيير هذه الشحنة",
+ "This lot does not exist for this goods/service. Make it on the CUSTODY page first, or leave LOT empty.": "هذه الدفعة غير موجودة لهذه السلعة/الخدمة. أنشئها أولاً في صفحة العهدة، أو اترك «دفعة» فارغة.",
  "Purchase order lines": "بنود أوامر الشراء",
  "Sales order lines": "بنود أوامر البيع",
  "Links between orders": "الروابط بين الأوامر",
