@@ -22,6 +22,10 @@ const KNOWN: [RegExp, string][] = [
   ],
 ]
 
+const known = (message: string) => KNOWN.find(([rule]) => rule.test(message))?.[1]
+
+const byCode = (code = '') => TEXT[code] || (code.startsWith('22') ? TEXT['23514'] : AGAIN)
+
 /** Codes that our database functions use for messages of their own. With any other code the message is never theirs. */
 const OWN_CODES = new Set('P0001 P0002 22004 22012 22023 22P02 23502 23503 23505 23514 23P01 42501'.split(' '))
 /** How PostgreSQL, PostgREST and the storage service word their messages. */
@@ -42,9 +46,7 @@ export function safeMessage(code: string | undefined, message: string): string |
   const own = (!code || OWN_CODES.has(code)) && message && !TECHNICAL.some(t => t.test(message))
   if (own) return null
   if (!code && /policy|permission/i.test(message)) return TEXT['42501']
-  const known = KNOWN.find(([rule]) => rule.test(message))
-  if (known) return known[1]
-  return TEXT[code || ''] || (code?.startsWith('22') ? TEXT['23514'] : AGAIN)
+  return known(message) || byCode(code)
 }
 
 type ErrorBody = { code?: string; message?: string; error?: string; details?: unknown; hint?: unknown }
