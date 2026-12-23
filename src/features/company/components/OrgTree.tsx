@@ -1,6 +1,9 @@
 'use client'
 import type { OrgM } from './useOrganisation'
-import { Badge, Btn, C, Empty, Panel, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Invites } from './PeopleParts'
+import { Badge, Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
+import { OrgFunction } from './OrgFunction'
+import { OrgPerson } from './OrgPerson'
 import { NO_FN, LOCK_TIP, meta, plural, Toggle } from './OrganisationClientParts'
 
 export default function OrgTree({ m }: { m: OrgM }) {
@@ -25,8 +28,6 @@ export default function OrgTree({ m }: { m: OrgM }) {
     move,
     unplaced,
     groups,
-    PersonRow,
-    FunctionBlock,
   } = m
   return (
     <>
@@ -172,7 +173,7 @@ export default function OrgTree({ m }: { m: OrgM }) {
                       </div>
                     )}
                     {g.items.map((f, fi) => (
-                      <FunctionBlock key={f.id} g={g} f={f} fi={fi} />
+                      <OrgFunction key={f.id} m={m} g={g} f={f} fi={fi} />
                     ))}
 
                     {noFn.length > 0 && (
@@ -189,7 +190,8 @@ export default function OrgTree({ m }: { m: OrgM }) {
                         {isOpen(nfKey) && (
                           <div style={{ margin: '6px 0 0 22px' }}>
                             {noFn.map(p => (
-                              <PersonRow
+                              <OrgPerson
+                                m={m}
                                 key={p.id}
                                 p={p}
                                 k={`${nfKey}/${p.id}`}
@@ -226,34 +228,7 @@ export default function OrgTree({ m }: { m: OrgM }) {
 
       {pa.invites.length > 0 && (
         <div style={{ marginTop: 14 }}>
-          <Panel title={`AWAITING LOGIN · ${pa.invites.length}`}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  <Th>NAME</Th>
-                  <Th>NATIONAL ID</Th>
-                  <Th>ROLE</Th>
-                  <Th>REQUESTED USERNAME</Th>
-                  <Th />
-                </tr>
-              </thead>
-              <tbody>
-                {pa.invites.map(i => (
-                  <tr key={i.id}>
-                    <Td style={{ color: C.text, fontWeight: 600 }}>{i.full_name}</Td>
-                    <Td style={{ fontFamily: mono, fontSize: 13 }}>
-                      {i.national_id || i.passport_number
-                        ? `${i.nationality || ''} ${i.national_id || i.passport_number}${i.passport_number && !i.national_id ? ' (passport)' : ''}`
-                        : '—'}
-                    </Td>
-                    <Td>{pa.roleBadge(i.portal_role)}</Td>
-                    <Td style={{ fontFamily: mono, fontSize: 13 }}>{i.username || '—'}</Td>
-                    <Td style={{ textAlign: 'right' }}>{pa.inviteActions(i)}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+          <Invites a={pa} />
         </div>
       )}
 
@@ -262,7 +237,7 @@ export default function OrgTree({ m }: { m: OrgM }) {
           <Panel title={`REMOVED · ${removed.length}`}>
             <div style={{ padding: '4px 14px 10px' }}>
               {removed.map(p => (
-                <PersonRow key={p.id} p={p} k={`removed/${p.id}`} />
+                <OrgPerson key={p.id} m={m} p={p} k={`removed/${p.id}`} />
               ))}
             </div>
           </Panel>

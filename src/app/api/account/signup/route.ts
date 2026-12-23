@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody } from '@/infra/http/body'
+import { readBody, text } from '@/infra/http/input'
 import { isLocale } from '@/infra/i18n/messages'
 import {
   buildMail,
@@ -26,10 +26,8 @@ export const maxDuration = 60
  * somebody else's address.
  */
 export async function POST(req: NextRequest) {
-  const b = await jsonBody(req, { max: 4_000 })
-  const email = String(b.email || '')
-    .trim()
-    .toLowerCase()
+  const b = await readBody(req, { email: text, language: text, company_fax: text }, { max: 4_000 })
+  const email = b.email.toLowerCase()
   const language = isLocale(b.language) ? b.language : 'en'
   if (!isEmail(email) || isPortalAddress(email))
     return NextResponse.json(

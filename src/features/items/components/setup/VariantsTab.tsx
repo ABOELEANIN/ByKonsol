@@ -1,4 +1,5 @@
 // Item setup: VARIANTS tab (item.variant_scale, item.variant_axis, item.size_pack, size quantities).
+import { shownText } from '@/infra/i18n/shown'
 import type { Db } from '@/infra/supabase/types'
 import { changeVariants } from '../../data/items'
 import {
@@ -354,7 +355,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
               </table>
             )}
             <div style={{ ...lab, marginTop: 8 }}>
-              CODES ARE STYLE-VALUE-VALUE, E.G. {style}-RED-M · EXISTING VARIANTS ARE KEPT · NEW VARIANTS START AS DRAFT
+              {`CODES ARE STYLE-VALUE-VALUE, E.G. ${style}-RED-M · EXISTING VARIANTS ARE KEPT · NEW VARIANTS START AS DRAFT`}
             </div>
           </Section>
 
@@ -621,8 +622,7 @@ function SizeQtySection({
         </>
       )}
       <div style={{ ...lab, marginTop: 8 }}>
-        EXPLODING A VARIANT ({style}-…) USES ITS SIZE'S QUANTITY AND PICKS THE MATCHING COLOUR OF "ANY COLOUR"
-        COMPONENTS
+        {`EXPLODING A VARIANT (${style}-…) USES ITS SIZE'S QUANTITY AND PICKS THE MATCHING COLOUR OF "ANY COLOUR" COMPONENTS`}
       </div>
     </Section>
   )
@@ -649,7 +649,7 @@ function ScaleDrawer({
   const [f, setF] = useState<Any>({
     code: s(row.code),
     kind: s(row.kind) || 'SIZE',
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     active: row.active !== false,
   } as Any)
@@ -659,7 +659,7 @@ function ScaleDrawer({
       .map(v =>
         asRow({
           value_code: v.value_code,
-          label_en: s(v.label_en),
+          label_en: shownText(s(v.label_en), s(v.label_ar)),
           label_ar: s(v.label_ar),
           color_hex: s(v.color_hex),
           pantone: s(v.pantone),
@@ -752,9 +752,6 @@ function ScaleDrawer({
         <Field label="NAME" required>
           <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
         </Field>
-        <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
-        </Field>
       </div>
       <div style={{ ...lab, margin: '12px 0 6px' }}>VALUES, IN ORDER</div>
       <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -762,7 +759,6 @@ function ScaleDrawer({
           <tr>
             <Th>CODE</Th>
             <Th>LABEL</Th>
-            <Th>LABEL (ARABIC)</Th>
             {f.kind === 'COLOUR' && (
               <>
                 <Th>COLOUR</Th>
@@ -793,9 +789,6 @@ function ScaleDrawer({
                 </Td>
                 <Td>
                   <Input value={v.label_en} disabled={!w} onChange={e => set({ label_en: e.target.value })} />
-                </Td>
-                <Td>
-                  <Input value={v.label_ar} disabled={!w} dir="rtl" onChange={e => set({ label_ar: e.target.value })} />
                 </Td>
                 {f.kind === 'COLOUR' && (
                   <>
@@ -877,7 +870,7 @@ function PackDrawer({
   const [f, setF] = useState<Any>({
     code: s(row.code),
     parent: row.parent,
-    name: s(row.name),
+    name: shownText(s(row.name), s(row.name_ar)),
     name_ar: s(row.name_ar),
     pack_item: s(row.pack_item),
     active: row.active !== false,
@@ -966,9 +959,6 @@ function PackDrawer({
         </Field>
         <Field label="NAME" required>
           <Input value={f.name} onChange={e => up({ name: e.target.value })} />
-        </Field>
-        <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
       </div>
       <div style={{ ...lab, margin: '12px 0 6px' }}>

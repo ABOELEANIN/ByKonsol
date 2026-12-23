@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody } from '@/infra/http/body'
+import { readBody, text } from '@/infra/http/input'
 import { isLocale } from '@/infra/i18n/messages'
 import {
   buildMail,
@@ -19,8 +19,8 @@ export const maxDuration = 60
 
 /** Forgot password: always the same answer. The link goes to the login e-mail, or to the verified recovery e-mail. */
 export async function POST(req: NextRequest) {
-  const b = await jsonBody(req, { max: 4_000 })
-  const login = String(b.login || '').trim()
+  const b = await readBody(req, { login: text, language: text }, { max: 4_000 })
+  const { login } = b
   if (login.length < 3 || login.length > 200)
     return NextResponse.json({ ok: false, error: 'Enter your username or email' }, { status: 400 })
   if (!mailReady()) return NextResponse.json({ ok: false, code: 'mail_off' }, { status: 503 })

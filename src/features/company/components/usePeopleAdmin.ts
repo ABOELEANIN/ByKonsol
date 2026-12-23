@@ -1,0 +1,152 @@
+'use client'
+// The people of one organization and what can be done with them. The Organisation page and the user card in Users share it.
+import { useCallback, useRef, useState } from 'react'
+import type { Db } from '@/infra/supabase/types'
+import { errMsg } from '@/shared/ui/kit'
+import {
+  directorMake,
+  inviteCancel,
+  setLogisticsManager,
+  setUserManager,
+  userDepartmentAdd,
+  userDepartmentRemove,
+  userSetFunctions,
+} from '../data/people'
+import { companyPeople, openInvites, userDepartments } from '../data/reads'
+import { setUserActive } from '../data/tables'
+import {
+  departmentsByPerson,
+  grantableRoles,
+  inviteRights,
+  managerName,
+  managerOptions,
+  personRights,
+  roleName,
+  type Invite,
+  type Item,
+  type Person,
+  type Role,
+  type Viewer,
+} from '../lib/people'
+import { usePersonForms, type Flash } from './usePersonForms'
+
+export function usePeopleAdmin({
+  supabase,
+  companyId,
+  viewer,
+  internal,
+  depts,
+  fns,
+  flash,
+  onChanged,
+}: {
+  supabase: Db
+  companyId: string
+  viewer: Viewer
+  /** the people of the viewer's own organization are called internal users */
+  internal: boolean
+  depts: Item[]
+  fns: Item[]
+  flash: Flash
+  onChanged?: () => void
+}) {
+  const [people, setPeople] = useState<Person[]>([])
+  const [invites, setInvites] = useState<Invite[]>([])
+  const [userDepts, setUserDepts] = useState<Record<string, string[]>>({})
+  const [loading, setLoading] = useState(true)
+  const round = useRef(0)
+
+  const load = useCallback(async () => {
+    const mine = ++round.current // a slower answer for an organization that was left must not replace this one
+    setLoading(true)
+    const [u, i] = await Promise.all([companyPeople(supabase, companyId), openInvites(supabase, companyId)])
+    const found = (u.data || []) as Person[]
+    const ids = found.map(x => x.id)
+    const places = ids.length ? (await userDepartments(supabase, ids).order('created_at')).data : []
+    if (mine !== round.current) return
+    const error = u.error || i.error
+    if (error) flash(errMsg(error), false)
+    setPeople(found)
+    setUserDepts(departmentsByPerson(places || []))
+    setInvites((i.data || []) as Invite[])
+    setLoading(false)
+  }, [supabase, companyId, flash])
+
+  const reload = () => {
+    load()
+    onChanged?.()
+  }
+  const done = (message: string) => {
+    flash(message)
+    reload()
+  }
+  /** Says what went wrong, or what was done. */
+  const tell = ({ error }: { error: unknown }, message: string) => {
+    if (error) flash(errMsg(error), false)
+    else done(message)
+  }
+  const forms = usePersonForms({ supabase, companyId, viewer, userDepts, flash, done, reload })
+
+  const addDepartment = async (userId: string, deptId: string) =>
+    tell(await userDepartmentAdd(supabase, { p_user: userId, p_department: deptId }), 'Department added')
+  const removeDepartment = async (userId: string, deptId: string) =>
+    tell(await userDepartmentRemove(supabase, { p_user: userId, p_department: deptId }), 'Department removed')
+  const setFunctions = async (p: Person, ids: string[], message = 'Function updated') =>
+    tell(await userSetFunctions(supabase, { p_user: p.id, p_functions: ids }), message)
+  /** Give a person a function; when the function sits in a department they are not in, add them to it too. */
+  async function addToFunction(p: Person, fnId: string, deptId: string | null) {
+    if (deptId && !(userDepts[p.id] || []).includes(deptId)) {
+      const { error } = await userDepartmentAdd(supabase, { p_user: p.id, p_department: deptId })
+      if (error) return flash(errMsg(error), false)
+    }
+    await setFunctions(p, [...(p.function_ids || []).filter(x => x !== fnId), fnId], `${p.full_name} added`)
+  }
+  const setManager = async (userId: string, managerId: string) =>
+    tell(await setUserManager(supabase, { p_user: userId, p_manager: managerId || null }), 'Manager updated')
+  const makeDirector = async (userId: string) =>
+    tell(await directorMake(supabase, { p_user: userId, p_on: true }), 'Logistics Director set')
+  const makeManager = async (userId: string) =>
+    tell(
+      await setLogisticsManager(supabase, { p_company: companyId, p_user: userId }),
+      'Logistics manager set — ownership transferred',
+    )
+  const toggleActive = async (p: Person) =>
+    tell(
+      await setUserActive(supabase, p.id, !p.is_active),
+      p.removed_at ? 'User restored' : p.is_active ? 'User deactivated' : 'User reactivated',
+    )
+  async function cancelInvite(i: Invite) {
+    if (!window.confirm(`Remove ${i.full_name}? They have no login yet.`)) return
+    tell(await inviteCancel(supabase, { p_invite: i.id }), `${i.full_name} removed`)
+  }
+
+  return {
+    ...forms,
+    viewer,
+    internal,
+    depts,
+    fns,
+    flash,
+    people,
+    invites,
+    userDepts,
+    loading,
+    load,
+    grantable: grantableRoles(viewer),
+    rights: (p: Person) => personRights(viewer, p),
+    inviteRights: (i: Invite) => inviteRights(viewer, i),
+    roleLabel: (r: Role) => roleName(r, internal),
+    managerOptions: (selfId?: string) => managerOptions(people, selfId),
+    personName: (id: string | null) => managerName(people, id),
+    addDepartment,
+    removeDepartment,
+    setFunctions,
+    addToFunction,
+    setManager,
+    makeDirector,
+    makeManager,
+    toggleActive,
+    cancelInvite,
+  }
+}
+export type PeopleAdmin = ReturnType<typeof usePeopleAdmin>

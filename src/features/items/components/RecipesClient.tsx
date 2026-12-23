@@ -21,8 +21,9 @@ import {
 import { bomMeta, recipeList } from '../data/items'
 import Link from 'next/link'
 import { itemDisplayName } from '@/shared/lib/itemName'
-import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, num, asRow } from './recipesShared'
+import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
+import { num } from '../lib/recipeRules'
 import { TypesTable, TypeDrawer } from './RecipeTypes'
 import { RecipeDrawer } from './RecipeDrawer'
 

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { runDueJobs } from '@/features/intel'
-import { jsonBody } from '@/infra/http/body'
+import { readBody, text } from '@/infra/http/input'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -25,8 +25,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
     if (!me.isPlatformAdmin)
       return NextResponse.json({ error: 'API integrations are for Portal Admins' }, { status: 403 })
-    const body = await jsonBody(req)
-    jobKey = typeof body?.job_key === 'string' ? body.job_key.slice(0, 80) : undefined
+    jobKey = (await readBody(req, { job_key: text })).job_key.slice(0, 80)
     if (!jobKey) return NextResponse.json({ error: 'job_key is required' }, { status: 400 })
   }
 

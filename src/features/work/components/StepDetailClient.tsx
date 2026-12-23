@@ -5,7 +5,8 @@ import { createClient } from '@/infra/supabase/client'
 import { setMyStepStatus, shipmentStepDetail, stepFlow, stepForm, stepRecords, submitRecord } from '../data/work'
 import { Badge, Btn, C, Empty, Field, Panel, STATUS_COLORS, errMsg, exo, mono, orb, useToast } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
-import { FieldInput, buildPayload, displayValue, initialValues, missingRequired } from './FieldInput'
+import { buildPayload, initialValues, missingRequired } from '../lib/formValues'
+import { FieldInput, displayValue } from './FieldInput'
 import { FormGrid, withLayouts } from './FormGrid'
 
 interface Detail {

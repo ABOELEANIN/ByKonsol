@@ -97,11 +97,6 @@ export const LOSS_LABEL: Record<string, string> = {
   SALEABLE: 'Saleable',
 }
 
-export const num = (v: unknown) => {
-  const n = Number(v)
-  return isFinite(n) ? n : 0
-}
-
 export const fmt = (v: unknown) => {
   const n = Number(v)
   return isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : s(v)

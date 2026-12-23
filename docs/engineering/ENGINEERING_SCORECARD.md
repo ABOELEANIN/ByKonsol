@@ -4,8 +4,8 @@
 
 Measured 2026-12-23 at commit `9528b4d`. Self-assessed: this is not a certification.
 
-- **Verified score: 55 of 100 (5.5 of 10)**
-- Evidence completeness: 82% of the weight has a measured result
+- **Verified score: 56 of 100 (5.6 of 10)**
+- Evidence completeness: 84% of the weight has a measured result
 - Criteria met in full: 25 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
@@ -16,7 +16,7 @@ load test.
 | ------------------------------------- | ------ | ------ |
 | Security and tenant isolation         | 20     | 12     |
 | Business logic and data integrity     | 15     | 8      |
-| Software architecture                 | 10     | 8      |
+| Software architecture                 | 10     | 9      |
 | Code quality and maintainability      | 10     | 6      |
 | Automated testing                     | 15     | 7      |
 | Performance and scalability           | 10     | 4      |
@@ -51,13 +51,13 @@ load test.
 
 ## Software architecture
 
-| Id    | Weight | Requirement                                                                         | Threshold       | Measured by                  | Result                                                   | Status     | Next step |
-| ----- | ------ | ----------------------------------------------------------------------------------- | --------------- | ---------------------------- | -------------------------------------------------------- | ---------- | --------- |
-| ARC-1 | 3      | Areas use each other only through public entries; shared code never imports an area | 0 violations    | ESLint no-restricted-imports | 0                                                        | pass       | Keep      |
-| ARC-2 | 3      | No query is built outside the data layer                                            | 0               | npm run structure:check      | 0; was 81                                                | pass       | Keep      |
-| ARC-3 | 1      | No circular import                                                                  | 0               | ESLint import/no-cycle       | 0; the check is part of ESLint                           | pass       | Keep      |
-| ARC-4 | 1      | Every lasting decision has a record                                                 | All             | docs/adr                     | 11 records                                               | pass       | Keep      |
-| ARC-5 | 2      | Input checks and error handling are done one way in every API route                 | 38 of 38 routes | Review of src/app/api        | Shared body reader exists; use per route not counted yet | unverified | ENG-011   |
+| Id    | Weight | Requirement                                                                         | Threshold       | Measured by                  | Result                                                                                                                                                                                                                            | Status  | Next step                                             |
+| ----- | ------ | ----------------------------------------------------------------------------------- | --------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------- |
+| ARC-1 | 3      | Areas use each other only through public entries; shared code never imports an area | 0 violations    | ESLint no-restricted-imports | 0                                                                                                                                                                                                                                 | pass    | Keep                                                  |
+| ARC-2 | 3      | No query is built outside the data layer                                            | 0               | npm run structure:check      | 0; was 81                                                                                                                                                                                                                         | pass    | Keep                                                  |
+| ARC-3 | 1      | No circular import                                                                  | 0               | ESLint import/no-cycle       | 0; the check is part of ESLint                                                                                                                                                                                                    | pass    | Keep                                                  |
+| ARC-4 | 1      | Every lasting decision has a record                                                 | All             | docs/adr                     | 11 records                                                                                                                                                                                                                        | pass    | Keep                                                  |
+| ARC-5 | 2      | Input checks and error handling are done one way in every API route                 | 38 of 38 routes | Review of src/app/api        | Input: 38 of 38 (29 read input through src/infra/http/input.ts, 9 take none; ESLint rule local/checked-input). Errors: database messages are replaced in one place, but routes answer in two shapes ({ error } and { ok, error }) | partial | Give error answers one shape without breaking callers |
 
 ## Code quality and maintainability
 

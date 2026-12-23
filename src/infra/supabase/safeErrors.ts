@@ -70,10 +70,24 @@ async function safeAnswer(url: string, res: Response): Promise<Response> {
   return again(JSON.stringify({ ...body, message: safe, details: null, hint: null }))
 }
 
+const addressOf = (input: Parameters<typeof fetch>[0]) =>
+  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+
+/** `safeFetch` that tells the database which language the person types in, so a text goes into the column of its language. */
+export function typingFetch(language: () => string | null): typeof fetch {
+  return (input, init) => {
+    const lang = /^(POST|PATCH|PUT)$/i.test(init?.method || '') && /\/rest\/v1\//.test(addressOf(input)) && language()
+    if (!lang) return safeFetch(input, init)
+    const headers = new Headers(init?.headers)
+    headers.set('x-byk-lang', lang)
+    return safeFetch(input, { ...init, headers })
+  }
+}
+
 /** `fetch` for a Supabase client: answers of the data API and the file storage carry only messages that people may read. */
 export const safeFetch: typeof fetch = async (input, init) => {
+  const url = addressOf(input)
   const res = await fetch(input, init)
-  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   if (res.ok || res.status === 304 || !res.body || !/\/(rest|storage)\/v1\//.test(url)) return res
   return safeAnswer(url, res)
 }

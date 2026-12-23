@@ -4,7 +4,7 @@
  * with the same person actions as the user card in Users, plus a full hierarchy diagram.
  * The seven mandatory departments of a Portal Client cannot be renamed, switched off or deleted.
  */
-import { type Role } from './PeopleAdmin'
+import type { Role } from '../lib/people'
 import { useOrganisation } from './useOrganisation'
 import OrgTop from './OrgTop'
 import OrgTree from './OrgTree'
@@ -36,7 +36,6 @@ export default function OrganisationClient({
     viewerRole,
     viewerId,
   })
-  const {} = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <OrgTop m={m} />

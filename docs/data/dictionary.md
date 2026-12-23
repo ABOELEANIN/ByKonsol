@@ -134,47 +134,48 @@ ISO/IEC 11179. Generated on 21 Dec 2026 from the live database descriptions (`CO
 
 Master Data lists. Each `md.<code>` table holds one list; the list code is in capitals.
 
-| Table         | Kind  | Description                                                     |
-| ------------- | ----- | --------------------------------------------------------------- |
-| `md.acc`      | table | ACCOUNTS (ACC)                                                  |
-| `md.bmk`      | table | BENCHMARKS (BMK)                                                |
-| `md.bty`      | table | BRANCH TYPE (BTY)                                               |
-| `md.cnt`      | table | COUNTRY (CNT)                                                   |
-| `md.coo`      | table | CERTIFICATE OF ORIGIN (COO)                                     |
-| `md.cur`      | table | CURRENCY (CUR)                                                  |
-| `md.doc`      | table | DOCUMENT TYPE (DOC)                                             |
-| `md.equ`      | table | EQUIPMENT (EQU)                                                 |
-| `md.flw`      | table | FLOW (FLW)                                                      |
-| `md.fx_job`   | table | Daily exchange rate update: the switch and the last run         |
-| `md.hsc`      | table | HS CODE (HSC)                                                   |
-| `md.icr`      | table | INCOTERM COST RULES (ICR)                                       |
-| `md.inc`      | table | INCOTERM (INC)                                                  |
-| `md.irl`      | table | ITEM CLASSIFICATION RULES (IRL)                                 |
-| `md.loc`      | table | LOCATIONS (LOC)                                                 |
-| `md.lty`      | table | LOCATION TYPES (LTY)                                            |
-| `md.mc1`      | table | MATERIAL DIVISION (MC1)                                         |
-| `md.mc2`      | table | MATERIAL SUB DIVISION (MC2)                                     |
-| `md.mc3`      | table | MATERIAL CATEGORY (MC3)                                         |
-| `md.mc4`      | table | MATERIAL SUB CATEGORY (MC4)                                     |
-| `md.mot`      | table | MODE OF TRANSPORT (MOT)                                         |
-| `md.name_job` | table | Names that wait for the translation job                         |
-| `md.pay`      | table | PAYMENT TERM (PAY)                                              |
-| `md.pct`      | table | PARTNER CATEGORY (PCT)                                          |
-| `md.pdp`      | table | PARTNER DEPARTMENTS (PDP)                                       |
-| `md.pdt`      | table | DEPARTMENT TYPE (PDT)                                           |
-| `md.prf`      | table | PAYMENT REFERENCE (PRF)                                         |
-| `md.pty`      | table | PARTNER TYPE (PTY)                                              |
-| `md.pym`      | table | PAYMENT MODE (PYM)                                              |
-| `md.rtl`      | table | SERVICE RATE LINES (RTL)                                        |
-| `md.set`      | table | SETTINGS (SET)                                                  |
-| `md.sgl`      | table | SERVICE GENERAL LEDGER (SGL)                                    |
-| `md.src`      | table | SERVICE (SRC)                                                   |
-| `md.sty`      | table | SITE TYPE (STY)                                                 |
-| `md.sub`      | table | Country subdivisions (governorates, states, provinces).         |
-| `md.svc`      | table | SERVICE CODE (SVC)                                              |
-| `md.tax_code` | table | Tax codes used on items and invoices (e-invoice and VAT codes). |
-| `md.unl`      | table | UN/LOCODE (UNL)                                                 |
-| `md.uom`      | table | UNIT OF MEASURE (UOM)                                           |
+| Table           | Kind  | Description                                                                    |
+| --------------- | ----- | ------------------------------------------------------------------------------ |
+| `md.acc`        | table | ACCOUNTS (ACC)                                                                 |
+| `md.bmk`        | table | BENCHMARKS (BMK)                                                               |
+| `md.bty`        | table | BRANCH TYPE (BTY)                                                              |
+| `md.cnt`        | table | COUNTRY (CNT)                                                                  |
+| `md.coo`        | table | CERTIFICATE OF ORIGIN (COO)                                                    |
+| `md.cur`        | table | CURRENCY (CUR)                                                                 |
+| `md.doc`        | table | DOCUMENT TYPE (DOC)                                                            |
+| `md.equ`        | table | EQUIPMENT (EQU)                                                                |
+| `md.flw`        | table | FLOW (FLW)                                                                     |
+| `md.fx_job`     | table | Daily exchange rate update: the switch and the last run                        |
+| `md.hsc`        | table | HS CODE (HSC)                                                                  |
+| `md.icr`        | table | INCOTERM COST RULES (ICR)                                                      |
+| `md.inc`        | table | INCOTERM (INC)                                                                 |
+| `md.irl`        | table | ITEM CLASSIFICATION RULES (IRL)                                                |
+| `md.loc`        | table | LOCATIONS (LOC)                                                                |
+| `md.lty`        | table | LOCATION TYPES (LTY)                                                           |
+| `md.mc1`        | table | MATERIAL DIVISION (MC1)                                                        |
+| `md.mc2`        | table | MATERIAL SUB DIVISION (MC2)                                                    |
+| `md.mc3`        | table | MATERIAL CATEGORY (MC3)                                                        |
+| `md.mc4`        | table | MATERIAL SUB CATEGORY (MC4)                                                    |
+| `md.mot`        | table | MODE OF TRANSPORT (MOT)                                                        |
+| `md.name_job`   | table | Names that wait for the translation job                                        |
+| `md.pay`        | table | PAYMENT TERM (PAY)                                                             |
+| `md.pct`        | table | PARTNER CATEGORY (PCT)                                                         |
+| `md.pdp`        | table | PARTNER DEPARTMENTS (PDP)                                                      |
+| `md.place_name` | table | Names of ports, border posts, airports and cities in 11 languages, per country |
+| `md.pdt`        | table | DEPARTMENT TYPE (PDT)                                                          |
+| `md.prf`        | table | PAYMENT REFERENCE (PRF)                                                        |
+| `md.pty`        | table | PARTNER TYPE (PTY)                                                             |
+| `md.pym`        | table | PAYMENT MODE (PYM)                                                             |
+| `md.rtl`        | table | SERVICE RATE LINES (RTL)                                                       |
+| `md.set`        | table | SETTINGS (SET)                                                                 |
+| `md.sgl`        | table | SERVICE GENERAL LEDGER (SGL)                                                   |
+| `md.src`        | table | SERVICE (SRC)                                                                  |
+| `md.sty`        | table | SITE TYPE (STY)                                                                |
+| `md.sub`        | table | Country subdivisions (governorates, states, provinces).                        |
+| `md.svc`        | table | SERVICE CODE (SVC)                                                             |
+| `md.tax_code`   | table | Tax codes used on items and invoices (e-invoice and VAT codes).                |
+| `md.unl`        | table | UN/LOCODE (UNL)                                                                |
+| `md.uom`        | table | UNIT OF MEASURE (UOM)                                                          |
 
 ## ops
 
@@ -261,6 +262,7 @@ Groups of similar tables are shown once with a `*` pattern.
 | `public.memberships`                                                                                                                                                                                         | table | Which users belong to which companies.                                                                                                   |
 | `public.modules`                                                                                                                                                                                             | table | Product modules (FIN, FOU, LIN, LOU, CDZ...).                                                                                            |
 | `public.name_translations`                                                                                                                                                                                   | table | Translations of user-created names; key = English name.                                                                                  |
+| `public.record_texts`                                                                                                                                                                                        | table | Texts people typed (names, descriptions, notes) in 12 languages, one row for each record and column                                      |
 | `public.nav_menu_nodes`                                                                                                                                                                                      | table | Side menu layout set by the Portal Super Admin for every user.                                                                           |
 | `public.nav_start_pages`                                                                                                                                                                                     | table | Start page after sign-in per role.                                                                                                       |
 | `public.order_import_profiles`                                                                                                                                                                               | table | Saved Excel column mappings for order imports.                                                                                           |

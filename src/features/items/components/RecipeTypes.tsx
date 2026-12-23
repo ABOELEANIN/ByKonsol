@@ -1,10 +1,12 @@
 'use client'
 
+import { shownText } from '@/infra/i18n/shown'
 import { Panel, C, Th, Td, mono, exo, Badge, errMsg, Drawer, Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { useState } from 'react'
 import { itemTypeSave, itemTypeRemove } from '../data/items'
-import { KIND_COLOR, fmt, lab, s, num, asRow } from './recipesShared'
+import { KIND_COLOR, fmt, lab, s, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
+import { num } from '../lib/recipeRules'
 import type { Db } from '@/infra/supabase/types'
 
 export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => void }) {
@@ -75,7 +77,7 @@ export function TypeDrawer({
     () =>
       ({
         code: s(row.code),
-        name: s(row.name),
+        name: shownText(s(row.name), s(row.name_ar)),
         name_ar: s(row.name_ar),
         kind: row.kind || 'SEMI',
         prefix: s(row.prefix),
@@ -137,9 +139,6 @@ export function TypeDrawer({
       )}
       <Field label="NAME" required>
         <Input value={f.name} disabled={!w} onChange={e => up({ name: e.target.value })} />
-      </Field>
-      <Field label="NAME (ARABIC)">
-        <Input value={f.name_ar} disabled={!w} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
       </Field>
       <Field label="KIND" required>
         {w ? (

@@ -1,27 +1,11 @@
 'use client'
 import type { PeopleM } from './useCompanyPeople'
-import { Badge, Btn, C, Panel, Td, Th, mono } from '@/shared/ui/kit'
-import { Person } from './CompanyPeopleParts'
+import { Btn, C, Panel, mono } from '@/shared/ui/kit'
+import type { Person } from '../lib/people'
+import { Invites, RoleBadge } from './PeopleParts'
 
 export default function PeopleTree({ m }: { m: PeopleM }) {
-  const {
-    viewerRole,
-    ownCompany,
-    people,
-    invites,
-    loading,
-    setLoginFor,
-    setForm,
-    userDepts,
-    folded,
-    setFolded,
-    roleLabel,
-    roleColor,
-    isPlatform,
-    deptLabel,
-    fnNames,
-    cancelInvite,
-  } = m
+  const { people, loading, folded, setFolded, deptNames: deptNamesOf, fnNames } = m
   return (
     <>
       {/* Reporting lines, built from each person's Manager */}
@@ -47,9 +31,7 @@ export default function PeopleTree({ m }: { m: PeopleM }) {
           const Node = ({ p, depth }: { p: Person; depth: number }) => {
             const direct = kids(p.id)
             const shut = folded.has(p.id)
-            const deptNames = [(userDepts[p.id] || []).map(id => deptLabel(p.id, id)).join(', '), fnNames(p).join(', ')]
-              .filter(Boolean)
-              .join(' · ')
+            const deptNames = [deptNamesOf(p).join(', '), fnNames(p).join(', ')].filter(Boolean).join(' · ')
             return (
               <div>
                 <div
@@ -87,7 +69,7 @@ export default function PeopleTree({ m }: { m: PeopleM }) {
                     <span style={{ width: 18, textAlign: 'center', color: C.faint }}>•</span>
                   )}
                   <span style={{ fontWeight: 600, color: C.text, fontSize: 14 }}>{p.full_name}</span>
-                  {p.portal_role && <Badge color={roleColor(p.portal_role)}>{roleLabel(p.portal_role)}</Badge>}
+                  <RoleBadge a={m} role={p.portal_role} />
                   {deptNames && <span style={{ fontSize: 13, color: C.muted }}>{deptNames}</span>}
                   {!p.is_active && <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>INACTIVE</span>}
                   {p.manager_id && !ids.has(p.manager_id) && (
@@ -144,59 +126,7 @@ export default function PeopleTree({ m }: { m: PeopleM }) {
           )
         })()}
 
-      {invites.length > 0 && (
-        <Panel title={`AWAITING LOGIN · ${invites.length}`}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <Th>NAME</Th>
-                <Th>NATIONAL ID</Th>
-                <Th>ROLE</Th>
-                <Th>REQUESTED USERNAME</Th>
-                <Th />
-              </tr>
-            </thead>
-            <tbody>
-              {invites.map(i => (
-                <tr key={i.id}>
-                  <Td style={{ color: C.text, fontWeight: 600 }}>{i.full_name}</Td>
-                  <Td style={{ fontFamily: mono, fontSize: 13 }}>
-                    {i.national_id || i.passport_number
-                      ? `${i.nationality || ''} ${i.national_id || i.passport_number}${i.passport_number && !i.national_id ? ' (passport)' : ''}`
-                      : '—'}
-                  </Td>
-                  <Td>
-                    <Badge color={roleColor(i.portal_role)}>{roleLabel(i.portal_role)}</Badge>
-                  </Td>
-                  <Td style={{ fontFamily: mono, fontSize: 13 }}>{i.username || '—'}</Td>
-                  <Td style={{ textAlign: 'right' }}>
-                    {(isPlatform ||
-                      (viewerRole === 'logistics_manager' && i.portal_role !== 'logistics_manager') ||
-                      (viewerRole === 'stakeholder_admin' && i.portal_role === 'stakeholder_user')) && (
-                      <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                        <Btn
-                          small
-                          onClick={() => {
-                            setLoginFor(i)
-                            setForm({ username: i.username || '' })
-                          }}
-                        >
-                          CREATE LOGIN
-                        </Btn>
-                        {(isPlatform || ownCompany) && (
-                          <Btn small variant="ghost" color={C.red} onClick={() => cancelInvite(i)}>
-                            REMOVE
-                          </Btn>
-                        )}
-                      </div>
-                    )}
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Panel>
-      )}
+      <Invites a={m} />
     </>
   )
 }

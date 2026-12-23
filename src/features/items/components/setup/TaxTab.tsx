@@ -1,4 +1,5 @@
 // Item setup: TAX tab (md.tax_code).
+import { shownText } from '@/infra/i18n/shown'
 import { itemxTaxSave, itemxTypeAccountsSave } from '../../data/items'
 import { useEffect, useState } from 'react'
 import { Badge, Btn, C, Drawer, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -178,6 +179,7 @@ function TaxDrawer({
           effective_to: '',
           active: true,
           ...(row as Partial<Any>),
+          ...(isNew ? {} : { name_en: shownText(s(row.name_en), s(row.name_ar)) }),
         }).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]),
       ) as Any,
   )
@@ -253,9 +255,6 @@ function TaxDrawer({
         </Field>
         <Field label="NAME" required>
           <Input value={f.name_en} onChange={e => up({ name_en: e.target.value })} />
-        </Field>
-        <Field label="NAME (ARABIC)">
-          <Input value={f.name_ar} dir="rtl" onChange={e => up({ name_ar: e.target.value })} />
         </Field>
         <Field label="E-INVOICE TAX TYPE">
           <Input value={f.einvoice_type} onChange={e => up({ einvoice_type: e.target.value })} />

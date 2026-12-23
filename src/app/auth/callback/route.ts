@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { readQuery, text } from '@/infra/http/input'
 import { authLoginForEmail, profileById } from '@/infra/session/auth'
+import { loginNoteCookie } from '@/infra/session/loginNote'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,12 +14,16 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
-  const p = req.nextUrl.searchParams
-  const linking = p.get('link') === '1'
-  const toLogin = (m: string) => NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(m)}`)
+  const p = readQuery(req, { link: text, error: text, error_description: text, code: text, provider: text })
+  const linking = p.link === '1'
+  const toLogin = (message: string) => {
+    const res = NextResponse.redirect(`${origin}/login`)
+    res.cookies.set(loginNoteCookie(message, req.nextUrl.protocol === 'https:'))
+    return res
+  }
 
-  if (p.get('error')) {
-    const d = (p.get('error_description') || p.get('error') || '').replace(/\+/g, ' ')
+  if (p.error) {
+    const d = (p.error_description || p.error).replace(/\+/g, ' ')
     if (linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
     return toLogin(
       /provider is not enabled/i.test(d)
@@ -27,7 +33,7 @@ export async function GET(req: NextRequest) {
           : `Sign-in did not complete: ${d}`,
     )
   }
-  const code = p.get('code')
+  const { code } = p
   if (!code) return toLogin('Sign-in did not complete. Please try again.')
 
   const supabase = await createClient()
@@ -67,6 +73,6 @@ export async function GET(req: NextRequest) {
     return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
   }
   return NextResponse.redirect(
-    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.get('provider') || 'account')}` : '/start'}`,
+    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.provider || 'account')}` : '/start'}`,
   )
 }

@@ -2,7 +2,7 @@ import { errorText } from '@/shared/lib/format'
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
-import { jsonBody } from '@/infra/http/body'
+import { flag, numberIn, readBody, text } from '@/infra/http/input'
 import { truckRouteLog, truckRoutePoints } from '@/features/my-map/api'
 
 export const dynamic = 'force-dynamic'
@@ -14,13 +14,16 @@ export const maxDuration = 30
  * Refused while VALHALLA or the master switch is OFF in API INTEGRATIONS.
  * Server URL: env VALHALLA_URL, else the public demo server (testing only).
  */
-const num = (v: unknown, d: number, lo: number, hi: number) => {
-  const n = Number(v)
-  return Number.isFinite(n) && n >= lo && n <= hi ? n : d
+const TRIP = {
+  from: text,
+  to: text,
+  weight_t: numberIn(1, 100),
+  height_m: numberIn(1, 6),
+  length_m: numberIn(3, 30),
+  hazmat: flag,
 }
-const clean = (v: unknown) =>
-  String(v || '')
-    .trim()
+const clean = (place: string) =>
+  place
     .toUpperCase()
     .replace(/[^A-Z0-9.,\- ]/g, '')
     .slice(0, 40)
@@ -28,9 +31,9 @@ const clean = (v: unknown) =>
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  const b = await jsonBody(req)
-  const from = clean(b?.from),
-    to = clean(b?.to)
+  const b = await readBody(req, TRIP)
+  const from = clean(b.from),
+    to = clean(b.to)
   if (!from || !to) return NextResponse.json({ error: 'Pick a FROM and a TO place' }, { status: 400 })
   const supabase = await createClient()
   const { data: pts, error } = await truckRoutePoints(supabase, { p_from: from, p_to: to })
@@ -46,11 +49,11 @@ export async function POST(req: Request) {
       { status: 400 },
     )
   const truck = {
-    weight: num(b?.weight_t, 40, 1, 100),
-    height: num(b?.height_m, 4, 1, 6),
-    length: num(b?.length_m, 16.5, 3, 30),
+    weight: b.weight_t ?? 40,
+    height: b.height_m ?? 4,
+    length: b.length_m ?? 16.5,
     width: 2.55,
-    hazmat: !!b?.hazmat,
+    hazmat: !!b.hazmat,
   }
   const base = (process.env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de').replace(/\/+$/, '')
   const body = {

@@ -1,0 +1,66 @@
+'use client'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { companyRows } from '@/infra/session/companies'
+import { allDepartments, allOpenInvites, allUsers } from '../data/reads'
+import {
+  countBy,
+  managerOf,
+  shownCompanies,
+  type Company,
+  type CompanyFilter,
+  type CompanyInvite,
+  type CompanyUser,
+} from '../lib/companies'
+
+/** The organizations with their people and departments, the filters and the one that is open. */
+export function useCompanies() {
+  const supabase = useMemo(() => createClient(), [])
+  const [companies, setCompanies] = useState<Company[]>([])
+  const [users, setUsers] = useState<CompanyUser[]>([])
+  const [invites, setInvites] = useState<CompanyInvite[]>([])
+  const [depts, setDepts] = useState<{ id: string; company_id: string }[]>([])
+  const [filter, setFilter] = useState<CompanyFilter>('all')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    const [c, u, i, d] = await Promise.all([
+      // ByKonsol first, then the clients, then the partners, each A to Z. The data API returns 1,000 rows at most, so the
+      // clients come before the thousands of partners. A column in .order() must also be in .select().
+      companyRows(supabase)
+        .select('id,name,tax_id,country_code,company_type,is_active,is_platform')
+        .neq('account_type', 'none')
+        .order('is_platform', { ascending: false })
+        .order('company_type')
+        .order('name', { ascending: true }),
+      allUsers(supabase),
+      allOpenInvites(supabase),
+      allDepartments(supabase),
+    ])
+    setCompanies((c.data || []) as Company[])
+    setUsers((u.data || []) as CompanyUser[])
+    setInvites((i.data || []) as CompanyInvite[])
+    setDepts((d.data || []) as { id: string; company_id: string }[])
+  }, [supabase])
+  useEffect(() => {
+    load()
+  }, [load])
+  // Deep link from search or Users & Logins: /platform/organizations?company=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('company')
+    if (id) setSelected(id)
+  }, [])
+
+  const shown = useMemo(() => shownCompanies(companies, filter, search), [companies, filter, search])
+  const userCount = useMemo(() => countBy(users, u => u.tenant_id), [users])
+  const deptCount = useMemo(() => countBy(depts, d => d.company_id), [depts])
+  return {
+    ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load },
+    open: companies.find(c => c.id === selected) || null,
+    usersOf: (id: string) => userCount.get(id) || 0,
+    deptsOf: (id: string) => deptCount.get(id) || 0,
+    lmOf: (id: string) => managerOf(id, users, invites),
+  }
+}
+export type Companies = ReturnType<typeof useCompanies>

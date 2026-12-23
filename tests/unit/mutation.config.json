@@ -1,0 +1,20 @@
+{
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "mutate": [
+    "src/features/orders/lib/**/*.ts",
+    "src/features/signup/lib/**/*.ts",
+    "src/features/work/lib/**/*.ts",
+    "src/features/flows/lib/**/*.ts",
+    "src/infra/http/**/*.ts",
+    "src/features/admin/lib/realSpeed.ts",
+    "src/shared/lib/format.ts",
+    "src/shared/lib/password.ts",
+    "src/shared/lib/cssSafe.ts",
+    "src/middleware.ts"
+  ],
+  "reporters": ["clear-text", "json"],
+  "clearTextReporter": { "allowColor": false, "logTests": false },
+  "thresholds": { "high": 90, "low": 80, "break": 80 }
+}

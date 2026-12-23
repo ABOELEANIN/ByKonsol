@@ -5,8 +5,8 @@ import { Field, Input, C, Btn, Select, mono, exo } from '@/shared/ui/kit'
 import { useState, useEffect } from 'react'
 import { formSaveTargets } from '../data/forms'
 import { createClient } from '@/infra/supabase/client'
-import { calcError } from './formBuilderShared'
-import type { BuilderField, FieldProps, NumProp } from './formBuilderShared'
+import { calcError } from '../lib/formFields'
+import type { BuilderField, FieldProps, NumProp } from '../lib/formFields'
 
 export function TypeSettings({
   f,
@@ -293,7 +293,7 @@ export function arrowBtn(disabled: boolean): React.CSSProperties {
   }
 }
 
-interface SaveTarget {
+export interface SaveTarget {
   std_field: string
   target: string
   detail: string | null

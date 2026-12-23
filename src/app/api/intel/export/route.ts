@@ -1,5 +1,6 @@
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
+import { oneOf, readQuery, text } from '@/infra/http/input'
 import { intelProviders, intelSearch } from '@/features/intel/api'
 
 export const dynamic = 'force-dynamic'
@@ -23,11 +24,11 @@ function toCsv(rows: Record<string, unknown>[]) {
 export async function GET(req: Request) {
   const me = await getMe()
   if (!me) return new Response('Not signed in', { status: 401 })
-  const u = new URL(req.url)
-  const what = (u.searchParams.get('what') || 'providers').toUpperCase()
-  const fmt = u.searchParams.get('format') === 'json' ? 'json' : 'csv'
-  const q = (u.searchParams.get('q') || '').slice(0, 60) || null
-  const since = u.searchParams.get('since')
+  const asked = readQuery(req, { what: text, format: oneOf('json'), q: text, since: text })
+  const what = (asked.what || 'providers').toUpperCase()
+  const fmt = asked.format ?? 'csv'
+  const q = asked.q.slice(0, 60) || null
+  const { since } = asked
   const supabase = await createClient()
   let rows: Record<string, unknown>[] = []
   if (what === 'PROVIDERS') {
