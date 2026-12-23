@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Btn, C, Field, Input, Panel, exo, mono } from '@/shared/ui/kit'
+import { Btn, C, Field, Input, Panel, PasswordInput, exo, mono } from '@/shared/ui/kit'
 import { useWaSetup } from '../../hooks/useWaSetup'
 import { CHECK_LABEL, canSaveKeys, fmtPhone, type Check, type WaSetup } from '../../lib/waScreen'
 
@@ -136,16 +136,10 @@ export function NumberSetup({
               <Input value={f.account_id} inputMode="numeric" onChange={e => set('account_id', e.target.value)} />
             </Field>
             <Field label={`ACCESS TOKEN${keep}`} required={!ready}>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                value={f.token}
-                onChange={e => set('token', e.target.value)}
-              />
+              <PasswordInput autoComplete="new-password" value={f.token} onChange={e => set('token', e.target.value)} />
             </Field>
             <Field label={`APP SECRET${keep}`} required={!ready}>
-              <Input
-                type="password"
+              <PasswordInput
                 autoComplete="new-password"
                 value={f.app_secret}
                 onChange={e => set('app_secret', e.target.value)}
