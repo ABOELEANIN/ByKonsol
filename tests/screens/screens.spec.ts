@@ -489,6 +489,49 @@ test.describe('the workflow of one template', () => {
     await page.goto('/templates')
     await page.getByText('Import by sea').first().click()
     const drawer = page.getByRole('dialog')
+    const put = (hint: string | RegExp, text: string, n = 0) => drawer.getByPlaceholder(hint).nth(n).fill(text)
+    const press = (name: string) => drawer.getByRole('button', { name, exact: true }).first().click()
+    /** What an AI box is told to do */
+    const fillAi = async (kind: string) => {
+      if (kind === 'AI WORKER') {
+        await put(/Check the status of shipment/, 'Answer the customer')
+        await put(/remembers each customer/, 'customer')
+        await press('+ ADD TOOL')
+        await drawer
+          .locator('select')
+          .filter({ hasText: 'webhook' })
+          .or(drawer.locator('select'))
+          .first()
+          .selectOption('webhook')
+        await put(/^Name, e\.g\./, 'Stock')
+        await put('https://…', 'https://stock.example/ask')
+        await put(/so the AI knows when/, 'Tells what is in stock')
+        await drawer.getByLabel('Ask a person first').uncheck()
+        await press('+ ADD TOOL')
+        await drawer.getByRole('button', { name: 'Remove tool' }).last().click()
+        await drawer.locator('input[type="number"]').first().fill('3')
+        await put('e.g. invoice', 'reply')
+      }
+      if (kind === 'AI SORTER') {
+        await put(/trigger\.subject/, '{{trigger.body}}')
+        const lines = drawer.getByRole('button', { name: 'Remove', exact: true })
+        const before = await lines.count()
+        await press('+ ADD')
+        await press('+ ADD')
+        await expect(lines).toHaveCount(before + 2)
+        await lines.last().click()
+        await lines.last().locator('..').locator('input').first().fill('Complaint')
+      }
+      if (kind === 'AI READER') {
+        await put(/a link to a PDF/, '{{trigger.body}}')
+        await press('+ ADD')
+        const line = drawer.getByRole('button', { name: 'Remove', exact: true }).last().locator('..')
+        await line.locator('input').first().fill('invoice_no')
+        await line.locator('select').selectOption({ index: 1 })
+      }
+      if (kind === 'AI WRITER') await put(/Summarise the customer/, 'Say it in two lines')
+      if (kind === 'SAFETY CHECK') await drawer.getByRole('checkbox').first().click()
+    }
     for (const [kind, first, more] of BOXES) {
       await page.getByRole('button', { name: kind, exact: true }).click()
       await drawer.getByRole('textbox').fill(`My ${kind}`)
@@ -503,9 +546,56 @@ test.describe('the workflow of one template', () => {
         await expect(page.getByText(/Headers must be valid JSON/)).toBeVisible()
         await headers.fill('{"X-Key": "1"}')
       }
+      await fillAi(kind)
       await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
       await expect(drawer, kind).toHaveCount(0)
     }
+    const kept = (kind: string) =>
+      JSON.parse(
+        screenSql(
+          `select config from public.workflow_nodes where version = 0 and label = 'My ${kind}' order by created_at desc limit 1`,
+        ),
+      )
+    expect(kept('AI WORKER')).toMatchObject({
+      ...{ goal: 'Answer the customer', memory_key: 'customer', out_key: 'reply' },
+      tools: [{ type: 'webhook', name: 'Stock', url: 'https://stock.example/ask', approval: false }],
+    })
+    expect(kept('AI SORTER').categories.at(-1)).toMatchObject({ name: 'Complaint' })
+    expect(kept('AI READER').fields.at(-1)).toMatchObject({ key: 'invoice_no' })
+  })
+
+  test('steps and phases are dragged to another place', async ({ page }) => {
+    screenSql(`with p as (insert into public.phases (template_id, tenant_id, name, position)
+        select t.id, t.tenant_id, v.name, v.position from (select * from public.templates where name = 'Import by sea' limit 1) t,
+          (values ('Drag one', 91), ('Drag two', 92)) v (name, position) returning id, tenant_id, name)
+      insert into public.steps (phase_id, tenant_id, name, position)
+        select id, tenant_id, 'Drag step ' || n, n from p, generate_series(1, 2) n where name = 'Drag one'`)
+    const steps = (phase: string) =>
+      screenSql(`select coalesce(string_agg(s.name, ',' order by s.position), '') from public.steps s
+        join public.phases p on p.id = s.phase_id where p.name = '${phase}'`)
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+    const phase = (name: string) => page.getByTitle('Drag to reorder phases').locator('..').filter({ hasText: name })
+    const handle = (name: string) =>
+      page
+        .getByTitle('Drag to reorder — you can also drop it into another phase')
+        .and(page.locator(':visible'))
+        .locator(`xpath=self::*[contains(.., "${name}")]`)
+    const open = page.getByRole('button', { name: 'Expand phase' })
+    await open.nth(-2).click()
+    await expect(page.getByText('Drag step 1')).toBeVisible()
+    // into a closed phase, which puts it at its end
+    await handle('Drag step 1').dragTo(phase('Drag two'))
+    await expect.poll(() => steps('Drag two')).toBe('Drag step 1')
+    await expect.poll(() => steps('Drag one')).toBe('Drag step 2')
+    // a phase before another one
+    await page.getByTitle('Drag to reorder phases').last().dragTo(phase('Drag one'))
+    const order = () =>
+      screenSql(`select string_agg(name, ',' order by position) from public.phases where name like 'Drag %'`)
+    await expect.poll(order).toBe('Drag two,Drag one')
+    screenSql(`delete from public.phases where name like 'Drag %'`)
   })
 
   test('boxes are moved, chosen, joined and put in folders with the mouse; a refused change goes back', async ({
@@ -8442,4 +8532,117 @@ test('the phone view of the Super Admin: other phones, turned, reloaded, and gon
   await expect(page.locator('iframe')).toHaveAttribute('src', /\/profile/)
   await press(/EXIT MOBILE VIEW/)
   await expect(open).toBeVisible()
+})
+
+test('a button of the website leads to the sign-in, an e-mail, a section or another page', async ({ page }) => {
+  addPerson('link_designer', 'super_admin', 'platform')
+  await signIn(page, 'link_designer')
+  await page.goto('/platform/website')
+  const land = page.locator('.byk-land')
+  const ask = page.getByRole('dialog', { name: 'Edit button' })
+  const draft = () => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')
+  const apply = ask.getByRole('button', { name: 'Apply' })
+  await land.getByRole('button', { name: 'Request a Demo' }).last().click()
+  const text = ask.getByLabel('Button text')
+  await expect(text).toBeFocused()
+  await text.fill(' ')
+  await expect(apply).toBeDisabled()
+  await text.fill('See more')
+  await ask.getByLabel('Another web page').check()
+  await expect(apply).toBeDisabled()
+  await ask.getByLabel('Web address').fill('https://news.example/today')
+  await apply.click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(draft).toContain('https://news.example/today')
+
+  await land.getByRole('button', { name: 'See more' }).click()
+  await expect(ask.getByLabel('Web address')).toHaveValue('https://news.example/today')
+  await ask.getByLabel('A section of this page').check()
+  await ask.getByLabel('Section', { exact: true }).selectOption('platform')
+  await text.press('Enter')
+  await expect.poll(draft).toContain('"#platform"')
+  await expect.poll(draft).not.toContain('https://news.example/today')
+
+  await land.getByRole('button', { name: 'See more' }).click()
+  await ask.getByLabel(/A demo-request/).check()
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await expect(ask).toHaveCount(0)
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+})
+
+test('the start page of each role is chosen, undone, refused and saved', async ({ page }) => {
+  addPerson('menu_maker', 'super_admin', 'platform')
+  await signIn(page, 'menu_maker')
+  // the choice would count for everybody in these tests: the database only answers here
+  let refused = true
+  const saved: { scope: string; href: string }[][] = []
+  await page.route('**/rpc/fn_nav_start_get*', r => r.fulfill({ json: saved.at(-1) || [] }))
+  await page.route('**/rpc/fn_nav_start_save*', r => {
+    if (refused) return r.fulfill({ status: 400, json: { message: 'Not now' } })
+    saved.push(r.request().postDataJSON().p_rows)
+    return r.fulfill({ json: null })
+  })
+  await page.goto('/platform/menu')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).last().click()
+  const everyone = page.locator('select').filter({ hasText: 'Usual start page' })
+  const save = page.getByRole('button', { name: 'SAVE START PAGES' })
+  await expect(save).toBeDisabled()
+  await everyone.selectOption({ label: 'CUSTOMS' })
+  await page.getByRole('button', { name: 'UNDO CHANGES' }).last().click()
+  await expect(everyone).toHaveValue('')
+  await everyone.selectOption({ label: 'CUSTOMS' })
+  await save.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await expect(everyone).toHaveValue('/customs')
+  refused = false
+  await save.click()
+  await expect(page.getByText('Start pages saved. They apply from the next sign-in.')).toBeVisible()
+  expect(saved).toEqual([[{ scope: '*', href: '/customs' }]])
+  await expect(save).toBeDisabled()
+})
+
+test('an invoice of a sale with every field, and the lines are counted', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/customs')
+  await page.getByRole('button', { name: /^COMMERCIAL INVOICES/ }).click()
+  const form = page.getByRole('dialog')
+  await page.getByRole('button', { name: '+ NEW INVOICE' }).click()
+  await form.getByLabel(/^TYPE/).selectOption('SALE')
+  await form.getByPlaceholder('Type 2 letters of the name').fill('Delta')
+  await form.getByText(/^Delta Mills · /).click()
+  await form.getByLabel('INVOICE NO').fill('SALE-FULL')
+  await form.getByLabel('INVOICE DATE').fill('2026-12-01')
+  await form.getByLabel('CURRENCY').fill('usd')
+  await form.getByLabel('INCOTERM').fill('cif')
+  await form.getByLabel('REMARK').fill('Second part follows')
+  const cells = form.locator('tbody tr').first().locator('input')
+  for (const [n, text] of [
+    ...[
+      [0, 'YARN'],
+      [1, 'Cotton yarn'],
+      [3, 'egypt'],
+      [4, '10'],
+      [5, 'kgm'],
+      [6, '2.5'],
+      [8, '9'],
+      [9, '10'],
+    ],
+  ] as [number, string][])
+    await cells.nth(n).fill(text)
+  await form.getByRole('button', { name: '+ ADD LINE' }).click()
+  await expect(form.locator('tbody tr')).toHaveCount(2)
+  await form.locator('tbody tr').last().getByRole('button').last().click()
+  await expect(form.locator('tbody tr')).toHaveCount(1)
+  // a code that is not on the list is refused in words that help
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText(/This goods\/service code is not on the GOODS & SERVICES page/)).toBeVisible()
+  await cells.nth(0).fill('')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(page.getByText('✓ Saved')).toBeVisible()
+  const kept = (what: string) =>
+    screenSql(`select ${what} from ops.commercial_invoice i join ops.commercial_invoice_line l on l.invoice_id = i.id
+      where i.invoice_no = 'SALE-FULL'`)
+  expect(
+    kept(`concat_ws(' ', i.direction, i.currency, i.incoterm, l.origin_country, l.uom, l.quantity * l.unit_price)`),
+  ).toMatch(/^SALE USD CIF EG KGM 25/)
 })

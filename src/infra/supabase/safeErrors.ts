@@ -20,6 +20,10 @@ const KNOWN: [RegExp, string][] = [
     /^insert or update .*_lot_no_fkey"/,
     'This lot does not exist for this goods/service. Make it on the CUSTODY page first, or leave LOT empty.',
   ],
+  [
+    /^insert or update .*_item(_code_fkey|_fk)"/,
+    'This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.',
+  ],
 ]
 
 const known = (message: string) => KNOWN.find(([rule]) => rule.test(message))?.[1]

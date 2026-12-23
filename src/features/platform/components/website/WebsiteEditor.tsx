@@ -38,7 +38,9 @@ export default function WebsiteEditor({ initial, publishedAt, publishedBy }: Pro
       set,
       editLink: (get, put, r) => {
         setPanel(null)
-        setLink({ get, put, x: Math.min(r.left, window.innerWidth - 360), y: r.bottom + 8 })
+        // beside the button, but never below the window
+        const y = Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 380))
+        setLink({ get, put, x: Math.min(r.left, window.innerWidth - 360), y })
       },
     }),
     [set],
