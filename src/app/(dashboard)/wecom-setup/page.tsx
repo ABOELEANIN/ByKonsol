@@ -15,7 +15,7 @@ export default async function WecomSetupPage() {
   const rows = needed(
     await companyRows(await createClient())
       .select('id, name, account_type')
-      .in('account_type', ['client', 'platform'])
+      .in('account_type', ['customer', 'platform'])
       .order('name')
       .limit(1000),
   )
