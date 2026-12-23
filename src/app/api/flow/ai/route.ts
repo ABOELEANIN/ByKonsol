@@ -1,6 +1,8 @@
 import { errorText } from '@/shared/lib/format'
+import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { askClaude, clock, type ClaudeAnswer, type ClaudeBlock as Block, type Clock } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { readBody, text } from '@/infra/http/input'
 import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
@@ -18,10 +20,7 @@ export const maxDuration = 60
 
 type Obj = Record<string, unknown>
 type Usage = { input: number; output: number }
-/** one block of a Claude message (text, tool_use, tool_result or document) */
-type Block = { type: string; text?: string; id?: string; name?: string; input?: Obj; [k: string]: unknown }
 type Msg = { role: 'user' | 'assistant'; content: string | Block[] }
-type ClaudeAnswer = { content?: Block[]; usage?: { input_tokens?: number; output_tokens?: number } }
 /** one outside tool the agent may use, as set up on the AI box */
 type ToolCfg = {
   type: string
@@ -48,6 +47,7 @@ type BoxConfig = {
 type Pending = { id: string; name: string; input?: Obj; tool: string; summary: string }
 /** what a paused agent saved and gets back when a person answers */
 type AgentState = {
+  run?: string
   steps?: Step[]
   usage?: Usage
   messages?: Msg[]
@@ -77,6 +77,15 @@ type Job = {
 }
 type Step = { thought?: string; tool?: string; input?: unknown; result?: unknown; note?: string }
 
+/**
+ * What belongs to one run of a box: the tokens and steps so far (kept when it stops halfway), the time that is left, and a
+ * name, so the database sees when the same box is done again and does not send the same e-mail twice.
+ */
+type Run = { id: string; usage: Usage; steps: Step[]; time: Clock }
+/** The server stops the route after maxDuration (60 s). The box stops before that, with time to save what it did. */
+const TOTAL_MS = 45_000
+const ONE_CALL_MS = 25_000
+
 const PRICES: [RegExp, number, number][] = [
   [/haiku/i, 1, 5],
   [/sonnet/i, 3, 15],
@@ -88,16 +97,10 @@ function cost(model: string, usage: { input: number; output: number }) {
   return Math.round(((usage.input * (p[1] as number) + usage.output * (p[2] as number)) / 1e6) * 10000) / 10000
 }
 
-async function claude(job: Job, body: Obj, usage: Usage): Promise<ClaudeAnswer> {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': job.api_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: job.model, max_tokens: 1500, ...body }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j?.error?.message || `The AI service answered ${r.status}`)
-  usage.input += j.usage?.input_tokens || 0
-  usage.output += j.usage?.output_tokens || 0
+async function claude(job: Job, body: Obj, run: Run, most = TOTAL_MS): Promise<ClaudeAnswer> {
+  const j = await askClaude(job.api_key, { model: job.model, max_tokens: 1500, ...body }, run.time.upTo(most))
+  run.usage.input += j.usage?.input_tokens || 0
+  run.usage.output += j.usage?.output_tokens || 0
   return j
 }
 
@@ -122,7 +125,7 @@ const textOf = (res: ClaudeAnswer, sep: string) =>
     .join(sep)
     .trim()
 
-async function runRouter(job: Job, usage: Usage) {
+async function runRouter(job: Job, run: Run) {
   const cats: { name: string; description?: string }[] = job.config.categories || []
   const res = await claude(
     job,
@@ -144,7 +147,7 @@ async function runRouter(job: Job, usage: Usage) {
         required: ['category', 'confidence', 'reason'],
       }),
     },
-    usage,
+    run,
   )
   const a = toolInput<{ category: string; confidence: number; reason: string }>(res, 'choose')
   const unsure = Number(a.confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
@@ -157,7 +160,7 @@ async function runRouter(job: Job, usage: Usage) {
   }
 }
 
-async function runExtract(job: Job, usage: Usage) {
+async function runExtract(job: Job, run: Run) {
   const fields: { key: string; label?: string; type?: string; description?: string }[] = job.config.fields || []
   const props: Record<string, { type: string; description: string }> = {}
   for (const f of fields)
@@ -170,7 +173,7 @@ async function runExtract(job: Job, usage: Usage) {
   // A PDF link in the step text is read as the document: public https hosts only, 10 MB at most.
   const url = (job.text.match(/https:\/\/[^\s?#]{1,2000}?\.pdf(\?[^\s]{0,2000})?/i) || [])[0]
   if (url) {
-    const pdf = await fetchPublic(url, { maxBytes: 10_000_000 })
+    const pdf = await fetchPublic(url, { maxBytes: 10_000_000, timeoutMs: run.time.upTo(12_000) })
     if (pdf)
       content.push({
         type: 'document',
@@ -189,7 +192,7 @@ async function runExtract(job: Job, usage: Usage) {
       messages: [{ role: 'user', content }],
       ...forced('fields', 'Return the fields', { type: 'object', properties: props, required: ['confidence'] }),
     },
-    usage,
+    run,
   )
   const a = toolInput<Record<string, unknown>>(res, 'fields')
   const { confidence, ...vals } = a
@@ -205,7 +208,7 @@ async function runExtract(job: Job, usage: Usage) {
   }
 }
 
-async function runWrite(job: Job, usage: Usage) {
+async function runWrite(job: Job, run: Run) {
   const style = job.config.style || 'free'
   const how =
     style === 'summary'
@@ -226,7 +229,7 @@ async function runWrite(job: Job, usage: Usage) {
         },
       ],
     },
-    usage,
+    run,
   )
   const text = textOf(res, '\n')
   return {
@@ -238,7 +241,7 @@ async function runWrite(job: Job, usage: Usage) {
   }
 }
 
-async function runGuard(job: Job, usage: Usage) {
+async function runGuard(job: Job, run: Run) {
   const c = job.config.checks || {}
   const asks = [
     c.made_up !== false && 'claims that are not supported by the run data or organization documents (made-up facts)',
@@ -267,7 +270,7 @@ async function runGuard(job: Job, usage: Usage) {
         required: ['safe', 'problems', 'confidence'],
       }),
     },
-    usage,
+    run,
   )
   const a = toolInput<{ safe: boolean; problems: string[]; confidence: number }>(res, 'verdict')
   const safe = !!a.safe && Number(a.confidence ?? 1) >= 0.5
@@ -344,55 +347,45 @@ function agentTools(job: Job) {
   return { tools, map }
 }
 
-async function useTool(
-  job: Job,
-  admin: AnyDb,
-  secret: string,
-  ship: string,
-  node: string,
-  name: string,
-  def: ToolCfg,
-  input: Obj | undefined,
-): Promise<unknown> {
-  if (def.type === 'webhook') {
-    if (job.is_test && !job.test_opts?.live_calls)
-      return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: input?.payload ?? {} }
-    const r = await callPublic(String(def.url), {
-      maxBytes: 1024 * 1024,
-      timeoutMs: 30_000,
-      method: def.method || 'POST',
-      headers: { 'content-type': 'application/json', ...(def.headers || {}) },
-      body: (def.method || 'POST') === 'GET' ? undefined : JSON.stringify(input?.payload ?? {}),
-    })
-    if (!r) return { error: 'The outside service could not be reached' }
-    return { status: r.status, body: r.text.slice(0, 4000) }
-  }
-  const tool =
-    def.type === 'email'
-      ? 'send_email'
-      : def.type === 'notify'
-        ? 'notify'
-        : def.type === 'lookup'
-          ? 'lookup_shipment'
-          : 'search_knowledge'
-  const args = def.type === 'notify' ? { ...input, department_ids: def.department_ids || [] } : (input ?? null)
-  const { data, error } = await flowAiTool(admin, {
-    p_secret: secret,
-    p_ship: ship,
-    p_node: node,
+/** Where the agent works: the box of a shipment, and the secret the database gave for it. */
+type Place = { admin: AnyDb; secret: string; ship: string; node: string }
+/** public.fn_flow_ai_tool. It checks the permission and writes what is sent to the history of the run. */
+async function dbTool(at: Place, run: Run, tool: string, input: Obj | undefined): Promise<unknown> {
+  const { data, error } = await flowAiTool(at.admin, {
+    p_secret: at.secret,
+    p_ship: at.ship,
+    p_node: at.node,
     p_tool: tool,
-    p_args: args,
+    p_args: { ...input, _run: run.id },
   })
-  if (error) return { error: error.message }
-  return data
+  return error ? { error: error.message } : data
+}
+const refusal = (x: unknown) => (x && typeof x === 'object' && 'error' in x ? x : null)
+const hostOf = (url: unknown) => (URL.canParse(String(url)) ? new URL(String(url)).host : '')
+
+/** Calls the web address of another app. Written down before and after the call, so a run that is cut off still shows it. */
+async function callApp(job: Job, at: Place, run: Run, name: string, def: ToolCfg, input: Obj | undefined) {
+  if (job.is_test && !job.test_opts?.live_calls)
+    return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: input?.payload ?? {} }
+  const refused = refusal(await dbTool(at, run, 'webhook_start', { name, host: hostOf(def.url), input: input ?? {} }))
+  if (refused) return refused
+  const method = def.method || 'POST'
+  const r = await callPublic(String(def.url), {
+    maxBytes: 1024 * 1024,
+    timeoutMs: run.time.upTo(ONE_CALL_MS),
+    method,
+    headers: { 'content-type': 'application/json', ...def.headers },
+    body: method === 'GET' ? undefined : JSON.stringify(input?.payload ?? {}),
+  })
+  await dbTool(at, run, 'webhook_done', { name, answer: r ? `HTTP ${r.status}` : 'no answer' })
+  return r ? { status: r.status, body: r.text.slice(0, 4000) } : { error: 'The outside service could not be reached' }
 }
 
-/** Why this e-mail cannot go out (public.workflow_ai_recipients), or null. */
-async function emailRefusal(admin: AnyDb, secret: string, ship: string, node: string, input: Obj | undefined) {
-  const args = { p_secret: secret, p_ship: ship, p_node: node, p_tool: 'check_email', p_args: input ?? null }
-  const { data, error } = await flowAiTool(admin, args)
-  if (error) return { error: error.message }
-  return data && typeof data === 'object' && 'error' in data ? data : null
+const DB_TOOL: Record<string, string> = { email: 'send_email', notify: 'notify', lookup: 'lookup_shipment' }
+async function useTool(job: Job, at: Place, run: Run, name: string, def: ToolCfg, input: Obj | undefined) {
+  if (def.type === 'webhook') return callApp(job, at, run, name, def, input)
+  const args = def.type === 'notify' ? { ...input, department_ids: def.department_ids || [] } : input
+  return dbTool(at, run, DB_TOOL[def.type] || 'search_knowledge', args)
 }
 
 /** The question to a person: may the AI do exactly this? */
@@ -404,10 +397,12 @@ const askFor = (u: Block, def: ToolCfg): Pending => ({
   summary: `The AI wants to ${def.type === 'email' ? `email ${u.input?.to}` : `use “${def.name || u.name}”`}`,
 })
 
-async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, node: string, usage: Usage) {
+async function runAgent(job: Job, at: Place, run: Run) {
   const { tools, map } = agentTools(job)
   const st: AgentState = job.state || {}
-  const steps: Step[] = st.steps || []
+  const { usage, steps } = run
+  steps.push(...(st.steps || []))
+  run.id = st.run || run.id
   const maxSteps = Math.max(1, Math.min(20, Number(job.config.max_steps ?? 5)))
   const maxCost = Number(job.config.max_cost ?? 0.5)
   if (st.usage) {
@@ -428,7 +423,7 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
   if (st.pending && job.decision) {
     const p = st.pending
     const result = job.decision.approve
-      ? await useTool(job, admin, secret, ship, node, p.name, map[p.name], p.input)
+      ? await useTool(job, at, run, p.name, map[p.name], p.input)
       : {
           refused: true,
           note: `${job.decision.by || 'The manager'} refused this action. Do not try it again; finish or choose another way.`,
@@ -468,7 +463,8 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
     if (actions >= maxSteps) return done('FALLBACK', '', null, `Stopped: reached the limit of ${maxSteps} actions`)
     if (cost(job.model, usage) > maxCost)
       return done('FALLBACK', '', null, `Stopped: the AI cost went over $${maxCost}`)
-    const res = await claude(job, { system: SYS(job), tools, messages }, usage)
+    if (run.time.left() < 2_000) return done('FALLBACK', '', null, 'Stopped: out of time')
+    const res = await claude(job, { system: SYS(job), tools, messages }, run, ONE_CALL_MS)
     messages.push({ role: 'assistant', content: res.content || [] })
     const thought = textOf(res, ' ')
     const uses = (res.content || []).filter(c => c.type === 'tool_use')
@@ -490,13 +486,14 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
           unsure ? `Unsure (${conf}); sent to the fallback path` : 'Goal done',
         )
       }
+      if (run.time.left() < 2_000) return done('FALLBACK', '', null, 'Stopped: out of time')
       const def = map[String(u.name)]
       if (!def) {
         results.push({ type: 'tool_result', tool_use_id: u.id, content: 'Unknown tool', is_error: true })
         continue
       }
       // an address that is not allowed is told to the AI at once: nobody is asked for an e-mail that cannot go out
-      const refused = def.type === 'email' ? await emailRefusal(admin, secret, ship, node, u.input) : null
+      const refused = def.type === 'email' ? refusal(await dbTool(at, run, 'check_email', u.input)) : null
       if (refused) {
         steps.push({ thought, tool: u.name, input: u.input, result: refused })
         results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(refused), is_error: true })
@@ -518,6 +515,7 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
           pause: {
             pending,
             ai: {
+              run: run.id,
               steps,
               usage,
               cost_usd: cost(job.model, usage),
@@ -530,7 +528,7 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
           },
         }
       }
-      const result = await useTool(job, admin, secret, ship, node, String(u.name), def, u.input)
+      const result = await useTool(job, at, run, String(u.name), def, u.input)
       steps.push({
         thought,
         tool: u.name,
@@ -565,20 +563,21 @@ export async function POST(req: NextRequest) {
   if (error) return refuse(error.message, 403)
   const j = job as Job
   if (j.skip) return NextResponse.json({ ok: true, skipped: true })
-  const usage = { input: 0, output: 0 }
+  const run: Run = { id: randomUUID(), usage: { input: 0, output: 0 }, steps: [], time: clock(TOTAL_MS) }
+  const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: cost(j.model, run.usage), model: j.model })
   let result: Obj
   try {
     if (!j.api_key) throw new Error('No AI service key is saved')
     const r: AgentResult =
       j.kind === 'AI_ROUTER'
-        ? await runRouter(j, usage)
+        ? await runRouter(j, run)
         : j.kind === 'AI_EXTRACT'
-          ? await runExtract(j, usage)
+          ? await runExtract(j, run)
           : j.kind === 'AI_WRITE'
-            ? await runWrite(j, usage)
+            ? await runWrite(j, run)
             : j.kind === 'AI_GUARD'
-              ? await runGuard(j, usage)
-              : await runAgent(j, admin, secret, ship, node, usage)
+              ? await runGuard(j, run)
+              : await runAgent(j, { admin, secret, ship, node }, run)
     if (r.pause) {
       await flowAiPause(admin, {
         p_secret: secret,
@@ -596,7 +595,7 @@ export async function POST(req: NextRequest) {
       note: r.note,
       memory: r.memory,
       memory_key: r.memory ? j.memory_key : undefined,
-      ai: { steps: r.steps || [], usage, cost_usd: cost(j.model, usage), model: j.model },
+      ai: ai(r.steps || []),
     }
   } catch (e) {
     const msg = errorText(e) || 'The AI box failed'
@@ -605,7 +604,8 @@ export async function POST(req: NextRequest) {
       error: msg,
       output: { error: msg },
       note: msg,
-      ai: { steps: [{ note: msg }], usage, cost_usd: cost(j.model, usage), model: j.model },
+      // what the agent did before it stopped stays in the log
+      ai: ai([...run.steps, { note: msg }]),
     }
   }
   const { error: e2 } = await flowAiDone(admin, {
