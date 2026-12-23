@@ -411,3 +411,7 @@ fn_wecom_file(p_contact uuid, p_reference text)>uuid
 fn_wecom_save(p_account uuid, p_message jsonb)>boolean
 fn_wecom_send_start(p_contact uuid, p_body text, p_media_path text DEFAULT NULL::text, p_media_name text DEFAULT NULL::text, p_media_mime text DEFAULT NULL::text)>jsonb
 fn_wecom_status()>jsonb
+fn_ai_start(p_tenant uuid, p_feature text, p_model text, p_usd numeric)>jsonb
+fn_ai_done(p_id uuid, p_in integer, p_out integer, p_usd numeric)>void
+fn_ai_spending(p_tenant uuid)>jsonb
+fn_ai_limit_set(p_tenant uuid, p_usd numeric)>void

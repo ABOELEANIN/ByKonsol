@@ -10,9 +10,22 @@ interface Note {
   title: string
   message: string | null
   created_at: string
-  shipment_id: string
+  shipment_id: string | null
   link_ss: string | null
   user_ids: string[]
+}
+
+/** To the step or the shipment of a message; a message about the organization itself has no link. */
+function NoteLink({ note: { link_ss, shipment_id } }: { note: Note }) {
+  if (!link_ss && !shipment_id) return null
+  return (
+    <Link
+      href={link_ss ? `/portal/${link_ss}` : `/shipments/${shipment_id}`}
+      style={{ fontFamily: mono, fontSize: 12, color: C.blue, textDecoration: 'none', whiteSpace: 'nowrap' }}
+    >
+      {link_ss ? 'OPEN →' : 'SHIPMENT →'}
+    </Link>
+  )
 }
 
 /** Messages sent by workflows: approvals waiting for me, Notify boxes, emails delivered in-app. */
@@ -85,18 +98,7 @@ export default function NotificationsPanel() {
                 <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>
                   {new Date(n.created_at).toLocaleString()}
                 </span>
-                <Link
-                  href={n.link_ss ? `/portal/${n.link_ss}` : `/shipments/${n.shipment_id}`}
-                  style={{
-                    fontFamily: mono,
-                    fontSize: 12,
-                    color: C.blue,
-                    textDecoration: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {n.link_ss ? 'OPEN →' : 'SHIPMENT →'}
-                </Link>
+                <NoteLink note={n} />
               </div>
             )
           })}

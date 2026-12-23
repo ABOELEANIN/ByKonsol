@@ -8,6 +8,10 @@ export const flowAdd = (db: Db, args: RpcArgs<'fn_flow_add'>) => db.rpc('fn_flow
 /** public.fn_flow_ai_decide */
 export const flowAiDecide = (db: Db, args: RpcArgs<'fn_flow_ai_decide'>) => db.rpc('fn_flow_ai_decide', args)
 
+/** public.fn_ai_spending: what the AI cost this organization this month, and its limit */
+export const aiSpending = (db: Db, args: RpcArgs<'fn_ai_spending'>) => db.rpc('fn_ai_spending', args)
+/** public.fn_ai_limit_set: no amount means the general limit again */
+export const aiLimitSet = (db: Db, args: RpcArgs<'fn_ai_limit_set'>) => db.rpc('fn_ai_limit_set', args)
 /** public.fn_flow_ai_status */
 export const flowAiStatus = (db: Db) => db.rpc('fn_flow_ai_status')
 

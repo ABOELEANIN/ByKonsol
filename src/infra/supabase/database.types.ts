@@ -2822,7 +2822,7 @@ export type Database = {
         Row: {
           id: string
           tenant_id: string
-          shipment_id: string
+          shipment_id: string | null
           node_id: string | null
           title: string
           message: string | null
@@ -2835,7 +2835,7 @@ export type Database = {
         Insert: {
           id?: string
           tenant_id: string
-          shipment_id: string
+          shipment_id?: string | null
           node_id?: string | null
           title: string
           message?: string | null
@@ -2848,7 +2848,7 @@ export type Database = {
         Update: {
           id?: string
           tenant_id?: string
-          shipment_id?: string
+          shipment_id?: string | null
           node_id?: string | null
           title?: string
           message?: string | null
@@ -3301,6 +3301,22 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_ai_done: {
+        Args: {
+          p_id: string | null
+          p_in: number | null
+          p_out: number | null
+          p_usd: number | null
+        }
+        Returns: undefined
+      }
+      fn_ai_limit_set: {
+        Args: {
+          p_tenant: string | null
+          p_usd: number | null
+        }
+        Returns: undefined
+      }
       fn_ai_manager_set: {
         Args: {
           p_all_shared_email: boolean | null
@@ -3310,6 +3326,21 @@ export type Database = {
       }
       fn_ai_manager_status: {
         Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ai_spending: {
+        Args: {
+          p_tenant: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ai_start: {
+        Args: {
+          p_tenant: string | null
+          p_feature: string | null
+          p_model: string | null
+          p_usd: number | null
+        }
         Returns: JsonResult
       }
       fn_app_doc_get: {

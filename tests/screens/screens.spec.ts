@@ -886,7 +886,8 @@ test.describe('the workflow of one template', () => {
       return r.fulfill({ status: 204 })
     })
     await drawer.getByPlaceholder('sk-ant-…').fill('invented')
-    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const save = drawer.getByRole('button', { name: 'SAVE', exact: true }) // of the key, then of the monthly limit
+    await save.first().click()
     await expect(drawer.getByPlaceholder('sk-ant-…')).toHaveValue('')
     await drawer.getByRole('button', { name: 'REMOVE KEY' }).click()
     await expect
@@ -895,6 +896,14 @@ test.describe('the workflow of one template', () => {
         { p_key: 'invented', p_model: 'model-a' },
         { p_key: '', p_model: 'model-a' },
       ])
+
+    // the monthly limit of the organization: the general one until it has its own
+    await expect(drawer.getByText('$0.00 / $20.00')).toBeVisible()
+    await drawer.getByLabel('Monthly limit (USD)').fill('35')
+    await save.last().click()
+    await expect(drawer.getByText('$0.00 / $35.00')).toBeVisible()
+    await drawer.getByRole('button', { name: 'USE THE GENERAL LIMIT' }).click()
+    await expect(drawer.getByText('$0.00 / $20.00')).toBeVisible()
   })
 })
 

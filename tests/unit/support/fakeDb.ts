@@ -13,12 +13,14 @@ const WRITES = ['insert', 'update', 'upsert', 'delete']
  * answers: 'users' (reading), 'users.update' (writing), 'rpc.fn_x' (a function), 'storage.download', 'auth.createUser'.
  * A value or a function of the question; { error } is refused by the database. Without an answer: nothing found.
  */
-export function fakeDb(answers: Record<string, Answer> = {}, user: { id: string; email?: string } | null = null) {
+export function fakeDb(given: Record<string, Answer> = {}, user: { id: string; email?: string } | null = null) {
+  // the AI may cost something, unless a test says otherwise
+  const answers: Record<string, Answer> = { 'rpc.fn_ai_start': { id: 'usage' }, ...given }
   const calls: Call[] = []
   const reply = (call: Call, one: boolean) => {
     const name = call.verb === 'select' || call.on.startsWith('rpc.') ? call.on : `${call.on}.${call.verb}`
-    const given = name in answers ? answers[name] : null
-    const got = typeof given === 'function' ? given(call) : given
+    const found = name in answers ? answers[name] : null
+    const got = typeof found === 'function' ? found(call) : found
     if (isFailure(got)) return { data: null, error: got.error, count: null }
     const data = one ? ((Array.isArray(got) ? got[0] : got) ?? null) : (got ?? null)
     return { data, error: null, count: Array.isArray(got) ? got.length : null }

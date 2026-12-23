@@ -68,7 +68,7 @@ describe('sorting', () => {
       vars: { category: 'DELAY', confidence: 0.9 },
       note: 'Chose DELAY',
     })
-    expect(result?.ai).toMatchObject({ usage: { input: 1000, output: 100 }, cost_usd: 0.0045 })
+    expect(result?.ai).toMatchObject({ usage: { input: 1000, output: 100 }, cost_usd: 0.003 })
     expect(asked[0].system).toMatch(/FOB only/)
     expect(asked[0].tool_choice).toEqual({ type: 'tool', name: 'choose' })
   })
@@ -206,9 +206,9 @@ describe('the agent', () => {
     const steps = await box({ config: { ...config, max_steps: 2 } }, [again(), again(), again()])
     expect(steps.asked).toHaveLength(2)
     expect(steps.result?.note).toBe('Stopped: reached the limit of 2 actions')
-    const cost = await box({ config: { ...config, max_cost: 0.004 } }, [again(), again()])
+    const cost = await box({ config: { ...config, max_cost: 0.002 } }, [again(), again()])
     expect(cost.asked).toHaveLength(1)
-    expect(cost.result?.note).toBe('Stopped: the AI cost went over $0.004')
+    expect(cost.result?.note).toBe('Stopped: the AI cost went over $0.002')
   })
 
   it('an unknown tool is told to the AI, not run', async () => {

@@ -131,3 +131,8 @@ q "delete from public.shipment_parties where shipment_id = t.id('SHIP-M2') and o
 share="do \$\$ begin execute t.share_sql('DELTA'); end \$\$"
 together manager "$share" manager "$share"
 q "select t.ok('two at once', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and organization_id = t.id('DELTA')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+# ten AI questions of one organization at the same moment, each may cost one dollar, the limit is five
+q "select t.as_person('platform'); select public.fn_ai_limit_set(t.id('NILE'), 5)" >/dev/null
+for _ in $(seq 10); do psql -X -q -At -d "$DB" -c "select public.fn_ai_start(t.id('NILE'), 'race', 'm', 1)" >/dev/null & done
+wait
+q "select t.ok('two at once', 'ten AI questions never pass the limit together', (select count(*) = 5 from public.ai_usage where feature = 'race') and (select count(*) = 1 from public.workflow_notifications where title ~ '^AI stopped' and tenant_id = t.id('NILE') and message ~ 'of .5.00'))" >/dev/null

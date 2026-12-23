@@ -12,6 +12,7 @@ import { Badge, Btn, C, Drawer, Field, Input, PasswordInput, errMsg, mono, useTo
 import { unread, whyNot } from '@/shared/lib/answers'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { AiRecipients } from './AiRecipients'
+import { AiSpending } from './AiSpending'
 import { KIND, Kind } from './flowShared'
 
 /** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
@@ -818,6 +819,7 @@ export function AiSettingsDrawer({
             </div>
           )}
 
+          <AiSpending organization={company} flash={flash} />
           <AiRecipients organization={company} flash={flash} />
 
           <Field label="ORGANIZATION DOCUMENTS (KNOWLEDGE THE AI MAY USE)">

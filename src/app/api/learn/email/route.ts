@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { askClaude, clock } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
+import { aiMeter } from '@/features/platform/api'
 import { learnEmailDone, learnEmailJobs } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
@@ -89,6 +90,7 @@ export async function POST(req: NextRequest) {
   if (error) return refuse(error.message, 403)
   type Job = {
     id: string
+    tenant_id: string
     company: string
     mailbox: string
     subject?: string
@@ -111,7 +113,9 @@ export async function POST(req: NextRequest) {
         tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
         tool_choice: { type: 'tool', name: 'record' },
       }
-      const out = toolUseInput(await askClaude(data.api_key, question, time.upTo(25_000)))
+      const out = toolUseInput(
+        await askClaude(data.api_key, question, time.upTo(25_000), aiMeter(admin, job.tenant_id, 'email-learning')),
+      )
       if (!out) throw new Error('No structured answer')
       await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++

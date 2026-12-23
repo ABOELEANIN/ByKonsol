@@ -7,6 +7,7 @@ import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
+import { aiMeter } from '@/features/platform/api'
 import {
   canBulkOrders,
   flowAiKey,
@@ -163,7 +164,7 @@ ${known.join('\n') || '(none yet)'}`
   }
   let j: ClaudeAnswer
   try {
-    j = await askClaude(String(key), question, 52_000)
+    j = await askClaude(String(key), question, 52_000, aiMeter(admin, company, 'order-import'))
   } catch (e) {
     return refuse(errorText(e), 502)
   }

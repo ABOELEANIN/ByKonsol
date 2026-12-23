@@ -2,11 +2,12 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
-import { askClaude } from '@/infra/http/aiService'
+import { askClaude, type Meter } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { asSent, id, readBody, text } from '@/infra/http/input' // eslint-disable-line local/checked-input -- see REQUEST
+import { aiMeter } from '@/features/platform/api'
 import { flowAiKey, flowAiStatus, isSuperAdmin, toolById, shipmentForTool } from '@/features/shipments/api'
 
 export const dynamic = 'force-dynamic'
@@ -92,7 +93,15 @@ const RUN_SCHEMA = {
   required: ['checks', 'verdict', 'summary'],
 }
 
-async function ask(key: string, model: string, system: string, user: string, name: string, schema: object) {
+async function ask(
+  key: string,
+  model: string,
+  system: string,
+  user: string,
+  name: string,
+  schema: object,
+  meter: Meter,
+) {
   const question = {
     model,
     max_tokens: 3000,
@@ -101,7 +110,7 @@ async function ask(key: string, model: string, system: string, user: string, nam
     tools: [{ name, description: 'Your answer', input_schema: schema }],
     tool_choice: { type: 'tool', name },
   }
-  return toolUseInput(await askClaude(key, question, 50_000))
+  return toolUseInput(await askClaude(key, question, 50_000, meter))
 }
 
 // current and data are only quoted, cut to length, in the question to the AI
@@ -130,7 +139,15 @@ export async function POST(req: NextRequest) {
       const current = body.current
         ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(body.current).slice(0, 8000)}`
         : ''
-      const spec = await ask(key as string, model, DRAFT_GUIDE, prompt.slice(0, 4000) + current, 'tool', DRAFT_SCHEMA)
+      const spec = await ask(
+        key as string,
+        model,
+        DRAFT_GUIDE,
+        prompt.slice(0, 4000) + current,
+        'tool',
+        DRAFT_SCHEMA,
+        aiMeter(admin, null, 'tool-draft'),
+      )
       if (!spec?.name) return refuse('The AI did not return a tool. Try describing it differently.', 502)
       return NextResponse.json({ ok: true, spec })
     }
@@ -142,7 +159,15 @@ export async function POST(req: NextRequest) {
       if (!ship) return refuse('Shipment not found', 404)
       const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
-      const out = await ask(key as string, model, system, user, 'result', RUN_SCHEMA)
+      const out = await ask(
+        key as string,
+        model,
+        system,
+        user,
+        'result',
+        RUN_SCHEMA,
+        aiMeter(admin, ship.tenant_id, 'tool'),
+      )
       if (!out) return refuse('The AI did not return a result', 502)
       return NextResponse.json({ ok: true, result: out })
     }
