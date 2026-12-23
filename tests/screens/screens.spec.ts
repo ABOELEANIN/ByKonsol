@@ -374,6 +374,94 @@ test.describe('the workflow of one template', () => {
       await expect(drawer, kind).toHaveCount(0)
     }
   })
+
+  test('the workflow is changed with the keyboard, undone, noted, compared, tidied and replayed', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+    const all = await boxes.count()
+
+    // everything but the start is chosen and removed; undone, done again and undone
+    await page.keyboard.press('Control+a')
+    await expect(page.getByText(`${all - 1} SELECTED`)).toBeVisible()
+    await page.keyboard.press('Delete')
+    await expect(boxes).toHaveCount(1, { timeout: 15_000 })
+    for (const [keys, word, left] of [
+      ['Control+z', 'Undone', all],
+      ['Control+y', 'Redone', 1],
+      ['Control+z', 'Undone', all],
+    ] as const) {
+      await page.keyboard.press(keys)
+      await says(word)
+      await expect(boxes).toHaveCount(left)
+    }
+
+    // a version is saved, then a note and a box are added
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await drawer.getByPlaceholder(/Name this version/).fill('Before the wait')
+    await drawer.getByRole('button', { name: 'SAVE THIS VERSION' }).click()
+    await says('Version saved')
+    await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await page.getByRole('button', { name: 'STICKY NOTE' }).click()
+    await page.locator('textarea').fill('Ask the bank first')
+    await page.locator('textarea').blur()
+    await expect(page.getByText('Ask the bank first')).toBeVisible()
+    await page.getByRole('button', { name: 'WAIT', exact: true }).click()
+    await drawer.getByRole('textbox').fill('One more day')
+    await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(boxes).toHaveCount(all + 1)
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await expect(drawer.getByText('Before the wait', { exact: true })).toBeVisible()
+    await drawer.getByRole('button', { name: 'COMPARE' }).last().click() // the published version is the oldest
+    await expect(page.getByText('Compared with version 1:')).toBeVisible()
+    const published = Number(screenSql(`select count(*) from public.workflow_nodes where version = 1`))
+    await expect(page.getByText(`${all + 1 - published} new`, { exact: true })).toBeVisible()
+    await expect(page.getByText('0 removed', { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByText(/Compared with/)).toHaveCount(0)
+
+    await page.getByRole('button', { name: /^CHECK FOR MISTAKES/ }).click()
+    await expect(page.getByText(/^CHECK · \d+ MISTAKE/)).toBeVisible()
+
+    // a run is followed; an answer that comes after EXIT REPLAY does not open it again
+    const run = { id: '00000000-0000-4000-8000-000000000001', is_test: true, flow_status: 'RUNNING', flow_version: 0 }
+    await page.route('**/rpc/fn_flow_runs', r =>
+      r.fulfill({ json: [{ ...run, reference: 'RUN-7', created_at: new Date().toISOString(), done: 0, total: 2 }] }),
+    )
+    let asked = 0
+    await page.route('**/rest/v1/shipments?*', async r => {
+      if (++asked > 1) await new Promise(done => setTimeout(done, 1500))
+      await r.fulfill({ json: { flow_status: 'RUNNING', reference: 'RUN-7' } }).catch(() => {})
+    })
+    const start = await boxes.first().getAttribute('data-node')
+    await page.route('**/rest/v1/shipment_flow?*', r =>
+      r.fulfill({
+        json: [{ node_id: start, status: 'DONE', outcome: null, attempts: 1, last_error: null, data: null }],
+      }),
+    )
+    await page.getByRole('button', { name: 'REPLAY A RUN' }).click()
+    await page.getByRole('button', { name: /RUN-7/ }).click()
+    const exit = page.getByRole('button', { name: 'EXIT REPLAY' })
+    await expect(exit).toBeVisible()
+    await expect.poll(() => asked, { timeout: 8000 }).toBe(2) // the next look at the run is on its way
+    await exit.click()
+    await page.waitForTimeout(2000)
+    await expect(exit).toHaveCount(0)
+
+    // the canvas shows the new places after TIDY UP, not the ones before
+    screenSql(`update public.workflow_nodes set pos_x = pos_x + 9000 where id = '${start}'`)
+    await page.reload()
+    await page.getByRole('button', { name: 'TIDY UP' }).click()
+    await says('Tidied up')
+    await page.waitForTimeout(1000) // the view moves a moment after the boxes
+    expect((await boxes.first().boundingBox())!.width).toBeGreaterThan(60)
+  })
 })
 
 test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {
