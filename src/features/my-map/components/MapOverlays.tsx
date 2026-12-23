@@ -3,7 +3,8 @@ import type { MyMap } from './useMyMap'
 import { KIND_COLOR, CAT, CAT_ORDER, font, lang } from '../lib/mapLib'
 import { ReplayBar } from './Replay'
 import { PLACE_COLOR, FLOW_COLOR } from '../lib/map-helpers'
-import { CloseUpPanel, Details } from './MapPanels'
+import { CloseUpPanel } from './CloseUpPanel'
+import { Details } from './details/Details'
 import { usePlaceNames } from '../lib/placeNames'
 
 export default function MapOverlays({ m }: { m: MyMap }) {

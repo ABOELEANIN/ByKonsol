@@ -1,4 +1,5 @@
 'use client'
+import { asButton } from '../lib/asButton'
 import type { MyMap } from './useMyMap'
 import { STATUS, DIR_LABEL, font, mono } from '../lib/mapLib'
 import MapControls from './MapControls'
@@ -164,15 +165,10 @@ export default function MapStage({ m }: { m: MyMap }) {
                   <div
                     key={s.id}
                     className="byk-mm-row"
-                    onClick={() => {
+                    {...asButton(() => {
                       focusShip(s)
                       if (narrow) setListOpen(false)
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') focusShip(s)
-                    }}
+                    })}
                     style={{
                       padding: '9px 12px',
                       borderBottom: '1px solid var(--byk-border)',
