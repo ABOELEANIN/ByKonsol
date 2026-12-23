@@ -85,12 +85,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
         {/* pictures uploaded in PLATFORM > ICON LIBRARY; suppressed because the library itself refreshes the text */}
-        <style
-          id={OWN_ICONS_STYLE}
-          nonce={nonce}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: ownIcons }}
-        />
+        <style id={OWN_ICONS_STYLE} nonce={nonce} suppressHydrationWarning>
+          {ownIcons}
+        </style>
       </head>
       <body style={{ background: 'var(--byk-bg)', color: 'var(--byk-text)', fontFamily: "'Poppins',sans-serif" }}>
         <I18nProvider locale={locale}>

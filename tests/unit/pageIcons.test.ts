@@ -41,4 +41,5 @@ it('an uploaded picture replaces the built-in one, and a name cannot carry style
   ])
   expect(css).toContain(`--icon-dark:url(/icons/own/speed/dark/${Date.parse(at)})!important`)
   expect(css).not.toContain('body')
+  expect(css).not.toMatch(/['"<>&]/)
 })
