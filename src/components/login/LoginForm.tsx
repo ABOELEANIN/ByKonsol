@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { PasswordBox } from '@/shared/ui/PasswordBox'
 import type { LoginContent } from './loginContent'
 import { FONT, inputStyle, labelStyle } from './loginStyles'
 import type { Login } from './useLogin'
@@ -93,9 +94,8 @@ export function LoginForm({ m, c }: { m: Login; c: LoginContent }) {
         <label htmlFor="login-password" style={labelStyle}>
           {c.passLabel}
         </label>
-        <input
+        <PasswordBox
           id="login-password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={e => setPassword(e.target.value)}
