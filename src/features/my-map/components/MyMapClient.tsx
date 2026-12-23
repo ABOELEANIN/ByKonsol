@@ -5,8 +5,10 @@ import { useMyMap } from './useMyMap'
 import MapTop from './MapTop'
 import MapStage from './MapStage'
 
-export default function MyMapClient({ isAdmin, companyName }: { isAdmin: boolean; companyName: string }) {
-  const m = useMyMap({ isAdmin, companyName })
+type Props = { isAdmin: boolean; companyName: string; startFull?: boolean }
+
+export default function MyMapClient(props: Props) {
+  const m = useMyMap(props)
   const { narrow } = m
   return (
     <div

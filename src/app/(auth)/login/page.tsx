@@ -8,7 +8,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { useLoginContent, loginBackground } from '@/components/login/loginContent'
 import { BykMark } from '@/components/login/BykMark'
-import { fullNameById, navStartPage } from '@/infra/session/auth'
+import { fullNameById, MAP_FULL, startPageOr } from '@/infra/session/auth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -113,21 +113,17 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email: loginToEmail(email), password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email: loginToEmail(email), password })
     if (error) {
       setError(error.message)
       setLoading(false)
       return
     }
-    router.push(
-      await (async () => {
-        try {
-          const { data: startPage } = await navStartPage(createClient())
-          if (typeof startPage === 'string' && /^\/[A-Za-z0-9]/.test(startPage)) return startPage
-        } catch {}
-        return '/home'
-      })(),
-    )
+    const start = await startPageOr(supabase, '/home')
+    // The browser allows full screen only shortly after a click, so ask now. With two-step sign-in the code comes first.
+    if (start === MAP_FULL && !data.user?.factors?.some(f => f.status === 'verified'))
+      await document.documentElement.requestFullscreen?.().catch(() => {})
+    router.push(start)
     router.refresh()
   }
 
@@ -245,7 +241,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => {
-                  window.location.href = '/home'
+                  window.location.href = '/start'
                 }}
                 style={{
                   flex: 1,

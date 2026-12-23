@@ -17,6 +17,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs',
       '/customs/custody',
       '/my-map',
+      '/my-map/full',
     ],
     ...[
       '/admin/items',
@@ -77,7 +78,7 @@ for (const theme of ['void', 'daylight']) {
           errors.length = 0
           await page.goto(path)
           await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
-          if (path === '/my-map') {
+          if (path.startsWith('/my-map')) {
             // the globe library comes from outside and is big: wait for it, our security policy may not stop it
             await page.waitForFunction(() => 'Cesium' in window, null, { timeout: 25_000 }).catch(() => {})
             await page.waitForTimeout(1500)
@@ -234,4 +235,24 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
   await admin.getByText('PAGES, AS PEOPLE GET THEM').click() // the title opens the card
   await expect(admin.getByRole('cell', { name: '/shipments', exact: true }).first()).toBeVisible()
   await expect(admin.getByText('First answer of the server').first()).toBeVisible()
+})
+
+test('My MAP as the start page opens in full screen right after signing in', async ({ page }) => {
+  await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
+  await signIn(page, 'manager')
+  expect(new URL(page.url()).pathname).toBe('/my-map/full')
+  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+  // the map covers the whole window, the side menu too
+  const map = page.locator('.byk-mapwrap')
+  const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  expect(await map.boundingBox()).toEqual({ x: 0, y: 0, ...size })
+  await page.getByRole('button', { name: 'Exit full screen' }).click()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
+  await expect.poll(async () => (await map.boundingBox())?.x).toBeGreaterThan(0)
+})
+
+test('the start address opens the usual page when no start page is chosen', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.goto('/start')
+  expect(new URL(page.url()).pathname).toMatch(/^\/inbox/)
 })

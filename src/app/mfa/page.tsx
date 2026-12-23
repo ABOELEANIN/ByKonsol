@@ -24,13 +24,13 @@ export default function MfaPage() {
   useEffect(() => {
     supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
       if (data && (data.nextLevel !== 'aal2' || data.currentLevel === 'aal2')) {
-        window.location.href = '/home'
+        window.location.href = '/start'
         return
       }
       supabase.auth.mfa.listFactors().then(({ data: f }) => {
         const v = (f?.totp || []).find(x => x.status === 'verified')
         if (v) setFactorId(v.id)
-        else window.location.href = '/home'
+        else window.location.href = '/start'
       })
     })
   }, [supabase])
@@ -47,7 +47,7 @@ export default function MfaPage() {
       setCode('')
       return
     }
-    window.location.href = '/home'
+    window.location.href = '/start'
   }
 
   return (

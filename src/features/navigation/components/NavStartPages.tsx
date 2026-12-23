@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { MAP_FULL } from '@/infra/session/auth'
 import { navStartGet, navStartSave } from '../data/menuEditor'
 import { Btn, C, Panel, errMsg, exo } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
@@ -111,11 +112,16 @@ export default function NavStartPages({ items, flash }: { items: Item[]; flash: 
                 onChange={e => setVal({ ...val, [s.scope]: e.target.value })}
               >
                 <option value="">{s.scope === '*' ? t('Usual start page') : t('Same as Everyone')}</option>
-                {opts(s.scope).map(i => (
+                {opts(s.scope).flatMap(i => [
                   <option key={i.href} value={i.href}>
                     {t(i.label)}
-                  </option>
-                ))}
+                  </option>,
+                  i.href === '/my-map' && (
+                    <option key={MAP_FULL} value={MAP_FULL}>
+                      {`${t(i.label)} (${t('Full screen')})`}
+                    </option>
+                  ),
+                ])}
               </select>
             </div>
           ))}
