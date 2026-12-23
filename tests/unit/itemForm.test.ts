@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import {
-  attrsOf,
-  fmtAttr,
-  formOf,
-  payloadOf,
-  typeName,
-  type ItemRow,
-  type Meta,
-} from '@/features/items/lib/itemForm'
+import { attrsOf, fmtAttr, formOf, payloadOf, typeName, type ItemRow, type Meta } from '@/features/items/lib/itemForm'
 
 const row = (p: Record<string, unknown> = {}) =>
-  ({ item_code: 'A-1', description: 'Flour', status: 'ACTIVE', net_weight_kg: 1.5, attrs: { x: 1 }, ...p }) as unknown as ItemRow
+  ({
+    item_code: 'A-1',
+    description: 'Flour',
+    status: 'ACTIVE',
+    net_weight_kg: 1.5,
+    attrs: { x: 1 },
+    ...p,
+  }) as unknown as ItemRow
 const col = (key: string, type: string, required = false) => ({ key, label: key, type, options: null, required })
 
 describe('the form of a goods/service', () => {
