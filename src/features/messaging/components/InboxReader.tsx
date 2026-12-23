@@ -1,5 +1,7 @@
 'use client'
 import type { InboxM } from './useInbox'
+import { ownerKey } from '../lib/inbox'
+import { chip, iconBtn } from './inboxStyles'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { formatSize } from '@/shared/lib/format'
 import { agentState, intentText, Body } from './InboxClientParts'
@@ -19,16 +21,12 @@ export default function InboxReader({ m }: { m: InboxM }) {
     folders,
     download,
     startReply,
-    folderBoxKey,
-    threadBoxKey,
     moveThread,
     archive,
     takeOver,
     decide,
     linkShipment,
     unlinkShipment,
-    chip,
-    iconBtn,
   } = m
   return (
     <>
@@ -65,7 +63,7 @@ export default function InboxReader({ m }: { m: InboxM }) {
                 Forward
               </Btn>
               {(() => {
-                const opts = folders.filter(f => folderBoxKey(f) === threadBoxKey(open))
+                const opts = folders.filter(f => ownerKey(f) === ownerKey(open))
                 return (
                   <select
                     aria-label="Move to folder"

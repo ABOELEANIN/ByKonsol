@@ -1,5 +1,6 @@
 'use client'
 import type { InboxM } from './useInbox'
+import { chip } from './inboxStyles'
 import { Btn, C, exo, PageHeader } from '@/shared/ui/kit'
 import Composer from './Composer'
 import InboxFolders from './InboxFolders'
@@ -31,7 +32,6 @@ export default function InboxView({ m }: { m: InboxM }) {
     needYou,
     personal,
     defaultBox,
-    chip,
   } = m
   return (
     <>

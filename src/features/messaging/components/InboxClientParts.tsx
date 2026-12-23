@@ -2,74 +2,7 @@
 import { useState } from 'react'
 import { C } from '@/shared/ui/kit'
 import { escapeHtml } from '@/shared/lib/format'
-
-export type Box = {
-  kind: 'shared' | 'personal'
-  mailbox_id: string
-  function_name: string | null
-  email_address: string
-  is_active: boolean
-  last_synced_at: string | null
-}
-export type Thread = {
-  id: string
-  mailbox_id: string | null
-  user_mailbox_id: string | null
-  subject: string | null
-  from_address: string | null
-  snippet: string | null
-  last_message_at: string | null
-  message_count: number
-  has_attachments: boolean
-  is_read: boolean
-  is_archived: boolean
-  folder_id: string | null
-  initiated_by_agent: boolean
-}
-export type UFolder = {
-  id: string
-  name: string
-  mailbox_id: string | null
-  user_mailbox_id: string | null
-  display_order: number
-}
-export type Att = { name: string; size: number; mime?: string; storage_path?: string | null }
-export type Msg = {
-  id: string
-  from_address: string
-  from_name: string | null
-  to_addresses: string[] | null
-  cc_addresses: string[] | null
-  subject: string | null
-  body_html: string | null
-  body_text: string | null
-  sent_at: string | null
-  is_sent: boolean
-  sent_by_agent: boolean
-  message_id_header: string | null
-  attachments: Att[] | null
-}
-export type Folder = string // 'inbox' | 'sent' | a folder id
-export type Agent = {
-  id: string
-  thread_id: string
-  status: string
-  intent: string | null
-  shipment_id: string | null
-  sent_at: string | null
-  expires_at: string | null
-  follow_up_count: number
-  escalation_reason: string | null
-  reply_parsed: { summary?: string; decision?: string } | null
-  taken_over_at: string | null
-}
-export type Pending = {
-  id: string
-  agent_thread_id: string
-  subject: string | null
-  body_html: string | null
-  created_at: string
-}
+import type { Agent, Msg } from '../lib/inbox'
 
 /** How an AI-started email stands, in the words a person needs. */
 export function agentState(a: Agent): { icon: string; label: string; color: string; you: boolean } {

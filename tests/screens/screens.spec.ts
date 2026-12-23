@@ -818,6 +818,164 @@ test.describe('the bill of material', () => {
   })
 })
 
+test.describe('the shared inbox', () => {
+  test.describe.configure({ mode: 'default' }) // one after another: both work with the same e-mails
+
+  test.beforeAll(() => {
+    screenSql(`set session_replication_role = replica;
+      create temp table who as select u.id, u.tenant_id org from public.users u join auth.users a on a.id = u.id
+        where a.email = 'other_manager@example.com';
+      insert into public.functions (id, company_id, name, module_code)
+      select md5('mail-function')::uuid, org, 'Rates desk', 'FOU' from who on conflict do nothing;
+      update public.users set function_ids = array[md5('mail-function')::uuid] where id = (select id from who);
+      insert into public.organization_mailboxes (id, company_id, function_id, email_address, provider)
+      select md5('mail-box')::uuid, org, md5('mail-function')::uuid, 'rates@example.com', 'imap' from who on conflict do nothing;
+      insert into public.email_folders (id, company_id, mailbox_id, function_id, name)
+      select md5('mail-folder')::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, 'Offers' from who on conflict do nothing;
+      insert into public.email_threads (id, company_id, mailbox_id, function_id, provider_thread_id, subject, from_address,
+        snippet, last_message_at, message_count, is_read, folder_id, initiated_by_agent)
+      select md5('mail-' || k)::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, k, subject, sender, 'Text of ' || k,
+        now() - no * interval '1 hour', 1, read, case when k = 'filed' then md5('mail-folder')::uuid end, k = 'ai'
+      from who, (values (1, 'first', 'Rates to Hamburg', 'anna@first.example', false), (2, 'second', 'Booking 77', 'ben@second.example', true),
+        (3, 'ai', 'Release of cargo', 'line@ship.example', true), (4, 'filed', 'Old offer', 'old@offer.example', true)) v (no, k, subject, sender, read)
+      on conflict do nothing;
+      insert into public.email_messages (thread_id, company_id, provider_message_id, from_address, to_addresses, subject, body_text, sent_at)
+      select t.id, t.company_id, 'm-' || t.provider_thread_id, t.from_address, array['rates@example.com'], t.subject, t.snippet, t.last_message_at
+      from public.email_threads t where t.mailbox_id = md5('mail-box')::uuid on conflict do nothing;
+      insert into public.agent_email_threads (id, company_id, thread_id, function_id, agent_id, intent, status, escalation_reason)
+      select md5('mail-agent')::uuid, org, md5('mail-ai')::uuid, md5('mail-function')::uuid, 'a', 'ask_release', 'escalated', 'The answer was not clear'
+      from who on conflict do nothing;
+      insert into public.shipments
+      select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', md5('mail-shipment')::uuid,
+        'reference', 'MAIL-1', 'tenant_id', w.org))).* from who w, lateral (select * from public.shipments order by id limit 1) s
+      on conflict do nothing`)
+  })
+
+  const open = async (page: Page) => {
+    await signIn(page, 'other_manager')
+    await page.goto('/inbox/shared')
+    const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
+    await expect(mail('Rates to Hamburg')).toBeVisible()
+    return mail
+  }
+
+  test('e-mails are found, read, filed, linked to a shipment, taken over and archived', async ({ page }) => {
+    // the folders are changed on the mail server too; here only the database is
+    await page.route('**/api/email/folders', async r => {
+      const b = r.request().postDataJSON() as {
+        action: string
+        id?: string
+        name?: string
+        thread_id?: string
+        folder_id?: string
+      }
+      const run = {
+        create: `insert into public.email_folders (id, company_id, mailbox_id, function_id, name) select md5('mail-new')::uuid, company_id,
+          mailbox_id, function_id, '${b.name}' from public.email_folders where id = md5('mail-folder')::uuid`,
+        rename: `update public.email_folders set name = '${b.name}' where id = '${b.id}'`,
+        move: `update public.email_threads set folder_id = ${b.folder_id ? `'${b.folder_id}'` : 'null'} where id = '${b.thread_id}'`,
+        delete: `delete from public.email_folders where id = '${b.id}'`,
+      }[b.action]
+      const id = screenSql(`${run ?? 'wrong'}; select md5('mail-new')::uuid`)
+      await r.fulfill({ json: { ok: true, id } })
+    })
+    const mail = await open(page)
+    await expect(mail('Old offer')).toHaveCount(0) // it is in a folder
+    await page.getByRole('button', { name: 'Offers' }).click()
+    await expect(mail('Old offer')).toBeVisible()
+    await page.getByRole('button', { name: 'Sent', exact: true }).click()
+    await expect(page.getByText(/Nothing sent yet/)).toBeVisible()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+
+    const search = page.getByPlaceholder(/Search/).last()
+    await search.fill('BOOKING')
+    await expect(mail('Rates to Hamburg')).toHaveCount(0)
+    await expect(mail('Booking 77')).toBeVisible()
+    await search.fill('')
+
+    // reading, a shipment, and a folder
+    await mail('Rates to Hamburg').click()
+    await expect(page.getByRole('heading', { name: 'Rates to Hamburg' })).toBeVisible()
+    await expect(page.getByText('To: rates@example.com')).toBeVisible()
+    await expect
+      .poll(() => screenSql(`select is_read from public.email_threads where id = md5('mail-first')::uuid`))
+      .toBe('t')
+    await page.getByRole('button', { name: 'Link to shipment' }).click()
+    await page.getByPlaceholder('Find a shipment by reference or counterparty').fill('mail-1')
+    await page.getByRole('button', { name: /MAIL-1/ }).click()
+    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toBeVisible()
+    await page.getByTitle('Unlink from the whole conversation').click()
+    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: '+ New' }).click()
+    await page.getByPlaceholder('Folder name').fill('Hamburg')
+    await page.getByPlaceholder('Folder name').press('Enter')
+    await expect(page.getByText('This folder is empty. Drag emails here from the Inbox.')).toBeVisible()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+    await mail('Rates to Hamburg').click()
+    await page.getByLabel('Move to folder').selectOption({ label: 'Move to Hamburg' })
+    await expect(page.getByText('Moved to Hamburg')).toBeVisible()
+    await expect(mail('Rates to Hamburg')).toHaveCount(0)
+    await page.getByRole('button', { name: /Hamburg/ }).dblclick()
+    await page.locator('nav[aria-label=Folders] input').fill('Hamburg 2027')
+    await page.locator('nav[aria-label=Folders] input').press('Enter')
+    await page.getByRole('button', { name: /Hamburg 2027/ }).hover()
+    await page.getByTitle('Delete folder').first().click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(page.getByText(/Folder deleted/)).toBeVisible()
+
+    // the AI hands an e-mail over, and an e-mail is archived
+    await mail('Release of cargo').click()
+    await expect(page.getByText('Why it came to you: The answer was not clear')).toBeVisible()
+    await page.getByRole('button', { name: 'Take over' }).click()
+    await expect(page.getByText(/A person took this over/)).toBeVisible()
+    await page.getByRole('button', { name: 'Archive' }).click()
+    await expect(mail('Release of cargo')).toHaveCount(0)
+    expect(
+      screenSql(`select t.is_archived || ' ' || a.status from public.email_threads t join public.agent_email_threads a
+        on a.thread_id = t.id where t.id = md5('mail-ai')::uuid`),
+    ).toBe('true taken_over')
+  })
+
+  test('a slow answer for an e-mail or folder that was left does not replace what is open', async ({ page }) => {
+    screenSql(`update public.email_threads set folder_id = null where id = md5('mail-first')::uuid`)
+    const mail = await open(page)
+    const first = screenSql(`select md5('mail-first')::uuid`)
+    let release = () => {}
+    const held = new Promise<void>(r => (release = r))
+    await page.route(`**/rest/v1/email_messages?*thread_id=eq.${first}*`, async r => {
+      await held
+      await r.continue()
+    })
+    await mail('Rates to Hamburg').click()
+    await mail('Booking 77').click()
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+    const late = page.waitForResponse(r => r.url().includes(first) && r.url().includes('email_messages'))
+    release()
+    await late
+    await page.waitForTimeout(300) // time for the screen to change, if it wrongly did
+    // an answer goes to the people in the messages that are shown
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+    await expect(page.getByText('<anna@first.example>')).toHaveCount(0)
+
+    let letFolder = () => {}
+    const slow = new Promise<void>(r => (letFolder = r))
+    await page.route('**/rest/v1/email_threads?*folder_id=eq.*', async r => {
+      await slow
+      await r.continue()
+    })
+    await page.getByRole('button', { name: 'Offers' }).click()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+    await expect(mail('Booking 77')).toBeVisible()
+    const lateFolder = page.waitForResponse(r => r.url().includes('folder_id=eq.'))
+    letFolder()
+    await lateFolder
+    await page.waitForTimeout(300)
+    await expect(mail('Booking 77')).toBeVisible()
+    await expect(mail('Old offer')).toHaveCount(0)
+  })
+})
+
 test.describe('the documentation library', () => {
   test.beforeAll(() => {
     screenSql(`update public.users set portal_role = 'super_admin'

@@ -1,5 +1,6 @@
 'use client'
 import type { InboxM } from './useInbox'
+import { boxOfThread, ownerKey } from '../lib/inbox'
 import { C, exo, mono } from '@/shared/ui/kit'
 import { agentState, when } from './InboxClientParts'
 
@@ -17,9 +18,7 @@ export default function InboxList({ m }: { m: InboxM }) {
     folders,
     setDropOn,
     setDragging,
-    boxOf,
     openThread,
-    threadBoxKey,
     shown,
   } = m
   return (
@@ -41,7 +40,7 @@ export default function InboxList({ m }: { m: InboxM }) {
           </div>
         ) : (
           shown.map(t => {
-            const b = boxOf(t)
+            const b = boxOfThread(m.boxes, t)
             const ag = agents.get(t.id),
               st = ag ? agentState(ag) : null,
               pd = ag ? pending.get(ag.id) : undefined
@@ -53,7 +52,7 @@ export default function InboxList({ m }: { m: InboxM }) {
                 onDragStart={e => {
                   e.dataTransfer.setData('text/x-byk-thread', t.id)
                   e.dataTransfer.effectAllowed = 'move'
-                  setDragging(threadBoxKey(t))
+                  setDragging(ownerKey(t))
                 }}
                 onDragEnd={() => {
                   setDragging(null)
