@@ -1,0 +1,129 @@
+'use client'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { errMsg } from '@/shared/ui/kit'
+import { itemMeta, itemsPage } from '../data/items'
+import type { ItemRow, Meta } from '../lib/itemForm'
+
+export const PAGE = 100
+
+/** The goods and services list: whose, the filters, one page of rows. Only the newest answer is shown. */
+export function useItemsList({
+  isPlatformAdmin,
+  initialQ,
+  initialCompany,
+  flash,
+}: {
+  isPlatformAdmin: boolean
+  initialQ?: string
+  initialCompany?: string
+  flash: (text: string, ok?: boolean) => void
+}) {
+  const supabase = useMemo(() => createClient(), [])
+  const [company, setCompany] = useState(initialCompany || '')
+  const [meta, setMeta] = useState<Meta | null>(null)
+  const [q, setQ] = useState(initialQ || '')
+  const [qx, setQx] = useState(initialQ || '')
+  const [type, setType] = useState('')
+  const [status, setStatus] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [rows, setRows] = useState<ItemRow[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [edit, setEdit] = useState<{ row: ItemRow | null; meta: Meta } | null>(null)
+  const metaCache = useRef<Record<string, Meta>>({})
+  const round = useRef({ list: 0, meta: 0, open: 0 }).current
+
+  const tenant = company || null
+
+  const loadMeta = useCallback(
+    async (of: string | null): Promise<Meta | null> => {
+      const k = of || '_'
+      if (metaCache.current[k]) return metaCache.current[k]
+      const { data, error } = await itemMeta(supabase, { p_tenant: of })
+      if (error) {
+        flash(errMsg(error), false)
+        return null
+      }
+      metaCache.current[k] = data as Meta
+      return data as Meta
+    },
+    [supabase, flash],
+  )
+  const showMeta = useCallback(async () => {
+    const mine = ++round.meta
+    const m = await loadMeta(tenant)
+    if (m && mine === round.meta) setMeta(m)
+  }, [loadMeta, tenant, round])
+  useEffect(() => {
+    showMeta()
+  }, [showMeta])
+
+  useEffect(() => {
+    if (q === qx) return
+    const t = setTimeout(() => {
+      setQx(q)
+      setOffset(0)
+    }, 300)
+    return () => clearTimeout(t)
+  }, [q, qx])
+
+  const load = useCallback(async () => {
+    const mine = ++round.list
+    setLoading(true)
+    const { data, error } = await itemsPage(supabase, {
+      p_tenant: tenant,
+      p_q: qx || null,
+      p_type: type || null,
+      p_status: status || null,
+      p_offset: offset,
+      p_limit: PAGE,
+    })
+    if (mine !== round.list) return
+    setLoading(false)
+    if (error) {
+      flash(errMsg(error), false)
+      return
+    }
+    const page = data as { rows?: ItemRow[]; total?: number | string } | null
+    setRows(page?.rows || [])
+    setTotal(Number(page?.total || 0))
+  }, [supabase, flash, tenant, qx, type, status, offset, round])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const allView = isPlatformAdmin && !company
+  return {
+    ...{ supabase, flash, isPlatformAdmin, allView, tenant, meta, rows, total, loading, load, offset, setOffset },
+    ...{ company, q, setQ, type, status, edit },
+    filtered: !!(qx || type || status),
+    /** The organization's own columns, which the list of all organizations does not have */
+    cols: allView ? [] : meta?.columns || [],
+    canAdd: !!meta?.can_write && !allView,
+    chooseCompany: (v: string) => {
+      setCompany(v)
+      setOffset(0)
+      setType('')
+    },
+    chooseType: (v: string) => {
+      setType(v)
+      setOffset(0)
+    },
+    chooseStatus: (v: string) => {
+      setStatus(v)
+      setOffset(0)
+    },
+    columnsChanged: () => {
+      metaCache.current = {}
+      showMeta()
+    },
+    open: async (row: ItemRow | null) => {
+      const mine = ++round.open
+      const m = row ? await loadMeta(isPlatformAdmin ? row.tenant_id : tenant) : meta
+      if (m && mine === round.open) setEdit({ row, meta: m })
+    },
+    close: () => setEdit(null),
+  }
+}
+export type ItemsList = ReturnType<typeof useItemsList>

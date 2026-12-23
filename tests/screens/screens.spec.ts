@@ -2345,3 +2345,68 @@ test('order upload: matching the columns, the check, the import, and a file read
       join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-AI'`),
   ).toBe('P1 P2')
 })
+
+test('goods and services: a new one, a change in another language, the filters and answers that come late', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const row = (code: string) => main.locator('tbody tr', { hasText: code })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const search = main.getByPlaceholder('Search code, description, barcode or HS…')
+  const hs = screenSql(`select min(hs_code) from goods_services.hs_code where length(hs_code) >= 6`)
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services')
+
+  for (const [code, name] of [
+    ['SCRN-ONE', 'First screen thing'],
+    ['SCRN-TWO', 'Second screen thing'],
+  ] as const) {
+    await main.getByRole('button', { name: '+ NEW GOODS/SERVICE' }).click()
+    await expect(form.getByRole('button', { name: 'SAVE' })).toBeDisabled()
+    await form.getByLabel('GOODS/SERVICE CODE').fill(code.toLowerCase())
+    await form.getByLabel('DESCRIPTION').fill(name)
+    await form.getByRole('button', { name: 'SAVE' }).click()
+    await says(`${code} added`)
+    await expect(form).toHaveCount(0)
+  }
+
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+
+  // a change: weight, HS code from the list, the type is fixed
+  await search.fill('SCRN-ONE')
+  await expect(row('SCRN-TWO')).toHaveCount(0)
+  await row('SCRN-ONE').click()
+  await expect(form.getByLabel('TYPE · FIXED AFTER APPROVAL')).toBeDisabled()
+  await form.getByLabel('NET WEIGHT KG').fill('0.05')
+  await form.getByPlaceholder('…or search the HS list by words').fill(hs)
+  await form.getByText(hs, { exact: true }).click()
+  // only fields that are kept are offered
+  await expect(form.getByText(/OTHER MASTER DATA FIELDS/)).toHaveCount(0)
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await says('SCRN-ONE saved')
+  expect(
+    screenSql(`select net_weight_kg::float || ' ' || hs_code
+      from goods_services.goods_services where item_code = 'SCRN-ONE'`),
+  ).toBe(`0.05 ${hs}`)
+
+  // the first search is answered last: the rows of the newest search stay
+  await page.route('**/rpc/fn_items_page*', async r => {
+    const answer = await r.fetch()
+    if (r.request().postDataJSON().p_q === 'SCRN-TWO') await new Promise(go => setTimeout(go, 1500))
+    await r.fulfill({ response: answer })
+  })
+  const late = page.waitForResponse(r => r.request().postData()?.includes('SCRN-TWO') === true)
+  const asked = page.waitForRequest(r => r.postData()?.includes('SCRN-TWO') === true)
+  await search.fill('SCRN-TWO')
+  await asked
+  await search.fill('SCRN-O')
+  await expect(row('SCRN-ONE')).toHaveCount(1)
+  await late
+  await page.waitForTimeout(300)
+  await expect(row('SCRN-TWO')).toHaveCount(0)
+  await expect(row('SCRN-ONE')).toHaveCount(1)
+
+  await search.fill('nothing like this')
+  await expect(main.getByText('NO GOODS & SERVICES MATCH')).toBeVisible()
+})

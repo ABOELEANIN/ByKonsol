@@ -1,0 +1,113 @@
+'use client'
+import Link from 'next/link'
+import CompanyColumnsButton from '@/features/master-data/companyColumns'
+import { Btn, C, Input, PageHeader, Select, mono } from '@/shared/ui/kit'
+import type { ItemsList } from '../../hooks/useItemsList'
+import { NEXT_STATUS } from '../../lib/itemForm'
+import { lab } from '../itemStyles'
+
+/** The title of the screen, whose list it is, the related screens, and the button for a new one */
+export function ItemsHeader({ m }: { m: ItemsList }) {
+  const { isPlatformAdmin, allView, company, meta, canAdd } = m
+  return (
+    <PageHeader
+      kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.company_name || '').toUpperCase()}
+      title="GOODS & SERVICES"
+      sub="GOODS & SERVICES MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
+      right={
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {isPlatformAdmin && (
+            <Select
+              value={company}
+              onChange={m.chooseCompany}
+              style={{ width: 240 }}
+              options={[
+                { value: '', label: 'All organizations' },
+                ...(meta?.companies || []).map(c => ({ value: c.tenant_id, label: `${c.name} (${c.items})` })),
+              ]}
+            />
+          )}
+          <Link
+            href="/admin/goods&services?view=classes"
+            style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}
+          >
+            CLASSIFICATIONS &amp; UNITS →
+          </Link>
+          <Link
+            href="/admin/goods&services/recipes"
+            style={{
+              fontFamily: mono,
+              fontSize: 12,
+              color: '#22C55E',
+              textDecoration: 'none',
+              letterSpacing: '0.03em',
+            }}
+          >
+            BILL OF MATERIAL &amp; GOODS/SERVICE TYPES →
+          </Link>
+          <Link
+            href="/admin/goods&services/setup"
+            style={{
+              fontFamily: mono,
+              fontSize: 12,
+              color: '#38BDF8',
+              textDecoration: 'none',
+              letterSpacing: '0.03em',
+            }}
+          >
+            GOODS &amp; SERVICES SETUP, PRICES &amp; STOCK →
+          </Link>
+          {!isPlatformAdmin && meta?.can_write && <CompanyColumnsButton code="ITM" onChanged={m.columnsChanged} />}
+          {canAdd && <Btn onClick={() => m.open(null)}>+ NEW GOODS/SERVICE</Btn>}
+        </div>
+      }
+    />
+  )
+}
+
+/** The filters of the list and how many there are */
+export function ItemsFilters({ m }: { m: ItemsList }) {
+  const { q, setQ, allView, type, meta, status, loading, total } = m
+  return (
+    <div
+      style={{
+        padding: '12px 16px',
+        display: 'flex',
+        gap: 10,
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        borderBottom: `1px solid ${C.border}`,
+      }}
+    >
+      <Input
+        value={q}
+        onChange={e => setQ(e.target.value)}
+        placeholder="Search code, description, barcode or HS…"
+        style={{ width: 320 }}
+      />
+      {!allView && (
+        <Select
+          value={type}
+          onChange={m.chooseType}
+          style={{ width: 220 }}
+          options={[
+            { value: '', label: 'All types' },
+            ...(meta?.types || []).map(t => ({ value: t.code, label: t.name })),
+          ]}
+        />
+      )}
+      <Select
+        value={status}
+        onChange={m.chooseStatus}
+        style={{ width: 190 }}
+        options={[
+          { value: '', label: 'Any status' },
+          ...Object.keys(NEXT_STATUS).map(k => ({ value: k, label: k.replace('_', ' ') })),
+        ]}
+      />
+      <span style={{ ...lab, marginLeft: 'auto' }}>
+        {loading ? 'LOADING…' : `${total.toLocaleString()} ${total === 1 ? 'GOODS/SERVICE' : 'GOODS & SERVICES'}`}
+      </span>
+    </div>
+  )
+}
