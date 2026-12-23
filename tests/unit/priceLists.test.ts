@@ -44,7 +44,9 @@ const opened = async (more = {}) => {
 type Part = Awaited<ReturnType<typeof opened>>
 const clicks = (part: Part, text: string) =>
   act(async () =>
-    [...part.at.querySelectorAll<HTMLElement>('tbody tr,button,[role=button]')].find(x => x.textContent?.includes(text))?.click(),
+    [...part.at.querySelectorAll<HTMLElement>('tbody tr,button,[role=button]')]
+      .find(x => x.textContent?.includes(text))
+      ?.click(),
   )
 const boxes = (part: Part) => [...part.at.querySelectorAll<HTMLInputElement>('[role=dialog] input')]
 
