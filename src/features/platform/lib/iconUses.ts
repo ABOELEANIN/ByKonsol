@@ -48,10 +48,16 @@ const BUTTONS: [IconName, IconUse][] = [
   ['my-profile', { place: 'Page', label: 'MY PROFILE' }],
   ['departments', { place: 'Page', label: 'DEPARTMENTS' }],
   ['settings', { place: 'MY MAP', label: 'Settings' }],
-  ['my-map', { place: 'MY MAP', label: 'Routes' }],
-  ['step-performance', { place: 'MY MAP', label: 'Replay' }],
+  ['map-routes', { place: 'MY MAP', label: 'Routes' }],
+  ['map-replay', { place: 'MY MAP', label: 'Replay' }],
   ['customs', { place: 'MY MAP', label: 'Customs' }],
-  ['locations', { place: 'MY MAP', label: 'Back to my country' }],
+  ['map-full-screen', { place: 'MY MAP', label: 'Full screen' }],
+  ['map-compass', { place: 'MY MAP', label: 'North up, reset the view' }],
+  ['map-tilt', { place: 'MY MAP', label: 'Tilt the view' }],
+  ['map-from-above', { place: 'MY MAP', label: 'View from above' }],
+  ['map-home', { place: 'MY MAP', label: 'Back to my country' }],
+  ['map-turn-left', { place: 'MY MAP', label: 'Turn left' }],
+  ['map-turn-right', { place: 'MY MAP', label: 'Turn right' }],
 ]
 
 export function iconEntries(): IconEntry[] {

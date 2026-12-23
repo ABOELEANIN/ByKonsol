@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import type { MyMap } from '../useMyMap'
-import { MapSign } from './MapSign'
 
 const Group = ({ children }: { children: ReactNode }) => (
   <div
@@ -76,30 +75,20 @@ export function ViewButtons({ m }: { m: MyMap }) {
             }}
             style={{
               display: 'inline-flex',
-              width: 20,
-              height: 20,
+              width: 22,
+              height: 22,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24">
-              <path d="M12 2l4 10h-8z" fill="#DC2626" />
-              <path d="M12 22l-4-10h8z" fill="#94A3B8" />
-              <circle cx="12" cy="12" r="1.6" fill="#fff" />
-            </svg>
+            <AppIcon name="map-compass" size={22} on="light" />
           </span>
         </ViewButton>
         <ViewButton name="Tilt the view" onClick={() => w3Ref.current?.tiltBy(-12)}>
-          <MapSign name="map-tilt">
-            <path d="M3 18l6-9h6l6 9z" />
-            <path d="M12 3v4M10 5l2 2 2-2" />
-          </MapSign>
+          <AppIcon name="map-tilt" size={22} on="light" />
         </ViewButton>
         <ViewButton name="View from above" onClick={() => w3Ref.current?.tiltBy(12)}>
-          <MapSign name="map-from-above">
-            <rect x="5" y="12" width="14" height="9" rx="1" />
-            <path d="M12 2v7M9 6l3 3 3-3" />
-          </MapSign>
+          <AppIcon name="map-from-above" size={22} on="light" />
         </ViewButton>
         {home && (
           <ViewButton
@@ -110,22 +99,16 @@ export function ViewButtons({ m }: { m: MyMap }) {
               else w3Ref.current?.fitHome()
             }}
           >
-            <AppIcon name="locations" size={22} on="light" />
+            <AppIcon name="map-home" size={22} on="light" />
           </ViewButton>
         )}
         {!narrow && (
           <>
             <ViewButton name="Turn left" onClick={() => w3Ref.current?.turnBy(-30)}>
-              <MapSign name="map-turn-left">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                <path d="M3 3v5h5" />
-              </MapSign>
+              <AppIcon name="map-turn-left" size={22} on="light" />
             </ViewButton>
             <ViewButton name="Turn right" onClick={() => w3Ref.current?.turnBy(30)}>
-              <MapSign name="map-turn-right">
-                <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
-                <path d="M21 3v5h-5" />
-              </MapSign>
+              <AppIcon name="map-turn-right" size={22} on="light" />
             </ViewButton>
           </>
         )}
