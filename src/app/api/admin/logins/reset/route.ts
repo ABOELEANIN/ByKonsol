@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
-import { tempPasswordProblem } from '@/shared/lib/password'
+import { LEAKED_PASSWORD, leakedPassword, tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, rawText, readBody } from '@/infra/http/input'
 import { endSessions, loginToReset, requirePasswordChange } from '@/features/company/api'
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   const { user_id, password } = await readBody(req, { user_id: id, password: rawText })
   const weak = tempPasswordProblem(password)
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })
+  if (await leakedPassword(password)) return NextResponse.json({ error: LEAKED_PASSWORD }, { status: 400 })
 
   const admin = createAdminClient()
   const { data: u } = await loginToReset(admin, user_id)
