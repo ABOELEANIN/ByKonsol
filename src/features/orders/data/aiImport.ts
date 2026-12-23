@@ -1,7 +1,7 @@
 // The AI that turns any file into order rows, one part at a time.
 import type { AiRow, Chunk } from '../lib/ordersBulk'
 
-export interface AiAnswer {
+interface AiAnswer {
   rows: AiRow[]
   notes: string[]
   error?: string
