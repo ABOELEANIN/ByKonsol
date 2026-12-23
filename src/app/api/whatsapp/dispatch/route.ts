@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { SITE, sendButtons, sendTemplate, sendText, waKeys } from '@/features/messaging/whatsappServer'
 import {
   emailSecretOk,
@@ -70,12 +71,12 @@ async function run() {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
-  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  if (!secret) return refuse('Not allowed', 401)
   const { data: ok } = await emailSecretOk(createAdminClient(), { p_secret: secret })
-  if (ok !== true) return NextResponse.json({ ok: false }, { status: 401 })
+  if (ok !== true) return refuse('Not allowed', 401)
   try {
     return NextResponse.json(await run())
   } catch (e) {
-    return NextResponse.json({ error: errorText(e) || 'failed' }, { status: 500 })
+    return refuse(errorText(e) || 'failed', 500)
   }
 }

@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { linkOrigin, ownerMail, sendMail, superAdminMails } from '@/features/signup/server'
 import { signupSubmit } from '@/features/signup/server'
@@ -12,9 +13,9 @@ export const maxDuration = 60
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
+  if (!auth.user) return refuse('Sign in first', 401)
   const { data, error } = await signupSubmit(supabase)
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 })
+  if (error) return refuse(error.message, 400)
   const me = (data || {}) as { full_name?: string; email?: string; company_name?: string; state?: string }
   const origin = linkOrigin(req.nextUrl.origin)
   after(async () => {

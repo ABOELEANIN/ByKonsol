@@ -115,7 +115,7 @@ export function useIntegrations() {
 
   const testConn = async (code: string) => {
     const j = await post('/api/intel/test', { code }, 'test:' + code)
-    if (j && 'ok' in j) flash(`${code}: ${j.detail}`, !!j.ok)
+    if (j.detail !== undefined) flash(`${code}: ${j.detail}`, !!j.ok)
     if (open?.code === code) openProvider(code)
     loadProviders()
   }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { friendlyError, syncImap, type ImapJob, type OutMessage } from '@/features/messaging/mailServer'
 import { withToken } from '@/features/messaging/mailServer'
 import { readBody, text } from '@/infra/http/input'
@@ -15,7 +16,7 @@ export const maxDuration = 60
  */
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
-  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  if (!secret) return refuse('Not allowed', 401)
   const { only } = await readBody(req, { only: text })
   const admin = createAdminClient()
   const started = Date.now()
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
     p_limit: 10,
     p_only: only || null,
   })
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
+  if (error) return refuse(error.message, 403)
 
   const report: Record<string, unknown>[] = []
   for (const job of (jobs || []) as ImapJob[]) {

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { checkKeys, finishSetup, waKeys } from '@/features/messaging/whatsappServer'
@@ -14,7 +15,6 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 const KEYS = { phone_id: text, account_id: text, token: text, app_secret: text, pin: text }
-const refuse = (error: string, status: number) => NextResponse.json({ error }, { status })
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()

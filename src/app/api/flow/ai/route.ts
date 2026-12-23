@@ -1,6 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { readBody, text } from '@/infra/http/input'
 import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
 import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
@@ -539,10 +540,10 @@ type AgentResult = {
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
   const { ship, node } = await readBody(req, { ship: text, node: text })
-  if (!secret || !ship || !node) return NextResponse.json({ ok: false }, { status: 400 })
+  if (!secret || !ship || !node) return refuse('The secret, the shipment and the step are needed', 400)
   const admin = createAdminClient()
   const { data: job, error } = await flowAiJob(admin, { p_secret: secret, p_ship: ship, p_node: node })
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 403 })
+  if (error) return refuse(error.message, 403)
   const j = job as Job
   if (j.skip) return NextResponse.json({ ok: true, skipped: true })
   const usage = { input: 0, output: 0 }
@@ -594,6 +595,6 @@ export async function POST(req: NextRequest) {
     p_node: node,
     p_result: result,
   })
-  if (e2) return NextResponse.json({ ok: false, error: e2.message }, { status: 500 })
+  if (e2) return refuse(e2.message, 500)
   return NextResponse.json({ ok: true })
 }

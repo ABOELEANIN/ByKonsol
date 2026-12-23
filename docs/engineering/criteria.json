@@ -245,10 +245,10 @@
       "weight": 2,
       "requirement": "Input checks and error handling are done one way in every API route",
       "threshold": "38 of 38 routes",
-      "method": "Review of src/app/api",
-      "result": "Input: 38 of 38 (29 read input through src/infra/http/input.ts, 9 take none; ESLint rule local/checked-input). Errors: database messages are replaced in one place, but routes answer in two shapes ({ error } and { ok, error })",
-      "status": "partial",
-      "action": "Give error answers one shape without breaking callers"
+      "method": "ESLint rules local/checked-input and local/one-refusal; tests/unit/routeRefusals.test.ts",
+      "result": "Input: 38 of 38. Refusals: 36 of 38 answer { ok: false, error }; the WhatsApp webhook and the export of integration data answer in plain text on purpose (ADR 0014)",
+      "status": "pass",
+      "action": ""
     },
     {
       "id": "COD-1",

@@ -1,6 +1,7 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
@@ -80,21 +81,18 @@ export async function POST(req: NextRequest) {
     part,
     parts,
   } = await readBody(req, UPLOAD, { large: true })
-  if (!kind && !company) return NextResponse.json({ error: 'Nothing was sent' }, { status: 400 })
-  if (!kind) return NextResponse.json({ error: 'Unknown order type' }, { status: 400 })
+  if (!kind && !company) return refuse('Nothing was sent', 400)
+  if (!kind) return refuse('Unknown order type', 400)
 
   const supabase = await createClient()
   const { data: allowed, error: permErr } = await canBulkOrders(supabase, { p_company: company })
   if (permErr || !allowed)
-    return NextResponse.json(
-      { error: 'Only the Logistics Manager can upload files in any format. Others can use the order form.' },
-      { status: 403 },
-    )
+    return refuse('Only the Logistics Manager can upload files in any format. Others can use the order form.', 403)
 
   const admin = createAdminClient()
   // one file is read in several parts, so the limit is per organization and generous
   if (!(await rateOk(admin, rateKey('ai-import', String(company)), 200, 60)))
-    return NextResponse.json({ error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
+    return refuse('Too many tries. Please wait an hour and try again', 429)
   const [{ data: key }, { data: st }, inc, uom, parties] = await Promise.all([
     flowAiKey(admin),
     flowAiStatus(supabase),
@@ -102,11 +100,7 @@ export async function POST(req: NextRequest) {
     masterUoms(admin),
     myPartnerCompaniesJ(supabase, { p_company: company, p_types: kind === 'PO' ? ['VND'] : ['CUS'] }),
   ])
-  if (!key)
-    return NextResponse.json(
-      { error: 'No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.' },
-      { status: 400 },
-    )
+  if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
 
   const incoterms = (inc.data || []).map(x => x.code)
   const uoms = (uom.data || [])
@@ -170,8 +164,7 @@ ${known.join('\n') || '(none yet)'}`
     }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok)
-    return NextResponse.json({ error: j?.error?.message || `The AI service answered ${r.status}` }, { status: 502 })
+  if (!r.ok) return refuse(j?.error?.message || `The AI service answered ${r.status}`, 502)
   const out = toolUseInput<{ rows?: unknown[]; notes?: string[] }>(j) || {}
   const cut = j.stop_reason === 'max_tokens'
   return NextResponse.json({

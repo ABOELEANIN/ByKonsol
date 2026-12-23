@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
 import { createClient } from '@/infra/supabase/server'
+import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
@@ -67,24 +68,22 @@ export async function POST(req: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ ok: false, error: 'Please sign in again' }, { status: 401 })
+  if (!user) return refuse('Please sign in again', 401)
   const b = await readBody(req, MAIL, { large: true })
-  if (!b.mailbox_id || !b.kind) return NextResponse.json({ ok: false, error: 'Choose a mailbox' }, { status: 400 })
+  if (!b.mailbox_id || !b.kind) return refuse('Choose a mailbox', 400)
 
   const to = clean(b.to),
     cc = clean(b.cc),
     bcc = clean(b.bcc)
   const bad = [...to, ...cc, ...bcc].filter(a => !EMAIL.test(a))
-  if (!to.length) return NextResponse.json({ ok: false, error: 'Add at least one recipient' }, { status: 400 })
-  if (bad.length)
-    return NextResponse.json({ ok: false, error: `Check these addresses: ${bad.join(', ')}` }, { status: 400 })
-  if (to.length + cc.length + bcc.length > 50)
-    return NextResponse.json({ ok: false, error: 'Up to 50 recipients per email' }, { status: 400 })
+  if (!to.length) return refuse('Add at least one recipient', 400)
+  if (bad.length) return refuse(`Check these addresses: ${bad.join(', ')}`, 400)
+  if (to.length + cc.length + bcc.length > 50) return refuse('Up to 50 recipients per email', 400)
 
   // 1. may this person send from this mailbox? (shared = their function, personal = their own)
   const { data: mine } = await emailMyMailboxes(supabase)
   const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
-  if (!box) return NextResponse.json({ ok: false, error: 'You cannot send from this mailbox' }, { status: 403 })
+  if (!box) return refuse('You cannot send from this mailbox', 403)
 
   // 2. reply / forward: the thread must be visible to them and belong to this mailbox
   let inReplyTo: string | null = null,
@@ -93,7 +92,7 @@ export async function POST(req: NextRequest) {
   if (b.thread_id) {
     const { data: t } = await threadMailbox(supabase, b.thread_id)
     if (!t || (b.kind === 'shared' ? t.mailbox_id : t.user_mailbox_id) !== b.mailbox_id) {
-      return NextResponse.json({ ok: false, error: 'This conversation is not in that mailbox' }, { status: 403 })
+      return refuse('This conversation is not in that mailbox', 403)
     }
     thread = t
     if (b.mode !== 'forward') {
@@ -110,26 +109,21 @@ export async function POST(req: NextRequest) {
     p_kind: b.kind,
     p_mailbox: b.mailbox_id,
   })
-  if (cErr || !hasLogin(cred))
-    return NextResponse.json(
-      { ok: false, error: 'This mailbox has no saved sign-in. Reconnect it in Email Setup.' },
-      { status: 400 },
-    )
+  if (cErr || !hasLogin(cred)) return refuse('This mailbox has no saved sign-in. Reconnect it in Email Setup.', 400)
   let accessToken: string | undefined
   try {
     accessToken = (await withToken(cred)).accessToken
   } catch (e) {
-    return NextResponse.json({ ok: false, error: errorText(e) }, { status: 400 })
+    return refuse(errorText(e), 400)
   }
 
   // 3. attachments: the sender's own uploads + (forward) attachments of the original message
   const files: { name: string; mime: string; content: Buffer; from?: string }[] = []
   const outboxPrefix = `${cred.company_id}/outbox/${user.id}/`
   for (const a of b.attachments) {
-    if (!a.path.startsWith(outboxPrefix))
-      return NextResponse.json({ ok: false, error: 'Attachment not found' }, { status: 400 })
+    if (!a.path.startsWith(outboxPrefix)) return refuse('Attachment not found', 400)
     const { data, error } = await downloadAttachment(admin, a.path)
-    if (error || !data) return NextResponse.json({ ok: false, error: `Could not read ${a.name}` }, { status: 400 })
+    if (error || !data) return refuse(`Could not read ${a.name}`, 400)
     files.push({
       name: a.name,
       mime: a.mime || data.type || 'application/octet-stream',
@@ -151,7 +145,7 @@ export async function POST(req: NextRequest) {
       })
   }
   if (files.reduce((s, f) => s + f.content.length, 0) > MAX_BYTES)
-    return NextResponse.json({ ok: false, error: 'Attachments are over 20 MB in total' }, { status: 400 })
+    return refuse('Attachments are over 20 MB in total', 400)
 
   // 4. build the message once, send it, then file the same copy in Sent
   const domain = String(cred.email).split('@')[1] || 'bykonsol.app'
@@ -190,7 +184,7 @@ export async function POST(req: NextRequest) {
       })
     ).sendMail({ envelope: { from: cred.email, to: [...to, ...cc, ...bcc] }, raw })
   } catch (e) {
-    return NextResponse.json({ ok: false, error: friendlyError(e, 'SMTP') }, { status: 502 })
+    return refuse(friendlyError(e, 'SMTP'), 502)
   }
 
   let filed = AUTO_SENT.test(String(cred.smtp_host))

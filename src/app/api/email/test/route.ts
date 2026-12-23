@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createClient } from '@/infra/supabase/server'
 import { testImap, testSmtp } from '@/features/messaging/mailServer'
@@ -28,18 +29,16 @@ export async function POST(req: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ ok: false, error: 'Please sign in again' }, { status: 401 })
+  if (!user) return refuse('Please sign in again', 401)
 
   const b = await readBody(req, SERVERS)
   const user_ = b.username || b.email
   const { password } = b
-  if (!user_ || !password)
-    return NextResponse.json({ ok: false, error: 'Enter the username and password' }, { status: 400 })
-  if (!b.imap_host || !b.smtp_host)
-    return NextResponse.json({ ok: false, error: 'Enter both servers' }, { status: 400 })
+  if (!user_ || !password) return refuse('Enter the username and password', 400)
+  if (!b.imap_host || !b.smtp_host) return refuse('Enter both servers', 400)
 
   if (!(await rateOk(createAdminClient(), rateKey('mail-test', user.id), 20, 60)))
-    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
+    return refuse('Too many tries. Please wait an hour and try again', 429)
 
   const [imap, smtp] = await Promise.all([
     testImap({

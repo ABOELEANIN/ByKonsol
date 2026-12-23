@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { escapeHtml, errorText } from '@/shared/lib/format'
@@ -45,14 +46,10 @@ type Job = {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
-  if (!secret) return NextResponse.json({ ok: false }, { status: 401 })
+  if (!secret) return refuse('Not allowed', 401)
   const admin = createAdminClient()
   const { data: jobs, error } = await agentEmailJobs(admin, { p_secret: secret, p_limit: 10 })
-  if (error)
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: /not allowed/.test(error.message) ? 401 : 500 },
-    )
+  if (error) return refuse(error.message, /not allowed/.test(error.message) ? 401 : 500)
 
   const results: { id: string; status: string; error?: string }[] = []
   for (const j of (jobs || []) as Job[]) {

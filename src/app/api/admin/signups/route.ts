@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
+import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { createClient } from '@/infra/supabase/server'
 import { id, NO_ID, oneOf, readBody, text } from '@/infra/http/input'
@@ -26,12 +27,11 @@ const MAILS: Record<string, MailKind | undefined> = {
  */
 export async function POST(req: NextRequest) {
   const me = await getMe()
-  if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  if (!me.isSuperAdmin)
-    return NextResponse.json({ error: 'Only the Portal Super Admin can decide on new registrations' }, { status: 403 })
+  if (!me) return refuse('Not signed in', 401)
+  if (!me.isSuperAdmin) return refuse('Only the Portal Super Admin can decide on new registrations', 403)
   const b = await readBody(req, DECISION, { max: 10_000 })
   const { action } = b
-  if (!b.id || b.id === NO_ID || !action) return NextResponse.json({ error: 'Unknown request' }, { status: 400 })
+  if (!b.id || b.id === NO_ID || !action) return refuse('Unknown request', 400)
 
   const supabase = await createClient()
   const { data, error } = await signupDecide(supabase, {
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     p_action: action,
     p_reason: b.reason || null,
   })
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  if (error) return refuse(error.message, 400)
   const r = (data || {}) as {
     user_id?: string | null
     email?: string | null
