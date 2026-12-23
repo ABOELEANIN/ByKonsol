@@ -1,5 +1,6 @@
 -- The data API of the live database refuses an UPDATE or DELETE without WHERE (extension safeupdate), also inside a function.
--- These five change a whole table on purpose and now say so with "where true"; nothing else in them changes.
+-- These five change a whole table on purpose and now say so with "where true"; nothing else in them changes,
+-- except that resetting the table layouts leaves the appearance of each person (theme, text size, font) as it is.
 
 CREATE OR REPLACE FUNCTION public.fn_layouts_reset_all()
  RETURNS integer
@@ -10,7 +11,7 @@ AS $function$
 declare n integer;
 begin
   if not public.is_super_admin() then raise exception 'Only the Portal Super Admin can reset everyone''s table layouts'; end if;
-  delete from ui_table_layouts where true;
+  delete from ui_table_layouts where table_key <> '_appearance'; -- the theme and text size of a person are kept here too
   get diagnostics n = row_count;
   return n;
 end $function$;

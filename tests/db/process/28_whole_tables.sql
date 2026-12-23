@@ -9,7 +9,7 @@ create function t.without_where() returns text language sql as $f$
     and statement ~* '\m(update\s+[a-z_."]+(\s+(as\s+)?[a-z_]+)?\s+set|delete\s+from)\M' and statement !~* '\mwhere\M' and statement !~* 'on conflict'
 $f$;
 select t.ok('access', 'no function changes a whole table without saying so: ' || coalesce(t.without_where(), 'none'), t.without_where() is null);
-insert into public.ui_table_layouts (user_id, table_key, pref) values (t.id('manager'), 'whole table', '{"hidden":["a"]}');
+insert into public.ui_table_layouts (user_id, table_key, pref) values (t.id('manager'), 'whole table', '{"hidden":["a"]}'), (t.id('manager'), '_appearance', '{"theme":"daylight"}');
 set session_replication_role = replica;
 update public.users set portal_role = 'super_admin' where id = t.id('platform');
 set session_replication_role = origin;
@@ -19,7 +19,7 @@ select t.refused('access', 'a Logistics Manager does not reset the table layouts
 select t.as_person('platform');
 select t.ok('access', 'a Portal Super Admin resets the table layouts of everybody', public.fn_layouts_reset_all() >= 1);
 reset role;
-select t.ok('access', 'and none is left', not exists (select 1 from public.ui_table_layouts));
+select t.ok('access', 'and none is left, but the theme of each person', (select array_agg(table_key) from public.ui_table_layouts) = '{_appearance}');
 set session_replication_role = replica;
 update public.users set portal_role = 'portal_admin' where id = t.id('platform');
 set session_replication_role = origin;
