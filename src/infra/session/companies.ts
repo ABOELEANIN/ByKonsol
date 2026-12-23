@@ -20,8 +20,11 @@ export async function companyMap(db: Db, ids: (string | null | undefined)[]) {
     { id: string; name: string; tax_id: string | null; country_code: string | null; company_type: string | null }
   >()
   const list = Array.from(new Set(ids.filter(Boolean))) as string[]
-  if (!list.length) return map
-  const { data } = await companyRows(db, list).select('id,name,tax_id,country_code,company_type')
-  for (const c of data || []) if (c.id) map.set(c.id, { ...c, id: c.id, name: c.name ?? '' })
+  // the data API gives 1,000 rows at most
+  const parts = Array.from({ length: Math.ceil(list.length / 1000) }, (_, i) => list.slice(i * 1000, (i + 1) * 1000))
+  const answers = await Promise.all(
+    parts.map(ids => companyRows(db, ids).select('id,name,tax_id,country_code,company_type')),
+  )
+  for (const c of answers.flatMap(a => a.data || [])) if (c.id) map.set(c.id, { ...c, id: c.id, name: c.name ?? '' })
   return map
 }

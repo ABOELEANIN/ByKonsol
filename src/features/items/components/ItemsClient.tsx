@@ -1,6 +1,7 @@
 'use client'
 
 import { Empty, Panel, useToast } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { PAGE, useItemsList } from '../hooks/useItemsList'
 import { ItemDrawer } from './item/ItemDrawer'
 import { ItemsPager, ItemsTable } from './list/ItemsTable'
@@ -32,7 +33,9 @@ export default function ItemsClient({
       <Panel>
         <ItemsFilters m={m} />
         <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 290px)' }}>
-          {rows.length === 0 ? (
+          {m.why ? (
+            <NoAnswer why={m.why} again={m.load} />
+          ) : rows.length === 0 ? (
             <Empty>{loading ? 'LOADING…' : m.filtered ? NONE_MATCH : NONE_YET}</Empty>
           ) : (
             <ItemsTable rows={rows} cols={m.cols} allView={m.allView} onOpen={m.open} />

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { lastGet, lastPut } from '@/infra/cache/lastSeen'
 import { companyMap } from '@/infra/session/companies'
 import type { Db } from '@/infra/supabase/types'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import type { LinkInfo, SharedOrder } from '../components/OrderLinks'
 import { listMyLinks, listSharedOrders } from '../data/links'
 import { useLatest } from '@/shared/lib/useLatest'
@@ -21,13 +21,11 @@ interface Scope {
   flash: Flash
 }
 
-async function readOrders({ supabase, kind, company, flash }: Scope) {
+async function readOrders({ supabase, kind, company }: Scope) {
   const [o, p] = await Promise.all([
     listOrders(supabase, kind, company),
     company ? listPartners(supabase, company) : Promise.resolve({ data: [], error: null }),
   ])
-  if (o.error) flash(o.error.message, false)
-  if (p.error) flash(p.error.message, false)
   const rows = rowsOf<Omit<Order, 'stakeholders'> & { party_organization_id: string | null }>(o.data)
   const names = await companyMap(
     supabase,
@@ -38,7 +36,12 @@ async function readOrders({ supabase, kind, company, flash }: Scope) {
     stakeholders: names.get(x.party_organization_id || '') || null,
     lines: (x.lines || []).sort((a, b) => a.line_no - b.line_no),
   }))
-  return { orders, parties: rowsOf<PartnerRow>(p.data).map(partyOf), complete: !o.error && !p.error }
+  // null: not read, which is not the same as none
+  return {
+    orders: o.error ? null : orders,
+    parties: p.error ? null : rowsOf<PartnerRow>(p.data).map(partyOf),
+    why: unread(o, p),
+  }
 }
 
 export function useOrderList(scope: Scope) {
@@ -46,6 +49,7 @@ export function useOrderList(scope: Scope) {
   const [orders, setOrders] = useState<Order[]>([])
   const [parties, setParties] = useState<Party[]>([])
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const ask = useLatest()
 
   const load = useCallback(async () => {
@@ -60,16 +64,18 @@ export function useOrderList(scope: Scope) {
     }
     setLoading(!seen)
     const now = await readOrders({ supabase, kind, company, flash })
-    if (now.complete) lastPut(supabase, key, { orders: now.orders, parties: now.parties })
+    if (!now.why) lastPut(supabase, key, { orders: now.orders, parties: now.parties })
     if (!latest()) return // another organization was chosen meanwhile
-    setOrders(now.orders)
-    setParties(now.parties)
+    // what could not be read stays as it was seen last time, and the screen says so
+    setOrders(now.orders ?? seen?.orders ?? [])
+    setParties(now.parties ?? seen?.parties ?? [])
+    setWhy(now.why)
     setLoading(false)
   }, [ask, company, flash, kind, supabase])
   useEffect(() => {
     load()
   }, [load])
-  return { orders, parties, loading, load }
+  return { orders, parties, loading, why, load }
 }
 
 /** Orders that other organizations on the portal made with this one, and the links between orders. */
@@ -86,7 +92,8 @@ export function useOrderLinks({ supabase, kind, company, flash }: Scope, myCompa
     }
     const [s, k] = await Promise.all([listSharedOrders(supabase, kind), listMyLinks(supabase, kind)])
     if (!latest()) return
-    if (s.error) flash(s.error.message, false)
+    const failed = unread(s, k)
+    if (failed) flash(failed, false)
     setShared((s.data || []) as SharedOrder[])
     setLinks((k.data || []) as LinkInfo[])
   }, [ask, company, flash, kind, myCompany, supabase])

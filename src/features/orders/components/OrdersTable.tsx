@@ -1,5 +1,6 @@
 'use client'
 import { Empty } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { HeadRow, OrderRow } from './OrderRow'
 import { TheirOrderRow } from './TheirOrderRow'
 import type { OrdersM } from './useOrders'
@@ -26,8 +27,9 @@ export default function OrdersTable({ m }: { m: OrdersM }) {
         overflow: 'hidden',
       }}
     >
+      <NoAnswer why={m.why} again={m.load} />
       {empty ? (
-        <Empty>{empty}</Empty>
+        !m.why && <Empty>{empty}</Empty>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
