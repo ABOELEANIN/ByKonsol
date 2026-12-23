@@ -44,6 +44,14 @@ async function readOrders({ supabase, kind, company }: Scope) {
   }
 }
 
+type Lists = { orders: Order[]; parties: Party[] }
+
+/** What could not be read stays as it was seen last time; the screen says so beside it. */
+const shownLists = (now: Awaited<ReturnType<typeof readOrders>>, seen: Lists | null | undefined): Lists => ({
+  orders: now.orders ?? seen?.orders ?? [],
+  parties: now.parties ?? seen?.parties ?? [],
+})
+
 export function useOrderList(scope: Scope) {
   const { supabase, kind, company, flash } = scope
   const [orders, setOrders] = useState<Order[]>([])
@@ -56,7 +64,7 @@ export function useOrderList(scope: Scope) {
     const latest = ask()
     // show the list seen last time at once, then reload it
     const key = `orders:${kind}:${company || 'all'}`
-    const seen = await lastGet<{ orders: Order[]; parties: Party[] }>(supabase, key)
+    const seen = await lastGet<Lists>(supabase, key)
     if (!latest()) return
     if (seen) {
       setOrders(seen.orders)
@@ -66,9 +74,9 @@ export function useOrderList(scope: Scope) {
     const now = await readOrders({ supabase, kind, company, flash })
     if (!now.why) lastPut(supabase, key, { orders: now.orders, parties: now.parties })
     if (!latest()) return // another organization was chosen meanwhile
-    // what could not be read stays as it was seen last time, and the screen says so
-    setOrders(now.orders ?? seen?.orders ?? [])
-    setParties(now.parties ?? seen?.parties ?? [])
+    const shown = shownLists(now, seen)
+    setOrders(shown.orders)
+    setParties(shown.parties)
     setWhy(now.why)
     setLoading(false)
   }, [ask, company, flash, kind, supabase])
