@@ -4479,5 +4479,15 @@
  "Your account is not linked to an organization": "您的账户未关联任何组织",
  "Your organization sign-in worked, but no ByKonsol account uses": "组织登录成功，但没有 ByKonsol 账户使用",
  "CLASSIFICATIONS & UNITS": "分类和单位",
- "This city is not in the city list, so it was not saved": "该城市不在城市列表中，因此未保存"
+ "This city is not in the city list, so it was not saved": "该城市不在城市列表中，因此未保存",
+ "{a} is now a portal client": "{a} 现在是门户客户",
+ "{n} connection request sent": "已发送 {n} 个连接请求",
+ "{n} connection requests sent": "已发送 {n} 个连接请求",
+ "{a} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.": "{a} 保留其 ID，因此已指向它的每个订单、货运和主数据链接都保持不变。",
+ "It gets its default departments.": "它将获得默认部门。",
+ "The client that lists it as an external organization gets a connection request it can accept or decline.": "将其列为外部组织的客户会收到一个可接受或拒绝的连接请求。",
+ "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "将其列为外部组织的 {n} 个客户会收到可接受或拒绝的连接请求。",
+ "Then add its Logistics Manager below.": "然后在下方添加其物流经理。",
+ "{a} (no login yet)": "{a}（尚无登录账号）",
+ "DEPTS": "部门"
 }

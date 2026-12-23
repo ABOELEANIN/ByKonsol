@@ -1445,3 +1445,79 @@ test('a description typed in Arabic is shown in the language of each viewer', as
     await expect(page.getByRole('dialog').locator('input').first()).toHaveValue(name)
   }
 })
+
+test('organizations: the list, a new one, and an external organization that becomes a client', async ({ page }) => {
+  screenSql(`select core.org_create(n, t, 'EG') from (values ('Grow Alpha', '900000001'), ('Grow Beta', '900000002'), ('Grow Delta', '900000004')) v(n, t);
+    insert into core.partner_code_link (company_uid, internal_code, partner_uid, prt_type)
+      select n.org_uid, right(g.legal_name_en, 5), g.org_uid, 'VND' from core.organizations g, core.organizations n
+      where g.legal_name_en like 'Grow %' and n.legal_name_en = 'Nile Foods';
+    update core.organizations set org_uid = 'EG' || core.org_tax(company_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %'`)
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  const main = page.getByRole('main')
+  const item = (name: string) => main.getByRole('button', { name: new RegExp(`${name} \\d+ USERS`) })
+  const drawer = page.getByRole('dialog')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+
+  // the list: by type, by name, by tax ID
+  await expect(item('Grow Alpha')).toBeVisible()
+  await main.getByRole('button', { name: 'CLIENT', exact: true }).click()
+  await expect(item('Grow Alpha')).toHaveCount(0)
+  await expect(item('Nile Foods')).toContainText(/LM: manager/)
+  await main.getByRole('button', { name: 'ALL', exact: true }).click()
+  await page.getByPlaceholder('Search name or Tax ID…').fill('000002')
+  await expect(item('Grow Beta')).toBeVisible()
+  await expect(item('Grow Alpha')).toHaveCount(0)
+  await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
+
+  // a new organization; the same tax ID a second time is refused and the form stays
+  const create = async (name: string) => {
+    await page.getByRole('button', { name: '+ NEW ORGANIZATION' }).click()
+    await expect(drawer.getByLabel(/^ORGANIZATION NAME/)).toHaveValue('')
+    await drawer.getByLabel(/^ORGANIZATION NAME/).fill(name)
+    await expect(drawer.getByRole('button', { name: 'CREATE' })).toBeDisabled()
+    await drawer.getByLabel(/^TAX ID/).fill('900-000-003')
+    await drawer.getByRole('button', { name: 'CREATE' }).click()
+  }
+  await create('Grow Gamma')
+  await says(/✓ Organization created/)
+  await expect(item('Grow Gamma')).toBeVisible()
+  await create('Grow Gamma Two')
+  await says(/An organization with this Tax ID already exists/)
+  await expect(drawer.getByLabel(/^ORGANIZATION NAME/)).toHaveValue('Grow Gamma Two')
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the open organization becomes a client
+  await item('Grow Alpha').click()
+  await page.getByRole('button', { name: 'UPGRADE TO CLIENT' }).click()
+  await expect(drawer.getByText(/Grow Alpha keeps its ID/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
+  await says(/Grow Alpha is now a portal client · \d+ departments/)
+  await expect(drawer).toHaveCount(0)
+  await expect(page.getByText('Not assigned')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'UPGRADE TO CLIENT' })).toHaveCount(0)
+
+  // the same through the search; a late answer to an earlier word is not shown, and another search is possible after a choice
+  await page.route('**/rpc/fn_portal_company_candidates', async r => {
+    if ((r.request().postDataJSON() as { p_q: string }).p_q === 'grow')
+      await new Promise(done => setTimeout(done, 1200))
+    await r.continue()
+  })
+  await page.getByRole('button', { name: 'FROM AN EXTERNAL ORGANIZATION' }).click()
+  const find = drawer.getByLabel('FIND THE EXTERNAL ORGANIZATION')
+  const late = page.waitForResponse(r => r.url().includes('candidates') && !!r.request().postData()?.includes('"grow"'))
+  await find.fill('grow')
+  await page.waitForTimeout(400) // the first question is on its way
+  await find.fill('Grow Beta')
+  await expect(drawer.getByRole('button', { name: /^Grow Beta/ })).toBeVisible()
+  await late
+  await expect(drawer.getByRole('button', { name: /^Grow/ })).toHaveCount(1)
+  await drawer.getByRole('button', { name: /^Grow Beta/ }).click()
+  await find.fill('Grow Delta')
+  await expect(drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' })).toBeDisabled()
+  await drawer.getByRole('button', { name: /^Grow Delta/ }).click()
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
+  await says(/Grow Delta is now a portal client/)
+  await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
+})
