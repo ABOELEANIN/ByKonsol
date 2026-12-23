@@ -4,8 +4,9 @@ import { shownText } from '@/infra/i18n/shown'
 import { Panel, C, Th, Td, mono, exo, Badge, errMsg, Drawer, Btn, Field, Input, Select } from '@/shared/ui/kit'
 import { useState } from 'react'
 import { itemTypeSave, itemTypeRemove } from '../data/items'
-import { KIND_COLOR, fmt, lab, s, num, asRow } from './recipesShared'
+import { KIND_COLOR, fmt, lab, s, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
+import { num } from '../lib/recipeRules'
 import type { Db } from '@/infra/supabase/types'
 
 export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => void }) {

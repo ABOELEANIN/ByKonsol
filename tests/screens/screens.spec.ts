@@ -1,8 +1,15 @@
 // The main screens, signed in, with invented data, in the dark and the light theme. Each screen must open without an error and
 // pass the automatic accessibility rules (WCAG 2.2 A and AA). The keyboard has its own tests at the end.
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+
+/** Runs SQL in the database of the screen tests and gives back the answer. */
+const screenSql = (q: string) =>
+  execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
+    encoding: 'utf8',
+  }).trim()
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -139,6 +146,63 @@ test('sign in with the keyboard only', async ({ page }) => {
   await page.keyboard.type('screen-test')
   await page.keyboard.press('Enter')
   await page.waitForURL(u => !u.pathname.startsWith('/login'))
+})
+
+test('the sign-in page: wrong password, Google, the organization, a message, and another account', async ({ page }) => {
+  await page.goto('/login')
+  const alert = page.locator('main, body').getByRole('alert').filter({ hasText: /\w/ })
+  // the fields are found by their names, as a screen reader does
+  await page.getByLabel('USERNAME OR EMAIL').fill('manager')
+  await page.getByLabel('PASSWORD', { exact: true }).fill('wrong')
+  await page.getByRole('button', { name: 'SIGN IN', exact: true }).click()
+  await expect(alert).toHaveText('Invalid login credentials')
+
+  const asked: string[] = []
+  await page.route('**/auth/v1/sso', async r => {
+    asked.push((r.request().postDataJSON() as { domain: string }).domain)
+    await r.fulfill({
+      status: 404,
+      json: { code: 404, error_code: 'sso_provider_not_found', msg: 'No SSO provider assigned' },
+    })
+  })
+  await page.getByRole('button', { name: 'Sign in with organization SSO' }).click()
+  await expect(page.getByLabel('WORK EMAIL')).toBeFocused()
+  await page.getByLabel('WORK EMAIL').fill('me@localhost')
+  await page.getByRole('button', { name: 'CONTINUE' }).click()
+  await expect(alert).toHaveText('Enter your work email, for example you@company.com')
+  await page.getByLabel('WORK EMAIL').fill('Me@Nile.example')
+  await page.getByRole('button', { name: 'CONTINUE' }).click()
+  await expect(alert).toContainText('Organization sign-in is not set up for nile.example.')
+  expect(asked).toEqual(['nile.example'])
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(alert).toHaveCount(0)
+
+  // Google opens its own page, with the choice of an account
+  await page.route('**/auth/v1/authorize?*', r => r.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' }))
+  await page.getByRole('button', { name: 'Sign in with Google' }).click()
+  await expect(page.getByRole('heading', { name: 'Google' })).toBeVisible()
+  const to = new URL(page.url()).searchParams
+  expect([to.get('provider'), to.get('prompt'), new URL(to.get('redirect_to')!).pathname]).toEqual([
+    'google',
+    'select_account',
+    '/auth/callback',
+  ])
+
+  // back without success: the reason is shown once
+  await page.goto('/auth/callback?error=server_error&error_description=Provider+is+not+enabled')
+  await expect(alert).toHaveText('That sign-in option is not switched on yet.')
+  expect(page.url()).toMatch(/\/login$/)
+  await page.reload()
+  await expect(page.getByLabel('USERNAME OR EMAIL')).toBeVisible()
+  await expect(alert).toHaveCount(0)
+
+  await signIn(page, 'manager')
+  await page.goto('/login')
+  await expect(page.getByText("You're signed in as manager")).toBeVisible()
+  await page.getByRole('button', { name: 'Use another account' }).click()
+  await expect(page.getByText("You're signed in as")).toHaveCount(0)
+  await page.goto('/shipments')
+  await page.waitForURL(u => u.pathname === '/login')
 })
 
 test('the side menu works with the keyboard, and shows where you are', async ({ page }) => {
@@ -297,6 +361,7 @@ test.describe('the workflow of one template', () => {
     await step.first().getByRole('button', { name: '✏' }).click()
     await page.getByRole('button', { name: 'DELETE', exact: true }).click()
     await expect(step).toHaveCount(1)
+    await expect(page.getByPlaceholder('Step name')).toHaveCount(0) // its editor closes a moment after the step is gone
 
     await page.getByRole('button', { name: '✏ EDIT' }).last().click()
     await page.getByPlaceholder('Phase name').fill('End of the file')
@@ -338,9 +403,98 @@ test.describe('the workflow of one template', () => {
       await expect(drawer, kind).toHaveCount(0)
     }
   })
+
+  test('the workflow is changed with the keyboard, undone, noted, compared, tidied and replayed', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+    const all = await boxes.count()
+
+    // everything but the start is chosen and removed; undone, done again and undone
+    await page.keyboard.press('Control+a')
+    await expect(page.getByText(`${all - 1} SELECTED`)).toBeVisible()
+    await page.keyboard.press('Delete')
+    await expect(boxes).toHaveCount(1, { timeout: 15_000 })
+    for (const [keys, word, left] of [
+      ['Control+z', 'Undone', all],
+      ['Control+y', 'Redone', 1],
+      ['Control+z', 'Undone', all],
+    ] as const) {
+      await page.keyboard.press(keys)
+      await says(word)
+      await expect(boxes).toHaveCount(left)
+    }
+
+    // a version is saved, then a note and a box are added
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await drawer.getByPlaceholder(/Name this version/).fill('Before the wait')
+    await drawer.getByRole('button', { name: 'SAVE THIS VERSION' }).click()
+    await says('Version saved')
+    await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await page.getByRole('button', { name: 'STICKY NOTE' }).click()
+    await page.locator('textarea').fill('Ask the bank first')
+    await page.locator('textarea').blur()
+    await expect(page.getByText('Ask the bank first')).toBeVisible()
+    await page.getByRole('button', { name: 'WAIT', exact: true }).click()
+    await drawer.getByRole('textbox').fill('One more day')
+    await drawer.getByRole('button', { name: 'ADD', exact: true }).click()
+    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(boxes).toHaveCount(all + 1)
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await expect(drawer.getByText('Before the wait', { exact: true })).toBeVisible()
+    await drawer.getByRole('button', { name: 'COMPARE' }).last().click() // the published version is the oldest
+    await expect(page.getByText('Compared with version 1:')).toBeVisible()
+    const published = Number(screenSql(`select count(*) from public.workflow_nodes where version = 1`))
+    await expect(page.getByText(`${all + 1 - published} new`, { exact: true })).toBeVisible()
+    await expect(page.getByText('0 removed', { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByText(/Compared with/)).toHaveCount(0)
+
+    await page.getByRole('button', { name: /^CHECK FOR MISTAKES/ }).click()
+    await expect(page.getByText(/^CHECK · \d+ MISTAKE/)).toBeVisible()
+
+    // a run is followed; an answer that comes after EXIT REPLAY does not open it again
+    const run = { id: '00000000-0000-4000-8000-000000000001', is_test: true, flow_status: 'RUNNING', flow_version: 0 }
+    await page.route('**/rpc/fn_flow_runs', r =>
+      r.fulfill({ json: [{ ...run, reference: 'RUN-7', created_at: new Date().toISOString(), done: 0, total: 2 }] }),
+    )
+    let asked = 0
+    await page.route('**/rest/v1/shipments?*', async r => {
+      if (++asked > 1) await new Promise(done => setTimeout(done, 1500))
+      await r.fulfill({ json: { flow_status: 'RUNNING', reference: 'RUN-7' } }).catch(() => {})
+    })
+    const start = await boxes.first().getAttribute('data-node')
+    await page.route('**/rest/v1/shipment_flow?*', r =>
+      r.fulfill({
+        json: [{ node_id: start, status: 'DONE', outcome: null, attempts: 1, last_error: null, data: null }],
+      }),
+    )
+    await page.getByRole('button', { name: 'REPLAY A RUN' }).click()
+    await page.getByRole('button', { name: /RUN-7/ }).click()
+    const exit = page.getByRole('button', { name: 'EXIT REPLAY' })
+    await expect(exit).toBeVisible()
+    await expect.poll(() => asked, { timeout: 8000 }).toBe(2) // the next look at the run is on its way
+    await exit.click()
+    await page.waitForTimeout(2000)
+    await expect(exit).toHaveCount(0)
+
+    // the canvas shows the new places after TIDY UP, not the ones before
+    screenSql(`update public.workflow_nodes set pos_x = pos_x + 9000 where id = '${start}'`)
+    await page.reload()
+    await page.getByRole('button', { name: 'TIDY UP' }).click()
+    await says('Tidied up')
+    await page.waitForTimeout(1000) // the view moves a moment after the boxes
+    expect((await boxes.first().boundingBox())!.width).toBeGreaterThan(60)
+  })
 })
 
 test('the API integrations screen: filter, details, switch, data and jobs', async ({ page }) => {
+  await page.clock.install() // the time a message stays is checked below
   // The data sources are invented here: the test database has none, and no outside service is called.
   const source = {
     code: 'AIR_ONE',
@@ -427,8 +581,16 @@ test('the API integrations screen: filter, details, switch, data and jobs', asyn
   await expect(page.locator('tr', { hasText: 'air_one.positions' })).toContainText('9 / 5 / 4')
   await page.getByRole('button', { name: 'SYNC NOW' }).click()
   await expect(page.getByText('air_one.positions: 3 fetched, 2 new, 1 updated')).toBeVisible()
+  // two messages shortly after each other: the end of the first (after 3.8 seconds) does not take the second one away
+  await page.clock.fastForward(2000)
   await page.getByRole('switch').first().click()
-  await expect(page.getByText('All APIs switched off')).toBeVisible()
+  const off = page.getByText('All APIs switched off')
+  await expect(off).toBeVisible()
+  await page.clock.fastForward(2500)
+  await page.waitForTimeout(200) // a message that goes away needs a moment to do so
+  await expect(off).toBeVisible()
+  await page.clock.fastForward(2500)
+  await expect(off).toBeHidden()
 })
 
 test('one person at a time edits an order', async ({ browser }) => {
@@ -490,16 +652,18 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
+// one after another: they change the same organization
 test.describe('the window of one external organization', () => {
+  test.describe.configure({ mode: 'default' })
   test.setTimeout(30_000)
-  const sql = (q: string) =>
-    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
-      encoding: 'utf8',
-    }).trim()
-  const open = async (page: Page) => {
+  const open = async (page: Page, name = 'Fresh') => {
     await signIn(page, 'manager')
-    await page.goto('/external-organizations?q=Fresh')
-    await page.getByText('Fresh Vendor').filter({ visible: true }).first().click()
+    await page.goto(`/external-organizations?q=${name}`)
+    await page
+      .getByText(name === 'Fresh' ? 'Fresh Vendor' : 'Delta Mills')
+      .filter({ visible: true })
+      .first()
+      .click()
     const drawer = page.getByRole('dialog')
     return {
       drawer,
@@ -521,7 +685,7 @@ test.describe('the window of one external organization', () => {
 
   test.beforeAll(() => {
     // the rights of a Logistics Manager on this screen, an organization that NILE added itself, and two cities
-    sql(`set session_replication_role = replica;
+    screenSql(`set session_replication_role = replica;
       insert into public.permissions (code, module, name) select c, 'partners', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       insert into public.role_permissions (role_code, permission_code) select 'logistics_manager', c from unnest(array['partners.view', 'partners.edit']) c on conflict do nothing;
       with m as (insert into public.memberships (user_id, tenant_id) select id, tenant_id from public.users where username = 'manager' on conflict do nothing returning id)
@@ -533,7 +697,7 @@ test.describe('the window of one external organization', () => {
 
   test('a site keeps its city when something else is changed', async ({ page }) => {
     const city = () =>
-      sql(
+      screenSql(
         `select coalesce(c.name, 'none') from public.sites s left join public.cities c on c.id = s.city_id where s.name = 'Mill'`,
       )
     const { drawer, field, save, edit } = await open(page)
@@ -562,7 +726,7 @@ test.describe('the window of one external organization', () => {
       .first()
       .click()
     await page.getByRole('alertdialog').getByRole('button').last().click()
-    await expect.poll(() => sql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
+    await expect.poll(() => screenSql(`select count(*) from public.sites where name = 'Mill'`)).toBe('0')
   })
 
   test('a role of an external organization is ended', async ({ page }) => {
@@ -570,6 +734,55 @@ test.describe('the window of one external organization', () => {
     await drawer.getByRole('button', { name: /^end role$/i }).click()
     await expect(drawer.getByText(/Until \d{4}-\d{2}-\d{2}/)).toBeVisible()
     await expect(drawer.getByRole('button', { name: /^end role$/i })).toHaveCount(0)
+  })
+
+  test('its numbers, own code, roles and connection', async ({ page }) => {
+    const { drawer, field } = await open(page, 'Delta')
+    const code = field('External organization code')
+    await expect(field('Legal name')).toBeDisabled()
+    await expect(drawer.getByText('Portal Client')).toBeVisible()
+    await field('Alias').fill('The mill')
+    await code.fill('DELTA-1')
+    await drawer.getByRole('button', { name: /^save$/i }).click()
+    await expect(page.getByRole('dialog', { name: 'The mill' })).toBeVisible()
+    expect(
+      screenSql(`select partner_code || ' ' || alias from public.partner_relationships where alias = 'The mill'`),
+    ).toBe('DELTA-1 The mill')
+    await drawer.getByRole('button', { name: /^request connection$/i }).click()
+    await expect(drawer.getByText('Pending', { exact: true })).toBeVisible()
+  })
+
+  test('a registration number and a role are added, a contact is deleted', async ({ page }) => {
+    const { drawer, field, save } = await open(page)
+    await drawer.getByRole('button', { name: '+ Add', exact: true }).click()
+    await drawer.locator('select').filter({ hasText: 'SWIFT' }).selectOption('CR')
+    await drawer
+      .getByRole('button', { name: /^cancel$/i })
+      .locator('xpath=../..')
+      .locator('input')
+      .last()
+      .fill('12-34 5')
+    await drawer
+      .getByRole('button', { name: /^save$/i })
+      .first()
+      .click()
+    await expect(drawer.getByText('12345', { exact: true })).toBeVisible()
+    await drawer.getByLabel('Add role').selectOption('CUS')
+    await drawer.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(drawer.getByRole('button', { name: /^end role$/i })).not.toHaveCount(0)
+    await expect
+      .poll(() =>
+        screenSql(`select count(*) from public.relationship_roles rr join public.partner_relationships r on r.id = rr.relationship_id
+            join core.organizations c on c.company_id = r.partner_org_id where c.legal_name_en = 'Fresh Vendor' and rr.role_type = 'CUS'`),
+      )
+      .toBe('1')
+    await drawer.getByRole('button', { name: /ADD CONTACT/i }).click()
+    await field('Full name').fill('Short Stay')
+    await save()
+    const row = drawer.getByText('Short Stay', { exact: false }).locator('xpath=../..')
+    await row.getByRole('button', { name: /^delete$/i }).click()
+    await page.getByRole('alertdialog').getByRole('button').last().click()
+    await expect(drawer.getByText('Short Stay')).toHaveCount(0)
   })
 
   test('the phone and e-mail of a new contact are stored and shown', async ({ page }) => {
@@ -580,6 +793,666 @@ test.describe('the window of one external organization', () => {
     await field('Email').fill('mona@example.com')
     await save()
     await expect(drawer.getByText('+20 100 000 0000 · mona@example.com')).toBeVisible()
+  })
+})
+
+test('the organisation: departments, functions and the people in them', async ({ page }) => {
+  test.setTimeout(120_000)
+  await signIn(page, 'manager')
+  await page.goto('/organisation')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+  const save = async () => {
+    await drawer.getByRole('button', { name: 'SAVE' }).click()
+    await expect(drawer).toHaveCount(0)
+  }
+  /** The card of one department in the list under the diagram. */
+  const card = (name: string) =>
+    page.getByRole('button', { name: new RegExp(`^(Expand|Collapse) ${name}$`) }).locator('xpath=../..')
+
+  await button('+ DEPARTMENT').click()
+  await drawer.getByLabel(/^name/i).fill('Quality')
+  await save()
+  await says(/Department added/)
+  await button('Expand Quality').click()
+  await expect(card('Quality').getByText('No functions or members yet.')).toBeVisible()
+  await card('Quality').getByRole('button', { name: 'RENAME' }).click()
+  await drawer.getByLabel(/^name/i).fill('Quality control')
+  await drawer.getByLabel(/^name/i).press('Enter')
+  await says(/Department renamed/)
+  const quality = card('Quality control')
+
+  // the same name twice is refused in words
+  await button('+ DEPARTMENT').click()
+  await drawer.getByLabel(/^name/i).fill('Quality control')
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await says(/There is already a department called "Quality control"/)
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  for (const [name, code] of [
+    ['Sampling', 'smp'],
+    ['Release', ''],
+  ]) {
+    await quality.getByRole('button', { name: '+ FUNCTION' }).click()
+    await drawer.getByLabel(/^name/i).fill(name)
+    await drawer.getByLabel(/^code/i).fill(code)
+    await save()
+    await expect(quality.getByRole('button', { name: `Expand ${name}` })).toBeVisible()
+  }
+  await expect(quality.getByText('2 FUNCTIONS · 0 MEMBERS')).toBeVisible()
+  await expect(quality.getByText('SMP', { exact: true })).toBeVisible()
+
+  // order, off and on, another name
+  const names = () => quality.getByRole('button', { name: /^(Expand|Collapse) (Sampling|Release)$/ })
+  const second = names().nth(1).locator('xpath=..')
+  const last = (await names().nth(1).getAttribute('aria-label'))!
+  await second.getByTitle('Move up').click()
+  await expect(names().first()).toHaveAttribute('aria-label', last)
+  const sampling = quality.getByRole('button', { name: /^(Expand|Collapse) Sampling$/ }).locator('xpath=../..')
+  await sampling.getByRole('button', { name: 'OFF', exact: true }).click()
+  await expect(sampling.getByRole('button', { name: 'ON', exact: true })).toBeVisible()
+  await sampling.getByRole('button', { name: 'ON', exact: true }).click()
+  await expect(sampling.getByRole('button', { name: 'OFF', exact: true })).toBeVisible()
+
+  // a person goes in: counted, in both diagrams, and out again
+  await sampling.getByRole('button', { name: 'Expand Sampling' }).click()
+  await expect(sampling.getByText('Nobody has this function yet.')).toBeVisible()
+  await sampling.getByRole('combobox').last().selectOption({ label: 'warehouse' })
+  await expect(quality.getByText('2 FUNCTIONS · 1 MEMBER')).toBeVisible()
+  await page.getByText('HIERARCHY', { exact: true }).click() // the title opens the card
+  const tree = page.locator('.byk-tree')
+  await expect(tree.locator('.byk-stack .byk-node', { hasText: 'Sampling · SMP' })).toContainText('warehouse')
+  await sampling.getByRole('button', { name: 'Expand warehouse' }).click()
+  await expect(sampling.getByText('DEPARTMENTS', { exact: true })).toBeVisible()
+  await button('REPORTING LINES').click()
+  await expect(tree.locator('.byk-node', { hasText: 'warehouse' }).last()).toContainText('Quality control · Sampling')
+  await button('HIDE').click()
+  await expect(tree).toHaveCount(0)
+  await sampling.getByRole('button', { name: 'TAKE OUT' }).click()
+  await expect(sampling.getByText('Nobody has this function yet.')).toBeVisible()
+
+  await sampling.getByRole('button', { name: 'DELETE' }).click()
+  await expect(drawer.getByText(/Nobody uses it yet/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Function deleted/)
+  await expect(quality.getByText(/^1 FUNCTION ·/)).toBeVisible()
+
+  await quality.getByRole('button', { name: 'SWITCH OFF' }).click()
+  await expect(quality.getByText('SWITCHED OFF')).toBeVisible()
+  await quality.getByRole('button', { name: 'DELETE', exact: true }).first().click()
+  await expect(drawer.getByText(/Its 1 function\(s\) stay/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Department deleted/)
+  await expect(button('Collapse Quality control')).toHaveCount(0)
+
+  // the function that stayed is taken away too, and the seven departments are locked
+  await button('EXPAND ALL').click()
+  const left = page.getByRole('button', { name: 'Collapse Release' }).locator('xpath=../..')
+  await left.getByRole('button', { name: 'DELETE' }).click()
+  await drawer.getByRole('button', { name: 'DELETE' }).click()
+  await says(/Function deleted/)
+  await expect(card('Treasury').getByText(/Cannot be renamed, switched off or deleted/)).toBeVisible()
+  await button('COLLAPSE ALL').click()
+  await expect(page.getByText(/Cannot be renamed, switched off or deleted/)).toHaveCount(0)
+})
+
+test('the people of an organization: added, changed, switched off, removed and restored', async ({ page }) => {
+  const org = screenSql(`select u.tenant_id from public.users u where u.username = 'delta_manager'`)
+  screenSql(`set session_replication_role = replica;
+    insert into auth.users (id, email, aud, role) select md5(k)::uuid, k || '@example.com', 'authenticated', 'authenticated'
+      from unnest(array['Nora 10', 'Nora 2']) k on conflict do nothing;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5(k)::uuid, '${org}', 'OPERATOR', k, k || '@example.com', replace(k, ' ', '.'), 'stakeholder_user'
+      from unnest(array['Nora 10', 'Nora 2']) k on conflict do nothing;
+    insert into public.portal_invites (company_id, full_name, email, portal_role) select '${org}', k, k || '@example.com', 'stakeholder_user'
+      from unnest(array['Ivy Invited', 'Ian Invited']) k`)
+  // logins are made with the key of the server, which this back end does not have: the messages to it are checked
+  const sent: Record<string, unknown>[] = []
+  await page.route('**/api/admin/logins', async r => {
+    const body = r.request().postDataJSON() as Record<string, unknown>
+    sent.push({ method: r.request().method(), ...body })
+    if (body.username === 'taken') return r.fulfill({ status: 409, json: { error: 'That username is already in use' } })
+    await r.fulfill({ json: { username: body.username } })
+  })
+  page.on('dialog', d => d.accept())
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await page.getByRole('button', { name: /Delta Mills/ }).click()
+  await page.getByText(/^PEOPLE · \d/).click() // the title opens the card
+  await page.getByText(/^AWAITING LOGIN · 2/).click()
+  const row = (name: string) => page.locator('tr', { has: page.locator('td', { hasText: new RegExp(`^${name}`) }) })
+  const press = (name: string, button: string) => row(name).getByRole('button', { name: button, exact: true }).click()
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+  const pressed = (button: string) => drawer.getByRole('button', { name: button, exact: true }).click()
+
+  // the list, by name from A, and turned around; 2 stands before 10
+  const noras = page.locator('td', { hasText: /^Nora \d/ })
+  await expect(noras).toHaveText(['Nora 2', 'Nora 10'])
+  await page.getByRole('button', { name: 'NAME ▲' }).press('Enter')
+  await expect(noras).toHaveText(['Nora 10', 'Nora 2'])
+  await expect(page.getByRole('button', { name: 'NAME ▼' })).toBeFocused()
+
+  // details, function, manager and a username that is taken: what was saved and what was not is said
+  await press('Nora 2', 'EDIT')
+  await drawer.getByLabel(/^FULL NAME/).fill('Nora Two')
+  await drawer.getByLabel('PHONE').fill('+20 100')
+  await drawer.getByRole('button', { name: 'Foreign Inbound' }).click()
+  await drawer.getByLabel('MANAGER').selectOption({ label: 'delta_manager' })
+  await drawer.getByLabel('USERNAME').fill('taken')
+  await pressed('SAVE')
+  await says(/Details saved, but: That username is already in use/)
+  await drawer.getByLabel('USERNAME').fill('Nora.Two')
+  await pressed('SAVE')
+  await says(/✓ Saved/)
+  await expect(drawer).toHaveCount(0)
+  expect(sent.map(s => [s.method, s.username])).toEqual([
+    ['PATCH', 'taken'],
+    ['PATCH', 'Nora.Two'],
+  ])
+  await expect(row('Nora Two').getByText('Foreign Inbound').first()).toBeVisible()
+  expect(
+    screenSql(`select u.full_name || ' ' || u.phone || ' ' || m.username from public.users u join public.users m on m.id = u.manager_id
+      where u.id = md5('Nora 2')::uuid`),
+  ).toBe('Nora Two +20 100 delta_manager')
+
+  // a new person starts with an empty form
+  await page.getByRole('button', { name: '+ ADD PERSON' }).click()
+  await expect(drawer.getByLabel(/^FULL NAME/)).toHaveValue('')
+  await expect(drawer.getByText(/ALREADY HAS A LOGISTICS MANAGER/)).toBeVisible()
+  await drawer.getByLabel(/^ROLE/).selectOption({ label: 'EXTERNAL USER' })
+  await drawer.getByLabel(/^FULL NAME/).fill('Omar New')
+  await drawer.getByRole('button', { name: 'Free Zone' }).click()
+  await drawer.getByLabel(/^USERNAME/).fill('Omar.New')
+  await expect(drawer.getByRole('button', { name: 'CREATE', exact: true })).toBeDisabled()
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await pressed('CREATE')
+  await says(/Login created — Omar\.New must set a new password/)
+  expect(sent.at(-1)).toMatchObject({
+    ...{ method: 'POST', company_id: org, full_name: 'Omar New', portal_role: 'stakeholder_user' },
+    ...{ id_type: 'NID', id_country: 'EG', manager_id: null, department_ids: [], username: 'Omar.New' },
+  })
+  expect(sent.at(-1)?.function_ids).toHaveLength(1)
+
+  // invited people: a login, or taken away
+  await press('Ivy Invited', 'CREATE LOGIN')
+  await drawer.getByLabel(/^USERNAME/).fill('Ivy')
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await pressed('CREATE LOGIN')
+  await says(/Login created — Ivy/)
+  expect(sent.at(-1)).toMatchObject({ method: 'POST', username: 'Ivy', invite_id: expect.any(String) })
+  await press('Ian Invited', 'REMOVE')
+  await says(/Ian Invited removed/)
+  await expect(row('Ian Invited')).toHaveCount(0)
+
+  await press('Nora 10', 'DEACTIVATE')
+  await expect(row('Nora 10').getByText('INACTIVE')).toBeVisible()
+  await press('Nora 10', 'REACTIVATE')
+  await expect(row('Nora 10').getByText('ACTIVE', { exact: true })).toBeVisible()
+  await press('Nora 10', 'REMOVE')
+  await pressed('REMOVE')
+  await says(/Nora 10 removed — they can no longer sign in/)
+  await expect(row('Nora 10')).toHaveCount(0)
+  await page.getByRole('button', { name: 'SHOW REMOVED (1)' }).click()
+  await press('Nora 10', 'RESTORE')
+  await expect(row('Nora 10').getByText('ACTIVE', { exact: true })).toBeVisible()
+})
+
+test('users and logins: a link to a person, filters, a new role and a new password', async ({ page }) => {
+  // an organization of its own, so that the other tests keep their people
+  screenSql(`create temp table org as select core.org_create('Login Tests', '300000001', 'EG') id;
+    insert into core.org_role (org_uid, role) select org_uid, 'PCL' from core.organizations where company_id = (select id from org);
+    set session_replication_role = replica;
+    insert into auth.users (id, email, aud, role) select md5(k)::uuid, k || '@example.com', 'authenticated', 'authenticated'
+      from unnest(array['Lina Leader', 'Uma User']) k on conflict do nothing;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5(k)::uuid, org.id, r::public.tenant_role, k, k || '@example.com', replace(k, ' ', '.'), pr::public.portal_role
+      from org, (values ('Lina Leader', 'ADMIN', 'logistics_manager'), ('Uma User', 'OPERATOR', 'stakeholder_user')) v (k, r, pr)`)
+  const sent: Record<string, unknown>[] = []
+  await page.route('**/api/admin/logins/reset', async r => {
+    sent.push(r.request().postDataJSON() as Record<string, unknown>)
+    await r.fulfill({ json: { ok: true } })
+  })
+  await signIn(page, 'platform')
+  const uma = screenSql(`select md5('Uma User')::uuid`)
+  await page.goto(`/admin/access?user=${uma}`)
+  const row = (name: string) => page.locator('tr', { has: page.locator('td', { hasText: new RegExp(`^${name}`) }) })
+  const press = (name: string, button: string) => row(name).getByRole('button', { name: button, exact: true }).click()
+  const count = page.getByText(/^\d+ (PERSON|PEOPLE) IN \d+ ORGANIZATIONS?$/)
+  // the link opens the organization and shows the person
+  await expect(row('Uma User')).toBeInViewport()
+  await expect(count).toHaveText('2 PEOPLE IN 1 ORGANIZATION')
+
+  await page.getByLabel('Filter people').fill('lina')
+  await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
+  await expect(row('Uma User')).toHaveCount(0)
+  await page.getByLabel('Status').selectOption({ label: 'REMOVED' })
+  await expect(page.getByText('NOBODY MATCHES THESE FILTERS')).toBeVisible()
+  await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
+  await page.getByLabel('Role').selectOption({ label: 'PORTAL ADMIN' })
+  await page.getByRole('main').getByRole('button', { name: 'PLATFORM', exact: true }).click()
+  await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  await expect(row('platform').getByText('YOU')).toBeVisible()
+  await expect(row('platform').getByRole('button')).toHaveCount(0)
+  await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
+
+  await page.getByLabel('Filter people').fill('example.com')
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  await press('Lina Leader', 'RESET PASSWORD')
+  const drawer = page.getByRole('dialog')
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await drawer.getByLabel(/^TYPE IT AGAIN/).fill('invented-1234')
+  await drawer.getByRole('button', { name: 'RESET PASSWORD' }).click()
+  await expect(page.getByText(/Password reset\. Give Lina Leader/)).toBeVisible()
+  await expect(row('Lina Leader').getByText('TEMPORARY PASSWORD')).toBeVisible()
+  expect(sent).toEqual([{ user_id: screenSql(`select md5('Lina Leader')::uuid`), password: 'invented-1234' }])
+
+  await press('Uma User', 'MAKE LM')
+  await press('Uma User', 'CANCEL')
+  await press('Uma User', 'MAKE LM')
+  await press('Uma User', 'CONFIRM')
+  await expect(page.getByText('Logistics Manager set')).toBeVisible()
+  await expect(row('Uma User').getByText('LOGISTICS MANAGER')).toBeVisible()
+  await expect(row('Lina Leader').getByText('INTERNAL USER')).toBeVisible()
+  await expect(page.getByLabel('Filter people')).toHaveValue('example.com') // the filters stay
+})
+
+test('the organisation page shows the organization that was chosen last', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/organisation')
+  const people = page.getByText(/^\d+ DEPARTMENTS? ·/).first()
+  await expect(people).toBeVisible()
+  const nile = screenSql(`select tenant_id from public.users where username = 'manager'`)
+  // the people who can be given a function
+  const shown = (person: string) => page.locator('option').getByText(person, { exact: true })
+  let release = () => {}
+  const held = new Promise<void>(r => (release = r))
+  await page.route(`**/rest/v1/users?*tenant_id=eq.${nile}*`, async r => {
+    await held
+    await r.continue()
+  })
+  const choose = page.locator('select', { hasText: 'Nile Foods' }).last()
+  await choose.selectOption({ label: 'Nile Foods' })
+  await choose.selectOption({ label: 'Other Trading' })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'EXPAND ALL' }).first().click() // opens what is loaded by then
+    await expect(shown('other_manager')).not.toHaveCount(0, { timeout: 500 })
+  }).toPass()
+  const late = page.waitForResponse(r => r.url().includes(`users?`) && r.url().includes(nile))
+  release()
+  await late
+  await page.waitForTimeout(400) // time for the screen to change, if it wrongly did
+  await expect(shown('other_manager')).not.toHaveCount(0)
+  await expect(shown('purchaser')).toHaveCount(0)
+})
+
+test.describe('the bill of material', () => {
+  test.beforeAll(() => {
+    screenSql(`with co as (select core.tenant_org(u.tenant_id) uid from public.users u join auth.users a on a.id = u.id
+        where a.email = 'other_manager@example.com'),
+      ty as (insert into goods_services.goods_services_type (company_uid, type_code, name_en, name_ar, kind)
+        select co.uid, v.code, v.name, v.name, v.kind from co, (values ('FG', 'Finished', 'FINISHED'), ('RM', 'Raw', 'RAW')) v (code, name, kind)
+        on conflict do nothing returning 1)
+      select count(*) from ty`)
+    screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, is_manufacturable, status)
+      select core.tenant_org(u.tenant_id), v.code, v.name, v.type, 'KG', v.type = 'FG', 'DRAFT'
+        from public.users u join auth.users a on a.id = u.id,
+          (values ('CAKE1', 'Date cake', 'FG'), ('DATES1', 'Dates', 'RM'), ('FLOUR1', 'Flour', 'RM')) v (code, name, type)
+       where a.email = 'other_manager@example.com' on conflict do nothing`)
+    // a substitute must be in use to be chosen
+    for (const status of ['PENDING_APPROVAL', 'ACTIVE'])
+      screenSql(
+        `update goods_services.goods_services set status = '${status}' where item_code = 'FLOUR1' and status <> 'ACTIVE'`,
+      )
+  })
+
+  test('it is written, checked, approved, calculated, versioned and retired', async ({ page }) => {
+    test.setTimeout(90_000)
+    await signIn(page, 'other_manager')
+    await page.goto('/admin/goods&services/recipes')
+    await page.getByRole('button', { name: '+ CAKE1' }).click()
+    const drawer = page.getByRole('dialog')
+    const field = (label: RegExp) => drawer.getByLabel(label)
+    const button = (name: string) => drawer.getByRole('button', { name, exact: true })
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    const row = (n: number) => drawer.locator('tbody tr').nth(n)
+    const pick = async (n: number, words: string, code: string) => {
+      await row(n).getByPlaceholder('Code or words…').fill(words)
+      await drawer.getByText(code, { exact: true }).click()
+    }
+    const qty = (n: number) => row(n).locator('input[inputmode="decimal"]').first()
+
+    // every rule of the form, one after the other
+    await expect(drawer.getByPlaceholder('Code or words…').first()).toHaveValue('CAKE1')
+    await button('SAVE DRAFT').click()
+    await says(/Add at least one line/)
+    await pick(0, 'date', 'DATES1')
+    await expect(row(0).getByText('Dates', { exact: true })).toBeVisible()
+    await button('SAVE DRAFT').click()
+    await says(/DATES1: qty must be above 0/)
+    await qty(0).fill('9')
+    await row(0).getByRole('button', { name: '+ LOSS' }).click()
+    const loss = row(0).locator('input[inputmode="decimal"]').nth(1)
+    await loss.fill('100')
+    await button('SAVE DRAFT').click()
+    await says(/DATES1: the losses must add up to less than 100 %/)
+    await loss.fill('10')
+    await expect(row(0).getByText('10 %', { exact: true })).toBeVisible()
+
+    // a second line in a substitute group, a third one that is taken away again
+    await button('+ ADD LINE').click()
+    await pick(1, 'FLOUR', 'FLOUR1')
+    await qty(1).fill('2')
+    await row(1).locator('input').nth(2).fill('grp')
+    await expect(row(1).locator('input').nth(2)).toHaveValue('GRP')
+    await row(1).locator('input').nth(3).fill('1')
+    await button('+ ADD LINE').click()
+    await row(2).getByTitle('Remove line').click()
+    await expect(drawer.locator('tbody tr')).toHaveCount(2)
+    await field(/^makes/i).fill('10')
+    await field(/^note/i).fill('Screen test')
+    await button('SAVE DRAFT').click()
+    await says(/Bill of material saved as draft/)
+    await expect(drawer.getByText('CAKE1 · v1')).toBeVisible()
+    await expect(field(/^note/i)).toHaveValue('Screen test')
+    await expect(qty(1)).toHaveValue('2')
+
+    await button('APPROVE').click()
+    await says(/Bill of material approved/)
+    await expect(drawer.getByText(/AN APPROVED BILL OF MATERIAL IS NEVER CHANGED/)).toBeVisible()
+    await expect(qty(0)).toBeDisabled()
+
+    // for 20: 9 of 10 with 10 % loss = 20 of dates, 4 of flour
+    await field(/^qty to make/i).fill('20')
+    await button('SHOW ALL LEVELS').click()
+    const buy = drawer.locator('table').last()
+    await expect(buy.getByRole('row', { name: /DATES1/ })).toContainText('20 KG')
+    await expect(buy.getByRole('row', { name: /FLOUR1/ })).toContainText('4 KG')
+
+    await button('NEW VERSION').click()
+    await expect(drawer.getByText('CAKE1 · v2')).toBeVisible()
+    await button('DELETE DRAFT').click()
+    await says(/Draft deleted/)
+    await expect(drawer).toHaveCount(0)
+    await page.getByRole('button', { name: 'EXPAND' }).click() // the list starts folded
+    await page.getByRole('cell', { name: 'CAKE1', exact: true }).click()
+    await button('RETIRE').click()
+    await says(/Bill of material retired/)
+    await expect(drawer.getByText('RETIRED', { exact: true })).toBeVisible()
+  })
+})
+
+test.describe('the shared inbox', () => {
+  test.describe.configure({ mode: 'default' }) // one after another: both work with the same e-mails
+
+  test.beforeAll(() => {
+    screenSql(`set session_replication_role = replica;
+      create temp table who as select u.id, u.tenant_id org from public.users u join auth.users a on a.id = u.id
+        where a.email = 'other_manager@example.com';
+      insert into public.functions (id, company_id, name, module_code)
+      select md5('mail-function')::uuid, org, 'Rates desk', 'FOU' from who on conflict do nothing;
+      update public.users set function_ids = array[md5('mail-function')::uuid] where id = (select id from who);
+      insert into public.organization_mailboxes (id, company_id, function_id, email_address, provider)
+      select md5('mail-box')::uuid, org, md5('mail-function')::uuid, 'rates@example.com', 'imap' from who on conflict do nothing;
+      insert into public.email_folders (id, company_id, mailbox_id, function_id, name)
+      select md5('mail-folder')::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, 'Offers' from who on conflict do nothing;
+      insert into public.email_threads (id, company_id, mailbox_id, function_id, provider_thread_id, subject, from_address,
+        snippet, last_message_at, message_count, is_read, folder_id, initiated_by_agent)
+      select md5('mail-' || k)::uuid, org, md5('mail-box')::uuid, md5('mail-function')::uuid, k, subject, sender, 'Text of ' || k,
+        now() - no * interval '1 hour', 1, read, case when k = 'filed' then md5('mail-folder')::uuid end, k = 'ai'
+      from who, (values (1, 'first', 'Rates to Hamburg', 'anna@first.example', false), (2, 'second', 'Booking 77', 'ben@second.example', true),
+        (3, 'ai', 'Release of cargo', 'line@ship.example', true), (4, 'filed', 'Old offer', 'old@offer.example', true)) v (no, k, subject, sender, read)
+      on conflict do nothing;
+      insert into public.email_messages (thread_id, company_id, provider_message_id, from_address, to_addresses, subject, body_text, sent_at)
+      select t.id, t.company_id, 'm-' || t.provider_thread_id, t.from_address, array['rates@example.com'], t.subject, t.snippet, t.last_message_at
+      from public.email_threads t where t.mailbox_id = md5('mail-box')::uuid on conflict do nothing;
+      insert into public.agent_email_threads (id, company_id, thread_id, function_id, agent_id, intent, status, escalation_reason)
+      select md5('mail-agent')::uuid, org, md5('mail-ai')::uuid, md5('mail-function')::uuid, 'a', 'ask_release', 'escalated', 'The answer was not clear'
+      from who on conflict do nothing;
+      insert into public.shipments
+      select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', md5('mail-shipment')::uuid,
+        'reference', 'MAIL-1', 'tenant_id', w.org))).* from who w, lateral (select * from public.shipments order by id limit 1) s
+      on conflict do nothing`)
+  })
+
+  const open = async (page: Page) => {
+    await signIn(page, 'other_manager')
+    await page.goto('/inbox/shared')
+    const mail = (subject: string) => page.getByRole('button', { name: new RegExp(subject) })
+    await expect(mail('Rates to Hamburg')).toBeVisible()
+    return mail
+  }
+
+  test('e-mails are found, read, filed, linked to a shipment, taken over and archived', async ({ page }) => {
+    // the folders are changed on the mail server too; here only the database is
+    await page.route('**/api/email/folders', async r => {
+      const b = r.request().postDataJSON() as {
+        action: string
+        id?: string
+        name?: string
+        thread_id?: string
+        folder_id?: string
+      }
+      const run = {
+        create: `insert into public.email_folders (id, company_id, mailbox_id, function_id, name) select md5('mail-new')::uuid, company_id,
+          mailbox_id, function_id, '${b.name}' from public.email_folders where id = md5('mail-folder')::uuid`,
+        rename: `update public.email_folders set name = '${b.name}' where id = '${b.id}'`,
+        move: `update public.email_threads set folder_id = ${b.folder_id ? `'${b.folder_id}'` : 'null'} where id = '${b.thread_id}'`,
+        delete: `delete from public.email_folders where id = '${b.id}'`,
+      }[b.action]
+      const id = screenSql(`${run ?? 'wrong'}; select md5('mail-new')::uuid`)
+      await r.fulfill({ json: { ok: true, id } })
+    })
+    const mail = await open(page)
+    await expect(mail('Old offer')).toHaveCount(0) // it is in a folder
+    await page.getByRole('button', { name: 'Offers' }).click()
+    await expect(mail('Old offer')).toBeVisible()
+    await page.getByRole('button', { name: 'Sent', exact: true }).click()
+    await expect(page.getByText(/Nothing sent yet/)).toBeVisible()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+
+    const search = page.getByPlaceholder(/Search/).last()
+    await search.fill('BOOKING')
+    await expect(mail('Rates to Hamburg')).toHaveCount(0)
+    await expect(mail('Booking 77')).toBeVisible()
+    await search.fill('')
+
+    // reading, a shipment, and a folder
+    await mail('Rates to Hamburg').click()
+    await expect(page.getByRole('heading', { name: 'Rates to Hamburg' })).toBeVisible()
+    await expect(page.getByText('To: rates@example.com')).toBeVisible()
+    await expect
+      .poll(() => screenSql(`select is_read from public.email_threads where id = md5('mail-first')::uuid`))
+      .toBe('t')
+    await page.getByRole('button', { name: 'Link to shipment' }).click()
+    await page.getByPlaceholder('Find a shipment by reference or counterparty').fill('mail-1')
+    await page.getByRole('button', { name: /MAIL-1/ }).click()
+    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toBeVisible()
+    await page.getByTitle('Unlink from the whole conversation').click()
+    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: '+ New' }).click()
+    await page.getByPlaceholder('Folder name').fill('Hamburg')
+    await page.getByPlaceholder('Folder name').press('Enter')
+    await expect(page.getByText('This folder is empty. Drag emails here from the Inbox.')).toBeVisible()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+    await mail('Rates to Hamburg').click()
+    await page.getByLabel('Move to folder').selectOption({ label: 'Move to Hamburg' })
+    await expect(page.getByText('Moved to Hamburg')).toBeVisible()
+    await expect(mail('Rates to Hamburg')).toHaveCount(0)
+    await page.getByRole('button', { name: /Hamburg/ }).dblclick()
+    await page.locator('nav[aria-label=Folders] input').fill('Hamburg 2027')
+    await page.locator('nav[aria-label=Folders] input').press('Enter')
+    await page.getByRole('button', { name: /Hamburg 2027/ }).hover()
+    await page.getByTitle('Delete folder').first().click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(page.getByText(/Folder deleted/)).toBeVisible()
+
+    // the AI hands an e-mail over, and an e-mail is archived
+    await mail('Release of cargo').click()
+    await expect(page.getByText('Why it came to you: The answer was not clear')).toBeVisible()
+    await page.getByRole('button', { name: 'Take over' }).click()
+    await expect(page.getByText(/A person took this over/)).toBeVisible()
+    await page.getByRole('button', { name: 'Archive' }).click()
+    await expect(mail('Release of cargo')).toHaveCount(0)
+    expect(
+      screenSql(`select t.is_archived || ' ' || a.status from public.email_threads t join public.agent_email_threads a
+        on a.thread_id = t.id where t.id = md5('mail-ai')::uuid`),
+    ).toBe('true taken_over')
+  })
+
+  test('a slow answer for an e-mail or folder that was left does not replace what is open', async ({ page }) => {
+    screenSql(`update public.email_threads set folder_id = null where id = md5('mail-first')::uuid`)
+    const mail = await open(page)
+    const first = screenSql(`select md5('mail-first')::uuid`)
+    let release = () => {}
+    const held = new Promise<void>(r => (release = r))
+    await page.route(`**/rest/v1/email_messages?*thread_id=eq.${first}*`, async r => {
+      await held
+      await r.continue()
+    })
+    await mail('Rates to Hamburg').click()
+    await mail('Booking 77').click()
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+    const late = page.waitForResponse(r => r.url().includes(first) && r.url().includes('email_messages'))
+    release()
+    await late
+    await page.waitForTimeout(300) // time for the screen to change, if it wrongly did
+    // an answer goes to the people in the messages that are shown
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+    await expect(page.getByText('<anna@first.example>')).toHaveCount(0)
+
+    let letFolder = () => {}
+    const slow = new Promise<void>(r => (letFolder = r))
+    await page.route('**/rest/v1/email_threads?*folder_id=eq.*', async r => {
+      await slow
+      await r.continue()
+    })
+    await page.getByRole('button', { name: 'Offers' }).click()
+    await page.getByRole('button', { name: /^Inbox/ }).click()
+    await expect(mail('Booking 77')).toBeVisible()
+    const lateFolder = page.waitForResponse(r => r.url().includes('folder_id=eq.'))
+    letFolder()
+    await lateFolder
+    await page.waitForTimeout(300)
+    await expect(mail('Booking 77')).toBeVisible()
+    await expect(mail('Old offer')).toHaveCount(0)
+  })
+})
+
+test.describe('the documentation library', () => {
+  test.beforeAll(() => {
+    screenSql(`update public.users set portal_role = 'super_admin'
+        where id = (select id from auth.users where email = 'delta_manager@example.com');
+      insert into public.app_docs (code, group_no, group_title, sort_order, title, kind, style) values
+        ('scr_guide', 1, 'Screen guides', 1, 'Reading guide', 'text', null),
+        ('scr_more', 1, 'Screen guides', 2, 'Second guide', 'text', null),
+        ('scr_deck', 2, 'Screen decks', 1, 'Short deck', 'slides', 'p{color:red}'),
+        ('scr_page', 3, 'Screen pages', 1, 'One page', 'page', null),
+        ('scr_live', 4, 'Screen tables', 1, 'Live tables', 'live', null)
+      on conflict (code) do nothing;
+      insert into public.app_doc_sections (doc_id, sort_order, level, heading, body)
+      select d.id, v.no, v.level, v.heading, v.body from (values
+        ('scr_guide', 1, 1, 'Introduction', '<p>Start here. <a href="/documentation?doc=scr_more">Go on</a></p><img src="x" onerror="window.hurt=1">'),
+        ('scr_guide', 2, 2, 'First chapter', '<p>Chapter text</p>'),
+        ('scr_more', 1, 2, 'Only chapter', '<p>Second text <a href="https://example.com/">Outside</a></p>'),
+        ('scr_deck', 1, 2, 'Slide one', '<p>Deck text</p>'),
+        ('scr_deck', 2, 2, 'Slide two', '<p>More deck text</p>'),
+        ('scr_page', 1, 2, 'Page', '<p>Page text</p>'),
+        ('scr_live', 1, 2, 'Tables', '')) v (code, no, level, heading, body)
+      join public.app_docs d on d.code = v.code
+      on conflict (doc_id, sort_order) do nothing`)
+  })
+
+  const open = async (page: Page, who: string, doc = 'scr_guide') => {
+    await signIn(page, who)
+    await page.goto(`/documentation?doc=${doc}`)
+    return { nav: page.locator('.byk-docs-nav'), body: page.locator('.byk-docs-body') }
+  }
+
+  test('documents are found, read and followed', async ({ page }) => {
+    const { nav, body } = await open(page, 'delta_manager')
+    await expect(body.getByText('Chapter text')).toBeVisible()
+    await expect(body.getByText('First chapter')).toBeVisible()
+    expect(await page.evaluate(() => 'hurt' in window)).toBe(false)
+
+    await body.getByRole('link', { name: 'Go on' }).click()
+    await expect(body.getByText('Second text')).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('doc')).toBe('scr_more')
+    await body.getByRole('button', { name: 'Reading guide' }).click()
+    await expect(body.getByText('Chapter text')).toBeVisible()
+
+    await nav.getByRole('textbox').fill('one pa')
+    await expect(nav.getByRole('button', { name: /SCREEN GUIDES/ })).toHaveCount(0)
+    await nav.getByRole('button', { name: /SCREEN PAGES/ }).focus()
+    await page.keyboard.press('Enter')
+    await expect(body.locator('iframe[title="One page"]').contentFrame().getByText('Page text')).toBeVisible()
+    await nav.getByRole('textbox').fill('')
+    await nav.getByRole('button', { name: /SCREEN TABLES/ }).click()
+    await expect(body.getByRole('textbox', { name: 'Search tables and columns' })).toBeVisible()
+  })
+
+  test('a document is shown as a presentation and printed', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.print = () => document.body.setAttribute('data-printed', 'yes')
+    })
+    const { nav, body } = await open(page, 'delta_manager')
+    await expect(body.getByRole('button', { name: 'DOWNLOAD PDF' })).toHaveCount(0)
+    await body.getByRole('button', { name: 'PRESENTATION' }).click()
+    await expect(body.getByText('16:9 · 3 slides')).toBeVisible()
+    await expect(body.locator('.byk-cover-t')).toHaveText('Reading guide')
+    await expect(body.locator('.byk-slide')).toHaveCount(3)
+    await expect(body.locator('.byk-slide-h').last()).toHaveText('First chapter')
+
+    const slide = body.locator('.byk-frame').first()
+    const small = (await slide.boundingBox())!.width
+    await body.getByRole('checkbox', { name: 'Actual size (100%)' }).check()
+    await expect.poll(async () => (await slide.boundingBox())!.width).toBe(1280)
+    expect(small).toBeLessThan(1280)
+    await body.getByRole('button', { name: 'DOWNLOAD PDF' }).click()
+    await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes')
+    await body.getByRole('button', { name: 'READ', exact: true }).click()
+    await expect(body.locator('.byk-slide')).toHaveCount(0)
+
+    await nav.getByRole('button', { name: /SCREEN DECKS/ }).click()
+    await expect(body.getByText('16:9 · 2 slides')).toBeVisible()
+    await expect(body.locator('.byk-pslide')).toHaveCount(2)
+    await expect(body.getByText('2 / 2')).toBeVisible()
+  })
+
+  test('one section, then the whole document, is published to an audience', async ({ page, browser }) => {
+    await page.route('**/rpc/fn_app_doc_watch_run_now', r => r.fulfill({ json: { queued: 2 } }))
+    const { nav, body } = await open(page, 'delta_manager')
+    const clients = body.getByRole('checkbox', { name: /^PORTAL CLIENTS/ })
+    const shared = () =>
+      screenSql(`select string_agg(s.to_clients::text, ',' order by s.sort_order) from public.app_doc_sections s
+        join public.app_docs d on d.id = s.doc_id where d.code = 'scr_guide'`)
+    await expect(clients).toHaveCount(3) // the document, then its two sections
+    await clients.nth(2).click()
+    await expect(page.getByText('Published.')).toBeVisible()
+    expect(shared()).toBe('false,true')
+    expect(await clients.first().evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true)
+
+    // a client sees that section and nothing else, and has no boxes to tick
+    const client = await (await browser.newContext()).newPage()
+    const seen = await open(client, 'manager')
+    await expect(seen.body.getByText('Chapter text')).toBeVisible()
+    await expect(seen.body.getByText('Start here.')).toHaveCount(0)
+    await expect(seen.nav.getByRole('button')).toHaveCount(1)
+    await expect(seen.body.getByRole('checkbox')).toHaveCount(0)
+
+    await clients.first().click()
+    await expect.poll(shared).toBe('true,true')
+    await expect(clients.nth(1)).toBeChecked()
+    await clients.first().click()
+    await expect(page.getByText('Unpublished.')).toBeVisible()
+    await expect.poll(shared).toBe('false,false')
+
+    await nav.getByRole('button', { name: 'CHECK NOW' }).click()
+    await expect(page.getByText(/^✓ Check started/)).toBeVisible()
   })
 })
 
@@ -656,10 +1529,6 @@ test('the start address opens the usual page when no start page is chosen', asyn
 })
 
 test('a description typed in Arabic is shown in the language of each viewer', async ({ browser }) => {
-  const sql = (q: string) =>
-    execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
-      encoding: 'utf8',
-    }).trim()
   const open = async (lang: string) => {
     const context = await browser.newContext()
     await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
@@ -675,9 +1544,9 @@ test('a description typed in Arabic is shown in the language of each viewer', as
   await form.locator('input').nth(1).fill('قلم رصاص')
   await form.locator('button').last().click()
   await expect(form).toHaveCount(0)
-  expect(sql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
+  expect(screenSql(`select lang || ' ' || state from public.record_texts where typed = 'قلم رصاص'`)).toBe('ar waiting')
   // what the translation service would answer
-  sql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
+  screenSql(`update public.record_texts set state = 'ready', en = 'Pencil', ar = typed, tr = 'Kurşun kalem', fr = 'Crayon', es = 'Lápiz',
     zh = '铅笔', de = 'Bleistift', hi = 'पेंसिल', pt = 'Lápis', ja = '鉛筆', ru = 'Карандаш', ko = '연필' where typed = 'قلم رصاص';
     select public.fn_texts_collect()`)
   for (const [lang, name] of [
@@ -692,4 +1561,258 @@ test('a description typed in Arabic is shown in the language of each viewer', as
     await page.getByText('PEN-SCREEN', { exact: true }).first().click()
     await expect(page.getByRole('dialog').locator('input').first()).toHaveValue(name)
   }
+})
+
+test('organizations: the list, a new one, and an external organization that becomes a client', async ({ page }) => {
+  screenSql(`select core.org_create(n, t, 'EG') from (values ('Grow Alpha', '900000001'), ('Grow Beta', '900000002'), ('Grow Delta', '900000004')) v(n, t);
+    insert into core.partner_code_link (company_uid, internal_code, partner_uid, prt_type)
+      select n.org_uid, right(g.legal_name_en, 5), g.org_uid, 'VND' from core.organizations g, core.organizations n
+      where g.legal_name_en like 'Grow %' and n.legal_name_en = 'Nile Foods';
+    update core.organizations set org_uid = 'EG' || core.org_tax(company_id), status = 'UNVERIFIED' where legal_name_en like 'Grow %'`)
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  const main = page.getByRole('main')
+  const item = (name: string) => main.getByRole('button', { name: new RegExp(`${name} \\d+ USERS`) })
+  const drawer = page.getByRole('dialog')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+
+  // the list: by type, by name, by tax ID
+  await expect(item('Grow Alpha')).toBeVisible()
+  await main.getByRole('button', { name: 'CLIENT', exact: true }).click()
+  await expect(item('Grow Alpha')).toHaveCount(0)
+  await expect(item('Nile Foods')).toContainText(/LM: manager/)
+  await main.getByRole('button', { name: 'ALL', exact: true }).click()
+  await page.getByPlaceholder('Search name or Tax ID…').fill('000002')
+  await expect(item('Grow Beta')).toBeVisible()
+  await expect(item('Grow Alpha')).toHaveCount(0)
+  await page.getByPlaceholder('Search name or Tax ID…').fill('grow')
+
+  // a new organization; the same tax ID a second time is refused and the form stays
+  const create = async (name: string) => {
+    await page.getByRole('button', { name: '+ NEW ORGANIZATION' }).click()
+    await expect(drawer.getByLabel(/^ORGANIZATION NAME/)).toHaveValue('')
+    await drawer.getByLabel(/^ORGANIZATION NAME/).fill(name)
+    await expect(drawer.getByRole('button', { name: 'CREATE' })).toBeDisabled()
+    await drawer.getByLabel(/^TAX ID/).fill('900-000-003')
+    await drawer.getByRole('button', { name: 'CREATE' }).click()
+  }
+  await create('Grow Gamma')
+  await says(/✓ Organization created/)
+  await expect(item('Grow Gamma')).toBeVisible()
+  await create('Grow Gamma Two')
+  await says(/An organization with this Tax ID already exists/)
+  await expect(drawer.getByLabel(/^ORGANIZATION NAME/)).toHaveValue('Grow Gamma Two')
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the open organization becomes a client
+  await item('Grow Alpha').click()
+  await page.getByRole('button', { name: 'UPGRADE TO CLIENT' }).click()
+  await expect(drawer.getByText(/Grow Alpha keeps its ID/)).toBeVisible()
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
+  await says(/Grow Alpha is now a portal client · \d+ departments/)
+  await expect(drawer).toHaveCount(0)
+  await expect(page.getByText('Not assigned')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'UPGRADE TO CLIENT' })).toHaveCount(0)
+
+  // the same through the search; a late answer to an earlier word is not shown, and another search is possible after a choice
+  await page.route('**/rpc/fn_portal_company_candidates', async r => {
+    if ((r.request().postDataJSON() as { p_q: string }).p_q === 'grow')
+      await new Promise(done => setTimeout(done, 1200))
+    await r.continue()
+  })
+  await page.getByRole('button', { name: 'FROM AN EXTERNAL ORGANIZATION' }).click()
+  const find = drawer.getByLabel('FIND THE EXTERNAL ORGANIZATION')
+  const late = page.waitForResponse(r => r.url().includes('candidates') && !!r.request().postData()?.includes('"grow"'))
+  await find.fill('grow')
+  await page.waitForTimeout(400) // the first question is on its way
+  await find.fill('Grow Beta')
+  await expect(drawer.getByRole('button', { name: /^Grow Beta/ })).toBeVisible()
+  await late
+  await expect(drawer.getByRole('button', { name: /^Grow/ })).toHaveCount(1)
+  await drawer.getByRole('button', { name: /^Grow Beta/ }).click()
+  await find.fill('Grow Delta')
+  await expect(drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' })).toBeDisabled()
+  await drawer.getByRole('button', { name: /^Grow Delta/ }).click()
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
+  await says(/Grow Delta is now a portal client/)
+  await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
+})
+
+test('department portals: one for each department, all together, filters, and acting as somebody', async ({ page }) => {
+  // one step that is late, and one of a second organization with the same name
+  screenSql(`update public.shipment_steps ss set due_at = now() - interval '2 days' from public.shipments s
+      where s.id = ss.shipment_id and s.reference = 'SHIP-4' and ss.status = 'PENDING'`)
+  const title = (name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  const portal = (name: RegExp) => page.getByRole('tablist', { name: 'Portals' }).getByRole('button', { name })
+  const step = page
+    .getByRole('row')
+    .filter({ hasText: 'SHIP-4' })
+    .filter({ has: page.getByRole('link') })
+
+  /** The cards start closed: open them all. */
+  const open = async () => {
+    const closed = page.locator('main button[aria-expanded="false"]')
+    while (await closed.count()) await closed.first().click()
+  }
+
+  await signIn(page, 'manager')
+  await page.goto('/portal')
+  await title('ALL MY DEPARTMENTS')
+  await expect(portal(/^ALL MY DEPARTMENTS\s*\d+\s*1 LATE$/)).toHaveAttribute('aria-pressed', 'true')
+  await open()
+  await expect(step).toHaveCount(1)
+  await expect(step).toContainText('Warehouse')
+
+  // a department from the breakdown; its name goes into the address and opens again after a reload
+  await page.getByRole('row').filter({ hasText: 'OPEN PORTAL' }).filter({ hasText: 'Warehouse' }).click()
+  await title('WAREHOUSE')
+  await expect(page.getByText('BY PROCESS')).toBeVisible()
+  await page.reload()
+  await title('WAREHOUSE')
+  await open()
+  await expect(step).toHaveCount(1)
+  await portal(/^TREASURY/).click()
+  await title('TREASURY')
+  await expect(page.getByText('NOTHING ASSIGNED TO THIS DEPARTMENT YET')).toBeVisible()
+  await portal(/^WAREHOUSE/).click()
+
+  // the filters
+  await page.getByPlaceholder('Search step, shipment, process…').fill('no such step')
+  await expect(page.getByText('NO STEPS MATCH THESE FILTERS')).toBeVisible()
+  await page.getByPlaceholder('Search step, shipment, process…').fill('ship-4')
+  await open()
+  await expect(step).toHaveCount(1)
+  await page.getByRole('combobox', { name: 'Open' }).selectOption('IN_PROGRESS')
+  await expect(step).toHaveCount(0)
+  await page.context().clearCookies()
+
+  // acting as two people quickly: the late answer for the first one is not shown
+  const id = (who: string) => screenSql(`select id from public.users where username = '${who}'`)
+  await page.route('**/rpc/fn_queue', async r => {
+    if (r.request().postData()?.includes(id('manager'))) await new Promise(done => setTimeout(done, 1500))
+    await r.continue()
+  })
+  await signIn(page, 'platform')
+  await page.goto('/portal')
+  await expect(page.getByText(/YOU ARE NOT IN A DEPARTMENT YET/)).toBeVisible()
+  const acting = page.getByRole('combobox', { name: /myself/ })
+  const late = page.waitForResponse(
+    r => r.url().includes('fn_queue') && !!r.request().postData()?.includes(id('manager')),
+  )
+  await acting.selectOption(id('manager'))
+  await acting.selectOption(id('warehouse'))
+  await title('WAREHOUSE')
+  await late
+  await page.waitForTimeout(500)
+  await title('WAREHOUSE')
+  await expect(portal(/./)).toHaveCount(1)
+  await open()
+  await expect(step.getByRole('link')).toHaveAttribute('href', new RegExp(`\\?as=${id('warehouse')}$`))
+})
+
+test('the portal search: keys, completion, kinds, last searches, and nothing old while it asks', async ({ page }) => {
+  // the screen tests have no key for the server search: these are its answers, some of them slow
+  const nile = { type: 'Organization', id: 'n', title: 'Nile Foods', sub: 'Client', href: '/tenants' }
+  const person = { type: 'Person', id: 'w', title: 'warehouse', sub: 'Internal User', href: '/admin/access' }
+  await page.route('**/api/search?q=*', async r => {
+    const words = new URL(r.request().url()).searchParams.get('q') || ''
+    if (words !== 'nile') await new Promise(done => setTimeout(done, 1500))
+    const hits = [nile, person].filter(h => h.title.toLowerCase().includes(words))
+    await r.fulfill({ json: { hits } }).catch(() => {}) // the page may have stopped waiting
+  })
+  await signIn(page, 'platform')
+  await page.goto('/tenants')
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  const box = page.getByRole('combobox', { name: 'Search the portal' })
+  const list = page.locator('#byk-search-list')
+  const option = (name: string | RegExp) => list.getByRole('option', { name })
+
+  // / opens it, Escape closes it; the kinds
+  await page.keyboard.press('/')
+  await expect(box).toBeFocused()
+  await expect(option(/^New shipment/)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+  await box.click()
+  await box.fill('nile')
+  await expect(list.getByRole('group', { name: 'ORGANIZATIONS', exact: true })).toContainText('Nile Foods')
+  await page.getByRole('button', { name: 'People', exact: true }).click()
+  await expect(option(/Nile Foods/).first()).toBeHidden()
+  await page.getByRole('button', { name: 'Everything' }).click()
+
+  // while the server is asked for other words, the finds for the old ones do not stay, and it does not say "Nothing matches"
+  await box.fill('nil')
+  await page.waitForTimeout(250) // asked, and not needed any more
+  await box.fill('warehouse')
+  await page.waitForTimeout(700)
+  await expect(option(/Nile Foods/)).toHaveCount(0, { timeout: 100 })
+  await page.getByRole('button', { name: 'People', exact: true }).click()
+  await expect(page.getByText('Searching…')).toBeVisible({ timeout: 100 })
+  await expect(option(/^warehouse/)).toBeVisible()
+  await page.getByRole('button', { name: 'Everything' }).click()
+
+  // Tab completes, the arrows move, Enter opens, and the search is remembered
+  await box.fill('master d')
+  await page.keyboard.press('Tab')
+  await expect(box).toHaveValue('master data')
+  await expect(option(/^Master Data/)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/admin/master-data')
+  await expect(box).toHaveValue('')
+  await box.click()
+  await page.getByRole('button', { name: 'master data', exact: true }).click()
+  await expect(box).toHaveValue('master data')
+})
+
+test('my profile: details, and a new password that keeps what is typed and refuses a leaked one', async ({ page }) => {
+  screenSql(`update auth.users set encrypted_password = extensions.crypt('screen-test', extensions.gen_salt('bf', 4))
+    where id = (select id from public.users where username = 'seller')`)
+  // the list of leaked passwords holds one of the two that are tried
+  const leaked = createHash('sha1').update('sunflower2024').digest('hex').toUpperCase()
+  await page.route('https://api.pwnedpasswords.com/range/*', r =>
+    r.fulfill({ body: `${leaked.slice(5)}:7`, headers: { 'access-control-allow-origin': '*' } }),
+  )
+  await signIn(page, 'seller')
+  await page.goto('/profile')
+  const main = page.getByRole('main')
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const says = (text: string) => expect(main.getByText(text, { exact: true }).last()).toBeVisible()
+  const phone = main.getByLabel('PHONE')
+  await expect(main.getByLabel('FULL NAME')).toHaveValue('seller')
+  await expect(main.getByText('INTERNAL USER')).toBeVisible()
+
+  // the details: cancel, a name that is too short, saved
+  await expect(button('SAVE DETAILS')).toBeDisabled()
+  await main.getByLabel('FULL NAME').fill('x')
+  await button('SAVE DETAILS').click()
+  await expect(page.getByText(/Enter your full name/)).toBeVisible()
+  await button('CANCEL').click()
+  await expect(main.getByLabel('FULL NAME')).toHaveValue('seller')
+  await phone.fill('+20 100 000 0000')
+  await button('SAVE DETAILS').click()
+  await expect(page.getByText(/Your details are saved/)).toBeVisible()
+  await expect(button('SAVE DETAILS')).toBeDisabled()
+
+  // the password, with a phone number typed and not saved yet
+  await phone.fill('+20 111 111 1111')
+  const change = async (current: string, next: string, again = next) => {
+    await main.getByLabel('CURRENT PASSWORD', { exact: true }).fill(current)
+    await main.getByLabel('NEW PASSWORD', { exact: true }).fill(next)
+    await main.getByLabel('CONFIRM NEW PASSWORD', { exact: true }).fill(again)
+    await button('CHANGE PASSWORD').click()
+  }
+  await change('screen-test', 'river42lamp', 'river42lamb')
+  await says('The two new passwords are not the same')
+  await change('wrong', 'river42lamp')
+  await says('Current password is wrong')
+  await change('screen-test', 'sunflower2024')
+  await says('This password was found in a data leak. Choose another one')
+  await change('screen-test', 'river42lamp')
+  await expect(main.getByText(/^Password changed/).last()).toBeVisible()
+  await expect(main.getByLabel('CURRENT PASSWORD', { exact: true })).toHaveValue('')
+  await page.waitForTimeout(500)
+  await expect(phone).toHaveValue('+20 111 111 1111')
 })

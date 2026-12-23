@@ -42,9 +42,8 @@ export default function FlowPanels({ m }: { m: FlowB }) {
     issues,
     showIssues,
     setShowIssues,
-    undoS,
-    redoS,
-    bump,
+    rebuilt,
+    refreshReplay,
     ro,
     showHistory,
     setShowHistory,
@@ -70,7 +69,6 @@ export default function FlowPanels({ m }: { m: FlowB }) {
     title,
     checkpoint,
     run,
-    fit,
     compare,
     loadReplay,
     allFields,
@@ -228,12 +226,7 @@ export default function FlowPanels({ m }: { m: FlowB }) {
           onClose={() => setShowGallery(false)}
           onBuilt={async () => {
             setShowGallery(false)
-            undoS.current = []
-            redoS.current = []
-            await load()
-            onChanged?.()
-            setTimeout(fit, 80)
-            flash('Ready-made workflow added')
+            await rebuilt('Ready-made workflow added', true)
           }}
         />
       )}
@@ -245,12 +238,7 @@ export default function FlowPanels({ m }: { m: FlowB }) {
           onClose={() => setShowDescribe(false)}
           onBuilt={async () => {
             setShowDescribe(false)
-            undoS.current = []
-            redoS.current = []
-            await load()
-            onChanged?.()
-            setTimeout(fit, 80)
-            flash('Drawn from your description')
+            await rebuilt('Drawn from your description', true)
           }}
         />
       )}
@@ -293,7 +281,7 @@ export default function FlowPanels({ m }: { m: FlowB }) {
           onClose={() => setInspect(null)}
           onChanged={async () => {
             await load()
-            await loadReplay(replay)
+            await refreshReplay(replay)
           }}
         />
       )}
@@ -306,12 +294,7 @@ export default function FlowPanels({ m }: { m: FlowB }) {
           onCompare={compare}
           onRestored={async () => {
             setShowHistory(false)
-            undoS.current = []
-            redoS.current = []
-            bump(x => x + 1)
-            await load()
-            onChanged?.()
-            flash('Restored into the draft · publish to make it live')
+            await rebuilt('Restored into the draft · publish to make it live')
           }}
         />
       )}

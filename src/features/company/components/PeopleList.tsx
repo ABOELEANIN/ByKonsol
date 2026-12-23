@@ -1,54 +1,63 @@
 'use client'
-import type { PeopleM } from './useCompanyPeople'
-import CompanyFunctions from './CompanyFunctions'
 import { Badge, Btn, C, Empty, Panel, Select, Td, Th, mono } from '@/shared/ui/kit'
-import { DeptChips } from './CompanyPeopleParts'
+import { isPlatformRole, nextSort, type Sort, type SortKey } from '../lib/people'
+import CompanyFunctions from './CompanyFunctions'
+import { Chips, PersonActions, RoleBadge } from './PeopleParts'
+import type { PeopleM } from './useCompanyPeople'
+
+function SortTh({ k, label, sort, onSort }: { k: SortKey; label: string; sort: Sort; onSort: (k: SortKey) => void }) {
+  const on = sort.key === k
+  return (
+    <Th sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button
+        type="button"
+        onClick={() => onSort(k)}
+        title={`Sort by ${label.toLowerCase()}`}
+        style={{
+          background: 'none',
+          border: 'none',
+          padding: 0,
+          cursor: 'pointer',
+          font: 'inherit',
+          letterSpacing: 'inherit',
+          color: on ? C.text : 'inherit',
+          display: 'inline-flex',
+          gap: 4,
+          alignItems: 'center',
+        }}
+      >
+        {label}
+        <span style={{ opacity: on ? 1 : 0.35 }}>{on ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
+      </button>
+    </Th>
+  )
+}
 
 export default function PeopleList({ m }: { m: PeopleM }) {
   const {
     companyId,
-    companyType,
-    viewerRole,
-    ownCompany,
+    viewer,
     people,
     depts,
-    loading,
-    setAdding,
-    setForm,
-    setEditing,
-    setEf,
-    setEfDepts,
-    setFormDepts,
-    userDepts,
     fns,
-    setEfFns,
-    setFormFns,
-    setRemoving,
+    loading,
+    userDepts,
+    sort,
+    setSort,
     showRemoved,
     setShowRemoved,
-    setResetting,
-    roleLabel,
-    roleColor,
-    isPlatform,
-    deptLabel,
-    load,
-    grantable,
-    addDepartment,
-    removeDepartment,
-    setFunctions,
-    setManager,
-    makeDirector,
-    makeManager,
-    canResetPassword,
-    toggleActive,
-    canManagePerson,
-    canEditPerson,
-    managerOptions,
-    personName,
-    removedCount,
     listed,
-    SortTh,
   } = m
+  const removedCount = people.filter(p => p.removed_at).length
+  const SORTABLE: [SortKey, string][] = [
+    ['name', 'NAME'],
+    ['username', 'USERNAME'],
+    ['role', 'ROLE'],
+    ['departments', 'DEPARTMENTS'],
+    ['functions', 'FUNCTION'],
+    ['manager', 'MANAGER'],
+    ['status', 'STATUS'],
+  ]
   return (
     <>
       <Panel
@@ -60,16 +69,8 @@ export default function PeopleList({ m }: { m: PeopleM }) {
                 {showRemoved ? 'HIDE' : 'SHOW'} REMOVED ({removedCount})
               </Btn>
             )}
-            {grantable.length > 0 && (
-              <Btn
-                small
-                onClick={() => {
-                  setForm({ portal_role: grantable[0] })
-                  setFormDepts({})
-                  setFormFns([])
-                  setAdding(true)
-                }}
-              >
+            {m.grantable.length > 0 && (
+              <Btn small onClick={() => m.openAdd()}>
                 + ADD PERSON
               </Btn>
             )}
@@ -84,13 +85,9 @@ export default function PeopleList({ m }: { m: PeopleM }) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <SortTh k="name" label="NAME" />
-                <SortTh k="username" label="USERNAME" />
-                <SortTh k="role" label="ROLE" />
-                <SortTh k="departments" label="DEPARTMENTS" />
-                <SortTh k="functions" label="FUNCTION" />
-                <SortTh k="manager" label="MANAGER" />
-                <SortTh k="status" label="STATUS" />
+                {SORTABLE.map(([k, label]) => (
+                  <SortTh key={k} k={k} label={label} sort={sort} onSort={k => setSort(nextSort(sort, k))} />
+                ))}
                 <Th />
               </tr>
             </thead>
@@ -106,28 +103,24 @@ export default function PeopleList({ m }: { m: PeopleM }) {
                     )}
                   </Td>
                   <Td style={{ fontFamily: mono, fontSize: 13 }}>{p.username || p.email}</Td>
+                  <Td>{p.portal_role ? <RoleBadge a={m} role={p.portal_role} /> : '—'}</Td>
                   <Td>
-                    {p.portal_role ? <Badge color={roleColor(p.portal_role)}>{roleLabel(p.portal_role)}</Badge> : '—'}
-                  </Td>
-                  <Td>
-                    <DeptChips
-                      depts={depts}
-                      label={id => deptLabel(p.id, id)}
+                    <Chips
+                      items={depts}
                       value={userDepts[p.id] || []}
-                      editable={!p.removed_at && (canManagePerson(p) || (isPlatform && !p.is_protected))}
-                      onAdd={id => addDepartment(p.id, id)}
-                      onRemove={id => removeDepartment(p.id, id)}
+                      editable={m.rights(p).change}
+                      onAdd={id => m.addDepartment(p.id, id)}
+                      onRemove={id => m.removeDepartment(p.id, id)}
                     />
                   </Td>
                   <Td>
-                    <DeptChips
-                      depts={fns}
-                      label={id => fns.find(f => f.id === id)?.name || '?'}
+                    <Chips
+                      items={fns}
                       value={(p.function_ids || []).filter(id => fns.some(f => f.id === id))}
-                      editable={!p.removed_at && (canManagePerson(p) || (isPlatform && !p.is_protected))}
-                      onAdd={id => setFunctions(p, [...(p.function_ids || []), id])}
+                      editable={m.rights(p).change}
+                      onAdd={id => m.setFunctions(p, [...(p.function_ids || []), id])}
                       onRemove={id =>
-                        setFunctions(
+                        m.setFunctions(
                           p,
                           (p.function_ids || []).filter(x => x !== id),
                         )
@@ -135,16 +128,16 @@ export default function PeopleList({ m }: { m: PeopleM }) {
                     />
                   </Td>
                   <Td>
-                    {!p.removed_at && (canManagePerson(p) || (isPlatform && !p.is_protected)) ? (
+                    {m.rights(p).change ? (
                       <Select
                         value={p.manager_id || ''}
-                        onChange={v => setManager(p.id, v)}
+                        onChange={v => m.setManager(p.id, v)}
                         placeholder="Top Management"
-                        options={managerOptions(p.id)}
+                        options={m.managerOptions(p.id)}
                         style={{ padding: '4px 8px', fontSize: 13, minWidth: 140 }}
                       />
                     ) : (
-                      personName(p.manager_id)
+                      m.personName(p.manager_id)
                     )}
                   </Td>
                   <Td>
@@ -153,97 +146,8 @@ export default function PeopleList({ m }: { m: PeopleM }) {
                     </Badge>
                   </Td>
                   <Td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                      {viewerRole === 'super_admin' &&
-                        companyType === 'client' &&
-                        p.portal_role !== 'logistics_director' &&
-                        p.portal_role !== 'portal_admin' &&
-                        !p.is_protected &&
-                        p.is_active &&
-                        !p.removed_at && (
-                          <Btn
-                            small
-                            variant="ghost"
-                            color="#EAB308"
-                            onClick={() => makeDirector(p.id)}
-                            title="Make this person a Logistics Director"
-                          >
-                            MAKE LD
-                          </Btn>
-                        )}
-                      {isPlatform &&
-                        companyType === 'client' &&
-                        p.portal_role !== 'logistics_manager' &&
-                        p.portal_role !== 'logistics_director' &&
-                        !p.is_protected &&
-                        p.is_active && (
-                          <Btn
-                            small
-                            variant="ghost"
-                            color={C.green}
-                            onClick={() => makeManager(p.id)}
-                            title="Replaces the current logistics manager and transfers everything they own"
-                          >
-                            MAKE LM
-                          </Btn>
-                        )}
-                      {canEditPerson(p) && !p.removed_at && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.sec}
-                          onClick={() => {
-                            setEf({
-                              full_name: p.full_name,
-                              id_type: p.passport_number && !p.national_id ? 'PASSPORT' : 'NID',
-                              id_country: p.nationality || 'EG',
-                              id_number: p.national_id || p.passport_number || '',
-                              phone: p.phone || '',
-                              username: p.username || '',
-                              portal_role: p.portal_role || '',
-                              manager_id: p.manager_id || '',
-                            })
-                            setEfDepts(Object.fromEntries((userDepts[p.id] || []).map(id => [id, []])))
-                            setEfFns(p.function_ids || [])
-                            setEditing(p)
-                          }}
-                        >
-                          EDIT
-                        </Btn>
-                      )}
-                      {canResetPassword(p) && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={C.blue}
-                          onClick={() => {
-                            setResetting(p)
-                          }}
-                          title="Set a temporary password; they choose their own at next sign-in"
-                        >
-                          RESET PASSWORD
-                        </Btn>
-                      )}
-                      {canManagePerson(p) && !p.removed_at && (
-                        <Btn
-                          small
-                          variant="ghost"
-                          color={p.is_active ? C.amber : C.green}
-                          onClick={() => toggleActive(p)}
-                        >
-                          {p.is_active ? 'DEACTIVATE' : 'REACTIVATE'}
-                        </Btn>
-                      )}
-                      {canManagePerson(p) && !p.removed_at && (
-                        <Btn small variant="ghost" color={C.red} onClick={() => setRemoving(p)}>
-                          REMOVE
-                        </Btn>
-                      )}
-                      {isPlatform && p.removed_at && (
-                        <Btn small variant="ghost" color={C.green} onClick={() => toggleActive(p)}>
-                          RESTORE
-                        </Btn>
-                      )}
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <PersonActions a={m} p={p} directors />
                     </div>
                   </Td>
                 </tr>
@@ -257,9 +161,10 @@ export default function PeopleList({ m }: { m: PeopleM }) {
         companyId={companyId}
         people={people.filter(p => !p.removed_at).map(p => ({ id: p.id, function_ids: p.function_ids || [] }))}
         canManage={
-          isPlatform || (ownCompany && (viewerRole === 'logistics_manager' || viewerRole === 'stakeholder_admin'))
+          isPlatformRole(viewer.role) ||
+          (viewer.ownCompany && (viewer.role === 'logistics_manager' || viewer.role === 'stakeholder_admin'))
         }
-        onChanged={load}
+        onChanged={m.loadAll}
       />
     </>
   )

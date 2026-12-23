@@ -1,0 +1,226 @@
+'use client'
+// The small pieces of MY PROFILE: captions, fields, and the first card with the person's own details.
+import type { CSSProperties, ReactNode } from 'react'
+import { Badge, Btn, C, Panel, exo, mono } from '@/shared/ui/kit'
+import { initialsOf, roleBadge, type Profile } from '../lib/profile'
+import type { ProfileData } from './useProfile'
+
+export const when = (s: string | null) =>
+  s
+    ? new Date(s).toLocaleString(undefined, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '—'
+const inputStyle: CSSProperties = {
+  width: '100%',
+  boxSizing: 'border-box',
+  padding: '9px 12px',
+  borderRadius: 6,
+  border: '1px solid var(--byk-border, #2a2f3a)',
+  background: 'var(--byk-input, transparent)',
+  color: 'var(--byk-text)',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 14,
+  outline: 'none',
+}
+
+const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }
+
+function Caption({ children }: { children: string }) {
+  return (
+    <span
+      style={{
+        display: 'block',
+        fontFamily: exo,
+        fontSize: 12,
+        color: C.sec,
+        letterSpacing: '0.03em',
+        marginBottom: 6,
+      }}
+    >
+      {children}
+    </span>
+  )
+}
+
+function Fact({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div style={{ minWidth: 0 }}>
+      <Caption>{name}</Caption>
+      <div
+        style={{
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 14,
+          color: C.text,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {children || '—'}
+      </div>
+    </div>
+  )
+}
+
+export function CardTitle({ children }: { children: string }) {
+  return (
+    <div
+      style={{
+        fontFamily: exo,
+        fontWeight: 700,
+        fontSize: 15,
+        color: C.text,
+        letterSpacing: '0.03em',
+        marginBottom: 14,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function Notice({ children }: { children: string }) {
+  return (
+    <div
+      style={{
+        border: `1px solid ${C.amber}`,
+        borderRadius: 6,
+        padding: '10px 14px',
+        fontFamily: exo,
+        fontSize: 13,
+        color: C.amber,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function TextInput({
+  name,
+  onText,
+  ...rest
+}: { name: string; onText: (text: string) => void } & Omit<
+  React.ComponentProps<'input'>,
+  'name' | 'onChange' | 'style'
+>) {
+  return (
+    <label style={{ display: 'block' }}>
+      <Caption>{name}</Caption>
+      <input {...rest} style={inputStyle} onChange={e => onText(e.target.value)} />
+    </label>
+  )
+}
+
+function Who({ p }: { p: Profile }) {
+  const role = roleBadge(p.portal_role)
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+      <div
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: '50%',
+          border: `2px solid ${role?.[1] || C.sec}`,
+          color: role?.[1] || C.sec,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: "'Poppins',sans-serif",
+          fontWeight: 700,
+          fontSize: 18,
+          flexShrink: 0,
+        }}
+      >
+        {initialsOf(p.full_name)}
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: 18, color: C.text }}>
+          {p.full_name}
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4, flexWrap: 'wrap' }}>
+          {role && <Badge color={role[1]}>{role[0]}</Badge>}
+          <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>{p.company}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function DetailsCard({ m, p }: { m: ProfileData; p: Profile }) {
+  return (
+    <Panel>
+      <div style={{ padding: '16px 18px' }}>
+        <Who p={p} />
+        <CardTitle>MY DETAILS</CardTitle>
+        <div style={grid}>
+          <TextInput name="FULL NAME" value={m.name} disabled={m.readOnly} onText={m.setName} maxLength={120} />
+          <TextInput
+            name="PHONE"
+            value={m.phone}
+            disabled={m.readOnly}
+            onText={m.setPhone}
+            maxLength={40}
+            placeholder="+20 …"
+          />
+        </div>
+        <div style={{ ...grid, marginTop: 16 }}>
+          <Fact name="USERNAME">{p.username && <span style={{ fontFamily: mono }}>{p.username}</span>}</Fact>
+          <Fact name="E-MAIL">{p.email}</Fact>
+          <Fact name="ORGANIZATION">{p.company}</Fact>
+          <Fact name="DEPARTMENT">{p.department}</Fact>
+          <Fact name="MEMBER SINCE">{when(p.member_since)}</Fact>
+          <Fact name="LAST SIGN-IN">{when(p.last_sign_in)}</Fact>
+        </div>
+        <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, marginTop: 12 }}>
+          Your username, e-mail, role and organization are managed by your admin.
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            gap: 10,
+            justifyContent: 'flex-end',
+            paddingTop: 12,
+            marginTop: 12,
+            borderTop: `1px solid ${C.border}`,
+          }}
+        >
+          <Btn small variant="ghost" color={C.muted} disabled={!m.dirty || m.busy} onClick={m.undo}>
+            CANCEL
+          </Btn>
+          <Btn small color={C.green} disabled={!m.dirty || m.busy || m.readOnly} onClick={m.save}>
+            SAVE DETAILS
+          </Btn>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+export function SecurityCard({ p }: { p: Profile }) {
+  return (
+    <Panel>
+      <div style={{ padding: '16px 18px' }}>
+        <CardTitle>SIGN-IN SECURITY</CardTitle>
+        <div style={grid}>
+          <Fact name="TWO-STEP SIGN-IN">
+            <Badge color={p.two_step ? C.green : C.muted}>{p.two_step ? 'ON' : 'OFF'}</Badge>
+          </Fact>
+          <Fact name="OPEN SESSIONS">
+            <span style={{ fontFamily: mono }}>{p.open_sessions}</span>
+          </Fact>
+        </div>
+        <div style={{ paddingTop: 12, marginTop: 12, borderTop: `1px solid ${C.border}` }}>
+          <a href="/security" style={{ color: C.blue, fontFamily: exo, fontSize: 13 }}>
+            SET UP TWO-STEP SIGN-IN
+          </a>
+        </div>
+      </div>
+    </Panel>
+  )
+}

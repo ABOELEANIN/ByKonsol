@@ -26,7 +26,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
     ai,
     takeOver,
     run,
-    fit,
+    fitSoon,
     toggleSpeed,
     check,
     publish,
@@ -110,7 +110,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
           disabled={ro}
           onClick={async () => {
             await run(() => flowAutolayout(supabase, { p_template: templateId }), 'Tidied up')
-            setTimeout(fit, 60)
+            fitSoon()
           }}
         >
           TIDY UP

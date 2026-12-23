@@ -4487,5 +4487,15 @@
  "SELLER": "SATICI",
  "BUYER": "ALICI",
  "SELLER / BUYER": "SATICI / ALICI",
- "Type 2 letters of the name": "Adın 2 harfini yazın"
+ "Type 2 letters of the name": "Adın 2 harfini yazın",
+ "{a} is now a portal client": "{a} artık bir portal müşterisi",
+ "{n} connection request sent": "{n} bağlantı isteği gönderildi",
+ "{n} connection requests sent": "{n} bağlantı isteği gönderildi",
+ "{a} keeps its ID, so every order, shipment and Master Data link that already points to it stays in place.": "{a} kimliğini korur; ona bağlı her sipariş, sevkiyat ve Ana Veri bağlantısı yerinde kalır.",
+ "It gets its default departments.": "Varsayılan departmanlarını alır.",
+ "The client that lists it as an external organization gets a connection request it can accept or decline.": "Onu dış kuruluş olarak listeleyen müşteri, kabul edebileceği veya reddedebileceği bir bağlantı isteği alır.",
+ "The {n} clients that list it as an external organization get a connection request they can accept or decline.": "Onu dış kuruluş olarak listeleyen {n} müşteri, kabul edebilecekleri veya reddedebilecekleri bir bağlantı isteği alır.",
+ "Then add its Logistics Manager below.": "Ardından aşağıda Lojistik Müdürünü ekleyin.",
+ "{a} (no login yet)": "{a} (henüz girişi yok)",
+ "DEPTS": "DEPARTMAN"
 }
