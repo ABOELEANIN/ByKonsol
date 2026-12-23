@@ -103,6 +103,7 @@ export function useConnectForm({
       setBusy('')
       return
     }
+    // eslint-disable-next-line local/answer-read -- the mailbox is saved; its mail also comes with the next regular check
     await emailSyncNow(supabase, { p_kind: kind, p_mailbox: data })
     setBusy('')
     onSaved()

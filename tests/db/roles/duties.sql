@@ -13,6 +13,7 @@ insert into t.duty (area, what, may, sql) values
   ('shipments', 'make a shipment', 'yyyynnn', format('insert into public.shipments (tenant_id, template_id, module_id, reference) values (%L, %L, %L, ''N'')', t.id('NILE'), t.id('template'), t.id('module'))),
   ('shipments', 'start a shipment', 'yyyynnn', format('select public.fn_shipment_start(%L)::text', t.id('DUTY'))),
   ('shipments', 'change a shipment', 'yyyynnn', format('update public.shipments set status = status where id = %L', t.id('DUTY'))),
+  ('shipments', 'save the journey of a shipment', 'yyyynnn', format('select public.fn_shipment_journey_save(%L, ''{"mode":"SEA","from":"EGAAA","to":"EGBBB","etd":"2026-12-01","eta":"2026-12-30"}'')::text', t.id('DUTY'))),
   ('shipments', 'delete a shipment', 'ynnnnnn', format('delete from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'fill in a step of their department', 'yyyynnn', format('select public.fn_submit_record(%L, ''{}'')::text', t.ss('DUTY', 's_docs'))),
   ('shipments', 'complete a step of their department', 'yyyynnn', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')::text', t.ss('DUTY', 's_docs'))),
@@ -57,6 +58,8 @@ insert into t.duty (area, what, may, sql) values
   ('customs', 'switch the customs module off, in their own organization', 'nynnynn', 'select public.fn_module_save(''CST'', false)::text'),
   -- The organization itself
   ('organization', 'change its tax and register numbers', 'yynnnnn', format('update core.org_identifiers set org_uid = org_uid where org_uid = %L', (select org_uid from core.org_tenant_link where tenant_id = t.id('NILE')))),
+  ('organization', 'change its telephone number', 'yynnnnn', format('select public.fn_company_update(%L, ''{"contact_phone":"+20 2 1234567"}'')::text', t.id('NILE'))),
+  ('organization', 'choose what kind of organization it is', 'yynnnnn', format('select public.fn_org_type_set(%L, ''MFG'')::text', t.id('NILE'))),
   -- The platform
   ('platform', 'change the public website', 'ynnnnnn', 'insert into public.site_content (key) values (''duty'')'),
   ('platform', 'read the error log', 'ynnnnnn', 'select count(*) from public.app_error_log'),

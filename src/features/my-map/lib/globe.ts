@@ -23,9 +23,11 @@ const BASE_URL = GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsC
 const DETAIL_URL =
   GIBS +
   'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-01-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpeg'
+const NIGHT_URL = GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png'
 /** metres of camera height for one unit of the drawn map's camera distance */
 const K = 110000
 const D2R = Math.PI / 180
+const EARTH_M = 6378137
 
 let czP: Promise<Cesium> | null = null
 /** load CesiumJS once (script + widget styles, both checked with SRI) */
@@ -82,6 +84,7 @@ type SatInfo = {
   route: W3Carrier | null
   flows: boolean
   track: { lat: number; lon: number }[] | null
+  sun: number | null
   pins: Record<string, { bg: string; tx: string; svg: string }>
   cname: (code: string, en: string, lang: string) => string
   view: { lat: number; lon: number; dist: number }
@@ -89,6 +92,9 @@ type SatInfo = {
   compass: () => HTMLElement | null
 }
 type Src = { satInfo(): SatInfo; onZoomIn: ((p: W3Pick) => void) | null; onPortInfo: ((p: W3Port) => void) | null }
+/** Marks move at most this often, and only when the step can be seen (a tenth of a second, half a pixel). */
+const GLIDE_MS = 100
+type Glide = { lat: number; lon: number; dLat: number; dLon: number; t0: number; ms: number }
 type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number }
 
 const ICON: Record<string, string> = {
@@ -115,7 +121,9 @@ export class EarthGlobe {
   private cMarks: (Mark & { code: string; en: string; size: number })[] = []
   private pMarks: (Mark & { p: W3Port })[] = []
   private kinds: Set<string> | null = null
-  private carriers: Record<string, Mark & { c: W3Carrier }> = {}
+  private carriers: Record<string, Mark & { c: W3Carrier; since: number; glide: Glide | null }> = {}
+  private gliding = 0
+  private night: unknown = null
   private places: Record<string, Mark & { p: W3Place }> = {}
   private selKey = ''
   private flowsOn = true
@@ -170,6 +178,12 @@ export class EarthGlobe {
     scene.globe.baseColor = Cz.Color.fromCssColorString('#0B2545')
     scene.globe.showGroundAtmosphere = true
     scene.globe.enableLighting = false
+    // night starts to show 600 km up and is complete from 3,000 km; closer than that the ground stays bright.
+    // Cesium measures these from the middle of the Earth.
+    scene.globe.lightingFadeOutDistance = EARTH_M + 0.6e6
+    scene.globe.lightingFadeInDistance = EARTH_M + 3e6
+    // the air stays lit, or the night side would turn completely black
+    scene.globe.dynamicAtmosphereLighting = false
     scene.globe.maximumScreenSpaceError = 1.5
     scene.highDynamicRange = false
     const ctl = scene.screenSpaceCameraController
@@ -194,6 +208,7 @@ export class EarthGlobe {
     this.setData(info.carriers, info.places, info.selKey)
     this.setRoute(info.route)
     this.setTrack(info.track)
+    this.setSun(info.sun)
     scene.postRender.addEventListener(this.place)
     this.mo = new MutationObserver(() => this.nameCountries())
     this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
@@ -209,6 +224,7 @@ export class EarthGlobe {
 
   dispose() {
     this.alive = false
+    window.clearInterval(this.gliding)
     try {
       this.scene.postRender.removeEventListener(this.place)
     } catch {
@@ -513,10 +529,10 @@ export class EarthGlobe {
           '<span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;background:rgba(15,23,42,.72);padding:2px 6px;border-radius:5px"></span>'
         this.tap(el, { type: 'carrier', key: c.key })
         this.layer.appendChild(el)
-        m = this.carriers[c.key] = { el, pos: null, on: false, w: 0, c }
+        m = this.carriers[c.key] = { el, pos: null, on: false, w: 0, c, since: 0, glide: null }
       }
+      this.moveTo(m, c)
       m.c = c
-      m.pos = this.cart(c.lat, c.lon)
       const dot = m.el.firstChild as HTMLElement
       dot.style.background = c.color
       dot.style.boxShadow = c.key === selKey ? '0 0 0 4px #22C55E,0 1px 5px rgba(0,0,0,.6)' : '0 1px 5px rgba(0,0,0,.6)'
@@ -532,6 +548,89 @@ export class EarthGlobe {
       }
     })
     this.drawFlows()
+    this.scene.requestRender()
+  }
+  /** A mark glides to its new place in the time that passed since it last moved, so it never jumps between two updates. */
+  private moveTo(m: Mark & { c: W3Carrier; since: number; glide: Glide | null }, c: W3Carrier) {
+    const now = performance.now()
+    if (m.pos && c.lat === m.c.lat && c.lon === m.c.lon) return
+    const ms = m.pos ? now - m.since : 0
+    m.since = now
+    const from = m.glide ? this.glideAt(m.glide, now) : m.c
+    let dLon = c.lon - from.lon
+    if (dLon > 180) dLon -= 360
+    if (dLon < -180) dLon += 360
+    const dLat = c.lat - from.lat
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    // the replay draws its own small steps; a very long step is another voyage, not a movement
+    if (!m.pos || calm || ms < 2000 || Math.hypot(dLat, dLon) > 15) {
+      m.glide = null
+      m.pos = this.cart(c.lat, c.lon)
+      return
+    }
+    m.glide = { lat: from.lat, lon: from.lon, dLat, dLon, t0: now, ms: Math.min(ms, 150000) }
+    if (!this.gliding) this.gliding = window.setInterval(this.glideAll, GLIDE_MS)
+  }
+  private glideAt(g: Glide, now: number) {
+    const f = Math.min(1, (now - g.t0) / g.ms)
+    return { lat: g.lat + g.dLat * f, lon: g.lon + g.dLon * f, done: f === 1 }
+  }
+  private glideAll = () => {
+    if (document.hidden) return
+    const now = performance.now(),
+      metresPerPixel = this.scene.camera.positionCartographic.height / Math.max(1, this.el.clientHeight)
+    let left = 0,
+      seen = false
+    Object.values(this.carriers).forEach(m => {
+      if (!m.glide) return
+      const p = this.glideAt(m.glide, now),
+        next = this.cart(p.lat, p.lon)
+      left++
+      if (!p.done && m.pos && this.Cz.Cartesian3.distance(m.pos, next) < metresPerPixel / 2) return
+      m.pos = next
+      seen = true
+      if (p.done) {
+        m.glide = null
+        left--
+      }
+    })
+    if (seen) this.place()
+    if (!left) {
+      window.clearInterval(this.gliding)
+      this.gliding = 0
+    }
+  }
+
+  // ---------- day and night ----------
+  /** The sun as it stands at this moment (null: daylight everywhere). City lights show on the dark side. */
+  setSun(at: number | null) {
+    if (!this.alive) return
+    const Cz = this.Cz,
+      { globe, imageryLayers } = this.scene
+    globe.enableLighting = at != null
+    if (at != null) this.widget.clock.currentTime = Cz.JulianDate.fromDate(new Date(at))
+    if (at != null && !this.night) {
+      this.night = new Cz.ImageryLayer(
+        new Cz.UrlTemplateImageryProvider({
+          url: NIGHT_URL,
+          maximumLevel: 8,
+          credit: new Cz.Credit('Black Marble', false),
+        }),
+        {
+          // only the lights: the dark land and sea of this picture are left out, so our own map stays readable
+          colorToAlpha: Cz.Color.BLACK,
+          colorToAlphaThreshold: 0.3,
+          dayAlpha: 0,
+          nightAlpha: 0.9,
+          brightness: 3,
+          maximumTerrainLevel: 6,
+        },
+      )
+      imageryLayers.add(this.night)
+    } else if (at == null && this.night) {
+      imageryLayers.remove(this.night, true)
+      this.night = null
+    }
     this.scene.requestRender()
   }
   private routePts(c: W3Carrier) {

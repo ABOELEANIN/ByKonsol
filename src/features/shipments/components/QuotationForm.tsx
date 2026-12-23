@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { whyNot } from '@/shared/lib/answers'
+import { useToast } from '@/shared/ui/kit'
 import { addQuotation } from '../data/quotations'
 import { useRouter } from 'next/navigation'
 
@@ -22,6 +24,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
   const [currency, setCurrency] = useState('USD')
   const [lines, setLines] = useState([{ type: 'OCEAN_FREIGHT', desc: '', amount: '' }])
   const [saving, setSaving] = useState(false)
+  const { flash, node: toast } = useToast()
 
   function addLine() {
     setLines(l => [...l, { type: 'OTHER', desc: '', amount: '' }])
@@ -38,7 +41,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
   async function save() {
     setSaving(true)
     const supabase = createClient()
-    await addQuotation(supabase, {
+    const answer = await addQuotation(supabase, {
       shipment_id: shipmentId,
       tenant_id: tenantId,
       lsp_name: lspName,
@@ -49,10 +52,12 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
       status: 'PENDING',
       submitted_at: new Date().toISOString(),
     })
+    setSaving(false)
+    const refused = whyNot(answer)
+    if (refused) return flash(refused, false) // what was typed stays
     router.refresh()
     setLspName('')
     setLines([{ type: 'OCEAN_FREIGHT', desc: '', amount: '' }])
-    setSaving(false)
   }
 
   const inp: React.CSSProperties = {
@@ -263,6 +268,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
       >
         {saving ? 'SAVING...' : 'SUBMIT QUOTATION'}
       </button>
+      {toast}
     </div>
   )
 }

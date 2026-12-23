@@ -159,8 +159,7 @@ export async function POST(req: NextRequest) {
   const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
     from: fromHeader,
     to,
-    cc: cc.length ? cc : undefined,
-    bcc: bcc.length ? bcc : undefined,
+    cc: cc.length ? cc : undefined, // the bcc addresses are only in the envelope below, never in the e-mail itself
     subject,
     html,
     text,
@@ -202,7 +201,9 @@ export async function POST(req: NextRequest) {
       await c.connect()
       const sent = (await c.list()).find(f => f.specialUse === '\\Sent')?.path
       if (sent) {
-        await c.append(sent, raw, ['\\Seen'])
+        // the copy in Sent does say who got it as bcc, as in other mail programs
+        const copy = bcc.length ? Buffer.concat([Buffer.from(`Bcc: ${bcc.join(', ')}\n`), raw]) : raw
+        await c.append(sent, copy, ['\\Seen'])
         filed = true
       }
       await c.logout()

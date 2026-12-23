@@ -2,6 +2,7 @@
 import { C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { Picture, blank, type Row, type Tbl } from '../masterTablesShared'
+import { pressRow } from '@/shared/ui/press'
 
 /** The rows of the chosen list; a click opens one. */
 export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: Row[] }) {
@@ -29,15 +30,15 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
         {rows.map(r => (
           <tr
             key={r.tenant_id + r.row_key}
-            onClick={() =>
+            {...pressRow(() =>
               m.form.open({
                 row: r,
                 data: { ...r.data },
                 tenant: r.tenant_id,
                 at: r.assigned_tenants,
                 ad: r.assigned_departments,
-              })
-            }
+              }),
+            )}
             style={{ cursor: 'pointer' }}
             onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

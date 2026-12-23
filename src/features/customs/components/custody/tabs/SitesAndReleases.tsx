@@ -3,6 +3,7 @@ import type { CustodyM } from '../../../hooks/useCustody'
 import { Btn, C, Empty, Td, Th } from '@/shared/ui/kit'
 import { type Row, REASONS, dt, qty, regimeLabel } from '../../../lib/custody'
 import { Heading, monoTd, numTd } from '../custody-tables'
+import { pressRow } from '@/shared/ui/press'
 
 export function Sites({ m }: { m: CustodyM }) {
   const { sites, canEdit } = m
@@ -24,7 +25,7 @@ export function Sites({ m }: { m: CustodyM }) {
             {sites.map((s: Row) => (
               <tr
                 key={s.site_code}
-                onClick={() => canEdit && m.site.open({ ...s })}
+                {...pressRow(canEdit && (() => m.site.open({ ...s })))}
                 style={{ cursor: canEdit ? 'pointer' : 'default' }}
               >
                 <Td style={monoTd}>{s.site_code}</Td>

@@ -7,7 +7,7 @@ const PORT = 3123
 export default defineConfig({
   testDir: 'tests',
   testMatch: '*.spec.ts', // tests/unit is Vitest (npm test)
-  testIgnore: 'screens/**', // playwright.screens.config.ts
+  testIgnore: ['screens/**', 'pictures/**'], // playwright.screens.config.ts, playwright.pictures.config.ts
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',

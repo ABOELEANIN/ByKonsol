@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { lookupTables } from '../data/reads'
-import { mdxLookup } from '../data/work'
+import { lookupAppTables, lookupLists } from '../data/reads'
+import { findRows } from '../data/lookupRows'
 import { Btn, C, Field, Select, exo, mono } from '@/shared/ui/kit'
-import type { LookupCfg } from '../lib/lookupCfg'
+import { cfgFor, isAppTable, type LookupCfg, type SourceTable } from '../lib/lookupCfg'
 
 export interface LookupRow {
   row_key: string
@@ -18,7 +18,9 @@ const labelOf = (cfg: LookupCfg, r: LookupRow) =>
     .filter(v => v !== undefined && v !== null && v !== '')
     .join(' · ')
 
-/** Search-as-you-type picker over a master-data table (respects the viewer's access) */
+const searchHint = (cfg: LookupCfg) => (isAppTable(cfg.table) ? 'Search…' : `Search ${cfg.table}…`)
+
+/** Search-as-you-type picker over a table of the app (respects the viewer's access) */
 export function LookupInput({
   cfg,
   value,
@@ -53,7 +55,7 @@ export function LookupInput({
       return
     }
     let live = true
-    mdxLookup(supabase, { p_code: cfg.table, p_key: value, p_limit: 1 }).then(({ data }) => {
+    findRows(supabase, cfg, { key: value }).then(({ data }) => {
       const r = ((data || []) as LookupRow[])[0]
       if (live) setLabel(r ? labelOf(cfg, r) : '')
     })
@@ -69,13 +71,7 @@ export function LookupInput({
     let live = true
     setBusy(true)
     const t = setTimeout(async () => {
-      const { data } = await mdxLookup(supabase, {
-        p_code: cfg.table,
-        p_q: q || null,
-        p_filter_col: needsFilter ? cfg.filter!.col : null,
-        p_filter_val: needsFilter ? filterVal || null : null,
-        p_limit: 30,
-      })
+      const { data } = await findRows(supabase, cfg, { q, filterVal: needsFilter ? filterVal : null })
       if (!live) return
       setRows((data || []) as LookupRow[])
       setHi(0)
@@ -122,10 +118,10 @@ export function LookupInput({
           <path d="m20 20-3.5-3.5" />
         </svg>
         <input
-          aria-label="Search master data"
+          aria-label="Search"
           disabled={disabled || blocked}
           value={open ? q : value ? `${value}${label ? ' — ' + label : ''}` : ''}
-          placeholder={blocked ? `Choose ${cfg.filter!.field.replace(/_/g, ' ')} first` : `Search ${cfg.table}…`}
+          placeholder={blocked ? `Choose ${cfg.filter!.field.replace(/_/g, ' ')} first` : searchHint(cfg)}
           onFocus={() => {
             setOpen(true)
             setQ('')
@@ -240,16 +236,8 @@ const hint: React.CSSProperties = {
   letterSpacing: '0.03em',
 }
 
-interface MdxTable {
-  id: string
-  code: string
-  title: string
-  grp: string
-  cols: { n: string }[]
-  key_cols: string[]
-  access: { lm: string; int: string; ext: string } | null
-}
-let tableCache: MdxTable[] | null = null
+// shown at once when the panel opens again; the list itself is read every time, so a renamed or new table appears
+let lastTables: SourceTable[] = []
 
 /** Builder panel: choose source table, stored column, shown columns, filter and auto-fill */
 export function LookupSettings({
@@ -264,25 +252,22 @@ export function LookupSettings({
   accent: string
 }) {
   const supabase = createClient()
-  const [tables, setTables] = useState<MdxTable[]>(tableCache || [])
+  const [tables, setTables] = useState(lastTables)
   useEffect(() => {
-    if (tableCache) return
-    lookupTables(supabase).then(({ data }) => {
-      tableCache = (data || []) as MdxTable[]
-      setTables(tableCache)
+    let live = true
+    Promise.all([lookupLists(supabase), lookupAppTables(supabase)]).then(([lists, others]) => {
+      const all = [...(lists.data || []), ...(others.data || [])] as SourceTable[]
+      if (all.length) lastTables = all
+      if (live) setTables(lastTables)
     })
+    return () => {
+      live = false
+    }
   }, [supabase])
   const t = tables.find(x => x.code === cfg.table)
   const cols = (t?.cols || []).map(c => c.n)
   const colOpts = cols.map(c => ({ value: c, label: c }))
   const fieldOpts = otherFields.map(f => ({ value: f.key, label: `${f.label} (${f.key})` }))
-
-  function setTable(code: string) {
-    const nt = tables.find(x => x.code === code)
-    const nc = (nt?.cols || []).map(c => c.n)
-    const show = nc.find(c => /_(NAME|DESC)$/.test(c)) || nc.find(c => c !== nt?.key_cols?.[0]) || ''
-    onChange({ table: code, value: nt?.key_cols?.[0] || nc[0] || '', show: show ? [show] : [], filter: null, fill: [] })
-  }
 
   const hidden = t?.access && (t.access.int === 'N' || t.access.ext === 'N')
   return (
@@ -290,14 +275,23 @@ export function LookupSettings({
       <Field label="SOURCE TABLE" required>
         <Select
           value={cfg.table}
-          onChange={setTable}
-          placeholder="— choose a master-data table —"
-          options={tables.map(x => ({ value: x.code, label: `${x.code} — ${x.title}`, group: x.grp }))}
+          onChange={code => onChange(cfgFor(tables, code))}
+          placeholder="— choose a table —"
+          options={tables.map(x => ({
+            value: x.code,
+            label: isAppTable(x.code) ? x.title : `${x.code} — ${x.title}`,
+            group: x.grp,
+          }))}
         />
       </Field>
       {hidden && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.amber, lineHeight: 1.5 }}>
           External users have no access to this table, so they will see an empty list here.
+        </div>
+      )}
+      {isAppTable(cfg.table) && (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
+          Everyone sees only the rows of this table that they may open in the app.
         </div>
       )}
       {t && (

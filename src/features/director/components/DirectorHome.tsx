@@ -13,6 +13,7 @@ import {
   actAsManagerStop,
   directorOverview,
 } from '../data/director'
+import { whyNot } from '@/shared/lib/answers'
 
 const GOLD = '#EAB308',
   GREEN = '#22C55E',
@@ -66,11 +67,17 @@ export default function DirectorHome() {
     }
   }, [path, supabase, router])
 
+  const stay = (why: string) => {
+    setErr(why)
+    setBusy('')
+  }
   async function asDirector() {
     setBusy('ld')
     setErr('')
-    if (cur?.internal_user_id) await actAsInternalStop(supabase)
-    if (cur?.manager_client_id) await actAsManagerStop(supabase)
+    const refused =
+      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
+      (cur?.manager_client_id && whyNot(await actAsManagerStop(supabase)))
+    if (refused) return stay(refused)
     setPicked()
     setSeats(null)
     window.dispatchEvent(new Event('bykonsol-act-as'))
@@ -80,13 +87,10 @@ export default function DirectorHome() {
   async function asManager(id: string) {
     setBusy(id)
     setErr('')
-    if (cur?.internal_user_id) await actAsInternalStop(supabase)
-    const { error } = await actAsManagerStart(supabase, { p_client: id })
-    if (error) {
-      setErr(error.message)
-      setBusy('')
-      return
-    }
+    const refused =
+      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
+      whyNot(await actAsManagerStart(supabase, { p_client: id }))
+    if (refused) return stay(refused)
     setPicked()
     window.location.href = '/start'
   }

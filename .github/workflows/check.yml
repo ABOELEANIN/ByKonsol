@@ -42,10 +42,14 @@ jobs:
         run: npm run lint
       - name: No new `any` (scripts/any-baseline.json)
         run: npm run any:check
-      - name: No new oversized function, no new query outside the data layer (scripts/structure-baseline.json)
+      - name: No new oversized or complicated function, no new query outside the data layer (scripts/structure-baseline.json)
         run: npm run structure:check
+      - name: At most 2% duplicated code (.jscpd.json)
+        run: npm run duplicates:check
       - name: The scorecard matches its criteria
         run: node scripts/scorecard.mjs --check
+      - name: The lists of server routes and rights match the source
+        run: node scripts/reference-docs.mjs --check
       - name: No unused code or package (knip.json)
         run: npm run unused:check
       - name: Unit tests (Vitest)

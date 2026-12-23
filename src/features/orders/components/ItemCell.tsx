@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono } from '@/shared/ui/kit'
 import { useItemLookup } from '../hooks/useItemLookup'
+import { useListKeys } from '../hooks/useListKeys'
 import {
   fromItem,
   markMissing,
@@ -26,6 +27,37 @@ const small: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   whiteSpace: 'nowrap',
+}
+
+/** Under the field: is this code in Goods & Services? When it is not, it can be made there. */
+function LinkState({ state, onNew }: { state: string; onNew: () => void }) {
+  return (
+    <div style={small}>
+      {state === 'linked' && <span style={{ color: C.green }}>✓ IN GOODS &amp; SERVICES</span>}
+      {state === 'checking' && <span style={{ color: C.faint }}>…</span>}
+      {state === 'missing' && (
+        <>
+          <span style={{ color: C.amber }}>NOT IN GOODS &amp; SERVICES</span>
+          <button
+            type="button"
+            onClick={onNew}
+            style={{
+              background: 'transparent',
+              border: `1px solid ${C.blue}66`,
+              color: C.blue,
+              borderRadius: 3,
+              padding: '1px 6px',
+              fontFamily: mono,
+              fontSize: 10,
+              cursor: 'pointer',
+            }}
+          >
+            + NEW GOODS/SERVICE
+          </button>
+        </>
+      )}
+    </div>
+  )
 }
 
 export default function ItemCell({
@@ -51,6 +83,12 @@ export default function ItemCell({
   const code = line.item_code || ''
   const { hits, state, setLinked } = useItemLookup(supabase, company, code)
 
+  const listed = open && !!box && hits.length > 0
+  const show = () => {
+    place()
+    setOpen(true)
+    keys.setOn(-1)
+  }
   const place = () => {
     const r = inRef.current?.getBoundingClientRect()
     if (r) setBox({ left: r.left, top: r.bottom + 2, width: Math.max(r.width, 360) })
@@ -62,6 +100,8 @@ export default function ItemCell({
     markMissing(h.item_code, false)
   }
 
+  const keys = useListKeys(listed ? hits : [], pick, () => setOpen(false))
+
   return (
     <div style={{ minWidth: 170 }}>
       <input
@@ -72,44 +112,15 @@ export default function ItemCell({
         placeholder="Search goods & services…"
         onChange={e => {
           onPatch({ item_code: e.target.value })
-          place()
-          setOpen(true)
+          show()
         }}
-        onFocus={() => {
-          place()
-          setOpen(true)
-        }}
+        onFocus={show}
+        {...keys.field}
         onBlur={() => setTimeout(() => setOpen(false), 180)}
         style={style}
       />
-      {code.trim() && company && (
-        <div style={small}>
-          {state === 'linked' && <span style={{ color: C.green }}>✓ IN GOODS &amp; SERVICES</span>}
-          {state === 'checking' && <span style={{ color: C.faint }}>…</span>}
-          {state === 'missing' && (
-            <>
-              <span style={{ color: C.amber }}>NOT IN GOODS &amp; SERVICES</span>
-              <button
-                type="button"
-                onClick={() => setAdding(newItemOf(kind, line))}
-                style={{
-                  background: 'transparent',
-                  border: `1px solid ${C.blue}66`,
-                  color: C.blue,
-                  borderRadius: 3,
-                  padding: '1px 6px',
-                  fontFamily: mono,
-                  fontSize: 10,
-                  cursor: 'pointer',
-                }}
-              >
-                + NEW GOODS/SERVICE
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {open && box && hits.length > 0 && <HitList hits={hits} box={box} onPick={pick} />}
+      {code.trim() && company && <LinkState state={state} onNew={() => setAdding(newItemOf(kind, line))} />}
+      {listed && <HitList id={keys.id} on={keys.on} hits={hits} box={box} onPick={pick} />}
       {adding && (
         <NewItemForm
           {...{ supabase, kind, company, uoms, style }}

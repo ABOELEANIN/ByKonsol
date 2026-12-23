@@ -2,6 +2,7 @@
 import { Badge, C, Td, Th, mono } from '@/shared/ui/kit'
 import { useT } from '@/infra/i18n/client'
 import { ROLE_COLOR, meta, type ListRow } from '../partnersShared'
+import { pressRow } from '@/shared/ui/press'
 
 export type Names = {
   cname: (c: string | null) => string
@@ -47,7 +48,7 @@ export function PartnerTable({
       </thead>
       <tbody>
         {rows.map(r => (
-          <tr key={r.id} onClick={() => onOpen(r.id)} style={{ cursor: 'pointer' }} className="byk-row">
+          <tr key={r.id} {...pressRow(() => onOpen(r.id))} style={{ cursor: 'pointer' }} className="byk-row">
             <Td style={{ fontFamily: mono, fontSize: 13, color: C.sec }}>
               <span className="byk-ltr">{r.partner_code}</span>
             </Td>

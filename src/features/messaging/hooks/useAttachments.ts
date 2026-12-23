@@ -41,6 +41,7 @@ export function useAttachments(companyId: string, original: number) {
   const remove = async (gone: Upload[]) => {
     if (!gone.length) return
     setUploads(list => list.filter(u => !gone.includes(u)))
+    // eslint-disable-next-line local/answer-read -- it is no longer in the e-mail; a left-over in the storage harms nobody
     await removeAttachments(
       supabase,
       gone.map(u => u.path),

@@ -3,6 +3,7 @@ import type { CustodyM } from '../../../hooks/useCustody'
 import { Badge, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { type Row, dt, nameOf, qty } from '../../../lib/custody'
 import { Heading, allocTable, linesTable, monoTd, note, numTd, tr } from '../custody-tables'
+import { pressRow } from '@/shared/ui/press'
 
 /** The answer of PREVIEW and SAVE. */
 export function ExportResult({ res }: { res: Row }) {
@@ -72,7 +73,7 @@ export function SavedExports({ m }: { m: CustodyM }) {
               {(homeV.consumptions || []).map((c: Row) => (
                 <tr
                   key={c.consumption_id}
-                  onClick={() => openView(Number(c.consumption_id))}
+                  {...pressRow(() => openView(Number(c.consumption_id)))}
                   style={{ cursor: 'pointer' }}
                 >
                   <Td style={monoTd}>{c.consumption_id}</Td>

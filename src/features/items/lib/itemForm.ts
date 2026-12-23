@@ -42,6 +42,9 @@ export interface Meta {
   companies: { tenant_id: string; company_uid: string; name: string; items: number }[] | null
 }
 
+/** An organization in a picker: its name and its code (country + tax ID) */
+export const orgLabel = (c: { name: string; company_uid: string }) => `${c.name} · ${c.company_uid}`
+
 /** What a status may become */
 export const NEXT_STATUS: Record<string, string[]> = {
   DRAFT: ['DRAFT', 'PENDING_APPROVAL'],

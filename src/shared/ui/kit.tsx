@@ -97,6 +97,7 @@ export function Panel({
     >
       {title && (
         <div
+          role="presentation"
           onClick={collapsible ? () => setCollapsed(!collapsed) : undefined}
           style={{
             padding: '10px 16px',
@@ -115,7 +116,9 @@ export function Panel({
             )}
             <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{title}</span>
           </span>
-          <span onClick={e => e.stopPropagation()}>{right}</span>
+          <span role="presentation" onClick={e => e.stopPropagation()}>
+            {right}
+          </span>
         </div>
       )}
       {title ? !collapsed && children : collapsed ? kids[0] : children}
@@ -413,7 +416,7 @@ export function Drawer({
   if (!open) return null
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', justifyContent: 'flex-end' }}>
-      <div onClick={onClose} style={{ flex: 1, background: 'rgba(0,0,0,0.55)' }} />
+      <div aria-hidden="true" onClick={onClose} style={{ flex: 1, background: 'rgba(0,0,0,0.55)' }} />
       <div
         className="byk-drawer"
         role="dialog"
@@ -471,6 +474,7 @@ export function useToast() {
   const flash = useCallback((msg: string, ok = true) => setToast({ msg, ok }), [setToast])
   const node = toast ? (
     <div
+      role={toast.ok ? 'status' : 'alert'}
       style={{
         position: 'fixed',
         bottom: 24,

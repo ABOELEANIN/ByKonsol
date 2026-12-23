@@ -2,7 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { NewShipmentForm } from '@/features/shipments/new'
 import { myPartnerCompanies } from '@/features/shipments/pages'
-import { rowsOf } from '@/shared/lib/answers'
+import { needed, rowsOf } from '@/shared/lib/answers'
 
 /** A row of public.fn_my_partner_companies_j. */
 type PartnerLink = { company_id: string; name: string | null; active: boolean | null }
@@ -12,10 +12,12 @@ export default async function NewShipmentPage() {
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
   // Counterparties = this company's approved partners; the name comes from the partner's company record
-  const { data: links } = await myPartnerCompanies(supabase, {
-    p_company: TENANT || null,
-    p_types: ['VND', 'CUS'],
-  })
+  const links = needed(
+    await myPartnerCompanies(supabase, {
+      p_company: TENANT || null,
+      p_types: ['VND', 'CUS'],
+    }),
+  )
   const counterparties = rowsOf<PartnerLink>(links)
     .filter(l => l.active)
     .map(l => ({ id: l.company_id as string, name: (l.name || '') as string }))

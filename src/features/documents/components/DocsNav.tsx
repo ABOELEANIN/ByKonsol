@@ -4,6 +4,7 @@ import { useT } from '@/infra/i18n/client'
 import { exo, C } from '@/shared/ui/kit'
 import { DOC_CARD } from './docsLibraryCss'
 import type { DocsLibraryModel } from './useDocsLibrary'
+import { press } from '@/shared/ui/press'
 
 /** The search field, the groups of documents and, for the owner, the automatic update. */
 export function DocsNav({ m }: { m: DocsLibraryModel }) {
@@ -50,12 +51,7 @@ export function DocsNav({ m }: { m: DocsLibraryModel }) {
         return (
           <div
             key={g.no}
-            onClick={go}
-            role="button"
-            tabIndex={0}
-            onKeyDown={e => {
-              if (e.key === 'Enter') go()
-            }}
+            {...press(go)}
             style={{
               padding: '9px 10px',
               marginBottom: 2,

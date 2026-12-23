@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from './reach'
 
 /** Runs SQL in the database of the screen tests and gives back the answer. */
 const screenSql = (q: string) =>
@@ -587,6 +587,14 @@ test.describe('the workflow of one template', () => {
     await expect.soft(page.getByText('Not now').last()).toBeVisible()
     await expect.soft(box('At the bank')).toHaveCount(1)
     await page.unroute('**/rest/v1/workflow_annotations?*')
+    // opened slowly and closed at once: what was done last is what stays saved
+    let first = true
+    await page.route('**/rest/v1/workflow_annotations?*', async r => {
+      const slow = first
+      first = false
+      if (slow) await page.waitForTimeout(700)
+      await r.continue()
+    })
     if (await box('At the bank').count()) await box('At the bank').click()
     await expect(box('First move')).toHaveCount(1)
     await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
@@ -829,6 +837,66 @@ test('one person at a time edits an order', async ({ browser }) => {
   await second.reload()
   await edit(second).click()
   await expect(second.getByRole('dialog')).toBeVisible()
+})
+
+test('a refused save is told and keeps what was typed: quotations and the status of a shipment', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const main = page.getByRole('main')
+  const refuse = (table: string) =>
+    page.route(`**/rest/v1/${table}*`, r => r.fulfill({ status: 403, json: { message: 'Not for you' } }))
+  const told = () => expect(main.getByRole('alert').filter({ hasText: 'Not for you' })).toBeVisible()
+  await signIn(page, 'manager')
+
+  await page.goto(`/shipments/${id}/quotations`)
+  const name = main.getByPlaceholder(/forward/i).first()
+  const submit = main.getByRole('button', { name: 'SUBMIT QUOTATION' })
+  await name.fill('Sea Test')
+  await main.getByPlaceholder('0.00').fill('1200.5')
+  await refuse('quotations')
+  await submit.click()
+  await told()
+  await expect(name).toHaveValue('Sea Test')
+  await expect(main.getByPlaceholder('0.00')).toHaveValue('1200.5')
+  await page.unroute('**/rest/v1/quotations*')
+  await submit.click()
+  await expect(name).toHaveValue('')
+  await name.fill('Air Test')
+  await main.getByPlaceholder('0.00').fill('900')
+  await submit.click()
+  await expect(name).toHaveValue('')
+
+  // the choice made before stays when another one is refused
+  const state = () =>
+    screenSql(
+      `select string_agg(lsp_name || ' ' || status, ', ' order by lsp_name) from public.quotations where shipment_id = '${id}'`,
+    )
+  await page.goto(`/shipments/${id}/rate-comparison`)
+  await main.getByRole('button', { name: 'SELECT', exact: true }).first().click()
+  await expect(main.getByText('✓ SELECTED')).toBeVisible()
+  const before = state()
+  await refuse('quotations')
+  await main.getByRole('button', { name: 'SELECT', exact: true }).click()
+  await told()
+  expect(state()).toBe(before)
+  await page.unroute('**/rest/v1/quotations*')
+  await main.getByRole('button', { name: 'SELECT', exact: true }).click()
+  await expect.poll(state).not.toBe(before)
+  expect(state().match(/ SELECTED/g)).toHaveLength(1)
+
+  // one that is still open
+  await page.goto(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`)
+  await refuse('shipments')
+  await main.getByRole('button', { name: 'ACTIVATE' }).click()
+  await told()
+  await page.unroute('**/rest/v1/shipments*')
+
+  // a page that cannot be read says so, it does not show an empty form
+  screenSql('revoke select on public.bl_checks from authenticated')
+  await page.goto(`/shipments/${id}/bl-check`)
+  await expect(main.getByText('Something went wrong')).toBeVisible()
+  screenSql('grant select on public.bl_checks to authenticated')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByRole('checkbox', { name: 'CBM correct' })).toBeVisible()
 })
 
 test('the external organizations list opens from its old address', async ({ page }) => {
@@ -1636,7 +1704,8 @@ test.describe('the documentation library', () => {
 
   const open = async (page: Page, who: string, doc = 'scr_guide') => {
     await signIn(page, who)
-    await page.goto(`/documentation?doc=${doc}`)
+    // on a slow machine the start page may still be opening after the sign-in, and stops this one
+    await expect(async () => void (await page.goto(`/documentation?doc=${doc}`))).toPass({ timeout: 30_000 })
     return { nav: page.locator('.byk-docs-nav'), body: page.locator('.byk-docs-body') }
   }
 
@@ -2508,7 +2577,10 @@ test('order editor: small amounts, a new goods/service, a new external organizat
   // a second line from the list, and one that is taken away again
   await drawer.getByRole('button', { name: '+ ADD GOODS/SERVICE' }).click()
   await drawer.getByLabel('Goods/service code').nth(1).fill('SCR')
-  await page.getByRole('option', { name: /SCR-CABLEX2/ }).click()
+  await expect(page.getByRole('option', { name: /SCR-CABLEX2/ })).toBeVisible()
+  await drawer.getByLabel('Goods/service code').nth(1).press('ArrowDown')
+  await expect(page.getByRole('option', { name: /SCR-CABLEX2/, selected: true })).toBeVisible()
+  await drawer.getByLabel('Goods/service code').nth(1).press('Enter')
   await expect(drawer.getByLabel('Description English').nth(1)).toHaveValue('Cable for screens')
   await type('Quantity', 1, '0.025')
   await type('Unit price', 1, '40')
@@ -2668,6 +2740,100 @@ test('goods and services: a new one, a change in another language, the filters a
 
   await search.fill('nothing like this')
   await expect(main.getByText('NO GOODS & SERVICES MATCH')).toBeVisible()
+})
+
+test('goods and services setup: categories, routings, price lists and sites are added, changed and removed', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  const org = `(select core.tenant_org(u.tenant_id) from public.users u join auth.users a on a.id = u.id
+    where a.email = 'manager@example.com')`
+  screenSql(`select goods_services.ensure_item_types(${org})`)
+  screenSql(`insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+    values (${org}, 'SET-GOOD', 'Good with a price', 'UNSORTED', 'PCS', 'DRAFT')`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const button = (name: string) => main.getByRole('button', { name, exact: true })
+  const field = (name: string) => drawer.getByLabel(name, { exact: false }).first()
+  const save = () => drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const line = (text: string) => main.locator('tr', { hasText: text })
+  /** Parts of the page start folded, and a window opens from a folded part too */
+  const unfold = async () => {
+    const folded = main.getByRole('button', { name: 'EXPAND' })
+    await expect(async () => {
+      while (await folded.count()) await folded.first().click()
+      await page.waitForTimeout(300)
+      expect(await folded.count()).toBe(0)
+    }).toPass()
+  }
+  await signIn(page, 'manager')
+
+  await page.goto('/admin/goods&services/setup?tab=categories')
+  await button('+ NEW CATEGORY').click()
+  await expect(drawer.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  await expect(drawer.getByRole('button', { name: 'REMOVE' })).toHaveCount(0)
+  await field('CATEGORY CODE').fill('set-cat')
+  await field('NAME').fill('Test category')
+  // a refusal keeps the window and what was typed
+  await page.route('**/rpc/fn_itemx_category_save*', r => r.fulfill({ status: 400, json: { message: 'Not this one' } }))
+  await save()
+  await says('Not this one')
+  await expect(field('NAME')).toHaveValue('Test category')
+  await page.unroute('**/rpc/fn_itemx_category_save*')
+  await save()
+  await says('Category added')
+  await unfold()
+  await line('Test category').click()
+  await field('NAME').fill('Second name')
+  await save()
+  await says('Category saved')
+  // a line, a price list and its EDIT also open with the keyboard
+  await line('Second name').press('Enter')
+  await drawer.getByRole('button', { name: 'REMOVE' }).click()
+  await says('Category removed')
+  await expect(line('Second name')).toHaveCount(0)
+
+  await button('ROUTINGS').click()
+  await button('+ NEW ROUTING').click()
+  await field('ROUTING CODE').fill('SETROUTE')
+  await field('NAME').fill('Test routing')
+  await save()
+  await says('Routing added')
+  await unfold()
+  await line('Test routing').click()
+  await drawer.getByRole('button', { name: 'REMOVE' }).first().click()
+  await says('Routing removed')
+
+  await button('SALES PRICES').click()
+  await button('+ NEW PRICE LIST').click()
+  await field('PRICE LIST CODE').fill('SETLIST')
+  await field('NAME').fill('Test prices')
+  await save()
+  await says('Price list added')
+  await unfold()
+  await button('+ ADD PRICE').click()
+  await drawer.getByPlaceholder('Code or words…').fill('SET-GOOD')
+  await drawer.getByText('SET-GOOD', { exact: true }).click()
+  await field('PRICE (EGP)').fill('12.5')
+  await save()
+  await says('Price saved')
+  await unfold()
+  await expect(line('SET-GOOD')).toContainText('12.5')
+  await line('SET-GOOD').click()
+  await drawer.getByRole('button', { name: 'REMOVE' }).click()
+  await says('Price removed')
+  await main.getByRole('button', { name: 'EDIT', exact: true }).press('Space')
+  await drawer.getByRole('button', { name: 'REMOVE WITH ITS PRICES' }).click()
+  await says('Price list removed')
+
+  await button('STOCK').click()
+  await button('+ NEW SITE').click()
+  await field('SITE CODE').fill('setsite')
+  await field('NAME').fill('Test site')
+  await save()
+  await says('Site added')
+  expect(screenSql(`select count(*) from goods_services.site where site_code = 'SETSITE'`)).toBe('1')
 })
 
 test('sizes and colours: a list, a style with its variants, a pack and quantities by size', async ({ page }) => {
@@ -3389,6 +3555,32 @@ test('the list of shipments tells how many there are, not only how many are show
   await page.waitForURL('**/shipments/*-*')
 })
 
+test('the journey of a shipment is typed on its page, and My MAP gets it', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const card = page.getByRole('main')
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  const edit = card.getByRole('button', { name: 'EDIT', exact: true })
+  await expect(async () => {
+    if (!(await edit.isVisible())) await card.getByText('JOURNEY', { exact: true }).click() // every card starts closed
+    await edit.click({ timeout: 500 })
+  }).toPass()
+  await card.getByLabel('HOW IT TRAVELS').selectOption('SEA')
+  await card.getByLabel('SHIP OR FLIGHT').fill('Test Star')
+  await card.getByLabel('PLANNED DEPARTURE').fill('2026-12-01T08:00')
+  await card.getByLabel('PLANNED ARRIVAL').fill('2026-11-01T08:00')
+  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(card.getByText('The arrival cannot be before the departure')).toBeVisible()
+  await card.getByLabel('PLANNED ARRIVAL').fill('2027-01-20T08:00')
+  await card.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(card.getByText('Test Star')).toBeVisible()
+  const onMap = page.waitForResponse(r => r.url().includes('/rpc/fn_my_map') && !r.url().includes('replay'))
+  await page.goto('/my-map')
+  const { shipments } = await (await onMap).json()
+  const mine = shipments.find((s: { id: string }) => s.id === id)
+  expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
+})
+
 test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
   const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
   const main = page.getByRole('main')
@@ -3410,6 +3602,24 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   const text = await main.innerText()
   const at = steps.map(s => text.lastIndexOf(s))
   expect(at).toEqual([...at].sort((a, b) => a - b))
+
+  // the bill of lading check: a click on the words and the keyboard tick a line
+  await page.goto(`/shipments/${id}/bl-check`)
+  const tick = (name: string) => main.getByRole('checkbox', { name })
+  await main.getByText('Notify party correct').click()
+  await tick('HS code correct').press('Space')
+  await expect(tick('Notify party correct')).toBeChecked()
+  await expect(tick('HS code correct')).toBeChecked()
+  await expect(tick('CBM correct')).not.toBeChecked()
+  // a refused save is told, and the ticks stay
+  await page.route('**/rest/v1/bl_checks*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }))
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveText('Not for you')
+  await page.unroute('**/rest/v1/bl_checks*')
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveCount(0)
+  await page.reload()
+  await expect(tick('Notify party correct')).toBeChecked()
 
   // a shipment that does not exist
   const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
@@ -4093,6 +4303,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
 })
 
 test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
+  test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
   const ship = (n: number, more: object) => ({
     ...{ id: `s${n}`, company_id: 'c', company: 'Nile', reference: `MAP-${n}`, acid: null, direction: 'IMPORT' },
@@ -4161,6 +4372,7 @@ test('My MAP: a shipment is opened from the list and from its ship, also with th
 })
 
 test('My MAP: search, filters, counts and organizations show the right shipments', async ({ page }) => {
+  test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
   const ship = (n: number, company_id: string, more: object) => ({
     ...{ id: `s${n}`, company_id, company: company_id === 'a' ? 'Nile Foods' : 'Delta Steel', reference: `FIND-${n}` },
@@ -4186,6 +4398,8 @@ test('My MAP: search, filters, counts and organizations show the right shipments
       json: { is_admin: true, is_director: true, now: day(0), companies, carriers: [], shipments },
     })
   })
+  // in daylight: the test machine draws without a graphics card, and night is not what this test is about
+  await page.addInitScript(() => localStorage.setItem('byk-mymap-night', '0'))
   await signIn(page, 'manager')
   await page.goto('/my-map')
   const shown = () =>

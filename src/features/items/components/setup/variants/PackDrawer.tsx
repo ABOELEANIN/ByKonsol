@@ -1,7 +1,8 @@
 'use client'
+import { RecordButtons, useSaving } from '../record'
 import { useState } from 'react'
 import { shownText } from '@/infra/i18n/shown'
-import { Btn, C, Drawer, Field, Input, errMsg, exo, mono } from '@/shared/ui/kit'
+import { C, Drawer, Field, Input, exo, mono } from '@/shared/ui/kit'
 import { itemxPackRemove, itemxPackSave } from '../../../data/items'
 import { packLines, packUnits, shortCode } from '../../../lib/variants'
 import { codeOf, grid, inp, lab, s, Search, type Any, type P } from '../shared'
@@ -33,32 +34,23 @@ export function PackDrawer({
   const [qty, setQty] = useState<Record<string, string>>(() =>
     Object.fromEntries(((row.lines || []) as Any[]).map(l => [l.code, s(l.qty)])),
   )
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   const total = packUnits(qty)
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxPackSave(supabase, {
-      p_tenant: tenant,
-      p_pack: {
-        ...f,
-        lines: packLines(qty),
-      },
-      p_is_new: isNew,
-    })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Pack saved')
-    onSaved()
-  }
-  async function remove() {
-    setBusy(true)
-    const { error } = await itemxPackRemove(supabase, { p_tenant: tenant, p_code: row.code })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Pack removed')
-    onSaved()
-  }
+  const save = () =>
+    run(
+      itemxPackSave(supabase, {
+        p_tenant: tenant,
+        p_pack: {
+          ...f,
+          lines: packLines(qty),
+        },
+        p_is_new: isNew,
+      }),
+      'Pack saved',
+      onSaved,
+    )
+  const remove = () => run(itemxPackRemove(supabase, { p_tenant: tenant, p_code: row.code }), 'Pack removed', onSaved)
   return (
     <Drawer
       open
@@ -67,19 +59,13 @@ export function PackDrawer({
       kicker={`SIZE RATIO PACKS · ${row.parent}`}
       title={isNew ? 'New pack' : row.code}
       footer={
-        <>
-          {!isNew && (
-            <Btn variant="ghost" color="#FB7185" onClick={remove} disabled={busy}>
-              REMOVE
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            CANCEL
-          </Btn>
-          <Btn disabled={busy || !f.code.trim() || !f.name.trim() || total === 0} onClick={save}>
-            {busy ? 'SAVING…' : 'SAVE'}
-          </Btn>
-        </>
+        <RecordButtons
+          busy={busy}
+          ready={!!f.code.trim() && !!f.name.trim() && total !== 0}
+          onSave={save}
+          onClose={onClose}
+          onRemove={!isNew && remove}
+        />
       }
     >
       <div style={grid(2)}>

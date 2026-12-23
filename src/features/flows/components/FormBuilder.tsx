@@ -118,7 +118,7 @@ export default function FormBuilder({
         justifyContent: 'flex-end',
       }}
     >
-      <div onClick={close} style={{ flex: 1 }} />
+      <div aria-hidden="true" onClick={close} style={{ flex: 1 }} />
       <div
         className="byk-drawer"
         role="dialog"

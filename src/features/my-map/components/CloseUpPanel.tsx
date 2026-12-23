@@ -5,6 +5,7 @@ import { STATUS, DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum 
 import { Grip, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
+import { press } from '@/shared/ui/press'
 
 export function CloseUpPanel({
   carrier,
@@ -225,13 +226,8 @@ export function CloseUpPanel({
               }}
             >
               <div
-                onClick={() => onSel(on ? null : s.reference)}
-                role="button"
-                tabIndex={0}
+                {...press(() => onSel(on ? null : s.reference))}
                 className="byk-mm-row"
-                onKeyDown={e => {
-                  if (e.key === 'Enter') onSel(on ? null : s.reference)
-                }}
                 style={{ padding: '8px 9px', cursor: 'pointer', borderInlineStart: `5px solid ${col}` }}
               >
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>

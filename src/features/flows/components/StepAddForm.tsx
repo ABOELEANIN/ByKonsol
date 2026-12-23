@@ -1,5 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import { captionStyle, checkStyle } from './stepStyles'
+import ChoiceSelect from './ChoiceSelect'
+import { LSP_ROLES, PARTIES } from '../lib/stepParties'
 
 export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: string }) {
   const { accent, saving, setAddingStepToPhase, newStep, setNewStep, addStep, inputStyle, btnPrimary, btnGhost } = m
@@ -53,18 +55,26 @@ export default function StepAddForm({ m, phaseId }: { m: TplEditor; phaseId: str
         placeholder="Description (optional)"
       />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <input
-          style={inputStyle}
-          value={newStep.sender_party}
-          onChange={e => setNewStep(d => ({ ...d, sender_party: e.target.value }))}
-          placeholder="Sender party (e.g. SALES)"
-        />
-        <input
-          style={inputStyle}
-          value={newStep.lsp_role}
-          onChange={e => setNewStep(d => ({ ...d, lsp_role: e.target.value }))}
-          placeholder="LSP role (optional)"
-        />
+        <div>
+          <div style={{ ...captionStyle, letterSpacing: undefined }}>SENDER PARTY</div>
+          <ChoiceSelect
+            style={inputStyle}
+            name="Sender party"
+            choices={PARTIES}
+            value={newStep.sender_party}
+            onChange={v => setNewStep(d => ({ ...d, sender_party: v }))}
+          />
+        </div>
+        <div>
+          <div style={{ ...captionStyle, letterSpacing: undefined }}>LSP ROLE</div>
+          <ChoiceSelect
+            style={inputStyle}
+            name="LSP role"
+            choices={LSP_ROLES}
+            value={newStep.lsp_role}
+            onChange={v => setNewStep(d => ({ ...d, lsp_role: v }))}
+          />
+        </div>
       </div>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
         <label style={checkStyle}>

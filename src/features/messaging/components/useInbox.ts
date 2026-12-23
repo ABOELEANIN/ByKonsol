@@ -25,6 +25,7 @@ import { useInboxAgents } from './useInboxAgents'
 import { useInboxFolders } from './useInboxFolders'
 import { useInboxShipments } from './useInboxShipments'
 import { useInboxThreads } from './useInboxThreads'
+import { whyNot } from '@/shared/lib/answers'
 
 const TAB = 'byk.inbox.tab'
 const savedTab = () => {
@@ -118,8 +119,8 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     }
     setMsgs((data || []) as Msg[])
     if (!t.is_read) {
-      await markThreadRead(supabase, t.id)
-      setThreads(ts => ts.map(x => (x.id === t.id ? { ...x, is_read: true } : x)))
+      const { error: unread } = await markThreadRead(supabase, t.id)
+      if (!unread) setThreads(ts => ts.map(x => (x.id === t.id ? { ...x, is_read: true } : x)))
     }
   }
 
@@ -167,7 +168,13 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
 
   const syncNow = async () => {
     setSyncing(true)
-    for (const b of boxesOfTab(boxes, scope)) await emailSyncNow(supabase, { p_kind: b.kind, p_mailbox: b.mailbox_id })
+    for (const b of boxesOfTab(boxes, scope)) {
+      const refused = whyNot(await emailSyncNow(supabase, { p_kind: b.kind, p_mailbox: b.mailbox_id }))
+      if (refused) {
+        setSyncing(false)
+        return toast(refused, 'error')
+      }
+    }
     toast('Checking for new mail — it appears within a minute', 'success')
     setTimeout(() => {
       load() // the tab and folder that are open by then

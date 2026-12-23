@@ -119,6 +119,7 @@ function highlight(text: string, needle: string) {
 function Find({ m, h, i }: { m: Search; h: Hit; i: number }) {
   const on = i === m.active
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the search box above has the focus: arrows choose, Enter opens (useGlobalSearch)
     <div
       id={`byk-s-${i}`}
       role="option"
