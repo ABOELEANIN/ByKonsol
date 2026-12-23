@@ -25,7 +25,7 @@ export const insertKnowledge = (db: Db, row: TablesInsert<'workflow_knowledge'>)
   db.from('workflow_knowledge').insert(row)
 export const updateKnowledge = (db: Db, id: string, patch: TablesUpdate<'workflow_knowledge'>) =>
   db.from('workflow_knowledge').update(patch).eq('id', id)
-export const deleteKnowledge = (db: Db, id: string) => db.from('workflow_knowledge').delete().eq('id', id)
+export const deleteKnowledge = (db: Db, id: string) => db.from('workflow_knowledge').delete().eq('id', id).select('id')
 
 // public.steps
 export const insertStep = (db: Db, row: TablesInsert<'steps'>) => db.from('steps').insert(row)

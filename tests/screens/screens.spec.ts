@@ -831,6 +831,66 @@ test('one person at a time edits an order', async ({ browser }) => {
   await expect(second.getByRole('dialog')).toBeVisible()
 })
 
+test('a refused save is told and keeps what was typed: quotations and the status of a shipment', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const main = page.getByRole('main')
+  const refuse = (table: string) =>
+    page.route(`**/rest/v1/${table}*`, r => r.fulfill({ status: 403, json: { message: 'Not for you' } }))
+  const told = () => expect(main.getByRole('alert').filter({ hasText: 'Not for you' })).toBeVisible()
+  await signIn(page, 'manager')
+
+  await page.goto(`/shipments/${id}/quotations`)
+  const name = main.getByPlaceholder(/forward/i).first()
+  const submit = main.getByRole('button', { name: 'SUBMIT QUOTATION' })
+  await name.fill('Sea Test')
+  await main.getByPlaceholder('0.00').fill('1200.5')
+  await refuse('quotations')
+  await submit.click()
+  await told()
+  await expect(name).toHaveValue('Sea Test')
+  await expect(main.getByPlaceholder('0.00')).toHaveValue('1200.5')
+  await page.unroute('**/rest/v1/quotations*')
+  await submit.click()
+  await expect(name).toHaveValue('')
+  await name.fill('Air Test')
+  await main.getByPlaceholder('0.00').fill('900')
+  await submit.click()
+  await expect(name).toHaveValue('')
+
+  // the choice made before stays when another one is refused
+  const state = () =>
+    screenSql(
+      `select string_agg(lsp_name || ' ' || status, ', ' order by lsp_name) from public.quotations where shipment_id = '${id}'`,
+    )
+  await page.goto(`/shipments/${id}/rate-comparison`)
+  await main.getByRole('button', { name: 'SELECT', exact: true }).first().click()
+  await expect(main.getByText('✓ SELECTED')).toBeVisible()
+  const before = state()
+  await refuse('quotations')
+  await main.getByRole('button', { name: 'SELECT', exact: true }).click()
+  await told()
+  expect(state()).toBe(before)
+  await page.unroute('**/rest/v1/quotations*')
+  await main.getByRole('button', { name: 'SELECT', exact: true }).click()
+  await expect.poll(state).not.toBe(before)
+  expect(state().match(/ SELECTED/g)).toHaveLength(1)
+
+  // one that is still open
+  await page.goto(`/shipments/${screenSql(`select id from public.shipments where reference = 'SHIP-3'`)}`)
+  await refuse('shipments')
+  await main.getByRole('button', { name: 'ACTIVATE' }).click()
+  await told()
+  await page.unroute('**/rest/v1/shipments*')
+
+  // a page that cannot be read says so, it does not show an empty form
+  screenSql('revoke select on public.bl_checks from authenticated')
+  await page.goto(`/shipments/${id}/bl-check`)
+  await expect(main.getByText('Something went wrong')).toBeVisible()
+  screenSql('grant select on public.bl_checks to authenticated')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(main.getByRole('checkbox', { name: 'CBM correct' })).toBeVisible()
+})
+
 test('the external organizations list opens from its old address', async ({ page }) => {
   await signIn(page, 'platform')
   await page.goto('/stakeholders?q=abc')

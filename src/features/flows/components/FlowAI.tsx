@@ -9,7 +9,12 @@ import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/table
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { whyNot } from '@/shared/lib/answers'
 import { KIND, Kind } from './flowShared'
+
+/** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
+const keepDraft = async (template: string, label: string) =>
+  whyNot(await flowSavePoint(createClient(), { p_template: template, p_label: label }))
 
 // ── Ready-made workflows ─────────────────────────────────────────────────────
 // Rules can name a step by its box key with "@key"; fn_flow_build swaps in the real step.
@@ -454,11 +459,11 @@ export function GalleryDrawer({
     )
       return
     setBusy(true)
-    if (replace && hasBoxes)
-      await flowSavePoint(supabase, {
-        p_template: templateId,
-        p_label: `Before using the “${r.name}” template`,
-      })
+    const refused = replace && hasBoxes && (await keepDraft(templateId, `Before using the “${r.name}” template`))
+    if (refused) {
+      setBusy(false)
+      return flash(refused, false)
+    }
     const { error } = await flowBuild(supabase, {
       p_template: templateId,
       p_spec: r.spec,
@@ -573,8 +578,11 @@ export function DescribeDrawer({
   }
   async function build(replace: boolean) {
     setBusy(true)
-    if (replace && hasBoxes)
-      await flowSavePoint(supabase, { p_template: templateId, p_label: 'Before drawing from a description' })
+    const refused = replace && hasBoxes && (await keepDraft(templateId, 'Before drawing from a description'))
+    if (refused) {
+      setBusy(false)
+      return flash(refused, false)
+    }
     const { error } = await flowBuild(supabase, {
       p_template: templateId,
       p_spec: spec,
@@ -727,7 +735,8 @@ export function AiSettingsDrawer({
   }
   async function delDoc(id: string) {
     if (!window.confirm('Delete this document? AI boxes that use it will no longer see it.')) return
-    await deleteKnowledge(supabase, id)
+    const refused = whyNot(await deleteKnowledge(supabase, id))
+    if (refused) return flash(refused, false)
     load()
     onChanged()
   }

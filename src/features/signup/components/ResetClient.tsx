@@ -42,6 +42,7 @@ export default function ResetClient() {
       )
       return
     }
+    // eslint-disable-next-line local/answer-read -- the password is changed; at worst the app asks for a new one again
     await passwordChanged(supabase)
     await supabase.auth.signOut({ scope: 'others' })
     window.location.href = '/home'

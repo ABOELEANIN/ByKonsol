@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { LoginEditor, SitePages, WebsiteEditor } from '@/features/platform'
 import { landingWithAuthor, userFullName } from '@/features/platform/pages'
+import { needed } from '@/shared/lib/answers'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -24,7 +25,8 @@ export default async function WebsitePage() {
     )
   }
   const supabase = await createClient()
-  const { data } = await landingWithAuthor(supabase)
+  // a failed read must not open an empty editor: publishing from it would replace the website
+  const data = needed(await landingWithAuthor(supabase))
   let by: string | null = null
   if (data?.updated_by) {
     const { data: u } = await userFullName(supabase, data.updated_by)

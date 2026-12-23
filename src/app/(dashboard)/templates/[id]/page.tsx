@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { TemplateEditor } from '@/features/flows'
 import { templateById, templatePhases } from '@/features/flows/pages'
+import { needed } from '@/shared/lib/answers'
 
 export default async function TemplatePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -13,7 +14,7 @@ export default async function TemplatePage(props: { params: Promise<{ id: string
   const { data: template } = await templateById(supabase, params.id)
   if (!template) notFound()
 
-  const { data: phases } = await templatePhases(supabase, params.id)
+  const phases = needed(await templatePhases(supabase, params.id))
 
   const allPhases = (phases || []).map(p => ({
     ...p,

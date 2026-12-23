@@ -4,12 +4,13 @@ import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { MODULE_COLORS } from '@/shared/lib/modules'
 import { processMapTemplates } from '@/features/flows/pages'
+import { needed } from '@/shared/lib/answers'
 
 export default async function ProcessMapPage() {
   const me = await getMe()
   if (!me?.canBuildProcesses) redirect('/home')
   const supabase = await createClient()
-  const { data: templates } = await processMapTemplates(supabase)
+  const templates = needed(await processMapTemplates(supabase))
 
   const all = templates || []
 

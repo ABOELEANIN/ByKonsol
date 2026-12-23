@@ -474,6 +474,7 @@ export function useToast() {
   const flash = useCallback((msg: string, ok = true) => setToast({ msg, ok }), [setToast])
   const node = toast ? (
     <div
+      role={toast.ok ? 'status' : 'alert'}
       style={{
         position: 'fixed',
         bottom: 24,

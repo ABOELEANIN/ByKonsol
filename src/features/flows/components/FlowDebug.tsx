@@ -6,6 +6,8 @@ import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
 import { Badge, Btn, C, Drawer, Field, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
+import { whyNot, rowsOf } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 export interface RunRow {
   id: string
@@ -264,17 +266,20 @@ export function RunPicker({
 }) {
   const supabase = createClient()
   const [runs, setRuns] = useState<RunRow[] | null>(null)
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const { data } = await flowRuns(supabase, { p_template: templateId })
-    setRuns((data || []) as RunRow[])
+    const answer = await flowRuns(supabase, { p_template: templateId })
+    setFailed(answer.error ? errMsg(answer.error) : '')
+    setRuns(rowsOf<RunRow>(answer.data))
   }, [supabase, templateId])
   useEffect(() => {
     load()
   }, [load, templateId])
   async function clear() {
     if (!window.confirm('Delete all test runs of this workflow?')) return
-    await flowTestClear(supabase, { p_template: templateId })
-    load()
+    const refused = whyNot(await flowTestClear(supabase, { p_template: templateId }))
+    if (refused) setFailed(refused)
+    else load()
   }
   return (
     <div
@@ -323,9 +328,10 @@ export function RunPicker({
           ✕
         </button>
       </div>
+      <NoAnswer why={failed} again={load} />
       {runs === null ? (
         <div style={{ fontSize: 13, color: C.faint, padding: 8 }}>Loading…</div>
-      ) : !runs.length ? (
+      ) : failed ? null : !runs.length ? (
         <div style={{ fontSize: 13, color: C.faint, padding: 8 }}>
           No runs yet. Start a test run to see the flow light up.
         </div>

@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { errorText } from '@/shared/lib/format'
+import { whyNot } from '@/shared/lib/answers'
 import { saveBlCheck } from '../data/checks'
 import { useRouter } from 'next/navigation'
 
@@ -86,10 +86,6 @@ function SaveButton({ saving, save }: { saving: boolean; save: () => void }) {
     </button>
   )
 }
-
-/** Why a save did not work; no line back means that it was not allowed */
-const whyNot = (error: unknown, saved: unknown[] | null) =>
-  error ? errorText(error) : saved?.length ? '' : 'Not saved'
 
 /** One line to check: the box, the words and the keyboard tick it */
 function CheckLine({ label, on, onTick }: { label: string; on: boolean; onTick: () => void }) {
@@ -181,6 +177,7 @@ export default function BLCheckForm({
   const [remarks, setRemarks] = useState(existing?.discrepancy_notes ?? '')
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState('')
+  const [id, setId] = useState(existing?.id)
 
   async function save() {
     setSaving(true)
@@ -193,9 +190,13 @@ export default function BLCheckForm({
       discrepancy_notes: remarks,
       checked_at: new Date().toISOString(),
     }
-    const { data, error } = await saveBlCheck(supabase, existing?.id, payload)
-    setFailed(whyNot(error, data))
-    if (!error) router.refresh()
+    const answer = await saveBlCheck(supabase, id, payload)
+    const refused = whyNot(answer)
+    setFailed(refused)
+    if (!refused) {
+      setId(answer.data?.[0]?.id) // saving again changes this check, it makes no second one
+      router.refresh()
+    }
     setSaving(false)
   }
 
