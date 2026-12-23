@@ -69,6 +69,8 @@ export function fakeDb(given: Record<string, Answer> = {}, user: { id: string; e
   return {
     db,
     calls,
+    /** The answers from here on: a test may change them. */
+    answers,
     /** What was written, in order: 'users.update', 'auth.createUser' ... */
     writes: () => calls.filter(c => c.verb !== 'select' && c.verb !== 'call').map(c => `${c.on}.${c.verb}`),
     /** The values of the last question of this name. */

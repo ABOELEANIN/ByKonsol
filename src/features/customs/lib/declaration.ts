@@ -48,10 +48,22 @@ export const withLine = (d: Dec, i: number, part: Partial<Line>) => onLine(d, i,
 export const addLine = (d: Dec): Dec => ({ ...d, lines: [...d.lines, blankLine()] })
 export const removeLine = (d: Dec, i: number): Dec => ({ ...d, lines: d.lines.filter((_, j) => j !== i) })
 
-const linkTo = (v: PickLine, quantity: Num | undefined): Link => ({
+/** What of an invoice line is not declared yet */
+const undeclared = (v: PickLine) => Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
+
+/** Nothing of this invoice line is left to declare: a person decides whether it is declared once more */
+const allDeclared = (v: PickLine) => Number(v.quantity) > 0 && undeclared(v) === 0
+
+/** The quantity and value that a declaration proposes: what is not declared yet, or all of a line that is declared once more */
+const proposed = (v: PickLine): { quantity: Num | undefined; value: Num | undefined } => {
+  const left = undeclared(v)
+  if (!left || left === Number(v.quantity)) return { quantity: v.quantity, value: v.line_value }
+  return { quantity: left, value: Math.round((Number(v.line_value) || 0) * (left / Number(v.quantity)) * 100) / 100 }
+}
+
+const linkTo = (v: PickLine): Link => ({
   invoice_line_id: v.id,
-  quantity,
-  value: v.line_value,
+  ...proposed(v),
   invoice_no: v.invoice_no,
   line_no: v.line_no,
   description: v.description,
@@ -62,11 +74,11 @@ const fromInvoiceLine = (v: PickLine): Line => ({
   item_code: v.item_code || '',
   description: v.description || '',
   origin_country: v.origin_country || '',
-  quantity: v.quantity ?? '',
+  quantity: proposed(v).quantity ?? '',
   uom: v.uom || '',
-  customs_value: v.line_value ?? '',
+  customs_value: proposed(v).value ?? '',
   preference: 'NONE',
-  invoice_links: [linkTo(v, v.quantity)],
+  invoice_links: [linkTo(v)],
 })
 
 const filled = (v: Num | undefined) => v != null && v !== ''
@@ -83,19 +95,27 @@ export const addInvoiceLines = (d: Dec, rows: PickLine[]): Dec => ({
   lines: [...d.lines.filter(isUsed), ...rows.map(fromInvoiceLine)],
 })
 
+/** The lines to add: asks once about those that are fully declared; without a yes they stay out */
+export const agreed = (rows: PickLine[], ask: (question: string) => boolean): PickLine[] => {
+  const again = rows.filter(allDeclared)
+  if (!again.length) return rows
+  const names = again.map(v => `${v.invoice_no} / ${v.line_no} · ${v.description || v.item_code || ''}`)
+  const yes = ask(['Already fully declared. Add it again?', ...names].join('\n'))
+  return yes ? rows : rows.filter(v => !allDeclared(v))
+}
+
 /** Links one invoice line, with what is not declared yet, and fills the empty fields of the line from it */
 export const linkLine = (d: Dec, i: number, v: PickLine) =>
   onLine(d, i, l => {
     const links = l.invoice_links || []
     if (links.some(k => k.invoice_line_id === v.id)) return l
-    const left = Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
     return {
       ...l,
       hs_code: l.hs_code || v.hs_code || '',
       description: l.description || v.description,
       origin_country: l.origin_country || v.origin_country,
       uom: l.uom || v.uom,
-      invoice_links: [...links, linkTo(v, left || v.quantity)],
+      invoice_links: [...links, linkTo(v)],
     }
   })
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import type { Db } from '@/infra/supabase/types'
 import { forceDelete, functionDelete, orgFunctionSave, orgReorder, orgRestoreDefaults } from '../data/structure'
 import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
@@ -33,7 +34,7 @@ export function useOrgEdits({
     if (!deptForm || !deptForm.name.trim()) return
     setBusy(true)
     const name = deptForm.name.trim()
-    const { error } = deptForm.id
+    const answer = deptForm.id
       ? await updateDepartment(supabase, deptForm.id, { name, updated_at: new Date().toISOString() })
       : await insertDepartment(supabase, {
           organization_id: companyId,
@@ -42,30 +43,27 @@ export function useOrgEdits({
           display_order: depts.length + 10,
         })
     setBusy(false)
-    if (error) {
-      flash(error.code === '23505' ? `There is already a department called "${name}"` : errMsg(error), false)
-      return
-    }
+    const refused = answer.error?.code === '23505' ? `There is already a department called "${name}"` : refusal(answer)
+    if (refused) return flash(refused, false)
     setDeptForm(null)
     flash(deptForm.id ? 'Department renamed' : 'Department added')
     reload()
   }
   const toggleDept = async (d: Dept) => {
-    const { error } = await updateDepartment(supabase, d.id, {
-      is_active: !d.is_active,
-      updated_at: new Date().toISOString(),
-    })
-    if (error) flash(errMsg(error), false)
+    const patch = { is_active: !d.is_active, updated_at: new Date().toISOString() }
+    const refused = refusal(await updateDepartment(supabase, d.id, patch))
+    if (refused) flash(refused, false)
     else loadOrg()
   }
   const removeDept = async (d: Dept, force: boolean) => {
     setBusy(true)
-    const res = force
+    const answer = force
       ? await forceDelete(supabase, { p_kind: 'department', p_id: d.id })
       : await deleteDepartment(supabase, d.id)
     setBusy(false)
     setConfirmDept(null)
-    if (res.error) flash(errMsg(res.error), false)
+    const refused = refusal(answer)
+    if (refused) flash(refused, false)
     else {
       flash('Department deleted')
       reload()

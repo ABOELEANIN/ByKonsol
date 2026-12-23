@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT, useLocale } from '@/infra/i18n/client'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { errMsg, Field, Input, Select } from '@/shared/ui/kit'
 import { listOrgTypes, orgTypeOf, orgTypeSet } from '../data/orgTypes'
 
@@ -73,16 +74,20 @@ export function OrgTypeEditor({ companyId, flash }: { companyId: string; flash: 
   const t = useT()
   const { types } = useOrgTypes()
   const [type, setType] = useState('')
-  useEffect(() => {
-    let live = true
+  const [failed, setFailed] = useState('')
+  const asked = useRef('')
+  const load = useCallback(async () => {
+    asked.current = companyId
     setType('')
-    orgTypeOf(supabase, { p_ids: [companyId] }).then(({ data }) => {
-      if (live) setType(data?.[0]?.org_type || '')
-    })
-    return () => {
-      live = false
-    }
+    setFailed('')
+    const { data, error } = await orgTypeOf(supabase, { p_ids: [companyId] })
+    if (asked.current !== companyId) return
+    if (error) setFailed(errMsg(error))
+    else setType(data?.[0]?.org_type || '')
   }, [supabase, companyId])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const save = async (code: string) => {
     const before = type
@@ -91,6 +96,8 @@ export function OrgTypeEditor({ companyId, flash }: { companyId: string; flash: 
     if (error) setType(before)
     flash(error ? errMsg(error) : t('Saved'), !error)
   }
+  // "No type yet" would invite to choose one over the type it has
+  if (failed) return <NoAnswer why={failed} again={load} />
   return (
     <div style={{ width: 280 }}>
       <Field label={t('ORGANIZATION TYPE')}>

@@ -5655,5 +5655,12 @@
  "This period is open": "Cette période est ouverte",
  "This rule was used in a certificate. End it and add a new one.": "Cette règle a servi à un certificat. Mettez-y fin et ajoutez-en une nouvelle.",
  "This step is not possible now. Open the certificate again: it may have changed.": "Cette étape n'est pas possible maintenant. Rouvrez le certificat : il a peut-être changé.",
- "You already have a certificate with this number": "Vous avez déjà un certificat avec ce numéro"
+ "You already have a certificate with this number": "Vous avez déjà un certificat avec ce numéro",
+ "The Google sign-in cannot be read now. Try again in a moment.": "La connexion Google ne peut pas être lue pour l’instant. Réessayez dans un moment.",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "La connexion Microsoft ne peut pas être lue pour l’instant. Réessayez dans un moment.",
+ "Google did not answer. Try again in a moment.": "Google n’a pas répondu. Réessayez dans un moment.",
+ "Microsoft did not answer. Try again in a moment.": "Microsoft n’a pas répondu. Réessayez dans un moment.",
+ "The converter did not answer": "Le convertisseur n’a pas répondu",
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Ce code bien/service n’est pas sur la page BIENS ET SERVICES. Ajoutez-le d’abord là-bas, ou laissez le code vide.",
+ "Already fully declared. Add it again?": "Déjà entièrement déclaré. L’ajouter de nouveau ?"
 }

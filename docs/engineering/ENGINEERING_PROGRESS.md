@@ -10,7 +10,7 @@ The record to continue from. Read it first, compare it with the repository, then
 | Remaining               | ENG-008 (complexity), ENG-014, ENG-016                                                                 |
 | Latest verified score   | See the first lines of [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                            |
 | Baseline commit         | `778ff5b`                                                                                              |
-| Latest test results     | 1,813 unit tests, 945 process checks, 102 screen tests and 26 pictures passed                          |
+| Latest test results     | 2,292 unit tests, 1,140 process checks and 158 screen tests passed                                     |
 | Blockers                | None for the code                                                                                      |
 | Pending owner decisions | The table at the end of the [roadmap](ENGINEERING_ROADMAP.md)                                          |
 | Next task               | ENG-014, then ENG-016                                                                                  |

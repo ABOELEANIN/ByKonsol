@@ -1,11 +1,50 @@
+import type { User } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import type { AnyDb } from '@/infra/supabase/types'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { readQuery, text } from '@/infra/http/input'
 import { authLoginForEmail, profileById } from '@/infra/session/auth'
 import { loginNoteCookie } from '@/infra/session/loginNote'
 
 export const dynamic = 'force-dynamic'
+
+const AGAIN = 'Sign-in did not complete. Please try again.'
+const SWITCHED_OFF = 'This ByKonsol account is switched off. Ask your organization admin.'
+
+/** Why the other side sent the person back without a sign-in. */
+const refusedBecause = (d: string) =>
+  /provider is not enabled/i.test(d)
+    ? 'That sign-in option is not switched on yet.'
+    : /signups? not allowed/i.test(d)
+      ? 'New registrations are not open yet. If you already have a ByKonsol account, sign in with your username and password.'
+      : `Sign-in did not complete: ${d}`
+
+/**
+ * Company SSO (SAML): Supabase signs the person in as a separate SSO account. Hands the session over to their ByKonsol login
+ * with the same email; the throwaway SSO account goes (it is recreated on the next SSO sign-in). Answers why it did not work.
+ */
+async function handOver(supabase: Awaited<ReturnType<typeof createClient>>, admin: AnyDb, sso: User): Promise<string> {
+  const email = String(sso.email || '').toLowerCase()
+  const login = email ? await authLoginForEmail(admin, { p_email: email }) : { data: null, error: null }
+  await supabase.auth.signOut()
+  await admin.auth.admin.deleteUser(sso.id).catch(() => {})
+  if (login.error) return AGAIN
+  if (!login.data)
+    return `Your organization sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your organization admin to create your login with this email.`
+  const profile = await profileById(admin, login.data as string)
+  if (profile.error) return AGAIN
+  if (profile.data?.is_active === false) return SWITCHED_OFF
+  return openSession(supabase, admin, email)
+}
+
+async function openSession(supabase: Awaited<ReturnType<typeof createClient>>, admin: AnyDb, email: string) {
+  const { data: link, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+  const token_hash = link?.properties?.hashed_token
+  if (error || !token_hash) return `Organization sign-in could not be completed: ${error?.message || 'no session'}`
+  const opened = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash })
+  return opened.error ? `Organization sign-in could not be completed: ${opened.error.message}` : ''
+}
 
 /**
  * Return point for "Sign in with Google / LinkedIn / company SSO" (and for linking either to an existing login).
@@ -25,16 +64,10 @@ export async function GET(req: NextRequest) {
   if (p.error) {
     const d = (p.error_description || p.error).replace(/\+/g, ' ')
     if (linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
-    return toLogin(
-      /provider is not enabled/i.test(d)
-        ? 'That sign-in option is not switched on yet.'
-        : /signups? not allowed/i.test(d)
-          ? 'New registrations are not open yet. If you already have a ByKonsol account, sign in with your username and password.'
-          : `Sign-in did not complete: ${d}`,
-    )
+    return toLogin(refusedBecause(d))
   }
   const { code } = p
-  if (!code) return toLogin('Sign-in did not complete. Please try again.')
+  if (!code) return toLogin(AGAIN)
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.exchangeCodeForSession(code)
@@ -43,34 +76,21 @@ export async function GET(req: NextRequest) {
 
   const admin = createAdminClient()
 
-  // Company SSO (SAML): Supabase signs the person in as a separate SSO account. Hand the session over to their
-  // ByKonsol login with the same email, then remove the throwaway SSO account (it is recreated on the next SSO sign-in).
-  const isSso = u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
-  if (isSso) {
-    const email = String(u.email || '').toLowerCase()
-    const { data: target } = email ? await authLoginForEmail(admin, { p_email: email }) : { data: null }
-    await supabase.auth.signOut()
-    await admin.auth.admin.deleteUser(u.id).catch(() => {})
-    if (!target)
-      return toLogin(
-        `Your organization sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your organization admin to create your login with this email.`,
-      )
-    const { data: prof } = await profileById(admin, target as string)
-    if (prof?.is_active === false) return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
-    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
-    const token_hash = link?.properties?.hashed_token
-    if (linkErr || !token_hash)
-      return toLogin(`Organization sign-in could not be completed: ${linkErr?.message || 'no session'}`)
-    const { error: otpErr } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash })
-    if (otpErr) return toLogin(`Organization sign-in could not be completed: ${otpErr.message}`)
-    return NextResponse.redirect(`${origin}/start`)
+  if (u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')) {
+    const problem = await handOver(supabase, admin, u)
+    return problem ? toLogin(problem) : NextResponse.redirect(`${origin}/start`)
   }
 
-  const { data: profile } = await profileById(admin, u.id)
+  const { data: profile, error: unread } = await profileById(admin, u.id)
+  // a profile that cannot be read is not "nobody yet": this person would be asked to register again
+  if (unread) {
+    await supabase.auth.signOut()
+    return toLogin(AGAIN)
+  }
   if (!profile) return NextResponse.redirect(`${origin}/onboarding`)
   if (profile.is_active === false) {
     await supabase.auth.signOut()
-    return toLogin('This ByKonsol account is switched off. Ask your organization admin.')
+    return toLogin(SWITCHED_OFF)
   }
   return NextResponse.redirect(
     `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.provider || 'account')}` : '/start'}`,

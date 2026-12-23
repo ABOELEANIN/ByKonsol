@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test'
 // The signed-in screens on the rebuilt database (tests/screens). Needs PostgreSQL with scripts/db/rebuild.sh done, PostgREST
 // (POSTGREST=/path/to/postgrest) and a build made with NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321. See tests/screens/README.md.
 const PORT = 3123
+// A server left over from an earlier run may have another build, and does not write down what ran: only a quick local run may use it
+const reuseExistingServer = !process.env.CI && process.env.MEASURE_REACH !== '1'
 
 export default defineConfig({
   testDir: 'tests/screens',
@@ -28,13 +30,13 @@ export default defineConfig({
     {
       command: 'node tests/screens/backend.mjs',
       url: 'http://localhost:54321/health',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       timeout: 60_000,
     },
     {
       command: `npx next start -p ${PORT}`,
       url: `http://localhost:${PORT}/login`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       timeout: 60_000,
       env: {
         NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321',

@@ -74,7 +74,7 @@ export default function LegalClient() {
         </Panel>
 
         <Panel id="lex-registry" style={WIDE} title="REGISTRY">
-          <Registry supabase={supabase} flash={flash} open={setOpenId} />
+          <Registry supabase={supabase} open={setOpenId} />
         </Panel>
 
         <Changes d={d} />

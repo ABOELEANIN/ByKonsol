@@ -35,11 +35,15 @@ export function ItemPick({
       setHits([])
       return
     }
+    let live = true // a later letter was typed: an older answer is not shown any more
     const t = setTimeout(async () => {
       const { data } = await bomItemSearch(supabase, { p_tenant: tenant, p_q: q.trim(), p_limit: 12 })
-      setHits(((data || []) as Any[]).filter(h => !madeOnly || h.is_manufacturable))
+      if (live) setHits(((data || []) as Any[]).filter(h => !madeOnly || h.is_manufacturable))
     }, 250)
-    return () => clearTimeout(t)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
   }, [q, show, supabase, tenant, madeOnly])
   return (
     <div style={{ position: 'relative' }}>

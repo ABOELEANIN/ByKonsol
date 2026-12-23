@@ -1,7 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { whyNot } from '@/shared/lib/answers'
+import { unread, whyNot } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Btn, C, Field, Input } from '@/shared/ui/kit'
 import { aiRecipients } from '../data/reads'
 import { deleteAiRecipient, insertAiRecipient } from '../data/tables'
@@ -19,9 +20,11 @@ export function AiRecipients({
   const [list, setList] = useState<{ id: string; pattern: string }[] | null>(null)
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const { data } = await aiRecipients(supabase, organization)
-    setList(data)
+    const answer = await aiRecipients(supabase, organization)
+    setFailed(unread(answer))
+    if (!answer.error) setList(answer.data)
   }, [organization, supabase])
   useEffect(() => {
     load()
@@ -47,6 +50,7 @@ export function AiRecipients({
   return (
     <Field label="WHO THE AI MAY EMAIL">
       <div style={{ display: 'grid', gap: 6 }}>
+        <NoAnswer why={failed} again={load} />
         {list?.length === 0 && (
           <div style={{ fontSize: 13, color: C.faint }}>
             Nobody yet. The AI agents of this organization send no emails until you add an address or a domain.

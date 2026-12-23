@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errorText } from '@/shared/lib/format'
-import { errMsg } from '@/shared/ui/kit'
+import { refusal } from '@/shared/ui/refusal'
 import { insertSystemTool, updateSystemTool } from '../../data/tables'
 import { improved, toolRow, type ToolDraft } from '../../lib/toolSpec'
 import { draftWithAi } from './callAi'
@@ -22,9 +22,10 @@ export function useToolDraft(tool: ToolDraft, onSaved: () => void, flash: Flash)
     const { problem, row } = toolRow(t)
     if (problem !== null) return flash(problem, false)
     setBusy(true)
-    const { error } = tool.id ? await updateSystemTool(supabase, tool.id, row) : await insertSystemTool(supabase, row)
+    const answer = tool.id ? await updateSystemTool(supabase, tool.id, row) : await insertSystemTool(supabase, row)
     setBusy(false)
-    if (error) return flash(error.code === '23505' ? 'Another tool already has this code' : errMsg(error), false)
+    const refused = answer.error?.code === '23505' ? 'Another tool already has this code' : refusal(answer)
+    if (refused) return flash(refused, false)
     onSaved()
   }
 

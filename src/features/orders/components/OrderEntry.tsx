@@ -206,11 +206,6 @@ export function SettingsCollapse() {
         return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderTopLeftRadius) > 0
       }) as HTMLElement[]
       const top = all.filter(el => !all.some(o => o !== el && o.contains(el)))
-      const w = window as Window & { __bykColLog?: number }
-      if (w.__bykColLog !== top.length) {
-        w.__bykColLog = top.length
-        console.log('byk-collapse cards', top.length)
-      }
       return top
     }
     const wire = () => {

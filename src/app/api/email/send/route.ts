@@ -1,3 +1,4 @@
+import type { AnyDb } from '@/infra/supabase/types'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
@@ -63,6 +64,29 @@ const toText = (html: string) =>
 // providers that already file messages sent through their SMTP server into Sent
 const AUTO_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i
 
+type Attached = { name: string; mime: string; content: Buffer; from?: string }
+
+/** The chosen attachments of the emails that are forwarded. One that cannot be read stops it: never sent without it in silence. */
+async function forwardedFiles(db: AnyDb, admin: AnyDb, chosen: { message_id: string; index: number | null }[]) {
+  const files: Attached[] = []
+  for (const f of chosen) {
+    if (f.index === null) continue
+    const { data: m, error: hidden } = await messageAttachments(db, f.message_id) // RLS: must see it
+    if (hidden) throw new Error('Could not read the file')
+    const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
+    if (!att?.storage_path) continue
+    const name = att.name || 'attachment'
+    const { data, error } = await downloadAttachment(admin, att.storage_path)
+    if (error || !data) throw new Error(`Could not read ${name}`)
+    files.push({
+      name,
+      mime: att.mime || 'application/octet-stream',
+      content: Buffer.from(await data.arrayBuffer()),
+    })
+  }
+  return files
+}
+
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const {
@@ -118,7 +142,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. attachments: the sender's own uploads + (forward) attachments of the original message
-  const files: { name: string; mime: string; content: Buffer; from?: string }[] = []
+  const files: Attached[] = []
   const outboxPrefix = `${cred.organization_id}/outbox/${user.id}/`
   for (const a of b.attachments) {
     if (!a.path.startsWith(outboxPrefix)) return refuse('Attachment not found', 400)
@@ -131,18 +155,10 @@ export async function POST(req: NextRequest) {
       from: a.path,
     })
   }
-  for (const f of b.forward_files) {
-    if (f.index === null) continue
-    const { data: m } = await messageAttachments(supabase, f.message_id) // RLS: must see it
-    const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
-    if (!att?.storage_path) continue
-    const { data } = await downloadAttachment(admin, att.storage_path)
-    if (data)
-      files.push({
-        name: att.name || 'attachment',
-        mime: att.mime || 'application/octet-stream',
-        content: Buffer.from(await data.arrayBuffer()),
-      })
+  try {
+    files.push(...(await forwardedFiles(supabase, admin, b.forward_files)))
+  } catch (e) {
+    return refuse(errorText(e), 400)
   }
   if (files.reduce((s, f) => s + f.content.length, 0) > MAX_BYTES)
     return refuse('Attachments are over 20 MB in total', 400)

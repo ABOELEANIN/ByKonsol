@@ -176,9 +176,9 @@
       "requirement": "The database can be built from nothing and equals the live one",
       "threshold": "Build without error, 0 differences",
       "method": "npm run db:rebuild; nightly npm run db:drift",
-      "result": "Build passes in 9 seconds; no nightly comparison has run yet in this repository",
-      "status": "partial",
-      "action": "Read the first nightly run"
+      "result": "Build without error; compared with the live database on 24 December 2026: 73 groups of objects, 0 differences",
+      "status": "pass",
+      "action": "The comparison runs every night"
     },
     {
       "id": "BUS-5",
@@ -336,7 +336,7 @@
       "requirement": "All mandatory tests pass",
       "threshold": "100%",
       "method": "Every suite of check, database and screens",
-      "result": "1,475 unit, 776 process, 80 screen, 8 picture, 15 smoke, 4 Python tests: all passed",
+      "result": "2,292 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed",
       "status": "pass",
       "action": "Keep"
     },
@@ -346,9 +346,9 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
-      "result": "30% of all lines; together with the browser tests 85.1%",
-      "status": "fail",
-      "action": "ENG-014"
+      "result": "91.1% of all lines together with the browser tests; the unit tests alone 45%",
+      "status": "partial",
+      "action": "ENG-014: the unit tests alone are still below 90%"
     },
     {
       "id": "TST-3",
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "25.9% of all branches",
+      "result": "35.2% of all branches",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -456,9 +456,9 @@
       "requirement": "A backup can be restored",
       "threshold": "All tables, checked",
       "method": "Restore drill",
-      "result": "21 Dec: 301 of 301 tables",
+      "result": "24 December 2026: 359 of 359 tables, 136,261 of 136,261 rows, 1,051 functions and 762 access rules, compared one by one",
       "status": "pass",
-      "action": "Repeat every month"
+      "action": "Runs by itself every month"
     },
     {
       "id": "REL-3",
@@ -476,9 +476,9 @@
       "requirement": "The service is back soon",
       "threshold": "RTO 60 minutes, app rollback 10 minutes",
       "method": "Timed exercise",
-      "result": "App rollback 8 seconds, timed on the test site on 23 December 2026; the restore of the whole database is not timed",
+      "result": "App rollback 8 seconds; the newest backup downloaded, opened, restored and compared in 1 minute (24 December 2026). Making a new Supabase project and entering its keys are done by hand and not timed",
       "status": "partial",
-      "action": "ENG-016"
+      "action": "Time the steps by hand in the next exercise"
     },
     {
       "id": "REL-5",

@@ -19,8 +19,9 @@ export function useItemLookup(supabase: Db, company: string, code: string) {
     setState(s => (s === 'linked' ? s : 'checking'))
     let live = true
     const t = setTimeout(async () => {
-      const { data } = await searchItems(supabase, { p_tenant: company, p_q: q, p_limit: 8 })
+      const { data, error } = await searchItems(supabase, { p_tenant: company, p_q: q, p_limit: 8 })
       if (!live) return
+      if (error) return setState('') // not "missing": nobody looked
       const list = (data || []) as Hit[]
       setHits(list)
       const ok = list.some(h => h.item_code === norm(q))

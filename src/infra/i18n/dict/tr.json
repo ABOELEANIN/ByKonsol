@@ -5655,5 +5655,12 @@
  "This period is open": "Bu dönem açık",
  "This rule was used in a certificate. End it and add a new one.": "Bu kural bir belgede kullanıldı. Onu sonlandırın ve yenisini ekleyin.",
  "This step is not possible now. Open the certificate again: it may have changed.": "Bu adım şu anda mümkün değil. Belgeyi yeniden açın: değişmiş olabilir.",
- "You already have a certificate with this number": "Bu numarayla zaten bir belgeniz var"
+ "You already have a certificate with this number": "Bu numarayla zaten bir belgeniz var",
+ "The Google sign-in cannot be read now. Try again in a moment.": "Google oturumu şu anda okunamıyor. Birazdan yeniden deneyin.",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "Microsoft oturumu şu anda okunamıyor. Birazdan yeniden deneyin.",
+ "Google did not answer. Try again in a moment.": "Google yanıt vermedi. Birazdan yeniden deneyin.",
+ "Microsoft did not answer. Try again in a moment.": "Microsoft yanıt vermedi. Birazdan yeniden deneyin.",
+ "The converter did not answer": "Dönüştürücü yanıt vermedi",
+ "This goods/service code is not on the GOODS & SERVICES page. Add it there first, or leave the code empty.": "Bu mal/hizmet kodu MAL VE HİZMETLER sayfasında yok. Önce oraya ekleyin veya kodu boş bırakın.",
+ "Already fully declared. Add it again?": "Zaten tamamen beyan edildi. Yeniden eklensin mi?"
 }

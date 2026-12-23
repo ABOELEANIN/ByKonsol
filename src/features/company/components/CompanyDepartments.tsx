@@ -1,10 +1,11 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { Badge, Btn, C, Drawer, Empty, Field, Input, Panel, exo, mono, useToast } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { Waiting } from '@/shared/ui/NoAnswer'
+import { refusal } from '@/shared/ui/refusal'
 import { assignmentCounts, forceDelete } from '../data/structure'
 import { counted } from '../lib/people'
 import { companyDepartments, departmentMembers } from '../data/reads'
@@ -78,14 +79,12 @@ export default function CompanyDepartments({
     const n = name.trim()
     if (!n || busy) return
     setBusy(true)
-    const { error } = editing
+    const answer = editing
       ? await updateDepartment(supabase, editing.id, { name: n, updated_at: new Date().toISOString() })
       : await insertDepartment(supabase, { organization_id: companyId, name: n, owned_by_manager_id: null })
     setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
+    const refused = refusal(answer)
+    if (refused) return flash(refused, false)
     flash(editing ? 'Department renamed' : 'Department added')
     setOpen(false)
     load()
@@ -94,14 +93,12 @@ export default function CompanyDepartments({
 
   async function remove(d: Dept, force: boolean) {
     setBusy(true)
-    const { error } = force
+    const answer = force
       ? await forceDelete(supabase, { p_kind: 'department', p_id: d.id })
       : await deleteDepartment(supabase, d.id)
     setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
+    const refused = refusal(answer)
+    if (refused) return flash(refused, false)
     flash('Department deleted')
     setConfirmDel(null)
     load()

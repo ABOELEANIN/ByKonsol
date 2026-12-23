@@ -11,8 +11,8 @@ type ViewInsert<V extends keyof View> = View[V] extends { Insert: infer I } ? I 
 // public.partner_contacts
 export const insertContact = (db: Db, row: TablesInsert<'partner_contacts'>) => db.from('partner_contacts').insert(row)
 export const updateContact = (db: Db, id: string, patch: TablesUpdate<'partner_contacts'>) =>
-  db.from('partner_contacts').update(patch).eq('id', id)
-export const deleteContact = (db: Db, id: string) => db.from('partner_contacts').delete().eq('id', id)
+  db.from('partner_contacts').update(patch).eq('id', id).select('id')
+export const deleteContact = (db: Db, id: string) => db.from('partner_contacts').delete().eq('id', id).select('id')
 
 // public.org_identifiers
 export const insertIdentifier = (db: Db, row: ViewInsert<'org_identifiers'>) => db.from('org_identifiers').insert(row)
@@ -22,4 +22,4 @@ export const insertRole = (db: Db, row: ViewInsert<'relationship_roles'>) => db.
 
 // public.partner_review_queue
 export const setReviewStatus = (db: Db, id: string, status: string) =>
-  db.from('partner_review_queue').update({ status }).eq('id', id)
+  db.from('partner_review_queue').update({ status }).eq('id', id).select('id')

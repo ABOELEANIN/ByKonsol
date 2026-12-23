@@ -1,5 +1,6 @@
 import type { AnyDb } from '@/infra/supabase/types'
 import { refuse } from '@/infra/http/refuse'
+import { needed } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
@@ -161,12 +162,46 @@ async function mirrorMove(
 }
 
 async function threadIds(db: AnyDb, threadId: string) {
-  const { data } = await messageIdsOf(db, threadId)
-  const rows = (data || []) as { message_id_header: string | null; is_sent: boolean }[]
+  const rows = (needed(await messageIdsOf(db, threadId)) || []) as {
+    message_id_header: string | null
+    is_sent: boolean
+  }[]
   return {
     received: rows.filter(r => !r.is_sent && r.message_id_header).map(r => r.message_id_header as string),
     sent: rows.filter(r => r.is_sent && r.message_id_header).map(r => r.message_id_header as string),
   }
+}
+
+/** Deletes the folder of the mail server. Its emails go back to the Inbox first, so nothing is lost. Answers what went wrong. */
+async function removeOnServer(db: AnyDb, f: Folder, path: string, threads: { id: string }[]) {
+  try {
+    await withImap(box(f).kind, box(f).id, async (c, gmail) => {
+      for (const t of threads) {
+        const ids = await threadIds(db, t.id)
+        await mirrorMove(c, gmail, path, 'INBOX', ids.received, gmail ? ids.sent : [])
+      }
+      const lock = await c.getMailboxLock(path)
+      let left = 0
+      try {
+        left = (c.mailbox && typeof c.mailbox === 'object' ? c.mailbox.exists : 0) || 0
+      } finally {
+        lock.release()
+      }
+      if (left > 0 && !gmail) throw new Error(`The server folder still holds ${left} other email(s), so it was kept`)
+      await c.mailboxDelete(path)
+    })
+  } catch (e) {
+    return `Deleted in ByKonsol. On the mail server: ${friendlyError(e)}`
+  }
+}
+
+async function deleteWithServer(db: AnyDb, f: Folder) {
+  const { data: threads, error: unread } = await threadsInFolder(db, f.id)
+  // without this list the emails would not go back to the Inbox before the folder goes
+  if (unread) return refuse(unread.message, 400)
+  const warning = f.imap_path ? await removeOnServer(db, f, f.imap_path, threads || []) : undefined
+  const { error } = await deleteFolder(db, f.id)
+  return error ? refuse(error.message, 400) : NextResponse.json({ ok: true, warning })
 }
 
 export async function POST(req: NextRequest) {
@@ -244,34 +279,7 @@ export async function POST(req: NextRequest) {
     if (b.action === 'delete') {
       const f = await getFolder(b.id)
       if (!f) return refuse('Folder not found', 404)
-      const { data: ts } = await threadsInFolder(db, f.id)
-      let warning: string | undefined
-      if (f.imap_path) {
-        try {
-          await withImap(box(f).kind, box(f).id, async (c, gmail) => {
-            // Put the emails back in the Inbox first so nothing is lost when the server folder goes.
-            for (const t of (ts || []) as { id: string }[]) {
-              const ids = await threadIds(db, t.id)
-              await mirrorMove(c, gmail, f.imap_path as string, 'INBOX', ids.received, gmail ? ids.sent : [])
-            }
-            const lock = await c.getMailboxLock(f.imap_path as string)
-            let left = 0
-            try {
-              left = (c.mailbox && typeof c.mailbox === 'object' ? c.mailbox.exists : 0) || 0
-            } finally {
-              lock.release()
-            }
-            if (left > 0 && !gmail)
-              throw new Error(`The server folder still holds ${left} other email(s), so it was kept`)
-            await c.mailboxDelete(f.imap_path as string)
-          })
-        } catch (e) {
-          warning = `Deleted in ByKonsol. On the mail server: ${friendlyError(e)}`
-        }
-      }
-      const { error } = await deleteFolder(db, f.id)
-      if (error) return refuse(error.message, 400)
-      return NextResponse.json({ ok: true, warning })
+      return deleteWithServer(db, f)
     }
 
     if (b.action === 'move') {
