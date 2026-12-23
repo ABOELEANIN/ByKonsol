@@ -39,6 +39,7 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const tok = raw.split(' ')
   let i = 0
   if (tok[i] === 'METAR' || tok[i] === 'SPECI') i++
+  if (tok[i] === 'COR') i++ // a corrected report
   const station = tok[i++]
   if (!station || !ICAO.test(station)) return null
   const observed = dayTimeToIso(tok[i] || '', now)
@@ -59,7 +60,7 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
   if (temp) row.temp_c = Number(temp[1].replace('M', '-'))
   const visM = raw.match(/\s(\d{4})(?:NDV)?\s/) // metres, e.g. 9999
-  const visSm = raw.match(/\s(P?\d+(?:\/\d+)?|\d+\s\d\/\d)SM\s/) // statute miles
+  const visSm = raw.match(/\s(\d+\s\d\/\d|[PM]?\d+(?:\/\d+)?)SM\s/) // statute miles
   if (/\sCAVOK(\s|$)/.test(raw)) row.visibility = 'CAVOK'
   else if (visSm) row.visibility = visSm[1] + 'SM'
   else if (visM) row.visibility = visM[1] + 'M'
@@ -73,8 +74,9 @@ function flightCategory(raw: string): string | null {
   if (/\sCAVOK(\s|$)/.test(raw)) visSm = 10
   const m = raw.match(/\s(\d{4})(?:NDV)?\s/)
   if (visSm == null && m) visSm = Number(m[1]) / 1609.34
-  const sm = raw.match(/\s(P)?(\d+)(?:\/(\d+))?SM\s/)
-  if (visSm == null && sm) visSm = sm[3] ? Number(sm[2]) / Number(sm[3]) : Number(sm[2])
+  // "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter
+  const sm = raw.match(/\s(?:(\d+)\s)?[PM]?(\d+)(?:\/(\d+))?SM\s/)
+  if (visSm == null && sm) visSm = sm[3] ? Number(sm[1] ?? 0) + Number(sm[2]) / Number(sm[3]) : Number(sm[2])
   let ceil: number | null = null
   const cre = /\s(BKN|OVC|VV)(\d{3})/g
   let c: RegExpExecArray | null

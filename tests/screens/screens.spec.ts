@@ -381,7 +381,7 @@ test.describe('the workflow of one template', () => {
     await step.first().getByRole('button', { name: '✏' }).click()
     await page.getByRole('button', { name: 'DELETE', exact: true }).click()
     await expect(step).toHaveCount(1)
-    await expect(page.getByPlaceholder('Step name')).toHaveCount(0) // its editor closes a moment after the step is gone
+    await expect(page.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0) // its editor closes a moment after the step is gone
 
     await page.getByRole('button', { name: '✏ EDIT' }).last().click()
     await page.getByPlaceholder('Phase name').fill('End of the file')
