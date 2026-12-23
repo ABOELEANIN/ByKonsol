@@ -4,7 +4,7 @@ import { Badge, Btn, C, Select, exo, mono } from '@/shared/ui/kit'
 import type { OrgGroup } from '../lib/orgTree'
 import { OrgPerson } from './OrgPerson'
 import { MailboxChip, meta, NO_DEPT, plural, Toggle, type Dept, type Fn } from './OrganisationClientParts'
-import type { Person } from './PeopleAdmin'
+import type { Person } from '../lib/people'
 import type { OrgM } from './useOrganisation'
 
 type FunctionProps = { m: OrgM; g: OrgGroup<Dept, Fn>; f: Fn }
@@ -83,7 +83,7 @@ function FunctionActions({ m, g, f, fi, members }: FunctionProps & { fi: number;
 /** The people with this function, and adding one. */
 function FunctionPeople({ m, g, f, ppl }: FunctionProps & { ppl: Person[] }) {
   const { live, pa } = m
-  const candidates = live.filter(p => p.is_active && !(p.function_ids || []).includes(f.id) && pa.canChange(p))
+  const candidates = live.filter(p => p.is_active && !(p.function_ids || []).includes(f.id) && pa.rights(p).change)
   return (
     <div style={{ margin: '6px 0 0 22px' }}>
       {ppl.length === 0 && (

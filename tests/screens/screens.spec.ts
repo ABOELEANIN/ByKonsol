@@ -723,6 +723,138 @@ test('the organisation: departments, functions and the people in them', async ({
   await expect(page.getByText(/Cannot be renamed, switched off or deleted/)).toHaveCount(0)
 })
 
+test('the people of an organization: added, changed, switched off, removed and restored', async ({ page }) => {
+  const org = screenSql(`select u.tenant_id from public.users u where u.username = 'delta_manager'`)
+  screenSql(`set session_replication_role = replica;
+    insert into auth.users (id, email, aud, role) select md5(k)::uuid, k || '@example.com', 'authenticated', 'authenticated'
+      from unnest(array['Nora 10', 'Nora 2']) k on conflict do nothing;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5(k)::uuid, '${org}', 'OPERATOR', k, k || '@example.com', replace(k, ' ', '.'), 'stakeholder_user'
+      from unnest(array['Nora 10', 'Nora 2']) k on conflict do nothing;
+    insert into public.portal_invites (company_id, full_name, email, portal_role) select '${org}', k, k || '@example.com', 'stakeholder_user'
+      from unnest(array['Ivy Invited', 'Ian Invited']) k`)
+  // logins are made with the key of the server, which this back end does not have: the messages to it are checked
+  const sent: Record<string, unknown>[] = []
+  await page.route('**/api/admin/logins', async r => {
+    const body = r.request().postDataJSON() as Record<string, unknown>
+    sent.push({ method: r.request().method(), ...body })
+    if (body.username === 'taken') return r.fulfill({ status: 409, json: { error: 'That username is already in use' } })
+    await r.fulfill({ json: { username: body.username } })
+  })
+  page.on('dialog', d => d.accept())
+  await signIn(page, 'platform')
+  await page.goto('/platform/organizations')
+  await page.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await page.getByRole('button', { name: /Delta Mills/ }).click()
+  await page.getByText(/^PEOPLE · \d/).click() // the title opens the card
+  await page.getByText(/^AWAITING LOGIN · 2/).click()
+  const row = (name: string) => page.locator('tr', { has: page.locator('td', { hasText: new RegExp(`^${name}`) }) })
+  const press = (name: string, button: string) => row(name).getByRole('button', { name: button, exact: true }).click()
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const drawer = page.getByRole('dialog')
+  const pressed = (button: string) => drawer.getByRole('button', { name: button, exact: true }).click()
+
+  // the list, by name from A, and turned around; 2 stands before 10
+  const noras = page.locator('td', { hasText: /^Nora \d/ })
+  await expect(noras).toHaveText(['Nora 2', 'Nora 10'])
+  await page.getByRole('button', { name: 'NAME ▲' }).press('Enter')
+  await expect(noras).toHaveText(['Nora 10', 'Nora 2'])
+  await expect(page.getByRole('button', { name: 'NAME ▼' })).toBeFocused()
+
+  // details, function, manager and a username that is taken: what was saved and what was not is said
+  await press('Nora 2', 'EDIT')
+  await drawer.getByLabel(/^FULL NAME/).fill('Nora Two')
+  await drawer.getByLabel('PHONE').fill('+20 100')
+  await drawer.getByRole('button', { name: 'Foreign Inbound' }).click()
+  await drawer.getByLabel('MANAGER').selectOption({ label: 'delta_manager' })
+  await drawer.getByLabel('USERNAME').fill('taken')
+  await pressed('SAVE')
+  await says(/Details saved, but: That username is already in use/)
+  await drawer.getByLabel('USERNAME').fill('Nora.Two')
+  await pressed('SAVE')
+  await says(/✓ Saved/)
+  await expect(drawer).toHaveCount(0)
+  expect(sent.map(s => [s.method, s.username])).toEqual([
+    ['PATCH', 'taken'],
+    ['PATCH', 'Nora.Two'],
+  ])
+  await expect(row('Nora Two').getByText('Foreign Inbound').first()).toBeVisible()
+  expect(
+    screenSql(`select u.full_name || ' ' || u.phone || ' ' || m.username from public.users u join public.users m on m.id = u.manager_id
+      where u.id = md5('Nora 2')::uuid`),
+  ).toBe('Nora Two +20 100 delta_manager')
+
+  // a new person starts with an empty form
+  await page.getByRole('button', { name: '+ ADD PERSON' }).click()
+  await expect(drawer.getByLabel(/^FULL NAME/)).toHaveValue('')
+  await expect(drawer.getByText(/ALREADY HAS A LOGISTICS MANAGER/)).toBeVisible()
+  await drawer.getByLabel(/^ROLE/).selectOption({ label: 'EXTERNAL USER' })
+  await drawer.getByLabel(/^FULL NAME/).fill('Omar New')
+  await drawer.getByRole('button', { name: 'Free Zone' }).click()
+  await drawer.getByLabel(/^USERNAME/).fill('Omar.New')
+  await expect(drawer.getByRole('button', { name: 'CREATE', exact: true })).toBeDisabled()
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await pressed('CREATE')
+  await says(/Login created — Omar\.New must set a new password/)
+  expect(sent.at(-1)).toMatchObject({
+    ...{ method: 'POST', company_id: org, full_name: 'Omar New', portal_role: 'stakeholder_user' },
+    ...{ id_type: 'NID', id_country: 'EG', manager_id: null, department_ids: [], username: 'Omar.New' },
+  })
+  expect(sent.at(-1)?.function_ids).toHaveLength(1)
+
+  // invited people: a login, or taken away
+  await press('Ivy Invited', 'CREATE LOGIN')
+  await drawer.getByLabel(/^USERNAME/).fill('Ivy')
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await pressed('CREATE LOGIN')
+  await says(/Login created — Ivy/)
+  expect(sent.at(-1)).toMatchObject({ method: 'POST', username: 'Ivy', invite_id: expect.any(String) })
+  await press('Ian Invited', 'REMOVE')
+  await says(/Ian Invited removed/)
+  await expect(row('Ian Invited')).toHaveCount(0)
+
+  await press('Nora 10', 'DEACTIVATE')
+  await expect(row('Nora 10').getByText('INACTIVE')).toBeVisible()
+  await press('Nora 10', 'REACTIVATE')
+  await expect(row('Nora 10').getByText('ACTIVE', { exact: true })).toBeVisible()
+  await press('Nora 10', 'REMOVE')
+  await pressed('REMOVE')
+  await says(/Nora 10 removed — they can no longer sign in/)
+  await expect(row('Nora 10')).toHaveCount(0)
+  await page.getByRole('button', { name: 'SHOW REMOVED (1)' }).click()
+  await press('Nora 10', 'RESTORE')
+  await expect(row('Nora 10').getByText('ACTIVE', { exact: true })).toBeVisible()
+})
+
+test('the organisation page shows the organization that was chosen last', async ({ page }) => {
+  await signIn(page, 'platform')
+  await page.goto('/organisation')
+  const people = page.getByText(/^\d+ DEPARTMENTS? ·/).first()
+  await expect(people).toBeVisible()
+  const nile = screenSql(`select tenant_id from public.users where username = 'manager'`)
+  // the people who can be given a function
+  const shown = (person: string) => page.locator('option').getByText(person, { exact: true })
+  let release = () => {}
+  const held = new Promise<void>(r => (release = r))
+  await page.route(`**/rest/v1/users?*tenant_id=eq.${nile}*`, async r => {
+    await held
+    await r.continue()
+  })
+  const choose = page.locator('select', { hasText: 'Nile Foods' }).last()
+  await choose.selectOption({ label: 'Nile Foods' })
+  await choose.selectOption({ label: 'Other Trading' })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'EXPAND ALL' }).first().click() // opens what is loaded by then
+    await expect(shown('other_manager')).not.toHaveCount(0, { timeout: 500 })
+  }).toPass()
+  const late = page.waitForResponse(r => r.url().includes(`users?`) && r.url().includes(nile))
+  release()
+  await late
+  await page.waitForTimeout(400) // time for the screen to change, if it wrongly did
+  await expect(shown('other_manager')).not.toHaveCount(0)
+  await expect(shown('purchaser')).toHaveCount(0)
+})
+
 test.describe('the bill of material', () => {
   test.beforeAll(() => {
     screenSql(`with co as (select core.tenant_org(u.tenant_id) uid from public.users u join auth.users a on a.id = u.id
