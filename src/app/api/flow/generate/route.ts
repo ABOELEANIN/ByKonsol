@@ -7,7 +7,8 @@ import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { id, readBody, text } from '@/infra/http/input'
-import { flowAiKey, flowAiStatus, flowSnapshot, withQuestions } from '@/features/flows/api'
+import { aiMeter } from '@/features/platform/api'
+import { flowAiKey, flowAiStatus, flowSnapshot, templateOwner, withQuestions } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -45,7 +46,11 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('ai-flow', auth.user.id), 30, 60)))
     return refuse('Too many tries. Please wait an hour and try again', 429)
-  const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
+  const [{ data: key }, { data: st }, owner] = await Promise.all([
+    flowAiKey(admin),
+    flowAiStatus(supabase),
+    templateOwner(admin, templateId),
+  ])
   if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
   const question = {
     model: st?.model || 'claude-sonnet-5-5',
@@ -98,7 +103,7 @@ export async function POST(req: NextRequest) {
   }
   let spec: { nodes?: unknown[] } | undefined
   try {
-    spec = toolUseInput(await askClaude(String(key), question, 50_000))
+    spec = toolUseInput(await askClaude(String(key), question, 50_000, aiMeter(admin, owner, 'flow-draft')))
   } catch (e) {
     return refuse(errorText(e), 502)
   }

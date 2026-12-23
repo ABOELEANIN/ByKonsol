@@ -12,7 +12,7 @@ insert into t.not_logged values
   ('md.name_job', 'run state of a job'), ('md.place_name', 'translations made by a job'), ('public.record_texts', 'translations made by a job; the typed text is in the history of its record'), ('goods_services.goods_services_i18n_job', 'run state of a job'), ('goods_services.%_history', 'a history itself'),
   ('public.act_as%', 'its own history: public.act_as_log'), ('public.aim_%', 'what the assistant learned, no client records'),
   ('public.app_change_notes', 'a history itself'), ('public.app_doc_%', 'help pages, own history'), ('public.app_error_log', 'a log'),
-  ('public.audit_log', 'the history itself'), ('public.auth_rate_log', 'counters'), ('public.password_change_log', 'a log'),
+  ('public.audit_log', 'the history itself'), ('public.auth_rate_log', 'counters'), ('public.ai_usage', 'a log'), ('public.password_change_log', 'a log'),
   ('public.cache_%', 'copies for speed'), ('public.cities', 'fixed list'), ('public.languages', 'fixed list'),
   ('public.data_quality_score', 'measured every night'), ('public.effective_access', 'calculated from the rights'),
   ('public.rpt_%', 'calculated'), ('public.job_state', 'run state of jobs'), ('public.form_counters', 'last number used'),

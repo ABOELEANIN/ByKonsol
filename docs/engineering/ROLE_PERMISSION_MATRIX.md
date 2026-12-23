@@ -329,13 +329,14 @@ Empty: nobody.
 
 ## Database functions that change records
 
-58 functions changed a record of the organization for these people.
+59 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
 | cst.fn_estimate_taxes(uuid,numeric)                                    | SLDI   |
 | fn_act_as_manager_start(uuid)                                          | S      |
 | fn_agent_email_take_over(uuid)                                         | L      |
+| fn_ai_limit_set(uuid,numeric)                                          | S      |
 | fn_app_change_note(text,text)                                          | S      |
 | fn_cache_items(text)                                                   | SLDIXU |
 | fn_connection_decide(uuid,boolean,text)                                | L      |

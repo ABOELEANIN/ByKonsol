@@ -2,7 +2,16 @@ import { errorText } from '@/shared/lib/format'
 import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { askClaude, clock, type ClaudeAnswer, type ClaudeBlock as Block, type Clock } from '@/infra/http/aiService'
+import {
+  askClaude,
+  clock,
+  type ClaudeAnswer,
+  type ClaudeBlock as Block,
+  type Clock,
+  type Meter,
+} from '@/infra/http/aiService'
+import { aiCost } from '@/infra/http/aiCost'
+import { aiMeter } from '@/features/platform/api'
 import { refuse } from '@/infra/http/refuse'
 import { readBody, text } from '@/infra/http/input'
 import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
@@ -58,6 +67,7 @@ type AgentState = {
 type Job = {
   skip?: boolean
   api_key: string
+  tenant_id: string
   model: string
   kind: string
   label: string | null
@@ -81,24 +91,18 @@ type Step = { thought?: string; tool?: string; input?: unknown; result?: unknown
  * What belongs to one run of a box: the tokens and steps so far (kept when it stops halfway), the time that is left, and a
  * name, so the database sees when the same box is done again and does not send the same e-mail twice.
  */
-type Run = { id: string; usage: Usage; steps: Step[]; time: Clock }
+type Run = { id: string; usage: Usage; steps: Step[]; time: Clock; meter: Meter }
 /** The server stops the route after maxDuration (60 s). The box stops before that, with time to save what it did. */
 const TOTAL_MS = 45_000
 const ONE_CALL_MS = 25_000
 
-const PRICES: [RegExp, number, number][] = [
-  [/haiku/i, 1, 5],
-  [/sonnet/i, 3, 15],
-  [/opus/i, 5, 25],
-  [/fable|mythos/i, 15, 75],
-]
-function cost(model: string, usage: { input: number; output: number }) {
-  const p = PRICES.find(([re]) => re.test(model)) || [null, 3, 15]
-  return Math.round(((usage.input * (p[1] as number) + usage.output * (p[2] as number)) / 1e6) * 10000) / 10000
-}
-
 async function claude(job: Job, body: Obj, run: Run, most = TOTAL_MS): Promise<ClaudeAnswer> {
-  const j = await askClaude(job.api_key, { model: job.model, max_tokens: 1500, ...body }, run.time.upTo(most))
+  const j = await askClaude(
+    job.api_key,
+    { model: job.model, max_tokens: 1500, ...body },
+    run.time.upTo(most),
+    run.meter,
+  )
   run.usage.input += j.usage?.input_tokens || 0
   run.usage.output += j.usage?.output_tokens || 0
   return j
@@ -461,7 +465,7 @@ async function runAgent(job: Job, at: Place, run: Run) {
 
   while (true) {
     if (actions >= maxSteps) return done('FALLBACK', '', null, `Stopped: reached the limit of ${maxSteps} actions`)
-    if (cost(job.model, usage) > maxCost)
+    if (aiCost(job.model, usage) > maxCost)
       return done('FALLBACK', '', null, `Stopped: the AI cost went over $${maxCost}`)
     if (run.time.left() < 2_000) return done('FALLBACK', '', null, 'Stopped: out of time')
     const res = await claude(job, { system: SYS(job), tools, messages }, run, ONE_CALL_MS)
@@ -518,7 +522,7 @@ async function runAgent(job: Job, at: Place, run: Run) {
               run: run.id,
               steps,
               usage,
-              cost_usd: cost(job.model, usage),
+              cost_usd: aiCost(job.model, usage),
               model: job.model,
               messages,
               actions,
@@ -563,8 +567,14 @@ export async function POST(req: NextRequest) {
   if (error) return refuse(error.message, 403)
   const j = job as Job
   if (j.skip) return NextResponse.json({ ok: true, skipped: true })
-  const run: Run = { id: randomUUID(), usage: { input: 0, output: 0 }, steps: [], time: clock(TOTAL_MS) }
-  const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: cost(j.model, run.usage), model: j.model })
+  const run: Run = {
+    id: randomUUID(),
+    usage: { input: 0, output: 0 },
+    steps: [],
+    time: clock(TOTAL_MS),
+    meter: aiMeter(admin, j.tenant_id, 'process'),
+  }
+  const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: aiCost(j.model, run.usage), model: j.model })
   let result: Obj
   try {
     if (!j.api_key) throw new Error('No AI service key is saved')

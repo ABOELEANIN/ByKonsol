@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { askClaude, clock } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
+import { aiMeter } from '@/features/platform/api'
 import { agentReplyJobs, agentReplyResult } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
   /** one reply waiting to be read (public.fn_agent_reply_jobs) */
   type Job = {
     id: string
+    tenant_id: string
     company: string
     function: string | null
     agent: string
@@ -104,7 +106,9 @@ export async function POST(req: NextRequest) {
         tools: [{ name: 'record_reply', description: 'Record what the reply decided', input_schema: SCHEMA }],
         tool_choice: { type: 'tool', name: 'record_reply' },
       }
-      const out = toolUseInput(await askClaude(data.api_key, question, time.upTo(25_000)))
+      const out = toolUseInput(
+        await askClaude(data.api_key, question, time.upTo(25_000), aiMeter(admin, job.tenant_id, 'email-reply')),
+      )
       if (!out) throw new Error('No structured answer')
       const { data: res } = await agentReplyResult(admin, {
         p_secret: secret,

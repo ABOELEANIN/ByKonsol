@@ -23,6 +23,12 @@ export const flowAiTool = (db: AnyDb, args: RpcArgs<'fn_flow_ai_tool'>) => db.rp
 /** public.fn_flow_snapshot */
 export const flowSnapshot = (db: AnyDb, args: RpcArgs<'fn_flow_snapshot'>) => db.rpc('fn_flow_snapshot', args)
 
+/** public.templates: the organization a process belongs to (none: the shared ones of ByKonsol) */
+export async function templateOwner(db: AnyDb, id: string): Promise<string | null> {
+  const { data } = await db.from('templates').select('tenant_id').eq('id', id).maybeSingle()
+  return data?.tenant_id ?? null
+}
+
 type WebhookStart =
   { ok: true; shipment_id: string; reference: string | null; duplicate: boolean } | { ok: false; error: string }
 

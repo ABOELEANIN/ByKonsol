@@ -582,6 +582,7 @@ read | workflow_snapshots | S
 run | cst.fn_estimate_taxes(uuid,numeric) | SLDI
 run | fn_act_as_manager_start(uuid) | S
 run | fn_agent_email_take_over(uuid) | L
+run | fn_ai_limit_set(uuid,numeric) | S
 run | fn_app_change_note(text,text) | S
 run | fn_cache_items(text) | SLDIXU
 run | fn_connection_decide(uuid,boolean,text) | L

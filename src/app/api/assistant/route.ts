@@ -11,6 +11,7 @@ import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { fields, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
+  aiMeter,
   assistantAlertMailbox,
   emailSmtpCreds,
   suspiciousQuestions,
@@ -67,6 +68,7 @@ const PROBE =
 type Turn = { role: 'user' | 'assistant'; content: string }
 
 async function ask(
+  admin: ReturnType<typeof createAdminClient>,
   token: string,
   knowledge: string,
   history: Turn[],
@@ -96,6 +98,7 @@ ${knowledge}`
       messages: [{ role: 'system', content: system }, ...history.slice(-6), { role: 'user', content: q }],
     },
     20_000,
+    aiMeter(admin, null, 'website-assistant'),
   )
   const text = String(j?.choices?.[0]?.message?.content || '')
   const m = text.match(/\{[\s\S]*\}/)
@@ -246,7 +249,7 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY || ''
     try {
       if (!token) throw new Error('no AI gateway token')
-      const a = await ask(token, knowledge, history, q)
+      const a = await ask(admin, token, knowledge, history, q)
       verdict = a.verdict
       reply = a.reply
       reason = a.reason
