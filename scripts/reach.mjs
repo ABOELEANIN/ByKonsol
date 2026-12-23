@@ -37,7 +37,7 @@ function ran() {
     if (existsSync(`${path}.map`)) found.set(path, [...(found.get(path) ?? []), script])
   }
   for (const file of filesOf('reports/reach/browser'))
-    for (const script of json(file)) add(script.url.replace('/_next/', '.next/'), script)
+    for (const script of json(file)) add(decodeURIComponent(script.url).replace('/_next/', '.next/'), script)
   for (const file of filesOf('reports/reach/server'))
     for (const script of json(file).result)
       if (script.url.startsWith('file:') && script.url.includes('/.next/server/'))

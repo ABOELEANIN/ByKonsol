@@ -1,5 +1,6 @@
 import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
+import { needed } from '@/shared/lib/answers'
 import Link from 'next/link'
 import { SharedTable, ShipmentTable } from '@/features/shipments/list'
 import { recentShipments, shipmentsSharedWithMe } from '@/features/shipments/pages'
@@ -8,12 +9,10 @@ export default async function ShipmentsPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
-  const [{ data: shipments, count }, { data: sharedWithMe }] = await Promise.all([
-    recentShipments(supabase, TENANT),
-    shipmentsSharedWithMe(supabase),
-  ])
+  const [list, shared] = await Promise.all([recentShipments(supabase, TENANT), shipmentsSharedWithMe(supabase)])
+  const [shipments, sharedWithMe] = [needed(list), needed(shared)]
   const shown = shipments?.length ?? 0
-  const total = count ?? shown
+  const total = list.count ?? shown
 
   return (
     <div style={{ padding: '28px 32px' }}>

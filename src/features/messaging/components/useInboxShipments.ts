@@ -2,6 +2,8 @@
 // The shipments that the open e-mail conversation is linked to.
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import { emailLinkShipments, emailUnlinkShipment } from '../data/messaging'
 import { recentShipments, shipmentRefs, threadShipmentLinks } from '../data/reads'
@@ -27,28 +29,31 @@ export function useInboxShipments({
   const [shipLinks, setShipLinks] = useState<ShipLink[]>([])
   const [shipPick, setShipPick] = useState<ShipPick | null>(null)
   const wanted = useRef('')
+  const search = useLatest()
 
   const loadShipLinks = useCallback(
     async (threadId: string) => {
       wanted.current = threadId
-      const { data } = await threadShipmentLinks(supabase, threadId)
-      const ls = (data || []) as {
+      const links = await threadShipmentLinks(supabase, threadId)
+      const ls = (links.data || []) as {
         id: string
         shipment_id: string
         linked_by_agent_id: string | null
         via_link_id: string | null
       }[]
-      const { data: sh } = ls.length
+      const ships = ls.length
         ? await shipmentRefs(
             supabase,
             ls.map(l => l.shipment_id),
           )
-        : { data: [] }
+        : { data: [], error: null }
       if (wanted.current !== threadId) return // another e-mail was opened meanwhile
-      const rm = new Map((sh || []).map(r => [r.id, shipmentName(r)]))
+      const why = unread(links, ships)
+      if (why) return toast(why, 'error')
+      const rm = new Map((ships.data || []).map(r => [r.id, shipmentName(r)]))
       setShipLinks(ls.map(l => ({ ...l, reference: rm.get(l.shipment_id) || 'Shipment' })))
     },
-    [supabase],
+    [supabase, toast],
   )
   /** For an e-mail that is being opened: no links and no search yet. */
   const showShipments = (threadId: string) => {
@@ -58,13 +63,16 @@ export function useInboxShipments({
   }
 
   useEffect(() => {
+    const newest = search() // an earlier word may be answered last
     if (!shipPick) return
     const h = setTimeout(async () => {
       let qq = recentShipments(supabase)
       const v = shipPick.q.trim().replace(/[%,()]/g, ' ')
       if (v) qq = qq.or(`reference.ilike.%${v}%,counterparty_name.ilike.%${v}%`)
-      const { data } = await qq
-      setShipPick(p => (p ? { ...p, found: (data || []) as ShipPick['found'] } : p))
+      const answer = await qq
+      if (!newest()) return
+      if (answer.error) return toast(unread(answer), 'error')
+      setShipPick(p => (p ? { ...p, found: (answer.data || []) as ShipPick['found'] } : p))
     }, 250)
     return () => clearTimeout(h)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- searches only when the typed text changes, not when the answer arrives

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { PartnersClient } from '@/features/partners'
+import { needed } from '@/shared/lib/answers'
 import { hasPerm } from '@/shared/data/access'
 
 // Partners = this tenant's relationships with shared organisations (scalable structure, Dec 2026).
@@ -10,10 +11,8 @@ export default async function StakeholdersPage(props: { searchParams?: Promise<{
   const me = await getMe()
   if (!me) redirect('/login')
   const supabase = await createClient()
-  const [{ data: canView }, { data: canEdit }] = await Promise.all([
-    hasPerm(supabase, 'partners.view'),
-    hasPerm(supabase, 'partners.edit'),
-  ])
+  const [view, edit] = await Promise.all([hasPerm(supabase, 'partners.view'), hasPerm(supabase, 'partners.edit')])
+  const [canView, canEdit] = [needed(view), needed(edit)]
   if (!canView) redirect('/home')
   return (
     <PartnersClient

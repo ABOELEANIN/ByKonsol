@@ -346,7 +346,7 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
-      "result": "21.8% of all lines; together with the browser tests 49.2%",
+      "result": "30% of all lines; together with the browser tests 65%",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "20.7% of all branches",
+      "result": "25.9% of all branches",
       "status": "fail",
       "action": "ENG-014"
     },

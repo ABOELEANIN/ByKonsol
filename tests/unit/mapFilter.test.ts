@@ -165,6 +165,9 @@ describe('what is drawn on My MAP', () => {
     expect(at('GONE')).toBeNull()
     const aboard = closeUpShips({ type: 'carrier', key: 'v' }, data, null)
     expect(closeUpSpec('v', aboard, carrier('v'), null)).toMatchObject({ type: 'carrier', cargo: [{ ref: '1' }] })
+    // a tanker is drawn as a tanker
+    const tanker = { ...carrier('v'), vessel_type: 'TANKER' }
+    expect(closeUpSpec('v', aboard, tanker, null)).toMatchObject({ vtype: 'TANKER' })
     expect(new Set(Object.values(cargoColors(list))).size).toBe(4)
   })
 })

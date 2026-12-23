@@ -20,6 +20,13 @@ export const needed = <T>({ data, error }: { data: T; error: { message: string }
   return data
 }
 
+/** No such record, an address that cannot be one, or a refusal: for the person there is no such page. Anything else is a failure. */
+const NOT_THERE = ['PGRST116', '22P02', 'P0001', '42501']
+
+/** The record a page is about: null when there is none for this person. A read that failed must not look like "not found". */
+export const found = <T>({ data, error }: { data: T; error: { message: string; code?: string } | null }): T | null =>
+  error && NOT_THERE.includes(error.code || '') ? null : needed({ data, error })
+
 /** Why one of these questions got no answer, for the person; empty when all did. */
 export const unread = (...answers: ({ error: { message: string } | null } | undefined)[]): string => {
   const failed = answers.find(a => a?.error)
