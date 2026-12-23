@@ -19,7 +19,7 @@ import {
   type Thread,
   type ThreadFilter,
 } from '../lib/inbox'
-import { type ComposeMailbox, type ComposeSource } from './Composer'
+import { type ComposeMailbox, type ComposeSource } from '../lib/compose'
 import { agentState } from './InboxClientParts'
 import { useInboxAgents } from './useInboxAgents'
 import { useInboxFolders } from './useInboxFolders'
@@ -58,6 +58,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Thread | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
+  const [msgsFailed, setMsgsFailed] = useState('')
   const [compose, setCompose] = useState<{
     box: ComposeMailbox
     source?: ComposeSource | null
@@ -106,12 +107,13 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     reading.current = t.id
     setOpen(t)
     setMsgs([])
+    setMsgsFailed('')
     shipmentPart.showShipments(t.id)
     const { data, error } = await threadMessages(supabase, t.id)
     // Another e-mail was opened meanwhile. Its messages must stay: an answer goes to the people in the messages shown.
     if (reading.current !== t.id) return
     if (error) {
-      toast(errMsg(error), 'error')
+      setMsgsFailed(errMsg(error))
       return
     }
     setMsgs((data || []) as Msg[])
@@ -212,6 +214,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     open,
     setOpen,
     msgs,
+    msgsFailed,
     compose,
     setCompose,
     syncing,
