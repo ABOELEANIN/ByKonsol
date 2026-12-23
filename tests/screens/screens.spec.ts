@@ -3706,6 +3706,76 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
   await expect.soft(boxName).toBeVisible()
 })
 
+test('Master Data from a workbook: values stay under their column, rows of an organization need an owner', async ({
+  page,
+}) => {
+  addPerson('importer', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  // the reader of Excel files comes from outside: here a workbook is its sheets written as JSON
+  await page.addInitScript(() => {
+    const read = (data: ArrayBuffer) => {
+      const Sheets = JSON.parse(new TextDecoder().decode(data))
+      return { SheetNames: Object.keys(Sheets), Sheets }
+    }
+    Object.assign(window, { XLSX: { read, utils: { sheet_to_json: (sheet: unknown) => sheet } } })
+  })
+  const choose = (name: string, text: string) =>
+    drawer.getByLabel('Choose file').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
+  const workbook = JSON.stringify({
+    IDX: [
+      ['CODE', 'TABLE', 'GROUP', 'TYPE', 'KEY'],
+      ['TSTIMP', 'Seal shapes', 'Custom', 'Lookup', 'CODE'],
+      ['ESO', 'Own list', 'Custom', 'Lookup', 'CODE'],
+      ['TSTMOVE', 'Movements', 'Custom', 'Transaction', 'CODE'],
+    ],
+    TSTIMP: [
+      ['CODE', '', 'NAME'],
+      ['R', 'a remark', 'Round'],
+      ['', '', 'No code'],
+    ],
+    ESO: [['CODE'], ['E1']],
+    TSTMOVE: [['CODE'], ['M1']],
+  })
+  const stored = () =>
+    screenSql(`select coalesce(string_agg(t.code || ' ' || r.data::text, ' | ' order by t.code), '') from public.mdx_rows r
+      join public.mdx_tables t on t.id = r.table_id where t.code in ('TSTIMP', 'ESO', 'TSTMOVE')`)
+
+  await page.route('**/rpc/mdx_access_defaults*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await signIn(page, 'importer')
+  await page.goto('/admin/master-data')
+  await main.getByRole('button', { name: /IMPORT/ }).click()
+  await choose('lists.xlsx', workbook)
+  await expect(drawer.getByText('Seal shapes')).toBeVisible()
+  // whose rows these are is not known: nothing can be imported before it is
+  await expect(drawer.getByRole('button', { name: 'IMPORT 2 TABLES' })).toBeDisabled()
+  await page.unroute('**/rpc/mdx_access_defaults*')
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(drawer.locator('label', { hasText: 'Own list' })).toContainText('PER ORGANIZATION')
+
+  // a file that cannot be read leaves nothing of the one before
+  await choose('broken.xlsx', 'not a workbook')
+  await expect(drawer.getByText('Seal shapes')).toHaveCount(0)
+  await expect(drawer.getByRole('button', { name: 'IMPORT 0 TABLES' })).toBeDisabled()
+  await choose('empty.xlsx', '{}')
+  await expect(drawer.getByText('No table sheets found in this workbook.')).toBeVisible()
+
+  await choose('lists.xlsx', workbook)
+  await drawer.getByRole('button', { name: 'IMPORT 2 TABLES' }).click()
+  await expect(page.getByText('Choose the organization that owns the per-organization tables')).toBeVisible()
+  expect(stored()).toBe('')
+  await drawer.getByRole('button', { name: 'NONE', exact: true }).click()
+  await drawer.getByRole('checkbox').nth(0).check()
+  await drawer.getByRole('button', { name: 'IMPORT 1 TABLE', exact: true }).click()
+  await expect(drawer.getByText('Done: 1 tables, 1 rows imported.')).toBeVisible()
+  expect(stored()).toBe('TSTIMP {"CODE": "R", "NAME": "Round"}')
+  await drawer.getByRole('button', { name: 'MASTER DATA ONLY' }).click()
+  await drawer.getByRole('combobox').selectOption({ index: 1 })
+  await drawer.getByRole('button', { name: 'IMPORT 2 TABLES' }).click()
+  await expect(drawer.getByText('Done: 2 tables, 2 rows imported.')).toBeVisible()
+  expect(stored()).toBe('ESO {"CODE": "E1"} | TSTIMP {"CODE": "R", "NAME": "Round"}')
+})
+
 test('the table designer: the key stays on its column, and choices can be typed with commas', async ({ page }) => {
   addPerson('designer', 'super_admin', 'platform')
   // the data view of the lists needs one list that stays

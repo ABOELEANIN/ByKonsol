@@ -171,6 +171,9 @@ export function loadXLSX(): Promise<SheetJS> {
     xlsxPromise = new Promise((ok, bad) => {
       const s = document.createElement('script')
       s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+      // the browser refuses the file when it is not exactly this version
+      s.integrity = 'sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=='
+      s.crossOrigin = 'anonymous'
       s.onload = () => {
         const x = xlsxOf()
         if (x) ok(x)

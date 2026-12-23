@@ -2,28 +2,16 @@
 
 import type { Db } from '@/infra/supabase/types'
 import { errorText } from '@/shared/lib/format'
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { mdxAccessDefaults, mdxImport } from '../data/masterData'
 import { Drawer, Btn, C, exo, Field, Select, mono, Badge } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { loadXLSX, isCompanyAccess, gc } from './masterTablesShared'
-import type { Cell, Col, Access } from './masterTablesShared'
+import type { Access } from './masterTablesShared'
+import { plansOf, type Plan } from '../lib/workbookPlan'
 
 // ─── Import from the MyLogistics Master Data Excel (or any workbook) ────────
-interface Plan {
-  code: string
-  title: string
-  grp: string
-  kind: string
-  key: string[]
-  cols: Col[]
-  rows: Cell[][]
-  header: string[]
-  pick: boolean
-  position: number
-  perCo: boolean
-}
-
 export function ImportDrawer({
   supabase,
   flash,
@@ -40,82 +28,39 @@ export function ImportDrawer({
   const [plans, setPlans] = useState<Plan[]>([])
   const [owner, setOwner] = useState('')
   const [matrix, setMatrix] = useState<Record<string, Access>>({})
+  const [failed, setFailed] = useState('')
+  const readAccess = useCallback(
+    () =>
+      mdxAccessDefaults(supabase).then(({ data, error }) => {
+        setFailed(error ? errorText(error) : '')
+        const known = rowsOf<{ code: string } & Access>(data)
+        setMatrix(Object.fromEntries(known.map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }])))
+      }),
+    [supabase],
+  )
   useEffect(() => {
-    mdxAccessDefaults(supabase).then(({ data }) =>
-      setMatrix(
-        Object.fromEntries(
-          rowsOf<{ code: string } & Access>(data).map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }]),
-        ),
-      ),
-    )
-  }, [supabase])
+    readAccess()
+  }, [readAccess])
   const [busy, setBusy] = useState(false)
   const [prog, setProg] = useState('')
   const [fileName, setFileName] = useState('')
 
   async function readFile(f: File) {
+    setBusy(true)
+    setPlans([]) // nothing of the file before may be imported under the name of this one
     setProg('Reading the workbook…')
     setFileName(f.name)
     try {
       const XLSX = await loadXLSX()
       const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' })
-      // IDX sheet (MyLogistics export): CODE, TABLE, GROUP, TYPE, KEY, RECORDS …
-      const meta: Record<string, { title: string; grp: string; kind: string; key: string[]; pos: number }> = {}
-      if (wb.Sheets.IDX) {
-        const aoa: Cell[][] = XLSX.utils.sheet_to_json(wb.Sheets.IDX, { header: 1, defval: '' })
-        const h = aoa.findIndex(r => String(r[0]).trim() === 'CODE')
-        aoa.slice(h + 1).forEach((r, i) => {
-          const code = String(r[0] || '').trim()
-          if (!code) return
-          meta[code] = {
-            title: String(r[1] || code),
-            grp: String(r[2] || 'Custom'),
-            kind: String(r[3] || 'Lookup'),
-            key: String(r[4] || '')
-              .split('+')
-              .map(s => s.trim())
-              .filter(Boolean),
-            pos: i,
-          }
-        })
-      }
-      const codes = wb.SheetNames.filter((n: string) => n !== 'IDX' && n !== 'REL' && /^[A-Z0-9_]{2,12}$/.test(n))
-      const out: Plan[] = []
-      for (const code of codes) {
-        const aoa: Cell[][] = XLSX.utils.sheet_to_json(wb.Sheets[code], { header: 1, defval: '', raw: true })
-        if (!aoa.length) continue
-        const header = aoa[0].map(x => String(x).trim()).filter(Boolean)
-        if (!header.length) continue
-        const rows = aoa.slice(1).filter(r => r.some(v => v !== '' && v !== null))
-        const m = meta[code] || { title: code, grp: 'Custom', kind: 'Lookup', key: [header[0]], pos: 900 + out.length }
-        const cols: Col[] = header.map((n: string, ci: number) => {
-          const vals = rows.map(r => r[ci]).filter(v => v !== '' && v !== null && v !== undefined)
-          const num = vals.length > 0 && vals.every(v => typeof v === 'number')
-          const yn = vals.length > 0 && vals.every(v => v === 'Y' || v === 'N')
-          const pref = n.endsWith('_CODE') ? n.slice(0, -5) : ''
-          const ref = pref && pref !== code && (meta[pref] || codes.includes(pref)) ? pref : undefined
-          return { n, t: num ? 'number' : yn ? 'yesno' : 'text', ...(ref ? { ref } : {}) } as Col
-        })
-        const key = m.key.length && m.key.every(k => header.includes(k)) ? m.key : [header[0]]
-        out.push({
-          code,
-          title: m.title,
-          grp: m.grp,
-          kind: m.kind,
-          key,
-          cols,
-          rows,
-          header,
-          pick: m.kind !== 'Transaction',
-          position: m.pos,
-          perCo: false,
-        })
-      }
-      setPlans(out.sort((a, b) => a.position - b.position))
-      setProg(out.length ? '' : 'No table sheets found in this workbook.')
+      const cells = (name: string) => XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true })
+      const found = plansOf(Object.fromEntries(wb.SheetNames.map(name => [name, cells(name)])))
+      setPlans(found)
+      setProg(found.length ? '' : 'No table sheets found in this workbook.')
     } catch (e) {
       setProg(errorText(e) || 'Could not read the file')
     }
+    setBusy(false)
   }
 
   const perCo = (p: Plan) => !!matrix[p.code] && isCompanyAccess(matrix[p.code])
@@ -140,15 +85,6 @@ export function ImportDrawer({
           source: 'mdm',
         }
         const recs = p.rows
-          .map(r => {
-            const d: Record<string, Cell> = {}
-            p.header.forEach((h, i) => {
-              const v = r[i]
-              if (v !== '' && v !== null && v !== undefined) d[h] = v
-            })
-            return { k: p.key.map(k => String(d[k] ?? '').trim()).join('|'), d }
-          })
-          .filter(x => x.k.replace(/\|/g, ''))
         const p_tenant = perCo(p) ? owner : null
         if (!recs.length) {
           const { error } = await mdxImport(supabase, { p_def: def, p_rows: [], p_tenant })
@@ -187,8 +123,8 @@ export function ImportDrawer({
           <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
             CLOSE
           </Btn>
-          <Btn onClick={run} disabled={busy || !picked.length}>
-            {busy ? 'IMPORTING…' : `IMPORT ${picked.length} TABLE${picked.length === 1 ? '' : 'S'}`}
+          <Btn onClick={run} disabled={busy || !!failed || !picked.length}>
+            {busy && plans.length ? 'IMPORTING…' : `IMPORT ${picked.length} TABLE${picked.length === 1 ? '' : 'S'}`}
           </Btn>
         </>
       }
@@ -199,6 +135,7 @@ export function ImportDrawer({
         tables marked <b>PER ORGANIZATION</b> (external organizations, goods &amp; services, locations, budget, orders…)
         are loaded as the chosen organization&apos;s own rows. Rows with the same key are updated; nothing is deleted.
       </div>
+      <NoAnswer why={failed} again={readAccess} />
       <Field label="ORGANIZATION THAT OWNS THE PER-ORGANIZATION TABLES">
         <Select
           value={owner}
@@ -211,6 +148,7 @@ export function ImportDrawer({
         type="file"
         accept=".xlsx,.xls,.xlsm,.csv"
         disabled={busy}
+        aria-label="Choose file"
         onChange={e => e.target.files?.[0] && readFile(e.target.files[0])}
         style={{ fontFamily: exo, fontSize: 13, color: C.sec }}
       />
