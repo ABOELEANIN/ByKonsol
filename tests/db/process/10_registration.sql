@@ -22,6 +22,9 @@ select t.ok('registration', 'the tax ID follows the country', public.fn_signup_t
   and public.fn_signup_tax_problem('EG', '') = 'MISSING' and public.fn_signup_tax_problem('AG', null) is null);
 select t.ok('registration', 'the form gets the countries', public.fn_signup_countries('fr') @> '[{"code": "EG", "dial": "+20", "no_tax": false}, {"code": "AG", "no_tax": true}]');
 
+insert into public.modules (code, name, direction, scope, family) values ('LCM', 'Landed Cost Management', 'INBOUND', 'FOREIGN', 'COMPLIANCE') on conflict do nothing;
+create function t.modules_of(org uuid) returns text language sql security definer as $$
+  select string_agg(module_code::text, ' ' order by module_code::text) from public.organization_module_settings where company_id = org and enabled $$;
 create function t.register(k text, org text, tax text, more jsonb default '{}') returns text language plpgsql as $$
 begin
   perform t.as_person(k);
@@ -30,6 +33,7 @@ begin
   return public.fn_signup_submit() ->> 'state';
 end $$;
 create function t.signup(k text) returns uuid language sql security definer as $$ select id from public.organization_signups where user_id = t.id(k) $$;
+create function t.signup_org(k text) returns uuid language sql security definer as $$ select company_id from public.organization_signups where user_id = t.id(k) $$;
 create function t.role_of(k text) returns text language sql security definer as $$ select portal_role::text from public.users where id = t.id(k) $$;
 
 set role authenticated;
@@ -46,15 +50,16 @@ select t.ok('registration', 'operations and compliance modules are kept, unknown
   (select array_agg(m order by m) from jsonb_array_elements_text(public.fn_signup_save('{"modules": ["FIN", "WMS", "LCM", "TAD", "EZN", "SCZ", "NOPE"]}') -> 'modules') m)
     = array['EZN', 'FIN', 'LCM', 'TAD', 'WMS']);
 select t.ok('registration', 'a Logistics Manager has one organization', public.fn_signup_save('{"requested_role": "LM"}') -> 'extra_orgs' = '[]');
-select t.ok('registration', 'a new organization is open at once', t.register('reg_lm', 'Cedar Imports', '700000001') = 'member');
+select t.ok('registration', 'a new organization is open at once', t.register('reg_lm', 'Cedar Imports', '700000001', '{"modules": ["FIN", "LCM"]}') = 'member');
 select t.ok('registration', 'and its person waits for a role', (public.fn_signup_me() ->> 'awaiting_role')::boolean);
 select t.refused('registration', 'nobody gives a role to themselves', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_lm')), 'Only the Portal Super Admin');
-select t.ok('registration', 'a second new organization opens too', t.register('reg_ld', 'Lotus Freight', '700000002', '{"requested_role": "LD", "extra_orgs": [
+select t.ok('registration', 'a second new organization opens too', t.register('reg_ld', 'Lotus Freight', '700000002', '{"requested_role": "LD", "modules": ["WMS"], "extra_orgs": [
   {"company_name": "Lotus Trucking", "country_code": "EG", "tax_id": "700000012"}, {"company_name": "Lotus Islands", "country_code": "AG"},
   {"company_name": "Some Other Name", "country_code": "EG", "tax_id": "100000001"}]}') = 'member');
-select t.ok('registration', 'a tax number that exists is held', t.register('reg_tax', 'Another Name', '100000001') = 'held');
+select t.ok('registration', 'a tax number that exists is held', t.register('reg_tax', 'Another Name', '100000001', '{"modules": ["QIZ"]}') = 'held');
 select t.ok('registration', 'a name that exists is held', t.register('reg_name', 'Nile Foods', '700000003') = 'held');
-select t.ok('registration', 'a third one opens', t.register('reg_bad', 'Unwanted Ventures', '700000004') = 'member');
+select t.ok('registration', 'a third one opens', t.register('reg_bad', 'Unwanted Ventures', '700000004', '{"modules": ["FIN"]}') = 'member');
+select t.ok('registration', 'no module is on before the approval', t.modules_of(t.signup_org('reg_lm')) is null);
 
 select t.as_person('platform');
 select t.refused('registration', 'a Portal Admin does not see the list', 'select public.fn_signup_list()', 'Only the Portal Super Admin');
@@ -85,6 +90,15 @@ select t.ok('registration', 'the director has the first organization and the two
 select t.ok('registration', 'they are clients of the portal', (select bool_and(core.portal_account(tenant_id) = 'client') from public.director_organizations where user_id = t.id('reg_ld')));
 select t.ok('registration', 'a matched person joins the existing organization', (select tenant_id from public.users where id = t.id('reg_tax')) = t.id('NILE') and t.role_of('reg_tax') = 'stakeholder_user');
 select t.ok('registration', 'a refused person and organization are switched off', not (select is_active from public.users where id = t.id('reg_bad')) and not (select o.is_active from core.organizations o join public.users u on u.tenant_id = o.company_id where u.id = t.id('reg_bad')));
+select t.ok('registration', 'approval switches on the chosen modules, and Customs with a compliance module', t.modules_of(t.signup_org('reg_lm')) = 'CST FIN LCM', t.modules_of(t.signup_org('reg_lm')));
+select t.ok('registration', 'every organization of a new director gets the chosen modules', (select count(*) = 3 and bool_and(t.modules_of(tenant_id) = 'WMS')
+  from public.director_organizations where user_id = t.id('reg_ld') and ended_at is null));
+select t.ok('registration', 'a refused registration switches nothing on', t.modules_of(t.signup_org('reg_bad')) is null);
+select t.as_person('reg_admin');
+set role authenticated;
+select public.fn_signup_decide(t.signup('reg_tax'), 'USER');
+reset role;
+select t.ok('registration', 'an organization that existed keeps its own modules', not exists (select 1 from public.organization_module_settings where company_id = t.id('NILE') and module_code = 'QIZ'));
 
 -- Recovery e-mail and forgot password
 select t.ok('recovery', 'a wrong password sets no recovery e-mail', not (public.fn_recovery_start(t.id('reg_admin'), 'wrong', 'help@example.com', 'h1') ->> 'ok')::boolean);

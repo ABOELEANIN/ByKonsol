@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
-import { Btn, C, Input, Panel, exo } from '@/shared/ui/kit'
+import { Btn, C, Input, PasswordInput, Panel, exo } from '@/shared/ui/kit'
 import { recoveryMine } from '../data/signup'
 import { post } from '../lib/post'
 
@@ -97,8 +97,7 @@ export default function RecoveryEmailPanel({ disabled }: { disabled?: boolean })
                 onChange={e => setEmail(e.target.value)}
                 required
               />
-              <Input
-                type="password"
+              <PasswordInput
                 aria-label="Current password"
                 placeholder="Current password"
                 autoComplete="current-password"
