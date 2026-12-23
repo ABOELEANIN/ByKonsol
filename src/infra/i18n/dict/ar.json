@@ -5339,5 +5339,6 @@
  "Only a manager of the organization can change this": "مدير المؤسسة فقط يمكنه تغيير هذا",
  "This contact was not found": "لم يُعثر على جهة الاتصال هذه",
  "No shipment has this reference": "لا توجد شحنة بهذا المرجع",
- "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه"
+ "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه",
+ "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد."
 }
