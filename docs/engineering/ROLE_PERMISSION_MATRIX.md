@@ -8,7 +8,7 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-55 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+56 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
@@ -39,6 +39,12 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 | pause a shipment                             | yes                | yes               |                    |               |                       |              |                      |
 | cancel a shipment                            | yes                | yes               |                    |               |                       |              |                      |
 | skip a step                                  | yes                | yes               |                    |               |                       |              |                      |
+
+### Contracts
+
+|                                                            | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ---------------------------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| keep a contract with its prices, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
 
 ### Documents
 
@@ -245,6 +251,7 @@ Empty: nobody.
 | ops.commercial_invoice                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice_line                  | SLDIU   | SLDI | SLDI   | SLDI   |
 | ops.consignment_unit                         | SLDIU   | SLDI | SLDI   | SL     |
+| ops.contract                                 | SLDI    | SL   | SL     | SL     |
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
@@ -252,6 +259,8 @@ Empty: nobody.
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
+| ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | order_import_profiles                        | SLDIU   | SL   | SL     | SL     |
 | order_links                                  | SLDIU   |      |        |        |
 | org_units                                    | SLDIU   | S    | S      | S      |

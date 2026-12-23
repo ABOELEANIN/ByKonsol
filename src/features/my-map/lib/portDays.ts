@@ -5,6 +5,10 @@ const DAY = 86_400_000
 /** The countdown asks for attention this many days before the free days end */
 const SOON = 3
 
+/** A price per day from a day on, until the next one begins; day 1 is the first day after the arrival */
+type Step = { from: number; price: number }
+type Price = { day?: number | null; cur?: string | null; steps?: Step[]; units?: number | null; src?: string }
+
 export type Port = {
   /** arrived; nothing counts before that */
   at: string | null
@@ -18,18 +22,38 @@ export type Port = {
   store_free?: number | null
   store_day?: number | null
   store_cur?: string | null
+  /** prices of the contract, how many times they count, and its name */
+  steps?: Step[]
+  units?: number | null
+  src?: string
+  store_steps?: Step[]
+  store_units?: number | null
+  store_src?: string
 }
 /** `cost` is null when nobody entered a price: then only days are shown */
-type Cost = { cost: number | null; currency: string }
+type Cost = { cost: number | null; currency: string; source: string }
 export type Demurrage = Cost & { free: number | null; left: number; over: number; running: boolean }
 export type Storage = Cost & { days: number; free: number | null; over: number; running: boolean }
 
 const time = (at?: string | null) => (at ? Date.parse(at) : NaN)
 /** A day that has begun counts as a day */
 const begun = (ms: number) => Math.max(0, Math.ceil(ms / DAY))
-const costOf = (days: number, price?: number | null, currency?: string | null): Cost => ({
-  cost: price == null ? null : days * price,
-  currency: currency || '',
+/** The days after the free ones, each at the price of its period; null when a price or the number of containers is missing */
+function contractCost(free: number, over: number, { steps = [], units }: Price) {
+  if (!steps.length || !units) return null
+  let sum = 0
+  for (let day = free + 1; day <= free + over; day++) {
+    const step = steps.filter(s => s.from <= day).at(-1)
+    if (!step) return null
+    sum += step.price
+  }
+  return sum * units
+}
+/** A price typed on the shipment wins over its contract */
+const costOf = (free: number | null, over: number, p: Price): Cost => ({
+  cost: free == null ? null : p.day != null ? over * p.day : contractCost(free, over, p),
+  currency: p.cur || '',
+  source: p.src || '',
 })
 /** From the arrival to the end, or to now while it still runs */
 function span(p: Port, end: string | null, now: number) {
@@ -44,7 +68,7 @@ export function demurrageOf(s: Ship, now: number): Demurrage | null {
   const free = s.port.free ?? null
   const left = free == null ? 0 : at.from + free * DAY - at.to
   const over = free == null ? 0 : begun(-left)
-  return { free, left, over, running: at.running, ...costOf(over, s.port.day, s.port.cur) }
+  return { free, left, over, running: at.running, ...costOf(free, over, s.port) }
 }
 
 export function storageOf(s: Ship, now: number): Storage | null {
@@ -53,14 +77,9 @@ export function storageOf(s: Ship, now: number): Storage | null {
   const free = s.port.store_free ?? null
   const days = begun(at.to - at.from)
   const over = free == null ? 0 : Math.max(0, days - free)
+  const { store_day: day, store_cur: cur, store_steps: steps, store_units: units, store_src: src } = s.port
   // without the free storage days nobody knows how many days are charged
-  return {
-    days,
-    free,
-    over,
-    running: at.running,
-    ...costOf(over, free == null ? null : s.port.store_day, s.port.store_cur),
-  }
+  return { days, free, over, running: at.running, ...costOf(free, over, { day, cur, steps, units, src }) }
 }
 
 /** The free days are over or end within 3 days, and the container is not back yet */

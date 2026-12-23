@@ -3727,7 +3727,7 @@ test('the journey of a shipment is typed on its page, and My MAP gets it', async
   expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
 })
 
-test('free days and storage are typed on the page of a shipment, and My MAP counts them', async ({ page }) => {
+test('free days and storage come from the shipment and its contract, and My MAP counts them', async ({ page }) => {
   const id = screenSql(`select md5('port-days')::uuid`)
   screenSql(`insert into public.shipments
     select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'PORT-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
@@ -3738,8 +3738,33 @@ test('free days and storage are typed on the page of a shipment, and My MAP coun
     select id, tenant_id, 'ARRIVAL', now() - interval '9 days 12 hours', 'MANUAL' from public.shipments where id = '${id}'
     on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at`)
   await signIn(page, 'manager')
-  await page.goto(`/shipments/${id}`)
   const main = page.getByRole('main')
+
+  // a contract with the port: 5 free days, then 100 a day, from day 8 on 200 a day
+  await page.goto('/contracts')
+  await main.getByRole('button', { name: '+ NEW CONTRACT' }).click()
+  const drawer = page.getByRole('dialog')
+  await drawer.getByLabel('KIND').selectOption('PORT')
+  await drawer.getByLabel('SERVICE').selectOption('DSTG')
+  await drawer.getByLabel('PRICE IS').selectOption('SHIPMENT')
+  await drawer.getByLabel('Currency').selectOption('EGP')
+  await drawer.getByLabel('FIRST DAY*').fill('2020-01-01')
+  await drawer.getByLabel('FREE DAYS*').fill('5')
+  await drawer.getByLabel('From day').fill('8')
+  await drawer.getByLabel('Price per day').fill('200')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Enter who the contract is with')).toBeVisible()
+  await drawer.getByLabel('WITH*').fill('Test Port')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('The first price must begin on the day after the free days')).toBeVisible()
+  await drawer.getByRole('button', { name: '+ ADD PRICE' }).click()
+  await drawer.getByLabel('From day').last().fill('6')
+  await drawer.getByLabel('Price per day').last().fill('100')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(drawer).toHaveCount(0)
+  await expect(main.getByRole('row', { name: /Test Port/ })).toContainText('8: 200 EGP')
+
+  await page.goto(`/shipments/${id}`)
   const free = main.getByLabel('FREE DAYS OF THE CONTAINER')
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
   await expect(async () => {
@@ -3750,7 +3775,7 @@ test('free days and storage are typed on the page of a shipment, and My MAP coun
   }).toPass()
   await free.fill('7')
   await main.getByLabel('DEMURRAGE PER DAY').fill('90')
-  await main.getByLabel('FREE STORAGE DAYS').fill('20')
+  await main.getByLabel('CONTRACT FOR STORAGE').selectOption('Test Port')
   await save.click()
   await expect(main.getByText('Choose the currency of the price')).toBeVisible()
   await main.getByLabel('Currency').first().selectOption('USD')
@@ -3764,6 +3789,7 @@ test('free days and storage are typed on the page of a shipment, and My MAP coun
   await expect(row).toContainText('10 days in storage')
   await row.click()
   await expect(page.getByText('270 USD')).toBeVisible()
+  await expect(page.getByText('800 EGP')).toBeVisible() // days 6 and 7 at 100, days 8 to 10 at 200
   await expect(page.getByRole('button', { name: /Free days ending/ })).toContainText('1')
 })
 

@@ -11,10 +11,25 @@ export type PortDays = {
   store_free: number | null
   store_day: number | null
   store_cur: string | null
+  contract?: string | null
+  store_contract?: string | null
+  size?: string | null
+  count?: number | null
 }
+/** A contract or published tariff that can be chosen for a shipment (public.fn_contracts) */
+export type ContractChoice = {
+  id: string
+  party_name: string
+  contract_no: string | null
+  lines: { svc: string }[]
+}
+export const choicesFor = (list: ContractChoice[], svc: 'DDEM' | 'DSTG') =>
+  list
+    .filter(c => c.lines.some(l => l.svc === svc))
+    .map(c => ({ value: c.id, label: [c.party_name, c.contract_no].filter(Boolean).join(' ') }))
 export type PortDaysForm = Record<Exclude<keyof PortDays, 'at'>, string>
 
-const text = (v: string | number | null) => (v == null ? '' : String(v))
+const text = (v?: string | number | null) => (v == null ? '' : String(v))
 const moment = (box: string) => (box ? new Date(box).toISOString() : '')
 
 export const portDaysForm = (p: PortDays): PortDaysForm => ({
@@ -26,6 +41,10 @@ export const portDaysForm = (p: PortDays): PortDaysForm => ({
   store_free: text(p.store_free),
   store_day: text(p.store_day),
   store_cur: text(p.store_cur),
+  contract: text(p.contract),
+  store_contract: text(p.store_contract),
+  size: text(p.size),
+  count: text(p.count),
 })
 
 /** What goes to the database: the two dates in world time. */

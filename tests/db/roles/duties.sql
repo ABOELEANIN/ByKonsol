@@ -15,6 +15,7 @@ insert into t.duty (area, what, may, sql) values
   ('shipments', 'change a shipment', 'yyyynnn', format('update public.shipments set status = status where id = %L', t.id('DUTY'))),
   ('shipments', 'save the journey of a shipment', 'yyyynnn', format('select public.fn_shipment_journey_save(%L, ''{"mode":"SEA","from":"EGAAA","to":"EGBBB","etd":"2026-12-01","eta":"2026-12-30"}'')::text', t.id('DUTY'))),
   ('shipments', 'save the free days and storage of a shipment', 'yyyynnn', format('select public.fn_shipment_port_days_save(%L, ''{"free":"14","day":"90","cur":"USD","store_free":"5"}'')::text', t.id('DUTY'))),
+  ('contracts', 'keep a contract with its prices, in their own organization', 'yynnynn', 'select public.fn_contract_save(null, ''{"party_kind":"LINE","party_name":"Test Line","currency":"USD","valid_from":"2026-01-01","lines":[{"svc":"DDEM","free":"7","steps":[{"from":"8","price":"20"}]}]}'')::text'),
   ('shipments', 'delete a shipment', 'ynnnnnn', format('delete from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'fill in a step of their department', 'yyyynnn', format('select public.fn_submit_record(%L, ''{}'')::text', t.ss('DUTY', 's_docs'))),
   ('shipments', 'complete a step of their department', 'yyyynnn', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')::text', t.ss('DUTY', 's_docs'))),

@@ -52,6 +52,11 @@ function Under({ d }: { d: Demurrage | Storage }) {
             </Num>
           </div>
         ))}
+      {d.source && (
+        <div>
+          <span>Contract</span>: <Num>{d.source}</Num>
+        </div>
+      )}
     </div>
   )
 }

@@ -74,6 +74,7 @@ export const navItems: NavItem[] = [
     roles: ['super_admin', 'portal_admin', 'logistics_manager'],
   },
   { href: '/external-organizations', label: 'EXTERNAL ORGANIZATIONS', icon: '◍', roles: ALL },
+  { href: '/contracts', label: 'CONTRACTS & TARIFFS', icon: '▤', roles: MANAGERS },
   { href: '/external-organization-data', label: 'MY DATA AT CUSTOMERS', icon: '⌂', roles: ['stakeholder_admin'] },
   {
     href: '/organisation',
@@ -159,7 +160,7 @@ export const GROUPS: Group[] = [
     label: 'MY ORGANIZATION DATA',
     color: '#6366F1',
     items: [
-      ...byHref(navItems, '/organisation', '/external-organizations', '/external-organization-data'),
+      ...byHref(navItems, '/organisation', '/external-organizations', '/contracts', '/external-organization-data'),
       ...byHref(adminItems, '/admin/goods&services', '/admin/locations', '/admin/master-data'),
     ],
   },

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Ship } from '@/features/my-map/lib/mapLib'
 import { inKpi } from '@/features/my-map/lib/mapFilter'
 import { demurrageOf, storageOf, type Port } from '@/features/my-map/lib/portDays'
-import { portDaysForm, portDaysToSave } from '@/features/shipments/lib/portDays'
+import { newContract, toForm, toSave, type Contract } from '@/features/contracts/lib/contract'
+import { choicesFor, portDaysForm, portDaysToSave } from '@/features/shipments/lib/portDays'
 
 const NOW = Date.parse('2026-06-20T12:00:00Z')
 const DAY = 86_400_000
@@ -58,6 +59,20 @@ describe('storage counts up', () => {
   it('has none by road', () => expect(storageOf(ship({ at: ago(3) }, 'LAND'), NOW)).toBeNull())
 })
 
+describe('prices of a contract', () => {
+  const steps = [
+    { from: 8, price: 20 },
+    { from: 11, price: 40 },
+  ]
+  const at17 = (more: Partial<Port>) => demurrageOf(ship({ at: ago(12), free: 7, steps, cur: 'USD', ...more }), NOW)
+  it('every day costs the price of its period, for every container', () =>
+    expect(at17({ units: 2, src: 'Test Line 7' })).toMatchObject({ over: 5, cost: 280, source: 'Test Line 7' }))
+  it('gives no cost while the number of containers is not known', () => expect(at17({ units: null })?.cost).toBeNull())
+  it('a price typed on the shipment wins', () => expect(at17({ units: 2, day: 10 })?.cost).toBe(50))
+  it('more free days typed on the shipment make fewer charged days', () =>
+    expect(at17({ units: 1, free: 10 })).toMatchObject({ over: 2, cost: 80 }))
+})
+
 it('the two counts of My MAP', () => {
   const free = (port: Partial<Port>) => inKpi(ship(port), 'FREE_DAYS', NOW)
   expect(free({ at: ago(11), free: 14 })).toBe(true)
@@ -84,4 +99,23 @@ it('the boxes keep what is saved', () => {
   const f = portDaysForm(saved)
   expect(f).toMatchObject({ free: '0', day: '12.5', cur: 'USD', store_free: '', back: '' })
   expect(portDaysToSave(f)).toMatchObject({ out: ago(1), back: '' })
+})
+
+describe('the boxes of a contract', () => {
+  it('leaves out an empty price and tells a half one', () => {
+    const f = { ...newContract(), party_name: 'Test Line' }
+    expect(toSave(f).data?.lines[0].steps).toEqual([])
+    f.lines[0].steps = [{ from: '8', price: '' }]
+    expect(toSave(f).problem).toContain('both')
+  })
+  it('keeps what is saved', () => {
+    const line = { svc: 'DDEM', port: null, size: '40', basis: 'CONTAINER', free: 7, steps: [{ from: 8, price: 20 }] }
+    const c = { id: 'a', tenant_id: null, party_name: 'Test Line', contract_no: null, lines: [line] } as Contract
+    expect(toForm(c)).toMatchObject({
+      published: true,
+      lines: [{ port: '', free: '7', steps: [{ from: '8', price: '20' }] }],
+    })
+    expect(choicesFor([c], 'DDEM')).toEqual([{ value: 'a', label: 'Test Line' }])
+    expect(choicesFor([c], 'DSTG')).toEqual([])
+  })
 })
