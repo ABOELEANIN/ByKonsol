@@ -4,7 +4,7 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**2.5 of 10** (before: 2.5). Measured 2026-12-23 on the branch of release 1 (guarantees and claims), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**2.5 of 10** (before: 2.5). Measured 2026-12-24 on the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`
 - Code: `supabase/migrations/`

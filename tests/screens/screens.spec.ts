@@ -4237,6 +4237,11 @@ test('a shipment is shared: an organization is added, starts its own process, an
   const main = page.getByRole('main')
   const card = main.getByText('SHARED SHIPMENT', { exact: true })
   const add = main.getByRole('button', { name: 'ADD ORGANIZATION' })
+  // the server sends the card with the page: a click before the page is ready for clicks would be lost
+  const unfold = async () => {
+    await page.waitForLoadState('networkidle')
+    await card.click()
+  }
   let refuse = true
   await page.route('**/rest/v1/wa_messages*', r =>
     refuse ? r.fulfill({ status: 500, json: { message: 'Messages not known now' } }) : r.continue(),
@@ -4255,7 +4260,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await expect(page.getByText('File is gone')).toBeVisible()
 
   // another organization joins; the card then says that it could not be read again
-  await card.click()
+  await unfold()
   await expect(add).toBeDisabled()
   await main.getByRole('combobox').filter({ hasText: 'Add a Portal Customer' }).selectOption({ label: 'Delta Mills' })
   await page.route('**/rpc/fn_shipment_shared', r => r.fulfill({ status: 500, json: { message: 'Not known now' } }), {
@@ -4264,7 +4269,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await add.click()
   await expect(main.getByText('Not known now')).toBeVisible()
   await page.reload()
-  await card.click()
+  await unfold()
   await expect(main.getByText('NOT STARTED')).toBeVisible()
 
   // that organization sees only the shared part, and starts its own process
@@ -4273,7 +4278,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await page.goto(`/shipments/${shipment}`)
   await expect(main.getByText('SHARED BY NILE FOODS')).toBeVisible()
   await expect(main.getByText('Seal is broken')).toHaveCount(0)
-  await card.click()
+  await unfold()
   await main.getByRole('combobox').selectOption('LOU')
   await main.getByRole('button', { name: 'START OUR PROCESS' }).click()
   await expect(main.getByText('Unknown process LOU')).toBeVisible()
@@ -4288,7 +4293,7 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await expect(page).not.toHaveURL(new RegExp(shipment))
   await expect(main.getByText('SHARE-1').first()).toBeVisible()
   await page.goto(`/shipments/${shipment}`)
-  await card.click()
+  await unfold()
   await expect(main.getByRole('link', { name: 'OPEN OUR STEPS' })).toBeVisible()
   await page.goto('/shipments/no-such-shipment')
   await expect(page.getByText(/404|not found/i).first()).toBeVisible()
@@ -5488,7 +5493,7 @@ test('guarantees and claims: a guarantee, the duty paid, and a claim from draft 
   await main.getByRole('button', { name: 'REVERSE' }).click()
   await main.getByLabel('Reason').fill('typed twice')
   await main.getByRole('button', { name: 'REVERSE' }).click()
-  await expect(main.getByText('REVERSED')).toBeVisible()
+  await expect(main.getByText('REVERSED', { exact: true })).toBeVisible()
   await expect(row).toContainText('1,000.00')
 
   // the duty really paid stands beside the estimate
@@ -5554,6 +5559,146 @@ test('guarantees and claims: a guarantee, the duty paid, and a claim from draft 
   await tab('LEGAL SOURCES')
   await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
   await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
+})
+
+test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+  const no = `Z${Date.now() % 1000000}`
+  // 100 kg for 1,000 EGP came into the economic zone 40 days ago, with a duty of 10 %. Only this test uses the zone.
+  const icd = {
+    ...{
+      decl_type: 'ICD',
+      regime: 'FREE_ZONE',
+      declaration_no: no,
+      acid_no: '1234567890123456789',
+      country_code: 'EG',
+    },
+    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: daysAgo(40), lodged_at: daysAgo(41) },
+    lines: [{ item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 1000, origin_country: 'EG' }],
+  }
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'EZN', 'Economic zone', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'EZN')`)
+  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', 'Zone material', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('EZN', true),
+      public.fn_cmp_site_save(null, '{"site_code": "EZ1", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'EZ1') is not null`)
+  screenSql(`update cst.declaration_tax set rate_pct = 10 where tax_type = 'DUTY' and line_id in
+      (select l.id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}');
+    with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
+      values ('EZN', 'EG', 'Zone', 'Law ${no}', 'Only for the test') returning id)
+    insert into cst.valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
+      select 'ECONOMIC_ZONE', 'EG', 'FOREIGN_PARTS', id, '2020-01-01' from s on conflict do nothing`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/zones')
+
+  // the period: 98 of 100 are found, which needs a reason, and another person closes it
+  await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
+  await field('REGIME').selectOption({ label: 'Economic zone' })
+  await field('FIRST DAY').fill(daysAgo(60))
+  await field('LAST DAY').fill(daysAgo(30))
+  await save()
+  await expect(form).toHaveCount(0)
+  const period = main.locator('tr', { hasText: daysAgo(60) })
+  await expect(period).toContainText('OPEN')
+  await period.getByRole('button', { name: 'COUNT' }).click()
+  const lot = form.locator('tr', { hasText: `${no}/1` })
+  await expect(lot).toContainText('100')
+  await field(`Counted in lot ${no}/1`).fill('98')
+  await expect(lot).toContainText('-2')
+  await expect(form.getByRole('button', { name: 'CLOSE PERIOD' })).toBeDisabled()
+  await save()
+  await expect(form).toHaveCount(0)
+  await period.getByRole('button', { name: 'COUNT' }).click()
+  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+  await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+  screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+  await expect(page.getByText(`Lot ${no}/1: enter the reason of the difference`)).toBeVisible()
+  await field(`Reason for lot ${no}/1`).fill('Weighing')
+  await save()
+  await expect(form).toHaveCount(0)
+  screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+  await period.getByRole('button', { name: 'COUNT' }).click()
+  await field('REFERENCE').fill('L-9')
+  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(period).toContainText('CLOSED')
+  await expect(period).toContainText('L-9')
+  // the closed period can be read and taken along, and opened again only with a reason
+  await period.getByRole('button', { name: 'SHOW' }).click()
+  await expect(lot).toContainText('Weighing')
+  const file = page.waitForEvent('download')
+  await form.getByRole('button', { name: 'DOWNLOAD' }).click()
+  expect((await file).suggestedFilename()).toContain('custody-economic_zone')
+  await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
+  await form.getByLabel('Reason', { exact: true }).fill('A paper came late')
+  await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(period).toContainText('OPEN')
+
+  // the certificate: 20 kg of the import are worth 200; costs and price stay outside the value for customs
+  await tab('COMPONENT CERTIFICATES')
+  await main.getByRole('button', { name: '+ NEW CERTIFICATE' }).click()
+  await field('CERTIFICATE NUMBER').fill(no)
+  await field('PRODUCT').fill(no)
+  await form.getByText(`${no} · Zone material`).click()
+  await field('QUANTITY').fill('10')
+  await field('MANUFACTURING COST').fill('50')
+  await field('OPERATING COST').fill('30')
+  await field('SELLING PRICE').fill('900')
+  await form.getByRole('button', { name: '+ FOREIGN PART' }).click()
+  await form.locator('tr', { hasText: 'Foreign' }).getByRole('combobox').selectOption(`${no}|${no}/1`)
+  await form.locator('tr', { hasText: 'Foreign' }).getByLabel('Quantity of the part').fill('20')
+  await expect(form.locator('tr', { hasText: 'Foreign' })).toContainText('200')
+  await form.getByRole('button', { name: '+ LOCAL PART' }).click()
+  await form.getByLabel('Local part', { exact: true }).fill('Box')
+  await form.getByLabel('Quantity of the part').last().fill('10')
+  await form.getByLabel('Value of the part').fill('40')
+  await save()
+  await expect(form).toHaveCount(0)
+  const mine = main.locator('tr', { hasText: no })
+  await expect(mine).toContainText('580') // margin: 900 less 200, 40, 50 and 30
+  await expect(mine).toContainText('20 EGP')
+
+  // the approval shows the rule, asks why a law that nobody confirmed is enough, and customs lets the parts go
+  screenSql(`update cst.component_certificate set prepared_by = null where certificate_no = '${no}'`)
+  await mine.getByRole('button', { name: 'APPROVE' }).click()
+  await expect(form).toContainText('Value of the foreign parts')
+  await save()
+  await expect(page.getByText('The legal source of the valuation rule is not confirmed')).toBeVisible()
+  await field('REASON').fill('Letter of the zone')
+  await save()
+  await expect(mine).toContainText('APPROVED')
+  await mine.getByRole('button', { name: 'RELEASE FROM CUSTODY' }).click()
+  await field('CUSTOMS DECLARATION').fill('46-7')
+  await save()
+  await expect(mine).toContainText('46-7')
+  const left = () =>
+    screenSql(`select trim_scale(balance_qty) from goods_services.custody_balance where lot_no = '${no}/1'`)
+  expect(left()).toBe('80')
+  await mine.getByRole('button', { name: 'SEND BACK' }).click()
+  await field('REASON').fill('Wrong product')
+  await save()
+  await expect(mine).toContainText('DRAFT')
+  expect(left()).toBe('100')
+
+  // the rules are read by a manager and changed by a portal admin
+  await tab('VALUATION RULES')
+  await expect(main.getByText('Not confirmed').first()).toBeVisible()
+  await expect(main.getByRole('button', { name: '+ NEW RULE' })).toHaveCount(0)
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {

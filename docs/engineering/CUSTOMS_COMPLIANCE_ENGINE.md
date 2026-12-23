@@ -62,6 +62,35 @@ approved. A decision, a receipt or a write-off is taken back by a new line in `c
 | Suspended           | estimate of duty and taxes × part of the import still in custody                                   | `cst.fn_suspended`   |
 | Without a guarantee | suspended − (guarantees in use − guarantees in use after their last day)                           | `lib/claims.ts`      |
 
+## A period of customs custody
+
+`cst.fn_custody_moves` gives every movement of a lot with its day: received, used, released, destroyed. The opening of a period is the sum
+before its first day, the book is the sum up to its last day, so the opening of the next period is always the closing of the one before.
+
+1. The manager opens a period that is over. The next one follows without a gap, and only when the one before is closed.
+2. Every lot with a book other than 0 is counted. A difference needs its reason. It changes no balance: goods leave custody only with their paper.
+3. Another person closes the period. The quantities are then stored with the counts.
+4. From then on the database refuses a receipt, a use, a release or a reversal with a day in the period. Only the last period can be opened
+   again, with a reason that stays in its note.
+
+## A product made in a zone and sold in the country
+
+| Value              | Where it comes from                                           |
+| ------------------ | ------------------------------------------------------------- |
+| Foreign parts      | The import line of each lot, never typed                      |
+| Local parts        | Typed for each part                                           |
+| Manufacturing cost | Typed                                                         |
+| Operating cost     | Typed                                                         |
+| Selling price      | Typed                                                         |
+| Margin             | Selling price less all parts and costs                        |
+| Value in the books | Typed, used in no calculation                                 |
+| Value for customs  | Chosen by the valuation rule of the zone on the day of making |
+| Duty               | Rate of each foreign part, or of the product, by the rule     |
+
+A valuation rule names its legal source and the days on which it holds. Without a rule, or when a value that the rule needs is unknown, there is
+no value for customs and no approval. An approval stores the figures. The foreign parts leave custody only with the number of the customs
+declaration, and come back when the certificate is sent back.
+
 ## Amounts that are never added together
 
 | Amount                      | Kept in                                        | Never shown as       |

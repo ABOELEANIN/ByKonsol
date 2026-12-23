@@ -1,8 +1,8 @@
 {
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
-  "measuredAt": "2026-12-23",
+  "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "the branch of release 1 (guarantees and claims), tested, not live",
+  "commit": "the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -58,8 +58,8 @@
       "requirement": "Phase 2, shared records",
       "weight": 10,
       "status": "partial",
-      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules",
-      "outstanding": "Periods, programmes and certificates"
+      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts",
+      "outstanding": "Programmes, licences and certificates of origin"
     },
     {
       "id": "F-3",
@@ -74,8 +74,8 @@
       "requirement": "Phase 4, TAD, DRW, FZN and EZN",
       "weight": 18,
       "status": "partial",
-      "evidence": "Scenarios 1, 2 and 5",
-      "outstanding": "Scenario 6, period reconciliation"
+      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed",
+      "outstanding": "Licences, production in a zone, taxes beside the duty at a sale from a zone"
     },
     {
       "id": "F-5",
@@ -106,7 +106,7 @@
       "requirement": "Phase 8, checked as a whole",
       "weight": 8,
       "status": "partial",
-      "evidence": "Scenario 10; 176 of 176 cases of the operations matrix",
+      "evidence": "Scenario 10; 232 of 232 cases of the operations matrix",
       "outstanding": "The scenarios still open; acceptance by a user"
     }
   ],
@@ -490,11 +490,22 @@
       "name": "Free zone",
       "purpose": "Goods in a free zone are outside the customs area; what leaves it is counted against what came in.",
       "files": [
+        "src/features/zones/",
         "src/features/claims/",
         "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224003000_zone_custody.sql"
       ],
-      "objects": ["goods_services.lot", "goods_services.custody_balance", "goods_services.custody_release"],
+      "objects": [
+        "goods_services.lot",
+        "goods_services.custody_balance",
+        "goods_services.custody_release",
+        "cst.custody_period",
+        "cst.custody_count",
+        "cst.component_certificate",
+        "cst.component_line",
+        "cst.valuation_rule"
+      ],
       "criteria": [
         {
           "id": "FZN-1",
@@ -510,9 +521,9 @@
           "dimension": "db",
           "requirement": "Stock counts and approved differences per period",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Table of period closings"
+          "status": "pass",
+          "evidence": "cst.custody_period and cst.custody_count, 30_zones.sql: \"close a period\", \"a difference needs its reason\"",
+          "outstanding": ""
         },
         {
           "id": "FZN-3",
@@ -528,9 +539,9 @@
           "dimension": "logic",
           "requirement": "Duty on foreign parts when the product is sold in Egypt",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Rule has to be read first"
+          "status": "partial",
+          "evidence": "Component certificate with a valuation rule; without a rule nothing is worked out and nothing is approved",
+          "outstanding": "No rule for the free zone: the law was not read"
         },
         {
           "id": "FZN-5",
@@ -555,18 +566,36 @@
           "dimension": "reports",
           "requirement": "Reconciliation of a period",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Opening, in, used, out, waste, difference, closing"
+          "status": "pass",
+          "evidence": "PERIODS on /customs/zones with DOWNLOAD: opening, received, used, released, destroyed, book, counted, difference, reason",
+          "outstanding": ""
         },
         {
           "id": "FZN-8",
           "dimension": "tests",
           "requirement": "Balance and rights",
           "before": "partial",
-          "status": "partial",
-          "evidence": "29_claims.sql",
-          "outstanding": "Period closing"
+          "status": "pass",
+          "evidence": "29_claims.sql, 30_zones.sql, browser test \"free and economic zones\"",
+          "outstanding": ""
+        },
+        {
+          "id": "FZN-9",
+          "dimension": "db",
+          "requirement": "Licence, approved activity, goods and supervising office of the zone",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Not built. Added on 24 December: it was missing in the first list",
+          "outstanding": "A register of licences with their last day"
+        },
+        {
+          "id": "FZN-10",
+          "dimension": "logic",
+          "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Only goods that came in with an import line are counted. Added on 24 December",
+          "outstanding": "Production in the zone"
         }
       ]
     },
@@ -574,11 +603,22 @@
       "name": "Economic zone",
       "purpose": "Goods in a special economic zone; a sale to Egypt is an import.",
       "files": [
+        "src/features/zones/",
         "src/features/claims/",
         "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224003000_zone_custody.sql"
       ],
-      "objects": ["goods_services.lot", "cst.guarantee", "cst.reg_source"],
+      "objects": [
+        "goods_services.lot",
+        "cst.guarantee",
+        "cst.reg_source",
+        "cst.custody_period",
+        "cst.custody_count",
+        "cst.component_certificate",
+        "cst.component_line",
+        "cst.valuation_rule"
+      ],
       "criteria": [
         {
           "id": "EZN-1",
@@ -594,18 +634,18 @@
           "dimension": "db",
           "requirement": "Certificate of the foreign parts of a product",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Component certificate"
+          "status": "pass",
+          "evidence": "cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql",
+          "outstanding": ""
         },
         {
           "id": "EZN-3",
           "dimension": "logic",
           "requirement": "Values are kept apart and a set rule chooses the basis",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Scenario 6"
+          "status": "pass",
+          "evidence": "30_zones.sql \"V5.0 6\": three rules give three values for customs, an unknown value gives none",
+          "outstanding": ""
         },
         {
           "id": "EZN-4",
@@ -614,7 +654,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg",
-          "outstanding": "Confirmation by a person"
+          "outstanding": "Confirmation by a person; nothing was read about manufacturing and operating cost"
         },
         {
           "id": "EZN-5",
@@ -639,18 +679,36 @@
           "dimension": "reports",
           "requirement": "Reconciliation of a period",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "With the free zone"
+          "status": "pass",
+          "evidence": "PERIODS on /customs/zones, the same as the free zone",
+          "outstanding": ""
         },
         {
           "id": "EZN-8",
           "dimension": "tests",
           "requirement": "Scenario 6",
           "before": "fail",
+          "status": "pass",
+          "evidence": "30_zones.sql \"V5.0 6\", browser test \"free and economic zones\"",
+          "outstanding": ""
+        },
+        {
+          "id": "EZN-9",
+          "dimension": "db",
+          "requirement": "Licence, approved activity, goods and supervising office of the zone",
+          "before": "fail",
           "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "After the calculation"
+          "evidence": "Not built. Added on 24 December: it was missing in the first list",
+          "outstanding": "A register of licences with their last day"
+        },
+        {
+          "id": "EZN-10",
+          "dimension": "logic",
+          "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Only goods that came in with an import line are counted. Added on 24 December",
+          "outstanding": "Production in the zone"
         }
       ]
     },

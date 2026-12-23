@@ -4,7 +4,7 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**1.5 of 10** (before: 1.5). Measured 2026-12-23 on the branch of release 1 (guarantees and claims), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**1.5 of 10** (before: 1.5). Measured 2026-12-24 on the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`
 - Code: `src/features/customs/components/custody/`

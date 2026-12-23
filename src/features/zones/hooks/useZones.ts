@@ -42,6 +42,8 @@ export function useZones(flash: (msg: string, ok?: boolean) => void) {
   )
   const open = period.row?.id
   useEffect(() => {
+    // opened again after a save: never the counts of before
+    setLines(null)
     if (open) void loadLines(open)
   }, [open, loadLines])
 

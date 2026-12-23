@@ -10,6 +10,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - GUARANTEES & CLAIMS (new menu group CUSTOMS & COMPLIANCE): customs guarantees with every use and release, the duty that was really paid
   beside its estimate, claims for duty back (drawback) and export support from draft to money received with approval by a second person,
   deadlines, amounts per currency, and a register of the legal sources with what nobody has confirmed yet.
+- FREE & ECONOMIC ZONES: goods in customs custody are counted and closed per period (opening, received, used, released, destroyed, book, counted,
+  difference with its reason) by a second person, after which nothing can be dated in the period; a component certificate for a product that
+  is sold in the country keeps foreign parts, local parts, costs, price, margin and value in the books apart, and a valuation rule with its
+  legal source decides which value customs uses.
 - CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
   again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form
