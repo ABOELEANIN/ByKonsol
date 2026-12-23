@@ -28,3 +28,6 @@ select t.ok('files copy', 'no person reaches it, signed in or not', not exists (
   select 1 from unnest(array['anon', 'authenticated']) r,
     unnest(array['public.fn_files_copy_list(text)', 'public.fn_files_copy_done(text, integer, bigint)', 'audit.fn_files_copy_known(text)', 'audit.fn_files_copy_late()']) f
   where has_function_privilege(r, f, 'execute') or has_table_privilege(r, 'audit.files_copy', 'select')));
+-- Supabase refuses these from outside (extension safeupdate), this database does not have that extension
+select t.ok('files copy', 'every change names its row', not exists (select 1 from pg_proc p cross join lateral regexp_split_to_table(p.prosrc, ';') s
+  where p.proname ~ '^fn_files_copy' and s ~* '\m(update\s+[\w.]+\s+set|delete\s+from)\s' and s !~* '\mwhere\M'));
