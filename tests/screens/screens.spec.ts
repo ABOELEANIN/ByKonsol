@@ -96,6 +96,9 @@ for (const theme of ['void', 'daylight']) {
               .catch(() => {})
           }
           await page.waitForTimeout(300)
+          // an organization that is not a client is called External Organization, so neither old word nor a role code may show
+          const words = (await page.locator('body').innerText()).match(/.{0,40}(stakeholder|partner).{0,40}/gi)
+          expect.soft(words, `${path}: old wording`).toBeNull()
           // colours fade in when a screen opens; measure the final ones
           await page.addStyleTag({ content: '*{transition:none!important;animation:none!important}' }).catch(() => {})
           const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
