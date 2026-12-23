@@ -1316,6 +1316,69 @@ test.describe('the shared inbox', () => {
     ).toBe('true taken_over')
   })
 
+  test('writing an e-mail: the tools work with the keyboard, files count together and stay until it is sent', async ({
+    page,
+  }) => {
+    const mail = await open(page)
+    let silent = true
+    await page.route('**/rest/v1/email_messages?*', r =>
+      silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.continue(),
+    )
+    const removed: string[] = []
+    await page.route('**/storage/v1/object/email-attachments**', r => {
+      if (r.request().method() === 'DELETE') removed.push(r.request().postData() || '')
+      return r.fulfill({ json: { Key: 'x', Id: 'x', path: 'x' } })
+    })
+    let sent: { to: string[]; subject: string; html: string; attachments: { name: string }[] } | null = null
+    let go = false
+    await page.route('**/api/email/send', async r => {
+      sent = r.request().postDataJSON()
+      while (!go) await new Promise(next => setTimeout(next, 50))
+      await r.fulfill({ json: { ok: false, error: 'The mail server said no' } })
+    })
+
+    await mail('Booking 77').click()
+    const again = page.getByRole('button', { name: 'Try again' })
+    await expect.soft(again).toBeVisible()
+    await expect.soft(page.getByText('Loading…')).toHaveCount(0)
+    silent = false
+    if (await again.isVisible()) await again.click()
+    else await mail('Booking 77').click()
+    await expect(page.getByText('<ben@second.example>')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Reply', exact: true }).click()
+    const form = page.getByRole('dialog')
+    await expect(form.getByPlaceholder('name@company.com, …').first()).toHaveValue('ben@second.example')
+    await expect(form.locator('blockquote')).toContainText('Text of second')
+    await form.getByTitle('B', { exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(100)
+    await form.locator('.byk-compose-body').focus()
+    await page.keyboard.type('Agreed')
+
+    const big = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(11 * 1024 * 1024) })
+    await form.locator('input[type=file]').setInputFiles([big('one.pdf'), big('two.pdf')])
+    await expect(form.getByText('one.pdf')).toBeVisible()
+    await expect.soft(form.getByText('Attachments are over 20 MB in total')).toBeVisible()
+    await expect.soft(form.getByText('two.pdf')).toHaveCount(0)
+    await expect(form.getByRole('button', { name: 'ATTACH FILES' })).toBeEnabled()
+
+    // closed by accident while it is on its way
+    await form.getByRole('button', { name: 'SEND', exact: true }).click()
+    await expect.poll(() => sent?.subject).toBe('Re: Booking 77')
+    await page.mouse.click(20, 300) // beside the window
+    await page.waitForTimeout(300)
+    expect.soft(removed).toEqual([])
+    go = true
+    await expect.soft(form.getByText('The mail server said no')).toBeVisible()
+    expect(sent!.to).toEqual(['ben@second.example'])
+    expect.soft(sent!.html).toContain('<strong>Agreed</strong>')
+    expect.soft(sent!.attachments.map(a => a.name)).toEqual(['one.pdf'])
+    if (await form.isVisible()) await form.getByRole('button', { name: 'DISCARD' }).click()
+    await expect(form).toHaveCount(0)
+    expect(removed.join()).toContain('one.pdf')
+  })
+
   test('a slow answer for an e-mail or folder that was left does not replace what is open', async ({ page }) => {
     screenSql(`update public.email_threads set folder_id = null where id = md5('mail-first')::uuid`)
     const mail = await open(page)

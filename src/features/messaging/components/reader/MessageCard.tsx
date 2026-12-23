@@ -1,0 +1,63 @@
+'use client'
+import { formatSize } from '@/shared/lib/format'
+import { C, exo, mono } from '@/shared/ui/kit'
+import type { Msg } from '../../lib/inbox'
+import { Body } from '../InboxClientParts'
+import { chip } from '../inboxStyles'
+import type { InboxM } from '../useInbox'
+
+/** One e-mail of the open conversation with its files. */
+export function MessageCard({ m, msg }: { m: InboxM; msg: Msg }) {
+  return (
+    <div style={{ borderTop: `1px solid ${C.border}`, padding: '12px 0' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 10,
+          marginBottom: 8,
+          fontFamily: exo,
+          fontSize: 14,
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div style={{ color: C.text, fontWeight: 600 }}>
+            {msg.from_name ? `${msg.from_name} ` : ''}
+            <span style={{ color: C.sec, fontWeight: 400 }}>&lt;{msg.from_address}&gt;</span>
+            {msg.is_sent && (
+              <span style={{ marginLeft: 8, fontFamily: mono, fontSize: 12, color: C.green }}>
+                {msg.sent_by_agent ? '🤖 SENT BY AGENT' : 'SENT'}
+              </span>
+            )}
+          </div>
+          <div style={{ color: C.faint, fontSize: 13 }}>
+            To: {(msg.to_addresses || []).join(', ')}
+            {msg.cc_addresses?.length ? ` · Cc: ${msg.cc_addresses.join(', ')}` : ''}
+          </div>
+        </div>
+        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 'none' }}>
+          {msg.sent_at ? new Date(msg.sent_at).toLocaleString() : ''}
+        </div>
+      </div>
+      {msg.sent_by_agent && (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.purple, margin: '0 0 6px' }}>
+          🤖 Written and sent by the ByKonsol AI
+        </div>
+      )}
+      <Body m={msg} />
+      {!!msg.attachments?.length && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+          {msg.attachments.map((a, i) => (
+            <button
+              key={i}
+              onClick={() => m.download(a)}
+              style={{ ...chip(false), fontFamily: exo, fontSize: 13, letterSpacing: 0 }}
+            >
+              📎 {a.name} · {formatSize(a.size)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Badge, Btn, C, exo, mono } from '@/shared/ui/kit'
 import { ago, providerLabel, type Func, type Kind, type Mailbox } from '../../lib/emailSetup'
-import type { ComposeMailbox } from '../Composer'
+import type { ComposeMailbox } from '../../lib/compose'
 import { StatusChip } from '../emailSetupShared'
 
 export interface MailboxActions {
