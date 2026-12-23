@@ -79,7 +79,6 @@ export default async function AccessPage() {
         invites={invites}
         departments={d.data || []}
         viewerId={me.id}
-        viewerCompany={me.tenant_id}
       />
     </div>
   )

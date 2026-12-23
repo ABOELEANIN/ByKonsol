@@ -883,6 +883,66 @@ test('the people of an organization: added, changed, switched off, removed and r
   await expect(row('Nora 10').getByText('ACTIVE', { exact: true })).toBeVisible()
 })
 
+test('users and logins: a link to a person, filters, a new role and a new password', async ({ page }) => {
+  // an organization of its own, so that the other tests keep their people
+  screenSql(`create temp table org as select core.org_create('Login Tests', '300000001', 'EG') id;
+    insert into core.org_role (org_uid, role) select org_uid, 'PCL' from core.organizations where company_id = (select id from org);
+    set session_replication_role = replica;
+    insert into auth.users (id, email, aud, role) select md5(k)::uuid, k || '@example.com', 'authenticated', 'authenticated'
+      from unnest(array['Lina Leader', 'Uma User']) k on conflict do nothing;
+    insert into public.users (id, tenant_id, role, full_name, email, username, portal_role)
+      select md5(k)::uuid, org.id, r::public.tenant_role, k, k || '@example.com', replace(k, ' ', '.'), pr::public.portal_role
+      from org, (values ('Lina Leader', 'ADMIN', 'logistics_manager'), ('Uma User', 'OPERATOR', 'stakeholder_user')) v (k, r, pr)`)
+  const sent: Record<string, unknown>[] = []
+  await page.route('**/api/admin/logins/reset', async r => {
+    sent.push(r.request().postDataJSON() as Record<string, unknown>)
+    await r.fulfill({ json: { ok: true } })
+  })
+  await signIn(page, 'platform')
+  const uma = screenSql(`select md5('Uma User')::uuid`)
+  await page.goto(`/admin/access?user=${uma}`)
+  const row = (name: string) => page.locator('tr', { has: page.locator('td', { hasText: new RegExp(`^${name}`) }) })
+  const press = (name: string, button: string) => row(name).getByRole('button', { name: button, exact: true }).click()
+  const count = page.getByText(/^\d+ (PERSON|PEOPLE) IN \d+ ORGANIZATIONS?$/)
+  // the link opens the organization and shows the person
+  await expect(row('Uma User')).toBeInViewport()
+  await expect(count).toHaveText('2 PEOPLE IN 1 ORGANIZATION')
+
+  await page.getByLabel('Filter people').fill('lina')
+  await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
+  await expect(row('Uma User')).toHaveCount(0)
+  await page.getByLabel('Status').selectOption({ label: 'REMOVED' })
+  await expect(page.getByText('NOBODY MATCHES THESE FILTERS')).toBeVisible()
+  await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
+  await page.getByLabel('Role').selectOption({ label: 'PORTAL ADMIN' })
+  await page.getByRole('main').getByRole('button', { name: 'PLATFORM', exact: true }).click()
+  await expect(count).toHaveText('1 PERSON IN 1 ORGANIZATION')
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  await expect(row('platform').getByText('YOU')).toBeVisible()
+  await expect(row('platform').getByRole('button')).toHaveCount(0)
+  await page.getByRole('button', { name: 'CLEAR FILTERS' }).click()
+
+  await page.getByLabel('Filter people').fill('example.com')
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  await press('Lina Leader', 'RESET PASSWORD')
+  const drawer = page.getByRole('dialog')
+  await drawer.getByLabel(/^TEMPORARY PASSWORD/).fill('invented-1234')
+  await drawer.getByLabel(/^TYPE IT AGAIN/).fill('invented-1234')
+  await drawer.getByRole('button', { name: 'RESET PASSWORD' }).click()
+  await expect(page.getByText(/Password reset\. Give Lina Leader/)).toBeVisible()
+  await expect(row('Lina Leader').getByText('TEMPORARY PASSWORD')).toBeVisible()
+  expect(sent).toEqual([{ user_id: screenSql(`select md5('Lina Leader')::uuid`), password: 'invented-1234' }])
+
+  await press('Uma User', 'MAKE LM')
+  await press('Uma User', 'CANCEL')
+  await press('Uma User', 'MAKE LM')
+  await press('Uma User', 'CONFIRM')
+  await expect(page.getByText('Logistics Manager set')).toBeVisible()
+  await expect(row('Uma User').getByText('LOGISTICS MANAGER')).toBeVisible()
+  await expect(row('Lina Leader').getByText('INTERNAL USER')).toBeVisible()
+  await expect(page.getByLabel('Filter people')).toHaveValue('example.com') // the filters stay
+})
+
 test('the organisation page shows the organization that was chosen last', async ({ page }) => {
   await signIn(page, 'platform')
   await page.goto('/organisation')
