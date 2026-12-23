@@ -20,9 +20,12 @@ import {
   useToast,
 } from '@/shared/ui/kit'
 import { rowsOf } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { pressRow } from '@/shared/ui/press'
 
-type Code = 'PRB' | 'PDP' | 'PUS'
+const CODES = ['PRB', 'PDP', 'PUS'] as const
+type Code = (typeof CODES)[number]
 interface Col {
   n: string
   t: string
@@ -66,30 +69,38 @@ export default function PartnerDataClient({ companyName }: { companyName: string
   const [tab, setTab] = useState<Code>('PRB')
   const [rows, setRows] = useState<Record<Code, Row[]>>({ PRB: [], PDP: [], PUS: [] })
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState('')
+  const ask = useLatest()
   const [edit, setEdit] = useState<{ key: string | null; data: Record<string, string | undefined> } | null>(null)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    Promise.all([partnerMyCustomers(supabase), partnerTables(supabase)]).then(([c, t]) => {
-      const list = (c.data || []) as Customer[]
-      setCustomers(list)
-      setTables(rowsOf<Tbl>(t.data))
-      if (list.length) setCust(list[0].tenant_id)
-      else setLoading(false)
-    })
+  const start = useCallback(async () => {
+    const [mine, lists] = await Promise.all([partnerMyCustomers(supabase), partnerTables(supabase)])
+    const error = mine.error || lists.error
+    setFailed(error ? errMsg(error) : '')
+    const list = rowsOf<Customer>(mine.data)
+    setCustomers(list)
+    setTables(rowsOf<Tbl>(lists.data))
+    if (list.length && !error) setCust(list[0].tenant_id)
+    else setLoading(false)
   }, [supabase])
+  useEffect(() => {
+    start()
+  }, [start])
 
   const load = useCallback(async () => {
     if (!cust) return
+    const newest = ask()
     setLoading(true)
-    const res = await Promise.all(
-      (['PRB', 'PDP', 'PUS'] as Code[]).map(code => partnerRows(supabase, { p_tenant: cust, p_code: code })),
+    const [prb, pdp, pus] = await Promise.all(
+      CODES.map(code => partnerRows(supabase, { p_tenant: cust, p_code: code })),
     )
-    const err = res.find(r => r.error)?.error
-    if (err) flash(errMsg(err), false)
-    setRows({ PRB: (res[0].data || []) as Row[], PDP: (res[1].data || []) as Row[], PUS: (res[2].data || []) as Row[] })
+    if (!newest()) return // another customer was chosen meanwhile
+    const error = prb.error || pdp.error || pus.error
+    setFailed(error ? errMsg(error) : '')
+    setRows({ PRB: rowsOf<Row>(prb.data), PDP: rowsOf<Row>(pdp.data), PUS: rowsOf<Row>(pus.data) })
     setLoading(false)
-  }, [cust, flash, supabase])
+  }, [ask, cust, supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -158,7 +169,9 @@ export default function PartnerDataClient({ companyName }: { companyName: string
 
   const field = (c: Col) => {
     const v = edit?.data[c.n] ?? ''
-    const set = (x: string) => setEdit(e => e && { ...e, data: { ...e.data, [c.n]: x } })
+    // a department belongs to one branch: another branch, another choice of department
+    const also = c.n === 'BRN_CODE' && tab === 'PUS' ? { PDP_CODE: '' } : {}
+    const set = (x: string) => setEdit(e => e && { ...e, data: { ...e.data, ...also, [c.n]: x } })
     if (c.n === 'BRN_CODE' && tab !== 'PRB')
       return (
         <Field key={c.n} label="BRANCH" required>
@@ -180,7 +193,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
           />
         </Field>
       )
-    if (AUTO.has(c.n)) return null
+    if (AUTO.has(c.n) && !(c.n === 'BRN_NAME' && tab === 'PRB')) return null
     if (c.t === 'yesno')
       return (
         <Field key={c.n} label={label(c.n)}>
@@ -213,7 +226,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
         title="MY DATA AT CUSTOMERS"
         sub="YOUR BRANCHES, DEPARTMENTS AND CONTACT PEOPLE, AS EACH CUSTOMER SEES THEM"
         right={
-          cust ? (
+          cust && !loading && !failed ? (
             <Btn onClick={() => setEdit({ key: null, data: { ACTIVE: 'Y' } })}>
               + ADD {TAB[tab].slice(0, -1).replace('BRANCHE', 'BRANCH')}
             </Btn>
@@ -223,7 +236,8 @@ export default function PartnerDataClient({ companyName }: { companyName: string
 
       {customers.length === 0 && !loading ? (
         <Panel>
-          <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS AN EXTERNAL ORGANIZATION YET</Empty>
+          <NoAnswer why={failed} again={start} />
+          {!failed && <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS AN EXTERNAL ORGANIZATION YET</Empty>}
         </Panel>
       ) : (
         <Panel>
@@ -264,7 +278,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
               </span>
             )}
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
-              {(['PRB', 'PDP', 'PUS'] as Code[]).map(k => (
+              {CODES.map(k => (
                 <button
                   key={k}
                   onClick={() => setTab(k)}
@@ -285,7 +299,8 @@ export default function PartnerDataClient({ companyName }: { companyName: string
               ))}
             </span>
           </div>
-          {loading ? (
+          <NoAnswer why={failed} again={load} />
+          {failed ? null : loading ? (
             <Empty>LOADING…</Empty>
           ) : rows[tab].length === 0 ? (
             <Empty>NONE YET — ADD THE FIRST ONE</Empty>

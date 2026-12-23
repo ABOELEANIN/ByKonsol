@@ -3706,6 +3706,112 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
   await expect.soft(boxName).toBeVisible()
 })
 
+test('an external organization keeps its branches, departments and people at a customer', async ({ page }) => {
+  page.on('dialog', d => d.accept())
+  const table = (code: string, title: string, at: number, names: string) => {
+    const cols = names.split(' ').map(n => ({ n, t: n === 'ACTIVE' ? 'yesno' : 'text' }))
+    const own = `{"lm":"O","int":"R","ext":"O"}`
+    // one at a time: each list gets its own table in the database first
+    screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, position) values
+      ('${code}', '${title}', 'Custom', 'Master', '${JSON.stringify(cols)}', '{${cols[0].n}}', 'mdm', '${own}', ${at})`)
+  }
+  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME CITY ACTIVE')
+  table('PDP', 'Departments', 2, 'PDP_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_NAME ACTIVE')
+  table('PUS', 'People', 3, 'PUS_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_CODE FULL_NAME ACTIVE')
+  addPerson('vendor_admin', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica; update public.users set tenant_id =
+    (select company_id from core.organizations where legal_name_en = 'Fresh Vendor') where username = 'vendor_admin'`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const row = (text: string) => main.locator('tbody tr', { hasText: text })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const save = async () => drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const add = async (what: string) => main.getByRole('button', { name: `+ ADD ${what}`, exact: true }).click()
+
+  // what cannot be read is not "nobody has linked you"
+  await page.route('**/rpc/fn_partner_my_customers*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await signIn(page, 'vendor_admin')
+  await page.goto('/external-organization-data')
+  await expect(main.getByRole('alert')).toBeVisible()
+  await expect(main.getByText(/^NO CUSTOMER HAS LINKED/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_partner_my_customers*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await expect(main.getByText(/^NONE YET/)).toBeVisible()
+
+  // two branches, a department of the first one and a person in it; what is missing is asked for
+  await add('BRANCH')
+  await save()
+  await says('Type the branch name')
+  await drawer.getByLabel('BRN NAME').fill(' Port office ')
+  await save()
+  await expect(row('Port office')).toHaveCount(1)
+  await add('BRANCH')
+  await drawer.getByLabel('BRN NAME').fill('Mill')
+  await save()
+  await expect(row('Mill')).toHaveCount(1)
+  await main.getByRole('button', { name: /^DEPARTMENTS/ }).click()
+  await add('DEPARTMENT')
+  await save()
+  await says('Choose the branch')
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 1 })
+  await save()
+  await says('Type the department name')
+  await drawer.getByLabel('PDP NAME').fill('Export')
+  await save()
+  await expect(row('Export')).toContainText('Port office')
+  await main.getByRole('button', { name: /^USERS/ }).click()
+  await add('USER')
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 1 })
+  await drawer.getByLabel('DEPARTMENT').selectOption({ index: 1 })
+  await save()
+  await says('Type the full name')
+  await drawer.getByLabel('FULL NAME').fill('Mona Export')
+  await save()
+  await expect(row('Mona Export')).toHaveCount(1)
+
+  // another branch takes the department away with it, and a branch with a department stays
+  await row('Mona Export').click()
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 2 })
+  await expect(drawer.getByLabel('DEPARTMENT')).toHaveValue('')
+  await save()
+  await says(/^.*Saved/)
+  const person = () =>
+    screenSql(`select concat_ws('/', r.data ->> 'BRN_NAME', r.data ->> 'PDP_CODE') from public.mdx_rows r
+      join public.mdx_tables t on t.id = r.table_id where t.code = 'PUS'`)
+  await expect.poll(person).toBe('Mill')
+  await main.getByRole('button', { name: /^BRANCHES/ }).click()
+  await row('Port office').click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await says(/Move or delete what is under/)
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the rows of the customer chosen first come late: they are not shown under the other one
+  const [nile, other] = [screenSql(`select t.id('NILE')`), screenSql(`select t.id('OTHER')`)]
+  const customers = [
+    { tenant_id: nile, customer: 'Nile Foods', prt_code: 'V2', prt_name: 'Fresh Vendor', cnt_code: 'EG' },
+    { tenant_id: other, customer: 'Other Trading', prt_code: 'V9', prt_name: 'Fresh Vendor', cnt_code: 'EG' },
+  ]
+  let late = 0
+  await page.route('**/rpc/fn_partner_my_customers*', r => r.fulfill({ json: customers }))
+  await page.route('**/rpc/fn_partner_rows*', async r => {
+    const { p_tenant, p_code } = r.request().postDataJSON()
+    if (p_tenant === nile) await new Promise(done => setTimeout(done, 1500))
+    const name = p_tenant === nile ? 'Late branch' : 'Right branch'
+    const json = p_code === 'PRB' ? [{ row_key: 'X', data: { BRN_CODE: 'X', BRN_NAME: name } }] : []
+    await r.fulfill({ json })
+    if (p_tenant === nile) late++
+  })
+  await page.reload()
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await main.getByLabel('Customer').selectOption({ label: 'Other Trading' })
+  await expect(row('Right branch')).toHaveCount(1)
+  await expect.poll(() => late).toBe(3)
+  await page.waitForTimeout(300)
+  await expect(row('Right branch')).toHaveCount(1)
+  await expect(row('Late branch')).toHaveCount(0)
+})
+
 test('Master Data from a workbook: values stay under their column, rows of an organization need an owner', async ({
   page,
 }) => {
