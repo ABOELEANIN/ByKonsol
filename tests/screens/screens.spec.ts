@@ -3581,6 +3581,46 @@ test('the journey of a shipment is typed on its page, and My MAP gets it', async
   expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
 })
 
+test('free days and storage are typed on the page of a shipment, and My MAP counts them', async ({ page }) => {
+  const id = screenSql(`select md5('port-days')::uuid`)
+  screenSql(`insert into public.shipments
+    select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'PORT-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
+    from public.shipments s where s.reference = 'SHIP-1' on conflict do nothing`)
+  screenSql(`insert into ops.leg (shipment_id, tenant_id, seq, mode) select id, tenant_id, 1, 'SEA' from public.shipments where id = '${id}'
+    on conflict (shipment_id, seq) do update set mode = 'SEA'`)
+  screenSql(`insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source)
+    select id, tenant_id, 'ARRIVAL', now() - interval '9 days 12 hours', 'MANUAL' from public.shipments where id = '${id}'
+    on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at`)
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  const main = page.getByRole('main')
+  const free = main.getByLabel('FREE DAYS OF THE CONTAINER')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await expect(async () => {
+    const edit = main.getByRole('button', { name: 'EDIT', exact: true })
+    if (!(await edit.count())) await main.getByText('DEMURRAGE AND STORAGE', { exact: true }).click() // starts closed
+    await edit.last().click({ timeout: 500 })
+    await expect(free).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await free.fill('7')
+  await main.getByLabel('DEMURRAGE PER DAY').fill('90')
+  await main.getByLabel('FREE STORAGE DAYS').fill('20')
+  await save.click()
+  await expect(main.getByText('Choose the currency of the price')).toBeVisible()
+  await main.getByLabel('Currency').first().selectOption('USD')
+  await save.click()
+  await expect(free).toHaveCount(0)
+
+  // 9 and a half days in port: 3 days over the 7 free ones, day 10 in storage
+  await page.goto('/my-map')
+  const row = page.locator('.byk-mm-row').filter({ hasText: 'PORT-1' })
+  await expect(row).toContainText('3 days over the free days')
+  await expect(row).toContainText('10 days in storage')
+  await row.click()
+  await expect(page.getByText('270 USD')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Free days ending/ })).toContainText('1')
+})
+
 test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
   const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
   const main = page.getByRole('main')

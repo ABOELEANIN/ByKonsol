@@ -322,6 +322,8 @@ fn_shipment_add_party(p_shipment uuid, p_company uuid)>void
 fn_shipment_join(p_shipment uuid, p_module text)>uuid
 fn_shipment_journey(p_shipment uuid)>jsonb
 fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
+fn_shipment_port_days(p_shipment uuid)>jsonb
+fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_party_candidates(p_shipment uuid)>TABLE(company_id uuid, name text)
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void

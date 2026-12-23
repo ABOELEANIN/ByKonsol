@@ -2,6 +2,7 @@
 import { catOf } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 import { matches, placeKey } from './map-helpers'
+import { freeDaysEnding, inStorage } from './portDays'
 
 const DAY = 86_400_000
 
@@ -32,6 +33,8 @@ const KPI_TESTS: Record<string, (s: Ship, now: number) => boolean> = {
   DELAYED: (s, now) => catOf(s, now) === 'DELAYED',
   HOLD: hasMissing,
   ARRIVING: arrivesSoon,
+  FREE_DAYS: freeDaysEnding,
+  STORAGE: inStorage,
   DELIVERED_WEEK: (s, now) => s.status === 'DELIVERED' && !!s.status_at && now - Date.parse(s.status_at) <= 7 * DAY,
 }
 

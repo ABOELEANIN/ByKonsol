@@ -5537,6 +5537,19 @@ export type Database = {
         }
         Returns: { company_id: string | null; name: string | null }[]
       }
+      fn_shipment_port_days: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_shipment_port_days_save: {
+        Args: {
+          p_shipment: string | null
+          p_data: JsonInput | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_shared: {
         Args: {
           p_shipment: string | null

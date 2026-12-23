@@ -12,6 +12,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - JOURNEY on the page of a shipment: how it travels, ship or flight, ports, planned and actual departure and arrival.
 - My MAP: ships, planes and trucks glide between two updates instead of jumping, and the globe shows day and night with city lights
   (button "Day and night"), also at the time of the replay.
+- My MAP counts down the free days of a container (demurrage) and counts up the days in storage at the port of arrival, in the list, on the
+  card of the shipment and in two counts above the map. The days, prices and dates are typed in DEMURRAGE AND STORAGE on the page of the
+  shipment. Without a price only the days are shown.
 - ICON LIBRARY (PLATFORM, Portal Super Admin only): every icon in use and where, the icons still needed, and the upload of a dark and a
   light picture that shows for everybody without a release.
 - WHATSAPP SETUP beside EMAIL SETUP: the keys of the ByKonsol WhatsApp number are typed in the app, tested with Meta and stored encrypted

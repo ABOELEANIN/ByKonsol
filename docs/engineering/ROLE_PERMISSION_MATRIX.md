@@ -8,7 +8,7 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-54 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+55 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
@@ -23,21 +23,22 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ### Shipments
 
-|                                      | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ------------------------------------ | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| see a shipment                       | yes                | yes               | yes                | yes           |                       |              | yes                  |
-| make a shipment                      | yes                | yes               | yes                | yes           |                       |              |                      |
-| start a shipment                     | yes                | yes               | yes                | yes           |                       |              |                      |
-| change a shipment                    | yes                | yes               | yes                | yes           |                       |              |                      |
-| save the journey of a shipment       | yes                | yes               | yes                | yes           |                       |              |                      |
-| delete a shipment                    | yes                |                   |                    |               |                       |              |                      |
-| fill in a step of their department   | yes                | yes               | yes                | yes           |                       |              |                      |
-| complete a step of their department  | yes                | yes               | yes                | yes           |                       |              |                      |
-| approve a step of another department | yes                | yes               |                    |               |                       |              |                      |
-| complete a step past the functions   |                    |                   |                    |               |                       |              |                      |
-| pause a shipment                     | yes                | yes               |                    |               |                       |              |                      |
-| cancel a shipment                    | yes                | yes               |                    |               |                       |              |                      |
-| skip a step                          | yes                | yes               |                    |               |                       |              |                      |
+|                                              | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| -------------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| see a shipment                               | yes                | yes               | yes                | yes           |                       |              | yes                  |
+| make a shipment                              | yes                | yes               | yes                | yes           |                       |              |                      |
+| start a shipment                             | yes                | yes               | yes                | yes           |                       |              |                      |
+| change a shipment                            | yes                | yes               | yes                | yes           |                       |              |                      |
+| save the journey of a shipment               | yes                | yes               | yes                | yes           |                       |              |                      |
+| save the free days and storage of a shipment | yes                | yes               | yes                | yes           |                       |              |                      |
+| delete a shipment                            | yes                |                   |                    |               |                       |              |                      |
+| fill in a step of their department           | yes                | yes               | yes                | yes           |                       |              |                      |
+| complete a step of their department          | yes                | yes               | yes                | yes           |                       |              |                      |
+| approve a step of another department         | yes                | yes               |                    |               |                       |              |                      |
+| complete a step past the functions           |                    |                   |                    |               |                       |              |                      |
+| pause a shipment                             | yes                | yes               |                    |               |                       |              |                      |
+| cancel a shipment                            | yes                | yes               |                    |               |                       |              |                      |
+| skip a step                                  | yes                | yes               |                    |               |                       |              |                      |
 
 ### Documents
 
@@ -316,7 +317,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-56 functions changed a record of the organization for these people.
+57 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -368,6 +369,7 @@ Empty: nobody.
 | fn_run_rewind(uuid,uuid)                                               | SL     |
 | fn_run_skip(uuid,uuid)                                                 | SL     |
 | fn_session_admin_end(uuid)                                             | S      |
+| fn_shipment_port_days_save(uuid,jsonb)                                 | SLDI   |
 | fn_shipment_start(uuid)                                                | SLDI   |
 | fn_submit_record(uuid,jsonb)                                           | SL     |
 | fn_table_column_remove(uuid)                                           | L      |

@@ -1,5 +1,7 @@
 // My MAP shared types, labels and helpers (used by the page, the shipment card, the replay and the KPI panel).
 
+import type { Port } from './portDays'
+
 type Cx = {
   steps: string[]
   step: number
@@ -62,6 +64,8 @@ export type Ship = {
   /** a real shipment: latitude and longitude of its two ports, null when a port is missing */
   ends?: (number | null)[] | null
   cx?: Cx | null
+  /** an import: its days at the port of arrival */
+  port?: Port | null
 }
 export type Carrier = {
   key: string

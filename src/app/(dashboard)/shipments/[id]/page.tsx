@@ -5,6 +5,8 @@ import {
   colorOf,
   JourneyCard,
   PhaseList,
+  type PortDays,
+  PortDaysCard,
   SharedOnly,
   ShipmentFacts,
   ShipmentHeader,
@@ -16,6 +18,7 @@ import {
   getShared,
   shipmentDetail,
   shipmentJourney,
+  shipmentPortDays,
   shipmentSteps,
   shipmentView,
   systemTools,
@@ -41,11 +44,12 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  const [{ data: toolRows }, { data: detail }, { data: steps }, { data: journey }] = await Promise.all([
+  const [{ data: toolRows }, { data: detail }, { data: steps }, { data: journey }, { data: days }] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
     shipmentSteps(supabase, id),
     shipmentJourney(supabase, id),
+    shipmentPortDays(supabase, id),
   ])
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
@@ -60,6 +64,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       )}
       <ShipmentFacts shipment={shipment} detail={detail} />
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
+      <PortDaysCard shipmentId={id} days={days as PortDays | null} />
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}
