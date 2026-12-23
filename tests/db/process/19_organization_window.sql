@@ -55,4 +55,6 @@ select t.as_person('manager');
 select public.fn_pv2_delete_site(t.id('contact_rel'), t.id('own_site'));
 select t.ok('access', 'a site is deleted by its manager', pg_temp.shown('name') is null);
 reset role;
+select t.ok('access', 'a visitor cannot call the functions of this window', not exists (
+  select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fn\_pv2\_%' and has_function_privilege('anon', p.oid, 'execute')));
 select set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false), set_config('byk.ctx', '', false);
