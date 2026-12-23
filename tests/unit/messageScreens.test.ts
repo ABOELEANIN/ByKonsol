@@ -189,8 +189,8 @@ describe('the e-mails of a shipment', () => {
 describe('connecting a mailbox by its servers', () => {
   const form = (given: Record<string, unknown> = {}) => {
     const onSaved = vi.fn()
-    const hook = () => useConnectForm({ kind: 'personal', defaultEmail: 'mona@nile.example', onSaved })
-    return screen(hook, { 'rpc.fn_email_save_imap': 'box1', ...given }).then(s => ({ ...s, onSaved }))
+    const useForm = () => useConnectForm({ kind: 'personal', defaultEmail: 'mona@nile.example', onSaved })
+    return screen(useForm, { 'rpc.fn_email_save_imap': 'box1', ...given }).then(s => ({ ...s, onSaved }))
   }
 
   it('is saved with what stands in the form, and its mail is fetched', async () => {

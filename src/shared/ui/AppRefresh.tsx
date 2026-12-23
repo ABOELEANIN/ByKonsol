@@ -4,7 +4,7 @@
 import { AppIcon } from './PageIcon'
 import { useEffect, useState, type CSSProperties } from 'react'
 
-type BIP = Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> }
+type BIP = Event & { prompt: () => Promise<unknown> }
 declare global {
   interface Window {
     __bykInstall?: BIP | null
@@ -52,16 +52,10 @@ export default function AppRefresh({ compact = false }: { compact?: boolean }) {
   const install = async () => {
     const e = window.__bykInstall
     if (!e) return
-    await e.prompt()
-    try {
-      const r = await e.userChoice
-      if (r?.outcome === 'accepted') {
-        window.__bykInstall = null
-        setCanInstall(false)
-      }
-    } catch {
-      /* ignore */
-    }
+    // the browser answers an offer once; it makes a new one when the app can still be installed
+    window.__bykInstall = null
+    setCanInstall(false)
+    await e.prompt().catch(() => undefined)
   }
   const reload = () => {
     setSpin(true)
