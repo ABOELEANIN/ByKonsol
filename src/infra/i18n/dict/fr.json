@@ -4591,5 +4591,7 @@
  "Modules required": "Modules requis",
  "Operations Modules": "Modules d’opérations",
  "Warehouse Management": "Gestion d’entrepôt",
- "Which modules does your organization need? Choose all that apply.": "De quels modules votre organisation a-t-elle besoin ? Choisissez tout ce qui s’applique."
+ "Which modules does your organization need? Choose all that apply.": "De quels modules votre organisation a-t-elle besoin ? Choisissez tout ce qui s’applique.",
+ "The newest {n} are shown": "Les {n} plus récents sont affichés",
+ "{n} RECORDS": "{n} ENREGISTREMENTS"
 }

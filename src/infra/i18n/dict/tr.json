@@ -4591,5 +4591,7 @@
  "Modules required": "Gerekli modüller",
  "Operations Modules": "Operasyon Modülleri",
  "Warehouse Management": "Depo Yönetimi",
- "Which modules does your organization need? Choose all that apply.": "Kuruluşunuzun hangi modüllere ihtiyacı var? Uygun olanların hepsini seçin."
+ "Which modules does your organization need? Choose all that apply.": "Kuruluşunuzun hangi modüllere ihtiyacı var? Uygun olanların hepsini seçin.",
+ "The newest {n} are shown": "En yeni {n} kayıt gösteriliyor",
+ "{n} RECORDS": "{n} KAYIT"
 }

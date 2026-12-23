@@ -4591,5 +4591,7 @@
  "Modules required": "الوحدات المطلوبة",
  "Operations Modules": "وحدات العمليات",
  "Warehouse Management": "إدارة المستودعات",
- "Which modules does your organization need? Choose all that apply.": "ما الوحدات التي تحتاجها مؤسستك؟ اختر كل ما ينطبق."
+ "Which modules does your organization need? Choose all that apply.": "ما الوحدات التي تحتاجها مؤسستك؟ اختر كل ما ينطبق.",
+ "The newest {n} are shown": "يظهر أحدث {n}",
+ "{n} RECORDS": "{n} سجل"
 }
