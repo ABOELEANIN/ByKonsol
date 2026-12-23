@@ -4049,6 +4049,16 @@ export type Database = {
         }
         Returns: string
       }
+      fn_fx_schedule_get: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_fx_schedule_set: {
+        Args: {
+          p_enabled: boolean | null
+        }
+        Returns: JsonResult
+      }
       fn_google_oauth_client: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
