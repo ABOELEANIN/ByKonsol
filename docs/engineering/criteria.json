@@ -346,7 +346,7 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
-      "result": "30% of all lines; together with the browser tests 82.5%",
+      "result": "30% of all lines; together with the browser tests 85.1%",
       "status": "fail",
       "action": "ENG-014"
     },
