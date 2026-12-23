@@ -73,7 +73,8 @@ const TYPED = ['src/**']
 const TYPED_EXCEPT = ['src/infra/supabase/database.types.ts']
 
 const config = [
-  { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts'] },
+  // supabase/functions runs on Deno, with its own names and imports
+  { ignores: ['.next/**', 'node_modules/**', 'public/**', 'next-env.d.ts', 'supabase/functions/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
