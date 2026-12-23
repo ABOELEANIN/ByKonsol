@@ -93,7 +93,7 @@ export const ICON: Record<string, string> = {
 }
 
 /** The Leaflet library (loaded from its CDN by loadLeaflet, then window.L). */
-export type LeafletNS = typeof Leaflet
+type LeafletNS = typeof Leaflet
 export type LMap = Leaflet.Map & { __mo?: MutationObserver }
 export type LLayers = Leaflet.LayerGroup
 export type LTiles = Leaflet.TileLayer

@@ -5,7 +5,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
 import { BykMark } from '@/components/login/BykMark'
 
-export const FONT = "'Poppins',sans-serif"
+const FONT = "'Poppins',sans-serif"
 export const LINK: CSSProperties = { color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }
 export const fieldStyle: CSSProperties = {
   width: '100%',

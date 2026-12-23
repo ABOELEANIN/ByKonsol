@@ -108,7 +108,7 @@ export const BykMark = ({ size = 32 }: { size?: number }) => {
 }
 
 /** Colour-coded line icon per menu entry: same family = same hue (orders, reports, alerts). */
-export const NAV_ICONS: Record<string, [string, string]> = {
+const NAV_ICONS: Record<string, [string, string]> = {
   '/profile': ['#38BDF8', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8|M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'],
   '/document-settings': [
     '#0EA5E9',

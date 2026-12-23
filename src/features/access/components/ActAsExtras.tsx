@@ -6,7 +6,7 @@ import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequest
 import { errMsg, mono, C, exo, Btn, Input } from '@/shared/ui/kit'
 import { useActAs, ACT_EVENT, ACT_COLOR, ACT_TYPE, ACT_OPEN } from './actAsShared'
 
-export type Row = {
+type Row = {
   ss_id: string
   shipment_id: string
   reference: string
@@ -213,7 +213,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
 }
 
 // UPGRADE TO CLIENT (beside SIGN OUT): a partner's External Admin asks ByKonsol to make the company a Portal Client.
-export type UpStatus = {
+type UpStatus = {
   can_request: boolean
   company_name?: string
   status?: string | null
@@ -339,7 +339,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
 }
 
 // Platform > Organizations: open upgrade requests for Portal Admins / Super Admin to approve or reject.
-export type UpReq = {
+type UpReq = {
   id: string
   company_id: string
   company_name: string

@@ -269,7 +269,7 @@ export function TypeSettings({
   }
 }
 
-export const chk: React.CSSProperties = {
+const chk: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -293,7 +293,7 @@ export function arrowBtn(disabled: boolean): React.CSSProperties {
   }
 }
 
-export interface SaveTarget {
+interface SaveTarget {
   std_field: string
   target: string
   detail: string | null
@@ -301,7 +301,7 @@ export interface SaveTarget {
   aliases: string[]
 }
 
-export let targetCache: SaveTarget[] | null = null
+let targetCache: SaveTarget[] | null = null
 
 /** Places in the app tables a form answer can be saved to (ops.field_dictionary) */
 export function useSaveTargets() {
@@ -323,7 +323,7 @@ export function savedTo(f: BuilderField, targets: SaveTarget[]): SaveTarget | nu
   return targets.find(t => t.aliases.includes(f.field_key.toLowerCase())) || null
 }
 
-export const TARGET_GROUP: Record<string, string> = {
+const TARGET_GROUP: Record<string, string> = {
   shipment: 'Shipment',
   leg: 'Main transport leg',
   reference: 'Shipment references',

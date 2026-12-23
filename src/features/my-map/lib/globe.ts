@@ -2,7 +2,7 @@
 // Engine: CesiumJS (Apache-2.0) from the jsDelivr CDN, no Cesium ion and no keys.
 // Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
-import type { W3Carrier, W3Place, W3Port, W3Pick } from './mapSource'
+import type { W3Carrier, W3Place, W3Port, W3Pick } from './w3-types'
 import { pinHtml, twinHtml } from './pins'
 import type {
   Cartesian2,

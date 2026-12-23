@@ -4,13 +4,13 @@ import { mapRpc } from '@/infra/cache/mapcache'
 import { MapSource } from '../lib/mapSource'
 import { CloseUpStage } from '../lib/closeup'
 import { EarthGlobe, loadCesium } from '../lib/globe'
-import type { W3Carrier, W3Place, W3Port } from '../lib/mapSource'
+import type { W3Carrier, W3Place, W3Port } from '../lib/w3-types'
 import type { Ship, Carrier, MapData } from '../lib/mapLib'
 import { KIND_COLOR, fmtDate } from '../lib/mapLib'
 import { type LMap, type PortDetail, PLACE_COLOR, FLOW_COLOR, placeKind } from '../lib/map-helpers'
 import type { Db } from '@/infra/supabase/types'
 
-export type UseGlobeMapIn = {
+type UseGlobeMapIn = {
   supabase: Db
   routes: Record<string, [number, number, number][] | null>
   company: string

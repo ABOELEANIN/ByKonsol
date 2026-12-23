@@ -76,7 +76,7 @@ export const TYPE_LABEL: Record<ColType, string> = {
   image: 'Picture',
 }
 
-export const GROUP_COLOR: Record<string, string> = {
+const GROUP_COLOR: Record<string, string> = {
   General: '#FBBF24',
   Trade: '#38BDF8',
   Transport: '#22C55E',
@@ -155,7 +155,7 @@ export const keyOf = (t: Tbl, d: RowData) => {
 
 // SheetJS is only needed for imports: load it on demand from the CDN
 /** The part of SheetJS (window.XLSX) the import uses. */
-export type SheetJS = {
+type SheetJS = {
   read(data: ArrayBuffer, o: { type: 'array' }): { SheetNames: string[]; Sheets: Record<string, unknown> }
   utils: { sheet_to_json(sheet: unknown, o: { header: 1; defval: string; raw?: boolean }): Cell[][] }
 }

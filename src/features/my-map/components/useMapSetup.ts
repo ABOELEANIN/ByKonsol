@@ -3,11 +3,11 @@ import { useEffect } from 'react'
 import { mapRpc } from '@/infra/cache/mapcache'
 import { MapSource, loadCountries } from '../lib/mapSource'
 import { CloseUpStage } from '../lib/closeup'
-import type { W3Port } from '../lib/mapSource'
+import type { W3Port } from '../lib/w3-types'
 import { type Sel, type LLayers, type LMap, type LTiles, type PortDetail, loadLeaflet } from '../lib/map-helpers'
 import type { Db } from '@/infra/supabase/types'
 
-export type UseMapSetupIn = {
+type UseMapSetupIn = {
   supabase: Db
   setErr: React.Dispatch<React.SetStateAction<string>>
   sel: Sel

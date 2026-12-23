@@ -30,7 +30,7 @@ import {
 // Every save is copied back to Master Data (mdx_rows ITM) by the database, so older screens keep working.
 
 /** One item, item type or totals row as the items list reads it. Fields are typed as the screen reads them; a record of one kind leaves the others empty. */
-export type ItemRow = {
+type ItemRow = {
   approved_at: string
   attrs: Record<string, unknown> | null
   barcode: string
