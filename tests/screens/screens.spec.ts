@@ -8101,3 +8101,21 @@ test('LD/LM management: a director hands the seat to a person of the organizatio
   await expect(main.getByText('Logistics Manager set')).toBeVisible()
   expect(asked[1].p_company).toBe(asked[0].p_company)
 })
+
+test("the browser's own yes/no question is asked in the language of the person", async ({ page, context }) => {
+  await context.addCookies([{ name: 'byk_lang', value: 'fr', url: 'http://localhost:3123' }])
+  const asked: string[] = []
+  page.on('dialog', d => {
+    asked.push(d.message())
+    void d.dismiss()
+  })
+  await page.goto('/login')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  const ask = () => page.evaluate(() => window.confirm('Leave without saving?\nHarbour 7'))
+  await expect
+    .poll(async () => {
+      expect(await ask()).toBe(false)
+      return asked.at(-1)
+    })
+    .toBe('Quitter sans enregistrer ?\nHarbour 7')
+})
