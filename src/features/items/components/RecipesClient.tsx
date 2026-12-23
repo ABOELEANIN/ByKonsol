@@ -19,6 +19,7 @@ import {
   Badge,
 } from '@/shared/ui/kit'
 import { bomMeta, recipeList } from '../data/items'
+import { orgLabel } from '../lib/itemForm'
 import Link from 'next/link'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import { lab, KIND_COLOR, fmt, s, STATUS_COLOR, asRow } from './recipesShared'
@@ -114,9 +115,9 @@ export default function RecipesClient({
               <Select
                 value={company}
                 onChange={(v: string) => setCompany(v)}
-                style={{ width: 240 }}
+                style={{ width: 380, maxWidth: '100%' }}
                 placeholder="Pick an organization"
-                options={(meta?.companies || []).map(c => ({ value: c.tenant_id, label: `${c.name} (${c.items})` }))}
+                options={(meta?.companies || []).map(c => ({ value: c.tenant_id, label: orgLabel(c) }))}
               />
             )}
             <Link
