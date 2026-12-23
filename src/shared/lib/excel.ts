@@ -11,5 +11,15 @@ export async function loadExcel(): Promise<ExcelNS> {
 }
 
 /** Plain text of a rich-text cell value. */
-export const richText = (v: unknown): string =>
+const richText = (v: unknown): string =>
   Array.isArray(v) ? v.map(t => String((t as { text?: unknown }).text ?? '')).join('') : ''
+
+/** What a person reads in a cell: the result of a formula, a date as 2026-12-31, nothing for an error. */
+export const cellText = (v: unknown): string => {
+  if (v == null) return ''
+  if (v instanceof Date) return v.toISOString().slice(0, 10)
+  if (typeof v !== 'object') return String(v)
+  if ('result' in v) return cellText(v.result)
+  if ('text' in v) return cellText(v.text)
+  return 'richText' in v ? richText(v.richText) : ''
+}
