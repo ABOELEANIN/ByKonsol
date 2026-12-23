@@ -5340,5 +5340,10 @@
  "This contact was not found": "未找到此联系人",
  "No shipment has this reference": "没有使用此编号的货运",
  "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除",
- "There is no process for this module yet.": "此模块还没有流程。"
+ "There is no process for this module yet.": "此模块还没有流程。",
+ "The Google sign-in cannot be read now. Try again in a moment.": "现在无法读取 Google 登录信息。请稍后重试。",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "现在无法读取 Microsoft 登录信息。请稍后重试。",
+ "Google did not answer. Try again in a moment.": "Google 没有响应。请稍后重试。",
+ "Microsoft did not answer. Try again in a moment.": "Microsoft 没有响应。请稍后重试。",
+ "The converter did not answer": "转换器没有响应"
 }

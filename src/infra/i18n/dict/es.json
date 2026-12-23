@@ -5340,5 +5340,10 @@
  "This contact was not found": "No se encontró este contacto",
  "No shipment has this reference": "Ningún envío tiene esta referencia",
  "A line is not finished: fill it in or remove it": "Una línea no está completa: complétela o quítela",
- "There is no process for this module yet.": "Todavía no hay un proceso para este módulo."
+ "There is no process for this module yet.": "Todavía no hay un proceso para este módulo.",
+ "The Google sign-in cannot be read now. Try again in a moment.": "No se puede leer ahora el inicio de sesión de Google. Inténtelo de nuevo en un momento.",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "No se puede leer ahora el inicio de sesión de Microsoft. Inténtelo de nuevo en un momento.",
+ "Google did not answer. Try again in a moment.": "Google no respondió. Inténtelo de nuevo en un momento.",
+ "Microsoft did not answer. Try again in a moment.": "Microsoft no respondió. Inténtelo de nuevo en un momento.",
+ "The converter did not answer": "El convertidor no respondió"
 }

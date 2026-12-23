@@ -5340,5 +5340,10 @@
  "This contact was not found": "لم يُعثر على جهة الاتصال هذه",
  "No shipment has this reference": "لا توجد شحنة بهذا المرجع",
  "A line is not finished: fill it in or remove it": "هناك سطر غير مكتمل: أكمله أو احذفه",
- "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد."
+ "There is no process for this module yet.": "لا توجد عملية لهذه الوحدة بعد.",
+ "The Google sign-in cannot be read now. Try again in a moment.": "لا يمكن قراءة تسجيل الدخول إلى Google الآن. حاول مرة أخرى بعد لحظات.",
+ "The Microsoft sign-in cannot be read now. Try again in a moment.": "لا يمكن قراءة تسجيل الدخول إلى Microsoft الآن. حاول مرة أخرى بعد لحظات.",
+ "Google did not answer. Try again in a moment.": "لم يرد Google. حاول مرة أخرى بعد لحظات.",
+ "Microsoft did not answer. Try again in a moment.": "لم يرد Microsoft. حاول مرة أخرى بعد لحظات.",
+ "The converter did not answer": "لم يرد المحوّل"
 }
