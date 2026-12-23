@@ -29,6 +29,10 @@
     "src/features/my-map/components/useMyMap.tsx useMyMap": 939,
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
     "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
+<<<<<<< HEAD
+=======
+    "src/features/platform/components/legal/LegalClient.tsx LegalClient": 421,
+>>>>>>> origin/main
     "src/features/platform/components/website/WebsiteEditor.tsx WebsiteEditor": 441,
     "src/features/shipments/components/RunPanel.tsx RunPanel": 382,
     "src/features/shipments/components/ShipmentEmails.tsx ShipmentEmails": 309,
