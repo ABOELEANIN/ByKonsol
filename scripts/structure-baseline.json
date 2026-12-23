@@ -1,6 +1,5 @@
 {
   "functions": {
-    "src/app/(auth)/login/page.tsx LoginPage": 592,
     "src/app/(dashboard)/shipments/[id]/page.tsx ShipmentDetailPage": 430,
     "src/app/(dashboard)/shipments/page.tsx ShipmentsPage": 322,
     "src/components/landing/LandingView.tsx LandingView": 656,

@@ -147,6 +147,63 @@ test('sign in with the keyboard only', async ({ page }) => {
   await page.waitForURL(u => !u.pathname.startsWith('/login'))
 })
 
+test('the sign-in page: wrong password, Google, the organization, a message, and another account', async ({ page }) => {
+  await page.goto('/login')
+  const alert = page.locator('main, body').getByRole('alert').filter({ hasText: /\w/ })
+  // the fields are found by their names, as a screen reader does
+  await page.getByLabel('USERNAME OR EMAIL').fill('manager')
+  await page.getByLabel('PASSWORD', { exact: true }).fill('wrong')
+  await page.getByRole('button', { name: 'SIGN IN', exact: true }).click()
+  await expect(alert).toHaveText('Invalid login credentials')
+
+  const asked: string[] = []
+  await page.route('**/auth/v1/sso', async r => {
+    asked.push((r.request().postDataJSON() as { domain: string }).domain)
+    await r.fulfill({
+      status: 404,
+      json: { code: 404, error_code: 'sso_provider_not_found', msg: 'No SSO provider assigned' },
+    })
+  })
+  await page.getByRole('button', { name: 'Sign in with organization SSO' }).click()
+  await expect(page.getByLabel('WORK EMAIL')).toBeFocused()
+  await page.getByLabel('WORK EMAIL').fill('me@localhost')
+  await page.getByRole('button', { name: 'CONTINUE' }).click()
+  await expect(alert).toHaveText('Enter your work email, for example you@company.com')
+  await page.getByLabel('WORK EMAIL').fill('Me@Nile.example')
+  await page.getByRole('button', { name: 'CONTINUE' }).click()
+  await expect(alert).toContainText('Organization sign-in is not set up for nile.example.')
+  expect(asked).toEqual(['nile.example'])
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(alert).toHaveCount(0)
+
+  // Google opens its own page, with the choice of an account
+  await page.route('**/auth/v1/authorize?*', r => r.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' }))
+  await page.getByRole('button', { name: 'Sign in with Google' }).click()
+  await expect(page.getByRole('heading', { name: 'Google' })).toBeVisible()
+  const to = new URL(page.url()).searchParams
+  expect([to.get('provider'), to.get('prompt'), new URL(to.get('redirect_to')!).pathname]).toEqual([
+    'google',
+    'select_account',
+    '/auth/callback',
+  ])
+
+  // back without success: the reason is shown once
+  await page.goto('/auth/callback?error=server_error&error_description=Provider+is+not+enabled')
+  await expect(alert).toHaveText('That sign-in option is not switched on yet.')
+  expect(page.url()).toMatch(/\/login$/)
+  await page.reload()
+  await expect(page.getByLabel('USERNAME OR EMAIL')).toBeVisible()
+  await expect(alert).toHaveCount(0)
+
+  await signIn(page, 'manager')
+  await page.goto('/login')
+  await expect(page.getByText("You're signed in as manager")).toBeVisible()
+  await page.getByRole('button', { name: 'Use another account' }).click()
+  await expect(page.getByText("You're signed in as")).toHaveCount(0)
+  await page.goto('/shipments')
+  await page.waitForURL(u => u.pathname === '/login')
+})
+
 test('the side menu works with the keyboard, and shows where you are', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/shipments')
