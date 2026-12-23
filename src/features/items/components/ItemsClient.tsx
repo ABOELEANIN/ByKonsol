@@ -226,13 +226,13 @@ export default function ItemsClient({
               />
             )}
             <Link
-              href="/admin/items?view=classes"
+              href="/admin/goods&services?view=classes"
               style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}
             >
               CLASSIFICATIONS &amp; UNITS →
             </Link>
             <Link
-              href="/admin/items/recipes"
+              href="/admin/goods&services/recipes"
               style={{
                 fontFamily: mono,
                 fontSize: 12,
@@ -244,7 +244,7 @@ export default function ItemsClient({
               BILL OF MATERIAL &amp; GOODS/SERVICE TYPES →
             </Link>
             <Link
-              href="/admin/items/setup"
+              href="/admin/goods&services/setup"
               style={{
                 fontFamily: mono,
                 fontSize: 12,

@@ -19,7 +19,7 @@ const SCREENS: Record<string, string[]> = {
       '/my-map',
     ],
     ...[
-      '/admin/items',
+      '/admin/goods&services',
       '/organisation',
       '/reports/overview',
       '/documentation',
