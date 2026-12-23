@@ -28,7 +28,12 @@ export default defineConfig({
       url: `http://localhost:${PORT}/login`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
-      env: { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'dummy' },
+      env: {
+        NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321',
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: 'dummy',
+        ...(process.env.MEASURE_REACH === '1' && { NODE_V8_COVERAGE: 'reports/reach/server' }),
+      },
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 20_000 }, // time to write down what ran, with MEASURE_REACH
     },
   ],
 })
