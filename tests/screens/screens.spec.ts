@@ -1609,3 +1609,75 @@ test('organizations: the list, a new one, and an external organization that beco
   await says(/Grow Delta is now a portal client/)
   await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
 })
+
+test('department portals: one for each department, all together, filters, and acting as somebody', async ({ page }) => {
+  // one step that is late, and one of a second organization with the same name
+  screenSql(`update public.shipment_steps ss set due_at = now() - interval '2 days' from public.shipments s
+      where s.id = ss.shipment_id and s.reference = 'SHIP-4' and ss.status = 'PENDING'`)
+  const title = (name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  const portal = (name: RegExp) => page.getByRole('tablist', { name: 'Portals' }).getByRole('button', { name })
+  const step = page
+    .getByRole('row')
+    .filter({ hasText: 'SHIP-4' })
+    .filter({ has: page.getByRole('link') })
+
+  /** The cards start closed: open them all. */
+  const open = async () => {
+    const closed = page.locator('main button[aria-expanded="false"]')
+    while (await closed.count()) await closed.first().click()
+  }
+
+  await signIn(page, 'manager')
+  await page.goto('/portal')
+  await title('ALL MY DEPARTMENTS')
+  await expect(portal(/^ALL MY DEPARTMENTS\s*\d+\s*1 LATE$/)).toHaveAttribute('aria-pressed', 'true')
+  await open()
+  await expect(step).toHaveCount(1)
+  await expect(step).toContainText('Warehouse')
+
+  // a department from the breakdown; its name goes into the address and opens again after a reload
+  await page.getByRole('row').filter({ hasText: 'OPEN PORTAL' }).filter({ hasText: 'Warehouse' }).click()
+  await title('WAREHOUSE')
+  await expect(page.getByText('BY PROCESS')).toBeVisible()
+  await page.reload()
+  await title('WAREHOUSE')
+  await open()
+  await expect(step).toHaveCount(1)
+  await portal(/^TREASURY/).click()
+  await title('TREASURY')
+  await expect(page.getByText('NOTHING ASSIGNED TO THIS DEPARTMENT YET')).toBeVisible()
+  await portal(/^WAREHOUSE/).click()
+
+  // the filters
+  await page.getByPlaceholder('Search step, shipment, process…').fill('no such step')
+  await expect(page.getByText('NO STEPS MATCH THESE FILTERS')).toBeVisible()
+  await page.getByPlaceholder('Search step, shipment, process…').fill('ship-4')
+  await open()
+  await expect(step).toHaveCount(1)
+  await page.getByRole('combobox', { name: 'Open' }).selectOption('IN_PROGRESS')
+  await expect(step).toHaveCount(0)
+  await page.context().clearCookies()
+
+  // acting as two people quickly: the late answer for the first one is not shown
+  const id = (who: string) => screenSql(`select id from public.users where username = '${who}'`)
+  await page.route('**/rpc/fn_queue', async r => {
+    if (r.request().postData()?.includes(id('manager'))) await new Promise(done => setTimeout(done, 1500))
+    await r.continue()
+  })
+  await signIn(page, 'platform')
+  await page.goto('/portal')
+  await expect(page.getByText(/YOU ARE NOT IN A DEPARTMENT YET/)).toBeVisible()
+  const acting = page.getByRole('combobox', { name: /myself/ })
+  const late = page.waitForResponse(
+    r => r.url().includes('fn_queue') && !!r.request().postData()?.includes(id('manager')),
+  )
+  await acting.selectOption(id('manager'))
+  await acting.selectOption(id('warehouse'))
+  await title('WAREHOUSE')
+  await late
+  await page.waitForTimeout(500)
+  await title('WAREHOUSE')
+  await expect(portal(/./)).toHaveCount(1)
+  await open()
+  await expect(step.getByRole('link')).toHaveAttribute('href', new RegExp(`\\?as=${id('warehouse')}$`))
+})
