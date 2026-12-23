@@ -14,6 +14,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   (button "Day and night"), also at the time of the replay.
 - ICON LIBRARY (PLATFORM, Portal Super Admin only): every icon in use and where, the icons still needed, and the upload of a dark and a
   light picture that shows for everybody without a release.
+- The Incoterm list in Master Data explains each rule of Incoterms 2020: a description in 12 languages, what place to write after the code, where
+  the costs pass, who must insure and with which cover, and which rule to use for containers.
 - WHATSAPP SETUP beside EMAIL SETUP: the keys of the ByKonsol WhatsApp number are typed in the app, tested with Meta and stored encrypted
   (before: Vercel settings), and every user links the own phone there. WhatsApp calls now use version 25.0 of Meta's API.
 - My MAP can be the start page in full screen (MENU LAYOUT, START PAGE AFTER SIGN-IN). The chosen start page now also opens after
