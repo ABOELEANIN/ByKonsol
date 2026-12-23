@@ -1,191 +1,196 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { copyFiles, keyOf, lock, restoreFiles, unlock } from '../../scripts/files-copy/copy.mjs'
-import { driveStore, supabaseStore } from '../../scripts/files-copy/stores.mjs'
+// The nightly copy of the uploaded files on the owner's computer: the real Windows script against a small server that answers
+// like the function files-copy, and the way back into Supabase. The machines of GitHub have PowerShell; a computer without it
+// leaves these tests out.
+import { execFile, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { restore } from '../../scripts/files-copy/restore.mjs'
 
-type Item = { bucket: string; path: string; version: string; type: string }
-const source = (files: Record<string, string>) => {
-  const reads: string[] = []
-  return {
-    files,
-    reads,
-    list: async (): Promise<Item[]> =>
-      Object.keys(files).map(k => ({
-        bucket: k.split('/')[0],
-        path: k.split('/').slice(1).join('/'),
-        version: files[k],
-        type: 'text/plain',
-      })),
-    get: async (f: Item) => {
-      reads.push(f.path)
-      return Buffer.from(files[`${f.bucket}/${f.path}`])
-    },
-  }
-}
-const store = () => {
-  const kept = new Map<string, { name: string; data: Buffer }>()
-  let n = 0
-  return {
-    kept,
-    list: async () => [...kept].map(([id, e]) => ({ id, name: e.name })),
-    get: async (id: string) => Buffer.from(kept.get(id)!.data),
-    put: async (name: string, data: Buffer) => {
-      kept.set(`id${++n}`, { name, data })
-      return `id${n}`
-    },
-    remove: async (id: string) => void kept.delete(id),
-  }
-}
-const night = (d: number) => new Date(Date.UTC(2027, 0, d, 1))
-const restored = async (to: ReturnType<typeof store>, key: Buffer, until?: string) => {
-  const files: Record<string, string> = {}
-  await restoreFiles({
-    to,
-    key,
-    until,
-    save: async (f: Item, data: Buffer) => void (files[`${f.bucket}/${f.path}`] = data.toString()),
-  })
-  return files
-}
+const PWSH = process.env.PWSH || 'pwsh'
+const there = process.env.CI || !spawnSync(PWSH, ['-v']).error
+const KEY = 'ab'.repeat(32)
+const md5 = (s: string) => createHash('md5').update(s).digest('hex')
 
-describe('the second copy of the uploaded files', () => {
-  let key: Buffer
-  let from: ReturnType<typeof source>
-  let to: ReturnType<typeof store>
-  beforeAll(() => {
-    key = keyOf('a passphrase for the tests only')
-  })
-  beforeEach(() => {
-    from = source({
+describe.runIf(there)('the copy of the uploaded files', { timeout: 60_000 }, () => {
+  let files: Record<string, string>
+  let broken: string[]
+  let reads: string[]
+  let done: unknown[]
+  let server: Server
+  let base: string
+  let root: string
+
+  beforeEach(async () => {
+    files = {
       'documents/a/invoice.pdf': 'invoice one',
       'documents/b.pdf': 'packing list',
-      'whatsapp-media/c.jpg': 'picture',
-    })
-    to = store()
-  })
-
-  it('gives every file back as it was', async () => {
-    expect(await copyFiles({ from, to, key, now: night(1) })).toMatchObject({ files: 3, added: 3, removed: 0 })
-    expect(await restored(to, key)).toEqual(from.files)
-  })
-
-  it('shows neither a name nor a content in the store', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    const all = [...to.kept.values()].map(e => e.name + e.data.toString('latin1')).join()
-    for (const word of ['invoice', 'documents', 'packing', 'picture']) expect(all).not.toContain(word)
-  })
-
-  it('carries only what is new, and a file that was replaced', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    from.reads.length = 0
-    from.files['documents/b.pdf'] = 'packing list, second version'
-    from.files['documents/new.pdf'] = 'new'
-    expect(await copyFiles({ from, to, key, now: night(2) })).toMatchObject({ files: 4, added: 2 })
-    expect(from.reads.sort()).toEqual(['b.pdf', 'new.pdf'])
-    expect(await restored(to, key)).toEqual(from.files)
-    expect((await restored(to, key, '2027-01-01T23'))['documents/b.pdf']).toBe('packing list')
-  })
-
-  it('makes a copy again that somebody deleted from the store', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    const [id] = [...to.kept].find(([, e]) => e.name.startsWith('file-'))!
-    to.kept.delete(id)
-    await expect(restored(to, key)).rejects.toThrow('is missing')
-    expect(await copyFiles({ from, to, key, now: night(2) })).toMatchObject({ added: 1 })
-    expect(await restored(to, key)).toEqual(from.files)
-  })
-
-  it('keeps a deleted file for 30 days, then removes it', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    delete from.files['documents/b.pdf']
-    expect(await copyFiles({ from, to, key, now: night(20) })).toMatchObject({ files: 2, removed: 0 })
-    expect(await restored(to, key, '2027-01-02')).toHaveProperty('documents/b.pdf')
-    expect(await copyFiles({ from, to, key, now: night(40) })).toMatchObject({ files: 2, removed: 2 })
-    expect(await restored(to, key)).toEqual(from.files)
-  })
-
-  it('changes nothing when Supabase suddenly shows no files', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    const before = to.kept.size
-    await expect(copyFiles({ from: source({}), to, key, now: night(40) })).rejects.toThrow('no files at all')
-    expect(to.kept.size).toBe(before)
-  })
-
-  it('stops with another passphrase, and leaves the older copies', async () => {
-    await copyFiles({ from, to, key, now: night(1) })
-    const before = to.kept.size
-    await expect(
-      copyFiles({ from, to, key: keyOf('another passphrase of 24 letters'), now: night(2) }),
-    ).rejects.toThrow()
-    expect(to.kept.size).toBe(before)
-    expect(() => keyOf('too short')).toThrow('24')
-  })
-
-  it('stops when the store does not give back what was written', async () => {
-    const get = to.get
-    to.get = async id => {
-      const data = await get(id)
-      data[data.length - 1] ^= 1
-      return data
+      'mail/صورة 1.jpg': 'picture',
     }
-    await expect(copyFiles({ from, to, key, now: night(1) })).rejects.toThrow()
-    expect([...to.kept.values()].some(e => e.name.startsWith('list-'))).toBe(false)
-  })
-
-  it('notices a changed or exchanged copy', () => {
-    const sealed = lock(key, 'one', Buffer.from('text'))
-    expect(unlock(key, 'one', sealed).toString()).toBe('text')
-    expect(() => unlock(key, 'two', sealed)).toThrow()
-  })
-})
-
-describe('the two places of the copy', () => {
-  afterEach(() => vi.unstubAllGlobals())
-  const service = (answer: (url: URL, init: RequestInit) => unknown) => {
-    const calls: string[] = []
-    vi.stubGlobal('fetch', async (to: string, init: RequestInit = {}) => {
-      const url = new URL(to)
-      calls.push(`${init.method ?? 'GET'} ${url.pathname}`)
-      const said = answer(url, init)
-      return said instanceof Response
-        ? said
-        : new Response(said instanceof Buffer ? new Uint8Array(said) : JSON.stringify(said))
+    broken = []
+    reads = []
+    done = []
+    server = createServer(async (req, res) => {
+      if (req.method === 'GET') {
+        const name = decodeURIComponent(req.url!.slice(1))
+        reads.push(name)
+        return res.end(broken.includes(name) ? 'half' : files[name])
+      }
+      let text = ''
+      for await (const part of req) text += part
+      const body = JSON.parse(text)
+      res.setHeader('content-type', 'application/json; charset=utf-8')
+      if (body.key !== KEY) return res.writeHead(404).end('{"ok":false}')
+      if (body.done) return res.end(JSON.stringify({ ok: !!done.push(body.done) }))
+      const list = Object.entries(files).map(([name, content]) => ({
+        bucket: name.split('/')[0],
+        path: name.split('/').slice(1).join('/'),
+        version: md5(content),
+        md5: md5(content),
+        size: Buffer.byteLength(content),
+        type: 'text/plain',
+        url: `${base}/${encodeURIComponent(name)}`,
+      }))
+      res.end(JSON.stringify({ ok: true, files: list }))
     })
-    return calls
+    await new Promise<void>(ready => server.listen(0, '127.0.0.1', ready))
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    root = mkdtempSync(path.join(tmpdir(), 'files copy '))
+    cpSync('scripts/files-copy/files-copy.ps1', path.join(root, 'files-copy.ps1'))
+    writeFileSync(path.join(root, 'key.txt'), lock(KEY))
+  })
+  afterEach(() => {
+    server.close()
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  let locked = ''
+  const lock = (key: string) => {
+    if (key === KEY && locked) return locked
+    const made = spawnSync(PWSH, [
+      '-NoProfile',
+      '-Command',
+      `ConvertTo-SecureString ${key} -AsPlainText -Force | ConvertFrom-SecureString`,
+    ])
+    const text = made.stdout.toString().trim()
+    if (key === KEY) locked = text
+    return text
   }
+  const night = () =>
+    new Promise<{ code: number; said: string }>(end =>
+      execFile(
+        PWSH,
+        ['-NoProfile', '-NonInteractive', '-File', path.join(root, 'files-copy.ps1'), '-Address', base],
+        (e, out, err) => end({ code: e ? Number(e.code) : 0, said: out + err }),
+      ),
+    )
+  const inFolder = (dir: string) =>
+    existsSync(path.join(root, dir))
+      ? Object.fromEntries(
+          readdirSync(path.join(root, dir), { recursive: true, withFileTypes: true })
+            .filter(e => e.isFile())
+            .map(e => {
+              const full = path.join(e.parentPath, e.name)
+              return [path.relative(path.join(root, dir), full), readFileSync(full, 'utf8')]
+            }),
+        )
+      : {}
+  const old = () => Object.entries(inFolder('old')).map(([k, v]) => [k.replace(/^[^/]+\//, ''), v])
 
-  it('finds the files of every bucket, also in folders and beyond the first thousand', async () => {
-    const many = Array.from({ length: 1000 }, (_, i) => ({ name: `f${i}`, id: `${i}`, updated_at: 't' }))
-    service((url, init) => {
-      if (url.pathname.endsWith('/bucket')) return [{ id: 'documents' }, { id: 'empty' }]
-      const { prefix, offset } = JSON.parse(String(init.body))
-      if (url.pathname.endsWith('/empty')) return []
-      if (prefix === 'org')
-        return [{ name: 'a b.pdf', id: 'x', updated_at: 't', metadata: { mimetype: 'application/pdf' } }]
-      return offset ? [{ name: 'org', id: null }] : many
+  it('is the same as in Supabase, carries only what is new, and keeps what was replaced or deleted', async () => {
+    expect(await night()).toMatchObject({ code: 0, said: expect.stringContaining('3 files') })
+    expect(inFolder('current')).toEqual(files)
+    expect(done).toEqual([{ files: 3, bytes: 30 }])
+
+    reads.length = 0
+    files['documents/b.pdf'] = 'packing list, second version'
+    delete files['mail/صورة 1.jpg']
+    expect((await night()).code).toBe(0)
+    expect(reads).toEqual(['documents/b.pdf'])
+    expect(inFolder('current')).toEqual(files)
+    expect(old().sort()).toEqual([
+      ['documents/b.pdf', 'packing list'],
+      ['mail/صورة 1.jpg', 'picture'],
+    ])
+  })
+
+  it('fetches a damaged or lost copy again, and throws old files away after 30 days', async () => {
+    await night()
+    writeFileSync(path.join(root, 'current/documents/b.pdf'), 'packing lisX')
+    rmSync(path.join(root, 'current/documents/a/invoice.pdf'))
+    mkdirSync(path.join(root, 'old/2020-01-01_010000/documents'), { recursive: true })
+    writeFileSync(path.join(root, 'old/2020-01-01_010000/documents/x.pdf'), 'x')
+    expect(await night()).toMatchObject({ code: 0, said: expect.stringContaining('2 new') })
+    expect(inFolder('current')).toEqual(files)
+    expect(old()).toEqual([['documents/b.pdf', 'packing lisX']])
+  })
+
+  it('says so when a file does not arrive whole, copies the others, and is not counted as done', async () => {
+    await night()
+    files['documents/a/invoice.pdf'] = 'invoice two'
+    files['documents/c.pdf'] = 'new one'
+    broken = ['documents/a/invoice.pdf']
+    const bad = await night()
+    expect(bad).toMatchObject({ code: 1, said: expect.stringContaining('documents/a/invoice.pdf') })
+    expect(existsSync(path.join(root, 'COPY FAILED.txt'))).toBe(true)
+    expect(inFolder('current')).toEqual({ ...files, 'documents/a/invoice.pdf': 'invoice one' })
+    expect(done).toHaveLength(1)
+    broken = []
+    expect((await night()).code).toBe(0)
+    expect(existsSync(path.join(root, 'COPY FAILED.txt'))).toBe(false)
+    expect(inFolder('current')).toEqual(files)
+  })
+
+  it('changes nothing when Supabase shows no files at all, or refuses the key', async () => {
+    await night()
+    const before = inFolder('current')
+    files = {}
+    expect(await night()).toMatchObject({ code: 1, said: expect.stringContaining('no files at all') })
+    writeFileSync(path.join(root, 'key.txt'), lock('cd'.repeat(32)))
+    expect((await night()).code).toBe(1)
+    expect(inFolder('current')).toEqual(before)
+  })
+
+  it('gives names that Windows cannot keep a short name, and never leaves its folder', async () => {
+    const long = `documents/${'long '.repeat(45)}name.pdf`
+    files = {
+      'documents/../../outside.pdf': 'a',
+      'documents/what?.pdf': 'b',
+      [long]: 'c',
+      'documents/A.pdf': 'd',
+      'documents/a.pdf': 'e',
+    }
+    expect((await night()).code).toBe(0)
+    const kept = inFolder('current')
+    expect(Object.values(kept).sort()).toEqual(['a', 'b', 'c', 'd', 'e'])
+    expect(Object.keys(kept).filter(k => !k.startsWith('short names/'))).toHaveLength(1)
+    expect(Object.keys(kept).every(k => path.join(root, 'current', k).length < 245)).toBe(true)
+    expect(existsSync(path.join(root, '..', 'outside.pdf'))).toBe(false)
+    const list = readFileSync(path.join(root, 'list of files.csv'), 'utf8')
+    for (const name of Object.keys(files)) expect(list).toContain(name.slice(name.indexOf('/') + 1))
+  })
+
+  it('goes back into Supabase, and a damaged copy does not', async () => {
+    await night()
+    const back: Record<string, string> = {}
+    const supabase = createServer(async (req, res) => {
+      const name = decodeURIComponent(req.url!.replace('/storage/v1/object/', ''))
+      let text = ''
+      for await (const part of req) text += part
+      if (name === 'documents/b.pdf') return res.writeHead(400).end('{"error":"Duplicate"}')
+      back[name] = text
+      res.end('{}')
     })
-    const files = await supabaseStore({ url: 'https://s.test', serviceKey: 'k' }).list()
-    expect(files).toHaveLength(1001)
-    expect(files.at(-1)).toEqual({ bucket: 'documents', path: 'org/a b.pdf', version: 'x t', type: 'application/pdf' })
-  })
-
-  it('names a copy in Drive only when its content is there', async () => {
-    const calls = service(url =>
-      url.pathname === '/token'
-        ? { access_token: 't' }
-        : url.search.includes('q=')
-          ? { files: [{ id: 'home', name: 'x' }] }
-          : { id: 'new' },
-    )
-    const drive = await driveStore({ clientId: 'c', clientSecret: 's', refreshToken: 'r' })
-    calls.length = 0
-    expect(await drive.put('file-1', Buffer.from('sealed'))).toBe('new')
-    expect(calls).toEqual(['POST /drive/v3/files', 'PATCH /upload/drive/v3/files/new', 'PATCH /drive/v3/files/new'])
-  })
-
-  it('says which step was refused, without the answer of the service', async () => {
-    service(() => new Response('secret-name.pdf', { status: 403 }))
-    await expect(supabaseStore({ url: 'https://s.test', serviceKey: 'k' }).list()).rejects.toThrow(
-      /^List of buckets: 403$/,
-    )
+    await new Promise<void>(ready => supabase.listen(0, '127.0.0.1', ready))
+    const to = { folder: root, url: `http://127.0.0.1:${(supabase.address() as AddressInfo).port}`, serviceKey: 'k' }
+    expect(await restore(to)).toContain('2 files, 1 were there already')
+    expect(back).toEqual({ 'documents/a/invoice.pdf': 'invoice one', 'mail/صورة 1.jpg': 'picture' })
+    writeFileSync(path.join(root, 'current/documents/b.pdf'), 'changed')
+    await expect(restore(to)).rejects.toThrow('is not what was copied')
+    supabase.close()
   })
 })

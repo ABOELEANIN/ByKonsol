@@ -175,7 +175,7 @@
     "src/features/my-map/components/MapControls.tsx": 4,
     "src/features/my-map/components/MapOverlays.tsx": 18,
     "src/features/my-map/components/Replay.tsx": 35,
-    "src/features/my-map/components/controls/ToolButtons.tsx": 3,
+    "src/features/my-map/components/controls/ToolButtons.tsx": 2,
     "src/features/my-map/components/details/Details.tsx": 10,
     "src/features/my-map/components/details/DetailsHead.tsx": 6,
     "src/features/my-map/components/details/ShipList.tsx": 1,
