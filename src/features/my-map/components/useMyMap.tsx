@@ -333,7 +333,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
       c[k] = list.filter(kpiTest[k]).length
     })
     return c
-  }, [baseShips, status, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [baseShips, status, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps -- kpiTest depends only on nowMs
   // choices for the filter panel, from all shipments
   const opts = useMemo(() => {
     const mods = new Set<string>(),
@@ -427,7 +427,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
         c[s.status] = (c[s.status] || 0) + 1
       })
     return c
-  }, [baseShips, kpi, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [baseShips, kpi, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps -- kpiTest depends only on nowMs
 
   const selShips: Ship[] = useMemo(() => {
     if (!sel || !data) return []
@@ -449,7 +449,7 @@ export function useMyMap({ isAdmin, companyName }: { isAdmin: boolean; companyNa
   // replay: the track actually travelled by the selected carrier, next to its planned route
   const rIdx = rp ? Math.floor((rt - Date.parse(rp.from)) / (rp.step_min * 60000)) : -1
   const trackKey = replayOn && rp && selCarrier ? selCarrier.key : ''
-  const track = useMemo(() => (trackKey && rp ? trackUntil(rp, trackKey, rt) : null), [trackKey, rp, rIdx]) // eslint-disable-line react-hooks/exhaustive-deps
+  const track = useMemo(() => (trackKey && rp ? trackUntil(rp, trackKey, rt) : null), [trackKey, rp, rIdx]) // eslint-disable-line react-hooks/exhaustive-deps -- rIdx is the step of the replay; rt changes many times within one step
 
   // flow of each carrier: import (inbound), export (outbound), local, or both
   const flowOf = useMemo(() => {

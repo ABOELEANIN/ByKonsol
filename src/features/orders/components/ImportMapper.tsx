@@ -78,11 +78,10 @@ export default function ImportMapper({
     return () => {
       alive = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, rows, company, kind])
+  }, [open, rows, company, kind, supabase, fileName])
 
   // Suggest portal codes for UOM texts not mapped yet
-  const uomValues = useMemo(() => distinctUoms(rows, map), [rows, map.fields.uom?.col, map.headerRow]) // eslint-disable-line react-hooks/exhaustive-deps
+  const uomValues = useMemo(() => distinctUoms(rows, map), [rows, map.fields.uom?.col, map.headerRow]) // eslint-disable-line react-hooks/exhaustive-deps -- only these two choices change the list of units
   useEffect(() => {
     const missing = uomValues.filter(u => map.uom[u.value] === undefined)
     if (missing.length)
@@ -90,7 +89,7 @@ export default function ImportMapper({
         ...m,
         uom: { ...m.uom, ...Object.fromEntries(missing.map(u => [u.value, suggestUom(u.value, uomCodes)])) },
       }))
-  }, [uomValues]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [uomValues]) // eslint-disable-line react-hooks/exhaustive-deps -- suggests a code for units that are new in the list; a choice the person makes must stay
 
   const body = map.headerRow ? rows.slice(1) : rows
   const sample = (col: number) => {

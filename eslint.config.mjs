@@ -107,7 +107,8 @@ const config = [
   ...layerRules,
   // no circular import: which file loads first would decide what works
   { files: ['src/**'], rules: { 'import/no-cycle': ['error', { ignoreExternal: true }] } },
-  { files: ['src/**'], plugins: { local }, rules: { 'local/no-double-assertion': 'error' } },
+  { plugins: { local }, rules: { 'local/off-needs-reason': 'error' } },
+  { files: ['src/**'], rules: { 'local/no-double-assertion': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]
 

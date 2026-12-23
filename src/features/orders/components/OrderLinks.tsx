@@ -161,8 +161,7 @@ export function LinkCompare({
       return
     }
     setCmp(data as Cmp)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linkId])
+  }, [flash, linkId, supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -387,7 +386,7 @@ export function LinkPicker({
       const best = list.find(s => !s.already)
       if (best) setPick(best.id)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- suggests again only for another order
   }, [order?.id])
 
   async function link() {

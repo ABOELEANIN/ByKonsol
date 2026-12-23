@@ -98,8 +98,7 @@ export default function SharedShipmentCard({
     partyCandidates(supabase, data.root).then(({ data: c }) =>
       setCandidates(rowsOf<{ company_id: string; name: string }>(c)),
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOwner, isLogisticsManager, data.parties.length])
+  }, [isOwner, isLogisticsManager, data.parties.length, supabase, data.root])
 
   const addParty = async () => {
     if (!pick) return

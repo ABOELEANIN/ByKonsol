@@ -69,7 +69,7 @@ export default function MasterTables({
     setTables(list)
     setLevels(Object.fromEntries((l || []).map(r => [r.table_id, r.lvl])))
     return list
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the person and the chosen lists stay the same while the screen is open
   }, [supabase])
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export default function MasterTables({
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
         .then(({ data }) => setCompanies((data || []) as typeof companies))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the screen opens; the address gives only the first list and search
   }, [])
 
   const loadRows = useCallback(async () => {

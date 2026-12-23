@@ -186,7 +186,7 @@ export default function UsersLoginsClient({
         .filter(c => (ctype === 'all' || typeOf(c) === ctype) && (!company || c.id === company))
         .map(c => ({ c, rows: (rowsByCompany.get(c.id) || []).filter(r => rowMatches(r, c)) }))
         .filter(g => g.rows.length > 0 || (!needle && !role && !status)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rowMatches reads exactly these filters
     [companies, rowsByCompany, ctype, company, needle, role, status],
   )
 

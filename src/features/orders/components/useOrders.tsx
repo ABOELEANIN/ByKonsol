@@ -93,8 +93,7 @@ export function useOrders({
     if (s.error) flash(s.error.message, false)
     setShared((s.data || []) as SharedOrder[])
     setLinks((k.data || []) as LinkInfo[])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, kind, myCompany])
+  }, [company, flash, kind, myCompany, supabase])
   useEffect(() => {
     loadLinks()
   }, [loadLinks])
@@ -143,8 +142,7 @@ export function useOrders({
     setParties(nextParties)
     setLoading(false)
     if (!o.error && !('error' in p && p.error)) lastPut(supabase, lk, { orders: nextOrders, parties: nextParties })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, kind])
+  }, [company, flash, kind, supabase])
   useEffect(() => {
     load()
   }, [load])

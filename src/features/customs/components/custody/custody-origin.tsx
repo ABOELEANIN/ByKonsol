@@ -91,7 +91,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   }
   useEffect(() => {
     loadOrigin()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- loads once when the tab opens; loadOrigin is also called after a change
   return (
     <div style={{ padding: 12 }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>

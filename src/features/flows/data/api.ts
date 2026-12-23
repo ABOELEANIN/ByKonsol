@@ -23,7 +23,7 @@ export const flowAiTool = (db: AnyDb, args: RpcArgs<'fn_flow_ai_tool'>) => db.rp
 /** public.fn_flow_snapshot */
 export const flowSnapshot = (db: AnyDb, args: RpcArgs<'fn_flow_snapshot'>) => db.rpc('fn_flow_snapshot', args)
 
-export type WebhookStart =
+type WebhookStart =
   { ok: true; shipment_id: string; reference: string | null; duplicate: boolean } | { ok: false; error: string }
 
 /** public.fn_flow_webhook_start: the run of this key, and whether an earlier signal started it already. */
@@ -34,4 +34,3 @@ export async function flowWebhookStart(db: AnyDb, args: RpcArgs<'fn_flow_webhook
 
 // Tables and storage buckets the process flow API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).
-export const shipmentsTable = (db: AnyDb) => db.from('shipments')

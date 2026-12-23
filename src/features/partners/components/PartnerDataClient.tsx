@@ -88,8 +88,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     if (err) flash(errMsg(err), false)
     setRows({ PRB: (res[0].data || []) as Row[], PDP: (res[1].data || []) as Row[], PUS: (res[2].data || []) as Row[] })
     setLoading(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cust, supabase])
+  }, [cust, flash, supabase])
   useEffect(() => {
     load()
   }, [load])

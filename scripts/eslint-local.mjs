@@ -16,5 +16,22 @@ const noDoubleAssertion = {
   }),
 }
 
-const local = { rules: { 'no-double-assertion': noDoubleAssertion } }
+/** Switching a rule off, in ESLint or in TypeScript, says why: `eslint-disable-line some-rule -- the reason`. */
+const offNeedsReason = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { reason: 'Say why this rule is off: `-- the reason` after the name of the rule.' },
+  },
+  create: context => ({
+    Program() {
+      for (const comment of context.sourceCode.getAllComments()) {
+        const off = /^\s*(eslint-disable|@ts-(ignore|expect-error|nocheck))/.test(comment.value)
+        if (off && !/\s--\s+\S/.test(comment.value)) context.report({ loc: comment.loc, messageId: 'reason' })
+      }
+    },
+  }),
+}
+
+const local = { rules: { 'no-double-assertion': noDoubleAssertion, 'off-needs-reason': offNeedsReason } }
 export default local

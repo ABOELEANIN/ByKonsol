@@ -124,7 +124,7 @@ export default function NavMenuEditor() {
   }
   useEffect(() => {
     load()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- loads once when the screen opens; load is also called after saving
 
   if (!draft) return <div style={{ padding: 32, fontFamily: exo, color: C.muted }}>{t('Loading…')}</div>
 

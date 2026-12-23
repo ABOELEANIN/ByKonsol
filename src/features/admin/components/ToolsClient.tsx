@@ -65,7 +65,7 @@ export default function ToolsClient() {
     setTools(rowsOf<SystemTool>(t.data))
     setUsage(Object.fromEntries(((u.data || []) as Usage[]).map(x => [x.code, x])))
     setLoading(false)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flash, supabase])
   useEffect(() => {
     load()
   }, [load])

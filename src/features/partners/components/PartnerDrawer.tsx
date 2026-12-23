@@ -75,7 +75,7 @@ export function PartnerDrawer({
       code: x.relationship.partner_code,
       active: x.relationship.is_active,
     })
-  }, [supabase, id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [supabase, id]) // eslint-disable-line react-hooks/exhaustive-deps -- onClose is made again on every redraw of the list behind the drawer
   useEffect(() => {
     load()
   }, [load])

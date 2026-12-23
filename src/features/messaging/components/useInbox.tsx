@@ -238,7 +238,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
         })
       openThread(t)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opens the e-mail named in the address once, when the mailboxes are known
   }, [boxes, supabase])
 
   const loadShipLinks = useCallback(
@@ -509,7 +509,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
       setShipPick(p => (p ? { ...p, found: (data || []) as NonNullable<typeof shipPick>['found'] } : p))
     }, 250)
     return () => clearTimeout(h)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- searches only when the typed text changes, not when the answer arrives
   }, [shipPick?.q, supabase])
   const linkShipment = async (shipmentId: string) => {
     if (!open) return

@@ -31,7 +31,7 @@ export function Registry({
     })
     if (error) flash(errMsg(error), false)
     else setRes(data)
-  }, [supabase, q, year, status, domain]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [supabase, q, year, status, domain, flash])
   useEffect(() => {
     run()
   }, [run])

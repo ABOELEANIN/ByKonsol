@@ -23,7 +23,7 @@ export function EngineCard({
     setLive(data)
     if (prev.current === 'running' && data.state !== 'running') onRunEnded()
     prev.current = data.state
-  }, [supabase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onRunEnded, supabase])
   useEffect(() => {
     poll()
     const ms = live?.state === 'running' || live?.state === 'queued' ? 5000 : 30000

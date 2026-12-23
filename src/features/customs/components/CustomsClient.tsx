@@ -53,8 +53,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       return
     }
     setHome(data)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase])
+  }, [flash, supabase])
   useEffect(() => {
     load()
   }, [load])

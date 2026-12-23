@@ -374,11 +374,11 @@ function AddPartner({
       const hit = rowsOf<NonNullable<typeof found>>(data)[0]
       if (hit) {
         setFound(hit)
-        if (!f.name) setF(x => ({ ...x, name: hit.name }))
+        setF(x => (x.name ? x : { ...x, name: hit.name })) // a name typed meanwhile stays
       }
     }, 400)
     return () => clearTimeout(h)
-  }, [f.tax, f.country, supabase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [f.tax, f.country, supabase])
 
   const save = async () => {
     setBusy(true)

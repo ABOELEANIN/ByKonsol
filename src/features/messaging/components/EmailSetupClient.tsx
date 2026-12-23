@@ -68,7 +68,7 @@ export default function EmailSetupClient({
     if (ok) flash(`${ok} connected with ${via}. The first sync has started.`)
     else flash(bad!, false)
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flash])
 
   const load = useCallback(async () => {
     const p = await myMailbox(supabase)

@@ -169,7 +169,7 @@ export function useGlobeMap(p: UseGlobeMapIn) {
         w.fitPoints(pts, 260, 40)
       }
     }
-  }, [w3Ready, data, places, carriers, selKey, selCarrier, routes, flowOf, byCompany, compColor]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [w3Ready, data, places, carriers, selKey, selCarrier, routes, flowOf, byCompany, compColor]) // eslint-disable-line react-hooks/exhaustive-deps -- refs never change; ringOf and priOf are read again with every new answer
   useEffect(() => {
     let off = false
     let shown = ''

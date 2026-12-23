@@ -61,7 +61,7 @@ export function useCustody({ companyName }: { companyName: string }) {
   }, [tab])
   useEffect(() => {
     if (tab === 'ICD' && !icd) loadIcd()
-  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps -- loads when the tab opens for the first time; later changes set the answer themselves
 
   async function call(fn: RpcName, args: Record<string, unknown>, ok: string) {
     setBusy(true)

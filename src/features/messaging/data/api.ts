@@ -75,7 +75,6 @@ export const agentEmailThreadsTable = (db: AnyDb) => db.from('agent_email_thread
 export const emailFoldersTable = (db: AnyDb) => db.from('email_folders')
 export const emailMessagesTable = (db: AnyDb) => db.from('email_messages')
 export const emailThreadsTable = (db: AnyDb) => db.from('email_threads')
-export const shipmentsTable = (db: AnyDb) => db.from('shipments')
 export const usersTable = (db: AnyDb) => db.from('users')
 export const waMessagesTable = (db: AnyDb) => db.from('wa_messages')
 export const emailAttachmentsBucket = (db: AnyDb) => db.storage.from('email-attachments')

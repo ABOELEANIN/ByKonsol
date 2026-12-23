@@ -132,7 +132,7 @@ export function useOrganisation({
     setCounts(c)
     setAssigned(a)
     setLoading(false)
-  }, [supabase, companyId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [supabase, companyId, flash])
 
   const pa = usePeopleAdmin({
     supabase,

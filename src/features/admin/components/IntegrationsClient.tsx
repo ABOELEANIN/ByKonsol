@@ -346,7 +346,7 @@ export default function IntegrationsClient() {
   }, [tab, loadMonitor])
   useEffect(() => {
     if (tab === 'DATA') loadData()
-  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
 
   const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
     setBusy(label)
