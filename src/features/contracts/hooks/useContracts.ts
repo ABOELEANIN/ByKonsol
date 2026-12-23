@@ -1,0 +1,63 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { rowsOf } from '@/shared/lib/answers'
+import { errMsg } from '@/shared/ui/kit'
+import {
+  contractFileUrl,
+  contracts,
+  deleteContract,
+  saveContract,
+  setContractDocument,
+  uploadContractFile,
+} from '../data/contracts'
+import { toSave, type Contract, type ContractForm } from '../lib/contract'
+
+const safeName = (name: string) => name.replace(/[^A-Za-z0-9._-]/g, '_')
+
+/** The list of contracts, and what can be done with one */
+export function useContracts(flash: (msg: string, ok?: boolean) => void) {
+  const db = useMemo(() => createClient(), [])
+  const [list, setList] = useState<Contract[] | null>(null)
+  const [why, setWhy] = useState('')
+  const [form, setForm] = useState<ContractForm | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const { data, error } = await contracts(db)
+    setWhy(error ? errMsg(error) : '')
+    if (!error) setList(rowsOf<Contract>(data))
+  }, [db])
+  useEffect(() => void load(), [load])
+
+  /** Runs one change, tells how it ended, and reads the list again */
+  async function change(run: () => PromiseLike<{ error: unknown }>, done: string) {
+    setBusy(true)
+    const { error } = await run()
+    setBusy(false)
+    if (error) return flash(errMsg(error), false)
+    flash(done)
+    setForm(null)
+    await load()
+  }
+  const save = () => {
+    if (!form) return
+    const { data, problem } = toSave(form)
+    if (!data) return flash(problem || '', false)
+    // a new contract has no id: the database then adds it
+    return change(() => saveContract(db, { p_id: form.id as string, p_data: data }), 'Contract saved')
+  }
+  const remove = (id: string) => change(() => deleteContract(db, id), 'Contract deleted')
+  const upload = (c: Contract, file: File) =>
+    change(async () => {
+      const path = `${c.tenant_id}/contracts/${c.id}/${Date.now()}_${safeName(file.name)}`
+      const sent = await uploadContractFile(db, path, file)
+      return sent.error ? sent : setContractDocument(db, { p_id: c.id, p_path: path, p_name: file.name })
+    }, 'Document saved')
+  async function open(c: Contract) {
+    const { data, error } = await contractFileUrl(db, c.doc_path || '')
+    if (error) return flash(errMsg(error), false)
+    window.open(data.signedUrl, '_blank', 'noopener')
+  }
+  return { list, why, load, form, setForm, busy, save, remove, upload, open }
+}
+export type Contracts = ReturnType<typeof useContracts>

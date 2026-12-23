@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import CurrencySelect from '@/shared/ui/CurrencySelect'
+import { Btn, C, Drawer, Field, Input, Select } from '@/shared/ui/kit'
+import type { Contracts } from '../hooks/useContracts'
+import { newLine, PARTY, type ContractForm, type LineForm } from '../lib/contract'
+import { grid, select } from './look'
+import { TariffLine } from './TariffLine'
+
+type Set = (change: Partial<ContractForm>) => void
+
+function Head({ f, set, isAdmin }: { f: ContractForm; set: Set; isAdmin: boolean }) {
+  return (
+    <>
+      {isAdmin && !f.id && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
+          <input type="checkbox" checked={f.published} onChange={e => set({ published: e.target.checked })} />
+          <span>Published tariff: every organization may use it</span>
+        </label>
+      )}
+      <div style={grid}>
+        <Field label="WITH" required>
+          <Input value={f.party_name} maxLength={200} onChange={e => set({ party_name: e.target.value })} />
+        </Field>
+        <Field label="KIND">
+          <Select value={f.party_kind} onChange={v => set({ party_kind: v })} options={PARTY} />
+        </Field>
+        <Field label="CONTRACT NUMBER">
+          <Input value={f.contract_no} maxLength={100} onChange={e => set({ contract_no: e.target.value })} />
+        </Field>
+        <Field label="CURRENCY" required>
+          <CurrencySelect style={select} value={f.currency} onChange={v => set({ currency: v })} />
+        </Field>
+        <Field label="FIRST DAY" required>
+          <Input type="date" value={f.valid_from} onChange={e => set({ valid_from: e.target.value })} />
+        </Field>
+        <Field label="LAST DAY">
+          <Input type="date" value={f.valid_to} onChange={e => set({ valid_to: e.target.value })} />
+        </Field>
+        <Field label="NOTE">
+          <Input value={f.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
+        </Field>
+      </div>
+    </>
+  )
+}
+
+/** Asks once more before a contract is deleted */
+function DeleteButton({ m, id }: { m: Contracts; id: string }) {
+  const [sure, setSure] = useState(false)
+  return (
+    <Btn variant="ghost" color={C.red} disabled={m.busy} onClick={() => (sure ? m.remove(id) : setSure(true))}>
+      {sure ? 'REALLY DELETE?' : 'DELETE'}
+    </Btn>
+  )
+}
+
+export function ContractDrawer({ m, isAdmin }: { m: Contracts; isAdmin: boolean }) {
+  const { form: f, setForm, busy, save } = m
+  if (!f) return null
+  const set: Set = change => setForm({ ...f, ...change })
+  const setLine = (at: number, l: LineForm | null) =>
+    set({ lines: l ? f.lines.map((x, i) => (i === at ? l : x)) : f.lines.filter((_, i) => i !== at) })
+  return (
+    <Drawer
+      open
+      onClose={() => setForm(null)}
+      kicker="CONTRACTS & TARIFFS"
+      title={f.id ? 'EDIT CONTRACT' : 'NEW CONTRACT'}
+      footer={
+        <>
+          {f.id && <DeleteButton m={m} id={f.id} />}
+          <Btn variant="ghost" onClick={() => setForm(null)} disabled={busy}>
+            CANCEL
+          </Btn>
+          <Btn onClick={save} disabled={busy}>
+            {busy ? 'SAVING…' : 'SAVE'}
+          </Btn>
+        </>
+      }
+    >
+      <Head f={f} set={set} isAdmin={isAdmin} />
+      <div style={{ color: C.faint, fontSize: 12 }}>
+        Day 1 is the first day after the arrival. A price counts from its day until the next price begins.
+      </div>
+      {f.lines.map((l, i) => (
+        <TariffLine key={i} l={l} set={x => setLine(i, x)} />
+      ))}
+      <div>
+        <Btn small variant="ghost" onClick={() => set({ lines: [...f.lines, newLine(f.lines.at(-1)?.svc)] })}>
+          + ADD LINE
+        </Btn>
+      </div>
+    </Drawer>
+  )
+}
