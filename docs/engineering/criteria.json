@@ -1,7 +1,7 @@
 {
   "_about": "Acceptance criteria of the engineering programme. SCORECARD.md is made from this file by `npm run scorecard`. Never set `pass` without a result that was measured.",
   "measuredAt": "2026-12-23",
-  "commit": "9528b4d",
+  "commit": "0f18419",
   "areas": [
     {
       "id": "SEC",
@@ -306,7 +306,7 @@
       "requirement": "Functions stay simple",
       "threshold": "Complexity at most 10, nesting at most 3, or a reason",
       "method": "npm run structure:check (complexity)",
-      "result": "341 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow",
+      "result": "343 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow",
       "status": "fail",
       "action": "ENG-008"
     },
@@ -336,7 +336,7 @@
       "requirement": "All mandatory tests pass",
       "threshold": "100%",
       "method": "Every suite of check, database and screens",
-      "result": "165 unit, 265 process, 15 smoke, 4 Python: all passed",
+      "result": "1,475 unit, 776 process, 80 screen, 8 picture, 15 smoke, 4 Python tests: all passed",
       "status": "pass",
       "action": "Keep"
     },
@@ -375,10 +375,10 @@
       "weight": 1,
       "requirement": "An unintended change of the look is noticed",
       "threshold": "Picture comparison of the main screens",
-      "method": "None yet",
-      "result": "Not implemented",
-      "status": "fail",
-      "action": "ENG-015"
+      "method": "npm run test:pictures",
+      "result": "11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "TST-6",
@@ -425,10 +425,10 @@
       "weight": 4,
       "requirement": "The service holds its load",
       "threshold": "P95 at 50 to 2,000 people, failure below 0.1%",
-      "method": "Load test in a separate environment with synthetic data",
-      "result": "Database only, 100 and 500 people, on a local copy",
+      "method": "npm run test:load on a local copy; the live service needs a separate environment",
+      "result": "Database only, on a computer with 4 processors: 95% within 370 ms at 500 people, 1.7 s at 1,000, 7.9 s at 2,000; no failed call",
       "status": "partial",
-      "action": "A staging project is needed: owner decision"
+      "action": "The whole service in the cloud: owner decision (cost)"
     },
     {
       "id": "PER-4",
@@ -485,8 +485,8 @@
       "weight": 1,
       "requirement": "An outage is noticed",
       "threshold": "Within 5 minutes",
-      "method": "uptime.yml",
-      "result": "Checked every hour",
+      "method": "Job uptime, audit.uptime_state",
+      "result": "The database asks the sign-in page every 5 minutes and keeps the answer; nobody is called",
       "status": "partial",
       "action": "ENG-016"
     },
@@ -506,9 +506,9 @@
       "requirement": "Each release has notes and a parts list",
       "threshold": "Every release",
       "method": "release.yml",
-      "result": "The job exists; no release has been made",
-      "status": "fail",
-      "action": "Run at the next go-live"
+      "result": "0.2.0 on 23 Dec 2026, with notes, parts list and checksums",
+      "status": "pass",
+      "action": "Repeat with every release"
     },
     {
       "id": "CIC-3",
@@ -525,10 +525,10 @@
       "weight": 1,
       "requirement": "Development, staging and production are separate",
       "threshold": "Three databases",
-      "method": "Environment list",
-      "result": "No separate staging database",
-      "status": "fail",
-      "action": "Owner decision (cost)"
+      "method": "supabase/README.md, tests/db/testsite/README.md",
+      "result": "Development: built from nothing on each computer; staging: ByKONSOL-test behind the test site; production",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "DOC-1",
@@ -536,7 +536,7 @@
       "requirement": "The agreed documents exist and are current",
       "threshold": "16 of 16",
       "method": "docs/",
-      "result": "See README.md in this folder",
+      "result": "15 of 16; TEST_COVERAGE is missing",
       "status": "partial",
       "action": "ENG-017"
     },
@@ -545,10 +545,10 @@
       "weight": 2,
       "requirement": "Rules, rights and API are described from the source",
       "threshold": "Generated and checked",
-      "method": "docs/",
-      "result": "Database dictionary only",
-      "status": "partial",
-      "action": "ENG-017"
+      "method": "npm run docs:reference -- --check",
+      "result": "Server routes and rights are made from the source, and a check compares them. The rules name the test that proves them",
+      "status": "pass",
+      "action": "Keep"
     },
     {
       "id": "DOC-3",
