@@ -2111,3 +2111,103 @@ test('system tools: a new tool, the choices of a field, the AI, a copy, switchin
   await expect(main.getByText('NO TOOL MATCHES')).toBeVisible()
   expect(saved('SEAL_CHECK_COPY', 'count(*)')).toBe('0')
 })
+
+test('customs: a declaration from an invoice, its links, late answers and a window closed while saving', async ({
+  page,
+}) => {
+  await signIn(page, 'manager')
+  await page.goto('/customs')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(name, { exact: true })
+  const lines = form.locator('tbody tr')
+  const cell = (line: number, n: number) => lines.nth(line).locator('input').nth(n)
+  const stored = (what: string) =>
+    screenSql(`select coalesce(string_agg(${what}, ' | '), '') from cst.declaration where declaration_no like 'SCR-%'`)
+  const hs = screenSql(`select min(hs_code) from md.hsc where length(hs_code) >= 6`)
+
+  // a line with only a quantity stays when the lines of an invoice are added
+  await page.getByRole('button', { name: '+ NEW ICD' }).click()
+  await field('DECLARATION NO').fill('SCR-1')
+  await cell(0, 3).fill('7')
+  const invoice = form.locator('select', { hasText: 'Add lines from a purchase invoice' })
+  await invoice.selectOption({
+    index: await invoice.locator('option', { hasText: 'INV-1 ·' }).evaluate(o => (o as HTMLOptionElement).index),
+  })
+  await expect(lines).toHaveCount(2)
+  await expect(cell(0, 3)).toHaveValue('7')
+  await expect(lines.nth(1)).toContainText('🔗 1')
+  await cell(0, 0).fill(hs)
+  await cell(1, 0).fill(hs)
+
+  // a link is opened, taken away and made again
+  await lines.nth(1).getByRole('button', { name: '🔗 1' }).click()
+  await expect(form.getByText('LINKED PURCHASE INVOICE LINES')).toBeVisible()
+  await lines.nth(2).getByRole('button', { name: '✕' }).click()
+  await expect(form.getByText('No invoice lines linked yet.')).toBeVisible()
+  await lines.nth(2).locator('select').selectOption({ index: 1 })
+  await expect(lines.nth(1)).toContainText('🔗 1')
+
+  // what is typed while a save runs stays, and the next save changes the same declaration
+  let answer: (() => void) | null = null // set when the database has saved and the browser still waits
+  await page.route('**/rpc/fn_cst_declaration_save*', async r => {
+    const response = await r.fetch()
+    await new Promise<void>(go => (answer = go))
+    await r.fulfill({ response })
+  })
+  const save = async () => {
+    const asked = page.waitForRequest('**/rpc/fn_cst_declaration_save*')
+    await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await asked
+    await expect(form.getByRole('button', { name: 'SAVING…' })).toBeVisible()
+  }
+  const goOn = async () => {
+    await expect.poll(() => !!answer).toBe(true)
+    answer?.()
+    answer = null
+  }
+  const done = () => page.getByText('Saved. Duty and VAT estimated.').last()
+  await save()
+  await field('REMARK').fill('typed meanwhile')
+  await expect.poll(() => stored('declaration_no')).toBe('SCR-1')
+  await goOn()
+  await expect(done()).toBeVisible()
+  await expect(field('REMARK')).toHaveValue('typed meanwhile')
+
+  // a window that is closed while the save runs stays closed
+  await save()
+  await expect.poll(() => stored('remark')).toBe('typed meanwhile')
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await expect(form).toHaveCount(0)
+  const reloaded = page.waitForResponse('**/rpc/fn_cst_home*')
+  await goOn()
+  await reloaded
+  await expect(form).toHaveCount(0)
+  await page.unroute('**/rpc/fn_cst_declaration_save*')
+
+  // the declaration that was clicked last is shown, also when the answer for the first one comes later
+  await page.getByRole('button', { name: 'EXPAND' }).click()
+  const row = (text: string) => page.locator('tbody tr', { hasText: text })
+  let first: (() => void) | null = null
+  await page.route('**/rpc/fn_cst_declaration_get*', async r => {
+    if (!first) await new Promise<void>(go => (first = go))
+    await r.fallback()
+  })
+  await row('1234567890123456789').first().click()
+  await expect.poll(() => !!first).toBe(true)
+  await row('SCR-1').click()
+  await expect(field('DECLARATION NO')).toHaveValue('SCR-1')
+  const late = page.waitForResponse('**/rpc/fn_cst_declaration_get*')
+  ;(first as (() => void) | null)?.()
+  await late
+  await page.waitForTimeout(300)
+  await expect(field('DECLARATION NO')).toHaveValue('SCR-1')
+  await cell(0, 0).fill(hs.slice(0, 4))
+  await expect(page.locator(`#byk-cst-hs option[value="${hs}"]`)).toHaveCount(1)
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+
+  // an export has its own regime and links by its UCR
+  await page.getByRole('button', { name: '+ NEW ECD' }).click()
+  await expect(field('REGIME*')).toHaveValue('EXPORT')
+  await expect(form.getByText('An ECD is linked by its UCR')).toBeVisible()
+  await expect(form.getByLabel('UCR NO')).toBeVisible()
+})

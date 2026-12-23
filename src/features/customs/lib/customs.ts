@@ -1,5 +1,3 @@
-'use client'
-
 export type Opt = { value: string; label: string }
 
 export const REGIMES: Opt[] = [

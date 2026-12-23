@@ -1,143 +1,38 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect, Fragment } from 'react'
-import { createClient } from '@/infra/supabase/client'
-import {
-  useToast,
-  errMsg,
-  Panel,
-  Empty,
-  C,
-  mono,
-  exo,
-  PageHeader,
-  Btn,
-  Th,
-  Td,
-  Badge,
-  Drawer,
-  Field,
-  Select,
-  Input,
-} from '@/shared/ui/kit'
-import { rowsOf } from '@/shared/lib/answers'
-import { cstHome, hsSearch, unlocodeSearch, cstDeclarationGet, cstDeclarationSave, invoiceGet } from '../data/customs'
-import { dt, money, REGIMES, CH_COLOR, TYPES, D_STATUS, CHANNELS, PREFS, qty } from './customsShared'
-import { textCell, hsCell } from './customsCells'
+import { useState } from 'react'
+import { useToast, Panel, Empty, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
+import { useCustoms } from '../hooks/useCustoms'
+import { DeclarationList, InvoiceList } from './CustomsLists'
+import { DeclarationDrawer } from './declaration/DeclarationDrawer'
 import InvoiceDrawer from './InvoiceDrawer'
-import type { Home, Dec, Inv, Opt, Line, PickLine, Num } from './customsShared'
+
+function TabButton({ on, label, n, onClick }: { on: boolean; label: string; n: number; onClick: () => void }) {
+  return (
+    <button
+      onClick={() => onClick()}
+      style={{
+        background: 'none',
+        border: 'none',
+        borderBottom: `2px solid ${on ? C.orange : 'transparent'}`,
+        padding: '6px 10px',
+        color: on ? C.text : C.muted,
+        fontFamily: mono,
+        fontSize: 12,
+        letterSpacing: '0.03em',
+        cursor: 'pointer',
+      }}
+    >
+      {label} ({n})
+    </button>
+  )
+}
 
 export default function CustomsClient({ companyName }: { companyName: string }) {
-  const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
-  const [home, setHome] = useState<Home | null>(null)
+  const m = useCustoms(flash)
   const [tab, setTab] = useState<'DEC' | 'INV'>('DEC')
-  const [dec, setDec] = useState<Dec | null>(null)
-  const [inv, setInv] = useState<Inv | null>(null)
-  const [open, setOpen] = useState<number | null>(null)
-  const [fromInv, setFromInv] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [hs, setHs] = useState<Opt[]>([])
-  const [ports, setPorts] = useState<Opt[]>([])
-
-  const load = useCallback(async () => {
-    const { data, error } = await cstHome(supabase)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setHome(data)
-  }, [flash, supabase])
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const shipOpts: Opt[] = (home?.shipments || []).map(s => ({ value: s.id, label: s.reference }))
-  const shipRef = (id: string | null) => (home?.shipments || []).find(s => s.id === id)?.reference || ''
-
-  async function findHs(q: string) {
-    if (q.replace(/\D/g, '').length < 2 && q.length < 3) return
-    const { data } = await hsSearch(supabase, { p_q: q })
-    setHs(
-      rowsOf<{ code: string; description: string | null }>(data).map(h => ({
-        value: h.code,
-        label: `${h.code} · ${h.description || ''}`,
-      })),
-    )
-  }
-  async function findPort(q: string) {
-    if (q.length < 2) return
-    const { data } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
-    setPorts(
-      rowsOf<{ code: string; name: string; country: string; country_name?: string | null }>(data).map(p => ({
-        value: p.code,
-        label: `${p.code} · ${p.name}, ${p.country_name || p.country}`,
-      })),
-    )
-  }
-
-  // ---------- declarations ----------
-  async function openDec(id: string | null, type: 'ICD' | 'ECD' = 'ICD') {
-    setOpen(null)
-    setFromInv('')
-    if (!id) {
-      setDec({
-        decl_type: type,
-        regime: type === 'ECD' ? 'EXPORT' : 'HOME_USE',
-        currency: 'USD',
-        status: 'DRAFT',
-        lines: [{ hs_code: '', preference: 'NONE', invoice_links: [] }],
-      })
-      return
-    }
-    const { data, error } = await cstDeclarationGet(supabase, { p_id: id })
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setDec(fixDec(data))
-  }
-  const fixDec = (data: Dec) => ({
-    ...data,
-    decl_type: data.decl_type || (data.direction === 'EXPORT' ? 'ECD' : 'ICD'),
-    lines: (data.lines || []).map(l => ({
-      ...l,
-      quantity: l.quantity ?? '',
-      customs_value: l.customs_value ?? '',
-      invoice_links: l.invoice_links || [],
-    })),
-  })
-  async function saveDec() {
-    if (!dec) return
-    if (!dec.lines?.length) {
-      flash('Add at least one line', false)
-      return
-    }
-    setBusy(true)
-    const { data, error } = await cstDeclarationSave(supabase, { p: dec })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setDec(fixDec(data))
-    flash('Saved. Duty and VAT estimated.')
-    load()
-  }
-
-  // ---------- invoices ----------
-  async function openInv(id: string | null) {
-    if (!id) {
-      setInv({ direction: 'PURCHASE', currency: 'USD', lines: [{ quantity: '' }] })
-      return
-    }
-    const { data, error } = await invoiceGet(supabase, { p_id: id })
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setInv({ ...data, lines: data.lines || [] })
-  }
+  const { home } = m
 
   if (!home)
     return (
@@ -164,155 +59,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
       </div>
     )
 
-  const isEcd = dec?.decl_type === 'ECD'
-  const invDir = isEcd ? 'SALE' : 'PURCHASE'
-  const pick = (home.invoice_lines || []).filter(v => v.direction === invDir)
-  const invPick: Opt[] = (home.invoices || [])
-    .filter(i => i.direction === invDir)
-    .map(i => ({
-      value: i.id,
-      label: `${i.invoice_no} · ${dt(i.invoice_date)} · ${i.currency || ''} ${money(i.value)}`,
-    }))
-  const acids = home.acid || []
-
-  const setD = (k: keyof Dec, v: Dec[keyof Dec]) => setDec(d => d && { ...d, [k]: v })
-  const setL = (i: number, k: keyof Line, v: Line[keyof Line]) =>
-    setDec(d => d && { ...d, lines: d.lines.map((l: Line, j: number) => (j === i ? { ...l, [k]: v } : l)) })
-  const setType = (t: string) =>
-    setDec(
-      d =>
-        d && {
-          ...d,
-          decl_type: t,
-          regime: t === 'ECD' ? 'EXPORT' : 'HOME_USE',
-          lines: d.lines.map((l: Line) => ({ ...l, invoice_links: [] })),
-        },
-    )
-  const tax = (l: Line, t: string) => (l.taxes || []).find(x => x.tax_type === t)?.amount
-  const fromPick = (v: PickLine): Line => ({
-    hs_code: v.hs_code || '',
-    item_code: v.item_code || '',
-    description: v.description || '',
-    origin_country: v.origin_country || '',
-    quantity: v.quantity ?? '',
-    uom: v.uom || '',
-    customs_value: v.line_value ?? '',
-    preference: 'NONE',
-    invoice_links: [
-      {
-        invoice_line_id: v.id,
-        quantity: v.quantity,
-        value: v.line_value,
-        invoice_no: v.invoice_no,
-        line_no: v.line_no,
-        description: v.description,
-      },
-    ],
-  })
-  function addFromInvoice(id: string) {
-    const rows = pick.filter(v => v.invoice_id === id)
-    if (!rows.length) {
-      flash('This invoice has no lines', false)
-      return
-    }
-    setDec(
-      d =>
-        d && {
-          ...d,
-          lines: [
-            ...d.lines.filter((l: Line) => l.hs_code || l.description || (l.invoice_links || []).length),
-            ...rows.map(fromPick),
-          ],
-        },
-    )
-    setFromInv('')
-  }
-  function linkTo(i: number, id: string) {
-    const v = pick.find(x => x.id === id)
-    if (!v) return
-    setDec(
-      d =>
-        d && {
-          ...d,
-          lines: d.lines.map((l: Line, j: number) => {
-            if (j !== i || (l.invoice_links || []).some(k => k.invoice_line_id === id)) return l
-            const left = Math.max(0, (Number(v.quantity) || 0) - (Number(v.declared_qty) || 0))
-            const n: Line = {
-              ...l,
-              invoice_links: [
-                ...(l.invoice_links || []),
-                {
-                  invoice_line_id: v.id,
-                  quantity: left || v.quantity,
-                  value: v.line_value,
-                  invoice_no: v.invoice_no,
-                  line_no: v.line_no,
-                  description: v.description,
-                },
-              ],
-            }
-            if (!n.hs_code && v.hs_code) n.hs_code = v.hs_code
-            if (!n.description && v.description) n.description = v.description
-            if (!n.origin_country && v.origin_country) n.origin_country = v.origin_country
-            if (!n.uom && v.uom) n.uom = v.uom
-            return n
-          }),
-        },
-    )
-  }
-  const setK = (i: number, x: number, k: 'quantity' | 'value', val: Num) =>
-    setDec(
-      d =>
-        d && {
-          ...d,
-          lines: d.lines.map((l: Line, j: number) =>
-            j !== i
-              ? l
-              : { ...l, invoice_links: (l.invoice_links || []).map((q, y) => (y === x ? { ...q, [k]: val } : q)) },
-          ),
-        },
-    )
-  const unK = (i: number, x: number) =>
-    setDec(
-      d =>
-        d && {
-          ...d,
-          lines: d.lines.map((l: Line, j: number) =>
-            j !== i ? l : { ...l, invoice_links: (l.invoice_links || []).filter((_, y) => y !== x) },
-          ),
-        },
-    )
-
-  const tabBtn = (k: 'DEC' | 'INV', label: string, n: number) => (
-    <button
-      key={k}
-      onClick={() => setTab(k)}
-      style={{
-        background: 'none',
-        border: 'none',
-        borderBottom: `2px solid ${tab === k ? C.orange : 'transparent'}`,
-        padding: '6px 10px',
-        color: tab === k ? C.text : C.muted,
-        fontFamily: mono,
-        fontSize: 12,
-        letterSpacing: '0.03em',
-        cursor: 'pointer',
-      }}
-    >
-      {label} ({n})
-    </button>
-  )
-  const selStyle = {
-    background: C.bg,
-    color: C.text,
-    border: `1px solid ${C.border}`,
-    borderRadius: 6,
-    padding: '5px 6px',
-    fontFamily: exo,
-    fontSize: 12,
-  }
-  const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
-
+  const invoices = home.invoices || []
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
@@ -322,441 +69,39 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
         right={
           tab === 'DEC' ? (
             <div style={{ display: 'flex', gap: 8 }}>
-              <Btn onClick={() => openDec(null, 'ICD')}>+ NEW ICD</Btn>
-              <Btn onClick={() => openDec(null, 'ECD')}>+ NEW ECD</Btn>
+              <Btn onClick={() => m.startDeclaration('ICD')}>+ NEW ICD</Btn>
+              <Btn onClick={() => m.startDeclaration('ECD')}>+ NEW ECD</Btn>
             </div>
           ) : (
-            <Btn onClick={() => openInv(null)}>+ NEW INVOICE</Btn>
+            <Btn onClick={() => m.startInvoice()}>+ NEW INVOICE</Btn>
           )
         }
       />
       <Panel>
         <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4 }}>
-          {tabBtn('DEC', 'DECLARATIONS', home.declarations.length)}
-          {tabBtn('INV', 'COMMERCIAL INVOICES', (home.invoices || []).length)}
+          <TabButton
+            on={tab === 'DEC'}
+            label="DECLARATIONS"
+            n={home.declarations.length}
+            onClick={() => setTab('DEC')}
+          />
+          <TabButton on={tab === 'INV'} label="COMMERCIAL INVOICES" n={invoices.length} onClick={() => setTab('INV')} />
         </div>
         {tab === 'DEC' ? (
-          home.declarations.length === 0 ? (
-            <Empty>NO DECLARATIONS YET</Empty>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    {[
-                      'TYPE',
-                      'DECLARATION NO',
-                      'ACID / UCR',
-                      'SHIPMENT',
-                      'REGIME',
-                      'CHANNEL',
-                      'STATUS',
-                      'CUSTOMS VALUE',
-                      'DUTY',
-                      'TAXES TOTAL',
-                    ].map(h => (
-                      <Th key={h}>{h}</Th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {home.declarations.map(d => (
-                    <tr key={d.id} onClick={() => openDec(d.id)} style={{ cursor: 'pointer' }}>
-                      <Td>
-                        <Badge color={d.decl_type === 'ECD' ? C.blue : C.orange}>
-                          {d.decl_type || (d.direction === 'EXPORT' ? 'ECD' : 'ICD')}
-                        </Badge>
-                      </Td>
-                      <Td style={{ fontFamily: mono, fontSize: 12 }}>{d.declaration_no || '—'}</Td>
-                      <Td style={{ fontFamily: mono, fontSize: 12 }}>
-                        {d.decl_type === 'ECD' ? d.ucr_no || '' : d.acid_no || ''}
-                      </Td>
-                      <Td>{d.shipment_ref || ''}</Td>
-                      <Td>{REGIMES.find(r => r.value === d.regime)?.label || d.regime}</Td>
-                      <Td>{d.channel && <Badge color={CH_COLOR[d.channel]}>{d.channel}</Badge>}</Td>
-                      <Td>{d.status}</Td>
-                      <Td style={numTd}>
-                        {d.currency} {money(d.customs_value)}
-                      </Td>
-                      <Td style={numTd}>{money(d.duty)}</Td>
-                      <Td style={numTd}>{money(d.taxes_total)}</Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        ) : (home.invoices || []).length === 0 ? (
-          <Empty>NO COMMERCIAL INVOICES YET</Empty>
+          <DeclarationList rows={home.declarations} onOpen={m.openDeclaration} />
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  {['INVOICE NO', 'TYPE', 'SELLER / BUYER', 'DATE', 'SHIPMENT', 'LINES', 'VALUE'].map(h => (
-                    <Th key={h}>{h}</Th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {home.invoices.map(i => (
-                  <tr key={i.id} onClick={() => openInv(i.id)} style={{ cursor: 'pointer' }}>
-                    <Td style={{ fontFamily: mono, fontSize: 12 }}>{i.invoice_no}</Td>
-                    <Td>
-                      <Badge color={i.direction === 'SALE' ? C.blue : C.orange}>
-                        {i.direction === 'SALE' ? 'SALES INVOICE' : 'PURCHASE INVOICE'}
-                      </Badge>
-                    </Td>
-                    <Td>{i.other_name || ''}</Td>
-                    <Td>{dt(i.invoice_date)}</Td>
-                    <Td>{shipRef(i.shipment_id)}</Td>
-                    <Td style={numTd}>{i.lines}</Td>
-                    <Td style={numTd}>
-                      {i.currency || ''} {money(i.value)}
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <InvoiceList rows={invoices} shipOpts={m.shipOpts} onOpen={m.openInvoice} />
         )}
       </Panel>
       <datalist id="byk-cst-hs">
-        {hs.map(h => (
+        {m.hs.options.map(h => (
           <option key={h.value} value={h.value}>
             {h.label}
           </option>
         ))}
       </datalist>
-
-      <Drawer
-        open={!!dec}
-        onClose={() => setDec(null)}
-        kicker={isEcd ? 'EXPORT CUSTOMS DECLARATION' : 'IMPORT CUSTOMS DECLARATION'}
-        title={`${dec?.decl_type || 'ICD'} · ${dec?.declaration_no || (dec?.id ? 'DRAFT' : 'NEW')}`}
-        width={980}
-        footer={
-          <>
-            <span style={{ flex: 1 }} />
-            <Btn variant="ghost" color={C.muted} onClick={() => setDec(null)}>
-              CANCEL
-            </Btn>
-            <Btn disabled={busy} onClick={saveDec}>
-              {busy ? 'SAVING…' : 'SAVE'}
-            </Btn>
-          </>
-        }
-      >
-        {dec && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
-              <Field label="TYPE" required>
-                <Select value={dec.decl_type || ''} onChange={setType} options={TYPES} />
-              </Field>
-              {isEcd ? (
-                <Field label="UCR NO">
-                  <Input
-                    value={dec.ucr_no || ''}
-                    placeholder="Unique Consignment Reference"
-                    onChange={e => setD('ucr_no', e.target.value.toUpperCase())}
-                  />
-                </Field>
-              ) : (
-                <Field label="ACID NO">
-                  <Input
-                    list="byk-cst-acid"
-                    value={dec.acid_no || ''}
-                    maxLength={19}
-                    placeholder="19 digits"
-                    onChange={e => {
-                      setD('acid_no', e.target.value.replace(/\D/g, ''))
-                      setD('acid_id', null)
-                    }}
-                  />
-                  <datalist id="byk-cst-acid">
-                    {acids.map(a => (
-                      <option key={a.id} value={a.acid_no}>{`${a.acid_no} · ${a.shipment_ref || ''}`}</option>
-                    ))}
-                  </datalist>
-                </Field>
-              )}
-              <Field label="DECLARATION NO">
-                <Input value={dec.declaration_no || ''} onChange={e => setD('declaration_no', e.target.value)} />
-              </Field>
-              <Field label="REGIME" required>
-                <Select value={dec.regime || ''} onChange={(v: string) => setD('regime', v)} options={REGIMES} />
-              </Field>
-              <Field label="STATUS">
-                <Select value={dec.status || ''} onChange={(v: string) => setD('status', v)} options={D_STATUS} />
-              </Field>
-              <Field label="SHIPMENT">
-                <Select
-                  value={dec.shipment_id || ''}
-                  onChange={(v: string) => setD('shipment_id', v)}
-                  placeholder="None"
-                  options={shipOpts}
-                />
-              </Field>
-              <Field label="CUSTOMS OFFICE">
-                <Input
-                  list="byk-cst-ports"
-                  value={dec.customs_office || ''}
-                  placeholder="EGALY"
-                  onChange={e => {
-                    setD('customs_office', e.target.value.toUpperCase().split(' ')[0])
-                    findPort(e.target.value)
-                  }}
-                />
-                <datalist id="byk-cst-ports">
-                  {ports.map(p => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </datalist>
-              </Field>
-              <Field label="CURRENCY">
-                <Input
-                  value={dec.currency || ''}
-                  maxLength={3}
-                  onChange={e => setD('currency', e.target.value.toUpperCase())}
-                />
-              </Field>
-              <Field label="EXCHANGE RATE">
-                <Input value={dec.fx_rate ?? ''} onChange={e => setD('fx_rate', e.target.value)} />
-              </Field>
-              <Field label="CHANNEL">
-                <Select
-                  value={dec.channel || ''}
-                  onChange={(v: string) => setD('channel', v)}
-                  placeholder="—"
-                  options={CHANNELS}
-                />
-              </Field>
-              <Field label="LODGED">
-                <Input type="date" value={dt(dec.lodged_at)} onChange={e => setD('lodged_at', e.target.value)} />
-              </Field>
-              <Field label="RELEASED">
-                <Input type="date" value={dt(dec.released_at)} onChange={e => setD('released_at', e.target.value)} />
-              </Field>
-            </div>
-            <Field label="REMARK">
-              <Input value={dec.remark || ''} onChange={e => setD('remark', e.target.value)} />
-            </Field>
-            <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, margin: '4px 0 0', lineHeight: 1.6 }}>
-              {isEcd
-                ? 'An ECD is linked by its UCR and its lines link to sales invoice lines.'
-                : 'An ICD is linked by its ACID and its lines link to purchase invoice lines.'}{' '}
-              {'A declaration can be saved as a draft without it; it is needed before the status moves on from DRAFT.'}
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '16px 0 8px' }}>
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, flex: 1 }}>LINES</span>
-              <select
-                value={fromInv}
-                onChange={e => {
-                  setFromInv(e.target.value)
-                  if (e.target.value) addFromInvoice(e.target.value)
-                }}
-                style={selStyle}
-              >
-                <option value="">
-                  {isEcd ? 'Add lines from a sales invoice…' : 'Add lines from a purchase invoice…'}
-                </option>
-                {invPick.map(o => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    {[
-                      '#',
-                      'HS CODE',
-                      'DESCRIPTION',
-                      'ORIGIN',
-                      'QTY',
-                      'UNIT',
-                      'CUSTOMS VALUE',
-                      'PREFERENCE',
-                      'INVOICE LINES',
-                      'DUTY',
-                      'VAT',
-                      '',
-                    ].map(h => (
-                      <Th key={h}>{h}</Th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {dec.lines.map((l: Line, i: number) => (
-                    <Fragment key={i}>
-                      <tr>
-                        <Td style={{ fontFamily: mono, fontSize: 12 }}>{i + 1}</Td>
-                        <Td>{hsCell(findHs, l.hs_code, v => setL(i, 'hs_code', v), l.hs_desc || '')}</Td>
-                        <Td>{textCell(l.description, v => setL(i, 'description', v), 170)}</Td>
-                        <Td>
-                          {textCell(
-                            l.origin_country,
-                            v => setL(i, 'origin_country', v.toUpperCase().slice(0, 2)),
-                            46,
-                            'CN',
-                          )}
-                        </Td>
-                        <Td>{textCell(l.quantity, v => setL(i, 'quantity', v), 70)}</Td>
-                        <Td>{textCell(l.uom, v => setL(i, 'uom', v.toUpperCase()), 56, 'KGM')}</Td>
-                        <Td>{textCell(l.customs_value, v => setL(i, 'customs_value', v), 100)}</Td>
-                        <Td>
-                          <select
-                            value={l.preference || 'NONE'}
-                            onChange={e => setL(i, 'preference', e.target.value)}
-                            style={selStyle}
-                          >
-                            {PREFS.map(p => (
-                              <option key={p.value} value={p.value}>
-                                {p.label}
-                              </option>
-                            ))}
-                          </select>
-                        </Td>
-                        <Td>
-                          <Btn
-                            small
-                            variant="ghost"
-                            color={(l.invoice_links || []).length ? C.green : C.blue}
-                            onClick={() => setOpen(open === i ? null : i)}
-                          >
-                            {(l.invoice_links || []).length ? `🔗 ${(l.invoice_links || []).length}` : '+ LINK'}
-                          </Btn>
-                        </Td>
-                        <Td style={numTd}>{tax(l, 'DUTY') != null ? money(tax(l, 'DUTY')) : ''}</Td>
-                        <Td style={numTd}>{tax(l, 'VAT') != null ? money(tax(l, 'VAT')) : ''}</Td>
-                        <Td>
-                          <Btn
-                            small
-                            variant="ghost"
-                            color={C.red}
-                            onClick={() => {
-                              setOpen(null)
-                              setDec(d => d && { ...d, lines: d.lines.filter((_, j) => j !== i) })
-                            }}
-                          >
-                            ✕
-                          </Btn>
-                        </Td>
-                      </tr>
-                      {open === i && (
-                        <tr>
-                          <td
-                            colSpan={12}
-                            style={{
-                              padding: '6px 10px 12px 34px',
-                              background: C.bg,
-                              borderBottom: `1px solid ${C.border}`,
-                            }}
-                          >
-                            <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 6 }}>
-                              {isEcd ? 'LINKED SALES INVOICE LINES' : 'LINKED PURCHASE INVOICE LINES'}
-                            </div>
-                            {(l.invoice_links || []).length === 0 && (
-                              <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, marginBottom: 6 }}>
-                                No invoice lines linked yet.
-                              </div>
-                            )}
-                            {(l.invoice_links || []).map((k, x) => (
-                              <div
-                                key={k.invoice_line_id}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 8,
-                                  marginBottom: 4,
-                                  fontFamily: exo,
-                                  fontSize: 12,
-                                  color: C.text,
-                                }}
-                              >
-                                <span style={{ fontFamily: mono, minWidth: 150 }}>
-                                  {k.invoice_no} / {k.line_no}
-                                </span>
-                                <span style={{ flex: 1, color: C.muted }}>{k.description || ''}</span>
-                                <span style={{ color: C.faint }}>QTY</span>
-                                {textCell(k.quantity, v => setK(i, x, 'quantity', v), 70, '', mono)}
-                                <span style={{ color: C.faint }}>VALUE</span>
-                                {textCell(k.value, v => setK(i, x, 'value', v), 90, '', mono)}
-                                <Btn small variant="ghost" color={C.red} onClick={() => unK(i, x)}>
-                                  ✕
-                                </Btn>
-                              </div>
-                            ))}
-                            <select
-                              value=""
-                              onChange={e => linkTo(i, e.target.value)}
-                              style={{ ...selStyle, marginTop: 4, maxWidth: 640 }}
-                            >
-                              <option value="">
-                                {pick.length
-                                  ? '+ Link an invoice line…'
-                                  : isEcd
-                                    ? 'No sales invoices yet: add one in COMMERCIAL INVOICES'
-                                    : 'No purchase invoices yet: add one in COMMERCIAL INVOICES'}
-                              </option>
-                              {pick
-                                .filter(v => !(l.invoice_links || []).some(k => k.invoice_line_id === v.id))
-                                .map(v => (
-                                  <option
-                                    key={v.id}
-                                    value={v.id}
-                                  >{`${v.invoice_no} / ${v.line_no} · ${v.hs_code || ''} · ${v.description || v.item_code || ''} · ${qty(v.quantity)} ${v.uom || ''} (${qty(v.declared_qty)} declared)`}</option>
-                                ))}
-                            </select>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div style={{ marginTop: 10 }}>
-              <Btn
-                small
-                variant="ghost"
-                color={C.blue}
-                onClick={() =>
-                  setDec(
-                    d =>
-                      d && {
-                        ...d,
-                        lines: [...d.lines, { hs_code: '', preference: 'NONE', invoice_links: [] }],
-                      },
-                  )
-                }
-              >
-                + ADD LINE
-              </Btn>
-            </div>
-            <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
-              Duty and VAT are estimates: duty comes from the organization's own rate for the HS code, then the country
-              tariff; preference certificates (EUR.1, Agadir, QIZ…) count as zero duty; VAT is 14% of value plus duty.
-            </div>
-          </>
-        )}
-      </Drawer>
-
-      <InvoiceDrawer
-        supabase={supabase}
-        inv={inv}
-        setInv={setInv}
-        shipOpts={shipOpts}
-        findHs={findHs}
-        flash={flash}
-        onSaved={load}
-      />
+      <DeclarationDrawer m={m} />
+      <InvoiceDrawer m={m} />
       {node}
     </div>
   )

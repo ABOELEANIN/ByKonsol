@@ -1,7 +1,19 @@
 'use client'
 
 import { C, mono, exo } from '@/shared/ui/kit'
-import type { Num } from './customsShared'
+import type { Num } from '../lib/customs'
+
+/** The look of a small choice inside a table of lines */
+export const selStyle = {
+  background: C.bg,
+  color: C.text,
+  border: `1px solid ${C.border}`,
+  borderRadius: 6,
+  padding: '5px 6px',
+  fontFamily: exo,
+  fontSize: 12,
+}
+export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
 
 /** A text field inside a table of lines */
 export const textCell = (v: Num | undefined, on: (s: string) => void, w = 110, ph = '', font = exo) => (
