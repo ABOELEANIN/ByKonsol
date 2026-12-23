@@ -28,6 +28,12 @@ describe('readable text', () => {
     expect(appearanceCss({ theme: 'mine', custom: [own] })).toContain(readable('#ffee00', own))
     expect(appearanceCss({ theme: 'void' })).toBe('')
   })
+  it('asks the browser only quick questions: ignoring capitals made a table of 100 rows take 2 seconds', () => {
+    const css = PRESETS.map(t => textColorCss(t, 'html')).join('\n')
+    expect(css).not.toMatch(/" i\]/)
+    for (const rule of css.split('\n')) expect(rule).toMatch(/^html :is\(\[style\*="(#|var)/) // the short question first
+    expect(css).toContain('"color:#6366F1"') // capitals are listed instead
+  })
   it('src/app/theme-text.css is up to date', async () => {
     const css = [
       '/* Accent-coloured text of the two built-in themes. Written by tests/unit/textColors.test.ts: npx vitest run -u */',
