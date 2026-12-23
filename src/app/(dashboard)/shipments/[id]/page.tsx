@@ -396,7 +396,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
                     </div>
                     <StepActions
                       step={{ id: ss.id, status: ss.status, step_name: ss.stepDef.name }}
-                      shipmentId={params.id}
+                      canSkip={!detail?.flow_version}
                     />
                   </div>
                 ))}

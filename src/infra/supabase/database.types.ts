@@ -2995,6 +2995,13 @@ export type Database = {
         }
         Returns: { active_assignments: number | null; open_work: number | null }[]
       }
+      fn__session_end_all: {
+        Args: {
+          p_user: string | null
+          p_reason: string | null
+        }
+        Returns: number
+      }
       fn_aal2_ok: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4991,6 +4998,12 @@ export type Database = {
       fn_password_changed: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      fn_people_ids: {
+        Args: {
+          p_company: string | null
+        }
+        Returns: { id: string | null; national_id: string | null; passport_number: string | null }[]
       }
       fn_person_id_owner: {
         Args: {

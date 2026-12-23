@@ -2,7 +2,7 @@ import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
-import { fetchPublic } from '@/infra/http/fetchPublic'
+import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
 import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
 import type { AnyDb } from '@/infra/supabase/types'
 
@@ -356,13 +356,15 @@ async function useTool(
   if (def.type === 'webhook') {
     if (job.is_test && !job.test_opts?.live_calls)
       return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: input?.payload ?? {} }
-    const r = await fetch(String(def.url), {
+    const r = await callPublic(String(def.url), {
+      maxBytes: 1024 * 1024,
+      timeoutMs: 30_000,
       method: def.method || 'POST',
       headers: { 'content-type': 'application/json', ...(def.headers || {}) },
       body: (def.method || 'POST') === 'GET' ? undefined : JSON.stringify(input?.payload ?? {}),
     })
-    const text = await r.text()
-    return { status: r.status, body: text.slice(0, 4000) }
+    if (!r) return { error: 'The outside service could not be reached' }
+    return { status: r.status, body: r.text.slice(0, 4000) }
   }
   const tool =
     def.type === 'email'

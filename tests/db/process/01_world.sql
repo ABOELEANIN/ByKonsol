@@ -36,7 +36,7 @@ end $$;
 create function t.as_person(k text) returns void language plpgsql as $$
 begin
   perform set_config('byk.ctx', '', false);
-  perform set_config('request.jwt.claims', json_build_object('sub', t.id(k), 'role', 'authenticated', 'aal', 'aal1')::text, false);
+  perform set_config('request.jwt.claims', json_build_object('sub', t.id(k), 'role', 'authenticated', 'aal', 'aal2')::text, false);
   perform set_config('request.jwt.claim.sub', t.id(k)::text, false);
 end $$;
 

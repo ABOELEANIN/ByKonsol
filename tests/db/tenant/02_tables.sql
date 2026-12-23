@@ -31,20 +31,20 @@ do $$
 declare s record; cols text; vals text; dst text;
 begin
   for s in select x.*, n.nspname from test.seeded x join pg_class c on c.oid = x.tab join pg_namespace n on n.oid = c.relnamespace loop
-    insert into test.attempts values (s.nspname, s.tab::text, 'read', format('select count(*) from %s where ctid = %L', s.tab, s.row_ctid), s.t = 'A');
+    insert into test.attempts values (s.nspname, s.tab::text, 'read', format('select count(*) from %s where %s', s.tab, test.row_where(s.tab, s.row_ctid)), s.t = 'A');
     if s.t = 'B' then
-      select quote_ident(attname) into dst from pg_attribute where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a' order by attnum limit 1;
+      select quote_ident(attname) into dst from pg_attribute where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a' and test.usable(s.tab, attname, 'update') order by attnum limit 1;
       select string_agg(format('coalesce(quote_literal(%I::text), ''null'')', attname), ' || '','' || ' order by attnum),
         string_agg(quote_ident(attname), ',' order by attnum) into vals, cols from pg_attribute
-        where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '';
+        where attrelid = s.tab and attnum > 0 and not attisdropped and attgenerated = '' and test.usable(s.tab, attname, 'insert');
       execute format('select %s from %s where ctid = %L', vals, s.tab, s.row_ctid) into vals;
       insert into test.attempts values
-        (s.nspname, s.tab::text, 'change', format('update %s set %s = %2$s where ctid = %L', s.tab, dst, s.row_ctid), false),
-        (s.nspname, s.tab::text, 'delete', format('delete from %s where ctid = %L', s.tab, s.row_ctid), false),
+        (s.nspname, s.tab::text, 'change', format('update %s set %s = %2$s where %s', s.tab, dst, test.row_where(s.tab, s.row_ctid)), false),
+        (s.nspname, s.tab::text, 'delete', format('delete from %s where %s', s.tab, test.row_where(s.tab, s.row_ctid)), false),
         (s.nspname, s.tab::text, 'add', format('insert into %s (%s) overriding system value values (%s)', s.tab, cols, vals), false);
     elsif s.tenant_col is not null then
-      insert into test.attempts select s.nspname, s.tab::text, 'hand over', format('update %s set %I = %L where ctid = %L', s.tab, s.tenant_col,
-        case when s.tenant_col ~ 'uid$' then test.org('B') else test.u('B')::text end, s.row_ctid), false;
+      insert into test.attempts select s.nspname, s.tab::text, 'hand over', format('update %s set %I = %L where %s', s.tab, s.tenant_col,
+        case when s.tenant_col ~ 'uid$' then test.org('B') else test.u('B')::text end, test.row_where(s.tab, s.row_ctid)), false;
     end if;
   end loop;
 end $$;

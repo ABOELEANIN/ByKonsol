@@ -11,6 +11,8 @@ Everything in it is made up. Never copy organizations, people, orders or items f
 
 **Accounts:** `superadmin`, `portaladmin`, `manager`, `purchaser`, `seller`, `warehouse`, `reader`, `delta` and `other`,
 each `@example.com`. The seed gives them no password; the owner of the project keeps it.
+`superadmin` and `portaladmin` have admin rights only after the code of an authenticator app, as in the live app
+(`/security` sets it up). A check in SQL puts `"aal": "aal2"` in `request.jwt.claims`.
 
 **Keep it up to date:** a migration goes to the test database first (Supabase `apply_migration` on `ByKONSOL-test`), then,
 after the go-live, to the live database. Compare both with `audit.fn_schema_fingerprint_take()`.
