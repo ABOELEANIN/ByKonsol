@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 // (`npm run test:smoke`, Playwright).
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  oxc: { jsx: { runtime: 'automatic' } }, // tsconfig leaves JSX to Next.js
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
@@ -19,11 +20,15 @@ export default defineConfig({
         'src/infra/http/**',
         'src/shared/lib/{format,password,cssSafe}.ts',
         'src/features/admin/lib/**',
+        'src/features/flows/lib/**',
+        'src/features/work/lib/**',
         'src/middleware.ts',
       ],
       thresholds: {
         'src/features/orders/lib/**': { lines: 80, functions: 80 },
         'src/features/signup/lib/**': { lines: 65, functions: 75 },
+        'src/features/flows/lib/**': { lines: 80, functions: 80 },
+        'src/features/work/lib/**': { lines: 80, functions: 80 },
         'src/infra/http/**': { lines: 80, functions: 75 },
       },
     },

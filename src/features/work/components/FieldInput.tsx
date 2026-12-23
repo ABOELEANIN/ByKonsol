@@ -4,78 +4,12 @@ import { createClient } from '@/infra/supabase/client'
 import { formFileUrl, uploadFormFile } from '../data/files'
 import { mdxLookup } from '../data/work'
 import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
-import { LookupInput, LookupRow, lookupCfg } from './Lookup'
+import { fieldOpts, listOptions, type FormFieldDef } from '../lib/fieldTypes'
+import { checkFormula } from '../lib/formula'
+import { computeValues } from '../lib/formValues'
+import { lookupCfg } from '../lib/lookupCfg'
+import { LookupInput, LookupRow } from './Lookup'
 
-export type FieldType =
-  | 'TEXT'
-  | 'LONG_TEXT'
-  | 'NUMBER'
-  | 'LARGE_NUMBER'
-  | 'CURRENCY'
-  | 'AUTO_NUMBER'
-  | 'DATE'
-  | 'DATETIME'
-  | 'TIME'
-  | 'YES_NO'
-  | 'HYPERLINK'
-  | 'ATTACHMENT'
-  | 'OLE_OBJECT'
-  | 'CALCULATED'
-  | 'MASTER_DATA'
-  | 'DROPDOWN'
-  | 'TABLE'
-  | 'FILE_UPLOAD'
-  | 'CHECKBOX' // older types, still shown if a form uses them
-
-export const FIELD_TYPES: { type: FieldType; label: string; icon: string; hint: string }[] = [
-  { type: 'TEXT', label: 'Short Text', icon: 'Aa', hint: 'Names, references, up to 255 characters' },
-  { type: 'LONG_TEXT', label: 'Long Text', icon: '¶', hint: 'Notes and multi-line details' },
-  { type: 'NUMBER', label: 'Number', icon: '#', hint: 'Quantities, weights, volumes' },
-  { type: 'LARGE_NUMBER', label: 'Large Number', icon: '##', hint: 'Whole numbers beyond 15 digits' },
-  { type: 'CURRENCY', label: 'Currency', icon: '¤', hint: 'Amount with its currency' },
-  { type: 'AUTO_NUMBER', label: 'Auto Number', icon: '№', hint: 'Assigned on submit, e.g. FOU-00042' },
-  { type: 'DATE', label: 'Date', icon: '▦', hint: 'ETD, ETA, cut-off' },
-  { type: 'DATETIME', label: 'Date and Time', icon: '◷', hint: 'Gate-in, loading start' },
-  { type: 'TIME', label: 'Time', icon: '◔', hint: 'Time of day only' },
-  { type: 'YES_NO', label: 'Yes/No', icon: '☑', hint: 'Yes or no answer' },
-  { type: 'HYPERLINK', label: 'Hyperlink', icon: '↗', hint: 'Tracking page, portal link' },
-  { type: 'ATTACHMENT', label: 'Attachment', icon: '⎘', hint: 'One or more files: B/L, invoice, packing list' },
-  { type: 'OLE_OBJECT', label: 'OLE Object', icon: '▣', hint: 'One embedded file shown inline: photo, scan' },
-  { type: 'CALCULATED', label: 'Calculated', icon: 'ƒ', hint: 'Formula from other fields' },
-  { type: 'MASTER_DATA', label: 'Data Lookup', icon: '⌕', hint: 'Search master data, auto-fill' },
-  { type: 'DROPDOWN', label: 'Value List', icon: '▾', hint: 'Pick one from a fixed list' },
-]
-export const TYPE_LABEL: Record<FieldType, string> = {
-  ...(Object.fromEntries(FIELD_TYPES.map(t => [t.type, t.label])) as Record<FieldType, string>),
-  TABLE: 'Long Text (old)',
-  FILE_UPLOAD: 'File link (old)',
-  CHECKBOX: 'Checkbox (old)',
-}
-
-/** A field as the form renders it */
-export interface FormFieldDef {
-  field_key: string
-  label: string
-  field_type: string
-  is_required: boolean
-  default_value?: string | null
-  options?: unknown
-  master_data_table?: string | null
-  layout?: unknown
-}
-/** Settings of a field (public.form_fields.options when it is an object). */
-type FieldOpts = {
-  expr?: string
-  decimals?: number | ''
-  currency?: string
-  accept?: string
-  digits?: number
-  lockCurrency?: boolean
-  maxFiles?: number
-  prefix?: string
-  [key: string]: unknown
-}
-type ListOpt = { label?: unknown; value?: unknown }
 interface FileRef {
   path: string
   name: string
@@ -83,309 +17,12 @@ interface FileRef {
   type: string
 }
 
-const props = (f: FormFieldDef): FieldOpts =>
-  f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? (f.options as FieldOpts) : {}
-export function listOptions(options: unknown): string[] {
-  if (!options) return []
-  if (Array.isArray(options))
-    return options
-      .map(o => (o && typeof o === 'object' ? String((o as ListOpt).label ?? (o as ListOpt).value ?? '') : String(o)))
-      .filter(Boolean)
-  const vs = (options as { values?: unknown }).values
-  if (Array.isArray(vs)) return vs.map(String)
-  return []
-}
-
-/* ---------------- Calculated fields: a small, safe formula language ----------------
-   [field_key] refers to another field · numbers, "text" · + - * / % ^ · & joins text
-   comparisons = <> < > <= >= · IF(cond, a, b) · ROUND(x, n) · MIN · MAX · ABS · SUM
-   DAYS(later, earlier) = days between two dates · TODAY() */
-type Tok = { t: 'num' | 'str' | 'ref' | 'id' | 'op' | '(' | ')' | ','; v: string }
-function tokenize(s: string): Tok[] {
-  const out: Tok[] = []
-  let i = 0
-  while (i < s.length) {
-    const c = s[i]
-    if (/\s/.test(c)) {
-      i++
-      continue
-    }
-    if (c === '[') {
-      const j = s.indexOf(']', i)
-      if (j < 0) throw new Error('Missing ]')
-      out.push({ t: 'ref', v: s.slice(i + 1, j).trim() })
-      i = j + 1
-      continue
-    }
-    if (c === '"') {
-      const j = s.indexOf('"', i + 1)
-      if (j < 0) throw new Error('Missing "')
-      out.push({ t: 'str', v: s.slice(i + 1, j) })
-      i = j + 1
-      continue
-    }
-    if (/[0-9.]/.test(c)) {
-      let j = i
-      while (j < s.length && /[0-9.]/.test(s[j])) j++
-      out.push({ t: 'num', v: s.slice(i, j) })
-      i = j
-      continue
-    }
-    if (/[A-Za-z_]/.test(c)) {
-      let j = i
-      while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++
-      out.push({ t: 'id', v: s.slice(i, j).toUpperCase() })
-      i = j
-      continue
-    }
-    const two = s.slice(i, i + 2)
-    if (['<=', '>=', '<>'].includes(two)) {
-      out.push({ t: 'op', v: two })
-      i += 2
-      continue
-    }
-    if ('+-*/%^&=<>'.includes(c)) {
-      out.push({ t: 'op', v: c })
-      i++
-      continue
-    }
-    if (c === '(' || c === ')' || c === ',') {
-      out.push({ t: c, v: c })
-      i++
-      continue
-    }
-    throw new Error(`Unexpected "${c}"`)
-  }
-  return out
-}
-const PREC: Record<string, number> = {
-  '=': 1,
-  '<>': 1,
-  '<': 1,
-  '>': 1,
-  '<=': 1,
-  '>=': 1,
-  '&': 2,
-  '+': 3,
-  '-': 3,
-  '*': 4,
-  '/': 4,
-  '%': 4,
-  '^': 5,
-}
-type Get = (key: string) => unknown
-function toNum(v: unknown) {
-  if (v === '' || v === null || v === undefined) return 0
-  const n = Number(v)
-  return isNaN(n) ? 0 : n
-}
-function toDate(v: unknown) {
-  const d = new Date(v as string | number | Date)
-  return isNaN(d.getTime()) ? null : d
-}
-export function evalFormula(expr: string, get: Get): unknown {
-  const toks = tokenize(expr)
-  let p = 0
-  const peek = () => toks[p]
-  function primary(): unknown {
-    const t = toks[p++]
-    if (!t) throw new Error('Formula ends too early')
-    if (t.t === 'num') return Number(t.v)
-    if (t.t === 'str') return t.v
-    if (t.t === 'ref') return get(t.v)
-    if (t.t === 'op' && t.v === '-') return -toNum(primary())
-    if (t.t === '(') {
-      const v = expr2(0)
-      if (toks[p++]?.t !== ')') throw new Error('Missing )')
-      return v
-    }
-    if (t.t === 'id') {
-      if (t.v === 'TRUE') return true
-      if (t.v === 'FALSE') return false
-      if (toks[p]?.t !== '(') throw new Error(`Unknown name ${t.v} — put field keys in [brackets]`)
-      p++
-      const args: unknown[] = []
-      if (toks[p]?.t !== ')') {
-        do {
-          args.push(expr2(0))
-        } while (toks[p]?.t === ',' && ++p)
-      }
-      if (toks[p++]?.t !== ')') throw new Error('Missing )')
-      switch (t.v) {
-        case 'IF':
-          return args[0] ? args[1] : args[2]
-        case 'ROUND': {
-          const f = Math.pow(10, toNum(args[1]))
-          return Math.round(toNum(args[0]) * f) / f
-        }
-        case 'MIN':
-          return Math.min(...args.map(toNum))
-        case 'MAX':
-          return Math.max(...args.map(toNum))
-        case 'SUM':
-          return args.reduce((s: number, a) => s + toNum(a), 0)
-        case 'ABS':
-          return Math.abs(toNum(args[0]))
-        case 'TODAY':
-          return new Date().toISOString().slice(0, 10)
-        case 'DAYS': {
-          const a = toDate(args[0]),
-            b = toDate(args[1])
-          return a && b ? Math.round((a.getTime() - b.getTime()) / 86400000) : ''
-        }
-        default:
-          throw new Error(`Unknown function ${t.v}`)
-      }
-    }
-    throw new Error(`Unexpected ${t.v}`)
-  }
-  function expr2(min: number): unknown {
-    let l = primary()
-    while (peek()?.t === 'op' && PREC[peek().v] >= min && PREC[peek().v] !== undefined) {
-      const op = toks[p++].v
-      const r = expr2(PREC[op] + (op === '^' ? 0 : 1))
-      switch (op) {
-        case '+':
-          l = toNum(l) + toNum(r)
-          break
-        case '-':
-          l = toNum(l) - toNum(r)
-          break
-        case '*':
-          l = toNum(l) * toNum(r)
-          break
-        case '/':
-          l = toNum(r) === 0 ? '' : toNum(l) / toNum(r)
-          break
-        case '%':
-          l = toNum(r) === 0 ? '' : toNum(l) % toNum(r)
-          break
-        case '^':
-          l = Math.pow(toNum(l), toNum(r))
-          break
-        case '&':
-          l = `${l ?? ''}${r ?? ''}`
-          break
-        case '=':
-          l = String(l) === String(r)
-          break
-        case '<>':
-          l = String(l) !== String(r)
-          break
-        case '<':
-          l = toNum(l) < toNum(r)
-          break
-        case '>':
-          l = toNum(l) > toNum(r)
-          break
-        case '<=':
-          l = toNum(l) <= toNum(r)
-          break
-        case '>=':
-          l = toNum(l) >= toNum(r)
-          break
-      }
-    }
-    return l
-  }
-  const v = expr2(0)
-  if (p < toks.length) throw new Error(`Unexpected ${toks[p].v}`)
-  return v
-}
-export function formulaRefs(expr: string): string[] {
-  return Array.from((expr || '').matchAll(/\[([^\]]+)\]/g)).map(m => m[1].trim())
-}
-
-/** Value of every field as it will be stored, Calculated fields included */
-function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, unknown> {
-  const out: Record<string, unknown> = {}
-  const byKey = new Map(fields.map(f => [f.field_key, f]))
-  const seen = new Set<string>()
-  const get = (k: string): unknown => {
-    if (k in out) return out[k]
-    const f = byKey.get(k)
-    if (!f) return vals[k] ?? ''
-    if (seen.has(k)) return '' // circular formula
-    seen.add(k)
-    const v = valueOf(f, vals, get)
-    out[k] = v
-    return v
-  }
-  fields.forEach(f => get(f.field_key))
-  return out
-}
-function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): unknown {
-  const raw = vals[f.field_key] ?? ''
-  switch (f.field_type) {
-    case 'NUMBER':
-    case 'CURRENCY':
-      return raw === '' ? '' : Number(raw)
-    case 'YES_NO':
-    case 'CHECKBOX':
-      return raw === '' ? '' : raw === 'YES'
-    case 'ATTACHMENT':
-    case 'OLE_OBJECT':
-      try {
-        return raw ? JSON.parse(raw) : []
-      } catch {
-        return []
-      }
-    case 'CALCULATED': {
-      const pr = props(f)
-      if (!pr.expr) return ''
-      try {
-        const v = evalFormula(pr.expr, k => get(k))
-        if (typeof v === 'number' && isFinite(v) && pr.decimals !== undefined && pr.decimals !== '')
-          return Number(v.toFixed(Number(pr.decimals)))
-        return typeof v === 'number' && !isFinite(v) ? '' : v
-      } catch {
-        return ''
-      }
-    }
-    case 'HYPERLINK':
-      return raw && !/^[a-z]+:\/\//i.test(raw) && !raw.startsWith('mailto:') ? `https://${raw}` : raw
-    default:
-      return raw
-  }
-}
-
-/** What gets saved for a submission */
-export function buildPayload(fields: FormFieldDef[], vals: Record<string, string>): Record<string, unknown> {
-  const all = computeValues(fields, vals)
-  const out: Record<string, unknown> = {}
-  fields.forEach(f => {
-    if (f.field_type === 'AUTO_NUMBER') return // assigned by the server
-    const v = all[f.field_key]
-    if (v === '' || v === undefined || v === null || (Array.isArray(v) && !v.length)) return
-    out[f.field_key] = v
-    if (f.field_type === 'CURRENCY') out[`${f.field_key}__cur`] = vals[`${f.field_key}__cur`] || props(f).currency || ''
-  })
-  return out
-}
-export function missingRequired(fields: FormFieldDef[], vals: Record<string, string>): FormFieldDef[] {
-  const all = computeValues(fields, vals)
-  return fields
-    .filter(f => f.is_required && !['AUTO_NUMBER', 'CALCULATED'].includes(f.field_type))
-    .filter(f => {
-      const v = all[f.field_key]
-      return v === '' || v === undefined || v === null || (Array.isArray(v) && !v.length)
-    })
-}
-export function initialValues(fields: FormFieldDef[]): Record<string, string> {
-  const v: Record<string, string> = {}
-  fields.forEach(f => {
-    if (f.default_value) v[f.field_key] = f.default_value
-    if (f.field_type === 'CURRENCY') v[`${f.field_key}__cur`] = props(f).currency || 'EGP'
-  })
-  return v
-}
-
 /** Readable text for a stored value (submission history) */
 export function displayValue(f: FormFieldDef | undefined, data: Record<string, unknown>, key: string): React.ReactNode {
   const v = data[key]
   if (typeof v === 'boolean') return v ? 'Yes' : 'No'
   if (f?.field_type === 'CURRENCY')
-    return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: Number(props(f).decimals ?? 2), maximumFractionDigits: Number(props(f).decimals ?? 2) })} ${data[`${key}__cur`] || ''}`
+    return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: Number(fieldOpts(f).decimals ?? 2), maximumFractionDigits: Number(fieldOpts(f).decimals ?? 2) })} ${data[`${key}__cur`] || ''}`
   if (f?.field_type === 'HYPERLINK')
     return (
       <a href={String(v)} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
@@ -455,7 +92,7 @@ function FilePicker({
   disabled?: boolean
   single?: boolean
 }) {
-  const pr = props(f)
+  const pr = fieldOpts(f)
   const files: FileRef[] = (() => {
     try {
       return value ? JSON.parse(value) : []
@@ -626,7 +263,7 @@ export function FieldInput({
 }) {
   const v = vals[f.field_key] ?? ''
   const set = (x: string) => setVals(s => ({ ...s, [f.field_key]: x }))
-  const pr = props(f)
+  const pr = fieldOpts(f)
   const currencies = useCurrencies()
   switch (f.field_type) {
     case 'LONG_TEXT':
@@ -767,7 +404,7 @@ export function FieldInput({
     case 'CALCULATED': {
       let shown: string
       try {
-        if (pr.expr) tokenize(pr.expr)
+        if (pr.expr) checkFormula(pr.expr)
         const r = computeValues(fields, vals)[f.field_key]
         shown = r === '' || r === undefined ? '—' : typeof r === 'boolean' ? (r ? 'Yes' : 'No') : String(r)
       } catch {
