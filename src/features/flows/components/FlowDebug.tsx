@@ -6,7 +6,7 @@ import { nodeEvents } from '../data/reads'
 import { flowAiDecide, flowPin, flowRuns, flowTestAnswer, flowTestClear, flowTestStart } from '../data/flow'
 import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '@/shared/ui/kit'
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
-import { whyNot, rowsOf } from '@/shared/lib/answers'
+import { whyNot, rowsOf, unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 export interface RunRow {
@@ -422,6 +422,7 @@ export function InspectDrawer({
   const supabase = createClient()
   const { flash, node: toast } = useToast()
   const [events, setEvents] = useState<{ kind: string; detail: EventDetail | null; at: string }[]>([])
+  const [unreadEvents, setUnreadEvents] = useState('')
   const formKeys = fields.filter(
     f => f.step_id === node.step_id && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD'].includes(f.field_type),
   )
@@ -429,10 +430,15 @@ export function InspectDrawer({
     JSON.stringify(Object.fromEntries(formKeys.map(f => [f.field_key, ''])), null, 2),
   )
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
+  const readEvents = useCallback(async () => {
     if (!runNodeId) return
-    nodeEvents(supabase, run.id, runNodeId).then(({ data }) => setEvents((data || []) as typeof events))
-  }, [run.id, runNodeId, row?.status, supabase])
+    const answer = await nodeEvents(supabase, run.id, runNodeId)
+    setUnreadEvents(unread(answer))
+    setEvents(rowsOf(answer.data))
+  }, [run.id, runNodeId, supabase])
+  useEffect(() => {
+    readEvents()
+  }, [readEvents, row?.status])
   const k = KIND[node.kind]
   const waitingForPerson =
     run.is_test && row?.status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)
@@ -662,6 +668,7 @@ export function InspectDrawer({
           <JsonView v={row.data.last_response} />
         </Field>
       )}
+      <NoAnswer why={unreadEvents} again={readEvents} />
       {events.length > 0 && (
         <Field label="WHAT HAPPENED">
           <div>
