@@ -29,6 +29,11 @@ export async function partOf<P extends object>(part: FunctionComponent<P>, props
       if (!target) throw new Error(`No button "${name}"`)
       await act(async () => target.click())
     },
+    /** Opens every folded part of the screen. */
+    unfold: async () => {
+      const folded = () => button('EXPAND') ?? all<HTMLButtonElement>('button[aria-expanded=false]')[0]
+      for (let next = folded(); next; next = folded()) await act(async () => next.click())
+    },
     /** Types into a box, or chooses in a list; the first one unless another is given. */
     type: async (value: string, what = 'input:not([type=checkbox]),textarea,select') => {
       const [box] = all<Box>(what)
