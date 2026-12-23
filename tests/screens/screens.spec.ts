@@ -2211,3 +2211,62 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await expect(form.getByText('An ECD is linked by its UCR')).toBeVisible()
   await expect(form.getByLabel('UCR NO')).toBeVisible()
 })
+
+test('order editor: small amounts, a new goods/service, a new external organization, lines', async ({ page }) => {
+  const drawer = page.getByRole('dialog').first()
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const type = async (label: string, line: number, text: string) => {
+    const field = drawer.getByLabel(label, { exact: true }).nth(line)
+    await field.fill('')
+    await field.pressSequentially(text)
+    await expect(field).toHaveValue(text)
+  }
+  await signIn(page, 'manager')
+  await page.goto('/orders/purchase')
+  await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+
+  // an amount below one is kept as it is typed
+  for (const amount of ['0.05', '0.5', '10.05', '1.005']) await type('Unit price', 0, amount)
+  await type('Quantity', 0, '100')
+  await expect(drawer.getByText('TOTAL 100.50')).toBeVisible()
+
+  // a code that is not in the list is made there, and the line is linked to it
+  const code = drawer.getByLabel('Goods/service code').first()
+  await code.fill('scr cable*2')
+  await expect(drawer.getByText('NOT IN GOODS & SERVICES')).toBeVisible()
+  await drawer.getByRole('button', { name: '+ NEW GOODS/SERVICE' }).click()
+  const form = page.getByRole('dialog', { name: 'New goods/service' })
+  await expect(form.getByLabel('Goods/service code')).toHaveValue('SCR-CABLEX2')
+  await form.getByRole('button', { name: 'CREATE GOODS/SERVICE' }).click()
+  await expect(form.getByText('Goods/service code and a description are required')).toBeVisible()
+  await form.getByLabel('Description').fill('Cable for screens')
+  await form.getByRole('button', { name: 'CREATE GOODS/SERVICE' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(code).toHaveValue('SCR-CABLEX2')
+  await expect(drawer.getByLabel('Description English')).toHaveValue('Cable for screens')
+  await expect(drawer.getByText('✓ IN GOODS & SERVICES')).toBeVisible()
+
+  // a second line from the list, and one that is taken away again
+  await drawer.getByRole('button', { name: '+ ADD GOODS/SERVICE' }).click()
+  await drawer.getByLabel('Goods/service code').nth(1).fill('SCR')
+  await page.getByRole('option', { name: /SCR-CABLEX2/ }).click()
+  await expect(drawer.getByLabel('Description English').nth(1)).toHaveValue('Cable for screens')
+  await type('Quantity', 1, '0.025')
+  await type('Unit price', 1, '40')
+  await drawer.getByRole('button', { name: '+ ADD GOODS/SERVICE' }).click()
+  await drawer.getByRole('button', { name: 'Remove line 3' }).click()
+  await expect(drawer.getByLabel('Quantity', { exact: true })).toHaveCount(2)
+
+  // an external organization that is not in the list
+  await drawer.getByLabel('External organization').fill('Screen Cables')
+  await drawer.getByRole('button', { name: /CREATE A NEW EXTERNAL ORGANIZATION/ }).click()
+  await expect(drawer.getByLabel('NAME*', { exact: true })).toHaveValue('Screen Cables')
+  await drawer.getByLabel('TAX ID*', { exact: true }).fill('900000077')
+  await drawer.getByLabel(/PURCHASE ORDER NUMBER/).fill('SCR-PO')
+  await drawer.getByRole('button', { name: 'SAVE PO' }).click()
+  await says(/SCR-PO saved/)
+  expect(
+    screenSql(`select string_agg(l.qty::float || ' x ' || l.unit_price::float, ', ' order by l.line_no)
+      from public.purchase_order_lines l join public.purchase_orders o on o.id = l.order_id where o.order_no = 'SCR-PO'`),
+  ).toBe('100 x 1.005, 0.025 x 40')
+})

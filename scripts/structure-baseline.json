@@ -36,8 +36,6 @@
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
     "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
     "src/features/orders/components/ImportMapper.tsx ImportMapper": 363,
-    "src/features/orders/components/ItemCell.tsx ItemCell": 359,
-    "src/features/orders/components/OrderEditor.tsx OrderEditor": 440,
     "src/features/orders/components/OrderUpload.tsx OrderUpload": 315,
     "src/features/orders/hooks/useOrderImport.ts useOrderImport": 400,
     "src/features/partners/components/PartnersClient.tsx PartnersClient": 303,

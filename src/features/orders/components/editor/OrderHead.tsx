@@ -1,0 +1,58 @@
+'use client'
+import CurrencySelect from '@/shared/ui/CurrencySelect'
+import { Field, Input } from '@/shared/ui/kit'
+import CompanyColumnsButton, { CompanyFields } from '@/features/master-data/companyColumns'
+import type { Draft } from '../../lib/orderRules'
+import { cellIn } from '../orderStyles'
+import type { OrdersM } from '../useOrders'
+import { NewPartyForm, PartyField } from './PartyField'
+import { PartTitle } from './PartTitle'
+
+/** The upper part of the order editor, with the organization's own columns */
+export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
+  const { kind, L, incoterms, headCols, reloadHead, setDraft, newParty } = m
+  return (
+    <>
+      <PartTitle title="HEADER">
+        <CompanyColumnsButton code={kind} small onChanged={reloadHead} />
+      </PartTitle>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <PartyField m={m} />
+        <Field label={L.no.toUpperCase()} required>
+          <Input value={draft.order_no} onChange={e => setDraft({ ...draft, order_no: e.target.value })} />
+        </Field>
+        <Field label={L.date.toUpperCase()} required>
+          <Input
+            type="date"
+            value={draft.order_date}
+            onChange={e => setDraft({ ...draft, order_date: e.target.value })}
+          />
+        </Field>
+        <Field label="INCOTERM">
+          <select
+            aria-label="Incoterm"
+            value={draft.incoterm}
+            onChange={e => setDraft({ ...draft, incoterm: e.target.value })}
+            style={cellIn}
+          >
+            <option value="">Select…</option>
+            {incoterms.map(i => (
+              <option key={i.code} value={i.code}>
+                {i.code} · {i.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="CURRENCY">
+          <CurrencySelect value={draft.currency} onChange={v => setDraft({ ...draft, currency: v })} style={cellIn} />
+        </Field>
+      </div>
+      {newParty && <NewPartyForm m={m} newParty={newParty} />}
+      <CompanyFields
+        cols={headCols}
+        values={draft.extra || {}}
+        onChange={v => setDraft(d => d && { ...d, extra: v })}
+      />
+    </>
+  )
+}

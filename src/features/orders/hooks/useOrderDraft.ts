@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { recordOf } from '@/shared/lib/answers'
-import { isMissingItem } from '../components/ItemCell'
+import { isMissingItem } from '../lib/itemRules'
 import { getOrder, saveOrders } from '../data/orders'
 import {
   draftOf,
