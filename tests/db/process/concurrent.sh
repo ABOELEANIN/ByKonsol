@@ -140,3 +140,17 @@ q "select t.as_person('platform'); select public.fn_ai_limit_set(t.id('NILE'), 5
 for _ in $(seq 10); do psql -X -q -At -d "$DB" -c "select public.fn_ai_start(t.id('NILE'), 'race', 'm', 1)" >/dev/null & done
 wait
 q "select t.ok('two at once', 'ten AI questions never pass the limit together', (select count(*) = 5 from public.ai_usage where feature = 'race') and (select count(*) = 1 from public.workflow_notifications where title ~ '^AI stopped' and tenant_id = t.id('NILE') and message ~ 'of .5.00'))" >/dev/null
+# guarantees and claims: what is left goes to one of two
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.rcv('guarantee', jsonb_build_object('guarantee_no', 'G-RACE', 'kind', 'BANK', 'currency', 'EGP', 'amount', 100, 'issued_on', current_date))); end \$\$" >/dev/null
+use="do \$\$ begin execute t.gmove('G-RACE', 'USE', '{\"amount\": 70}'); end \$\$"
+together manager "$use" approver "$use"
+q "select t.ok('two at once', 'a guarantee is not used above its amount', (select sum(amount) = 70 from cst.guarantee_move where guarantee_id = t.gid('G-RACE')) and $(says 'Only 30.00 of this guarantee'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+together manager "do \$\$ begin execute t.drw('RACE-A', 'P-1', 50000); end \$\$" approver "do \$\$ begin execute t.drw('RACE-B', 'P-1', 50000); end \$\$"
+q "select t.ok('two at once', 'the last of the paid duty is claimed once', (select count(*) = 1 from cst.claim where claim_no like 'RACE-%') and $(says 'would ask for'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.edf('RACE-C', 'X-2', 1000000, 10)); perform t.do(t.step('RACE-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('RACE-C', 'APPROVE', '{\"note\": \"x\"}')); perform t.do(t.step('RACE-C', 'SUBMIT', '{\"reference\": \"x\"}')); perform t.do(t.step('RACE-C', 'DECIDE', '{\"amount\": 100000, \"reference\": \"x\"}')); end \$\$" >/dev/null
+money="do \$\$ begin execute t.step('RACE-C', 'RECEIVE', '{\"amount\": 60000, \"reference\": \"x\"}'); end \$\$"
+together manager "$money" approver "$money"
+q "select t.ok('two at once', 'the money of a claim is received once', (select sum(amount) = 60000 from cst.claim_event where claim_id = t.claim_id('RACE-C') and action = 'RECEIVE') and $(says 'is still to be received'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); select t.import('P-RACE', 10, 100, '{\"status\": \"LODGED\"}')" >/dev/null
+together manager "do \$\$ begin execute t.paid_sql('P-RACE', 100); end \$\$" approver "do \$\$ begin execute t.paid_sql('P-RACE', 200); end \$\$"
+q "select t.ok('two at once', 'two people record the duty paid: the last answer stays', (select paid_amount = 200 from cst.declaration_tax where line_id = t.dline('P-RACE') and tax_type = 'DUTY') and (select status = 'PAID' from cst.declaration where id = t.decl('P-RACE')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null

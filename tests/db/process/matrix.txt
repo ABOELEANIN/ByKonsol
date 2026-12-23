@@ -145,3 +145,35 @@ Share a shipment | again | again: a shipment shared twice is shared once
 Share a shipment | breaks off halfway | halfway: share a shipment: nothing of it stays
 Share a shipment | works afterwards | afterwards: share a shipment
 Share a shipment | history | who did it: share a shipment
+Use a guarantee | works | guarantees: 700 of 1,000 are in use
+Use a guarantee | wrong input | wrong input: a guarantee is used for more than it is
+Use a guarantee | no right | no right: an internal user records a guarantee movement
+Use a guarantee | two at once | two at once: a guarantee is not used above its amount
+Use a guarantee | again | again: a release reversed twice
+Use a guarantee | breaks off halfway | halfway: use a guarantee: nothing of it stays
+Use a guarantee | works afterwards | afterwards: use a guarantee
+Use a guarantee | history | who did it: use a guarantee
+Save a claim | works | V5.0: 2: 100,000 paid less claims of 40,000 and 35,000 leaves 25,000
+Save a claim | wrong input | wrong input: a claim without lines
+Save a claim | no right | no right: an internal user saves a claim
+Save a claim | two at once | two at once: the last of the paid duty is claimed once
+Save a claim | again | again: the same claim number twice
+Save a claim | breaks off halfway | halfway: save a claim: nothing of it stays
+Save a claim | works afterwards | afterwards: save a claim
+Save a claim | history | who did it: save a claim
+Record money received | works | V5.0: 4: 450,000 approved less 300,000 received leaves 150,000 to come
+Record money received | wrong input | claims: not more than was approved is received
+Record money received | no right | no right: an internal user moves a claim on
+Record money received | two at once | two at once: the money of a claim is received once
+Record money received | again | again: a receipt reversed twice
+Record money received | breaks off halfway | halfway: record money received: nothing of it stays
+Record money received | works afterwards | afterwards: record money received
+Record money received | history | who did it: record money received
+Record the duty paid | works | duty paid: is kept beside the estimate, in the currency of the taxes
+Record the duty paid | wrong input | duty paid: nor below 0
+Record the duty paid | no right | no right: an internal user records the duty paid
+Record the duty paid | two at once | two at once: two people record the duty paid: the last answer stays
+Record the duty paid | again | duty paid: stays when the declaration is saved again
+Record the duty paid | breaks off halfway | halfway: record the duty paid: nothing of it stays
+Record the duty paid | works afterwards | afterwards: record the duty paid
+Record the duty paid | history | who did it: record the duty paid
