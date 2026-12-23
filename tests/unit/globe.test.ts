@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+// The satellite globe of My MAP: routes travelled and to go, marks that move, what is pressed, and the way back to the drawn map.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { EarthGlobe } from '@/features/my-map/lib/globe'
+import type { W3Carrier, W3Place, W3Port } from '@/features/my-map/lib/w3-types'
+import { fakeCesium } from './support/fakeCesium'
+
+const ship = (more = {}) =>
+  ({
+    ...{ key: 'v1', kind: 'VESSEL', name: 'Nile Star', color: '#123456', lat: 30, lon: 35, leg: 'A', active: true },
+    ...{ state: 'UNDERWAY', progress: 0.5, heading: 90 },
+    route: [
+      [30, 30, 0],
+      [30, 34, 400],
+      [30, 40, 1000],
+    ],
+    ...more,
+  }) as unknown as W3Carrier
+const site = { key: 'p1', name: 'Port Said', lat: 31, lon: 32, color: '#fff', count: 2, active: true } as W3Place
+const port = { kind: 'S', code: 'EGPSD', name: 'Port Said', rank: 1, lat: 31, lon: 33 } as unknown as W3Port
+const [FLOWS, TRACK, ROUTE] = [2, 3, 4]
+
+let earth: ReturnType<typeof fakeCesium>
+let globe: EarthGlobe
+const el = document.createElement('div')
+Object.defineProperties(el, { clientWidth: { value: 800 }, clientHeight: { value: 600 } })
+const pick = vi.fn()
+const src = { onZoomIn: vi.fn(), onPortInfo: vi.fn(), satInfo: () => info }
+const info = {
+  ...{ carriers: [ship()], places: [site], selKey: 'v1', ports: [port], kinds: null, homeFit: null, homeCc: 'EG' },
+  ...{
+    shapes: {
+      EG: [
+        [
+          [25, 22],
+          [35, 22],
+          [35, 31],
+        ],
+      ],
+    },
+    labels: [{ code: 'EG', en: 'Egypt', lon: 20, lat: 27, size: 9 }],
+  },
+  ...{ route: null, flows: false, track: null, sun: null, pins: { M: { bg: '#000', tx: '#fff', svg: '' } } },
+  ...{ view: { lat: 27, lon: 30, dist: 60 }, pick, cname: (_: string, en: string) => en, compass: () => null },
+} as unknown as ReturnType<ConstructorParameters<typeof EarthGlobe>[2]['satInfo']>
+const mark = (text: string) =>
+  [...el.querySelectorAll<HTMLElement>('div[style*="pointer-events: auto"]')].find(m => m.textContent === text)
+const ends = (line: { positions: { lon: number }[] }) => [line.positions[0].lon, line.positions.at(-1)?.lon]
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  earth = fakeCesium()
+  Object.assign(info, { homeFit: null })
+  globe = new EarthGlobe(el, earth.Cesium as never, src)
+})
+afterEach(() => {
+  globe.dispose()
+  vi.useRealTimers()
+  vi.clearAllMocks()
+})
+
+it('shows what was travelled and what is still to go, from the place of the ship', () => {
+  globe.setRoute(ship())
+  const [done, rest] = earth.drawn(ROUTE)
+  expect([ends(done), done.material.type]).toEqual([[30, 35], 'Color'])
+  expect([ends(rest), rest.material.type]).toEqual([[35, 40], 'PolylineDash'])
+  globe.setRoute(ship({ leg: 'B' })) // on its way back it comes from the other end
+  expect(earth.drawn(ROUTE).map(ends)).toEqual([
+    [40, 35],
+    [35, 30],
+  ])
+  globe.setRoute(ship({ state: 'WAITING', kind: 'FLIGHT' }))
+  expect(earth.drawn(ROUTE)).toHaveLength(1)
+  globe.setRoute(null)
+  expect(earth.drawn(ROUTE)).toHaveLength(0)
+})
+
+it('the routes of all shipments appear with their button, and the track of one ship', () => {
+  expect(earth.drawn(FLOWS)).toHaveLength(0)
+  globe.setFlowsVisible(true)
+  expect(earth.drawn(FLOWS)).toHaveLength(1)
+  const before = earth.drawn(FLOWS)
+  globe.setData([ship({ progress: 0.6 })], [site], '')
+  expect(earth.drawn(FLOWS)).toBe(before) // nothing new to draw
+  globe.setData([ship(), ship({ key: 'v2', route: null })], [site], '')
+  expect(earth.drawn(FLOWS)).toHaveLength(1)
+  globe.setTrack([
+    { lat: 30, lon: 179 },
+    { lat: 30, lon: -179 },
+  ])
+  expect(earth.drawn(TRACK)[0].positions.length).toBeLessThan(5) // the short way over the date line
+  globe.setTrack(null)
+  expect(earth.drawn(TRACK)).toHaveLength(0)
+})
+
+it('one press chooses a shipment or a site, two open its close-up; two on a port tell about it', () => {
+  mark('Nile Star')!.click()
+  expect(pick).toHaveBeenCalledWith({ type: 'carrier', key: 'v1' })
+  mark('Nile Star')!.click()
+  expect(src.onZoomIn).toHaveBeenCalledWith({ type: 'carrier', key: 'v1' })
+  vi.setSystemTime(Date.now() + 1000)
+  mark('Port Said · 2')!.click()
+  expect(pick).toHaveBeenLastCalledWith({ type: 'place', key: 'p1' })
+  mark('EGPSD')!.click()
+  expect(src.onPortInfo).not.toHaveBeenCalled()
+  mark('EGPSD')!.click()
+  expect(src.onPortInfo).toHaveBeenCalledWith(port)
+  globe.markPort(null)
+})
+
+it('a ship that sailed on glides to its new place; one that is gone disappears', () => {
+  const x = () => Number(/translate\((-?[\d.]+)px/.exec(mark('Nile Star')!.style.transform)?.[1])
+  earth.draw()
+  expect(x()).toBe(436)
+  vi.advanceTimersByTime(10_000)
+  globe.setData([ship({ lon: 45 })], [site], 'v1')
+  vi.advanceTimersByTime(5_000)
+  expect(x()).toBeGreaterThan(480)
+  expect(x()).toBeLessThan(500)
+  vi.advanceTimersByTime(6_000)
+  expect(x()).toBe(536)
+  globe.setData([], [], '')
+  expect(mark('Nile Star')).toBeUndefined()
+  expect(mark('Port Said · 2')).toBeUndefined()
+})
+
+it('what stands behind the Earth or beside the window is not shown', () => {
+  const shown = () => mark('Nile Star')!.style.display
+  earth.draw()
+  expect(shown()).toBe('flex')
+  globe.setData([ship({ lon: 170 })], [site], '')
+  earth.draw()
+  expect(shown()).toBe('none')
+  globe.setPortKinds(['R'])
+  earth.draw()
+  expect(mark('EGPSD')!.style.display).toBe('none')
+})
+
+it('goes to a place, to all shipments and to the country of the person', () => {
+  globe.flyTo(10, 20, 5)
+  expect(earth.flights.at(-1)).toMatchObject({ at: { lat: 10, lon: 20 }, range: 550_000 })
+  const before = earth.flights.length
+  globe.fitPoints([])
+  expect(globe.fitHome()).toBe(false)
+  expect(earth.flights).toHaveLength(before)
+  Object.assign(info, {
+    homeFit: [
+      [22, 25],
+      [31, 35],
+    ],
+  })
+  expect(globe.fitHome()).toBe(true)
+  expect(globe.view()).toMatchObject({ lat: expect.closeTo(30), lon: expect.closeTo(30) })
+})
+
+it('the lights of the cities come with the night and go with the day', () => {
+  const day = earth.layers.all.length
+  globe.setSun(Date.UTC(2026, 11, 24))
+  expect(earth.layers.all).toHaveLength(day + 1)
+  globe.setSun(null)
+  expect(earth.layers.all).toHaveLength(day)
+})
+
+it('leaves nothing behind, and a late answer changes nothing any more', () => {
+  globe.dispose()
+  expect(earth.isGone()).toBe(true)
+  expect(el.childElementCount).toBe(0)
+  globe.setData([ship()], [site], '')
+  globe.setRoute(ship())
+  globe.setSun(1)
+  expect(el.childElementCount).toBe(0)
+})
