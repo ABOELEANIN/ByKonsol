@@ -30,7 +30,6 @@
     "src/features/navigation/components/NavMenuEditor.tsx NavMenuEditor": 398,
     "src/features/navigation/components/Sidebar.tsx Sidebar": 628,
     "src/features/platform/components/website/WebsiteEditor.tsx WebsiteEditor": 441,
-    "src/features/shipments/components/RunPanel.tsx RunPanel": 382,
     "src/shared/ui/TableKit.tsx TableKit": 599
   },
   "rawAccess": {}
