@@ -1,0 +1,361 @@
+{a} (record number)|{a} (رقم السجل)|{a} (kayıt numarası)|{a} (numéro d'enregistrement)|{a} (número de registro)|{a}（记录编号）|{a} (Datensatznummer)|{a} (रिकॉर्ड संख्या)|{a} (número do registo)|{a}（レコード番号）|{a} (номер записи)|{a} (레코드 번호)
+Name in {a}|الاسم ({a})|Ad ({a})|Nom ({a})|Nombre ({a})|名称（{a}）|Name ({a})|नाम ({a})|Nome ({a})|名称（{a}）|Название ({a})|이름 ({a})
+Legal name in {a}|الاسم القانوني ({a})|Yasal ad ({a})|Raison sociale ({a})|Razón social ({a})|法定名称（{a}）|Rechtlicher Name ({a})|कानूनी नाम ({a})|Denominação legal ({a})|正式名称（{a}）|Юридическое название ({a})|법적 명칭 ({a})
+Trade name in {a}|الاسم التجاري ({a})|Ticari ad ({a})|Nom commercial ({a})|Nombre comercial ({a})|商号（{a}）|Handelsname ({a})|व्यापारिक नाम ({a})|Nome comercial ({a})|商号（{a}）|Торговое название ({a})|상호 ({a})
+Label in {a}|التسمية ({a})|Etiket ({a})|Libellé ({a})|Etiqueta ({a})|标签（{a}）|Bezeichnung ({a})|लेबल ({a})|Etiqueta ({a})|ラベル（{a}）|Подпись ({a})|라벨 ({a})
+Description in {a}|الوصف ({a})|Açıklama ({a})|Description ({a})|Descripción ({a})|描述（{a}）|Beschreibung ({a})|विवरण ({a})|Descrição ({a})|説明（{a}）|Описание ({a})|설명 ({a})
+Consignee organization|منظمة المرسل إليه|Alıcı kuruluş|Organisation destinataire|Organización consignataria|收货方组织|Empfängerorganisation|प्राप्तकर्ता संगठन|Organização consignatária|荷受人の組織|Организация-грузополучатель|수하인 조직
+Other party organization|منظمة الطرف الآخر|Karşı taraf kuruluşu|Organisation de l'autre partie|Organización de la otra parte|对方组织|Organisation der Gegenpartei|दूसरे पक्ष का संगठन|Organização da outra parte|相手方の組織|Организация другой стороны|상대방 조직
+Party organization|منظمة الطرف|Taraf kuruluşu|Organisation de la partie|Organización de la parte|相关方组织|Organisation der Partei|पक्ष का संगठन|Organização da parte|当事者の組織|Организация стороны|당사자 조직
+Owner organization|المنظمة المالكة|Sahip kuruluş|Organisation propriétaire|Organización propietaria|所有者组织|Eigentümerorganisation|स्वामी संगठन|Organização proprietária|所有者の組織|Организация-владелец|소유 조직
+ACID number|رقم ACID|ACID numarası|Numéro ACID|Número ACID|ACID 编号|ACID-Nummer|ACID संख्या|Número ACID|ACID番号|Номер ACID|ACID 번호
+Acted by|نُفذ بواسطة|İşlemi yapan|Effectué par|Realizado por|操作人|Ausgeführt von|कार्यकर्ता|Executado por|実行者|Кем выполнено|실행자
+Acted on behalf of|بالنيابة عن|Adına işlem yapılan|Effectué au nom de|Realizado en nombre de|代表操作|Ausgeführt im Auftrag von|की ओर से किया गया|Executado em nome de|代理対象|Выполнено от имени|대리 대상
+Added by|أضيف بواسطة|Ekleyen|Ajouté par|Añadido por|添加人|Hinzugefügt von|जोड़ने वाला|Adicionado por|追加者|Кем добавлено|추가한 사람
+Added on|تاريخ الإضافة|Eklenme tarihi|Ajouté le|Añadido el|添加日期|Hinzugefügt am|जोड़ने की तिथि|Adicionado em|追加日|Дата добавления|추가일
+Aircraft ICAO address|عنوان ICAO للطائرة|Uçağın ICAO adresi|Adresse OACI de l'aéronef|Dirección OACI de la aeronave|飞机 ICAO 地址|ICAO-Adresse des Flugzeugs|विमान का ICAO पता|Endereço ICAO da aeronave|航空機ICAOアドレス|Адрес ИКАО самолёта|항공기 ICAO 주소
+Aircraft registration|تسجيل الطائرة|Uçak tescili|Immatriculation de l'aéronef|Matrícula de la aeronave|飞机注册号|Flugzeugkennzeichen|विमान पंजीकरण|Matrícula da aeronave|航空機登録記号|Регистрация самолёта|항공기 등록 번호
+Aircraft type|نوع الطائرة|Uçak tipi|Type d'aéronef|Tipo de aeronave|飞机类型|Flugzeugtyp|विमान प्रकार|Tipo de aeronave|航空機の種類|Тип самолёта|항공기 유형
+Airline code|رمز شركة الطيران|Havayolu kodu|Code de la compagnie aérienne|Código de aerolínea|航空公司代码|Code der Fluggesellschaft|एयरलाइन कोड|Código da companhia aérea|航空会社コード|Код авиакомпании|항공사 코드
+Airline name|اسم شركة الطيران|Havayolu adı|Nom de la compagnie aérienne|Nombre de aerolínea|航空公司名称|Name der Fluggesellschaft|एयरलाइन का नाम|Nome da companhia aérea|航空会社名|Название авиакомпании|항공사 이름
+Airport type|نوع المطار|Havalimanı türü|Type d'aéroport|Tipo de aeropuerto|机场类型|Flughafentyp|हवाई अड्डे का प्रकार|Tipo de aeroporto|空港の種類|Тип аэропорта|공항 유형
+Alias|الاسم المستعار|Takma ad|Alias|Alias|别名|Alias|उपनाम|Nome alternativo|別名|Псевдоним|별칭
+Alternative group|مجموعة البدائل|Alternatif grubu|Groupe d'alternatives|Grupo de alternativas|替代组|Alternativgruppe|विकल्प समूह|Grupo de alternativas|代替グループ|Группа альтернатив|대체 그룹
+Alternative priority|أولوية البديل|Alternatif önceliği|Priorité de l'alternative|Prioridad de la alternativa|替代优先级|Alternativpriorität|विकल्प प्राथमिकता|Prioridade da alternativa|代替の優先順位|Приоритет альтернативы|대체 우선순위
+Alternative unit of measure|وحدة قياس بديلة|Alternatif ölçü birimi|Autre unité de mesure|Unidad de medida alternativa|替代计量单位|Alternative Maßeinheit|वैकल्पिक माप इकाई|Unidade de medida alternativa|代替計量単位|Альтернативная единица измерения|대체 측정 단위
+Altitude (m)|الارتفاع (م)|İrtifa (m)|Altitude (m)|Altitud (m)|高度（米）|Höhe über NN (m)|ऊँचाई (मी)|Altitude (m)|高度（m）|Высота полёта (м)|고도 (m)
+Amount in base currency|المبلغ بالعملة الأساسية|Ana para birimindeki tutar|Montant en devise de base|Importe en moneda base|本位币金额|Betrag in Basiswährung|आधार मुद्रा में राशि|Valor na moeda base|基準通貨の金額|Сумма в базовой валюте|기준 통화 금액
+Approval status|حالة الموافقة|Onay durumu|Statut d'approbation|Estado de aprobación|审批状态|Genehmigungsstatus|अनुमोदन स्थिति|Estado da aprovação|承認状況|Статус утверждения|승인 상태
+Approved by|تمت الموافقة بواسطة|Onaylayan|Approuvé par|Aprobado por|审批人|Genehmigt von|अनुमोदक|Aprovado por|承認者|Кем утверждено|승인자
+Approved on|تاريخ الموافقة|Onay tarihi|Approuvé le|Aprobado el|审批日期|Genehmigt am|अनुमोदन तिथि|Aprovado em|承認日|Дата утверждения|승인일
+As of|بتاريخ|İtibarıyla|En date du|A fecha de|截至|Stand vom|की स्थिति तक|À data de|時点|По состоянию на|기준일
+Assessed on|تاريخ التقييم|Değerlendirme tarihi|Évalué le|Evaluado el|评估日期|Bewertet am|मूल्यांकन तिथि|Avaliado em|評価日|Дата оценки|평가일
+Authority|الجهة|Yetkili makam|Autorité|Autoridad|主管机构|Behörde|प्राधिकरण|Autoridade|当局|Ведомство|기관
+Axis code|رمز المحور|Eksen kodu|Code de l'axe|Código del eje|维度代码|Achsencode|अक्ष कोड|Código do eixo|軸コード|Код оси|축 코드
+Axis kind|نوع المحور|Eksen türü|Genre d'axe|Clase de eje|维度类型|Achsenart|अक्ष प्रकार|Tipo de eixo|軸の種類|Вид оси|축 종류
+Axis value|قيمة المحور|Eksen değeri|Valeur de l'axe|Valor del eje|维度值|Achsenwert|अक्ष मान|Valor do eixo|軸の値|Значение оси|축 값
+B/L or AWB number|رقم بوليصة الشحن البحري أو الجوي|Konşimento veya AWB numarası|Numéro de connaissement ou LTA|Número de B/L o AWB|提单或空运单号|B/L- oder AWB-Nummer|B/L या AWB संख्या|Número do B/L ou AWB|B/LまたはAWB番号|Номер коносамента или AWB|B/L 또는 AWB 번호
+B/L type match|تطابق نوع البوليصة|Konşimento türü uyumu|Concordance du type de connaissement|Coincidencia del tipo de B/L|提单类型相符|B/L-Typ stimmt überein|B/L प्रकार मिलान|Correspondência do tipo de B/L|B/L種類の一致|Совпадение типа коносамента|B/L 유형 일치
+Base quantity|الكمية الأساسية|Temel miktar|Quantité de base|Cantidad base|基本数量|Basismenge|आधार मात्रा|Quantidade base|基準数量|Базовое количество|기준 수량
+Base unit of measure|وحدة القياس الأساسية|Temel ölçü birimi|Unité de mesure de base|Unidad de medida base|基本计量单位|Basismaßeinheit|आधार माप इकाई|Unidade de medida base|基準計量単位|Базовая единица измерения|기준 측정 단위
+Basis|الأساس|Esas|Base de calcul|Base de cálculo|依据|Grundlage|आधार|Base de cálculo|基準|Основа|기준
+Basis quantity|كمية الأساس|Esas miktar|Quantité de référence|Cantidad de referencia|基准数量|Bezugsmenge|संदर्भ मात्रा|Quantidade de referência|基礎数量|Расчётное количество|산정 기준 수량
+Beam (m)|عرض السفينة (م)|Gemi genişliği (m)|Largeur du navire (m)|Manga (m)|船宽（米）|Schiffsbreite (m)|जहाज की चौड़ाई (मी)|Boca (m)|船幅（m）|Ширина судна (м)|선폭 (m)
+Behaviour|السلوك|Davranış|Comportement|Comportamiento|行为|Verhalten|व्यवहार|Comportamento|動作|Поведение|동작
+Bill of material line number|رقم بند قائمة المواد|Malzeme listesi satır numarası|Numéro de ligne de nomenclature|Número de línea de la lista de materiales|物料清单行号|Stücklistenpositionsnummer|सामग्री बिल पंक्ति संख्या|Número da linha da lista de materiais|部品表の行番号|Номер строки спецификации|자재 명세서 행 번호
+Bill of material version|إصدار قائمة المواد|Malzeme listesi sürümü|Version de la nomenclature|Versión de la lista de materiales|物料清单版本|Stücklistenversion|सामग्री बिल संस्करण|Versão da lista de materiais|部品表のバージョン|Версия спецификации|자재 명세서 버전
+Bin code|رمز موقع التخزين|Raf gözü kodu|Code de l'emplacement|Código de la ubicación|库位代码|Lagerplatzcode|बिन कोड|Código da posição|棚番コード|Код ячейки|저장 위치 코드
+Buying entity|الكيان المشتري|Satın alan kuruluş|Entité acheteuse|Entidad compradora|采购主体|Einkaufende Einheit|खरीदने वाली इकाई|Entidade compradora|購買主体|Закупающая организация|구매 법인
+Call sign|نداء اللاسلكي|Çağrı işareti|Indicatif d'appel|Indicativo de llamada|呼号|Rufzeichen|कॉल साइन|Indicativo de chamada|コールサイン|Позывной|호출 부호
+Can be manufactured|يمكن تصنيعه|Üretilebilir|Peut être fabriqué|Se puede fabricar|可生产|Kann hergestellt werden|निर्मित किया जा सकता है|Pode ser fabricado|製造可能|Можно производить|제조 가능
+Can be purchased|يمكن شراؤه|Satın alınabilir|Peut être acheté|Se puede comprar|可采购|Kann gekauft werden|खरीदा जा सकता है|Pode ser comprado|購入可能|Можно закупать|구매 가능
+Can be sold|يمكن بيعه|Satılabilir|Peut être vendu|Se puede vender|可销售|Kann verkauft werden|बेचा जा सकता है|Pode ser vendido|販売可能|Можно продавать|판매 가능
+Cargo info|معلومات البضاعة|Yük bilgisi|Informations sur la cargaison|Información de la carga|货物信息|Ladungsinformationen|कार्गो जानकारी|Informações da carga|貨物情報|Сведения о грузе|화물 정보
+Carrier identifier|معرف الناقل|Taşıyıcı tanımlayıcısı|Identifiant du transporteur|Identificador del transportista|承运人标识|Kennung des Frachtführers|वाहक पहचानकर्ता|Identificador do transportador|運送業者の識別子|Идентификатор перевозчика|운송사 식별자
+Carrier kind|نوع الناقل|Taşıyıcı türü|Genre de transporteur|Clase de transportista|承运人类型|Art des Frachtführers|वाहक प्रकार|Tipo de transportador|運送業者の種類|Вид перевозчика|운송사 종류
+Carrier name|اسم الناقل|Taşıyıcı adı|Nom du transporteur|Nombre del transportista|承运人名称|Name des Frachtführers|वाहक का नाम|Nome do transportador|運送業者名|Название перевозчика|운송사 이름
+Charge|الرسم|Masraf|Frais|Cargo|费用|Gebühr|शुल्क|Encargo|料金|Сбор|비용
+Charge code|رمز الرسم|Masraf kodu|Code de frais|Código de cargo|费用代码|Gebührencode|शुल्क कोड|Código do encargo|料金コード|Код сбора|비용 코드
+Charge date|تاريخ الرسم|Masraf tarihi|Date des frais|Fecha del cargo|费用日期|Gebührendatum|शुल्क तिथि|Data do encargo|料金日|Дата сбора|비용 일자
+Checked by|تم الفحص بواسطة|Kontrol eden|Vérifié par|Comprobado por|检查人|Geprüft von|जाँचकर्ता|Verificado por|確認者|Кем проверено|확인자
+Checked on|تاريخ الفحص|Kontrol tarihi|Vérifié le|Comprobado el|检查日期|Geprüft am|जाँच तिथि|Verificado em|確認日|Дата проверки|확인일
+City name|اسم المدينة|Şehir adı|Nom de la ville|Nombre de la ciudad|城市名称|Name der Stadt|शहर का नाम|Nome da cidade|都市名|Название города|도시 이름
+Claim|المطالبة|Talep|Demande|Reclamación|申请|Antrag|दावा|Pedido|請求|Заявление|청구
+Color code|رمز اللون|Renk kodu|Code couleur|Código de color|颜色代码|Farbcode|रंग कोड|Código da cor|色コード|Код цвета|색상 코드
+Completed on|تاريخ الإكمال|Tamamlanma tarihi|Terminé le|Completado el|完成日期|Abgeschlossen am|पूर्णता तिथि|Concluído em|完了日|Дата завершения|완료일
+Component code|رمز المكون|Bileşen kodu|Code du composant|Código del componente|组件代码|Komponentencode|घटक कोड|Código do componente|構成品コード|Код компонента|구성품 코드
+Confirmed reference|المرجع المؤكد|Onaylanan referans|Référence confirmée|Referencia confirmada|已确认参考号|Bestätigte Referenz|पुष्ट संदर्भ|Referência confirmada|確認済み参照番号|Подтверждённый номер|확정 참조 번호
+Consignment reference|مرجع الإرسالية|Gönderi referansı|Référence de l'envoi|Referencia de la consignación|托运参考号|Sendungsreferenz|खेप संदर्भ|Referência da remessa|貨物参照番号|Номер партии груза|위탁 참조 번호
+Consumed on|تاريخ الاستهلاك|Tüketim tarihi|Consommé le|Consumido el|消耗日期|Verbraucht am|उपभोग तिथि|Consumido em|消費日|Дата расхода|소비일
+Consumption|الاستهلاك|Tüketim|Consommation|Consumo|消耗|Verbrauch|उपभोग|Consumo|消費|Расход|소비
+Container number|رقم الحاوية|Konteyner numarası|Numéro de conteneur|Número de contenedor|集装箱号|Containernummer|कंटेनर संख्या|Número do contentor|コンテナ番号|Номер контейнера|컨테이너 번호
+Containers match|تطابق الحاويات|Konteyner uyumu|Concordance des conteneurs|Coincidencia de contenedores|集装箱相符|Container stimmen überein|कंटेनर मिलान|Correspondência dos contentores|コンテナの一致|Совпадение контейнеров|컨테이너 일치
+Cost center|مركز التكلفة|Maliyet merkezi|Centre de coûts|Centro de costos|成本中心|Kostenstelle|लागत केंद्र|Centro de custo|原価センター|Центр затрат|비용 센터
+Cost of goods sold account|حساب تكلفة البضاعة المباعة|Satılan malın maliyeti hesabı|Compte du coût des ventes|Cuenta de costo de ventas|销售成本科目|Konto für Umsatzkosten|बिक्री लागत खाता|Conta de custo das vendas|売上原価勘定|Счёт себестоимости продаж|매출 원가 계정
+Cost per hour|التكلفة في الساعة|Saat başına maliyet|Coût horaire|Costo por hora|每小时成本|Kosten pro Stunde|प्रति घंटा लागत|Custo por hora|時間当たり原価|Стоимость часа|시간당 비용
+Costing lot quantity|كمية دفعة حساب التكلفة|Maliyet parti miktarı|Quantité du lot de calcul|Cantidad del lote de cálculo|成本核算批量|Kalkulationslosgröße|लागत लॉट मात्रा|Quantidade do lote de cálculo|原価計算ロット数量|Размер калькуляционной партии|원가 계산 로트 수량
+Course (degrees)|المسار (درجات)|Rota (derece)|Cap suivi (degrés)|Curso (grados)|航向（度）|Kurs (Grad)|मार्ग दिशा (डिग्री)|Curso (graus)|針路（度）|Курс (градусы)|침로 (도)
+Created by|أنشئ بواسطة|Oluşturan|Créé par|Creado por|创建人|Erstellt von|निर्माता|Criado por|作成者|Кем создано|작성자
+Credit limit|حد الائتمان|Kredi limiti|Limite de crédit|Límite de crédito|信用额度|Kreditlimit|क्रेडिट सीमा|Limite de crédito|与信限度額|Кредитный лимит|신용 한도
+Customer description|وصف العميل|Müşteri açıklaması|Description du client|Descripción del cliente|客户描述|Kundenbeschreibung|ग्राहक विवरण|Descrição do cliente|顧客側の説明|Описание клиента|고객 설명
+Customer item code|رمز الصنف لدى العميل|Müşteri ürün kodu|Code article du client|Código de artículo del cliente|客户物料代码|Artikelcode des Kunden|ग्राहक वस्तु कोड|Código do artigo do cliente|顧客品目コード|Код товара у клиента|고객 품목 코드
+Customer role|دور العميل|Müşteri rolü|Rôle du client|Función del cliente|客户角色|Kundenrolle|ग्राहक भूमिका|Função do cliente|顧客の役割|Роль клиента|고객 역할
+Customs code|الرمز الجمركي|Gümrük kodu|Code douanier|Código aduanero|海关代码|Zollcode|सीमा शुल्क कोड|Código aduaneiro|税関コード|Таможенный код|세관 코드
+Customs office code|رمز مكتب الجمارك|Gümrük idaresi kodu|Code du bureau de douane|Código de la oficina de aduanas|海关关区代码|Code der Zollstelle|सीमा शुल्क कार्यालय कोड|Código da estância aduaneira|税関官署コード|Код таможенного органа|세관 관서 코드
+Dangerous goods class|فئة البضائع الخطرة|Tehlikeli madde sınıfı|Classe de marchandises dangereuses|Clase de mercancías peligrosas|危险品类别|Gefahrgutklasse|खतरनाक माल वर्ग|Classe de mercadorias perigosas|危険物クラス|Класс опасного груза|위험물 등급
+Data region|منطقة البيانات|Veri bölgesi|Région des données|Región de los datos|数据区域|Datenregion|डेटा क्षेत्र|Região dos dados|データ地域|Регион данных|데이터 지역
+Decided by|تم القرار بواسطة|Karar veren|Décidé par|Decidido por|决定人|Entschieden von|निर्णयकर्ता|Decidido por|決定者|Кем решено|결정자
+Decided on|تاريخ القرار|Karar tarihi|Décidé le|Decidido el|决定日期|Entschieden am|निर्णय तिथि|Decidido em|決定日|Дата решения|결정일
+Declaration line|بند الإقرار|Beyanname satırı|Ligne de déclaration|Línea de declaración|报关单行|Anmeldungsposition|घोषणा पंक्ति|Linha da declaração|申告明細|Строка декларации|신고 항목
+Declaration number|رقم الإقرار|Beyanname numarası|Numéro de déclaration|Número de declaración|报关单号|Anmeldungsnummer|घोषणा संख्या|Número da declaração|申告番号|Номер декларации|신고 번호
+Declaration reference|مرجع الإقرار|Beyanname referansı|Référence de la déclaration|Referencia de la declaración|报关单参考号|Anmeldungsreferenz|घोषणा संदर्भ|Referência da declaração|申告参照番号|Ссылка на декларацию|신고 참조 번호
+Declaration type|نوع الإقرار|Beyanname türü|Type de déclaration|Tipo de declaración|报关单类型|Anmeldungsart|घोषणा प्रकार|Tipo de declaração|申告の種類|Тип декларации|신고 유형
+Default external organization|المنظمة الخارجية الافتراضية|Varsayılan dış kuruluş|Organisation externe par défaut|Organización externa predeterminada|默认外部组织|Standardmäßige externe Organisation|डिफ़ॉल्ट बाहरी संगठन|Organização externa predefinida|既定の外部組織|Внешняя организация по умолчанию|기본 외부 조직
+Default incoterm|شرط التسليم الافتراضي|Varsayılan teslim şekli|Incoterm par défaut|Incoterm predeterminado|默认贸易术语|Standard-Incoterm|डिफ़ॉल्ट इनकोटर्म|Incoterm predefinido|既定のインコタームズ|Инкотермс по умолчанию|기본 인코텀즈
+Default language|اللغة الافتراضية|Varsayılan dil|Langue par défaut|Idioma predeterminado|默认语言|Standardsprache|डिफ़ॉल्ट भाषा|Idioma predefinido|既定の言語|Язык по умолчанию|기본 언어
+Default origin country|بلد المنشأ الافتراضي|Varsayılan menşe ülke|Pays d'origine par défaut|País de origen predeterminado|默认原产国|Standardursprungsland|डिफ़ॉल्ट मूल देश|País de origem predefinido|既定の原産国|Страна происхождения по умолчанию|기본 원산지 국가
+Departure port|ميناء المغادرة|Kalkış limanı|Port de départ|Puerto de salida|出发港|Abgangshafen|प्रस्थान बंदरगाह|Porto de partida|出発港|Порт отправления|출발항
+Destination airport|مطار الوصول|Varış havalimanı|Aéroport de destination|Aeropuerto de destino|目的地机场|Zielflughafen|गंतव्य हवाई अड्डा|Aeroporto de destino|到着空港|Аэропорт назначения|도착 공항
+Destination code|رمز الوجهة|Varış yeri kodu|Code de destination|Código de destino|目的地代码|Zielcode|गंतव्य कोड|Código de destino|仕向地コード|Код места назначения|목적지 코드
+Destination port|ميناء الوصول|Varış limanı|Port de destination|Puerto de destino|目的港|Zielhafen|गंतव्य बंदरगाह|Porto de destino|仕向港|Порт назначения|도착항
+Destination text|نص الوجهة|Varış yeri metni|Texte de la destination|Texto del destino|目的地文本|Zieltext|गंतव्य पाठ|Texto do destino|仕向地の文字列|Текст места назначения|목적지 텍스트
+Discrepancy notes|ملاحظات الاختلافات|Uyumsuzluk notları|Notes sur les écarts|Notas de discrepancias|差异说明|Abweichungsnotizen|विसंगति टिप्पणियाँ|Notas de discrepâncias|相違のメモ|Заметки о расхождениях|불일치 메모
+Display name|الاسم المعروض|Görünen ad|Nom affiché|Nombre para mostrar|显示名称|Anzeigename|प्रदर्शित नाम|Nome a apresentar|表示名|Отображаемое имя|표시 이름
+Draught (m)|غاطس السفينة (م)|Su çekimi (m)|Tirant d'eau (m)|Calado (m)|吃水（米）|Tiefgang (m)|ड्राफ्ट (मी)|Calado (m)|喫水（m）|Осадка (м)|흘수 (m)
+Dual use|مزدوج الاستخدام|Çift kullanımlı|Double usage|Doble uso|两用物项|Doppelverwendung|दोहरा उपयोग|Dupla utilização|軍民両用|Двойное назначение|이중 용도
+Due on|تاريخ الاستحقاق|Son tarih|Échéance|Vence el|到期日|Fällig am|नियत तिथि|Prazo|期限日|Срок|마감일
+Dutiable|خاضع للرسوم|Vergiye tabi|Soumis à droits|Sujeto a aranceles|应税|Zollpflichtig|शुल्क योग्य|Sujeito a direitos|課税対象|Облагается пошлиной|과세 대상
+Duty percent|نسبة الرسم الجمركي|Gümrük vergisi yüzdesi|Pourcentage de droit|Porcentaje de arancel|关税百分比|Zollsatz in Prozent|शुल्क प्रतिशत|Percentagem do direito|関税率|Процент пошлины|관세율
+E-invoice code|رمز الفاتورة الإلكترونية|E-fatura kodu|Code de facture électronique|Código de factura electrónica|电子发票代码|E-Rechnungscode|ई-चालान कोड|Código de fatura eletrónica|電子請求書コード|Код электронного счёта|전자 송장 코드
+E-invoice code type|نوع رمز الفاتورة الإلكترونية|E-fatura kodu türü|Type de code de facture électronique|Tipo de código de factura electrónica|电子发票代码类型|Art des E-Rechnungscodes|ई-चालान कोड प्रकार|Tipo de código de fatura eletrónica|電子請求書コードの種類|Тип кода электронного счёта|전자 송장 코드 유형
+Effect|الأثر|Etki|Effet|Efecto|效果|Wirkung|प्रभाव|Efeito|効果|Действие|효과
+Effect component|مكون الأثر|Etkilenen bileşen|Composant concerné|Componente afectado|影响的组件|Betroffene Komponente|प्रभावित घटक|Componente afetado|対象の構成品|Затронутый компонент|적용 구성품
+Effect quantity|كمية الأثر|Etki miktarı|Quantité appliquée|Cantidad aplicada|影响数量|Wirkungsmenge|प्रभाव मात्रा|Quantidade aplicada|適用数量|Применяемое количество|적용 수량
+Element|العنصر|Öğe|Élément|Elemento|要素|Element|तत्व|Elemento|要素|Элемент|요소
+Escalation|التصعيد|Üst seviyeye iletme|Escalade|Escalamiento|升级处理|Eskalation|एस्केलेशन|Escalonamento|エスカレーション|Эскалация|에스컬레이션
+Estimate|تقدير|Tahmin|Estimation|Estimación|估算|Schätzung|अनुमान|Estimativa|見積り|Оценка|추정치
+Estimated departure|المغادرة المتوقعة|Tahmini kalkış|Départ prévu|Salida estimada|预计离开|Voraussichtliche Abfahrt|अनुमानित प्रस्थान|Partida prevista|出発予定|Ожидаемое отправление|예상 출발
+Event code|رمز الحدث|Olay kodu|Code de l'événement|Código del evento|事件代码|Ereigniscode|घटना कोड|Código do evento|イベントコード|Код события|이벤트 코드
+Ex works price|سعر تسليم المصنع|Fabrika teslim fiyatı|Prix départ usine|Precio en fábrica|出厂价|Preis ab Werk|कारखाना मूल्य|Preço à saída da fábrica|工場渡し価格|Цена франко-завод|공장 인도 가격
+Exchange rate date|تاريخ سعر الصرف|Döviz kuru tarihi|Date du taux de change|Fecha del tipo de cambio|汇率日期|Datum des Wechselkurses|विनिमय दर तिथि|Data da taxa de câmbio|為替レート日|Дата курса|환율 기준일
+Expiry date|تاريخ انتهاء الصلاحية|Son kullanma tarihi|Date d'expiration|Fecha de vencimiento|到期日期|Ablaufdatum|समाप्ति तिथि|Data de validade|有効期限|Дата истечения|만료일
+Export control class|فئة الرقابة على الصادرات|İhracat kontrol sınıfı|Classe de contrôle des exportations|Clase de control de exportación|出口管制类别|Exportkontrollklasse|निर्यात नियंत्रण वर्ग|Classe de controlo de exportação|輸出管理区分|Класс экспортного контроля|수출 통제 등급
+Export reference|مرجع التصدير|İhracat referansı|Référence d'exportation|Referencia de exportación|出口参考号|Exportreferenz|निर्यात संदर्भ|Referência de exportação|輸出参照番号|Номер экспорта|수출 참조 번호
+Exporter|المصدر|İhracatçı|Exportateur|Exportador|出口商|Exporteur|निर्यातक|Exportador|輸出者|Экспортёр|수출자
+Exporter CargoX ID|معرف CargoX للمصدر|İhracatçının CargoX kimliği|Identifiant CargoX de l'exportateur|ID de CargoX del exportador|出口商 CargoX 编号|CargoX-ID des Exporteurs|निर्यातक का CargoX आईडी|ID CargoX do exportador|輸出者のCargoX ID|CargoX ID экспортёра|수출자 CargoX ID
+Importer tax ID|الرقم الضريبي للمستورد|İthalatçının vergi numarası|Numéro fiscal de l'importateur|Número fiscal del importador|进口商税号|Steuernummer des Importeurs|आयातक का कर आईडी|Número fiscal do importador|輸入者の納税者番号|Налоговый номер импортёра|수입자 세금 번호
+External organization role|دور المنظمة الخارجية|Dış kuruluş rolü|Rôle de l'organisation externe|Función de la organización externa|外部组织角色|Rolle der externen Organisation|बाहरी संगठन की भूमिका|Função da organização externa|外部組織の役割|Роль внешней организации|외부 조직 역할
+Factor to base unit|معامل التحويل إلى الوحدة الأساسية|Temel birime çevirme katsayısı|Facteur vers l'unité de base|Factor a la unidad base|换算为基本单位的系数|Faktor zur Basiseinheit|आधार इकाई गुणक|Fator para a unidade base|基準単位への換算係数|Коэффициент к базовой единице|기준 단위 환산 계수
+Family|العائلة|Aile|Famille|Familia|系列|Familie|परिवार|Família|ファミリー|Семейство|제품군
+File kind|نوع الملف|Dosya türü|Genre de fichier|Clase de archivo|文件种类|Dateiart|फ़ाइल वर्ग|Categoria do ficheiro|ファイルの区分|Вид файла|파일 종류
+File name|اسم الملف|Dosya adı|Nom du fichier|Nombre del archivo|文件名|Dateiname|फ़ाइल नाम|Nome do ficheiro|ファイル名|Имя файла|파일 이름
+File size (bytes)|حجم الملف (بايت)|Dosya boyutu (bayt)|Taille du fichier (octets)|Tamaño del archivo (bytes)|文件大小（字节）|Dateigröße (Byte)|फ़ाइल आकार (बाइट)|Tamanho do ficheiro (bytes)|ファイルサイズ（バイト）|Размер файла (байты)|파일 크기 (바이트)
+File type|صيغة الملف|Dosya biçimi|Type de fichier|Tipo de archivo|文件类型|Dateityp|फ़ाइल प्रकार|Tipo de ficheiro|ファイル形式|Тип файла|파일 형식
+First seen on|أول ظهور|İlk görülme tarihi|Vu pour la première fois le|Visto por primera vez el|首次出现日期|Zuerst gesehen am|पहली बार देखा गया|Visto pela primeira vez em|初回確認日|Впервые замечено|최초 확인일
+Flag|العلم|Bayrak|Pavillon|Bandera|旗帜|Flagge|झंडा|Bandeira|旗|Флаг|국기
+Flight category|فئة الطيران|Uçuş kategorisi|Catégorie de vol|Categoría de vuelo|飞行类别|Flugkategorie|उड़ान श्रेणी|Categoria de voo|飛行区分|Категория полёта|비행 등급
+Flight number|رقم الرحلة|Uçuş numarası|Numéro de vol|Número de vuelo|航班号|Flugnummer|उड़ान संख्या|Número do voo|便名|Номер рейса|항공편 번호
+Flight status|حالة الرحلة|Uçuş durumu|Statut du vol|Estado del vuelo|航班状态|Flugstatus|उड़ान स्थिति|Estado do voo|運航状況|Статус рейса|항공편 상태
+Free days|أيام السماح|Ücretsiz günler|Jours de franchise|Días libres|免费天数|Freie Tage|निःशुल्क दिन|Dias livres|フリータイム日数|Бесплатные дни|무료 일수
+Freight terms match|تطابق شروط الشحن|Navlun koşulları uyumu|Concordance des conditions de fret|Coincidencia de condiciones de flete|运费条款相符|Frachtbedingungen stimmen überein|माल भाड़ा शर्त मिलान|Correspondência das condições de frete|運賃条件の一致|Совпадение условий фрахта|운임 조건 일치
+From code|رمز المصدر|Başlangıç kodu|Code de départ|Código de origen|起点代码|Von-Code|से कोड|Código de partida|出発地コード|Код отправления|출발 코드
+Gate|البوابة|Kapı|Porte|Puerta|登机口|Gate|गेट|Porta|ゲート|Выход|게이트
+Governorate|المحافظة|İl|Gouvernorat|Gobernación|省份|Gouvernement|प्रांत|Província|県|Губерния|주
+Gross quantity|الكمية الإجمالية|Brüt miktar|Quantité brute|Cantidad bruta|毛数量|Bruttomenge|सकल मात्रा|Quantidade bruta|総数量|Количество брутто|총수량
+Group code|رمز المجموعة|Grup kodu|Code du groupe|Código del grupo|组代码|Gruppencode|समूह कोड|Código do grupo|グループコード|Код группы|그룹 코드
+HS code begins with|يبدأ رمز HS بـ|HS kodunun başlangıcı|Le code SH commence par|El código HS empieza por|HS 编码开头|HS-Code beginnt mit|HS कोड की शुरुआत|O código HS começa por|HSコードの先頭|Код ТН ВЭД начинается с|HS 코드 시작 번호
+HS codes match|تطابق رموز HS|HS kodları uyumu|Concordance des codes SH|Coincidencia de códigos HS|HS 编码相符|HS-Codes stimmen überein|HS कोड मिलान|Correspondência dos códigos HS|HSコードの一致|Совпадение кодов ТН ВЭД|HS 코드 일치
+Has reply|يوجد رد|Yanıt var|Réponse reçue|Tiene respuesta|已有回复|Antwort vorhanden|उत्तर मिला|Tem resposta|返信あり|Есть ответ|답변 있음
+Hazardous|خطر|Tehlikeli|Dangereux|Peligroso|危险|Gefährlich|खतरनाक|Perigoso|危険|Опасный|위험
+Heading (degrees)|الاتجاه (درجات)|Pruva yönü (derece)|Cap (degrés)|Rumbo (grados)|船首向（度）|Steuerkurs (Grad)|दिशा (डिग्री)|Rumo (graus)|船首方位（度）|Направление (градусы)|선수 방위 (도)
+Headquarters|المقر الرئيسي|Genel merkez|Siège|Sede central|总部|Hauptsitz|मुख्यालय|Sede|本社|Главный офис|본사
+Highest stack|أقصى ارتفاع للرص|En yüksek istif|Empilage maximal|Apilado máximo|最大堆叠层数|Höchste Stapelung|अधिकतम ढेर|Empilhamento máximo|最大積み段数|Максимальная высота штабеля|최대 적재 단수
+ICAO code of the station|رمز ICAO للمحطة|İstasyonun ICAO kodu|Code OACI de la station|Código OACI de la estación|台站 ICAO 代码|ICAO-Code der Station|स्टेशन का ICAO कोड|Código ICAO da estação|観測所のICAOコード|Код ИКАО станции|관측소 ICAO 코드
+IMO number|رقم IMO|IMO numarası|Numéro OMI|Número OMI|IMO 编号|IMO-Nummer|IMO संख्या|Número IMO|IMO番号|Номер ИМО|IMO 번호
+Identifier type|نوع المعرف|Tanımlayıcı türü|Type d'identifiant|Tipo de identificador|标识类型|Art der Kennung|पहचानकर्ता प्रकार|Tipo de identificador|識別子の種類|Тип идентификатора|식별자 유형
+Input item|صنف المدخلات|Girdi ürünü|Article d'entrée|Artículo de entrada|投入物料|Einsatzartikel|इनपुट वस्तु|Artigo de entrada|投入品目|Входной товар|투입 품목
+Input lot|دفعة المدخلات|Girdi partisi|Lot d'entrée|Lote de entrada|投入批次|Einsatzcharge|इनपुट लॉट|Lote de entrada|投入ロット|Входная партия|투입 로트
+Input valuation|تقييم المدخلات|Girdi değerlemesi|Valorisation des entrées|Valoración de entradas|投入计价|Einsatzbewertung|इनपुट मूल्यांकन|Valorização das entradas|投入評価|Оценка входных материалов|투입 평가
+Internal code|الرمز الداخلي|Dahili kod|Code interne|Código interno|内部代码|Interner Code|आंतरिक कोड|Código interno|内部コード|Внутренний код|내부 코드
+Inventory account|حساب المخزون|Stok hesabı|Compte de stock|Cuenta de inventario|库存科目|Bestandskonto|इन्वेंटरी खाता|Conta de inventário|棚卸資産勘定|Счёт запасов|재고 계정
+Invoice|الفاتورة|Fatura|Facture|Factura|发票|Rechnung|चालान|Fatura|請求書|Счёт|송장
+Invoice currency|عملة الفاتورة|Fatura para birimi|Devise de la facture|Moneda de la factura|发票币种|Rechnungswährung|चालान मुद्रा|Moeda da fatura|請求書の通貨|Валюта счёта|송장 통화
+Invoice line|بند الفاتورة|Fatura satırı|Ligne de facture|Línea de factura|发票行|Rechnungsposition|चालान पंक्ति|Linha da fatura|請求明細|Строка счёта|송장 항목
+Invoice reference|مرجع الفاتورة|Fatura referansı|Référence de facture|Referencia de factura|发票参考号|Rechnungsreferenz|चालान संदर्भ|Referência da fatura|請求書参照番号|Ссылка на счёт|송장 참조 번호
+Item code|رمز الصنف|Ürün kodu|Code article|Código de artículo|物料代码|Artikelcode|वस्तु कोड|Código do artigo|品目コード|Код товара|품목 코드
+Item reference|مرجع الصنف|Ürün referansı|Référence article|Referencia de artículo|物料参考号|Artikelreferenz|वस्तु संदर्भ|Referência do artigo|品目参照番号|Ссылка на товар|품목 참조
+Joined on|تاريخ الانضمام|Katılma tarihi|Rejoint le|Se unió el|加入日期|Beigetreten am|शामिल होने की तिथि|Aderiu em|参加日|Дата присоединения|가입일
+LSP broker|المخلص الجمركي|Lojistik gümrük müşaviri|Commissionnaire en douane|Agente de aduanas|物流报关行|Zollagent des Dienstleisters|LSP ब्रोकर|Despachante|通関業者|Таможенный брокер|LSP 관세사
+LSP forwarder|وكيل الشحن اللوجستي|Lojistik nakliye komisyoncusu|Transitaire logistique|Transitario logístico|物流货代|Spediteur des Dienstleisters|LSP फ़ॉरवर्डर|Transitário|LSPフォワーダー|Экспедитор-логист|LSP 포워더
+LSP trucker|شركة النقل البري|Lojistik kamyoncu|Transporteur routier|Transportista por carretera|物流卡车公司|Lkw-Transporteur|LSP ट्रक परिवाहक|Transportador rodoviário|トラック運送業者|Автоперевозчик|LSP 트럭 운송사
+Labour|العمالة|İşçilik|Main-d'œuvre|Mano de obra|人工|Arbeitskosten|श्रम|Mão de obra|労務費|Трудозатраты|노무비
+Landed|شامل التكلفة حتى الوصول|Varış maliyeti dahil|Rendu|Puesto en destino|到岸|Einstandswert|पहुँच लागत सहित|Colocado no destino|着地|С учётом доставки|도착 기준
+Last updated on|تاريخ آخر تحديث|Son güncelleme tarihi|Dernière mise à jour le|Última actualización el|最后更新日期|Zuletzt aktualisiert am|अंतिम अद्यतन तिथि|Última atualização em|最終更新日|Дата последнего обновления|최종 수정일
+Leg|المرحلة|Güzergah bölümü|Tronçon|Tramo|航段|Teilstrecke|चरण|Trecho|区間|Участок пути|구간
+Line role|دور البند|Satır rolü|Rôle de la ligne|Función de la línea|行角色|Rolle der Position|पंक्ति भूमिका|Função da linha|明細の役割|Роль строки|행 역할
+Lodged on|تاريخ التقديم|Sunulma tarihi|Déposé le|Presentado el|提交申报日期|Eingereicht am|दाखिल तिथि|Apresentado em|申告日|Дата подачи|접수일
+Loss class|فئة الفاقد|Fire sınıfı|Classe de perte|Clase de merma|损耗类别|Verlustklasse|हानि वर्ग|Classe de perda|ロス区分|Класс потерь|손실 분류
+Loss percent|نسبة الفاقد|Fire yüzdesi|Pourcentage de perte|Porcentaje de merma|损耗百分比|Verlust in Prozent|हानि प्रतिशत|Percentagem de perda|ロス率|Процент потерь|손실률
+Lot consumption|استهلاك الدفعة|Parti tüketimi|Consommation du lot|Consumo del lote|批次消耗|Chargenverbrauch|लॉट उपभोग|Consumo do lote|ロット消費|Расход партии|로트 소비
+Lot number|رقم الدفعة|Parti numarası|Numéro de lot|Número de lote|批号|Chargennummer|लॉट संख्या|Número do lote|ロット番号|Номер партии|로트 번호
+Lot source|مصدر الدفعة|Parti kaynağı|Source du lot|Origen del lote|批次来源|Chargenherkunft|लॉट स्रोत|Origem do lote|ロットの由来|Источник партии|로트 출처
+Lot tracked|متابعة بالدفعات|Parti takipli|Suivi par lot|Con control de lote|按批次跟踪|Chargengeführt|लॉट ट्रैक किया गया|Controlado por lote|ロット管理|Учёт по партиям|로트 추적
+MMSI number|رقم MMSI|MMSI numarası|Numéro MMSI|Número MMSI|MMSI 编号|MMSI-Nummer|MMSI संख्या|Número MMSI|MMSI番号|Номер MMSI|MMSI 번호
+Main|رئيسي|Ana|Principal|Principal|主要|Haupt|मुख्य|Principal|メイン|Основной|주요
+Manager code|رمز المدير|Yönetici kodu|Code du responsable|Código del gerente|经理代码|Managercode|प्रबंधक कोड|Código do gestor|マネージャーコード|Код менеджера|관리자 코드
+Manager user|حساب المدير|Yönetici kullanıcısı|Utilisateur responsable|Usuario gerente|经理用户|Managerbenutzer|प्रबंधक उपयोगकर्ता|Utilizador gestor|マネージャーのユーザー|Пользователь-менеджер|관리자 사용자
+Manufactured on|تاريخ التصنيع|Üretim tarihi|Fabriqué le|Fabricado el|生产日期|Hergestellt am|निर्माण तिथि|Fabricado em|製造日|Дата производства|제조일
+Manufacturer part number|رقم القطعة لدى المصنع|Üretici parça numarası|Référence du fabricant|Número de pieza del fabricante|制造商零件号|Herstellerteilenummer|निर्माता भाग संख्या|Número de peça do fabricante|メーカー部品番号|Номер детали производителя|제조사 부품 번호
+Marks match|تطابق العلامات|İşaret uyumu|Concordance des marques|Coincidencia de marcas|唛头相符|Markierungen stimmen überein|चिह्न मिलान|Correspondência das marcas|荷印の一致|Совпадение маркировки|화인 일치
+Maximum extension (months)|أقصى تمديد (أشهر)|En fazla uzatma (ay)|Prolongation maximale (mois)|Prórroga máxima (meses)|最长延期（月）|Maximale Verlängerung (Monate)|अधिकतम विस्तार (महीने)|Prorrogação máxima (meses)|最長延長（月）|Максимальное продление (месяцы)|최대 연장 (개월)
+Maximum quantity|الحد الأقصى للكمية|En fazla miktar|Quantité maximale|Cantidad máxima|最大数量|Höchstmenge|अधिकतम मात्रा|Quantidade máxima|最大数量|Максимальное количество|최대 수량
+Minimum batch quantity|الحد الأدنى لكمية التشغيلة|En az üretim partisi miktarı|Quantité minimale par lot|Cantidad mínima por lote|最小批量|Mindestlosgröße|न्यूनतम बैच मात्रा|Quantidade mínima por lote|最小バッチ数量|Минимальный размер партии|최소 배치 수량
+Minimum order quantity|الحد الأدنى لكمية الطلب|En az sipariş miktarı|Quantité minimale de commande|Cantidad mínima de pedido|最小订购量|Mindestbestellmenge|न्यूनतम ऑर्डर मात्रा|Quantidade mínima de encomenda|最小発注数量|Минимальный объём заказа|최소 주문 수량
+Minimum quantity|الحد الأدنى للكمية|En az miktar|Quantité minimale|Cantidad mínima|最小数量|Mindestmenge|न्यूनतम मात्रा|Quantidade mínima|最小数量|Минимальное количество|최소 수량
+Minimum remaining life (days)|الحد الأدنى للصلاحية المتبقية (أيام)|En az kalan ömür (gün)|Durée de vie restante minimale (jours)|Vida restante mínima (días)|最短剩余保质期（天）|Mindestrestlaufzeit (Tage)|न्यूनतम शेष अवधि (दिन)|Validade restante mínima (dias)|最短残存期間（日）|Минимальный остаточный срок (дни)|최소 잔여 수명 (일)
+Mode|الوسيلة|Mod|Mode|Modo|方式|Modus|माध्यम|Modo|モード|Режим|방식
+Module code|رمز الوحدة|Modül kodu|Code du module|Código del módulo|模块代码|Modulcode|मॉड्यूल कोड|Código do módulo|モジュールコード|Код модуля|모듈 코드
+Months|الأشهر|Aylar|Mois|Meses|月数|Monate|महीने|Meses|月数|Месяцы|개월 수
+Moved on|تاريخ الحركة|Hareket tarihi|Déplacé le|Movido el|移动日期|Bewegt am|स्थानांतरण तिथि|Movido em|移動日|Дата перемещения|이동일
+Municipality|البلدية|Belediye|Municipalité|Municipio|市镇|Gemeinde|नगर पालिका|Município|市町村|Муниципалитет|시군구
+National ID number|الرقم القومي|Ulusal kimlik numarası|Numéro d'identité nationale|Número de identidad nacional|身份证号|Personalausweisnummer|राष्ट्रीय पहचान संख्या|Número de identificação nacional|国民識別番号|Номер удостоверения личности|신분증 번호
+Nationality|الجنسية|Uyruk|Nationalité|Nacionalidad|国籍|Staatsangehörigkeit|राष्ट्रीयता|Nacionalidade|国籍|Гражданство|국적
+Native name|الاسم باللغة الأصلية|Yerel ad|Nom dans la langue d'origine|Nombre nativo|本地名称|Name in der Originalsprache|मूल नाम|Nome nativo|現地語名|Название на родном языке|현지 명칭
+Navigation status|حالة الملاحة|Seyir durumu|Statut de navigation|Estado de navegación|航行状态|Navigationsstatus|नौवहन स्थिति|Estado de navegação|航行状態|Навигационный статус|항해 상태
+Net quantity|الكمية الصافية|Net miktar|Quantité nette|Cantidad neta|净数量|Nettomenge|शुद्ध मात्रा|Quantidade líquida|正味数量|Количество нетто|순수량
+Next number|الرقم التالي|Sonraki numara|Numéro suivant|Número siguiente|下一个编号|Nächste Nummer|अगली संख्या|Número seguinte|次の番号|Следующий номер|다음 번호
+Notes|ملاحظات|Notlar|Notes|Notas|备注|Notizen|टिप्पणियाँ|Notas|メモ|Заметки|메모
+Number prefix|بادئة الرقم|Numara ön eki|Préfixe du numéro|Prefijo del número|编号前缀|Nummernpräfix|संख्या उपसर्ग|Prefixo do número|番号の接頭辞|Префикс номера|번호 접두사
+Observed on|تاريخ الرصد|Gözlem tarihi|Observé le|Observado el|观测日期|Beobachtet am|अवलोकन तिथि|Observado em|観測日|Дата наблюдения|관측일
+On the ground|على الأرض|Yerde|Au sol|En tierra|在地面|Am Boden|ज़मीन पर|Em terra|地上|На земле|지상
+Option number|رقم الخيار|Seçenek numarası|Numéro d'option|Número de opción|选项编号|Optionsnummer|विकल्प संख्या|Número da opção|選択肢番号|Номер варианта|옵션 번호
+Order date|تاريخ الأمر|Sipariş tarihi|Date de commande|Fecha del pedido|订单日期|Bestelldatum|ऑर्डर तिथि|Data do pedido|注文日|Дата заказа|주문일
+Order number|رقم الأمر|Sipariş numarası|Numéro de commande|Número de pedido|订单号|Bestellnummer|ऑर्डर संख्या|Número do pedido|注文番号|Номер заказа|주문 번호
+Organization kind|صنف المنظمة|Kuruluş türü|Genre d'organisation|Clase de organización|组织种类|Art der Organisation|संगठन वर्ग|Categoria da organização|組織の区分|Вид организации|조직 종류
+Organization location|موقع المنظمة|Kuruluş konumu|Site de l'organisation|Ubicación de la organización|组织地点|Standort der Organisation|संगठन स्थान|Localização da organização|組織の所在地|Местоположение организации|조직 위치
+Organization of the item|منظمة الصنف|Ürünün kuruluşu|Organisation de l'article|Organización del artículo|物料所属组织|Organisation des Artikels|वस्तु का संगठन|Organização do artigo|品目の組織|Организация товара|품목의 조직
+Origin airport|مطار المغادرة|Kalkış havalimanı|Aéroport d'origine|Aeropuerto de origen|始发机场|Abflughafen|मूल हवाई अड्डा|Aeroporto de origem|出発空港|Аэропорт отправления|출발 공항
+Origin basis|أساس المنشأ|Menşe esası|Base de l'origine|Base del origen|原产地依据|Ursprungsgrundlage|मूल का आधार|Base da origem|原産地の根拠|Основание происхождения|원산지 근거
+Origin code|رمز المنشأ|Menşe kodu|Code d'origine|Código de origen|始发地代码|Ursprungscode|मूल कोड|Código de origem|出発地コード|Код места отправления|출발지 코드
+Origin document reference|مرجع مستند المنشأ|Menşe belgesi referansı|Référence du document d'origine|Referencia del documento de origen|原产地文件参考号|Referenz des Ursprungsdokuments|मूल दस्तावेज़ संदर्भ|Referência do documento de origem|原産地書類の参照番号|Номер документа о происхождении|원산지 서류 참조 번호
+Original text|النص الأصلي|Özgün metin|Texte original|Texto original|原文|Originaltext|मूल पाठ|Texto original|原文|Исходный текст|원문
+Originals match|تطابق عدد الأصول|Asıl nüsha uyumu|Concordance des originaux|Coincidencia de originales|正本相符|Originale stimmen überein|मूल प्रतियों का मिलान|Correspondência dos originais|原本の一致|Совпадение оригиналов|원본 일치
+Other party|الطرف الآخر|Karşı taraf|Autre partie|Otra parte|对方|Gegenpartei|दूसरा पक्ष|Outra parte|相手方|Другая сторона|상대방
+Outcome|النتيجة|Sonuç|Résultat|Resultado|结果|Ergebnis|परिणाम|Resultado|結果|Итог|결과
+Output item|صنف المخرجات|Çıktı ürünü|Article produit|Artículo de salida|产出物料|Ausgabeartikel|आउटपुट वस्तु|Artigo de saída|産出品目|Выходной товар|산출 품목
+Output lot|دفعة المخرجات|Çıktı partisi|Lot produit|Lote de salida|产出批次|Ausgabecharge|आउटपुट लॉट|Lote de saída|産出ロット|Выходная партия|산출 로트
+Output share percent|نسبة حصة المخرجات|Çıktı payı yüzdesi|Part de la production en pourcentage|Porcentaje de participación de salida|产出占比|Ausgabeanteil in Prozent|आउटपुट हिस्सा प्रतिशत|Percentagem da saída|産出割合|Доля выпуска в процентах|산출 비율
+Outside processing|تشغيل لدى الغير|Fason işlem|Sous-traitance|Procesamiento externo|外协加工|Fremdbearbeitung|बाहरी प्रसंस्करण|Processamento externo|外注加工|Внешняя обработка|외주 가공
+Overhead|التكاليف غير المباشرة|Genel gider|Frais généraux|Gastos generales|间接费用|Gemeinkosten|उपरिव्यय|Custos indiretos|間接費|Накладные расходы|간접비
+Owned by manager|مسؤول عنه المدير|Sorumlu yönetici|Responsable propriétaire|Gerente responsable|负责经理|Verantwortlicher Manager|उत्तरदायी प्रबंधक|Gestor responsável|担当マネージャー|Ответственный менеджер|담당 관리자
+Owner client|العميل المالك|Sahip müşteri|Client propriétaire|Cliente propietario|所属客户|Eigentümerkunde|स्वामी ग्राहक|Cliente proprietário|所有クライアント|Клиент-владелец|소유 고객사
+Owner type|نوع المالك|Sahip türü|Type de propriétaire|Tipo de propietario|所有者类型|Art des Eigentümers|स्वामी प्रकार|Tipo de proprietário|所有者の種類|Тип владельца|소유자 유형
+Owning unit|الوحدة المالكة|Sahip birim|Unité propriétaire|Unidad propietaria|所属单位|Zuständige Einheit|स्वामी इकाई|Unidade proprietária|所有部門|Подразделение-владелец|소유 부서
+Pack item code|رمز صنف العبوة|Paket ürün kodu|Code article du colis|Código de artículo del paquete|包装物料代码|Artikelcode der Packung|पैक वस्तु कोड|Código do artigo da embalagem|梱包品目コード|Код товара упаковки|포장 품목 코드
+Packages match|تطابق الطرود|Koli uyumu|Concordance des colis|Coincidencia de bultos|件数相符|Packstücke stimmen überein|पैकेज मिलान|Correspondência dos volumes|梱包数の一致|Совпадение мест|포장 수 일치
+Paid on|تاريخ الدفع|Ödeme tarihi|Payé le|Pagado el|付款日期|Bezahlt am|भुगतान तिथि|Pago em|支払日|Дата оплаты|지급일
+Pantone|بانتون|Pantone|Pantone|Pantone|潘通色号|Pantone|पैनटोन|Pantone|パントン|Pantone|팬톤
+Parent|الأصل الأعلى|Üst kayıt|Parent|Superior|上级|Übergeordnet|मूल अभिभावक|Superior|親|Вышестоящая запись|상위
+Parent code|رمز المستوى الأعلى|Üst kod|Code parent|Código superior|上级代码|Übergeordneter Code|मूल कोड (ऊपरी)|Código superior|親コード|Код верхнего уровня|상위 코드
+Parent item|الصنف الأعلى|Üst ürün|Article parent|Artículo superior|上级物料|Übergeordneter Artikel|ऊपरी वस्तु|Artigo superior|親品目|Родительский товар|상위 품목
+Parent shipment|الشحنة الأعلى|Üst sevkiyat|Expédition parente|Envío superior|上级货运|Übergeordnete Sendung|ऊपरी शिपमेंट|Embarque superior|親出荷|Родительская отправка|상위 선적
+Parties match|تطابق الأطراف|Taraf uyumu|Concordance des parties|Coincidencia de las partes|相关方相符|Parteien stimmen überein|पक्ष मिलान|Correspondência das partes|当事者の一致|Совпадение сторон|당사자 일치
+Passport number|رقم جواز السفر|Pasaport numarası|Numéro de passeport|Número de pasaporte|护照号码|Reisepassnummer|पासपोर्ट संख्या|Número do passaporte|パスポート番号|Номер паспорта|여권 번호
+Payee|المستفيد|Ödeme alıcısı|Bénéficiaire|Beneficiario|收款人|Zahlungsempfänger|भुगतान प्राप्तकर्ता|Beneficiário|支払先|Получатель платежа|수취인
+Payment terms code|رمز شروط الدفع|Ödeme koşulları kodu|Code des conditions de paiement|Código de condiciones de pago|付款条件代码|Code der Zahlungsbedingungen|भुगतान शर्त कोड|Código das condições de pagamento|支払条件コード|Код условий оплаты|결제 조건 코드
+Per quantity|لكل كمية|Miktar başına|Par quantité|Por cantidad|每数量|Pro Menge|प्रति मात्रा|Por quantidade|数量当たり|На количество|수량당
+Percent|النسبة المئوية|Yüzde|Pourcentage|Porcentaje|百分比|Prozent|प्रतिशत|Percentagem|パーセント|Процент|퍼센트
+Period (days)|المدة (أيام)|Süre (gün)|Période (jours)|Período (días)|期限（天）|Zeitraum (Tage)|अवधि (दिन)|Período (dias)|期間（日）|Период (дни)|기간 (일)
+Period (months)|المدة (أشهر)|Süre (ay)|Période (mois)|Período (meses)|期限（月）|Zeitraum (Monate)|अवधि (महीने)|Período (meses)|期間（月）|Период (месяцы)|기간 (개월)
+Place code|رمز المكان|Yer kodu|Code du lieu|Código del lugar|地点代码|Ortscode|स्थान कोड|Código do local|場所コード|Код места|장소 코드
+Planned on|التاريخ المخطط|Planlanan tarih|Prévu le|Planificado el|计划日期|Geplant am|नियोजित तिथि|Planeado para|予定日|Плановая дата|계획일
+Portal role|الدور في البوابة|Portal rolü|Rôle dans le portail|Función en el portal|门户角色|Portalrolle|पोर्टल भूमिका|Função no portal|ポータルの役割|Роль на портале|포털 역할
+Ports match|تطابق الموانئ|Liman uyumu|Concordance des ports|Coincidencia de puertos|港口相符|Häfen stimmen überein|बंदरगाह मिलान|Correspondência dos portos|港の一致|Совпадение портов|항구 일치
+Preference reference|مرجع المعاملة التفضيلية|Tercih referansı|Référence de la préférence|Referencia de la preferencia|优惠参考号|Präferenzreferenz|वरीयता संदर्भ|Referência da preferência|特恵の参照番号|Номер преференции|특혜 참조 번호
+Production lead (days)|مدة الإنتاج (أيام)|Üretim süresi (gün)|Délai de production (jours)|Plazo de producción (días)|生产周期（天）|Produktionsvorlauf (Tage)|उत्पादन समय (दिन)|Prazo de produção (dias)|生産リードタイム（日）|Срок производства (дни)|생산 소요 기간 (일)
+Purchase order line|بند أمر الشراء|Satın alma siparişi satırı|Ligne de commande d'achat|Línea de pedido de compra|采购订单行|Bestellposition|क्रय आदेश पंक्ति|Linha do pedido de compra|発注明細行|Строка заказа на закупку|구매 주문 행
+Purchase tax code|رمز ضريبة الشراء|Alış vergi kodu|Code de taxe sur les achats|Código de impuesto de compra|采购税码|Vorsteuercode|खरीद कर कोड|Código do imposto de compra|仕入税コード|Код налога на закупку|매입 세금 코드
+Quantity (kg)|الكمية (كجم)|Miktar (kg)|Quantité (kg)|Cantidad (kg)|数量（公斤）|Menge (kg)|मात्रा (किग्रा)|Quantidade (kg)|数量（kg）|Количество (кг)|수량 (kg)
+Quantity basis|أساس الكمية|Miktar esası|Base de quantité|Base de cantidad|数量依据|Mengenbasis|मात्रा आधार|Base da quantidade|数量の基準|Основа количества|수량 기준
+Quantity in base unit|الكمية بالوحدة الأساسية|Temel birimde miktar|Quantité en unité de base|Cantidad en unidad base|基本单位数量|Menge in Basiseinheit|आधार इकाई में मात्रा|Quantidade na unidade base|基準単位の数量|Количество в базовой единице|기준 단위 수량
+Quantity ratio|نسبة الكمية|Miktar oranı|Ratio de quantité|Proporción de cantidad|数量比例|Mengenverhältnis|मात्रा अनुपात|Rácio da quantidade|数量比|Соотношение количества|수량 비율
+Quantity unit of measure|وحدة قياس الكمية|Miktar ölçü birimi|Unité de mesure de la quantité|Unidad de medida de la cantidad|数量计量单位|Maßeinheit der Menge|मात्रा की माप इकाई|Unidade de medida da quantidade|数量の計量単位|Единица измерения количества|수량 측정 단위
+Rate percent|نسبة المعدل|Oran yüzdesi|Taux en pourcentage|Tasa en porcentaje|税率百分比|Satz in Prozent|दर प्रतिशत|Taxa em percentagem|率（%）|Ставка в процентах|비율 퍼센트
+Record kind|نوع السجل|Kayıt türü|Genre d'enregistrement|Clase de registro|记录类型|Art des Datensatzes|रिकॉर्ड प्रकार|Tipo de registo|レコードの種類|Вид записи|레코드 종류
+Record number|رقم السجل|Kayıt numarası|Numéro d'enregistrement|Número de registro|记录编号|Datensatznummer|रिकॉर्ड संख्या|Número do registo|レコード番号|Номер записи|레코드 번호
+Recoverable|قابل للاسترداد|Geri alınabilir|Récupérable|Recuperable|可退还|Erstattungsfähig|वसूली योग्य|Recuperável|還付可能|Возмещаемый|환급 가능
+Reference type|نوع المرجع|Referans türü|Type de référence|Tipo de referencia|参考号类型|Referenzart|संदर्भ प्रकार|Tipo de referência|参照番号の種類|Тип ссылки|참조 유형
+Reference value|قيمة المرجع|Referans değeri|Valeur de la référence|Valor de la referencia|参考号|Referenzwert|संदर्भ मान|Valor da referência|参照番号の値|Значение ссылки|참조 값
+Refund percent|نسبة الاسترداد|İade yüzdesi|Pourcentage de remboursement|Porcentaje de reembolso|退税百分比|Erstattung in Prozent|वापसी प्रतिशत|Percentagem de reembolso|還付率|Процент возврата|환급률
+Regional code|الرمز الإقليمي|Bölge kodu|Code régional|Código regional|地区代码|Regionalcode|क्षेत्रीय कोड|Código regional|地域コード|Региональный код|지역 코드
+Relationship|العلاقة|İlişki|Relation|Relación|关系|Beziehung|संबंध|Relação|関係|Связь|관계
+Released on|تاريخ الإفراج|Serbest bırakma tarihi|Libéré le|Liberado el|放行日期|Freigegeben am|जारी करने की तिथि|Libertado em|解放日|Дата выпуска|반출일
+Removed by|أزيل بواسطة|Kaldıran|Retiré par|Eliminado por|移除人|Entfernt von|हटाने वाला|Removido por|削除者|Кем удалено|제거한 사람
+Removed on|تاريخ الإزالة|Kaldırılma tarihi|Retiré le|Eliminado el|移除日期|Entfernt am|हटाने की तिथि|Removido em|削除日|Дата удаления|제거일
+Reorder quantity|كمية إعادة الطلب|Yeniden sipariş miktarı|Quantité de réapprovisionnement|Cantidad de reposición|再订购数量|Nachbestellmenge|पुनः ऑर्डर मात्रा|Quantidade de reposição|再発注数量|Количество дозаказа|재주문 수량
+Report type|نوع التقرير|Rapor türü|Type de rapport|Tipo de informe|报告类型|Berichtsart|रिपोर्ट प्रकार|Tipo de relatório|レポートの種類|Тип отчёта|보고서 유형
+Requested on|تاريخ الطلب|Talep tarihi|Demandé le|Solicitado el|请求日期|Angefordert am|अनुरोध तिथि|Pedido em|依頼日|Дата запроса|요청일
+Required customs regime|النظام الجمركي المطلوب|Gerekli gümrük rejimi|Régime douanier requis|Régimen aduanero requerido|所需海关制度|Erforderliches Zollverfahren|आवश्यक सीमा शुल्क व्यवस्था|Regime aduaneiro exigido|必要な税関手続|Требуемый таможенный режим|필요한 통관 제도
+Requires licence|يتطلب ترخيصًا|Lisans gerektirir|Licence requise|Requiere licencia|需要许可证|Lizenz erforderlich|लाइसेंस आवश्यक|Requer licença|許可が必要|Требуется лицензия|허가 필요
+Reversed record|السجل المعكوس|Ters çevrilen kayıt|Enregistrement annulé|Registro revertido|被冲销的记录|Stornierter Datensatz|उलटा गया रिकॉर्ड|Registo revertido|取り消されたレコード|Сторнированная запись|취소된 레코드
+Reviewed by|راجعه|İnceleyen|Révisé par|Revisado por|审核人|Überprüft von|समीक्षक|Revisto por|レビュー担当者|Кем проверено|검토자
+Reviewed on|تاريخ المراجعة|İnceleme tarihi|Révisé le|Revisado el|审核日期|Überprüft am|समीक्षा तिथि|Revisto em|レビュー日|Дата рассмотрения|검토일
+Role code|رمز الدور|Rol kodu|Code du rôle|Código de la función|角色代码|Rollencode|भूमिका कोड|Código da função|役割コード|Код роли|역할 코드
+Role group|مجموعة الأدوار|Rol grubu|Groupe de rôles|Grupo de funciones|角色组|Rollengruppe|भूमिका समूह|Grupo de funções|役割グループ|Группа ролей|역할 그룹
+Rule code|رمز القاعدة|Kural kodu|Code de la règle|Código de la regla|规则代码|Regelcode|नियम कोड|Código da regra|規則コード|Код правила|규칙 코드
+Rule number|رقم القاعدة|Kural numarası|Numéro de la règle|Número de la regla|规则编号|Regelnummer|नियम संख्या|Número da regra|規則番号|Номер правила|규칙 번호
+Run (minutes)|التشغيل (دقائق)|Çalışma (dakika)|Exécution (minutes)|Ejecución (minutos)|运行（分钟）|Laufzeit (Minuten)|संचालन (मिनट)|Execução (minutos)|稼働（分）|Работа (минуты)|가동 (분)
+SWIFT code of the branch|رمز SWIFT للفرع|Şubenin SWIFT kodu|Code SWIFT de l'agence|Código SWIFT de la sucursal|分行 SWIFT 代码|SWIFT-Code der Filiale|शाखा का SWIFT कोड|Código SWIFT da agência|支店のSWIFTコード|SWIFT-код филиала|지점 SWIFT 코드
+Sales order line|بند أمر البيع|Satış siparişi satırı|Ligne de commande de vente|Línea de pedido de venta|销售订单行|Auftragsposition|विक्रय आदेश पंक्ति|Linha do pedido de venda|受注明細行|Строка заказа на продажу|판매 주문 행
+Scale code|رمز المقياس|Ölçek kodu|Code de l'échelle|Código de la escala|尺码表代码|Skalencode|स्केल कोड|Código da escala|スケールコード|Код шкалы|스케일 코드
+Scheduled arrival|الوصول المجدول|Planlanan varış|Arrivée programmée|Llegada programada|计划到达|Planmäßige Ankunft|निर्धारित आगमन|Chegada programada|到着予定時刻|Прибытие по расписанию|예정 도착
+Scheduled departure|المغادرة المجدولة|Planlanan kalkış|Départ programmé|Salida programada|计划离开|Planmäßige Abfahrt|निर्धारित प्रस्थान|Partida programada|出発予定時刻|Отправление по расписанию|예정 출발
+Scheme code|رمز النظام|Düzen kodu|Code du régime|Código del esquema|方案代码|Regelungscode|योजना कोड|Código do regime|制度コード|Код схемы|제도 코드
+Scope|النطاق|Kapsam|Périmètre|Alcance|范围|Umfang|दायरा|Âmbito|範囲|Охват|범위
+Seals match|تطابق الأختام|Mühür uyumu|Concordance des scellés|Coincidencia de precintos|封条相符|Siegel stimmen überein|सील मिलान|Correspondência dos selos|シールの一致|Совпадение пломб|봉인 일치
+Selling entity|الكيان البائع|Satan kuruluş|Entité vendeuse|Entidad vendedora|销售主体|Verkaufende Einheit|बेचने वाली इकाई|Entidade vendedora|販売主体|Продающая организация|판매 법인
+Serial number|الرقم التسلسلي|Seri numarası|Numéro de série|Número de serie|序列号|Seriennummer|क्रम संख्या|Número de série|シリアル番号|Серийный номер|일련 번호
+Serial tracked|متابعة بالرقم التسلسلي|Seri numarası takipli|Suivi par numéro de série|Con control de número de serie|按序列号跟踪|Seriennummerngeführt|क्रम संख्या से ट्रैक|Controlado por número de série|シリアル管理|Учёт по серийным номерам|일련 번호 추적
+Setup (minutes)|التجهيز (دقائق)|Hazırlık (dakika)|Réglage (minutes)|Preparación (minutos)|准备（分钟）|Rüsten (Minuten)|सेटअप (मिनट)|Preparação (minutos)|段取り（分）|Наладка (минуты)|준비 (분)
+Share of|حصة من|Pay esası|Part de|Parte de|占比对象|Anteil an|का हिस्सा|Parte de|割合の対象|Доля от|비율 대상
+Shipment line|بند الشحنة|Sevkiyat satırı|Ligne d'expédition|Línea del envío|货运行|Sendungsposition|शिपमेंट पंक्ति|Linha do embarque|出荷明細|Строка отправки|선적 항목
+Shipment step|خطوة الشحنة|Sevkiyat adımı|Étape d'expédition|Paso del envío|货运步骤|Sendungsschritt|शिपमेंट चरण|Etapa do embarque|出荷ステップ|Этап отправки|선적 단계
+Site kind|صنف الموقع|Tesis türü|Genre de site|Clase de sitio|场所种类|Art des Standorts|साइट वर्ग|Categoria do local|拠点の区分|Вид площадки|사이트 종류
+Size type|نوع المقاس|Boyut tipi|Type de taille|Tipo de tamaño|箱型尺寸|Größentyp|आकार प्रकार|Tipo de tamanho|サイズの種類|Типоразмер|규격 유형
+Source document number|رقم المستند المصدر|Kaynak belge numarası|Numéro du document source|Número del documento de origen|来源单据编号|Nummer des Quelldokuments|स्रोत दस्तावेज़ संख्या|Número do documento de origem|元書類の番号|Номер исходного документа|원본 문서 번호
+Source document type|نوع المستند المصدر|Kaynak belge türü|Type du document source|Tipo del documento de origen|来源单据类型|Art des Quelldokuments|स्रोत दस्तावेज़ प्रकार|Tipo do documento de origem|元書類の種類|Тип исходного документа|원본 문서 유형
+Speed (km/h)|السرعة (كم/س)|Hız (km/sa)|Vitesse (km/h)|Velocidad (km/h)|速度（公里/时）|Geschwindigkeit (km/h)|गति (किमी/घंटा)|Velocidade (km/h)|速度（km/h）|Скорость (км/ч)|속도 (km/h)
+Speed (knots)|السرعة (عقدة)|Hız (knot)|Vitesse (nœuds)|Velocidad (nudos)|速度（节）|Geschwindigkeit (Knoten)|गति (नॉट)|Velocidade (nós)|速度（ノット）|Скорость (узлы)|속도 (노트)
+Stage|المرحلة|Aşama|Étape|Etapa|阶段|Stufe|चरण|Fase|段階|Стадия|단계
+Started on|تاريخ البدء|Başlama tarihi|Commencé le|Iniciado el|开始日期|Begonnen am|आरंभ तिथि|Iniciado em|開始日|Дата начала|시작일
+Step number|رقم الخطوة|Adım numarası|Numéro de l'étape|Número de paso|步骤编号|Schrittnummer|चरण संख्या|Número da etapa|ステップ番号|Номер шага|단계 번호
+Subdivision code|رمز التقسيم الإداري|Alt bölge kodu|Code de subdivision|Código de subdivisión|行政区划代码|Code der Untergliederung|उपखंड कोड|Código da subdivisão|行政区画コード|Код региона|행정 구역 코드
+Submitted by|قُدم بواسطة|Gönderen kişi|Soumis par|Enviado por|提交人|Eingereicht von|प्रस्तुतकर्ता|Submetido por|提出者|Кем отправлено|제출자
+Submitted on|تاريخ التقديم|Gönderim tarihi|Soumis le|Enviado el|提交日期|Eingereicht am|प्रस्तुति तिथि|Submetido em|提出日|Дата отправки|제출일
+Subscription|الاشتراك|Abonelik|Abonnement|Suscripción|订阅|Abonnement|सदस्यता|Subscrição|サブスクリプション|Подписка|구독
+Substitute code|رمز البديل|Muadil kodu|Code du substitut|Código del sustituto|替代品代码|Ersatzcode|स्थानापन्न कोड|Código do substituto|代替品コード|Код замены|대체품 코드
+Supplier item code|رمز الصنف لدى المورد|Tedarikçi ürün kodu|Code article du fournisseur|Código de artículo del proveedor|供应商物料代码|Artikelcode des Lieferanten|आपूर्तिकर्ता वस्तु कोड|Código do artigo do fornecedor|仕入先品目コード|Код товара у поставщика|공급업체 품목 코드
+Supply type|نوع التوريد|Tedarik türü|Type d'approvisionnement|Tipo de suministro|供应类型|Beschaffungsart|आपूर्ति प्रकार|Tipo de fornecimento|供給の種類|Тип снабжения|공급 유형
+Tare weight (kg)|الوزن الفارغ (كجم)|Dara ağırlığı (kg)|Tare (kg)|Tara (kg)|皮重（公斤）|Leergewicht (kg)|खाली वजन (किग्रा)|Tara (kg)|風袋重量（kg）|Вес тары (кг)|용기 중량 (kg)
+Tax ID verified|تم التحقق من الرقم الضريبي|Vergi numarası doğrulandı|Numéro fiscal vérifié|Número fiscal verificado|税号已核验|Steuernummer geprüft|कर आईडी सत्यापित|Número fiscal verificado|納税者番号を確認済み|Налоговый номер проверен|세금 번호 확인됨
+Tax type|نوع الضريبة|Vergi türü|Type de taxe|Tipo de impuesto|税种|Steuerart|कर प्रकार|Tipo de imposto|税の種類|Вид налога|세금 유형
+Temperature (°C)|درجة الحرارة (°م)|Sıcaklık (°C)|Température (°C)|Temperatura (°C)|温度（°C）|Temperatur (°C)|तापमान (°C)|Temperatura (°C)|気温（°C）|Температура (°C)|온도 (°C)
+Template|القالب|Şablon|Modèle|Plantilla|模板|Vorlage|टेम्पलेट|Modelo|テンプレート|Шаблон|템플릿
+Terminal|المحطة|Terminal|Terminal|Terminal|航站楼/码头|Terminal|टर्मिनल|Terminal|ターミナル|Терминал|터미널
+Time of the position|وقت تحديد الموقع|Konum zamanı|Heure de la position|Hora de la posición|定位时间|Zeitpunkt der Position|स्थिति का समय|Hora da posição|位置の時刻|Время позиции|위치 확인 시각
+To code|رمز الوصول|Bitiş kodu|Code d'arrivée|Código de llegada|终点代码|Nach-Code|तक कोड|Código de chegada|到着地コード|Код прибытия|도착 코드
+Tool type|نوع الأداة|Araç türü|Type d'outil|Tipo de herramienta|工具类型|Werkzeugart|उपकरण प्रकार|Tipo de ferramenta|ツールの種類|Тип инструмента|도구 유형
+Total price|السعر الإجمالي|Toplam fiyat|Prix total|Precio total|总价|Gesamtpreis|कुल मूल्य|Preço total|合計価格|Общая цена|총가격
+Total rate|إجمالي السعر|Toplam ücret|Tarif total|Tarifa total|总费率|Gesamtrate|कुल दर|Tarifa total|合計料金|Общая ставка|총 요율
+Trade name|الاسم التجاري|Ticari ad|Nom commercial|Nombre comercial|商号|Handelsname|व्यापारिक नाम|Nome comercial|商号|Торговое название|상호
+Transfer from site|النقل من الموقع|Aktarılan tesis|Transfert depuis le site|Transferencia desde el sitio|调出场所|Umlagerung vom Standort|साइट से स्थानांतरण|Transferência do local|移動元の拠点|Перемещение с площадки|이동 출발 사이트
+Transit (days)|مدة العبور (أيام)|Transit (gün)|Transit (jours)|Tránsito (días)|运输时间（天）|Transitzeit (Tage)|पारगमन (दिन)|Trânsito (dias)|輸送日数（日）|Транзит (дни)|운송 기간 (일)
+UCR number|رقم UCR|UCR numarası|Numéro RUE|Número UCR|UCR 编号|UCR-Nummer|UCR संख्या|Número UCR|UCR番号|Номер UCR|UCR 번호
+Unit of measure|وحدة القياس|Ölçü birimi|Unité de mesure|Unidad de medida|计量单位|Maßeinheit|माप इकाई|Unidade de medida|計量単位|Единица измерения|측정 단위
+Unit type|نوع الوحدة|Birim türü|Type d'unité|Tipo de unidad|单位类型|Art der Einheit|इकाई प्रकार|Tipo de unidade|ユニットの種類|Тип единицы|단위 유형
+Updated by|حُدث بواسطة|Güncelleyen|Mis à jour par|Actualizado por|更新人|Aktualisiert von|अद्यतनकर्ता|Atualizado por|更新者|Кем обновлено|수정한 사람
+Updated on|تاريخ التحديث|Güncelleme tarihi|Mis à jour le|Actualizado el|更新日期|Aktualisiert am|अद्यतन तिथि|Atualizado em|更新日|Дата обновления|수정일
+Uploaded by|رُفع بواسطة|Yükleyen|Téléversé par|Subido por|上传人|Hochgeladen von|अपलोडकर्ता|Carregado por|アップロード者|Кем загружено|업로드한 사람
+Uploaded on|تاريخ الرفع|Yükleme tarihi|Téléversé le|Subido el|上传日期|Hochgeladen am|अपलोड तिथि|Carregado em|アップロード日|Дата загрузки|업로드일
+Validity date|تاريخ الصلاحية|Geçerlilik tarihi|Date de validité|Fecha de validez|有效日期|Gültigkeitsdatum|वैधता तिथि|Data da validade|有効日|Срок действия|유효 일자
+Value amount|مبلغ القيمة|Değer tutarı|Montant de la valeur|Importe del valor|价值金额|Wertbetrag|मूल्य राशि|Montante do valor|価額|Сумма стоимости|가치 금액
+Value basis|أساس القيمة|Değer esası|Base de la valeur|Base del valor|价值依据|Wertbasis|मूल्य आधार|Base do valor|価額の基準|Основа стоимости|가치 기준
+Value code|رمز القيمة|Değer kodu|Code de la valeur|Código del valor|值代码|Wertcode|मान कोड|Código do valor|値コード|Код значения|값 코드
+Variant code|رمز المتغير|Varyant kodu|Code de la variante|Código de la variante|变体代码|Variantencode|वेरिएंट कोड|Código da variante|バリエーションコード|Код варианта|변형 코드
+Vendor role|دور المورد|Satıcı rolü|Rôle du fournisseur|Función del proveedor|供应商角色|Lieferantenrolle|विक्रेता भूमिका|Função do fornecedor|仕入先の役割|Роль поставщика|공급업체 역할
+Verified gross mass (kg)|الوزن الإجمالي المؤكد (كجم)|Doğrulanmış brüt ağırlık (kg)|Masse brute vérifiée (kg)|Masa bruta verificada (kg)|核实总重（公斤）|Verifizierte Bruttomasse (kg)|सत्यापित सकल भार (किग्रा)|Massa bruta verificada (kg)|確定総重量（kg）|Подтверждённая масса брутто (кг)|검증된 총중량 (kg)
+Verified on|تاريخ التحقق|Doğrulama tarihi|Vérifié le|Verificado el|核验日期|Verifiziert am|सत्यापन तिथि|Verificado em|検証日|Дата подтверждения|검증일
+Vessel name|اسم السفينة|Gemi adı|Nom du navire|Nombre del buque|船名|Schiffsname|जहाज का नाम|Nome do navio|船名|Название судна|선박명
+Vessel type|نوع السفينة|Gemi türü|Type de navire|Tipo de buque|船舶类型|Schiffstyp|जहाज का प्रकार|Tipo de navio|船種|Тип судна|선박 유형
+Vessel voyage match|تطابق السفينة والرحلة|Gemi ve sefer uyumu|Concordance du navire et du voyage|Coincidencia de buque y viaje|船名航次相符|Schiff und Reise stimmen überein|जहाज और यात्रा मिलान|Correspondência do navio e da viagem|船名・航海番号の一致|Совпадение судна и рейса|선박 및 항차 일치
+Visibility|الرؤية|Görünürlük|Visibilité|Visibilidad|可见性|Sichtbarkeit|दृश्यता|Visibilidade|公開範囲|Видимость|공개 범위
+Volume (m³)|الحجم (م³)|Hacim (m³)|Volume (m³)|Volumen (m³)|体积（立方米）|Volumen (m³)|आयतन (मी³)|Volume (m³)|容積（m³）|Объём (м³)|부피 (m³)
+Volume difference (m³)|فرق الحجم (م³)|Hacim farkı (m³)|Écart de volume (m³)|Diferencia de volumen (m³)|体积差异（立方米）|Volumenabweichung (m³)|आयतन अंतर (मी³)|Diferença de volume (m³)|容積の差（m³）|Разница объёма (м³)|부피 차이 (m³)
+Volume match|تطابق الحجم|Hacim uyumu|Concordance du volume|Coincidencia de volumen|体积相符|Volumen stimmt überein|आयतन मिलान|Correspondência do volume|容積の一致|Совпадение объёма|부피 일치
+Volumetric weight (kg per m³)|الوزن الحجمي (كجم لكل م³)|Hacimsel ağırlık (m³ başına kg)|Poids volumétrique (kg par m³)|Peso volumétrico (kg por m³)|体积重（每立方米公斤）|Volumengewicht (kg pro m³)|आयतनी वजन (किग्रा प्रति मी³)|Peso volumétrico (kg por m³)|容積重量（m³当たりkg）|Объёмный вес (кг на м³)|용적 중량 (m³당 kg)
+Weight difference (kg)|فرق الوزن (كجم)|Ağırlık farkı (kg)|Écart de poids (kg)|Diferencia de peso (kg)|重量差异（公斤）|Gewichtsabweichung (kg)|वजन अंतर (किग्रा)|Diferença de peso (kg)|重量の差（kg）|Разница веса (кг)|중량 차이 (kg)
+Weights match|تطابق الأوزان|Ağırlık uyumu|Concordance des poids|Coincidencia de pesos|重量相符|Gewichte stimmen überein|वजन मिलान|Correspondência dos pesos|重量の一致|Совпадение веса|중량 일치
+Wind direction (degrees)|اتجاه الريح (درجات)|Rüzgar yönü (derece)|Direction du vent (degrés)|Dirección del viento (grados)|风向（度）|Windrichtung (Grad)|हवा की दिशा (डिग्री)|Direção do vento (graus)|風向（度）|Направление ветра (градусы)|풍향 (도)
+Wind speed (knots)|سرعة الريح (عقدة)|Rüzgar hızı (knot)|Vitesse du vent (nœuds)|Velocidad del viento (nudos)|风速（节）|Windgeschwindigkeit (Knoten)|हवा की गति (नॉट)|Velocidade do vento (nós)|風速（ノット）|Скорость ветра (узлы)|풍속 (노트)
+Work center|مركز العمل|İş merkezi|Poste de travail|Centro de trabajo|工作中心|Arbeitsplatz|कार्य केंद्र|Centro de trabalho|作業区|Рабочий центр|작업장
+Working hours|ساعات العمل|Çalışma saatleri|Heures de travail|Horario de trabajo|工作时间|Arbeitszeiten|कार्य समय|Horário de trabalho|営業時間|Рабочие часы|근무 시간

@@ -29,8 +29,8 @@ export interface PersonForm {
   requested_role: '' | 'LD' | 'LM'
 }
 export interface OrgForm {
-  company_name: string
-  company_name_local: string
+  organization_name: string
+  organization_name_local: string
   country_code: string
   tax_id: string
   city: string
@@ -38,8 +38,8 @@ export interface OrgForm {
   website: string
 }
 export const EMPTY_ORG: OrgForm = {
-  company_name: '',
-  company_name_local: '',
+  organization_name: '',
+  organization_name_local: '',
   country_code: '',
   tax_id: '',
   city: '',
@@ -49,7 +49,7 @@ export const EMPTY_ORG: OrgForm = {
 
 /** What is wrong with one organization, or null */
 function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
-  if (o.company_name.trim().length < 2) return 'Enter the organization name'
+  if (o.organization_name.trim().length < 2) return 'Enter the organization name'
   if (!o.country_code) return 'Choose the country'
   const c = countries.find(x => x.code === o.country_code)
   return !o.tax_id.trim() && !c?.no_tax ? 'Enter the organization Tax ID' : null
@@ -71,7 +71,7 @@ export function stepProblem(
   for (const [org, o] of orgs.entries()) {
     const text = orgProblem(o, countries)
     if (text) return { text, org }
-    const key = `${o.country_code} ${o.tax_id.replace(/[^A-Za-z0-9]/g, '').toUpperCase() || o.company_name.trim().toLowerCase()}`
+    const key = `${o.country_code} ${o.tax_id.replace(/[^A-Za-z0-9]/g, '').toUpperCase() || o.organization_name.trim().toLowerCase()}`
     if (seen.has(key)) return { text: 'The same organization is listed twice', org }
     seen.add(key)
   }

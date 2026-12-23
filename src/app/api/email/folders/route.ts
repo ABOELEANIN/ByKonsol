@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
       const name = b.name
       if (!name) return refuse('Give the folder a name', 400)
       if (/^(inbox|sent|\[gmail\].*)$/i.test(name)) return refuse(`"${name}" is a reserved name`, 400)
-      // company_id is filled in by the database from the mailbox
+      // organization_id is filled in by the database from the mailbox
       const row = (
         b.kind === 'personal' ? { user_mailbox_id: b.mailbox_id, name } : { mailbox_id: b.mailbox_id, name }
       ) as TablesInsert<'email_folders'>

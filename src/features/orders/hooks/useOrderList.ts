@@ -28,14 +28,14 @@ async function readOrders({ supabase, kind, company, flash }: Scope) {
   ])
   if (o.error) flash(o.error.message, false)
   if (p.error) flash(p.error.message, false)
-  const rows = rowsOf<Omit<Order, 'stakeholders'> & { party_company_id: string | null }>(o.data)
+  const rows = rowsOf<Omit<Order, 'stakeholders'> & { party_organization_id: string | null }>(o.data)
   const names = await companyMap(
     supabase,
-    rows.map(x => x.party_company_id),
+    rows.map(x => x.party_organization_id),
   )
   const orders: Order[] = rows.map(x => ({
     ...x,
-    stakeholders: names.get(x.party_company_id || '') || null,
+    stakeholders: names.get(x.party_organization_id || '') || null,
     lines: (x.lines || []).sort((a, b) => a.line_no - b.line_no),
   }))
   return { orders, parties: rowsOf<PartnerRow>(p.data).map(partyOf), complete: !o.error && !p.error }

@@ -19,7 +19,7 @@ export function useCompanies() {
   const [companies, setCompanies] = useState<Company[]>([])
   const [users, setUsers] = useState<CompanyUser[]>([])
   const [invites, setInvites] = useState<CompanyInvite[]>([])
-  const [depts, setDepts] = useState<{ id: string; company_id: string }[]>([])
+  const [depts, setDepts] = useState<{ id: string; organization_id: string }[]>([])
   const [filter, setFilter] = useState<CompanyFilter>('all')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
@@ -41,7 +41,7 @@ export function useCompanies() {
     setCompanies((c.data || []) as Company[])
     setUsers((u.data || []) as CompanyUser[])
     setInvites((i.data || []) as CompanyInvite[])
-    setDepts((d.data || []) as { id: string; company_id: string }[])
+    setDepts((d.data || []) as { id: string; organization_id: string }[])
   }, [supabase])
   useEffect(() => {
     load()
@@ -54,7 +54,7 @@ export function useCompanies() {
 
   const shown = useMemo(() => shownCompanies(companies, filter, search), [companies, filter, search])
   const userCount = useMemo(() => countBy(users, u => u.tenant_id), [users])
-  const deptCount = useMemo(() => countBy(depts, d => d.company_id), [depts])
+  const deptCount = useMemo(() => countBy(depts, d => d.organization_id), [depts])
   return {
     ...{ companies, shown, filter, setFilter, search, setSearch, selected, setSelected, load },
     open: companies.find(c => c.id === selected) || null,

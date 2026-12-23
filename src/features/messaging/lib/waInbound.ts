@@ -32,7 +32,7 @@ export type WaMessage = {
   document?: Media
 } & Record<string, unknown>
 
-type Who = { user_id: string; name: string; company_id: string; company: string }
+type Who = { user_id: string; name: string; organization_id: string; company: string }
 type Place = { shipment: string | null; step: string | null }
 /** one message on its way through: the row to save and who sent it */
 type Inbound = { db: AnyDb; m: WaMessage; from: string; text: string; row: WaRow }
@@ -50,7 +50,7 @@ async function reply(i: Inbound, text: string, who: Who | null, shipment: string
   const r = await sendText(i.from, text, i.m.id)
   await saveReply(i.db, {
     direction: 'out',
-    company_id: who?.company_id || null,
+    organization_id: who?.organization_id || null,
     user_id: who?.user_id || null,
     phone: i.from,
     kind: 'reply',
@@ -72,7 +72,7 @@ async function link(i: Inbound, code: string) {
     return reply(i, failed, null)
   }
   const { data: w } = await waUserByPhone(i.db, { p_phone: i.from })
-  const who: Who = { user_id: r.user_id, name: r.name, company_id: w?.company_id || '', company: r.company }
+  const who: Who = { user_id: r.user_id, name: r.name, organization_id: w?.organization_id || '', company: r.company }
   await saveSender(i.db, i.m.id, who)
   await reply(
     i,
@@ -116,7 +116,7 @@ async function findPlace(i: Known): Promise<Place> {
   const orig = i.row.context_wa_id ? await shipmentOfMessage(i.db, i.row.context_wa_id) : null
   if (orig?.shipment_id) return { shipment: orig.shipment_id, step: orig.shipment_step_id }
   const { data: hit } = i.text
-    ? await waMatchShipment(i.db, { p_company: i.who.company_id, p_text: i.text })
+    ? await waMatchShipment(i.db, { p_company: i.who.organization_id, p_text: i.text })
     : { data: null }
   const shipment = hit || (await lastShipmentOfPhone(i.db, i.from, new Date(Date.now() - SAME_SHIPMENT_MS)))
   return { shipment, step: orig?.shipment_step_id || null }
@@ -130,7 +130,7 @@ async function keepMedia(i: Known, media: Media & { id: string }, shipment: stri
   if (!file) return kept
   const safe = name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 80)
   const unique = createHash('sha256').update(i.m.id).digest('hex').slice(0, 16)
-  const path = `${i.who.company_id}/${shipment || 'unfiled'}/${unique}-${safe}`
+  const path = `${i.who.organization_id}/${shipment || 'unfiled'}/${unique}-${safe}`
   return (await storeMedia(i.db, path, file)) ? { ...kept, media_path: path } : kept
 }
 
@@ -145,7 +145,7 @@ async function fileMessage(i: Known, place: Place) {
     const reference = await shipmentReference(i.db, place.shipment)
     return reply(i, `✓ Filed on ${reference || 'the shipment'}.`, i.who, place.shipment)
   }
-  const { data: open } = await waOpenShipments(i.db, { p_company: i.who.company_id })
+  const { data: open } = await waOpenShipments(i.db, { p_company: i.who.organization_id })
   const refs = ((open as { reference: string | null }[] | null) || []).map(o => o.reference).filter(Boolean)
   const example = refs.length ? `, e.g. ${refs.slice(0, 6).join(', ')}` : ''
   await reply(
@@ -177,7 +177,7 @@ export async function handleIncoming(db: AnyDb, m: WaMessage) {
   const { data: w } = await waUserByPhone(db, { p_phone: from })
   const who = w as Who | null
   if (!who) return unknownSender(i)
-  const known: Known = { ...i, who, row: { ...row, company_id: who.company_id, user_id: who.user_id } }
+  const known: Known = { ...i, who, row: { ...row, organization_id: who.organization_id, user_id: who.user_id } }
 
   const [kind, stepId, act] = (m.button?.payload || m.interactive?.button_reply?.id || '').split(':')
   const step = kind === 'ss' && stepId ? await stepShipment(db, stepId) : null

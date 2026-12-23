@@ -54,7 +54,7 @@ export default async function MasterView({
         initialQ={searchParams?.q}
         me={{
           tenant_id: me?.tenant_id || '',
-          company_name: me?.company_name || '',
+          organization_name: me?.organization_name || '',
           role: me?.portal_role || null,
           isSuperAdmin: !!me?.isSuperAdmin,
           isPlatformAdmin: !!me?.isPlatformAdmin,

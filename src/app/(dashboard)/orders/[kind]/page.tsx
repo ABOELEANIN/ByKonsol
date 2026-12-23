@@ -27,7 +27,7 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
       isManager={me.isPlatformAdmin || me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'}
       isPlatform={me.isPlatformAdmin}
       myCompany={me.tenant_id}
-      companyName={me.company_name}
+      companyName={me.organization_name}
       companies={(companies.data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '', tax_id: c.tax_id ?? '' }))}
       incoterms={(inc.data || []).map(i => ({ code: i.code ?? '', name: i.name ?? '' }))}
       uoms={(uom.data || [])

@@ -9,7 +9,7 @@ import { SAMPLE, Same } from './DocSettingsClientParts'
 
 export function useDocSettings() {
   const { draft, me, ...store } = useDocStore()
-  const preview = useDocPreview(draft, SAMPLE, store.got?.company_id, me)
+  const preview = useDocPreview(draft, SAMPLE, store.got?.organization_id, me)
   const sameBox = (part: DocPart) =>
     draft.cur ? <Same same={!draft.own(part)} onChange={b => draft.setSame(part, b)} /> : null
   return { ...store, ...draft, ...preview, sameBox }

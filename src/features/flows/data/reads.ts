@@ -77,11 +77,11 @@ export const formFields = (db: Db, stepIds: string[]) =>
 
 /** public.departments: the company's departments. */
 export const departments = (db: Db, company: string) =>
-  db.from('departments').select('id,name').eq('company_id', company).order('name')
+  db.from('departments').select('id,name').eq('organization_id', company).order('name')
 
 /** public.functions: the company's job functions. */
 export const jobFunctions = (db: Db, company: string) =>
-  db.from('functions').select('id,name').eq('company_id', company).order('name')
+  db.from('functions').select('id,name').eq('organization_id', company).order('name')
 
 /** public.step_assignments: which of the given steps have someone assigned. */
 export const assignedSteps = (db: Db, stepIds: string[]) =>

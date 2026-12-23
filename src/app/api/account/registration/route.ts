@@ -16,14 +16,14 @@ export async function POST(req: NextRequest) {
   if (!auth.user) return refuse('Sign in first', 401)
   const { data, error } = await signupSubmit(supabase)
   if (error) return refuse(error.message, 400)
-  const me = (data || {}) as { full_name?: string; email?: string; company_name?: string; state?: string }
+  const me = (data || {}) as { full_name?: string; email?: string; organization_name?: string; state?: string }
   const origin = linkOrigin(req.nextUrl.origin)
   after(async () => {
     const admin = createAdminClient()
     const mail = ownerMail({
       name: String(me.full_name || ''),
       email: String(me.email || ''),
-      company: String(me.company_name || ''),
+      company: String(me.organization_name || ''),
       held: me.state === 'held',
       link: `${origin}/platform/organizations`,
     })

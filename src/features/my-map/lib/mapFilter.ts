@@ -83,7 +83,7 @@ export function choicesOf(ships: Ship[]) {
 /** One line for each organization, for a director */
 export const perOrganization = (organizations: { id: string; name: string }[], ships: Ship[], now: number) =>
   organizations.map(({ id, name }) => {
-    const own = ships.filter(s => s.company_id === id)
+    const own = ships.filter(s => s.organization_id === id)
     const count = (kpi: string) => own.filter(s => inKpi(s, kpi, now)).length
     return {
       id,
