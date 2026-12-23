@@ -58,7 +58,6 @@
     "src/features/orders/components/OrdersTop.tsx OrdersTop": 313,
     "src/features/orders/components/useOrders.tsx useOrders": 586,
     "src/features/orders/hooks/useOrderImport.ts useOrderImport": 400,
-    "src/features/partners/components/PartnerDrawer.tsx PartnerDrawer": 734,
     "src/features/partners/components/PartnersClient.tsx PartnersClient": 303,
     "src/features/platform/components/learning/LearningClient.tsx LearningClient": 348,
     "src/features/platform/components/legal/LegalClient.tsx LegalClient": 421,

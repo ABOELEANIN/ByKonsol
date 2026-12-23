@@ -462,16 +462,22 @@ test('a new partner needs a tax ID, or the answer that it has none', async ({ pa
   await expect(save).toBeEnabled()
 })
 
+// one after another: they change the same organization
 test.describe('the window of one external organization', () => {
+  test.describe.configure({ mode: 'default' })
   test.setTimeout(30_000)
   const sql = (q: string) =>
     execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', 'bykonsol_test_screens', '-c', q], {
       encoding: 'utf8',
     }).trim()
-  const open = async (page: Page) => {
+  const open = async (page: Page, name = 'Fresh') => {
     await signIn(page, 'manager')
-    await page.goto('/external-organizations?q=Fresh')
-    await page.getByText('Fresh Vendor').filter({ visible: true }).first().click()
+    await page.goto(`/external-organizations?q=${name}`)
+    await page
+      .getByText(name === 'Fresh' ? 'Fresh Vendor' : 'Delta Mills')
+      .filter({ visible: true })
+      .first()
+      .click()
     const drawer = page.getByRole('dialog')
     return {
       drawer,
@@ -542,6 +548,55 @@ test.describe('the window of one external organization', () => {
     await drawer.getByRole('button', { name: /^end role$/i }).click()
     await expect(drawer.getByText(/Until \d{4}-\d{2}-\d{2}/)).toBeVisible()
     await expect(drawer.getByRole('button', { name: /^end role$/i })).toHaveCount(0)
+  })
+
+  test('its numbers, own code, roles and connection', async ({ page }) => {
+    const { drawer, field } = await open(page, 'Delta')
+    const code = field('External organization code')
+    await expect(field('Legal name')).toBeDisabled()
+    await expect(drawer.getByText('Portal Client')).toBeVisible()
+    await field('Alias').fill('The mill')
+    await code.fill('DELTA-1')
+    await drawer.getByRole('button', { name: /^save$/i }).click()
+    await expect(page.getByRole('dialog', { name: 'The mill' })).toBeVisible()
+    expect(sql(`select partner_code || ' ' || alias from public.partner_relationships where alias = 'The mill'`)).toBe(
+      'DELTA-1 The mill',
+    )
+    await drawer.getByRole('button', { name: /^request connection$/i }).click()
+    await expect(drawer.getByText('Pending', { exact: true })).toBeVisible()
+  })
+
+  test('a registration number and a role are added, a contact is deleted', async ({ page }) => {
+    const { drawer, field, save } = await open(page)
+    await drawer.getByRole('button', { name: '+ Add', exact: true }).click()
+    await drawer.locator('select').filter({ hasText: 'SWIFT' }).selectOption('CR')
+    await drawer
+      .getByRole('button', { name: /^cancel$/i })
+      .locator('xpath=../..')
+      .locator('input')
+      .last()
+      .fill('12-34 5')
+    await drawer
+      .getByRole('button', { name: /^save$/i })
+      .first()
+      .click()
+    await expect(drawer.getByText('12345', { exact: true })).toBeVisible()
+    await drawer.getByLabel('Add role').selectOption('CUS')
+    await drawer.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(drawer.getByRole('button', { name: /^end role$/i })).not.toHaveCount(0)
+    await expect
+      .poll(() =>
+        sql(`select count(*) from public.relationship_roles rr join public.partner_relationships r on r.id = rr.relationship_id
+            join core.organizations c on c.company_id = r.partner_org_id where c.legal_name_en = 'Fresh Vendor' and rr.role_type = 'CUS'`),
+      )
+      .toBe('1')
+    await drawer.getByRole('button', { name: /ADD CONTACT/i }).click()
+    await field('Full name').fill('Short Stay')
+    await save()
+    const row = drawer.getByText('Short Stay', { exact: false }).locator('xpath=../..')
+    await row.getByRole('button', { name: /^delete$/i }).click()
+    await page.getByRole('alertdialog').getByRole('button').last().click()
+    await expect(drawer.getByText('Short Stay')).toHaveCount(0)
   })
 
   test('the phone and e-mail of a new contact are stored and shown', async ({ page }) => {

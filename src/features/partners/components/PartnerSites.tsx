@@ -1,0 +1,146 @@
+'use client'
+
+import { useState } from 'react'
+import { useT } from '@/infra/i18n/client'
+import { Btn, C, Badge, Field, Input } from '@/shared/ui/kit'
+import { pv2SaveSite, pv2DeleteSite } from '../data/partners'
+import { Section, line, meta } from './partnersShared'
+import type { Detail } from './partnersShared'
+import type { PartnerModel } from './usePartner'
+
+/** Its sites. */
+export function PartnerSites({ m }: { m: PartnerModel }) {
+  const t = useT()
+  const { d, busy, run, supabase, cname, flash, setConfirm } = m
+  const [site, setSite] = useState<(Partial<Detail['sites'][number]> & { city_name?: string }) | null>(null)
+  const rel = d.relationship
+  const saveSite = async () => {
+    if (!site?.name?.trim()) return
+    let cityFound = true
+    const okd = await run(async () => {
+      const res = await pv2SaveSite(supabase, {
+        p: {
+          rel_id: rel.id,
+          id: site.id,
+          name: site.name,
+          site_type: site.site_type,
+          country: site.country_code,
+          city: site.city_name ?? site.city,
+          address: site.address,
+          is_hq: !!site.is_hq,
+        },
+      })
+      cityFound = (res.data as { city_found: boolean } | null)?.city_found ?? true
+      return res
+    })
+    if (!okd) return
+    setSite(null)
+    if (!cityFound) flash(t('This city is not in the city list, so it was not saved'), false)
+  }
+  return (
+    <Section
+      title={`${t('Sites')} · ${d.sites.length}`}
+      right={
+        d.can_edit_org && !site ? (
+          <Btn small variant="ghost" color={C.blue} onClick={() => setSite({ country_code: d.org.country_code || '' })}>
+            + {t('Add site')}
+          </Btn>
+        ) : undefined
+      }
+    >
+      {site && (
+        <div
+          style={{
+            border: `1px solid ${C.border}`,
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 10,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 10,
+          }}
+        >
+          <Field label={t('Site name')} required>
+            <Input value={site.name || ''} onChange={e => setSite({ ...site, name: e.target.value })} />
+          </Field>
+          <Field label={t('Site type')}>
+            <Input
+              value={site.site_type || ''}
+              placeholder="HQ, WHS, BRN…"
+              onChange={e => setSite({ ...site, site_type: e.target.value.toUpperCase() })}
+            />
+          </Field>
+          <Field label={t('Country')}>
+            <Input
+              value={site.country_code || ''}
+              maxLength={2}
+              onChange={e => setSite({ ...site, country_code: e.target.value.toUpperCase() })}
+            />
+          </Field>
+          <Field label={t('City')}>
+            <Input
+              value={site.city_name ?? site.city ?? ''}
+              onChange={e => setSite({ ...site, city_name: e.target.value })}
+            />
+          </Field>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Field label={t('Address')}>
+              <Input value={site.address || ''} onChange={e => setSite({ ...site, address: e.target.value })} />
+            </Field>
+          </div>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, color: C.sec }}>
+            <input
+              type="checkbox"
+              checked={!!site.is_hq}
+              onChange={e => setSite({ ...site, is_hq: e.target.checked })}
+            />
+            {t('Head office')}
+          </label>
+          <span style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+            <Btn small variant="ghost" color={C.sec} onClick={() => setSite(null)}>
+              {t('Cancel')}
+            </Btn>
+            <Btn small disabled={busy || !site.name?.trim()} onClick={saveSite}>
+              {t('Save')}
+            </Btn>
+          </span>
+        </div>
+      )}
+      {d.sites.map(s => (
+        <div key={s.id} style={line}>
+          <div>
+            <div style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>
+              {s.name} {s.is_hq && <Badge color={C.blue}>{t('Head office')}</Badge>}
+            </div>
+            <div style={meta}>
+              {[s.site_type, s.city, cname(s.country_code)].filter(Boolean).join(' · ')}
+              {s.address ? ` · ${s.address}` : ''}
+            </div>
+          </div>
+          {d.can_edit_org && (
+            <span style={{ display: 'flex', gap: 4 }}>
+              <Btn small variant="ghost" color={C.sec} onClick={() => setSite({ ...s })}>
+                {t('Edit')}
+              </Btn>
+              <Btn
+                small
+                variant="ghost"
+                color={C.red}
+                onClick={() =>
+                  setConfirm({
+                    msg: t('Delete this site?'),
+                    run: async () => {
+                      await run(() => pv2DeleteSite(supabase, { p_rel: rel.id, p_site: s.id }))
+                    },
+                  })
+                }
+              >
+                {t('Delete')}
+              </Btn>
+            </span>
+          )}
+        </div>
+      ))}
+    </Section>
+  )
+}
