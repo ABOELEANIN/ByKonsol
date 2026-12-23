@@ -13,7 +13,9 @@ export default function ModulesStep({ chosen, onChange }: { chosen: string[]; on
           <legend style={{ fontSize: 15, fontWeight: 600, color: 'var(--byk-text)', marginBottom: 10, padding: 0 }}>
             {g.title}
           </legend>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 10 }}
+          >
             {g.modules.map(([c, n]) => (
               <label
                 key={c}

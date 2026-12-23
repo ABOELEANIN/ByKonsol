@@ -206,7 +206,7 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   ]
 
   return (
-    <AuthShell title="Register your organization" width={560}>
+    <AuthShell title="Register your organization" width={880}>
       <ol style={{ display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 22px', padding: 0 }}>
         {STEPS.map((s, i) => (
           <li
