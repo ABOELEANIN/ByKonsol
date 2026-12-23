@@ -354,7 +354,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
               </table>
             )}
             <div style={{ ...lab, marginTop: 8 }}>
-              CODES ARE STYLE-VALUE-VALUE, E.G. {style}-RED-M · EXISTING VARIANTS ARE KEPT · NEW VARIANTS START AS DRAFT
+              {`CODES ARE STYLE-VALUE-VALUE, E.G. ${style}-RED-M · EXISTING VARIANTS ARE KEPT · NEW VARIANTS START AS DRAFT`}
             </div>
           </Section>
 

@@ -13,6 +13,6 @@ The record to continue from. Read it first, compare it with the repository, then
 | Latest test results     | All required checks of PR 64 passed; 246 unit tests, 742 process checks                            |
 | Blockers                | None for the code. Each later release needs the owner's "GO LIVE"                                  |
 | Pending owner decisions | The table at the end of the [roadmap](ENGINEERING_ROADMAP.md)                                      |
-| Next task               | ENG-013 for the app code (53% now), then ENG-008 and ENG-014                                       |
+| Next task               | ENG-013 for the app code, then ENG-008 and ENG-014                                                 |
 
 Releases: PR 64 (23 December 2026) carries PR 47, 48, 49, 52, 54, 55, 57, 58, 59 and 61.

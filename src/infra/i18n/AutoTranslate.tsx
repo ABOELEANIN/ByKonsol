@@ -1,8 +1,9 @@
 'use client'
 import { useEffect } from 'react'
-import { MESSAGES, type Locale } from './messages'
+import type { Locale } from './messages'
 import { SB_URL, SB_KEY } from './name-source'
 import { loadBuiltinDict } from './dict'
+import { addTranslation, buildDict, setLanguage, translateText as tr } from './lookup'
 import { NAMES_KEY } from '@/infra/cache/privateKeys'
 
 /*
@@ -12,12 +13,8 @@ import { NAMES_KEY } from '@/infra/cache/privateKeys'
  * because only exact dictionary matches change. Mark an element translate="no" to keep it untouched.
  */
 
-const LATIN = new Set(['tr', 'fr', 'es', 'de', 'pt', 'ru'])
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT', 'KBD'])
 const ATTRS = ['placeholder', 'title', 'aria-label']
-const PRE = new RegExp('^[^\\p{L}\\p{N}(\\["“\'‘$]*', 'u')
-const SUF = /[\s:：….!?？！؟。*→←↑↓⇅↕]*$/
-const NUM = /\d+(?:[.,]\d+)*/g
 
 /** The key of the person who is signed in; null on the public pages, which then get interface words only. */
 async function signedInKey(): Promise<string | null> {
@@ -25,80 +22,6 @@ async function signedInKey(): Promise<string | null> {
   const { createClient } = await import('@/infra/supabase/client')
   const { data } = await createClient().auth.getSession()
   return data.session?.access_token ?? null
-}
-
-type Dict = Map<string, string>
-const key = (s: string) => s.replace(/\s+/g, ' ').trim().toUpperCase()
-const split = (s: string) => {
-  const pre = (s.match(PRE) || [''])[0]
-  const rest = s.slice(pre.length)
-  const suf = (rest.match(SUF) || [''])[0]
-  return { pre, core: rest.slice(0, rest.length - suf.length), suf }
-}
-
-function buildDict(locale: Locale, builtin: Record<string, string>): Dict {
-  const m: Dict = new Map()
-  const put = (en: string, tr?: string) => {
-    if (!tr) return
-    const k = key(split(en).core)
-    const t = split(tr).core || tr
-    if (k && !m.has(k)) m.set(k, t)
-  }
-  for (const [en, tr] of Object.entries(MESSAGES[locale] || {})) put(en, tr)
-  for (const [en, tr] of Object.entries(builtin)) put(en, tr)
-  return m
-}
-
-function look(m: Dict, core: string, depth = 0): string | undefined {
-  const hit = m.get(key(core))
-  if (hit !== undefined) return hit
-  const nums: string[] = []
-  const pat = core.replace(NUM, d => {
-    nums.push(d)
-    return '{n}'
-  })
-  if (nums.length) {
-    const t = m.get(key(pat))
-    if (t !== undefined) {
-      let k = 0
-      return t.replace(/\{n\}/g, () => nums[k++] ?? '')
-    }
-  }
-  const eg = /^e\.g\.\s+/i.exec(core)
-  if (eg && depth < 2) {
-    const p = m.get('E.G')
-    if (p) return p + ' ' + tr(m, core.slice(eg[0].length), '', depth + 1)
-  }
-  if (depth < 2)
-    for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
-      if (!core.includes(sep)) continue
-      const parts = core.split(sep)
-      let changed = false
-      const out = parts.map(p => {
-        const r = tr(m, p, '', depth + 1)
-        if (r !== p) changed = true
-        return r
-      })
-      if (changed) return out.join(sep)
-    }
-  return undefined
-}
-
-let LANG = 'en'
-function punct(suf: string) {
-  if (LANG === 'ar') return suf.replace(/\?/g, '؟')
-  if (LANG === 'zh-CN' || LANG === 'ja') return suf.replace(/:/g, '：').replace(/\?/g, '？')
-  return suf
-}
-
-function tr(m: Dict, s: string, _lang = '', depth = 0): string {
-  if (!s || !/[A-Za-z]{2}/.test(s)) return s
-  const { pre, core, suf } = split(s)
-  if (!core) return s
-  let t = look(m, core, depth)
-  if (t === undefined) return s
-  if (LATIN.has(LANG) && /[A-Z]{2}/.test(core) && core === core.toUpperCase()) t = t.toLocaleUpperCase(LANG)
-  return pre + t + punct(suf)
 }
 
 function skipped(el: Element | null): boolean {
@@ -121,7 +44,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
     loadBuiltinDict(locale)
       .then(builtin => {
         if (!alive) return
-        LANG = locale
+        setLanguage(locale)
         const m = buildDict(locale, builtin)
 
         const doText = (n: Text) => {
@@ -181,11 +104,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           for (const r of rows || []) {
             const t = r && r[col]
             if (!r || !r.en || !t) continue
-            const k = key(split(r.en).core)
-            if (k && m.get(k) !== t) {
-              m.set(k, t)
-              added++
-            }
+            if (addTranslation(m, r.en, t, true)) added++
           }
           if (added && alive) {
             // corrections from the database also replace texts already shown from the built-in dictionary
@@ -308,7 +227,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
       attrs.forEach((r, el) => {
         for (const [a, v] of Object.entries(r)) if (el.getAttribute(a) === v.t) el.setAttribute(a, v.o)
       })
-      LANG = 'en'
+      setLanguage('en')
     }
   }, [locale])
   return null

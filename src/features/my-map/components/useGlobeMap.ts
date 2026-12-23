@@ -2,6 +2,7 @@ import type React from 'react'
 import { useEffect } from 'react'
 import { mapRpc } from '@/infra/cache/mapcache'
 import { MapSource } from '../lib/mapSource'
+import { watchPlaceNames } from '../lib/placeNames'
 import { CloseUpStage } from '../lib/closeup'
 import { EarthGlobe, loadCesium } from '../lib/globe'
 import type { W3Carrier, W3Place, W3Port } from '../lib/w3-types'
@@ -220,6 +221,12 @@ export function useGlobeMap(p: UseGlobeMapIn) {
       off = true
     }
   }, [supabase, company, pickCc, setHome, setPortInfo, w3Ref])
+  // names of its places in the language of the app
+  useEffect(() => {
+    if (!home?.cc) return
+    const near = home.ports.flatMap(p => (p.nb?.code ? [p.nb.cc] : []))
+    return watchPlaceNames(supabase, home.cc, near, () => w3Ref.current?.namePorts())
+  }, [supabase, home, w3Ref])
   // the picker's list: map countries, names in the page language (follows language changes)
   useEffect(() => {
     const w = w3Ref.current
