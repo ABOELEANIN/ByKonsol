@@ -72,7 +72,7 @@ select t.ok('partners', 'the manager approves it', (select approval_status = 'ap
 
 -- the vendor sees the shared order and links its own sales order
 select t.as_person('delta_manager');
-select public.fn_request_stakeholder('Nile Foods', '100000001', 'EG', 'CLIENT');
+select public.fn_request_stakeholder('Nile Foods', '100000001', 'EG', 'CUSTOMER');
 select t.ok('order links', 'the vendor does not see the order before the two organizations are connected', public.fn_shared_orders('SO')::text not like '%PO-1%');
 reset role;
 insert into public.organization_connections (id, from_tenant, to_tenant, status) values (t.keep('connection', gen_random_uuid()), t.id('NILE'), t.id('DELTA'), 'pending') on conflict do nothing;

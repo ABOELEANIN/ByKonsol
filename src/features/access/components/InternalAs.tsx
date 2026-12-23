@@ -1,6 +1,6 @@
 'use client'
 // Act as an Internal User (2026-12-15): a Logistics Manager (own company), a Logistics Director (his companies),
-// or anyone acting as a client's Logistics Manager picks one Internal User of that company. The whole app then
+// or anyone acting as a Portal Customer's Logistics Manager picks one Internal User of that company. The whole app then
 // shows that person's view: the database answers as them (fn_act_as_internal_*). Stops after 2 hours.
 import { useCallback, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -149,7 +149,7 @@ export function InternalBanner({ st, onSwitch }: { st: ActAsState; onSwitch: () 
       busy={busy}
       msg={msg}
       onStop={stop}
-      stopText={st.manager_client_id ? 'STOP · BACK TO LOGISTICS MANAGER' : 'STOP · BACK TO MY PAGE'}
+      stopText={st.manager_customer_id ? 'STOP · BACK TO LOGISTICS MANAGER' : 'STOP · BACK TO MY PAGE'}
       who={
         <>
           <span translate="no">{st.internal_user_name}</span>

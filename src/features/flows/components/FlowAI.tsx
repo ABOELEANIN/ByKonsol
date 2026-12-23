@@ -338,7 +338,7 @@ export const RECIPES: { id: string; name: string; hint: string; ai?: boolean; sp
           config: {
             trigger: 'WEBHOOK',
             sample: {
-              from: 'client@example.com',
+              from: 'customer@example.com',
               subject: 'Where is my container?',
               body: 'Hello, what is the status of shipment FOU-2611-001?',
             },

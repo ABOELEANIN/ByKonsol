@@ -13,7 +13,7 @@ import OrgDrawers from './OrgDrawers'
 export default function OrganisationClient({
   myCompanyId,
   myCompanyName,
-  myCompanyType = 'client',
+  myCompanyType = 'customer',
   isPlatformAdmin,
   isSuperAdmin = false,
   viewerRole = null,
@@ -21,7 +21,7 @@ export default function OrganisationClient({
 }: {
   myCompanyId: string
   myCompanyName: string
-  myCompanyType?: 'client' | 'stakeholder'
+  myCompanyType?: 'customer' | 'stakeholder'
   isPlatformAdmin: boolean
   isSuperAdmin?: boolean
   viewerRole?: Role | null

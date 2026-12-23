@@ -16,7 +16,7 @@ function ManagerOf({ lm }: { lm: Manager | null }) {
   )
 }
 
-/** The open organization: its name, type and manager, and the step to a client. */
+/** The open organization: its name, type and manager, and the step to a Portal Customer. */
 export function CompanyHead({
   company,
   lm,
@@ -46,7 +46,7 @@ export function CompanyHead({
             UPGRADE TO PORTAL CUSTOMER
           </Btn>
         )}
-        {company.company_type === 'client' && <ManagerOf lm={lm} />}
+        {company.company_type === 'customer' && <ManagerOf lm={lm} />}
       </div>
     </Panel>
   )

@@ -13,7 +13,7 @@ import type { Dir, Person } from './directorShared'
 export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onChange?: () => void } = {}) {
   const [supabase] = useState(() => createClient())
   const [dirs, setDirs] = useState<Dir[] | null>(null)
-  const [clients, setClients] = useState<{ id: string; name: string }[]>([])
+  const [customers, setCustomers] = useState<{ id: string; name: string }[]>([])
   const [sel, setSel] = useState<Record<string, string[]>>({})
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
@@ -30,9 +30,9 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     load()
     companyRows(supabase)
       .select('id, name')
-      .eq('account_type', 'client')
+      .eq('account_type', 'customer')
       .order('name')
-      .then(({ data }) => setClients((data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '' }))))
+      .then(({ data }) => setCustomers((data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '' }))))
   }, [supabase, load])
   const [addCo, setAddCo] = useState('')
   const [addPeople, setAddPeople] = useState<Person[]>([])
@@ -103,7 +103,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
         <span style={{ ...lab, color: GOLD }}>ADD A LOGISTICS DIRECTOR</span>
         <select aria-label="Choose an organization" value={addCo} onChange={e => setAddCo(e.target.value)} style={selS}>
           <option value="">Choose an organization</option>
-          {clients.map(c => (
+          {customers.map(c => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
@@ -162,7 +162,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {clients.map(c => {
+            {customers.map(c => {
               const on = (sel[d.user_id] || []).includes(c.id) || c.id === d.home_id
               return (
                 <label

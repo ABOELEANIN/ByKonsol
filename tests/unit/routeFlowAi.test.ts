@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { answer, fakeDb } from './support/fakeDb'
 
 // The AI boxes of a workflow (src/app/api/flow/ai): what each box gives back, and when it stops and asks a person.
@@ -10,6 +10,7 @@ const { POST } = await import('@/app/api/flow/ai/route')
 type Block = { type: string; [more: string]: unknown }
 const uses = (name: string, input: object, id = 'u1'): Block => ({ type: 'tool_use', id, name, input })
 const says = (text: string): Block => ({ type: 'text', text })
+const finish = (confidence: number) => [says('done'), uses('finish', { answer: 'Sent', confidence })]
 const JOB = {
   ...{
     api_key: 'key',
@@ -108,7 +109,10 @@ describe('reading fields', () => {
     const kinds = (asked: { messages: { content: unknown }[] }[]) =>
       (asked[0].messages[0].content as Block[]).map(b => b.type)
     const one = await box({ kind: 'AI_EXTRACT', config, text }, [[...found]])
-    expect(now.pdf).toHaveBeenCalledWith('https://files.example/bl.pdf?x=1', { maxBytes: 10_000_000 })
+    expect(now.pdf).toHaveBeenCalledWith('https://files.example/bl.pdf?x=1', {
+      maxBytes: 10_000_000,
+      timeoutMs: 12_000,
+    })
     expect(kinds(one.asked)).toEqual(['document', 'text'])
     expect(kinds((await box({ kind: 'AI_EXTRACT', config, text }, [[...found]])).asked)).toEqual(['text'])
   })
@@ -145,7 +149,6 @@ describe('writing and checking', () => {
 })
 
 describe('the agent', () => {
-  const finish = (confidence: number) => [says('done'), uses('finish', { answer: 'Sent', confidence })]
   const email = { type: 'email' }
   const hook = { type: 'webhook', name: 'Port Site!', url: 'https://port.example', headers: { a: 'b' } }
 
@@ -328,6 +331,97 @@ describe('the agent', () => {
     expect(db.calls.filter(c => c.on === 'rpc.fn_flow_ai_tool')).toHaveLength(sent)
     expect(result?.ai).toMatchObject({ steps: [{ note }, { note: 'finished' }], usage: { input: 1005, output: 105 } })
     expect(JSON.stringify(asked[0].messages)).toMatch(approve ? /u1/ : /refused this action/)
+  })
+})
+
+describe('an agent that runs out of time', () => {
+  const START = new Date('2026-12-23T10:00:00Z')
+  const config = { tools: [{ type: 'lookup' }] }
+  const look = (id: string) => [uses('lookup_shipment', { reference: 'R' }, id)]
+  /** Every answer of the database takes this long. */
+  const slow = (seconds: number) => ({
+    'rpc.fn_flow_ai_tool': () => {
+      vi.setSystemTime(Date.now() + seconds * 1000)
+      return { found: true }
+    },
+  })
+  beforeEach(() => void vi.useFakeTimers({ now: START, toFake: ['Date'] }))
+  afterEach(() => void vi.useRealTimers())
+
+  it('stops before the server does, takes the fallback and keeps the steps', async () => {
+    const { result, asked } = await box({ config }, [look('a'), look('b'), look('c'), finish(1)], slow(22))
+    expect(asked).toHaveLength(2)
+    expect(result).toMatchObject({ outcome: 'FALLBACK', note: 'Stopped: out of time' })
+    expect((result?.ai as { steps: object[] }).steps).toHaveLength(2)
+    expect(Date.now() - START.getTime()).toBeLessThan(60_000)
+  })
+
+  it('an AI service that does not answer: the fallback, with the steps before it', async () => {
+    const waits: number[] = []
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
+      waits.push(ms)
+      return new AbortController().signal
+    })
+    const late = Object.assign(new Response(), { json: () => Promise.reject(new DOMException('x', 'TimeoutError')) })
+    const { result } = await box({ config }, [look('a'), look('b'), late], slow(15))
+    // 25 seconds for one answer, and never more than what is left of the 45
+    expect(waits).toEqual([25_000, 25_000, 15_000])
+    expect(result).toMatchObject({ outcome: 'FALLBACK', error: expect.stringMatching(/did not answer in time/) })
+    expect((result?.ai as { steps: object[]; usage: object }).steps).toMatchObject([
+      { tool: 'lookup_shipment' },
+      { tool: 'lookup_shipment' },
+      { note: expect.stringMatching(/in time/) },
+    ])
+    vi.restoreAllMocks()
+  })
+})
+
+describe('the log of an agent', () => {
+  const args = (db: Awaited<ReturnType<typeof box>>['db']) =>
+    db.calls
+      .filter(c => c.on === 'rpc.fn_flow_ai_tool')
+      .map(c => c.value as { p_tool: string; p_args: { _run: string } })
+  const hook = { type: 'webhook', name: 'Port', url: 'https://port.example/x?key=secret', approval: false }
+
+  it('a call to another app is written down before it is made, and its answer after it', async () => {
+    const order: string[] = []
+    now.web.mockImplementation(async () => {
+      order.push('call')
+      return { status: 503, text: 'busy' }
+    })
+    const { db } = await box({ config: { tools: [hook] } }, [[uses('call_port', { payload: { a: 1 } })], finish(1)], {
+      'rpc.fn_flow_ai_tool': (c: { value: { p_tool: string } }) => {
+        order.push(c.value.p_tool)
+        return { ok: true }
+      },
+    })
+    expect(order).toEqual(['webhook_start', 'call', 'webhook_done'])
+    // the address without its keys
+    expect(args(db)[0].p_args).toMatchObject({ name: 'call_port', host: 'port.example', input: { payload: { a: 1 } } })
+    expect(args(db)[1].p_args).toMatchObject({ name: 'call_port', answer: 'HTTP 503' })
+  })
+
+  it('what the database refuses is not called', async () => {
+    const { asked } = await box({ config: { tools: [hook] } }, [[uses('call_port', {})], finish(1)], {
+      'rpc.fn_flow_ai_tool': { error: { message: 'A person has to allow this action first' } },
+    })
+    expect(now.web).not.toHaveBeenCalled()
+    expect(JSON.stringify(asked[1].messages.at(-1))).toMatch(/has to allow/)
+  })
+
+  it('all actions of a run carry its name, also after a person answered', async () => {
+    const tools = [{ type: 'notify' }, { type: 'email' }]
+    const first = await box({ config: { tools } }, [
+      [uses('notify_team', { message: 'a' }), uses('send_email', { to: 'a@b.example' }, 'u2')],
+    ])
+    const run = args(first.db)[0].p_args._run
+    expect(run).toMatch(/^[0-9a-f-]{36}$/)
+    const state = first.paused?.p_ai as { run: string }
+    expect(state.run).toBe(run)
+    const next = await box({ config: { tools }, state, decision: { approve: true, by: 'Mona' } }, [finish(1)])
+    expect(args(next.db)[0]).toMatchObject({ p_tool: 'send_email', p_args: { _run: run } })
+    const other = await box({ config: { tools } }, [[uses('notify_team', { message: 'a' })], finish(1)])
+    expect(args(other.db)[0].p_args._run).not.toBe(run)
   })
 })
 

@@ -1,6 +1,8 @@
 import { toolUseInput } from '@/shared/lib/claude'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { askClaude, type ClaudeAnswer } from '@/infra/http/aiService'
+import { errorText } from '@/shared/lib/format'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
@@ -141,30 +143,30 @@ ${known.join('\n') || '(none yet)'}`
     text: `File: ${fileName || 'upload'}${parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''}\n\n${data ? `Data:\n"""\n${data.slice(0, 120000)}\n"""` : 'The data is in the attached file.'}`,
   })
 
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: st?.model || 'claude-sonnet-5-5',
-      max_tokens: 16000,
-      system,
-      messages: [{ role: 'user', content }],
-      tools: [
-        {
-          name: 'rows',
-          description: 'The order lines found in the data',
-          input_schema: {
-            type: 'object',
-            properties: { rows: { type: 'array', items: ROW }, notes: { type: 'array', items: { type: 'string' } } },
-            required: ['rows'],
-          },
+  const question = {
+    model: st?.model || 'claude-sonnet-5-5',
+    max_tokens: 16000,
+    system,
+    messages: [{ role: 'user', content }],
+    tools: [
+      {
+        name: 'rows',
+        description: 'The order lines found in the data',
+        input_schema: {
+          type: 'object',
+          properties: { rows: { type: 'array', items: ROW }, notes: { type: 'array', items: { type: 'string' } } },
+          required: ['rows'],
         },
-      ],
-      tool_choice: { type: 'tool', name: 'rows' },
-    }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) return refuse(j?.error?.message || `The AI service answered ${r.status}`, 502)
+      },
+    ],
+    tool_choice: { type: 'tool', name: 'rows' },
+  }
+  let j: ClaudeAnswer
+  try {
+    j = await askClaude(String(key), question, 52_000)
+  } catch (e) {
+    return refuse(errorText(e), 502)
+  }
   const out = toolUseInput<{ rows?: unknown[]; notes?: string[] }>(j) || {}
   const cut = j.stop_reason === 'max_tokens'
   return NextResponse.json({

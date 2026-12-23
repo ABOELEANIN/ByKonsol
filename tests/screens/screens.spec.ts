@@ -149,7 +149,7 @@ for (const theme of ['void', 'daylight']) {
               .catch(() => {})
           }
           await page.waitForTimeout(300)
-          // an organization that is not a client is called External Organization, so neither old word nor a role code may show
+          // an organization that is not a Portal Customer is called External Organization, so neither old word nor a role code may show
           const words = (await page.locator('body').innerText()).match(/.{0,40}(stakeholder|partner).{0,40}/gi)
           // (the speed page lists the real names of database functions)
           if (path !== '/admin/speed') expect.soft(words, `${path}: old wording`).toBeNull()
@@ -175,7 +175,7 @@ test('the search list can be used by a screen reader', async ({ page }) => {
   expect(violations.map(v => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)).toEqual([])
 })
 
-test('the Organizations screen lists the clients, also from its old address', async ({ page }) => {
+test('the Organizations screen lists the customers, also from its old address', async ({ page }) => {
   await signIn(page, 'platform')
   await page.goto('/platform/companies')
   await page.waitForURL(u => u.pathname === '/platform/organizations')
@@ -1800,28 +1800,28 @@ test.describe('the documentation library', () => {
   test('one section, then the whole document, is published to an audience', async ({ page, browser }) => {
     await page.route('**/rpc/fn_app_doc_watch_run_now', r => r.fulfill({ json: { queued: 2 } }))
     const { nav, body } = await open(page, 'librarian')
-    const clients = body.getByRole('checkbox', { name: /^PORTAL CUSTOMERS/ })
+    const customers = body.getByRole('checkbox', { name: /^PORTAL CUSTOMERS/ })
     const shared = () =>
-      screenSql(`select string_agg(s.to_clients::text, ',' order by s.sort_order) from public.app_doc_sections s
+      screenSql(`select string_agg(s.to_customers::text, ',' order by s.sort_order) from public.app_doc_sections s
         join public.app_docs d on d.id = s.doc_id where d.code = 'scr_guide'`)
-    await expect(clients).toHaveCount(3) // the document, then its two sections
-    await clients.nth(2).click()
+    await expect(customers).toHaveCount(3) // the document, then its two sections
+    await customers.nth(2).click()
     await expect(page.getByText('Published.')).toBeVisible()
     expect(shared()).toBe('false,true')
-    expect(await clients.first().evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true)
+    expect(await customers.first().evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true)
 
-    // a client sees that section and nothing else, and has no boxes to tick
-    const client = await (await browser.newContext()).newPage()
-    const seen = await open(client, 'manager')
+    // a Portal Customer sees that section and nothing else, and has no boxes to tick
+    const customer = await (await browser.newContext()).newPage()
+    const seen = await open(customer, 'manager')
     await expect(seen.body.getByText('Chapter text')).toBeVisible()
     await expect(seen.body.getByText('Start here.')).toHaveCount(0)
     await expect(seen.nav.getByRole('button')).toHaveCount(1)
     await expect(seen.body.getByRole('checkbox')).toHaveCount(0)
 
-    await clients.first().click()
+    await customers.first().click()
     await expect.poll(shared).toBe('true,true')
-    await expect(clients.nth(1)).toBeChecked()
-    await clients.first().click()
+    await expect(customers.nth(1)).toBeChecked()
+    await customers.first().click()
     await expect(page.getByText('Unpublished.')).toBeVisible()
     await expect.poll(shared).toBe('false,false')
 
@@ -1973,7 +1973,7 @@ test('a description typed in Arabic is shown in the language of each viewer', as
   }
 })
 
-test('organizations: the list, a new one, and an external organization that becomes a client', async ({ page }) => {
+test('organizations: the list, a new one, and an external organization that becomes a customer', async ({ page }) => {
   screenSql(`select core.org_create(n, t, 'EG') from (values ('Grow Alpha', '900000001'), ('Grow Beta', '900000002'), ('Grow Delta', '900000004')) v(n, t);
     insert into core.partner_code_link (organization_uid, internal_code, partner_uid, prt_type)
       select n.org_uid, right(g.legal_name_en, 5), g.org_uid, 'VND' from core.organizations g, core.organizations n
@@ -2015,7 +2015,7 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(drawer.getByLabel(/^ORGANIZATION NAME/)).toHaveValue('Grow Gamma Two')
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
 
-  // the open organization becomes a client
+  // the open organization becomes a Portal Customer
   await item('Grow Alpha').click()
   await page.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' }).click()
   await expect(drawer.getByText(/Grow Alpha keeps its ID/)).toBeVisible()
@@ -2315,7 +2315,7 @@ test('translation audit: filters, a correction that stays open, and the last pag
   await expect(row('001')).toContainText('NOT REVIEWED')
 })
 
-test('orders: filters, a new order, cancel and reopen, the order of a client, and changing the organization', async ({
+test('orders: filters, a new order, cancel and reopen, the order of a customer, and changing the organization', async ({
   page,
 }) => {
   test.setTimeout(60_000)
@@ -2354,7 +2354,7 @@ test('orders: filters, a new order, cancel and reopen, the order of a client, an
   await drawer.getByRole('button', { name: 'CANCEL' }).click()
   await expect(drawer).toHaveCount(0)
 
-  // the vendor sees the order as the one of its client
+  // the vendor sees the order as the one of its Portal Customer
   await page.context().clearCookies()
   await signIn(page, 'delta_manager')
   await page.goto('/orders/sales')
@@ -4637,7 +4637,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
   await expect.soft(page.getByText('LATE CUSTOMER')).toBeHidden()
   await expect.soft(page.getByText('QUICK VENDOR')).toBeVisible()
 
-  // for a client, and back
+  // for a Portal Customer, and back
   await page.getByRole('button', { name: 'ACT AS ITS LOGISTICS MANAGER' }).click()
   const bar = page.locator('.byk-actbar')
   await expect(bar).toContainText('ACTING AS LOGISTICS MANAGER')

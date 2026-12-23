@@ -42,6 +42,8 @@ jobs:
         run: scripts/db/test-roles.sh
       - name: Orders, shipments, customs and messages work as described
         run: scripts/db/test-process.sh
+      - name: The script that changes the live database keeps its rules
+        run: scripts/db/test-apply-live.sh
       - name: The live database is still the same
         if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: node scripts/db/drift.mjs

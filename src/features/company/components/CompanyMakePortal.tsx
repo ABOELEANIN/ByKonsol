@@ -55,7 +55,7 @@ function Candidates({ m }: { m: MakePortal }) {
   )
 }
 
-/** What happens to the picked organization, or why it can not become a client. */
+/** What happens to the picked organization, or why it can not become a Portal Customer. */
 function Outcome({ pick }: { pick: Candidate }) {
   return (
     <div style={{ fontFamily: exo, fontSize: 13, color: pick.temporary ? C.amber : C.muted, lineHeight: 1.7 }}>
@@ -66,7 +66,7 @@ function Outcome({ pick }: { pick: Candidate }) {
   )
 }
 
-/** Makes an external organization a client of the portal. */
+/** Makes an external organization a Portal Customer. */
 export function CompanyMakePortal({ m }: { m: MakePortal }) {
   return (
     <Drawer

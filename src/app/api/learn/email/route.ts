@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { askClaude, clock } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { learnEmailDone, learnEmailJobs } from '@/features/messaging/api'
 
@@ -37,7 +38,7 @@ const SCHEMA = {
         direction: { type: 'string', enum: ['inbound', 'outbound', 'internal', 'mixed'] },
         counterparty_role: {
           type: 'string',
-          enum: ['supplier', 'client', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'],
+          enum: ['supplier', 'customer', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'],
         },
         sentiment: { type: 'string', enum: ['positive', 'neutral', 'concerned', 'negative'] },
         urgency: { type: 'string', enum: ['low', 'normal', 'high'] },
@@ -94,29 +95,23 @@ export async function POST(req: NextRequest) {
     messages?: { from: string; to?: string[]; at: string; text: string }[]
   }
   const jobs: Job[] = data?.jobs || []
-  const started = Date.now()
+  const time = clock(52_000)
   let done = 0
   for (const job of jobs) {
-    if (Date.now() - started > 45_000) break
+    if (time.left() < 7_000) break
     try {
       const thread = (job.messages || [])
         .map(m => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
         .join('\n\n-----\n\n')
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'x-api-key': data.api_key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: data.model,
-          max_tokens: 1200,
-          system: `You read logistics email threads for ${job.company} (mailbox ${job.mailbox}) and record facts. Only record what the emails say; never invent dates, references or commitments. Dates in ISO format when possible.`,
-          messages: [{ role: 'user', content: `Subject: ${job.subject || ''}\n\n${thread.slice(0, 30000)}` }],
-          tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
-          tool_choice: { type: 'tool', name: 'record' },
-        }),
-      })
-      const j = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
-      const out = toolUseInput(j)
+      const question = {
+        model: data.model,
+        max_tokens: 1200,
+        system: `You read logistics email threads for ${job.company} (mailbox ${job.mailbox}) and record facts. Only record what the emails say; never invent dates, references or commitments. Dates in ISO format when possible.`,
+        messages: [{ role: 'user', content: `Subject: ${job.subject || ''}\n\n${thread.slice(0, 30000)}` }],
+        tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
+        tool_choice: { type: 'tool', name: 'record' },
+      }
+      const out = toolUseInput(await askClaude(data.api_key, question, time.upTo(25_000)))
       if (!out) throw new Error('No structured answer')
       await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
       done++

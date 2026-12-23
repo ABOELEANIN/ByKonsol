@@ -50,22 +50,44 @@ backup: `select ops.fn_lane_take('DB', '<thread>', '<title>', '<what>', 20, fals
 
 ## Database change
 
-1. Take `DB`. Write DDL with `set local lock_timeout = '3s';`.
-2. `fn_lane_keep`, then `apply_migration` with the file's `<name>`, and check the result.
-3. `select audit.fn_schema_fingerprint_take();`
-4. Release with the migration names. Name the file in `supabase/migrations/` after the version that the live database gave it, and
-   merge its pull request the same day: the nightly check compares both.
+The `db-change` workflow in the backup repository applies merged migrations. Nobody has to confirm anything by hand.
+
+1. Commit the change as `supabase/migrations/<UTC time as YYYYMMDDHHMMSS>_<name>.sql`, with `set local lock_timeout = '3s';` for DDL
+   and without `begin` or `commit`. Its pull request is green, the change worked on `ByKONSOL-test`,
+   and that run is recorded with `ops.fn_test_record`; `fn_lane_take` wants the same name in its text.
+2. `npm run db:check -- <file>` says what it does to data. `adds only`: take `DB` without a backup.
+   `rewrites data`: take it with a backup. `deletes data`: with a backup and the owner's yes for exactly that.
+3. When the lane is `yours`, merge the pull request and start the workflow at once. Several files go in one run, in order, separated
+   by spaces. `thread` is written exactly as in `fn_lane_take`; leave `owner_yes` out unless a file deletes data.
+
+   ```bash
+   gh api -X POST repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-change.yml/dispatches -f ref=main \
+     -f 'inputs[files]=<file> <file>' -f 'inputs[thread]=<thread>' -f 'inputs[owner_yes]=<owner message id>'
+   gh api 'repos/ABOELEANIN/ByKonsol_BackUp/actions/workflows/db-change.yml/runs?per_page=1' --jq '.workflow_runs[0] | [.id, .status, .conclusion]'
+   ```
+
+4. It takes less than a minute. `success`: check the result and release with the migration names. The run also records the migrations
+   and renews the list for the nightly check. `failure`: the reason is in the log of the run, as an error code and a line, because
+   the log is public. The file that failed left nothing behind; files before it in the same run are live. Release the lane, correct
+   the file in a new pull request and start again; files that are already live are skipped.
+
+The workflow stops by itself when a file is not on `main`, the thread does not hold the lane, or the backup or the owner's yes is
+missing. It recognises deleting by the words in the file, so a function that deletes when the file calls it is yours to notice.
+
+Rows that may not be public (client data) are never in a migration: change them with `execute_sql`, which can ask the owner to confirm.
 
 ## Release train
 
-A pull request merges to `main` when **its checks pass, the owner said "go live" for it, and its database change is live**. So
-everything on `main` may go to production at any time, and one deploy ships all of it. A change that waits for "go live" stays on
+A pull request merges to `main` when **its checks pass and the owner said "go live" for it**. One with a migration merges only while
+its thread holds `DB`, and the migration goes live right after. So everything on `main` may go to production, except in those few
+minutes, and one deploy ships all of it. A change that waits for "go live" stays on
 its branch.
 
 1. Merge your pull request. No lane is needed for that.
 2. Take `PROD`. While you waited, another thread may have shipped your commit: look at the last `PROD` line of
    `ops.v_deploy_lane`. If `git merge-base --is-ancestor <your commit> <deployed commit>` succeeds, leave the queue; you are live.
-3. Take the newest `main` with green checks, and list every commit since the deployed one.
+3. Take the newest `main` with green checks, and list every commit since the deployed one. If they add files to
+   `supabase/migrations`, check that those are in `supabase_migrations.schema_migrations`; if not, wait for the `DB` lane.
 4. `fn_lane_keep`, then deploy that commit with target `production`. Check that it is `READY` and that `/login` answers 200.
 5. Release with the deployment id and the commit, and tell the threads whose changes were on the train.
 

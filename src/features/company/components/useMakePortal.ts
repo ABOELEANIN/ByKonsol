@@ -7,7 +7,7 @@ import { asCandidate, becameText, type Candidate, type Company } from '../lib/co
 
 type Flash = (text: string, ok?: boolean) => void
 
-/** Makes an external organization a client of the portal: one that is open already, or one that is searched for. */
+/** Makes an external organization a Portal Customer: one that is open already, or one that is searched for. */
 export function useMakePortal({ flash, onMade }: { flash: Flash; onMade: (id: string) => void }) {
   const supabase = useMemo(() => createClient(), [])
   const [open, setOpen] = useState(false)
@@ -50,7 +50,7 @@ export function useMakePortal({ flash, onMade }: { flash: Flash; onMade: (id: st
   async function make() {
     if (!pick) return
     setBusy(true)
-    const { data, error } = await makePortalCompany(supabase, { p_company: pick.id, p_type: 'client' })
+    const { data, error } = await makePortalCompany(supabase, { p_company: pick.id, p_type: 'customer' })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(becameText(data as Parameters<typeof becameText>[0]))
