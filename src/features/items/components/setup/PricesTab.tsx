@@ -1,4 +1,5 @@
 // Item setup: PRICES tab (goods_services.price_list, goods_services.sales_price).
+import { RecordButtons, useSaving } from './record'
 import { shownText } from '@/infra/i18n/shown'
 import type { Db } from '@/infra/supabase/types'
 import {
@@ -224,24 +225,16 @@ function PriceListDrawer({
     is_default: !!row.is_default,
     active: row.active !== false,
   } as Any)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxPriceListSave(supabase, { p_tenant: tenant, p_pl: f, p_is_new: isNew })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash(isNew ? 'Price list added' : 'Price list saved')
-    onSaved(f.code)
-  }
-  async function remove() {
-    setBusy(true)
-    const { error } = await itemxPriceListRemove(supabase, { p_tenant: tenant, p_code: row.code })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Price list removed')
-    onSaved('')
-  }
+  const save = () =>
+    run(
+      itemxPriceListSave(supabase, { p_tenant: tenant, p_pl: f, p_is_new: isNew }),
+      isNew ? 'Price list added' : 'Price list saved',
+      () => onSaved(f.code),
+    )
+  const remove = () =>
+    run(itemxPriceListRemove(supabase, { p_tenant: tenant, p_code: row.code }), 'Price list removed', () => onSaved(''))
   return (
     <Drawer
       open
@@ -250,19 +243,14 @@ function PriceListDrawer({
       kicker="PRICE LISTS"
       title={isNew ? 'New price list' : row.code}
       footer={
-        <>
-          {!isNew && (
-            <Btn variant="ghost" color="#FB7185" onClick={remove} disabled={busy}>
-              REMOVE WITH ITS PRICES
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            CANCEL
-          </Btn>
-          <Btn disabled={busy || !f.name.trim() || !f.code.trim()} onClick={save}>
-            {busy ? 'SAVING…' : 'SAVE'}
-          </Btn>
-        </>
+        <RecordButtons
+          busy={busy}
+          ready={!!(f.name.trim() && f.code.trim())}
+          onSave={save}
+          onClose={onClose}
+          onRemove={!isNew && remove}
+          removeText="REMOVE WITH ITS PRICES"
+        />
       }
     >
       {isNew && (
@@ -321,24 +309,10 @@ function PriceDrawer({
     from: s(row.from) || todayIso(),
     to: s(row.to),
   } as Any)
-  const [busy, setBusy] = useState(false)
+  const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
-  async function save() {
-    setBusy(true)
-    const { error } = await itemxPriceSave(supabase, { p_tenant: tenant, p_price: f })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Price saved')
-    onSaved()
-  }
-  async function remove() {
-    setBusy(true)
-    const { error } = await itemxPriceRemove(supabase, { p_tenant: tenant, p_id: row.id })
-    setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    flash('Price removed')
-    onSaved()
-  }
+  const save = () => run(itemxPriceSave(supabase, { p_tenant: tenant, p_price: f }), 'Price saved', onSaved)
+  const remove = () => run(itemxPriceRemove(supabase, { p_tenant: tenant, p_id: row.id }), 'Price removed', onSaved)
   return (
     <Drawer
       open
@@ -347,19 +321,13 @@ function PriceDrawer({
       kicker={`SALES PRICE · ${cur?.code || ''}`}
       title={isNew ? 'New price' : f.item_code}
       footer={
-        <>
-          {!isNew && (
-            <Btn variant="ghost" color="#FB7185" onClick={remove} disabled={busy}>
-              REMOVE
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
-            CANCEL
-          </Btn>
-          <Btn disabled={busy || !f.item_code || f.price === ''} onClick={save}>
-            {busy ? 'SAVING…' : 'SAVE'}
-          </Btn>
-        </>
+        <RecordButtons
+          busy={busy}
+          ready={!!f.item_code && f.price !== ''}
+          onSave={save}
+          onClose={onClose}
+          onRemove={!isNew && remove}
+        />
       }
     >
       <Field label="GOODS/SERVICE" required>
