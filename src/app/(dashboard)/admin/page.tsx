@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getMe } from '@/infra/session/me'
 
-const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools']
+const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools', '/admin/engineering-health']
 
 const adminModules = [
   {
@@ -45,6 +45,13 @@ const adminModules = [
     desc: 'Slowest database calls of the last 7 days',
     color: '#0EA5E9',
     icon: '◔',
+  },
+  {
+    href: '/admin/engineering-health',
+    label: 'ENGINEERING HEALTH',
+    desc: 'Measured state of security, quality, speed and operation',
+    color: '#14B8A6',
+    icon: '◍',
   },
   {
     href: '/admin/tools',

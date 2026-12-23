@@ -1488,6 +1488,43 @@ test('the speed that a person gets reaches the SPEED screen, without who it was'
   await expect(admin.getByText('First answer of the server').first()).toBeVisible()
 })
 
+test('ENGINEERING HEALTH shows measured values to the Super Admin, and does not exist for others', async ({
+  page,
+  browser,
+}) => {
+  screenSql(`update public.users set portal_role = 'super_admin'
+      where id = (select id from auth.users where email = 'delta_manager@example.com');
+    insert into audit.engineering_health (day, key, value, n) values
+      (current_date - 2, 'infra.db_mb', 10, 1), (current_date - 1, 'infra.db_mb', 12, 1) on conflict do nothing`)
+  await signIn(page, 'delta_manager')
+  await page.goto('/admin')
+  await page.getByRole('link', { name: /ENGINEERING HEALTH/ }).click()
+  await expect(page.getByRole('heading', { name: 'ENGINEERING HEALTH' })).toBeVisible()
+  await expect(page.getByText(/^[\d.]+ \/ 100$/)).toBeVisible()
+
+  await page.getByText('INFRASTRUCTURE UTILIZATION').click() // the title opens the section
+  const size = page.locator('tr', { hasText: 'Size of the database' })
+  await expect(size).toContainText(/\d+ MB≤ 500 MB12 MB \(\d{4}-\d\d-\d\d\)ON TARGET/)
+  await expect(size.locator('polyline')).toHaveCount(1)
+  const processor = page.locator('tr', { hasText: 'Processor and memory' })
+  await expect(processor).toContainText('NOT MEASURED')
+  await expect(processor).toContainText('No source is connected')
+  await page.getByText('AUTOMATED TEST COVERAGE').click()
+  await expect(page.locator('tr', { hasText: 'Lines reached by unit tests' })).toContainText('≥ 90%')
+
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.flatMap(v => v.nodes.map(n => `${v.id}: ${n.html.slice(0, 160)}`))).toEqual([])
+
+  const other = await (await browser.newContext()).newPage()
+  await signIn(other, 'platform')
+  await other.goto('/admin')
+  await expect(other.getByRole('link', { name: /DATA QUALITY/ })).toBeVisible()
+  await expect(other.getByRole('link', { name: /ENGINEERING HEALTH/ })).toHaveCount(0)
+  const answer = await other.goto('/admin/engineering-health')
+  expect(answer?.status()).toBe(404)
+  await expect(other.getByText('ENGINEERING HEALTH')).toHaveCount(0)
+})
+
 test('My MAP as the start page: full screen after signing in, from CONTINUE, and on the first click', async ({
   page,
 }) => {

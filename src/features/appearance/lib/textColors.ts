@@ -78,12 +78,18 @@ export function readable(color: string, t: Pick<ThemeDef, 'bg' | 'surface' | 'mo
 export const inkOn = (background: string) =>
   contrast('#000000', background) >= contrast('#ffffff', background) ? '#000000' : '#ffffff'
 
+// The browser tries every rule on every element, so a table of 100 rows is asked these questions a million times. Two things
+// keep that fast: no "i" in an attribute selector (ignoring capitals is 20 times slower, so both ways to write a colour are
+// listed), and one short question first (`mentions`), which nearly every element answers with no.
+const written = (hex: string) => [hex, hex.toUpperCase()]
+const rgb = (hex: string) => `rgb(${hexRgb(hex).join(', ')})`
 // An inline style is "color:#38BDF8" when the server wrote it and "color: rgb(56, 189, 248)" when the browser did
-const forms = (hex: string) => [`:${hex}`, `: rgb(${hexRgb(hex).join(', ')})`]
+const forms = (hex: string) => [...written(hex).map(h => `:${h}`), `: ${rgb(hex)}`]
+const mentions = (...parts: string[]) => `:is(${parts.map(p => `[style*="${p}"]`).join(', ')})`
 // The public website and the language chooser are always dark and have their own colours
 const ELSEWHERE = ':not(.byk-land *, .byk-lang-gate *)'
 const property = (name: string, value: string) =>
-  `:is([style^="${name}${value}" i], [style*=";${name}${value}" i], [style*="; ${name}${value}" i])`
+  `[style^="${name}${value}"], [style*=";${name}${value}"], [style*="; ${name}${value}"]`
 
 /** CSS that makes accent-coloured text readable in this theme. root: the selector that stands for the theme */
 export function textColorCss(t: ThemeDef, root: string): string {
@@ -93,7 +99,7 @@ export function textColorCss(t: ThemeDef, root: string): string {
     const r = readable(c, t)
     if (r !== c)
       rules.push(
-        `${root} :is(${forms(c)
+        `${root} ${mentions(...written(c), rgb(c))}:is(${forms(c)
           .map(f => property('color', f))
           .join(', ')})${ELSEWHERE} { color: ${r} !important; }`,
       )
@@ -108,13 +114,15 @@ export function textColorCss(t: ThemeDef, root: string): string {
     const fills = fillsOf(ink).map(f => property('background', f))
     if (!fills.length) continue
     const texts = [':var(--byk-bg)', ': var(--byk-bg)'].map(f => property('color', f))
-    rules.push(`${root} :is(${fills.join(', ')}):is(${texts.join(', ')})${ELSEWHERE} { color: ${ink} !important; }`)
+    rules.push(
+      `${root} ${mentions('var(--byk-bg)')}:is(${texts.join(', ')}):is(${fills.join(', ')})${ELSEWHERE} { color: ${ink} !important; }`,
+    )
   }
   for (const [name, c] of variables) {
     const r = readable(c, t)
     if (r !== c)
       rules.push(
-        `${root} :is(${[`:var(--byk-${name})`, `: var(--byk-${name})`].map(f => property('color', f)).join(', ')})${ELSEWHERE} { color: ${r} !important; }`,
+        `${root} ${mentions(`var(--byk-${name})`)}:is(${[`:var(--byk-${name})`, `: var(--byk-${name})`].map(f => property('color', f)).join(', ')})${ELSEWHERE} { color: ${r} !important; }`,
       )
   }
   if (t.id === DEFAULT_DARK) return rules.join('\n') // globals.css has readable hint colours for the built-in dark theme
@@ -122,6 +130,8 @@ export function textColorCss(t: ThemeDef, root: string): string {
   const quiet = readable(mix(t.sub, t.bg, 0.25), t)
   const shades = ['dim', 'dim2', 'faint', 'faint2', 'faint3', 'muted', 'border', 'line']
   const hints = shades.flatMap(v => [`:var(--byk-${v})`, `: var(--byk-${v})`]).map(f => property('color', f))
-  rules.push(`${root} :is(${hints.join(', ')})${ELSEWHERE} { color: ${quiet} !important; }`)
+  rules.push(
+    `${root} ${mentions(...shades.map(v => `var(--byk-${v})`))}:is(${hints.join(', ')})${ELSEWHERE} { color: ${quiet} !important; }`,
+  )
   return rules.join('\n')
 }

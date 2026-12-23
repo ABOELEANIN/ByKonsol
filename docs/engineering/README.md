@@ -27,4 +27,9 @@ Security findings, recovery details and everything about clients are kept in a p
 2. The result, its status, the date and the commit are changed in `criteria.json`.
 3. `npm run scorecard` makes the scorecard again. CI fails when the two differ.
 
+The screen ENGINEERING HEALTH (`/admin/engineering-health`, Portal Super Admin only) shows the score with the measures of the
+running service. It reads three sources: `public.fn_engineering_health` (counted in the database, kept every night),
+`criteria.json` with `scripts/structure-baseline.json` (read when the app is built), and [measurements.json](measurements.json)
+for results of a test or tool run: add a line there after each new measurement. What has no source shows NOT MEASURED.
+
 `pass` needs a measured result that reaches the threshold. A document, a script or a plan alone earns nothing.
