@@ -4592,6 +4592,8 @@
  "Operations Modules": "وحدات العمليات",
  "Warehouse Management": "إدارة المستودعات",
  "Which modules does your organization need? Choose all that apply.": "ما الوحدات التي تحتاجها مؤسستك؟ اختر كل ما ينطبق.",
+ "The newest {n} are shown": "يظهر أحدث {n}",
+ "{n} RECORDS": "{n} سجل",
  "WhatsApp setup": "إعداد واتساب",
  "Open WhatsApp setup": "فتح إعداد واتساب",
  "Alerts, replies, photos and documents sent over WhatsApp.": "التنبيهات والردود والصور والمستندات المرسلة عبر واتساب.",

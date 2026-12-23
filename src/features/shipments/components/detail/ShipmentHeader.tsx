@@ -1,0 +1,70 @@
+import ShipmentActions from '../ShipmentActions'
+import { colorOf, font, titleOf } from './look'
+
+type Props = {
+  id: string
+  shipment: { module_code: string | null; reference: string | null; status: string | null }
+  description: string | null | undefined
+}
+
+/** Module, reference and state of a shipment, with what can be done with it. */
+export function ShipmentHeader({ id, shipment, description }: Props) {
+  const color = colorOf(shipment.module_code)
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+            <span
+              style={{
+                fontFamily: font,
+                fontSize: 13,
+                color,
+                border: `1px solid ${color}44`,
+                borderRadius: 4,
+                padding: '3px 9px',
+                background: `${color}12`,
+              }}
+            >
+              {shipment.module_code}
+            </span>
+            <span
+              style={{
+                fontFamily: font,
+                fontWeight: 900,
+                fontSize: 18,
+                color: 'var(--byk-text)',
+                letterSpacing: '0.03em',
+              }}
+            >
+              {titleOf(shipment.reference, id)}
+            </span>
+          </div>
+          <div
+            style={{
+              fontFamily: font,
+              fontSize: 12,
+              color: 'var(--byk-dim)',
+              letterSpacing: '0.03em',
+            }}
+          >
+            {shipment.status}
+          </div>
+          {description && (
+            <div style={{ fontFamily: font, fontSize: 13, color: 'var(--byk-sub)', marginTop: 4 }}>{description}</div>
+          )}
+        </div>
+        <ShipmentActions shipmentId={id} currentStatus={shipment.status ?? ''} />
+      </div>
+
+      <div
+        style={{
+          height: 1,
+          background: `linear-gradient(90deg,${color},#6366F1,#A855F7)`,
+          marginBottom: 20,
+          opacity: 0.4,
+        }}
+      />
+    </>
+  )
+}

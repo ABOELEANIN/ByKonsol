@@ -3108,3 +3108,52 @@ test("the director's desk: no answer is told, and only the open list is shown", 
   expect.soft((await answer).status()).toBeLessThan(300)
   await expect.soft(main.getByText('Nothing found.')).toBeVisible()
 })
+
+test('the list of shipments tells how many there are, not only how many are shown', async ({ page }) => {
+  addPerson('forwarder', 'stakeholder_user', 'other_manager')
+  screenSql(`set session_replication_role = replica;
+    insert into public.shipments
+      select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', md5('many' || n)::uuid,
+        'reference', 'MANY-' || n, 'tenant_id', u.tenant_id, 'created_at', now() - n * interval '1 day'))).*
+      from public.users u, generate_series(1, 60) n, lateral (select * from public.shipments order by id limit 1) s
+      where u.username = 'other_manager' on conflict do nothing`)
+  await signIn(page, 'forwarder')
+  await page.goto('/shipments')
+  const main = page.getByRole('main')
+  await expect(main.getByText('MANY-1', { exact: true })).toBeVisible()
+  await expect.soft(main.getByRole('link', { name: /^OPEN/ })).toHaveCount(50)
+  await expect.soft(main.getByText(/^(6\d|[7-9]\d) RECORDS/)).toBeVisible()
+  await expect.soft(main.getByText(/The newest 50 are shown/)).toBeVisible()
+  await main
+    .getByRole('row', { name: /MANY-1 / })
+    .getByRole('link', { name: /^OPEN/ })
+    .click()
+  await page.waitForURL('**/shipments/*-*')
+})
+
+test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
+  const main = page.getByRole('main')
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await expect(main.getByText('SHIP-1', { exact: true }).first()).toBeVisible()
+  const opened = async (title: string, inside: ReturnType<typeof main.getByText>) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title, { exact: true }).click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await opened('SHIPMENT DETAILS', main.getByText('INCOTERM', { exact: true }))
+  await expect(main.getByText('FOB', { exact: true }).first()).toBeVisible()
+  await expect(main.getByText('PORT OF LOADING', { exact: true })).toHaveCount(0) // it has none
+  await expect(main.getByText('WORKFLOW PHASES')).toBeVisible()
+  await expect(main.getByText('3/3', { exact: true })).toBeVisible()
+  const steps = ['Check the documents', 'Approve the release', 'Unload the container']
+  await opened('Arrival', main.getByText(steps[0], { exact: true }).last())
+  const text = await main.innerText()
+  const at = steps.map(s => text.lastIndexOf(s))
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+
+  // a shipment that does not exist
+  const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
+  expect(gone?.status()).toBe(404)
+})

@@ -248,7 +248,8 @@ export function useModuleBadgeSplit() {
     const isRow = (el: Element) => {
       const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
       return (
-        kids.length === 4 && kids.every((c, i) => c.children.length === 0 && (c.textContent || '').trim() === LOGI[i])
+        kids.length === 4 &&
+        kids.every((c, i) => !c.querySelector(':scope > :not(.byk-icon)') && (c.textContent || '').trim() === LOGI[i])
       )
     }
     const label = (text: string) => {

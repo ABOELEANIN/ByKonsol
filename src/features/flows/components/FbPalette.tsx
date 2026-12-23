@@ -1,5 +1,7 @@
 'use client'
 
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { FIELD_ICONS } from '@/shared/ui/iconMap'
 import { FIELD_TYPES } from '@/features/work/forms'
 import type { FieldType } from '@/features/work/forms'
 import { C, exo, mono } from '@/shared/ui/kit'
@@ -9,12 +11,10 @@ export type Drag = { kind: 'palette'; type: FieldType } | { kind: 'field'; uid: 
 
 /** The kinds of fields, to drag onto the form or to click. */
 export function FbPalette({
-  accent,
   addField,
   startDrag,
   endDrag,
 }: {
-  accent: string
   addField: (type: FieldType) => void
   startDrag: (drag: Drag) => void
   endDrag: () => void
@@ -50,24 +50,7 @@ export function FbPalette({
             borderRadius: 7,
           }}
         >
-          <span
-            aria-hidden="true"
-            style={{
-              width: 24,
-              height: 24,
-              flexShrink: 0,
-              borderRadius: 5,
-              background: `${accent}18`,
-              color: accent,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: mono,
-              fontSize: 13,
-            }}
-          >
-            {p.icon}
-          </span>
+          <AppIcon name={FIELD_ICONS[p.type]} size={28} />
           <span style={{ minWidth: 0 }}>
             <div style={{ fontFamily: exo, fontSize: 13, fontWeight: 600, color: C.text }}>{p.label}</div>
             <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, lineHeight: 1.3 }}>{p.hint}</div>

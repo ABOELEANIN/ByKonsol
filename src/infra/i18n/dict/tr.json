@@ -4592,6 +4592,8 @@
  "Operations Modules": "Operasyon Modülleri",
  "Warehouse Management": "Depo Yönetimi",
  "Which modules does your organization need? Choose all that apply.": "Kuruluşunuzun hangi modüllere ihtiyacı var? Uygun olanların hepsini seçin.",
+ "The newest {n} are shown": "En yeni {n} kayıt gösteriliyor",
+ "{n} RECORDS": "{n} KAYIT",
  "WhatsApp setup": "WhatsApp ayarları",
  "Open WhatsApp setup": "WhatsApp ayarlarını aç",
  "Alerts, replies, photos and documents sent over WhatsApp.": "WhatsApp üzerinden gönderilen uyarılar, yanıtlar, fotoğraflar ve belgeler.",
