@@ -251,6 +251,22 @@ test('My MAP as the start page opens in full screen right after signing in', asy
   await expect.poll(async () => (await map.boundingBox())?.x).toBeGreaterThan(0)
 })
 
+test('My MAP goes to full screen from CONTINUE, and on the first click after a reload', async ({ page }) => {
+  await signIn(page, 'manager')
+  await page.route('**/rpc/fn_nav_start_page', r => r.fulfill({ json: '/my-map/full' }))
+  const isFull = () => page.evaluate(() => !!document.fullscreenElement)
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'CONTINUE', exact: true }).click()
+  await page.waitForURL('**/my-map/full')
+  await expect.poll(isFull).toBe(true)
+  await page.evaluate(() => document.exitFullscreen())
+  await page.goto('/my-map/full')
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  expect(await isFull()).toBe(false)
+  await page.locator('.byk-mapwrap').click({ position: { x: 700, y: 500 } })
+  await expect.poll(isFull).toBe(true)
+})
+
 test('the start address opens the usual page when no start page is chosen', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/start')

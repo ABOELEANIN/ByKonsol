@@ -2,6 +2,7 @@
 // My MAP: live world map of the company's shipments (vessels, flights, trucks, ports and customs).
 import { font } from '../lib/mapLib'
 import { useMyMap } from './useMyMap'
+import { useFullOnFirstClick } from './useFullOnFirstClick'
 import MapTop from './MapTop'
 import MapStage from './MapStage'
 
@@ -9,6 +10,7 @@ type Props = { isAdmin: boolean; companyName: string; startFull?: boolean }
 
 export default function MyMapClient(props: Props) {
   const m = useMyMap(props)
+  useFullOnFirstClick(!!props.startFull)
   const { narrow } = m
   return (
     <div

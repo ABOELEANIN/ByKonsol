@@ -10,6 +10,15 @@ import { useLoginContent, loginBackground } from '@/components/login/loginConten
 import { BykMark } from '@/components/login/BykMark'
 import { fullNameById, MAP_FULL, startPageOr } from '@/infra/session/auth'
 
+/** Opens the chosen start page. The browser allows full screen only shortly after a click, so ask for it now;
+ *  with two-step sign-in the code comes first. */
+async function openStart(router: ReturnType<typeof useRouter>, codeFirst: boolean) {
+  const start = await startPageOr(createClient(), '/home')
+  if (start === MAP_FULL && !codeFirst) await document.documentElement.requestFullscreen?.().catch(() => {})
+  router.push(start)
+  router.refresh()
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -119,12 +128,7 @@ export default function LoginPage() {
       setLoading(false)
       return
     }
-    const start = await startPageOr(supabase, '/home')
-    // The browser allows full screen only shortly after a click, so ask now. With two-step sign-in the code comes first.
-    if (start === MAP_FULL && !data.user?.factors?.some(f => f.status === 'verified'))
-      await document.documentElement.requestFullscreen?.().catch(() => {})
-    router.push(start)
-    router.refresh()
+    await openStart(router, !!data.user?.factors?.some(f => f.status === 'verified'))
   }
 
   const inp: React.CSSProperties = {
@@ -240,9 +244,7 @@ export default function LoginPage() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                onClick={() => {
-                  window.location.href = '/start'
-                }}
+                onClick={() => openStart(router, false)}
                 style={{
                   flex: 1,
                   minHeight: 44,
