@@ -59,14 +59,14 @@ const dup = (e: { code?: string }) => e.code === '23505'
 async function withImap<T>(
   kind: string,
   id: string,
-  run: (c: ReturnType<typeof imapClient>, gmail: boolean) => Promise<T>,
+  run: (c: Awaited<ReturnType<typeof imapClient>>, gmail: boolean) => Promise<T>,
 ) {
   const admin = createAdminClient()
   const { data: cred } = await emailSmtpCreds(admin, { p_kind: kind, p_mailbox: id })
   const c0 = cred as Cred | null
   if (!hasLogin(c0) || !c0?.imap_host) throw new Error('This mailbox has no saved sign-in')
   const { accessToken } = await withToken(c0)
-  const c = imapClient({
+  const c = await imapClient({
     host: c0.imap_host,
     port: c0.imap_port,
     secure: c0.imap_ssl !== false,
@@ -89,7 +89,7 @@ async function withImap<T>(
 }
 
 /** Creates the folder on the server if needed and returns its path. */
-async function ensure(c: ReturnType<typeof imapClient>, name: string, current: string | null) {
+async function ensure(c: Awaited<ReturnType<typeof imapClient>>, name: string, current: string | null) {
   const list = await c.list()
   const want = (current || name).trim()
   const hit =
@@ -99,13 +99,13 @@ async function ensure(c: ReturnType<typeof imapClient>, name: string, current: s
   return r.path
 }
 
-async function special(c: ReturnType<typeof imapClient>, use: string) {
+async function special(c: Awaited<ReturnType<typeof imapClient>>, use: string) {
   const list = await c.list()
   return list.find(m => m.specialUse === use)?.path || null
 }
 
 /** UIDs in the open mailbox for the given Message-IDs. */
-async function uidsFor(c: ReturnType<typeof imapClient>, mids: string[]) {
+async function uidsFor(c: Awaited<ReturnType<typeof imapClient>>, mids: string[]) {
   const out: number[] = []
   for (const mid of mids) {
     const r = await c.search({ header: { 'message-id': mid } }, { uid: true })
@@ -114,7 +114,7 @@ async function uidsFor(c: ReturnType<typeof imapClient>, mids: string[]) {
   return Array.from(new Set(out))
 }
 async function inFolder(
-  c: ReturnType<typeof imapClient>,
+  c: Awaited<ReturnType<typeof imapClient>>,
   path: string,
   mids: string[],
   run: (u: number[]) => Promise<unknown>,
@@ -135,7 +135,7 @@ async function inFolder(
  * rejoin the Inbox; nothing is ever deleted from Gmail.
  */
 async function mirrorMove(
-  c: ReturnType<typeof imapClient>,
+  c: Awaited<ReturnType<typeof imapClient>>,
   gmail: boolean,
   from: string,
   to: string,

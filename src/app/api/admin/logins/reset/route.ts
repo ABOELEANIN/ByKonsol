@@ -3,7 +3,7 @@ import { getMe } from '@/infra/session/me'
 import { tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody } from '@/infra/http/body'
-import { loginToReset, requirePasswordChange } from '@/features/company/api'
+import { endSessions, loginToReset, requirePasswordChange } from '@/features/company/api'
 
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.
@@ -43,10 +43,17 @@ export async function POST(req: Request) {
 
   const { error } = await admin.auth.admin.updateUserById(u.id, { password })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  // whoever is signed in with the old password is signed out
+  const { error: e1 } = await endSessions(admin, u.id)
   const { error: e2 } = await requirePasswordChange(admin, u.id)
   if (e2)
     return NextResponse.json(
       { error: `Password reset, but could not require a new one: ${e2.message}` },
+      { status: 500 },
+    )
+  if (e1)
+    return NextResponse.json(
+      { error: `Password reset, but open sessions were not ended: ${e1.message}` },
       { status: 500 },
     )
   return NextResponse.json({ ok: true, username: u.username, full_name: u.full_name })

@@ -67,3 +67,7 @@ export const otherUsernameOwner = (db: AnyDb, username: string, id: string) =>
 
 export const updateLogin = (db: AnyDb, id: string, patch: TablesUpdate<'users'>) =>
   usersTable(db).update(patch).eq('id', id)
+
+/** public.fn__session_end_all: signs a person out everywhere (service role only) */
+export const endSessions = (db: AnyDb, id: string) =>
+  db.rpc('fn__session_end_all', { p_user: id, p_reason: 'password_reset' })
