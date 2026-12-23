@@ -51,6 +51,14 @@ describe('translateText', () => {
     expect(t('7 DEPARTMENTS')).toBe('7 SERVICES')
     expect(t('5 ready (3+ organizations)')).toBe('5 prêts (3 organisations ou plus)')
   })
+  it('writes dates in the language of the page', () => {
+    const t = screen('ar', { 'Last saved {a}': 'آخر حفظ {a}' })
+    expect(t('23 Dec 2026')).toBe('23 ديسمبر 2026')
+    expect(t('Dec 23, 2026, 03:27 AM')).toBe('23 ديسمبر 2026, 03:27 AM')
+    expect(t('Last saved 23 Dec 2026')).toBe('آخر حفظ 23 ديسمبر 2026')
+    expect(screen('de', {})('5 May 2026')).toBe('5. Mai 2026')
+    expect(t('23 Dec 2026 Trading')).toBe('23 Dec 2026 Trading')
+  })
   it('leaves data alone', () => {
     const t = screen('fr', { 'Remove {a}': 'Retirer {a}', 'In {a}': 'Dans {a}', 'NEW {a}': 'NOUVEAU {a}' })
     for (const s of ['Nile Foods', 'New Cairo Trading', 'In transit since Monday', 'INV-1 · 2026-12-05'])
