@@ -105,3 +105,43 @@ Decide on a registration | again | again: decide on the same registration twice
 Decide on a registration | breaks off halfway | halfway: decide on a registration: nothing of it stays
 Decide on a registration | works afterwards | afterwards: decide on a registration
 Decide on a registration | history | who did it: decide on a registration
+Save a good | works | works: a good is saved with its unit
+Save a good | wrong input | wrong input: a good without a description
+Save a good | no right | no right: save a good for another organization
+Save a good | two at once | two at once: the same goods code is saved once
+Save a good | again | again: the same goods code twice
+Save a good | breaks off halfway | halfway: save a good: nothing of it stays
+Save a good | works afterwards | afterwards: save a good
+Save a good | history | who did it: save a good
+Approve a recipe | works | works: an approved recipe says who and when
+Approve a recipe | wrong input | wrong input: an unknown decision on a recipe
+Approve a recipe | no right | no right: approve a recipe of another organization
+Approve a recipe | two at once | two at once: a recipe is approved once, and the version before it ends
+Approve a recipe | again | again: the same recipe approved twice
+Approve a recipe | breaks off halfway | halfway: approve a recipe: nothing of it stays
+Approve a recipe | works afterwards | afterwards: approve a recipe
+Approve a recipe | history | who did it: approve a recipe
+Take an import into customs custody | works | works: an import comes into custody with its quantity
+Take an import into customs custody | wrong input | wrong input: a declaration that is not released comes into custody
+Take an import into customs custody | no right | no right: take the import of another organization into custody
+Take an import into customs custody | two at once | two at once: an import comes into custody once
+Take an import into customs custody | again | again: the same import comes into custody twice
+Take an import into customs custody | breaks off halfway | halfway: take an import into custody: nothing of it stays
+Take an import into customs custody | works afterwards | afterwards: take an import into custody
+Take an import into customs custody | history | who did it: take an import into custody
+Approve a document | works | documents: the manager approves the document
+Approve a document | wrong input | wrong input: an unknown state of a document
+Approve a document | no right | documents: an operator does not change its status
+Approve a document | two at once | two at once: yes and no to a document: the last answer stays, and it is in the history
+Approve a document | again | again: approving a document twice leaves it approved
+Approve a document | breaks off halfway | halfway: approve a document: nothing of it stays
+Approve a document | works afterwards | afterwards: approve a document
+Approve a document | history | who did it: approve a document
+Share a shipment | works | works: the other organization finds the shared shipment
+Share a shipment | wrong input | wrong input: share a shipment with an organization that is not on the portal
+Share a shipment | no right | no right: share the shipment of another organization
+Share a shipment | two at once | two at once: a shipment shared twice is shared once
+Share a shipment | again | again: a shipment shared twice is shared once
+Share a shipment | breaks off halfway | halfway: share a shipment: nothing of it stays
+Share a shipment | works afterwards | afterwards: share a shipment
+Share a shipment | history | who did it: share a shipment

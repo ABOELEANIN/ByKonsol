@@ -102,3 +102,20 @@ q "insert into auth.users (id, email, email_confirmed_at, aud, role) values (t.k
 q "select t.register('reg_race', 'Race Trading', '700000022')" >/dev/null
 together reg_admin "select public.fn_signup_decide(t.signup('reg_race'), 'LM')" reg_admin "select public.fn_signup_decide(t.signup('reg_race'), 'REJECT', 'no')"
 q "select t.ok('two at once', 'a registration is decided once', t.role_of('reg_race') = 'logistics_manager' and (select is_active from public.users where id = t.id('reg_race')) and $(says 'already handled'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+good="do \$\$ begin execute t.good_sql('M-RACE'); end \$\$"
+together manager "$good" manager "$good"
+q "select t.ok('two at once', 'the same goods code is saved once', (select count(*) = 1 from goods_services.goods_services where item_code = 'M-RACE') and $(says 'already exists\|duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin execute t.recipe_sql(3); end \$\$; update goods_services.recipe set effective_from = current_date + 1 where status = 'DRAFT'" >/dev/null
+recipe="do \$\$ begin execute t.approve_sql(); end \$\$"
+together manager "$recipe" manager "$recipe"
+q "select t.ok('two at once', 'a recipe is approved once, and the version before it ends', (select count(*) = 2 and count(*) filter (where effective_to is null) = 1 from goods_services.recipe where item_code = 'M-BREAD' and status = 'APPROVED') and $(says 'Only a DRAFT'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+receive="do \$\$ begin execute t.receive_sql('custody_race'); end \$\$"
+together manager "$receive" manager "$receive"
+q "select t.ok('two at once', 'an import comes into custody once', (select sum(qty) = 10 from goods_services.lot where lot_no like 'D-M3/%') and $(says 'already in custody\|duplicate key'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+together manager "do \$\$ begin execute t.doc_sql('APPROVED'); end \$\$" manager "do \$\$ begin execute t.doc_sql('REJECTED'); end \$\$"
+q "select t.ok('two at once', 'yes and no to a document: the last answer stays, and it is in the history', (select status = 'REJECTED' from public.documents where id = t.id('doc_m'))
+  and exists (select 1 from audit.change_log where table_name = 'public.documents' and actor = t.id('manager') and new_values->>'status' = 'REJECTED'))" >/dev/null
+q "delete from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')" >/dev/null
+share="do \$\$ begin execute t.share_sql('DELTA'); end \$\$"
+together manager "$share" manager "$share"
+q "select t.ok('two at once', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null

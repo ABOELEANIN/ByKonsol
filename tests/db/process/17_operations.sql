@@ -137,3 +137,69 @@ insert into auth.users (id, email, email_confirmed_at, aud, role) values (t.keep
 select t.register('reg_m', 'Matrix Trading', '700000021');
 select t.breaks('decide on a registration', 'reg_admin', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_m')), 'public.organization_signups', '{public.organization_signups,public.users,core.organizations}');
 select t.refused('again', 'decide on the same registration twice', format('select public.fn_signup_decide(%L, ''LM'')', t.signup('reg_m')), 'already');
+
+-- goods, a recipe, and an import that comes into custody
+create function t.good_sql(code text, more jsonb default '{}') returns text language sql as $$
+  select format('select public.fn_item_save(%L, %L, true)', t.id('NILE'), jsonb_build_object('item_code', code, 'description', 'Good ' || code, 'base_uom', 'KG', 'is_manufacturable', true) || more) $$;
+create function t.goods_tables() returns text[] language sql immutable as $$
+  select '{goods_services.goods_services,goods_services.recipe,goods_services.recipe_line,goods_services.lot}'::text[] $$;
+select t.breaks('save a good', 'manager', t.good_sql('M-BREAD'), 'goods_services.goods_services', t.goods_tables());
+select t.ok('works', 'a good is saved with its unit', (select base_uom = 'KG' and status = 'ACTIVE' from goods_services.goods_services where item_code = 'M-BREAD'));
+select t.refused('again', 'the same goods code twice', t.good_sql('m-bread'), 'already exists');
+select t.refused('wrong input', 'a good without a description', t.good_sql('M-NONE', '{"description": " "}'), 'Description is required');
+do $$ begin execute t.good_sql('M-FLOUR'); end $$;
+create function t.recipe_sql(qty numeric) returns text language sql as $$
+  select format('select public.fn_recipe_save(%L, %L)', t.id('NILE'), jsonb_build_object('item_code', 'M-BREAD', 'lines', jsonb_build_array(jsonb_build_object('component_code', 'M-FLOUR', 'qty', qty)))) $$;
+select t.refused('wrong input', 'a recipe with a quantity of 0', t.recipe_sql(0), 'above 0');
+do $$ begin execute t.recipe_sql(2); end $$;
+create function t.approve_sql() returns text language sql stable security definer as $$
+  select format('select public.fn_recipe_status(%L, %s, ''APPROVE'')', t.id('NILE'), (select max(recipe_id) from goods_services.recipe where item_code = 'M-BREAD')) $$;
+select t.refused('wrong input', 'an unknown decision on a recipe', replace(t.approve_sql(), 'APPROVE', 'MAYBE'), 'Unknown action');
+select t.breaks('approve a recipe', 'manager', t.approve_sql(), 'goods_services.recipe', t.goods_tables());
+select t.ok('works', 'an approved recipe says who and when', (select status = 'APPROVED' and approved_at is not null and approved_by is not null from goods_services.recipe where item_code = 'M-BREAD'));
+select t.refused('again', 'the same recipe approved twice', t.approve_sql(), 'Only a DRAFT');
+
+create function t.custody_declaration(no text) returns uuid language plpgsql as $$
+declare r jsonb;
+begin
+  execute t.declaration_sql(no, jsonb_build_object('acid_no', '1234567890123456789', 'status', 'RELEASED', 'released_at', '2026-12-12', 'lines',
+    jsonb_build_array(jsonb_build_object('item_code', 'M-FLOUR', 'hs_code', '110100', 'description', 'Flour', 'quantity', 10, 'uom', 'KG', 'customs_value', 500, 'origin_country', 'EG')))) into r;
+  return (r->>'id')::uuid;
+end $$;
+select t.as_person('manager');
+select t.keep('custody', t.custody_declaration('D-M2')), t.keep('custody_race', t.custody_declaration('D-M3'));
+insert into goods_services.site (company_uid, site_code, name_ar) select org_uid, 'WH1', 'المخزن' from core.organizations where company_id = t.id('NILE');
+create function t.receive_sql(k text) returns text language sql stable as $$
+  select format('select public.fn_cmp_icd_receive(%L, %L, ''WH1'')', t.id('NILE'), t.id(k)) $$;
+select t.refused('wrong input', 'a declaration that is not released comes into custody', t.receive_sql('icd'), 'must be released');
+select t.breaks('take an import into custody', 'manager', t.receive_sql('custody'), 'goods_services.lot', t.goods_tables());
+select t.ok('works', 'an import comes into custody with its quantity', (select count(*) = 1 and sum(qty) = 10 from goods_services.lot where lot_no like 'D-M2/%'));
+select t.refused('again', 'the same import comes into custody twice', t.receive_sql('custody'), 'already in custody');
+select t.as_person('other_manager');
+select t.refused('no right', 'save a good for another organization', t.good_sql('M-OTHER'), 'cannot open this organization');
+select t.refused('no right', 'approve a recipe of another organization', t.approve_sql(), 'cannot open this organization');
+select t.refused('no right', 'take the import of another organization into custody', t.receive_sql('custody_race'), 'cannot open this organization');
+
+-- a document
+select t.as_person('manager');
+insert into public.documents (id, shipment_step_id, tenant_id, name, storage_path, uploaded_by)
+values (t.keep('doc_m', gen_random_uuid()), t.ss('SHIP-M2', 's_docs'), t.id('NILE'), 'Packing list', t.id('NILE') || '/pl.pdf', t.id('purchaser'));
+create function t.doc_sql(status text) returns text language sql stable as $$ select format('update public.documents set status = %L where id = %L', status, t.id('doc_m')) $$;
+select t.refused('wrong input', 'an unknown state of a document', t.doc_sql('FINE'), 'invalid input value');
+select t.breaks('approve a document', 'manager', t.doc_sql('APPROVED'), 'public.documents', '{public.documents}');
+do $$ begin execute t.doc_sql('APPROVED'); end $$;
+select t.ok('again', 'approving a document twice leaves it approved', (select status = 'APPROVED' from public.documents where id = t.id('doc_m')));
+
+-- a shipment shared with another organization
+create function t.share_sql(company text) returns text language sql stable as $$ select format('select public.fn_shipment_add_party(%L, %L)', t.id('SHIP-M2'), t.id(company)) $$;
+select t.as_person('delta_manager');
+select t.refused('no right', 'share the shipment of another organization', t.share_sql('DELTA'), 'Only the owner');
+select t.as_person('manager');
+select t.refused('wrong input', 'share a shipment with an organization that is not on the portal', t.share_sql('vendor_m'), 'Only Portal Clients');
+select t.breaks('share a shipment', 'manager', t.share_sql('DELTA'), 'public.shipment_parties', '{public.shipment_parties}');
+do $$ begin execute t.share_sql('DELTA'); end $$;
+select t.ok('again', 'a shipment shared twice is shared once', (select count(*) = 1 from public.shipment_parties where shipment_id = t.id('SHIP-M2') and company_id = t.id('DELTA')));
+set role authenticated;
+select t.as_person('delta_manager');
+select t.ok('works', 'the other organization finds the shared shipment', public.fn_shipments_shared_with_me()::text like '%SHIP-M2%');
+reset role;
