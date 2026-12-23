@@ -1,0 +1,29 @@
+{
+  "atLeast": 80,
+  "tests": [
+    "01_world",
+    "02_orders",
+    "03_shipments",
+    "04_customs_mail",
+    "07_order_lock",
+    "10_registration",
+    "14_trigger_once",
+    "17_operations",
+    "18_rules"
+  ],
+  "functions": [
+    "public.fn_save_orders",
+    "public.fn_set_order_cancelled",
+    "public.fn_can_edit_orders",
+    "public.fn_can_bulk_orders",
+    "public.fn_order_edit_open",
+    "public.trg_order_edit_lock",
+    "public.fn_invoice_save",
+    "ops.fn_invoice_org_name",
+    "public.fn_cst_declaration_save",
+    "cst.fn_duty_pct",
+    "cst.fn_estimate_taxes",
+    "public.fn_cmp_icd_receive",
+    "public.fn_recipe_status"
+  ]
+}

@@ -5,7 +5,7 @@
     "src/components/landing/LandingView.tsx LandingView": 656,
     "src/features/access/components/ActAs.tsx ActAsBar": 525,
     "src/features/admin/components/ToolsClient.tsx ToolDrawer": 389,
-    "src/features/customs/components/CustomsClient.tsx CustomsClient": 921,
+    "src/features/customs/components/CustomsClient.tsx CustomsClient": 734,
     "src/features/customs/components/custody/CustodyDrawers.tsx CustodyDrawers": 368,
     "src/features/customs/components/custody/CustodyTabs.tsx CustodyTabs": 639,
     "src/features/customs/components/custody/custody-origin.tsx OriginTab": 387,

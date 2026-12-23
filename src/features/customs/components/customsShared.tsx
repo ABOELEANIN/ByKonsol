@@ -130,6 +130,8 @@ export type Inv = {
   invoice_date?: string | null
   seller_org_uid?: string | null
   buyer_org_uid?: string | null
+  /** The name of the seller (purchase) or the buyer (sale) */
+  other_name?: string | null
   currency?: string
   incoterm?: string | null
   shipment_id?: string | null
@@ -187,6 +189,7 @@ export type Home = {
     direction: string
     invoice_no: string
     invoice_date: string | null
+    other_name?: string | null
     currency: string
     shipment_id: string | null
     lines: number
