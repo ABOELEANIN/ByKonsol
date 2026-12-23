@@ -41,6 +41,18 @@ export type Stage = {
   anim: ((t: number, dt: number) => void)[]
   out: number
 }
+/** How many of the places each shipment gets. When they do not all fit, the largest gives way: nobody on board is left out. */
+export function shareSlots(units: number[], places: number) {
+  const share = units.map(n => Math.min(places, Math.max(1, n)))
+  let over = share.reduce((sum, n) => sum + n, 0) - places
+  for (; over > 0; over--) {
+    const most = share.indexOf(Math.max(...share))
+    if (share[most] <= 1) break
+    share[most]--
+  }
+  return share
+}
+
 /** A profile (x, y) pushed along z into a solid of length d centred on z = 0. */
 function prism(T: Three, pts: [number, number][], d: number) {
   const s = new T.Shape()
@@ -411,8 +423,12 @@ export abstract class CloseUpScene {
         }),
     )
     const units: string[] = []
-    st.spec.cargo.forEach(c => {
-      for (let i = 0; i < Math.max(1, c.units); i++) units.push(c.ref)
+    const share = shareSlots(
+      st.spec.cargo.map(c => c.units),
+      slots.length,
+    )
+    st.spec.cargo.forEach((c, n) => {
+      for (let i = 0; i < share[n]; i++) units.push(c.ref)
     })
     const free = slots.slice()
     const used: { slot: { p: number[]; type: string }; ref: string | null }[] = []
