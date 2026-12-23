@@ -57,7 +57,11 @@ async function compare(page: Page, path: string, name: string) {
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(iconsLoaded)
   await page.evaluate(sameDigits)
+  const before = test.info().errors.length
   await expect.soft(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('canvas, video, [data-live]')] })
+  // the log then says what stood on the page: the pictures themselves are only in the files of the run
+  if (test.info().errors.length > before)
+    console.log(`${name}, ${page.url()}\n${await page.locator('body').innerText()}`)
 }
 
 const SCREENS: Record<string, string[]> = {

@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FieldType } from '@/features/work/forms'
 import { createClient } from '@/infra/supabase/client'
-import { Btn, C, Empty, errMsg, exo, mono, orb } from '@/shared/ui/kit'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { Waiting } from '@/shared/ui/NoAnswer'
+import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { saveStepForm, stepFormFields } from '../data/forms'
 import { formProblems, fromSaved, moved, newField, patched, toSaved } from '../lib/formFields'
 import type { BuilderField } from '../lib/formFields'
@@ -31,6 +33,8 @@ export default function FormBuilder({
   const [fields, setFields] = useState<BuilderField[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  /** Why the form could not be read: it must not be built on then, a save replaces the whole form */
+  const [why, setWhy] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<'build' | 'preview'>('build')
@@ -39,14 +43,17 @@ export default function FormBuilder({
   const [dropAt, setDropAt] = useState<number | null>(null)
   const targets = useSaveTargets()
 
-  useEffect(() => {
-    ;(async () => {
-      const { data, error } = await stepFormFields(supabase, stepId)
-      if (error) setError(errMsg(error))
-      setFields((data || []).map(fromSaved))
-      setLoading(false)
-    })()
+  const load = useCallback(async () => {
+    const answer = await stepFormFields(supabase, stepId)
+    const missing = unread(answer)
+    setWhy(missing)
+    if (missing) return
+    setFields(rowsOf<Parameters<typeof fromSaved>[0]>(answer.data).map(fromSaved))
+    setLoading(false)
   }, [stepId, supabase])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const problems = useMemo(() => formProblems(fields), [fields])
 
@@ -191,7 +198,7 @@ export default function FormBuilder({
         )}
 
         {loading ? (
-          <Empty>LOADING…</Empty>
+          <Waiting why={why} again={load} />
         ) : tab === 'preview' ? (
           <FbPreview fields={fields} accent={accent} change={change} />
         ) : (

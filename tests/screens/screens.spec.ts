@@ -6122,6 +6122,412 @@ test('a new shipment: the ports are searched, and what is refused is told', asyn
   expect(screenSql(`select description from public.shipments where reference = 'NEW-SHIP'`)).toBe('Tea')
 })
 
+test('the second step of the sign-in: no answer is told, a wrong code is asked again, the right one goes on', async ({
+  page,
+}) => {
+  addPerson('code_taker', 'stakeholder_user', 'manager')
+  await page.goto('/login')
+  await page.route('**/auth/v1/user', r => r.fulfill({ status: 503, json: { msg: 'down' } }))
+  await page.locator('input[autocomplete="username"]').fill('code_taker')
+  await page.locator('input[type="password"]').fill('screen-test')
+  await page.locator('button[type="submit"]').first().click()
+  await page.waitForURL('**/mfa')
+  const again = page.getByRole('button', { name: 'TRY AGAIN' })
+  const verify = page.getByRole('button', { name: 'VERIFY' })
+  const code = page.getByLabel('CODE')
+  await expect(again).toBeVisible({ timeout: 40_000 }) // the sign-in library tries for a while itself
+  await expect(verify).toBeDisabled()
+  await page.unroute('**/auth/v1/user')
+  await again.click()
+  await expect(verify).toBeEnabled()
+  await expect(again).toHaveCount(0)
+  await code.fill('1a1b')
+  await expect(code).toHaveValue('11')
+  await code.fill('111 111')
+  await expect(code).toHaveValue('111 111')
+  await verify.click()
+  await expect(page.getByText('That code did not work. Try again with the newest code.')).toBeVisible()
+  await expect(code).toHaveValue('')
+  await code.fill('123456')
+  await page.route('**/auth/v1/factors/*/challenge', r => r.fulfill({ status: 503, json: { msg: 'down' } }))
+  await verify.click()
+  await expect(page.getByText('Something went wrong. Please try again')).toBeVisible()
+  await expect(code).toHaveValue('123456')
+  await page.unroute('**/auth/v1/factors/*/challenge')
+  const quiet = requestsQuiet(page)
+  await verify.click()
+  await page.waitForURL(u => u.pathname !== '/mfa')
+  await quiet()
+  // signed in for good: a page of the app opens
+  await page.goto('/profile')
+  await expect(page).toHaveURL(/profile/)
+})
+
+test('a temporary password is changed before anything else, and each refusal is told', async ({ page }) => {
+  addPerson('newly_made', 'stakeholder_user', 'manager')
+  screenSql(`update public.users set must_change_password = true where username = 'newly_made'`)
+  await signIn(page, 'newly_made')
+  await page.goto('/inbox')
+  await page.waitForURL('**/account/password')
+  const save = page.getByRole('button', { name: 'SAVE AND CONTINUE' })
+  const type = async (first: string, second: string) => {
+    await page.getByLabel('NEW PASSWORD', { exact: true }).fill(first)
+    await page.getByLabel('CONFIRM PASSWORD', { exact: true }).fill(second)
+    await save.click()
+  }
+  const leaked = createHash('sha1').update('tea-time-2026').digest('hex').toUpperCase()
+  await page.route('https://api.pwnedpasswords.com/**', r =>
+    r.fulfill({ body: r.request().url().endsWith(leaked.slice(0, 5)) ? leaked.slice(5) + ':9' : '' }),
+  )
+  await type('short', 'short')
+  await expect(page.getByText('Use at least 8 characters.')).toBeVisible()
+  await type('long-enough-1', 'long-enough-2')
+  await expect(page.getByText('The two passwords do not match.')).toBeVisible()
+  await type('tea-time-2026', 'tea-time-2026')
+  await expect(page.getByText('This password was found in a data leak. Choose another one')).toBeVisible()
+
+  let refuse = true
+  await page.route('**/auth/v1/user', async r => {
+    if (r.request().method() !== 'PUT') return r.fallback()
+    if (refuse) return r.fulfill({ status: 422, json: { code: 422, msg: 'Too weak today' } })
+    const token = r.request().headers().authorization
+    const known = await page.request.get('http://localhost:54321/auth/v1/user', { headers: { authorization: token } })
+    return r.fulfill({ json: await known.json() })
+  })
+  await type('camel-lamp-42', 'camel-lamp-42')
+  await expect(page.getByText('Too weak today')).toBeVisible()
+  refuse = false
+  await page.route('**/rpc/fn_password_changed', r => r.fulfill({ status: 500, json: { message: 'Not noted' } }), {
+    times: 1,
+  })
+  await save.click()
+  await expect(page.getByText('Not noted')).toBeVisible()
+  await save.click()
+  await page.waitForURL(u => u.pathname !== '/account/password')
+  await page.goto('/inbox')
+  await expect(page).toHaveURL(/inbox/)
+})
+
+test('acting as an internal user: found, refused, started, changed and stopped', async ({ page }) => {
+  addPerson('acting_head', 'logistics_director', 'manager')
+  screenSql(`insert into public.director_organizations (user_id, tenant_id)
+    select id, tenant_id from public.users where username = 'acting_head' on conflict do nothing`)
+  addPerson('amal_desk', 'stakeholder_user', 'manager')
+  addPerson('basma_desk', 'stakeholder_user', 'manager')
+  const drawer = page.getByRole('dialog')
+  const choose = (who: string) =>
+    drawer
+      .locator('div')
+      .filter({ hasText: who })
+      .filter({ has: page.getByRole('button', { name: 'ACT AS', exact: true }) })
+      .last()
+      .getByRole('button', { name: 'ACT AS', exact: true })
+      .click()
+  await signIn(page, 'acting_head')
+  await page.goto('/profile')
+  await page.getByRole('button', { name: /^ACT AS/ }).click()
+  await drawer.getByRole('button', { name: 'INTERNAL USER' }).click()
+  await expect(drawer.getByText('basma_desk').first()).toBeVisible()
+  const search = drawer.getByPlaceholder(/Search/).last()
+  await search.fill('nobody-of-this-name')
+  await expect(drawer.getByText('No internal users found.')).toBeVisible()
+  await search.fill('amal_desk')
+  await expect(drawer.getByText('basma_desk')).toHaveCount(0)
+  await page.route('**/rpc/fn_act_as_internal_start', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await choose('amal_desk')
+  await expect(drawer.getByText('Not now')).toBeVisible()
+  await choose('amal_desk')
+  await expect(drawer).toHaveCount(0)
+  const banner = page.getByText('ACTING AS INTERNAL USER')
+  await expect(banner).toBeVisible()
+  await expect(page.getByText('amal_desk').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'SWITCH USER' }).click()
+  await expect(drawer.getByText('CURRENT', { exact: true })).toBeVisible()
+  await choose('basma_desk')
+  await expect(drawer).toHaveCount(0)
+  await expect(page.getByText('basma_desk').first()).toBeVisible()
+  const stop = page.getByRole('button', { name: 'STOP · BACK TO MY PAGE' })
+  await page.route('**/rpc/fn_act_as_internal_stop', r => r.fulfill({ status: 500, json: { message: 'Not now' } }), {
+    times: 1,
+  })
+  await stop.click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await stop.click()
+  await expect(banner).toHaveCount(0)
+  expect(
+    screenSql(`select count(*) from public.act_as_log l join public.users u on u.id = l.user_id
+      where u.username = 'acting_head' and l.action = 'internal user start'`),
+  ).toBe('2')
+})
+
+test('a row of Master Data: every kind of column, and who the row is assigned to', async ({ page }) => {
+  addPerson('row_keeper', 'super_admin', 'platform')
+  screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, tenant_id)
+    select 'TSKINDS', 'List of kinds', 'Custom', 'Lookup', '[{"n":"CODE","t":"text","req":true},{"n":"OPEN","t":"yesno"},
+      {"n":"SIZE","t":"list","list":["SMALL","BIG"]},{"n":"PHOTO","t":"image"},{"n":"SINCE","t":"date"},
+      {"n":"WEIGHT","t":"number"},{"n":"PORT","t":"text","ref":"UNL"}]', '{CODE}', 'custom',
+      '{"lm":"O","int":"A","ext":"A"}', tenant_id from public.users where username = 'manager'`)
+  const drawer = page.getByRole('dialog')
+  const main = page.getByRole('main')
+  const kept = () =>
+    screenSql(`select r.data::text from public.mdx_rows r join public.mdx_tables t on t.id = r.table_id
+    where t.code = 'TSKINDS'`)
+  await page.route('**/rpc/fn_cache_ports', r => r.fulfill({ status: 500, json: {} }))
+  await page.route('**/rpc/fn_unlocode_search', r =>
+    r.fulfill({ json: [{ code: 'EGPSD', name: 'Port Said', country: 'EG', country_name: 'Egypt', seaport: true }] }),
+  )
+  let refuse = true
+  await page.route('**/rpc/fn_my_partner_companies_j', r =>
+    refuse
+      ? r.fulfill({ status: 500, json: { message: 'No links now' } })
+      : r.fulfill({ json: [{ organization_id: '11111111-1111-4111-8111-111111111111', name: 'Linked One' }] }),
+  )
+  await signIn(page, 'row_keeper')
+  await page.goto('/admin/master-data?t=TSKINDS')
+  await main.getByRole('button', { name: '+ ROW' }).click()
+  await drawer.getByLabel('CODE*', { exact: true }).fill('K1')
+  await drawer.getByLabel('OPEN', { exact: true }).selectOption('Y')
+  await drawer.getByLabel('SIZE', { exact: true }).selectOption('BIG')
+  await drawer.getByLabel('PHOTO', { exact: true }).fill('/flags/96/eg.png')
+  await expect(drawer.getByAltText('PHOTO')).toBeAttached()
+  await drawer.getByLabel('SINCE', { exact: true }).fill('2026-12-01')
+  await drawer.getByLabel('WEIGHT', { exact: true }).fill('12.5')
+  await drawer.getByPlaceholder('Search port, city or UN/LOCODE').fill('port s')
+  await drawer.getByRole('option', { name: /EGPSD/ }).click()
+  const org = drawer.getByLabel('ORGANIZATION*')
+  if (await org.count()) await org.selectOption({ label: 'Nile Foods' })
+  await expect(drawer.getByText('No links now')).toBeVisible()
+  refuse = false
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await drawer.getByRole('button', { name: 'Linked One' }).click()
+  await drawer.getByRole('button', { name: 'Linked One' }).click()
+  await drawer.getByRole('button', { name: 'SAVE' }).click()
+  await expect(drawer).toHaveCount(0)
+  expect(JSON.parse(kept())).toMatchObject({
+    OPEN: 'Y',
+    SIZE: 'BIG',
+    SINCE: '2026-12-01',
+    WEIGHT: 12.5,
+    PORT: 'EGPSD',
+  })
+  await main.locator('tbody tr', { hasText: 'K1' }).click()
+  await expect(drawer.getByText('EGPSD', { exact: false }).first()).toBeVisible()
+  await expect(drawer.getByText(/^LAST CHANGED/)).toBeVisible()
+})
+
+test('back from Google: a person of the app goes in, a new one registers, the others are told why not', async ({
+  page,
+}) => {
+  addPerson('google_known', 'stakeholder_user', 'manager')
+  addPerson('google_off', 'stakeholder_user', 'manager')
+  screenSql(`update public.users set is_active = false where username = 'google_off'`)
+  screenSql(`insert into auth.users (id, email, aud, role, email_confirmed_at)
+    values (md5('google_new')::uuid, 'google_new@example.com', 'authenticated', 'authenticated', now()) on conflict (id) do nothing`)
+  const alert = page.locator('main, body').getByRole('alert').filter({ hasText: /\w/ })
+  await page.route('**/auth/v1/authorize?*', r => r.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' }))
+  /** Presses the button, so that this browser holds the secret of the exchange, and comes back as this person */
+  const back = async (who: string, more = '') => {
+    await page.context().clearCookies()
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Sign in with Google' }).click()
+    await expect(page.getByRole('heading', { name: 'Google' })).toBeVisible()
+    await page.goto(`/auth/callback?code=${who}${more}`)
+  }
+  for (const [query, text] of [
+    ['error=access_denied', 'Sign-in did not complete: access_denied'],
+    ['error=x&error_description=Signups+not+allowed', /^New registrations are not open yet\./],
+    ['', 'Sign-in did not complete. Please try again.'],
+    ['code=google_known', /^Sign-in failed: /], // a link from somebody else: this browser did not ask for it
+  ] as const) {
+    await page.goto('/auth/callback?' + query)
+    await expect(alert).toHaveText(text)
+    expect(new URL(page.url()).pathname).toBe('/login')
+  }
+  await back('google_off')
+  await expect(alert).toHaveText('This ByKonsol account is switched off. Ask your organization admin.')
+  await back('google_new')
+  await page.waitForURL('**/onboarding')
+  await back('google_known')
+  await page.waitForURL(u => !/login|callback|start/.test(u.pathname))
+  await page.goto('/profile')
+  await expect(page.getByText('google_known').first()).toBeVisible()
+  // linking Google to a login that is open already
+  await back('google_known', '&link=1&provider=google')
+  await page.waitForURL('**/inbox**')
+})
+
+test('Google and Microsoft for mailboxes: not known is not "not set up", and a refused save keeps what is typed', async ({
+  page,
+}) => {
+  addPerson('mail_admin', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  let refuse = true
+  let ready = false
+  const state = (r: Route) =>
+    refuse
+      ? r.fulfill({ status: 500, json: { message: 'No state now' } })
+      : r.fulfill({ json: { ready, client_id: ready ? 'app-1' : null } })
+  await page.route('**/rpc/fn_google_oauth_status', state)
+  await page.route('**/rpc/fn_microsoft_oauth_status', r => r.fulfill({ json: { ready: false, client_id: null } }))
+  const saved: object[] = []
+  await page.route('**/rpc/fn_set_google_oauth', r => {
+    saved.push(r.request().postDataJSON())
+    if (saved.length === 1) return r.fulfill({ status: 500, json: { message: 'Not now' } })
+    ready = true
+    return r.fulfill({ json: null })
+  })
+  await signIn(page, 'mail_admin')
+  await page.goto('/email-setup')
+  await expect(page.getByText('No state now').first()).toBeVisible()
+  await expect(main.getByText(/NOT SET UP/)).toHaveCount(0)
+  refuse = false
+  await page.reload()
+  const title = (name: string, on: string) => main.getByText(`${name} SIGN-IN · PORTAL SUPER ADMIN · ${on}`)
+  await title('GOOGLE', 'NOT SET UP').click()
+  await main.getByRole('button', { name: 'SET UP' }).first().click()
+  await main.getByRole('button', { name: 'COPY' }).click()
+  await expect(main.getByRole('button', { name: 'COPIED' })).toBeVisible()
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await main.getByLabel('CLIENT ID*').fill(' app-1 ')
+  await expect(save).toBeDisabled()
+  await main.getByLabel('CLIENT SECRET*').fill('hush')
+  await save.click()
+  await expect(page.getByText('Not now').first()).toBeVisible()
+  await expect(main.getByLabel('CLIENT SECRET*')).toHaveValue('hush')
+  await save.click()
+  await expect(page.getByText('Google sign-in saved').first()).toBeVisible()
+  await expect(title('GOOGLE', 'ON')).toBeVisible()
+  expect(saved[1]).toEqual({ p_client_id: 'app-1', p_client_secret: 'hush' })
+  await main.getByRole('button', { name: 'CHANGE' }).click()
+  await expect(main.getByLabel(/LEAVE EMPTY TO KEEP/)).toHaveValue('')
+  await main.getByRole('button', { name: 'HIDE' }).click()
+  await title('MICROSOFT', 'NOT SET UP').click()
+  await main.getByRole('button', { name: 'SET UP' }).click()
+  await expect(main.getByLabel('APPLICATION (CLIENT) ID*')).toBeVisible()
+})
+
+test('the pictures of a document: only pictures, made small, shown in the preview, taken away', async ({ page }) => {
+  const main = page.getByRole('main')
+  await signIn(page, 'other_manager')
+  await page.goto('/document-settings')
+  await expect(main.getByLabel('Organization name')).toBeVisible()
+  const logo = main.getByRole('group', { name: 'Logo', exact: true })
+  const file = logo.locator('input[type="file"]')
+  await file.setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('no') })
+  await expect(page.getByText('Use a PNG, JPG, WEBP, GIF or SVG picture').first()).toBeVisible()
+  await file.setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
+  await expect(page.getByText('This file cannot be read').first()).toBeVisible()
+  await file.setInputFiles({ name: 'c.png', mimeType: 'image/png', buffer: Buffer.alloc(8 * 1024 * 1024 + 1) })
+  await expect(page.getByText('The picture is larger than 8 MB').first()).toBeVisible()
+  await file.setInputFiles('public/icons/v1/dark/globe.webp')
+  await expect(logo.getByRole('button', { name: 'CHANGE' })).toBeVisible()
+  const preview = page.frameLocator('iframe').first()
+  await expect(preview.locator('.hdr img')).toHaveAttribute('src', /^data:image\/png/)
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>'
+  await file.setInputFiles({ name: 'd.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) })
+  await expect(preview.locator('.hdr img')).toHaveAttribute('src', /^data:image\/svg/)
+  for (const layout of ['left', 'center', 'right']) {
+    await main.getByLabel('Layout').selectOption(layout)
+    await expect(preview.locator(`.hrow.${layout}`)).toBeVisible()
+  }
+  await logo.getByRole('button', { name: 'REMOVE' }).click()
+  await expect(preview.locator('.hdr img')).toHaveCount(0)
+})
+
+test('form builder: a form that cannot be read is not built over, and every kind of field has its settings', async ({
+  page,
+}) => {
+  screenSql(`with t as (insert into public.templates (tenant_id, module_id, name)
+      select tenant_id, module_id, 'Forms trial' from public.templates where name = 'Import by sea' limit 1 returning id, tenant_id),
+    p as (insert into public.phases (template_id, tenant_id, name, position) select id, tenant_id, 'One', 1 from t returning id, tenant_id),
+    s as (insert into public.steps (phase_id, tenant_id, name, position) select id, tenant_id, 'Trial step', 1 from p returning id, tenant_id)
+    insert into public.step_form_fields (step_id, tenant_id, field_key, label, field_type, position)
+      select id, tenant_id, 'kept', 'Kept field', 'TEXT'::public.field_type, 1 from s`)
+  const id = screenSql(`select id from public.templates where name = 'Forms trial'`)
+  await signIn(page, 'platform')
+  await page.goto('/templates/' + id)
+  await page.getByRole('tab', { name: 'PHASES & STEPS' }).click()
+  await page.getByRole('button', { name: 'EXPAND ALL' }).click()
+  const form = page.getByRole('dialog', { name: /^Form builder/ })
+  let refuse = true
+  await page.route('**/rest/v1/step_form_fields*', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'No fields now' } }) : r.fallback(),
+  )
+  await page.route('**/rpc/fn_app_tables', r =>
+    refuse ? r.fulfill({ status: 500, json: { message: 'No tables now' } }) : r.fallback(),
+  )
+  await page.getByRole('button', { name: 'EDIT FORM' }).click()
+  await expect(form.getByText('No fields now')).toBeVisible()
+  await expect(form.getByRole('button', { name: /^Number/ })).toHaveCount(0)
+  await page.unroute('**/rest/v1/step_form_fields*')
+  await form.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(form.getByText('Kept field').first()).toBeVisible()
+
+  const add = (type: string) =>
+    form
+      .getByRole('button', { name: new RegExp(`^${type}`) })
+      .first()
+      .click()
+  await add('Value List')
+  await form.getByRole('button', { name: '+ ADD VALUE' }).click()
+  await form.getByLabel('Remove value').first().click()
+  await add('Currency')
+  await form.getByLabel('DECIMAL PLACES').fill('3')
+  await form.getByLabel(/Always this currency/).check()
+  await add('Auto Number')
+  await form.getByLabel('PREFIX').fill('tst-')
+  await form.getByLabel('DIGITS').fill('4')
+  await form.getByLabel('START AT').fill('7')
+  await expect(form.getByText('TST-0007', { exact: true })).toBeVisible()
+  await add('Attachment')
+  await form.getByLabel('MAXIMUM FILES').fill('3')
+  await form.getByLabel(/^ALLOWED FILE TYPES/).fill('.pdf')
+  await add('OLE Object')
+  await form.getByLabel(/^ALLOWED FILE TYPES/).fill('image/*')
+  await add('Large Number')
+  await expect(form.getByText(/kept exactly/)).toBeVisible()
+
+  // a field that picks from a table
+  await add('Data Lookup')
+  await expect(form.getByText('No tables now')).toBeVisible()
+  refuse = false
+  await form.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(form.getByText('No tables now')).toHaveCount(0)
+  const table = form.getByLabel('SOURCE TABLE*')
+  const orders = (await table
+    .locator('option', { hasText: /purchase orders/i })
+    .first()
+    .getAttribute('value'))!
+  await table.selectOption(orders)
+  await expect(form.getByText('Everyone sees only the rows of this table that they may open in the app.')).toBeVisible()
+  const columns = form.locator('button[aria-pressed]')
+  const first = await columns.first().getAttribute('aria-pressed')
+  await columns.first().click()
+  await expect(columns.first()).toHaveAttribute('aria-pressed', first === 'true' ? 'false' : 'true')
+  const only = form.locator('select').filter({ hasText: '— no filter —' })
+  await only.selectOption({ index: 1 })
+  await form
+    .locator('select')
+    .filter({ hasText: 'Always the same value' })
+    .selectOption({ label: 'Always the same value' })
+  await form.getByLabel('Value', { exact: true }).fill('Y')
+  await form.getByRole('button', { name: '+ ADD AUTO-FILL' }).click()
+  await form.getByRole('button', { name: '+ ADD AUTO-FILL' }).click()
+  await form.getByLabel('Remove auto-fill').last().click()
+  const fill = form.getByLabel('Remove auto-fill').locator('..').locator('select')
+  await fill.first().selectOption({ index: 1 })
+  await fill.last().selectOption('kept')
+  await form.getByRole('button', { name: 'SAVE FORM' }).click()
+  await expect(page.getByText(/Form saved · 8 fields/)).toBeVisible()
+  expect(
+    screenSql(`select string_agg(f.field_type::text, ' ' order by f.position) from public.step_form_fields f
+      join public.steps s on s.id = f.step_id where s.name = 'Trial step'`),
+  ).toBe('TEXT DROPDOWN CURRENCY AUTO_NUMBER ATTACHMENT OLE_OBJECT LARGE_NUMBER MASTER_DATA')
+})
+
 test('My MAP: a shipment is opened from the list and from its ship, also with the keyboard', async ({ page }) => {
   test.setTimeout(180_000) // without a graphics card the map is drawn slowly
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()

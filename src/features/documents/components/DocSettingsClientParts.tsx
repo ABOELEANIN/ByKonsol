@@ -73,9 +73,22 @@ export const SAMPLE = [
   'Printed by',
 ]
 
-export function Fld({ label, children, w }: { label: string; children: ReactNode; w?: number | string }) {
+export function Fld({
+  label,
+  children,
+  w,
+  group,
+}: {
+  label: string
+  children: ReactNode
+  w?: number | string
+  /** Holds several buttons: a label would give its name to the first of them only */
+  group?: boolean
+}) {
+  const Box = group ? 'div' : 'label'
   return (
-    <label
+    <Box
+      {...(group ? { role: 'group', 'aria-label': label } : {})}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -86,7 +99,7 @@ export function Fld({ label, children, w }: { label: string; children: ReactNode
     >
       <span style={lab}>{label}</span>
       {children}
-    </label>
+    </Box>
   )
 }
 export function Sec({
@@ -188,7 +201,7 @@ export function Pic({
 }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
-    <Fld label={label} w={190}>
+    <Fld label={label} w={190} group>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <div
           style={{

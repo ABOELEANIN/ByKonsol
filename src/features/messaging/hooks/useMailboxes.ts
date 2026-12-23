@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { recordOf, rowsOf } from '@/shared/lib/answers'
+import { recordOf, rowsOf, unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import {
   amIPlatformAdmin,
@@ -25,15 +25,18 @@ export function useSignIns(flash: Flash) {
   })
   const [platformAdmin, setPlatformAdmin] = useState(false)
   const loadGoogle = useCallback(async () => {
-    const [{ data: g }, { data: ms }, { data: pa }] = await Promise.all([
+    const answers = await Promise.all([
       googleOauthStatus(supabase),
       microsoftOauthStatus(supabase),
       amIPlatformAdmin(supabase),
     ])
+    const why = unread(...answers)
+    if (why) return flash(why, false) // not known is not the same as "not set up"
+    const [{ data: g }, { data: ms }, { data: pa }] = answers
     setGoogle({ ready: !!g?.ready, client_id: g?.client_id || null })
     setMicrosoft({ ready: !!ms?.ready, client_id: ms?.client_id || null })
     setPlatformAdmin(!!pa)
-  }, [supabase])
+  }, [supabase, flash])
   useEffect(() => {
     loadGoogle()
   }, [loadGoogle])

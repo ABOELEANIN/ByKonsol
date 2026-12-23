@@ -5,6 +5,8 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { openStart } from '@/infra/session/openStart'
 import { createClient } from '@/infra/supabase/client'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const F = "'Poppins',sans-serif"
 const ACCENT = '#38BDF8'
@@ -23,6 +25,8 @@ export default function MfaPage() {
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
+  const [round, setRound] = useState(0)
 
   useEffect(() => {
     supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
@@ -30,13 +34,16 @@ export default function MfaPage() {
         window.location.href = '/start'
         return
       }
-      supabase.auth.mfa.listFactors().then(({ data: f }) => {
-        const v = (f?.totp || []).find(x => x.status === 'verified')
+      supabase.auth.mfa.listFactors().then(({ data: f, error }) => {
+        // the start page would send the person back here, again and again
+        if (error) return setWhy('Something went wrong. Please try again')
+        setWhy('')
+        const v = f.totp.find(x => x.status === 'verified')
         if (v) setFactorId(v.id)
         else window.location.href = '/start'
       })
     })
-  }, [supabase])
+  }, [supabase, round])
 
   async function verify(e: React.FormEvent) {
     e.preventDefault()
@@ -46,6 +53,7 @@ export default function MfaPage() {
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, '') })
     setBusy(false)
     if (error) {
+      if (isAuthRetryableFetchError(error)) return setErr('Something went wrong. Please try again')
       setErr('That code did not work. Try again with the newest code.')
       setCode('')
       return
@@ -88,10 +96,14 @@ export default function MfaPage() {
         <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 10, textAlign: 'center' }}>
           Enter the 6-digit code from your authenticator app.
         </div>
+        <NoAnswer why={why} again={() => setRound(n => n + 1)} />
         <form onSubmit={verify} style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <label style={label}>CODE</label>
+            <label style={label} htmlFor="mfa-code">
+              CODE
+            </label>
             <input
+              id="mfa-code"
               value={code}
               onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
               inputMode="numeric"
