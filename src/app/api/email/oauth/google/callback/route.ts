@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { readCookie, readQuery, text } from '@/infra/http/input'
 import { googleClient, redirectUri } from '@/features/messaging/mailServer'
 import { emailSaveGoogle } from '@/features/messaging/api'
 
@@ -9,10 +10,7 @@ export const runtime = 'nodejs'
 /** Google sends the user back here; we swap the code for a lasting sign-in and save the mailbox. */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
-  let saved: { state?: string; kind?: string; fn?: string; uid?: string } = {}
-  try {
-    saved = JSON.parse(req.cookies.get('byk_g_oauth')?.value || '{}')
-  } catch {}
+  const saved = readCookie(req.cookies.get('byk_g_oauth')?.value, { state: text, kind: text, fn: text, uid: text })
   const hash = saved.kind === 'shared' && saved.fn ? `#fn-${saved.fn}` : ''
   const done = (q: string) => {
     const res = NextResponse.redirect(`${origin}/email-setup?${q}${hash}`)
@@ -21,10 +19,9 @@ export async function GET(req: NextRequest) {
   }
   const fail = (m: string) => done('google_error=' + encodeURIComponent(m))
 
-  const p = req.nextUrl.searchParams
-  if (p.get('error'))
-    return fail(p.get('error') === 'access_denied' ? 'Google sign-in was cancelled' : `Google said: ${p.get('error')}`)
-  if (!saved.state || p.get('state') !== saved.state)
+  const p = readQuery(req, { error: text, state: text, code: text })
+  if (p.error) return fail(p.error === 'access_denied' ? 'Google sign-in was cancelled' : `Google said: ${p.error}`)
+  if (!saved.state || p.state !== saved.state)
     return fail('The sign-in took too long or was opened in another browser. Please try again.')
 
   const supabase = await createClient()
@@ -39,7 +36,7 @@ export async function GET(req: NextRequest) {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      code: p.get('code') || '',
+      code: p.code,
       client_id: c.client_id,
       client_secret: c.client_secret,
       redirect_uri: redirectUri(origin),
@@ -60,7 +57,7 @@ export async function GET(req: NextRequest) {
 
   const { error } = await emailSaveGoogle(supabase, {
     p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
-    p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
+    p_function: saved.kind === 'shared' ? saved.fn : null,
     p_email: String(info.email),
     p_refresh_token: tok.refresh_token || '',
     p_display_name: saved.kind === 'shared' ? null : info.name || null,

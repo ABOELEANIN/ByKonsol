@@ -10,7 +10,7 @@ The record to continue from. Read it first, compare it with the repository, then
 | Remaining               | ENG-003, ENG-008, ENG-009, ENG-013 to ENG-017, ENG-019                                             |
 | Latest verified score   | See the first lines of [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)                        |
 | Baseline commit         | `778ff5b`                                                                                          |
-| Latest test results     | All required checks of PR 64 passed; 227 unit tests, 742 process checks                            |
+| Latest test results     | All required checks of PR 64 passed; 246 unit tests, 742 process checks                            |
 | Blockers                | None for the code. Each later release needs the owner's "GO LIVE"                                  |
 | Pending owner decisions | The table at the end of the [roadmap](ENGINEERING_ROADMAP.md)                                      |
 | Next task               | ENG-013 for the app code (53% now), then ENG-008 and ENG-014                                       |

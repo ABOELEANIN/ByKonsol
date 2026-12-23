@@ -17,5 +17,6 @@ supersedes it.
 | [0009](0009-deploy-lanes.md)               | Deploy lanes in the database, and a release train      | Accepted |
 | [0010](0010-no-any.md)                     | `any` is removed area by area and may not grow         | Accepted |
 | [0011](0011-structure-limits.md)           | Limits on function size and on queries outside `data/` | Accepted |
+| [0012](0012-route-input.md)                | One way to read what callers send to a server route    | Accepted |
 
 Template: copy [`template.md`](template.md).

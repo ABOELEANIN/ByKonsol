@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { createClient } from '@/infra/supabase/server'
+import { id, NO_ID, oneOf, readQuery } from '@/infra/http/input'
 import { GOOGLE_SCOPES, googleClient, redirectUri } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
@@ -16,9 +17,10 @@ export async function GET(req: NextRequest) {
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.redirect(`${origin}/login`)
 
-  const kind = req.nextUrl.searchParams.get('kind') === 'shared' ? 'shared' : 'personal'
-  const fn = req.nextUrl.searchParams.get('function') || ''
-  if (kind === 'shared' && !/^[0-9a-f-]{36}$/i.test(fn))
+  const asked = readQuery(req, { kind: oneOf('shared'), function: id })
+  const kind = asked.kind ?? 'personal'
+  const fn = asked.function
+  if (kind === 'shared' && (!fn || fn === NO_ID))
     return back('google_error=' + encodeURIComponent('Choose the function first'))
 
   const c = await googleClient()

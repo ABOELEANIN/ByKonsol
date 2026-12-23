@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { readCookie, readQuery, text } from '@/infra/http/input'
 import { MS_AUTH, MS_SCOPES, idTokenClaims, microsoftClient, msRedirectUri } from '@/features/messaging/mailServer'
 import { emailSaveMicrosoft } from '@/features/messaging/api'
 
@@ -9,10 +10,7 @@ export const runtime = 'nodejs'
 /** Microsoft sends the user back here; we swap the code for a lasting sign-in and save the mailbox. */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
-  let saved: { state?: string; kind?: string; fn?: string; uid?: string } = {}
-  try {
-    saved = JSON.parse(req.cookies.get('byk_ms_oauth')?.value || '{}')
-  } catch {}
+  const saved = readCookie(req.cookies.get('byk_ms_oauth')?.value, { state: text, kind: text, fn: text, uid: text })
   const hash = saved.kind === 'shared' && saved.fn ? `#fn-${saved.fn}` : ''
   const done = (q: string) => {
     const res = NextResponse.redirect(`${origin}/email-setup?${q}${hash}`)
@@ -21,18 +19,18 @@ export async function GET(req: NextRequest) {
   }
   const fail = (m: string) => done('oauth_error=' + encodeURIComponent(m))
 
-  const p = req.nextUrl.searchParams
-  if (p.get('error')) {
-    const d = (p.get('error_description') || '').split(/\r?\n/)[0]
-    if (p.get('error') === 'access_denied')
+  const p = readQuery(req, { error: text, state: text, code: text, error_description: text })
+  if (p.error) {
+    const d = p.error_description.split(/\r?\n/)[0]
+    if (p.error === 'access_denied')
       return fail(
         /admin/i.test(d)
           ? `Your Microsoft 365 admin must approve ByKonsol first. Microsoft said: ${d}`
           : 'Microsoft sign-in was cancelled',
       )
-    return fail(`Microsoft said: ${d || p.get('error')}`)
+    return fail(`Microsoft said: ${d || p.error}`)
   }
-  if (!saved.state || p.get('state') !== saved.state)
+  if (!saved.state || p.state !== saved.state)
     return fail('The sign-in took too long or was opened in another browser. Please try again.')
 
   const supabase = await createClient()
@@ -47,7 +45,7 @@ export async function GET(req: NextRequest) {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      code: p.get('code') || '',
+      code: p.code,
       client_id: c.client_id,
       client_secret: c.client_secret,
       redirect_uri: msRedirectUri(origin),
@@ -69,7 +67,7 @@ export async function GET(req: NextRequest) {
 
   const { error } = await emailSaveMicrosoft(supabase, {
     p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
-    p_function: saved.kind === 'shared' ? (saved.fn ?? null) : null,
+    p_function: saved.kind === 'shared' ? saved.fn : null,
     p_email: email,
     p_refresh_token: tok.refresh_token || '',
     p_display_name: saved.kind === 'shared' ? null : (claims.name as string | undefined) || null,

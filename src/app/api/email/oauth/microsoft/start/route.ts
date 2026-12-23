@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { createClient } from '@/infra/supabase/server'
+import { id, NO_ID, oneOf, readQuery, text } from '@/infra/http/input'
 import { MS_AUTH, MS_SCOPES, microsoftClient, msRedirectUri } from '@/features/messaging/mailServer'
 
 export const dynamic = 'force-dynamic'
@@ -16,9 +17,10 @@ export async function GET(req: NextRequest) {
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.redirect(`${origin}/login`)
 
-  const kind = req.nextUrl.searchParams.get('kind') === 'shared' ? 'shared' : 'personal'
-  const fn = req.nextUrl.searchParams.get('function') || ''
-  if (kind === 'shared' && !/^[0-9a-f-]{36}$/i.test(fn))
+  const asked = readQuery(req, { kind: oneOf('shared'), function: id, hint: text })
+  const kind = asked.kind ?? 'personal'
+  const fn = asked.function
+  if (kind === 'shared' && (!fn || fn === NO_ID))
     return back('oauth_error=' + encodeURIComponent('Choose the function first'))
 
   const c = await microsoftClient()
@@ -31,7 +33,7 @@ export async function GET(req: NextRequest) {
     )
 
   const state = randomBytes(24).toString('hex')
-  const hint = req.nextUrl.searchParams.get('hint') || ''
+  const { hint } = asked
   const url = new URL(`${MS_AUTH}/authorize`)
   url.search = new URLSearchParams({
     client_id: c.client_id,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { textBody } from '@/infra/http/body'
+import { textBody } from '@/infra/http/body' // eslint-disable-line local/checked-input -- the sender chooses the fields; the workflow stores them as sent
+import { text as readText } from '@/infra/http/input'
 import { createAdminClient } from '@/infra/supabase/admin'
 import type { Json } from '@/infra/supabase/database.types'
 import { flowWebhookStart } from '@/features/flows/api'
@@ -24,10 +25,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
       return NextResponse.json({ ok: false, error: 'Send a JSON object in the request body' }, { status: 400 })
     }
   }
-  const key =
-    req.headers.get('idempotency-key') ||
-    (payload.idempotency_key as string) ||
-    (payload.id != null ? String(payload.id) : '')
+  const key = req.headers.get('idempotency-key') || readText(payload.idempotency_key) || readText(payload.id)
   const { data, error } = await flowWebhookStart(createAdminClient(), {
     p_token: params.token,
     p_key: key,

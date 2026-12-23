@@ -6,7 +6,7 @@ import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
-import { jsonBody } from '@/infra/http/body'
+import { id, readBody, text } from '@/infra/http/input'
 import {
   emailSmtpCreds,
   messageIdsOf,
@@ -175,8 +175,16 @@ export async function POST(req: NextRequest) {
   } = await db.auth.getUser()
   if (!user) return NextResponse.json({ ok: false, error: 'Sign in again' }, { status: 401 })
   const admin = createAdminClient()
-  const b = await jsonBody(req, { fallback: null })
-  if (!b?.action) return NextResponse.json({ ok: false, error: 'Bad request' }, { status: 400 })
+  const b = await readBody(req, {
+    action: text,
+    kind: text,
+    id,
+    mailbox_id: id,
+    thread_id: id,
+    folder_id: id,
+    name: text,
+  })
+  if (!b.action) return NextResponse.json({ ok: false, error: 'Bad request' }, { status: 400 })
   const getFolder = async (id: string) => (await folderById(db, id)).data as Folder | null
   const note = async (id: string, patch: TablesUpdate<'email_folders'>) => {
     await updateFolder(admin, id, patch)
@@ -184,7 +192,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (b.action === 'create') {
-      const name = String(b.name || '').trim()
+      const name = b.name
       if (!name) return NextResponse.json({ ok: false, error: 'Give the folder a name' }, { status: 400 })
       if (/^(inbox|sent|\[gmail\].*)$/i.test(name))
         return NextResponse.json({ ok: false, error: `"${name}" is a reserved name` }, { status: 400 })
@@ -215,8 +223,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (b.action === 'rename') {
-      const f = await getFolder(String(b.id))
-      const name = String(b.name || '').trim()
+      const f = await getFolder(b.id)
+      const name = b.name
       if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
       if (!name || name === f.name) return NextResponse.json({ ok: true })
       const { error } = await renameFolder(db, f.id, name)
@@ -242,7 +250,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (b.action === 'delete') {
-      const f = await getFolder(String(b.id))
+      const f = await getFolder(b.id)
       if (!f) return NextResponse.json({ ok: false, error: 'Folder not found' }, { status: 404 })
       const { data: ts } = await threadsInFolder(db, f.id)
       let warning: string | undefined
@@ -275,8 +283,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (b.action === 'move') {
-      const threadId = String(b.thread_id)
-      const target = b.folder_id ? String(b.folder_id) : null
+      const threadId = b.thread_id
+      const target = b.folder_id || null
       const { data: t } = await threadPlace(db, threadId)
       if (!t) return NextResponse.json({ ok: false, error: 'Email not found' }, { status: 404 })
       if ((t.folder_id || null) === target) return NextResponse.json({ ok: true })
