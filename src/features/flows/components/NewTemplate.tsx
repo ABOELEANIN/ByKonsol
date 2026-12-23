@@ -158,7 +158,7 @@ export default function NewTemplate({
               options={companies.map(c => ({
                 value: c.id,
                 label: c.name,
-                group: c.is_platform ? 'PLATFORM' : c.company_type === 'client' ? 'CLIENTS' : 'PARTNERS',
+                group: c.is_platform ? 'PLATFORM' : c.company_type === 'client' ? 'CLIENTS' : 'EXTERNAL ORGANIZATIONS',
               }))}
             />
           </Field>

@@ -198,8 +198,8 @@ export function ImportDrawer({
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
         Choose the workbook from <b>MyLogistics Master Data → Export Excel</b> (or any workbook with one sheet per
         table, first row = column names). Access follows Section 6: reference tables go into the shared Portal library;
-        tables marked <b>PER ORGANIZATION</b> (partners, items, locations, budget, orders…) are loaded as the chosen
-        organization&apos;s own rows. Rows with the same key are updated; nothing is deleted.
+        tables marked <b>PER ORGANIZATION</b> (external organizations, items, locations, budget, orders…) are loaded as
+        the chosen organization&apos;s own rows. Rows with the same key are updated; nothing is deleted.
       </div>
       <Field label="ORGANIZATION THAT OWNS THE PER-ORGANIZATION TABLES">
         <Select

@@ -19,6 +19,8 @@ import type { OrderKind } from '../lib/ordersExcel'
 import { findImportProfile, saveImportProfile } from '../data/imports'
 
 /** Map a report's columns to order fields once; the mapping is saved for the company and reused for the same layout. */
+const NO_PARTY = 'External organization name or tax ID'
+
 export default function ImportMapper({
   open,
   rows,
@@ -113,7 +115,7 @@ export default function ImportMapper({
     })
 
   const missing = FIELDS.filter(f => f.required && f.key !== 'stakeholder_name' && !map.fields[f.key]).map(f => f.label)
-  if (!map.fields.stakeholder_name && !map.fields.stakeholder_tax_id) missing.push('Partner name or tax ID')
+  if (!map.fields.stakeholder_name && !map.fields.stakeholder_tax_id) missing.push(NO_PARTY)
   if (!map.fields.unit_price && !map.fields.total_price) missing.push('Unit price or line total')
   if (!map.fields.description && !map.fields.description_ar && !map.fields.description_en) missing.push('a description')
   const unmappedUom = uomValues.filter(u => !map.uom[u.value])

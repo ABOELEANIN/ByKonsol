@@ -7,7 +7,7 @@ ISO/IEC 38505-1 (governance of data) and ISO 8000 (master data). Approved by the
 1. **One copy.** Each business fact lives in one real table; other screens filter it. No mirror tables and no views that stand in for a duplicated table (owner rules 2026-12-16 and 2026-12-20).
 2. **Clients own their data.** A portal client owns its orders, shipments, partner terms and items. ByKonsol is the processor and keeps them separate (row level security).
 3. **Shared reference data is owned by ByKonsol.** Countries, currencies, ports, HS codes, Incoterms and units live in master data (`md` schema) and are the same for every client.
-4. **Every change is traceable.** Each table that people or partners fill in writes who changed what, and when, to `audit.change_log`; the rights tables write to `public.audit_log`. The tables without a history (logs, counters, copies for speed, outside data, messages) are listed with the reason in `tests/db/process/05_history.sql`, and a new table that is in neither fails the build. Passport numbers, national ids and one-time codes are never copied into the history.
+4. **Every change is traceable.** Each table that people or external organizations fill in writes who changed what, and when, to `audit.change_log`; the rights tables write to `public.audit_log`. The tables without a history (logs, counters, copies for speed, outside data, messages) are listed with the reason in `tests/db/process/05_history.sql`, and a new table that is in neither fails the build. Passport numbers, national ids and one-time codes are never copied into the history.
 5. **Quality is measured, not assumed.** See [quality.md](quality.md).
 
 ## Data areas and owners
@@ -52,7 +52,7 @@ ISO/IEC 38505-1 (governance of data) and ISO 8000 (master data). Approved by the
 
 ## Sharing
 
-- With partners: only through shipment sharing and partner views, row by row.
+- With external organizations: only through shipment sharing and partner views, row by row.
 - With external services (AI gateway, data APIs, e-mail, WhatsApp): only the fields a feature needs; no bulk exports.
 - With authorities: only declaration data the client submits.
 

@@ -145,7 +145,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
               <CompanyColumnsButton code={kind} small onChanged={reloadHead} />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              <Field label="PARTNER" required>
+              <Field label="EXTERNAL ORGANIZATION" required>
                 {newParty ? (
                   <Btn small variant="ghost" color={C.sec} onClick={() => setNewParty(null)}>
                     CHOOSE AN EXISTING ONE INSTEAD
@@ -153,11 +153,11 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
                 ) : (
                   <>
                     <input
-                      aria-label="Partner"
+                      aria-label="External organization"
                       list="partner-list"
                       value={partyText}
                       style={cellIn}
-                      placeholder={`Search ${approvedParties.length.toLocaleString()} partners by name, tax ID or code…`}
+                      placeholder={`Search ${approvedParties.length.toLocaleString()} external organizations by name, tax ID or code…`}
                       onChange={e => pickParty(e.target.value)}
                     />
                     <datalist id="partner-list">
@@ -189,7 +189,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
                         cursor: 'pointer',
                       }}
                     >
-                      NOT IN THE LIST? + CREATE A NEW PARTNER
+                      NOT IN THE LIST? + CREATE A NEW EXTERNAL ORGANIZATION
                     </button>
                   </>
                 )}
@@ -241,8 +241,8 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
               >
                 <div style={{ fontFamily: exo, fontSize: 13, color: C.amber }}>
                   {isManager
-                    ? 'New partner. It is added to your organization when you save.'
-                    : 'New partner. The Logistics Manager has to approve it; the order shows as awaiting approval until then.'}
+                    ? 'New external organization. It is added to your organization when you save.'
+                    : 'New external organization. The Logistics Manager has to approve it; the order shows as awaiting approval until then.'}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
                   <Field label="NAME" required>

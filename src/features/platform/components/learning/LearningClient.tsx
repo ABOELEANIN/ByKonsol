@@ -184,8 +184,8 @@ function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: string, ok?:
           <div style={{ width: `${(done / total) * 100}%`, height: '100%', background: C.purple }} />
         </div>
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
-          Nothing learned is shown, suggested or sent to any organization, user or partner while silent. It watches,
-          records and builds knowledge only; any future feature that would use it must pass the silence check first.
+          Nothing learned is shown, suggested or sent to any organization or user while silent. It watches, records and
+          builds knowledge only; any future feature that would use it must pass the silence check first.
         </div>
         <div
           style={{
@@ -420,7 +420,7 @@ export default function LearningClient() {
                     <Th>SHIPMENTS SEEN</Th>
                     <Th>FACTS</Th>
                     <Th>BENCHMARKS</Th>
-                    <Th>PARTNER PROFILES</Th>
+                    <Th>EXTERNAL ORGANIZATION PROFILES</Th>
                     <Th>READY FOR WHISPERS</Th>
                     <Th>LAST LEARNED</Th>
                   </tr>
