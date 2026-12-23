@@ -3,7 +3,6 @@ import { AppIcon } from '@/shared/ui/PageIcon'
 import type { IconName } from '@/shared/ui/iconMap'
 import { font } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
-import { MapSign } from './MapSign'
 
 /** Name of the full screen button, and the mark useFullOnFirstClick looks for */
 const fullButton = (name: string) => ({ 'aria-label': name, title: name, 'data-full-toggle': '' })
@@ -74,7 +73,7 @@ export function ToolButtons({ m }: { m: MyMap }) {
           <Tool
             title={flows ? 'Hide routes' : 'Show routes'}
             name="Routes"
-            icon="my-map"
+            icon="map-routes"
             on={flows}
             colors={BLUE}
             dark
@@ -95,7 +94,7 @@ export function ToolButtons({ m }: { m: MyMap }) {
           <Tool
             title="Timeline replay"
             name="Replay"
-            icon="step-performance"
+            icon="map-replay"
             on={replayOn}
             colors={['#FACC15', '#422006']}
             narrow={narrow}
@@ -149,9 +148,7 @@ export function ToolButtons({ m }: { m: MyMap }) {
           boxShadow: '0 2px 8px rgba(0,0,0,.2)',
         }}
       >
-        <MapSign name="map-full-screen" weight={2.2}>
-          <path d={full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} />
-        </MapSign>
+        <AppIcon name="map-full-screen" size={22} on="light" />
       </button>
     </div>
   )
