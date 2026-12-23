@@ -2790,3 +2790,69 @@ test('the legal registry page: no answer is told and can be asked again, and a q
   await expect.soft(ask).toHaveValue('And the next one?')
   expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
 })
+
+test('the e-mails of a shipment: no answer is not the same as no e-mails, and the newest search counts', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+  const thread = (n: number, subject: string) => ({
+    id: id(n),
+    subject,
+    from_address: 'port@example.com',
+    last_message_at: '2026-01-01T10:00:00Z',
+    message_count: 1,
+    user_mailbox_id: null,
+    is_read: true,
+  })
+  const links = [{ id: id(90), thread_id: id(1), linked_at: '2026-01-01T10:00:00Z' }]
+  let silent = false
+  let slowDone = false
+  await page.route('**/rest/v1/shipment_email_links*', r =>
+    silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.fulfill({ json: links }),
+  )
+  await page.route('**/rest/v1/email_threads*', async r => {
+    const url = decodeURIComponent(r.request().url())
+    if (url.includes('id=in.')) return r.fulfill({ json: [thread(1, 'Gate pass'), thread(2, 'Seal photo')] })
+    if (!url.includes('slow')) return r.fulfill({ json: [thread(2, 'Seal photo')] })
+    await new Promise(next => setTimeout(next, 1200))
+    await r.fulfill({ json: [thread(3, 'Old answer')] })
+    slowDone = true
+  })
+  await page.route('**/rpc/fn_email_link_shipments*', r => r.fulfill({ json: 1 }))
+  const shipment = screenSql(
+    `select s.id from public.shipments s join public.users u on u.tenant_id = s.tenant_id where u.username = 'manager' order by s.id limit 1`,
+  )
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${shipment}`)
+  const gate = main.getByRole('link', { name: 'Gate pass' })
+  await expect(async () => {
+    if (!(await gate.isVisible())) await main.getByText('EMAILS', { exact: true }).click()
+    await expect(gate).toBeVisible({ timeout: 500 })
+  }).toPass()
+
+  // the answer of an earlier search comes late
+  await main.getByRole('button', { name: '+ Link another email' }).click()
+  const search = main.getByPlaceholder('Search your emails by subject or sender')
+  const slow = page.waitForRequest(r => r.url().includes('slow'))
+  await search.fill('slow')
+  await slow
+  await search.fill('seal')
+  await expect.poll(() => slowDone).toBe(true)
+  await page.waitForTimeout(200)
+  await expect.soft(main.getByRole('button', { name: /^Old answer/ })).toHaveCount(0)
+  await search.fill('sea')
+  await page.waitForTimeout(400)
+
+  // linked, but the card gets no answer: what was there stays
+  silent = true
+  await main.getByRole('button', { name: /^Seal photo/ }).click()
+  await expect(page.getByText(/^✓ Linked\. Every earlier/)).toBeVisible()
+  await expect.soft(main.getByRole('button', { name: /^Try again$/i })).toBeVisible()
+  await expect.soft(gate).toBeVisible()
+  silent = false
+  links.push({ id: id(91), thread_id: id(2), linked_at: '2026-01-01T10:00:00Z' })
+  const again = main.getByRole('button', { name: /^Try again$/i })
+  if (await again.isVisible()) await again.click()
+  await expect(main.getByRole('link', { name: 'Seal photo' })).toBeVisible()
+})
