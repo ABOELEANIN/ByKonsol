@@ -1,0 +1,48 @@
+'use client'
+// The list behind SYSTEM TOOLS: all tools with how much each is used, the filters, switching off and deleting.
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import { errMsg } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
+import type { SystemTool } from '@/lib/tools'
+import { toolUsage } from '../../data/admin'
+import { deleteSystemTool, systemTools, updateSystemTool } from '../../data/tables'
+import { deleteQuestion, filterTools, type ToolUsage } from '../../lib/toolSpec'
+import type { Flash } from './useToolDraft'
+
+export function useTools(flash: Flash) {
+  const supabase = useMemo(() => createClient(), [])
+  const [tools, setTools] = useState<SystemTool[]>([])
+  const [usage, setUsage] = useState<Record<string, ToolUsage>>({})
+  const [loading, setLoading] = useState(true)
+  const [q, setQ] = useState('')
+  const [status, setStatus] = useState('')
+
+  const load = useCallback(async () => {
+    const [t, u] = await Promise.all([systemTools(supabase), toolUsage(supabase)])
+    if (t.error) flash(errMsg(t.error), false)
+    setTools(rowsOf<SystemTool>(t.data))
+    setUsage(Object.fromEntries(rowsOf<ToolUsage>(u.data).map(x => [x.code, x])))
+    setLoading(false)
+  }, [flash, supabase])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  async function remove(t: SystemTool) {
+    if (!window.confirm(deleteQuestion(t, usage[t.code]))) return
+    const { error } = await deleteSystemTool(supabase, t.id)
+    if (error) return flash(errMsg(error), false)
+    flash('Tool deleted')
+    load()
+  }
+  async function switchTo(t: SystemTool, next: SystemTool['status']) {
+    const { error } = await updateSystemTool(supabase, t.id, { status: next })
+    if (error) return flash(errMsg(error), false)
+    load()
+  }
+
+  const shown = useMemo(() => filterTools(tools, q, status), [tools, q, status])
+  return { tools, shown, usage, loading, load, q, setQ, status, setStatus, remove, switchTo }
+}
+export type Tools = ReturnType<typeof useTools>

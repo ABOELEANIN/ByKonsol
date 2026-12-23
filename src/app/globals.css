@@ -695,6 +695,11 @@ html:not([data-theme='light']) .byk-mark-bg {
   }
 }
 
+/* The round Mobile view button lies on the SAVE button of an open drawer: it goes away while one is open */
+body:has([aria-modal='true']) .byk-mv-open {
+  display: none !important;
+}
+
 /* "Acting as" banner on phones: a slim bar along the bottom instead of a box over the menu and logo */
 @media (max-width: 768px) {
   .byk-actbar {

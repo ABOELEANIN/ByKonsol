@@ -127,6 +127,7 @@ export default function MobilePreview() {
     return (
       <button
         type="button"
+        className="byk-mv-open"
         onClick={() => setSt(s => ({ ...s, on: true, path: window.location.pathname + window.location.search }))}
         title="See this page as it looks on a phone (only the Super Admin sees this)"
         aria-label="Mobile view"

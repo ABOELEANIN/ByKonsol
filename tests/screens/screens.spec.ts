@@ -2026,3 +2026,88 @@ test('orders: filters, a new order, cancel and reopen, the order of a client, an
   await page.waitForTimeout(500)
   await expect(row('PO-1')).toHaveCount(0)
 })
+
+test('system tools: a new tool, the choices of a field, the AI, a copy, switching off and deleting', async ({
+  page,
+}) => {
+  addPerson('toolsmith', 'super_admin', 'platform')
+  screenSql(
+    `insert into public.system_tools (code, name, kind, route, icon) values ('SCR_BL', 'Bill check', 'BUILT_IN', 'bl-check', '★')`,
+  )
+  await page.route('**/api/tools/ai', r =>
+    r.fulfill({
+      json: {
+        ok: true,
+        spec: {
+          name: 'Bill of lading check',
+          code: 'OTHER',
+          description: 'Compares',
+          kind: 'FORM',
+          fields: [],
+          checks: [],
+        },
+      },
+    }),
+  )
+  page.on('dialog', d => d.accept())
+  await signIn(page, 'toolsmith')
+  await page.goto('/admin/tools')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  /** The card of one tool: the smallest box with its code and its buttons. */
+  const card = (code: string) =>
+    main
+      .locator('div')
+      .filter({ has: page.getByText(code, { exact: true }) })
+      .filter({ has: page.getByRole('button', { name: 'DUPLICATE' }) })
+      .last()
+  const button = (name: string) => drawer.getByRole('button', { name, exact: true })
+  const says = (text: string) => expect(page.getByText(text).last()).toBeVisible()
+  const saved = (code: string, what: string) =>
+    screenSql(`select ${what} from public.system_tools where code = '${code}'`)
+
+  // a new tool
+  await main.getByRole('button', { name: '+ NEW TOOL' }).click()
+  await button('SAVE').click()
+  await says('A name and a code are needed')
+  await drawer.getByRole('textbox', { name: 'NAME*' }).fill('Seal check')
+  await button('+ ADD FIELD').click()
+  await drawer.getByPlaceholder('Label').fill('Seal type')
+  await expect(drawer.getByPlaceholder('key')).toHaveValue('seal_type')
+  await drawer.getByRole('combobox').last().selectOption('DROPDOWN')
+  const choices = drawer.getByPlaceholder('Choices, comma separated')
+  await choices.pressSequentially('Bolt, Cable, ')
+  await expect(choices).toHaveValue('Bolt, Cable, ')
+  await choices.press('Backspace')
+  await choices.press('Backspace')
+  await expect(choices).toHaveValue('Bolt, Cable')
+  await button('+ ADD RULE').click()
+  await drawer.getByPlaceholder(/^Rule, e\.g\./).fill('Seal number matches')
+  await button('SAVE').click()
+  await says('Tool saved')
+  await expect(card('SEAL_CHECK')).toContainText('1 field, 1 rule')
+  expect(saved('SEAL_CHECK', `fields->0->>'options' || kind`)).toBe('["Bolt", "Cable"]FORM')
+
+  // the AI changes a built-in screen: it stays one, with its code and its icon
+  await card('SCR_BL').getByRole('button', { name: 'EDIT' }).click()
+  await drawer.getByPlaceholder(/^Ask the AI/).fill('explain it better')
+  await button('✦ IMPROVE').click()
+  await says('Draft updated. Review it, then save.')
+  await button('SAVE').click()
+  await expect(drawer).toHaveCount(0)
+  await expect(card('SCR_BL')).toContainText('Bill of lading check')
+  expect(saved('SCR_BL', `concat_ws(' ', kind, route, icon, description)`)).toBe('BUILT_IN bl-check ★ Compares')
+
+  // a copy, the filters, switched off, deleted
+  await card('SEAL_CHECK').getByRole('button', { name: 'DUPLICATE' }).click()
+  await button('SAVE').click()
+  await expect(card('SEAL_CHECK_COPY')).toBeVisible()
+  await main.getByPlaceholder('Search tools').fill('(copy)')
+  await expect(card('SEAL_CHECK')).toHaveCount(0)
+  await card('SEAL_CHECK_COPY').getByRole('combobox').selectOption('OFF')
+  await expect.poll(() => saved('SEAL_CHECK_COPY', 'status')).toBe('OFF')
+  await card('SEAL_CHECK_COPY').getByRole('button', { name: 'DELETE' }).click()
+  await says('Tool deleted')
+  await expect(main.getByText('NO TOOL MATCHES')).toBeVisible()
+  expect(saved('SEAL_CHECK_COPY', 'count(*)')).toBe('0')
+})
