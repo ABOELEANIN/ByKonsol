@@ -37,7 +37,7 @@ const SCHEMA = {
         direction: { type: 'string', enum: ['inbound', 'outbound', 'internal', 'mixed'] },
         counterparty_role: {
           type: 'string',
-          enum: ['supplier', 'client', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'],
+          enum: ['supplier', 'customer', 'forwarder', 'carrier', 'broker', 'bank', 'authority', 'internal', 'unknown'],
         },
         sentiment: { type: 'string', enum: ['positive', 'neutral', 'concerned', 'negative'] },
         urgency: { type: 'string', enum: ['low', 'normal', 'high'] },

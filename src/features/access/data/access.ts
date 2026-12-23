@@ -1,9 +1,9 @@
-// Act as (partner, client manager, internal user), plan upgrade requests and the session guard.
+// Act as (partner, Portal Customer manager, internal user), plan upgrade requests and the session guard.
 // Components call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { Db, RpcArgs } from '@/infra/supabase/types'
 
-/** public.fn_act_as_clients */
-export const actAsClients = (db: Db) => db.rpc('fn_act_as_clients')
+/** public.fn_act_as_customers */
+export const actAsCustomers = (db: Db) => db.rpc('fn_act_as_customers')
 
 /** public.fn_act_as_current */
 export const actAsCurrent = (db: Db) => db.rpc('fn_act_as_current')

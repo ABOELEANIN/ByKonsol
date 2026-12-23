@@ -118,7 +118,7 @@ export function useDirectorDesk() {
   const actAs = async (id: string, to?: string) => {
     setActing(true)
     setRefused('')
-    const { error } = await actAsManagerStart(supabase, { p_client: id })
+    const { error } = await actAsManagerStart(supabase, { p_customer: id })
     setActing(false)
     if (error) {
       setRefused(errMsg(error))

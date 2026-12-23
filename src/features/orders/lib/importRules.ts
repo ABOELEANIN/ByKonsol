@@ -104,7 +104,9 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   stakeholder_id: o.stakeholder_id,
   partner_key: o.stakeholder_id ? undefined : o.partner_key,
   stakeholder:
-    o.stakeholder_id || o.partner_key ? undefined : { ...o.stakeholder, category: kind === 'PO' ? 'VENDOR' : 'CLIENT' },
+    o.stakeholder_id || o.partner_key
+      ? undefined
+      : { ...o.stakeholder, category: kind === 'PO' ? 'VENDOR' : 'CUSTOMER' },
   order_no: o.order_no,
   order_date: o.order_date,
   incoterm: o.incoterm,

@@ -60,7 +60,7 @@ export const STATUS: Record<Order['status'], { label: string; color: string }> =
 
 export const CATEGORIES = [
   'VENDOR',
-  'CLIENT',
+  'CUSTOMER',
   'BROKER',
   'FREIGHT_2PL',
   'FREIGHT_3PL',

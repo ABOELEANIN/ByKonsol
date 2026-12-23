@@ -52,7 +52,7 @@ export interface Registration {
   organization_id: string | null
   joined_existing: boolean
   submitted_at: string
-  match: { name: string; account: 'platform' | 'client' | 'partner' | 'none' } | null
+  match: { name: string; account: 'platform' | 'customer' | 'partner' | 'none' } | null
   manager: string | null
   requested_role: 'LM' | 'LD' | null
   tax_fits: boolean

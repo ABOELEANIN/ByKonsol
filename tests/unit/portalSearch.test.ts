@@ -16,7 +16,7 @@ describe('how well a find fits', () => {
     ['3000', 20],
     ['xyz', 0],
   ])('%s: %i', (words, points) => {
-    expect(score(hit('Nile Foods', { keys: 'client manufacturer', sub: 'Client · 300001' }), words)).toBe(points)
+    expect(score(hit('Nile Foods', { keys: 'customer manufacturer', sub: 'Customer · 300001' }), words)).toBe(points)
   })
   it('a word starts after a space, & , / or -', () => {
     for (const t of ['Users & Logins', 'Users/Logins', 'Users-Logins']) expect(score(hit(t), 'log')).toBe(60)
