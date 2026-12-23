@@ -5340,5 +5340,6 @@
  "This contact was not found": "Ce contact est introuvable",
  "No shipment has this reference": "Aucune expédition ne porte cette référence",
  "A line is not finished: fill it in or remove it": "Une ligne n'est pas complète : remplissez-la ou supprimez-la",
- "There is no process for this module yet.": "Il n'y a pas encore de processus pour ce module."
+ "There is no process for this module yet.": "Il n'y a pas encore de processus pour ce module.",
+ "Not enough stock of {a} at site {b}: {c} in this bin and lot, {d} needed. Check the quantity, bin and lot.": "Stock insuffisant de {a} sur le site {b} : {c} dans cet emplacement et ce lot, {d} nécessaires. Vérifiez la quantité, l’emplacement et le lot."
 }
