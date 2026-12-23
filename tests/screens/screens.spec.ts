@@ -3117,3 +3117,64 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
   expect(gone?.status()).toBe(404)
 })
+
+test('document settings: another organization never shows the settings of the one before, and nothing typed is lost', async ({
+  page,
+}) => {
+  const [one, two] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2']
+  const main = page.getByRole('main')
+  const answer = (id: string, name: string) => ({
+    ...{ company_id: id, company_name: name, can_edit: true, saved: true, updated_at: null, company: {} },
+    settings: { header: { name } },
+  })
+  await page.route('**/rpc/fn_doc_settings_companies*', r =>
+    r.fulfill({
+      json: [
+        { id: one, name: 'First Org' },
+        { id: two, name: 'Second Org' },
+      ],
+    }),
+  )
+  let silent = true
+  await page.route('**/rpc/fn_doc_settings_get*', r => {
+    const id = r.request().postDataJSON().p_company
+    if (id === one) return r.fulfill({ json: answer(one, 'First Org') })
+    return silent
+      ? r.fulfill({ status: 500, json: { message: 'no answer' } })
+      : r.fulfill({ json: answer(two, 'Second Org') })
+  })
+  let go = false
+  let asked = false
+  await page.route('**/rpc/fn_doc_settings_save*', async r => {
+    asked = true
+    while (!go) await new Promise(next => setTimeout(next, 50))
+    await r.fulfill({ json: answer(one, 'First Org') })
+  })
+  await signIn(page, 'manager')
+  await page.goto('/document-settings')
+  const name = main.getByLabel('Organization name')
+  await expect(name).toHaveValue('First Org')
+
+  // something typed while the settings are being saved is still to be saved
+  const save = main.getByRole('button', { name: /^(SAVE|SAVING…)$/ })
+  await name.fill('First Org A')
+  await save.click()
+  await expect.poll(() => asked).toBe(true)
+  await name.fill('First Org AB')
+  go = true
+  await expect(main.getByText('Document settings saved')).toBeVisible()
+  await expect(name).toHaveValue('First Org AB')
+  await expect.soft(save).toBeEnabled()
+
+  // the other organization gives no answer
+  if (await save.isEnabled()) await save.click()
+  await expect(save).toBeDisabled()
+  await main.getByRole('combobox').first().selectOption(two)
+  await expect(main.getByText('no answer')).toBeVisible()
+  await expect.soft(name).toHaveCount(0)
+  silent = false
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  if (await again.isVisible()) await again.click()
+  await expect.soft(name).toHaveValue('Second Org')
+})
