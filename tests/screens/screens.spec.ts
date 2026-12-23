@@ -3362,3 +3362,123 @@ test('details of a good: nothing of one is saved under another, and typed fields
   letB()
   await expect(main.getByText('Name of GOOD-B')).toBeVisible()
 })
+
+test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(name)
+  const site = `Z${Date.now() % 100000}`
+  const stored = (q: string) => screenSql(`select ${q} from goods_services.lot where site_code = '${site}'`)
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (company_uid, item_code, description, type_code, base_uom, status)
+    select core.tenant_org(tenant_id), x, 'Goods of ' || x, 'UNSORTED', 'PCS', 'DRAFT'
+      from public.users, (values ('CUST-IN'), ('CUST-OUT')) v(x) where username = 'manager' on conflict do nothing`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/custody')
+
+  // a site and a lot
+  await main.getByRole('button', { name: '+ NEW SITE' }).click()
+  await field('SITE CODE').fill(site)
+  await field('NAME').fill('Test site')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  await main.getByRole('button', { name: '+ NEW IMPORTED LOT' }).click()
+  await form.getByPlaceholder('Code or name').fill('CUST-IN')
+  await form.getByText('CUST-IN ·').click()
+  await field('LOT NO').fill(site + '-1')
+  await form.locator('select', { hasText: site }).selectOption(site)
+  await field('QUANTITY').fill('10')
+  await field('ORIGIN COUNTRY').fill('cn')
+  await field('CUSTOMS RELEASE DATE').fill('2026-12-01')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await expect(form).toHaveCount(0)
+  expect(stored('round(sum(qty))')).toBe('10')
+
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+
+  // a release window is closed while it saves: the next window stays open
+  let let1 = () => {}
+  const slow = new Promise<void>(r => (let1 = r))
+  await page.route('**/rpc/fn_cmp_release_save*', async r => {
+    await slow
+    await r.continue()
+  })
+  const lot = main.locator('tr', { hasText: site + '-1' }).first()
+  await lot.getByRole('button', { name: 'RELEASE' }).click()
+  await field('QUANTITY').fill('4')
+  await form.getByRole('button', { name: 'SAVE' }).click()
+  await form.getByRole('button', { name: 'CANCEL' }).click()
+  await lot.getByRole('button', { name: 'RELEASE' }).click()
+  await field('NOTE').fill('second')
+  let1()
+  await expect(lot).toContainText('6')
+  await page.waitForTimeout(300)
+  await expect.soft(form).toHaveCount(1)
+  if (await form.count()) await form.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the import declarations: no answer is told and can be asked again
+  let icd = false
+  await page.route('**/rpc/fn_cmp_icd_home*', r =>
+    icd ? r.fulfill({ json: { icds: [] } }) : r.fulfill({ status: 500, json: { message: 'x' } }),
+  )
+  await main.getByRole('button', { name: 'IMPORT DECLARATIONS (ICD)' }).click()
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByText('LOADING…')).toHaveCount(0)
+  icd = true
+  if (await main.getByRole('alert').count()) {
+    await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(main.getByText('NO IMPORT DECLARATIONS YET')).toBeVisible()
+  }
+
+  // an export: what is saved is what the preview shows, and only once
+  const built: { p_qty: number; p_commit: boolean }[] = []
+  await page.route('**/rpc/fn_export_consumption_build*', async r => {
+    const p = r.request().postDataJSON()
+    built.push(p)
+    await r.fulfill({
+      json: { item_code: p.p_item, qty: p.p_qty, uom: 'PCS', recipe_id: 1, committed: p.p_commit, consumption_id: 7 },
+    })
+  })
+  page.on('dialog', d => d.accept())
+  await main.getByRole('button', { name: 'EXPORT CONSUMPTION' }).click()
+  await main.getByPlaceholder('Code or name').fill('CUST-OUT')
+  await main.getByText('CUST-OUT ·').click()
+  const amount = main.getByLabel('QUANTITY')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await amount.fill('5')
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await expect(save).toBeEnabled()
+  await amount.fill('50')
+  await expect.soft(save).toBeDisabled()
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await expect(main.getByText('TOTALS PER INPUT')).toBeVisible()
+  await save.click()
+  await expect(main.getByText('SAVED AS #7')).toBeVisible()
+  await expect.soft(save).toBeDisabled()
+  expect(built.filter(b => b.p_commit).map(b => b.p_qty)).toEqual([50])
+
+  // other text instead of the goods that were picked: nothing is worked out for the ones before
+  await main.getByPlaceholder('Code or name').fill('other goods')
+  const before = built.length
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await page.waitForTimeout(300)
+  expect.soft(built.length).toBe(before)
+  await expect.soft(main.getByPlaceholder('Code or name')).toHaveValue('other goods')
+
+  // the page stays when an answer fails to come
+  await page.route('**/rpc/fn_cmp_home*', r => r.fulfill({ status: 500, json: { message: 'x' } }))
+  await main.getByPlaceholder('Code or name').fill('CUST-OUT')
+  await main.getByText('CUST-OUT ·').click()
+  await main.getByRole('button', { name: 'PREVIEW' }).click()
+  await save.click()
+  await expect.soft(main.getByRole('alert')).toBeVisible()
+  await expect.soft(main.getByRole('button', { name: 'LOSS RULES' })).toBeVisible()
+
+  // origin of goods
+  if (await main.getByRole('button', { name: 'ORIGIN', exact: true }).count()) {
+    await main.getByRole('button', { name: 'ORIGIN', exact: true }).click()
+    await expect(main.getByText('AGREEMENTS AND RULES')).toBeVisible()
+    await main.getByRole('button', { name: 'PER SAVED EXPORT' }).click()
+    await expect(main.getByRole('button', { name: 'SAVE RESULT' })).toBeDisabled()
+  }
+})

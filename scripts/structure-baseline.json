@@ -3,9 +3,6 @@
   "functions": {
     "src/components/landing/LandingView.tsx LandingView": 656,
     "src/features/access/components/ActAs.tsx ActAsBar": 525,
-    "src/features/customs/components/custody/CustodyDrawers.tsx CustodyDrawers": 368,
-    "src/features/customs/components/custody/CustodyTabs.tsx CustodyTabs": 639,
-    "src/features/customs/components/custody/custody-origin.tsx OriginTab": 387,
     "src/features/flows/components/FlowCanvas.tsx FlowCanvas": 713,
     "src/features/flows/components/FlowNodes.tsx FlowNodes": 306,
     "src/features/flows/components/useCanvasActions.ts useCanvasActions": 430,
