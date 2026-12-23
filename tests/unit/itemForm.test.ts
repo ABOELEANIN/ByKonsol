@@ -22,10 +22,8 @@ const row = (p: Record<string, unknown> = {}) =>
 const col = (key: string, type: string, required = false) => ({ key, label: key, type, options: null, required })
 
 describe('an organization in a picker', () => {
-  it('shows its name, its code and how many goods & services it has', () => {
-    expect(orgLabel({ name: 'Lotus Trading', company_uid: 'EG000000001', items: 23547 })).toBe(
-      'Lotus Trading · EG000000001 (23,547)',
-    )
+  it('shows its name and its code', () => {
+    expect(orgLabel({ name: 'Lotus Trading', company_uid: 'EG000000001' })).toBe('Lotus Trading · EG000000001')
   })
 })
 
