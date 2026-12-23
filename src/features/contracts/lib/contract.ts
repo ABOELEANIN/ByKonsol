@@ -1,0 +1,112 @@
+// A contract or published tariff as the database gives it, and as the boxes of the screen hold it.
+export type Step = { from: number; price: number }
+export type Line = {
+  svc: 'DDEM' | 'DSTG'
+  port: string | null
+  size: string | null
+  basis: 'CONTAINER' | 'SHIPMENT'
+  free: number
+  steps: Step[]
+}
+export type Contract = {
+  id: string
+  tenant_id: string | null
+  party_kind: string
+  party_name: string
+  contract_no: string | null
+  valid_from: string
+  valid_to: string | null
+  currency: string
+  doc_path: string | null
+  doc_name: string | null
+  note: string | null
+  may_change: boolean
+  lines: Line[]
+}
+export type StepForm = { from: string; price: string }
+export type LineForm = { svc: string; port: string; size: string; basis: string; free: string; steps: StepForm[] }
+export type ContractForm = {
+  id: string | null
+  published: boolean
+  party_kind: string
+  party_name: string
+  contract_no: string
+  valid_from: string
+  valid_to: string
+  currency: string
+  note: string
+  lines: LineForm[]
+}
+
+export const PARTY = [
+  { value: 'LINE', label: 'Shipping line' },
+  { value: 'PORT', label: 'Port or terminal' },
+  { value: 'FORWARDER', label: 'Freight forwarder' },
+  { value: 'OTHER', label: 'Other' },
+]
+export const SERVICE = [
+  { value: 'DDEM', label: 'Demurrage' },
+  { value: 'DSTG', label: 'Storage' },
+]
+export const SIZE = [
+  { value: '20', label: '20 ft' },
+  { value: '40', label: '40 ft' },
+  { value: '45', label: '45 ft' },
+]
+export const BASIS = [
+  { value: 'CONTAINER', label: 'Per container' },
+  { value: 'SHIPMENT', label: 'Per shipment' },
+]
+export const labelIn = (list: { value: string; label: string }[], value: string) =>
+  list.find(x => x.value === value)?.label || value
+
+export const newLine = (svc = 'DDEM'): LineForm => ({
+  svc,
+  port: '',
+  size: '',
+  basis: 'CONTAINER',
+  free: '',
+  steps: [{ from: '', price: '' }],
+})
+export const newContract = (): ContractForm => ({
+  id: null,
+  published: false,
+  party_kind: 'LINE',
+  party_name: '',
+  contract_no: '',
+  valid_from: '',
+  valid_to: '',
+  currency: 'USD',
+  note: '',
+  lines: [newLine()],
+})
+export const toForm = (c: Contract): ContractForm => ({
+  id: c.id,
+  published: !c.tenant_id,
+  party_kind: c.party_kind,
+  party_name: c.party_name,
+  contract_no: c.contract_no || '',
+  valid_from: c.valid_from,
+  valid_to: c.valid_to || '',
+  currency: c.currency,
+  note: c.note || '',
+  lines: c.lines.map(l => ({
+    svc: l.svc,
+    port: l.port || '',
+    size: l.size || '',
+    basis: l.basis,
+    free: String(l.free),
+    steps: l.steps.map(s => ({ from: String(s.from), price: String(s.price) })),
+  })),
+})
+
+/** What goes to the database: a price row with nothing in it is left out; one that is half filled in is told. */
+export function toSave(f: ContractForm): { data?: ContractForm; problem?: string } {
+  const lines = f.lines.map(l => ({ ...l, steps: l.steps.filter(s => s.from || s.price) }))
+  if (lines.some(l => l.steps.some(s => !s.from || !s.price)))
+    return { problem: 'Enter both the day and the price, or leave both empty' }
+  return { data: { ...f, lines } }
+}
+
+/** "7 free days, then from day 8: 20, from day 15: 40" needs only the days and the prices; the words are on the screen. */
+export const isOver = (c: Pick<Contract, 'valid_to'>, today: string) => !!c.valid_to && c.valid_to < today

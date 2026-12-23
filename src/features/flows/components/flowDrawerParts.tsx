@@ -1,6 +1,7 @@
 'use client'
 
 import { Field, Input, C, Select, Btn } from '@/shared/ui/kit'
+import { asksFirst } from '../lib/agentTools'
 import { Chips, type AgentTool, type ListRow, type NodeConfig } from './flowShared'
 
 export function OutKey({ cfg, set, hint }: { cfg: NodeConfig; set: (p: Partial<NodeConfig>) => void; hint: string }) {
@@ -135,6 +136,25 @@ const TOOL_TYPES = [
   { value: 'webhook', label: 'Call another app (web address)' },
 ]
 
+function AskFirst({ tool, set }: { tool: AgentTool; set: (v: boolean) => void }) {
+  const asks = asksFirst(tool)
+  return (
+    <label
+      style={{
+        display: 'flex',
+        gap: 6,
+        alignItems: 'center',
+        fontSize: 13,
+        color: asks ? C.amber : C.sec,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <input type="checkbox" checked={asks} onChange={e => set(e.target.checked)} />
+      Ask a person first
+    </label>
+  )
+}
+
 export function AgentTools({
   tools,
   set,
@@ -155,21 +175,13 @@ export function AgentTools({
           >
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <div style={{ flex: 1 }}>
-                <Select value={t.type || 'lookup'} onChange={v => upd(i, { type: v })} options={TOOL_TYPES} />
+                <Select
+                  value={t.type || 'lookup'}
+                  onChange={v => upd(i, { type: v, approval: undefined })}
+                  options={TOOL_TYPES}
+                />
               </div>
-              <label
-                style={{
-                  display: 'flex',
-                  gap: 6,
-                  alignItems: 'center',
-                  fontSize: 13,
-                  color: t.approval ? C.amber : C.sec,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <input type="checkbox" checked={!!t.approval} onChange={e => upd(i, { approval: e.target.checked })} />
-                Ask a person first
-              </label>
+              <AskFirst tool={t} set={approval => upd(i, { approval })} />
               <button
                 type="button"
                 aria-label="Remove tool"
@@ -204,6 +216,11 @@ export function AgentTools({
                 />
               </>
             )}
+            {t.type === 'email' && (
+              <div style={{ fontSize: 13, color: C.faint }}>
+                Goes only to the addresses and domains that are allowed under AI SETTINGS.
+              </div>
+            )}
             {t.type === 'notify' && (
               <Chips items={depts} value={t.department_ids || []} set={v => upd(i, { department_ids: v })} />
             )}
@@ -215,7 +232,7 @@ export function AgentTools({
           </Btn>
         </div>
         <div style={{ fontSize: 13, color: C.faint }}>
-          Tick “Ask a person first” on risky tools (refunds, emails to customers): the run pauses and a logistics
+          Emails and calls to other apps ask a person first, unless you untick it: the run pauses and a logistics
           manager allows or refuses that exact action.
         </div>
       </div>

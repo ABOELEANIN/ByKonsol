@@ -23,7 +23,7 @@ export default async function TruckRoutePage() {
           lineHeight: 1.6,
         }}
       >
-        This page is for the Logistics Manager and the internal users of a client organization.
+        This page is for the Logistics Manager and the internal users of a Portal Customer organization.
       </div>
     )
   }

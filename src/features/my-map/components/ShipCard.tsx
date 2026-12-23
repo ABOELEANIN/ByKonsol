@@ -7,6 +7,7 @@ import { ShipFacts } from './ship/ShipFacts'
 import { ShipDates, ShipMarks } from './ship/ShipHead'
 import { ShipJourney } from './ship/ShipJourney'
 import { ShipLink } from './ship/ShipLink'
+import { ShipPortDays } from './ship/ShipPortDays'
 import { ShipRoute } from './ship/ShipRoute'
 
 const TABS = [
@@ -37,6 +38,7 @@ export default function ShipCard({
     <div>
       <ShipMarks s={s} now={now} />
       <ShipDates s={s} now={now} />
+      <ShipPortDays s={s} now={now} />
       <Note text={placeNote(s, !!carrier?.estimated)} />
       <ShipRoute s={s} done={journeyDone(s, carrier)} />
       <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid var(--byk-border)', marginBottom: 10 }}>

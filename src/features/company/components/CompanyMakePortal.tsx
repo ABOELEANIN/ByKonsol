@@ -73,14 +73,14 @@ export function CompanyMakePortal({ m }: { m: MakePortal }) {
       open={m.open}
       onClose={m.close}
       kicker="PLATFORM"
-      title={m.pick ? 'UPGRADE TO CLIENT' : 'MAKE A PORTAL ORGANIZATION'}
+      title={m.pick ? 'UPGRADE TO PORTAL CUSTOMER' : 'MAKE A PORTAL ORGANIZATION'}
       footer={
         <>
           <Btn variant="ghost" color={C.muted} onClick={m.close}>
             CANCEL
           </Btn>
           <Btn disabled={m.busy || !m.pick || m.pick.temporary} onClick={m.make}>
-            {m.busy ? 'SAVING…' : 'MAKE PORTAL CLIENT'}
+            {m.busy ? 'SAVING…' : 'MAKE PORTAL CUSTOMER'}
           </Btn>
         </>
       }

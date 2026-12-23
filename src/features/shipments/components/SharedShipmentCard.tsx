@@ -1,6 +1,6 @@
 'use client'
 /**
- * Shared shipment: one record for every Portal Client on the shipment.
+ * Shared shipment: one record for every Portal Customer on the shipment.
  * Shows the companies on it and the common milestones. Each company's own steps and documents stay private
  * to that company: they are shown only on its own run of the shipment.
  */
@@ -301,7 +301,7 @@ export default function SharedShipmentCard({
                 color: 'var(--byk-text)',
               }}
             >
-              <option value="">Add a Portal Client…</option>
+              <option value="">Add a Portal Customer…</option>
               {candidates.map(c => (
                 <option key={c.organization_id} value={c.organization_id}>
                   {c.name}

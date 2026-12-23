@@ -43,7 +43,7 @@ export function CompanyHead({
         <OrgTypeEditor companyId={company.id} flash={flash} />
         {company.company_type === 'stakeholder' && (
           <Btn small color={C.green} onClick={onUpgrade}>
-            UPGRADE TO CLIENT
+            UPGRADE TO PORTAL CUSTOMER
           </Btn>
         )}
         {company.company_type === 'client' && <ManagerOf lm={lm} />}

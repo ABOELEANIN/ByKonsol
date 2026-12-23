@@ -1,5 +1,5 @@
 'use client'
-// Company-specific columns (Portal Client columns beside ByKonsol's locked columns)
+// Company-specific columns (Portal Customer columns beside ByKonsol's locked columns)
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'

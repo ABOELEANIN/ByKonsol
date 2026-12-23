@@ -73,7 +73,7 @@ Look at this decision again, for one module and not for the whole app, when at l
 1. A module needs far more computing power than the rest, or slows the others down.
 2. Separate teams own separate modules and wait for each other to release.
 3. A module needs another language or runtime, or must keep working when the app is down.
-4. A client or a law requires a module or its data to run somewhere else.
+4. A portal customer or a law requires a module or its data to run somewhere else.
 5. A second app needs the same code: move to a monorepo with packages first.
 
 Further reading: [Microservices vs. monolith for SaaS](https://vercel.com/i/microservices-vs-monolith-saas) and
