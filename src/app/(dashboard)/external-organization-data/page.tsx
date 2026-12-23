@@ -23,5 +23,5 @@ export default async function PartnerDataPage() {
       </div>
     )
   }
-  return <PartnerDataClient companyName={me.company_name} />
+  return <PartnerDataClient companyName={me.organization_name} />
 }

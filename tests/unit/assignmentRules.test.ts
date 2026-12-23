@@ -13,8 +13,8 @@ const person = (department_id: string, function_ids: string[] | null, removed_at
   department_id,
   users: { function_ids, removed_at },
 })
-const OWN: Dept = { id: 'd1', name: 'Logistics', company_id: 'nile' }
-const EXTERNAL: Dept = { id: 'd2', name: 'Bookings', company_id: 'delta' }
+const OWN: Dept = { id: 'd1', name: 'Logistics', organization_id: 'nile' }
+const EXTERNAL: Dept = { id: 'd2', name: 'Bookings', organization_id: 'delta' }
 const COMPANIES = { nile: 'Nile Foods', delta: 'Delta Steel' }
 const given = (department_id: string, function_id: string | null = null): Assign => ({
   id: 'a',

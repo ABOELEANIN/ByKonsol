@@ -10,7 +10,7 @@ grant select, insert, update on t.checks, t.ids to public;
 create function t.id(k text) returns uuid language sql stable as $$ select id from t.ids where ids.k = $1 $$;
 create function t.keep(k text, id uuid) returns uuid language sql as $$
   insert into t.ids values (k, id) on conflict (k) do update set id = excluded.id returning id $$;
-create function t.org(k text) returns text language sql stable security definer as $$ select org_uid::text from core.organizations where company_id = t.id(k) $$;
+create function t.org(k text) returns text language sql stable security definer as $$ select org_uid::text from core.organizations where organization_id = t.id(k) $$;
 -- a check that must hold
 create function t.ok(area text, what text, ok boolean, detail text default null) returns void language sql as $$
   insert into t.checks (area, what, ok, detail) values (area, what, coalesce(ok, false), detail) $$;
@@ -55,7 +55,7 @@ set session_replication_role = origin;
 -- Organizations: NILE is the client of the story, DELTA its vendor (also on the portal), OTHER must see nothing.
 select t.keep(k, core.org_create(name, tax, 'EG')) from (values ('NILE', 'Nile Foods', '100000001'), ('DELTA', 'Delta Mills', '100000002'),
   ('OTHER', 'Other Trading', '100000003'), ('BYK', 'The platform', '100000004')) v (k, name, tax);
-insert into core.org_role (org_uid, role) select org_uid, case company_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
+insert into core.org_role (org_uid, role) select org_uid, case organization_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from t.ids where k in ('NILE', 'DELTA', 'OTHER');
 
 -- People: one Logistics Manager per organization, and three departments of NILE
@@ -68,7 +68,7 @@ select t.id(k), t.id(org), r::public.tenant_role, k, k || '@example.com', k, pr:
   ('delta_manager', 'DELTA', 'ADMIN', 'logistics_manager'), ('other_manager', 'OTHER', 'ADMIN', 'logistics_manager'), ('platform', 'BYK', 'ADMIN', 'portal_admin')) v (k, org, r, pr);
 insert into public.user_departments (user_id, department_id)
 select t.id(k), d.id from (values ('purchaser', 'Purchasing'), ('seller', 'Sales'), ('warehouse', 'Warehouse')) v (k, dep)
-join public.departments d on d.company_id = t.id('NILE') and d.name = dep on conflict do nothing;
+join public.departments d on d.organization_id = t.id('NILE') and d.name = dep on conflict do nothing;
 
 -- A published process of NILE: check the documents -> the manager approves -> unload; a refusal ends it
 insert into public.modules (id, code, name, direction, scope) values (t.keep('module', gen_random_uuid()), 'FIN', 'Foreign Inbound', 'INBOUND', 'FOREIGN');
@@ -77,7 +77,7 @@ insert into public.phases (id, template_id, tenant_id, name, position) values (t
 insert into public.steps (id, phase_id, tenant_id, name, position, sla_hours) select t.keep(k, gen_random_uuid()), t.id('phase'), t.id('NILE'), n, p, 24
 from (values ('s_docs', 'Check the documents', 1), ('s_approve', 'Approve the release', 2), ('s_unload', 'Unload the container', 3)) v (k, n, p);
 insert into public.step_assignments (step_id, tenant_id, department_id) select t.id(k), t.id('NILE'), d.id
-from (values ('s_docs', 'Purchasing'), ('s_approve', 'Sales'), ('s_unload', 'Warehouse')) v (k, dep) join public.departments d on d.company_id = t.id('NILE') and d.name = dep;
+from (values ('s_docs', 'Purchasing'), ('s_approve', 'Sales'), ('s_unload', 'Warehouse')) v (k, dep) join public.departments d on d.organization_id = t.id('NILE') and d.name = dep;
 insert into public.workflow_nodes (id, template_id, tenant_id, kind, step_id, version, config) select t.keep(k, gen_random_uuid()), t.id('template'), t.id('NILE'), kind, t.id(st), 0, c::jsonb
 from (values ('n_start', 'START', null, '{}'), ('n_docs', 'TASK', 's_docs', '{}'), ('n_approve', 'APPROVAL', 's_approve', '{"approver": "ASSIGNMENTS"}'),
   ('n_unload', 'TASK', 's_unload', '{}'), ('n_end', 'END', null, '{}'), ('n_stop', 'END', null, '{}')) v (k, kind, st, c);

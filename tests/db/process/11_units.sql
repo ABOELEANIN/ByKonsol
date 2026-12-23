@@ -8,7 +8,7 @@ from (values ('KGM', 'Weight', 'KGM', 1, 'T_KILO, t_kgs'), ('T_G', 'Weight', 'KG
 reset session_replication_role;
 
 create function t.convert(q numeric, f text, base text) returns numeric language sql as $$
-  select q * r.num / r.den from goods_services.base_units_per(jsonb_populate_record(null::goods_services.goods_services, jsonb_build_object('company_uid', 'EG100000001', 'item_code', 'NO-FACTOR', 'base_uom', base)), f) r
+  select q * r.num / r.den from goods_services.base_units_per(jsonb_populate_record(null::goods_services.goods_services, jsonb_build_object('organization_uid', 'EG100000001', 'item_code', 'NO-FACTOR', 'base_uom', base)), f) r
 $$;
 select t.ok('units', '2500 g are 2.5 kg', t.convert(2500, 'T_G', 'KGM') = 2.5);
 select t.ok('units', '3 pairs are 6 pieces', t.convert(3, 'T_PAIR', 'T_PC') = 6);

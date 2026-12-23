@@ -15,7 +15,7 @@ insert into public.users (id, tenant_id, role, full_name, email, portal_role, na
   select md5('holder ' || t)::uuid, test.u(t), 'OPERATOR', 'LEAK_' || t || '_holder', 'holder.' || t || '@example.com', 'stakeholder_user', 'EG',
     test.number(t, 'person'), test.number(t, 'passport') from unnest(array['A', 'B', 'C']) t;
 delete from public.portal_invites where full_name ~ '^LEAK_[ABC]_';
-insert into public.portal_invites (full_name, company_id, portal_role, nationality, national_id)
+insert into public.portal_invites (full_name, organization_id, portal_role, nationality, national_id)
   select 'LEAK_' || t || '_invited', test.u(t), 'stakeholder_user', 'EG', test.number(t, 'invite') from unnest(array['A', 'B', 'C']) t;
 set session_replication_role = origin;
 

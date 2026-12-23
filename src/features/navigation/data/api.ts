@@ -26,7 +26,7 @@ export const findPeople = (db: AnyDb, match: string, max: number) =>
 /** People who were invited and have not signed in yet */
 export const findInvites = (db: AnyDb, like: string, max: number) =>
   portalInvitesTable(db)
-    .select('id,full_name,company_id,portal_role')
+    .select('id,full_name,organization_id,portal_role')
     .is('accepted_at', null)
     .ilike('full_name', like)
     .limit(max)
@@ -38,7 +38,7 @@ export const findTemplates = (db: AnyDb, match: string, max: number) =>
   templatesTable(db).select('id,name,description').or(match).limit(max)
 
 export const findDepartments = (db: AnyDb, like: string, max: number) =>
-  departmentsTable(db).select('id,name,company_id').ilike('name', like).limit(max)
+  departmentsTable(db).select('id,name,organization_id').ilike('name', like).limit(max)
 
 export const findEmails = (db: AnyDb, match: string, max: number) =>
   emailThreadsTable(db)
@@ -48,7 +48,13 @@ export const findEmails = (db: AnyDb, match: string, max: number) =>
     .limit(max)
 
 export const findPurchaseOrders = (db: AnyDb, like: string, max: number) =>
-  purchaseOrdersTable(db).select('id,order_no,order_date,tenant_id,party_company_id').ilike('order_no', like).limit(max)
+  purchaseOrdersTable(db)
+    .select('id,order_no,order_date,tenant_id,party_organization_id')
+    .ilike('order_no', like)
+    .limit(max)
 
 export const findSalesOrders = (db: AnyDb, like: string, max: number) =>
-  salesOrdersTable(db).select('id,order_no,order_date,tenant_id,party_company_id').ilike('order_no', like).limit(max)
+  salesOrdersTable(db)
+    .select('id,order_no,order_date,tenant_id,party_organization_id')
+    .ilike('order_no', like)
+    .limit(max)

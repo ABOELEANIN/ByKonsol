@@ -11,20 +11,20 @@ export const companyDepartments = (db: Db, companyId: string) =>
   db
     .from('departments')
     .select('id,name,is_default')
-    .eq('company_id', companyId)
+    .eq('organization_id', companyId)
     .order('is_default', { ascending: false })
     .order('name')
 
 /** Department names of a company, by name. */
 export const departmentNames = (db: Db, companyId: string) =>
-  db.from('departments').select('id,name').eq('company_id', companyId).order('name')
+  db.from('departments').select('id,name').eq('organization_id', companyId).order('name')
 
 /** Every department with its company (Companies screen counts). */
-export const allDepartments = (db: Db) => db.from('departments').select('id,company_id')
+export const allDepartments = (db: Db) => db.from('departments').select('id,organization_id')
 
 /** Job functions of a company, by name. */
 export const companyFunctions = (db: Db, companyId: string) =>
-  db.from('functions').select('id,name').eq('company_id', companyId).order('name')
+  db.from('functions').select('id,name').eq('organization_id', companyId).order('name')
 
 /** Members of the given departments. */
 export const departmentMembers = (db: Db, departmentIds: string[]) =>
@@ -52,11 +52,11 @@ export async function companyPeople(db: Db, companyId: string) {
 
 /** Open (not accepted) invites of a company, oldest first. */
 export const openInvites = (db: Db, companyId: string) =>
-  db.from('portal_invites').select(INVITE).eq('company_id', companyId).is('accepted_at', null).order('created_at')
+  db.from('portal_invites').select(INVITE).eq('organization_id', companyId).is('accepted_at', null).order('created_at')
 
 /** Every open invite (Companies screen counts). */
 export const allOpenInvites = (db: Db) =>
-  db.from('portal_invites').select('id,company_id,full_name,portal_role').is('accepted_at', null)
+  db.from('portal_invites').select('id,organization_id,full_name,portal_role').is('accepted_at', null)
 
 /** Every user (Companies screen counts). */
 export const allUsers = (db: Db) => db.from('users').select('id,tenant_id,full_name,portal_role,is_active')

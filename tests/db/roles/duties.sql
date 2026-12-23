@@ -46,9 +46,9 @@ insert into t.duty (area, what, may, sql) values
   ('people', 'change their own role', 'ynnnnnn', 'update public.users set portal_role = ''portal_admin'' where id = auth.uid()'),
   ('people', 'make themselves administrator', 'nnnnnnn', 'update public.users set role = ''ADMIN'' where id = auth.uid() and role <> ''ADMIN'''),
   ('people', 'move themselves to another organization', 'ynnnnnn', format('update public.users set tenant_id = %L where id = auth.uid()', t.id('OTHER'))),
-  ('people', 'put themselves in a department', 'nnnnnnn', format('insert into public.user_departments (user_id, department_id) values (auth.uid(), (select id from public.departments where company_id = %L and name = ''Sales''))', t.id('NILE'))),
+  ('people', 'put themselves in a department', 'nnnnnnn', format('insert into public.user_departments (user_id, department_id) values (auth.uid(), (select id from public.departments where organization_id = %L and name = ''Sales''))', t.id('NILE'))),
   ('people', 'change their own name', 'yyyyyny', 'select public.fn_my_profile_save(''New Name'', null)->>''ok'''),
-  ('people', 'add a department', 'yynnnnn', format('insert into public.departments (company_id, name) values (%L, ''New'')', t.id('NILE'))),
+  ('people', 'add a department', 'yynnnnn', format('insert into public.departments (organization_id, name) values (%L, ''New'')', t.id('NILE'))),
   -- Customs and invoices
   ('customs', 'see a declaration', 'yyyynny', format('select count(*) from cst.declaration where id = %L', t.id('d_decl'))),
   ('customs', 'save an invoice', 'yyyynnn', format('select public.fn_invoice_save(%L)->>''id''', jsonb_build_object('id', t.id('d_invoice'), 'seller_org_uid', t.org('DELTA'), 'invoice_no', 'D-2'))),

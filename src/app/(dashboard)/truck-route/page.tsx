@@ -27,5 +27,5 @@ export default async function TruckRoutePage() {
       </div>
     )
   }
-  return <TruckRouteClient companyName={me.company_name || ''} />
+  return <TruckRouteClient companyName={me.organization_name || ''} />
 }

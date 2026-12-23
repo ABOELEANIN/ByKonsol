@@ -10,7 +10,7 @@ interface Me {
   full_name: string
   username: string | null
   tenant_id: string
-  company_name: string
+  organization_name: string
   company_type: 'client' | 'stakeholder'
   portal_role: PortalRole | null
   department_id: string | null
@@ -52,7 +52,7 @@ async function loadMe(): Promise<Me | null> {
     full_name: data.full_name as string,
     username: (data.username as string) || null,
     tenant_id: data.tenant_id as string,
-    company_name: '',
+    organization_name: '',
     company_type: 'client',
     portal_role: role,
     department_id: (data.department_id as string) || null,
@@ -72,7 +72,7 @@ async function loadMe(): Promise<Me | null> {
     mayActAs
       ? supabase
           .from('act_as_sessions')
-          .select('party_company_id')
+          .select('party_organization_id')
           .eq('user_id', user.id)
           .eq('as_admin', true)
           .is('ended_at', null)
@@ -88,7 +88,7 @@ async function loadMe(): Promise<Me | null> {
           .maybeSingle()
       : null,
   ])
-  out.company_name = org.data?.name || ''
+  out.organization_name = org.data?.name || ''
   out.company_type = (org.data?.company_type || 'client') as 'client' | 'stakeholder'
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
   // authenticator app is not treated as an admin by the server.
@@ -105,7 +105,7 @@ async function loadMe(): Promise<Me | null> {
       full_name?: string
       username?: string | null
       tenant_id: string
-      company_name?: string
+      organization_name?: string
       portal_role: PortalRole | null
       department_id?: string | null
     } | null
@@ -115,7 +115,7 @@ async function loadMe(): Promise<Me | null> {
         full_name: x.full_name || out.full_name,
         username: x.username ?? out.username,
         tenant_id: x.tenant_id,
-        company_name: x.company_name || '',
+        organization_name: x.organization_name || '',
         company_type: 'client',
         portal_role: x.portal_role,
         department_id: x.department_id || null,
@@ -128,14 +128,14 @@ async function loadMe(): Promise<Me | null> {
     }
   }
   if (mayActAs) {
-    const pid = external?.data?.party_company_id as string | undefined
+    const pid = external?.data?.party_organization_id as string | undefined
     if (pid) {
       const { data: pc } = await companyRows(supabase, [pid]).select('name').maybeSingle()
       return {
         ...out,
         department_id: null,
         tenant_id: pid,
-        company_name: pc?.name || '',
+        organization_name: pc?.name || '',
         company_type: 'stakeholder',
         portal_role: 'stakeholder_admin',
         isPlatformAdmin: false,
@@ -167,7 +167,7 @@ async function loadMe(): Promise<Me | null> {
         username: lm?.username ?? out.username,
         department_id: null,
         tenant_id: cid,
-        company_name: co?.name || '',
+        organization_name: co?.name || '',
         company_type: 'client',
         portal_role: 'logistics_manager',
         isPlatformAdmin: false,
