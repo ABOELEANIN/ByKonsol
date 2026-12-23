@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { CloseUpStage } from '../lib/closeup'
 import type { CloseUpTarget } from '../lib/closeUpOf'
+import type { Ways } from '../lib/estimate'
 import type { EarthGlobe } from '../lib/globe'
 import { shipsOf } from '../lib/mapFilter'
 import { MapSource, webglOk } from '../lib/mapSource'
@@ -10,7 +11,7 @@ import type { W3Port } from '../lib/w3-types'
 import type { Ship } from '../lib/mapLib'
 import { CAT, CAT_ORDER, COMPANY_COLORS, worstCat } from '../lib/mapLib'
 import { VIEW_KEY, type LLayers, type LMap, type LTiles, type PortDetail, type Sel } from '../lib/map-helpers'
-import { snapshotAt, trackUntil } from './Replay'
+import { trackUntil } from './Replay'
 import type { ReplayData } from './Replay'
 import { useCloseUp, useCloseUpTarget } from './state/useCloseUp'
 import { useMapData } from './state/useMapData'
@@ -18,6 +19,8 @@ import { useMapFilters } from './state/useMapFilters'
 import { useMapMoves } from './state/useMapMoves'
 import { useMapWindow } from './state/useMapWindow'
 import { useRoutesSwitch } from './state/useRoutesSwitch'
+import { useDayNight } from './useDayNight'
+import { useEstimates } from './useEstimates'
 import { useFlatMap } from './useFlatMap'
 import { useGlobeMap } from './useGlobeMap'
 import { useMapSetup } from './useMapSetup'
@@ -92,7 +95,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const { w3Ref, stageRef, w3El, mapRef, pickRef, zoomInRef, fittedRef } = parts
   const replay = useReplayState()
   const { replayOn, rp, rt, rtRef } = replay
-  const { liveData, routes, err, setErr, updated } = useMapData(supabase, company)
+  const { liveData, routes: liveRoutes, err, setErr, updated } = useMapData(supabase, company)
   const target = useCloseUpTarget()
   const { closeUp, exitCloseUp } = target
   const win = useMapWindow(!!startFull, { open: !!closeUp, leave: exitCloseUp })
@@ -102,10 +105,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     fittedRef.current = false
   }, [company, fittedRef])
 
-  const data = useMemo(
-    () => (liveData && replayOn && rp ? snapshotAt(liveData, rp, rt) : liveData),
-    [liveData, replayOn, rp, rt],
-  )
+  const { data, routes } = useEstimates(liveData, liveRoutes as Ways, replayOn ? rp : null, rt)
   const nowMs = data ? Date.parse(data.now) : Date.now()
   const admin = isAdmin || !!liveData?.is_admin
   const director = !!liveData?.is_director
@@ -188,6 +188,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const track = useMemo(() => (trackKey && rp ? trackUntil(rp, trackKey, rt) : null), [trackKey, rp, rIdx]) // eslint-disable-line react-hooks/exhaustive-deps -- rIdx is the step of the replay; rt changes many times within one step
 
   const { flows, toggleFlows } = useRoutesSwitch(w3Ready, w3Ref)
+  const sky = useDayNight(w3Ref, w3Ready, nowMs)
   useFlatMap({
     ...{ routes, sel, setSel, mapReady, flows, data, byCompany, compColor, ringOf, priOf, z2, spider, setSpider },
     ...{ carriers, places, selCarrier, track, flowOf, ...parts },
@@ -227,7 +228,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     ...{ companyName, liveData, data, err, updated, company, setCompany, nowMs, admin, director, multi, byCompany },
     ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, view, w3Ready, note },
     ...{ sat, satBusy, portInfo, setPortInfo, home, pickCc, setPickCc, portKinds, setPortKinds, countries },
-    ...{ flows, toggleFlows, replayT, replayPlay, toggleReplay, flyTo, focusShip, resetView },
+    ...{ flows, toggleFlows, sky, replayT, replayPlay, toggleReplay, flyTo, focusShip, resetView },
     ...filters,
     ...win,
     ...target,

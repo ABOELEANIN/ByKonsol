@@ -59,6 +59,8 @@ export type Ship = {
   eta: string | null
   is_sample: boolean
   lsp?: string | null
+  /** a real shipment: latitude and longitude of its two ports, null when a port is missing */
+  ends?: (number | null)[] | null
   cx?: Cx | null
 }
 export type Carrier = {
@@ -86,6 +88,8 @@ export type Carrier = {
   route: [number, number, number][] | null
   trail: [number, number][] | null
   is_sample: boolean
+  /** the place comes from the ports and the dates, not from a position report */
+  estimated?: boolean
 }
 export type MapData = {
   is_admin: boolean

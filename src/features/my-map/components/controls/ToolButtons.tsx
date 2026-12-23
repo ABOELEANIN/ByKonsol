@@ -55,7 +55,7 @@ const BLUE: [string, string] = ['#0369A1', '#fff']
 
 export function ToolButtons({ m }: { m: MyMap }) {
   const { narrow, inCloseUp, multi, view, w3Ready, mapOpt, setMapOpt, flows, toggleFlows, full, toggleFull } = m
-  const { replayOn, toggleReplay, cxLayer, setCxLayer, cxMissing } = m
+  const { sky, replayOn, toggleReplay, cxLayer, setCxLayer, cxMissing } = m
   return (
     <div style={{ display: 'inline-flex', gap: narrow ? 4 : 6, order: narrow ? -1 : undefined }}>
       {!inCloseUp && (
@@ -81,6 +81,17 @@ export function ToolButtons({ m }: { m: MyMap }) {
             narrow={narrow}
             onSwitch={toggleFlows}
           />
+          {view === '3D' && (
+            <Tool
+              title="Day and night"
+              icon="dark-mode"
+              on={sky.night}
+              colors={BLUE}
+              dark
+              narrow={narrow}
+              onSwitch={sky.toggleNight}
+            />
+          )}
           <Tool
             title="Timeline replay"
             name="Replay"

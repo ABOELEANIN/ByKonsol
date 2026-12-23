@@ -40,6 +40,9 @@ export const shipmentDetail = (db: Db, id: string) =>
     .eq('id', id)
     .single()
 
+/** public.fn_shipment_journey: ship or flight, ports and dates of one shipment. */
+export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journey', { p_shipment: id })
+
 /** Steps of one shipment with their template step and phase, by step id. */
 export const shipmentSteps = (db: Db, id: string) =>
   db
