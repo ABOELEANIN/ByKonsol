@@ -72,7 +72,7 @@ export default function EngineeringHealthClient({ code }: { code: Measured[] }) 
           <div style={{ display: 'grid', gap: 12 }}>
             {sections.map(s => (
               <Panel key={s.title} id={s.title} title={t(s.title)} right={<StateBadge state={worstOf(s.rows)} />}>
-                <HealthTable rows={s.rows} />
+                <HealthTable title={t(s.title)} rows={s.rows} />
               </Panel>
             ))}
           </div>

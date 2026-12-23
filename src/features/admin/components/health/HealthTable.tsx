@@ -30,10 +30,11 @@ function Trend({ row }: { row: Row }) {
   )
 }
 
-export function HealthTable({ rows }: { rows: Row[] }) {
+export function HealthTable({ title, rows }: { title: string; rows: Row[] }) {
   const t = useT()
   return (
-    <div style={{ overflowX: 'auto' }}>
+    // reachable with the keyboard, because it scrolls sideways on a narrow window
+    <div role="region" aria-label={title} tabIndex={0} style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
