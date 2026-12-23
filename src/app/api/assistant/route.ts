@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createHash, randomUUID } from 'crypto'
 import nodemailer from 'nodemailer'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { askAi } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
 import { rateKey, rateOk } from '@/features/signup/server'
@@ -84,19 +85,18 @@ Reply with JSON only: {"verdict":"answer|off_topic|suspicious","reply":"...","re
 
 FACTS ABOUT BYKONSOL:
 ${knowledge}`
-  const r = await fetch(GATEWAY, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const j = await askAi<{ choices?: { message?: { content?: string } }[] }>(
+    GATEWAY,
+    { Authorization: `Bearer ${token}` },
+    {
       model: MODEL,
       max_tokens: 500,
       temperature: 0.2,
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, ...history.slice(-6), { role: 'user', content: q }],
-    }),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j?.error?.message || `AI service answered ${r.status}`)
+    },
+    20_000,
+  )
   const text = String(j?.choices?.[0]?.message?.content || '')
   const m = text.match(/\{[\s\S]*\}/)
   const o = m ? JSON.parse(m[0]) : {}
