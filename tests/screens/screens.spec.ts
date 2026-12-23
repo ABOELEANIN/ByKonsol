@@ -1681,3 +1681,59 @@ test('department portals: one for each department, all together, filters, and ac
   await open()
   await expect(step.getByRole('link')).toHaveAttribute('href', new RegExp(`\\?as=${id('warehouse')}$`))
 })
+
+test('the portal search: keys, completion, kinds, last searches, and nothing old while it asks', async ({ page }) => {
+  // the screen tests have no key for the server search: these are its answers, some of them slow
+  const nile = { type: 'Organization', id: 'n', title: 'Nile Foods', sub: 'Client', href: '/tenants' }
+  const person = { type: 'Person', id: 'w', title: 'warehouse', sub: 'Internal User', href: '/admin/access' }
+  await page.route('**/api/search?q=*', async r => {
+    const words = new URL(r.request().url()).searchParams.get('q') || ''
+    if (words !== 'nile') await new Promise(done => setTimeout(done, 1500))
+    const hits = [nile, person].filter(h => h.title.toLowerCase().includes(words))
+    await r.fulfill({ json: { hits } }).catch(() => {}) // the page may have stopped waiting
+  })
+  await signIn(page, 'platform')
+  await page.goto('/tenants')
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+  const box = page.getByRole('combobox', { name: 'Search the portal' })
+  const list = page.locator('#byk-search-list')
+  const option = (name: string | RegExp) => list.getByRole('option', { name })
+
+  // / opens it, Escape closes it; the kinds
+  await page.keyboard.press('/')
+  await expect(box).toBeFocused()
+  await expect(option(/^New shipment/)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+  await box.click()
+  await box.fill('nile')
+  await expect(list.getByRole('group', { name: 'ORGANIZATIONS', exact: true })).toContainText('Nile Foods')
+  await page.getByRole('button', { name: 'People', exact: true }).click()
+  await expect(option(/Nile Foods/).first()).toBeHidden()
+  await page.getByRole('button', { name: 'Everything' }).click()
+
+  // while the server is asked for other words, the finds for the old ones do not stay, and it does not say "Nothing matches"
+  await box.fill('nil')
+  await page.waitForTimeout(250) // asked, and not needed any more
+  await box.fill('warehouse')
+  await page.waitForTimeout(700)
+  await expect(option(/Nile Foods/)).toHaveCount(0, { timeout: 100 })
+  await page.getByRole('button', { name: 'People', exact: true }).click()
+  await expect(page.getByText('Searching…')).toBeVisible({ timeout: 100 })
+  await expect(option(/^warehouse/)).toBeVisible()
+  await page.getByRole('button', { name: 'Everything' }).click()
+
+  // Tab completes, the arrows move, Enter opens, and the search is remembered
+  await box.fill('master d')
+  await page.keyboard.press('Tab')
+  await expect(box).toHaveValue('master data')
+  await expect(option(/^Master Data/)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/admin/master-data')
+  await expect(box).toHaveValue('')
+  await box.click()
+  await page.getByRole('button', { name: 'master data', exact: true }).click()
+  await expect(box).toHaveValue('master data')
+})
