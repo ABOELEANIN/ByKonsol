@@ -3,7 +3,7 @@
 import type { Db } from '@/infra/supabase/types'
 
 const PERSON =
-  'id,full_name,username,email,national_id,passport_number,nationality,phone,portal_role,department_id,manager_id,function_ids,is_active,is_protected,removed_at'
+  'id,full_name,username,email,nationality,phone,portal_role,department_id,manager_id,function_ids,is_active,is_protected,removed_at'
 const INVITE = 'id,full_name,username,national_id,passport_number,nationality,portal_role,department_id,accepted_at'
 
 /** Departments of a company, default first, then by name. */
@@ -34,9 +34,21 @@ export const departmentMembers = (db: Db, departmentIds: string[]) =>
 export const userDepartments = (db: Db, userIds: string[]) =>
   db.from('user_departments').select('user_id,department_id').in('user_id', userIds)
 
-/** People of a company, by name. */
-export const companyPeople = (db: Db, companyId: string) =>
-  db.from('users').select(PERSON).eq('tenant_id', companyId).order('full_name')
+/** People of a company, by name. Managers also get the ID numbers (public.fn_people_ids); others get none. */
+export async function companyPeople(db: Db, companyId: string) {
+  const [people, ids] = await Promise.all([
+    db.from('users').select(PERSON).eq('tenant_id', companyId).order('full_name'),
+    db.rpc('fn_people_ids', { p_company: companyId }),
+  ])
+  const byId = new Map((ids.data || []).map(x => [x.id, x]))
+  const data = people.data?.map(p => ({
+    ...p,
+    national_id: byId.get(p.id)?.national_id ?? null,
+    passport_number: byId.get(p.id)?.passport_number ?? null,
+  }))
+  // without the numbers an edit form would show them as empty, so a failure of either is a failure
+  return { data: ids.error ? null : (data ?? null), error: people.error || ids.error }
+}
 
 /** Open (not accepted) invites of a company, oldest first. */
 export const openInvites = (db: Db, companyId: string) =>

@@ -24,7 +24,8 @@ export function pagePattern(path: string): string {
   const hit = ROUTES.find(
     r => r.parts.length === parts.length && r.parts.every((p, i) => p.startsWith('[') || p === parts[i]),
   )
-  return hit ? hit.route : '/other'
+  // the database takes letters, digits and / _ - [ ] only: /admin/goods&services is stored as /admin/goods-services
+  return hit ? hit.route.replace('&', '-') : '/other'
 }
 
 /** The name of a server call: "/api/search", or the database function or table behind a Supabase address. Null = not ours. */

@@ -4,21 +4,26 @@ import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { setStepStatus } from '../data/shipments'
 import { useRouter } from 'next/navigation'
+import { errorText } from '@/shared/lib/format'
 
 export default function StepActions({
   step,
+  canSkip,
 }: {
   step: { id: string; status: string; step_name?: string }
-  shipmentId: string
+  /** Only without a workflow: a workflow decides itself which steps are skipped. */
+  canSkip: boolean
 }) {
   const router = useRouter()
   const [loading, setLoading] = useState('')
+  const [error, setError] = useState('')
 
   async function updateStep(status: Enums<'step_status'>) {
     setLoading(status)
     const supabase = createClient()
-    await setStepStatus(supabase, step.id, status)
-    router.refresh()
+    const { error: e } = await setStepStatus(supabase, step.id, status)
+    setError(e ? errorText(e) : '')
+    if (!e) router.refresh()
     setLoading('')
   }
 
@@ -62,7 +67,7 @@ export default function StepActions({
           {loading === 'COMPLETED' ? '…' : 'DONE'}
         </button>
       )}
-      {(step.status === 'PENDING' || step.status === 'IN_PROGRESS') && (
+      {canSkip && (step.status === 'PENDING' || step.status === 'IN_PROGRESS') && (
         <button
           onClick={() => updateStep('SKIPPED')}
           disabled={!!loading}
@@ -80,6 +85,11 @@ export default function StepActions({
         >
           SKIP
         </button>
+      )}
+      {error && (
+        <span role="alert" style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: '#FB7185' }}>
+          {error}
+        </span>
       )}
     </div>
   )

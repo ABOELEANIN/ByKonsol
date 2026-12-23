@@ -148,14 +148,16 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
       messageId: `<${randomUUID()}@${domain}>`,
       headers: { 'X-Mailer': 'ByKonsol' },
     })
-    await smtpTransport({
-      host: cred.smtp_host,
-      port: cred.smtp_port,
-      secure: cred.smtp_ssl !== false,
-      user: cred.username,
-      password: cred.password,
-      accessToken,
-    }).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
+    await (
+      await smtpTransport({
+        host: cred.smtp_host,
+        port: cred.smtp_port,
+        secure: cred.smtp_ssl !== false,
+        user: cred.username,
+        password: cred.password,
+        accessToken,
+      })
+    ).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
     await markWarned(admin, ids)
   } catch (e) {
     await markWarningFailed(admin, ids, errorText(e).slice(0, 300))

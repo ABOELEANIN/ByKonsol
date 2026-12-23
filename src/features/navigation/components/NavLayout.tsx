@@ -28,6 +28,7 @@ const MOVED: Record<string, string> = {
   '/platform/companies': '/platform/organizations',
   '/stakeholders': '/external-organizations',
   '/partner-data': '/external-organization-data',
+  '/admin/items': '/admin/goods&services',
 }
 export const currentHref = (href: string) => MOVED[href] || href
 

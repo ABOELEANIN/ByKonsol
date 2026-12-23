@@ -25,13 +25,6 @@ export const startShipment = (db: Db, shipmentId: string) => db.rpc('fn_shipment
 export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>
   db.from('shipments').update({ status }).eq('id', shipmentId)
 
-/** public.shipment_steps: sets a step's status and its start / finish time. */
+/** public.fn_set_my_step_status: checks the person, the workflow and the answer, then sets the status and its times. */
 export const setStepStatus = (db: Db, stepId: string, status: Enums<'step_status'>) =>
-  db
-    .from('shipment_steps')
-    .update({
-      status,
-      ...(status === 'IN_PROGRESS' ? { started_at: new Date().toISOString() } : {}),
-      ...(status === 'COMPLETED' ? { completed_at: new Date().toISOString() } : {}),
-    })
-    .eq('id', stepId)
+  db.rpc('fn_set_my_step_status', { p_ss: stepId, p_status: status })

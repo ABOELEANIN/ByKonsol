@@ -148,3 +148,18 @@ insert into test.seeded
 insert into test.seeded select 'core.org_role'::regclass, t, ctid, 'org_uid' from core.org_role, unnest(array['A', 'B']) t where org_uid = test.org(t);
 set session_replication_role = origin;
 grant select on test.seeded, test.people to public;
+
+-- How the app would reach a row. Where a signed-in person may use only some columns, the attempt uses those columns, so that
+-- the row rules are still tried and not just the column rights.
+create function test.row_where(tab regclass, at_ctid tid) returns text language plpgsql as $$
+declare v text;
+begin
+  if not has_table_privilege('authenticated', tab, 'select') and has_any_column_privilege('authenticated', tab, 'select')
+    and exists (select 1 from pg_attribute where attrelid = tab and attname = 'id' and not attisdropped and has_column_privilege('authenticated', tab, 'id', 'select')) then
+    execute format('select id::text from %s where ctid = %L', tab, at_ctid) into v;
+    return format('id = %L', v);
+  end if;
+  return format('ctid = %L', at_ctid);
+end $$;
+create function test.usable(tab regclass, col name, action text) returns boolean language sql stable as $$
+  select has_column_privilege('authenticated', tab, col, action) or not has_any_column_privilege('authenticated', tab, action) $$;

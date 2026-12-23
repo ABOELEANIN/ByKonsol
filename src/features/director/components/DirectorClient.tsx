@@ -342,7 +342,7 @@ function DirectorDesk() {
                         <td style={td}>{r.base_uom}</td>
                         <td style={{ ...td, fontFamily: mono }}>{r.hs_code}</td>
                         <td style={td}>{r.status}</td>
-                        <td style={td}>{work(r.tenant_id, '/admin/items')}</td>
+                        <td style={td}>{work(r.tenant_id, '/admin/goods&services')}</td>
                       </tr>
                     ))}
                   </tbody>

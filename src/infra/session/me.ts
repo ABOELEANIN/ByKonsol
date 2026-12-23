@@ -32,15 +32,6 @@ interface Me {
   actingAsInternal?: boolean
 }
 
-export const ROLE_LABELS: Record<PortalRole, string> = {
-  ...{ logistics_director: 'LOGISTICS DIRECTOR' },
-  super_admin: 'SUPER ADMIN',
-  portal_admin: 'PORTAL ADMIN',
-  logistics_manager: 'LOGISTICS MANAGER',
-  stakeholder_admin: 'EXTERNAL ADMIN',
-  stakeholder_user: 'INTERNAL USER',
-}
-
 /** The signed-in user's portal profile, or null if not signed in / not provisioned.
  *  Asked once per server request (React cache): the layout and the page share one answer instead of each
  *  reading users, companies and act-as sessions again (21 Dec 2026). */
@@ -99,9 +90,8 @@ async function loadMe(): Promise<Me | null> {
   ])
   out.company_name = org.data?.name || ''
   out.company_type = (org.data?.company_type || 'client') as 'client' | 'stakeholder'
-  // 2FA gate: after the grace deadline (see public.fn_aal2_ok), a platform admin whose
-  // session is not aal2 is no longer treated as an admin by the server. During the grace
-  // window fn_aal2_ok returns true, so this is a no-op until then.
+  // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
+  // authenticator app is not treated as an admin by the server.
   if (out.isPlatformAdmin) {
     if (aal?.data === false) {
       out.isPlatformAdmin = false

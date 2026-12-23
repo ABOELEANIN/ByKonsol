@@ -29,6 +29,7 @@ import { setReviewStatus } from '../data/tables'
 import { ROLE_LABEL, PAGE, select, Chip, ROLE_COLOR, meta } from './partnersShared'
 import type { RoleType, Counts, ListRow } from './partnersShared'
 import { PartnerDrawer } from './PartnerDrawer'
+import { useOrgTypes, OrgTypeSelect } from '@/features/company/orgTypes'
 
 export default function PartnersClient({
   companyName,
@@ -78,6 +79,8 @@ export default function PartnersClient({
   const [qLive, setQLive] = useState(initialQ || '')
   const [role, setRole] = useState('')
   const [country, setCountry] = useState('')
+  const [orgType, setOrgType] = useState('')
+  const { types, nameOf } = useOrgTypes()
   const [pendingOnly, setPendingOnly] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
@@ -106,12 +109,12 @@ export default function PartnersClient({
   }, [supabase, isPlatformAdmin])
 
   const loadCounts = useCallback(() => {
-    pv2Counts(supabase, { p_tenant: tenant, p_role: role || null }).then(({ data }) => {
+    pv2Counts(supabase, { p_tenant: tenant, p_role: role || null, p_type: orgType || null }).then(({ data }) => {
       const c = data as Counts
       setCounts(c)
       setCountry(cur => (cur && !(c?.countries || []).some(x => x.code === cur) ? '' : cur))
     })
-  }, [supabase, tenant, role])
+  }, [supabase, tenant, role, orgType])
   useEffect(() => {
     loadCounts()
   }, [loadCounts])
@@ -127,6 +130,7 @@ export default function PartnersClient({
         p_q: q || null,
         p_after: after,
         p_limit: PAGE,
+        p_type: orgType || null,
       })
       if (my !== reqId.current) return
       setLoading(false)
@@ -138,7 +142,7 @@ export default function PartnersClient({
       setRows(prev => (after ? [...prev, ...d.rows] : d.rows))
       setNext(d.next)
     },
-    [supabase, tenant, role, country, q, flash],
+    [supabase, tenant, role, country, q, orgType, flash],
   )
   useEffect(() => {
     load(null)
@@ -220,16 +224,7 @@ export default function PartnersClient({
           placeholder={t('Search name, code or tax ID…')}
           style={{ maxWidth: 340 }}
         />
-        <select aria-label={t('Country')} value={country} onChange={e => setCountry(e.target.value)} style={select}>
-          <option value="">{t('All countries')}</option>
-          {(counts?.countries || [])
-            .filter(c => c.code)
-            .map(c => (
-              <option key={c.code!} value={c.code!}>
-                {cname(c.code)} · {c.n}
-              </option>
-            ))}
-        </select>
+        <ListFilters counts={counts} cname={cname} {...{ country, setCountry, orgType, setOrgType, types }} />
       </div>
 
       <Panel>
@@ -243,6 +238,7 @@ export default function PartnersClient({
                   <Th>{t('Code')}</Th>
                   <Th>{t('Name')}</Th>
                   <Th>{t('Country')}</Th>
+                  <Th>{t('Organization type')}</Th>
                   <Th>{t('Roles')}</Th>
                   <Th>{t('Sites')}</Th>
                   <Th>{t('Contacts')}</Th>
@@ -262,6 +258,7 @@ export default function PartnersClient({
                       )}
                     </Td>
                     <Td style={{ color: C.sec }}>{cname(r.country_code)}</Td>
+                    <Td style={{ color: C.sec }}>{nameOf(r.org_type)}</Td>
                     <Td>
                       <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                         {r.roles.map(x => (
@@ -338,6 +335,55 @@ export default function PartnersClient({
   )
 }
 
+/** Country and organization type, each with its number of organizations. */
+function ListFilters({
+  counts,
+  cname,
+  country,
+  setCountry,
+  orgType,
+  setOrgType,
+  types,
+}: {
+  counts: Counts | null
+  cname: (c: string | null) => string
+  country: string
+  setCountry: (c: string) => void
+  orgType: string
+  setOrgType: (c: string) => void
+  types: { code: string; name: string }[]
+}) {
+  const t = useT()
+  const n = counts?.types || {}
+  return (
+    <>
+      <select aria-label={t('Country')} value={country} onChange={e => setCountry(e.target.value)} style={select}>
+        <option value="">{t('All countries')}</option>
+        {(counts?.countries || [])
+          .filter(c => c.code)
+          .map(c => (
+            <option key={c.code!} value={c.code!}>
+              {cname(c.code)} · {c.n}
+            </option>
+          ))}
+      </select>
+      <select
+        aria-label={t('Organization type')}
+        value={orgType}
+        onChange={e => setOrgType(e.target.value)}
+        style={select}
+      >
+        <option value="">{t('All organization types')}</option>
+        {[...types, { code: 'NONE', name: t('No type yet') }].map(x => (
+          <option key={x.code} value={x.code}>
+            {x.name} · {n[x.code] || 0}
+          </option>
+        ))}
+      </select>
+    </>
+  )
+}
+
 function AddPartner({
   tenant,
   canEdit,
@@ -357,7 +403,17 @@ function AddPartner({
 }) {
   const supabase = useMemo(() => createClient(), [])
   const t = useT()
-  const [f, setF] = useState({ name: '', local: '', country: 'EG', tax: '', noTax: false, code: '', alias: '' })
+  const [f, setF] = useState({
+    name: '',
+    local: '',
+    country: 'EG',
+    tax: '',
+    noTax: false,
+    code: '',
+    alias: '',
+    type: '',
+  })
+  const { types } = useOrgTypes()
   const [roles, setRoles] = useState<string[]>(['VND'])
   const [found, setFound] = useState<{ org_id: string; name: string; is_tenant: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -391,6 +447,7 @@ function AddPartner({
         tax: f.noTax ? '' : f.tax,
         partner_code: f.code || null,
         alias: f.alias || null,
+        org_type: found ? null : f.type || null,
         roles,
       },
     })
@@ -456,6 +513,11 @@ function AddPartner({
         {!found && (
           <Field label={t('Local legal name')}>
             <Input value={f.local} onChange={e => setF({ ...f, local: e.target.value })} />
+          </Field>
+        )}
+        {!found && (
+          <Field label={t('Organization type')}>
+            <OrgTypeSelect value={f.type} onChange={type => setF({ ...f, type })} types={types} />
           </Field>
         )}
         <Field label={t('Roles')} required>

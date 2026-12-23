@@ -34,14 +34,16 @@ export async function sendMail(admin: Admin, to: string, mail: Mail, toOwner = f
     if (!toOwner && process.env.MAIL_FALLBACK !== 'mailbox') return false
     const cred = await portalMailbox(admin)
     if (!cred || !hasLogin(cred)) return false
-    await smtpTransport({
-      host: cred.smtp_host,
-      port: cred.smtp_port,
-      secure: cred.smtp_ssl !== false,
-      user: cred.username,
-      password: cred.password,
-      accessToken: (await withToken(cred)).accessToken,
-    }).sendMail({ from: { name: 'ByKonsol', address: String(cred.email) }, to, ...mail })
+    await (
+      await smtpTransport({
+        host: cred.smtp_host,
+        port: cred.smtp_port,
+        secure: cred.smtp_ssl !== false,
+        user: cred.username,
+        password: cred.password,
+        accessToken: (await withToken(cred)).accessToken,
+      })
+    ).sendMail({ from: { name: 'ByKonsol', address: String(cred.email) }, to, ...mail })
     return true
   } catch (e) {
     console.error('account mail not sent:', (e as { code?: string })?.code || 'error')
