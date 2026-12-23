@@ -1,11 +1,14 @@
 /** Settings of a "Data lookup" form field, stored in step_form_fields.options */
 export interface LookupCfg {
-  table: string // master-data table code, e.g. CUS
+  table: string // Master Data list, e.g. CUS, or a table of the app, e.g. public.purchase_orders
   value: string // column whose value is saved, e.g. CUS_CODE
   show: string[] // columns shown to the user, e.g. [CUS_NAME]
   filter?: { col: string; field: string } | null // only rows where col = value of another form field
   fill?: { col: string; field: string }[] // copy these columns into other fields when a row is picked
 }
+
+/** A table of the app has its schema in its code; a Master Data list has a short code without a dot. */
+export const isAppTable = (code: string) => code.includes('.')
 
 export function lookupCfg(options: unknown, table?: string | null): LookupCfg | null {
   const o =
@@ -21,4 +24,29 @@ export function lookupCfg(options: unknown, table?: string | null): LookupCfg | 
     filter: o?.filter || null,
     fill: Array.isArray(o?.fill) ? (o.fill as NonNullable<LookupCfg['fill']>) : [],
   }
+}
+
+/** A Master Data list or another table of the app, as the builder offers it */
+export interface SourceTable {
+  code: string
+  title: string
+  grp: string
+  cols: { n: string }[]
+  key_cols: string[]
+  access?: { lm: string; int: string; ext: string } | null
+  show_cols?: string[]
+}
+
+/** The settings a field starts with when its table is chosen: the key is saved, the name is shown */
+export function startCfg({ code, cols, key_cols: [key], show_cols }: SourceTable): LookupCfg {
+  const others = cols.map(c => c.n).filter(c => c !== key)
+  const name = others.find(c => /_(NAME|DESC)$/.test(c)) || others[0]
+  return { table: code, value: key, show: show_cols || [name].filter(Boolean), filter: null, fill: [] }
+}
+const NONE: LookupCfg = { table: '', value: '', show: [], filter: null, fill: [] }
+
+/** The same for the table that was picked in the list, or for none */
+export const cfgFor = (tables: SourceTable[], code: string) => {
+  const table = tables.find(t => t.code === code)
+  return table ? startCfg(table) : NONE
 }

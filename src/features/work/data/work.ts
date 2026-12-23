@@ -26,3 +26,6 @@ export const submitRecord = (db: Db, args: RpcArgs<'fn_submit_record'>) => db.rp
 
 /** public.mdx_lookup */
 export const mdxLookup = (db: Db, args: RpcArgs<'mdx_lookup'>) => db.rpc('mdx_lookup', args)
+
+/** public.fn_app_table_rows: the same for a table that is not a Master Data list */
+export const appTableRows = (db: Db, args: RpcArgs<'fn_app_table_rows'>) => db.rpc('fn_app_table_rows', args)
