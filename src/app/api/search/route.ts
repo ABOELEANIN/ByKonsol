@@ -174,7 +174,7 @@ export async function GET(req: Request) {
       href: `/admin/locations?t=LOC&q=${encodeURIComponent(l.row_key ?? '')}`,
     })),
     ...(items.data || []).map(i => ({
-      type: 'Item',
+      type: 'Goods/service',
       id: `itm-${i.row_key}`,
       title: val(i.data, 'ITM_DESC') || i.row_key,
       sub: join(i.row_key, val(i.data, 'HSC_CODE') && `HS ${val(i.data, 'HSC_CODE')}`, val(i.data, 'BASE_UOM')),

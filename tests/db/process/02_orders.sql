@@ -25,7 +25,7 @@ select t.refused('orders', 'an unknown unit', pg_temp.order_with('{}', '{"uom": 
 select t.refused('orders', 'a quantity of 0', pg_temp.order_with('{}', '{"qty": 0}'), 'quantity above 0');
 select t.refused('orders', 'a negative price', pg_temp.order_with('{}', '{"unit_price": -1}'), 'price of 0 or more');
 select t.refused('orders', 'text where a number belongs', pg_temp.order_with('{}', '{"qty": "many"}'), 'must be numbers');
-select t.refused('orders', 'no lines', pg_temp.order_with('{"lines": []}'), 'at least one item');
+select t.refused('orders', 'no lines', pg_temp.order_with('{"lines": []}'), 'at least one goods/service');
 select t.refused('orders', 'a partner that is not linked to the organization', pg_temp.order_with(jsonb_build_object('stakeholder_id', t.id('OTHER'))), 'not linked');
 select t.refused('orders', 'the same number twice for one partner', pg_temp.order_with('{"order_no": "po-1"}'), 'already has an order');
 select t.ok('orders', 'a refused order leaves nothing behind', (select count(*) = 1 from public.purchase_orders));

@@ -27,7 +27,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
     <>
       <Section
         title="SERVICE"
-        sub="ITEM.ITEM_SERVICE"
+        sub="GOODS_SERVICES.GOODS_SERVICES_SERVICE"
         right={
           <Check
             label="USE"
@@ -38,7 +38,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
         }
       >
         {!sv ? (
-          <div style={lab}>NOT USED FOR THIS ITEM</div>
+          <div style={lab}>NOT USED FOR THIS GOODS/SERVICE</div>
         ) : (
           <div style={grid(4)}>
             <Field label="SERVICE CODE (MASTER DATA)">
@@ -124,8 +124,8 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
       </Section>
 
       <Section
-        title="CUSTOMER ITEM CODES"
-        sub="ITEM.ITEM_CUSTOMER"
+        title="CUSTOMER GOODS/SERVICE CODES"
+        sub="GOODS_SERVICES.GOODS_SERVICES_CUSTOMER"
         right={
           w && (
             <Btn
@@ -144,7 +144,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
             <thead>
               <tr>
                 <Th>CUSTOMER</Th>
-                <Th>THEIR ITEM CODE</Th>
+                <Th>THEIR GOODS/SERVICE CODE</Th>
                 <Th>THEIR DESCRIPTION</Th>
                 <Th />
               </tr>
@@ -208,8 +208,8 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
       </Section>
 
       <Section
-        title="SUBSTITUTE ITEMS"
-        sub="ITEMS THAT CAN REPLACE THIS ONE"
+        title="SUBSTITUTE GOODS & SERVICES"
+        sub="GOODS & SERVICES THAT CAN REPLACE THIS ONE"
         right={
           w && (
             <Btn
@@ -317,7 +317,7 @@ export default function DetailsMore({ m }: { m: DetailsM }) {
         )}
         {(d.substitute_for || []).length > 0 && (
           <div style={{ ...lab, marginTop: 8 }}>
-            THIS ITEM CAN REPLACE · <span style={{ color: C.text }}>{(d.substitute_for as string[]).join(', ')}</span>
+            THIS CAN REPLACE · <span style={{ color: C.text }}>{(d.substitute_for as string[]).join(', ')}</span>
           </div>
         )}
       </Section>

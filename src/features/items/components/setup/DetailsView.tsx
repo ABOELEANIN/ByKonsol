@@ -12,7 +12,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
     <>
       <Panel>
         <div style={{ padding: '12px 16px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={lab}>ITEM</span>
+          <span style={lab}>GOODS/SERVICE</span>
           <div style={{ width: 420 }}>
             <Search
               rpc="fn_itemx_item_search"
@@ -20,7 +20,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
               tenant={tenant}
               value={code}
               onPick={h => setCode(h.code)}
-              placeholder="Search item code or name…"
+              placeholder="Search goods/service code or name…"
               keyOf={h => h.code}
               render={h => (
                 <>
@@ -75,7 +75,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
       </Panel>
       {!d ? (
         <Panel>
-          <Empty>PICK AN ITEM</Empty>
+          <Empty>PICK GOODS/SERVICE</Empty>
         </Panel>
       ) : (
         <>

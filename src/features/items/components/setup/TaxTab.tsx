@@ -90,8 +90,8 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         </table>
       </Section>
       <Section
-        title="ACCOUNTS BY ITEM TYPE"
-        sub="ITEM.ITEM_TYPE · A SERVICE CAN OVERRIDE ITS OWN REVENUE AND EXPENSE ACCOUNTS"
+        title="ACCOUNTS BY GOODS/SERVICE TYPE"
+        sub="GOODS_SERVICES.GOODS_SERVICES_TYPE · A SERVICE CAN OVERRIDE ITS OWN REVENUE AND EXPENSE ACCOUNTS"
       >
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <thead>

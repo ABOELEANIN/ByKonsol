@@ -1,4 +1,4 @@
-// Item setup: STOCK tab (item.site, item.stock_move, item.stock_balance).
+// Item setup: STOCK tab (goods_services.site, goods_services.stock_move, goods_services.stock_balance).
 import { itemxSiteSave, itemxStock, itemxStockPost } from '../../data/items'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
@@ -73,11 +73,11 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
         )}
       </Section>
       {(data.below_reorder || []).length > 0 && (
-        <Section title="BELOW REORDER POINT" sub="FROM ITEM.ITEM_TRADE">
+        <Section title="BELOW REORDER POINT" sub="FROM GOODS_SERVICES.GOODS_SERVICES_TRADE">
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
               <tr>
-                <Th>ITEM</Th>
+                <Th>GOODS/SERVICE</Th>
                 <Th>DESCRIPTION</Th>
                 <Th>ON HAND</Th>
                 <Th>REORDER POINT</Th>
@@ -100,10 +100,15 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
       )}
       <Section
         title="STOCK ON HAND"
-        sub="ITEM.STOCK_BALANCE"
+        sub="GOODS_SERVICES.STOCK_BALANCE"
         right={
           <>
-            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search item…" style={{ width: 240 }} />
+            <Input
+              value={q}
+              onChange={e => setQ(e.target.value)}
+              placeholder="Search goods/service…"
+              style={{ width: 240 }}
+            />
             {w && sites.length > 0 && (
               <Btn onClick={() => setMove({ move_type: 'RECEIPT', site_code: site || sites[0].code, qty: '' } as Any)}>
                 + POST STOCK MOVE
@@ -118,7 +123,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
               <tr>
-                <Th>ITEM</Th>
+                <Th>GOODS/SERVICE</Th>
                 <Th>DESCRIPTION</Th>
                 <Th>SITE</Th>
                 <Th>BIN</Th>
@@ -159,7 +164,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           </table>
         )}
       </Section>
-      <Section title="LATEST STOCK MOVES" sub="ITEM.STOCK_MOVE · NEVER EDITED, CORRECT WITH A NEW MOVE">
+      <Section title="LATEST STOCK MOVES" sub="GOODS_SERVICES.STOCK_MOVE · NEVER EDITED, CORRECT WITH A NEW MOVE">
         {(data.moves || []).length === 0 ? (
           <Empty>NO MOVES YET</Empty>
         ) : (
@@ -168,7 +173,7 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
               <tr>
                 <Th>#</Th>
                 <Th>WHEN</Th>
-                <Th>ITEM</Th>
+                <Th>GOODS/SERVICE</Th>
                 <Th>SITE</Th>
                 <Th>LOT</Th>
                 <Th>TYPE</Th>
@@ -385,7 +390,7 @@ function MoveDrawer({
           options={opt(MOVE_TYPES, MOVE_LABEL)}
         />
       </Field>
-      <Field label="ITEM" required>
+      <Field label="GOODS/SERVICE" required>
         <Search
           rpc="fn_itemx_item_search"
           supabase={supabase}

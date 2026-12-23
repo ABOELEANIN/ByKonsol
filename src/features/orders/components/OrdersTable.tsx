@@ -72,7 +72,7 @@ export default function OrdersTable({ m }: { m: OrdersM }) {
                     'TAX ID',
                     ...(company ? [] : ['PORTAL ORGANIZATION']),
                     'INCOTERM',
-                    'ITEMS',
+                    'GOODS & SERVICES',
                     'TOTAL',
                     'STATUS',
                     '',
@@ -188,8 +188,8 @@ export default function OrdersTable({ m }: { m: OrdersM }) {
                               <thead>
                                 <tr>
                                   {[
-                                    'ITEM NO',
-                                    'ITEM CODE',
+                                    'LINE NO',
+                                    'GOODS/SERVICE CODE',
                                     'DESCRIPTION (ARABIC)',
                                     'DESCRIPTION (ENGLISH)',
                                     'UOM',
@@ -365,8 +365,8 @@ export default function OrdersTable({ m }: { m: OrdersM }) {
                               <thead>
                                 <tr>
                                   {[
-                                    'ITEM NO',
-                                    'THEIR ITEM CODE',
+                                    'LINE NO',
+                                    'THEIR GOODS/SERVICE CODE',
                                     'DESCRIPTION',
                                     'UOM',
                                     'QTY',
