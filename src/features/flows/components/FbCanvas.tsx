@@ -7,6 +7,7 @@ import type { BuilderField } from '../lib/formFields'
 import type { Drag } from './FbPalette'
 import { arrowBtn, savedTo } from './FormBuilderSettings'
 import type { SaveTarget } from './FormBuilderSettings'
+import { press } from '@/shared/ui/press'
 
 /** The fields of the form in their order. */
 export function FbCanvas({
@@ -124,7 +125,7 @@ export function FbCanvas({
                     startDrag({ kind: 'field', uid: f.uid })
                   }}
                   onDragEnd={endDrag}
-                  onClick={() => setSelected(f.uid)}
+                  {...press(() => setSelected(f.uid))}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

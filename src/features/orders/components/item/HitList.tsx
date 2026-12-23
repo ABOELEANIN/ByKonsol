@@ -4,16 +4,22 @@ import type { Hit } from '../../lib/itemRules'
 
 /** The goods and services that match the typed code, under the field */
 export function HitList({
+  id,
+  on,
   hits,
   box,
   onPick,
 }: {
+  id: string
+  /** The line the arrow keys are on; -1: none */
+  on: number
   hits: Hit[]
   box: { left: number; top: number; width: number }
   onPick: (h: Hit) => void
 }) {
   return (
     <div
+      id={id}
       role="listbox"
       style={{
         position: 'fixed',
@@ -29,11 +35,13 @@ export function HitList({
         boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
       }}
     >
-      {hits.map(h => (
+      {hits.map((h, i) => (
         <div
           key={h.item_code}
           role="option"
-          aria-selected={h.exact}
+          id={`${id}-${i}`}
+          ref={i === on ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+          aria-selected={i === on}
           onMouseDown={e => {
             e.preventDefault()
             onPick(h)
@@ -41,6 +49,7 @@ export function HitList({
           style={{
             padding: '7px 10px',
             cursor: 'pointer',
+            background: i === on ? 'rgba(56,189,248,0.1)' : undefined,
             borderBottom: '1px solid var(--byk-border)',
             fontFamily: exo,
             fontSize: 13,

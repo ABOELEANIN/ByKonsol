@@ -7,6 +7,7 @@ import { Badge, Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, errMsg, exo
 import { todayIso } from '@/shared/lib/format'
 import { type Any, asRow, s, lab, fmt, MOVE_TYPES, MOVE_LABEL, opt, grid, Section, Search, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { press } from '@/shared/ui/press'
 
 // ================================================================ STOCK
 export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -46,25 +47,22 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
             {sites.map(x => (
               <div
                 key={x.code}
-                onClick={() => setSite(site === x.code ? '' : x.code)}
                 style={{
-                  cursor: 'pointer',
                   padding: '8px 12px',
                   borderRadius: 6,
                   border: `1px solid ${site === x.code ? '#38BDF8' : C.border}`,
                 }}
               >
-                <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{x.code}</span>{' '}
-                <span style={lab}>
-                  {x.name} · {x.regime}
+                <span {...press(() => setSite(site === x.code ? '' : x.code))} style={{ cursor: 'pointer' }}>
+                  <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{x.code}</span>{' '}
+                  <span style={lab}>
+                    {x.name} · {x.regime}
+                  </span>
                 </span>
                 {w && (
                   <span
-                    onClick={e => {
-                      e.stopPropagation()
-                      setSiteEdit(x)
-                    }}
-                    style={{ ...lab, color: '#38BDF8', marginLeft: 8 }}
+                    {...press(() => setSiteEdit(x))}
+                    style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}
                   >
                     EDIT
                   </span>

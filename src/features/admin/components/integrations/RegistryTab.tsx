@@ -2,6 +2,7 @@ import type { Integrations } from './useIntegrations'
 import { Badge, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { ApiSwitch } from './ApiSwitch'
 import { FREE_LABEL, ctl, freeColor } from './shared'
+import { pressRow } from '@/shared/ui/press'
 
 /** Every known data source, with its licence and its switch. */
 export function RegistryTab({ m }: { m: Integrations }) {
@@ -30,7 +31,7 @@ export function RegistryTab({ m }: { m: Integrations }) {
             </thead>
             <tbody>
               {providers.map(p => (
-                <tr key={p.code} onClick={() => openProvider(p.code)} style={{ cursor: 'pointer' }}>
+                <tr key={p.code} {...pressRow(() => openProvider(p.code))} style={{ cursor: 'pointer' }}>
                   <Td style={{ fontFamily: exo, fontSize: 13 }}>
                     <b>{p.provider_name}</b>
                     <div style={{ fontFamily: mono, fontSize: 11, color: C.faint }}>{p.code}</div>

@@ -3,6 +3,7 @@ import type { CustodyM } from '../../../hooks/useCustody'
 import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { type Row, DECL_REGIME, dt, qty, regimeLabel } from '../../../lib/custody'
 import { NoAnswer, monoTd, note, numTd } from '../custody-tables'
+import { press } from '@/shared/ui/press'
 
 /** One import declaration with its lines, their lots and the exports that used them. */
 function Declaration({ m, d }: { m: CustodyM; d: Row }) {
@@ -78,7 +79,7 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
                   {(l.used_by || []).map((u: Row) => (
                     <span
                       key={u.consumption_id}
-                      onClick={() => m.openView(Number(u.consumption_id))}
+                      {...press(() => m.openView(Number(u.consumption_id)))}
                       style={{
                         cursor: 'pointer',
                         textDecoration: u.reversed ? 'line-through' : 'underline',

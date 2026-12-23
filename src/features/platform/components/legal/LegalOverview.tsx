@@ -2,10 +2,11 @@
 import { Badge, Btn, C, Empty, Panel, exo, mono } from '@/shared/ui/kit'
 import type { Legal } from '../../hooks/useLegal'
 import { Link, Row, Stat, TIER_COLOR, WIDE, day, daysTo, when, type Dash, type LegalRow } from './legal-shared'
+import { press } from '@/shared/ui/press'
 
 function InstrumentLink({ id, open }: { id: string; open: (id: string) => void }) {
   return (
-    <a onClick={() => open(id)} style={{ cursor: 'pointer', color: C.blue, fontFamily: mono, fontSize: 12 }}>
+    <a {...press(() => open(id))} style={{ cursor: 'pointer', color: C.blue, fontFamily: mono, fontSize: 12 }}>
       {id}
     </a>
   )

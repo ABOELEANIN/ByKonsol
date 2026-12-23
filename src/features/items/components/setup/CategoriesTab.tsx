@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { Btn, C, Drawer, Empty, Field, Input, Select, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { type Any, s, fmt, codeOf, Section, Check, type P } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { pressRow } from '@/shared/ui/press'
 
 // ================================================================ CATEGORIES
 export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
@@ -46,7 +47,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
             </thead>
             <tbody>
               {rows.map(({ c, depth }) => (
-                <tr key={c.code} onClick={() => setEdit(c)} style={{ cursor: 'pointer' }}>
+                <tr key={c.code} {...pressRow(() => setEdit(c))} style={{ cursor: 'pointer' }}>
                   <Td style={{ fontFamily: mono, color: C.text, paddingLeft: 12 + depth * 22 }}>
                     {depth > 0 ? '└ ' : ''}
                     {c.code}

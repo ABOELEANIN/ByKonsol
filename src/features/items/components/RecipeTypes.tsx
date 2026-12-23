@@ -9,6 +9,7 @@ import { KIND_COLOR, fmt, lab, s, asRow } from './recipesShared'
 import type { Meta, Any } from './recipesShared'
 import { num } from '../lib/recipeRules'
 import type { Db } from '@/infra/supabase/types'
+import { pressRow } from '@/shared/ui/press'
 
 export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => void }) {
   return (
@@ -29,7 +30,7 @@ export function TypesTable({ meta, onOpen }: { meta: Meta; onOpen: (t: Any) => v
             {meta.types.map(t => (
               <tr
                 key={t.code}
-                onClick={() => onOpen(asRow(t))}
+                {...pressRow(() => onOpen(asRow(t)))}
                 style={{ cursor: 'pointer' }}
                 onMouseEnter={e => (e.currentTarget.style.background = 'rgba(56,189,248,0.05)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

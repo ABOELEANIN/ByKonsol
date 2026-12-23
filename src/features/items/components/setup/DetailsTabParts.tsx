@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Badge, Btn, C, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { type Any, lab, FILE_KINDS, opt, Section } from './shared'
 import type { Db } from '@/infra/supabase/types'
+import { press } from '@/shared/ui/press'
 
 // ================================================================ ITEM DETAILS
 
@@ -118,7 +119,7 @@ export function FilesSection({
                   <Badge color={x.is_primary ? '#22C55E' : C.muted}>{x.file_kind}</Badge>
                 </Td>
                 <Td>
-                  <span onClick={() => open(x)} style={{ fontFamily: exo, color: '#38BDF8', cursor: 'pointer' }}>
+                  <span {...press(() => open(x))} style={{ fontFamily: exo, color: '#38BDF8', cursor: 'pointer' }}>
                     {x.file_name}
                   </span>
                 </Td>

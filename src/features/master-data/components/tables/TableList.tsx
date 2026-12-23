@@ -34,6 +34,7 @@ function GroupOfTables({ name, tables: items, m }: { name: string; tables: Tbl[]
   return (
     <div>
       <div
+        role="presentation"
         onClick={() => setClosed(!closed)}
         style={{
           display: 'flex',

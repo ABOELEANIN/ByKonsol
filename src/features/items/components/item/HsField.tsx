@@ -5,6 +5,7 @@ import { C, Field, Input, exo, mono } from '@/shared/ui/kit'
 import { hsSearch } from '../../data/items'
 import { s } from '../../lib/itemForm'
 import type { ItemForm } from './ItemFields'
+import { press } from '@/shared/ui/press'
 
 /** The HS code, typed or found in the HS list by words */
 export function HsField({ f, row, w, up, supabase }: ItemForm & { supabase: Db }) {
@@ -57,11 +58,11 @@ export function HsField({ f, row, w, up, supabase }: ItemForm & { supabase: Db }
           {hsList.map(h => (
             <div
               key={h.code}
-              onClick={() => {
+              {...press(() => {
                 up({ hs_code: h.code })
                 setHsList([])
                 setHsQ('')
-              }}
+              })}
               style={{
                 padding: '6px 10px',
                 cursor: 'pointer',

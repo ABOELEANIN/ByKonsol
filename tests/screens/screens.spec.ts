@@ -587,6 +587,14 @@ test.describe('the workflow of one template', () => {
     await expect.soft(page.getByText('Not now').last()).toBeVisible()
     await expect.soft(box('At the bank')).toHaveCount(1)
     await page.unroute('**/rest/v1/workflow_annotations?*')
+    // opened slowly and closed at once: what was done last is what stays saved
+    let first = true
+    await page.route('**/rest/v1/workflow_annotations?*', async r => {
+      const slow = first
+      first = false
+      if (slow) await page.waitForTimeout(700)
+      await r.continue()
+    })
     if (await box('At the bank').count()) await box('At the bank').click()
     await expect(box('First move')).toHaveCount(1)
     await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
@@ -2509,7 +2517,10 @@ test('order editor: small amounts, a new goods/service, a new external organizat
   // a second line from the list, and one that is taken away again
   await drawer.getByRole('button', { name: '+ ADD GOODS/SERVICE' }).click()
   await drawer.getByLabel('Goods/service code').nth(1).fill('SCR')
-  await page.getByRole('option', { name: /SCR-CABLEX2/ }).click()
+  await expect(page.getByRole('option', { name: /SCR-CABLEX2/ })).toBeVisible()
+  await drawer.getByLabel('Goods/service code').nth(1).press('ArrowDown')
+  await expect(page.getByRole('option', { name: /SCR-CABLEX2/, selected: true })).toBeVisible()
+  await drawer.getByLabel('Goods/service code').nth(1).press('Enter')
   await expect(drawer.getByLabel('Description English').nth(1)).toHaveValue('Cable for screens')
   await type('Quantity', 1, '0.025')
   await type('Unit price', 1, '40')
@@ -2717,7 +2728,8 @@ test('goods and services setup: categories, routings, price lists and sites are 
   await field('NAME').fill('Second name')
   await save()
   await says('Category saved')
-  await line('Second name').click()
+  // a line, a price list and its EDIT also open with the keyboard
+  await line('Second name').press('Enter')
   await drawer.getByRole('button', { name: 'REMOVE' }).click()
   await says('Category removed')
   await expect(line('Second name')).toHaveCount(0)
@@ -2751,7 +2763,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   await line('SET-GOOD').click()
   await drawer.getByRole('button', { name: 'REMOVE' }).click()
   await says('Price removed')
-  await main.getByText('EDIT', { exact: true }).click()
+  await main.getByRole('button', { name: 'EDIT', exact: true }).press('Space')
   await drawer.getByRole('button', { name: 'REMOVE WITH ITS PRICES' }).click()
   await says('Price list removed')
 
@@ -3529,6 +3541,24 @@ test('the page of a shipment: its head, its facts and its steps in order', async
   const text = await main.innerText()
   const at = steps.map(s => text.lastIndexOf(s))
   expect(at).toEqual([...at].sort((a, b) => a - b))
+
+  // the bill of lading check: a click on the words and the keyboard tick a line
+  await page.goto(`/shipments/${id}/bl-check`)
+  const tick = (name: string) => main.getByRole('checkbox', { name })
+  await main.getByText('Notify party correct').click()
+  await tick('HS code correct').press('Space')
+  await expect(tick('Notify party correct')).toBeChecked()
+  await expect(tick('HS code correct')).toBeChecked()
+  await expect(tick('CBM correct')).not.toBeChecked()
+  // a refused save is told, and the ticks stay
+  await page.route('**/rest/v1/bl_checks*', r => r.fulfill({ status: 403, json: { message: 'Not for you' } }))
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveText('Not for you')
+  await page.unroute('**/rest/v1/bl_checks*')
+  await main.getByRole('button', { name: 'SAVE B/L CHECK' }).click()
+  await expect(main.getByRole('alert')).toHaveCount(0)
+  await page.reload()
+  await expect(tick('Notify party correct')).toBeChecked()
 
   // a shipment that does not exist
   const gone = await page.goto('/shipments/00000000-0000-4000-8000-000000000000')
