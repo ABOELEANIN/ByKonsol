@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getMe } from '@/infra/session/me'
 import { LEAKED_PASSWORD, leakedPassword, tempPasswordProblem } from '@/shared/lib/password'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody } from '@/infra/http/body'
+import { id, rawText, readBody } from '@/infra/http/input'
 import { endSessions, loginToReset, requirePasswordChange } from '@/features/company/api'
 
 /**
@@ -14,14 +14,13 @@ import { endSessions, loginToReset, requirePasswordChange } from '@/features/com
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  const body = await jsonBody(req)
-  const password = String(body.password || '')
+  const { user_id, password } = await readBody(req, { user_id: id, password: rawText })
   const weak = tempPasswordProblem(password)
   if (weak) return NextResponse.json({ error: weak }, { status: 400 })
   if (await leakedPassword(password)) return NextResponse.json({ error: LEAKED_PASSWORD }, { status: 400 })
 
   const admin = createAdminClient()
-  const { data: u } = await loginToReset(admin, body.user_id as string)
+  const { data: u } = await loginToReset(admin, user_id)
   if (!u) return NextResponse.json({ error: 'Person not found' }, { status: 404 })
   if (u.id === me.id)
     return NextResponse.json({ error: 'Change your own password from the sign-in page, not here' }, { status: 400 })

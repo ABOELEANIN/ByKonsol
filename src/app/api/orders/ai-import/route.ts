@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { id, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
   canBulkOrders,
   flowAiKey,
@@ -58,20 +58,30 @@ const ROW = {
   required: ['order_no', 'stakeholder_name', 'item_code', 'qty', 'unit_price'],
 }
 
+const UPLOAD = {
+  kind: oneOf('PO', 'SO'),
+  company: id,
+  text: rawText,
+  file: rawText,
+  mediaType: text,
+  fileName: text,
+  part: numberIn(1, 10_000),
+  parts: numberIn(1, 10_000),
+}
+
 export async function POST(req: NextRequest) {
-  const body = await jsonBody(req, { max: BODY_MAX_LARGE, fallback: null })
-  if (!body) return NextResponse.json({ error: 'Nothing was sent' }, { status: 400 })
-  const { kind, company, text, file, mediaType, fileName, part, parts } = body as {
-    kind: 'PO' | 'SO'
-    company: string
-    text?: string
-    file?: string
-    mediaType?: string
-    fileName?: string
-    part?: number
-    parts?: number
-  }
-  if (kind !== 'PO' && kind !== 'SO') return NextResponse.json({ error: 'Unknown order type' }, { status: 400 })
+  const {
+    kind,
+    company,
+    text: data,
+    file,
+    mediaType,
+    fileName,
+    part,
+    parts,
+  } = await readBody(req, UPLOAD, { large: true })
+  if (!kind && !company) return NextResponse.json({ error: 'Nothing was sent' }, { status: 400 })
+  if (!kind) return NextResponse.json({ error: 'Unknown order type' }, { status: 400 })
 
   const supabase = await createClient()
   const { data: allowed, error: permErr } = await canBulkOrders(supabase, { p_company: company })
@@ -130,11 +140,11 @@ ${known.join('\n') || '(none yet)'}`
   const content: Record<string, unknown>[] = []
   if (file && mediaType === 'application/pdf')
     content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file } })
-  else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType || ''))
+  else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType))
     content.push({ type: 'image', source: { type: 'base64', media_type: mediaType, data: file } })
   content.push({
     type: 'text',
-    text: `File: ${fileName || 'upload'}${parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''}\n\n${text ? `Data:\n"""\n${String(text).slice(0, 120000)}\n"""` : 'The data is in the attached file.'}`,
+    text: `File: ${fileName || 'upload'}${parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''}\n\n${data ? `Data:\n"""\n${data.slice(0, 120000)}\n"""` : 'The data is in the attached file.'}`,
   })
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {

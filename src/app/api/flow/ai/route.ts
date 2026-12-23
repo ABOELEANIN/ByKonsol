@@ -1,7 +1,7 @@
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
+import { readBody, text } from '@/infra/http/input'
 import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
 import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
 import type { AnyDb } from '@/infra/supabase/types'
@@ -538,7 +538,7 @@ type AgentResult = {
 
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
-  const { ship, node } = (await jsonBody(req, { max: BODY_MAX_LARGE })) as { ship?: string; node?: string }
+  const { ship, node } = await readBody(req, { ship: text, node: text })
   if (!secret || !ship || !node) return NextResponse.json({ ok: false }, { status: 400 })
   const admin = createAdminClient()
   const { data: job, error } = await flowAiJob(admin, { p_secret: secret, p_ship: ship, p_node: node })
