@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
 
 /** Runs SQL in the database of the screen tests and gives back the answer. */
 const screenSql = (q: string) =>
@@ -2741,4 +2741,52 @@ test('external organizations: those waiting for approval are found on any page, 
   await name.fill('Late Answer Trading')
   await drawer.getByRole('button', { name: /^save$/i }).click()
   await expect(page.getByRole('dialog').getByText('Late Answer Trading').first()).toBeVisible()
+})
+
+test('the legal registry page: no answer is told and can be asked again, and a question is asked once', async ({
+  page,
+}) => {
+  addPerson('jurist', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 400, json: { message: 'Not now' } })
+  await signIn(page, 'jurist')
+  await page.route('**/rpc/fn_lex_dashboard*', refuse)
+  await page.goto('/platform/learning/legal')
+  const again = main.getByRole('button', { name: 'TRY AGAIN' })
+  await expect.soft(again).toBeVisible()
+  await page.unroute('**/rpc/fn_lex_dashboard*')
+  if (await again.isVisible()) await again.click()
+  else await page.reload()
+
+  const unfold = (title: RegExp | string, inside: Locator) =>
+    expect(async () => {
+      if (!(await inside.isVisible())) await main.getByText(title).first().click()
+      await expect(inside).toBeVisible({ timeout: 500 })
+    }).toPass()
+
+  // terms that could not be read are not the same as no terms
+  const show = main.getByRole('button', { name: 'SHOW', exact: true })
+  await unfold(/^GLOSSARY · \d+$/, main.getByText('PRESS SHOW TO LOAD THE TERMS'))
+  await page.route('**/rpc/fn_lex_glossary*', refuse)
+  await show.click()
+  await expect.soft(page.getByText('Not now').first()).toBeVisible()
+  await expect.soft(main.getByText('NO TERMS YET')).toHaveCount(0)
+  await page.unroute('**/rpc/fn_lex_glossary*')
+  await show.click()
+  await expect(main.getByText('NO TERMS YET')).toBeVisible()
+
+  const ask = main.getByPlaceholder(/^Ask the researcher/)
+  await unfold('OPEN QUESTIONS', ask)
+  await page.route('**/rpc/fn_lex_question_add*', async r => {
+    await new Promise(next => setTimeout(next, 600))
+    await r.continue()
+  })
+  await ask.fill('Which ports accept form 4?')
+  const add = main.getByRole('button', { name: 'ADD', exact: true })
+  await add.click()
+  await expect.soft(add).toBeDisabled({ timeout: 300 })
+  await ask.fill('And the next one?')
+  await expect(main.getByText('Which ports accept form 4?')).toBeVisible()
+  await expect.soft(ask).toHaveValue('And the next one?')
+  expect(screenSql(`select count(*) from public.lex_questions where question like 'Which ports%'`)).toBe('1')
 })
