@@ -3,6 +3,7 @@
 // presses the button, so a mail scanner that opens it does not spend it.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { createClient } from '@/infra/supabase/client'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { passwordChanged } from '../data/signup'
@@ -66,7 +67,9 @@ export default function ResetClient() {
       if (token) {
         const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: token })
         if (error) {
-          setStage('dead')
+          // no connection is not a used link: the person can press the button again
+          if (isAuthRetryableFetchError(error)) setErr('Something went wrong. Please try again')
+          else setStage('dead')
           return
         }
         setToken('')

@@ -1,3 +1,5 @@
+import { errorText } from './format'
+
 // Database functions answer with JSON, whose shape the generated types cannot know. These two are the only place where such an
 // answer gets its type. They check the outer shape, so a screen gets an empty list or null instead of something it cannot read.
 
@@ -16,4 +18,10 @@ export const whyNot = ({ error, data }: { error: { message: string } | null; dat
 export const needed = <T>({ data, error }: { data: T; error: { message: string } | null }): T => {
   if (error) throw new Error(error.message)
   return data
+}
+
+/** Why one of these questions got no answer, for the person; empty when all did. */
+export const unread = (...answers: ({ error: { message: string } | null } | undefined)[]): string => {
+  const failed = answers.find(a => a?.error)
+  return failed ? errorText(failed.error) || 'Something went wrong' : ''
 }

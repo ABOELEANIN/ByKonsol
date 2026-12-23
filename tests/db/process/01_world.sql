@@ -54,7 +54,11 @@ set session_replication_role = origin;
 
 -- Organizations: NILE is the client of the story, DELTA its vendor (also on the portal), OTHER must see nothing.
 select t.keep(k, core.org_create(name, tax, 'EG')) from (values ('NILE', 'Nile Foods', '100000001'), ('DELTA', 'Delta Mills', '100000002'),
-  ('OTHER', 'Other Trading', '100000003'), ('BYK', 'The platform', '100000004')) v (k, name, tax);
+  ('OTHER', 'Other Trading', '100000003')) v (k, name, tax);
+-- the platform has a fixed id: the shared lists belong to it (public.platform_tenant_id)
+insert into core.organizations (org_uid, legal_name_ar, legal_name_en, org_kind, status, is_active, tax_id_verified, organization_id)
+values (core.assign_unregistered_uid('EG'), 'المنصة', 'The platform', 'COMPANY', 'UNREGISTERED', true, true, t.keep('BYK', public.platform_tenant_id()));
+insert into core.org_tenant_link (org_uid, tenant_id, linked_at) select org_uid, organization_id, now() from core.organizations where organization_id = t.id('BYK');
 insert into core.org_role (org_uid, role) select org_uid, case organization_id when t.id('BYK') then 'PLT' else 'PCL' end from core.organizations on conflict do nothing;
 select public.fn_seed_company_org(id) from t.ids where k in ('NILE', 'DELTA', 'OTHER');
 

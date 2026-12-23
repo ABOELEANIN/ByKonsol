@@ -5,7 +5,9 @@ import { createClient } from '@/infra/supabase/client'
 import { directorList, directorPeople, directorMake, directorTakeLm, directorSetCompanies } from '../data/director'
 import { errMsg, exo, C, Btn, mono } from '@/shared/ui/kit'
 import { companyRows } from '@/infra/session/companies'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { lab, GOLD, card, selS } from './directorShared'
 import type { Dir, Person } from './directorShared'
 
@@ -17,23 +19,34 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   const [sel, setSel] = useState<Record<string, string[]>>({})
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
-  const load = useCallback(() => {
-    directorList(supabase, { p_user: null }).then(({ data, error }) => {
-      if (error) setMsg(errMsg(error))
-      const l = rowsOf<Dir>(data)
+  const [why, setWhy] = useState('')
+  const latest = useLatest()
+  /** Reads the list; ticks that are not saved yet stay, except those of the director that was just saved */
+  const load = useCallback(
+    async (saved?: string) => {
+      const current = latest()
+      const [list, orgs] = await Promise.all([
+        directorList(supabase, { p_user: null }),
+        companyRows(supabase).select('id, name').eq('account_type', 'customer').order('name'),
+      ])
+      if (!current()) return
+      setWhy(unread(list, orgs))
+      if (list.error || orgs.error) return
+      const l = rowsOf<Dir>(list.data)
       setDirs(l)
-      setSel(Object.fromEntries(l.map(d => [d.user_id, d.companies.map(c => c.id)])))
+      setCustomers(orgs.data.map(c => ({ id: c.id ?? '', name: c.name ?? '' })))
+      setSel(old =>
+        Object.fromEntries(
+          l.map(({ user_id: u, companies }) => [u, (u !== saved && old[u]) || companies.map(c => c.id)]),
+        ),
+      )
       onChange?.()
-    })
-  }, [supabase, onChange])
+    },
+    [supabase, onChange, latest],
+  )
   useEffect(() => {
-    load()
-    companyRows(supabase)
-      .select('id, name')
-      .eq('account_type', 'customer')
-      .order('name')
-      .then(({ data }) => setCustomers((data || []).map(c => ({ id: c.id ?? '', name: c.name ?? '' }))))
-  }, [supabase, load])
+    void load()
+  }, [load])
   const [addCo, setAddCo] = useState('')
   const [addPeople, setAddPeople] = useState<Person[]>([])
   const [addUser, setAddUser] = useState('')
@@ -41,10 +54,15 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     setAddUser('')
     setAddPeople([])
     if (!addCo) return
+    let left = false
     directorPeople(supabase, { p_company: addCo }).then(({ data, error }) => {
+      if (left) return
       if (error) setMsg(errMsg(error))
       setAddPeople(rowsOf<Person>(data).filter(p => p.is_active && p.portal_role !== 'logistics_director'))
     })
+    return () => {
+      left = true
+    }
   }, [supabase, addCo])
   async function make(u: string, on: boolean) {
     setBusy(u)
@@ -54,7 +72,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     if (error) setMsg(errMsg(error))
     else {
       setAddCo('')
-      load()
+      void load(u)
     }
   }
   async function seat(d: Dir, c: string) {
@@ -63,7 +81,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     const { error } = await directorTakeLm(supabase, { p_company: c, p_director: d.user_id })
     setBusy('')
     if (error) setMsg(errMsg(error))
-    else load()
+    else void load()
   }
   const toggle = (u: string, c: string) =>
     setSel(s => ({ ...s, [u]: (s[u] || []).includes(c) ? (s[u] || []).filter(x => x !== c) : [...(s[u] || []), c] }))
@@ -76,7 +94,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
     })
     setBusy('')
     if (error) setMsg(errMsg(error))
-    else load()
+    else void load(d.user_id)
   }
   return (
     <div style={{ padding: embedded ? 0 : 24, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1200 }}>
@@ -129,6 +147,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
         </Btn>
       </div>
       {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{msg}</div>}
+      <NoAnswer why={why} again={() => void load()} />
       {dirs && dirs.length === 0 && (
         <div style={card}>
           <span style={{ fontFamily: exo, color: C.sec }}>No Logistics Directors yet.</span>

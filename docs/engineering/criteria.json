@@ -346,7 +346,7 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm run test:reach (docs/engineering/TEST_COVERAGE.md)",
-      "result": "16.7% of all lines (85.7% of the seven selected parts); together with the browser tests 43.2%",
+      "result": "21.8% of all lines; together with the browser tests 49.2%",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "14.7% of all branches (72.4% of the selected parts)",
+      "result": "20.7% of all branches",
       "status": "fail",
       "action": "ENG-014"
     },
@@ -436,9 +436,9 @@
       "requirement": "Standard database calls are fast",
       "threshold": "P95 at most 100 ms",
       "method": "Database statistics",
-      "result": "Some list calls take 0.4 to 2.2 s",
+      "result": "Alone 2 to 40 ms; in daily use the averages of ten list calls are 0.04 to 1 s (23 December 2026, 17:50). Background jobs take about 4% of the time",
       "status": "fail",
-      "action": "PR 50 and later"
+      "action": "A larger database server (owner's choice: no paid plan)"
     },
     {
       "id": "REL-1",
@@ -485,10 +485,9 @@
       "weight": 1,
       "requirement": "An outage is noticed",
       "threshold": "Within 5 minutes",
-      "method": "Job uptime, audit.uptime_state",
-      "result": "The database asks the sign-in page and keeps the answers; nobody is called",
-      "status": "partial",
-      "action": "ENG-016"
+      "method": "Job uptime every minute, audit.uptime_outage, function outage-mail; tests/db/process/18_engineering_health.sql",
+      "result": "Trial on 23 December 2026: noticed 2 minutes after the first failed answer; an e-mail goes to the owner, delivery proven with a test message",
+      "status": "pass"
     },
     {
       "id": "CIC-1",

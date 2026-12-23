@@ -36,7 +36,7 @@ export function CompanyHead({
             {company.name.toUpperCase()}
           </div>
           <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginTop: 4, letterSpacing: '0.03em' }}>
-            TAX ID {company.tax_id} · {company.country_code || '—'} · {orgTypeLabel(company.company_type)}
+            TAX ID {company.tax_id || '—'} · {company.country_code || '—'} · {orgTypeLabel(company.company_type)}
           </div>
         </div>
         {/* In the same row as the name: a second row would be folded away behind EXPAND */}

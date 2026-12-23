@@ -481,6 +481,7 @@ export function useToast() {
         right: 24,
         zIndex: 100,
         maxWidth: 460,
+        pointerEvents: 'none', // it lies over the buttons of a window: a click goes to the button
         background: toast.ok ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
         border: `1px solid ${toast.ok ? C.green : C.red}`,
         borderRadius: 8,

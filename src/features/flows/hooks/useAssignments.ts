@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { companyRows } from '@/infra/session/companies'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
-import { needed, rowsOf } from '@/shared/lib/answers'
+import { needed, rowsOf, unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import {
@@ -103,17 +103,17 @@ export function useAssignments(myCompanyId: string, flash: (text: string, ok?: b
     tell.current = flash
   })
 
-  useEffect(() => {
-    activeTemplates(supabase).then(answer => {
-      if (answer.error) {
-        setErr(errMsg(answer.error))
-        return
-      }
-      const list = rowsOf<Tpl>(answer.data)
-      setTpls(list)
-      if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
-    })
+  const loadList = useCallback(async () => {
+    const answer = await activeTemplates(supabase)
+    setErr(unread(answer))
+    if (answer.error) return
+    const list = rowsOf<Tpl>(answer.data)
+    setTpls(list)
+    if (list.length) setTplId(cur => cur || (list.find(t => t.tenant_id === myCompanyId) || list[0]).id)
   }, [supabase, myCompanyId])
+  useEffect(() => {
+    void loadList()
+  }, [loadList])
 
   const tpl = tpls.find(t => t.id === tplId)
   const load = useCallback(async () => {
@@ -151,7 +151,7 @@ export function useAssignments(myCompanyId: string, flash: (text: string, ok?: b
 
   // the steps of the process chosen before are never shown under the name of this one
   return {
-    ...{ tpls, tplId, setTplId, tpl, err, busy, load, assign, unassign },
+    ...{ tpls, tplId, setTplId, tpl, err, busy, load, loadList, assign, unassign },
     routing: routing?.template === tplId ? routing : null,
     companyNames: routing?.companyNames || {},
   }

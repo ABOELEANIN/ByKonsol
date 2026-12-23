@@ -1,21 +1,15 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { formFileUrl, uploadFormFile } from '../data/files'
 import { mdxLookup } from '../data/work'
 import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 import { fieldOpts, listOptions, type FormFieldDef } from '../lib/fieldTypes'
 import { checkFormula } from '../lib/formula'
 import { computeValues } from '../lib/formValues'
 import { filterValue, lookupCfg } from '../lib/lookupCfg'
+import { FileList, FilePicker, type FileRef } from './FormFiles'
 import { LookupInput, LookupRow } from './Lookup'
-
-interface FileRef {
-  path: string
-  name: string
-  size: number
-  type: string
-}
 
 /** Readable text for a stored value (submission history) */
 export function displayValue(f: FormFieldDef | undefined, data: Record<string, unknown>, key: string): React.ReactNode {
@@ -35,185 +29,6 @@ export function displayValue(f: FormFieldDef | undefined, data: Record<string, u
   return String(v)
 }
 
-/* ---------------- Files ---------------- */
-async function openFile(path: string) {
-  const { data } = await formFileUrl(createClient(), path)
-  if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
-}
-function FileList({ files, onRemove }: { files: FileRef[]; onRemove?: (i: number) => void }) {
-  return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 3 }}>
-      {files.map((x, i) => (
-        <span key={x.path} style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-          <button
-            type="button"
-            onClick={() => openFile(x.path)}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: C.blue,
-              cursor: 'pointer',
-              fontFamily: exo,
-              fontSize: 13,
-              textAlign: 'left',
-            }}
-          >
-            ⎘ {x.name}
-          </button>
-          <span style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>{(x.size / 1024).toFixed(0)} KB</span>
-          {onRemove && (
-            <button
-              type="button"
-              aria-label={`Remove ${x.name}`}
-              onClick={() => onRemove(i)}
-              style={{ background: 'none', border: 'none', color: C.red, cursor: 'pointer' }}
-            >
-              ×
-            </button>
-          )}
-        </span>
-      ))}
-    </span>
-  )
-}
-function FilePicker({
-  f,
-  value,
-  set,
-  ssId,
-  disabled,
-  single,
-}: {
-  f: FormFieldDef
-  value: string
-  set: (v: string) => void
-  ssId?: string
-  disabled?: boolean
-  single?: boolean
-}) {
-  const pr = fieldOpts(f)
-  const files: FileRef[] = (() => {
-    try {
-      return value ? JSON.parse(value) : []
-    } catch {
-      return []
-    }
-  })()
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  const [preview, setPreview] = useState('')
-  const input = useRef<HTMLInputElement>(null)
-  const max = single ? 1 : Number(pr.maxFiles || 10)
-
-  const firstPath = files[0]?.path
-  useEffect(() => {
-    const first = files[0]
-    if (!single || !first || !first.type.startsWith('image/')) {
-      setPreview('')
-      return
-    }
-    formFileUrl(createClient(), first.path, 600).then(({ data }) => setPreview(data?.signedUrl || ''))
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sign only when the first file changes
-  }, [single, firstPath])
-
-  async function upload(list: FileList | null) {
-    if (!list || !ssId) return
-    setErr('')
-    setBusy(true)
-    const sb = createClient()
-    const added: FileRef[] = []
-    for (const file of Array.from(list).slice(0, Math.max(0, max - (single ? 0 : files.length)))) {
-      if (file.size > 25 * 1024 * 1024) {
-        setErr(`${file.name} is over 25 MB`)
-        continue
-      }
-      const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80)
-      const path = `${ssId}/${crypto.randomUUID()}-${safe}`
-      const { error } = await uploadFormFile(sb, path, file)
-      if (error) {
-        setErr(error.message)
-        continue
-      }
-      added.push({ path, name: file.name, size: file.size, type: file.type || '' })
-    }
-    setBusy(false)
-    if (added.length) set(JSON.stringify(single ? added.slice(0, 1) : [...files, ...added]))
-    if (input.current) input.current.value = ''
-  }
-
-  if (!ssId)
-    return (
-      <div
-        style={{
-          fontFamily: exo,
-          fontSize: 13,
-          color: C.muted,
-          border: `1px dashed ${C.line}`,
-          borderRadius: 6,
-          padding: '10px 12px',
-        }}
-      >
-        {single ? 'One file, shown inline' : `Up to ${max} files`}
-        {pr.accept ? ` · ${pr.accept}` : ''} — uploaded when the form is filled in
-      </div>
-    )
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {single && preview && (
-        <img
-          src={preview}
-          alt={files[0]?.name || ''}
-          style={{
-            maxWidth: '100%',
-            maxHeight: 260,
-            objectFit: 'contain',
-            borderRadius: 6,
-            border: `1px solid ${C.border}`,
-            background: C.bg,
-          }}
-        />
-      )}
-      {files.length > 0 && (
-        <FileList
-          files={files}
-          onRemove={disabled ? undefined : i => set(JSON.stringify(files.filter((_, j) => j !== i)))}
-        />
-      )}
-      {!disabled && (single || files.length < max) && (
-        <label
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            alignSelf: 'flex-start',
-            cursor: busy ? 'wait' : 'pointer',
-            border: `1px dashed ${C.line}`,
-            borderRadius: 6,
-            padding: '8px 12px',
-            fontFamily: mono,
-            fontSize: 12,
-            letterSpacing: '0.03em',
-            color: C.sec,
-          }}
-        >
-          {busy ? 'UPLOADING…' : single && files.length ? 'REPLACE FILE' : single ? 'CHOOSE FILE' : 'ADD FILES'}
-          <input
-            ref={input}
-            type="file"
-            multiple={!single}
-            accept={pr.accept || (single ? 'image/*,.pdf' : undefined)}
-            disabled={busy}
-            onChange={e => upload(e.target.files)}
-            style={{ display: 'none' }}
-          />
-        </label>
-      )}
-      {err && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{err}</div>}
-    </div>
-  )
-}
-
 /* ---------------- The input for one field ---------------- */
 let curCache: { value: string; label: string }[] | null = null
 export function useCurrencies() {
@@ -221,12 +36,12 @@ export function useCurrencies() {
   useEffect(() => {
     if (curCache) return
     mdxLookup(createClient(), { p_code: 'CUR', p_limit: 100 }).then(({ data }) => {
-      curCache = ((data || []) as LookupRow[]).map(r => ({
+      const known = rowsOf<LookupRow>(data).map(r => ({
         value: r.row_key,
         label: `${r.row_key} — ${r.data?.CUR_NAME ?? ''}`,
       }))
-      if (!curCache.length) curCache = ['EGP', 'USD', 'EUR'].map(c => ({ value: c, label: c }))
-      setList(curCache)
+      if (known.length) curCache = known // an empty answer is not kept: the next form asks again
+      setList(known.length ? known : ['EGP', 'USD', 'EUR'].map(c => ({ value: c, label: c })))
     })
   }, [])
   return list
@@ -319,6 +134,7 @@ export function FieldInput({
           ) : (
             <Select
               value={cur}
+              disabled={disabled}
               onChange={c => setVals(s => ({ ...s, [`${f.field_key}__cur`]: c }))}
               options={currencies.length ? currencies : [{ value: cur, label: cur }]}
             />
@@ -355,6 +171,7 @@ export function FieldInput({
         <Select
           value={v}
           onChange={set}
+          disabled={disabled}
           placeholder="—"
           options={[
             { value: 'YES', label: 'Yes' },
@@ -456,7 +273,15 @@ export function FieldInput({
     }
     case 'DROPDOWN': {
       const opts = listOptions(f.options)
-      return <Select value={v} onChange={set} placeholder="—" options={opts.map(o => ({ value: o, label: o }))} />
+      return (
+        <Select
+          value={v}
+          onChange={set}
+          disabled={disabled}
+          placeholder="—"
+          options={opts.map(o => ({ value: o, label: o }))}
+        />
+      )
     }
     case 'FILE_UPLOAD':
     default:

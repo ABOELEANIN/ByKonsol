@@ -5158,6 +5158,8 @@
  "Wind speed (knots)": "Vitesse du vent (nœuds)",
  "Work center": "Poste de travail",
  "Working hours": "Heures de travail",
+  "{a} is over 25 MB": "{a} dépasse 25 Mo",
+  "Up to {n} files": "Jusqu'à {n} fichiers",
  "ONLY SOME OF THE ROWS (OPTIONAL)": "SEULEMENT CERTAINES LIGNES (FACULTATIF)",
  "Always the same value": "Toujours la même valeur",
  "Value, for example Y": "Valeur, par exemple Y",
@@ -5330,5 +5332,6 @@
  "More than 48 hours have passed. The person has to write again first": "Plus de 48 heures se sont écoulées. La personne doit d’abord réécrire",
  "Only a manager of the organization can change this": "Seul un responsable de l’organisation peut modifier ceci",
  "This contact was not found": "Ce contact est introuvable",
- "No shipment has this reference": "Aucune expédition ne porte cette référence"
+ "No shipment has this reference": "Aucune expédition ne porte cette référence",
+ "A line is not finished: fill it in or remove it": "Une ligne n'est pas complète : remplissez-la ou supprimez-la"
 }

@@ -2,6 +2,7 @@
 // STEP ASSIGNMENT: each step of a process goes to a department or to one function in it, own or external.
 import { useMemo } from 'react'
 import { Badge, Btn, C, Empty, PageHeader, Panel, Select, exo, mono, useToast } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useAssignments, type Routing, type Step } from '../hooks/useAssignments'
 import { assignmentChoices, assignmentLabel, choiceOf, type Assign } from '../lib/assignmentRules'
 
@@ -112,10 +113,8 @@ export default function AssignmentsClient({
   isPlatformAdmin: boolean
 }) {
   const { flash, node } = useToast()
-  const { tpls, tplId, setTplId, tpl, routing, companyNames, err, busy, load, assign, unassign } = useAssignments(
-    myCompanyId,
-    flash,
-  )
+  const m = useAssignments(myCompanyId, flash)
+  const { tpls, tplId, setTplId, tpl, routing, companyNames, err, busy, load, assign, unassign } = m
   const choices = useMemo(
     () => (tpl && routing ? assignmentChoices(tpl.tenant_id, routing.depts, routing.fns, routing.companyNames) : []),
     [tpl, routing],
@@ -146,12 +145,11 @@ export default function AssignmentsClient({
 
       {!tpl ? (
         <Panel>
-          {err && (
-            <div role="alert" style={{ padding: 16, color: C.red, fontSize: 14 }}>
-              {err}
-            </div>
+          {err ? (
+            <NoAnswer why={err} again={() => void m.loadList()} />
+          ) : (
+            <Empty>NO PROCESSES YET — CREATE ONE UNDER PROCESSES</Empty>
           )}
-          <Empty>NO PROCESSES YET — CREATE ONE UNDER PROCESSES</Empty>
         </Panel>
       ) : (
         <>

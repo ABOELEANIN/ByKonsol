@@ -56,8 +56,10 @@ function mapAirports(csv: string, types: string[] = ['large_airport', 'medium_ai
     const iata = (r[ix('iata_code')] || '').trim().toUpperCase()
     if (!types.includes(type) || !/^[A-Z0-9]{3}$/.test(iata)) continue
     const icaoRaw = ((iIcao >= 0 ? r[iIcao] : '') || (iGps >= 0 ? r[iGps] : '') || '').trim().toUpperCase()
-    const lat = Number(r[ix('latitude_deg')]),
-      lon = Number(r[ix('longitude_deg')])
+    // an empty field is no place, and not the place 0
+    const degrees = (name: string) => parseFloat(r[ix(name)])
+    const lat = degrees('latitude_deg'),
+      lon = degrees('longitude_deg')
     out.push({
       ident: r[ix('ident')],
       iata_code: iata,

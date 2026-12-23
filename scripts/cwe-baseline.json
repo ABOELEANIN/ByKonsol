@@ -148,10 +148,10 @@
     {
       "file": "src/features/intel/lib/connectors/awc.ts",
       "rule": "security/detect-unsafe-regex",
-      "count": 4,
+      "count": 2,
       "reason": "Short METAR weather lines from aviationweather.gov; patterns are anchored by spaces and bounded.",
       "date": "2026-12-23",
-      "code": ["8298b40b787f", "ca38abdd4db9", "6461575e3107", "ef927ad50a61"]
+      "code": ["8298b40b787f", "ca38abdd4db9"]
     },
     {
       "file": "src/components/landing/AssistantWidget.tsx",

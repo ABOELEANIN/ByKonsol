@@ -39,10 +39,23 @@ const sameDigits = () => {
   new MutationObserver(replace).observe(document.body, { subtree: true, childList: true, characterData: true })
 }
 
+/** The small pictures of the menu come as backgrounds, which no event of the page waits for. */
+const iconsLoaded = async () => {
+  const urls = new Set<string>()
+  for (const icon of document.querySelectorAll('[data-icon], .byk-icon')) {
+    const { backgroundImage, maskImage } = getComputedStyle(icon)
+    for (const [, url] of `${backgroundImage} ${maskImage}`.matchAll(/url\("?([^")]+)"?\)/g)) urls.add(url)
+  }
+  const loaded = (url: string) => Object.assign(new Image(), { src: url }).decode()
+  await Promise.allSettled([...urls].map(loaded))
+  return urls.size
+}
+
 async function compare(page: Page, path: string, name: string) {
   await page.goto(path)
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(iconsLoaded)
   await page.evaluate(sameDigits)
   await expect.soft(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('canvas, video, [data-live]')] })
 }

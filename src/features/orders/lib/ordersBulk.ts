@@ -90,11 +90,11 @@ export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: C
       .replace(/<\/w:tc>/g, '\t')
       .replace(/<\/w:p>/g, '\n')
       .replace(/<[^>]+>/g, '')
-      .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
       .replace(/&quot;/g, '"')
       .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&') // the last one: "&amp;lt;" is the text "&lt;"
     return { chunks: splitLines(text.split('\n'), 6) }
   }
   if (ext === 'pdf' || /\.(png|jpe?g|webp|gif)$/.test(name)) {

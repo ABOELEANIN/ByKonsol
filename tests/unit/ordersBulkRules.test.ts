@@ -45,8 +45,8 @@ describe('Word files', () => {
   }
   it('turns table cells and paragraphs into rows', async () => {
     const cell = (t: string) => `<w:tc><w:t>${t}</w:t></w:tc>`
-    const xml = `<w:p>${cell('No')}${cell('A &amp; B &lt;1&gt; &quot;x&quot; &apos;y&apos;')}</w:p><w:p><w:t>a</w:t><w:tab/><w:t>b</w:t></w:p>`
-    expect(await texts(await word(xml))).toEqual([`No\tA & B <1> "x" 'y'\t\na\tb`])
+    const xml = `<w:p>${cell('No')}${cell('A &amp; B &lt;1&gt; &quot;x&quot; &apos;y&apos; &amp;lt;')}</w:p><w:p><w:t>a</w:t><w:tab/><w:t>b</w:t></w:p>`
+    expect(await texts(await word(xml))).toEqual([`No\tA & B <1> "x" 'y' &lt;\t\na\tb`])
   })
   it('repeats the first six rows', async () => {
     const parts = await texts(

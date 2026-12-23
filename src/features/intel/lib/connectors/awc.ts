@@ -32,6 +32,17 @@ function dayTimeToIso(group: string, now = new Date()): string | null {
   return best ? best.toISOString() : null
 }
 
+/** The sight in statute miles: "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter. */
+function sightInMiles(raw: string): { text: string; miles: number } | null {
+  const words = raw.split(' ')
+  const at = words.findIndex(w => /^[PM]?\d[\d/]*SM$/.test(w))
+  if (at < 0) return null
+  const [part, of] = words[at].replace(/[PSM]/g, '').split('/').map(Number)
+  if (!of) return { text: words[at], miles: part }
+  const whole = /^\d{1,2}$/.test(words[at - 1] ?? '') ? words[at - 1] : ''
+  return { text: (whole && whole + ' ') + words[at], miles: Number(whole) + part / of }
+}
+
 /** Parse one raw METAR line into a weather row (station, time, wind, visibility, temperature, category). */
 function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const raw = line.trim().replace(/\s+/g, ' ')
@@ -39,6 +50,7 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const tok = raw.split(' ')
   let i = 0
   if (tok[i] === 'METAR' || tok[i] === 'SPECI') i++
+  if (tok[i] === 'COR') i++ // a corrected report
   const station = tok[i++]
   if (!station || !ICAO.test(station)) return null
   const observed = dayTimeToIso(tok[i] || '', now)
@@ -58,36 +70,33 @@ function parseMetar(line: string, now = new Date()): WeatherRow | null {
   }
   const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
   if (temp) row.temp_c = Number(temp[1].replace('M', '-'))
+  const sight = sightInMiles(raw)
   const visM = raw.match(/\s(\d{4})(?:NDV)?\s/) // metres, e.g. 9999
-  const visSm = raw.match(/\s(P?\d+(?:\/\d+)?|\d+\s\d\/\d)SM\s/) // statute miles
   if (/\sCAVOK(\s|$)/.test(raw)) row.visibility = 'CAVOK'
-  else if (visSm) row.visibility = visSm[1] + 'SM'
+  else if (sight) row.visibility = sight.text
   else if (visM) row.visibility = visM[1] + 'M'
   row.flight_category = flightCategory(raw)
   return row
 }
 
-/** FAA flight category from ceiling (lowest BKN/OVC/VV) and visibility. */
+/** Statute miles a report says one can see, null when it does not say. */
+function milesSeen(raw: string): number | null {
+  if (/\sCAVOK(\s|$)/.test(raw)) return 10
+  const metres = raw.match(/\s(\d{4})(?:NDV)?\s/)
+  if (metres) return Number(metres[1]) / 1609.34
+  return sightInMiles(raw)?.miles ?? null
+}
+
+/** FAA flight category from ceiling (lowest BKN/OVC/VV, in feet) and visibility. */
 function flightCategory(raw: string): string | null {
-  let visSm: number | null = null
-  if (/\sCAVOK(\s|$)/.test(raw)) visSm = 10
-  const m = raw.match(/\s(\d{4})(?:NDV)?\s/)
-  if (visSm == null && m) visSm = Number(m[1]) / 1609.34
-  const sm = raw.match(/\s(P)?(\d+)(?:\/(\d+))?SM\s/)
-  if (visSm == null && sm) visSm = sm[3] ? Number(sm[2]) / Number(sm[3]) : Number(sm[2])
-  let ceil: number | null = null
-  const cre = /\s(BKN|OVC|VV)(\d{3})/g
-  let c: RegExpExecArray | null
-  while ((c = cre.exec(raw)) !== null) {
-    const ft = Number(c[2]) * 100
-    if (ceil == null || ft < ceil) ceil = ft
-  }
-  if (visSm == null && ceil == null) return null
-  const v = visSm ?? 99,
-    cl = ceil ?? 99999
-  if (cl < 500 || v < 1) return 'LIFR'
-  if (cl < 1000 || v < 3) return 'IFR'
-  if (cl <= 3000 || v <= 5) return 'MVFR'
+  const miles = milesSeen(raw)
+  const layers = Array.from(raw.matchAll(/\s(?:BKN|OVC|VV)(\d{3})/g), m => Number(m[1]) * 100)
+  if (miles == null && !layers.length) return null
+  const v = miles ?? 99
+  const ceiling = Math.min(99999, ...layers)
+  if (ceiling < 500 || v < 1) return 'LIFR'
+  if (ceiling < 1000 || v < 3) return 'IFR'
+  if (ceiling <= 3000 || v <= 5) return 'MVFR'
   return 'VFR'
 }
 

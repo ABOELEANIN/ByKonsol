@@ -406,7 +406,7 @@ test.describe('the workflow of one template', () => {
     await step.first().getByRole('button', { name: '✏' }).click()
     await page.getByRole('button', { name: 'DELETE', exact: true }).click()
     await expect(step).toHaveCount(1)
-    await expect(page.getByPlaceholder('Step name')).toHaveCount(0) // its editor closes a moment after the step is gone
+    await expect(page.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0) // its editor closes a moment after the step is gone
 
     await page.getByRole('button', { name: '✏ EDIT' }).last().click()
     await page.getByPlaceholder('Phase name').fill('End of the file')
@@ -736,6 +736,165 @@ test.describe('the workflow of one template', () => {
     await says('Tidied up')
     await page.waitForTimeout(1000) // the view moves a moment after the boxes
     expect((await boxes.first().boundingBox())!.width).toBeGreaterThan(60)
+  })
+
+  test('a test run is started, answered and pinned; an older version is put back', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+
+    // the published version, the oldest one, becomes the draft
+    await page.getByRole('button', { name: 'HISTORY', exact: true }).click()
+    await drawer.getByRole('button', { name: 'VERSIONS ONLY' }).click()
+    await drawer.getByRole('button', { name: 'RESTORE' }).last().click()
+    await says('Restored into the draft')
+    await expect(boxes).toHaveCount(
+      Number(
+        screenSql(`select count(*) from public.workflow_nodes n join public.templates t on t.id = n.template_id
+        where t.name = 'Import by sea' and n.version = 1`),
+      ),
+    )
+    await page.getByRole('button', { name: 'TIDY UP' }).click() // the published boxes have no places here
+    await says('Tidied up')
+
+    await page.getByRole('button', { name: /TEST RUN$/ }).click()
+    await drawer.locator('textarea').fill('{ not json')
+    await drawer.getByRole('button', { name: /RUN THE TEST/ }).click()
+    await says('The sample data must be valid JSON')
+    await drawer.locator('textarea').fill('{ "reference": "PO-TEST-9" }')
+    await drawer.getByLabel(/Answer people boxes automatically/).uncheck()
+    await drawer.getByRole('button', { name: /RUN THE TEST/ }).click()
+    await says('Test run started')
+    await expect(page.getByRole('button', { name: 'EXIT REPLAY' })).toBeVisible()
+
+    // the first box of a person waits for an answer; its output is kept for the next test runs
+    const waiting = () =>
+      screenSql(
+        `select f.node_id from public.shipment_flow f join public.shipments s on s.id = f.shipment_id where s.is_test and f.status = 'ACTIVE' order by f.entered_at desc limit 1`,
+      )
+    await expect.poll(waiting).not.toBe('')
+    const box = page.locator(`[data-node="${waiting()}"]`)
+    await box.click()
+    await expect(drawer.getByText('THIS TEST IS WAITING FOR YOUR ANSWER')).toBeVisible()
+    await drawer.getByRole('button', { name: 'MARK DONE' }).click()
+    await says('Answered · the run carries on')
+    await expect(drawer.getByText('THIS TEST IS WAITING FOR YOUR ANSWER')).toHaveCount(0)
+    await drawer.getByRole('button', { name: /PIN THIS OUTPUT/ }).click()
+    await says(/Pinned ·/)
+    await drawer.getByRole('button', { name: 'UNPIN' }).click()
+    await says('Unpinned')
+    await drawer.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await page.getByRole('button', { name: 'EXIT REPLAY' }).click()
+
+    // the run stands in the list until the tests are cleared
+    await page.getByRole('button', { name: 'REPLAY A RUN' }).click()
+    await expect(page.getByRole('button', { name: /PO-TEST-9/ })).toBeVisible()
+    await page.getByRole('button', { name: 'CLEAR TESTS' }).click()
+    await expect(page.getByRole('button', { name: /PO-TEST-9/ })).toHaveCount(0)
+    expect(screenSql(`select count(*) from public.shipments where reference like 'TEST-PO-TEST-9%'`)).toBe('0')
+  })
+
+  test('a ready-made workflow, a described one, and the texts the AI may use', async ({ page }) => {
+    page.on('dialog', d => d.accept())
+    await page.route('**/rpc/fn_flow_ai_status', r =>
+      r.fulfill({ json: { connected: true, model: 'model-a', can_set: true } }),
+    )
+    await signIn(page, 'platform')
+    await page.goto('/templates')
+    await page.getByText('Import by sea').first().click()
+    const boxes = page.locator('[data-node]')
+    const drawer = page.getByRole('dialog')
+    const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+    await expect(boxes.nth(1)).toBeVisible()
+    const before = await boxes.count()
+
+    // added below the boxes that are there, then in the place of all of them; the draft is kept each time
+    await page.getByRole('button', { name: 'READY-MADE', exact: true }).click()
+    await drawer.getByRole('button', { name: /^Employee onboarding/ }).click()
+    await expect(drawer.getByText('6 BOXES · 6 ARROWS')).toBeVisible()
+    await drawer.getByRole('button', { name: 'ADD BELOW MY BOXES' }).click()
+    await says('Ready-made workflow added')
+    await expect(boxes).toHaveCount(before + 5) // it has one start already
+    await page.getByRole('button', { name: 'READY-MADE', exact: true }).click()
+    await drawer.getByRole('button', { name: /^Lead follow-up/ }).click()
+    await expect(drawer.getByText(/^Uses AI boxes/)).toBeVisible()
+    await page.route('**/rpc/fn_flow_save_point', r => r.fulfill({ status: 400, json: { message: 'No room left' } }))
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await says('No room left')
+    await expect(boxes).toHaveCount(before + 5) // nothing is replaced that could not be kept
+    await page.unroute('**/rpc/fn_flow_save_point')
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await expect(boxes).toHaveCount(10)
+
+    // described in words: a lost connection is told, the second answer is drawn
+    let asked = 0
+    const spec = {
+      summary: 'Two steps',
+      nodes: [
+        { key: 'start', kind: 'START' },
+        { key: 'a', kind: 'TASK', label: 'Weigh the goods' },
+        { key: 'end', kind: 'END' },
+      ],
+      edges: [
+        { from: 'start', to: 'a' },
+        { from: 'a', to: 'end' },
+      ],
+    }
+    await page.route('**/api/flow/generate', r => (++asked === 1 ? r.abort() : r.fulfill({ json: { ok: true, spec } })))
+    await page.getByRole('button', { name: /DESCRIBE IT$/ }).click()
+    await expect(drawer.getByRole('button', { name: /DRAFT IT$/ })).toBeDisabled()
+    await drawer.locator('textarea').fill('Weigh the goods, then finish')
+    await drawer.getByRole('button', { name: /DRAFT IT$/ }).click()
+    await says('Could not draft the workflow')
+    await drawer.getByRole('button', { name: /DRAFT IT$/ }).click()
+    await expect(drawer.getByText('DRAFT · TWO STEPS')).toBeVisible()
+    await drawer.getByRole('button', { name: 'REPLACE MY BOXES' }).click()
+    await expect(boxes).toHaveCount(3)
+    await expect(page.getByText('Weigh the goods')).toBeVisible()
+
+    // the settings: unreadable is not "no documents yet"; a text is uploaded, changed and deleted
+    await page.route('**/rest/v1/workflow_knowledge?*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+    await page.getByRole('button', { name: 'AI SETTINGS' }).click()
+    await expect(drawer.getByRole('alert')).toBeVisible()
+    await expect(drawer.getByText(/^No documents yet/)).toHaveCount(0)
+    await page.unroute('**/rest/v1/workflow_knowledge?*')
+    await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+    await expect(drawer.getByText(/^No documents yet/)).toBeVisible()
+    const upload = drawer.locator('input[type=file]')
+    await upload.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') })
+    await says(/Upload a .txt, .md, .csv or .json file/)
+    await upload.setInputFiles({ name: 'Refunds.txt', mimeType: 'text/plain', buffer: Buffer.from('Within 30 days') })
+    await drawer.getByRole('button', { name: 'SAVE DOCUMENT' }).click()
+    await expect(drawer.getByText('Refunds', { exact: true })).toBeVisible()
+    await drawer.getByRole('button', { name: 'EDIT', exact: true }).click()
+    await drawer.getByPlaceholder('Paste the text here').fill('Within 60 days')
+    await drawer.getByRole('button', { name: 'SAVE DOCUMENT' }).click()
+    const texts = () => screenSql(`select title || ': ' || content from public.workflow_knowledge`)
+    await expect.poll(texts).toBe('Refunds: Within 60 days')
+    await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+    await expect.poll(texts).toBe('')
+
+    // the key of the AI service is sent once and not kept on the screen
+    const sent: unknown[] = []
+    await page.route('**/rpc/fn_set_ai_key', r => {
+      sent.push(r.request().postDataJSON())
+      return r.fulfill({ status: 204 })
+    })
+    await drawer.getByPlaceholder('sk-ant-…').fill('invented')
+    await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(drawer.getByPlaceholder('sk-ant-…')).toHaveValue('')
+    await drawer.getByRole('button', { name: 'REMOVE KEY' }).click()
+    await expect
+      .poll(() => sent)
+      .toEqual([
+        { p_key: 'invented', p_model: 'model-a' },
+        { p_key: '', p_model: 'model-a' },
+      ])
   })
 })
 
@@ -2799,6 +2958,7 @@ test('goods and services setup: categories, routings, price lists and sites are 
   /** Parts of the page start folded, and a window opens from a folded part too */
   const unfold = async () => {
     const folded = main.getByRole('button', { name: 'EXPAND' })
+    await expect(main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).first()).toBeVisible()
     await expect(async () => {
       while (await folded.count()) await folded.first().click()
       await page.waitForTimeout(300)
@@ -2891,6 +3051,8 @@ test('goods and services setup: nothing of one price list, type or organization 
   const unfold = () =>
     expect(async () => {
       const folded = main.getByRole('button', { name: 'EXPAND' })
+      // the parts of the page are there: before that, nothing is folded either
+      expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
       while (await folded.count()) await folded.first().click()
       await page.waitForTimeout(200)
       expect(await folded.count()).toBe(0)
@@ -3678,6 +3840,302 @@ test('the workflow run of a shipment stays shown without an answer, and the newe
   await expect.soft(boxName).toBeVisible()
 })
 
+test('the form of a step: every kind of field, files, a lookup, and what is typed stays', async ({ page, browser }) => {
+  const uuid = (k: string) => screenSql(`select md5('step form ${k}')::uuid`)
+  const [template, phase, step, shipment, mine] = ['template', 'phase', 'step', 'shipment', 'mine'].map(uuid)
+  const field = (key: string, label: string, type: string, at: number, options = {}, needed = false) =>
+    `('${step}', t.id('NILE'), '${key}', '${label}', '${type}', ${at}, '${JSON.stringify(options)}', ${needed})`
+  screenSql(`insert into public.templates (id, tenant_id, module_id, name) values ('${template}', t.id('NILE'), t.id('module'), 'Weighing');
+    insert into public.phases (id, template_id, tenant_id, name, position) values ('${phase}', '${template}', t.id('NILE'), 'Main', 1);
+    insert into public.steps (id, phase_id, tenant_id, name, position) values ('${step}', '${phase}', t.id('NILE'), 'Weigh the goods', 1);
+    insert into public.step_form_fields (step_id, tenant_id, field_key, label, field_type, position, options, is_required) values
+      ${field('boxes', 'Boxes', 'NUMBER', 1, {}, true)}, ${field('seal', 'Seal number', 'LARGE_NUMBER', 2)},
+      ${field('cost', 'Cost', 'CURRENCY', 3, { currency: 'USD' })}, ${field('fine', 'In good order', 'YES_NO', 4)},
+      ${field('page', 'Tracking page', 'HYPERLINK', 5)}, ${field('papers', 'Papers', 'ATTACHMENT', 6, { maxFiles: 2 })},
+      ${field('port', 'Port', 'MASTER_DATA', 7, { table: 'TSTP', value: 'CODE', show: ['NAME'], fill: [{ col: 'NAME', field: 'place' }] })},
+      ${field('place', 'Place', 'TEXT', 8)}, ${field('double', 'Double', 'CALCULATED', 9, { expr: '[boxes] * 2' })};
+    insert into public.shipments (id, tenant_id, module_id, template_id, reference) values
+      ('${shipment}', t.id('NILE'), t.id('module'), '${template}', 'WEIGH-1');
+    insert into public.shipment_steps (id, shipment_id, tenant_id, step_id, status)
+      select '${mine}', '${shipment}', t.id('NILE'), '${step}', 'PENDING' on conflict (shipment_id, step_id)
+      do update set id = excluded.id, status = 'PENDING';
+    insert into public.step_assignments (step_id, tenant_id, department_id)
+      select '${step}', t.id('NILE'), id from public.departments where organization_id = t.id('NILE') and name = 'Purchasing'`)
+  await signIn(page, 'purchaser')
+  await page.route('**/rpc/fn_step_form*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await page.goto(`/portal/${mine}`)
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
+  await expect(page.getByText(/MARK IT COMPLETED/)).toHaveCount(0) // unreadable is not "this step has no form"
+  await page.unroute('**/rpc/fn_step_form*')
+  const main = page.getByRole('main')
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await main.getByRole('button', { name: 'EXPAND', exact: true }).click()
+  await main.getByText('FORM', { exact: true }).click()
+
+  await main.getByRole('button', { name: 'SUBMIT RECORD' }).click()
+  await says('Required: Boxes')
+  await main.getByLabel('Boxes', { exact: true }).fill('12')
+  await expect(main.getByText('24', { exact: true })).toBeVisible()
+  await main.getByLabel('Seal number').fill('12a-34')
+  await expect(main.getByLabel('Seal number')).toHaveValue('1234')
+  await main.getByLabel('Cost amount').fill('9.5')
+  await main.getByRole('combobox').filter({ hasText: 'Yes' }).last().selectOption('YES')
+  await main.getByLabel('Tracking page').fill('track.example.com')
+
+  // the step is started while the form is half filled in
+  await main.getByRole('button', { name: 'START', exact: true }).click()
+  await says('Status updated')
+  await expect(main.getByRole('button', { name: 'START', exact: true })).toHaveCount(0)
+  await expect(main.getByLabel('Boxes', { exact: true })).toHaveValue('12')
+
+  // files: one more than there is room for, one that is refused, one taken away
+  await page.route('**/storage/v1/object/**', r => {
+    const url = r.request().url()
+    if (url.includes('/sign/')) return r.fulfill({ status: 404, json: { message: 'Object not found' } })
+    return url.includes('bad')
+      ? r.fulfill({ status: 400, json: { message: 'Not this kind' } })
+      : r.fulfill({ json: { Key: 'x' } })
+  })
+  const file = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+  const files = main.locator('input[type=file]')
+  await files.setInputFiles([file('one.txt'), file('two.txt'), file('three.txt')])
+  await says('Up to 2 files')
+  await expect(main.getByRole('button', { name: /three.txt/ })).toHaveCount(0)
+  await main.getByRole('button', { name: 'Remove two.txt' }).click()
+  await files.setInputFiles([file('bad.txt')])
+  await says('Not this kind')
+  await main.getByRole('button', { name: '⎘ one.txt' }).click()
+  await says('Object not found')
+
+  // the answer to the first letters comes late: Enter does not choose from it
+  const ports = [
+    { row_key: 'ALY', data: { CODE: 'ALY', NAME: 'Alexandria' } },
+    { row_key: 'PSD', data: { CODE: 'PSD', NAME: 'Port Said' } },
+  ]
+  await page.route('**/rpc/mdx_lookup*', async r => {
+    const { p_code, p_q, p_key } = r.request().postDataJSON()
+    if (p_code !== 'TSTP') return r.fulfill({ json: [] })
+    if (p_q === 'x') return r.fulfill({ status: 500, json: { message: 'Down' } })
+    if (p_q === 'port') await new Promise(done => setTimeout(done, 700))
+    const text = String(p_key ?? p_q ?? '').toLowerCase()
+    return r.fulfill({ json: ports.filter(x => JSON.stringify(x).toLowerCase().includes(text)) })
+  })
+  const search = main.getByLabel('Search', { exact: true })
+  await search.fill('x')
+  await expect(main.getByRole('listbox').getByRole('alert')).toBeVisible()
+  await search.fill('')
+  await expect(main.getByRole('listbox').getByRole('option')).toHaveCount(2)
+  await search.fill('port')
+  await search.press('Enter')
+  await expect(main.getByLabel('Place')).toHaveValue('')
+  await expect(main.getByRole('listbox').getByRole('option')).toHaveCount(1)
+  await search.press('Enter')
+  await expect(main.getByLabel('Place')).toHaveValue('Port Said')
+
+  await main.getByRole('button', { name: 'SUBMIT RECORD' }).click()
+  await says('Record submitted')
+  await expect(main.getByLabel('Boxes', { exact: true })).toHaveValue('')
+  const saved = JSON.parse(screenSql(`select data from public.form_records where shipment_step_id = '${mine}'`))
+  expect(saved).toMatchObject({
+    boxes: 12,
+    seal: '1234',
+    cost: 9.5,
+    cost__cur: 'USD',
+    fine: true,
+    port: 'PSD',
+    double: 24,
+  })
+  expect(saved.page).toBe('https://track.example.com')
+  expect(saved.papers).toHaveLength(1)
+
+  // a colleague whose department does not do this step looks at it and changes nothing
+  const other = await (await browser.newContext()).newPage()
+  await signIn(other, 'seller')
+  await other.goto(`/portal/${mine}`)
+  await other.getByRole('main').getByText('FORM', { exact: true }).click()
+  await expect(other.getByText(/^VIEW ONLY/)).toBeVisible()
+  await expect(other.getByRole('main').getByRole('combobox').first()).toBeDisabled()
+  await expect(other.getByRole('main').getByRole('combobox').last()).toBeDisabled()
+  await other.context().close()
+})
+
+test('an external organization keeps its branches, departments and people at a customer', async ({ page }) => {
+  page.on('dialog', d => d.accept())
+  const table = (code: string, title: string, at: number, names: string) => {
+    const cols = names.split(' ').map(n => ({ n, t: n === 'ACTIVE' ? 'yesno' : 'text' }))
+    const own = `{"lm":"O","int":"R","ext":"O"}`
+    // one at a time: each list gets its own table in the database first
+    screenSql(`insert into public.mdx_tables (code, title, grp, kind, cols, key_cols, source, access, position) values
+      ('${code}', '${title}', 'Custom', 'Master', '${JSON.stringify(cols)}', '{${cols[0].n}}', 'mdm', '${own}', ${at})`)
+  }
+  table('PRB', 'Branches', 1, 'BRN_CODE PRT_CODE PRT_NAME CNT_CODE BTY_CODE BRN_NAME CITY ACTIVE')
+  table('PDP', 'Departments', 2, 'PDP_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_NAME ACTIVE')
+  table('PUS', 'People', 3, 'PUS_CODE PRT_CODE PRT_NAME CNT_CODE BRN_CODE BRN_NAME PDP_CODE FULL_NAME ACTIVE')
+  addPerson('vendor_admin', 'stakeholder_admin', 'manager')
+  screenSql(`set session_replication_role = replica; update public.users set tenant_id =
+    (select organization_id from core.organizations where legal_name_en = 'Fresh Vendor') where username = 'vendor_admin'`)
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  const row = (text: string) => main.locator('tbody tr', { hasText: text })
+  const says = (text: string | RegExp) => expect(page.getByText(text).last()).toBeVisible()
+  const save = async () => drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  const add = async (what: string) => main.getByRole('button', { name: `+ ADD ${what}`, exact: true }).click()
+
+  // what cannot be read is not "nobody has linked you"
+  await page.route('**/rpc/fn_partner_my_customers*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await signIn(page, 'vendor_admin')
+  await page.goto('/external-organization-data')
+  await expect(main.getByRole('alert')).toBeVisible()
+  await expect(main.getByText(/^NO CUSTOMER HAS LINKED/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_partner_my_customers*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await expect(main.getByText(/^NONE YET/)).toBeVisible()
+
+  // two branches, a department of the first one and a person in it; what is missing is asked for
+  await add('BRANCH')
+  await save()
+  await says('Type the branch name')
+  await drawer.getByLabel('BRN NAME').fill(' Port office ')
+  await save()
+  await expect(row('Port office')).toHaveCount(1)
+  await add('BRANCH')
+  await drawer.getByLabel('BRN NAME').fill('Mill')
+  await save()
+  await expect(row('Mill')).toHaveCount(1)
+  await main.getByRole('button', { name: /^DEPARTMENTS/ }).click()
+  await add('DEPARTMENT')
+  await save()
+  await says('Choose the branch')
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 1 })
+  await save()
+  await says('Type the department name')
+  await drawer.getByLabel('PDP NAME').fill('Export')
+  await save()
+  await expect(row('Export')).toContainText('Port office')
+  await main.getByRole('button', { name: /^USERS/ }).click()
+  await add('USER')
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 1 })
+  await drawer.getByLabel('DEPARTMENT').selectOption({ index: 1 })
+  await save()
+  await says('Type the full name')
+  await drawer.getByLabel('FULL NAME').fill('Mona Export')
+  await save()
+  await expect(row('Mona Export')).toHaveCount(1)
+
+  // another branch takes the department away with it, and a branch with a department stays
+  await row('Mona Export').click()
+  await drawer.getByLabel(/^BRANCH/).selectOption({ index: 2 })
+  await expect(drawer.getByLabel('DEPARTMENT')).toHaveValue('')
+  await save()
+  await says(/^.*Saved/)
+  const person = () =>
+    screenSql(`select concat_ws('/', r.data ->> 'BRN_NAME', r.data ->> 'PDP_CODE') from public.mdx_rows r
+      join public.mdx_tables t on t.id = r.table_id where t.code = 'PUS'`)
+  await expect.poll(person).toBe('Mill')
+  await main.getByRole('button', { name: /^BRANCHES/ }).click()
+  await row('Port office').click()
+  await drawer.getByRole('button', { name: 'DELETE', exact: true }).click()
+  await says(/Move or delete what is under/)
+  await drawer.getByRole('button', { name: 'CANCEL' }).click()
+
+  // the rows of the customer chosen first come late: they are not shown under the other one
+  const [nile, other] = [screenSql(`select t.id('NILE')`), screenSql(`select t.id('OTHER')`)]
+  const customers = [
+    { tenant_id: nile, customer: 'Nile Foods', prt_code: 'V2', prt_name: 'Fresh Vendor', cnt_code: 'EG' },
+    { tenant_id: other, customer: 'Other Trading', prt_code: 'V9', prt_name: 'Fresh Vendor', cnt_code: 'EG' },
+  ]
+  let late = 0
+  await page.route('**/rpc/fn_partner_my_customers*', r => r.fulfill({ json: customers }))
+  await page.route('**/rpc/fn_partner_rows*', async r => {
+    const { p_tenant, p_code } = r.request().postDataJSON()
+    if (p_tenant === nile) await new Promise(done => setTimeout(done, 1500))
+    const name = p_tenant === nile ? 'Late branch' : 'Right branch'
+    const json = p_code === 'PRB' ? [{ row_key: 'X', data: { BRN_CODE: 'X', BRN_NAME: name } }] : []
+    await r.fulfill({ json })
+    if (p_tenant === nile) late++
+  })
+  await page.reload()
+  await main.getByRole('button', { name: 'EXPAND' }).click()
+  await main.getByLabel('Customer').selectOption({ label: 'Other Trading' })
+  await expect(row('Right branch')).toHaveCount(1)
+  await expect.poll(() => late).toBe(3)
+  await page.waitForTimeout(300)
+  await expect(row('Right branch')).toHaveCount(1)
+  await expect(row('Late branch')).toHaveCount(0)
+})
+
+test('Master Data from a workbook: values stay under their column, rows of an organization need an owner', async ({
+  page,
+}) => {
+  addPerson('importer', 'super_admin', 'platform')
+  const main = page.getByRole('main')
+  const drawer = page.getByRole('dialog')
+  // the reader of Excel files comes from outside: here a workbook is its sheets written as JSON
+  await page.addInitScript(() => {
+    const read = (data: ArrayBuffer) => {
+      const Sheets = JSON.parse(new TextDecoder().decode(data))
+      return { SheetNames: Object.keys(Sheets), Sheets }
+    }
+    Object.assign(window, { XLSX: { read, utils: { sheet_to_json: (sheet: unknown) => sheet } } })
+  })
+  const choose = (name: string, text: string) =>
+    drawer.getByLabel('Choose file').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
+  const workbook = JSON.stringify({
+    IDX: [
+      ['CODE', 'TABLE', 'GROUP', 'TYPE', 'KEY'],
+      ['TSTIMP', 'Seal shapes', 'Custom', 'Lookup', 'CODE'],
+      ['ESO', 'Own list', 'Custom', 'Lookup', 'CODE'],
+      ['TSTMOVE', 'Movements', 'Custom', 'Transaction', 'CODE'],
+    ],
+    TSTIMP: [
+      ['CODE', '', 'NAME'],
+      ['R', 'a remark', 'Round'],
+      ['', '', 'No code'],
+    ],
+    ESO: [['CODE'], ['E1']],
+    TSTMOVE: [['CODE'], ['M1']],
+  })
+  const stored = () =>
+    screenSql(`select coalesce(string_agg(t.code || ' ' || r.data::text, ' | ' order by t.code), '') from public.mdx_rows r
+      join public.mdx_tables t on t.id = r.table_id where t.code in ('TSTIMP', 'ESO', 'TSTMOVE')`)
+
+  await page.route('**/rpc/mdx_access_defaults*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await signIn(page, 'importer')
+  await page.goto('/admin/master-data')
+  await main.getByRole('button', { name: /IMPORT/ }).click()
+  await choose('lists.xlsx', workbook)
+  await expect(drawer.getByText('Seal shapes')).toBeVisible()
+  // whose rows these are is not known: nothing can be imported before it is
+  await expect(drawer.getByRole('button', { name: 'IMPORT 2 TABLES' })).toBeDisabled()
+  await page.unroute('**/rpc/mdx_access_defaults*')
+  await drawer.getByRole('button', { name: 'TRY AGAIN' }).click()
+  await expect(drawer.locator('label', { hasText: 'Own list' })).toContainText('PER ORGANIZATION')
+
+  // a file that cannot be read leaves nothing of the one before
+  await choose('broken.xlsx', 'not a workbook')
+  await expect(drawer.getByText('Seal shapes')).toHaveCount(0)
+  await expect(drawer.getByRole('button', { name: 'IMPORT 0 TABLES' })).toBeDisabled()
+  await choose('empty.xlsx', '{}')
+  await expect(drawer.getByText('No table sheets found in this workbook.')).toBeVisible()
+
+  await choose('lists.xlsx', workbook)
+  await drawer.getByRole('button', { name: 'IMPORT 2 TABLES' }).click()
+  await expect(page.getByText('Choose the organization that owns the per-organization tables')).toBeVisible()
+  expect(stored()).toBe('')
+  await drawer.getByRole('button', { name: 'NONE', exact: true }).click()
+  await drawer.getByRole('checkbox').nth(0).check()
+  await drawer.getByRole('button', { name: 'IMPORT 1 TABLE', exact: true }).click()
+  await expect(drawer.getByText('Done: 1 tables, 1 rows imported.')).toBeVisible()
+  expect(stored()).toBe('TSTIMP {"CODE": "R", "NAME": "Round"}')
+  await drawer.getByRole('button', { name: 'MASTER DATA ONLY' }).click()
+  await drawer.getByRole('combobox').selectOption({ index: 1 })
+  await drawer.getByRole('button', { name: 'IMPORT 2 TABLES' }).click()
+  await expect(drawer.getByText('Done: 2 tables, 2 rows imported.')).toBeVisible()
+  expect(stored()).toBe('ESO {"CODE": "E1"} | TSTIMP {"CODE": "R", "NAME": "Round"}')
+})
+
 test('the table designer: the key stays on its column, and choices can be typed with commas', async ({ page }) => {
   addPerson('designer', 'super_admin', 'platform')
   // the data view of the lists needs one list that stays
@@ -4237,6 +4695,8 @@ test('details of a good: nothing of one is saved under another, and typed fields
   await expect(main.getByText('Name of GOOD-A')).toBeVisible()
   await expect(async () => {
     const folded = main.getByRole('button', { name: 'EXPAND' })
+    // the parts of the page are there: before that, nothing is folded either
+    expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
     while (await folded.count()) await folded.first().click()
     await expect(brand).toBeVisible({ timeout: 500 })
   }).toPass()
@@ -4264,6 +4724,115 @@ test('details of a good: nothing of one is saved under another, and typed fields
   await expect.soft(main.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0)
   letB()
   await expect(main.getByText('Name of GOOD-B')).toBeVisible()
+})
+
+test('details of a good: every part is saved, shown again, and an unfinished line is not left out', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const code = `DET-${Date.now()}`
+  const mine = `organization_uid = (select core.tenant_org(tenant_id) from public.users where username = 'manager')`
+  const stored = (table: string, q: string) =>
+    screenSql(`select ${q} from goods_services.${table} where ${mine} and item_code = '${code}'`)
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    select core.tenant_org(tenant_id), c, 'Goods ' || c, 'UNSORTED', 'PCS', 'DRAFT'
+      from public.users, (values ('${code}'), ('${code}-B')) v(c) where username = 'manager'`)
+  const field = (name: string) => main.getByLabel(name, { exact: true })
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  const unfold = () =>
+    expect(async () => {
+      const folded = main.getByRole('button', { name: 'EXPAND' })
+      expect(await main.getByRole('button', { name: /^(EXPAND|COLLAPSE)$/ }).count()).toBeGreaterThan(0)
+      while (await folded.count()) await folded.first().click()
+      await expect(field('BRAND')).toBeVisible({ timeout: 500 })
+    }).toPass()
+  await signIn(page, 'manager')
+  await page.goto('/admin/goods&services/setup?item=' + code)
+  await unfold()
+
+  // what it is, dangerous goods, size and origin
+  await field('BRAND').fill('Harbour')
+  await field('MANUFACTURER PART NO.').fill('HB-1')
+  await field('E-INVOICE CODE TYPE').selectOption('EGS')
+  await field('E-INVOICE GOODS/SERVICE CODE').fill('eg-1')
+  await expect(field('UN NUMBER')).toBeDisabled()
+  await field('DANGEROUS GOODS').check()
+  await field('UN NUMBER').fill('UN 1993')
+  await field('DG CLASS').selectOption('3')
+  await field('PACKING GROUP').selectOption('II')
+  await field('LENGTH (M)').first().fill('1.2')
+  await field('WIDTH (M)').first().fill('0.8')
+  await field('HEIGHT (M)').first().fill('0.5')
+  await field('MAX STACK').first().fill('4')
+  await field('DEFAULT COUNTRY OF ORIGIN').selectOption('EG')
+  await field('EXPORT CONTROL CLASS (ECCN)').fill('ear99')
+  await field('DUAL-USE GOODS').check()
+
+  // making it and keeping it on stock
+  const use = main.getByLabel('USE', { exact: true })
+  await use.nth(0).check()
+  await field('SHELF LIFE (DAYS)').fill('365')
+  await use.nth(1).check()
+  await field('REORDER POINT').fill('50')
+  await field('DEFAULT BIN').fill('A-01')
+  await use.nth(2).check()
+  await field('DEFAULT DURATION').fill('2')
+  await expect(field('DURATION UNIT')).toHaveValue('HOUR')
+  await field('SUBSCRIPTION (BILLED EVERY PERIOD)').check()
+  await expect(field('BILLING PERIOD')).toHaveValue('MONTH')
+
+  // a pack without its quantity is told, and nothing is saved until it is there
+  const add = main.getByRole('button', { name: '+ ADD', exact: true })
+  await add.nth(0).click()
+  await main.getByPlaceholder('CTN').fill('ctn 1')
+  await save.click()
+  await expect(page.getByText('A line is not finished: fill it in or remove it')).toBeVisible()
+  expect(stored('goods_services', 'brand')).toBe('')
+  await main
+    .getByRole('row')
+    .filter({ has: page.getByPlaceholder('CTN') })
+    .locator('input[type=number]')
+    .first()
+    .fill('12')
+
+  // a good that can take its place
+  await add.nth(2).click()
+  const other = main.getByRole('row').filter({ has: page.locator('input[type=date]') })
+  await other
+    .locator('input')
+    .first()
+    .fill(code + '-B')
+  await main.getByText('Goods ' + code + '-B', { exact: true }).click()
+  await save.click()
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  expect(
+    stored(
+      'goods_services',
+      "concat_ws('|', brand, einvoice_code, un_number, dg_class, packing_group, trim_scale(width_m), max_stack)",
+    ),
+  ).toBe('Harbour|EG-1|1993|3|II|0.8|4')
+  expect(stored('goods_services_manufacture', 'shelf_life_days')).toBe('365')
+  expect(stored('goods_services_trade', 'trim_scale(reorder_point) || default_bin')).toBe('50A-01')
+  expect(stored('goods_services_service', 'duration_unit || billing_period')).toBe('HOURMONTH')
+  expect(stored('goods_services_pack', 'pack_code || trim_scale(qty_in_base)')).toBe('CTN112')
+  expect(stored('goods_services_substitute', 'substitute_code')).toBe(code + '-B')
+
+  // shown again after the page is opened anew; what is switched off or removed is gone
+  await page.reload()
+  await unfold()
+  await expect(field('BRAND')).toHaveValue('Harbour')
+  await expect(field('UN NUMBER')).toHaveValue('1993')
+  await expect(field('REORDER POINT')).toHaveValue('50')
+  await field('DANGEROUS GOODS').uncheck()
+  await expect(field('UN NUMBER')).toHaveValue('')
+  await use.nth(1).uncheck()
+  await main.getByRole('button', { name: 'REMOVE', exact: true }).first().click()
+  await save.click()
+  await expect(page.getByText('Goods/service details saved')).toBeVisible()
+  expect(stored('goods_services', "is_hazardous || coalesce(un_number, '-')")).toBe('false-')
+  expect(stored('goods_services_trade', 'count(*)') + stored('goods_services_pack', 'count(*)')).toBe('00')
+  expect(stored('goods_services_manufacture', 'count(*)')).toBe('1')
 })
 
 test('custody: a lot, a release, and an export that is saved once and as it was previewed', async ({ page }) => {
@@ -5273,8 +5842,15 @@ test('step assignment: to a department, to a function, cleared, and never under 
     return refuse ? r.fulfill({ status: 500, json: { message: 'Steps cannot be read now' } }) : r.continue()
   })
   await signIn(page, 'router')
+  // a list that cannot be read is not "no processes yet", and can be asked again
+  await page.route(/rest\/v1\/templates/, r => r.fulfill({ status: 500, json: { message: 'Down' } }))
   await page.goto('/assignments')
+  await expect(main.getByRole('alert')).toBeVisible()
+  await expect(main.getByText(/NO PROCESSES YET/)).toHaveCount(0)
+  await page.unroute(/rest\/v1\/templates/)
+  await main.getByRole('button', { name: 'TRY AGAIN' }).click()
   const process = main.locator('select').first()
+  await expect(process).toContainText('Route one')
   await process.selectOption({ label: await process.locator('option', { hasText: 'Route one' }).innerText() })
   await main.getByText(/ROUTE ONE PHASE/).click()
   await expect(main.getByText('0 OF 1 STEPS ROUTED')).toBeVisible()
@@ -5318,4 +5894,230 @@ test('step assignment: to a department, to a function, cleared, and never under 
   await choose('Route one')
   await expect(main.getByRole('alert')).toBeVisible()
   await expect(main.getByText('UNASSIGNED')).toHaveCount(0)
+})
+
+test("an organization's own columns are made, filled in on an order, changed and taken away", async ({ page }) => {
+  const panel = page.getByRole('dialog', { name: 'COLUMNS', exact: true })
+  const drawer = page.getByRole('dialog').first()
+  const kept = () =>
+    screenSql(`select coalesce(string_agg(label || ':' || col_type || ':' || is_required || ':' || archived, ', ' order by label), '')
+      from public.organization_columns where tenant_id = (select tenant_id from public.users where username = 'delta_manager') and target = 'PO'`)
+  await signIn(page, 'delta_manager')
+  await page.goto('/orders/purchase')
+  await page.getByRole('button', { name: 'NEW PO', exact: true }).click()
+  await drawer.getByRole('button', { name: '+ COLUMNS' }).first().click()
+  await expect(panel.getByText('None yet.')).toBeVisible()
+
+  // a column needs a name, and a list needs its choices
+  await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText('Give the column a name')).toBeVisible()
+  await panel.getByPlaceholder(/^Column name/).fill('Grade')
+  await panel.getByLabel('Type').selectOption('list')
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText('Type the list choices, separated by commas')).toBeVisible()
+  await panel.getByPlaceholder('Choices, separated by commas').fill('A, B, ,C')
+  await panel.getByLabel('Required').check()
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText('Grade saved')).toBeVisible()
+
+  // a name that ByKonsol uses itself is refused, and what was typed stays
+  await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
+  await panel.getByPlaceholder(/^Column name/).fill('Order no')
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText(/already a ByKonsol column/)).toBeVisible()
+  await panel.getByPlaceholder(/^Column name/).fill('Checked')
+  await panel.getByLabel('Type').selectOption('yesno')
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText('YOUR COLUMNS (2)')).toBeVisible()
+  expect(kept()).toBe('Checked:yesno:false:false, Grade:list:true:false')
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+
+  await expect(drawer.getByLabel('Grade', { exact: true }).getByRole('option')).toHaveText(['—', 'A', 'B', 'C'])
+  await drawer.getByLabel('Checked', { exact: true }).selectOption('Y')
+
+  // changed and removed, with the question answered both ways
+  await drawer.getByRole('button', { name: '+ COLUMNS' }).first().click()
+  await panel.getByRole('button', { name: 'EDIT' }).last().click()
+  await panel.getByPlaceholder(/^Column name/).fill('Inspected')
+  await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
+  await expect(panel.getByText('Inspected saved')).toBeVisible()
+  page.once('dialog', d => d.dismiss())
+  await panel.getByRole('button', { name: 'REMOVE' }).first().click()
+  await expect(panel.getByText('YOUR COLUMNS (2)')).toBeVisible()
+  page.once('dialog', d => d.accept())
+  await panel.getByRole('button', { name: 'REMOVE' }).first().click()
+  await expect(panel.getByText('YOUR COLUMNS (1)')).toBeVisible()
+  await panel.getByRole('button', { name: 'CLOSE' }).click()
+  await expect(drawer.getByLabel('Inspected', { exact: true })).toHaveValue('Y')
+})
+
+test('mail and document switches: unreadable is told, a refusal changes nothing, a page that is off says so', async ({
+  page,
+}) => {
+  // refused from the start: the browser keeps an answer it once got
+  await page.route('**/rpc/fn_features_get*', r => r.fulfill({ status: 500, json: { message: 'Down' } }))
+  await signIn(page, 'other_manager')
+  await page.goto('/settings')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button', { name: 'TRY AGAIN' }).last()).toBeVisible()
+  await page.unroute('**/rpc/fn_features_get*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+
+  await page.route('**/rpc/fn_feature_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
+  await flip('WhatsApp').click()
+  await expect(page.getByText('Not now')).toBeVisible()
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
+  await page.unroute('**/rpc/fn_feature_save*')
+  await flip('WhatsApp').click()
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
+  await flip('MAIL').click()
+  await expect(flip('Shared mailbox')).toBeDisabled()
+  await expect(main.getByRole('link', { name: 'OPEN EMAIL SETUP' })).toHaveCount(0)
+  await page.goto('/inbox/shared')
+  await expect(page.getByText(/switched off for your organization/)).toBeVisible()
+
+  await page.goto('/settings')
+  await flip('MAIL').click()
+  await expect(flip('Shared mailbox')).toBeEnabled()
+  await flip('WhatsApp').click()
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
+})
+
+test('LD/LM management: unsaved ticks stay, the people of another organization never show, and no answer is told', async ({
+  page,
+}) => {
+  addPerson('chief', 'super_admin', 'platform')
+  for (const who of ['ruling_one', 'ruling_two']) addPerson(who, 'logistics_director', 'delta_manager')
+  addPerson('successor', 'stakeholder_user', 'delta_manager')
+  const directed = (who: string) =>
+    screenSql(`select count(*) from public.director_organizations d join public.users u on u.id = d.user_id
+      where u.username = '${who}' and d.ended_at is null`)
+  const main = page.getByRole('main')
+  const refuse = (r: Route) => r.fulfill({ status: 500, json: { message: 'Down' } })
+  await page.route('**/rpc/fn_lmld_overview*', refuse)
+  await page.route('**/rpc/fn_director_list*', refuse)
+  await signIn(page, 'chief')
+  await page.goto('/lm-ld')
+  await expect(main.getByRole('button', { name: 'TRY AGAIN' })).toHaveCount(2)
+  await expect(main.getByText(/No organizations are linked|No Logistics Directors yet/)).toHaveCount(0)
+  await page.unroute('**/rpc/fn_lmld_overview*')
+  await page.unroute('**/rpc/fn_director_list*')
+  await main.getByRole('button', { name: 'TRY AGAIN' }).first().click()
+  await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+
+  // two directors get an organization; saving the first keeps the tick of the second
+  const box = (who: string) =>
+    main
+      .locator('div', { has: page.getByRole('checkbox') })
+      .filter({ hasText: `${who} · ${who}` })
+      .last()
+  for (const who of ['ruling_one', 'ruling_two']) await box(who).getByLabel('Other Trading').check()
+  await box('ruling_one').getByRole('button', { name: 'SAVE ORGANIZATIONS' }).click()
+  await expect(box('ruling_one').getByRole('button', { name: 'SET AS ITS LM' }).first()).toBeVisible()
+  await expect(box('ruling_two').getByLabel('Other Trading')).toBeChecked()
+  expect([directed('ruling_one'), directed('ruling_two')]).toEqual(['2', '0'])
+
+  // the answer for the organization chosen first comes last
+  const person = main.getByLabel('Choose a person').last()
+  let first = true
+  await page.route('**/rpc/fn_director_people*', async r => {
+    if (!first) return r.continue()
+    first = false
+    await new Promise(done => setTimeout(done, 1500))
+    await r.fulfill({
+      json: [{ id: 'x', full_name: 'Late Person', username: 'late', portal_role: null, is_active: true }],
+    })
+  })
+  const choice = main.getByLabel('Choose an organization')
+  const late = page.waitForResponse('**/rpc/fn_director_people*')
+  await choice.selectOption({ label: 'Nile Foods' })
+  await choice.selectOption({ label: 'Delta Mills' })
+  await expect(person.getByRole('option', { name: 'successor' })).toBeAttached()
+  await late
+  await page.waitForTimeout(1600)
+  await expect(person.getByRole('option', { name: 'Late Person' })).toHaveCount(0)
+  await person.selectOption({ label: 'successor' })
+  await main.getByRole('button', { name: 'MAKE LOGISTICS DIRECTOR' }).click()
+  await expect(box('successor')).toBeVisible()
+  await expect(box('ruling_two').getByLabel('Other Trading')).toBeChecked()
+  await box('successor').getByRole('button', { name: 'STOP AS DIRECTOR' }).click()
+  await expect(box('successor')).toHaveCount(0)
+  expect(directed('successor')).toBe('0')
+})
+
+test('a new password: a lost connection keeps the link, a used link says so, and the second step is asked', async ({
+  page,
+}) => {
+  let answer: 'lost' | 'used' | 'good' = 'lost'
+  let changed = 0
+  const token = [{ alg: 'HS256' }, { sub: 'x', aal: 'aal1', amr: [], exp: 4102444800, session_id: 's' }, 'x']
+    .map(p => Buffer.from(typeof p === 'string' ? p : JSON.stringify(p)).toString('base64url'))
+    .join('.')
+  const factor = { id: 'f', factor_type: 'totp', status: 'verified', created_at: '2026-01-01T00:00:00Z' }
+  const user = {
+    id: 'x',
+    aud: 'authenticated',
+    email: 'x@example.com',
+    app_metadata: {},
+    user_metadata: {},
+    factors: [factor],
+  }
+  const session = { access_token: token, token_type: 'bearer', expires_in: 7200, refresh_token: 'r', user }
+  await page.route('**/auth/v1/verify*', r =>
+    answer === 'lost'
+      ? r.abort()
+      : answer === 'used'
+        ? r.fulfill({ status: 403, json: { code: 403, error_code: 'otp_expired', msg: 'Token has expired' } })
+        : r.fulfill({ json: session }),
+  )
+  await page.route('**/auth/v1/user*', r => {
+    if (r.request().method() === 'PUT') changed++
+    return r.fulfill({ json: user })
+  })
+  await page.route('**/auth/v1/factors/f/challenge*', r => r.fulfill({ json: { id: 'c', expires_at: 4102444800 } }))
+  await page.route('**/auth/v1/factors/f/verify*', r =>
+    r.request().postDataJSON().code === '123456'
+      ? r.fulfill({ json: session })
+      : r.fulfill({ status: 422, json: { error_code: 'mfa_verification_failed', msg: 'Invalid TOTP code' } }),
+  )
+  // the list of leaked passwords stands outside
+  await page.route('**/api.pwnedpasswords.com/**', r => r.fulfill({ body: '' }))
+  const write = async (one: string, two: string) => {
+    await page.getByLabel('New password', { exact: true }).fill(one)
+    await page.getByLabel('Confirm new password', { exact: true }).fill(two)
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+  }
+  await page.goto('/reset')
+  await expect(page.getByText('This link no longer works')).toBeVisible()
+  await page.goto('/reset?token_hash=abc')
+  await expect(page).toHaveURL(/\/reset$/) // the key does not stay in the address
+  await write('short1', 'short1')
+  await expect(page.getByText('Use at least 8 characters, with letters and numbers').last()).toBeVisible()
+  await write('Harbour-2026', 'Harbour-2027')
+  await expect(page.getByText('The two passwords do not match')).toBeVisible()
+  await write('Harbour-2026', 'Harbour-2026')
+  await expect(page.getByText('Something went wrong. Please try again')).toBeVisible()
+
+  answer = 'good'
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await page.getByLabel('Code').fill('000 000')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/That code did not work/)).toBeVisible()
+  expect(changed).toBe(0)
+  await page.getByLabel('Code').fill('123456')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect.poll(() => changed).toBe(1)
+
+  // the app goes on by itself; the next page is asked for after that
+  await page.waitForURL(u => u.pathname !== '/reset')
+  await page.waitForLoadState('networkidle')
+
+  answer = 'used'
+  await page.context().clearCookies()
+  await page.goto('/reset?token_hash=abc')
+  await write('Harbour-2026', 'Harbour-2026')
+  await expect(page.getByText('This link no longer works')).toBeVisible()
 })

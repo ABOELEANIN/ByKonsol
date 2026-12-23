@@ -3,10 +3,12 @@
 // MAIL is the master switch; Personal mailbox, Shared mailbox, WhatsApp and WeCom each have their own switch under it.
 // Data: public.organization_module_settings (codes DOC, MAIL, MAIL_P, MAIL_S, MAIL_W, MAIL_C) via fn_features_get / fn_feature_save.
 // A company with no saved choice keeps everything ON.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { unread } from '@/shared/lib/answers'
 import { featureSave, featuresGet, modulesGet } from '../data/features'
 
 type Feat = { code: string; parent: string | null; saved: boolean; on: boolean }
@@ -83,18 +85,23 @@ export function FeatureGate({ code, children }: { code: string; children: React.
 
 /** Settings page: DOCUMENT SETTINGS card + MAIL card. Only the company's Logistics Manager sees them. */
 export default function FeatureSettings() {
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [feats, setFeats] = useState<Feat[] | null>(null)
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState('')
-  useEffect(() => {
-    featuresGet(supabase).then(({ data }) => {
-      if (!data) return
-      setFeats(data.features || [])
-      setCanEdit(!!data.can_edit)
-    })
+  const [why, setWhy] = useState('')
+  const load = useCallback(async () => {
+    const answer = await featuresGet(supabase)
+    setWhy(unread(answer))
+    if (!answer.data) return
+    setFeats(answer.data.features || [])
+    setCanEdit(!!answer.data.can_edit)
   }, [supabase])
+  useEffect(() => {
+    void load()
+  }, [load])
+  if (why && !feats) return <NoAnswer why={why} again={() => void load()} />
   if (!canEdit || !feats) return null
   const get = (c: string) => feats.find(f => f.code === c)
   const mailOn = !!get('MAIL')?.saved

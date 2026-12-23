@@ -8,8 +8,9 @@ import { knowledgeDocs } from '../data/reads'
 import { deleteKnowledge, insertKnowledge, updateKnowledge } from '../data/tables'
 import { flowAiStatus, flowBuild, flowSavePoint } from '../data/flow'
 import { setAiKey } from '../data/templates'
-import { Badge, Btn, C, Drawer, Empty, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
-import { whyNot } from '@/shared/lib/answers'
+import { Badge, Btn, C, Drawer, Field, Input, PasswordInput, errMsg, mono, useToast } from '@/shared/ui/kit'
+import { unread, whyNot } from '@/shared/lib/answers'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { AiRecipients } from './AiRecipients'
 import { KIND, Kind } from './flowShared'
 
@@ -564,12 +565,13 @@ export function DescribeDrawer({
   async function draft() {
     setBusy(true)
     setSpec(null)
-    const r = await fetch('/api/flow/generate', {
+    const j = await fetch('/api/flow/generate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ templateId, prompt }),
     })
-    const j = await r.json().catch(() => ({}))
+      .then(r => r.json())
+      .catch(() => ({ ok: false }))
     setBusy(false)
     if (!j.ok) {
       flash(j.error || 'Could not draft the workflow', false)
@@ -689,11 +691,14 @@ export function AiSettingsDrawer({
   const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
   const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
   const load = useCallback(async () => {
-    const [{ data: s }, { data: d }] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
-    setSt(s)
-    setModel(s?.model || '')
-    setDocs(d || [])
+    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
+    const why = unread(status, texts)
+    setFailed(why)
+    setSt(why ? null : status.data)
+    setModel(status.data?.model || '')
+    setDocs(texts.data || [])
   }, [company, supabase])
   useEffect(() => {
     load()
@@ -767,7 +772,7 @@ export function AiSettingsDrawer({
     >
       {toast}
       {!st ? (
-        <Empty>LOADING…</Empty>
+        <Waiting why={failed} again={load} />
       ) : (
         <>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

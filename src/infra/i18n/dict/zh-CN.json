@@ -5158,6 +5158,8 @@
  "Wind speed (knots)": "风速（节）",
  "Work center": "工作中心",
  "Working hours": "工作时间",
+  "{a} is over 25 MB": "{a} 超过 25 MB",
+  "Up to {n} files": "最多 {n} 个文件",
  "ONLY SOME OF THE ROWS (OPTIONAL)": "仅部分行（可选）",
  "Always the same value": "始终为同一值",
  "Value, for example Y": "值，例如 Y",
@@ -5330,5 +5332,6 @@
  "More than 48 hours have passed. The person has to write again first": "已超过 48 小时。需要对方先再次发消息",
  "Only a manager of the organization can change this": "只有组织的经理可以更改",
  "This contact was not found": "未找到此联系人",
- "No shipment has this reference": "没有使用此编号的货运"
+ "No shipment has this reference": "没有使用此编号的货运",
+ "A line is not finished: fill it in or remove it": "有一行未填完：请填写或删除"
 }
