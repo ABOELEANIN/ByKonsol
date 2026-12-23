@@ -5217,5 +5217,8 @@
  "Two prices begin on the same day": "İki fiyat aynı gün başlıyor",
  "Two lines are for the same service, port and container size": "İki satır aynı hizmet, liman ve konteyner boyutu için",
  "Shipments use this contract. Set its last day instead.": "Bu sözleşmeyi kullanan sevkiyatlar var. Bunun yerine son gününü girin.",
- "Enter how many containers there are": "Kaç konteyner olduğunu girin"
+ "Enter how many containers there are": "Kaç konteyner olduğunu girin",
+ "Contracts": "Sözleşmeler",
+ "Tariff lines": "Tarife satırları",
+ "Tariff prices": "Tarife fiyatları"
 }

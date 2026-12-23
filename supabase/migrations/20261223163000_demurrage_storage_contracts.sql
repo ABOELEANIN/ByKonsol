@@ -371,3 +371,14 @@ begin
   ) into r;
   return r;
 end $$;
+
+-- A form field can pick from the new tables under their own names.
+do $$
+declare f text := pg_get_functiondef('public.fn_app_tables(text)'::regprocedure); a text := '    (''goods_services.price_list'', ''Price lists'',';
+begin
+  if position(a in f) = 0 then raise exception 'fn_app_tables is not as expected'; end if;
+  execute replace(f, a, '    (''ops.contract'', ''Contracts'', ''Finance'', ''party_name'', ''contract_no,valid_from,valid_to''),
+    (''ops.tariff_line'', ''Tariff lines'', ''Finance'', ''id'', ''svc_code,port_code,container_size,free_days''),
+    (''ops.tariff_step'', ''Tariff prices'', ''Finance'', ''line_id'', ''from_day,per_day''),
+' || a);
+end $$;

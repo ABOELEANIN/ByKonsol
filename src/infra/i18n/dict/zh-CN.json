@@ -5217,5 +5217,8 @@
  "Two prices begin on the same day": "两个价格从同一天开始",
  "Two lines are for the same service, port and container size": "两行的服务、港口和集装箱尺寸相同",
  "Shipments use this contract. Set its last day instead.": "有货件正在使用此合同。请改为设置其最后一天。",
- "Enter how many containers there are": "请输入集装箱数量"
+ "Enter how many containers there are": "请输入集装箱数量",
+ "Contracts": "合同",
+ "Tariff lines": "费率行",
+ "Tariff prices": "费率价格"
 }

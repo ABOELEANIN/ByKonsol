@@ -5217,5 +5217,8 @@
  "Two prices begin on the same day": "Deux prix commencent le même jour",
  "Two lines are for the same service, port and container size": "Deux lignes concernent le même service, port et taille de conteneur",
  "Shipments use this contract. Set its last day instead.": "Des expéditions utilisent ce contrat. Indiquez plutôt son dernier jour.",
- "Enter how many containers there are": "Indiquez le nombre de conteneurs"
+ "Enter how many containers there are": "Indiquez le nombre de conteneurs",
+ "Contracts": "Contrats",
+ "Tariff lines": "Lignes tarifaires",
+ "Tariff prices": "Prix des tarifs"
 }

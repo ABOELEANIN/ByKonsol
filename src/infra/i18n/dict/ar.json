@@ -5217,5 +5217,8 @@
  "Two prices begin on the same day": "سعران يبدآن في اليوم نفسه",
  "Two lines are for the same service, port and container size": "بندان للخدمة والميناء وحجم الحاوية نفسها",
  "Shipments use this contract. Set its last day instead.": "توجد شحنات تستخدم هذا العقد. حدّد آخر يوم له بدلًا من ذلك.",
- "Enter how many containers there are": "أدخل عدد الحاويات"
+ "Enter how many containers there are": "أدخل عدد الحاويات",
+ "Contracts": "العقود",
+ "Tariff lines": "بنود التعريفة",
+ "Tariff prices": "أسعار التعريفة"
 }
