@@ -42,7 +42,7 @@ export type Stage = {
   out: number
 }
 /** A profile (x, y) pushed along z into a solid of length d centred on z = 0. */
-export function prism(T: Three, pts: [number, number][], d: number) {
+function prism(T: Three, pts: [number, number][], d: number) {
   const s = new T.Shape()
   pts.forEach((p, i) => {
     if (i === 0) s.moveTo(p[0], p[1])

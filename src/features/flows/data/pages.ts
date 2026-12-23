@@ -3,9 +3,9 @@
 import type { Db } from '@/infra/supabase/types'
 
 /** public.modules as embedded in a template row (the generated types miss this relation). */
-export type ModuleRef = { code: string; name: string } | null
+type ModuleRef = { code: string; name: string } | null
 /** A template row of the Processes list and the process map. */
-export type TemplateListRow = {
+type TemplateListRow = {
   id: string
   name: string
   description: string | null
@@ -20,7 +20,7 @@ export type TemplateListRow = {
   tenants?: { name: string } | null
 }
 /** One template with its module. */
-export type TemplateRow = Omit<TemplateListRow, 'phases' | 'tenants' | 'flow_version' | 'flow_dirty'>
+type TemplateRow = Omit<TemplateListRow, 'phases' | 'tenants' | 'flow_version' | 'flow_dirty'>
 
 /** Every template with its module and phase/step ids, for the Processes list. */
 export const templateList = (db: Db) =>

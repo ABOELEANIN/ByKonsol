@@ -1,145 +1,165 @@
 {
-  "_about": "Findings reviewed by a person and judged safe, with the reason (ISO/IEC 5055 page of the compliance records). Matched by file and rule, up to 'count' findings: one more of the same rule in the same file is open again. scripts/cwe-report.mjs counts them as 'reviewed', not as weaknesses. Re-review an entry whenever its file changes the flagged code.",
+  "_about": "Findings read one by one and judged safe, with the reason (ISO/IEC 5055 page of the compliance records). Matched by file and rule, up to 'count' findings, and by 'code', a fingerprint of the flagged lines: one more finding, or a change to the flagged code, is open again until it has been read again. scripts/cwe-report.mjs counts them as 'reviewed', not as weaknesses. The strict check prints the new fingerprint.",
   "reviewed": [
     {
       "file": "src/app/layout.tsx",
       "rule": "react/no-danger",
       "count": 3,
-      "reason": "Three fixed inline scripts, each with the per-request CSP nonce; no data in them.",
-      "date": "2026-12-21"
+      "reason": "Three fixed inline scripts, each with the per-request CSP nonce. The third puts the browser's own saved theme colours in a style element with textContent, so they cannot become markup.",
+      "date": "2026-12-23",
+      "code": ["ee78ec59b781", "464f2159baf4", "c8b37e406d93"]
     },
     {
       "file": "src/components/landing/LanguageGate.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Fixed inline script with the CSP nonce; only a constant is interpolated.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["54fae0121919"]
     },
     {
       "file": "src/components/landing/LandingView.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string from LandingParts.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["9dc8614d1afc"]
     },
     {
       "file": "src/components/landing/LandingParts.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Built-in SVG icons chosen by key from a fixed map.",
-      "date": "2026-12-22"
+      "date": "2026-12-23",
+      "code": ["de4bffbef5f3"]
     },
     {
       "file": "src/components/landing/AssistantWidget.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "CSS text; admin colours pass cssColor() first.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["a58e60c0805a"]
     },
     {
       "file": "src/shared/ui/TableKit.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "CSS text built from numbers (cssNum) and hashed table ids; client-only.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["a58e60c0805a"]
     },
     {
       "file": "src/features/documents/components/DocsLibrary.tsx",
       "rule": "react/no-danger",
       "count": 2,
       "reason": "Document bodies pass DOMPurify (cleanHtml) first.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["0d18b7314f9c", "1ee7fdd8c89f"]
     },
     {
       "file": "src/features/work/components/FormGrid.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["a4869710ab7e"]
     },
     {
       "file": "src/features/platform/components/website/LoginEditor.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["badb4aab9715"]
     },
     {
       "file": "src/features/platform/components/website/WebsiteEditor.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["0cbbef14f5d0"]
     },
     {
       "file": "src/features/platform/components/legal/LegalEngine.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["4e1dee5888f6"]
     },
     {
       "file": "src/features/platform/components/legal/LegalClient.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["d49fa3504408"]
     },
     {
       "file": "src/features/platform/components/learning/LearningClient.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["d49fa3504408"]
     },
     {
       "file": "src/features/company/components/OrgTop.tsx",
       "rule": "react/no-danger",
       "count": 1,
       "reason": "Constant CSS string.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["834b36cab7cb"]
     },
     {
       "file": "src/app/api/flow/ai/route.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 1,
-      "reason": "Lengths bounded ({1,2000}); only finds a PDF link, then fetchPublic() limits the fetch.",
-      "date": "2026-12-21"
+      "reason": "Lengths bounded ({1,2000}); the worst 90 KB input took 54 ms on 2026-12-23. It only finds a PDF link, then fetchPublic() limits the fetch.",
+      "date": "2026-12-23",
+      "code": ["86d595e19248"]
     },
     {
       "file": "src/features/messaging/components/Composer.tsx",
       "rule": "security/detect-unsafe-regex",
       "count": 1,
       "reason": "Anchored prefix strip on a subject line, runs in the user's own browser.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["e9a06ecd5019"]
     },
     {
       "file": "src/features/orders/lib/ordersMapping.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 1,
       "reason": "Anchored, linear (digits then optional fraction); runs in the browser.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["070c47f23b20"]
     },
     {
       "file": "src/infra/i18n/AutoTranslate.tsx",
       "rule": "security/detect-unsafe-regex",
       "count": 1,
       "reason": "Linear number pattern on short interface texts, in the browser.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["0b8473d9e7ce"]
     },
     {
       "file": "src/features/intel/lib/connectors/awc.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 4,
       "reason": "Short METAR weather lines from aviationweather.gov; patterns are anchored by spaces and bounded.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["8298b40b787f", "ca38abdd4db9", "6461575e3107", "ef927ad50a61"]
     },
     {
       "file": "src/components/landing/AssistantWidget.tsx",
       "rule": "typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml",
       "count": 1,
       "reason": "Semgrep view of the same CSS text as the eslint entry above; admin colours pass cssColor() first.",
-      "date": "2026-12-21"
+      "date": "2026-12-23",
+      "code": ["a58e60c0805a"]
     }
   ]
 }

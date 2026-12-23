@@ -1,6 +1,8 @@
 // Names and numbers for the speed that signed-in people really get (/admin/speed). No person, id, search text or query
 // string ever leaves the browser: only the pattern of a page or a server call, and how long it took.
 
+import { APP_ROUTES } from './appRoutes'
+
 export type Sample = { kind: 'page' | 'api'; name: string; metric: string; value: number }
 
 /** What the browser may report: five page measures (web.dev/vitals) and the time of a server call. */
@@ -8,14 +10,21 @@ export const METRICS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB', 'TIME'] as const
 /** Most samples in one report; the database refuses the rest. */
 export const MAX_SAMPLES = 100
 
-/** /shipments/5f0c…/quotations -> /shipments/[id]/quotations. Anything that is not a plain word becomes [id]. */
+const ROUTES = APP_ROUTES.map(route => ({ route, parts: route.split('/').filter(Boolean) })).sort(
+  // a fixed word wins over [id], as in Next.js: /shipments/new before /shipments/[id]
+  (a, b) => a.route.split('[').length - b.route.split('[').length,
+)
+
+/**
+ * /shipments/5f0c…/quotations -> /shipments/[id]/quotations. Only an address of the app itself can come out (appRoutes.ts):
+ * what stands in the place of an id, also a name in plain letters, never does. Everything else is "/other".
+ */
 export function pagePattern(path: string): string {
-  const parts = path
-    .split(/[?#]/)[0]
-    .split('/')
-    .filter(Boolean)
-    .map(p => (/^[a-z][a-z0-9_-]{0,39}$/i.test(p) && !/\d{3,}/.test(p) && !/^[0-9a-f-]{12,}$/i.test(p) ? p : '[id]'))
-  return ('/' + parts.join('/')).slice(0, 80)
+  const parts = path.split(/[?#]/)[0].split('/').filter(Boolean)
+  const hit = ROUTES.find(
+    r => r.parts.length === parts.length && r.parts.every((p, i) => p.startsWith('[') || p === parts[i]),
+  )
+  return hit ? hit.route : '/other'
 }
 
 /** The name of a server call: "/api/search", or the database function or table behind a Supabase address. Null = not ours. */

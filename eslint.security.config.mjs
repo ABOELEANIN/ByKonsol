@@ -6,14 +6,15 @@ import tseslint from '@typescript-eslint/parser'
 import security from 'eslint-plugin-security'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
+import local from './scripts/eslint-local.mjs'
 
 const config = [
   { ignores: ['**/*.d.ts', 'src/infra/supabase/database.types.ts'] },
   {
     files: ['src/**/*.{ts,tsx,js,mjs}'],
     languageOptions: { parser: tseslint, parserOptions: { ecmaFeatures: { jsx: true } } },
-    // react-hooks is registered only so existing eslint-disable comments resolve.
-    plugins: { security, react, 'react-hooks': reactHooks },
+    // react-hooks and local are registered only so existing eslint-disable comments resolve.
+    plugins: { security, react, 'react-hooks': reactHooks, local },
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: {
       'security/detect-eval-with-expression': 'error',

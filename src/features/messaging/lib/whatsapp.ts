@@ -9,6 +9,9 @@
  */
 import crypto from 'crypto'
 
+/** Meta normally answers within a second; a call that hangs must not hold the message or the queue behind it. */
+const TIMEOUT_MS = 15_000
+
 const GRAPH = 'https://graph.facebook.com/v21.0'
 export const SITE = 'https://bykonsol.vercel.app'
 
@@ -38,7 +41,9 @@ async function post(body: Record<string, unknown>): Promise<{ id?: string; error
     method: 'POST',
     headers: { Authorization: `Bearer ${e.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', ...body }),
-  })
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null)
+  if (!res) return { error: 'WhatsApp did not answer' }
   const j = (await res.json().catch(() => ({}))) as {
     error?: { message?: string; error_data?: { details?: string } }
     messages?: { id?: string }[]
@@ -104,14 +109,22 @@ export async function fetchMedia(mediaId: string): Promise<{ data: ArrayBuffer; 
   const e = waEnv()
   const meta: { url?: string; mime_type?: string } | null = await fetch(`${GRAPH}/${mediaId}`, {
     headers: { Authorization: `Bearer ${e.token}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   })
     .then(r => r.json())
     .catch(() => null)
   if (!meta?.url) return null
-  const res = await fetch(meta.url, { headers: { Authorization: `Bearer ${e.token}` } })
-  if (!res.ok) return null
-  return {
-    data: await res.arrayBuffer(),
-    mime: meta.mime_type || res.headers.get('content-type') || 'application/octet-stream',
+  try {
+    const res = await fetch(meta.url, {
+      headers: { Authorization: `Bearer ${e.token}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (!res.ok) return null
+    return {
+      data: await res.arrayBuffer(),
+      mime: meta.mime_type || res.headers.get('content-type') || 'application/octet-stream',
+    }
+  } catch {
+    return null
   }
 }

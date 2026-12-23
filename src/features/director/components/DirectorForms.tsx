@@ -10,9 +10,9 @@ import { lab, GOLD, selS } from './directorShared'
 import type { Co } from './directorShared'
 
 /* ---------------- New record for several companies ---------------- */
-export const KINDS = ['RAW', 'SEMI', 'FINISHED', 'PACKAGING', 'CONSUMABLE', 'SERVICE', 'TRADED', 'UNSORTED']
+const KINDS = ['RAW', 'SEMI', 'FINISHED', 'PACKAGING', 'CONSUMABLE', 'SERVICE', 'TRADED', 'UNSORTED']
 
-export const PTYPES: [string, string][] = [
+const PTYPES: [string, string][] = [
   ['VND', 'VENDOR'],
   ['LSP', 'LSP / FORWARDER'],
   ['CUS', 'CUSTOMER'],
@@ -23,7 +23,7 @@ export const PTYPES: [string, string][] = [
   ['OTH', 'OTHER'],
 ]
 
-export const fieldS: CSSProperties = {
+const fieldS: CSSProperties = {
   background: C.bg,
   color: C.text,
   border: `1px solid ${C.border}`,
@@ -35,7 +35,7 @@ export const fieldS: CSSProperties = {
   boxSizing: 'border-box',
 }
 
-export function F({ label, children }: { label: string; children: ReactNode }) {
+function F({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={lab}>{label}</span>

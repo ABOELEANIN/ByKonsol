@@ -12,7 +12,7 @@ import { KIND, Kind } from './flowShared'
 // ── Ready-made workflows ─────────────────────────────────────────────────────
 // Rules can name a step by its box key with "@key"; fn_flow_build swaps in the real step.
 /** A workflow to build (public.fn_flow_build): boxes by key, the arrows between them and a short summary. */
-export type FlowSpec = {
+type FlowSpec = {
   summary?: string
   nodes?: ({ key?: string; kind?: string; label?: string; config?: Record<string, Json> } & Record<
     string,

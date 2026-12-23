@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { MESSAGES, type Locale } from './messages'
 import { SB_URL, SB_KEY } from './name-source'
 import { loadBuiltinDict } from './dict'
+import { NAMES_KEY } from '@/infra/cache/privateKeys'
 
 /*
  * Translates every screen's interface text in the browser, from the built-in dictionary of the viewer's language (dict/<lang>.json)
@@ -17,6 +18,14 @@ const ATTRS = ['placeholder', 'title', 'aria-label']
 const PRE = new RegExp('^[^\\p{L}\\p{N}(\\["“\'‘$]*', 'u')
 const SUF = /[\s:：….!?？！؟。*→←↑↓⇅↕]*$/
 const NUM = /\d+(?:[.,]\d+)*/g
+
+/** The key of the person who is signed in; null on the public pages, which then get interface words only. */
+async function signedInKey(): Promise<string | null> {
+  if (!document.cookie.includes('-auth-token')) return null
+  const { createClient } = await import('@/infra/supabase/client')
+  const { data } = await createClient().auth.getSession()
+  return data.session?.access_token ?? null
+}
 
 type Dict = Map<string, string>
 const key = (s: string) => s.replace(/\s+/g, ' ').trim().toUpperCase()
@@ -203,16 +212,24 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           }
         }
         let cachedVersion: number | null = null
+        let cachedOwn = false
         try {
-          const c = JSON.parse(localStorage.getItem('byk_names4') || 'null')
+          const c = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null')
           if (c && c.col === col && Array.isArray(c.rows)) {
             cachedVersion = typeof c.v === 'number' ? c.v : null
+            cachedOwn = c.own === true
             addNames(c.rows)
           }
         } catch {}
         if (SB_URL && SB_KEY) {
-          const rpcHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+          const publicKey = SB_KEY
           ;(async () => {
+            const token = await signedInKey().catch(() => null)
+            const rpcHeaders = {
+              apikey: publicKey,
+              Authorization: 'Bearer ' + (token || publicKey),
+              'Content-Type': 'application/json',
+            }
             // the database says which version of the translations it holds: fetch them again only when that changed
             let v: number | null = null
             try {
@@ -226,7 +243,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
                 if (Number.isFinite(n)) v = n
               }
             } catch {}
-            if (v !== null && v === cachedVersion) return
+            if (v !== null && v === cachedVersion && cachedOwn === !!token) return
             const page = async (sel: string) => {
               let all: Record<string, string | null>[] = []
               for (let off = 0; off < 50000; off += 1000) {
@@ -246,7 +263,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
             if (!rows) return
             const mine = rows.filter(r => r && r.en && r[col]).map(r => ({ en: r.en, [col]: r[col] }))
             try {
-              localStorage.setItem('byk_names4', JSON.stringify({ v, col, rows: mine }))
+              localStorage.setItem(NAMES_KEY, JSON.stringify({ v, col, own: !!token, rows: mine }))
             } catch {}
             try {
               sessionStorage.removeItem('byk_names3')

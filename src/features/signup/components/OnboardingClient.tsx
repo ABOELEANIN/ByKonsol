@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useLocale } from '@/infra/i18n/client'
+import { recordOf } from '@/shared/lib/answers'
 import { signupMe, signupSave, type SignupMe } from '../data/signup'
 import AuthShell, { Notice, plainBtn, primaryBtn } from './AuthShell'
 import { EMPTY_ORG, FUNCTIONS, stepProblem, type OrgForm, type PersonForm } from '../lib/rules'
@@ -17,7 +18,7 @@ const STEPS = ['You', 'Organization', 'Your work', 'Review']
 const NOBODY: PersonForm = { full_name: '', phone: '', phone_country: '', requested_role: '' }
 const ORG_KEYS = Object.keys(EMPTY_ORG) as (keyof OrgForm)[]
 const orgOf = (m: Partial<Record<keyof OrgForm, string | null>>) =>
-  Object.fromEntries(ORG_KEYS.map(k => [k, m[k] || ''])) as unknown as OrgForm
+  ORG_KEYS.reduce<OrgForm>((o, k) => ({ ...o, [k]: m[k] || '' }), EMPTY_ORG)
 
 /** The country in the browser's language setting (ar-EG), as the first dial prefix */
 function browserCountry(countries: FormCountry[]) {
@@ -42,11 +43,11 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
 
   const load = useCallback(async () => {
     const { data, error } = await signupMe(supabase)
-    if (error) {
+    const m = recordOf<SignupMe>(data)
+    if (error || !m) {
       setErr('Something went wrong. Please try again')
       return
     }
-    const m = data as unknown as SignupMe
     setMe(m)
     const dial = m.phone_country || browserCountry(countries)
     setF({
@@ -94,11 +95,11 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
       language: locale,
     })
     setBusy(false)
-    if (error) {
-      setErr(error.message)
+    const saved = recordOf<SignupMe>(data)
+    if (error || !saved) {
+      setErr(error?.message || 'Something went wrong. Please try again')
       return
     }
-    const saved = data as unknown as SignupMe
     setMe(saved)
     if (step === 1) {
       const problems = saved.tax_problems || []

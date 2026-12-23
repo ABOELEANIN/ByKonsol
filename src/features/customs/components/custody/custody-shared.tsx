@@ -1,8 +1,9 @@
 'use client'
-import { callRpc } from '../../data/customs'
+import { searchCustodyList } from '../../data/customs'
 import { useEffect, useState } from 'react'
 import { C, Input, exo } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
+import { rowsOf } from '@/shared/lib/answers'
 
 /** A number the database sends as a number, or a form keeps as typed text. */
 export type Num = number | string | null
@@ -148,7 +149,7 @@ export type ExForm = {
   pick: string
 }
 
-export type Opt = { value: string; label: string }
+type Opt = { value: string; label: string }
 
 export type Tab = 'CUS' | 'ICD' | 'LOSS' | 'EXP' | 'ORG'
 
@@ -267,7 +268,7 @@ export function nameOf(row: Row | null | undefined) {
 }
 
 /** One search hit: an item or a partner. */
-export type Hit = {
+type Hit = {
   item_code: string
   name: string
   base_uom?: string | null
@@ -307,8 +308,8 @@ export function Search({
       return
     }
     const t = setTimeout(async () => {
-      const { data } = await callRpc(supabase, rpc, { p_tenant: null, p_q: q.trim(), p_limit: 15 })
-      setHits(Array.isArray(data) ? (data as unknown as Hit[]) : [])
+      const { data } = await searchCustodyList(supabase, rpc, q.trim())
+      setHits(rowsOf<Hit>(data))
     }, 250)
     return () => clearTimeout(t)
   }, [q, show, supabase, rpc])

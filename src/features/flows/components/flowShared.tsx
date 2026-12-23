@@ -666,7 +666,7 @@ export function VarInput({
   )
 }
 
-export const CLIP = 'byk-flow-clip'
+export { FLOW_CLIP_KEY as CLIP } from '@/infra/cache/privateKeys'
 export type Pt = { x: number; y: number }
 export type Drag = {
   mode: 'node' | 'pan' | 'link' | 'note' | 'group' | 'marquee'

@@ -19,6 +19,7 @@ import {
   mono,
   useToast,
 } from '@/shared/ui/kit'
+import { rowsOf } from '@/shared/lib/answers'
 
 type Code = 'PRB' | 'PDP' | 'PUS'
 interface Col {
@@ -71,7 +72,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     Promise.all([partnerMyCustomers(supabase), partnerTables(supabase)]).then(([c, t]) => {
       const list = (c.data || []) as Customer[]
       setCustomers(list)
-      setTables((t.data || []) as unknown as Tbl[])
+      setTables(rowsOf<Tbl>(t.data))
       if (list.length) setCust(list[0].tenant_id)
       else setLoading(false)
     })
@@ -87,8 +88,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     if (err) flash(errMsg(err), false)
     setRows({ PRB: (res[0].data || []) as Row[], PDP: (res[1].data || []) as Row[], PUS: (res[2].data || []) as Row[] })
     setLoading(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cust, supabase])
+  }, [cust, flash, supabase])
   useEffect(() => {
     load()
   }, [load])

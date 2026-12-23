@@ -29,7 +29,7 @@ import {
   ACT_PORTAL,
 } from './actAsShared'
 import { ActAsTasks } from './ActAsExtras'
-export { useActingClient } from './actAsShared'
+
 export { ActAsTasks, ActAsButton, UpgradeButton, UpgradeRequests } from './ActAsExtras'
 
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
@@ -97,7 +97,7 @@ export default function ActAsBar() {
       setClients(l)
       setClient(c => c || st?.manager_client_id || st?.client_id || l[0]?.client_id || '')
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fills the list when the panel opens; the choice made in it must not load it again
   }, [supabase, open, plat])
   useEffect(() => {
     const mc = st?.manager_client_id

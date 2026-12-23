@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { cmpOriginCheck, cmpOriginItemCheck, cmpOriginMeta } from '../../data/customs'
 import { Badge, Btn, C, Empty, Field, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { recordOf } from '@/shared/lib/answers'
 import { Row, Home, qty, dt, today, pickMap, nameOf, Search } from './custody-shared'
 import { numTd, monoTd, note, rulesTable, contentTable, allocTable } from './custody-tables'
 
-export type OriginProps = {
+type OriginProps = {
   supabase: ReturnType<typeof createClient>
   flash: (msg: string, ok?: boolean) => void
   home: Home
@@ -35,7 +36,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       flash(errMsg(error), false)
       return
     }
-    setOm(data as unknown as Row)
+    setOm(recordOf<Row>(data))
   }
   async function checkItem() {
     if (!ic.item_code || !(Number(ic.qty) > 0)) {
@@ -58,7 +59,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
       flash(errMsg(error), false)
       return
     }
-    const r = data as unknown as Row | null
+    const r = recordOf<Row>(data)
     setIres(r)
     const first = (r?.schemes || []).find((x: Row) => x.qualifies !== null) || (r?.schemes || [])[0]
     setIsel(first?.scheme_code ?? '')
@@ -90,7 +91,7 @@ export function OriginTab({ supabase, flash, home, canEdit }: OriginProps) {
   }
   useEffect(() => {
     loadOrigin()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- loads once when the tab opens; loadOrigin is also called after a change
   return (
     <div style={{ padding: 12 }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>

@@ -5,16 +5,16 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import {
-  departmentsTable,
-  emailThreadsTable,
-  mdxRowsTable,
-  mdxTablesTable,
-  portalInvitesTable,
-  purchaseOrdersTable,
-  salesOrdersTable,
-  shipmentsTable,
-  templatesTable,
-  usersTable,
+  listIds,
+  findListRows,
+  findPeople,
+  findInvites,
+  findShipments,
+  findTemplates,
+  findDepartments,
+  findEmails,
+  findPurchaseOrders,
+  findSalesOrders,
 } from '@/features/navigation/api'
 
 export const dynamic = 'force-dynamic'
@@ -45,14 +45,10 @@ export async function GET(req: Request) {
   const N = 6
 
   // Items, Locations and Parties live in Master Data
-  const { data: mdt } = await mdxTablesTable(db).select('id,code').in('code', ['ITM', 'LOC', 'PRT'])
+  const { data: mdt } = await listIds(db)
   const tid = (c: string) => (mdt || []).find(t => t.code === c)?.id || '00000000-0000-0000-0000-000000000000'
   const md = (code: string, cols: string[]) =>
-    mdxRowsTable(db)
-      .select('row_key,data,tenant_id')
-      .eq('table_id', tid(code))
-      .or([`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(','))
-      .limit(N)
+    findListRows(db, tid(code), [`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(','), N)
 
   const [companies, users, invites, ships, stake, partners, locs, items, tpls, depts, mails, pos, sos] =
     await Promise.all([
@@ -61,19 +57,9 @@ export async function GET(req: Request) {
         .neq('account_type', 'none')
         .or(or(['name', 'tax_id']))
         .limit(N),
-      usersTable(db)
-        .select('id,full_name,username,email,portal_role,tenant_id,removed_at')
-        .or(or(['full_name', 'username', 'email']))
-        .limit(N),
-      portalInvitesTable(db)
-        .select('id,full_name,company_id,portal_role')
-        .is('accepted_at', null)
-        .ilike('full_name', like)
-        .limit(N),
-      shipmentsTable(db)
-        .select('id,reference,description,status,tenant_id')
-        .or(or(['reference', 'description']))
-        .limit(N),
+      findPeople(db, or(['full_name', 'username', 'email']), N),
+      findInvites(db, like, N),
+      findShipments(db, or(['reference', 'description']), N),
       Promise.resolve({
         data: [] as {
           id: string
@@ -86,21 +72,11 @@ export async function GET(req: Request) {
       md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
       md('LOC', ['LOC_NAME', 'CITY']),
       md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
-      templatesTable(db)
-        .select('id,name,description')
-        .or(or(['name', 'description']))
-        .limit(N),
-      departmentsTable(db).select('id,name,company_id').ilike('name', like).limit(N),
-      emailThreadsTable(db)
-        .select('id,subject,from_address')
-        .or(or(['subject', 'from_address']))
-        .order('last_message_at', { ascending: false })
-        .limit(N),
-      purchaseOrdersTable(db)
-        .select('id,order_no,order_date,tenant_id,party_company_id')
-        .ilike('order_no', like)
-        .limit(N),
-      salesOrdersTable(db).select('id,order_no,order_date,tenant_id,party_company_id').ilike('order_no', like).limit(N),
+      findTemplates(db, or(['name', 'description']), N),
+      findDepartments(db, like, N),
+      findEmails(db, or(['subject', 'from_address']), N),
+      findPurchaseOrders(db, like, N),
+      findSalesOrders(db, like, N),
     ])
 
   /** one text value of a Master Data row (md.mdx_rows data jsonb) */

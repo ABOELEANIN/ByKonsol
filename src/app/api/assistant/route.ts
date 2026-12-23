@@ -7,7 +7,16 @@ import { normalize, type Section } from '@/components/landing/content'
 import { smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { jsonBody } from '@/infra/http/body'
-import { assistantAlertMailbox, emailSmtpCreds, siteAssistantLogTable, siteContentTable } from '@/features/platform/api'
+import {
+  assistantAlertMailbox,
+  emailSmtpCreds,
+  suspiciousQuestions,
+  markWarned,
+  markWarningFailed,
+  siteContent,
+  questionsSince,
+  logQuestion,
+} from '@/features/platform/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -109,12 +118,7 @@ function fallback(q: string): { verdict: 'answer' | 'off_topic'; reply: string; 
 }
 
 async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: string) {
-  const { data: pending } = await siteAssistantLogTable(admin)
-    .select('id,created_at,question,reason,page,user_agent,visitor_hash')
-    .eq('verdict', 'suspicious')
-    .eq('alert_status', 'pending')
-    .order('created_at')
-    .limit(20)
+  const { data: pending } = await suspiciousQuestions(admin)
   if (!pending?.length) return
   const { data: box } = await assistantAlertMailbox(admin)
   const mb = (box || [])[0]
@@ -152,13 +156,9 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
       password: cred.password,
       accessToken,
     }).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
-    await siteAssistantLogTable(admin)
-      .update({ alert_status: 'sent', alerted_at: new Date().toISOString(), alert_error: null })
-      .in('id', ids)
+    await markWarned(admin, ids)
   } catch (e) {
-    await siteAssistantLogTable(admin)
-      .update({ alert_error: errorText(e).slice(0, 300) })
-      .in('id', ids)
+    await markWarningFailed(admin, ids, errorText(e).slice(0, 300))
   }
 }
 
@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
     })
   const admin = createAdminClient()
 
-  const { data: s } = await siteContentTable(admin).select('content').eq('key', 'assistant').maybeSingle()
+  const { data: s } = await siteContent(admin, 'assistant')
   const cfg = (s?.content || {}) as { enabled?: boolean; knowledge?: string; alert_email?: string }
   if (cfg.enabled === false)
     return NextResponse.json({ ok: false, error: 'The assistant is switched off' }, { status: 403 })
@@ -189,10 +189,7 @@ export async function POST(req: NextRequest) {
   // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
   const visitor = hash(ip)
   const since = new Date(Date.now() - 3600_000).toISOString()
-  const { count } = await siteAssistantLogTable(admin)
-    .select('id', { count: 'exact', head: true })
-    .eq('visitor_hash', visitor)
-    .gte('created_at', since)
+  const { count } = await questionsSince(admin, visitor, since)
   if ((count || 0) >= PER_HOUR)
     return NextResponse.json({
       ok: true,
@@ -214,7 +211,7 @@ export async function POST(req: NextRequest) {
     reason = 'matched a probing pattern'
   } else {
     // Landing page text is part of the facts, so the assistant always matches the website
-    const { data: land } = await siteContentTable(admin).select('content').eq('key', 'landing').maybeSingle()
+    const { data: land } = await siteContent(admin, 'landing')
     const lc = normalize(land?.content)
     const siteText = [
       lc.hero.title1,
@@ -256,7 +253,7 @@ export async function POST(req: NextRequest) {
     reply = OFF_TOPIC
   }
 
-  await siteAssistantLogTable(admin).insert({
+  await logQuestion(admin, {
     session_id: String(b?.session || '').slice(0, 64) || randomUUID(),
     visitor_hash: visitor,
     question: q,

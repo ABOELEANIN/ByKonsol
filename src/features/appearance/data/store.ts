@@ -13,7 +13,7 @@ export type Ap = {
   ts?: number // last change (ms), the newer copy wins between browser and account
 }
 
-export const AP_KEY = 'byk-appearance'
+const AP_KEY = 'byk-appearance'
 /** Ready CSS of the chosen theme, applied by the inline script in app/layout.tsx before the page paints. */
 export const AP_CSS_KEY = 'byk-theme-css'
 const DB_KEY = '_appearance'

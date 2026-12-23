@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
-import { insertMdxTable, updateMdxTable, deleteMdxTable } from '../data/tables'
+import { insertMasterList, updateMasterList, deleteMasterList } from '../data/tables'
 import { errMsg, Drawer, Btn, C, Field, Input, Select, exo, mono } from '@/shared/ui/kit'
 import { isCompanyAccess, LV_COLOR, ROLE_COLS, LEVELS, PLATFORM, TYPE_LABEL, miniBtn } from './masterTablesShared'
 import type { Tbl, Col, Level, ColType } from './masterTablesShared'
@@ -67,17 +67,17 @@ export function TableDesigner({
       updated_at: new Date().toISOString(),
     }
     const res = isNew
-      ? await insertMdxTable(supabase, { ...rec, source: 'custom' })
+      ? await insertMasterList(supabase, { ...rec, source: 'custom' })
           .select('id')
           .single()
-      : await updateMdxTable(supabase, t.id, rec).select('id').single()
+      : await updateMasterList(supabase, t.id, rec).select('id').single()
     if (res.error) return flash(errMsg(res.error), false)
     flash(isNew ? `Table ${code} created` : `Table ${code} saved`)
     onSaved(res.data.id)
   }
   async function remove() {
     if (!window.confirm(`Delete table ${t.code} and ALL its rows? This cannot be undone.`)) return
-    const { error } = await deleteMdxTable(supabase, t.id)
+    const { error } = await deleteMasterList(supabase, t.id)
     if (error) return flash(errMsg(error), false)
     flash(`Table ${t.code} deleted`)
     onSaved(null)

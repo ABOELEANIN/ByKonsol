@@ -74,7 +74,7 @@ export function toDef(f: BuilderField): FormFieldDef {
   }
 }
 
-export let seq = 0
+let seq = 0
 
 export const uid = () => `f${Date.now().toString(36)}${(seq++).toString(36)}`
 

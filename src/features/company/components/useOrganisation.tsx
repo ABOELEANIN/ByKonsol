@@ -9,6 +9,7 @@ import { createClient } from '@/infra/supabase/client'
 import { Badge, Btn, C, Select, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 import { Chips, usePeopleAdmin, type Person, type Role } from './PeopleAdmin'
 import { companyRows } from '@/infra/session/companies'
+import { rowsOf } from '@/shared/lib/answers'
 import {
   assignmentCounts,
   departmentAssignments,
@@ -80,7 +81,7 @@ export function useOrganisation({
       .order('is_platform', { ascending: false })
       .order('name')
       .then(({ data }) => {
-        const list = (data || []) as unknown as typeof companies
+        const list = rowsOf<(typeof companies)[number]>(data)
         setCompanies(list)
         // The platform company has no organisation of its own; start on the first client.
         if (list.find(c => c.id === myCompanyId)?.is_platform) {
@@ -115,14 +116,12 @@ export function useOrganisation({
         ])
         const row = cnt.data?.[0]
         c[dep.id] = { active: Number(row?.active_assignments || 0), open: Number(row?.open_work || 0) }
-        a[dep.id] = (
-          (sa.data || []) as unknown as {
-            assignment_id: string
-            step_name: string
-            process_name: string
-            client_company: string
-          }[]
-        ).map(r => ({
+        a[dep.id] = rowsOf<{
+          assignment_id: string
+          step_name: string
+          process_name: string
+          client_company: string
+        }>(sa.data).map(r => ({
           id: r.assignment_id,
           step_name: r.step_name,
           process_name: r.process_name,
@@ -133,7 +132,7 @@ export function useOrganisation({
     setCounts(c)
     setAssigned(a)
     setLoading(false)
-  }, [supabase, companyId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [supabase, companyId, flash])
 
   const pa = usePeopleAdmin({
     supabase,
@@ -183,10 +182,7 @@ export function useOrganisation({
         })
     setBusy(false)
     if (error) {
-      flash(
-        /duplicate|unique/i.test(error.message) ? `There is already a department called "${name}"` : errMsg(error),
-        false,
-      )
+      flash(error.code === '23505' ? `There is already a department called "${name}"` : errMsg(error), false)
       return
     }
     setDeptForm(null)

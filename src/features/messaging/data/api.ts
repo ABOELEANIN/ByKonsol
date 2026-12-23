@@ -1,6 +1,7 @@
 // Database functions the e-mail, learning and WhatsApp API routes call (server side, any Supabase client).
 // Routes call these instead of .rpc() (docs/adr/0006-data-access.md). Each returns the query unchanged.
 import type { AnyDb, RpcArgs } from '@/infra/supabase/types'
+import type { TablesInsert, TablesUpdate } from '@/infra/supabase/database.types'
 
 /** public.fn_agent_email_jobs */
 export const agentEmailJobs = (db: AnyDb, args: RpcArgs<'fn_agent_email_jobs'>) => db.rpc('fn_agent_email_jobs', args)
@@ -71,13 +72,104 @@ export const waUserByPhone = (db: AnyDb, args: RpcArgs<'fn_wa_user_by_phone'>) =
 
 // Tables and storage buckets the e-mail, learning and WhatsApp API routes read and write. A route starts its query
 // from one of these instead of .from() / .storage (docs/adr/0006-data-access.md).
-export const agentEmailThreadsTable = (db: AnyDb) => db.from('agent_email_threads')
-export const emailFoldersTable = (db: AnyDb) => db.from('email_folders')
-export const emailMessagesTable = (db: AnyDb) => db.from('email_messages')
-export const emailThreadsTable = (db: AnyDb) => db.from('email_threads')
-export const shipmentStepsTable = (db: AnyDb) => db.from('shipment_steps')
-export const shipmentsTable = (db: AnyDb) => db.from('shipments')
-export const usersTable = (db: AnyDb) => db.from('users')
-export const waMessagesTable = (db: AnyDb) => db.from('wa_messages')
-export const emailAttachmentsBucket = (db: AnyDb) => db.storage.from('email-attachments')
-export const whatsappMediaBucket = (db: AnyDb) => db.storage.from('whatsapp-media')
+const agentEmailThreadsTable = (db: AnyDb) => db.from('agent_email_threads')
+const emailFoldersTable = (db: AnyDb) => db.from('email_folders')
+const emailMessagesTable = (db: AnyDb) => db.from('email_messages')
+const emailThreadsTable = (db: AnyDb) => db.from('email_threads')
+const usersTable = (db: AnyDb) => db.from('users')
+const waMessagesTable = (db: AnyDb) => db.from('wa_messages')
+const emailAttachmentsBucket = (db: AnyDb) => db.storage.from('email-attachments')
+
+// Reads and changes that one route or screen needs, each under its own name.
+/** The e-mail conversation of an agent */
+export const agentThread = (db: AnyDb, id: string) =>
+  agentEmailThreadsTable(db).select('thread_id').eq('id', id).maybeSingle()
+
+/** The ids an answer to this conversation refers to */
+export const lastMessageIds = (db: AnyDb, thread: string) =>
+  emailMessagesTable(db)
+    .select('message_id_header,references_ids')
+    .eq('thread_id', thread)
+    .order('sent_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+export const messageIdsOf = (db: AnyDb, thread: string) =>
+  emailMessagesTable(db).select('message_id_header,is_sent').eq('thread_id', thread)
+
+export const folderById = (db: AnyDb, id: string) =>
+  emailFoldersTable(db).select('id,name,mailbox_id,user_mailbox_id,imap_path').eq('id', id).maybeSingle()
+
+export const updateFolder = (db: AnyDb, id: string, patch: TablesUpdate<'email_folders'>) =>
+  emailFoldersTable(db).update(patch).eq('id', id)
+
+export const createFolder = (db: AnyDb, row: TablesInsert<'email_folders'>) =>
+  emailFoldersTable(db).insert(row).select('id,name,mailbox_id,user_mailbox_id,imap_path').single()
+
+export const renameFolder = (db: AnyDb, id: string, name: string) => emailFoldersTable(db).update({ name }).eq('id', id)
+
+export const threadsInFolder = (db: AnyDb, folder: string) => emailThreadsTable(db).select('id').eq('folder_id', folder)
+
+export const deleteFolder = (db: AnyDb, id: string) => emailFoldersTable(db).delete().eq('id', id)
+
+/** The folder and mailbox of a conversation */
+export const threadPlace = (db: AnyDb, thread: string) =>
+  emailThreadsTable(db).select('id,folder_id,mailbox_id,user_mailbox_id').eq('id', thread).maybeSingle()
+
+export const moveThread = (db: AnyDb, thread: string, folder: string | null) =>
+  emailThreadsTable(db).update({ folder_id: folder }).eq('id', thread)
+
+/** The mailbox of a conversation */
+export const threadMailbox = (db: AnyDb, thread: string) =>
+  emailThreadsTable(db).select('id,mailbox_id,user_mailbox_id').eq('id', thread).maybeSingle()
+
+export const downloadAttachment = (db: AnyDb, path: string) => emailAttachmentsBucket(db).download(path)
+
+export const messageAttachments = (db: AnyDb, id: string) =>
+  emailMessagesTable(db).select('attachments,thread_id').eq('id', id).maybeSingle()
+
+export const uploadAttachment = (db: AnyDb, path: string, content: Buffer, mime: string) =>
+  emailAttachmentsBucket(db).upload(path, content, { contentType: mime, upsert: true })
+
+export const removeAttachment = (db: AnyDb, path: string) => emailAttachmentsBucket(db).remove([path])
+
+export const setMessageAttachments = (
+  db: AnyDb,
+  id: string,
+  attachments: TablesUpdate<'email_messages'>['attachments'],
+) => emailMessagesTable(db).update({ attachments: attachments }).eq('id', id)
+
+/** WhatsApp messages that wait to be sent, oldest first */
+export const queuedMessages = (db: AnyDb) =>
+  waMessagesTable(db)
+    .select('id, phone, body, payload, created_at')
+    .eq('status', 'queued')
+    .eq('direction', 'out')
+    .order('created_at')
+    .limit(40)
+
+/** WhatsApp is not connected: the messages wait for the set-up */
+export const holdMessages = (db: AnyDb, ids: string[]) =>
+  waMessagesTable(db).update({ status: 'waiting_setup', error: 'WhatsApp is not connected yet' }).in('id', ids)
+
+/** One sender takes the message; the answer is empty when another one was first */
+export const claimMessage = (db: AnyDb, id: string) =>
+  waMessagesTable(db).update({ status: 'sending' }).eq('id', id).eq('status', 'queued').select('id')
+
+/** How many messages came from this phone since then */
+export const messagesFromSince = (db: AnyDb, phone: string, since: string) =>
+  waMessagesTable(db)
+    .select('id', { count: 'exact', head: true })
+    .eq('phone', phone)
+    .eq('direction', 'in')
+    .gte('created_at', since)
+
+export const markSent = (db: AnyDb, id: string, waId: string | undefined) =>
+  waMessagesTable(db)
+    .update({ status: 'sent', wa_id: waId, sent_at: new Date().toISOString(), error: null })
+    .eq('id', id)
+
+export const markFailed = (db: AnyDb, id: string, error: string) =>
+  waMessagesTable(db).update({ status: 'failed', error: error }).eq('id', id)
+
+export const roleOf = (db: AnyDb, id: string) => usersTable(db).select('portal_role').eq('id', id).maybeSingle()

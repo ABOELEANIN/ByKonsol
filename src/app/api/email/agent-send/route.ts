@@ -5,13 +5,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { escapeHtml, errorText } from '@/shared/lib/format'
-import {
-  agentEmailJobs,
-  agentEmailSent,
-  agentEmailThreadsTable,
-  emailMessagesTable,
-  emailSmtpCreds,
-} from '@/features/messaging/api'
+import { agentEmailJobs, agentEmailSent, emailSmtpCreds, agentThread, lastMessageIds } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -90,17 +84,9 @@ export async function POST(req: NextRequest) {
       let inReplyTo: string | null = null
       let references: string[] = []
       if (j.kind === 'follow_up' && j.agent_thread_id) {
-        const { data: at } = await agentEmailThreadsTable(admin)
-          .select('thread_id')
-          .eq('id', j.agent_thread_id)
-          .maybeSingle()
+        const { data: at } = await agentThread(admin, j.agent_thread_id)
         if (at?.thread_id) {
-          const { data: last } = await emailMessagesTable(admin)
-            .select('message_id_header,references_ids')
-            .eq('thread_id', at.thread_id)
-            .order('sent_at', { ascending: false })
-            .limit(1)
-            .maybeSingle()
+          const { data: last } = await lastMessageIds(admin, at.thread_id)
           if (last?.message_id_header) {
             inReplyTo = last.message_id_header
             references = [...(last.references_ids || []), last.message_id_header].slice(-20)
