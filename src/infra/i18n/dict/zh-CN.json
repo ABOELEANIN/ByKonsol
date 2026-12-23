@@ -4592,5 +4592,7 @@
  "Modules required": "所需模块",
  "Operations Modules": "运营模块",
  "Warehouse Management": "仓库管理",
- "Which modules does your organization need? Choose all that apply.": "贵组织需要哪些模块？请选择所有适用项。"
+ "Which modules does your organization need? Choose all that apply.": "贵组织需要哪些模块？请选择所有适用项。",
+ "The newest {n} are shown": "显示最新的 {n} 条",
+ "{n} RECORDS": "{n} 条记录"
 }
