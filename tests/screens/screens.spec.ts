@@ -3209,7 +3209,7 @@ test('document settings: another organization never shows the settings of the on
 
   // the other organization gives no answer
   if (await save.isEnabled()) await save.click()
-  await expect(save).toBeDisabled()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled() // saved, not still saving
   await main.getByRole('combobox').first().selectOption(two)
   await expect(main.getByText('no answer')).toBeVisible()
   await expect.soft(name).toHaveCount(0)
@@ -3257,4 +3257,58 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
   await expect(card.getByRole('button', { name: 'UPLOAD' })).toBeVisible()
   await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
+})
+
+test('the website editor: undo, nothing is published blindly, and a draft survives a missing answer', async ({
+  page,
+}) => {
+  addPerson('publisher', 'super_admin', 'platform')
+  let silent = false
+  let published = 0
+  await page.route('**/rest/v1/site_content?*', r =>
+    silent ? r.fulfill({ status: 500, json: { message: 'no answer' } }) : r.continue(),
+  )
+  await page.route('**/rpc/fn_publish_site*', r => {
+    published++
+    return r.fulfill({ json: '2026-01-01T10:00:00Z' })
+  })
+  await signIn(page, 'publisher')
+  await page.goto('/platform/website')
+  const bar = page.getByRole('toolbar', { name: 'Website editor' })
+  const style = bar.getByRole('button', { name: 'Style' })
+  const mail = page.getByLabel('Email that receives demo requests')
+  await style.click()
+  const first = await mail.inputValue()
+  await mail.fill('new@example.com')
+  await expect(bar.getByText('Unpublished changes')).toBeVisible()
+  await bar.getByRole('button', { name: 'Undo' }).click()
+  await expect(mail).toHaveValue(first)
+  await bar.getByRole('button', { name: 'Redo' }).click()
+  await expect(mail).toHaveValue('new@example.com')
+
+  // nobody can tell whether somebody else has published in the meantime
+  silent = true
+  await bar.getByRole('button', { name: 'Publish' }).click()
+  await expect.soft(page.getByText('Not published: no answer')).toBeVisible()
+  expect.soft(published).toBe(0)
+
+  // a draft of a newer version, while the version on the screen cannot be compared
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('byk-landing-draft') || '{"c":{}}')
+    localStorage.setItem('byk-landing-draft', JSON.stringify({ ...kept, base: 'newer' }))
+  })
+  await page.reload()
+  await expect(bar).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  const kept = () => page.evaluate(() => (localStorage.getItem('byk-landing-draft') || '').includes('"base":"newer"'))
+  expect.soft(await kept()).toBe(true)
+
+  silent = false
+  await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
+  await page.reload()
+  await style.click()
+  await mail.fill('last@example.com')
+  await bar.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByText('Published. The website shows these changes now.')).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'Publish' })).toBeDisabled()
 })
