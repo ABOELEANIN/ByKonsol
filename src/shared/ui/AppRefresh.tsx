@@ -34,7 +34,7 @@ export default function AppRefresh({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     const standalone = () =>
       window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as unknown as { standalone?: boolean }).standalone === true
+      (navigator as Navigator & { standalone?: boolean }).standalone === true
     const sync = () => setCanInstall(!!window.__bykInstall && !standalone())
     const done = () => {
       window.__bykInstall = null

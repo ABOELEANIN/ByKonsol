@@ -3,6 +3,7 @@
 import { useMemo, useState, useCallback, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useToast, errMsg, C, exo, mono, Badge, Btn, PageHeader, Empty, Panel } from '@/shared/ui/kit'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 import Composer, { type ComposeMailbox } from './Composer'
 import {
   googleOauthStatus,
@@ -67,18 +68,18 @@ export default function EmailSetupClient({
     if (ok) flash(`${ok} connected with ${via}. The first sync has started.`)
     else flash(bad!, false)
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flash])
 
   const load = useCallback(async () => {
     const p = await myMailbox(supabase)
-    setPersonal((p.data as unknown as Mailbox) || null)
+    setPersonal(recordOf<Mailbox>(p.data))
     if (isCompanyAdmin) {
       const [m, d, f] = await Promise.all([
         companyMailboxes(supabase, companyId),
         companyDepartments(supabase, companyId),
         companyFunctions(supabase, companyId),
       ])
-      setShared((m.data as unknown as Mailbox[]) || [])
+      setShared(rowsOf<Mailbox>(m.data))
       setDepts(d.data || [])
       setFuncs(f.data || [])
     }

@@ -1,6 +1,6 @@
 // Item setup: VARIANTS tab (item.variant_scale, item.variant_axis, item.size_pack, size quantities).
 import type { Db } from '@/infra/supabase/types'
-import { callRpc } from '../../data/items'
+import { changeVariants } from '../../data/items'
 import {
   itemxGet,
   itemxPackRemove,
@@ -88,7 +88,7 @@ export function VariantsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
 
   async function call(fn: string, args: Record<string, unknown>, ok: string) {
     setBusy(true)
-    const { data, error } = await callRpc(supabase, fn, { p_tenant: tenant, ...args })
+    const { data, error } = await changeVariants(supabase, fn, tenant, args)
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)

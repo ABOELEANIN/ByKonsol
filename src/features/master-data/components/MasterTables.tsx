@@ -8,6 +8,7 @@ import { mdxCounts, mdxMyLevels, mdxPage, mdxUpsertRow } from '../data/masterDat
 import CompanyColumnsButton, { withCompanyCols, keepCompanyVals } from './CompanyColumns'
 import { companyRows } from '@/infra/session/companies'
 import { Chevron } from '@/shared/ui/Collapse'
+import { rowsOf } from '@/shared/lib/answers'
 import { PLATFORM, PAGE, Picture, blank, keyOf, gc, LV_COLOR, LV_SHORT, ROLE_COLS } from './masterTablesShared'
 import type { EditRow, Me, Tbl, Level, Row, RowData } from './masterTablesShared'
 import ListFooter from './ListFooter'
@@ -62,13 +63,13 @@ export default function MasterTables({
       if (c) setCounts(Object.fromEntries(c.map(r => [r.table_id, Number(r.n)])))
     })
     const [{ data: t }, { data: l }] = await Promise.all([allMdxTables(supabase), mdxMyLevels(supabase)])
-    let list = (await withCompanyCols(supabase, (t || []) as unknown as Tbl[], me.tenant_id)) as Tbl[]
+    let list = (await withCompanyCols(supabase, rowsOf<Tbl>(t), me.tenant_id)) as Tbl[]
     if (only?.length)
       list = list.filter(x => only.includes(x.code)).sort((a, b) => only.indexOf(a.code) - only.indexOf(b.code))
     setTables(list)
     setLevels(Object.fromEntries((l || []).map(r => [r.table_id, r.lvl])))
     return list
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the person and the chosen lists stay the same while the screen is open
   }, [supabase])
 
   useEffect(() => {
@@ -85,7 +86,7 @@ export default function MasterTables({
         .order('is_platform', { ascending: false })
         .order('name', { ascending: true })
         .then(({ data }) => setCompanies((data || []) as typeof companies))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the screen opens; the address gives only the first list and search
   }, [])
 
   const loadRows = useCallback(async () => {

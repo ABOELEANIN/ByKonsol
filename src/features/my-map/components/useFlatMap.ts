@@ -14,7 +14,7 @@ import {
   splitRoute,
 } from '../lib/map-helpers'
 
-export type UseFlatMapIn = {
+type UseFlatMapIn = {
   routes: Record<string, [number, number, number][] | null>
   sel: Sel
   setSel: React.Dispatch<React.SetStateAction<Sel>>
@@ -267,7 +267,7 @@ export function useFlatMap(p: UseFlatMapIn) {
       fittedRef.current = true
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 6 })
     }
-  }, [mapReady, data, places, carriers, sel, selCarrier, z2, spider, byCompany, compColor]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mapReady, data, places, carriers, sel, selCarrier, z2, spider, byCompany, compColor]) // eslint-disable-line react-hooks/exhaustive-deps -- refs and setters never change; ringOf and priOf are read again with every new answer
 
   // selected carrier route
   useEffect(() => {
@@ -294,7 +294,7 @@ export function useFlatMap(p: UseFlatMapIn) {
       }
       L.polyline(pts, { color: '#FACC15', weight: 4, opacity: 0.95 }).addTo(rl)
     }
-  }, [mapReady, selCarrier?.key, selCarrier?.progress, routes, track]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mapReady, selCarrier?.key, selCarrier?.progress, routes, track]) // eslint-disable-line react-hooks/exhaustive-deps -- drawn again only when another carrier is chosen or it moves
 
   // 2D: every route as a moving dashed line in its flow colour
   useEffect(() => {

@@ -48,7 +48,7 @@ export const EMPTY_ORG: OrgForm = {
 }
 
 /** What is wrong with one organization, or null */
-export function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
+function orgProblem(o: OrgForm, countries: FormCountry[]): string | null {
   if (o.company_name.trim().length < 2) return 'Enter the organization name'
   if (!o.country_code) return 'Choose the country'
   const c = countries.find(x => x.code === o.country_code)

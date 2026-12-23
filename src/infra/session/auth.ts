@@ -13,7 +13,7 @@ export const authLoginForEmail = (db: AnyDb, args: RpcArgs<'fn_auth_login_for_em
   db.rpc('fn_auth_login_for_email', args)
 
 /** public.fn_nav_start_page: the page to open after sign-in. */
-export const navStartPage = (db: AnyDb) => db.rpc('fn_nav_start_page')
+const navStartPage = (db: AnyDb) => db.rpc('fn_nav_start_page')
 
 /** My MAP over the whole window, one of the pages that can be chosen as the start page. */
 export const MAP_FULL = '/my-map/full'

@@ -30,7 +30,7 @@ export interface FlowRow {
   data: FlowRowData | null
 }
 /** One step of an AI box's work, as the run records it. */
-export type AiStep = { thought?: string; tool?: string; input?: unknown; result?: unknown; note?: string }
+type AiStep = { thought?: string; tool?: string; input?: unknown; result?: unknown; note?: string }
 /** What a box of a run holds: what came in and out, a waiting call, the AI's work and the last web answer. */
 export type FlowRowData = {
   input?: Json

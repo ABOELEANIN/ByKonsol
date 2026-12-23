@@ -1,6 +1,7 @@
 // Code checks (ESLint). Run: npm run lint
 import { readdirSync } from 'node:fs'
 import { FlatCompat } from '@eslint/eslintrc'
+import local from './scripts/eslint-local.mjs'
 
 const compat = new FlatCompat({ baseDirectory: import.meta.dirname })
 
@@ -104,6 +105,10 @@ const config = [
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   ...layerRules,
+  // no circular import: which file loads first would decide what works
+  { files: ['src/**'], rules: { 'import/no-cycle': ['error', { ignoreExternal: true }] } },
+  { plugins: { local }, rules: { 'local/off-needs-reason': 'error' } },
+  { files: ['src/**'], rules: { 'local/no-double-assertion': 'error' } },
   { files: TYPED, ignores: TYPED_EXCEPT, rules: { '@typescript-eslint/no-explicit-any': 'error' } },
 ]
 

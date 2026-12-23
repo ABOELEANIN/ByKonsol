@@ -23,6 +23,7 @@ import {
   mono,
   useToast,
 } from '@/shared/ui/kit'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 
 type Status = { ready: boolean; number: string | null; setup?: Record<string, boolean>; webhook?: string }
 type Mine = { phone: string; verified_at: string; alerts: Record<string, boolean> } | null
@@ -104,12 +105,12 @@ export default function WhatsAppClient({
 
   const loadMine = useCallback(async () => {
     const { data } = await myWhatsApp(supabase, myId)
-    setMine((data as unknown as Mine) || null)
+    setMine(recordOf<NonNullable<Mine>>(data))
     return data
   }, [supabase, myId])
   const loadMsgs = useCallback(async () => {
     const { data } = await whatsAppMessages(supabase)
-    setMsgs((data || []) as unknown as Msg[])
+    setMsgs(rowsOf<Msg>(data))
   }, [supabase])
 
   useEffect(() => {

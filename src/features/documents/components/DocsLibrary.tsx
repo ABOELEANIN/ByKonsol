@@ -79,7 +79,7 @@ export default function DocsLibrary() {
   }
   useEffect(() => {
     load()
-  }, [locale]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [locale]) // eslint-disable-line react-hooks/exhaustive-deps -- loads again only for another language; load is made again on every redraw
 
   useEffect(() => {
     if (!code) {
@@ -104,7 +104,7 @@ export default function DocsLibrary() {
     return () => {
       live = false
     }
-  }, [code, locale]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, flash, locale])
 
   // Links between documents open inside this page.
   useEffect(() => {
@@ -178,7 +178,7 @@ export default function DocsLibrary() {
         g.docs.push(d)
       })
     return out
-  }, [docs, q]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [docs, q, t])
 
   const curGroup = useMemo(() => {
     const cur = (docs || []).find(d => d.code === code)

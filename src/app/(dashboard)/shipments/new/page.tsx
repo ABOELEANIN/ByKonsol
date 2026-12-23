@@ -2,6 +2,7 @@ import { createClient } from '@/infra/supabase/server'
 import { getMe } from '@/infra/session/me'
 import { NewShipmentForm } from '@/features/shipments/new'
 import { myPartnerCompanies } from '@/features/shipments/pages'
+import { rowsOf } from '@/shared/lib/answers'
 
 /** A row of public.fn_my_partner_companies_j. */
 type PartnerLink = { company_id: string; name: string | null; active: boolean | null }
@@ -15,7 +16,7 @@ export default async function NewShipmentPage() {
     p_company: TENANT || null,
     p_types: ['VND', 'CUS'],
   })
-  const counterparties = ((links || []) as unknown as PartnerLink[])
+  const counterparties = rowsOf<PartnerLink>(links)
     .filter(l => l.active)
     .map(l => ({ id: l.company_id as string, name: (l.name || '') as string }))
     .filter(c => c.name)

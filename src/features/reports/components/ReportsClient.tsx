@@ -170,7 +170,7 @@ export default function ReportsClient({ view }: { view: string }) {
     if (error) setErr(errMsg(error))
     else setRep(data as Rep)
     setLoading(false)
-  }, [args, view]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [args, supabase, view])
   useEffect(() => {
     load()
   }, [load])
@@ -475,7 +475,7 @@ function Register({ rep, args }: { rep: Rep; args: ReportArgs }) {
       setBusy(false)
       return data as Rep | null
     },
-    [args], // eslint-disable-line react-hooks/exhaustive-deps
+    [args, supabase],
   )
   // search in the database, a moment after typing stops
   const first = useRef(true)

@@ -6,19 +6,11 @@ const ISO2 =
 
 // ---------- projection (Miller cylindrical, in degrees) ----------
 export const D2R = Math.PI / 180
-export const millerY = (lat: number) =>
+const millerY = (lat: number) =>
   (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * Math.max(-89.9, Math.min(89.9, lat)) * D2R))) / D2R
-export const YMAX = millerY(89.9)
 /** world x/z for lon/lat (north is -z) */
 export const px = (lon: number) => lon
 export const pz = (lat: number) => -millerY(lat)
-
-export const LAND_TOP = 0.7
-export const FOV = 40
-/** camera tilt limits: 15° is almost at the horizon, 86° looks straight down */
-export const PITCH_MIN = 15 * D2R
-export const PITCH_MAX = 86 * D2R
-export const PITCH_HOME = 52 * D2R
 
 /** A stable small number for a key, so a carrier keeps the same look on the map and in its close-up. */
 export function seedOf(key: string) {
@@ -37,24 +29,6 @@ export function rnd(seed: number) {
   }
 }
 
-// regions used to paint the land and to keep trees out of deserts and ice
-export const DESERTS: [number, number, number, number][] = [
-  // lon, lat, radius lon, radius lat
-  [8, 23, 22, 8],
-  [28, 24, 10, 7],
-  [45, 23, 12, 8],
-  [58, 28, 8, 5],
-  [65, 32, 6, 4],
-  [103, 42, 13, 4],
-  [84, 40, 8, 3],
-  [132, -25, 12, 6],
-  [20, -24, 5, 4],
-  [-113, 33, 6, 4],
-  [-70, -23, 2, 7],
-  [-5, 19, 9, 5],
-  [70, 27, 4, 3],
-]
-
 /** One shape of a TopoJSON object: rings are lists of arc indexes (negative = reversed). */
 export type TopoGeometry = {
   type: string
@@ -67,88 +41,6 @@ export type Topo = {
   transform: { scale: [number, number]; translate: [number, number] }
   arcs: number[][][]
   objects: Record<string, { geometries: TopoGeometry[] }>
-}
-
-// ---------- topojson land ----------
-export function landRings(topo: Topo): [number, number][][][] {
-  const tr = topo.transform
-  const arcs: [number, number][][] = topo.arcs.map((arc: number[][]) => {
-    let x = 0,
-      y = 0
-    return arc.map(p => {
-      x += p[0]
-      y += p[1]
-      return [x * tr.scale[0] + tr.translate[0], y * tr.scale[1] + tr.translate[1]] as [number, number]
-    })
-  })
-  const ring = (idx: number[]) => {
-    const out: [number, number][] = []
-    idx.forEach((i, n) => {
-      const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]
-      a.forEach((p, k) => {
-        if (n === 0 || k > 0) out.push(p)
-      })
-    })
-    return out
-  }
-  // rings cut at the date line: make longitudes continuous, close the polar ring through the pole and repeat what spills over 180
-  const fix = (r: [number, number][]) => {
-    const o: [number, number][] = [r[0]]
-    for (let i = 1; i < r.length; i++) {
-      let x = r[i][0]
-      const prev = o[o.length - 1][0]
-      while (x - prev > 180) x -= 360
-      while (prev - x > 180) x += 360
-      o.push([x, r[i][1]])
-    }
-    return o
-  }
-  const polys: [number, number][][][] = []
-  const add = (rings: [number, number][][]) => {
-    const fr = rings.map(fix)
-    // put every ring where most of it lies inside -180..180 (holes next to their outer ring)
-    const mid = (r: [number, number][]) => {
-      let a = 1e9,
-        b = -1e9
-      r.forEach(p => {
-        a = Math.min(a, p[0])
-        b = Math.max(b, p[0])
-      })
-      return (a + b) / 2
-    }
-    const shiftTo = (r: [number, number][], c: number) => {
-      let k = 0
-      const m0 = mid(r)
-      while (m0 + k - c > 180) k -= 360
-      while (c - (m0 + k) > 180) k += 360
-      return k ? r.map(p => [p[0] + k, p[1]] as [number, number]) : r
-    }
-    fr[0] = shiftTo(fr[0], 0)
-    const c0 = mid(fr[0])
-    for (let i = 1; i < fr.length; i++) fr[i] = shiftTo(fr[i], c0)
-    const outer = fr[0]
-    const shift = outer[outer.length - 1][0] - outer[0][0]
-    if (Math.abs(shift) > 300) {
-      const lat = outer[0][1] < 0 ? -89.9 : 89.9
-      outer.push([outer[outer.length - 1][0], lat], [outer[0][0], lat])
-      polys.push([outer])
-      return
-    }
-    let mn = 1e9,
-      mx = -1e9
-    outer.forEach(p => {
-      mn = Math.min(mn, p[0])
-      mx = Math.max(mx, p[0])
-    })
-    polys.push(fr)
-    if (mx > 180) polys.push(fr.map(r => r.map(p => [p[0] - 360, p[1]] as [number, number])))
-    if (mn < -180) polys.push(fr.map(r => r.map(p => [p[0] + 360, p[1]] as [number, number])))
-  }
-  topo.objects.land.geometries.forEach(g => {
-    if (g.type === 'Polygon') add((g.arcs as number[][]).map(ring))
-    else if (g.type === 'MultiPolygon') (g.arcs as number[][][]).forEach(pa => add(pa.map(ring)))
-  })
-  return polys
 }
 
 // ---------- topojson countries: border lines and one name anchor per country ----------

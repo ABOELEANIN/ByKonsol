@@ -127,7 +127,7 @@ export function ListEditor({
   )
 }
 
-export const TOOL_TYPES = [
+const TOOL_TYPES = [
   { value: 'lookup', label: 'Look up a shipment' },
   { value: 'knowledge', label: 'Search organization documents' },
   { value: 'email', label: 'Send an email' },

@@ -1,4 +1,5 @@
 'use client'
+import { SEARCH_RECENT_KEY as RECENT_KEY } from '@/infra/cache/privateKeys'
 import AppRefresh from './AppRefresh'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -101,7 +102,6 @@ const GROUP_LABEL: Record<string, string> = {
   Department: 'DEPARTMENTS',
   Email: 'EMAIL',
 }
-const RECENT_KEY = 'byk_search_recent'
 
 function score(h: Hit, q: string) {
   const t = h.title.toLowerCase()

@@ -81,7 +81,7 @@ export function ConnectDrawer({
   }
   useEffect(() => {
     if (!mailbox) applyPreset(guess(defaultEmail), defaultEmail)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- fills the empty form once; later changes are the person's own
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF(x => ({ ...x, [k]: v }))
     setTest(null)

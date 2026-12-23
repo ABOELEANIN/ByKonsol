@@ -634,7 +634,7 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
                         </Td>
                         <Td>{dt(c.as_of)}</Td>
                         <Td style={monoTd}>{(c.scheme_codes || []).join(', ')}</Td>
-                        <Td style={numTd}>{c.lines as unknown as number /* a count in this list */}</Td>
+                        <Td style={numTd}>{String(c.lines ?? '') /* a count in this list */}</Td>
                         <Td>
                           {c.kind === 'REVERSAL' ? (
                             <Badge color={C.muted}>{`REVERSAL OF #${c.reverses_id}`}</Badge>

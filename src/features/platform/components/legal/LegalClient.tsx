@@ -39,7 +39,7 @@ export default function LegalClient() {
     const { data, error } = await lexDashboard(supabase)
     if (error) flash(errMsg(error), false)
     else setD(data)
-  }, [supabase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flash, supabase])
   useEffect(() => {
     load()
   }, [load])

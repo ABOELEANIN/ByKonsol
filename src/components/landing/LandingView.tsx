@@ -1,6 +1,15 @@
 'use client'
 
-import { LandingContent, Section, newId, IconName, ICONS, type CtaSection, type EditableSection } from './content'
+import {
+  LandingContent,
+  Section,
+  newId,
+  IconName,
+  ICONS,
+  type CtaSection,
+  type EditableSection,
+  editable,
+} from './content'
 import { CSSProperties } from 'react'
 import NextLink from 'next/link'
 import { clone, CSS, Mark, T, A, ItemTools, Icon } from './LandingParts'
@@ -222,7 +231,7 @@ export default function LandingView({ c, edit }: { c: LandingContent; edit?: Edi
               </button>
             </div>
           ) : null
-        const set = (fn: (sec: EditableSection) => void) => up(n => fn(n.sections[si] as unknown as EditableSection))
+        const set = (fn: (sec: EditableSection) => void) => up(n => fn(editable(n.sections[si])))
 
         if (s.type === 'modules')
           return (

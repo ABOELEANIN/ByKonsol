@@ -485,7 +485,7 @@ export const MAIL_TEXTS: Record<Locale, Texts> = {
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-export interface MailData {
+interface MailData {
   name?: string
   company?: string
   reason?: string

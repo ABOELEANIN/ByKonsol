@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../data/admin'
 import { Badge, Btn, C, Drawer, Empty, PageHeader, Panel, Td, Th, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
 
 type Tab = 'REGISTRY' | 'CONNECTIONS' | 'DATA' | 'MONITORING'
 type Kind = 'AVIATION' | 'MARITIME' | 'WEATHER' | 'AIRPORT'
@@ -289,14 +290,14 @@ export default function IntegrationsClient() {
       p_free: free || null,
     })
     if (error) flash(errMsg(error), false)
-    setProviders((data || []) as unknown as Provider[])
+    setProviders(rowsOf<Provider>(data))
     setLoading(false)
   }, [supabase, q, industry, category, free, flash])
 
   const loadMonitor = useCallback(async () => {
     const { data, error } = await intelMonitor(supabase)
     if (error) flash(errMsg(error), false)
-    setMonitor((data || null) as unknown as Monitor | null)
+    setMonitor(recordOf<Monitor>(data))
   }, [supabase, flash])
 
   const openProvider = useCallback(
@@ -306,7 +307,7 @@ export default function IntegrationsClient() {
         flash(errMsg(error), false)
         return
       }
-      setOpen(data as unknown as ProviderDetail)
+      setOpen(recordOf<ProviderDetail>(data))
     },
     [supabase, flash],
   )
@@ -326,7 +327,7 @@ export default function IntegrationsClient() {
     if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
     const { data, error } = await intelSearch(supabase, args)
     if (error) flash(errMsg(error), false)
-    setRows((data || []) as unknown as DataRow[])
+    setRows(rowsOf<DataRow>(data))
     setDataLoading(false)
   }, [supabase, kind, dq, box, since, flash])
 
@@ -345,7 +346,7 @@ export default function IntegrationsClient() {
   }, [tab, loadMonitor])
   useEffect(() => {
     if (tab === 'DATA') loadData()
-  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
 
   const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
     setBusy(label)

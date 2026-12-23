@@ -4,7 +4,7 @@ import { myMapReplay } from '../data/map'
 import type { ReplayData } from './Replay'
 import type { Db } from '@/infra/supabase/types'
 
-export type UseReplayIn = {
+type UseReplayIn = {
   supabase: Db
   company: string
   view: '3D' | '2D'

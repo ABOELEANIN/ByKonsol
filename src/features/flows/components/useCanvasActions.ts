@@ -7,7 +7,7 @@ import { RunRow } from './FlowDebug'
 import { Ann, BRANCHING, H, Kind, Slot, W, WEdge, WNode, CLIP, Pt, Drag } from './flowShared'
 import type { Db } from '@/infra/supabase/types'
 
-export type UseCanvasActionsIn = {
+type UseCanvasActionsIn = {
   templateId: string
   onChanged: (() => void) | undefined
   supabase: Db

@@ -1,5 +1,5 @@
 /** One block of an answer from the Claude Messages API (text or tool_use). */
-export type ClaudeBlock = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }
+type ClaudeBlock = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }
 
 /**
  * The input Claude gave to a tool in an API answer (the first tool_use block, or the one called `name`).

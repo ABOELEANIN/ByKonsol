@@ -16,7 +16,7 @@ export type StepDef = {
 }
 
 /** One line of a quotation (public.quotations.rate_lines). */
-export type RateLine = { type: string; desc?: string; amount: number | string | null }
+type RateLine = { type: string; desc?: string; amount: number | string | null }
 /** The latest 50 shipments of a company (public.v_shipments). */
 export const recentShipments = (db: Db, tenantId: string) =>
   db

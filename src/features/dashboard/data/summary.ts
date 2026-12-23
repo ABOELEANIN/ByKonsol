@@ -1,7 +1,7 @@
 // Database calls for the DASHBOARD page: totals are counted in the database, not from a page of rows.
 import type { Db } from '@/infra/supabase/types'
 
-export type DashboardSummary = {
+type DashboardSummary = {
   total: number
   active: number
   completed: number

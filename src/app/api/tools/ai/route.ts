@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { jsonBody, BODY_MAX_LARGE } from '@/infra/http/body'
-import { flowAiKey, flowAiStatus, isSuperAdmin, systemToolsTable, vShipmentsTable } from '@/features/shipments/api'
+import { flowAiKey, flowAiStatus, isSuperAdmin, toolById, shipmentForTool } from '@/features/shipments/api'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -146,15 +146,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.mode === 'run') {
-      const { data: tool } = await systemToolsTable(supabase)
-        .select('*')
-        .eq('id', body.toolId as string)
-        .maybeSingle()
+      const { data: tool } = await toolById(supabase, body.toolId as string)
       if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
-      const { data: ship } = await vShipmentsTable(supabase)
-        .select('*')
-        .eq('id', body.shipmentId as string)
-        .maybeSingle()
+      const { data: ship } = await shipmentForTool(supabase, body.shipmentId as string)
       if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
       const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`

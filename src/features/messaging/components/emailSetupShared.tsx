@@ -34,7 +34,7 @@ export type Func = {
   is_active: boolean | null
 }
 
-export type Preset = {
+type Preset = {
   key: string
   label: string
   imap: [string, number, boolean]

@@ -84,7 +84,7 @@ export function NodeDrawer({
         })),
       ),
     )
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [n.kind, supabase])
   const [cfg, setCfg] = useState<NodeConfig>({
     ...(n.config || {}),
     headers:

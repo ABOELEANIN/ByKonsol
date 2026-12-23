@@ -42,8 +42,7 @@ export default function ComplianceSettings() {
       setMods(data.modules || [])
       setCanEdit(!!data.can_edit)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [supabase])
   if (!canEdit || !mods) return null
   const cst = mods.find(m => m.base)
   const cstOn = !!cst?.enabled

@@ -2,7 +2,7 @@
 // Engine: CesiumJS (Apache-2.0) from the jsDelivr CDN, no Cesium ion and no keys.
 // Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
-import type { W3Carrier, W3Place, W3Port, W3Pick } from './mapSource'
+import type { W3Carrier, W3Place, W3Port, W3Pick } from './w3-types'
 import { pinHtml, twinHtml } from './pins'
 import type {
   Cartesian2,
@@ -29,7 +29,7 @@ const D2R = Math.PI / 180
 let czP: Promise<Cesium> | null = null
 /** load CesiumJS once (script + widget styles, both checked with SRI) */
 export function loadCesium(): Promise<Cesium> {
-  const w = window as unknown as Window & { Cesium?: Cesium; CESIUM_BASE_URL?: string; eval: (c: unknown) => unknown }
+  const w = window as Window & { Cesium?: Cesium; CESIUM_BASE_URL?: string; eval: (c: unknown) => unknown }
   if (w.Cesium) return Promise.resolve(w.Cesium)
   if (czP) return czP
   czP = new Promise((res, rej) => {
