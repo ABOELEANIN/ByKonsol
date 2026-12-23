@@ -7,8 +7,12 @@ const KPIS = [
   ['DELAYED', 'Delayed', '#EF4444'],
   ['HOLD', 'Missing documents', '#F43F5E'],
   ['ARRIVING', 'Arriving in 7 days', '#22C55E'],
+  ['FREE_DAYS', 'Free days ending', '#EF4444'],
+  ['STORAGE', 'In storage', '#A855F7'],
   ['DELIVERED_WEEK', 'Delivered this week', '#818CF8'],
 ] as const
+/** A count above zero is shown in its colour */
+const ALERTS: string[] = ['DELAYED', 'HOLD', 'FREE_DAYS']
 
 /** Counts; a click shows only those shipments */
 export function KpiTiles({ m }: { m: MyMap }) {
@@ -58,7 +62,7 @@ function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }
         style={{
           fontSize: narrow ? 18 : 22,
           fontWeight: 800,
-          color: n > 0 && (k === 'DELAYED' || k === 'HOLD') ? c : 'var(--byk-text)',
+          color: n > 0 && ALERTS.includes(k) ? c : 'var(--byk-text)',
           lineHeight: 1.1,
         }}
       >
@@ -69,10 +73,7 @@ function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }
           fontSize: 11,
           color: on ? c : 'var(--byk-sub)',
           fontWeight: on ? 700 : 500,
-          whiteSpace: narrow ? 'normal' : 'nowrap',
           lineHeight: 1.2,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
         }}
       >
         {label}

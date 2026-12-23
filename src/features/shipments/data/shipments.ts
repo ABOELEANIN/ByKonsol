@@ -25,6 +25,10 @@ export const startShipment = (db: Db, shipmentId: string) => db.rpc('fn_shipment
 export const saveJourney = (db: Db, args: RpcArgs<'fn_shipment_journey_save'>) =>
   db.rpc('fn_shipment_journey_save', args)
 
+/** public.fn_shipment_port_days_save: free days, storage, their prices, and when goods and empty containers left. */
+export const savePortDays = (db: Db, args: RpcArgs<'fn_shipment_port_days_save'>) =>
+  db.rpc('fn_shipment_port_days_save', args)
+
 /** public.shipments: sets the shipment status; no row back: it was not allowed. */
 export const setShipmentStatus = (db: Db, shipmentId: string, status: TablesUpdate<'shipments'>['status']) =>
   db.from('shipments').update({ status }).eq('id', shipmentId).select('id')

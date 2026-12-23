@@ -26,7 +26,7 @@ export function PickerTop({ st, picker, acting }: Props) {
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
         <span>
           {plat
-            ? 'Choose the Portal Client you are working for (on behalf of its Logistics Manager), then one of its external organizations.'
+            ? 'Choose the Portal Customer you are working for (on behalf of its Logistics Manager), then one of its external organizations.'
             : "Only external organizations in your organization's data are listed."}
         </span>{' '}
         <span>Every step you do is recorded as done by you on their behalf.</span>
@@ -56,10 +56,10 @@ function ClientChoice({ st, picker, acting }: Props) {
   const { client, clients, pickClient } = picker
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={lab}>PORTAL CLIENT</div>
+      <div style={lab}>PORTAL CUSTOMER</div>
       <NoAnswer why={clients.why} again={clients.again} />
       <select
-        aria-label="Portal Client"
+        aria-label="Portal Customer"
         value={client}
         onChange={e => pickClient(e.target.value)}
         style={{
@@ -83,7 +83,9 @@ function ClientChoice({ st, picker, acting }: Props) {
       </select>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
         {st.manager_client_id && st.manager_client_id === client ? (
-          <span style={{ ...lab, color: ACT_COLOR }}>YOU ARE ACTING AS THIS CLIENT&apos;S LOGISTICS MANAGER</span>
+          <span style={{ ...lab, color: ACT_COLOR }}>
+            YOU ARE ACTING AS THIS PORTAL CUSTOMER&apos;S LOGISTICS MANAGER
+          </span>
         ) : (
           <Btn small color={ACT_COLOR} disabled={acting.busy || !client} onClick={acting.startManager}>
             ACT AS ITS LOGISTICS MANAGER

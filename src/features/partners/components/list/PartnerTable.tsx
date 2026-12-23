@@ -17,8 +17,8 @@ function StatusBadges({ r }: { r: ListRow }) {
       {r.approval_status === 'pending' && <Badge color={C.amber}>{t('Pending')}</Badge>}
       {r.approval_status === 'rejected' && <Badge color={C.red}>{t('Rejected')}</Badge>}
       {!r.is_active && <Badge color={C.muted}>{t('Inactive')}</Badge>}
-      {/* An external organization that was upgraded is a Portal Client. */}
-      {r.is_tenant && <Badge color={C.blue}>{t('Portal Client')}</Badge>}
+      {/* An external organization that was upgraded is a Portal Customer. */}
+      {r.is_tenant && <Badge color={C.blue}>{t('Portal Customer')}</Badge>}
       {r.connection === 'accepted' && <Badge color={C.green}>{t('Connected')}</Badge>}
     </span>
   )

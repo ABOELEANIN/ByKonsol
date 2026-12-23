@@ -154,7 +154,7 @@ test('the Organizations screen lists the clients, also from its old address', as
   await signIn(page, 'platform')
   await page.goto('/platform/companies')
   await page.waitForURL(u => u.pathname === '/platform/organizations')
-  await expect(page.getByText(/^[1-9]\d* CLIENTS · \d+ EXTERNAL ORGANIZATIONS$/)).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* PORTAL CUSTOMERS · \d+ EXTERNAL ORGANIZATIONS$/)).toBeVisible()
   await expect(page.getByText(/stakeholder/i)).toHaveCount(0)
 })
 
@@ -1181,7 +1181,7 @@ test.describe('the window of one external organization', () => {
     const { drawer, field } = await open(page, 'Delta')
     const code = field('External organization code')
     await expect(field('Legal name')).toBeDisabled()
-    await expect(drawer.getByText('Portal Client')).toBeVisible()
+    await expect(drawer.getByText('Portal Customer')).toBeVisible()
     await field('Alias').fill('The mill')
     await code.fill('DELTA-1')
     await drawer.getByRole('button', { name: /^save$/i }).click()
@@ -1934,7 +1934,7 @@ test.describe('the documentation library', () => {
   test('one section, then the whole document, is published to an audience', async ({ page, browser }) => {
     await page.route('**/rpc/fn_app_doc_watch_run_now', r => r.fulfill({ json: { queued: 2 } }))
     const { nav, body } = await open(page, 'librarian')
-    const clients = body.getByRole('checkbox', { name: /^PORTAL CLIENTS/ })
+    const clients = body.getByRole('checkbox', { name: /^PORTAL CUSTOMERS/ })
     const shared = () =>
       screenSql(`select string_agg(s.to_clients::text, ',' order by s.sort_order) from public.app_doc_sections s
         join public.app_docs d on d.id = s.doc_id where d.code = 'scr_guide'`)
@@ -2123,7 +2123,7 @@ test('organizations: the list, a new one, and an external organization that beco
 
   // the list: by type, by name, by tax ID
   await expect(item('Grow Alpha')).toBeVisible()
-  await main.getByRole('button', { name: 'CLIENT', exact: true }).click()
+  await main.getByRole('button', { name: 'PORTAL CUSTOMER', exact: true }).click()
   await expect(item('Grow Alpha')).toHaveCount(0)
   await expect(item('Nile Foods')).toContainText(/LM: manager/)
   await main.getByRole('button', { name: 'ALL', exact: true }).click()
@@ -2151,13 +2151,13 @@ test('organizations: the list, a new one, and an external organization that beco
 
   // the open organization becomes a client
   await item('Grow Alpha').click()
-  await page.getByRole('button', { name: 'UPGRADE TO CLIENT' }).click()
+  await page.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' }).click()
   await expect(drawer.getByText(/Grow Alpha keeps its ID/)).toBeVisible()
-  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
-  await says(/Grow Alpha is now a portal client · \d+ departments/)
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
+  await says(/Grow Alpha is now a portal customer · \d+ departments/)
   await expect(drawer).toHaveCount(0)
   await expect(page.getByText('Not assigned')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'UPGRADE TO CLIENT' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'UPGRADE TO PORTAL CUSTOMER' })).toHaveCount(0)
 
   // the same through the search; a late answer to an earlier word is not shown, and another search is possible after a choice
   await page.route('**/rpc/fn_portal_company_candidates', async r => {
@@ -2176,10 +2176,10 @@ test('organizations: the list, a new one, and an external organization that beco
   await expect(drawer.getByRole('button', { name: /^Grow/ })).toHaveCount(1)
   await drawer.getByRole('button', { name: /^Grow Beta/ }).click()
   await find.fill('Grow Delta')
-  await expect(drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' })).toBeDisabled()
+  await expect(drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' })).toBeDisabled()
   await drawer.getByRole('button', { name: /^Grow Delta/ }).click()
-  await drawer.getByRole('button', { name: 'MAKE PORTAL CLIENT' }).click()
-  await says(/Grow Delta is now a portal client/)
+  await drawer.getByRole('button', { name: 'MAKE PORTAL CUSTOMER' }).click()
+  await says(/Grow Delta is now a portal customer/)
   await expect(page.getByText('GROW DELTA', { exact: true })).toBeVisible()
 })
 
@@ -2257,7 +2257,7 @@ test('department portals: one for each department, all together, filters, and ac
 
 test('the portal search: keys, completion, kinds, last searches, and nothing old while it asks', async ({ page }) => {
   // the screen tests have no key for the server search: these are its answers, some of them slow
-  const nile = { type: 'Organization', id: 'n', title: 'Nile Foods', sub: 'Client', href: '/tenants' }
+  const nile = { type: 'Organization', id: 'n', title: 'Nile Foods', sub: 'Portal Customer', href: '/tenants' }
   const person = { type: 'Person', id: 'w', title: 'warehouse', sub: 'Internal User', href: '/admin/access' }
   await page.route('**/api/search?q=*', async r => {
     const words = new URL(r.request().url()).searchParams.get('q') || ''
@@ -4198,6 +4198,72 @@ test('the journey of a shipment is typed on its page, and My MAP gets it', async
   expect(mine).toMatchObject({ is_sample: false, carrier_name: 'Test Star', mode: 'SEA' })
 })
 
+test('free days and storage come from the shipment and its contract, and My MAP counts them', async ({ page }) => {
+  const id = screenSql(`select md5('port-days')::uuid`)
+  screenSql(`insert into public.shipments
+    select (jsonb_populate_record(null::public.shipments, to_jsonb(s) || jsonb_build_object('id', '${id}', 'reference', 'PORT-1', 'status', 'IN_PROGRESS', 'completed_at', null))).*
+    from public.shipments s where s.reference = 'SHIP-1' on conflict do nothing`)
+  screenSql(`insert into ops.leg (shipment_id, tenant_id, seq, mode) select id, tenant_id, 1, 'SEA' from public.shipments where id = '${id}'
+    on conflict (shipment_id, seq) do update set mode = 'SEA'`)
+  screenSql(`insert into ops.milestone (shipment_id, tenant_id, event_code, actual_at, source)
+    select id, tenant_id, 'ARRIVAL', now() - interval '9 days 12 hours', 'MANUAL' from public.shipments where id = '${id}'
+    on conflict (shipment_id, event_code) do update set actual_at = excluded.actual_at`)
+  await signIn(page, 'manager')
+  const main = page.getByRole('main')
+
+  // a contract with the port: 5 free days, then 100 a day, from day 8 on 200 a day
+  await page.goto('/contracts')
+  await main.getByRole('button', { name: '+ NEW CONTRACT' }).click()
+  const drawer = page.getByRole('dialog')
+  await drawer.getByLabel('KIND').selectOption('PORT')
+  await drawer.getByLabel('SERVICE').selectOption('DSTG')
+  await drawer.getByLabel('PRICE IS').selectOption('SHIPMENT')
+  await drawer.getByLabel('Currency').selectOption('EGP')
+  await drawer.getByLabel('FIRST DAY*').fill('2020-01-01')
+  await drawer.getByLabel('FREE DAYS*').fill('5')
+  await drawer.getByLabel('From day').fill('8')
+  await drawer.getByLabel('Price per day').fill('200')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Enter who the contract is with')).toBeVisible()
+  await drawer.getByLabel('WITH*').fill('Test Port')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('The first price must begin on the day after the free days')).toBeVisible()
+  await drawer.getByRole('button', { name: '+ ADD PRICE' }).click()
+  await drawer.getByLabel('From day').last().fill('6')
+  await drawer.getByLabel('Price per day').last().fill('100')
+  await drawer.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(drawer).toHaveCount(0)
+  await expect(main.getByRole('row', { name: /Test Port/ })).toContainText('8: 200 EGP')
+
+  await page.goto(`/shipments/${id}`)
+  const free = main.getByLabel('FREE DAYS OF THE CONTAINER')
+  const save = main.getByRole('button', { name: 'SAVE', exact: true })
+  await expect(async () => {
+    const edit = main.getByRole('button', { name: 'EDIT', exact: true })
+    if (!(await edit.count())) await main.getByText('DEMURRAGE AND STORAGE', { exact: true }).click() // starts closed
+    await edit.last().click({ timeout: 500 })
+    await expect(free).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await free.fill('7')
+  await main.getByLabel('DEMURRAGE PER DAY').fill('90')
+  await main.getByLabel('CONTRACT FOR STORAGE').selectOption('Test Port')
+  await save.click()
+  await expect(main.getByText('Choose the currency of the price')).toBeVisible()
+  await main.getByLabel('Currency').first().selectOption('USD')
+  await save.click()
+  await expect(free).toHaveCount(0)
+
+  // 9 and a half days in port: 3 days over the 7 free ones, day 10 in storage
+  await page.goto('/my-map')
+  const row = page.locator('.byk-mm-row').filter({ hasText: 'PORT-1' })
+  await expect(row).toContainText('3 days over the free days')
+  await expect(row).toContainText('10 days in storage')
+  await row.click()
+  await expect(page.getByText('270 USD')).toBeVisible()
+  await expect(page.getByText('800 EGP')).toBeVisible() // days 6 and 7 at 100, days 8 to 10 at 200
+  await expect(page.getByRole('button', { name: /Free days ending/ })).toContainText('1')
+})
+
 test('the page of a shipment: its head, its facts and its steps in order', async ({ page }) => {
   const id = screenSql(`select id from public.shipments where reference = 'SHIP-1'`)
   const main = page.getByRole('main')
@@ -4888,7 +4954,7 @@ test('act as: only the organizations of the chosen kind are offered, and a refus
     .getByRole('button', { name: /^ACT AS/ })
     .first()
     .click()
-  await expect(page.getByLabel('Portal Client')).toHaveValue(/.+/)
+  await expect(page.getByLabel('Portal Customer')).toHaveValue(/.+/)
   const asked = page.waitForRequest(r => r.url().includes('fn_act_as_parties_for_v2'))
   await page.getByRole('button', { name: 'CUSTOMER', exact: true }).click()
   await asked

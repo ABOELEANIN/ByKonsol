@@ -21,7 +21,7 @@ export const MODES: [JourneyMode, string][] = [
 const DATES = ['etd', 'atd', 'eta', 'ata'] as const
 
 /** A saved moment as a date-and-time box wants it, in the time of this device. */
-function toBox(at: string | null) {
+export function toBox(at: string | null) {
   const d = at ? new Date(at) : null
   if (!d || isNaN(d.getTime())) return ''
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)

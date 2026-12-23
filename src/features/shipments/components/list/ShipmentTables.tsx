@@ -164,7 +164,7 @@ function SharedRow({ s }: { s: Shared }) {
   )
 }
 
-/** Shipments of other portal clients the organization has a part in. */
+/** Shipments of other portal customers the organization has a part in. */
 export function SharedTable({ shipments }: { shipments: Shared[] }) {
   return (
     <div style={{ marginTop: 28 }}>
@@ -181,8 +181,8 @@ export function SharedTable({ shipments }: { shipments: Shared[] }) {
         SHARED WITH MY ORGANIZATION
       </div>
       <div style={{ fontFamily: font, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 12 }}>
-        Shipments other Portal Clients have put my organization on. Open one to see the common milestones and start our
-        own process on it.
+        Shipments other Portal Customers have put my organization on. Open one to see the common milestones and start
+        our own process on it.
       </div>
       <Table heads={['REF', 'SHARED BY', 'OUR ROLE', 'STATUS', 'OUR PROCESS', 'DATE']}>
         {shipments.map(s => (

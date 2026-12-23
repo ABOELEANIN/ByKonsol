@@ -48,7 +48,7 @@ insert into md.cnt (row_key, tenant_id, cnt_code, cnt_name, active) values ('EG'
 insert into md.uom (row_key, uom_code, tenant_id, active) select k, k, 'a1000000-0000-0000-0000-000000000001', true from unnest(array['KG', 'PCS']) k;
 insert into md.inc (row_key, inc_code, tenant_id) select k, k, 'a1000000-0000-0000-0000-000000000001' from unnest(array['FOB', 'DAP']) k;
 insert into md.cur (row_key, cur_code, cur_name, tenant_id) select k, k, k, 'a1000000-0000-0000-0000-000000000001' from unnest(array['USD', 'EGP']) k;
-insert into core.org_role_type (code, label_en, role_group) values ('PCL', 'Portal client', 'PLATFORM'), ('PLT', 'Platform', 'PLATFORM'), ('VND', 'Vendor', 'TRADE'), ('CUS', 'Customer', 'TRADE') on conflict do nothing;
+insert into core.org_role_type (code, label_en, role_group) values ('PCL', 'Portal customer', 'PLATFORM'), ('PLT', 'Platform', 'PLATFORM'), ('VND', 'Vendor', 'TRADE'), ('CUS', 'Customer', 'TRADE') on conflict do nothing;
 insert into md.hsc (row_key, hsc_code, tenant_id) values ('110100', '110100', 'a1000000-0000-0000-0000-000000000001');
 set session_replication_role = origin;
 

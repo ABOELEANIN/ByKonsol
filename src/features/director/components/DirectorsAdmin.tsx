@@ -111,7 +111,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
             Manager of any of them.
           </span>{' '}
           <span>
-            Pick a Portal Client organization and a person below to make them a Logistics Director, then tick the
+            Pick a Portal Customer organization and a person below to make them a Logistics Director, then tick the
             organizations they direct and press SAVE ORGANIZATIONS.
           </span>{' '}
           <span>You can also do it in Users &amp; Logins with MAKE LD.</span>

@@ -8,7 +8,7 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-54 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+56 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
@@ -23,21 +23,28 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ### Shipments
 
-|                                      | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ------------------------------------ | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| see a shipment                       | yes                | yes               | yes                | yes           |                       |              | yes                  |
-| make a shipment                      | yes                | yes               | yes                | yes           |                       |              |                      |
-| start a shipment                     | yes                | yes               | yes                | yes           |                       |              |                      |
-| change a shipment                    | yes                | yes               | yes                | yes           |                       |              |                      |
-| save the journey of a shipment       | yes                | yes               | yes                | yes           |                       |              |                      |
-| delete a shipment                    | yes                |                   |                    |               |                       |              |                      |
-| fill in a step of their department   | yes                | yes               | yes                | yes           |                       |              |                      |
-| complete a step of their department  | yes                | yes               | yes                | yes           |                       |              |                      |
-| approve a step of another department | yes                | yes               |                    |               |                       |              |                      |
-| complete a step past the functions   |                    |                   |                    |               |                       |              |                      |
-| pause a shipment                     | yes                | yes               |                    |               |                       |              |                      |
-| cancel a shipment                    | yes                | yes               |                    |               |                       |              |                      |
-| skip a step                          | yes                | yes               |                    |               |                       |              |                      |
+|                                              | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| -------------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| see a shipment                               | yes                | yes               | yes                | yes           |                       |              | yes                  |
+| make a shipment                              | yes                | yes               | yes                | yes           |                       |              |                      |
+| start a shipment                             | yes                | yes               | yes                | yes           |                       |              |                      |
+| change a shipment                            | yes                | yes               | yes                | yes           |                       |              |                      |
+| save the journey of a shipment               | yes                | yes               | yes                | yes           |                       |              |                      |
+| save the free days and storage of a shipment | yes                | yes               | yes                | yes           |                       |              |                      |
+| delete a shipment                            | yes                |                   |                    |               |                       |              |                      |
+| fill in a step of their department           | yes                | yes               | yes                | yes           |                       |              |                      |
+| complete a step of their department          | yes                | yes               | yes                | yes           |                       |              |                      |
+| approve a step of another department         | yes                | yes               |                    |               |                       |              |                      |
+| complete a step past the functions           |                    |                   |                    |               |                       |              |                      |
+| pause a shipment                             | yes                | yes               |                    |               |                       |              |                      |
+| cancel a shipment                            | yes                | yes               |                    |               |                       |              |                      |
+| skip a step                                  | yes                | yes               |                    |               |                       |              |                      |
+
+### Contracts
+
+|                                                            | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ---------------------------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| keep a contract with its prices, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
 
 ### Documents
 
@@ -103,11 +110,11 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ### Platform
 
-|                                 | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| ------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| change the public website       | yes                |                   |                    |               |                       |              |                      |
-| read the error log              | yes                |                   |                    |               |                       |              |                      |
-| work as the manager of a client | yes                |                   |                    |               |                       |              |                      |
+|                                          | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ---------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| change the public website                | yes                |                   |                    |               |                       |              |                      |
+| read the error log                       | yes                |                   |                    |               |                       |              |                      |
+| work as the manager of a portal customer | yes                |                   |                    |               |                       |              |                      |
 
 ## Tables
 
@@ -244,6 +251,7 @@ Empty: nobody.
 | ops.commercial_invoice                       | SLDIU   | SLDI | SLDI   | SL     |
 | ops.commercial_invoice_line                  | SLDIU   | SLDI | SLDI   | SLDI   |
 | ops.consignment_unit                         | SLDIU   | SLDI | SLDI   | SL     |
+| ops.contract                                 | SLDI    | SL   | SL     | SL     |
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |
@@ -251,6 +259,8 @@ Empty: nobody.
 | ops.shipment_cargo                           | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_line                            | SLDIU   | SLDI | SLDI   | SL     |
 | ops.shipment_reference                       | SLDIU   | SLDI | SLDI   | SL     |
+| ops.tariff_line                              | SLDI    | SL   | SL     | SL     |
+| ops.tariff_step                              | SLDI    | SL   | SL     | SL     |
 | order_import_profiles                        | SLDIU   | SL   | SL     | SL     |
 | order_links                                  | SLDIU   |      |        |        |
 | org_units                                    | SLDIU   | S    | S      | S      |
@@ -303,6 +313,7 @@ Empty: nobody.
 | user_whatsapp                                | S       |      |        |        |
 | users                                        | SLDIU   |      |        |        |
 | wa_messages                                  | SLDIU   |      |        |        |
+| workflow_ai_recipients                       | SLDIU   | S    |        | S      |
 | workflow_annotations                         | SLDIU   |      |        |        |
 | workflow_edges                               | SLDIU   |      |        | S      |
 | workflow_events                              | SLDIU   |      |        |        |
@@ -316,7 +327,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-56 functions changed a record of the organization for these people.
+57 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -368,6 +379,7 @@ Empty: nobody.
 | fn_run_rewind(uuid,uuid)                                               | SL     |
 | fn_run_skip(uuid,uuid)                                                 | SL     |
 | fn_session_admin_end(uuid)                                             | S      |
+| fn_shipment_port_days_save(uuid,jsonb)                                 | SLDI   |
 | fn_shipment_start(uuid)                                                | SLDI   |
 | fn_submit_record(uuid,jsonb)                                           | SL     |
 | fn_table_column_remove(uuid)                                           | L      |

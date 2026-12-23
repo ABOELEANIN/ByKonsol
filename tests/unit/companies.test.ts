@@ -79,16 +79,16 @@ describe('an external organization becomes a client', () => {
     expect(becomesText(pick)).toHaveLength(3)
     expect(becomesText(pick)[0]).toMatch(/^Delta keeps its ID/)
     expect(becomesText({ ...pick, listed_by: 1 })[2]).toMatch(
-      /^The client that lists it .* gets a connection request it/,
+      /^The Portal Customer that lists it .* gets a connection request it/,
     )
     expect(becomesText({ ...pick, listed_by: 3 })[2]).toMatch(
-      /^The 3 clients that list it .* get a connection request they/,
+      /^The 3 Portal Customers that list it .* get a connection request they/,
     )
   })
   it('says after what was done', () => {
     const done = (connection_requests: number) => becameText({ name: 'Delta', departments: 8, connection_requests })
-    expect(done(0)).toBe('Delta is now a portal client · 8 departments')
-    expect(done(1)).toBe('Delta is now a portal client · 8 departments · 1 connection request sent')
-    expect(done(2)).toBe('Delta is now a portal client · 8 departments · 2 connection requests sent')
+    expect(done(0)).toBe('Delta is now a portal customer · 8 departments')
+    expect(done(1)).toBe('Delta is now a portal customer · 8 departments · 1 connection request sent')
+    expect(done(2)).toBe('Delta is now a portal customer · 8 departments · 2 connection requests sent')
   })
 })

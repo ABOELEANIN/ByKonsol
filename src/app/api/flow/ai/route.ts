@@ -4,7 +4,7 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { refuse } from '@/infra/http/refuse'
 import { readBody, text } from '@/infra/http/input'
 import { callPublic, fetchPublic } from '@/infra/http/fetchPublic'
-import { flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
+import { asksFirst, flowAiDone, flowAiJob, flowAiPause, flowAiTool } from '@/features/flows/api'
 import type { AnyDb } from '@/infra/supabase/types'
 
 export const dynamic = 'force-dynamic'
@@ -387,6 +387,23 @@ async function useTool(
   return data
 }
 
+/** Why this e-mail cannot go out (public.workflow_ai_recipients), or null. */
+async function emailRefusal(admin: AnyDb, secret: string, ship: string, node: string, input: Obj | undefined) {
+  const args = { p_secret: secret, p_ship: ship, p_node: node, p_tool: 'check_email', p_args: input ?? null }
+  const { data, error } = await flowAiTool(admin, args)
+  if (error) return { error: error.message }
+  return data && typeof data === 'object' && 'error' in data ? data : null
+}
+
+/** The question to a person: may the AI do exactly this? */
+const askFor = (u: Block, def: ToolCfg): Pending => ({
+  id: String(u.id),
+  name: String(u.name),
+  input: u.input,
+  tool: def.name || String(u.name),
+  summary: `The AI wants to ${def.type === 'email' ? `email ${u.input?.to}` : `use “${def.name || u.name}”`}`,
+})
+
 async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, node: string, usage: Usage) {
   const { tools, map } = agentTools(job)
   const st: AgentState = job.state || {}
@@ -478,14 +495,16 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
         results.push({ type: 'tool_result', tool_use_id: u.id, content: 'Unknown tool', is_error: true })
         continue
       }
-      if (def.approval && !(job.is_test && job.test_opts?.auto !== false)) {
-        const pending: Pending = {
-          id: String(u.id),
-          name: String(u.name),
-          input: u.input,
-          tool: def.name || String(u.name),
-          summary: `The AI wants to ${def.type === 'email' ? `email ${u.input?.to}` : `use “${def.name || u.name}”`}`,
-        }
+      // an address that is not allowed is told to the AI at once: nobody is asked for an e-mail that cannot go out
+      const refused = def.type === 'email' ? await emailRefusal(admin, secret, ship, node, u.input) : null
+      if (refused) {
+        steps.push({ thought, tool: u.name, input: u.input, result: refused })
+        results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(refused), is_error: true })
+        actions++
+        continue
+      }
+      if (asksFirst(def) && !(job.is_test && job.test_opts?.auto !== false)) {
+        const pending = askFor(u, def)
         steps.push({ thought, tool: u.name, input: u.input, note: 'waiting for permission' })
         const partial = [
           ...results,
@@ -517,7 +536,7 @@ async function runAgent(job: Job, admin: AnyDb, secret: string, ship: string, no
         tool: u.name,
         input: u.input,
         result,
-        note: def.approval ? 'test run: allowed automatically' : undefined,
+        note: asksFirst(def) ? 'test run: allowed automatically' : undefined,
       })
       results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(result).slice(0, 8000) })
       actions++

@@ -12,8 +12,15 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - JOURNEY on the page of a shipment: how it travels, ship or flight, ports, planned and actual departure and arrival.
 - My MAP: ships, planes and trucks glide between two updates instead of jumping, and the globe shows day and night with city lights
   (button "Day and night"), also at the time of the replay.
+- My MAP counts down the free days of a container (demurrage) and counts up the days in storage at the port of arrival, in the list, on the
+  card of the shipment and in two counts above the map. The days, prices and dates are typed in DEMURRAGE AND STORAGE on the page of the
+  shipment. Without a price only the days are shown.
+- CONTRACTS & TARIFFS (MY ORGANIZATION DATA): contracts with shipping lines, ports and forwarders, and published tariffs, with free days and
+  prices per day by port, container size and period, and the signed document. A shipment points at its contract, and My MAP works out the cost.
 - ICON LIBRARY (PLATFORM, Portal Super Admin only): every icon in use and where, the icons still needed, and the upload of a dark and a
   light picture that shows for everybody without a release.
+- The Incoterm list in Master Data explains each rule of Incoterms 2020: a description in 12 languages, what place to write after the code, where
+  the costs pass, who must insure and with which cover, and which rule to use for containers.
 - WHATSAPP SETUP beside EMAIL SETUP: the keys of the ByKonsol WhatsApp number are typed in the app, tested with Meta and stored encrypted
   (before: Vercel settings), and every user links the own phone there. WhatsApp calls now use version 25.0 of Meta's API.
 - My MAP can be the start page in full screen (MENU LAYOUT, START PAGE AFTER SIGN-IN). The chosen start page now also opens after

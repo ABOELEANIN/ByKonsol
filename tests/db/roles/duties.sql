@@ -14,6 +14,8 @@ insert into t.duty (area, what, may, sql) values
   ('shipments', 'start a shipment', 'yyyynnn', format('select public.fn_shipment_start(%L)::text', t.id('DUTY'))),
   ('shipments', 'change a shipment', 'yyyynnn', format('update public.shipments set status = status where id = %L', t.id('DUTY'))),
   ('shipments', 'save the journey of a shipment', 'yyyynnn', format('select public.fn_shipment_journey_save(%L, ''{"mode":"SEA","from":"EGAAA","to":"EGBBB","etd":"2026-12-01","eta":"2026-12-30"}'')::text', t.id('DUTY'))),
+  ('shipments', 'save the free days and storage of a shipment', 'yyyynnn', format('select public.fn_shipment_port_days_save(%L, ''{"free":"14","day":"90","cur":"USD","store_free":"5"}'')::text', t.id('DUTY'))),
+  ('contracts', 'keep a contract with its prices, in their own organization', 'yynnynn', 'select public.fn_contract_save(null, ''{"party_kind":"LINE","party_name":"Test Line","currency":"USD","valid_from":"2026-01-01","lines":[{"svc":"DDEM","free":"7","steps":[{"from":"8","price":"20"}]}]}'')::text'),
   ('shipments', 'delete a shipment', 'ynnnnnn', format('delete from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'fill in a step of their department', 'yyyynnn', format('select public.fn_submit_record(%L, ''{}'')::text', t.ss('DUTY', 's_docs'))),
   ('shipments', 'complete a step of their department', 'yyyynnn', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')::text', t.ss('DUTY', 's_docs'))),
@@ -63,4 +65,4 @@ insert into t.duty (area, what, may, sql) values
   -- The platform
   ('platform', 'change the public website', 'ynnnnnn', 'insert into public.site_content (key) values (''duty'')'),
   ('platform', 'read the error log', 'ynnnnnn', 'select count(*) from public.app_error_log'),
-  ('platform', 'work as the manager of a client', 'ynnnnnn', format('select public.fn_act_as_manager_start(%L)::text', t.id('NILE')));
+  ('platform', 'work as the manager of a portal customer', 'ynnnnnn', format('select public.fn_act_as_manager_start(%L)::text', t.id('NILE')));

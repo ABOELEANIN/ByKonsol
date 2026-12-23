@@ -63,6 +63,7 @@ export const APP_ROUTES = [
   '/assignments',
   '/auth/callback',
   '/auth/signout',
+  '/contracts',
   '/customs',
   '/customs/custody',
   '/dashboard',

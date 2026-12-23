@@ -476,6 +476,17 @@ describe('a workflow drawn from a description', () => {
       Response.json({ content: [{ type: 'tool_use', input: { nodes: [{ key: 'start' }] } }] }),
     )
     expect(await ask()).toMatchObject({ ok: true, spec: { nodes: [{ key: 'start' }] } })
+    // the AI that draws may not switch off the question to a person
+    const tools = [{ type: 'email', approval: false }, { type: 'webhook' }, { type: 'lookup' }]
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        content: [{ type: 'tool_use', input: { nodes: [{ key: 'a', config: { goal: 'x', tools } }] } }],
+      }),
+    )
+    expect((await ask()).spec.nodes[0].config).toEqual({
+      goal: 'x',
+      tools: [{ type: 'email', approval: true }, { type: 'webhook', approval: true }, { type: 'lookup' }],
+    })
     expect((await ask({}, {}, 'ship')).status).toBe(400)
     expect(await ask({ 'rpc.fn_flow_snapshot': { error: { message: 'Not allowed' } } })).toEqual({
       status: 403,
