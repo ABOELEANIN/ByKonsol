@@ -71,7 +71,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-next": "^15.5.31",
     "eslint-plugin-security": "^4.2.1",
     "jscpd": "4.3.0",
