@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { createClient } from '@/infra/supabase/server'
 import { dropDraft, hasProfile } from '@/features/signup/server'
 
@@ -13,12 +14,12 @@ export const dynamic = 'force-dynamic'
 export async function POST() {
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
+  if (!auth.user) return refuse('Sign in first', 401)
   const admin = createAdminClient()
   if ((await hasProfile(admin, auth.user.id)) || !(await dropDraft(admin, auth.user.id)))
-    return NextResponse.json({ ok: false, error: 'Your registration was already sent' }, { status: 409 })
+    return refuse('Your registration was already sent', 409)
   await supabase.auth.signOut()
   const { error } = await admin.auth.admin.deleteUser(auth.user.id)
-  if (error) return NextResponse.json({ ok: false, error: 'Something went wrong. Please try again' }, { status: 500 })
+  if (error) return refuse('Something went wrong. Please try again', 500)
   return NextResponse.json({ ok: true })
 }

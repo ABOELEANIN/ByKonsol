@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import { refuse } from '@/infra/http/refuse'
 import { readBody, text } from '@/infra/http/input'
 import { isLocale } from '@/infra/i18n/messages'
 import {
@@ -30,17 +31,14 @@ export async function POST(req: NextRequest) {
   const email = b.email.toLowerCase()
   const language = isLocale(b.language) ? b.language : 'en'
   if (!isEmail(email) || isPortalAddress(email))
-    return NextResponse.json(
-      { ok: false, error: 'Enter your work email, for example you@company.com' },
-      { status: 400 },
-    )
-  if (!mailReady()) return NextResponse.json({ ok: false, code: 'mail_off' }, { status: 503 })
+    return refuse('Enter your work email, for example you@company.com', 400)
+  if (!mailReady()) return refuse('ByKonsol cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
   // Hidden field that people never see: only a robot fills it
   if (b.company_fax) return NextResponse.json({ ok: true })
 
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('signup-ip', clientIp(req)), 10, 60)))
-    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
+    return refuse('Too many tries. Please wait an hour and try again', 429)
 
   const origin = linkOrigin(req.nextUrl.origin)
   // After the answer is sent, so its timing does not show whether the address is known

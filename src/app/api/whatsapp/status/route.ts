@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { refuse } from '@/infra/http/refuse'
 import { SITE } from '@/features/messaging/whatsappServer'
 import { whatsappStatus } from '@/features/messaging/api'
 
@@ -11,9 +12,9 @@ export async function GET() {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Sign in first' }, { status: 401 })
+  if (!user) return refuse('Sign in first', 401)
   const { data, error } = await whatsappStatus(supabase)
-  if (error) return NextResponse.json({ error: 'WhatsApp status cannot be read' }, { status: 500 })
+  if (error) return refuse('WhatsApp status cannot be read', 500)
   const { ready, number, ...setup } = data as Record<string, unknown>
   if (!('phone_id' in setup)) return NextResponse.json({ ready, number })
   return NextResponse.json({ ready, number, setup: { ...setup, webhook: `${SITE}/api/whatsapp/webhook` } })

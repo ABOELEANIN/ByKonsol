@@ -51,12 +51,28 @@ const checkedInput = {
   create: context => Object.fromEntries(RAW_INPUT.map(at => [at, node => context.report({ node, messageId: 'raw' })])),
 }
 
+/** A server route that says no does it with refuse (ADR 0014), so every caller finds the reason in the same place. */
+const NO_BY_HAND = [
+  "CallExpression[callee.property.name='json'][arguments.0.type='ObjectExpression'] > ObjectExpression:first-child > Property[key.name='error']",
+  "CallExpression[callee.property.name='json'] > ObjectExpression > Property[key.name='status'][value.value>=400]",
+]
+const oneRefusal = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { byHand: 'Say no with refuse (src/infra/http/refuse.ts). An exception needs a reason.' },
+  },
+  create: context =>
+    Object.fromEntries(NO_BY_HAND.map(at => [at, node => context.report({ node, messageId: 'byHand' })])),
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const local = {
   rules: {
     'no-double-assertion': noDoubleAssertion,
     'off-needs-reason': offNeedsReason,
     'checked-input': checkedInput,
+    'one-refusal': oneRefusal,
   },
 }
 export default local

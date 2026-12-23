@@ -2,6 +2,7 @@ import { toolUseInput } from '@/shared/lib/claude'
 import { errorText } from '@/shared/lib/format'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
+import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { asSent, id, readBody, text } from '@/infra/http/input' // eslint-disable-line local/checked-input -- see REQUEST
@@ -115,55 +116,43 @@ export async function POST(req: NextRequest) {
   const body = await readBody(req, REQUEST, { large: true })
   const supabase = await createClient()
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth?.user) return NextResponse.json({ ok: false, error: 'Sign in first' }, { status: 401 })
+  if (!auth?.user) return refuse('Sign in first', 401)
 
   const admin = createAdminClient()
   if (!(await rateOk(admin, rateKey('ai-tool', auth.user.id), 60, 60)))
-    return NextResponse.json({ ok: false, error: 'Too many tries. Please wait an hour and try again' }, { status: 429 })
+    return refuse('Too many tries. Please wait an hour and try again', 429)
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'No AI key is saved yet. The Portal Super Admin can add it in AI Logistics Manager › AI KEY.',
-      },
-      { status: 400 },
-    )
+    return refuse('No AI key is saved yet. The Portal Super Admin can add it in AI Logistics Manager › AI KEY.', 400)
   const model = st?.model || 'claude-sonnet-5-5'
 
   try {
     if (body.mode === 'draft') {
       const { data: isSA } = await isSuperAdmin(supabase)
-      if (!isSA)
-        return NextResponse.json({ ok: false, error: 'Only the Portal Super Admin can design tools' }, { status: 403 })
+      if (!isSA) return refuse('Only the Portal Super Admin can design tools', 403)
       const prompt = body.prompt
-      if (prompt.length < 8)
-        return NextResponse.json({ ok: false, error: 'Describe the tool in a sentence or two' }, { status: 400 })
+      if (prompt.length < 8) return refuse('Describe the tool in a sentence or two', 400)
       const current = body.current
         ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(body.current).slice(0, 8000)}`
         : ''
       const spec = await ask(key as string, model, DRAFT_GUIDE, prompt.slice(0, 4000) + current, 'tool', DRAFT_SCHEMA)
-      if (!spec?.name)
-        return NextResponse.json(
-          { ok: false, error: 'The AI did not return a tool. Try describing it differently.' },
-          { status: 502 },
-        )
+      if (!spec?.name) return refuse('The AI did not return a tool. Try describing it differently.', 502)
       return NextResponse.json({ ok: true, spec })
     }
 
     if (body.mode === 'run') {
       const { data: tool } = await toolById(supabase, body.toolId)
-      if (!tool) return NextResponse.json({ ok: false, error: 'Tool not found' }, { status: 404 })
+      if (!tool) return refuse('Tool not found', 404)
       const { data: ship } = await shipmentForTool(supabase, body.shipmentId)
-      if (!ship) return NextResponse.json({ ok: false, error: 'Shipment not found' }, { status: 404 })
+      if (!ship) return refuse('Shipment not found', 404)
       const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
       const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
       const out = await ask(key as string, model, system, user, 'result', RUN_SCHEMA)
-      if (!out) return NextResponse.json({ ok: false, error: 'The AI did not return a result' }, { status: 502 })
+      if (!out) return refuse('The AI did not return a result', 502)
       return NextResponse.json({ ok: true, result: out })
     }
-    return NextResponse.json({ ok: false, error: 'Unknown request' }, { status: 400 })
+    return refuse('Unknown request', 400)
   } catch (e) {
-    return NextResponse.json({ ok: false, error: errorText(e) || 'The AI service failed' }, { status: 502 })
+    return refuse(errorText(e) || 'The AI service failed', 502)
   }
 }
