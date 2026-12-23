@@ -4,8 +4,8 @@
 
 Measured 2026-12-23 at commit `0f18419`. Self-assessed: this is not a certification.
 
-- **Verified score: 72.5 of 100 (7.3 of 10)**
-- Evidence completeness: 90% of the weight has a measured result
+- **Verified score: 73.5 of 100 (7.3 of 10)**
+- Evidence completeness: 92% of the weight has a measured result
 - Criteria met in full: 36 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
@@ -20,7 +20,7 @@ load test.
 | Code quality and maintainability      | 10     | 8      |
 | Automated testing                     | 15     | 8      |
 | Performance and scalability           | 10     | 4      |
-| Reliability and disaster recovery     | 10     | 4.5    |
+| Reliability and disaster recovery     | 10     | 5.5    |
 | CI/CD and deployment governance       | 5      | 5      |
 | Documentation and compliance evidence | 5      | 5      |
 
@@ -95,13 +95,13 @@ load test.
 
 ## Reliability and disaster recovery
 
-| Id    | Weight | Requirement                       | Threshold                               | Measured by                    | Result                                                                                    | Status     | Next step             |
-| ----- | ------ | --------------------------------- | --------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------- | ---------- | --------------------- |
-| REL-1 | 2      | A backup is made every night      | 100% of nights                          | Backup job                     | Nightly and encrypted; success rate over a month not known yet                            | partial    | Read after 30 days    |
-| REL-2 | 3      | A backup can be restored          | All tables, checked                     | Restore drill                  | 21 Dec: 301 of 301 tables                                                                 | pass       | Repeat every month    |
-| REL-3 | 2      | Little data is lost in a disaster | RPO 15 minutes                          | Backup interval                | 24 hours                                                                                  | fail       | Owner decision (cost) |
-| REL-4 | 2      | The service is back soon          | RTO 60 minutes, app rollback 10 minutes | Timed exercise                 | Not timed                                                                                 | unverified | ENG-016               |
-| REL-5 | 1      | An outage is noticed              | Within 5 minutes                        | Job uptime, audit.uptime_state | The database asks the sign-in page every 5 minutes and keeps the answer; nobody is called | partial    | ENG-016               |
+| Id    | Weight | Requirement                       | Threshold                               | Measured by                    | Result                                                                                                             | Status  | Next step             |
+| ----- | ------ | --------------------------------- | --------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------- | --------------------- |
+| REL-1 | 2      | A backup is made every night      | 100% of nights                          | Backup job                     | Nightly and encrypted; success rate over a month not known yet                                                     | partial | Read after 30 days    |
+| REL-2 | 3      | A backup can be restored          | All tables, checked                     | Restore drill                  | 21 Dec: 301 of 301 tables                                                                                          | pass    | Repeat every month    |
+| REL-3 | 2      | Little data is lost in a disaster | RPO 15 minutes                          | Backup interval                | 24 hours                                                                                                           | fail    | Owner decision (cost) |
+| REL-4 | 2      | The service is back soon          | RTO 60 minutes, app rollback 10 minutes | Timed exercise                 | App rollback 8 seconds, timed on the test site on 23 December 2026; the restore of the whole database is not timed | partial | ENG-016               |
+| REL-5 | 1      | An outage is noticed              | Within 5 minutes                        | Job uptime, audit.uptime_state | The database asks the sign-in page and keeps the answers; nobody is called                                         | partial | ENG-016               |
 
 ## CI/CD and deployment governance
 
