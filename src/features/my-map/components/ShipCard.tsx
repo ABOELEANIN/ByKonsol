@@ -1,7 +1,7 @@
 // My MAP shipment card: journey progress, ETA countdown, customs & documents, cargo and parties, next step.
 import { useState } from 'react'
 import { font, type Carrier, type Ship } from '../lib/mapLib'
-import { journeyDone } from '../lib/shipCard'
+import { journeyDone, placeNote } from '../lib/shipCard'
 import { ShipCustoms } from './ship/ShipCustoms'
 import { ShipFacts } from './ship/ShipFacts'
 import { ShipDates, ShipMarks } from './ship/ShipHead'
@@ -37,6 +37,7 @@ export default function ShipCard({
     <div>
       <ShipMarks s={s} now={now} />
       <ShipDates s={s} now={now} />
+      <Note text={placeNote(s, !!carrier?.estimated)} />
       <ShipRoute s={s} done={journeyDone(s, carrier)} />
       <div role="tablist" style={{ display: 'flex', borderBottom: '1px solid var(--byk-border)', marginBottom: 10 }}>
         {TABS.map(([k, label]) => (
@@ -50,6 +51,11 @@ export default function ShipCard({
     </div>
   )
 }
+
+const Note = ({ text }: { text: string }) =>
+  text ? (
+    <div style={{ fontSize: 11.5, lineHeight: 1.4, color: 'var(--byk-sub)', margin: '-4px 0 12px' }}>{text}</div>
+  ) : null
 
 function Tab({ label, on, badge, onOpen }: { label: string; on: boolean; badge: number; onOpen: () => void }) {
   return (

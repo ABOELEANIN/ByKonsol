@@ -25,6 +25,13 @@ select t.keep('d_invoice', (public.fn_invoice_save(jsonb_build_object('invoice_n
 select t.keep('d_decl', (public.fn_cst_declaration_save('{"decl_type": "ICD", "lines": [{"hs_code": "110100", "quantity": 1, "customs_value": 10}]}')->>'id')::uuid);
 reset role;
 insert into public.app_error_log (message) values ('an error');
+-- two ports for the journey of a shipment, in the shared list that everybody reads
+set session_replication_role = replica;
+insert into md.unl (tenant_id, row_key, unl_code, unl_name, cnt_code, active, seaport)
+select 'a1000000-0000-0000-0000-000000000001', c, c, c, 'EG', true, true from (values ('EGAAA'), ('EGBBB')) v(c);
+set session_replication_role = origin;
+-- a plan the database keeps shows every table a function reads; without this a missing right is found only now and then
+select set_config('plan_cache_mode', 'force_generic_plan', false);
 select t.keep('dep', id) from public.departments where company_id = t.id('NILE') and name = 'Purchasing';
 
 create table t.duty (n int generated always as identity, area text, what text, may text, sql text);

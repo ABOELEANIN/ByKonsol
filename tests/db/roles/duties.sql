@@ -13,6 +13,7 @@ insert into t.duty (area, what, may, sql) values
   ('shipments', 'make a shipment', 'yyyynnn', format('insert into public.shipments (tenant_id, template_id, module_id, reference) values (%L, %L, %L, ''N'')', t.id('NILE'), t.id('template'), t.id('module'))),
   ('shipments', 'start a shipment', 'yyyynnn', format('select public.fn_shipment_start(%L)::text', t.id('DUTY'))),
   ('shipments', 'change a shipment', 'yyyynnn', format('update public.shipments set status = status where id = %L', t.id('DUTY'))),
+  ('shipments', 'save the journey of a shipment', 'yyyynnn', format('select public.fn_shipment_journey_save(%L, ''{"mode":"SEA","from":"EGAAA","to":"EGBBB","etd":"2026-12-01","eta":"2026-12-30"}'')::text', t.id('DUTY'))),
   ('shipments', 'delete a shipment', 'ynnnnnn', format('delete from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'fill in a step of their department', 'yyyynnn', format('select public.fn_submit_record(%L, ''{}'')::text', t.ss('DUTY', 's_docs'))),
   ('shipments', 'complete a step of their department', 'yyyynnn', format('select public.fn_set_my_step_status(%L, ''COMPLETED'')::text', t.ss('DUTY', 's_docs'))),

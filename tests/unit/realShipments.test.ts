@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { along, measured, straight, wayKey, withEstimates } from '@/features/my-map/lib/estimate'
+import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
+import { km, SeaMap, type Point } from '@/features/my-map/lib/seaRoute'
+import { placeNote } from '@/features/my-map/lib/shipCard'
+import { formOf, modeOf, toSave } from '@/features/shipments/lib/journey'
+
+const sea = new SeaMap(new Uint8Array(readFileSync('public/map/sea.bin')))
+const SHANGHAI: Point = [31.2, 121.33],
+  ALEXANDRIA: Point = [31.18, 29.92],
+  ROTTERDAM: Point = [51.95, 4.14],
+  LOS_ANGELES: Point = [33.74, -118.26]
+const length = (w: Point[]) => measured(w)[w.length - 1][2]
+const near = (w: Point[], p: Point, d: number) => {
+  const way = measured(w)
+  return Array.from({ length: 400 }, (_, i) => along(way, i / 399)).some(x => km([x.lat, x.lon], p) < d)
+}
+
+describe('sea routes', () => {
+  it('go through Suez, not over land', () => {
+    const way = sea.route(SHANGHAI, ALEXANDRIA)!
+    expect(length(way)).toBeGreaterThan(12500)
+    expect(length(way)).toBeLessThan(14500)
+    expect(near(way, [30.0, 32.55], 120)).toBe(true)
+    expect(near(way, [1.2, 103.8], 200)).toBe(true)
+  })
+  it('go round Spain and across the Pacific', () => {
+    expect(near(sea.route(ROTTERDAM, ALEXANDRIA)!, [35.95, -5.6], 120)).toBe(true)
+    expect(length(sea.route(SHANGHAI, LOS_ANGELES)!)).toBeLessThan(12500)
+  })
+  it('do not exist to a lake or an inland place', () => {
+    expect(sea.route(ALEXANDRIA, [40.37, 49.85])).toBeNull()
+    expect(sea.route([-15, 25], ALEXANDRIA)).toBeNull()
+  })
+})
+
+const DAY = 864e5
+const T = Date.parse('2026-12-23T12:00:00Z')
+const at = (d: number) => new Date(T + d * DAY).toISOString()
+const ship = (o: Partial<Ship>) =>
+  ({
+    id: 's',
+    reference: 'SHP-1',
+    mode: 'SEA',
+    status: 'IN_TRANSIT',
+    carrier_key: 'EST-1',
+    carrier_kind: 'VESSEL',
+    carrier_name: 'Test Star',
+    origin_code: 'CNSHA',
+    dest_code: 'EGALY',
+    ends: [...SHANGHAI, ...ALEXANDRIA],
+    etd: at(-10),
+    eta: at(10),
+    ...o,
+  }) as Ship
+const way = measured(sea.route(SHANGHAI, ALEXANDRIA)!)
+const shown = (list: Ship[], t = T) =>
+  withEstimates({ shipments: list, carriers: [] } as unknown as MapData, { [wayKey(list[0])]: way }, t)
+
+describe('estimated positions', () => {
+  it('half of the time is half of the way', () => {
+    const { carriers, shipments } = shown([ship({}), ship({ id: 's2' })])
+    expect(carriers).toHaveLength(1)
+    expect(carriers[0].progress).toBeCloseTo(0.5)
+    expect(carriers[0]).toMatchObject({ estimated: true, is_sample: false, state: 'UNDERWAY' })
+    expect(shipments.map(s => s.lat)).toEqual([carriers[0].lat, carriers[0].lat])
+  })
+  it('waits before the port until the arrival is recorded', () => {
+    expect(shown([ship({ eta: at(-1) })]).carriers[0]).toMatchObject({ progress: 0.97, speed_kmh: 0 })
+  })
+  it('uses the usual speed when no arrival is known', () => {
+    const c = shown([ship({ eta: null })]).carriers[0]
+    expect(c.speed_kmh).toBe(30)
+    expect(c.progress).toBeCloseTo((10 * 24 * 30) / way[way.length - 1][2])
+  })
+  it('the replay shows it at the port before it left, and under way before it arrived', () => {
+    const before = shown([ship({})], T - 11 * DAY)
+    expect(before.carriers).toEqual([])
+    expect(before.shipments[0]).toMatchObject({ status: 'BOOKED', lat: SHANGHAI[0], place_code: 'CNSHA' })
+    const arrived = ship({ status: 'ARRIVED', eta: at(-2) })
+    expect(shown([arrived]).shipments[0].status).toBe('ARRIVED')
+    expect(shown([arrived], T - 3 * DAY).shipments[0].status).toBe('IN_TRANSIT')
+  })
+  it('stays off the map without ports, and leaves samples alone', () => {
+    const none = ship({ ends: [null, null, ...ALEXANDRIA] })
+    expect(shown([none]).carriers).toEqual([])
+    const sample = { shipments: [ship({ ends: null })], carriers: [] } as unknown as MapData
+    expect(withEstimates(sample, {}, T)).toBe(sample)
+  })
+  it('flies the short way over the date line', () => {
+    const w = straight([35.55, 139.78], LOS_ANGELES)
+    expect(w[w.length - 1][2]).toBeLessThan(9000)
+    const mid = along(w, 0.5)
+    expect(mid.lat).toBeGreaterThan(45)
+    expect(Math.abs(mid.lon)).toBeGreaterThan(150)
+  })
+  it('says what is missing', () => {
+    expect(placeNote(ship({ ends: null }), false)).toBe('')
+    expect(placeNote(ship({ ends: [null, null, 1, 1] }), false)).toMatch(/ports/)
+    expect(placeNote(ship({ etd: null }), false)).toMatch(/dates/)
+    expect(placeNote(ship({}), true)).toMatch(/estimated/)
+    expect(placeNote(ship({}), false)).toBe('')
+  })
+})
+
+describe('journey of a shipment', () => {
+  it('keeps the moments when the form is opened and saved', () => {
+    const saved = { mode: 'Ocean FCL', vessel: 'Test Star', voyage: null, from: 'CNSHA', to: 'EGALY' }
+    const form = formOf({ ...saved, etd: '2026-12-01T08:30:00+00:00', atd: null, eta: null, ata: null })
+    expect(form).toMatchObject({ mode: 'SEA', vessel: 'Test Star', voyage: '', atd: '' })
+    expect(toSave(form)).toMatchObject({ etd: '2026-12-01T08:30:00.000Z', atd: '' })
+  })
+  it('understands older words', () => {
+    expect(['Air freight', 'TRUCK', 'FCL', null].map(modeOf)).toEqual(['AIR', 'LAND', 'SEA', ''])
+  })
+})

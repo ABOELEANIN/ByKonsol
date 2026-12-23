@@ -1,0 +1,56 @@
+// The journey of a shipment: how it travels, between which ports and when (public.fn_shipment_journey).
+type JourneyMode = 'SEA' | 'AIR' | 'LAND'
+export type Journey = {
+  mode: string | null
+  vessel: string | null
+  voyage: string | null
+  from: string | null
+  to: string | null
+  etd: string | null
+  atd: string | null
+  eta: string | null
+  ata: string | null
+}
+export type JourneyForm = Record<keyof Journey, string>
+
+export const MODES: [JourneyMode, string][] = [
+  ['SEA', 'Sea'],
+  ['AIR', 'Air'],
+  ['LAND', 'Land'],
+]
+const DATES = ['etd', 'atd', 'eta', 'ata'] as const
+
+/** A saved moment as a date-and-time box wants it, in the time of this device. */
+function toBox(at: string | null) {
+  const d = at ? new Date(at) : null
+  if (!d || isNaN(d.getTime())) return ''
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+/** How it travels, also when an older form saved it in other words ("Ocean FCL", "Air freight"). */
+export const modeOf = (mode: string | null): JourneyMode | '' =>
+  !mode ? '' : /air|flight/i.test(mode) ? 'AIR' : /road|truck|land|rail/i.test(mode) ? 'LAND' : 'SEA'
+
+export function formOf(j: Journey | null): JourneyForm {
+  const text = (k: keyof Journey) => j?.[k] || ''
+  return {
+    mode: modeOf(j?.mode ?? null),
+    vessel: text('vessel'),
+    voyage: text('voyage'),
+    from: text('from'),
+    to: text('to'),
+    etd: toBox(j?.etd ?? null),
+    atd: toBox(j?.atd ?? null),
+    eta: toBox(j?.eta ?? null),
+    ata: toBox(j?.ata ?? null),
+  }
+}
+
+/** What goes to the database: the boxes with their moments in world time. */
+export function toSave(f: JourneyForm): JourneyForm {
+  const out = { ...f }
+  DATES.forEach(k => {
+    out[k] = f[k] ? new Date(f[k]).toISOString() : ''
+  })
+  return out
+}

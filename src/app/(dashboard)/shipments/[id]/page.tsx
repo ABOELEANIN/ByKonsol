@@ -3,14 +3,23 @@ import { notFound } from 'next/navigation'
 import { RunPanel, SharedShipmentCard, ShipmentEmails, ShipmentWhatsApp, type Shared } from '@/features/shipments'
 import {
   colorOf,
+  JourneyCard,
   PhaseList,
   SharedOnly,
   ShipmentFacts,
   ShipmentHeader,
   ToolLinks,
+  type Journey,
   toolsOf,
 } from '@/features/shipments/detail'
-import { getShared, shipmentDetail, shipmentSteps, shipmentView, systemTools } from '@/features/shipments/pages'
+import {
+  getShared,
+  shipmentDetail,
+  shipmentJourney,
+  shipmentSteps,
+  shipmentView,
+  systemTools,
+} from '@/features/shipments/pages'
 import { getMe } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
 import { rowsOf } from '@/shared/lib/answers'
@@ -32,10 +41,11 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  const [{ data: toolRows }, { data: detail }, { data: steps }] = await Promise.all([
+  const [{ data: toolRows }, { data: detail }, { data: steps }, { data: journey }] = await Promise.all([
     systemTools(supabase),
     shipmentDetail(supabase, id),
     shipmentSteps(supabase, id),
+    shipmentJourney(supabase, id),
   ])
   const tools = rowsOf<SystemTool>(toolRows)
   const { reference, module_code } = shipment
@@ -49,6 +59,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
         <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
       )}
       <ShipmentFacts shipment={shipment} detail={detail} />
+      <JourneyCard shipmentId={id} journey={journey as Journey | null} />
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}
