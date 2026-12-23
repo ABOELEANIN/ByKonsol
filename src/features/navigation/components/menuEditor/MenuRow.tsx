@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { roleLabel } from '@/shared/lib/roleLabel'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { PageIcon } from '@/shared/ui/PageIcon'
+import { currentHref } from '../NavLayout'
 import type { MenuEditor } from '../../hooks/useMenuEditor'
 import {
   EDITOR,
@@ -113,7 +115,7 @@ function LinkName({ n, m }: Pick<RowProps, 'n' | 'm'>) {
   const item = n.href ? m.cat.items.get(n.href) : undefined
   return (
     <>
-      <span style={{ width: 16, textAlign: 'center', color: C.muted }}>{item?.icon || '·'}</span>
+      <PageIcon href={currentHref(n.href || '')} glyph={item?.icon} />
       <span
         className="byk-nav-name"
         style={{ fontFamily: exo, fontWeight: 600, fontSize: 13, color: C.text, minWidth: 160 }}

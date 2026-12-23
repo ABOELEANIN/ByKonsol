@@ -27,13 +27,8 @@ import {
   ROLE_LABEL,
 } from './sidebarNav'
 import type { Role, NavItem } from './sidebarNav'
-<<<<<<< HEAD
-import { NavIcon, BykMark, SocialLinks } from './SidebarParts'
-=======
 import { BykMark, SocialLinks } from './SidebarParts'
 import { PageIcon } from '@/shared/ui/PageIcon'
-export { NAV_CATALOG } from './sidebarNav'
->>>>>>> origin/main
 
 interface SidebarMe {
   full_name: string
