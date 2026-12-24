@@ -5,6 +5,7 @@ import { getMe, type PortalRole } from '@/infra/session/me'
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { readQuery, text } from '@/infra/http/input'
+import { unread } from '@/shared/lib/answers'
 import { orgTypeLabel } from '@/shared/lib/orgType'
 import { companyRows } from '@/infra/session/companies'
 import {
@@ -200,5 +201,8 @@ export async function GET(req: Request) {
     })),
   ]
   const hits: SearchHit[] = found.map(h => ({ ...h, id: h.id ?? '', title: h.title ?? '' }))
+  // nothing found is only said when every list could be read
+  const why = unread(companies, users, invites, ships, partners, locs, items, tpls, depts, mails, pos, sos)
+  if (why && !hits.length) return refuse(why, 503)
   return NextResponse.json({ hits })
 }
