@@ -1,7 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import { PlusBox } from '@/shared/ui/Collapse'
 import type { Phase } from './TemplateEditorParts'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 export default function PhaseHeader({
   m,

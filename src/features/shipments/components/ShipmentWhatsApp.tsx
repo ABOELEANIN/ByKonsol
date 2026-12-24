@@ -8,7 +8,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Badge, C, mono, useToast } from '@/shared/ui/kit'
 import { rowsOf, unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type Channel = 'whatsapp' | 'wecom'
 const CARDS: { channel: Channel; title: string }[] = [

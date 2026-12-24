@@ -4,7 +4,7 @@ import { Fragment } from 'react'
 import { Badge, Btn, C, Empty, Panel, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { ago, browserName, openCount, reasonWord, roleWord, type SessionUser, type SignOut } from '../../lib/sessions'
 import type { Sessions } from './useSessions'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 const PURPLE = '#A855F7'
 const REASON_COLOR: Record<string, string> = { bot: C.red, limit: C.amber }

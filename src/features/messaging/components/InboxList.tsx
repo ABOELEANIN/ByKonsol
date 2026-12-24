@@ -5,7 +5,7 @@ import { type Agent, boxOfThread, emptyText, ownerKey } from '../lib/inbox'
 import { C, exo, mono } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { agentState, when } from './InboxClientParts'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type Thread = InboxM['shown'][number]
 const oneLine = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const

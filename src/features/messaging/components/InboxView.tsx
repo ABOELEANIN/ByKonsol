@@ -8,7 +8,7 @@ import Composer from './Composer'
 import InboxFolders from './InboxFolders'
 import InboxList from './InboxList'
 import InboxReader from './InboxReader'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type Kind = InboxM['kind']
 function titleOf(kind: Kind) {

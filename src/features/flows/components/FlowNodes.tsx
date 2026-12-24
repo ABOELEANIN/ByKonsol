@@ -1,5 +1,6 @@
 'use client'
-import { AppIcon, Sign } from '@/shared/ui/PageIcon'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'

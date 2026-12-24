@@ -6,7 +6,7 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { OrgFunction } from './OrgFunction'
 import { OrgPerson } from './OrgPerson'
 import { NO_FN, LOCK_TIP, meta, plural, Toggle } from './OrganisationClientParts'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type Group = OrgM['groups'][number]
 type Dept = NonNullable<Group['dept']>

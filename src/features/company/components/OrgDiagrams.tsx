@@ -7,7 +7,7 @@ import { meta, plural } from './OrganisationClientParts'
 import type { Person } from '../lib/people'
 import { RoleBadge } from './PeopleParts'
 import type { OrgM } from './useOrganisation'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 function NodeName({ children }: { children: ReactNode }) {
   return <div style={{ fontFamily: exo, fontWeight: 700, fontSize: 13, color: C.text }}>{children}</div>

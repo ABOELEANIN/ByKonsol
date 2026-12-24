@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { PageIcon, Sign } from '@/shared/ui/PageIcon'
+import { PageIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { getMe } from '@/infra/session/me'
 
 const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools', '/admin/engineering-health']

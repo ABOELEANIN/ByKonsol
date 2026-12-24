@@ -3,7 +3,7 @@ import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { Agent, Thread } from '../../lib/inbox'
 import { agentState, Body, intentText } from '../InboxClientParts'
 import type { InboxM } from '../useInbox'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type Pending = NonNullable<ReturnType<InboxM['pending']['get']>>
 

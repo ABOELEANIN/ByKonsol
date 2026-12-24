@@ -3,7 +3,7 @@ import type { InboxM } from './useInbox'
 import { boxKey, ownerKey } from '../lib/inbox'
 import { iconBtn, navItem } from './inboxStyles'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 type FolderProps = { m: InboxM; f: InboxM['visibleFolders'][number] }
 function RenameFolder({ m, f }: FolderProps) {

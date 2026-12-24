@@ -7,7 +7,7 @@ import { useChat, type Chat } from '../../hooks/useWecom'
 import { hoursLeft, nameOf, textFits, type ChatMessage, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
 import { ContactBar } from './ContactBar'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 const MARK: Record<string, { text: string; color: string }> = {
   sending: { text: 'SENDING…', color: C.amber },

@@ -3,7 +3,7 @@ import { C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { Picture, blank, type Row, type Tbl } from '../masterTablesShared'
 import { pressRow } from '@/shared/ui/press'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 /** The rows of the chosen list; a click opens one. */
 export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: Row[] }) {

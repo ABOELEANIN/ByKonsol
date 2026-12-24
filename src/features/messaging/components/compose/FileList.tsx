@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { formatSize } from '@/shared/lib/format'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { ComposerModel } from '../../hooks/useComposer'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 /** The files of the e-mail: those of a forwarded one, and the ones added here. */
 export function FileList({ m }: { m: ComposerModel }) {

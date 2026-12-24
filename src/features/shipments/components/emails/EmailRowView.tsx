@@ -1,12 +1,11 @@
 'use client'
-import type { IconName } from '@/shared/ui/iconMap'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { ShipmentEmailsState } from '../../hooks/useShipmentEmails'
 import { canIntervene, canUnlink, needsPerson, type EmailLink, type EmailRow } from '../../lib/shipmentEmails'
 import { when } from './when'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign, type SignName } from '@/shared/ui/Sign'
 
-const CHIP: Record<string, { icon: IconName; label: string; color: string }> = {
+const CHIP: Record<string, { icon: SignName; label: string; color: string }> = {
   awaiting_reply: { icon: 'wait', label: 'WAITING FOR REPLY', color: C.blue },
   reply_received: { icon: 'ai-agent', label: 'REPLY BEING READ', color: C.purple },
   action_taken: { icon: 'ai-agent', label: 'DONE BY AI', color: C.green },

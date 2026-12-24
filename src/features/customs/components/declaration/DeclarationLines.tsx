@@ -16,7 +16,7 @@ import {
 import type { Customs } from '../../hooks/useCustoms'
 import { hsCell, numTd, selStyle, textCell } from '../customsCells'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 function LineRow({
   l,

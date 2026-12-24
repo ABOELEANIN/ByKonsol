@@ -1,6 +1,7 @@
 'use client'
 
-import { AppIcon, Sign } from '@/shared/ui/PageIcon'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'

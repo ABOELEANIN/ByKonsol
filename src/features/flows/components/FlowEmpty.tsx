@@ -4,7 +4,7 @@ import { flowInit } from '../data/flow'
 import { Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { DescribeDrawer, GalleryDrawer } from './FlowAI'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 // shown while the workflow loads, and when the template has no workflow yet
 export default function FlowEmpty({ m }: { m: FlowB }) {

@@ -1,5 +1,6 @@
 'use client'
-import { AppIcon, Sign } from '@/shared/ui/PageIcon'
+import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import { C, mono } from '@/shared/ui/kit'
 import { AI_PALETTE, KIND, Kind, PALETTE } from './flowShared'

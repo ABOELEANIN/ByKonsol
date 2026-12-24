@@ -3,7 +3,7 @@ import type { FlowB } from './useFlowBuilder'
 import { flowAutolayout } from '../data/flow'
 import { Badge, Btn, C, mono } from '@/shared/ui/kit'
 import { ago } from './flowShared'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 /** Somebody else is editing, or this person may only look */
 function Taken({ lock, takeOver }: { lock: NonNullable<FlowB['lock']>; takeOver: FlowB['takeOver'] }) {

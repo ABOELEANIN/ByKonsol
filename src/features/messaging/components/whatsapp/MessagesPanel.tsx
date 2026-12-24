@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Badge, C, Empty, Input, Panel, Td, Th, mono } from '@/shared/ui/kit'
 import { EVENT_LABEL, fmtPhone, matching, type WaMessage } from '../../lib/waScreen'
 import { meta } from './styles'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 const STATUS_COLOR: Record<string, string> = {
   sent: C.blue,

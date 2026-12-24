@@ -1,7 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Phase, Step } from './TemplateEditorParts'
 import StepBadges from './StepBadges'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 export default function StepLine({
   m,

@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { PAGE_ICONS, pictureOf, type IconName } from './iconMap'
-
-export const ICON_FOLDER = '/icons/v1'
+import { ICON_FOLDER } from './Sign'
 
 /** One picture of the icon set. It follows the dark or light theme by itself (only that picture is loaded); pass `on`
  *  where the surface behind it is always dark or always light. The label beside it or the button's name says what it is.
@@ -36,11 +35,6 @@ export function AppIcon({
       {children}
     </span>
   )
-}
-
-/** A small picture in a line of text or before a button's words. */
-export function Sign({ name, size = 16 }: { name: IconName; size?: number }) {
-  return <AppIcon name={name} size={size} style={{ verticalAlign: '-3px' }} />
 }
 
 /** The icon of a page, by its address. `glyph` stands in for a page without a picture. */

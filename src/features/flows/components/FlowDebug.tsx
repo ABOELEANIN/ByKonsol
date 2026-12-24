@@ -8,7 +8,7 @@ import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
 import { whyNot, rowsOf, unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 export interface RunRow {
   id: string

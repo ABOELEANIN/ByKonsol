@@ -1,7 +1,7 @@
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { H, W, type Ann } from '../flowShared'
 import type { FlowB } from '../useFlowBuilder'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 const Act = ({ name, color, title, onClick }: { name: string; color: string; title?: string; onClick: () => void }) => (
   <button

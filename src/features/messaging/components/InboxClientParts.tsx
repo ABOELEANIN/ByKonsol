@@ -1,12 +1,12 @@
 'use client'
 import { useState } from 'react'
-import type { IconName } from '@/shared/ui/iconMap'
 import { C } from '@/shared/ui/kit'
+import type { SignName } from '@/shared/ui/Sign'
 import { escapeHtml } from '@/shared/lib/format'
 import type { Agent, Msg } from '../lib/inbox'
 
 /** How an AI-started email stands, in the words a person needs. */
-export function agentState(a: Agent): { icon: IconName; label: string; color: string; you: boolean } {
+export function agentState(a: Agent): { icon: SignName; label: string; color: string; you: boolean } {
   switch (a.status) {
     case 'awaiting_reply':
       return { icon: 'wait', label: 'WAITING FOR REPLY', color: C.blue, you: false }

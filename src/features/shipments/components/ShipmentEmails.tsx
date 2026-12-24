@@ -6,7 +6,7 @@ import { useShipmentEmails } from '../hooks/useShipmentEmails'
 import { needsPerson } from '../lib/shipmentEmails'
 import { EmailRowView } from './emails/EmailRowView'
 import { LinkEmail } from './emails/LinkEmail'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 /** Every email linked to one shipment, with the AI's status for emails it started. */
 export default function ShipmentEmails({ shipmentId }: { shipmentId: string }) {

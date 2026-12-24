@@ -2,7 +2,7 @@
 import { Crumbs } from '@/shared/ui/PageParts'
 import dynamic from 'next/dynamic'
 import type { TplEditor } from '../hooks/useTemplateEditor'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 // opened by a click: loaded at that moment, so the page itself stays light
 const FormBuilder = dynamic(() => import('./FormBuilder'))

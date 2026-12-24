@@ -2,7 +2,7 @@
 import { C, exo, mono } from '@/shared/ui/kit'
 import { iconBtn } from '../inboxStyles'
 import type { InboxM } from '../useInbox'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 /** The shipments the open conversation is linked to. */
 export function LinkedShipments({ m }: { m: InboxM }) {

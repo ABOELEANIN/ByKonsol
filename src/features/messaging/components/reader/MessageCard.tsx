@@ -5,7 +5,7 @@ import type { Msg } from '../../lib/inbox'
 import { Body } from '../InboxClientParts'
 import { chip } from '../inboxStyles'
 import type { InboxM } from '../useInbox'
-import { Sign } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 
 function Attached({ m, files }: { m: InboxM; files: NonNullable<Msg['attachments']> }) {
   if (!files.length) return null
