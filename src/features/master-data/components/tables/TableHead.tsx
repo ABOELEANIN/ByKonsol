@@ -3,6 +3,7 @@ import { Badge, Btn, C, Input, exo, mono, orb } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import CompanyColumnsButton from '../CompanyColumns'
 import { LV_COLOR, LV_SHORT, ROLE_COLS, gc, type Me, type Tbl } from '../masterTablesShared'
+import { Sign } from '@/shared/ui/Sign'
 
 function whose(sel: Tbl, companyName: (id: string) => string) {
   if (sel.scope === 'portal') return 'PORTAL REFERENCE'
@@ -69,7 +70,7 @@ export function TableHead({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }
             variant="ghost"
             onClick={() => m.design.open({ ...structuredClone(sel), cols: sel.cols.filter(c => !c.cx) })}
           >
-            ✎ TABLE
+            <Sign name="edit" /> TABLE
           </Btn>
         )}
       </div>

@@ -128,7 +128,7 @@ it('sessions: not known is not "nobody"; details of a person, and signing them o
   for (const words of [
     'USERS SIGNED IN1',
     'Name mona',
-    '2 ⚠',
+    '2',
     'One sign-in too many',
     'webdriver',
     'AI agent check off',

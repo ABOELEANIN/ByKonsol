@@ -1,5 +1,6 @@
 'use client'
 import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { Json } from '@/infra/supabase/database.types'
 import { useCallback, useEffect, useState } from 'react'
@@ -14,6 +15,12 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { AiRecipients } from './AiRecipients'
 import { AiSpending } from './AiSpending'
 import { KIND, Kind } from './flowShared'
+
+const DRAFT_IT = (
+  <>
+    <Sign name="create-with-ai" /> DRAFT IT
+  </>
+)
 
 /** Keeps the draft in HISTORY before it is replaced. Gives the reason when that did not work: then nothing may be replaced. */
 const keepDraft = async (template: string, label: string) =>
@@ -615,7 +622,7 @@ export function DescribeDrawer({
           </Btn>
           {!spec ? (
             <Btn color={C.purple} disabled={busy || !connected || prompt.trim().length < 8} onClick={draft}>
-              {busy ? 'DRAFTING…' : '✨ DRAFT IT'}
+              {busy ? 'DRAFTING…' : DRAFT_IT}
             </Btn>
           ) : (
             <>

@@ -1,6 +1,7 @@
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { H, W, type Ann } from '../flowShared'
 import type { FlowB } from '../useFlowBuilder'
+import { Sign } from '@/shared/ui/Sign'
 
 const Act = ({ name, color, title, onClick }: { name: string; color: string; title?: string; onClick: () => void }) => (
   <button
@@ -50,7 +51,7 @@ export function OpenFolder({ g, m }: { g: Ann; m: FlowB }) {
           padding: '3px 10px',
         }}
       >
-        <span aria-hidden>📁</span>
+        <Sign name="folder" />
         <span style={{ fontFamily: exo, fontSize: 13, fontWeight: 600, color: C.text }}>{g.text}</span>
         <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{b.count} BOXES</span>
         <Act name="CLOSE" color={C.blue} title="Close the folder into one box" onClick={() => toggleGroup(g)} />
@@ -101,7 +102,7 @@ export function ClosedFolder({ g, onDown }: { g: FlowB['gnodes'][string]; onDown
           fontSize: 14,
         }}
       >
-        📁
+        <Sign name="folder" size={20} />
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <Badge color={C.blue}>FOLDER · {g.count} BOXES</Badge>

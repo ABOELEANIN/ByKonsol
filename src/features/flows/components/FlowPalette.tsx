@@ -1,5 +1,6 @@
 'use client'
 import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import { C, mono } from '@/shared/ui/kit'
 import { AI_PALETTE, KIND, Kind, PALETTE } from './flowShared'
@@ -121,7 +122,7 @@ export function FlowPalette({
             fontSize: 13,
           }}
         >
-          ✎
+          <Sign name="edit" />
         </span>
         <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em' }}>STICKY NOTE</span>
       </button>

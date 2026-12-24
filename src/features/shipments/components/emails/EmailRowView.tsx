@@ -3,14 +3,15 @@ import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { ShipmentEmailsState } from '../../hooks/useShipmentEmails'
 import { canIntervene, canUnlink, needsPerson, type EmailLink, type EmailRow } from '../../lib/shipmentEmails'
 import { when } from './when'
+import { Sign, type SignName } from '@/shared/ui/Sign'
 
-const CHIP: Record<string, { icon: string; label: string; color: string }> = {
-  awaiting_reply: { icon: '⏳', label: 'WAITING FOR REPLY', color: C.blue },
-  reply_received: { icon: '🤖', label: 'REPLY BEING READ', color: C.purple },
-  action_taken: { icon: '🤖', label: 'DONE BY AI', color: C.green },
-  escalated: { icon: '⚠️', label: 'NEEDS A PERSON', color: C.amber },
-  expired: { icon: '⚠️', label: 'NO REPLY', color: C.amber },
-  taken_over: { icon: '👤', label: 'TAKEN OVER', color: C.sec },
+const CHIP: Record<string, { icon: SignName; label: string; color: string }> = {
+  awaiting_reply: { icon: 'wait', label: 'WAITING FOR REPLY', color: C.blue },
+  reply_received: { icon: 'ai-agent', label: 'REPLY BEING READ', color: C.purple },
+  action_taken: { icon: 'ai-agent', label: 'DONE BY AI', color: C.green },
+  escalated: { icon: 'warning', label: 'NEEDS A PERSON', color: C.amber },
+  expired: { icon: 'warning', label: 'NO REPLY', color: C.amber },
+  taken_over: { icon: 'my-profile', label: 'TAKEN OVER', color: C.sec },
 }
 
 function LinkedHow({ link }: { link?: EmailLink }) {
@@ -41,7 +42,7 @@ const Subject = ({ row: { id, thread } }: { row: EmailRow }) => (
 )
 /** What the AI did with it */
 function Chip({ agent }: { agent: Agent }) {
-  const chip = CHIP[agent.status] || { icon: '🤖', label: agent.status.toUpperCase(), color: C.sec }
+  const chip = CHIP[agent.status] || { icon: 'ai-agent', label: agent.status.toUpperCase(), color: C.sec }
   return (
     <span
       style={{
@@ -54,7 +55,7 @@ function Chip({ agent }: { agent: Agent }) {
         padding: '2px 7px',
       }}
     >
-      {chip.icon} {chip.label}
+      <Sign name={chip.icon} /> {chip.label}
     </span>
   )
 }

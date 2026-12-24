@@ -7,6 +7,7 @@ import type { Db } from '@/infra/supabase/types'
 import { recordOf } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { companyColumns, tableColumnRemove, tableColumnSave, tableColumns } from '../data/columns'
+import { Sign } from '@/shared/ui/Sign'
 
 const CC_TARGETS = ['ITM', 'PRT', 'VND', 'CUS', 'LSP', 'LOC', 'PO', 'PO_LINE', 'SO', 'SO_LINE']
 type CCol = {
@@ -357,7 +358,7 @@ const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
             padding: '3px 6px',
           }}
         >
-          🔒 {m.key}
+          <Sign name="lock" /> {m.key}
         </span>
       ))}
     </div>

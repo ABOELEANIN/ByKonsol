@@ -1,6 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import type { Phase, Step } from './TemplateEditorParts'
 import StepBadges from './StepBadges'
+import { Sign } from '@/shared/ui/Sign'
 
 export default function StepLine({
   m,
@@ -97,8 +98,8 @@ export default function StepLine({
         >
           {(counts[step.id]?.fields || 0) > 0 ? 'EDIT FORM' : '+ FORM'}
         </button>
-        <button style={btnGhost} onClick={() => startEditStep(step)}>
-          ✏
+        <button style={btnGhost} title="Edit" aria-label="Edit" onClick={() => startEditStep(step)}>
+          <Sign name="edit" />
         </button>
       </div>
     </div>

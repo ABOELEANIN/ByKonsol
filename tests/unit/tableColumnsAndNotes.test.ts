@@ -213,8 +213,8 @@ describe('messages in a list', () => {
     ]
     const onFile = vi.fn()
     const p = await draw(MessagesPanel, { msgs, whose: 'MY ', onFile })
-    expect(p.text()).toMatch(/← INMonaIM-1Hello.*WAITING SETUP.*OUT →.*openBye📎 bl.pdfODD.*—Third/)
-    await p.press('📎 bl.pdf')
+    expect(p.text()).toMatch(/← INMonaIM-1Hello.*WAITING SETUP.*OUT →.*openBye bl.pdfODD.*—Third/)
+    await p.press('bl.pdf')
     expect(onFile).toHaveBeenCalledWith('f/1')
     await p.type('zzz', 'input')
     expect(p.text()).toContain('NOTHING MATCHES')
@@ -264,8 +264,8 @@ describe('messages in a list', () => {
     }
     const p = await draw(InboxList, { m })
     const rows = () => [...p.at.querySelectorAll('button')].map(b => b.textContent)
-    expect(rows()[0]).toMatch(/—.*\(no subject\) \(3\)📎 Hi.*FOLLOW-UP NEEDS OK🔗 IM-1.*📁 CLAIMS/)
-    expect(rows()[1]).toMatch(/Offer.*🔗 SHIPMENT/)
+    expect(rows()[0]).toMatch(/—.*\(no subject\) \(3\) Hi.*FOLLOW-UP NEEDS OK IM-1.*CLAIMS/)
+    expect(rows()[1]).toMatch(/Offer.*SHIPMENT/)
     await click(p.at.querySelector('button'))
     const data = { setData: vi.fn(), effectAllowed: '' }
     const drag = (type: string) =>

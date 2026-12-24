@@ -5,6 +5,7 @@ import { type Agent, boxOfThread, emptyText, ownerKey } from '../lib/inbox'
 import { C, exo, mono } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { agentState, when } from './InboxClientParts'
+import { Sign } from '@/shared/ui/Sign'
 
 type Thread = InboxM['shown'][number]
 const oneLine = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const
@@ -31,12 +32,12 @@ function AgentLine({ m, agent }: { m: InboxM; agent: Agent }) {
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
       <Tag color={st.color}>
-        {st.icon} {st.label}
+        <Sign name={st.icon} /> {st.label}
       </Tag>
       {m.pending.get(agent.id) && <Tag color={C.amber}>FOLLOW-UP NEEDS OK</Tag>}
       {agent.shipment_id && (
         <span style={{ ...small, color: C.faint, padding: '2px 0' }}>
-          🔗 {m.refs.get(agent.shipment_id) || 'SHIPMENT'}
+          <Sign name="hyperlink" /> {m.refs.get(agent.shipment_id) || 'SHIPMENT'}
         </span>
       )}
     </div>
@@ -48,9 +49,13 @@ function placeOf({ scope, boxes, folder, folders }: InboxM, t: Thread) {
   const b = scope === 'all' ? boxOfThread(boxes, t) : undefined
   const mailbox = b && (b.kind === 'personal' ? 'MY EMAIL' : (b.function_name || b.email_address).toUpperCase())
   const kept = folder === 'sent' && t.folder_id
-  return [mailbox, kept && `📁 ${(folders.find(f => f.id === kept)?.name || '').toUpperCase()}`]
-    .filter(Boolean)
-    .join(' · ')
+  if (!kept) return mailbox
+  return (
+    <>
+      {mailbox && `${mailbox} · `}
+      <Sign name="folder" /> {(folders.find(f => f.id === kept)?.name || '').toUpperCase()}
+    </>
+  )
 }
 
 /** Who wrote, about what, and how it begins. What was not read yet is bold. */
@@ -69,7 +74,8 @@ function ThreadWords({ t }: { t: Thread }) {
         {t.message_count > 1 && <span style={{ color: C.faint, fontWeight: 400 }}> ({t.message_count})</span>}
       </div>
       <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 2, ...oneLine }}>
-        {t.has_attachments && '📎 '}
+        {t.has_attachments && <Sign name="attachment" />}
+        {t.has_attachments && ' '}
         {t.snippet}
       </div>
     </>

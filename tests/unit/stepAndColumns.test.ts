@@ -248,7 +248,7 @@ it("the organization's own columns: added, changed and removed", async () => {
   const part = await partOf(CompanyColumnsButton, { code: 'cus', onChanged })
   await part.press('+ COLUMNS')
   expect(part.text()).toContain('CUSTOMERS · COLUMNS')
-  expect(part.text()).toContain('🔒 CODE')
+  expect(part.text()).toContain('CODE')
   await part.press('+ ADD COLUMN')
   await part.press('SAVE COLUMN')
   expect(part.text()).toContain('Give the column a name')

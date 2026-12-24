@@ -1,26 +1,27 @@
 'use client'
 import { useState } from 'react'
 import { C } from '@/shared/ui/kit'
+import type { SignName } from '@/shared/ui/Sign'
 import { escapeHtml } from '@/shared/lib/format'
 import type { Agent, Msg } from '../lib/inbox'
 
 /** How an AI-started email stands, in the words a person needs. */
-export function agentState(a: Agent): { icon: string; label: string; color: string; you: boolean } {
+export function agentState(a: Agent): { icon: SignName; label: string; color: string; you: boolean } {
   switch (a.status) {
     case 'awaiting_reply':
-      return { icon: '⏳', label: 'WAITING FOR REPLY', color: C.blue, you: false }
+      return { icon: 'wait', label: 'WAITING FOR REPLY', color: C.blue, you: false }
     case 'reply_received':
-      return { icon: '🤖', label: 'REPLY BEING READ', color: C.purple, you: false }
+      return { icon: 'ai-agent', label: 'REPLY BEING READ', color: C.purple, you: false }
     case 'action_taken':
-      return { icon: '🤖', label: 'DONE BY AI', color: C.green, you: false }
+      return { icon: 'ai-agent', label: 'DONE BY AI', color: C.green, you: false }
     case 'escalated':
-      return { icon: '⚠️', label: 'REPLY NOW', color: C.amber, you: true }
+      return { icon: 'warning', label: 'REPLY NOW', color: C.amber, you: true }
     case 'expired':
-      return { icon: '⚠️', label: 'NO REPLY · REPLY NOW', color: C.amber, you: true }
+      return { icon: 'warning', label: 'NO REPLY · REPLY NOW', color: C.amber, you: true }
     case 'taken_over':
-      return { icon: '👤', label: 'TAKEN OVER', color: C.sec, you: false }
+      return { icon: 'my-profile', label: 'TAKEN OVER', color: C.sec, you: false }
     default:
-      return { icon: '🤖', label: a.status.toUpperCase().replace(/_/g, ' '), color: C.sec, you: false }
+      return { icon: 'ai-agent', label: a.status.toUpperCase().replace(/_/g, ' '), color: C.sec, you: false }
   }
 }
 export const intentText = (i: string | null) => (i || 'request').replace(/_/g, ' ')

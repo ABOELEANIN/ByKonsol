@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { formatSize } from '@/shared/lib/format'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { ComposerModel } from '../../hooks/useComposer'
+import { Sign } from '@/shared/ui/Sign'
 
 /** The files of the e-mail: those of a forwarded one, and the ones added here. */
 export function FileList({ m }: { m: ComposerModel }) {
@@ -38,7 +39,8 @@ export function FileList({ m }: { m: ComposerModel }) {
             checked={m.fwd.includes(i)}
             onChange={e => m.setFwd(v => (e.target.checked ? [...v, i] : v.filter(x => x !== i)))}
           />
-          📎 {a.name} <span style={{ color: C.faint }}>({formatSize(a.size)}, from the original)</span>
+          <Sign name="attachment" /> {a.name}{' '}
+          <span style={{ color: C.faint }}>({formatSize(a.size)}, from the original)</span>
         </label>
       ))}
       {files.uploads.map(u => (
@@ -46,7 +48,7 @@ export function FileList({ m }: { m: ComposerModel }) {
           key={u.path}
           style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: exo, fontSize: 13, color: C.sec }}
         >
-          📎 {u.name} <span style={{ color: C.faint }}>({formatSize(u.size)})</span>
+          <Sign name="attachment" /> {u.name} <span style={{ color: C.faint }}>({formatSize(u.size)})</span>
           <button
             type="button"
             disabled={m.sending}

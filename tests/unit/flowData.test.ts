@@ -94,7 +94,7 @@ it('a template without one gets it empty, from a ready-made one, or from words',
   await page.press('CREATE WORKFLOW')
   expect(server.last('rpc.fn_flow_init', 'call')).toEqual({ p_template: 't1' })
   await page.press('START FROM A READY-MADE ONE')
-  await page.press('✨ DESCRIBE IT IN WORDS')
+  await page.press('DESCRIBE IT IN WORDS')
   for (const name of ['gallery', 'describe'])
     await act(async () => {
       windows[name]?.onClose()

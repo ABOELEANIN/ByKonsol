@@ -1,6 +1,7 @@
 import type { TplEditor } from '../hooks/useTemplateEditor'
 import { PlusBox } from '@/shared/ui/Collapse'
 import type { Phase } from './TemplateEditorParts'
+import { Sign } from '@/shared/ui/Sign'
 
 export default function PhaseHeader({
   m,
@@ -95,7 +96,7 @@ export default function PhaseHeader({
           ↓
         </button>
         <button style={btnGhost} onClick={() => startEditPhase(phase)}>
-          ✏ EDIT
+          <Sign name="edit" /> EDIT
         </button>
       </div>
     </div>

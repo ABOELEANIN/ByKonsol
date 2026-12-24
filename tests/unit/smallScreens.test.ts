@@ -182,7 +182,7 @@ it('a template without a workflow: create it, start from a ready-made one, or de
   await part.press('CREATE WORKFLOW')
   expect(rpc).toHaveBeenCalledWith('fn_flow_init', { p_template: 'tpl' })
   await part.press('START FROM A READY-MADE ONE')
-  await part.press('✨ DESCRIBE IT IN WORDS')
+  await part.press('DESCRIBE IT IN WORDS')
   expect(did.setShowGallery).toHaveBeenCalledWith(true)
   expect(did.setShowDescribe).toHaveBeenCalledWith(true)
   await part.show({ m: { ...m, loading: true } })

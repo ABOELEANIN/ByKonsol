@@ -321,7 +321,7 @@ describe('the e-mails of a shipment', () => {
       email_threads: [{ id: 'e1', subject: 'Late', from_address: 'a@b.c' }],
     })
     const some = await draw(ShipmentEmails, { shipmentId: 's1' })
-    expect(some.text()).toMatch(/⚠️ 1 NEED A PERSON.*Late/)
+    expect(some.text()).toMatch(/1 NEED A PERSON.*Late/)
   })
 })
 

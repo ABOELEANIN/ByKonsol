@@ -353,7 +353,7 @@ describe('the rows of a list', () => {
     const p = await draw(RowsTable, { m, sel: { cols, key_cols: ['CODE'] }, rows: [row] })
     expect([...p.at.querySelectorAll('th')].map(h => h.textContent)).toEqual([
       'ORGANIZATION',
-      'CODE 🔑',
+      'CODE',
       'RATE',
       'X',
       'PIC',

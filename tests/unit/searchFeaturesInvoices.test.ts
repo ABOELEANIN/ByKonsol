@@ -220,7 +220,7 @@ describe('a box of a run', () => {
     const text = p.text()
     for (const words of [
       '3 TRIES',
-      '📌 PINNED',
+      'PINNED',
       'Last error: Timeout',
       'HOW THE AI WORKED · CLAUDE · ABOUT $0.0100',
       'Think',
@@ -251,11 +251,11 @@ describe('a box of a run', () => {
     const node = { id: 'n1', kind: 'WEBHOOK', config: {} }
     const row = { status: 'DONE', outcome: 'YES', attempts: 1, data: { output: { dry_run: true, pinned: true, a: 1 } } }
     const p = await draw(InspectDrawer, { ...base, node, row })
-    await p.press('📌 PIN THIS OUTPUT')
+    await p.press('PIN THIS OUTPUT')
     expect(server.last('rpc.fn_flow_pin', 'call')).toEqual({ p_node: 'n1', p_data: { a: 1 }, p_outcome: 'YES' })
     expect(p.text()).toContain('Not allowed')
     await p.show({ ...base, node: { ...node, kind: 'TASK' }, row })
-    await p.press('📌 PIN THIS OUTPUT')
+    await p.press('PIN THIS OUTPUT')
     expect(server.last('rpc.fn_flow_pin', 'call')).toMatchObject({ p_data: null })
   })
 

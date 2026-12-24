@@ -69,7 +69,7 @@ describe('WeCom', () => {
     expect(page.text()).toContain('NOT SENTToo late')
     expect(page.text()).toContain('SENT IN THE WECOM APP')
     expect(page.text()).toContain('could not be fetched from WeCom')
-    expect(page.button('📎 x.pdf')).toBeDefined()
+    expect(page.button('x.pdf')).toBeDefined()
     expect(page.at.querySelector('a')?.getAttribute('href')).toBe('/shipments/s1')
     await page.type('nobody')
     expect(page.text()).toContain('NOTHING MATCHES')

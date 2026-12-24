@@ -1,4 +1,4 @@
-import { ICON_FOLDER } from './PageIcon'
+import { ICON_FOLDER } from './Sign'
 import { pictureOf, type IconName } from './iconMap'
 
 /** The same picture as AppIcon, for the few places that build their elements outside React. */

@@ -7,6 +7,7 @@ import { useChat, type Chat } from '../../hooks/useWecom'
 import { hoursLeft, nameOf, textFits, type ChatMessage, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
 import { ContactBar } from './ContactBar'
+import { Sign } from '@/shared/ui/Sign'
 
 const MARK: Record<string, { text: string; color: string }> = {
   sending: { text: 'SENDING…', color: C.amber },
@@ -23,7 +24,7 @@ function FileOf({ m, onFile }: { m: ChatMessage; onFile: (path: string) => void 
         onClick={() => onFile(path)}
         style={{ background: 'none', border: 'none', padding: 0, color: C.blue, cursor: 'pointer', fontSize: 13 }}
       >
-        📎 <span className="notranslate">{m.media_name}</span>
+        <Sign name="attachment" /> <span className="notranslate">{m.media_name}</span>
       </button>
     )
   if (!m.media_id) return null

@@ -4,6 +4,7 @@ import { flowInit } from '../data/flow'
 import { Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { DescribeDrawer, GalleryDrawer } from './FlowAI'
+import { Sign } from '@/shared/ui/Sign'
 
 // shown while the workflow loads, and when the template has no workflow yet
 export default function FlowEmpty({ m }: { m: FlowB }) {
@@ -68,7 +69,7 @@ export default function FlowEmpty({ m }: { m: FlowB }) {
                 START FROM A READY-MADE ONE
               </Btn>
               <Btn variant="ghost" color={C.purple} disabled={ro} onClick={() => setShowDescribe(true)}>
-                ✨ DESCRIBE IT IN WORDS
+                <Sign name="create-with-ai" /> DESCRIBE IT IN WORDS
               </Btn>
             </div>
           </div>

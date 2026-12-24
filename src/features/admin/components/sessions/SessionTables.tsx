@@ -4,6 +4,7 @@ import { Fragment } from 'react'
 import { Badge, Btn, C, Empty, Panel, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { ago, browserName, openCount, reasonWord, roleWord, type SessionUser, type SignOut } from '../../lib/sessions'
 import type { Sessions } from './useSessions'
+import { Sign } from '@/shared/ui/Sign'
 
 const PURPLE = '#A855F7'
 const REASON_COLOR: Record<string, string> = { bot: C.red, limit: C.amber }
@@ -79,7 +80,9 @@ function UserRow({ m, u }: UserProps) {
         <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 700, color: tot ? C.text : C.faint }}>{tot}</span>
         {u.kicks_7d > 0 && (
           <span title="Forced sign-outs in the last 7 days" style={{ marginLeft: 8 }}>
-            <Badge color={C.amber}>{u.kicks_7d} ⚠</Badge>
+            <Badge color={C.amber}>
+              {u.kicks_7d} <Sign name="warning" />
+            </Badge>
           </span>
         )}
       </Td>

@@ -1,5 +1,6 @@
 'use client'
 import { AppIcon } from '@/shared/ui/PageIcon'
+import { Sign } from '@/shared/ui/Sign'
 import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
@@ -144,7 +145,7 @@ function BoxWords({ m, n, run, mark }: { m: FlowB; n: Box; run?: RunState; mark?
         {run && <RunBadge n={n} run={run} />}
         {n.config?.pin && (
           <span title="Pinned output: test runs reuse it" aria-label="Pinned">
-            📌
+            <Sign name="pin" />
           </span>
         )}
         <SpeedBadges m={m} n={n} />

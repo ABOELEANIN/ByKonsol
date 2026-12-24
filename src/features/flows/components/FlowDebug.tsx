@@ -8,6 +8,7 @@ import { Badge, Btn, C, Drawer, Field, TextArea, errMsg, mono, useToast } from '
 import { FField, KIND, WNode, ago, branchLabel } from './flowShared'
 import { whyNot, rowsOf, unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { Sign } from '@/shared/ui/Sign'
 
 export interface RunRow {
   id: string
@@ -492,7 +493,11 @@ function StateLine({ node, row }: { node: WNode; row?: FlowRow }) {
           {row.attempts > 1 ? ` · ${row.attempts} TRIES` : ''}
         </span>
       )}
-      {node.config?.pin && <Badge color={C.amber}>📌 PINNED</Badge>}
+      {node.config?.pin && (
+        <Badge color={C.amber}>
+          <Sign name="pin" /> PINNED
+        </Badge>
+      )}
     </div>
   )
 }
@@ -671,7 +676,7 @@ function PinButton({
   if (!pinned && (!done || ['START', 'END', 'CONDITION', 'NOTIFY', 'EMAIL'].includes(node.kind))) return null
   return (
     <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => onPin(pinned)}>
-      {pinned ? 'UNPIN' : '📌 PIN THIS OUTPUT'}
+      {!pinned && <Sign name="pin" />} {pinned ? 'UNPIN' : 'PIN THIS OUTPUT'}
     </Btn>
   )
 }

@@ -3,6 +3,7 @@ import type { FlowB } from './useFlowBuilder'
 import { flowAutolayout } from '../data/flow'
 import { Badge, Btn, C, mono } from '@/shared/ui/kit'
 import { ago } from './flowShared'
+import { Sign } from '@/shared/ui/Sign'
 
 /** Somebody else is editing, or this person may only look */
 function Taken({ lock, takeOver }: { lock: NonNullable<FlowB['lock']>; takeOver: FlowB['takeOver'] }) {
@@ -22,7 +23,7 @@ function Taken({ lock, takeOver }: { lock: NonNullable<FlowB['lock']>; takeOver:
         color: C.sec,
       }}
     >
-      <span aria-hidden>🔒</span>
+      <Sign name="lock" size={20} />
       <span style={{ flex: 1 }}>
         {lock.can_edit ? (
           <>
@@ -122,7 +123,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
         <span style={{ flex: 1 }} />
         <Toggle on={fs} color={C.blue} act={toggleFs} words={['⤡ EXIT FULL SCREEN', '⤢ FULL SCREEN']} />
         <Btn small variant="ghost" color={C.purple} disabled={ro} onClick={() => setShowDescribe(true)}>
-          ✨ DESCRIBE IT
+          <Sign name="create-with-ai" /> DESCRIBE IT
         </Btn>
         <Btn small variant="ghost" color={C.sec} disabled={ro} onClick={() => setShowGallery(true)}>
           READY-MADE
