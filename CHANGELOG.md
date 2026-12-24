@@ -23,6 +23,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - QUALIFIED ZONES, a tab of PROOF OF ORIGIN: factories in qualified industrial zones with their qualification, periods with exports and content
   that was bought or worked in, and each required share worked out by itself: met, not met, or evidence is missing. A share comes from a rule with
   its legal source, and a rule that nobody has confirmed gives a result with a condition. A second person closes a period; CSV statement.
+- WHAT GOES TOGETHER, a tab of GUARANTEES & CLAIMS: every export that serves several claims, zones or proofs, and which of the eight modules go
+  together, exclude each other or still have to be checked, with the legal source. What excludes each other is refused for the same export.
 - CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
   again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form

@@ -16,3 +16,7 @@ export const saveClaimStep = (db: Db, p: Json) => db.rpc('fn_rcv_claim_event_sav
 export const savePayment = (db: Db, p: Json) => db.rpc('fn_rcv_payment_save', { p })
 export const saveTwoPeople = (db: Db, on: boolean) => db.rpc('fn_rcv_setting_save', { p_two_people: on })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
+
+/** public.fn_pair_home: which regimes and claims go together, and every export that is used more than once. */
+export const pairHome = (db: Db) => db.rpc('fn_pair_home')
+export const savePair = (db: Db, p: Json) => db.rpc('fn_pair_save', { p })

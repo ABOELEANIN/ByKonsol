@@ -313,3 +313,11 @@ Close a period of a factory | again | again: close a period of a factory twice
 Close a period of a factory | breaks off halfway | halfway: close a period of a factory: nothing of it stays
 Close a period of a factory | works afterwards | afterwards: close a period of a factory
 Close a period of a factory | history | who did it: close a period of a factory
+Say which regimes go together | works | works: the refused goods stay in the zone
+Say which regimes go together | wrong input | wrong input: an answer in law without a source
+Say which regimes go together | no right | no right: a manager changes which regimes go together
+Say which regimes go together | two at once | two at once: two admins answer a pair: the last answer stays
+Say which regimes go together | again | again: the same answer twice changes nothing
+Say which regimes go together | breaks off halfway | halfway: say which regimes go together: nothing of it stays
+Say which regimes go together | works afterwards | afterwards: say which regimes go together
+Say which regimes go together | history | who did it: say which regimes go together

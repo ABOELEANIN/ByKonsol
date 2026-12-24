@@ -213,3 +213,7 @@ twice platform platform "t.qrule('T_RACE', '{US}', 1, -5)"
 q "select t.ok('two at once', 'two rules of the zones with one code: one is kept', (select count(*) = 1 from cst.qiz_rule where rule_code = 'T_RACE') and $(says 'holds on some of these days'), '$(err)')" >/dev/null
 twice approver approver "format('select public.fn_qiz_period_close(%L, null)', t.qpid(-200))"
 q "select t.ok('two at once', 'a period of a factory is closed once', (select status = 'CLOSED' from cst.qiz_period where id = t.qpid(-200)) and $(says 'is closed'), '$(err)')" >/dev/null
+
+# two admins answer the same pair
+together platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'EXCLUSIVE'); end \$\$" platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'REVIEW'); end \$\$"
+q "select t.ok('two at once', 'two admins answer a pair: the last answer stays', (select count(*) = 1 and bool_and(answer = 'REVIEW') from cst.regime_pair where module_a = 'EDF' and module_b = 'QIZ'), '$(err)')" >/dev/null

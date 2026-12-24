@@ -32,17 +32,17 @@ Security findings are kept in the private records.
 
 ## Tables that were missing
 
-| Table                                              | For                                     | State                                                |
-| -------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
-| `cst.guarantee`, `cst.guarantee_move`              | Guarantees and their use                | Built                                                |
-| `cst.claim`, `cst.claim_line`, `cst.claim_event`   | Claims for duty back and export support | Built                                                |
-| `cst.reg_source`                                   | Where a rule comes from                 | Built                                                |
-| `cst.compliance_setting`                           | Two people for every claim              | Built                                                |
-| Support programmes with rates, ceilings, last days | EDF                                     | Missing                                              |
-| Period closings with counts and differences        | FZN, EZN                                | Added in release 2                                   |
-| Certificate of foreign parts                       | EZN                                     | Added in release 2                                   |
-| `cst.origin_proof`, `cst.origin_proof_line`        | COO                                     | Added in release 3                                   |
-| Factories, periods and shares                      | QIZ                                     | Built in release 5: `cst.qiz_*`, tab QUALIFIED ZONES |
-| Which regimes exclude each other                   | All                                     | Missing                                              |
+| Table                                              | For                                     | State                                                                       |
+| -------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| `cst.guarantee`, `cst.guarantee_move`              | Guarantees and their use                | Built                                                                       |
+| `cst.claim`, `cst.claim_line`, `cst.claim_event`   | Claims for duty back and export support | Built                                                                       |
+| `cst.reg_source`                                   | Where a rule comes from                 | Built                                                                       |
+| `cst.compliance_setting`                           | Two people for every claim              | Built                                                                       |
+| Support programmes with rates, ceilings, last days | EDF                                     | Missing                                                                     |
+| Period closings with counts and differences        | FZN, EZN                                | Added in release 2                                                          |
+| Certificate of foreign parts                       | EZN                                     | Added in release 2                                                          |
+| `cst.origin_proof`, `cst.origin_proof_line`        | COO                                     | Added in release 3                                                          |
+| Factories, periods and shares                      | QIZ                                     | Built in release 5: `cst.qiz_*`, tab QUALIFIED ZONES                        |
+| Which regimes exclude each other                   | All                                     | Built in release 6: `cst.regime_pair`; most answers wait for a legal source |
 
 The scores are in [MODULE_SCORECARD.md](MODULE_SCORECARD.md), what comes next in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

@@ -445,6 +445,8 @@ fn_lcm_recalculate(p_consignment text)>void
 fn_lcm_type_save(p jsonb)>void
 fn_lcm_unit_save(p jsonb)>uuid
 fn_lcm_units(p_shipment uuid)>jsonb
+fn_pair_home()>jsonb
+fn_pair_save(p jsonb)>void
 fn_qiz_entries(p_period uuid)>jsonb
 fn_qiz_entry_remove(p_id uuid)>void
 fn_qiz_entry_save(p jsonb)>uuid
