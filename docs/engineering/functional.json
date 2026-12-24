@@ -73,9 +73,9 @@
       "id": "F-4",
       "requirement": "Phase 4, TAD, DRW, FZN and EZN",
       "weight": 18,
-      "status": "partial",
-      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone",
-      "outstanding": "Taxes beside the duty at a sale from a zone"
+      "status": "pass",
+      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone; taxes beside the duty at a sale from a zone: 30_zones.sql \"zone taxes\", browser test \"free and economic zones\"",
+      "outstanding": ""
     },
     {
       "id": "F-5",

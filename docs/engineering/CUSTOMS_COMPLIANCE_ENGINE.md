@@ -260,3 +260,10 @@ private storage bucket `documents`, under `<organization>/claims/<claim>/`. Poli
 there, and refuse to delete a file that is in the list. `public.fn_rcv_file_save` checks that the file is in the folder of this claim and did
 arrive, and takes its size from the storage. `public.fn_rcv_file_remove` takes a paper out with a reason; the paper, the reason and the file stay.
 A cancelled claim takes no more papers. The app does not read what is in a paper and does not say whether the papers of a claim are complete.
+
+## Taxes beside the duty at a sale from a zone
+
+`cst.component_tax` keeps the taxes of a component certificate in the order in which they are worked out: which tax, its rate, what it is worked
+out on (value for customs, with duty, with duty and the taxes above, or the selling price) and the law or paper that gives the rate. The app
+knows no rate and proposes none. `cst.fn_certificate_taxes` works out the amounts. While a value is unknown, the tax stays empty, and so does
+every tax that counts it. Then the certificate cannot be approved. The approval keeps the amounts, and sending back clears them.

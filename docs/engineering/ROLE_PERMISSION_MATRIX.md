@@ -161,6 +161,7 @@ Empty: nobody.
 | cst.compliance_setting                       | SL      |      |        |        |
 | cst.component_certificate                    | SL      |      |        |        |
 | cst.component_line                           | SL      |      |        |        |
+| cst.component_tax                            | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |

@@ -20,9 +20,13 @@ create function t.cert_id(no text) returns uuid language sql stable security def
 create function t.cert_step(no text, action text, more jsonb default '{}') returns text language sql stable as $$ select t.zone('certificate_step', jsonb_build_object('id', t.cert_id(no), 'action', action) || more) $$;
 create function t.rule(more jsonb) returns text language sql stable as $$ select t.zone('rule_save', jsonb_build_object('regime', 'ECONOMIC_ZONE', 'basis', 'FOREIGN_PARTS', 'capped', true, 'source_id', t.id('zone_src'), 'effective_from', '2020-01-01') || more) $$;
 create function t.rule_id() returns uuid language sql stable security definer as $$ select id from cst.valuation_rule where regime = 'ECONOMIC_ZONE' order by effective_from desc limit 1 $$;
-create function t.zone_tables() returns text[] language sql immutable as $$ select '{cst.custody_period,cst.custody_count,cst.component_certificate,cst.component_line,cst.valuation_rule,goods_services.custody_release}'::text[] $$;
+create function t.zone_tables() returns text[] language sql immutable as $$ select '{cst.custody_period,cst.custody_count,cst.component_certificate,cst.component_line,cst.component_tax,cst.valuation_rule,goods_services.custody_release}'::text[] $$;
 create function t.duty_rate(no text, pct numeric) returns void language sql security definer as $$ update cst.declaration_tax set rate_pct = pct where line_id = t.dline(no) and tax_type = 'DUTY' $$;
 
+create function t.capped(yes boolean) returns void language sql security definer as $$ update cst.valuation_rule set capped = yes where regime = 'ECONOMIC_ZONE' $$;
+create function t.tax(kind text, base text, pct numeric) returns jsonb language sql immutable as $$ select jsonb_build_object('tax_type', kind, 'base', base, 'rate_pct', pct, 'paper', 'Letter 7') $$;
+create function t.taxed(taxes jsonb, more jsonb default '{}') returns text language sql stable as $$ select t.cert('CC-3', jsonb_strip_nulls(jsonb_build_object('id', t.cert_id('CC-3'), 'taxes', taxes)) || more) $$;
+create function t.cert_taxes(no text) returns text language sql as $$ select string_agg(coalesce(trim_scale((x ->> 'amount')::numeric)::text, '?'), '/' order by x ->> 'place') from jsonb_array_elements(t.cert_row(no) -> 'taxes') x $$;
 set role authenticated;
 select t.as_person('manager');
 select public.fn_cmp_site_save(null, '{"site_code": "EZ1", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null;
@@ -152,6 +156,34 @@ do $$ begin perform t.do(t.cert('CC-2', '{"lines": [{"kind": "FOREIGN", "item_co
 select t.refused('zones', 'more than custody holds is not released', t.cert_step('CC-2', 'RELEASE', '{"reference": "46-2"}'), 'less in custody');
 do $$ begin perform t.do(t.cert_step('CC-2', 'CANCEL', '{"note": "Wrong quantity"}')); end $$;
 select t.refused('zones', 'a cancelled certificate stays cancelled', t.cert_step('CC-2', 'APPROVE', '{"note": "x"}'), 'not possible now');
+
+-- 3. the taxes beside the duty: each on its own value, in their order. Value for customs 1,000, duty 100, price 40,000.
+select t.as_person('manager');
+select t.refused('zone taxes', 'a tax without its kind', t.taxed('[{"base": "WITH_DUTY", "rate_pct": 1, "paper": "x"}]'), 'Tax 1: choose which');
+select t.refused('zone taxes', 'a tax without the value it is worked out on', t.taxed('[{"tax_type": "VAT", "rate_pct": 1, "paper": "x"}]'), 'Tax 1: choose what');
+select t.refused('zone taxes', 'a tax without a rate', t.taxed('[{"tax_type": "VAT", "base": "WITH_DUTY", "paper": "x"}]'), 'Tax 1: enter the rate');
+select t.refused('zone taxes', 'a rate below 0', t.taxed(jsonb_build_array(t.tax('VAT', 'WITH_DUTY', -1))), 'not possible');
+select t.refused('zone taxes', 'a rate without the paper that gives it', t.taxed('[{"tax_type": "VAT", "base": "WITH_DUTY", "rate_pct": 1}]'), 'enter the law or paper');
+do $$ begin perform t.do(t.taxed(jsonb_build_array(t.tax('EXCISE', 'CUSTOMS_VALUE', 5), t.tax('SERVICE_FEE', 'WITH_DUTY', 1), t.tax('VAT', 'WITH_DUTY_AND_TAXES', 10), t.tax('OTHER', 'SELLING_PRICE', 0.5)))); end $$;
+select t.ok('zone taxes', '5 % of 1,000, 1 % of 1,100, 10 % of 1,161, 0.5 % of 40,000', t.cert_taxes('CC-3') = '50/11/116.1/200', t.cert_taxes('CC-3'));
+do $$ begin perform t.do(t.cert('CC-3', jsonb_build_object('id', t.cert_id('CC-3')))); end $$;
+select t.ok('zone taxes', 'a page from before that sends no taxes changes none', t.cert_taxes('CC-3') = '50/11/116.1/200');
+do $$ begin perform t.do(t.taxed(jsonb_build_array(t.tax('OTHER', 'SELLING_PRICE', 0.5), t.tax('VAT', 'WITH_DUTY_AND_TAXES', 10)), '{"selling_price": ""}')); end $$;
+select t.ok('zone taxes', 'an unknown price leaves the tax unknown, and every tax that counts it', t.cert_taxes('CC-3') = '?/?', t.cert_taxes('CC-3'));
+select t.as_person('approver');
+select t.capped(false); -- a limit on the duty would need the price as well
+select t.refused('zone taxes', 'and holds the approval up', t.cert_step('CC-3', 'APPROVE', '{"note": "x"}'), 'selling price first');
+select t.capped(true);
+select t.as_person('manager');
+do $$ begin perform t.do(t.taxed(jsonb_build_array(t.tax('VAT', 'WITH_DUTY', 10)))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-3', 'APPROVE', '{"note": "x"}')); end $$;
+select t.ok('zone taxes', 'the approval keeps the tax', (select amount = 110 from cst.component_tax where certificate_id = t.cert_id('CC-3')));
+do $$ begin perform t.do(t.cert_step('CC-3', 'BACK', '{"note": "New rate"}')); end $$;
+select t.ok('zone taxes', 'sent back, it is worked out again', (select amount is null from cst.component_tax where certificate_id = t.cert_id('CC-3')) and t.cert_taxes('CC-3') = '110');
+select t.as_person('manager');
+do $$ begin perform t.do(t.taxed('[]')); end $$;
+select t.ok('zone taxes', 'and can be taken off', t.cert_row('CC-3') -> 'taxes' = '[]');
+select t.refused('zone taxes', 'the taxes are changed by the page only', 'insert into cst.component_tax (place) values (1)', 'permission denied');
+do $$ begin perform t.do(t.cert_step('CC-3', 'CANCEL', '{"note": "Only a trial"}')); end $$;
 
 -- who may what
 select t.as_person('purchaser');

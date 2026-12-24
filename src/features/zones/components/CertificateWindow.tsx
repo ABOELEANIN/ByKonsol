@@ -16,8 +16,9 @@ import {
   type PartForm,
 } from '../lib/zones'
 import { FormWindow } from './parts'
+import { TaxRows } from './Taxes'
 
-type Text = Exclude<keyof CertificateForm, 'lines'>
+type Text = Exclude<keyof CertificateForm, 'lines' | 'taxes'>
 type Set = (part: Partial<CertificateForm>) => void
 
 function Head({ f, set }: { f: CertificateForm; set: Set }) {
@@ -190,6 +191,7 @@ export function CertificateWindow({ m, home }: { m: Zones; home: Home }) {
           ))}
         </Table>
       )}
+      <TaxRows taxes={f.taxes} change={taxes => change(x => ({ ...x, taxes }))} />
     </FormWindow>
   )
 }
