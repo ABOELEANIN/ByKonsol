@@ -73,6 +73,7 @@ export const APP_ROUTES = [
   '/customs',
   '/customs/claims',
   '/customs/zones',
+  '/customs/origin',
   '/customs/custody',
   '/dashboard',
   '/departments',

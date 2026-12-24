@@ -791,12 +791,14 @@
     "COO": {
       "name": "Certificate of origin",
       "purpose": "Whether goods have the origin a trade agreement asks for, and the paper that says so.",
-      "files": ["src/features/customs/components/custody/"],
+      "files": ["src/features/customs/components/custody/", "src/features/origin/"],
       "objects": [
         "goods_services.origin_scheme",
         "goods_services.origin_rule",
         "goods_services.origin_determination",
-        "goods_services.lot_origin_history"
+        "goods_services.lot_origin_history",
+        "cst.origin_proof",
+        "cst.origin_proof_line"
       ],
       "criteria": [
         {
@@ -813,27 +815,27 @@
           "dimension": "db",
           "requirement": "Register of certificates with number, dates, issuer and state",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Table of certificates"
+          "status": "pass",
+          "evidence": "cst.origin_proof and origin_proof_line, 20261224013000_origin_proofs.sql; tests/db/process/31_origin.sql",
+          "outstanding": ""
         },
         {
           "id": "COO-3",
           "dimension": "logic",
           "requirement": "The origin check works out the content per agreement",
           "before": "unverified",
-          "status": "unverified",
-          "evidence": "public.fn_cmp_origin_check exists; no test of its result",
-          "outstanding": "Tests with invented rules"
+          "status": "pass",
+          "evidence": "tests/db/process/31_origin.sql: content, limit, just above the limit, provisional rule, unknown origin, with invented rules",
+          "outstanding": ""
         },
         {
           "id": "COO-4",
           "dimension": "logic",
           "requirement": "One product under several agreements",
           "before": "unverified",
-          "status": "unverified",
-          "evidence": "No test",
-          "outstanding": "Scenario 8"
+          "status": "pass",
+          "evidence": "public.fn_coo_compare; tests/db/process/31_origin.sql, 8: the same goods meet one agreement and fail another",
+          "outstanding": ""
         },
         {
           "id": "COO-5",
@@ -849,9 +851,9 @@
           "dimension": "automation",
           "requirement": "Warning before a certificate ends",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "With the register"
+          "status": "partial",
+          "evidence": "PROOF OF ORIGIN names the proofs that end within 30 days, tests/unit/origin.test.ts",
+          "outstanding": "No message is sent before the last day"
         },
         {
           "id": "COO-7",
@@ -859,7 +861,7 @@
           "requirement": "Page of one check with its reasons",
           "before": "partial",
           "status": "partial",
-          "evidence": "Origin check on CUSTODY & DUTY RECOVERY",
+          "evidence": "COMPARE AGREEMENTS on PROOF OF ORIGIN shows every rule with its result or why it cannot be worked out; register as a file",
           "outstanding": "No page to print"
         },
         {
@@ -867,9 +869,9 @@
           "dimension": "tests",
           "requirement": "Scenario 8",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "After the register"
+          "status": "pass",
+          "evidence": "tests/db/process/31_origin.sql, 8; browser test \"proof of origin\"",
+          "outstanding": ""
         }
       ]
     }

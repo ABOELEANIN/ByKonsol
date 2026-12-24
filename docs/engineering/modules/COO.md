@@ -4,24 +4,24 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**1.5 of 10** (before: 1.5). Measured 2026-12-24 on the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**6.8 of 10** (before: 1.5). Measured 2026-12-24 on the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`
-- Code: `src/features/customs/components/custody/`
+- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`
+- Code: `src/features/customs/components/custody/`, `src/features/origin/`
 
 ## Database
 
-| Id    | Requirement                                                   | Status        | Evidence               | Still open            |
-| ----- | ------------------------------------------------------------- | ------------- | ---------------------- | --------------------- |
-| COO-1 | Agreements, rules and decisions are kept                      | VERIFIED PASS | test:tenant 0 problems |                       |
-| COO-2 | Register of certificates with number, dates, issuer and state | FAILED        | Not built              | Table of certificates |
+| Id    | Requirement                                                   | Status        | Evidence                                                                                                 | Still open |
+| ----- | ------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- | ---------- |
+| COO-1 | Agreements, rules and decisions are kept                      | VERIFIED PASS | test:tenant 0 problems                                                                                   |            |
+| COO-2 | Register of certificates with number, dates, issuer and state | VERIFIED PASS | cst.origin_proof and origin_proof_line, 20261224013000_origin_proofs.sql; tests/db/process/31_origin.sql |            |
 
 ## Logic
 
-| Id    | Requirement                                          | Status     | Evidence                                                 | Still open                |
-| ----- | ---------------------------------------------------- | ---------- | -------------------------------------------------------- | ------------------------- |
-| COO-3 | The origin check works out the content per agreement | UNVERIFIED | public.fn_cmp_origin_check exists; no test of its result | Tests with invented rules |
-| COO-4 | One product under several agreements                 | UNVERIFIED | No test                                                  | Scenario 8                |
+| Id    | Requirement                                          | Status        | Evidence                                                                                                                    | Still open |
+| ----- | ---------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| COO-3 | The origin check works out the content per agreement | VERIFIED PASS | tests/db/process/31_origin.sql: content, limit, just above the limit, provisional rule, unknown origin, with invented rules |            |
+| COO-4 | One product under several agreements                 | VERIFIED PASS | public.fn_coo_compare; tests/db/process/31_origin.sql, 8: the same goods meet one agreement and fail another                |            |
 
 ## Regulatory basis
 
@@ -31,18 +31,18 @@ Whether goods have the origin a trade agreement asks for, and the paper that say
 
 ## Automation
 
-| Id    | Requirement                       | Status | Evidence  | Still open        |
-| ----- | --------------------------------- | ------ | --------- | ----------------- |
-| COO-6 | Warning before a certificate ends | FAILED | Not built | With the register |
+| Id    | Requirement                       | Status  | Evidence                                                                            | Still open                             |
+| ----- | --------------------------------- | ------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
+| COO-6 | Warning before a certificate ends | PARTIAL | PROOF OF ORIGIN names the proofs that end within 30 days, tests/unit/origin.test.ts | No message is sent before the last day |
 
 ## Reports
 
-| Id    | Requirement                        | Status  | Evidence                                | Still open       |
-| ----- | ---------------------------------- | ------- | --------------------------------------- | ---------------- |
-| COO-7 | Page of one check with its reasons | PARTIAL | Origin check on CUSTODY & DUTY RECOVERY | No page to print |
+| Id    | Requirement                        | Status  | Evidence                                                                                                                  | Still open       |
+| ----- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| COO-7 | Page of one check with its reasons | PARTIAL | COMPARE AGREEMENTS on PROOF OF ORIGIN shows every rule with its result or why it cannot be worked out; register as a file | No page to print |
 
 ## Tests
 
-| Id    | Requirement | Status | Evidence  | Still open         |
-| ----- | ----------- | ------ | --------- | ------------------ |
-| COO-8 | Scenario 8  | FAILED | Not built | After the register |
+| Id    | Requirement | Status        | Evidence                                                          | Still open |
+| ----- | ----------- | ------------- | ----------------------------------------------------------------- | ---------- |
+| COO-8 | Scenario 8  | VERIFIED PASS | tests/db/process/31_origin.sql, 8; browser test "proof of origin" |            |

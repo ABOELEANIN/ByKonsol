@@ -70,3 +70,4 @@ read | cst.reg_source | member | public laws and what they say, for the managers
 read | fn_rcv_home() | member | the guarantees and claims of the own organization, and the legal sources that are the same for all
 read | cst.valuation_rule | member | on which value duty is worked out under a public law, for the managers of every organization
 read | fn_zone_home() | member | the periods and certificates of the own organization, and the valuation rules that are the same for all
+read | fn_coo_home() | member | the proofs of origin of the own organization, and the names of the agreements that are the same for all

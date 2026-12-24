@@ -178,3 +178,11 @@ q "select t.ok('two at once', 'two valuation rules never start on the same day',
 ending() { echo "do \$\$ begin perform public.fn_zone_rule_end((select id from cst.valuation_rule where effective_from = '2019-01-01'), current_date + $1); end \$\$"; }
 together platform "$(ending 1)" platform "$(ending 2)"
 q "select t.ok('two at once', 'two people end a rule: the last answer stays', (select effective_to = current_date + 2 from cst.valuation_rule where effective_from = '2019-01-01') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+
+# proofs of origin. The same exported goods are named once per agreement, and a proof is confirmed once
+proof() { echo "do \$\$ begin execute t.proof('$1', jsonb_build_object('scheme_code', '', 'lines', jsonb_build_array(jsonb_build_object('consumption_id', t.used_by('O-X2'), 'quantity', 60)))); end \$\$"; }
+together manager "$(proof PR-RACE-1)" approver "$(proof PR-RACE-2)"
+q "select t.ok('two at once', 'the same exported goods get one proof of origin', (select count(*) = 1 from cst.origin_proof where proof_no like 'PR-RACE-%') and $(says 'only 40 of this export'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+confirming="do \$\$ begin execute t.proof_step('PR-RACE-1', 'CONFIRM'); end \$\$"
+together approver "$confirming" approver "$confirming"
+q "select t.ok('two at once', 'a proof of origin is confirmed once', (select status = 'CONFIRMED' from cst.origin_proof where proof_no = 'PR-RACE-1') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null

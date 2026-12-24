@@ -14,6 +14,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   difference with its reason) by a second person, after which nothing can be dated in the period; a component certificate for a product that
   is sold in the country keeps foreign parts, local parts, costs, price, margin and value in the books apart, and a valuation rule with its
   legal source decides which value customs uses.
+- PROOF OF ORIGIN: a register of certificates and declarations of origin, issued and received, with confirmation by a second person, the answer
+  of the authority, suspension, replacement and a warning before the last day; one export is compared under every trade agreement, with each rule
+  and its result. Goods received with an import declaration can now be checked under an agreement; before, the check stopped with an error.
 - CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
   again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form

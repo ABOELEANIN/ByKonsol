@@ -3679,6 +3679,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_coo_compare: {
+        Args: {
+          p_consumption: number | null
+          p_ex_works: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_coo_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_coo_proof_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_coo_proof_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_cst_declaration_get: {
         Args: {
           p_id: string | null

@@ -433,3 +433,7 @@ fn_zone_period_reopen(p_period uuid, p_reason text)>void
 fn_zone_period_save(p jsonb)>uuid
 fn_zone_rule_end(p_rule uuid, p_last_day date)>void
 fn_zone_rule_save(p jsonb)>uuid
+fn_coo_compare(p_consumption bigint, p_ex_works numeric)>jsonb
+fn_coo_home()>jsonb
+fn_coo_proof_save(p jsonb)>uuid
+fn_coo_proof_step(p jsonb)>void

@@ -91,6 +91,25 @@ A valuation rule names its legal source and the days on which it holds. Without 
 no value for customs and no approval. An approval stores the figures. The foreign parts leave custody only with the number of the customs
 declaration, and come back when the certificate is sent back.
 
+## Proof of origin
+
+A proof (`cst.origin_proof`) is a paper: issued for an export, or received with an import. Its state is worked out each time from the paper,
+the saved check behind it (`goods_services.origin_determination`) and today, so a paper alone never says that a rule is met.
+
+| State                | When                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Under review         | Nobody but the one who entered it has confirmed it                                 |
+| Rule met             | Issued under an agreement, confirmed, and every line has a saved check that is met |
+| Met with a condition | The rule of the agreement is marked provisional                                    |
+| Not verified yet     | A received or non-preferential paper without an answer of the authority            |
+| Verified             | The answer of the authority is recorded                                            |
+| Rule not met         | A check fails, or the export behind it was reversed                                |
+| Expired, suspended   | The last day has passed, or the proof was suspended; also revoked and replaced     |
+
+`public.fn_coo_compare` checks one export under every agreement, each by its own rules, and stores nothing. An agreement that cannot be worked
+out says why. Materials of unknown origin are named: when a rule fails because of them, the answer is that evidence is missing. The same
+exported goods are named once per agreement.
+
 ## Amounts that are never added together
 
 | Amount                      | Kept in                                        | Never shown as       |

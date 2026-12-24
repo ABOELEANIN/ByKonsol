@@ -418,6 +418,8 @@ read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_tax | SLDIU
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
+read | cst.origin_proof | SL
+read | cst.origin_proof_line | SL
 read | cst.reg_source | SLX
 read | cst.valuation_rule | SLX
 read | data_quality_score | S

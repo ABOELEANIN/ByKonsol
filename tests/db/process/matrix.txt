@@ -233,3 +233,19 @@ End a valuation rule | again | zones: a rule that was used stays as it is
 End a valuation rule | breaks off halfway | halfway: end a valuation rule: nothing of it stays
 End a valuation rule | works afterwards | afterwards: end a valuation rule
 End a valuation rule | history | who did it: end a valuation rule
+Save a proof of origin | works | V5.0: 8: a certificate record alone is no conclusive proof
+Save a proof of origin | wrong input | wrong input: a proof without goods
+Save a proof of origin | no right | no right: an internal user saves a proof
+Save a proof of origin | two at once | two at once: the same exported goods get one proof of origin
+Save a proof of origin | again | again: the same proof number twice
+Save a proof of origin | breaks off halfway | halfway: save a proof of origin: nothing of it stays
+Save a proof of origin | works afterwards | afterwards: save a proof of origin
+Save a proof of origin | history | who did it: save a proof of origin
+Confirm a proof of origin | works | origin: confirmed, with goods that meet the rule
+Confirm a proof of origin | wrong input | wrong input: confirm a paper whose goods do not meet the rule
+Confirm a proof of origin | no right | no right: an internal user confirms a proof
+Confirm a proof of origin | two at once | two at once: a proof of origin is confirmed once
+Confirm a proof of origin | again | again: confirm a proof twice
+Confirm a proof of origin | breaks off halfway | halfway: confirm a proof of origin: nothing of it stays
+Confirm a proof of origin | works afterwards | afterwards: confirm a proof of origin
+Confirm a proof of origin | history | who did it: confirm a proof of origin

@@ -165,6 +165,8 @@ Empty: nobody.
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
+| cst.origin_proof                             | SL      |      |        |        |
+| cst.origin_proof_line                        | SL      |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | data_quality_score                           | S       |      |        |        |
