@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live",
+  "commit": "releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -66,8 +66,8 @@
       "requirement": "Phase 3, shared services",
       "weight": 18,
       "status": "partial",
-      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together",
-      "outstanding": "Messages before a last day, documents of a claim"
+      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day",
+      "outstanding": "Documents of a claim"
     },
     {
       "id": "F-4",
@@ -89,17 +89,17 @@
       "id": "F-6",
       "requirement": "Phase 6, landed cost",
       "weight": 8,
-      "status": "partial",
-      "evidence": "Scenario 7: 32_landed.sql and the browser test \"landed cost\"",
-      "outstanding": "Budgeted, quoted and committed cost; division by container and order; reports by supplier, weight and volume"
+      "status": "pass",
+      "evidence": "Scenario 7; budget, estimate, quoted, committed and actual cost; division by container, order and a mix; reports: 32_landed.sql, 39_landed_ways.sql, browser test \"landed cost\"",
+      "outstanding": ""
     },
     {
       "id": "F-7",
       "requirement": "Phase 7, joined-up view",
       "weight": 8,
-      "status": "partial",
-      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; lists to download",
-      "outstanding": "Messages, print"
+      "status": "pass",
+      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; messages before a last day; lists and claims to print and to download",
+      "outstanding": ""
     },
     {
       "id": "F-8",
@@ -229,7 +229,8 @@
       "files": [
         "src/features/claims/",
         "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224143000_goods_returned_abroad.sql"
       ],
       "objects": [
         "cst.declaration_tax",
@@ -238,7 +239,8 @@
         "cst.claim_event",
         "goods_services.export_consumption_alloc",
         "goods_services.entitlement_scheme",
-        "cst.regime_pair"
+        "cst.regime_pair",
+        "cst.return_export"
       ],
       "criteria": [
         {
@@ -282,9 +284,9 @@
           "dimension": "logic",
           "requirement": "Foreign goods that are exported again unchanged (article 37)",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Own rule and own last day"
+          "status": "pass",
+          "evidence": "cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: \"300 of 1,000 released abroad give back 30,000 of 100,000\", \"the last day is one year after the payment, and is among the deadlines\", \"the same goods never count twice\"",
+          "outstanding": ""
         },
         {
           "id": "DRW-6",
@@ -309,9 +311,9 @@
           "dimension": "automation",
           "requirement": "The claim fills itself with every line that is proven",
           "before": "fail",
-          "status": "partial",
-          "evidence": "One button per line takes all that is left",
-          "outstanding": "One button for all lines; the form of the authority"
+          "status": "pass",
+          "evidence": "CLAIM ALL THAT IS PROVEN fills every line in one currency; the claim is printed; browser test \"duty back: goods that left again unchanged are recorded, and one button claims all that is proven\"",
+          "outstanding": ""
         },
         {
           "id": "DRW-9",

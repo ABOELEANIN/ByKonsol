@@ -177,6 +177,7 @@ Empty: nobody.
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
+| cst.return_export                            | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |

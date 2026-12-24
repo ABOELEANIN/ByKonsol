@@ -258,3 +258,9 @@ twice manager approver "t.use_price('P-BOX')"
 q "select t.ok('two at once', 'two people use the same price: one cost', t.live('PRICE') = 'ESTIMATE 800', '$(err)')" >/dev/null
 twice manager approver "t.price('CONTAINER', 900, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))"
 q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'CONTAINER'), '$(err)')" >/dev/null
+
+# goods of a lot that leave the country again
+twice manager approver "t.back('N-RACE', 'NX-2', 10)"
+q "select t.ok('two at once', 'the rest of a lot is exported again once', t.balance('N-RACE') = 0 and $(says 'can be taken'), '$(err)')" >/dev/null
+twice manager approver "t.unback(t.back_id('N-RACE'))"
+q "select t.ok('two at once', 'goods exported again are taken back once', t.balance('N-RACE') = 10 and $(says 'already taken back'), '$(err)')" >/dev/null

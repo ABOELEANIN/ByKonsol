@@ -295,6 +295,9 @@ fn_rcv_guarantee_save(p jsonb)>uuid
 fn_rcv_home()>jsonb
 fn_rcv_lines(p_kind text)>jsonb
 fn_rcv_payment_save(p jsonb)>void
+fn_rcv_return_save(p jsonb)>bigint
+fn_rcv_return_undo(p_id bigint, p_note text)>bigint
+fn_rcv_returns()>jsonb
 fn_rcv_setting_save(p_two_people boolean)>void
 fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb

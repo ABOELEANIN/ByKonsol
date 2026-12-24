@@ -12,6 +12,7 @@ import { PaidDuty, PaymentWindow } from './PaidDuty'
 import { Pairs } from './Pairs'
 import { Programmes, ProgrammeWindow } from './Programmes'
 import { Reports } from './Reports'
+import { ReturnedGoods } from './ReturnedGoods'
 import { Sources, SourceWindow } from './Sources'
 import { StepWindow } from './StepWindow'
 
@@ -20,6 +21,7 @@ const TABS: [Tab, string][] = [
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
   ['PAID', 'PAID DUTY'],
+  ['RETURNS', 'EXPORTED AGAIN'],
   ['PROGRAMMES', 'SUPPORT PROGRAMMES'],
   ['PAIRS', 'WHAT GOES TOGETHER'],
   ['REPORTS', 'REPORTS'],
@@ -31,8 +33,9 @@ function Content({ m, home, flash }: { m: Claims; home: Home; flash: (msg: strin
     <>
       {m.tab === 'OVERVIEW' && <Overview m={m} home={home} />}
       {m.tab === 'GUARANTEES' && <Guarantees m={m} list={home.guarantees} />}
-      {m.tab === 'CLAIMS' && <ClaimsList m={m} home={home} />}
+      {m.tab === 'CLAIMS' && <ClaimsList m={m} home={home} flash={flash} />}
       {m.tab === 'PAID' && <PaidDuty m={m} />}
+      {m.tab === 'RETURNS' && <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />}
       {m.tab === 'PROGRAMMES' && <Programmes m={m} home={home} />}
       {m.tab === 'PAIRS' && <Pairs sources={home.sources} flash={flash} />}
       {m.tab === 'REPORTS' && <Reports home={home} flash={flash} />}

@@ -195,6 +195,17 @@ what was told, so a day is told once for each step and once after it has passed;
 until the organization chooses others (`cst.compliance_setting.notice_days`). They are a choice, not a rule of law. An organization without a manager
 is told through the portal admins. One organization that fails leaves a warning in the log of the database and is tried again the next day.
 
+## Goods that are exported again unchanged
+
+Foreign goods that leave as they came in get their duty back under a rule of their own (article 37), beside the materials in exported products
+(article 36). `public.fn_rcv_return_save` takes the quantity out of the lot (`goods_services.custody_release`, so it can never be used twice) and
+keeps in `cst.return_export` the export line, why the duty comes back (no local equivalent, or rejected for good) and the paper with which customs
+checked the goods before they left. The last day counts from the payment of the duty, not from the release: `entitlement_scheme.return_months`.
+
+`cst.fn_returns` is the one place that says whether a return proves anything: customs has to release the export by that day. `cst.fn_drawback` adds
+its share to what went into products, never above the whole import. An export line carries no more goods than it says. While the export is not
+released, its last day is among the DEADLINES. A return is taken back by a second row with a reason, not while a claim stands on it.
+
 ## Reports on paper
 
 `public.fn_tad_report` gives temporary admission between two days: opening, received, used, released, destroyed and what is left of each lot, the duty

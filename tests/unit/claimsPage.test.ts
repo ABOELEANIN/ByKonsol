@@ -282,6 +282,21 @@ describe('guarantees and claims', () => {
     ])
   })
 
+  it('duty back: one button takes everything that is proven, in one currency', async () => {
+    const more = [
+      { ...DRW[0], line_id: 'l8', declaration_no: 'ICD-8', entitled: 70, claimed: 0 },
+      { ...DRW[0], line_id: 'l9', declaration_no: 'ICD-9', currency: 'USD', entitled: 70, claimed: 0 },
+    ]
+    await open('CLAIMS', {}, { 'rpc.fn_rcv_lines': [...DRW, ...more] })
+    await page.press('+ CLAIM DUTY BACK')
+    await page.press('CLAIM ALL THAT IS PROVEN')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([
+      { declaration_line_id: 'l1', amount: '50', basis: '', rate_pct: '' },
+      { declaration_line_id: 'l8', amount: '70', basis: '', rate_pct: '' },
+    ])
+  })
+
   it('export support: the programme decides what is left, and value times rate is the amount', async () => {
     await open('CLAIMS')
     await page.press('+ CLAIM EXPORT SUPPORT')

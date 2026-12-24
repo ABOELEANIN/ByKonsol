@@ -417,3 +417,19 @@ Use a price of a contract | again | again: the same price is used once
 Use a price of a contract | breaks off halfway | halfway: use a price of a contract: nothing of it stays
 Use a price of a contract | works afterwards | afterwards: use a price of a contract
 Use a price of a contract | history | who did it: use a price of a contract
+Record goods exported again | works | exported again: 300 of 1,000 released abroad give back 30,000 of 100,000
+Record goods exported again | wrong input | wrong input: goods return without the paper of customs
+Record goods exported again | no right | no right: an internal user records goods exported again
+Record goods exported again | two at once | two at once: the rest of a lot is exported again once
+Record goods exported again | again | again: the same goods are recorded twice
+Record goods exported again | breaks off halfway | halfway: record goods exported again: nothing of it stays
+Record goods exported again | works afterwards | afterwards: record goods exported again
+Record goods exported again | history | who did it: record goods exported again
+Take goods exported again back | works | exported again: taken back: the lot has all of it again and nothing is proven
+Take goods exported again back | wrong input | wrong input: take goods exported again back without a reason
+Take goods exported again back | no right | no right: an internal user takes goods exported again back
+Take goods exported again back | two at once | two at once: goods exported again are taken back once
+Take goods exported again back | again | again: goods exported again are taken back twice
+Take goods exported again back | breaks off halfway | halfway: take goods exported again back: nothing of it stays
+Take goods exported again back | works afterwards | afterwards: take goods exported again back
+Take goods exported again back | history | who did it: take goods exported again back

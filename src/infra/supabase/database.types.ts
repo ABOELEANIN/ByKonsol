@@ -5605,6 +5605,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_rcv_return_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_rcv_return_undo: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: number
+      }
+      fn_rcv_returns: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_rcv_setting_save: {
         Args: {
           p_two_people: boolean | null

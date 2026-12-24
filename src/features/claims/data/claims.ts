@@ -19,6 +19,11 @@ export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_se
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 
+/** public.fn_rcv_returns: goods that were exported again unchanged, and the lots and export lines to choose from */
+export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
+export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
+export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
+
 /** public.fn_tad_report: temporary admission between two days, with its duty and guarantees */
 export const tadReport = (db: Db, from: string, to: string) => db.rpc('fn_tad_report', { p_from: from, p_to: to })
 

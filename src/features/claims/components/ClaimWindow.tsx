@@ -8,6 +8,7 @@ import {
   money,
   support,
   valueLeft,
+  withAllDuty,
   withLine,
   type ClaimForm,
   type DutyLine,
@@ -27,56 +28,64 @@ const ownAmount = (mine: LineForm[], id: string, key: 'amount' | 'basis') =>
   Number(mine.find(l => l.declaration_line_id === id)?.[key]) || 0
 
 /** Import lines with paid duty: only what released exports prove can be asked back */
-function DutyLines({ rows, f, mine, setLine }: LineProps & { rows: DutyLine[] }) {
+function DutyLines({ rows, f, mine, setLine, all }: LineProps & { rows: DutyLine[]; all: () => void }) {
+  const some = rows.some(r => dutyLeft(r, ownAmount(mine, r.line_id, 'amount')))
   return (
-    <Table heads={['IMPORT LINE', 'PAID DUTY', 'EXPORTED %', 'PROVEN %', 'LEFT TO CLAIM', 'LAST DAY', 'AMOUNT']}>
-      {rows.map(r => {
-        const left = dutyLeft(r, ownAmount(mine, r.line_id, 'amount'))
-        const at = f.lines.find(l => l.declaration_line_id === r.line_id)
-        return (
-          <tr key={r.line_id}>
-            <Td>
-              <Value>{lineName(r)}</Value>
-            </Td>
-            <Td style={num}>
-              <Value>
-                {money(r.paid)} {r.currency}
-              </Value>
-            </Td>
-            <Td style={num}>
-              <Value>{money(r.share_used * 100)}</Value>
-            </Td>
-            <Td style={num}>
-              <Value>{money(r.share_proven * 100)}</Value>
-            </Td>
-            <Td style={num}>
-              <Value>{money(left)}</Value>
-            </Td>
-            <Td>
-              <Value>{r.last_day || '—'}</Value>
-            </Td>
-            <Td>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <Amount
-                  aria-label={`Amount for ${lineName(r)}`}
-                  value={at?.amount || ''}
-                  disabled={!left}
-                  onChange={e => setLine(r.line_id, e.target.value ? { amount: e.target.value } : null)}
-                />
-                <Btn
-                  small
-                  variant="ghost"
-                  disabled={!left}
-                  onClick={() => setLine(r.line_id, { amount: String(left) })}
-                >
-                  ALL
-                </Btn>
-              </div>
-            </Td>
-          </tr>
-        )
-      })}
-    </Table>
+    <>
+      <div style={{ margin: '10px 0' }}>
+        <Btn small disabled={!some} onClick={all}>
+          CLAIM ALL THAT IS PROVEN
+        </Btn>
+      </div>
+      <Table heads={['IMPORT LINE', 'PAID DUTY', 'EXPORTED %', 'PROVEN %', 'LEFT TO CLAIM', 'LAST DAY', 'AMOUNT']}>
+        {rows.map(r => {
+          const left = dutyLeft(r, ownAmount(mine, r.line_id, 'amount'))
+          const at = f.lines.find(l => l.declaration_line_id === r.line_id)
+          return (
+            <tr key={r.line_id}>
+              <Td>
+                <Value>{lineName(r)}</Value>
+              </Td>
+              <Td style={num}>
+                <Value>
+                  {money(r.paid)} {r.currency}
+                </Value>
+              </Td>
+              <Td style={num}>
+                <Value>{money(r.share_used * 100)}</Value>
+              </Td>
+              <Td style={num}>
+                <Value>{money(r.share_proven * 100)}</Value>
+              </Td>
+              <Td style={num}>
+                <Value>{money(left)}</Value>
+              </Td>
+              <Td>
+                <Value>{r.last_day || '—'}</Value>
+              </Td>
+              <Td>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <Amount
+                    aria-label={`Amount for ${lineName(r)}`}
+                    value={at?.amount || ''}
+                    disabled={!left}
+                    onChange={e => setLine(r.line_id, e.target.value ? { amount: e.target.value } : null)}
+                  />
+                  <Btn
+                    small
+                    variant="ghost"
+                    disabled={!left}
+                    onClick={() => setLine(r.line_id, { amount: String(left) })}
+                  >
+                    ALL
+                  </Btn>
+                </div>
+              </Td>
+            </tr>
+          )
+        })}
+      </Table>
+    </>
   )
 }
 
@@ -221,7 +230,13 @@ function Lines({ m, f, home }: { m: Claims; f: ClaimForm; home: Home }) {
   if (!rows) return <Waiting why={m.linesWhy} again={() => m.loadLines(f.module)} />
   if (f.module === 'DRW')
     return rows.length ? (
-      <DutyLines rows={rows as DutyLine[]} f={f} mine={mine} setLine={setLine} />
+      <DutyLines
+        rows={rows as DutyLine[]}
+        f={f}
+        mine={mine}
+        setLine={setLine}
+        all={() => change(x => withAllDuty(x, rows as DutyLine[], mine))}
+      />
     ) : (
       <Empty>No import line with paid duty yet.</Empty>
     )
@@ -255,6 +270,7 @@ export function ClaimWindow({ m, home }: { m: Claims; home: Home }) {
           ? 'Only duty that was really paid can be asked back, for goods used in an export that customs has released. Record the payment under PAID DUTY and link the export under EXPORT CONSUMPTION.'
           : 'The rate comes from the programme of the authority. The same export value can be claimed once in a programme.'}
       </Hint>
+      {duty && <Hint>Goods that left again unchanged are recorded under EXPORTED AGAIN.</Hint>}
       <Lines m={m} f={f} home={home} />
     </FormWindow>
   )

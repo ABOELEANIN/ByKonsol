@@ -5607,6 +5607,90 @@ test.describe('customs with a second person', () => {
     await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
   })
 
+  test('duty back: goods that left again unchanged are recorded, and one button claims all that is proven', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `N${Date.now() % 1000000}`
+    // 100 kg came in 20 days ago, 1,000 EGP of duty were paid; 40 kg of the same goods left 2 days ago
+    const line = { item_code: no, hs_code: '110100', uom: 'KG', customs_value: 1000, origin_country: 'EG' }
+    const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' }
+    const icd = {
+      ...{ ...both, decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ released_at: daysAgo(20), lodged_at: daysAgo(21), lines: [{ ...line, quantity: 100 }] },
+    }
+    const ecd = {
+      ...{ ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `X${no}`, ucr_no: `UCR-${no}` },
+      ...{ released_at: daysAgo(2), lines: [{ ...line, quantity: 40 }] },
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'DRW', 'Drawback', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'DRW')`)
+    screenSql(`insert into goods_services.entitlement_scheme (scheme_code, kind, name_ar, refund_pct, period_months, return_months, effective_from)
+      select 'EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, 12, '2020-01-01' where not exists (select 1 from goods_services.entitlement_scheme where scheme_code = 'EG-DRW')`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', 'Material', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('DRW', true),
+      public.fn_cmp_site_save(null, '{"site_code": "DR1", "name_en": "Store"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd)}'), public.fn_cst_declaration_save('${JSON.stringify(ecd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'DR1') is not null;
+    select public.fn_rcv_payment_save(jsonb_build_object('declaration_id', d.id, 'paid_on', '${daysAgo(20)}', 'payment_ref', 'R-1',
+      'lines', jsonb_build_array(jsonb_build_object('line_id', l.id, 'amount', 1000)))) from cst.declaration d join cst.declaration_line l on l.declaration_id = d.id where d.declaration_no = '${no}'`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/claims')
+
+    await tab('EXPORTED AGAIN')
+    await main.getByRole('button', { name: '+ GOODS EXPORTED AGAIN' }).click()
+    await field('LOT').selectOption({ label: `${no} · ${no}/1 · 100 KG` })
+    await expect(field('QUANTITY')).toHaveValue('100')
+    await field('EXPORT LINE').selectOption({ label: `X${no} / 1 · 40 KG` })
+    await field('WHY THE DUTY COMES BACK').selectOption({ label: 'No local equivalent' })
+    await field('CHECKED BY CUSTOMS ON').fill(daysAgo(3))
+    await field('PAPER OF CUSTOMS').fill('CHECK-1')
+    await save()
+    await expect(page.getByText(/carries 40, but 100/)).toBeVisible()
+    await field('QUANTITY').fill('40')
+    await save()
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: `${no}/1` })
+    await expect(row).toContainText('Duty can be claimed')
+
+    // 40 of 100 kg: 400 of the 1,000 come back
+    await tab('CLAIMS')
+    await main.getByRole('button', { name: '+ CLAIM DUTY BACK' }).click()
+    await field('CLAIM NUMBER').fill(no)
+    await form.getByRole('button', { name: 'CLAIM ALL THAT IS PROVEN' }).click()
+    await expect(field(`Amount for ${no} / 1 · ${no}`)).toHaveValue('400')
+    await save()
+    await expect(form).toHaveCount(0)
+    const claim = main.locator('tr', { hasText: no }).first()
+    await expect(claim).toContainText('Draft')
+    await claim.getByRole('button', { name: 'OPEN' }).click()
+    const [paper] = await Promise.all([
+      page.waitForEvent('popup'),
+      main.getByRole('button', { name: 'PRINT', exact: true }).click(),
+    ])
+    await expect(paper.locator('body')).toContainText('400.00')
+    await expect(paper.locator('body')).toContainText(no)
+    await paper.close()
+
+    // what the claim stands on is not taken back
+    await tab('EXPORTED AGAIN')
+    await row.getByRole('button', { name: 'TAKE BACK' }).click()
+    await row.getByLabel('Reason').fill('wrong lot')
+    await row.getByRole('button', { name: 'TAKE BACK' }).click()
+    await expect(page.getByText(/would ask for/)).toBeVisible()
+    await expect(row).toContainText('Duty can be claimed')
+  })
+
   test('support programmes: a portal admin enters the rates, and a claim takes only those', async ({ page }) => {
     const main = page.getByRole('main')
     const form = page.getByRole('dialog')
