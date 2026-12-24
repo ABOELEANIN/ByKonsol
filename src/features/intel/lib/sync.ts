@@ -1,3 +1,4 @@
+import { needed } from '@/shared/lib/answers'
 import { errorText } from '@/shared/lib/format'
 import { intelClaimJobs, intelFinishJob, intelLogCall, intelUpsert, type AdminDb, type IntelUpsert } from '../data/jobs'
 /**
@@ -68,14 +69,16 @@ export async function runDueJobs(
       if (miss.length) throw new Error(`Missing environment variable(s): ${miss.join(', ')}`)
       const r = await c.run(job.endpoint, job.params || {}, ctx)
       const s = await save(db, job.provider, r)
-      await intelFinishJob(db, {
-        p_job_id: job.id,
-        p_ok: true,
-        p_fetched: r.fetched,
-        p_inserted: s.inserted,
-        p_updated: s.updated,
-        p_error: null,
-      })
+      needed(
+        await intelFinishJob(db, {
+          p_job_id: job.id,
+          p_ok: true,
+          p_fetched: r.fetched,
+          p_inserted: s.inserted,
+          p_updated: s.updated,
+          p_error: null,
+        }),
+      )
       out.push({ job_key: job.job_key, ok: true, fetched: r.fetched, ...s })
     } catch (e) {
       const msg = redact(String(errorText(e) || e)).slice(0, 1000)

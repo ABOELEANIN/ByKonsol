@@ -33,20 +33,21 @@ export interface QueueMe {
   isPlatformAdmin: boolean
 }
 
-/** The people a platform admin can act as, with the name of their organization. */
-async function peopleToActAs(supabase: Db): Promise<Person[]> {
-  const { data } = await queueUsers(supabase)
-  const rows = rowsOf<{ id: string; full_name: string; portal_role: Role; tenant_id: string }>(data)
-  const names = await companyMap(
+/** The people a platform admin can act as, with the name of their organization, and why some are missing. */
+async function peopleToActAs(supabase: Db): Promise<{ list: Person[]; why: string }> {
+  const users = await queueUsers(supabase)
+  const rows = rowsOf<{ id: string; full_name: string; portal_role: Role; tenant_id: string }>(users.data)
+  const { names, why } = await companyMap(
     supabase,
     rows.map(u => u.tenant_id),
   )
-  return rows.map(u => ({
+  const list = rows.map(u => ({
     id: u.id,
     full_name: u.full_name,
     portal_role: u.portal_role,
     company: names.get(u.tenant_id)?.name || '',
   }))
+  return { list, why: unread(users) || why }
 }
 
 /** The person's own departments; who manages an organization gets every department of it. */
@@ -81,8 +82,12 @@ export function useQueue(me: QueueMe, flash: (message: string, ok?: boolean) => 
   const round = useRef(0)
 
   useEffect(() => {
-    if (me.isPlatformAdmin) peopleToActAs(supabase).then(setPeople)
-  }, [me.isPlatformAdmin, supabase])
+    if (!me.isPlatformAdmin) return
+    peopleToActAs(supabase).then(({ list, why }) => {
+      setPeople(list)
+      if (why) flash(why, false)
+    })
+  }, [flash, me.isPlatformAdmin, supabase])
 
   const load = useCallback(async () => {
     const mine = ++round.current
