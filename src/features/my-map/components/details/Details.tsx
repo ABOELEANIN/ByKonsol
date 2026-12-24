@@ -8,12 +8,20 @@ import { DetailsHead } from './DetailsHead'
 import { Grip, panelBox } from './frame'
 import { ShipList } from './ShipList'
 
+type Place = { name: string; kind: string } | null
+
+/** The one shipment to show in full: the chosen one, or the only one there */
+const oneOf = (sel: Sel, ships: Ship[]) => (sel?.type === 'ship' || ships.length === 1 ? (ships[0] ?? null) : null)
+const colorOf = (c: Carrier | null, place: Place) =>
+  c ? KIND_COLOR[c.kind] : place ? PLACE_COLOR[place.kind] : '#38BDF8'
+const carrierOf = (s: Ship, find: (k: string) => Carrier | null) => (s.carrier_key ? find(s.carrier_key) : null)
+
 /** The panel about what was chosen on the map */
 export function Details(p: {
   sel: Sel
   ships: Ship[]
   carrier: Carrier | null
-  place: { name: string; kind: string } | null
+  place: Place
   isAdmin: boolean
   now: number
   findCarrier: (k: string) => Carrier | null
@@ -26,8 +34,8 @@ export function Details(p: {
   onCloseUp?: () => void
 }) {
   const { sel, ships, carrier: c, place, isAdmin, now, narrow, min } = p
-  const one = sel?.type === 'ship' || ships.length === 1 ? (ships[0] ?? null) : null
-  const color = c ? KIND_COLOR[c.kind] : place ? PLACE_COLOR[place.kind] : '#38BDF8'
+  const one = oneOf(sel, ships)
+  const color = colorOf(c, place)
   const closeUp = sel?.type !== 'ship' || one?.lat != null ? p.onCloseUp : undefined
   return (
     <div style={panelBox(narrow, min)}>
@@ -42,7 +50,7 @@ export function Details(p: {
           <ShipCard
             key={one.id}
             s={one}
-            carrier={c || (one.carrier_key ? p.findCarrier(one.carrier_key) : null)}
+            carrier={c || carrierOf(one, p.findCarrier)}
             isAdmin={isAdmin}
             now={now}
             onCarrier={p.onCarrier}

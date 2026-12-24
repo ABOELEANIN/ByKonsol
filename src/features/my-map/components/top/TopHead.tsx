@@ -2,13 +2,26 @@ import type { ReactNode } from 'react'
 import { font, lang, type MapData } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
 
+const NARROW = { alignItems: 'center', gap: 8 }
+const WIDE = { alignItems: 'flex-end', gap: 16 }
+
+/** What the map shows */
+function About({ m }: { m: MyMap }) {
+  if (!m.director)
+    return <>Live position of your import and export shipments: vessels, flights, trucks, ports and customs</>
+  return (
+    <>
+      <span>All shipments of your organizations on one map</span> ·{' '}
+      <span translate="no">{m.liveData?.companies?.length || 0}</span> <span>organizations</span>
+    </>
+  )
+}
+
 /** Name of the page, how fresh the map is, and the organization */
 export function TopHead({ m }: { m: MyMap }) {
   const { companyName, liveData, narrow, admin, director, anySample } = m
   return (
-    <div
-      style={{ display: 'flex', alignItems: narrow ? 'center' : 'flex-end', gap: narrow ? 8 : 16, flexWrap: 'wrap' }}
-    >
+    <div style={{ display: 'flex', flexWrap: 'wrap', ...(narrow ? NARROW : WIDE) }}>
       <div style={{ flex: narrow ? '1 1 200px' : '1 1 320px', minWidth: 0 }}>
         <div style={{ fontSize: 11, letterSpacing: '0.12em', color: '#38BDF8', fontWeight: 600 }}>OPERATIONS</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -35,14 +48,7 @@ export function TopHead({ m }: { m: MyMap }) {
           <Live m={m} />
         </div>
         <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 2, display: narrow ? 'none' : undefined }}>
-          {director ? (
-            <>
-              <span>All shipments of your organizations on one map</span> ·{' '}
-              <span translate="no">{liveData?.companies?.length || 0}</span> <span>organizations</span>
-            </>
-          ) : (
-            <>Live position of your import and export shipments: vessels, flights, trucks, ports and customs</>
-          )}
+          <About m={m} />
           {!admin && <span translate="no"> · {companyName}</span>}
         </div>
       </div>

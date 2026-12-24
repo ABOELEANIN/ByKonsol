@@ -8,24 +8,43 @@ import { PortPanel } from './overlays/PortPanel'
 
 /** Everything that lies over the map: legends, hints, search and panels */
 export default function MapOverlays({ m }: { m: MyMap }) {
-  const { view, w3Ready, inCloseUp, home, sel, replayOn, narrow, listOpen, cuSpec, exitCloseUp } = m
-  const { full, note, legendOpen, selCarrier, selPlace } = m
-  const globe = view === '3D' && w3Ready
-  const legend = narrow ? legendOpen && !sel && !replayOn : true
+  const { inCloseUp, replayOn, narrow, cuSpec, full, note } = m
   return (
     <>
       <PortWindow m={m} />
-      {globe && home && !inCloseUp && !sel && !replayOn && !narrow && (
-        <PortLegend ports={home.ports} listOpen={listOpen} />
-      )}
-      {globe && !narrow && (!sel || inCloseUp || selCarrier || selPlace) && <MoveHint m={m} />}
-      {inCloseUp && cuSpec && <CloseUpBar name={cuSpec.name} narrow={narrow} onBack={exitCloseUp} />}
+      {!narrow && <GlobeHints m={m} />}
+      {inCloseUp && cuSpec && <CloseUpBar name={cuSpec.name} narrow={narrow} onBack={m.exitCloseUp} />}
       {full && <FullSearch m={m} />}
       {note && <MapNote m={m} />}
-      {narrow && !inCloseUp && !sel && <LegendButton m={m} />}
-      {!inCloseUp && legend && <Legend m={m} />}
+      {!inCloseUp && <Legends m={m} />}
       {replayOn && !inCloseUp && <ReplayControls m={m} />}
       <SidePanel m={m} />
+    </>
+  )
+}
+
+/** On a wide screen: the kinds of ports, and how the globe is moved */
+function GlobeHints({ m }: { m: MyMap }) {
+  const { view, w3Ready, inCloseUp, home, sel, replayOn, listOpen, selCarrier, selPlace } = m
+  if (view !== '3D' || !w3Ready) return null
+  const free = !inCloseUp && !sel && !replayOn
+  return (
+    <>
+      {home && free && <PortLegend ports={home.ports} listOpen={listOpen} />}
+      {(!sel || inCloseUp || selCarrier || selPlace) && <MoveHint m={m} />}
+    </>
+  )
+}
+
+/** What the colours mean; on a phone behind a button, and only while nothing is chosen */
+function Legends({ m }: { m: MyMap }) {
+  const { narrow, legendOpen, sel, replayOn } = m
+  if (!narrow) return <Legend m={m} />
+  if (sel) return null
+  return (
+    <>
+      <LegendButton m={m} />
+      {legendOpen && !replayOn && <Legend m={m} />}
     </>
   )
 }

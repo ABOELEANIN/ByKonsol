@@ -26,9 +26,16 @@ export function ShipList({ ships, ...rest }: Props & { ships: Ship[] }) {
   )
 }
 
+/** What keeps a shipment at customs, or nothing */
+function troubleOf({ cx }: Ship) {
+  if (cx?.hold) return 'Customs hold'
+  return cx?.docs?.some(d => d.state === 'MISSING') ? 'Documents missing' : ''
+}
+
 function ShipRow({ s, now, isAdmin, onShip }: Props & { s: Ship }) {
   const st = statusOf(s)
   const cat = CAT[catOf(s, now)]
+  const trouble = troubleOf(s)
   return (
     <div
       {...asButton(() => onShip(s))}
@@ -55,11 +62,7 @@ function ShipRow({ s, now, isAdmin, onShip }: Props & { s: Ship }) {
           ACID <span translate="no">{s.acid}</span>
         </div>
       )}
-      {(s.cx?.hold || (s.cx?.docs || []).some(d => d.state === 'MISSING')) && (
-        <div style={{ fontSize: 11, color: '#EF4444', fontWeight: 600 }}>
-          {s.cx?.hold ? 'Customs hold' : 'Documents missing'}
-        </div>
-      )}
+      {trouble && <div style={{ fontSize: 11, color: '#EF4444', fontWeight: 600 }}>{trouble}</div>}
       <div translate="no" style={{ fontSize: 12, color: 'var(--byk-sub)' }}>
         {s.goods}
         {isAdmin && s.company ? ` · ${s.company}` : ''}

@@ -1,11 +1,233 @@
 // My MAP: the panel beside the close-up of one carrier or place.
 import { useEffect, useRef } from 'react'
 import type { Ship, Carrier } from '../lib/mapLib'
-import { STATUS, DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
+import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
 import { Grip, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
+import { statusOf } from '../lib/shipCard'
 import { press } from '@/shared/ui/press'
+
+const MOVING: Record<string, [string, string]> = {
+  FLIGHT: ['Airborne', 'On the ground'],
+  TRUCK: ['On the road', 'Parked'],
+}
+const movingWord = (kind: string, moving: boolean) => (MOVING[kind] || ['Under way', 'In port'])[moving ? 0 : 1]
+
+/** Where a carrier comes from, where it goes, and whether it moves */
+function CarrierLine({ c }: { c: Carrier }) {
+  const moving = c.state === 'UNDERWAY'
+  return (
+    <div style={{ fontSize: 12, color: 'var(--byk-sub)', marginTop: 3, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <span translate="no" style={{ color: 'var(--byk-text)' }}>
+        {c.from || c.from_code} → {c.to || c.to_code}
+      </span>
+      <span style={{ color: moving ? '#22C55E' : 'var(--byk-sub)', fontWeight: 600 }}>
+        {movingWord(c.kind, moving)}
+      </span>
+      <span>
+        ETA <span translate="no">{fmtDate(c.eta)}</span>
+      </span>
+      {c.operator && <span translate="no">{c.operator}</span>}
+      {c.ident && (
+        <span translate="no" style={{ fontFamily: mono }}>
+          {c.ident}
+        </span>
+      )}
+    </div>
+  )
+}
+
+type Place = { name: string; kind: string } | null
+type HeadProps = { carrier: Carrier | null; place: Place; color: string; narrow: boolean; onBack: () => void }
+function Head({ carrier: c, place, color, narrow, onBack }: HeadProps) {
+  const [label, name] = c ? [KIND_LABEL[c.kind], c.name] : [PLACE_LABEL[place?.kind || ''] || '', place?.name]
+  return (
+    <div
+      style={{
+        padding: narrow ? '4px 14px 10px' : '12px 14px',
+        borderBottom: '1px solid var(--byk-border)',
+        borderTop: narrow ? undefined : `3px solid ${color}`,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 11, letterSpacing: '0.1em', color, fontWeight: 700 }}>{label.toUpperCase()}</span>
+        <span
+          style={{
+            fontSize: 10,
+            fontWeight: 700,
+            color: '#0EA5E9',
+            border: '1px solid #0EA5E9',
+            borderRadius: 3,
+            padding: '0 5px',
+          }}
+        >
+          CLOSE-UP
+        </span>
+        <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to map"
+          title="Back to map"
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: 'var(--byk-sub)',
+            fontSize: 18,
+            cursor: 'pointer',
+            lineHeight: 1,
+          }}
+        >
+          ×
+        </button>
+      </div>
+      <div translate="no" style={{ fontSize: 18, fontWeight: 800, color: 'var(--byk-text)', marginTop: 2 }}>
+        {name}
+      </div>
+      {c && <CarrierLine c={c} />}
+    </div>
+  )
+}
+
+const Stat = ({ label, v }: { label: string; v: string }) => (
+  <div
+    style={{
+      background: 'var(--byk-bg)',
+      border: '1px solid var(--byk-border)',
+      borderRadius: 7,
+      padding: '6px 8px',
+      minWidth: 0,
+    }}
+  >
+    <div style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{label}</div>
+    <div
+      translate="no"
+      style={{
+        fontSize: 14,
+        fontWeight: 800,
+        color: 'var(--byk-text)',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {v}
+    </div>
+  </div>
+)
+
+/** What all the shipments are worth, for each currency */
+function valueText(ships: Ship[]) {
+  const values: Record<string, number> = {}
+  ships.forEach(s => {
+    if (s.value != null) values[s.currency || ''] = (values[s.currency || ''] || 0) + Number(s.value)
+  })
+  const each = Object.keys(values).map(k => `${fmtNum(values[k])} ${k}`)
+  return each.join(' · ') || '—'
+}
+
+function Totals({ ships }: { ships: Ship[] }) {
+  const sum = (f: (s: Ship) => number | null | undefined) => ships.reduce((a, s) => a + (Number(f(s)) || 0), 0)
+  const volume = sum(s => s.cbm)
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginBottom: 12 }}>
+      <Stat label="Shipments" v={fmtNum(ships.length)} />
+      <Stat label="Packages" v={fmtNum(sum(s => s.packages))} />
+      <Stat label="Gross weight" v={`${fmtNum(sum(s => s.gross_kg))} kg`} />
+      <Stat label="Volume" v={`${fmtNum(volume, 1)} m³`} />
+      <Stat label="Containers" v={fmtNum(sum(s => (s.containers || []).length))} />
+      <Stat label="Value" v={valueText(ships)} />
+    </div>
+  )
+}
+
+/** Packages, weight, volume and containers of one shipment, as far as they are known */
+function Measures({ s }: { s: Ship }) {
+  const boxes = (s.containers || []).length
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: 10,
+        flexWrap: 'wrap',
+        fontSize: 11,
+        color: 'var(--byk-sub)',
+        marginTop: 3,
+      }}
+    >
+      {s.packages != null && (
+        <span>
+          <span translate="no">{fmtNum(s.packages)}</span> <span>Packages</span>
+        </span>
+      )}
+      {s.gross_kg != null && <span translate="no">{fmtNum(s.gross_kg)} kg</span>}
+      {s.cbm != null && <span translate="no">{fmtNum(s.cbm, 1)} m³</span>}
+      {boxes > 0 && (
+        <span>
+          <span translate="no">{boxes}</span> <span>Containers</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+type RowProps = {
+  s: Ship
+  on: boolean
+  col: string
+  selRef: React.RefObject<HTMLDivElement | null>
+  carrier: Carrier | null
+  isAdmin: boolean
+  now: number
+  onSel: (ref: string | null) => void
+}
+/** One shipment; the chosen one is unfolded */
+function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps) {
+  const st = statusOf(s)
+  return (
+    <div
+      ref={on ? selRef : undefined}
+      style={{
+        border: `1px solid ${on ? col : 'var(--byk-border)'}`,
+        borderRadius: 8,
+        marginBottom: 7,
+        overflow: 'hidden',
+        background: on ? col + '12' : undefined,
+      }}
+    >
+      <div
+        {...press(() => onSel(on ? null : s.reference))}
+        className="byk-mm-row"
+        style={{ padding: '8px 9px', cursor: 'pointer', borderInlineStart: `5px solid ${col}` }}
+      >
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <span translate="no" style={{ fontWeight: 700, fontSize: 13, color: 'var(--byk-text)' }}>
+            {s.reference}
+          </span>
+          <span style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{DIR_LABEL[s.direction]}</span>
+          <span style={{ flex: 1 }} />
+          <span style={{ fontSize: 11, color: st.color, fontWeight: 600 }}>{st.label}</span>
+        </div>
+        {s.acid && (
+          <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
+            ACID <span translate="no">{s.acid}</span>
+          </div>
+        )}
+        <div translate="no" style={{ fontSize: 12, color: 'var(--byk-text)', marginTop: 1 }}>
+          {s.goods}
+          {isAdmin && s.company ? ` · ${s.company}` : ''}
+        </div>
+        <Measures s={s} />
+      </div>
+      {on && (
+        <div style={{ padding: '4px 10px 10px' }}>
+          <ShipCard s={s} carrier={carrier} isAdmin={isAdmin} now={now} onCarrier={() => undefined} />
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function CloseUpPanel({
   carrier,
@@ -22,7 +244,7 @@ export function CloseUpPanel({
   onMin,
 }: {
   carrier: Carrier | null
-  place: { name: string; kind: string } | null
+  place: Place
   ships: Ship[]
   colors: Record<string, string>
   cargoSel: string | null
@@ -35,146 +257,19 @@ export function CloseUpPanel({
   onMin: (m: boolean) => void
 }) {
   const c = carrier
-  const kind = c ? c.kind : place ? place.kind : ''
-  const color = c ? KIND_COLOR[c.kind] : PLACE_COLOR[kind] || PLACE_COLOR.SITE
-  const moving = c && c.state === 'UNDERWAY'
-  const sum = (f: (s: Ship) => number | null | undefined) => ships.reduce((a, s) => a + (Number(f(s)) || 0), 0)
-  const boxes = sum(s => (s.containers || []).length)
-  const values: Record<string, number> = {}
-  ships.forEach(s => {
-    if (s.value != null) values[s.currency || ''] = (values[s.currency || ''] || 0) + Number(s.value)
-  })
+  const color = c ? KIND_COLOR[c.kind] : PLACE_COLOR[place?.kind || ''] || PLACE_COLOR.SITE
   const selRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (cargoSel && selRef.current) selRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [cargoSel])
-  const stat = (label: string, v: React.ReactNode) => (
-    <div
-      style={{
-        background: 'var(--byk-bg)',
-        border: '1px solid var(--byk-border)',
-        borderRadius: 7,
-        padding: '6px 8px',
-        minWidth: 0,
-      }}
-    >
-      <div style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{label}</div>
-      <div
-        translate="no"
-        style={{
-          fontSize: 14,
-          fontWeight: 800,
-          color: 'var(--byk-text)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {v}
-      </div>
-    </div>
-  )
   return (
     <div style={panelBox(narrow, min)}>
       {narrow && <Grip min={min} onMin={onMin} color={color} />}
-      <div
-        style={{
-          padding: narrow ? '4px 14px 10px' : '12px 14px',
-          borderBottom: '1px solid var(--byk-border)',
-          borderTop: narrow ? undefined : `3px solid ${color}`,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 11, letterSpacing: '0.1em', color, fontWeight: 700 }}>
-            {(c ? KIND_LABEL[c.kind] : PLACE_LABEL[kind] || '').toUpperCase()}
-          </span>
-          <span
-            style={{
-              fontSize: 10,
-              fontWeight: 700,
-              color: '#0EA5E9',
-              border: '1px solid #0EA5E9',
-              borderRadius: 3,
-              padding: '0 5px',
-            }}
-          >
-            CLOSE-UP
-          </span>
-          <span style={{ flex: 1 }} />
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Back to map"
-            title="Back to map"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--byk-sub)',
-              fontSize: 18,
-              cursor: 'pointer',
-              lineHeight: 1,
-            }}
-          >
-            ×
-          </button>
-        </div>
-        <div translate="no" style={{ fontSize: 18, fontWeight: 800, color: 'var(--byk-text)', marginTop: 2 }}>
-          {c ? c.name : place?.name}
-        </div>
-        {c && (
-          <div
-            style={{ fontSize: 12, color: 'var(--byk-sub)', marginTop: 3, display: 'flex', gap: 8, flexWrap: 'wrap' }}
-          >
-            <span translate="no" style={{ color: 'var(--byk-text)' }}>
-              {c.from || c.from_code} → {c.to || c.to_code}
-            </span>
-            <span style={{ color: moving ? '#22C55E' : 'var(--byk-sub)', fontWeight: 600 }}>
-              {moving
-                ? c.kind === 'FLIGHT'
-                  ? 'Airborne'
-                  : c.kind === 'TRUCK'
-                    ? 'On the road'
-                    : 'Under way'
-                : c.kind === 'FLIGHT'
-                  ? 'On the ground'
-                  : c.kind === 'TRUCK'
-                    ? 'Parked'
-                    : 'In port'}
-            </span>
-            <span>
-              ETA <span translate="no">{fmtDate(c.eta)}</span>
-            </span>
-            {c.operator && <span translate="no">{c.operator}</span>}
-            {c.ident && (
-              <span translate="no" style={{ fontFamily: mono }}>
-                {c.ident}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+      <Head carrier={c} place={place} color={color} narrow={narrow} onBack={onBack} />
       <div
         style={{ overflowY: 'auto', padding: '10px 14px 14px', flex: 1, display: narrow && min ? 'none' : undefined }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginBottom: 12 }}>
-          {stat('Shipments', fmtNum(ships.length))}
-          {stat('Packages', fmtNum(sum(s => s.packages)))}
-          {stat('Gross weight', `${fmtNum(sum(s => s.gross_kg))} kg`)}
-          {stat(
-            'Volume',
-            `${fmtNum(
-              sum(s => s.cbm),
-              1,
-            )} m³`,
-          )}
-          {stat('Containers', fmtNum(boxes))}
-          {stat(
-            'Value',
-            Object.keys(values)
-              .map(k => `${fmtNum(values[k])} ${k}`)
-              .join(' · ') || '—',
-          )}
-        </div>
+        <Totals ships={ships} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '2px 0 6px' }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--byk-text)' }}>
             {c ? 'CARGO ON BOARD' : 'CARGO AT THIS PLACE'}
@@ -209,76 +304,16 @@ export function CloseUpPanel({
             Click a shipment to light up its cargo
           </div>
         )}
-        {ships.map(s => {
-          const st = STATUS[s.status]
-          const on = cargoSel === s.reference
-          const col = colors[s.reference]
-          return (
-            <div
-              key={s.id}
-              ref={on ? selRef : undefined}
-              style={{
-                border: `1px solid ${on ? col : 'var(--byk-border)'}`,
-                borderRadius: 8,
-                marginBottom: 7,
-                overflow: 'hidden',
-                background: on ? col + '12' : undefined,
-              }}
-            >
-              <div
-                {...press(() => onSel(on ? null : s.reference))}
-                className="byk-mm-row"
-                style={{ padding: '8px 9px', cursor: 'pointer', borderInlineStart: `5px solid ${col}` }}
-              >
-                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <span translate="no" style={{ fontWeight: 700, fontSize: 13, color: 'var(--byk-text)' }}>
-                    {s.reference}
-                  </span>
-                  <span style={{ fontSize: 10, color: 'var(--byk-sub)' }}>{DIR_LABEL[s.direction]}</span>
-                  <span style={{ flex: 1 }} />
-                  <span style={{ fontSize: 11, color: st?.color, fontWeight: 600 }}>{st?.label || s.status}</span>
-                </div>
-                {s.acid && (
-                  <div style={{ fontFamily: mono, fontSize: 11, color: 'var(--byk-sub)' }}>
-                    ACID <span translate="no">{s.acid}</span>
-                  </div>
-                )}
-                <div translate="no" style={{ fontSize: 12, color: 'var(--byk-text)', marginTop: 1 }}>
-                  {s.goods}
-                  {isAdmin && s.company ? ` · ${s.company}` : ''}
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    flexWrap: 'wrap',
-                    fontSize: 11,
-                    color: 'var(--byk-sub)',
-                    marginTop: 3,
-                  }}
-                >
-                  {s.packages != null && (
-                    <span>
-                      <span translate="no">{fmtNum(s.packages)}</span> <span>Packages</span>
-                    </span>
-                  )}
-                  {s.gross_kg != null && <span translate="no">{fmtNum(s.gross_kg)} kg</span>}
-                  {s.cbm != null && <span translate="no">{fmtNum(s.cbm, 1)} m³</span>}
-                  {(s.containers || []).length > 0 && (
-                    <span>
-                      <span translate="no">{(s.containers || []).length}</span> <span>Containers</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-              {on && (
-                <div style={{ padding: '4px 10px 10px' }}>
-                  <ShipCard s={s} carrier={carrier} isAdmin={isAdmin} now={now} onCarrier={() => undefined} />
-                </div>
-              )}
-            </div>
-          )
-        })}
+        {ships.map(s => (
+          <CargoRow
+            key={s.id}
+            s={s}
+            on={cargoSel === s.reference}
+            col={colors[s.reference]}
+            selRef={selRef}
+            {...{ carrier, isAdmin, now, onSel }}
+          />
+        ))}
       </div>
     </div>
   )

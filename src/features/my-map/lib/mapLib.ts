@@ -129,15 +129,16 @@ export const CAT: Record<Cat, { label: string; color: string }> = {
 }
 export const CAT_ORDER: Cat[] = ['DELAYED', 'CUSTOMS', 'ONTIME', 'DELIVERED']
 const H = 3600e3
+const BEFORE_ARRIVAL = ['BOOKED', 'LOADING', 'IN_TRANSIT', 'EXPORT_CUSTOMS']
+const older = (time: string | null | undefined, hours: number, now: number) =>
+  !!time && Date.parse(time) < now - hours * H
+
 export function catOf(s: Ship, now: number): Cat {
   if (s.status === 'DELIVERED') return 'DELIVERED'
   if (s.cx?.hold) return 'DELAYED'
-  const eta = s.eta ? Date.parse(s.eta) : NaN
-  if (!isNaN(eta) && eta < now - H && ['BOOKED', 'LOADING', 'IN_TRANSIT', 'EXPORT_CUSTOMS'].indexOf(s.status) >= 0)
-    return 'DELAYED'
-  if (s.status === 'AT_CUSTOMS' && s.status_at && now - Date.parse(s.status_at) > 72 * H) return 'DELAYED'
-  if (s.status === 'AT_CUSTOMS' || s.status === 'EXPORT_CUSTOMS') return 'CUSTOMS'
-  return 'ONTIME'
+  if (BEFORE_ARRIVAL.includes(s.status) && older(s.eta, 1, now)) return 'DELAYED'
+  if (s.status === 'AT_CUSTOMS') return older(s.status_at, 72, now) ? 'DELAYED' : 'CUSTOMS'
+  return s.status === 'EXPORT_CUSTOMS' ? 'CUSTOMS' : 'ONTIME'
 }
 /** The most urgent state among several shipments (delayed beats customs beats on time beats delivered). */
 export function worstCat(list: Ship[], now: number): Cat {
@@ -175,30 +176,26 @@ export const CX_STEP: Record<string, string> = {
   DISPATCH: 'Dispatch',
   DELIVERY: 'Delivery',
 }
+const NEXT_STEP: Record<string, string> = {
+  BOOKED: 'Waiting for loading at origin',
+  EXPORT_CUSTOMS: 'Export declaration and inspection',
+  LOADING: 'Loading on the carrier',
+  IN_TRANSIT: 'On the way to the destination',
+  ARRIVED: 'Hand over to the consignee',
+  AT_CUSTOMS: 'Customs inspection and duty payment',
+  CLEARED: 'Arrange delivery to the site',
+  DELIVERED: 'Close the shipment',
+}
+/** Where the direction changes what has to be done */
+const NEXT_BY_DIRECTION: Record<string, string> = {
+  'EXPORT BOOKED': 'Prepare the export documents',
+  'IMPORT IN_TRANSIT': 'Prepare the customs declaration before arrival',
+  'IMPORT ARRIVED': 'Submit the customs declaration',
+}
 /** What has to happen next for a shipment in this state. */
 export function nextStep(s: Ship): string {
   if (s.cx?.hold) return 'Upload the missing documents to release the hold'
-  switch (s.status) {
-    case 'BOOKED':
-      return s.direction === 'EXPORT' ? 'Prepare the export documents' : 'Waiting for loading at origin'
-    case 'EXPORT_CUSTOMS':
-      return 'Export declaration and inspection'
-    case 'LOADING':
-      return 'Loading on the carrier'
-    case 'IN_TRANSIT':
-      return s.direction === 'IMPORT'
-        ? 'Prepare the customs declaration before arrival'
-        : 'On the way to the destination'
-    case 'ARRIVED':
-      return s.direction === 'IMPORT' ? 'Submit the customs declaration' : 'Hand over to the consignee'
-    case 'AT_CUSTOMS':
-      return 'Customs inspection and duty payment'
-    case 'CLEARED':
-      return 'Arrange delivery to the site'
-    case 'DELIVERED':
-      return 'Close the shipment'
-  }
-  return ''
+  return NEXT_BY_DIRECTION[`${s.direction} ${s.status}`] || NEXT_STEP[s.status] || ''
 }
 export function journeySteps(s: Ship): string[] {
   return s.direction === 'IMPORT'
