@@ -194,7 +194,7 @@ export function RowDrawer({
         <Field label="ORGANIZATION" required>
           <Select
             value={editRow.tenant}
-            onChange={v => setEditRow({ ...editRow, tenant: v })}
+            onChange={v => setEditRow({ ...editRow, tenant: v, at: [], ad: [] })} // the ticks belong to the organization before
             options={companies.map(c => ({ value: c.id, label: c.name }))}
           />
         </Field>
@@ -211,6 +211,7 @@ export function RowDrawer({
             {c.t === 'yesno' ? (
               <Select
                 value={String(v)}
+                disabled={!canWrite}
                 onChange={x => set(c.n, x)}
                 placeholder="—"
                 options={[
@@ -221,6 +222,7 @@ export function RowDrawer({
             ) : c.t === 'list' && c.list?.length ? (
               <Select
                 value={String(v)}
+                disabled={!canWrite}
                 onChange={x => set(c.n, x)}
                 placeholder="—"
                 options={c.list.map(o => ({ value: o, label: o }))}
