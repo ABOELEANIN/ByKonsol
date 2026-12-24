@@ -39,7 +39,7 @@ const label = (n: string) => n.replace(/_/g, ' ')
 export default function PartnerDataClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
-  const { customers, tables, rows, cust, setCust, loading, failed, start, load } = usePartnerData()
+  const { customers, tables, rows, cust, setCust, loading, failed, again, load } = usePartnerData()
   const [tab, setTab] = useState<Code>('PRB')
   const [edit, setEdit] = useState<{ key: string | null; data: Values } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -153,7 +153,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
 
       {customers.length === 0 && !loading ? (
         <Panel>
-          <NoAnswer why={failed} again={start} />
+          <NoAnswer why={failed} again={again} />
           {!failed && <Empty>NO CUSTOMER HAS LINKED YOUR ORGANIZATION AS AN EXTERNAL ORGANIZATION YET</Empty>}
         </Panel>
       ) : (
@@ -217,7 +217,7 @@ export default function PartnerDataClient({ companyName }: { companyName: string
             </span>
           </div>
           {failed || loading ? (
-            <Waiting why={failed} again={load} />
+            <Waiting why={failed} again={again} />
           ) : rows[tab].length === 0 ? (
             <Empty>NONE YET — ADD THE FIRST ONE</Empty>
           ) : (

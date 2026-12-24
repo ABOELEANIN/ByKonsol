@@ -44,6 +44,10 @@ function F({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** What became of the new record in one organization. */
+type Saved = { company: string; ok: boolean; error?: string; code?: string }
+const hasIt = (answers: Saved[], id: string) => answers.some(x => x.ok && x.company === id)
+
 export function NewShared({
   kind,
   cos,
@@ -67,7 +71,7 @@ export function NewShared({
   const [noTax, setNoTax] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [res, setRes] = useState<{ company: string; ok: boolean; error?: string; code?: string }[] | null>(null)
+  const [res, setRes] = useState<Saved[] | null>(null)
   const name = Object.fromEntries(cos.map(c => [c.id, c.name]))
   const set = (k: string) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setV(x => ({ ...x, [k]: e.target.value }))
@@ -104,7 +108,10 @@ export function NewShared({
       setErr(errMsg(r.error))
       return
     }
-    setRes((r.data || []) as NonNullable<typeof res>)
+    const answers = (r.data || []) as Saved[]
+    setRes(answers)
+    // SAVE again is for the organizations that refused it, not a second record in the others
+    setPick(p => p.filter(id => !hasIt(answers, id)))
     onDone()
   }
   const title =
