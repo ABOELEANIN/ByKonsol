@@ -18,7 +18,6 @@
   "src/features/company/components/useOrganisation.tsx useOrganisation": "Puts the organization screen together: people, structure and edits come from hooks, here they become the groups shown.",
   "src/features/company/components/usePeopleAdmin.ts usePeopleAdmin": "Thirteen one-step actions on people that all end in the same refresh and message. The windows are a hook of their own.",
   "src/features/company/components/usePersonForms.ts usePersonForms": "Adding, changing and removing a person share the typed values; saving goes in steps that name what was not saved. The windows are a hook of their own.",
-  "src/features/customs/components/Compliance.tsx ComplianceSettings": "One card of switches: reads the modules, switches one, and draws every module the same way.",
   "src/features/customs/components/custody/tabs/ExportTab.tsx ExportTab": "One form of nine fields and two buttons: show first, then freeze. The result and the saved list are components.",
   "src/features/customs/components/declaration/DeclarationLines.tsx DeclarationLines": "One table: the lines, where a new one comes from, and the invoice lines behind each. A line is its own component.",
   "src/features/customs/hooks/useCustody.ts useCustody": "One ledger: every action ends by reading the same lists again, and they share one way of calling and of telling a refusal.",

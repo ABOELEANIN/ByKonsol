@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react'
 import { useT } from '@/infra/i18n/client'
 import { Switch } from '@/shared/ui/kit'
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { FLOW_KEY, NIGHT_KEY, useRemembered } from '../lib/remembered'
 
 const text: CSSProperties = { fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-text)' }
@@ -23,13 +24,13 @@ function Choice({ storedAs, label, help }: { storedAs: string; label: string; he
 
 export default function MapSettings() {
   return (
-    <div style={{ background: 'var(--byk-surface)', border: '1px solid var(--byk-border)', borderRadius: 10 }}>
+    <SettingsCard id="my-map" icon="my-map" title="MY MAP SETTINGS">
       <Choice
         storedAs={NIGHT_KEY}
         label="DAY AND NIGHT"
         help="Shows on the globe where it is day and where it is night."
       />
       <Choice storedAs={FLOW_KEY} label="ROUTES" help="Shows the routes of the ships, planes and trucks." />
-    </div>
+    </SettingsCard>
   )
 }

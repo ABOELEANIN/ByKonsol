@@ -1,3 +1,2 @@
-// WhatsApp screens: messages, and the setup of the number and the own phone.
+// WhatsApp messages. The setup is a card on ALL SETTINGS (settings.tsx).
 export { default as WhatsAppClient } from './components/WhatsAppClient'
-export { default as WhatsAppSetupClient } from './components/WhatsAppSetupClient'

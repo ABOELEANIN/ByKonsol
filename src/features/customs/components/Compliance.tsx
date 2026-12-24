@@ -8,6 +8,7 @@ import { moduleSave, modulesGet } from '../data/customs'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 
@@ -70,23 +71,6 @@ export default function ComplianceSettings({ company }: { company?: string }) {
     flash('Saved')
   }
   const pop = "'Poppins',sans-serif"
-  const card: React.CSSProperties = {
-    marginBottom: 24,
-    background: 'var(--byk-surface)',
-    border: '1px solid var(--byk-border)',
-    borderRadius: 10,
-    overflow: 'hidden',
-  }
-  const cardHeader: React.CSSProperties = {
-    padding: '12px 20px',
-    background: 'var(--byk-bg)',
-    borderBottom: '1px solid var(--byk-border)',
-    fontFamily: pop,
-    fontWeight: 700,
-    fontSize: 13,
-    color: 'var(--byk-sub)',
-    letterSpacing: '0.03em',
-  }
   const row = (m: Mod) => {
     const dim = !m.base && !cstOn
     return (
@@ -103,44 +87,41 @@ export default function ComplianceSettings({ company }: { company?: string }) {
   }
   const g = (n: number) => mods.filter(m => !m.base && m.group === n)
   return (
-    <div style={{ display: 'contents' }}>
-      <div style={card}>
-        <div style={cardHeader}>COMPLIANCE</div>
-        <div
-          style={{
-            padding: '12px 20px',
-            borderBottom: '1px solid var(--byk-border)',
-            fontFamily: pop,
-            fontSize: 12,
-            color: 'var(--byk-dim)',
-          }}
-        >
-          Customs is the base of every compliance module. Switch it on first; the modules below open when it is on.
-          Applies to every user of the organization.
-        </div>
-        {cst && <div style={{ padding: '14px 20px 6px', borderBottom: '1px solid var(--byk-border)' }}>{row(cst)}</div>}
-        {[1, 2].map(
-          n =>
-            g(n).length > 0 && (
-              <div
-                key={n}
-                style={{
-                  padding: '14px 20px 6px',
-                  borderBottom: n === 1 ? '1px solid var(--byk-border)' : 'none',
-                  marginLeft: 16,
-                }}
-              >
-                {g(n).map(row)}
-              </div>
-            ),
-        )}
-        {mods.filter(m => !m.base && m.group == null).length > 0 && (
-          <div style={{ padding: '14px 20px 6px', marginLeft: 16 }}>
-            {mods.filter(m => !m.base && m.group == null).map(row)}
-          </div>
-        )}
-        {node}
+    <SettingsCard id="compliance" icon="customs" title="COMPLIANCE SETTINGS">
+      <div
+        style={{
+          padding: '12px 20px',
+          borderBottom: '1px solid var(--byk-border)',
+          fontFamily: pop,
+          fontSize: 12,
+          color: 'var(--byk-dim)',
+        }}
+      >
+        Customs is the base of every compliance module. Switch it on first; the modules below open when it is on.
+        Applies to every user of the organization.
       </div>
-    </div>
+      {cst && <div style={{ padding: '14px 20px 6px', borderBottom: '1px solid var(--byk-border)' }}>{row(cst)}</div>}
+      {[1, 2].map(
+        n =>
+          g(n).length > 0 && (
+            <div
+              key={n}
+              style={{
+                padding: '14px 20px 6px',
+                borderBottom: n === 1 ? '1px solid var(--byk-border)' : 'none',
+                marginLeft: 16,
+              }}
+            >
+              {g(n).map(row)}
+            </div>
+          ),
+      )}
+      {mods.filter(m => !m.base && m.group == null).length > 0 && (
+        <div style={{ padding: '14px 20px 6px', marginLeft: 16 }}>
+          {mods.filter(m => !m.base && m.group == null).map(row)}
+        </div>
+      )}
+      {node}
+    </SettingsCard>
   )
 }

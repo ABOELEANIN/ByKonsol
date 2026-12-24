@@ -8,11 +8,7 @@ import type { PeopleAdmin } from '@/features/company/components/usePeopleAdmin'
 import { DirectorsAdmin } from '@/features/director/components/DirectorsAdmin'
 import LmLdClient from '@/features/director/components/LmLdClient'
 import { MenuTree } from '@/features/navigation/components/side/MenuTree'
-import OrderEntrySettings, {
-  OrderEntryNote,
-  SettingsCollapse,
-  useOrderEntryMode,
-} from '@/features/orders/components/OrderEntry'
+import OrderEntrySettings, { OrderEntryNote, useOrderEntryMode } from '@/features/orders/components/OrderEntry'
 import NewRegistrations from '@/features/signup/components/NewRegistrations'
 import { fakeDb, type Call } from './support/fakeDb'
 import { screenOf } from './support/hook'
@@ -20,7 +16,7 @@ import { partOf } from './support/part'
 
 const backend = vi.hoisted(() => ({ is: null as unknown }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: () => '/x' }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: () => '/x', useSearchParams: () => null }))
 
 let server: ReturnType<typeof fakeDb>
 beforeEach(() => {
@@ -302,29 +298,6 @@ it('the order lists follow the setting of the organization, and tell when it was
     expect(part.text()).toMatch(new RegExp(`^${text}`))
     await part.leave()
   }
-})
-
-it('a card of the settings closes from its heading and stays closed', async () => {
-  const main = document.body.appendChild(document.createElement('main'))
-  const card = '<div style="border:1px solid;border-top-left-radius:8px"><div>SYSTEM</div><p>Version</p></div>'
-  main.innerHTML = card
-  const first = await partOf(SettingsCollapse, {})
-  const head = () => main.querySelector<HTMLElement>('[data-byk-col]')!
-  expect(head().getAttribute('aria-expanded')).toBe('true')
-  await click(head())
-  expect(head().getAttribute('aria-expanded')).toBe('false')
-  await first.leave()
-  main.innerHTML = card
-  const second = await partOf(SettingsCollapse, {})
-  expect(head().getAttribute('aria-expanded')).toBe('false')
-  const key = (name: string) =>
-    act(async () => void head().dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true })))
-  await key('a')
-  expect(head().getAttribute('aria-expanded')).toBe('false')
-  await key('Enter')
-  expect(head().getAttribute('aria-expanded')).toBe('true')
-  await second.leave()
-  main.remove()
 })
 
 it('chips add and take away; the ID fields keep the country in capitals', async () => {

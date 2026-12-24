@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useToast, C, exo, PageHeader, Empty, Panel } from '@/shared/ui/kit'
+import { useToast, C, exo, Empty, Panel } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useMailboxes, useSignIns } from '../hooks/useMailboxes'
 import type { Func, Kind, Mailbox } from '../lib/emailSetup'
@@ -43,12 +43,10 @@ export default function EmailSetupClient({
   }, [box.loading])
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 980 }}>
-      <PageHeader
-        kicker="EMAIL"
-        title="E-MAIL SETTINGS"
-        sub={`${companyName.toUpperCase()} · CONNECT THE MAILBOXES BYKONSOL READS AND SENDS FROM`}
-      />
+    <div style={{ padding: '16px 20px' }}>
+      <div style={{ marginBottom: 16, fontFamily: exo, fontSize: 13, color: C.sec }}>
+        {`${companyName.toUpperCase()} · CONNECT THE MAILBOXES BYKONSOL READS AND SENDS FROM`}
+      </div>
       {box.loading ? (
         <Empty>LOADING…</Empty>
       ) : (

@@ -19,7 +19,7 @@ export default function WhatsAppClient({
       {node}
       <PageHeader title="WhatsApp" sub="Alerts, replies, photos and documents sent over WhatsApp." />
       <div style={{ marginBottom: 14 }}>
-        <Link href="/whatsapp-setup">
+        <Link href="/settings?open=whatsapp">
           <Btn small variant="ghost" color={C.blue}>
             OPEN WHATSAPP SETTINGS
           </Btn>
