@@ -54,9 +54,12 @@ afterEach(async () => {
 })
 
 describe('the website editor', () => {
-  const open = () => {
+  const open = async () => {
     start({ site_content: { content: DEFAULT_CONTENT, updated_at: T1 }, 'rpc.fn_publish_site': '2026-12-24T10:00:00Z' })
-    return kept(partOf(WebsiteEditor, { initial: DEFAULT_CONTENT, publishedAt: T1, publishedBy: 'Mona' }))
+    const p = await kept(partOf(WebsiteEditor, { initial: DEFAULT_CONTENT, publishedAt: T1, publishedBy: 'Mona' }))
+    // the page itself comes after the bar
+    await act(() => vi.waitFor(() => expect(p.at.querySelector('.byk-land')).not.toBeNull()))
+    return p
   }
 
   it('says who published last, shows the page as on a phone, and has one panel open at a time', async () => {
