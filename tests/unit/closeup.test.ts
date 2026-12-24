@@ -1,8 +1,10 @@
 // The close-up of My MAP: what stands on the stage, whose cargo is lit, and that nothing is left behind when it closes.
 // three.js is the real one; only the part that needs a graphics card, and the page around it, are stand-ins.
+import { existsSync, readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CloseUpStage, loadThree, type W3CloseUp } from '@/features/my-map/lib/closeup'
+import { modelNames, type ModelSource, type RealModel } from '@/features/my-map/lib/realModels'
 import { shareSlots, type Stage } from '@/features/my-map/lib/closeupScene'
 import type { Three } from '@/features/my-map/lib/three-types'
 
@@ -238,4 +240,114 @@ it('the drawing library is loaded once', async () => {
   const first = await loadThree()
   expect(first.Scene).toBe(THREE.Scene)
   expect(await loadThree()).toBe(first)
+})
+
+describe('the real models', () => {
+  const spec = (more: Partial<W3CloseUp>): W3CloseUp => ({
+    ...{ type: 'carrier', key: 'k', kind: 'VESSEL', name: 'Nile Star', cargo: [cargo('A', 2)] },
+    ...more,
+  })
+  const place = (kind: string, name: string, more: Partial<W3CloseUp> = {}) =>
+    modelNames(spec({ type: 'place', kind, name, ...more }))[0]
+
+  it('a carrier gets the model of its type', () => {
+    expect(modelNames(spec({ vtype: 'LNG Tanker' }))).toEqual(['ship-tanker-gas'])
+    expect(modelNames(spec({ vtype: 'Crude Oil Tanker' }))).toEqual(['ship-tanker-oil'])
+    expect(modelNames(spec({ vtype: 'Ro-Ro Cargo' }))).toEqual(['ship-roro'])
+    expect(modelNames(spec({ vtype: null, seed: 1 }))).toEqual(['ship-container-large'])
+    expect(modelNames(spec({ kind: 'FLIGHT', seed: 3 }))).toEqual(['plane-freighter-twin'])
+    expect(modelNames(spec({ kind: 'TRUCK', seed: 1 }))).toEqual(['truck-box'])
+  })
+
+  it('a place gets the model of its pin, its name or its kind', () => {
+    expect(place('PORT', 'Alexandria port')).toBe('place-sea-port')
+    expect(place('PORT', 'Sidi Kerir oil terminal')).toBe('place-oil-terminal')
+    expect(place('WAREHOUSE', '6 October', { pin: 'D' })).toBe('place-dry-port')
+    expect(place('CUSTOMS', 'Sallum', { sub: 'TWIN|EG|LY|Libya|Musaid' })).toBe('place-border')
+    expect(place('WAREHOUSE', 'Cold store')).toBe('place-warehouse-cold')
+    expect(place('SOMETHING', 'New')).toBe('place-warehouse')
+  })
+
+  it('every model that can be asked for is there', () => {
+    const text = readFileSync('src/features/my-map/lib/realModels.ts', 'utf8')
+    const names = [...text.matchAll(/'((?:ship|plane|truck|place|equip)-[a-z-]+)'/g)].map(m => m[1])
+    expect(names.length).toBeGreaterThan(30)
+    expect(names.filter(n => !existsSync(`public/models/v1/${n}.glb`))).toEqual([])
+  })
+
+  const model = (name: string): RealModel => {
+    const scene = new THREE.Group()
+    const body = new THREE.Mesh(new THREE.BoxGeometry(20, 5, 100), new THREE.MeshStandardMaterial())
+    body.userData.shared = true
+    body.geometry.addEventListener('dispose', () => gone.push(name))
+    scene.add(body)
+    for (const [n, x, z] of [
+      ['name_left', -10, 0],
+      ['gear', 0, 0],
+      ['wheel_0_L', 1, 1],
+      ['spot_01', 5, 5],
+    ] as const) {
+      const o = new THREE.Object3D()
+      o.name = n
+      o.position.set(x, 1, z)
+      scene.add(o)
+    }
+    return {
+      name,
+      scene,
+      slots:
+        name === 'ship-roro'
+          ? []
+          : [
+              [0, 3, 40],
+              [0, 3, 0],
+              [0, 3, 10],
+            ],
+      size: [20, 5, 100],
+    }
+  }
+  const openReal = (s: W3CloseUp, models: ModelSource) => {
+    const view = new CloseUpStage(new El() as unknown as HTMLElement, T, models)
+    view.openCloseUp(s)
+    return view
+  }
+  const here: ModelSource = (_, names) => names.map(model)
+
+  it.each([
+    { vtype: 'Container' },
+    { vtype: 'Ro-Ro' },
+    { kind: 'FLIGHT', state: 'UNDERWAY' },
+    { kind: 'FLIGHT', state: 'ARRIVED' },
+    { kind: 'TRUCK', state: 'UNDERWAY' },
+    { type: 'place' as const, kind: 'PORT' },
+    { type: 'place' as const, kind: 'AIRPORT' },
+    { type: 'place' as const, kind: 'CUSTOMS', sub: 'TWIN|EG|LY|Libya|Musaid' },
+  ])('stands with its cargo: %j', more => {
+    const view = openReal(spec(more), here)
+    expect(unitsOf(stageOf(view), 'A')).toBe(2)
+    frames(3)
+    expect(drawn.length).toBeGreaterThan(0)
+    view.closeCloseUp()
+    expect(gone.filter(n => /^(ship|plane|truck|place)/.test(n))).toEqual([]) // the next close-up uses them again
+  })
+
+  it('comes when it is loaded, with the cargo marked meanwhile; the drawn one stands in when it does not come', async () => {
+    const ok = openReal(spec({}), async (_, names) => names.map(model))
+    ok.focusCargo('A')
+    expect(stageOf(ok)).toBeNull()
+    await vi.waitFor(() => expect(stageOf(ok).focus).toBe('A'))
+    const failed = openReal(spec({}), async () => null)
+    await vi.waitFor(() => expect(unitsOf(stageOf(failed), 'A')).toBe(2))
+    const wrong = openReal(spec({}), async () => [] as RealModel[])
+    await vi.waitFor(() => expect(unitsOf(stageOf(wrong), 'A')).toBe(2))
+  })
+
+  it('is not shown any more when the close-up was left before it came', async () => {
+    let come = (_: RealModel[]) => {}
+    const view = openReal(spec({}), () => new Promise<RealModel[]>(done => (come = done)))
+    view.closeCloseUp()
+    come([model('ship-bulk')])
+    await new Promise(r => setTimeout(r, 5))
+    expect(stageOf(view)).toBeNull()
+  })
 })

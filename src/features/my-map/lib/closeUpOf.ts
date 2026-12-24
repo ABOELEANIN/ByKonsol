@@ -7,7 +7,7 @@ import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
 /** A port that was clicked, also when no shipment is there */
-export type PortPin = { code: string; unl: string; kind: string; name: string; twin?: string }
+export type PortPin = { code: string; unl: string; kind: string; name: string; twin?: string; pin?: string }
 
 export function closeUpShips(closeUp: CloseUpTarget | null, data: MapData | null, portCu: PortPin | null): Ship[] {
   if (!closeUp || !data) return []
@@ -32,10 +32,16 @@ export const cargoColors = (ships: Ship[]): Record<string, string> =>
 
 export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null, portCu: PortPin | null) {
   if (closeUp?.type !== 'place' || !data) return null
-  if (closeUp.key.startsWith('pin:')) return portCu && { name: portCu.name, kind: portCu.kind, sub: portCu.twin }
+  if (closeUp.key.startsWith('pin:'))
+    return portCu && { name: portCu.name, kind: portCu.kind, sub: portCu.twin, pin: portCu.pin }
   const s = data.shipments.find(x => x.lat != null && placeKey(x) === closeUp.key)
   if (!s) return null
-  return { name: s.place || closeUp.key, kind: placeKind(s.place_kind || 'SITE', s.place || ''), sub: undefined }
+  return {
+    name: s.place || closeUp.key,
+    kind: placeKind(s.place_kind || 'SITE', s.place || ''),
+    sub: undefined,
+    pin: undefined,
+  }
 }
 
 function weight(s: Ship) {
@@ -70,5 +76,5 @@ export function closeUpSpec(
       cargo,
       seed: seedOf(carrier.key),
     }
-  return place && { type: 'place', key, kind: place.kind, name: place.name, sub: place.sub, cargo }
+  return place && { type: 'place', key, kind: place.kind, name: place.name, sub: place.sub, pin: place.pin, cargo }
 }

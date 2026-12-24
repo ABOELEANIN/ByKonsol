@@ -7,7 +7,7 @@ import {
   GROUP_ICONS,
   ICON_NAMES,
   MODULE_ICONS,
-  NEEDED_ICONS,
+  neededIcons,
   PAGE_ICONS,
   WEBSITE_ICONS,
   WORKFLOW_ICONS,
@@ -62,6 +62,10 @@ const BUTTONS: [IconName, IconUse][] = [
   ['map-home', { place: 'MY MAP', label: 'Back to my country' }],
   ['map-zoom-in', { place: 'MY MAP', label: 'Zoom in' }],
   ['map-zoom-out', { place: 'MY MAP', label: 'Zoom out' }],
+  ['map-close-up', { place: 'MY MAP', label: 'Close-up view' }],
+  ['map-status-in-transit', { place: 'MY MAP', label: 'In transit' }],
+  ['map-status-at-customs', { place: 'MY MAP', label: 'At customs' }],
+  ['map-status-delayed', { place: 'MY MAP', label: 'Delayed' }],
   ['map-turn-left', { place: 'MY MAP', label: 'Turn left' }],
   ['map-turn-right', { place: 'MY MAP', label: 'Turn right' }],
 ]
@@ -85,7 +89,7 @@ export function iconEntries(): IconEntry[] {
   for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })
   for (const [name, use] of BUTTONS) add(name, use)
   for (const name of Object.values(WEBSITE_ICONS)) add(name, { place: 'Website' })
-  const needed = NEEDED_ICONS.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
+  const needed = neededIcons.map(n => ({ name: n.name, needed: true, uses: [{ place: n.place, label: n.label }] }))
   return [...needed, ...ICON_NAMES.map(name => ({ name, needed: false, uses: uses.get(name) ?? [] }))]
 }
 
