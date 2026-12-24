@@ -99,6 +99,7 @@ export function useComposer({ mailbox, source, mode = 'new', companyId, onClose,
     await files.remove(files.uploads)
     onClose()
   }
+  const written = () => editor?.getHTML() || ''
   const send = async () => {
     if (busy) return
     setErr('')
@@ -116,7 +117,7 @@ export function useComposer({ mailbox, source, mode = 'new', companyId, onClose,
           cc: addressesIn(cc),
           bcc: addressesIn(bcc),
           subject,
-          html: editor?.getHTML() || '',
+          html: written(),
           attachments: files.uploads.map(u => ({ path: u.path, name: u.name, mime: u.mime })),
           forward_files: source ? fwd.map(i => ({ message_id: source.last.message_id, index: i })) : [],
         }),

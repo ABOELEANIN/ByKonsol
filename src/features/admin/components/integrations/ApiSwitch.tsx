@@ -14,9 +14,8 @@ export function ApiSwitch({
   dim?: boolean
   big?: boolean
 }) {
-  const w = big ? 46 : 36,
-    h = big ? 24 : 20,
-    k = h - 4
+  const { w, h, fontSize } = big ? { w: 46, h: 24, fontSize: 13 } : { w: 36, h: 20, fontSize: 12 }
+  const k = h - 4
   return (
     <button
       type="button"
@@ -67,7 +66,7 @@ export function ApiSwitch({
       <span
         style={{
           fontFamily: mono,
-          fontSize: big ? 13 : 12,
+          fontSize,
           fontWeight: 600,
           color: on ? C.green : C.muted,
           minWidth: 28,

@@ -7,7 +7,7 @@
 Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - **Functions: 83 of 100**
-- Engineering: 80 of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
+- Engineering: 82 of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)
 - Modules: see [MODULE_SCORECARD.md](MODULE_SCORECARD.md)
 
 Pass gives all points, partial gives half, failed and unverified give none.

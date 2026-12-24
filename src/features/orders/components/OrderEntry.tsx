@@ -56,6 +56,72 @@ export function OrderEntryNote({ mode, kind }: { mode: EntryMode; kind: string }
 const toMode = (manual: boolean, source: boolean): EntryMode =>
   manual && source ? 'BOTH' : manual ? 'MANUAL' : 'SOURCE'
 
+// Same card look as the ACCOUNT / SYSTEM / APPEARANCE sections of the Settings page.
+const pop = "'Poppins',sans-serif"
+const card: React.CSSProperties = {
+  marginBottom: 24,
+  background: 'var(--byk-surface)',
+  border: '1px solid var(--byk-border)',
+  borderRadius: 10,
+  overflow: 'hidden',
+}
+const cardHeader: React.CSSProperties = {
+  padding: '12px 20px',
+  background: 'var(--byk-bg)',
+  borderBottom: '1px solid var(--byk-border)',
+  fontFamily: pop,
+  fontWeight: 700,
+  fontSize: 13,
+  color: 'var(--byk-sub)',
+  letterSpacing: '0.03em',
+}
+
+type WaysProps = {
+  title: string
+  val: EntryMode
+  set: (m: EntryMode) => void
+  flash: (message: string, ok?: boolean) => void
+}
+/** The two switches of one kind of order; at least one stays on */
+function Ways({ title, val, set, flash }: WaysProps) {
+  const manual = val !== 'SOURCE',
+    source = val !== 'MANUAL'
+  const flip = (which: 'manual' | 'source') => {
+    const m = which === 'manual' ? !manual : manual
+    const sv = which === 'source' ? !source : source
+    if (!m && !sv) {
+      flash('At least one way of entering orders must stay on', false)
+      return
+    }
+    set(toMode(m, sv))
+  }
+  const row = (on: boolean, which: 'manual' | 'source', label: string, sub: string) => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 12 }}>
+      <Switch on={on} onClick={() => flip(which)} label={label} />
+      <span>
+        <span style={{ fontFamily: pop, fontSize: 13, color: on ? 'var(--byk-text)' : 'var(--byk-dim)' }}>{label}</span>
+        <span style={{ display: 'block', fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }}>{sub}</span>
+      </span>
+    </div>
+  )
+  return (
+    <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--byk-border)' }}>
+      <div
+        style={{ fontFamily: pop, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em', marginBottom: 10 }}
+      >
+        {title}
+      </div>
+      {row(manual, 'manual', 'MANUAL ENTRY', 'Users can add and edit orders by hand.')}
+      {row(
+        source,
+        'source',
+        'READ FROM A SOURCE',
+        'Users can upload orders from files (order form, Excel, CSV, PDF read by AI).',
+      )}
+    </div>
+  )
+}
+
 /** Settings page section. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
 export default function OrderEntrySettings({ company }: { company?: string }) {
   const supabase = createClient()
@@ -92,65 +158,6 @@ export default function OrderEntrySettings({ company }: { company?: string }) {
     setSaved({ po: data.po_mode, so: data.so_mode })
     flash('Order entry settings saved')
   }
-  // Same card look as the ACCOUNT / SYSTEM / APPEARANCE sections of the Settings page.
-  const pop = "'Poppins',sans-serif"
-  const card: React.CSSProperties = {
-    marginBottom: 24,
-    background: 'var(--byk-surface)',
-    border: '1px solid var(--byk-border)',
-    borderRadius: 10,
-    overflow: 'hidden',
-  }
-  const cardHeader: React.CSSProperties = {
-    padding: '12px 20px',
-    background: 'var(--byk-bg)',
-    borderBottom: '1px solid var(--byk-border)',
-    fontFamily: pop,
-    fontWeight: 700,
-    fontSize: 13,
-    color: 'var(--byk-sub)',
-    letterSpacing: '0.03em',
-  }
-  const group = (title: string, val: EntryMode, set: (m: EntryMode) => void) => {
-    const manual = val !== 'SOURCE',
-      source = val !== 'MANUAL'
-    const flip = (which: 'manual' | 'source') => {
-      const m = which === 'manual' ? !manual : manual
-      const sv = which === 'source' ? !source : source
-      if (!m && !sv) {
-        flash('At least one way of entering orders must stay on', false)
-        return
-      }
-      set(toMode(m, sv))
-    }
-    const row = (on: boolean, which: 'manual' | 'source', label: string, sub: string) => (
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 12 }}>
-        <Switch on={on} onClick={() => flip(which)} label={label} />
-        <span>
-          <span style={{ fontFamily: pop, fontSize: 13, color: on ? 'var(--byk-text)' : 'var(--byk-dim)' }}>
-            {label}
-          </span>
-          <span style={{ display: 'block', fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }}>{sub}</span>
-        </span>
-      </div>
-    )
-    return (
-      <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--byk-border)' }}>
-        <div
-          style={{ fontFamily: pop, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em', marginBottom: 10 }}
-        >
-          {title}
-        </div>
-        {row(manual, 'manual', 'MANUAL ENTRY', 'Users can add and edit orders by hand.')}
-        {row(
-          source,
-          'source',
-          'READ FROM A SOURCE',
-          'Users can upload orders from files (order form, Excel, CSV, PDF read by AI).',
-        )}
-      </div>
-    )
-  }
   const dirty = po !== saved.po || so !== saved.so
   return (
     <div style={{ display: 'contents' }}>
@@ -168,8 +175,8 @@ export default function OrderEntrySettings({ company }: { company?: string }) {
           How purchase orders and sales orders are entered in this organization. Applies to every user of the
           organization.
         </div>
-        {group('PURCHASE ORDERS', po, setPo)}
-        {group('SALES ORDERS', so, setSo)}
+        <Ways title="PURCHASE ORDERS" val={po} set={setPo} flash={flash} />
+        <Ways title="SALES ORDERS" val={so} set={setSo} flash={flash} />
         <div style={{ padding: '12px 20px', display: 'flex', justifyContent: 'flex-end' }}>
           <Btn disabled={busy || !dirty} onClick={save}>
             {busy ? 'SAVING…' : 'SAVE'}
@@ -180,6 +187,9 @@ export default function OrderEntrySettings({ company }: { company?: string }) {
     </div>
   )
 }
+
+/** The title of a card is short and in capitals. */
+const isCardTitle = (t: string) => t.length <= 48 && t === t.toUpperCase() && /[A-Z]/.test(t)
 
 /** Settings page: every card (ACCOUNT, SYSTEM, APPEARANCE, ORDER ENTRY…) opens and closes from its header. */
 export function SettingsCollapse() {
@@ -202,8 +212,7 @@ export function SettingsCollapse() {
         if (el.children.length < 2) return false
         const h = el.firstElementChild as HTMLElement | null
         if (!h || h.tagName !== 'DIV' || h.querySelector('input,select,textarea,button')) return false
-        const t = (h.textContent || '').trim()
-        if (!t || t.length > 48 || t !== t.toUpperCase() || !/[A-Z]/.test(t)) return false
+        if (!isCardTitle((h.textContent || '').trim())) return false
         const cs = getComputedStyle(el)
         return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderTopLeftRadius) > 0
       }) as HTMLElement[]

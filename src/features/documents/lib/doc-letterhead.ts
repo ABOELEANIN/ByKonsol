@@ -453,9 +453,8 @@ export async function currentUserName(supabase: Db): Promise<string> {
     const u = a?.user
     if (!u) return ''
     const { data } = await userNames(supabase, u.id)
-    return String(
-      data?.full_name || data?.username || u.user_metadata?.full_name || data?.email || u.email || '',
-    ).trim()
+    const names = [data?.full_name, data?.username, u.user_metadata?.full_name, data?.email, u.email]
+    return String(names.find(Boolean) || '').trim()
   } catch {
     return ''
   }

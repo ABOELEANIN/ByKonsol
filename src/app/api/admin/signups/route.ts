@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   if (!me.isSuperAdmin) return refuse('Only the Portal Super Admin can decide on new registrations', 403)
   const b = await readBody(req, DECISION, { max: 10_000 })
   const { action } = b
-  if (!b.id || b.id === NO_ID || !action) return refuse('Unknown request', 400)
+  if (['', NO_ID].includes(b.id) || !action) return refuse('Unknown request', 400)
 
   const supabase = await createClient()
   const { data, error } = await signupDecide(supabase, {

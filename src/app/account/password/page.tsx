@@ -8,6 +8,41 @@ import { passwordChanged } from '@/infra/session/auth'
 import { LEAKED_PASSWORD, leakedPassword, passwordRefusal } from '@/shared/lib/password'
 import { whyNot } from '@/shared/lib/answers'
 
+const inp: React.CSSProperties = {
+  width: '100%',
+  boxSizing: 'border-box',
+  background: 'var(--byk-bg)',
+  border: '1px solid var(--byk-border)',
+  borderRadius: 6,
+  color: 'var(--byk-text)',
+  padding: '10px 14px',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 14,
+  outline: 'none',
+}
+const lab: React.CSSProperties = {
+  display: 'block',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 12,
+  color: 'var(--byk-sub)',
+  letterSpacing: '0.03em',
+  marginBottom: 6,
+}
+
+const NewPassword = ({ name, value, set }: { name: string; value: string; set: (v: string) => void }) => (
+  <div>
+    <label style={lab}>{name}</label>
+    <PasswordBox
+      autoComplete="new-password"
+      aria-label={name}
+      value={value}
+      onChange={e => set(e.target.value)}
+      style={inp}
+      required
+    />
+  </div>
+)
+
 export default function ChangePasswordPage() {
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -47,27 +82,6 @@ export default function ChangePasswordPage() {
     }
     router.push('/start')
     router.refresh()
-  }
-
-  const inp: React.CSSProperties = {
-    width: '100%',
-    boxSizing: 'border-box',
-    background: 'var(--byk-bg)',
-    border: '1px solid var(--byk-border)',
-    borderRadius: 6,
-    color: 'var(--byk-text)',
-    padding: '10px 14px',
-    fontFamily: "'Poppins',sans-serif",
-    fontSize: 14,
-    outline: 'none',
-  }
-  const lab: React.CSSProperties = {
-    display: 'block',
-    fontFamily: "'Poppins',sans-serif",
-    fontSize: 12,
-    color: 'var(--byk-sub)',
-    letterSpacing: '0.03em',
-    marginBottom: 6,
   }
 
   return (
@@ -121,28 +135,8 @@ export default function ChangePasswordPage() {
             YOUR ACCOUNT WAS CREATED WITH A TEMPORARY PASSWORD. CHOOSE YOUR OWN TO CONTINUE.
           </div>
         </div>
-        <div>
-          <label style={lab}>NEW PASSWORD</label>
-          <PasswordBox
-            autoComplete="new-password"
-            aria-label="NEW PASSWORD"
-            value={pw}
-            onChange={e => setPw(e.target.value)}
-            style={inp}
-            required
-          />
-        </div>
-        <div>
-          <label style={lab}>CONFIRM PASSWORD</label>
-          <PasswordBox
-            autoComplete="new-password"
-            aria-label="CONFIRM PASSWORD"
-            value={pw2}
-            onChange={e => setPw2(e.target.value)}
-            style={inp}
-            required
-          />
-        </div>
+        <NewPassword name="NEW PASSWORD" value={pw} set={setPw} />
+        <NewPassword name="CONFIRM PASSWORD" value={pw2} set={setPw2} />
         {err && <div style={{ color: '#FB7185', fontSize: 14, fontFamily: "'Poppins',sans-serif" }}>{err}</div>}
         <button
           type="submit"

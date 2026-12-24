@@ -19,28 +19,14 @@ const MODES: Choice[] = [
 
 /** Search and filters; on a phone the search stands above one row of filters */
 export function SearchRow({ m }: { m: MyMap }) {
-  const {
-    dir,
-    setDir,
-    mode,
-    setMode,
-    status,
-    kpi,
-    cxLayer,
-    narrow,
-    filtersOpen,
-    setFiltersOpen,
-    nFilters,
-    clearFilters,
-  } = m
+  const { dir, setDir, mode, setMode, status, kpi, cxLayer, narrow, nFilters, clearFilters } = m
   return (
     <div
       style={{
         display: 'flex',
-        gap: narrow ? 6 : 10,
-        flexWrap: narrow ? 'nowrap' : 'wrap',
-        alignItems: 'center',
-        ...(narrow ? { flexDirection: 'column', alignItems: 'stretch' } : {}),
+        ...(narrow
+          ? { gap: 6, flexDirection: 'column', alignItems: 'stretch' }
+          : { gap: 10, flexWrap: 'wrap', alignItems: 'center' }),
       }}
     >
       <SearchBox m={m} />
@@ -50,37 +36,44 @@ export function SearchRow({ m }: { m: MyMap }) {
       >
         <Segments value={dir} set={setDir} choices={DIRECTIONS} />
         <Segments value={mode} set={setMode} choices={MODES} />
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(o => !o)}
-          aria-expanded={filtersOpen}
-          style={{
-            ...chip(filtersOpen || nFilters > 0 || (narrow && !!status), '#0EA5E9'),
-            flexShrink: 0,
-            padding: '6px 11px',
-          }}
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          >
-            <path d="M3 5h18M6 12h12M10 19h4" />
-          </svg>
-          <span>Filters</span>
-          {nFilters > 0 && <b translate="no">{nFilters}</b>}
-        </button>
-        {(nFilters > 0 || kpi || status || dir || mode || cxLayer) && (
+        <FiltersButton m={m} />
+        {(nFilters > 0 || [kpi, status, dir, mode, cxLayer].some(Boolean)) && (
           <button type="button" onClick={clearFilters} style={{ ...chip(false, '#94A3B8'), flexShrink: 0 }}>
             Clear all
           </button>
         )}
       </div>
     </div>
+  )
+}
+
+function FiltersButton({ m }: { m: MyMap }) {
+  const { status, narrow, filtersOpen, setFiltersOpen, nFilters } = m
+  return (
+    <button
+      type="button"
+      onClick={() => setFiltersOpen(o => !o)}
+      aria-expanded={filtersOpen}
+      style={{
+        ...chip(filtersOpen || nFilters > 0 || (narrow && !!status), '#0EA5E9'),
+        flexShrink: 0,
+        padding: '6px 11px',
+      }}
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      >
+        <path d="M3 5h18M6 12h12M10 19h4" />
+      </svg>
+      <span>Filters</span>
+      {nFilters > 0 && <b translate="no">{nFilters}</b>}
+    </button>
   )
 }
 

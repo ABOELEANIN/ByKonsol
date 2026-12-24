@@ -54,40 +54,16 @@ async function readOrg(db: Db, companyId: string) {
   return { why: unread(tree, ...steps.flat()), depts, fns: (tree.data?.functions || []) as Fn[], counts, assigned }
 }
 
-export function useOrganisation({
-  myCompanyId,
-  myCompanyName,
-  myCompanyType = 'customer',
-  isPlatformAdmin,
-  isSuperAdmin = false,
-  viewerRole = null,
-  viewerId = '',
-}: {
-  myCompanyId: string
-  myCompanyName: string
-  myCompanyType?: 'customer' | 'stakeholder'
-  isPlatformAdmin: boolean
-  isSuperAdmin?: boolean
-  viewerRole?: Role | null
-  viewerId?: string
-}) {
-  const supabase = useMemo(() => createClient(), [])
-  const { flash, node } = useToast()
+const countsOf = (counts: Record<string, Counts>, dept: { id: string } | null): Counts =>
+  (dept && counts[dept.id]) || { active: 0, open: 0 }
+
+type Flash = ReturnType<typeof useToast>['flash']
+/** The organizations a portal admin can open; everyone else has only the own one */
+function useOrganizationList(supabase: Db, flash: Flash, myCompanyId: string, isPlatformAdmin: boolean) {
   const [companies, setCompanies] = useState<
     { id: string; name: string; company_type: string; is_platform: boolean }[]
   >([])
   const [companyId, setCompanyId] = useState(myCompanyId)
-  const [depts, setDepts] = useState<Dept[]>([])
-  const [fns, setFns] = useState<Fn[]>([])
-  const [counts, setCounts] = useState<Record<string, Counts>>({})
-  const [assigned, setAssigned] = useState<Record<string, AssignedStep[]>>({})
-  const [loading, setLoading] = useState(true)
-  const [why, setWhy] = useState('')
-  const [open, setOpen] = useState<Record<string, boolean>>({})
-  const [view, setView] = useState<'dept' | 'reporting'>('dept')
-  const [diagramOpen, setDiagramOpen] = useState(true)
-  const [showRemoved, setShowRemoved] = useState(false)
-
   useEffect(() => {
     if (!isPlatformAdmin) return
     companyRows(supabase)
@@ -108,10 +84,17 @@ export function useOrganisation({
       })
   }, [flash, supabase, isPlatformAdmin, myCompanyId])
 
-  const company = companies.find(c => c.id === companyId)
-  const companyName = company?.name || myCompanyName
-  const companyType = (company?.company_type || myCompanyType) as 'customer' | 'stakeholder'
+  return { companies, companyId, setCompanyId }
+}
 
+/** The departments and functions of an organization */
+function useStructure(supabase: Db, companyId: string) {
+  const [depts, setDepts] = useState<Dept[]>([])
+  const [fns, setFns] = useState<Fn[]>([])
+  const [counts, setCounts] = useState<Record<string, Counts>>({})
+  const [assigned, setAssigned] = useState<Record<string, AssignedStep[]>>({})
+  const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const round = useRef(0)
   const loadOrg = useCallback(async () => {
     const mine = ++round.current // a slower answer for an organization that was left must not replace this one
@@ -127,6 +110,54 @@ export function useOrganisation({
     setLoading(false)
   }, [supabase, companyId])
 
+  const clear = () => {
+    setDepts([])
+    setFns([])
+  }
+  return { depts, fns, counts, assigned, loading, why, loadOrg, clear }
+}
+
+/** Who works here, who was removed, and where each person has a place */
+function placesOf(pa: ReturnType<typeof usePeopleAdmin>, fns: Fn[]) {
+  const live = pa.people.filter(p => !p.removed_at)
+  const removed = pa.people.filter(p => p.removed_at)
+  const deptsOf = (p: Person) => pa.userDepts[p.id] || []
+  const fnsOf = (p: Person) => (p.function_ids || []).filter(id => fns.some(f => f.id === id))
+  const holders = (fnId: string) => live.filter(p => (p.function_ids || []).includes(fnId))
+  return { live, removed, deptsOf, fnsOf, holders }
+}
+
+export function useOrganisation({
+  myCompanyId,
+  myCompanyName,
+  myCompanyType = 'customer',
+  isPlatformAdmin,
+  isSuperAdmin = false,
+  viewerRole = null,
+  viewerId = '',
+}: {
+  myCompanyId: string
+  myCompanyName: string
+  myCompanyType?: 'customer' | 'stakeholder'
+  isPlatformAdmin: boolean
+  isSuperAdmin?: boolean
+  viewerRole?: Role | null
+  viewerId?: string
+}) {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
+  const { companies, companyId, setCompanyId } = useOrganizationList(supabase, flash, myCompanyId, isPlatformAdmin)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [view, setView] = useState<'dept' | 'reporting'>('dept')
+  const [diagramOpen, setDiagramOpen] = useState(true)
+  const [showRemoved, setShowRemoved] = useState(false)
+
+  const company = companies.find(c => c.id === companyId)
+  const companyName = company?.name || myCompanyName
+  const companyType = (company?.company_type || myCompanyType) as 'customer' | 'stakeholder'
+
+  const org = useStructure(supabase, companyId)
+  const { depts, fns, counts, loading, why, loadOrg } = org
   const pa = usePeopleAdmin({
     supabase,
     companyId,
@@ -147,11 +178,8 @@ export function useOrganisation({
     loadPeople()
   }
 
-  const live = pa.people.filter(p => !p.removed_at)
-  const removed = pa.people.filter(p => p.removed_at)
-  const deptsOf = (p: Person) => pa.userDepts[p.id] || []
-  const fnsOf = (p: Person) => (p.function_ids || []).filter(id => fns.some(f => f.id === id))
-  const holders = (fnId: string) => live.filter(p => (p.function_ids || []).includes(fnId))
+  const placed = placesOf(pa, fns)
+  const { live, deptsOf, fnsOf } = placed
   const deptItems = depts.map(d => ({ id: d.id, name: d.name }))
   const fnItems = fns.map(f => ({ id: f.id, name: f.name }))
 
@@ -166,7 +194,7 @@ export function useOrganisation({
     ...deptItems.map(d => ({ value: d.id, label: d.name })),
     { value: NO_DEPT, label: 'No department' },
   ]
-  const delCounts = edits.confirmDept ? counts[edits.confirmDept.id] || { active: 0, open: 0 } : { active: 0, open: 0 }
+  const delCounts = countsOf(counts, edits.confirmDept)
   const allKeys = () => [
     ...groups.map(g => g.key),
     ...groups.flatMap(g => [...g.items.map(f => `${g.key}/${f.id}`), `${g.key}/${NO_FN}`]),
@@ -181,14 +209,13 @@ export function useOrganisation({
     companyId,
     /** another organization: nothing of the one before stays on the screen */
     setCompanyId: (id: string) => {
-      setDepts([])
-      setFns([])
+      org.clear()
       setCompanyId(id)
     },
     depts,
     fns,
     counts,
-    assigned,
+    assigned: org.assigned,
     ...unanswered(pa.known, loading, depts, why, pa.why),
     reload,
     setOpen,
@@ -200,11 +227,7 @@ export function useOrganisation({
     setShowRemoved,
     companyName,
     pa,
-    live,
-    removed,
-    deptsOf,
-    fnsOf,
-    holders,
+    ...placed,
     deptItems,
     fnItems,
     isOpen,

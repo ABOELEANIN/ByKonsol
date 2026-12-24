@@ -114,6 +114,19 @@ async function sendJob(admin: Admin, secret: string, j: Job): Promise<{ status: 
     : { status: rec?.status || 'sent' }
 }
 
+type Outcome = { id: string; status: string; error?: string }
+
+// Sends one e-mail. One that did not go out is written down with the reason, so that the next one can follow.
+async function trySending(admin: Admin, secret: string, j: Job): Promise<Outcome> {
+  try {
+    return { id: j.id, ...(await sendJob(admin, secret, j)) }
+  } catch (e) {
+    const why = String(errorText(e) || e)
+    const { data } = await agentEmailSent(admin, { p_secret: secret, p_outbox: j.id, p_msg: null, p_error: why })
+    return { id: j.id, status: data?.status || 'queued', error: why }
+  }
+}
+
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return refuse('Not allowed', 401)
@@ -121,15 +134,7 @@ export async function POST(req: NextRequest) {
   const { data: jobs, error } = await agentEmailJobs(admin, { p_secret: secret, p_limit: 10 })
   if (error) return refuse(error.message, /not allowed/.test(error.message) ? 401 : 500)
 
-  const results: { id: string; status: string; error?: string }[] = []
-  for (const j of (jobs || []) as Job[]) {
-    try {
-      results.push({ id: j.id, ...(await sendJob(admin, secret, j)) })
-    } catch (e) {
-      const why = String(errorText(e) || e)
-      const { data } = await agentEmailSent(admin, { p_secret: secret, p_outbox: j.id, p_msg: null, p_error: why })
-      results.push({ id: j.id, status: data?.status || 'queued', error: why })
-    }
-  }
+  const results: Outcome[] = []
+  for (const j of (jobs || []) as Job[]) results.push(await trySending(admin, secret, j))
   return NextResponse.json({ ok: true, processed: results.length, results })
 }

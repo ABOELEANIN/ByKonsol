@@ -32,6 +32,20 @@ function AskAi({ m }: { m: ToolDraftState }) {
   )
 }
 
+function Instructions({ m }: { m: ToolDraftState }) {
+  const { t } = m
+  return (
+    <Field label={t.kind === 'AI' ? 'INSTRUCTIONS FOR THE AI' : 'INSTRUCTIONS FOR THE PERSON USING IT'}>
+      <TextArea
+        rows={4}
+        value={t.instructions || ''}
+        onChange={e => m.set({ instructions: e.target.value })}
+        style={area}
+      />
+    </Field>
+  )
+}
+
 type Props = { tool: ToolDraft; usage?: ToolUsage; onClose: () => void; onSaved: () => void; flash: Flash }
 
 export function ToolDrawer({ tool, usage, onClose, onSaved, flash }: Props) {
@@ -60,14 +74,7 @@ export function ToolDrawer({ tool, usage, onClose, onSaved, flash }: Props) {
       <ToolLooks m={m} />
       <ToolAddress m={m} />
       <ToolPlaces m={m} />
-      <Field label={t.kind === 'AI' ? 'INSTRUCTIONS FOR THE AI' : 'INSTRUCTIONS FOR THE PERSON USING IT'}>
-        <TextArea
-          rows={4}
-          value={t.instructions || ''}
-          onChange={e => m.set({ instructions: e.target.value })}
-          style={area}
-        />
-      </Field>
+      <Instructions m={m} />
       {t.kind !== 'LINK' && t.kind !== 'BUILT_IN' && <ToolFields m={m} />}
       {t.kind !== 'LINK' && <ToolRules m={m} />}
     </Drawer>

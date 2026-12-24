@@ -7,6 +7,48 @@ import { type Any, lab, FILE_KINDS, opt, Section } from './shared'
 import type { Db } from '@/infra/supabase/types'
 import { press } from '@/shared/ui/press'
 
+type FilesProps = { files: Any[]; canWrite: boolean; busy: boolean; open: (x: Any) => void; remove: (x: Any) => void }
+function FilesTable({ files, canWrite, busy, open, remove }: FilesProps) {
+  return (
+    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead>
+        <tr>
+          <Th>KIND</Th>
+          <Th>FILE</Th>
+          <Th>SIZE</Th>
+          <Th>ADDED</Th>
+          <Th>BY</Th>
+          <Th />
+        </tr>
+      </thead>
+      <tbody>
+        {files.map(x => (
+          <tr key={x.id}>
+            <Td>
+              <Badge color={x.is_primary ? '#22C55E' : C.muted}>{x.file_kind}</Badge>
+            </Td>
+            <Td>
+              <span {...press(() => open(x))} style={{ fontFamily: exo, color: '#38BDF8', cursor: 'pointer' }}>
+                {x.file_name}
+              </span>
+            </Td>
+            <Td style={{ fontFamily: mono }}>{x.size_bytes ? `${Math.ceil(Number(x.size_bytes) / 1024)} KB` : ''}</Td>
+            <Td style={{ fontFamily: mono }}>{new Date(x.uploaded_at).toLocaleDateString()}</Td>
+            <Td style={{ fontFamily: mono }}>{x.uploaded_by}</Td>
+            <Td>
+              {canWrite && (
+                <Btn small variant="ghost" color="#FB7185" disabled={busy} onClick={() => remove(x)}>
+                  REMOVE
+                </Btn>
+              )}
+            </Td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 // ================================================================ ITEM DETAILS
 
 export function FilesSection({
@@ -105,44 +147,7 @@ export function FilesSection({
       {(d.files || []).length === 0 ? (
         <div style={lab}>NO FILES</div>
       ) : (
-        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-          <thead>
-            <tr>
-              <Th>KIND</Th>
-              <Th>FILE</Th>
-              <Th>SIZE</Th>
-              <Th>ADDED</Th>
-              <Th>BY</Th>
-              <Th />
-            </tr>
-          </thead>
-          <tbody>
-            {(d.files as Any[]).map(x => (
-              <tr key={x.id}>
-                <Td>
-                  <Badge color={x.is_primary ? '#22C55E' : C.muted}>{x.file_kind}</Badge>
-                </Td>
-                <Td>
-                  <span {...press(() => open(x))} style={{ fontFamily: exo, color: '#38BDF8', cursor: 'pointer' }}>
-                    {x.file_name}
-                  </span>
-                </Td>
-                <Td style={{ fontFamily: mono }}>
-                  {x.size_bytes ? `${Math.ceil(Number(x.size_bytes) / 1024)} KB` : ''}
-                </Td>
-                <Td style={{ fontFamily: mono }}>{new Date(x.uploaded_at).toLocaleDateString()}</Td>
-                <Td style={{ fontFamily: mono }}>{x.uploaded_by}</Td>
-                <Td>
-                  {w && (
-                    <Btn small variant="ghost" color="#FB7185" disabled={busy} onClick={() => remove(x)}>
-                      REMOVE
-                    </Btn>
-                  )}
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FilesTable files={d.files as Any[]} canWrite={w} {...{ busy, open, remove }} />
       )}
     </Section>
   )

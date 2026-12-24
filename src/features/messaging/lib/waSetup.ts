@@ -24,35 +24,38 @@ const check = (key: Check['key'], error?: string): Check => ({ key, ok: !error, 
 
 const WEEK_S = 7 * 24 * 3600
 
-/** Asks Meta about each key. `ok` when they may be saved; a token that ends soon is reported and may be saved. */
 /** A key that ends within a week is a temporary one. */
 const endsSoon = (ends = 0) => ends > 0 && ends - Date.now() / 1000 < WEEK_S
 
+type Phone = { display_phone_number?: string; platform_type?: string }
+const phoneOf = (data?: Phone | null) => ({
+  number: (data?.display_phone_number || '').replace(/\D/g, ''),
+  registered: data?.platform_type === 'CLOUD_API',
+})
+const notIn = (numbers: { id: string }[] | undefined, phone: string) =>
+  numbers?.some(p => p.id === phone) ? undefined : 'The phone number does not belong to this account'
+
+/** Asks Meta about each key. `ok` when they may be saved; a token that ends soon is reported and may be saved. */
 export async function checkKeys(k: Keys) {
   const proof = crypto.createHmac('sha256', k.app_secret).update(k.token).digest('hex')
   const [phone, account, secret, life] = await Promise.all([
-    ask<{ display_phone_number?: string; platform_type?: string }>(
-      k.token,
-      `${k.phone_id}?fields=display_phone_number,platform_type`,
-    ),
+    ask<Phone>(k.token, `${k.phone_id}?fields=display_phone_number,platform_type`),
     ask<{ data?: { id: string }[] }>(k.token, `${k.account_id}/phone_numbers?fields=id&limit=100`),
     ask(k.token, `${k.phone_id}?fields=id&appsecret_proof=${proof}`),
     ask<{ data?: { expires_at?: number } }>(k.token, `debug_token?input_token=${encodeURIComponent(k.token)}`),
   ])
-  const { display_phone_number: shown = '', platform_type } = phone.data || {}
-  const number = shown.replace(/\D/g, '')
+  const { number, registered } = phoneOf(phone.data)
   const noNumber = number ? undefined : 'This id is not a phone number'
-  const numbers = account.data?.data || []
-  const notMine = numbers.some(p => p.id === k.phone_id)
-    ? undefined
-    : 'The phone number does not belong to this account'
-  const must = [check('number', phone.error || noNumber), check('account', account.error || notMine)]
+  const must = [
+    check('number', phone.error || noNumber),
+    check('account', account.error || notIn(account.data?.data, k.phone_id)),
+  ]
   // the secret can only be judged when the token itself works
   if (!phone.error) must.push(check('secret', secret.error))
   const checks = [...must]
   if (endsSoon(life.data?.data?.expires_at))
     checks.push(check('token', 'This is a temporary token: WhatsApp stops when it ends. Use a System User token'))
-  return { ok: must.every(c => c.ok), number, registered: platform_type === 'CLOUD_API', checks }
+  return { ok: must.every(c => c.ok), number, registered, checks }
 }
 
 /** The message templates that the alerts use (fn_wa_queue in the database gives their values). */

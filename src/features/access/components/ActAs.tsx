@@ -13,7 +13,8 @@ export { ActAsTasks, ActAsButton, UpgradeButton, UpgradeRequests } from './ActAs
 
 const light = { fontWeight: 400, color: C.sec } as const
 
-const mayAct = (st: BarProps['st']) => !!(st.types.length || st.as_admin || st.internal_ok || st.internal_user_id)
+const mayAct = (st: BarProps['st'] | null): st is BarProps['st'] =>
+  !!st && !!(st.types.length || st.as_admin || st.internal_ok || st.internal_user_id)
 type Acting = ReturnType<typeof useActing>
 type BarProps = {
   st: NonNullable<ReturnType<typeof useActAs>[0]>
@@ -60,7 +61,7 @@ export default function ActAsBar() {
   const [st] = useActAs()
   const picker = useActPicker(st)
   const acting = useActing(st, picker)
-  if (!st || !mayAct(st)) return null
+  if (!mayAct(st)) return null
 
   const show = () => {
     acting.forget()

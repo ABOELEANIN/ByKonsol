@@ -85,6 +85,7 @@ const WRITE_WORD_RE =
   /_(add|assign|build|close|disconnect|discard|join|link|make|paste|post|publish|reject|reorder|request|reset|reverse|submit|unassign|unlink|verify)(_|$)|^fn_recipe_status$/i
 /** True for a database function that changes something: what this browser has kept is read again after it. */
 export const isWrite = (fn: string) => WRITE_RE.test(fn) || WRITE_WORD_RE.test(fn)
+const changesData = (fn: string) => isWrite(fn) && !fn.startsWith('fn_cache_')
 
 let rawRpc: RawRpc | null = null
 let clientRef: Patchable | null = null
@@ -719,7 +720,7 @@ export function wrapClient<C extends object>(client: C): C {
     if (SHARE.has(fn) && plain) return new Local(askTogether(fn, () => orig(fn, args)))
     if (SET_RPC.has(fn) && plain) return new Local(keptSetting(fn, () => orig(fn, args)))
     if (Object.hasOwn(LOCAL, fn) && !opts) return new Local(answerHere(fn, args, () => orig(fn, args)))
-    if (isWrite(fn) && !fn.startsWith('fn_cache_')) forget()
+    if (changesData(fn)) forget()
     return orig(fn, args, opts)
   }
   return client

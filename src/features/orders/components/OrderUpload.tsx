@@ -7,10 +7,24 @@ import { PreviewNotes } from './upload/PreviewNotes'
 import { PreviewOptions } from './upload/PreviewOptions'
 import { PreviewTable } from './upload/PreviewTable'
 
+function Foot({ m, ready }: { m: OrdersM; ready: number }) {
+  const { kind, busy, reading, setPreview, importPreview } = m
+  return (
+    <>
+      <Btn variant="ghost" color={C.muted} onClick={() => setPreview(null)}>
+        CLOSE
+      </Btn>
+      <Btn disabled={busy || !ready} onClick={importPreview}>
+        {busy ? reading || 'IMPORTING…' : `IMPORT ${ready.toLocaleString()} ${kind === 'PO' ? 'POS' : 'SOS'}`}
+      </Btn>
+    </>
+  )
+}
+
 /** The windows of an upload: matching the columns of a report, and checking the orders before they are saved */
 export default function OrderUpload({ m }: { m: OrdersM }) {
-  const { kind, uoms, flash, node, company, busy, reading } = m
-  const { preview, setPreview, importPreview, mapper, setMapper, mapperDone, mapperAi } = m
+  const { kind, uoms, flash, node, company } = m
+  const { preview, setPreview, mapper, setMapper, mapperDone, mapperAi } = m
   const ready = preview?.orders.filter(isReady).length || 0
   return (
     <>
@@ -19,16 +33,7 @@ export default function OrderUpload({ m }: { m: OrdersM }) {
         onClose={() => setPreview(null)}
         kicker="UPLOAD"
         title={(preview?.file || '').toUpperCase()}
-        footer={
-          <>
-            <Btn variant="ghost" color={C.muted} onClick={() => setPreview(null)}>
-              CLOSE
-            </Btn>
-            <Btn disabled={busy || !ready} onClick={importPreview}>
-              {busy ? reading || 'IMPORTING…' : `IMPORT ${ready.toLocaleString()} ${kind === 'PO' ? 'POS' : 'SOS'}`}
-            </Btn>
-          </>
-        }
+        footer={<Foot m={m} ready={ready} />}
       >
         {preview && (
           <>

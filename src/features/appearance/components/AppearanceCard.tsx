@@ -193,7 +193,81 @@ const grid: CSSProperties = {
 
 type Draft = ThemeDef & { isNew: boolean }
 
-export default function AppearanceCard() {
+function chosenName(ap: Ap, current: ThemeDef) {
+  if (ap.theme === 'system') return 'FOLLOW DEVICE'
+  return `${current.name}${current.id === DEFAULT_DARK ? ' (DEFAULT)' : ''}`
+}
+
+const deviceTheme: ThemeColors = {
+  ...PRESETS[0],
+  surface: PRESETS[1].surface,
+  text: PRESETS[0].text,
+}
+
+type Themes = ReturnType<typeof useThemes>
+function ReadyThemes({ ready, chosen, choose }: Pick<Themes, 'ready' | 'chosen' | 'choose'>) {
+  return (
+    <div style={block}>
+      <div style={label}>READY THEMES</div>
+      <div style={hint}>Pick one. The whole app changes for you on every device you sign in on.</div>
+      <div style={grid}>
+        {PRESETS.map(p => (
+          <Tile key={p.id} t={p} on={ready && chosen === p.id} onPick={() => choose({ theme: p.id })} name={p.name} />
+        ))}
+        <Tile
+          t={deviceTheme}
+          on={ready && chosen === 'system'}
+          onPick={() => choose({ theme: 'system' })}
+          name="FOLLOW DEVICE"
+        />
+      </div>
+    </div>
+  )
+}
+
+const BuildOwn = ({ onClick }: { onClick: () => void }) => (
+  <button
+    type="button"
+    onClick={e => {
+      e.preventDefault()
+      e.stopPropagation()
+      onClick()
+    }}
+    style={{
+      minHeight: 84,
+      border: '1px dashed var(--byk-muted)',
+      borderRadius: 8,
+      background: 'transparent',
+      color: 'var(--byk-sky)',
+      fontFamily: pop,
+      fontSize: 11,
+      letterSpacing: '.06em',
+      cursor: 'pointer',
+    }}
+  >
+    + BUILD MY OWN
+  </button>
+)
+
+/** One line with a name and the values to choose from */
+const Choice = ({ name, children }: { name: string; children: ReactNode }) => (
+  <div
+    style={{
+      ...block,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: 12,
+      flexWrap: 'wrap',
+    }}
+  >
+    <span style={label}>{name}</span>
+    <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{children}</span>
+  </div>
+)
+
+/** The look of this person: what is saved, and the theme that is being built */
+function useThemes() {
   const [ap, setAp] = useState<Ap>({})
   const [ready, setReady] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -256,11 +330,41 @@ export default function AppearanceCard() {
     else setAp(apSave({ ...ap, custom: list }))
   }
 
-  const deviceTheme: ThemeColors = {
-    ...PRESETS[0],
-    surface: PRESETS[1].surface,
-    text: PRESETS[0].text,
+  return {
+    ap,
+    ready,
+    own,
+    current,
+    chosen,
+    sure,
+    choose,
+    remove,
+    draft,
+    msg,
+    startDraft,
+    editDraft,
+    cancelDraft,
+    saveDraft,
   }
+}
+
+export default function AppearanceCard() {
+  const {
+    ap,
+    ready,
+    own,
+    current,
+    chosen,
+    sure,
+    choose,
+    remove,
+    draft,
+    msg,
+    startDraft,
+    editDraft,
+    cancelDraft,
+    saveDraft,
+  } = useThemes()
 
   return (
     <div style={card} data-byk-ap="">
@@ -271,27 +375,11 @@ export default function AppearanceCard() {
           translate={current.id.startsWith('own-') ? 'no' : undefined}
           style={{ fontFamily: pop, fontSize: 14, color: 'var(--byk-sky)' }}
         >
-          {ready ? (ap.theme === 'system' ? 'FOLLOW DEVICE' : current.name) : 'VOID DARK'}
-          {ready && current.id === DEFAULT_DARK && ap.theme !== 'system' ? ' (DEFAULT)' : ''}
+          {ready ? chosenName(ap, current) : 'VOID DARK'}
         </span>
       </div>
 
-      <div style={block}>
-        <div style={label}>READY THEMES</div>
-        <div style={hint}>Pick one. The whole app changes for you on every device you sign in on.</div>
-        <div style={grid}>
-          {PRESETS.map(p => (
-            <Tile key={p.id} t={p} on={ready && chosen === p.id} onPick={() => choose({ theme: p.id })} name={p.name} />
-          ))}
-          <Tile
-            t={deviceTheme}
-            on={ready && chosen === 'system'}
-            onPick={() => choose({ theme: 'system' })}
-            name="FOLLOW DEVICE"
-          />
-        </div>
-      </div>
-
+      <ReadyThemes {...{ ready, chosen, choose }} />
       <div style={block}>
         <div style={label}>MY THEMES</div>
         <div style={hint}>Build your own theme: start from any theme and change its colours.</div>
@@ -306,29 +394,7 @@ export default function AppearanceCard() {
               </span>
             </Tile>
           ))}
-          {!draft && (
-            <button
-              type="button"
-              onClick={e => {
-                e.preventDefault()
-                e.stopPropagation()
-                startDraft(current, true)
-              }}
-              style={{
-                minHeight: 84,
-                border: '1px dashed var(--byk-muted)',
-                borderRadius: 8,
-                background: 'transparent',
-                color: 'var(--byk-sky)',
-                fontFamily: pop,
-                fontSize: 11,
-                letterSpacing: '.06em',
-                cursor: 'pointer',
-              }}
-            >
-              + BUILD MY OWN
-            </button>
-          )}
+          {!draft && <BuildOwn onClick={() => startDraft(current, true)} />}
         </div>
         {draft && (
           <Editor
@@ -342,49 +408,25 @@ export default function AppearanceCard() {
         )}
       </div>
 
-      <div
-        style={{
-          ...block,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={label}>TEXT SIZE</span>
-        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {AP_SIZES.map(([v, t]) => (
-            <Pill key={v} on={(ap.size || 100) === v} onClick={() => choose({ size: v })}>
-              {t}
-            </Pill>
-          ))}
-        </span>
-      </div>
-      <div
-        style={{
-          ...block,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={label}>FONT</span>
-        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {Object.entries(AP_FONTS).map(([k, [t, fam]]) => (
-            <Pill
-              key={k}
-              on={(ap.font || 'poppins') === k}
-              onClick={() => choose({ font: k })}
-              style={{ fontFamily: fam }}
-            >
-              {t}
-            </Pill>
-          ))}
-        </span>
-      </div>
+      <Choice name="TEXT SIZE">
+        {AP_SIZES.map(([v, t]) => (
+          <Pill key={v} on={(ap.size || 100) === v} onClick={() => choose({ size: v })}>
+            {t}
+          </Pill>
+        ))}
+      </Choice>
+      <Choice name="FONT">
+        {Object.entries(AP_FONTS).map(([k, [t, fam]]) => (
+          <Pill
+            key={k}
+            on={(ap.font || 'poppins') === k}
+            onClick={() => choose({ font: k })}
+            style={{ fontFamily: fam }}
+          >
+            {t}
+          </Pill>
+        ))}
+      </Choice>
       <div
         style={{
           ...block,

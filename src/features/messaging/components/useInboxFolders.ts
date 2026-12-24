@@ -8,6 +8,52 @@ import { emailFolders } from '../data/reads'
 import { boxKey, boxName, ownerKey, type Box, type Folder, type Thread, type UFolder } from '../lib/inbox'
 import type { InboxThreads, Toast } from './useInboxThreads'
 
+const folderOf = (t: { folder_id?: string | null }) => t.folder_id || null
+
+/** Asks the server for a change of folders; the reason is told when it does not happen */
+async function askFolders(body: Record<string, unknown>, toast: Toast) {
+  try {
+    const r = await fetch('/api/email/folders', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const j = await r.json()
+    if (!j.ok) toast(j.error || 'Something went wrong', 'error')
+    else if (j.warning) toast(j.warning, 'error')
+    return j as { ok: boolean; id?: string; warning?: string; error?: string }
+  } catch (e) {
+    toast(errMsg(e), 'error')
+    return { ok: false }
+  }
+}
+
+/** Dragging an e-mail onto a folder; `target` null is the Inbox */
+function useDrop(moveThread: (threadId: string, target: string | null) => void) {
+  const [dropOn, setDropOn] = useState<string | null>(null)
+  const [dragging, setDragging] = useState<string | null>(null)
+  const dropProps = (target: string | null) => ({
+    onDragOver: (e: DragEvent) => {
+      if (Array.from(e.dataTransfer.types).includes('text/x-byk-thread')) {
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'move'
+        setDropOn(target ?? 'inbox')
+      }
+    },
+    onDragLeave: () => setDropOn(d => (d === (target ?? 'inbox') ? null : d)),
+    onDrop: (e: DragEvent) => {
+      const id = e.dataTransfer.getData('text/x-byk-thread')
+      setDropOn(null)
+      setDragging(null)
+      if (id) {
+        e.preventDefault()
+        moveThread(id, target)
+      }
+    },
+  })
+  return { dropOn, setDropOn, dragging, setDragging, dropProps }
+}
+
 export function useInboxFolders({
   supabase,
   toast,
@@ -31,8 +77,6 @@ export function useInboxFolders({
   const [newFolder, setNewFolder] = useState<{ name: string; box: string } | null>(null)
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
-  const [dropOn, setDropOn] = useState<string | null>(null)
-  const [dragging, setDragging] = useState<string | null>(null)
 
   const loadFolders = useCallback(async () => {
     const answer = await emailFolders(supabase)
@@ -51,22 +95,7 @@ export function useInboxFolders({
     f => scope === 'all' || (scope === 'personal' ? !!f.user_mailbox_id : f.mailbox_id === scope),
   )
 
-  const folderApi = async (body: Record<string, unknown>) => {
-    try {
-      const r = await fetch('/api/email/folders', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const j = await r.json()
-      if (!j.ok) toast(j.error || 'Something went wrong', 'error')
-      else if (j.warning) toast(j.warning, 'error')
-      return j as { ok: boolean; id?: string; warning?: string; error?: string }
-    } catch (e) {
-      toast(errMsg(e), 'error')
-      return { ok: false }
-    }
-  }
+  const folderApi = (body: Record<string, unknown>) => askFolders(body, toast)
   const createFolder = async () => {
     if (!newFolder) return
     const name = newFolder.name.trim()
@@ -112,14 +141,14 @@ export function useInboxFolders({
   /** Moves a conversation into a folder, or back to the Inbox when target is null. */
   const moveThread = async (threadId: string, target: string | null) => {
     const t = threads.find(x => x.id === threadId)
-    if (!t) return
-    if ((t.folder_id || null) === target) return
-    if (target) {
-      const f = folders.find(x => x.id === target)
-      if (f && ownerKey(f) !== ownerKey(t)) {
-        toast(`That folder belongs to ${boxLabel(ownerKey(f))}. Emails can only move within their own mailbox`, 'error')
-        return
-      }
+    if (!t || folderOf(t) === target) return
+    const place = folders.find(x => x.id === target)
+    if (place && ownerKey(place) !== ownerKey(t)) {
+      toast(
+        `That folder belongs to ${boxLabel(ownerKey(place))}. Emails can only move within their own mailbox`,
+        'error',
+      )
+      return
     }
     const j = await folderApi({ action: 'move', thread_id: threadId, folder_id: target })
     if (!j.ok) return
@@ -127,27 +156,9 @@ export function useInboxFolders({
     else setThreads(ts => ts.map(x => (x.id === threadId ? { ...x, folder_id: target } : x)))
     // another conversation opened meanwhile stays open
     setOpen(now => (now?.id !== threadId ? now : folder === 'sent' ? { ...now, folder_id: target } : null))
-    if (!j.warning) toast(target ? `Moved to ${folders.find(f => f.id === target)?.name}` : 'Moved to Inbox')
+    if (!j.warning) toast(`Moved to ${target ? place?.name : 'Inbox'}`)
   }
-  const dropProps = (target: string | null) => ({
-    onDragOver: (e: DragEvent) => {
-      if (Array.from(e.dataTransfer.types).includes('text/x-byk-thread')) {
-        e.preventDefault()
-        e.dataTransfer.dropEffect = 'move'
-        setDropOn(target ?? 'inbox')
-      }
-    },
-    onDragLeave: () => setDropOn(d => (d === (target ?? 'inbox') ? null : d)),
-    onDrop: (e: DragEvent) => {
-      const id = e.dataTransfer.getData('text/x-byk-thread')
-      setDropOn(null)
-      setDragging(null)
-      if (id) {
-        e.preventDefault()
-        moveThread(id, target)
-      }
-    },
-  })
+  const drop = useDrop(moveThread)
 
   return {
     folders,
@@ -157,16 +168,12 @@ export function useInboxFolders({
     setEditing,
     confirmDel,
     setConfirmDel,
-    dropOn,
-    setDropOn,
-    dragging,
-    setDragging,
+    ...drop,
     boxLabel,
     visibleFolders,
     createFolder,
     renameFolder,
     deleteFolder,
     moveThread,
-    dropProps,
   }
 }

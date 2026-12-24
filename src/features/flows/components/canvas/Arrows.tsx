@@ -5,19 +5,18 @@ import type { FlowB } from '../useFlowBuilder'
 
 type Drawn = FlowB['drawn'][number]
 
+function replayedLine(taken: boolean | undefined) {
+  if (taken) return { color: C.green, width: 3, dashed: false, opacity: 1 }
+  const refused = taken === false
+  return { color: C.muted, width: 1.6, dashed: refused, opacity: refused ? 0.45 : 0.2 }
+}
+
 /** How an arrow is drawn: in a replayed run by whether the run took it, else by what it stands for */
 function lineOf({ e, redirected }: Drawn, accent: string, taken: boolean | undefined, replayed: boolean) {
-  if (replayed) {
-    const opacity = taken === false ? 0.45 : 0.2
-    return {
-      color: taken ? C.green : C.muted,
-      width: taken ? 3 : 1.6,
-      dashed: taken === false,
-      opacity: taken ? 1 : opacity,
-    }
-  }
-  const dashed = !!(e.config?.is_else || redirected || e.config?.fallback)
-  const color = redirected ? C.muted : arrowColor(e, e.config?.is_else ? C.muted : accent)
+  if (replayed) return replayedLine(taken)
+  const { is_else, fallback } = e.config || {}
+  const dashed = !!(is_else || redirected || fallback)
+  const color = redirected ? C.muted : arrowColor(e, is_else ? C.muted : accent)
   return { color, width: 1.6, dashed, opacity: 0.9 }
 }
 

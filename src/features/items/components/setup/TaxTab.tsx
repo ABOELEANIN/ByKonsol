@@ -8,6 +8,51 @@ import type { Db } from '@/infra/supabase/types'
 import { pressRow } from '@/shared/ui/press'
 import { ACCOUNTS, accountsOf, type Accounts } from '../../lib/setupRules'
 
+function CodesTable({ codes, onEdit }: { codes: Any[]; onEdit: false | ((code: Any) => void) }) {
+  return (
+    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead>
+        <tr>
+          <Th>CODE</Th>
+          <Th>COUNTRY</Th>
+          <Th>KIND</Th>
+          <Th>RATE %</Th>
+          <Th>NAME</Th>
+          <Th>NAME (ARABIC)</Th>
+          <Th>E-INVOICE TYPE</Th>
+          <Th>FROM</Th>
+          <Th>TO</Th>
+          <Th>ACTIVE</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {codes.map(t => (
+          <tr
+            key={t.tax_code}
+            {...pressRow(onEdit && (() => onEdit(t)))}
+            style={{ cursor: onEdit ? 'pointer' : 'default' }}
+          >
+            <Td style={{ fontFamily: mono, color: C.text }}>{t.tax_code}</Td>
+            <Td style={{ fontFamily: mono }}>{t.country_code}</Td>
+            <Td>
+              <Badge color={C.muted}>{t.tax_kind}</Badge>
+            </Td>
+            <Td style={{ fontFamily: mono }}>{fmt(t.rate_pct)}</Td>
+            <Td style={{ fontFamily: exo }}>{t.name_en}</Td>
+            <Td style={{ fontFamily: exo }}>
+              <span dir="rtl">{t.name_ar}</span>
+            </Td>
+            <Td style={{ fontFamily: mono }}>{t.einvoice_type || '—'}</Td>
+            <Td style={{ fontFamily: mono }}>{t.effective_from}</Td>
+            <Td style={{ fontFamily: mono }}>{t.effective_to || '—'}</Td>
+            <Td style={{ fontFamily: mono }}>{t.active ? 'Yes' : 'No'}</Td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 // ================================================================ TAX & ACCOUNTS
 export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const [edit, setEdit] = useState<Any | null>(null)
@@ -41,46 +86,7 @@ export function TaxTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           )
         }
       >
-        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-          <thead>
-            <tr>
-              <Th>CODE</Th>
-              <Th>COUNTRY</Th>
-              <Th>KIND</Th>
-              <Th>RATE %</Th>
-              <Th>NAME</Th>
-              <Th>NAME (ARABIC)</Th>
-              <Th>E-INVOICE TYPE</Th>
-              <Th>FROM</Th>
-              <Th>TO</Th>
-              <Th>ACTIVE</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {((meta.tax_codes || []) as Any[]).map(t => (
-              <tr
-                key={t.tax_code}
-                {...pressRow(sa && (() => setEdit(t)))}
-                style={{ cursor: sa ? 'pointer' : 'default' }}
-              >
-                <Td style={{ fontFamily: mono, color: C.text }}>{t.tax_code}</Td>
-                <Td style={{ fontFamily: mono }}>{t.country_code}</Td>
-                <Td>
-                  <Badge color={C.muted}>{t.tax_kind}</Badge>
-                </Td>
-                <Td style={{ fontFamily: mono }}>{fmt(t.rate_pct)}</Td>
-                <Td style={{ fontFamily: exo }}>{t.name_en}</Td>
-                <Td style={{ fontFamily: exo }}>
-                  <span dir="rtl">{t.name_ar}</span>
-                </Td>
-                <Td style={{ fontFamily: mono }}>{t.einvoice_type || '—'}</Td>
-                <Td style={{ fontFamily: mono }}>{t.effective_from}</Td>
-                <Td style={{ fontFamily: mono }}>{t.effective_to || '—'}</Td>
-                <Td style={{ fontFamily: mono }}>{t.active ? 'Yes' : 'No'}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CodesTable codes={(meta.tax_codes || []) as Any[]} onEdit={sa && setEdit} />
       </Section>
       <Section
         title="ACCOUNTS BY GOODS/SERVICE TYPE"

@@ -124,6 +124,32 @@ const ICON: Record<string, string> = {
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="14" rx="1"/><rect x="8.5" y="17" width="7" height="5" rx="1.2"/></svg>',
 }
 
+/** The shorter way round the earth */
+const shortWay = (dLon: number) => (dLon > 180 ? dLon - 360 : dLon < -180 ? dLon + 360 : dLon)
+const samePlace = (a: W3Carrier, b: W3Carrier) => a.lat === b.lat && a.lon === b.lon
+const wantsCalm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** A route in two parts: what is behind the carrier, and what is still to come */
+function partsAt(pts: { lat: number; lon: number; f: number }[], f: number, c: W3Carrier) {
+  const line = (list: typeof pts) => list.map(p => [p.lat, p.lon] as [number, number])
+  const done = line(pts.filter(p => p.f <= f))
+  const rest = line(pts.filter(p => p.f > f))
+  if (f > 0) {
+    done.push([c.lat, c.lon])
+    rest.unshift([c.lat, c.lon])
+  }
+  return { done, rest }
+}
+
+/** Shows or hides the name beside a mark; its width is measured again after a change. */
+function showName(m: Mark, on: boolean) {
+  const lab = m.el.lastChild as HTMLElement
+  if (lab.style.display !== (on ? '' : 'none')) {
+    lab.style.display = on ? '' : 'none'
+    m.w = 0
+  }
+}
+
 export class EarthGlobe {
   private Cz: Cesium
   private src: Src
@@ -602,17 +628,14 @@ export class EarthGlobe {
   /** A mark glides to its new place in the time that passed since it last moved, so it never jumps between two updates. */
   private moveTo(m: Mark & { c: W3Carrier; since: number; glide: Glide | null }, c: W3Carrier) {
     const now = performance.now()
-    if (m.pos && c.lat === m.c.lat && c.lon === m.c.lon) return
+    if (m.pos && samePlace(c, m.c)) return
     const ms = m.pos ? now - m.since : 0
     m.since = now
     const from = m.glide ? this.glideAt(m.glide, now) : m.c
-    let dLon = c.lon - from.lon
-    if (dLon > 180) dLon -= 360
-    if (dLon < -180) dLon += 360
+    const dLon = shortWay(c.lon - from.lon)
     const dLat = c.lat - from.lat
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     // the replay draws its own small steps; a very long step is another voyage, not a movement
-    if (!m.pos || calm || ms < 2000 || Math.hypot(dLat, dLon) > 15) {
+    if (!m.pos || wantsCalm() || ms < 2000 || Math.hypot(dLat, dLon) > 15) {
       m.glide = null
       m.pos = this.cart(c.lat, c.lon)
       return
@@ -700,16 +723,7 @@ export class EarthGlobe {
     if (c && c.route && c.route.length > 1) {
       const pts = this.routePts(c)
       const f = c.state === 'UNDERWAY' && c.progress != null ? c.progress : 0
-      const done: [number, number][] = [],
-        rest: [number, number][] = []
-      pts.forEach(p => {
-        if (p.f <= f) done.push([p.lat, p.lon])
-        else rest.push([p.lat, p.lon])
-      })
-      if (f > 0) {
-        done.push([c.lat, c.lon])
-        rest.unshift([c.lat, c.lon])
-      }
+      const { done, rest } = partsAt(pts, f, c)
       const h = c.kind === 'FLIGHT' ? 3000 : 800
       if (done.length > 1) this.line(this.routeLines, done, '#0EA5E9', 4, h)
       if (rest.length > 1) this.line(this.routeLines, rest, '#E0F2FE', 3, h, true)
@@ -816,12 +830,7 @@ export class EarthGlobe {
     Object.keys(this.carriers).forEach(k => {
       const m = this.carriers[k],
         s = at(m.pos)
-      const lab = m.el.lastChild as HTMLElement
-      const wantLab = k === this.selKey || d < 40
-      if (lab.style.display !== (wantLab ? '' : 'none')) {
-        lab.style.display = wantLab ? '' : 'none'
-        m.w = 0
-      }
+      showName(m, k === this.selKey || d < 40)
       if (!s) {
         show(m, false)
         return
@@ -833,12 +842,7 @@ export class EarthGlobe {
     Object.keys(this.places).forEach(k => {
       const m = this.places[k],
         s = at(m.pos)
-      const lab = m.el.lastChild as HTMLElement
-      const wantLab = k === this.selKey || d < 80
-      if (lab.style.display !== (wantLab ? '' : 'none')) {
-        lab.style.display = wantLab ? '' : 'none'
-        m.w = 0
-      }
+      showName(m, k === this.selKey || d < 80)
       if (!s) {
         show(m, false)
         return
@@ -847,37 +851,43 @@ export class EarthGlobe {
       taken.push([s.x - 9, s.y - 9, s.x - 9 + m.w, s.y + 9])
       show(m, true, s.x - 9, s.y - 9)
     })
+    this.placePorts({ at, hit, measure, show, taken, d, W })
+    this.placeNames({ at, hit, measure, show, taken, d, W })
+  }
+  /** ports: the bigger ones first; far away only those, and without a name where there is no room for it */
+  private placePorts({ at, hit, measure, show, taken, d }: Room) {
     const maxRank = d > 45 ? 4 : d > 25 ? 6 : 99
-    const near = d < 60
     this.pMarks.forEach(m => {
-      const p = m.p
-      const s = (p.rank || 9) <= maxRank && (!this.kinds || this.kinds.has(p.kind)) ? at(m.pos) : null
+      const p = m.p,
+        rank = p.rank || 9
+      const s = rank <= maxRank && this.kindShown(p) ? at(m.pos) : null
       if (!s) {
         show(m, false)
         return
       }
-      const lab = m.el.lastChild as HTMLElement
-      const wantLab = near || (p.rank || 9) <= 3 || !!p.nb
-      if (lab.style.display !== (wantLab ? '' : 'none')) {
-        lab.style.display = wantLab ? '' : 'none'
-        m.w = 0
-      }
-      measure(m)
-      let r = [s.x - 11, s.y - 11, s.x - 11 + m.w + 2, s.y + 11]
-      if (hit(r) && lab.style.display !== 'none') {
-        lab.style.display = 'none'
-        m.w = 0
+      const room = () => {
         measure(m)
-        r = [s.x - 11, s.y - 11, s.x - 11 + m.w + 2, s.y + 11]
+        return [s.x - 11, s.y - 11, s.x - 11 + m.w + 2, s.y + 11]
       }
-      if (hit(r) && !(this.marked && this.marked.code === p.code && this.marked.kind === p.kind)) {
+      showName(m, d < 60 || rank <= 3 || !!p.nb)
+      let r = room()
+      if (hit(r)) {
+        showName(m, false)
+        r = room()
+      }
+      if (hit(r) && !this.isMarked(p)) {
         show(m, false)
         return
       }
       taken.push(r)
       show(m, true, s.x - 11, s.y - 11)
     })
-    this.placeNames({ at, hit, measure, show, taken, d, W })
+  }
+  private kindShown(p: W3Port) {
+    return !this.kinds || this.kinds.has(p.kind)
+  }
+  private isMarked(p: W3Port) {
+    return this.marked?.code === p.code && this.marked.kind === p.kind
   }
   /** country names: only when not too close, biggest first, never on top of anything else */
   private placeNames({ at, hit, measure, show, taken, d, W }: Room) {

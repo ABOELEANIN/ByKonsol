@@ -31,6 +31,66 @@ const box: React.CSSProperties = {
 }
 const kindOf = (p: Port) => [p.seaport && 'SEA', p.airport && 'AIR', p.dryport && 'DRY'].filter(Boolean).join(' · ')
 
+const titleOf = (p: Port) => `${p.code} · ${p.name} (${p.country_name || p.country})`
+
+type FoundProps = { list: Port[]; busy: boolean; none: string; value: string; onPick: (p: Port) => void }
+function Found({ list, busy, none, value, onPick }: FoundProps) {
+  return (
+    <div
+      role="listbox"
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 'calc(100% + 4px)',
+        zIndex: 50,
+        background: 'var(--byk-surface, var(--byk-bg))',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 8,
+        boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
+        maxHeight: 280,
+        overflowY: 'auto',
+      }}
+    >
+      {busy && !list.length && (
+        <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>Searching…</div>
+      )}
+      {!busy && !list.length && (
+        <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>{none}</div>
+      )}
+      {list.map(p => (
+        <button
+          type="button"
+          key={p.code}
+          role="option"
+          aria-selected={p.code === value}
+          onClick={() => onPick(p)}
+          style={{
+            display: 'flex',
+            width: '100%',
+            gap: 10,
+            alignItems: 'baseline',
+            textAlign: 'left',
+            background: 'none',
+            border: 'none',
+            borderBottom: '1px solid var(--byk-border)',
+            padding: '8px 14px',
+            cursor: 'pointer',
+            color: 'var(--byk-text)',
+            fontFamily: "'Poppins',sans-serif",
+          }}
+        >
+          <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>{p.code}</span>
+          <span style={{ flex: 1, fontSize: 14 }}>
+            {p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span>
+          </span>
+          <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{kindOf(p)}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function PortPicker({
   value,
   onChange,
@@ -59,7 +119,7 @@ export default function PortPicker({
     }
     unlocodeSearch(supabase, { p_q: value, p_limit: 1 }).then(({ data }) => {
       const p = ((data || []) as Port[]).find(x => x.code === value)
-      if (!off) setLabel(p ? `${p.code} · ${p.name} (${p.country_name || p.country})` : value)
+      if (!off) setLabel(p ? titleOf(p) : value)
     })
     return () => {
       off = true
@@ -100,7 +160,7 @@ export default function PortPicker({
 
   const pick = (p: Port) => {
     onChange(p.code)
-    setLabel(`${p.code} · ${p.name} (${p.country_name || p.country})`)
+    setLabel(titleOf(p))
     setQ('')
     setOpen(false)
   }
@@ -148,62 +208,7 @@ export default function PortPicker({
           }}
         />
       )}
-      {open && q.trim().length >= 2 && (
-        <div
-          role="listbox"
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 'calc(100% + 4px)',
-            zIndex: 50,
-            background: 'var(--byk-surface, var(--byk-bg))',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 8,
-            boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
-            maxHeight: 280,
-            overflowY: 'auto',
-          }}
-        >
-          {busy && !list.length && (
-            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>Searching…</div>
-          )}
-          {!busy && !list.length && (
-            <div style={{ padding: '10px 14px', color: 'var(--byk-dim)', fontSize: 13 }}>{none}</div>
-          )}
-          {list.map(p => (
-            <button
-              type="button"
-              key={p.code}
-              role="option"
-              aria-selected={p.code === value}
-              onClick={() => pick(p)}
-              style={{
-                display: 'flex',
-                width: '100%',
-                gap: 10,
-                alignItems: 'baseline',
-                textAlign: 'left',
-                background: 'none',
-                border: 'none',
-                borderBottom: '1px solid var(--byk-border)',
-                padding: '8px 14px',
-                cursor: 'pointer',
-                color: 'var(--byk-text)',
-                fontFamily: "'Poppins',sans-serif",
-              }}
-            >
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--byk-dim)', minWidth: 52 }}>
-                {p.code}
-              </span>
-              <span style={{ flex: 1, fontSize: 14 }}>
-                {p.name} <span style={{ color: 'var(--byk-dim)', fontSize: 12 }}>{p.country_name || p.country}</span>
-              </span>
-              <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{kindOf(p)}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {open && q.trim().length >= 2 && <Found list={list} busy={busy} none={none} value={value} onPick={pick} />}
     </div>
   )
 }

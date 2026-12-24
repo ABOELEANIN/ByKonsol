@@ -43,6 +43,17 @@ export function validSignature(raw: string, header: string | null, secret: strin
   return want.length === got.length && crypto.timingSafeEqual(want, got)
 }
 
+/** The id of the message, or why Meta refused it */
+async function answerOf(res: Response): Promise<{ id?: string; error?: string }> {
+  const j = (await res.json().catch(() => null)) as {
+    error?: { message?: string; error_data?: { details?: string } }
+    messages?: { id?: string }[]
+  } | null
+  const { error, messages } = j || {}
+  if (res.ok) return { id: messages?.[0]?.id }
+  return { error: error?.error_data?.details || error?.message || `HTTP ${res.status}` }
+}
+
 async function post(body: Record<string, unknown>): Promise<{ id?: string; error?: string }> {
   const e = await waKeys()
   if (!e) return { error: 'WhatsApp is not connected yet' }
@@ -52,13 +63,7 @@ async function post(body: Record<string, unknown>): Promise<{ id?: string; error
     body: JSON.stringify({ messaging_product: 'whatsapp', ...body }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   }).catch(() => null)
-  if (!res) return { error: 'WhatsApp did not answer' }
-  const j = (await res.json().catch(() => ({}))) as {
-    error?: { message?: string; error_data?: { details?: string } }
-    messages?: { id?: string }[]
-  }
-  if (!res.ok) return { error: j?.error?.error_data?.details || j?.error?.message || `HTTP ${res.status}` }
-  return { id: j?.messages?.[0]?.id }
+  return res ? answerOf(res) : { error: 'WhatsApp did not answer' }
 }
 
 export const sendText = (to: string, text: string, replyTo?: string) =>

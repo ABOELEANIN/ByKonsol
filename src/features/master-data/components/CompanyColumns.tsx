@@ -1,6 +1,6 @@
 'use client'
 // Company-specific columns (Portal Customer columns beside ByKonsol's locked columns)
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
@@ -269,6 +269,207 @@ function OwnColumn({
   )
 }
 
+const lab: CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
+type ColForm = { id?: string; label: string; type: CCol['col_type']; options: string; required: boolean }
+const choicesOf = (typed: string) =>
+  typed
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+
+type FormProps = { f: ColForm; setF: (f: ColForm | null) => void; busy: boolean; save: () => void }
+function ColumnForm({ f, setF, busy, save }: FormProps) {
+  return (
+    <div
+      style={{
+        border: `1px dashed ${CO}`,
+        borderRadius: 8,
+        padding: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={lab}>{f.id ? 'EDIT COLUMN' : 'NEW COLUMN'}</div>
+      <Input
+        value={f.label}
+        placeholder="Column name, e.g. Supplier grade"
+        onChange={e => setF({ ...f, label: e.target.value })}
+      />
+      <select
+        aria-label="Type"
+        value={f.type}
+        onChange={e => setF({ ...f, type: e.target.value as CCol['col_type'] })}
+        style={inStyle}
+      >
+        {TYPES.map(t => (
+          <option key={t.v} value={t.v}>
+            {t.l}
+          </option>
+        ))}
+      </select>
+      {f.type === 'list' && (
+        <Input
+          value={f.options}
+          placeholder="Choices, separated by commas"
+          onChange={e => setF({ ...f, options: e.target.value })}
+        />
+      )}
+      <label
+        style={{
+          display: 'flex',
+          gap: 8,
+          alignItems: 'center',
+          fontFamily: exo,
+          fontSize: 13,
+          color: C.sec,
+          cursor: 'pointer',
+        }}
+      >
+        <input type="checkbox" checked={f.required} onChange={e => setF({ ...f, required: e.target.checked })} />{' '}
+        Required
+      </label>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <Btn small variant="ghost" color={C.muted} onClick={() => setF(null)}>
+          CANCEL
+        </Btn>
+        <Btn small disabled={busy} onClick={save}>
+          {busy ? 'SAVING…' : 'SAVE COLUMN'}
+        </Btn>
+      </div>
+    </div>
+  )
+}
+const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
+  <>
+    <div style={{ ...lab, marginTop: 8 }}>{`BYKONSOL COLUMNS · LOCKED (${columns.length})`}</div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {columns.map(m => (
+        <span
+          key={m.key}
+          title="ByKonsol column: cannot be removed"
+          style={{
+            fontFamily: mono,
+            fontSize: 11,
+            color: C.sec,
+            border: `1px solid ${C.border}`,
+            borderRadius: 4,
+            padding: '3px 6px',
+          }}
+        >
+          🔒 {m.key}
+        </span>
+      ))}
+    </div>
+  </>
+)
+
+type Msg = { t: string; ok: boolean }
+type PanelProps = {
+  supabase: Db
+  target: string
+  info: ColInfo
+  f: ColForm | null
+  setF: Dispatch<SetStateAction<ColForm | null>>
+  msg: Msg | null
+  setMsg: (m: Msg | null) => void
+  reload: () => Promise<void>
+}
+/** The columns of the organization, to add, change and remove, above the locked ones */
+function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: PanelProps) {
+  const [busy, setBusy] = useState(false)
+  async function save() {
+    if (!f) return
+    if (!f.label.trim()) {
+      setMsg({ t: 'Give the column a name', ok: false })
+      return
+    }
+    const options = f.type === 'list' ? choicesOf(f.options) : []
+    if (f.type === 'list' && !options.length) {
+      setMsg({ t: 'Type the list choices, separated by commas', ok: false })
+      return
+    }
+    setBusy(true)
+    const { error } = await tableColumnSave(supabase, {
+      p_target: target,
+      p_label: f.label.trim(),
+      p_type: f.type,
+      p_options: options,
+      p_required: f.required,
+      p_id: f.id || null,
+      p_position: null,
+    })
+    setBusy(false)
+    if (error) {
+      setMsg({ t: errMsg(error), ok: false })
+      return
+    }
+    setMsg({ t: `${f.label.trim()} saved`, ok: true })
+    setF(null)
+    await reload()
+  }
+  async function remove(c: CustomCol) {
+    if (
+      !window.confirm(
+        `Remove the column ${c.label}? Values already typed stay stored and come back if you add it again.`,
+      )
+    )
+      return
+    setBusy(true)
+    const { error } = await tableColumnRemove(supabase, { p_id: c.id })
+    setBusy(false)
+    if (error) {
+      setMsg({ t: errMsg(error), ok: false })
+      return
+    }
+    setMsg({ t: `${c.label} removed`, ok: true })
+    setF(now => (now?.id === c.id ? null : now)) // it was open to be changed
+    await reload()
+  }
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {msg && <div style={{ fontFamily: exo, fontSize: 13, color: msg.ok ? C.green : C.red }}>{msg.t}</div>}
+      <div style={lab}>{`YOUR COLUMNS (${info.custom.length})`}</div>
+      {info.custom.length === 0 && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>None yet.</div>}
+      {info.custom.map(c => (
+        <OwnColumn
+          key={c.id}
+          c={c}
+          busy={busy}
+          onRemove={() => remove(c)}
+          onEdit={() =>
+            setF({
+              id: c.id,
+              label: c.label,
+              type: c.type,
+              options: (c.options || []).join(', '),
+              required: !!c.required,
+            })
+          }
+        />
+      ))}
+      {f ? (
+        <ColumnForm {...{ f, setF, busy, save }} />
+      ) : (
+        <div>
+          <Btn
+            small
+            color={CO}
+            onClick={() => {
+              setF({ label: '', type: 'text', options: '', required: false })
+              setMsg(null)
+            }}
+          >
+            + ADD COLUMN
+          </Btn>
+        </div>
+      )}
+      <LockedColumns columns={info.mandatory} />
+    </div>
+  )
+}
+
 /** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
 export default function CompanyColumnsButton({
   code,
@@ -282,15 +483,8 @@ export default function CompanyColumnsButton({
   const [supabase] = useState(() => createClient())
   const [info, setInfo] = useState<ColInfo | null>(null)
   const [open, setOpen] = useState(false)
-  const [f, setF] = useState<{
-    id?: string
-    label: string
-    type: CCol['col_type']
-    options: string
-    required: boolean
-  } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null)
+  const [f, setF] = useState<ColForm | null>(null)
+  const [msg, setMsg] = useState<Msg | null>(null)
   const target = code.toUpperCase()
   const latest = useLatest()
   const load = useCallback(async () => {
@@ -314,64 +508,10 @@ export default function CompanyColumnsButton({
   }, [open])
   if (!CC_TARGETS.includes(target) || !info?.can_edit) return null
 
-  async function save() {
-    if (!f) return
-    if (!f.label.trim()) {
-      setMsg({ t: 'Give the column a name', ok: false })
-      return
-    }
-    const options =
-      f.type === 'list'
-        ? f.options
-            .split(',')
-            .map(s => s.trim())
-            .filter(Boolean)
-        : []
-    if (f.type === 'list' && !options.length) {
-      setMsg({ t: 'Type the list choices, separated by commas', ok: false })
-      return
-    }
-    setBusy(true)
-    const { error } = await tableColumnSave(supabase, {
-      p_target: target,
-      p_label: f.label.trim(),
-      p_type: f.type,
-      p_options: options,
-      p_required: f.required,
-      p_id: f.id || null,
-      p_position: null,
-    })
-    setBusy(false)
-    if (error) {
-      setMsg({ t: errMsg(error), ok: false })
-      return
-    }
-    setMsg({ t: `${f.label.trim()} saved`, ok: true })
-    setF(null)
+  const reload = async () => {
     await load()
     onChanged?.()
   }
-  async function remove(c: CustomCol) {
-    if (
-      !window.confirm(
-        `Remove the column ${c.label}? Values already typed stay stored and come back if you add it again.`,
-      )
-    )
-      return
-    setBusy(true)
-    const { error } = await tableColumnRemove(supabase, { p_id: c.id })
-    setBusy(false)
-    if (error) {
-      setMsg({ t: errMsg(error), ok: false })
-      return
-    }
-    setMsg({ t: `${c.label} removed`, ok: true })
-    setF(now => (now?.id === c.id ? null : now)) // it was open to be changed
-    await load()
-    onChanged?.()
-  }
-
-  const lab: CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
   return (
     <>
       <Btn
@@ -421,126 +561,7 @@ export default function CompanyColumnsButton({
                 organization.
               </div>
             </div>
-            <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {msg && <div style={{ fontFamily: exo, fontSize: 13, color: msg.ok ? C.green : C.red }}>{msg.t}</div>}
-              <div style={lab}>{`YOUR COLUMNS (${info.custom.length})`}</div>
-              {info.custom.length === 0 && (
-                <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>None yet.</div>
-              )}
-              {info.custom.map(c => (
-                <OwnColumn
-                  key={c.id}
-                  c={c}
-                  busy={busy}
-                  onRemove={() => remove(c)}
-                  onEdit={() =>
-                    setF({
-                      id: c.id,
-                      label: c.label,
-                      type: c.type,
-                      options: (c.options || []).join(', '),
-                      required: !!c.required,
-                    })
-                  }
-                />
-              ))}
-              {f ? (
-                <div
-                  style={{
-                    border: `1px dashed ${CO}`,
-                    borderRadius: 8,
-                    padding: 12,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 10,
-                  }}
-                >
-                  <div style={lab}>{f.id ? 'EDIT COLUMN' : 'NEW COLUMN'}</div>
-                  <Input
-                    value={f.label}
-                    placeholder="Column name, e.g. Supplier grade"
-                    onChange={e => setF({ ...f, label: e.target.value })}
-                  />
-                  <select
-                    aria-label="Type"
-                    value={f.type}
-                    onChange={e => setF({ ...f, type: e.target.value as CCol['col_type'] })}
-                    style={inStyle}
-                  >
-                    {TYPES.map(t => (
-                      <option key={t.v} value={t.v}>
-                        {t.l}
-                      </option>
-                    ))}
-                  </select>
-                  {f.type === 'list' && (
-                    <Input
-                      value={f.options}
-                      placeholder="Choices, separated by commas"
-                      onChange={e => setF({ ...f, options: e.target.value })}
-                    />
-                  )}
-                  <label
-                    style={{
-                      display: 'flex',
-                      gap: 8,
-                      alignItems: 'center',
-                      fontFamily: exo,
-                      fontSize: 13,
-                      color: C.sec,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={f.required}
-                      onChange={e => setF({ ...f, required: e.target.checked })}
-                    />{' '}
-                    Required
-                  </label>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <Btn small variant="ghost" color={C.muted} onClick={() => setF(null)}>
-                      CANCEL
-                    </Btn>
-                    <Btn small disabled={busy} onClick={save}>
-                      {busy ? 'SAVING…' : 'SAVE COLUMN'}
-                    </Btn>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <Btn
-                    small
-                    color={CO}
-                    onClick={() => {
-                      setF({ label: '', type: 'text', options: '', required: false })
-                      setMsg(null)
-                    }}
-                  >
-                    + ADD COLUMN
-                  </Btn>
-                </div>
-              )}
-              <div style={{ ...lab, marginTop: 8 }}>{`BYKONSOL COLUMNS · LOCKED (${info.mandatory.length})`}</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {info.mandatory.map(m => (
-                  <span
-                    key={m.key}
-                    title="ByKonsol column: cannot be removed"
-                    style={{
-                      fontFamily: mono,
-                      fontSize: 11,
-                      color: C.sec,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 4,
-                      padding: '3px 6px',
-                    }}
-                  >
-                    🔒 {m.key}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <OwnColumns {...{ supabase, target, info, f, setF, msg, setMsg }} reload={reload} />
             <div
               style={{
                 padding: '12px 20px',

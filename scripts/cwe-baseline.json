@@ -29,9 +29,9 @@
       "file": "src/components/landing/AssistantWidget.tsx",
       "rule": "react/no-danger",
       "count": 1,
-      "reason": "CSS text; admin colours pass cssColor() first.",
-      "date": "2026-12-23",
-      "code": ["a58e60c0805a"]
+      "reason": "CSS text of cssOf(); admin colours pass cssColor() there.",
+      "date": "2026-12-24",
+      "code": ["803d32d5fee2"]
     },
     {
       "file": "src/shared/ui/TableKit.tsx",
@@ -158,8 +158,8 @@
       "rule": "typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml",
       "count": 1,
       "reason": "Semgrep view of the same CSS text as the eslint entry above; admin colours pass cssColor() first.",
-      "date": "2026-12-23",
-      "code": ["a58e60c0805a"]
+      "date": "2026-12-24",
+      "code": ["803d32d5fee2"]
     }
   ]
 }

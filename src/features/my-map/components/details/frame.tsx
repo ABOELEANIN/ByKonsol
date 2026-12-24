@@ -33,6 +33,13 @@ export function panelBox(narrow: boolean, min: boolean): CSSProperties {
     borderRadius: 10,
   }
 }
+/** What scrolls below the head; folded away with the sheet */
+export const panelBody = (narrow: boolean, min: boolean): CSSProperties => ({
+  overflowY: 'auto',
+  padding: '10px 14px 14px',
+  flex: 1,
+  display: narrow && min ? 'none' : undefined,
+})
 export function Grip({ min, onMin, color }: { min: boolean; onMin: (m: boolean) => void; color: string }) {
   return (
     <button

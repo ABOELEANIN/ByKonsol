@@ -65,22 +65,22 @@ export function Since({ m, d, open }: { m: Legal; d: Dash; open: (id: string) =>
 }
 
 export function Totals({ d }: { d: Dash }) {
-  const t = d.totals || {}
+  const count = (of: keyof NonNullable<Dash['totals']>) => d.totals?.[of] ?? 0
   const lastRun = d.runs[0]
   return (
     <Panel id="lex-totals" style={WIDE} title="KNOWLEDGE BASE">
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
-        <Stat label="REGISTERED" value={t.registered ?? 0} note="every instrument found (depth 1)" color={C.purple} />
-        <Stat label="FULL-TEXT NOTES" value={t.depth2 ?? 0} note="counted separately (depth 2)" color={C.green} />
-        <Stat label="TOPICS" value={t.topics ?? 0} />
-        <Stat label="GLOSSARY" value={t.glossary ?? 0} note="AR · EN · FR" />
+        <Stat label="REGISTERED" value={count('registered')} note="every instrument found (depth 1)" color={C.purple} />
+        <Stat label="FULL-TEXT NOTES" value={count('depth2')} note="counted separately (depth 2)" color={C.green} />
+        <Stat label="TOPICS" value={count('topics')} />
+        <Stat label="GLOSSARY" value={count('glossary')} note="AR · EN · FR" />
         <Stat
           label="OPEN SIGNALS"
-          value={t.signals_open ?? 0}
-          note={`${t.signals_resolved ?? 0} resolved`}
+          value={count('signals_open')}
+          note={`${count('signals_resolved')} resolved`}
           color={C.amber}
         />
-        <Stat label="RUNS" value={t.runs ?? 0} note={lastRun ? `last ${when(lastRun.started_at)}` : 'not run yet'} />
+        <Stat label="RUNS" value={count('runs')} note={lastRun ? `last ${when(lastRun.started_at)}` : 'not run yet'} />
       </div>
       {lastRun?.summary && (
         <div

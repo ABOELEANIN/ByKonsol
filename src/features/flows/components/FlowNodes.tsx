@@ -179,13 +179,20 @@ const worstOf = (errs: { severity: string }[]) =>
 const glowOf = (status: string | undefined, color: string) =>
   status && RUN_COLOR[status] ? `0 0 0 3px ${RUN_COLOR[status]}22` : `0 0 0 1px ${color}10`
 
+const runLook = (run: Parameters<typeof shownIn>[0]) => ({
+  opacity: shownIn(run),
+  animation: isBusy(run) ? 'bykPulse 1.4s ease-in-out infinite' : undefined,
+})
+
+const runOf = (m: FlowB, id: string) => (m.replay ? m.rmap.flow[id] : undefined)
+
 function FlowBox({ m, n }: { m: FlowB; n: Box }) {
   const { accent, replay, onDown } = m
   const k = KIND[n.kind],
     errs = m.issueFor(n.id),
     picked = m.sel.has(n.id),
     mark = m.diff?.marks[n.id],
-    run = replay ? m.rmap.flow[n.id] : undefined
+    run = runOf(m, n.id)
   const worst = worstOf(errs)
   return (
     <div
@@ -207,8 +214,7 @@ function FlowBox({ m, n }: { m: FlowB; n: Box }) {
         boxShadow: `${glowOf(run?.status, k.color)}, 0 8px 20px rgba(0,0,0,0.22)`,
         display: 'flex',
         gap: 10,
-        opacity: replay ? shownIn(run) : 1,
-        animation: isBusy(run) ? 'bykPulse 1.4s ease-in-out infinite' : undefined,
+        ...(replay && runLook(run)),
       }}
     >
       <AppIcon name={WORKFLOW_ICONS[n.kind]} size={34} />

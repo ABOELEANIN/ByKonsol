@@ -19,6 +19,13 @@ export const runtime = 'nodejs'
 export const maxDuration = 60
 
 /** Forgot password: always the same answer. The link goes to the login e-mail, or to the verified recovery e-mail. */
+async function tokenFor(admin: ReturnType<typeof createAdminClient>, email: string) {
+  const { data, error } = await admin.auth.admin.generateLink({ type: 'recovery', email })
+  const token = data?.properties?.hashed_token
+  if (error || !token) throw new Error('no link')
+  return token
+}
+
 export async function POST(req: NextRequest) {
   const b = await readBody(req, { login: text, language: text }, { max: 4_000 })
   const { login } = b
@@ -34,9 +41,7 @@ export async function POST(req: NextRequest) {
     try {
       const target = await recoveryTarget(admin, login)
       if (!target || !(await rateOk(admin, rateKey('mail', target.mail_to), 3, 60))) return
-      const { data: link, error } = await admin.auth.admin.generateLink({ type: 'recovery', email: target.login })
-      const token = link?.properties?.hashed_token
-      if (error || !token) throw new Error('no link')
+      const token = await tokenFor(admin, target.login)
       await sendMail(
         admin,
         target.mail_to,

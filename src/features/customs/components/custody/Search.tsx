@@ -2,6 +2,7 @@
 import { searchCustodyList } from '../../data/customs'
 import { useEffect, useRef, useState } from 'react'
 import { C, Input, exo } from '@/shared/ui/kit'
+import { PickList } from '@/shared/ui/PickList'
 import { useListKeys } from '@/shared/ui/useListKeys'
 import type { Db } from '@/infra/supabase/types'
 import { rowsOf, unread } from '@/shared/lib/answers'
@@ -95,47 +96,15 @@ export function Search({
           {why}
         </div>
       )}
-      {listed.length > 0 && (
-        <div
-          id={keys.id}
-          role="listbox"
-          style={{
-            position: 'absolute',
-            zIndex: 30,
-            left: 0,
-            right: 0,
-            top: '100%',
-            marginTop: 2,
-            background: C.bg,
-            border: `1px solid ${C.border}`,
-            borderRadius: 6,
-            maxHeight: 260,
-            overflowY: 'auto',
-          }}
-        >
-          {listed.map((h, i) => (
-            <div
-              key={keyOf(h)}
-              id={`${keys.id}-${i}`}
-              role="option"
-              aria-selected={i === keys.on}
-              ref={i === keys.on ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
-              onMouseDown={() => pick(h)}
-              style={{
-                padding: '6px 10px',
-                cursor: 'pointer',
-                background: i === keys.on ? `${C.blue}18` : undefined,
-                fontFamily: exo,
-                fontSize: 12,
-                color: C.text,
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              {render(h)}
-            </div>
-          ))}
-        </div>
-      )}
+      <PickList
+        keys={keys}
+        list={listed}
+        keyOf={keyOf}
+        pick={pick}
+        render={render}
+        style={{ right: 0, marginTop: 2, background: C.bg }}
+        lineStyle={{ fontFamily: exo, fontSize: 12, color: C.text }}
+      />
     </div>
   )
 }

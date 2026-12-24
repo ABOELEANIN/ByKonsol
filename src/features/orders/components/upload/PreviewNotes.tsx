@@ -20,6 +20,21 @@ function Box({ color, children }: { color: string; children: ReactNode }) {
   )
 }
 
+const Counts = ({ orders, stats }: { orders: number; stats: NonNullable<Preview['stats']> }) => (
+  <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontFamily: exo, fontSize: 13, color: C.sec }}>
+    <span>
+      <b style={{ color: C.text }}>{stats.rows.toLocaleString()}</b> rows read
+    </span>
+    <span>
+      <b style={{ color: C.text }}>{orders.toLocaleString()}</b> orders,{' '}
+      <b style={{ color: C.text }}>{stats.lines.toLocaleString()}</b> items
+    </span>
+    {stats.noOrder > 0 && <span>{stats.noOrder.toLocaleString()} rows without an order number left out</span>}
+    {stats.noItem > 0 && <span>{stats.noItem.toLocaleString()} lines without a goods/service code skipped</span>}
+    {stats.duplicates > 0 && <span>{stats.duplicates.toLocaleString()} repeated rows counted once</span>}
+  </div>
+)
+
 /** What the reading of the file has to say: problems, notes, counts, and orders that were not imported */
 export function PreviewNotes({ preview }: { preview: Preview }) {
   return (
@@ -43,26 +58,7 @@ export function PreviewNotes({ preview }: { preview: Preview }) {
           ))}
         </Box>
       )}
-      {preview.stats && (
-        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontFamily: exo, fontSize: 13, color: C.sec }}>
-          <span>
-            <b style={{ color: C.text }}>{preview.stats.rows.toLocaleString()}</b> rows read
-          </span>
-          <span>
-            <b style={{ color: C.text }}>{preview.orders.length.toLocaleString()}</b> orders,{' '}
-            <b style={{ color: C.text }}>{preview.stats.lines.toLocaleString()}</b> items
-          </span>
-          {preview.stats.noOrder > 0 && (
-            <span>{preview.stats.noOrder.toLocaleString()} rows without an order number left out</span>
-          )}
-          {preview.stats.noItem > 0 && (
-            <span>{preview.stats.noItem.toLocaleString()} lines without a goods/service code skipped</span>
-          )}
-          {preview.stats.duplicates > 0 && (
-            <span>{preview.stats.duplicates.toLocaleString()} repeated rows counted once</span>
-          )}
-        </div>
-      )}
+      {preview.stats && <Counts orders={preview.orders.length} stats={preview.stats} />}
       {preview.failures && preview.failures.length > 0 && (
         <Box color={C.red}>
           <div style={{ marginBottom: 4 }}>

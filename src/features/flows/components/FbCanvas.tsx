@@ -9,6 +9,118 @@ import { arrowBtn, savedTo } from './FormBuilderSettings'
 import type { SaveTarget } from './FormBuilderSettings'
 import { press } from '@/shared/ui/press'
 
+type ButtonsProps = {
+  f: BuilderField
+  i: number
+  count: number
+  move: (uid: string, to: number) => void
+  remove: (uid: string) => void
+}
+const RowButtons = ({ f, i, count, move, remove }: ButtonsProps) => (
+  <>
+    <button
+      title="Move up"
+      aria-label="Move up"
+      disabled={i === 0}
+      onClick={e => {
+        e.stopPropagation()
+        move(f.uid, i - 1)
+      }}
+      style={arrowBtn(i === 0)}
+    >
+      ↑
+    </button>
+    <button
+      title="Move down"
+      aria-label="Move down"
+      disabled={i === count - 1}
+      onClick={e => {
+        e.stopPropagation()
+        move(f.uid, i + 2)
+      }}
+      style={arrowBtn(i === count - 1)}
+    >
+      ↓
+    </button>
+    <button
+      title="Remove field"
+      aria-label="Remove field"
+      onClick={e => {
+        e.stopPropagation()
+        remove(f.uid)
+      }}
+      style={{ ...arrowBtn(false), color: C.red }}
+    >
+      ×
+    </button>
+  </>
+)
+
+type RowProps = ButtonsProps & {
+  accent: string
+  targets: SaveTarget[]
+  on: boolean
+  dragged: boolean
+  startDrag: (drag: Drag) => void
+  endDrag: () => void
+  setSelected: (uid: string) => void
+}
+function FieldRow(p: RowProps) {
+  const { f, i, count, accent, targets, on, dragged, startDrag, endDrag, setSelected, move, remove } = p
+  const sum = fieldSummary(f)
+  const to = savedTo(f, targets)
+  return (
+    <div
+      draggable
+      onDragStart={e => {
+        e.dataTransfer.effectAllowed = 'move'
+        e.dataTransfer.setData('text/plain', f.uid)
+        startDrag({ kind: 'field', uid: f.uid })
+      }}
+      onDragEnd={endDrag}
+      {...press(() => setSelected(f.uid))}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 12px',
+        borderRadius: 8,
+        cursor: 'pointer',
+        background: on ? `${accent}12` : C.bg,
+        opacity: dragged ? 0.4 : 1,
+        border: `1px solid ${on ? accent : C.border}`,
+      }}
+    >
+      <span title="Drag to reorder" style={{ cursor: 'grab', color: C.faint, fontSize: 14 }}>
+        ⠿
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontFamily: exo, fontSize: 14, fontWeight: 600, color: C.text }}>
+          {f.label || <span style={{ color: C.red }}>Untitled</span>}
+          {f.is_required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
+        </div>
+        <div
+          style={{
+            fontFamily: mono,
+            fontSize: 12,
+            color: C.muted,
+            marginTop: 2,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {f.field_key}
+          {sum ? ` · ${sum}` : ''}
+          {to ? ` → ${to.description}` : ''}
+        </div>
+      </div>
+      <Badge color={accent}>{(TYPE_LABEL[f.field_type] || f.field_type).toUpperCase()}</Badge>
+      <RowButtons {...{ f, i, count, move, remove }} />
+    </div>
+  )
+}
+
 /** The fields of the form in their order. */
 export function FbCanvas({
   fields,
@@ -100,7 +212,6 @@ export function FbCanvas({
         <>
           {fields.map((f, i) => {
             const showSection = f.section_name && (i === 0 || fields[i - 1].section_name !== f.section_name)
-            const sum = fieldSummary(f)
             return (
               <div key={f.uid}>
                 {dropZone(i)}
@@ -117,91 +228,12 @@ export function FbCanvas({
                     {f.section_name.toUpperCase()}
                   </div>
                 )}
-                <div
-                  draggable
-                  onDragStart={e => {
-                    e.dataTransfer.effectAllowed = 'move'
-                    e.dataTransfer.setData('text/plain', f.uid)
-                    startDrag({ kind: 'field', uid: f.uid })
-                  }}
-                  onDragEnd={endDrag}
-                  {...press(() => setSelected(f.uid))}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    background: selected === f.uid ? `${accent}12` : C.bg,
-                    opacity: dragFrom?.kind === 'field' && dragFrom.uid === f.uid ? 0.4 : 1,
-                    border: `1px solid ${selected === f.uid ? accent : C.border}`,
-                  }}
-                >
-                  <span title="Drag to reorder" style={{ cursor: 'grab', color: C.faint, fontSize: 14 }}>
-                    ⠿
-                  </span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: exo, fontSize: 14, fontWeight: 600, color: C.text }}>
-                      {f.label || <span style={{ color: C.red }}>Untitled</span>}
-                      {f.is_required && <span style={{ color: C.red, marginLeft: 4 }}>*</span>}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: mono,
-                        fontSize: 12,
-                        color: C.muted,
-                        marginTop: 2,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {f.field_key}
-                      {sum ? ` · ${sum}` : ''}
-                      {(() => {
-                        const t = savedTo(f, targets)
-                        return t ? ` → ${t.description}` : ''
-                      })()}
-                    </div>
-                  </div>
-                  <Badge color={accent}>{(TYPE_LABEL[f.field_type] || f.field_type).toUpperCase()}</Badge>
-                  <button
-                    title="Move up"
-                    aria-label="Move up"
-                    disabled={i === 0}
-                    onClick={e => {
-                      e.stopPropagation()
-                      move(f.uid, i - 1)
-                    }}
-                    style={arrowBtn(i === 0)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    title="Move down"
-                    aria-label="Move down"
-                    disabled={i === fields.length - 1}
-                    onClick={e => {
-                      e.stopPropagation()
-                      move(f.uid, i + 2)
-                    }}
-                    style={arrowBtn(i === fields.length - 1)}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    title="Remove field"
-                    aria-label="Remove field"
-                    onClick={e => {
-                      e.stopPropagation()
-                      remove(f.uid)
-                    }}
-                    style={{ ...arrowBtn(false), color: C.red }}
-                  >
-                    ×
-                  </button>
-                </div>
+                <FieldRow
+                  {...{ f, i, accent, targets, startDrag, endDrag, setSelected, move, remove }}
+                  count={fields.length}
+                  on={selected === f.uid}
+                  dragged={dragFrom?.kind === 'field' && dragFrom.uid === f.uid}
+                />
               </div>
             )
           })}

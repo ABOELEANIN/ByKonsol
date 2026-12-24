@@ -34,6 +34,68 @@ Box kinds (field "kind"):
 
 Arrows ("edges"): {from: <box key>, to: <box key>, branch?: YES|NO, config?: {...}}. Several plain arrows out of one box run in parallel. Use short, clear labels in the user's language. Give every box a unique "key". Keep it to what was asked; do not add extra steps.`
 
+// what the AI has to fill in
+const BUILD = {
+  name: 'build',
+  description: 'The workflow to draw',
+  input_schema: {
+    type: 'object',
+    properties: {
+      nodes: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            key: { type: 'string' },
+            kind: { type: 'string' },
+            label: { type: 'string' },
+            description: { type: 'string' },
+            sla_hours: { type: 'number' },
+            config: { type: 'object' },
+            fields: { type: 'array', items: { type: 'object' } },
+          },
+          required: ['key', 'kind'],
+        },
+      },
+      edges: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            from: { type: 'string' },
+            to: { type: 'string' },
+            branch: { type: 'string' },
+            config: { type: 'object' },
+          },
+          required: ['from', 'to'],
+        },
+      },
+      summary: { type: 'string', description: 'One sentence describing what was built' },
+    },
+    required: ['nodes', 'edges', 'summary'],
+  },
+}
+
+const questionOf = (prompt: string, model?: string) => ({
+  model: model || 'claude-sonnet-5-5',
+  max_tokens: 4000,
+  system: GUIDE,
+  messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
+  tools: [BUILD],
+  tool_choice: { type: 'tool', name: 'build' },
+})
+
+// the workflow in the answer of the AI
+async function draw(asked: ReturnType<typeof askClaude>) {
+  try {
+    const spec: { nodes?: unknown[] } | undefined = toolUseInput(await asked)
+    if (spec?.nodes?.length) return NextResponse.json({ ok: true, spec: withQuestions(spec) })
+    return refuse('The AI did not return a workflow. Try describing it differently.', 502)
+  } catch (e) {
+    return refuse(errorText(e), 502)
+  }
+}
+
 export async function POST(req: NextRequest) {
   const { templateId, prompt } = await readBody(req, { templateId: id, prompt: text }, { large: true })
   if (!templateId || prompt.length < 8) return refuse('Describe the workflow in a sentence or two', 400)
@@ -52,61 +114,6 @@ export async function POST(req: NextRequest) {
     templateOwner(admin, templateId),
   ])
   if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
-  const question = {
-    model: st?.model || 'claude-sonnet-5-5',
-    max_tokens: 4000,
-    system: GUIDE,
-    messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
-    tools: [
-      {
-        name: 'build',
-        description: 'The workflow to draw',
-        input_schema: {
-          type: 'object',
-          properties: {
-            nodes: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  key: { type: 'string' },
-                  kind: { type: 'string' },
-                  label: { type: 'string' },
-                  description: { type: 'string' },
-                  sla_hours: { type: 'number' },
-                  config: { type: 'object' },
-                  fields: { type: 'array', items: { type: 'object' } },
-                },
-                required: ['key', 'kind'],
-              },
-            },
-            edges: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  from: { type: 'string' },
-                  to: { type: 'string' },
-                  branch: { type: 'string' },
-                  config: { type: 'object' },
-                },
-                required: ['from', 'to'],
-              },
-            },
-            summary: { type: 'string', description: 'One sentence describing what was built' },
-          },
-          required: ['nodes', 'edges', 'summary'],
-        },
-      },
-    ],
-    tool_choice: { type: 'tool', name: 'build' },
-  }
-  let spec: { nodes?: unknown[] } | undefined
-  try {
-    spec = toolUseInput(await askClaude(String(key), question, 50_000, aiMeter(admin, owner, 'flow-draft')))
-  } catch (e) {
-    return refuse(errorText(e), 502)
-  }
-  if (!spec?.nodes?.length) return refuse('The AI did not return a workflow. Try describing it differently.', 502)
-  return NextResponse.json({ ok: true, spec: withQuestions(spec) })
+  const question = questionOf(prompt, st?.model)
+  return draw(askClaude(String(key), question, 50_000, aiMeter(admin, owner, 'flow-draft')))
 }

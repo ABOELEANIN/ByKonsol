@@ -5,6 +5,13 @@ import { type Row, dt, nameOf, qty, regimeLabel, today } from '../../../lib/cust
 import { monoTd, numTd } from '../custody-tables'
 import { Releases, Sites } from './SitesAndReleases'
 
+function Deadline({ b }: { b: Row }) {
+  if (!b.deadline) return null
+  const left = b.days_left ?? 0
+  const soon = left <= 30 ? '#F97316' : C.text
+  return <span style={{ color: left < 0 ? '#EF4444' : soon, fontFamily: mono, fontSize: 12 }}>{dt(b.deadline)}</span>
+}
+
 /** CUSTODY: the imported lots, the customs sites and what was released without an export. */
 export function LotsTab({ m }: { m: CustodyM }) {
   const { q, setQ, openOnly, setOpenOnly, custody, canEdit } = m
@@ -73,19 +80,7 @@ export function LotsTab({ m }: { m: CustodyM }) {
                   <Td style={{ ...numTd, fontWeight: 600 }}>{qty(b.balance_qty)}</Td>
                   <Td style={monoTd}>{b.uom}</Td>
                   <Td>
-                    {b.deadline ? (
-                      <span
-                        style={{
-                          color: (b.days_left ?? 0) < 0 ? '#EF4444' : (b.days_left ?? 0) <= 30 ? '#F97316' : C.text,
-                          fontFamily: mono,
-                          fontSize: 12,
-                        }}
-                      >
-                        {dt(b.deadline)}
-                      </span>
-                    ) : (
-                      ''
-                    )}
+                    <Deadline b={b} />
                   </Td>
                   <Td>
                     {canEdit && Number(b.balance_qty) > 0 && (

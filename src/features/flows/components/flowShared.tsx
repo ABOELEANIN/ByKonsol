@@ -286,11 +286,12 @@ const areaStyle = (font: string) => ({
 })
 
 export function ruleText(rules: Rule[], match: string | undefined, fields: FField[]) {
+  const joint = match === 'ANY' ? 'or ' : 'and '
   return rules
     .map((r, i) => {
       const f = fields.find(x => x.step_id === r.step_id && x.field_key === r.field_key)
       const op = OPS.find(o => o.v === r.op)
-      return `${i ? (match === 'ANY' ? 'or ' : 'and ') : 'if '}${f?.label || r.field_key || '?'} ${op?.l || r.op}${op?.needs ? ` ${r.value || '…'}` : ''}`
+      return `${i ? joint : 'if '}${f?.label || r.field_key || '?'} ${op?.l || r.op}${op?.needs ? ` ${r.value || '…'}` : ''}`
     })
     .join(' ')
 }
@@ -468,6 +469,83 @@ export function Chips({
 
 // ── Smart variable picker ────────────────────────────────────────────────────
 // A text box that offers the data available at this point of the flow. Type "{{" or press the button.
+/** What can be put in the text, and what fits the letters typed so far */
+function DataList({ groups, q, insert }: { groups: VarGroup[]; q: string; insert: (token: string) => void }) {
+  const ql = q.toLowerCase()
+  const shown = groups
+    .map(g => ({
+      ...g,
+      items: g.items.filter(i => !ql || i.token.toLowerCase().includes(ql) || i.label.toLowerCase().includes(ql)),
+    }))
+    .filter(g => g.items.length)
+  return (
+    <div
+      role="listbox"
+      style={{
+        position: 'absolute',
+        zIndex: 5,
+        right: 0,
+        top: '100%',
+        marginTop: 4,
+        width: 320,
+        maxHeight: 300,
+        overflowY: 'auto',
+        background: C.surface,
+        border: `1px solid ${C.border}`,
+        borderRadius: 8,
+        boxShadow: '0 12px 30px rgba(0,0,0,0.35)',
+        padding: 6,
+      }}
+    >
+      {!shown.length && <div style={{ fontSize: 13, color: C.faint, padding: 8 }}>Nothing matches “{q}”.</div>}
+      {shown.map(g => (
+        <div key={g.title} style={{ marginBottom: 4 }}>
+          <div
+            style={{
+              fontFamily: mono,
+              fontSize: 11,
+              color: C.faint,
+              letterSpacing: '0.03em',
+              padding: '6px 6px 2px',
+            }}
+          >
+            {g.title.toUpperCase()}
+          </div>
+          {g.items.map(i => (
+            <button
+              key={i.token}
+              type="button"
+              role="option"
+              aria-selected={false}
+              onMouseDown={e => e.preventDefault()}
+              onClick={() => insert(i.token)}
+              style={{
+                display: 'flex',
+                width: '100%',
+                justifyContent: 'space-between',
+                gap: 8,
+                cursor: 'pointer',
+                background: 'transparent',
+                border: 'none',
+                borderRadius: 4,
+                padding: '5px 6px',
+                textAlign: 'left',
+                color: C.text,
+                fontSize: 13,
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = `${C.purple}18`)}
+              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+            >
+              <span>{i.label}</span>
+              <code style={{ fontSize: 12, color: C.faint }}>{i.token}</code>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function VarInput({
   value,
   onChange,
@@ -524,13 +602,6 @@ export function VarInput({
       }
     })
   }
-  const ql = q.toLowerCase()
-  const shown = groups
-    .map(g => ({
-      ...g,
-      items: g.items.filter(i => !ql || i.token.toLowerCase().includes(ql) || i.label.toLowerCase().includes(ql)),
-    }))
-    .filter(g => g.items.length)
   const style = area ? areaStyle(code ? mono : exo) : undefined
   return (
     <div ref={wrap} style={{ position: 'relative' }}>
@@ -587,72 +658,7 @@ export function VarInput({
       >
         {'{ } DATA'}
       </button>
-      {open && (
-        <div
-          role="listbox"
-          style={{
-            position: 'absolute',
-            zIndex: 5,
-            right: 0,
-            top: '100%',
-            marginTop: 4,
-            width: 320,
-            maxHeight: 300,
-            overflowY: 'auto',
-            background: C.surface,
-            border: `1px solid ${C.border}`,
-            borderRadius: 8,
-            boxShadow: '0 12px 30px rgba(0,0,0,0.35)',
-            padding: 6,
-          }}
-        >
-          {!shown.length && <div style={{ fontSize: 13, color: C.faint, padding: 8 }}>Nothing matches “{q}”.</div>}
-          {shown.map(g => (
-            <div key={g.title} style={{ marginBottom: 4 }}>
-              <div
-                style={{
-                  fontFamily: mono,
-                  fontSize: 11,
-                  color: C.faint,
-                  letterSpacing: '0.03em',
-                  padding: '6px 6px 2px',
-                }}
-              >
-                {g.title.toUpperCase()}
-              </div>
-              {g.items.map(i => (
-                <button
-                  key={i.token}
-                  type="button"
-                  role="option"
-                  aria-selected={false}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() => insert(i.token)}
-                  style={{
-                    display: 'flex',
-                    width: '100%',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: 4,
-                    padding: '5px 6px',
-                    textAlign: 'left',
-                    color: C.text,
-                    fontSize: 13,
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = `${C.purple}18`)}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <span>{i.label}</span>
-                  <code style={{ fontSize: 12, color: C.faint }}>{i.token}</code>
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      {open && <DataList {...{ groups, q, insert }} />}
     </div>
   )
 }

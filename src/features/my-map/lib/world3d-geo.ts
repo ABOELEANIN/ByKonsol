@@ -45,6 +45,68 @@ export type Topo = {
 
 // ---------- topojson countries: border lines and one name anchor per country ----------
 export type CountryLabel = { code: string; en: string; x: number; z: number; size: number }
+type Ring = [number, number][]
+
+/** One piece on the map projection. Pieces cut at the date line (Fiji, Russia's far east) get continuous longitudes. */
+function projected(r: Ring): Ring {
+  const pts: Ring = []
+  r.forEach((p, i) => {
+    let x = p[0]
+    if (i) {
+      const prev = pts[i - 1][0]
+      while (x - prev > 180) x -= 360
+      while (prev - x > 180) x += 360
+    }
+    pts.push([x, pz(p[1])])
+  })
+  const mid = pts.reduce((sum, p) => sum + p[0], 0) / Math.max(1, pts.length)
+  const shift = mid > 180 ? -360 : mid < -180 ? 360 : 0
+  return shift ? pts.map(p => [p[0] + shift, p[1]]) : pts
+}
+
+/** Each side of a piece, from its first point to its second */
+const sidesOf = (pts: Ring) => pts.map((p, i) => [pts[(i || pts.length) - 1], p])
+
+/** Twice the area of the country's biggest piece decides which one carries the name */
+function biggestPiece(polys: Ring[]) {
+  let best: { pts: Ring | null; area: number } = { pts: null, area: 0 }
+  polys.forEach(r => {
+    const pts = projected(r)
+    const area = Math.abs(sidesOf(pts).reduce((sum, [a, b]) => sum + a[0] * b[1] - b[0] * a[1], 0) / 2)
+    if (area > best.area) best = { pts, area }
+  })
+  return { pts: best.pts, size: Math.sqrt(best.area) }
+}
+
+/** The centre of a piece, moved inside the shape when it falls outside; null for a piece without a surface */
+function namePlace(pts: Ring) {
+  let cx = 0,
+    cz = 0,
+    a2 = 0
+  sidesOf(pts).forEach(([a, b]) => {
+    const f = a[0] * b[1] - b[0] * a[1]
+    a2 += f
+    cx += (a[0] + b[0]) * f
+    cz += (a[1] + b[1]) * f
+  })
+  if (Math.abs(a2) < 1e-9) return null
+  return { x: insideAt(pts, cx / (3 * a2), cz / (3 * a2)), z: cz / (3 * a2) }
+}
+
+/** x when it is on land in that row; else the middle of the widest stretch of land there */
+function insideAt(pts: Ring, x: number, z: number) {
+  const xs: number[] = []
+  sidesOf(pts).forEach(([[x1, z1], [x2, z2]]) => {
+    if (z1 > z !== z2 > z) xs.push(x1 + ((z - z1) / (z2 - z1)) * (x2 - x1))
+  })
+  xs.sort((p, q) => p - q)
+  const land: [number, number][] = []
+  for (let i = 0; i + 1 < xs.length; i += 2) land.push([xs[i], xs[i + 1]])
+  if (!land.length || land.some(([a, b]) => x >= a && x <= b)) return x
+  const [a, b] = land.reduce((widest, l) => (l[1] - l[0] > widest[1] - widest[0] ? l : widest))
+  return (a + b) / 2
+}
+
 export function countryData(topo: Topo): {
   borders: [number, number][][]
   labels: CountryLabel[]
@@ -105,73 +167,9 @@ export function countryData(topo: Topo): {
   Object.keys(groups).forEach(key => {
     const code = key.length === 2 ? key : iso[key]
     if (!code) return
-    let best: [number, number][] | null = null,
-      bestA = 0
-    groups[key].polys.forEach(r => {
-      // pieces cut at the date line (Fiji, Russia's far east): make the longitudes continuous first
-      const pts: [number, number][] = []
-      r.forEach((p, i) => {
-        let x = p[0]
-        if (i) {
-          const prev = pts[i - 1][0]
-          while (x - prev > 180) x -= 360
-          while (prev - x > 180) x += 360
-        }
-        pts.push([x, pz(p[1])])
-      })
-      let mid = 0
-      pts.forEach(p => {
-        mid += p[0]
-      })
-      mid /= Math.max(1, pts.length)
-      if (mid > 180)
-        pts.forEach(p => {
-          p[0] -= 360
-        })
-      else if (mid < -180)
-        pts.forEach(p => {
-          p[0] += 360
-        })
-      let a = 0
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]
-      if (Math.abs(a / 2) > bestA) {
-        bestA = Math.abs(a / 2)
-        best = pts
-      }
-    })
-    if (!best) return
-    const pts: [number, number][] = best
-    let cx = 0,
-      cz = 0,
-      a2 = 0
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const f = pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]
-      a2 += f
-      cx += (pts[j][0] + pts[i][0]) * f
-      cz += (pts[j][1] + pts[i][1]) * f
-    }
-    if (Math.abs(a2) < 1e-9) return
-    cx /= 3 * a2
-    cz /= 3 * a2
-    // the widest stretch of land on the centre's row: its middle is inside the shape
-    const xs: number[] = []
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [x1, z1] = pts[j],
-        [x2, z2] = pts[i]
-      if (z1 > cz !== z2 > cz) xs.push(x1 + ((cz - z1) / (z2 - z1)) * (x2 - x1))
-    }
-    xs.sort((p, q) => p - q)
-    let inside = false
-    for (let i = 0; i + 1 < xs.length; i += 2) if (cx >= xs[i] && cx <= xs[i + 1]) inside = true
-    if (!inside && xs.length >= 2) {
-      let w = -1
-      for (let i = 0; i + 1 < xs.length; i += 2)
-        if (xs[i + 1] - xs[i] > w) {
-          w = xs[i + 1] - xs[i]
-          cx = (xs[i] + xs[i + 1]) / 2
-        }
-    }
-    labels.push({ code, en: groups[key].en, x: cx, z: cz, size: Math.sqrt(bestA) })
+    const { pts, size } = biggestPiece(groups[key].polys)
+    const at = pts && namePlace(pts)
+    if (at) labels.push({ code, en: groups[key].en, x: at.x, z: at.z, size })
   })
   labels.sort((p, q) => q.size - p.size)
   // every piece of every country (outer rings, lon/lat), by ISO code: outline and zoom of the user's own country

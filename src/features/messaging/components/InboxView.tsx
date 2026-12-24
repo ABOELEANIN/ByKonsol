@@ -9,6 +9,80 @@ import InboxFolders from './InboxFolders'
 import InboxList from './InboxList'
 import InboxReader from './InboxReader'
 
+type Kind = InboxM['kind']
+function titleOf(kind: Kind) {
+  if (kind === 'personal') return 'Corporate Personal Inbox'
+  return kind === 'shared' ? 'Corporate Shared Inbox' : 'Inbox'
+}
+const FILTERS = { all: 'ALL', unread: 'UNREAD', linked: '🔗 SHIPMENT' }
+const filterName = (f: keyof typeof FILTERS | 'agent', needYou: number) =>
+  f === 'agent' ? `🤖 AGENT${needYou ? ` · ${needYou} NEED YOU` : ''}` : FILTERS[f]
+
+function NoBoxes({ kind }: { kind: Kind }) {
+  return (
+    <div style={{ padding: 30, border: `1px dashed ${C.border}`, borderRadius: 10, color: C.sec, fontFamily: exo }}>
+      {kind === 'shared' ? (
+        <>
+          No shared mailbox is available to you yet. Shared mailboxes belong to job functions (for example Foreign
+          Inbound); they are connected in{' '}
+          <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
+            Email Setup
+          </a>{' '}
+          and shown to the people who hold that function.
+        </>
+      ) : (
+        <>
+          Connect your corporate email in{' '}
+          <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
+            Email Setup
+          </a>{' '}
+          to see your messages here.
+        </>
+      )}
+    </div>
+  )
+}
+/** Which mailbox is shown */
+function BoxChips({ m }: { m: InboxM }) {
+  const { kind, boxes, scope, setScope, setOpen, personal } = m
+  return (
+    <>
+      {kind !== 'personal' &&
+        boxes
+          .filter(b => b.kind === 'shared')
+          .map(b => (
+            <button
+              key={b.mailbox_id}
+              style={chip(scope === b.mailbox_id)}
+              onClick={() => {
+                setScope(b.mailbox_id)
+                setOpen(null)
+              }}
+              title={b.email_address}
+            >
+              📬 {b.function_name || b.email_address}
+            </button>
+          ))}
+      {kind === 'shared' ? null : personal ? (
+        <button
+          style={chip(scope === 'personal')}
+          onClick={() => {
+            setScope('personal')
+            setOpen(null)
+          }}
+          title={personal.email_address}
+        >
+          👤 My Inbox
+        </button>
+      ) : (
+        <a href="/email-setup" style={{ ...chip(false), textDecoration: 'none' }}>
+          👤 Connect my inbox
+        </a>
+      )}
+    </>
+  )
+}
+
 export default function InboxView({ m }: { m: InboxM }) {
   const {
     companyId,
@@ -18,14 +92,11 @@ export default function InboxView({ m }: { m: InboxM }) {
     boxes,
     boxesAre,
     loadBoxes,
-    scope,
-    setScope,
     filter,
     setFilter,
     q,
     setQ,
     open,
-    setOpen,
     compose,
     setCompose,
     syncing,
@@ -34,7 +105,6 @@ export default function InboxView({ m }: { m: InboxM }) {
     openThread,
     syncNow,
     needYou,
-    personal,
     defaultBox,
   } = m
   return (
@@ -42,9 +112,7 @@ export default function InboxView({ m }: { m: InboxM }) {
       {toastNode}
       <PageHeader
         kicker="EMAIL"
-        title={
-          kind === 'personal' ? 'Corporate Personal Inbox' : kind === 'shared' ? 'Corporate Shared Inbox' : 'Inbox'
-        }
+        title={titleOf(kind)}
         sub={connectedText(boxes.length, boxesAre.known)}
         right={
           <div style={{ display: 'flex', gap: 8 }}>
@@ -64,71 +132,15 @@ export default function InboxView({ m }: { m: InboxM }) {
       {!boxesAre.known ? (
         <Waiting why={boxesAre.why} again={loadBoxes} />
       ) : !boxes.some(b => !kind || b.kind === kind) ? (
-        <div style={{ padding: 30, border: `1px dashed ${C.border}`, borderRadius: 10, color: C.sec, fontFamily: exo }}>
-          {kind === 'shared' ? (
-            <>
-              No shared mailbox is available to you yet. Shared mailboxes belong to job functions (for example Foreign
-              Inbound); they are connected in{' '}
-              <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
-                Email Setup
-              </a>{' '}
-              and shown to the people who hold that function.
-            </>
-          ) : (
-            <>
-              Connect your corporate email in{' '}
-              <a href="/email-setup" style={{ color: C.blue, textDecoration: 'underline' }}>
-                Email Setup
-              </a>{' '}
-              to see your messages here.
-            </>
-          )}
-        </div>
+        <NoBoxes kind={kind} />
       ) : (
         <>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12, alignItems: 'center' }}>
-            {kind !== 'personal' &&
-              boxes
-                .filter(b => b.kind === 'shared')
-                .map(b => (
-                  <button
-                    key={b.mailbox_id}
-                    style={chip(scope === b.mailbox_id)}
-                    onClick={() => {
-                      setScope(b.mailbox_id)
-                      setOpen(null)
-                    }}
-                    title={b.email_address}
-                  >
-                    📬 {b.function_name || b.email_address}
-                  </button>
-                ))}
-            {kind === 'shared' ? null : personal ? (
-              <button
-                style={chip(scope === 'personal')}
-                onClick={() => {
-                  setScope('personal')
-                  setOpen(null)
-                }}
-                title={personal.email_address}
-              >
-                👤 My Inbox
-              </button>
-            ) : (
-              <a href="/email-setup" style={{ ...chip(false), textDecoration: 'none' }}>
-                👤 Connect my inbox
-              </a>
-            )}
+            <BoxChips m={m} />
             <span style={{ width: 10 }} />
             {(['all', 'unread', 'agent', 'linked'] as const).map(f => (
               <button key={f} onClick={() => setFilter(f)} style={{ ...chip(filter === f), fontSize: 12 }}>
-                {f === 'all'
-                  ? 'ALL'
-                  : f === 'unread'
-                    ? 'UNREAD'
-                    : f === 'agent'
-                      ? `🤖 AGENT${needYou ? ` · ${needYou} NEED YOU` : ''}`
-                      : '🔗 SHIPMENT'}
+                {filterName(f, needYou)}
               </button>
             ))}
             <input

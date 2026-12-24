@@ -7,9 +7,14 @@ import PhaseHeader from './PhaseHeader'
 import PhaseStep from './PhaseStep'
 import StepAddForm from './StepAddForm'
 
+/** Where a phase or a step that is dragged will land */
+function edgeOf({ dropHint, accent }: TplEditor, id: string, isCollapsed: boolean) {
+  if (dropHint === 'p:' + id) return `0 -3px 0 0 ${accent}`
+  return isCollapsed && dropHint === 'end:' + id ? `inset 0 0 0 1px ${accent}` : 'none'
+}
+
 export default function PhaseCard({ m, phase, pi }: { m: TplEditor; phase: Phase; pi: number }) {
   const {
-    accent,
     editingPhaseId,
     addingStepToPhase,
     startAddStep,
@@ -55,12 +60,7 @@ export default function PhaseCard({ m, phase, pi }: { m: TplEditor; phase: Phase
         borderRadius: 10,
         overflow: 'hidden',
         opacity: dragPhase === phase.id ? 0.45 : 1,
-        boxShadow:
-          dropHint === 'p:' + phase.id
-            ? `0 -3px 0 0 ${accent}`
-            : isCollapsed && dropHint === 'end:' + phase.id
-              ? `inset 0 0 0 1px ${accent}`
-              : 'none',
+        boxShadow: edgeOf(m, phase.id, isCollapsed),
       }}
     >
       {/* Phase header */}

@@ -5,10 +5,35 @@ import { AppIcon } from '@/shared/ui/PageIcon'
 import type { SideMenu } from '../../hooks/useSideMenu'
 import { BykMark } from '../SidebarParts'
 
+const PinButton = ({ m: { pinned, togglePin } }: { m: SideMenu }) => (
+  <button
+    type="button"
+    className="byk-side-pin"
+    onClick={togglePin}
+    title={pinned ? 'Unpin — collapse to icons, open on hover' : 'Pin the sidebar open'}
+    aria-pressed={pinned}
+    style={{
+      alignSelf: 'flex-start',
+      background: pinned ? 'rgba(56,189,248,0.1)' : 'transparent',
+      border: `1px solid ${pinned ? '#38BDF8' : 'var(--byk-muted)'}`,
+      color: pinned ? '#38BDF8' : 'var(--byk-sub)',
+      borderRadius: 4,
+      cursor: 'pointer',
+      fontFamily: "'Poppins',sans-serif",
+      fontSize: 13,
+      lineHeight: 1,
+      padding: '3px 5px',
+      flexShrink: 0,
+    }}
+  >
+    <AppIcon name="sidebar" size={20} style={{ display: 'block' }} />
+  </button>
+)
+
 /** The name on top of the menu, with the pin (computer) or the cross that closes it (phone). */
 export function Brand({ m }: { m: SideMenu }) {
   const t = useT()
-  const { open, mobile, pinned } = m
+  const { open, mobile } = m
   return (
     <div
       style={{
@@ -72,30 +97,7 @@ export function Brand({ m }: { m: SideMenu }) {
           ×
         </button>
       )}
-      {open && !mobile && (
-        <button
-          type="button"
-          className="byk-side-pin"
-          onClick={m.togglePin}
-          title={pinned ? 'Unpin — collapse to icons, open on hover' : 'Pin the sidebar open'}
-          aria-pressed={pinned}
-          style={{
-            alignSelf: 'flex-start',
-            background: pinned ? 'rgba(56,189,248,0.1)' : 'transparent',
-            border: `1px solid ${pinned ? '#38BDF8' : 'var(--byk-muted)'}`,
-            color: pinned ? '#38BDF8' : 'var(--byk-sub)',
-            borderRadius: 4,
-            cursor: 'pointer',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 13,
-            lineHeight: 1,
-            padding: '3px 5px',
-            flexShrink: 0,
-          }}
-        >
-          <AppIcon name="sidebar" size={20} style={{ display: 'block' }} />
-        </button>
-      )}
+      {open && !mobile && <PinButton m={m} />}
     </div>
   )
 }

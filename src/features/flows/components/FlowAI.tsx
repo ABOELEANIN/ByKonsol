@@ -741,32 +741,90 @@ function AiKey({
   )
 }
 
-export function AiSettingsDrawer({
-  company,
-  onClose,
-  onChanged,
-}: {
+const AiState = ({ st }: { st: AiStatus }) => (
+  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+    <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'AI CONNECTED' : 'NO AI KEY YET'}</Badge>
+    <span style={{ fontSize: 13, color: C.muted }}>
+      {st.connected ? `AI boxes run with ${st.model}.` : 'AI boxes take their fallback arrow until a key is saved.'}
+    </span>
+  </div>
+)
+
+type Doc = { id: string; title: string; content: string; updated_at: string }
+type Typed = { id?: string; title: string; content: string }
+function DocRow({ d, edit, remove }: { d: Doc; edit: () => void; remove: () => void }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: 8,
+        alignItems: 'center',
+        padding: '6px 0',
+        borderBottom: `1px solid ${C.border}`,
+      }}
+    >
+      <span style={{ flex: 1, fontSize: 14, color: C.text }}>{d.title}</span>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
+        {Math.round(d.content.length / 1000)}K CHARACTERS
+      </span>
+      <Btn small variant="ghost" color={C.sec} onClick={edit}>
+        EDIT
+      </Btn>
+      <Btn small variant="ghost" color={C.red} onClick={remove}>
+        DELETE
+      </Btn>
+    </div>
+  )
+}
+
+type DocFormProps = { edit: Typed; setEdit: (next: Typed | null) => void; busy: boolean; save: () => void }
+function DocForm({ edit, setEdit, busy, save }: DocFormProps) {
+  return (
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'grid', gap: 8 }}>
+      <Input
+        value={edit.title}
+        onChange={e => setEdit({ ...edit, title: e.target.value })}
+        placeholder="Title, e.g. Refund policy"
+      />
+      <textarea
+        rows={8}
+        value={edit.content}
+        onChange={e => setEdit({ ...edit, content: e.target.value })}
+        placeholder="Paste the text here"
+        style={{
+          width: '100%',
+          boxSizing: 'border-box',
+          background: 'transparent',
+          color: C.text,
+          border: `1px solid ${C.border}`,
+          borderRadius: 6,
+          padding: 8,
+          fontSize: 13,
+        }}
+      />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Btn small disabled={busy || !edit.title.trim()} onClick={save}>
+          SAVE DOCUMENT
+        </Btn>
+        <Btn small variant="ghost" color={C.muted} onClick={() => setEdit(null)}>
+          CANCEL
+        </Btn>
+      </div>
+    </div>
+  )
+}
+
+type DocumentsProps = {
   company: string
-  onClose: () => void
-  onChanged: () => void
-}) {
+  docs: Doc[] | null
+  flash: ReturnType<typeof useToast>['flash']
+  changed: () => void
+}
+/** What the organization lets the AI read: written here, or taken from a text file */
+function Documents({ company, docs, flash, changed }: DocumentsProps) {
   const supabase = createClient()
-  const { flash, node: toast } = useToast()
-  const [st, setSt] = useState<AiStatus | null>(null)
-  const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
-  const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
+  const [edit, setEdit] = useState<Typed | null>(null)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState('')
-  const load = useCallback(async () => {
-    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
-    const why = unread(status, texts)
-    setFailed(why)
-    setSt(why ? null : status.data)
-    setDocs(texts.data || [])
-  }, [company, supabase])
-  useEffect(() => {
-    load()
-  }, [company, load])
   async function saveDoc() {
     if (!edit?.title.trim()) return
     setBusy(true)
@@ -783,15 +841,13 @@ export function AiSettingsDrawer({
       return
     }
     setEdit(null)
-    load()
-    onChanged()
+    changed()
   }
   async function delDoc(id: string) {
     if (!window.confirm('Delete this document? AI boxes that use it will no longer see it.')) return
     const refused = whyNot(await deleteKnowledge(supabase, id))
     if (refused) return flash(refused, false)
-    load()
-    onChanged()
+    changed()
   }
   async function fromFile(f: File) {
     if (!/\.(txt|md|csv|json)$/i.test(f.name)) {
@@ -801,6 +857,85 @@ export function AiSettingsDrawer({
     const text = await f.text()
     if (text.length > 200000) flash('The file is too long: only the first 200,000 characters were taken.', false)
     setEdit({ title: f.name.replace(/\.[^.]+$/, ''), content: text.slice(0, 200000) })
+  }
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      {docs === null ? null : !docs.length ? (
+        <div style={{ fontSize: 13, color: C.faint }}>
+          No documents yet. Add policies, price lists or FAQs so AI answers use your facts.
+        </div>
+      ) : (
+        docs.map(d => (
+          <DocRow
+            key={d.id}
+            d={d}
+            edit={() => setEdit({ id: d.id, title: d.title, content: d.content })}
+            remove={() => delDoc(d.id)}
+          />
+        ))
+      )}
+      {!edit && (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Btn small variant="ghost" color={C.purple} onClick={() => setEdit({ title: '', content: '' })}>
+            + WRITE OR PASTE
+          </Btn>
+          <label
+            style={{
+              cursor: 'pointer',
+              fontFamily: mono,
+              fontSize: 12,
+              color: C.purple,
+              border: `1px solid ${C.purple}66`,
+              borderRadius: 6,
+              padding: '5px 10px',
+            }}
+          >
+            + UPLOAD TEXT FILE
+            <input
+              type="file"
+              accept=".txt,.md,.csv,.json"
+              style={{ display: 'none' }}
+              onChange={e => {
+                const f = e.target.files?.[0]
+                if (f) fromFile(f)
+                e.target.value = ''
+              }}
+            />
+          </label>
+        </div>
+      )}
+      {edit && <DocForm {...{ edit, setEdit, busy }} save={saveDoc} />}
+    </div>
+  )
+}
+
+export function AiSettingsDrawer({
+  company,
+  onClose,
+  onChanged,
+}: {
+  company: string
+  onClose: () => void
+  onChanged: () => void
+}) {
+  const supabase = createClient()
+  const { flash, node: toast } = useToast()
+  const [st, setSt] = useState<AiStatus | null>(null)
+  const [docs, setDocs] = useState<Doc[] | null>(null)
+  const [failed, setFailed] = useState('')
+  const load = useCallback(async () => {
+    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
+    const why = unread(status, texts)
+    setFailed(why)
+    setSt(why ? null : status.data)
+    setDocs(texts.data || [])
+  }, [company, supabase])
+  useEffect(() => {
+    load()
+  }, [company, load])
+  const changed = () => {
+    load()
+    onChanged()
   }
   return (
     <Drawer
@@ -823,23 +958,9 @@ export function AiSettingsDrawer({
         <Waiting why={failed} again={load} />
       ) : (
         <>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'AI CONNECTED' : 'NO AI KEY YET'}</Badge>
-            <span style={{ fontSize: 13, color: C.muted }}>
-              {st.connected
-                ? `AI boxes run with ${st.model}.`
-                : 'AI boxes take their fallback arrow until a key is saved.'}
-            </span>
-          </div>
+          <AiState st={st} />
           {st.can_set ? (
-            <AiKey
-              st={st}
-              flash={flash}
-              onSaved={() => {
-                load()
-                onChanged()
-              }}
-            />
+            <AiKey st={st} flash={flash} onSaved={changed} />
           ) : (
             <div style={{ fontSize: 13, color: C.muted }}>
               Only the Portal Super Admin can add or change the AI key.
@@ -850,105 +971,7 @@ export function AiSettingsDrawer({
           <AiRecipients organization={company} flash={flash} />
 
           <Field label="ORGANIZATION DOCUMENTS (KNOWLEDGE THE AI MAY USE)">
-            <div style={{ display: 'grid', gap: 6 }}>
-              {docs === null ? null : !docs.length ? (
-                <div style={{ fontSize: 13, color: C.faint }}>
-                  No documents yet. Add policies, price lists or FAQs so AI answers use your facts.
-                </div>
-              ) : (
-                docs.map(d => (
-                  <div
-                    key={d.id}
-                    style={{
-                      display: 'flex',
-                      gap: 8,
-                      alignItems: 'center',
-                      padding: '6px 0',
-                      borderBottom: `1px solid ${C.border}`,
-                    }}
-                  >
-                    <span style={{ flex: 1, fontSize: 14, color: C.text }}>{d.title}</span>
-                    <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-                      {Math.round(d.content.length / 1000)}K CHARACTERS
-                    </span>
-                    <Btn
-                      small
-                      variant="ghost"
-                      color={C.sec}
-                      onClick={() => setEdit({ id: d.id, title: d.title, content: d.content })}
-                    >
-                      EDIT
-                    </Btn>
-                    <Btn small variant="ghost" color={C.red} onClick={() => delDoc(d.id)}>
-                      DELETE
-                    </Btn>
-                  </div>
-                ))
-              )}
-              {!edit && (
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Btn small variant="ghost" color={C.purple} onClick={() => setEdit({ title: '', content: '' })}>
-                    + WRITE OR PASTE
-                  </Btn>
-                  <label
-                    style={{
-                      cursor: 'pointer',
-                      fontFamily: mono,
-                      fontSize: 12,
-                      color: C.purple,
-                      border: `1px solid ${C.purple}66`,
-                      borderRadius: 6,
-                      padding: '5px 10px',
-                    }}
-                  >
-                    + UPLOAD TEXT FILE
-                    <input
-                      type="file"
-                      accept=".txt,.md,.csv,.json"
-                      style={{ display: 'none' }}
-                      onChange={e => {
-                        const f = e.target.files?.[0]
-                        if (f) fromFile(f)
-                        e.target.value = ''
-                      }}
-                    />
-                  </label>
-                </div>
-              )}
-              {edit && (
-                <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'grid', gap: 8 }}>
-                  <Input
-                    value={edit.title}
-                    onChange={e => setEdit({ ...edit, title: e.target.value })}
-                    placeholder="Title, e.g. Refund policy"
-                  />
-                  <textarea
-                    rows={8}
-                    value={edit.content}
-                    onChange={e => setEdit({ ...edit, content: e.target.value })}
-                    placeholder="Paste the text here"
-                    style={{
-                      width: '100%',
-                      boxSizing: 'border-box',
-                      background: 'transparent',
-                      color: C.text,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 6,
-                      padding: 8,
-                      fontSize: 13,
-                    }}
-                  />
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Btn small disabled={busy || !edit.title.trim()} onClick={saveDoc}>
-                      SAVE DOCUMENT
-                    </Btn>
-                    <Btn small variant="ghost" color={C.muted} onClick={() => setEdit(null)}>
-                      CANCEL
-                    </Btn>
-                  </div>
-                </div>
-              )}
-            </div>
+            <Documents {...{ company, docs, flash }} changed={changed} />
           </Field>
         </>
       )}

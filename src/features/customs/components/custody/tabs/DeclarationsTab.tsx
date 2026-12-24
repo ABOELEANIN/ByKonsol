@@ -63,17 +63,12 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
                   <div style={monoTd}>{l.item_code || ''}</div>
                   <div style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{l.description || ''}</div>
                 </Td>
-                <Td style={monoTd}>
-                  {l.origin_country || ''}
-                  {l.preference && l.preference !== 'NONE' ? ` · ${l.preference}` : ''}
-                </Td>
+                <Td style={monoTd}>{originOf(l)}</Td>
                 <Td style={numTd}>{qty(l.quantity)}</Td>
                 <Td style={monoTd}>{l.uom || ''}</Td>
                 <Td style={monoTd}>{l.received ? l.lot_no : <Badge color={C.muted}>NOT RECEIVED</Badge>}</Td>
                 <Td>{l.customs_regime ? regimeLabel(l.customs_regime) : ''}</Td>
-                <Td style={numTd}>{l.received ? qty(l.written_off_qty) : ''}</Td>
-                <Td style={numTd}>{l.received ? qty(l.released_qty) : ''}</Td>
-                <Td style={{ ...numTd, fontWeight: 600 }}>{l.received ? qty(l.balance_qty) : ''}</Td>
+                <LotAmounts l={l} />
                 <Td style={monoTd}>{dt(l.deadline)}</Td>
                 <Td style={{ fontFamily: mono, fontSize: 11 }}>
                   {(l.used_by || []).map((u: Row) => (
@@ -96,6 +91,20 @@ function Declaration({ m, d }: { m: CustodyM; d: Row }) {
     </div>
   )
 }
+
+/** What was written off, released and is left; empty until the lot is received */
+function LotAmounts({ l }: { l: Row }) {
+  const amount = (n: Parameters<typeof qty>[0]) => (l.received ? qty(n) : '')
+  return (
+    <>
+      <Td style={numTd}>{amount(l.written_off_qty)}</Td>
+      <Td style={numTd}>{amount(l.released_qty)}</Td>
+      <Td style={{ ...numTd, fontWeight: 600 }}>{amount(l.balance_qty)}</Td>
+    </>
+  )
+}
+const originOf = (l: Row) =>
+  `${l.origin_country || ''}${l.preference && l.preference !== 'NONE' ? ` · ${l.preference}` : ''}`
 
 /** IMPORT DECLARATIONS (ICD) */
 export function DeclarationsTab({ m }: { m: CustodyM }) {

@@ -119,7 +119,7 @@ ru and ko come from `public.name_translations`. Texts people type come from `pub
 | Reusability        | Duplicated code (target under 3%)                             | quality report (jscpd)    |
 | Analysability      | Files over 1,000 lines (target falling each release)          | quality report            |
 | Modifiability      | Files that call the database outside `data/` (target 0)       | ESLint                    |
-| Analysability      | Functions over 300 lines (target falling)                     | `npm run structure:check` |
+| Analysability      | Functions over 150 lines, or over 100 without a reason (0)    | `npm run structure:check` |
 | Modifiability      | Own queries outside `data/` through a table handle (target 0) | `npm run structure:check` |
 | Performance        | Page and server speed as people get it (web vitals)           | `/admin/speed`            |
 | Testability        | Smoke tests and unit tests passing; coverage of `data/`       | CI                        |

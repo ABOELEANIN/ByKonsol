@@ -275,20 +275,21 @@ async function pathOf(w: Work, c: ImapFlow, f: Folder | null) {
   return path
 }
 
+const whyNotMoved = (message: string) =>
+  /different mailbox/i.test(message) ? 'Emails can only move within their own mailbox' : message
+
 async function move(w: Work) {
   const { db, b } = w
   const target = b.folder_id || null
   const { data: t } = await threadPlace(db, b.thread_id)
   if (!t) return refuse('Email not found', 404)
   if ((t.folder_id || null) === target) return NextResponse.json({ ok: true })
-  const from = t.folder_id ? await getFolder(db, t.folder_id) : null
-  const to = target ? await getFolder(db, target) : null
+  const folder = async (id: string | null | undefined) => (id ? getFolder(db, id) : null)
+  const from = await folder(t.folder_id)
+  const to = await folder(target)
   if (target && !to) return refuse('Folder not found', 404)
   const { error } = await moveThread(db, b.thread_id, target)
-  if (error) {
-    const other = /different mailbox/i.test(error.message)
-    return refuse(other ? 'Emails can only move within their own mailbox' : error.message, 400)
-  }
+  if (error) return refuse(whyNotMoved(error.message), 400)
   try {
     await withImap(box(t).kind, box(t).id, async (c, gmail) => {
       const fromPath = await pathOf(w, c, from)

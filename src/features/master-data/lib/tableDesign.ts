@@ -67,22 +67,20 @@ const savedColumn = (c: DraftCol): Col => {
   }
 }
 
+function problemOf(code: string, title: string, cols: { n: string }[], keys: string[]) {
+  if (!/^[A-Z0-9_]{2,12}$/.test(code)) return 'Code: 2–12 capital letters, digits or _'
+  if (!title.trim()) return 'Title is required'
+  if (!cols.length) return 'Add at least one column'
+  if (new Set(cols.map(c => c.n)).size !== cols.length) return 'Column names must be unique'
+  return keys.length ? '' : 'Tick at least one key column'
+}
+
 /** What is stored, or the reason why the table cannot be saved yet. */
 export function toSave(d: Draft) {
   const code = d.code.trim().toUpperCase()
   const cols = d.cols.map(c => ({ ...c, n: columnName(c.n.trim()) })).filter(c => c.n)
   const key_cols = d.keys.flatMap(id => cols.filter(c => c.id === id).map(c => c.n))
-  const problem = !/^[A-Z0-9_]{2,12}$/.test(code)
-    ? 'Code: 2–12 capital letters, digits or _'
-    : !d.title.trim()
-      ? 'Title is required'
-      : !cols.length
-        ? 'Add at least one column'
-        : new Set(cols.map(c => c.n)).size !== cols.length
-          ? 'Column names must be unique'
-          : !key_cols.length
-            ? 'Tick at least one key column'
-            : ''
+  const problem = problemOf(code, d.title, cols, key_cols)
   if (problem) return { problem }
   return {
     rec: {

@@ -5,6 +5,12 @@ import type { Home, Opt } from '../lib/customs'
 import { numTd } from './customsCells'
 import { pressRow } from '@/shared/ui/press'
 
+const TypeBadge = ({ d }: { d: Home['declarations'][number] }) => (
+  <Badge color={d.decl_type === 'ECD' ? C.blue : C.orange}>
+    {d.decl_type || (d.direction === 'EXPORT' ? 'ECD' : 'ICD')}
+  </Badge>
+)
+
 export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; onOpen: (id: string) => void }) {
   if (!rows.length) return <Empty>NO DECLARATIONS YET</Empty>
   return (
@@ -32,14 +38,10 @@ export function DeclarationList({ rows, onOpen }: { rows: Home['declarations']; 
           {rows.map(d => (
             <tr key={d.id} {...pressRow(() => onOpen(d.id))} style={{ cursor: 'pointer' }}>
               <Td>
-                <Badge color={d.decl_type === 'ECD' ? C.blue : C.orange}>
-                  {d.decl_type || (d.direction === 'EXPORT' ? 'ECD' : 'ICD')}
-                </Badge>
+                <TypeBadge d={d} />
               </Td>
               <Td style={{ fontFamily: mono, fontSize: 12 }}>{d.declaration_no || '—'}</Td>
-              <Td style={{ fontFamily: mono, fontSize: 12 }}>
-                {d.decl_type === 'ECD' ? d.ucr_no || '' : d.acid_no || ''}
-              </Td>
+              <Td style={{ fontFamily: mono, fontSize: 12 }}>{(d.decl_type === 'ECD' ? d.ucr_no : d.acid_no) || ''}</Td>
               <Td>{d.shipment_ref || ''}</Td>
               <Td>{REGIMES.find(r => r.value === d.regime)?.label || d.regime}</Td>
               <Td>{d.channel && <Badge color={CH_COLOR[d.channel]}>{d.channel}</Badge>}</Td>

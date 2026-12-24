@@ -79,6 +79,8 @@ function addPattern(m: Dict, en: string, text: string): boolean {
   return true
 }
 
+const isPattern = (k: string) => HOLE.test(k) || (k.includes('{N}') && /\d/.test(k))
+
 /** Adds one translation; `replace` lets it take the place of an earlier one. Answers whether something changed. */
 export function addTranslation(m: Dict, en: string, translation: string | null | undefined, replace = false): boolean {
   if (!translation) return false
@@ -87,7 +89,7 @@ export function addTranslation(m: Dict, en: string, translation: string | null |
   if (!k) return false
   if (k === 'E.G') m.example = translation.trim()
   // {n} beside a fixed number ("{n} ready (3+ organizations)") cannot be found by its numbers alone
-  if (HOLE.test(k) || (k.includes('{N}') && /\d/.test(k))) return addPattern(m, split(en).core, t)
+  if (isPattern(k)) return addPattern(m, split(en).core, t)
   if (m.exact.has(k) && (!replace || m.exact.get(k) === t)) return false
   m.exact.set(k, t)
   return true
@@ -129,42 +131,37 @@ function lookExample(m: Dict, core: string, depth: number): string | undefined {
   const eg = /^e\.g\.\s+/i.exec(core)
   if (eg && m.example) return m.example + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
 }
-function look(m: Dict, core: string, depth: number): string | undefined {
-  const hit = m.exact.get(key(core))
-  if (hit !== undefined) return hit
-  const date = lookDate(core)
-  if (date) return date
+/** The same words with other numbers in them */
+function lookNumbers(m: Dict, core: string): string | undefined {
   const nums: string[] = []
   const pat = core.replace(NUM, d => {
     nums.push(d)
     return '{n}'
   })
-  if (nums.length) {
-    const t = m.exact.get(key(pat))
-    if (t !== undefined) {
-      let k = 0
-      return t.replace(/\{n\}/g, () => nums[k++] ?? '')
-    }
-  }
-  // a count in front of a known word: "7 DEPARTMENTS"
+  const t = nums.length ? m.exact.get(key(pat)) : undefined
+  let k = 0
+  return t?.replace(/\{n\}/g, () => nums[k++] ?? '')
+}
+/** a count in front of a known word: "7 DEPARTMENTS" */
+function lookCounted(m: Dict, core: string): string | undefined {
   const count = /^(\d+(?:[.,]\d+)*) (.+)$/.exec(core)
   const counted = count && m.exact.get(key(count[2]))
-  if (counted) return `${count[1]} ${counted}`
-  const byPattern = depth < 2 ? (lookExample(m, core, depth) ?? lookPattern(m, core, depth)) : undefined
-  if (byPattern !== undefined) return byPattern
-  if (depth < 2)
-    for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
-      if (!core.includes(sep)) continue
-      const parts = core.split(sep)
-      let changed = false
-      const out = parts.map(p => {
-        const r = translateText(m, p, depth + 1)
-        if (r !== p) changed = true
-        return r
-      })
-      if (changed) return out.join(sep)
-    }
+  return counted ? `${count[1]} ${counted}` : undefined
+}
+/** Texts side by side, each looked up on its own */
+function lookParts(m: Dict, core: string, depth: number): string | undefined {
+  for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {
+    if (!core.includes(sep)) continue
+    const parts = core.split(sep)
+    const out = parts.map(p => translateText(m, p, depth + 1))
+    if (out.some((r, i) => r !== parts[i])) return out.join(sep)
+  }
   return undefined
+}
+function look(m: Dict, core: string, depth: number): string | undefined {
+  const hit = m.exact.get(key(core)) ?? (lookDate(core) || undefined) ?? lookNumbers(m, core) ?? lookCounted(m, core)
+  if (hit !== undefined || depth >= 2) return hit
+  return lookExample(m, core, depth) ?? lookPattern(m, core, depth) ?? lookParts(m, core, depth)
 }
 
 let LANG = 'en'

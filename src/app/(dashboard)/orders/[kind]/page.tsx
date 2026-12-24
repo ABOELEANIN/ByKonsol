@@ -6,9 +6,14 @@ import { companyRows } from '@/infra/session/companies'
 import { needed } from '@/shared/lib/answers'
 import { canEditOrders, masterIncoterms, masterUoms } from '@/features/orders/pages'
 
+const KINDS = new Map([
+  ['purchase', 'PO' as const],
+  ['sales', 'SO' as const],
+])
+
 export default async function OrdersPage(props: { params: Promise<{ kind: string }> }) {
   const params = await props.params
-  const kind = params.kind === 'purchase' ? 'PO' : params.kind === 'sales' ? 'SO' : null
+  const kind = KINDS.get(params.kind)
   if (!kind) notFound()
   const me = await getMe()
   if (!me) redirect('/login')
@@ -25,7 +30,7 @@ export default async function OrdersPage(props: { params: Promise<{ kind: string
     <OrdersClient
       kind={kind}
       canEdit={!!needed(edit)}
-      isManager={me.isPlatformAdmin || me.portal_role === 'logistics_manager' || me.portal_role === 'stakeholder_admin'}
+      isManager={me.isPlatformAdmin || ['logistics_manager', 'stakeholder_admin'].includes(me.portal_role || '')}
       isPlatform={me.isPlatformAdmin}
       myCompany={me.tenant_id}
       companyName={me.organization_name}

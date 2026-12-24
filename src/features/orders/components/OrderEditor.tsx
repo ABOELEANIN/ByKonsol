@@ -7,6 +7,24 @@ import { OrderLines } from './editor/OrderLines'
 import { RejectLink } from './editor/RejectLink'
 import { LinkPicker } from './OrderLinks'
 
+const TakenOver = () => (
+  <div
+    role="alert"
+    style={{
+      fontFamily: exo,
+      fontSize: 13,
+      color: C.amber,
+      border: `1px solid ${C.amber}`,
+      borderRadius: 6,
+      padding: '10px 14px',
+    }}
+  >
+    Another person opened or changed this order while you were away. Close it and open it again to see the latest.
+  </div>
+)
+
+const totalText = (total: number, currency = '') => `TOTAL ${money(total)}${currency && ` ${currency}`}`
+
 /** The windows of an order list: linking an order, rejecting a link, and the editor of one order */
 export default function OrderEditor({ m }: { m: OrdersM }) {
   const { kind, L, supabase, flash, orders, busy, linking, setLinking, loadLinks, lock } = m
@@ -37,8 +55,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
         footer={
           <>
             <span style={{ marginRight: 'auto', fontFamily: mono, fontSize: 13, color: C.text, alignSelf: 'center' }}>
-              TOTAL {money(draftTotal)}
-              {draft?.currency ? ` ${draft.currency}` : ''}
+              {totalText(draftTotal, draft?.currency)}
             </span>
             <Btn variant="ghost" color={C.muted} onClick={closeDraft}>
               CANCEL
@@ -51,22 +68,7 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
       >
         {draft && (
           <>
-            {lock.lost && (
-              <div
-                role="alert"
-                style={{
-                  fontFamily: exo,
-                  fontSize: 13,
-                  color: C.amber,
-                  border: `1px solid ${C.amber}`,
-                  borderRadius: 6,
-                  padding: '10px 14px',
-                }}
-              >
-                Another person opened or changed this order while you were away. Close it and open it again to see the
-                latest.
-              </div>
-            )}
+            {lock.lost && <TakenOver />}
             <OrderHead m={m} draft={draft} />
             <OrderLines m={m} draft={draft} />
             <Field label="NOTES">

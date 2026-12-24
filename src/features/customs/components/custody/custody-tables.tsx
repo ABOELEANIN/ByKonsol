@@ -3,6 +3,15 @@ import type { ReactNode } from 'react'
 import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import { Row, SUBJECT_LABEL, TR_LABEL, TR_COLOR, qty, dt, regimeLabel, nameOf } from '../../lib/custody'
 
+function Limit({ r }: { r: Row }) {
+  if (r.threshold == null) return null
+  return (
+    <>
+      <span>{r.measure === 'MIN_PCT' ? 'AT LEAST' : 'AT MOST'}</span> {qty(r.threshold)}%
+    </>
+  )
+}
+
 export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
 
 export const monoTd = { fontFamily: mono, fontSize: 12 }
@@ -62,15 +71,9 @@ export const rulesTable = (rows: Row[]) => (
             </Td>
             <Td style={monoTd}>{r.group_code || ''}</Td>
             <Td style={numTd}>
-              {r.threshold === null || r.threshold === undefined ? (
-                ''
-              ) : (
-                <>
-                  <span>{r.measure === 'MIN_PCT' ? 'AT LEAST' : 'AT MOST'}</span> {qty(r.threshold)}%
-                </>
-              )}
+              <Limit r={r} />
             </Td>
-            <Td style={numTd}>{r.actual_pct === null || r.actual_pct === undefined ? '' : `${qty(r.actual_pct)}%`}</Td>
+            <Td style={numTd}>{r.actual_pct == null ? '' : `${qty(r.actual_pct)}%`}</Td>
             <Td>
               <Badge color={r.passed ? '#22C55E' : '#EF4444'}>{r.passed ? 'PASSED' : 'FAILED'}</Badge>
             </Td>

@@ -82,51 +82,63 @@ const SCHEMA = {
   required: ['classification', 'entities'],
 }
 
+type Job = {
+  id: string
+  tenant_id: string
+  company: string
+  mailbox: string
+  subject?: string
+  messages?: { from: string; to?: string[]; at: string; text: string }[]
+}
+// reads one conversation and saves what it says, or why it could not be read
+async function learnOne(
+  admin: ReturnType<typeof createAdminClient>,
+  secret: string,
+  job: Job,
+  ai: { model: string; api_key: string },
+  limit: number,
+) {
+  try {
+    const thread = (job.messages || [])
+      .map(m => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
+      .join('\n\n-----\n\n')
+    const question = {
+      model: ai.model,
+      max_tokens: 1200,
+      system: `You read logistics email threads for ${job.company} (mailbox ${job.mailbox}) and record facts. Only record what the emails say; never invent dates, references or commitments. Dates in ISO format when possible.`,
+      messages: [{ role: 'user', content: `Subject: ${job.subject || ''}\n\n${thread.slice(0, 30000)}` }],
+      tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
+      tool_choice: { type: 'tool', name: 'record' },
+    }
+    const out = toolUseInput(
+      await askClaude(ai.api_key, question, limit, aiMeter(admin, job.tenant_id, 'email-learning')),
+    )
+    if (!out) throw new Error('No structured answer')
+    await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
+    return true
+  } catch (e) {
+    await learnEmailDone(admin, {
+      p_secret: secret,
+      p_id: job.id,
+      p_result: null,
+      p_error: String(errorText(e) || e).slice(0, 300),
+    })
+    return false
+  }
+}
+
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-email-secret') || ''
   if (!secret) return refuse('Not allowed', 401)
   const admin = createAdminClient()
   const { data, error } = await learnEmailJobs(admin, { p_secret: secret, p_limit: 5 })
   if (error) return refuse(error.message, 403)
-  type Job = {
-    id: string
-    tenant_id: string
-    company: string
-    mailbox: string
-    subject?: string
-    messages?: { from: string; to?: string[]; at: string; text: string }[]
-  }
   const jobs: Job[] = data?.jobs || []
   const time = clock(52_000)
   let done = 0
   for (const job of jobs) {
     if (time.left() < 7_000) break
-    try {
-      const thread = (job.messages || [])
-        .map(m => `From: ${m.from}\nTo: ${(m.to || []).join(', ')}\nDate: ${m.at}\n\n${m.text}`)
-        .join('\n\n-----\n\n')
-      const question = {
-        model: data.model,
-        max_tokens: 1200,
-        system: `You read logistics email threads for ${job.company} (mailbox ${job.mailbox}) and record facts. Only record what the emails say; never invent dates, references or commitments. Dates in ISO format when possible.`,
-        messages: [{ role: 'user', content: `Subject: ${job.subject || ''}\n\n${thread.slice(0, 30000)}` }],
-        tools: [{ name: 'record', description: 'Record what this thread is about', input_schema: SCHEMA }],
-        tool_choice: { type: 'tool', name: 'record' },
-      }
-      const out = toolUseInput(
-        await askClaude(data.api_key, question, time.upTo(25_000), aiMeter(admin, job.tenant_id, 'email-learning')),
-      )
-      if (!out) throw new Error('No structured answer')
-      await learnEmailDone(admin, { p_secret: secret, p_id: job.id, p_result: out, p_error: null })
-      done++
-    } catch (e) {
-      await learnEmailDone(admin, {
-        p_secret: secret,
-        p_id: job.id,
-        p_result: null,
-        p_error: String(errorText(e) || e).slice(0, 300),
-      })
-    }
+    if (await learnOne(admin, secret, job, data, time.upTo(25_000))) done++
   }
   return NextResponse.json({ ok: true, done, jobs: jobs.length })
 }
