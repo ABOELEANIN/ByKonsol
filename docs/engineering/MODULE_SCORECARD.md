@@ -12,8 +12,8 @@ Each dimension has 0 to 10 points. The requirements behind a number, with their 
 | ------------------------------------------------- | --------------- | ------------ | ----------------------- | ----------------- | -------------- | ------------ | ------ | ------- |
 | [TAD](modules/TAD.md) Temporary admission         | 10.0            | 10.0         | 2.5                     | 5.0               | 5.0            | 10.0         | 2.8    | **7.3** |
 | [DRW](modules/DRW.md) Drawback                    | 10.0            | 6.7          | 5.0                     | 7.5               | 5.0            | 10.0         | 0.0    | **7.5** |
-| [QIZ](modules/QIZ.md) Qualifying industrial zones | 0.0             | 0.0          | 5.0                     | 0.0               | 0.0            | 0.0          | 0.0    | **1.0** |
-| [EDF](modules/EDF.md) Export support              | 5.0             | 6.7          | 0.0                     | 10.0              | 5.0            | 10.0         | 0.0    | **5.8** |
+| [QIZ](modules/QIZ.md) Qualifying industrial zones | 10.0            | 10.0         | 5.0                     | 5.0               | 10.0           | 10.0         | 0.0    | **8.3** |
+| [EDF](modules/EDF.md) Export support              | 5.0             | 8.3          | 0.0                     | 10.0              | 5.0            | 10.0         | 0.0    | **6.2** |
 | [FZN](modules/FZN.md) Free zone                   | 6.7             | 5.0          | 0.0                     | 5.0               | 10.0           | 10.0         | 2.5    | **5.6** |
 | [EZN](modules/EZN.md) Economic zone               | 6.7             | 5.0          | 5.0                     | 5.0               | 10.0           | 10.0         | 1.4    | **6.6** |
 | [LCM](modules/LCM.md) Landed cost                 | 5.0             | 6.7          | 5.0                     | 7.5               | 5.0            | 10.0         | 1.3    | **6.5** |

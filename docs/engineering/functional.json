@@ -236,7 +236,8 @@
         "cst.claim_line",
         "cst.claim_event",
         "goods_services.export_consumption_alloc",
-        "goods_services.entitlement_scheme"
+        "goods_services.entitlement_scheme",
+        "cst.regime_pair"
       ],
       "criteria": [
         {
@@ -334,26 +335,38 @@
     "QIZ": {
       "name": "Qualifying industrial zones",
       "purpose": "Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.",
-      "files": ["src/features/claims/components/Sources.tsx"],
-      "objects": ["goods_services.origin_rule", "goods_services.origin_scheme", "cst.reg_source"],
+      "files": [
+        "src/features/claims/components/Sources.tsx",
+        "src/features/qiz/",
+        "supabase/migrations/20261224033000_qiz_periods.sql"
+      ],
+      "objects": [
+        "goods_services.origin_rule",
+        "goods_services.origin_scheme",
+        "cst.reg_source",
+        "cst.qiz_facility",
+        "cst.qiz_rule",
+        "cst.qiz_period",
+        "cst.qiz_entry"
+      ],
       "criteria": [
         {
           "id": "QIZ-1",
           "dimension": "db",
           "requirement": "Factories, periods, shares per period and evidence are kept",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Only the module switch exists",
-          "outstanding": "Tables for factories, quarters and purchases"
+          "status": "pass",
+          "evidence": "33_qiz.sql; test:tenant 0 problems",
+          "outstanding": ""
         },
         {
           "id": "QIZ-2",
           "dimension": "logic",
           "requirement": "Shares above, at and below the limit, with missing or ended evidence",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Scenario 3 with invented rules"
+          "status": "pass",
+          "evidence": "33_qiz.sql \"V5.0 3\": 12 checks with invented rules",
+          "outstanding": ""
         },
         {
           "id": "QIZ-3",
@@ -361,35 +374,35 @@
           "requirement": "The shares have a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %",
-          "outstanding": "How periods are counted; talks of 2026 about the Israeli share"
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %, kept in cst.qiz_rule with their source; a met rule stays conditional until a person confirms it",
+          "outstanding": "How periods are counted, since when the shares hold; talks of 2026 about the Israeli share"
         },
         {
           "id": "QIZ-4",
           "dimension": "automation",
           "requirement": "Warning before a period fails",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "After the calculation"
+          "status": "partial",
+          "evidence": "An open period that would fail shows how many days are left",
+          "outstanding": "A message before the last day"
         },
         {
           "id": "QIZ-5",
           "dimension": "reports",
           "requirement": "Statement of one period",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "After the calculation"
+          "status": "pass",
+          "evidence": "CSV statement of a period with its rules and entries; tests/unit/qiz.test.ts",
+          "outstanding": ""
         },
         {
           "id": "QIZ-6",
           "dimension": "tests",
           "requirement": "Scenario 3",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "After the calculation"
+          "status": "pass",
+          "evidence": "33_qiz.sql; browser test \"qualified zones\"",
+          "outstanding": ""
         }
       ]
     },
@@ -401,7 +414,7 @@
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql"
       ],
-      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line"],
+      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line", "cst.regime_pair"],
       "criteria": [
         {
           "id": "EDF-1",
@@ -444,9 +457,9 @@
           "dimension": "logic",
           "requirement": "Exports of free zones are left out",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not enforced",
-          "outstanding": "Rule in the programme table"
+          "status": "partial",
+          "evidence": "34_pairs.sql: as soon as the list says that EDF and a free zone exclude each other, the second one is refused",
+          "outstanding": "The legal source of that answer"
         },
         {
           "id": "EDF-6",
@@ -833,14 +846,19 @@
     "COO": {
       "name": "Certificate of origin",
       "purpose": "Whether goods have the origin a trade agreement asks for, and the paper that says so.",
-      "files": ["src/features/customs/components/custody/", "src/features/origin/"],
+      "files": [
+        "src/features/customs/components/custody/",
+        "src/features/origin/",
+        "src/features/claims/components/Pairs.tsx"
+      ],
       "objects": [
         "goods_services.origin_scheme",
         "goods_services.origin_rule",
         "goods_services.origin_determination",
         "goods_services.lot_origin_history",
         "cst.origin_proof",
-        "cst.origin_proof_line"
+        "cst.origin_proof_line",
+        "cst.regime_pair"
       ],
       "criteria": [
         {

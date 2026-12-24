@@ -5576,12 +5576,109 @@ test.describe('customs with a second person', () => {
       'PART_APPROVED60/12/45',
     )
 
+    // the same export in a period of a qualified zone: nobody has said yet whether the two go together
+    screenSql(`with t as (select tenant_id as id from public.users where username = 'manager'),
+      f as (insert into cst.qiz_facility (tenant_id, name) select id, 'Pair ${no}' from t returning id, tenant_id),
+      p as (insert into cst.qiz_period (tenant_id, facility_id, first_day, last_day, currency) select tenant_id, id, '2026-01-01', '2026-12-31', 'EGP' from f returning id, tenant_id)
+    insert into cst.qiz_entry (period_id, tenant_id, kind, day, partner, document_ref, amount, currency, declaration_line_id)
+      select p.id, p.tenant_id, 'EXPORT', '2026-06-01', 'Buyer', 'PAIR-${no}', 1, 'EGP', l.id from p, cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = 'ECD-${no}' limit 1`)
+    await tab('WHAT GOES TOGETHER')
+    const twice = main.locator('tr', { hasText: `ECD-${no}` })
+    await expect(twice).toContainText(`PAIR-${no}`)
+    await expect(twice).toContainText('Has to be checked')
+
     // the money of the organization, and the sources nobody confirmed
     await tab('OVERVIEW')
     await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
     await tab('LEGAL SOURCES')
     await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
     await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
+  })
+
+  test('qualified zones: a period is met only with evidence, each rule by itself, and closed by a second person', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const press = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `Q${Date.now() % 1000000}`
+    const save = async () => {
+      await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+      await expect(form).toHaveCount(0)
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'QIZ', 'Qualified zones', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'QIZ')`)
+    // an invented share: 10 % of the exports, from a source that nobody has confirmed
+    screenSql(`with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
+      values ('QIZ', 'EG', 'Zone', 'Law ${no}', 'Only for the test') returning id)
+    insert into cst.qiz_rule (rule_code, counts, min_pct, source_id, effective_from) select 'TEST_SHARE', '{ISRAEL}', 10, id, '2020-01-01' from s on conflict do nothing`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('QIZ', true)`)
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/origin')
+    await press('QUALIFIED ZONES')
+
+    await press('+ NEW FACTORY')
+    await field('NAME').fill(`Mill ${no}`)
+    await field('QUALIFICATION NUMBER').fill('Q-1')
+    await field('VALID FROM').fill(daysAgo(500))
+    await save()
+    await expect(main.locator('tr', { hasText: `Mill ${no}` })).toContainText('Qualified')
+    await press('+ NEW PERIOD')
+    await field('FACTORY').selectOption({ label: `Mill ${no}` })
+    await field('FIRST DAY').fill(daysAgo(90))
+    await field('LAST DAY').fill(daysAgo(2))
+    await save()
+    await main
+      .locator('tr', { hasText: daysAgo(90) })
+      .getByRole('button', { name: 'SHOW' })
+      .click()
+
+    // 1,000 exported and 100 bought is exactly 10 %; without evidence it does not count
+    await press('+ EXPORT')
+    await field('BUYER').fill('Buyer')
+    await field('INVOICE').fill(`X-${no}`)
+    await field('DAY').fill(daysAgo(20))
+    await field('AMOUNT').fill('1000')
+    await save()
+    const rule = main.locator('tr', { hasText: 'TEST SHARE' })
+    await expect(rule).toContainText('-100.00')
+    await expect(rule).toContainText('Not met')
+    await press('+ CONTENT')
+    await field('WHICH CONTENT').selectOption({ label: 'Israeli content' })
+    await field('SUPPLIER').fill('Supplier')
+    await field('INVOICE').fill(`I-${no}`)
+    await field('DAY').fill(daysAgo(30))
+    await field('AMOUNT').fill('5000')
+    await field('CURRENCY').fill('EGP')
+    await field('EXCHANGE RATE').fill('0.02')
+    await save()
+    await expect(rule).toContainText('Evidence is missing')
+    const bought = main.locator('tr', { hasText: `I-${no}` })
+    await expect(bought).toContainText('No evidence')
+    await bought.getByRole('button', { name: 'EDIT' }).click()
+    await field('EVIDENCE').fill('EV-1')
+    await save()
+    await expect(rule).toContainText('Met, rule not confirmed')
+    await expect(rule).toContainText('10 %')
+    await expect(bought).toContainText('Counts')
+    await expect(main.locator('tr', { hasText: `X-${no}` })).toContainText('Transport document')
+
+    const file = page.waitForEvent('download')
+    await press('DOWNLOAD')
+    expect((await file).suggestedFilename()).toContain('qualified-zone-')
+    await press('CLOSE PERIOD')
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    screenSql(
+      `update cst.qiz_period p set prepared_by = null from cst.qiz_facility f where f.id = p.facility_id and f.name = 'Mill ${no}'`,
+    )
+    await press('CLOSE PERIOD')
+    await expect(main.getByRole('button', { name: 'OPEN AGAIN' })).toBeVisible()
+    await expect(main.getByRole('button', { name: '+ EXPORT' })).toHaveCount(0)
   })
 
   test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
@@ -5924,6 +6021,31 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   await expect(main.locator('tr', { hasText: 'MSCU1001008' })).toContainText('300.00 EGP')
   await expect(main.locator('tr', { hasText: 'MSCU1002004' })).toContainText('700.00 EGP')
   await expect(main.getByText('1,000.00 EGP')).toBeVisible()
+})
+
+test('what goes together: a portal admin gives an answer in law only with its source', async ({ page }) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+  const law = `Pair ${Date.now() % 1000000}`
+  screenSql(
+    `insert into cst.reg_source (module, jurisdiction, authority, regulation, says) values ('EZN', 'EG', 'Zone', '${law}', 'Only for the test')`,
+  )
+  await signIn(page, 'platform')
+  await page.goto('/customs/claims')
+  await main.getByRole('button', { name: 'WHAT GOES TOGETHER', exact: true }).click()
+  const pair = main.locator('tr', { hasText: 'Economic zone + Free zone' })
+  await expect(pair).toContainText('Has to be checked')
+  await pair.getByRole('button', { name: 'EDIT' }).click()
+  await field('ANSWER').selectOption({ label: 'Go together' })
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Choose the legal source of the answer')).toBeVisible()
+  await field('LEGAL SOURCE').selectOption({ label: law })
+  await field('REASON').fill('Read for the test')
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(pair).toContainText(law)
+  await expect(pair).toContainText('Not confirmed')
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {

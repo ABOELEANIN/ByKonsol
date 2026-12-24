@@ -8,3 +8,5 @@ claims | 95 | ^(public\.fn_(rcv_\w+|reg_source_save)|cst\.(fn_(drawback|line_val
 zones | 95 | ^(public\.fn_zone_\w+|cst\.fn_(custody_moves|custody_ledger|lot_value|certificate_money|two_people)|goods_services\.(guard_closed_period|period_open))$
 origin | 95 | ^(public\.fn_coo_\w+|cst\.fn_(origin_word|origin_unknown|proof_state)|goods_services\.origin_(check|content|qualifies|leaves))$
 landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_divide|fn_treatment|lot_landed)|ops\.fn_unit_days)$
+qualified zones | 95 | ^(public|cst)\.fn_qiz_\w+$
+regimes together | 95 | ^(public\.fn_pair_(home|save)|cst\.(fn_export_uses|fn_pairs_hold|trg_pairs_hold))$
