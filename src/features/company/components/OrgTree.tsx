@@ -198,22 +198,25 @@ function GroupHead({ m, g, at, members }: { m: OrgM; g: Group; at: number; membe
 function GroupPanel({ m, g, at }: { m: OrgM; g: Group; at: number }) {
   const { all, noFn } = membersOf(m, g)
   return (
-    <Panel id={g.dept?.id}>
-      <GroupHead m={m} g={g} at={at} members={all.length} />
-      {m.isOpen(g.key) && (
-        <div style={{ padding: '4px 14px 14px 38px' }}>
-          {g.items.length === 0 && noFn.length === 0 && (
-            <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, paddingTop: 8 }}>
-              No functions or members yet.
-            </div>
-          )}
-          {g.items.map((f, fi) => (
-            <OrgFunction key={f.id} m={m} g={g} f={f} fi={fi} />
-          ))}
-          {noFn.length > 0 && <WithoutFunction m={m} g={g} people={noFn} />}
-          {g.dept && <AssignedSteps m={m} d={g.dept} />}
-        </div>
-      )}
+    <Panel>
+      {/* one block for Panel: its head opens it, a fold of Panel's own would hide a department that is drawn open */}
+      <>
+        <GroupHead m={m} g={g} at={at} members={all.length} />
+        {m.isOpen(g.key) && (
+          <div style={{ padding: '4px 14px 14px 38px' }}>
+            {g.items.length === 0 && noFn.length === 0 && (
+              <div style={{ fontFamily: exo, fontSize: 13, color: C.faint, paddingTop: 8 }}>
+                No functions or members yet.
+              </div>
+            )}
+            {g.items.map((f, fi) => (
+              <OrgFunction key={f.id} m={m} g={g} f={f} fi={fi} />
+            ))}
+            {noFn.length > 0 && <WithoutFunction m={m} g={g} people={noFn} />}
+            {g.dept && <AssignedSteps m={m} d={g.dept} />}
+          </div>
+        )}
+      </>
     </Panel>
   )
 }
