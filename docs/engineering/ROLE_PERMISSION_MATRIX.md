@@ -178,6 +178,8 @@ Empty: nobody.
 | cst.valuation_rule                           | SLX     |      |        |        |
 | cst.zone_licence                             | SL      |      |        |        |
 | cst.zone_licence_goods                       | SL      |      |        |        |
+| cst.zone_move                                | SL      |      |        |        |
+| cst.zone_order                               | SL      |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |
 | director_organizations                       | S       |      |        |        |

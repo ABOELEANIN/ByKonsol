@@ -4,10 +4,10 @@
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**7.3 of 10** (before: 1.4). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**8.3 of 10** (before: 1.4). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`
-- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`
+- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`
+- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
 
 ## Database
 
@@ -19,10 +19,10 @@ Goods in a special economic zone; a sale to Egypt is an import.
 
 ## Logic
 
-| Id     | Requirement                                                                            | Status        | Evidence                                                                                      | Still open             |
-| ------ | -------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| EZN-3  | Values are kept apart and a set rule chooses the basis                                 | VERIFIED PASS | 30_zones.sql "V5.0 6": three rules give three values for customs, an unknown value gives none |                        |
-| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | FAILED        | Only goods that came in with an import line are counted. Added on 24 December                 | Production in the zone |
+| Id     | Requirement                                                                            | Status        | Evidence                                                                                                                                                                                                                              | Still open |
+| ------ | -------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| EZN-3  | Values are kept apart and a set rule chooses the basis                                 | VERIFIED PASS | 30_zones.sql "V5.0 6": three rules give three values for customs, an unknown value gives none                                                                                                                                         |            |
+| EZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |            |
 
 ## Regulatory basis
 
