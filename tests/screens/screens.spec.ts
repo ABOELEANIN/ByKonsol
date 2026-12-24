@@ -6908,7 +6908,10 @@ test("the director's desk: one new good, external organization and location for 
   await save.click()
   await done('Nile Foods')
   await done('Delta Mills')
-  // the same code once more: each organization says why not
+  // who has it is not ticked any more, so a second press cannot send it again
+  await expect(save).toBeDisabled()
+  // the same code once more on purpose: each organization says why not
+  for (const o of ['Nile Foods', 'Delta Mills']) await main.getByLabel(o).check()
   await save.click()
   await expect(main.getByText(/^✕ Nile Foods: /)).toBeVisible()
   expect(screenSql(`select count(*) from goods_services.goods_services where item_code = 'SHARED-1'`)).toBe('2')
