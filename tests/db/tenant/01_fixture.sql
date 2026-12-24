@@ -73,7 +73,7 @@ begin
     when ty in ('jsonb', 'json') then '{"mark": "LEAK_' || t || '"}'
     when ty in ('integer', 'bigint') then (900000 + n)::text
     when ty in ('smallint', 'numeric', 'double precision', 'real') then n::text
-    when ty in ('numeric[]') then '{' || n || '}'
+    when ty in ('numeric[]', 'integer[]') then '{' || n || '}'
     when ty = 'date' then current_date::text
     when ty like 'timestamp%' then now()::text
     when ty like 'time %' then '08:00'

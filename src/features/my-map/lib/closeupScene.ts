@@ -17,6 +17,8 @@ export type W3CloseUp = {
   seed?: number
   /** Kind of the pin on the map: D dry port, W waterway, M multimodal */
   pin?: string
+  /** ISO code of the country a place is in, for its flag */
+  country?: string
   vtype?: string | null
 }
 
@@ -116,7 +118,7 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
 }
 
 /** Colours of other people's cargo */
-const PLAIN: Record<string, string[]> = {
+export const PLAIN: Record<string, string[]> = {
   FLIGHT: ['#AEB6BF', '#C3CAD1', '#9AA3AD'],
   VESSEL: ['#2F5F8A', '#A63A2B', '#2E6B4F', '#C29A2E', '#7D848C', '#D8D3C4'],
   PLACE: ['#C8A46E', '#BF9960', '#D2B07A', '#B8C0C8'],

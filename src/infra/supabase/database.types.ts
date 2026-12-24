@@ -2831,6 +2831,7 @@ export type Database = {
           created_at: string
           user_ids: string[]
           link_ss: string | null
+          link_page: string | null
         }
         Insert: {
           id?: string
@@ -2844,6 +2845,7 @@ export type Database = {
           created_at?: string
           user_ids?: string[]
           link_ss?: string | null
+          link_page?: string | null
         }
         Update: {
           id?: string
@@ -2857,6 +2859,7 @@ export type Database = {
           created_at?: string
           user_ids?: string[]
           link_ss?: string | null
+          link_page?: string | null
         }
         Relationships: []
       }
@@ -4769,6 +4772,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_last_day_setting_save: {
+        Args: {
+          p_days: number[] | null
+        }
+        Returns: undefined
+      }
       fn_layout_set_default: {
         Args: {
           p_table_key: string | null
@@ -6375,6 +6384,35 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: string
+      }
+      fn_zone_making: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_zone_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_zone_move_undo: {
+        Args: {
+          p_move: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_order_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_order_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
       }
       fn_zone_period_close: {
         Args: {

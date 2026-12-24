@@ -15,19 +15,32 @@ interface Note {
   created_at: string
   shipment_id: string | null
   link_ss: string | null
+  link_page: string | null
   user_ids: string[]
 }
 
-/** To the step or the shipment of a message; a message about the organization itself has no link. */
-function NoteLink({ note: { link_ss, shipment_id } }: { note: Note }) {
-  if (!link_ss && !shipment_id) return null
+/** To the step, the shipment or the page of a message */
+function NoteLink({ note: { link_ss, link_page, shipment_id } }: { note: Note }) {
+  const to = link_ss ? `/portal/${link_ss}` : link_page || (shipment_id ? `/shipments/${shipment_id}` : null)
+  if (!to) return null
   return (
     <Link
-      href={link_ss ? `/portal/${link_ss}` : `/shipments/${shipment_id}`}
+      href={to}
       style={{ fontFamily: mono, fontSize: 12, color: C.blue, textDecoration: 'none', whiteSpace: 'nowrap' }}
     >
-      {link_ss ? 'OPEN →' : 'SHIPMENT →'}
+      {link_ss || link_page ? 'OPEN →' : 'SHIPMENT →'}
     </Link>
+  )
+}
+
+/** One line of a message with a page of its own: "day · paper · what ends". Only what ends is a text of the app. */
+function PageLine({ line }: { line: string }) {
+  const cut = line.lastIndexOf(' · ')
+  if (cut < 0) return <div translate="no">{line}</div>
+  return (
+    <div>
+      <span translate="no">{line.slice(0, cut)}</span> · <span>{line.slice(cut + 3)}</span>
+    </div>
   )
 }
 
@@ -98,7 +111,11 @@ export default function NotificationsPanel() {
                     {n.title}
                     {mine && approval ? <span style={{ color: '#EC4899' }}> · for you</span> : null}
                   </div>
-                  {n.message && <div style={{ fontSize: 13, color: C.sec, marginTop: 2 }}>{n.message}</div>}
+                  {n.message && (
+                    <div style={{ fontSize: 13, color: C.sec, marginTop: 2 }}>
+                      {n.link_page ? n.message.split('\n').map(line => <PageLine key={line} line={line} />) : n.message}
+                    </div>
+                  )}
                 </div>
                 <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>
                   {new Date(n.created_at).toLocaleString()}

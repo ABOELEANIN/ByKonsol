@@ -142,6 +142,7 @@ it('goes to a place, to all shipments and to the country of the person', () => {
   const before = earth.flights.length
   globe.fitPoints([])
   expect(globe.fitHome()).toBe(false)
+  globe.showHome()
   expect(earth.flights).toHaveLength(before)
   Object.assign(info, {
     homeFit: [
@@ -150,6 +151,13 @@ it('goes to a place, to all shipments and to the country of the person', () => {
     ],
   })
   expect(globe.fitHome()).toBe(true)
+  const country = earth.flights.at(-1)!.range
+  globe.showHome() // a country that is chosen: the whole earth stays in the picture
+  const whole = earth.flights.at(-1)!
+  expect(whole.at).toMatchObject({ lat: 26.5, lon: expect.closeTo(30) })
+  expect(whole.range).toBeGreaterThan(6_378_137)
+  expect(whole.range).toBeGreaterThan(country * 2)
+  expect(whole.range).toBeLessThan(40_000_000)
   expect(globe.view()).toMatchObject({ lat: expect.closeTo(30), lon: expect.closeTo(30) })
 })
 

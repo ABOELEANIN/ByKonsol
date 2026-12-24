@@ -51,6 +51,7 @@ it('port window: what is known, the other side of a border, zooming in and closi
     unl: 'EGCAI',
     kind: 'AIRPORT',
     pin: 'A',
+    country: 'EG',
     name: 'Cairo',
     twin: undefined,
   })

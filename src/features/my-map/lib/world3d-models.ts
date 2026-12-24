@@ -35,11 +35,11 @@ export function placeKit(T: Three, kind: string) {
       )
     }
     k.add(new T.BoxGeometry(0.2, 0.3, 0.005), '#5A3A26', M(T, 0, 0.27, -0.351))
-    // flagpole with the Egyptian flag
+    // flagpole; the flag is plain, because the country is not known here
     if (kind === 'CUSTOMS')
       k.add(new T.CylinderGeometry(0.012, 0.016, 1.5, 8), '#D8DCE0', M(T, 0.72, 0.75, -0.62), 'metal')
     if (kind === 'CUSTOMS')
-      ['#CE1126', '#FFFFFF', '#111111'].forEach((c, i) =>
+      ['#167384', '#FFFFFF', '#167384'].forEach((c, i) =>
         k.add(new T.BoxGeometry(0.36, 0.07, 0.008), c, M(T, 0.91, 1.42 - i * 0.07, -0.62)),
       )
   } else if (kind === 'PORT') {

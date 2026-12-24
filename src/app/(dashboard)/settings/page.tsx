@@ -105,6 +105,8 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
           </div>
         </div>
 
+        {picked && <SettingsOrganization {...picked} />}
+
         {/* Account section */}
         <div style={section('Account')}>
           <div style={sectionHeader}>ACCOUNT</div>
@@ -172,9 +174,8 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
         </div>
       </div>
       <AppearanceCard />
-      <FxScheduleSettings />
-      {picked && <SettingsOrganization {...picked} />}
       <OrderEntrySettings key={`orders-${company}`} company={company} />
+      <FxScheduleSettings />
       <ComplianceSettings key={`compliance-${company}`} company={company} />
       <FeatureSettings key={`features-${company}`} company={company} />
       <SettingsCollapse />
