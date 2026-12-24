@@ -1,0 +1,633 @@
+// @vitest-environment jsdom
+// Free and economic zones, proofs of origin and qualified zones as a person uses them.
+import { act, createElement } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { OriginClient } from '@/features/origin/components/OriginClient'
+import type { ExportUse, Home as OriginHome, Proof } from '@/features/origin/lib/origin'
+import { Qiz } from '@/features/qiz/components/Qiz'
+import type { Entry, Home as QizHome, Period as QizPeriod } from '@/features/qiz/lib/qiz'
+import { ZonesClient } from '@/features/zones/components/ZonesClient'
+import type { Certificate, Home, Period, Rule } from '@/features/zones/lib/zones'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const { backend, downloadCsv } = vi.hoisted(() => ({ backend: { is: {} as object }, downloadCsv: vi.fn() }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
+vi.mock('@/shared/lib/download', () => ({ downloadCsv }))
+
+let server: ReturnType<typeof fakeDb>
+let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+const NO = { error: { message: 'Not allowed' } }
+beforeEach(() => {
+  server = fakeDb()
+  backend.is = server.db
+  downloadCsv.mockClear()
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00Z') })
+})
+afterEach(async () => {
+  await page.leave()
+  vi.useRealTimers()
+})
+const sent = (fn: string) => server.last(`rpc.${fn}`, 'call') as { p: Record<string, unknown> }
+const named = (label: string, value: string) => page.type(value, `[aria-label="${label}"]`)
+const options = (box: Element) => [...box.querySelectorAll('option')].map(o => o.textContent)
+const open = () => !!page.at.querySelector('[role=dialog]')
+/** Presses the button of this name in the row that says this. */
+const inRow = (says: string, name: string) =>
+  act(async () => {
+    const row = [...page.at.querySelectorAll('tr')].find(r => r.textContent?.includes(says))
+    const button = [...(row?.querySelectorAll('button') ?? [])].find(b => b.textContent === name)
+    if (!button) throw new Error(`No "${name}" beside "${says}"`)
+    button.click()
+  })
+const search = async (heading: string, text: string, pick: string) => {
+  await page.fill(heading, text)
+  await act(() => new Promise(done => setTimeout(done, 270)))
+  const hit = [...page.at.querySelectorAll('[role=option]')].find(o => o.textContent?.startsWith(pick))
+  await act(async () => void hit?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
+}
+
+describe('free and economic zones', () => {
+  const period = {
+    ...{ id: 'p1', regime: 'FREE_ZONE', first_day: '2026-10-01', last_day: '2026-10-31', status: 'OPEN' },
+    ...{ reference: null, note: 'October', prepared_by: 'Mona', closed_by: null, closed_at: null, last: true },
+  } as Period
+  const closed = {
+    ...{ ...period, id: 'p0', regime: 'ECONOMIC_ZONE', status: 'CLOSED', closed_by: 'Omar', closed_at: '2026-11-02' },
+    reference: 'Letter 5',
+  } as Period
+  const line = {
+    ...{ item_code: 'YARN', lot_no: 'L1', description: 'Yarn', uom: 'KGM', opening: 0, received: 10, used: 2 },
+    ...{ released: 0, destroyed: 0, book: 8, counted: null, reason: null },
+  }
+  const rule = {
+    ...{
+      id: 'r1',
+      regime: 'ECONOMIC_ZONE',
+      jurisdiction: 'EG',
+      basis: 'FOREIGN_PARTS',
+      with_costs: true,
+      capped: true,
+    },
+    ...{ source_id: 's1', effective_from: '2020-01-01', effective_to: null, note: null, regulation: 'Law 1' },
+    ...{ article: '40', verified_on: null, url: null },
+  } as Rule
+  const money = { foreign_value: 50, local_value: 20, margin: 30, basis: null, customs_basis: 50, duty: 5 }
+  const certificate = {
+    ...{ id: 'c1', certificate_no: 'CC-1', regime: 'ECONOMIC_ZONE', item_code: 'SHIRT', quantity: 10, uom: 'EA' },
+    ...{ made_on: '2026-12-01', currency: 'EGP', manufacturing_cost: 10, operating_cost: 5, selling_price: 100 },
+    ...{ rule_id: 'r1', status: 'DRAFT', money: { ...money, duty_product: null } },
+    lines: [{ kind: 'FOREIGN', item_code: 'DYE', lot_no: 'USED', quantity: 2, value: 4 }],
+  } as unknown as Certificate
+  const HOME: Home = {
+    ...{ is_admin: true, on: true, periods: [period, closed], certificates: [certificate], licences: [] },
+    unlicensed: [{ regime: 'FREE_ZONE', item_code: 'YARN', lot_no: 'L1', balance: 8, why: 'NO_LICENCE' }],
+    rules: [rule],
+    sources: [{ id: 's1', module: 'EZN', regulation: 'Law 1', article: '40' }],
+    lots: [
+      {
+        ...{ regime: 'ECONOMIC_ZONE', item_code: 'YARN', lot_no: 'E1', left: 4, uom: 'KGM' },
+        ...{ unit_value: 2.5, rate_pct: 10, currency: 'EGP' },
+      },
+    ],
+  }
+  const zones = async (home: Partial<Home> = {}, tab = '') => {
+    server.answers['rpc.fn_zone_home'] = { ...HOME, ...home }
+    page = await partOf(ZonesClient, {})
+    if (tab) await page.press(tab)
+  }
+
+  it('says why nothing can be shown, and asks again', async () => {
+    server.answers['rpc.fn_zone_home'] = NO
+    page = await partOf(ZonesClient, {})
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_zone_home'] = { ...HOME, periods: [], certificates: [], rules: [], unlicensed: [] }
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('No periods yet.')
+    await page.press('COMPONENT CERTIFICATES')
+    expect(page.text()).toContain('No certificates yet.')
+    await page.press('LICENCES')
+    expect(page.text()).toContain('No licences yet.')
+    expect(page.text()).not.toContain('GOODS IN A ZONE WITHOUT A LICENCE')
+    await page.press('VALUATION RULES')
+    expect(page.text()).toContain('No valuation rules yet.')
+  })
+
+  it('a new period begins the day after the last one of its regime', async () => {
+    await zones()
+    await page.press('+ NEW PERIOD')
+    expect((page.box('FIRST DAY') as HTMLInputElement).disabled).toBe(true)
+    await page.fill('REGIME', 'BONDED')
+    expect(page.box('FIRST DAY').value).toBe('')
+    await page.fill('FIRST DAY', '2026-12-01')
+    await page.fill('LAST DAY', '2026-12-31')
+    await page.fill('NOTE', 'First')
+    server.answers['rpc.fn_zone_period_save'] = NO
+    await page.press('SAVE')
+    expect([page.text().includes('Not allowed'), open()]).toEqual([true, true])
+    delete server.answers['rpc.fn_zone_period_save']
+    await page.press('SAVE')
+    expect(open()).toBe(false)
+    expect(sent('fn_zone_period_save').p).toMatchObject({ regime: 'BONDED', first_day: '2026-12-01', note: 'First' })
+  })
+
+  it('a count that differs asks for its reason, and is saved before the period is closed', async () => {
+    server.answers['rpc.fn_zone_period_lines'] = NO
+    await zones()
+    await page.press('COUNT')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_zone_period_lines'] = [line]
+    await page.press('TRY AGAIN')
+    const reason = () => page.at.querySelector<HTMLInputElement>('[aria-label="Reason for lot L1"]')
+    expect(reason()?.disabled).toBe(true)
+    await named('Counted in lot L1', '7.5')
+    expect(page.text()).toContain('-0.5')
+    expect(page.button('CLOSE PERIOD')?.disabled).toBe(true)
+    await named('Reason for lot L1', 'Wet')
+    await page.press('SAVE')
+    expect(sent('fn_zone_period_save').p).toEqual({
+      ...{ id: 'p1', note: 'October' },
+      lines: [{ item_code: 'YARN', lot_no: 'L1', counted: '7.5', reason: 'Wet' }],
+    })
+    await page.press('COUNT')
+    await page.fill('REFERENCE', 'Letter 6')
+    await page.press('CLOSE PERIOD')
+    expect(sent('fn_zone_period_close')).toEqual({ p_period: 'p1', p_reference: 'Letter 6' })
+    expect(open()).toBe(false)
+  })
+
+  it('a closed period is read, downloaded, and opened again only with a reason', async () => {
+    server.answers['rpc.fn_zone_period_lines'] = [{ ...line, counted: 7, reason: 'Wet' }]
+    await zones()
+    await page.press('SHOW')
+    expect(page.at.querySelector('[aria-label="Counted in lot L1"]')).toBeNull()
+    expect(page.text()).toContain('Wet')
+    await page.press('DOWNLOAD')
+    expect(downloadCsv.mock.calls[0][0]).toBe('custody-economic_zone-2026-10-31')
+    expect(downloadCsv.mock.calls[0][1][0]).toMatchObject({ COUNTED: 7, DIFFERENCE: -1 })
+    await page.press('OPEN AGAIN')
+    await named('Reason', 'Miscounted')
+    await page.press('OPEN AGAIN')
+    expect(sent('fn_zone_period_reopen')).toEqual({ p_period: 'p0', p_reason: 'Miscounted' })
+    expect(open()).toBe(false)
+  })
+
+  it('a certificate takes the value of a foreign part from its import, that of a local part from the person', async () => {
+    server.answers['rpc.fn_bom_item_search'] = [{ item_code: 'COAT', name: 'Coat' }]
+    await zones({}, 'COMPONENT CERTIFICATES')
+    await page.press('+ NEW CERTIFICATE')
+    expect(page.text()).toContain('No parts yet.')
+    await search('PRODUCT', 'coat', 'COAT')
+    await page.fill('CERTIFICATE NUMBER', 'CC-2')
+    await page.fill('QUANTITY', '3')
+    await page.press('+ FOREIGN PART')
+    await page.press('+ LOCAL PART')
+    const [first] = page.at.querySelectorAll<HTMLSelectElement>('td select')
+    expect(options(first)).toEqual(['Choose a lot', 'YARN · E1 · 4 KGM'])
+    await page.type('YARN|E1', 'td select')
+    await named('Quantity of the part', '2')
+    expect(page.text()).toContain('510REMOVE') // 2 at 2.50, and 10 % duty
+    await named('Local part', 'BOX')
+    await named('Value of the part', '9')
+    await page.press('SAVE')
+    expect(sent('fn_zone_certificate_save').p).toMatchObject({
+      ...{ certificate_no: 'CC-2', item_code: 'COAT', quantity: '3', made_on: '2026-12-24' },
+      lines: [
+        { kind: 'FOREIGN', item_code: 'YARN', lot_no: 'E1', quantity: '2' },
+        { kind: 'LOCAL', item_code: 'BOX', value: '9' },
+      ],
+    })
+  })
+
+  it('a lot that is used up since stays shown on its certificate; another zone starts without parts', async () => {
+    await zones({}, 'COMPONENT CERTIFICATES')
+    await page.press('EDIT')
+    const lot = page.at.querySelector<HTMLSelectElement>('td select')
+    expect([lot?.value, lot?.selectedOptions[0]?.textContent]).toEqual(['DYE|USED', 'DYE · USED'])
+    await page.press('REMOVE')
+    expect(page.text()).toContain('No parts yet.')
+    await page.fill('ZONE', 'FREE_ZONE')
+    expect(page.text()).toContain('There are no goods in custody in this zone.')
+    expect(page.button('+ FOREIGN PART')?.disabled).toBe(true)
+  })
+
+  it('an approval shows the rule behind it, and asks why while the law is not confirmed', async () => {
+    await zones({}, 'COMPONENT CERTIFICATES')
+    await page.press('APPROVE')
+    expect(page.text()).toContain('Law 1 · 40')
+    expect(page.text()).toContain('The legal source of this rule is not confirmed.')
+    await page.fill('REASON', 'Asked customs')
+    await page.press('SAVE')
+    expect(sent('fn_zone_certificate_step').p).toMatchObject({ id: 'c1', action: 'APPROVE', note: 'Asked customs' })
+  })
+
+  it('an approval without a rule says so', async () => {
+    await zones({ rules: [] }, 'COMPONENT CERTIFICATES')
+    await page.press('APPROVE')
+    expect(page.text()).toContain('There is no valuation rule for this regime and day.')
+  })
+
+  it('a release names the declaration and its day; sending it back brings the parts back', async () => {
+    const approved = { ...certificate, id: 'c2', certificate_no: 'CC-3', status: 'APPROVED' } as Certificate
+    const released = { ...approved, id: 'c3', certificate_no: 'CC-4', status: 'RELEASED', release_ref: 'D-9' }
+    const list = [approved, { ...released, released_on: '2026-12-20', manufacturing_cost: null } as Certificate]
+    await zones({ certificates: list }, 'COMPONENT CERTIFICATES')
+    expect(page.text()).toContain('D-9 · 2026-12-20')
+    await inRow('CC-3', 'RELEASE FROM CUSTODY')
+    await page.fill('CUSTOMS DECLARATION', 'D-10')
+    await page.fill('DAY', '2026-12-23')
+    await page.press('SAVE')
+    expect(sent('fn_zone_certificate_step').p).toMatchObject({
+      action: 'RELEASE',
+      reference: 'D-10',
+      day: '2026-12-23',
+    })
+    await inRow('CC-4', 'SEND BACK')
+    expect(page.text()).toContain('The foreign parts come back into customs custody.')
+  })
+
+  it('goods without a licence are listed; a licence names its goods once', async () => {
+    server.answers['rpc.fn_bom_item_search'] = [{ item_code: 'YARN', name: 'Yarn' }]
+    const licence = {
+      ...{ id: 'l1', regime: 'FREE_ZONE', licence_no: 'LIC-1', zone_name: 'Port zone', zone_kind: 'PUBLIC' },
+      ...{ activity: 'Dyeing', customs_office: null, valid_from: '2026-01-01', valid_to: '2027-01-10' },
+      ...{ document_ref: null, note: null, goods: ['DYE'] },
+    } as Home['licences'][number]
+    await zones(
+      { licences: [licence, { ...licence, id: 'l2', goods: [], valid_to: null, zone_kind: null }] },
+      'LICENCES',
+    )
+    expect(page.text()).toContain('No licence holds today')
+    expect(page.text()).toContain('Ends soon')
+    expect(page.text()).toContain('Not named')
+    await page.press('EDIT')
+    await search('ADD GOODS', 'yarn', 'YARN')
+    await page.press('DYE ×')
+    await page.fill('KIND OF ZONE', 'PRIVATE')
+    await page.fill('ZONE', 'ECONOMIC_ZONE')
+    await page.fill('CUSTOMS OFFICE', 'Suez')
+    await page.fill('VALID TO', '2028-01-01')
+    await page.press('SAVE')
+    expect(sent('fn_zone_licence_save').p).toMatchObject({
+      ...{ id: 'l1', goods: ['YARN'], zone_kind: 'PRIVATE', regime: 'ECONOMIC_ZONE', customs_office: 'Suez' },
+      valid_to: '2028-01-01',
+    })
+    await page.press('+ NEW LICENCE')
+    expect(page.box('LICENCE NUMBER').value).toBe('')
+  })
+
+  it('a rule that a certificate used changes only its last day', async () => {
+    const used = { ...certificate, status: 'RELEASED' } as Certificate
+    await zones({ certificates: [used] }, 'VALUATION RULES')
+    await page.press('EDIT')
+    expect((page.box('NOTE') as HTMLInputElement).disabled).toBe(true)
+    await page.fill('VALID TO', '2026-12-31')
+    await page.press('SAVE')
+    expect(sent('fn_zone_rule_end')).toEqual({ p_rule: 'r1', p_last_day: '2026-12-31' })
+    await page.press('+ NEW RULE')
+    await page.fill('LEGAL SOURCE', 's1')
+    await page.fill('ZONE', 'FREE_ZONE')
+    await page.fill('VALID FROM', '2027-01-01')
+    await page.fill('NOTE', 'New law')
+    await page.press('The law counts')
+    await page.press('Never more')
+    await page.fill('DUTY IS WORKED OUT ON', 'PRODUCT_PRICE')
+    expect(page.text()).not.toContain('The law counts manufacturing')
+    await page.press('SAVE')
+    expect(sent('fn_zone_rule_save').p).toMatchObject({ source_id: 's1', capped: true, basis: 'PRODUCT_PRICE', id: '' })
+  })
+})
+
+describe('proof of origin', () => {
+  const sold = {
+    consumption_id: 7,
+    item_code: 'SHIRT',
+    quantity: 10,
+    uom: 'EA',
+    as_of: '2026-12-01',
+    declaration_no: null,
+  }
+  const proof = {
+    ...{
+      id: 'o1',
+      direction: 'ISSUED',
+      kind: 'CERTIFICATE',
+      proof_no: 'CO-1',
+      scheme_code: 'EUR1',
+      origin_country: 'EG',
+    },
+    ...{ issued_on: '2026-12-01', valid_until: '2027-01-05', status: 'DRAFT', state: 'UNDER_REVIEW', days_left: 12 },
+    lines: [{ item_code: 'SHIRT', quantity: 4, uom: 'EA', lot_no: null, consumption_id: 3, determination_id: 1 }],
+  } as Proof
+  const ORIGIN: OriginHome = {
+    ...{ on: true, schemes: [{ scheme_code: 'EUR1', name: 'Europe' }], exports: [sold as ExportUse] },
+    lots: [
+      { item_code: 'YARN', lot_no: 'L1', quantity: 5, origin_country: 'CN', origin_basis: 'PAPER', proven: true },
+      { item_code: 'DYE', lot_no: 'L2', quantity: 1, origin_country: null, origin_basis: 'NONE', proven: false },
+    ],
+    proofs: [proof],
+  }
+  const origin = async (home: Partial<OriginHome> = {}, tab = '') => {
+    server.answers['rpc.fn_coo_home'] = { ...ORIGIN, ...home }
+    page = await partOf(OriginClient, { qiz: createElement('p', null, 'ZONES HERE') })
+    if (tab) await page.press(tab)
+  }
+
+  it('says why nothing can be shown; without the module nothing is added', async () => {
+    server.answers['rpc.fn_coo_home'] = NO
+    page = await partOf(OriginClient, { qiz: null })
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_coo_home'] = { on: false, schemes: [], exports: [], lots: [], proofs: [] }
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('This module is switched off for this organization.')
+    expect(page.button('+ NEW PROOF')?.disabled).toBe(true)
+    await page.press('COMPARE AGREEMENTS')
+    expect(page.text()).toContain('No exports have been written off yet.')
+    await page.press('RECEIVED GOODS')
+    expect(page.text()).toContain('No received goods yet.')
+  })
+
+  it('an issued proof under an agreement needs the ex-works value of each line', async () => {
+    await origin()
+    await page.press('+ NEW PROOF')
+    await page.fill('PROOF NUMBER', 'CO-2')
+    await page.fill('KIND OF PROOF', 'ORIGIN_DECLARATION')
+    await page.fill('COUNTRY OF ORIGIN', 'eg')
+    await page.press('+ LINE OF GOODS')
+    expect(page.at.querySelector('[aria-label="Ex-works value"]')).toBeNull()
+    await page.fill('TRADE AGREEMENT', 'EUR1')
+    await page.type('7', 'td select')
+    await named('Quantity on the proof', '10')
+    await named('Ex-works value', '900')
+    server.answers['rpc.fn_coo_proof_save'] = NO
+    await page.press('SAVE')
+    expect([page.text().includes('Not allowed'), open()]).toEqual([true, true])
+    delete server.answers['rpc.fn_coo_proof_save']
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_save').p).toMatchObject({
+      ...{ proof_no: 'CO-2', kind: 'ORIGIN_DECLARATION', origin_country: 'EG', issued_on: '2026-12-24' },
+      lines: [{ consumption_id: '7', quantity: '10', ex_works: '900' }],
+    })
+  })
+
+  it('a received proof names lots; a change of direction starts without lines', async () => {
+    await origin()
+    await page.press('EDIT')
+    const line = page.at.querySelector<HTMLSelectElement>('td select')
+    // an export that is no longer in the list of the newest ones is still the one of this proof
+    expect([line?.value, line?.selectedOptions[0]?.textContent]).toEqual(['3', 'SHIRT'])
+    await page.fill('DIRECTION', 'RECEIVED')
+    expect(page.text()).toContain('No goods yet.')
+    await page.press('+ LINE OF GOODS')
+    await page.press('+ LINE OF GOODS')
+    await page.press('REMOVE')
+    await page.type('DYE|L2', 'td select')
+    await named('Quantity on the proof', '1')
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_save').p).toMatchObject({
+      ...{ id: 'o1', direction: 'RECEIVED' },
+      lines: [{ item_code: 'DYE', lot_no: 'L2', quantity: '1' }],
+    })
+  })
+
+  it('each step asks for what it needs; a proof is replaced by a new one', async () => {
+    const good = {
+      ...{ ...proof, id: 'o2', proof_no: 'CO-9', status: 'CONFIRMED', state: 'QUALIFIED', replaces_no: 'CO-0' },
+      verified_ref: 'V-1',
+    } as Proof
+    const plain = {
+      ...good,
+      id: 'o3',
+      proof_no: 'CO-8',
+      scheme_code: null,
+      days_left: null,
+      status: 'SUSPENDED',
+    } as Proof
+    await origin({ proofs: [proof, good, plain] })
+    expect(page.text()).toContain('CO-9 (2027-01-05)')
+    expect(page.text()).toContain('Without preference')
+    await inRow('CO-1', 'CONFIRM')
+    expect(page.text()).toContain('You confirm that you compared the paper with this record.')
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_step').p).toEqual({ id: 'o1', action: 'CONFIRM', note: '' })
+    await inRow('CO-9', 'AUTHORITY ANSWERED')
+    await page.fill('REFERENCE OF THE ANSWER', 'V-2')
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_step').p).toEqual({ id: 'o2', action: 'VERIFY', reference: 'V-2' })
+    await inRow('CO-8', 'RESUME')
+    await page.fill('REASON', 'Cleared')
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_step').p).toEqual({ id: 'o3', action: 'RESUME', note: 'Cleared' })
+    await inRow('CO-9', 'REPLACE')
+    await page.fill('PROOF NUMBER', 'CO-10')
+    await page.press('SAVE')
+    expect(sent('fn_coo_proof_save').p).toMatchObject({ id: '', proof_no: 'CO-10', replaces_id: 'o2', valid_until: '' })
+    await page.press('DOWNLOAD CSV')
+    expect(downloadCsv.mock.calls[0][1]).toHaveLength(3)
+  })
+
+  it('compares an export under every agreement; an answer never stands beside another question', async () => {
+    const rule = { rule_set: 'A', rule_code: 'R1', group_code: 'NON_ORIGINATING', measure: 'MAX_PCT', actual_pct: 50 }
+    const answer = {
+      unknown: [{ item_code: 'DYE', lot_no: 'L2', qty: 1 }],
+      agreements: [
+        {
+          ...{ scheme_code: 'EUR1', name: 'Europe', state: 'NOT_QUALIFIED' },
+          rules: [
+            { ...rule, threshold: 40, passed: false, provisional: true },
+            {
+              ...rule,
+              rule_set: 'B',
+              rule_code: 'R2',
+              group_code: 'OTHER',
+              measure: 'MIN_PCT',
+              threshold: 20,
+              passed: true,
+            },
+            { ...rule, rule_set: '*', rule_code: 'R3', group_code: 'FREE_ZONE', measure: 'EQUALS', passed: true },
+          ],
+        },
+        { scheme_code: 'AFR', name: 'Africa', state: 'NOT_ASSESSED', why: 'No rule for these goods', rules: [] },
+      ],
+    }
+    await origin({}, 'COMPARE AGREEMENTS')
+    expect(page.button('COMPARE')?.disabled).toBe(true)
+    await page.fill('EXPORT', '7')
+    await page.fill('EX-WORKS VALUE', '900')
+    server.answers['rpc.fn_coo_compare'] = NO
+    await page.press('COMPARE')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_coo_compare'] = answer
+    await page.press('COMPARE')
+    expect(sent('fn_coo_compare')).toEqual({ p_consumption: 7, p_ex_works: 900 })
+    for (const said of [
+      'at most 40 %',
+      'at least 20 %',
+      'One of these rules is enough',
+      'No rule for these goods',
+      'DYE · L2',
+    ])
+      expect(page.text()).toContain(said)
+    await page.fill('EX-WORKS VALUE', '800')
+    expect(page.text()).not.toContain('Europe')
+
+    // the value is changed while the answer is still on its way
+    let come = (_: unknown) => {}
+    server.db.rpc = () => new Promise(done => (come = data => done({ data, error: null }))) as never
+    await page.press('COMPARE')
+    await page.fill('EX-WORKS VALUE', '700')
+    await act(async () => come(answer))
+    expect(page.text()).not.toContain('Europe')
+  })
+
+  it('shows which goods have a paper, and the qualified zones', async () => {
+    await origin({}, 'RECEIVED GOODS')
+    expect(page.text()).toContain('Proof on file')
+    expect(page.text()).toContain('Unknown')
+    await page.press('QUALIFIED ZONES')
+    expect(page.text()).toContain('ZONES HERE')
+  })
+})
+
+describe('qualified zones', () => {
+  const result = {
+    ...{ rule_code: 'ISRAELI_CONTENT', counts: ['ISRAEL'], min_pct: 10.5, counted: 5, open: 1, needed: 10.5 },
+    ...{ difference: -5.5, share: 5, state: 'NOT_MET' },
+  }
+  const period = {
+    ...{
+      id: 'q1',
+      facility_id: 'f1',
+      facility: 'Mill',
+      first_day: '2026-10-01',
+      last_day: '2026-12-31',
+      currency: 'USD',
+    },
+    ...{ status: 'OPEN', note: 'Buy more', days_left: 7 },
+    result: { exports: 100, exports_outside: 2, inputs_unproven: 0, rules: [result], state: 'NOT_MET' },
+  } as QizPeriod
+  const sale = {
+    ...{ id: 'e1', kind: 'EXPORT', content: null, day: '2026-11-01', partner: 'Shop', document_ref: 'INV-1' },
+    ...{ amount: 90, currency: 'EUR', fx_rate: 1.1, value: 99, state: 'DOES_NOT_COUNT', missing: ['TRANSPORT'] },
+    declaration_line_id: 'old',
+  } as Entry
+  const QIZ: QizHome = {
+    ...{ on: true, is_admin: true, sources: [{ id: 's1', name: 'Protocol' }], periods: [period] },
+    facilities: [{ id: 'f1', name: 'Mill', state: 'QUALIFIED' } as QizHome['facilities'][number]],
+    rules: [
+      {
+        ...{ id: 'r1', rule_code: 'ISRAELI_CONTENT', counts: ['ISRAEL'], min_pct: 10.5, source_id: 's1' },
+        ...{ source: 'Protocol', url: 'https://example.org', verified_on: null, effective_from: '2005-01-01' },
+        ...{ effective_to: null, note: null },
+      },
+    ],
+    exports: [
+      { id: 'x1', declaration_no: 'ECD-1', item_code: 'SHIRT', day: '2026-11-05', amount: 40, currency: 'USD' },
+    ],
+  }
+  const qiz = async (home: Partial<QizHome> = {}, entries: unknown = [sale]) => {
+    server.answers['rpc.fn_qiz_home'] = { ...QIZ, ...home }
+    server.answers['rpc.fn_qiz_entries'] = entries
+    page = await partOf(Qiz, {})
+  }
+
+  it('says why nothing can be shown; a module that is off is only read', async () => {
+    server.answers['rpc.fn_qiz_home'] = NO
+    page = await partOf(Qiz, {})
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_qiz_home'] = { ...QIZ, on: false, facilities: [], rules: [], periods: [] }
+    await page.press('TRY AGAIN')
+    for (const said of ['switched off', 'No periods yet.', 'No factories yet.', 'No rules yet.'])
+      expect(page.text()).toContain(said)
+    expect(page.button('+ NEW PERIOD')?.disabled).toBe(true)
+  })
+
+  it('a factory, a rule and a period are entered in their windows', async () => {
+    await qiz()
+    expect(page.text()).toContain('7 days left to correct it')
+    await page.press('+ NEW FACTORY')
+    await page.fill('NAME', 'Second mill')
+    await page.fill('VALID FROM', '2026-01-01')
+    await page.press('SAVE')
+    expect(sent('fn_qiz_facility_save').p).toMatchObject({ id: '', name: 'Second mill', valid_from: '2026-01-01' })
+    await page.press('+ NEW RULE')
+    await page.fill('CODE', 'local')
+    await page.fill('AT LEAST', '35')
+    await page.fill('LEGAL SOURCE', 's1')
+    await page.press('Egyptian content')
+    await page.press('Israeli content')
+    await page.press('Egyptian content')
+    await page.press('SAVE')
+    expect(sent('fn_qiz_rule_save').p).toMatchObject({ rule_code: 'LOCAL', min_pct: '35', counts: ['ISRAEL'] })
+    await page.press('+ NEW PERIOD')
+    expect(page.box('FIRST DAY').value).toBe('2027-01-01')
+    await page.fill('LAST DAY', '2027-03-31')
+    await page.fill('CURRENCY', 'eur')
+    await page.press('SAVE')
+    expect(sent('fn_qiz_period_save').p).toMatchObject({ facility_id: 'f1', currency: 'EUR', last_day: '2027-03-31' })
+  })
+
+  it('an export is filled in from its declaration, content needs its supplier', async () => {
+    await qiz({}, NO)
+    await page.press('SHOW')
+    expect(page.text()).toContain('Exports lie outside the days')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_qiz_entries'] = []
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('Nothing entered yet.')
+    await page.press('+ EXPORT')
+    await page.fill('EXPORT DECLARATION', 'x1')
+    expect(page.box('AMOUNT').value).toBe('40')
+    await page.fill('BUYER', 'Shop')
+    await page.press('The goods went')
+    await page.press('SAVE')
+    expect(sent('fn_qiz_entry_save').p).toMatchObject({
+      ...{ kind: 'EXPORT', declaration_line_id: 'x1', day: '2026-11-05', partner: 'Shop', direct_shipment: 'true' },
+      period_id: 'q1',
+    })
+    await page.press('+ CONTENT')
+    await page.fill('WHICH CONTENT', 'ISRAEL')
+    await page.fill('CURRENCY', 'ils')
+    await page.fill('EXCHANGE RATE', '0.27')
+    await page.fill('SUPPLIER', 'Zip')
+    await page.press('SAVE')
+    expect(sent('fn_qiz_entry_save').p).toMatchObject({ content: 'ISRAEL', currency: 'ILS', fx_rate: '0.27' })
+  })
+
+  it('an entry keeps the declaration it was made from, and can be removed', async () => {
+    await qiz()
+    await page.press('SHOW')
+    expect(page.text()).toContain('90.00 EUR')
+    expect(page.text()).toContain('Transport document')
+    await page.press('EDIT')
+    expect((page.box('EXPORT DECLARATION') as HTMLSelectElement).selectedOptions[0]?.textContent).toBe('INV-1')
+    await page.press('REMOVE')
+    expect(sent('fn_qiz_entry_remove')).toEqual({ p_id: 'e1' })
+    await page.press('DOWNLOAD')
+    expect(downloadCsv.mock.calls[0][1]).toHaveLength(2)
+    await page.press('ALL PERIODS')
+    expect(page.text()).toContain('FACTORIES')
+  })
+
+  it('a period that fails is closed only with a word on what is done', async () => {
+    await qiz({ periods: [{ ...period, days_left: -1 }] })
+    await page.press('SHOW')
+    expect(page.button('CLOSE PERIOD')?.disabled).toBe(true)
+    await named('What is done about it', 'Told the zone')
+    server.answers['rpc.fn_qiz_period_close'] = NO
+    await page.press('CLOSE PERIOD')
+    expect(page.text()).toContain('Not allowed')
+    expect(sent('fn_qiz_period_close')).toEqual({ p_period: 'q1', p_note: 'Told the zone' })
+  })
+
+  it('a closed period is opened again with a reason', async () => {
+    await qiz({ periods: [{ ...period, status: 'CLOSED', result: { ...period.result, rules: [] } }] })
+    await page.press('SHOW')
+    expect(page.text()).toContain('No rule holds on the last day of this period.')
+    await page.press('OPEN AGAIN')
+    await named('Reason', 'A late invoice')
+    await page.press('OPEN AGAIN')
+    expect(sent('fn_qiz_period_reopen')).toEqual({ p_period: 'q1', p_reason: 'A late invoice' })
+    expect(page.button('+ EXPORT')).toBeUndefined()
+  })
+})

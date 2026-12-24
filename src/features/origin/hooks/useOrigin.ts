@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Json } from '@/infra/supabase/database.types'
 import { recordOf } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/origin'
@@ -17,6 +18,7 @@ export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
   const [tab, setTab] = useState<Tab>('PROOFS')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Comparison | null>(null)
+  const asked = useLatest()
   const proof = useWindow<ProofForm>()
   const step = useWindow<{ proof: Proof; step: Step }>()
 
@@ -41,16 +43,21 @@ export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
   }
   /** An answer to an earlier question is taken away first, so that it never stands beside the new one */
   async function compare(consumption: string, exWorks: string) {
-    setResult(null)
+    const newest = forget()
     setBusy(true)
     const { data: answer, error } = await data.compare(db, Number(consumption), Number(exWorks))
     setBusy(false)
+    if (!newest()) return
     if (error) flash(errMsg(error), false)
     else setResult(recordOf<Comparison>(answer))
   }
+  function forget() {
+    setResult(null)
+    return asked()
+  }
   return {
     ...{ home, why, load, tab, setTab, busy, proof, step, result, compare },
-    forget: () => setResult(null),
+    forget,
     saveProof: (f: ProofForm) => proof.save(() => change(() => data.saveProof(db, proofPayload(f)))),
     saveStep: (p: Json) => step.save(() => change(() => data.proofStep(db, p))),
   }

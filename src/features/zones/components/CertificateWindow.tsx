@@ -83,6 +83,7 @@ function PartRow({ p, lots, set }: PartProps) {
     const l = lots.find(x => `${x.item_code}|${x.lot_no}` === key)
     if (l) set({ item_code: l.item_code, lot_no: l.lot_no })
   }
+  const mine = p.lot_no ? `${p.item_code}|${p.lot_no}` : ''
   return (
     <tr>
       <Td>
@@ -91,13 +92,17 @@ function PartRow({ p, lots, set }: PartProps) {
       <Td>
         {foreign ? (
           <Select
-            value={p.lot_no ? `${p.item_code}|${p.lot_no}` : ''}
+            value={mine}
             onChange={pick}
             placeholder="Choose a lot"
-            options={lots.map(l => ({
-              value: `${l.item_code}|${l.lot_no}`,
-              label: `${l.item_code} · ${l.lot_no} · ${qty(l.left)} ${l.uom || ''}`,
-            }))}
+            options={[
+              // a lot that is used up since stays shown on the certificate that names it
+              ...(mine && !lot ? [{ value: mine, label: `${p.item_code} · ${p.lot_no}` }] : []),
+              ...lots.map(l => ({
+                value: `${l.item_code}|${l.lot_no}`,
+                label: `${l.item_code} · ${l.lot_no} · ${qty(l.left)} ${l.uom || ''}`,
+              })),
+            ]}
           />
         ) : (
           <Input
