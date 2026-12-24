@@ -7,7 +7,7 @@ import { isMoving } from './shipCard'
 type L = NonNullable<ReturnType<typeof leaflet>>
 type Line = [number, number][]
 type Spot = { x: number; y: number }
-export type Spider = { keys: string[]; lat: number; lon: number } | null
+type Spider = { keys: string[]; lat: number; lon: number } | null
 
 /** One thing on the map, ready to draw */
 export type Mark = {
@@ -35,9 +35,9 @@ type Look = {
 type Place = { key: string; name: string; kind: string; lat: number; lon: number; ships: Ship[] }
 
 const badge = (n: number, color: string) =>
-      n > 1
-        ? `<span style="position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:${color};color:#06080D;font:700 10px/17px ${font};text-align:center;box-shadow:0 0 0 2px rgba(6,8,13,.85)">${n}</span>`
-        : ''
+  n > 1
+    ? `<span style="position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:${color};color:#06080D;font:700 10px/17px ${font};text-align:center;box-shadow:0 0 0 2px rgba(6,8,13,.85)">${n}</span>`
+    : ''
 
 const priority = (active: boolean, pri: number, count: number) => (active ? 1e7 : 0) + pri * 1e3 + count
 
@@ -59,11 +59,11 @@ export function placeMark(p: Place, { sel, byCompany, ringOf, priOf }: Look): Ma
     kind: p.kind,
     active,
     tip: `<b>${esc(p.name)}</b><br>${p.ships.length} × ${esc(
-          p.ships
-            .map(s => s.reference)
-            .slice(0, 3)
-            .join(', '),
-        )}${p.ships.length > 3 ? '…' : ''}`,
+      p.ships
+        .map(s => s.reference)
+        .slice(0, 3)
+        .join(', '),
+    )}${p.ships.length > 3 ? '…' : ''}`,
     html: `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:${color}${active ? '' : 'CC'};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 7 : 5}px ${ring}44,0 2px 8px rgba(0,0,0,.45)">
         ${late ? `<span style="position:absolute;inset:-4px;border-radius:50%;border:2px solid ${ring};animation:bykPulse 1.6s ease-out infinite"></span>` : ''}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06080D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[p.kind] || ICON.SITE}"/></svg>${badge(p.ships.length, '#F8FAFC')}</div>`,
@@ -84,7 +84,10 @@ function carrierPicture(c: Carrier, color: string) {
         ${course}`
 }
 
-export function carrierMark({ c, ships }: { c: Carrier; ships: Ship[] }, { sel, selCarrier, ringOf, priOf }: Look): Mark {
+export function carrierMark(
+  { c, ships }: { c: Carrier; ships: Ship[] },
+  { sel, selCarrier, ringOf, priOf }: Look,
+): Mark {
   const color = KIND_COLOR[c.kind] || '#38BDF8',
     ring = ringOf(ships)
   const active = (sel?.type === 'carrier' && sel.key === c.key) || selCarrier?.key === c.key
@@ -193,14 +196,14 @@ type Here = { L: L; map: LMap; g: Group; ll: [number, number] }
 export function listHere({ L, map, g, ll }: Here, pick: (it: Mark) => void) {
   const n = g.mem.length
   const list =
-          `<div style="font:12px/1.3 ${font};min-width:180px"><div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#0EA5E9;margin-bottom:4px"><span>${n}</span> <span>HERE</span></div>` +
-          g.mem
-            .map(
-              (x, i) =>
-                `<div data-i="${i}" class="byk-mm-hl" style="display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:5px;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:${x.ring}"></span><span>${SIGN[x.kind] || '⌂'}</span><b translate="no" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${esc(x.name)}</b>${x.count ? `<span translate="no">${x.count}</span>` : ''}</div>`,
-            )
-            .join('') +
-          '</div>'
+    `<div style="font:12px/1.3 ${font};min-width:180px"><div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#0EA5E9;margin-bottom:4px"><span>${n}</span> <span>HERE</span></div>` +
+    g.mem
+      .map(
+        (x, i) =>
+          `<div data-i="${i}" class="byk-mm-hl" style="display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:5px;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:${x.ring}"></span><span>${SIGN[x.kind] || '⌂'}</span><b translate="no" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${esc(x.name)}</b>${x.count ? `<span translate="no">${x.count}</span>` : ''}</div>`,
+      )
+      .join('') +
+    '</div>'
   const pop = L.popup({ closeButton: false, autoPan: false, offset: [0, -16], className: 'byk-mm-pop' })
     .setLatLng(ll)
     .setContent(list)

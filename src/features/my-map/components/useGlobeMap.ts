@@ -97,6 +97,12 @@ function homeOf(answer: unknown): Home | null {
   }
 }
 
+/** What the details card covers of a close-up, sideways and from below: the model stands in the rest */
+function padOf(narrow: boolean, sheetMin: boolean, height: number): [number, number?] {
+  if (narrow) return [0, sheetMin ? 90 : Math.round(height * 0.58)]
+  return [document.documentElement.dir === 'rtl' ? -370 : 370]
+}
+
 /** A chosen carrier as the globe draws it */
 const onGlobe = (c: Carrier, routes: UseGlobeMapIn['routes']): W3Carrier => ({
   key: c.key,
@@ -305,11 +311,7 @@ export function useGlobeMap(p: UseGlobeMapIn) {
   }, [sat, w3Ready, satEl, satRef, setNote, setSat, setSatBusy, setView, w3Ref])
   useEffect(() => {
     if (!stageReady) return
-    if (narrow)
-      stageRef.current?.setStagePad(
-        0,
-        inCloseUp ? (sheetMin ? 90 : Math.round((wrapRef.current?.clientHeight || 600) * 0.58)) : 0,
-      )
-    else stageRef.current?.setStagePad(inCloseUp ? (document.documentElement.dir === 'rtl' ? -370 : 370) : 0)
+    const pad: [number, number?] = inCloseUp ? padOf(narrow, sheetMin, wrapRef.current?.clientHeight || 600) : [0, 0]
+    stageRef.current?.setStagePad(...pad)
   }, [stageReady, inCloseUp, narrow, sheetMin, wrapH, stageRef, wrapRef])
 }
