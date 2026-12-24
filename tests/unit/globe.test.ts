@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The satellite globe of My MAP: routes travelled and to go, marks that move, what is pressed, and the way back to the drawn map.
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EarthGlobe } from '@/features/my-map/lib/globe'
 import type { W3Carrier, W3Place, W3Port } from '@/features/my-map/lib/w3-types'
 import { fakeCesium } from './support/fakeCesium'
@@ -177,4 +177,65 @@ it('leaves nothing behind, and a late answer changes nothing any more', () => {
   globe.setRoute(ship())
   globe.setSun(1)
   expect(el.childElementCount).toBe(0)
+})
+
+describe('on a phone', () => {
+  let names: () => string[]
+  const wrap = document.createElement('div')
+  const phone = document.createElement('div')
+  const box = (x: Element, [left, top, right, bottom]: number[]) =>
+    (x.getBoundingClientRect = () => ({ left, top, right, bottom }) as DOMRect)
+  beforeEach(() => {
+    globe.dispose()
+    earth = fakeCesium()
+    Object.defineProperties(phone, { clientWidth: { value: 400 }, clientHeight: { value: 700 } })
+    wrap.className = 'byk-mapwrap'
+    wrap.innerHTML = '<button data-over-map=""></button>'
+    wrap.appendChild(phone)
+    box(phone, [0, 0, 400, 700])
+    box(wrap.firstElementChild!, [100, 250, 200, 350])
+    Object.assign(info, {
+      ...{ carriers: [], places: [], ports: [], view: null },
+      labels: [
+        ['Middle', 0, 30],
+        ['Too near', 1, 30],
+        ['Under a button', -25, 30],
+        ['Edge of the earth', 0, -40],
+      ].map(([en, lon, lat], i) => ({ code: String(i), en, lon, lat, size: 9 })),
+    })
+    Object.assign(earth.camera.positionCartographic, { height: 2e7, longitude: 0 })
+    Object.assign(earth.Cesium, {
+      EllipsoidalOccluder: class {
+        isPointVisible = () => true
+      },
+    })
+    names = () =>
+      [...phone.querySelectorAll<HTMLElement>('[lang]')].filter(x => x.style.display === 'flex').map(x => x.textContent)
+  })
+
+  it('names stand apart, not under a button and not over the edge of the earth', () => {
+    Object.assign(earth.Cesium.SceneTransforms, {
+      worldToWindowCoordinates: (_: unknown, p: { lat: number; lon: number }) => ({
+        ...{ x: 300 + p.lon * 6, y: 300 - (p.lat - 30) * 2 },
+      }),
+    })
+    globe = new EarthGlobe(phone, earth.Cesium as never, src)
+    earth.draw()
+    expect(names()).toEqual(['Middle'])
+  })
+
+  it('the first picture is the whole earth, turned to the country when it is known', () => {
+    globe = new EarthGlobe(phone, earth.Cesium as never, src)
+    const first = earth.flights.at(-1)!
+    globe.dispose()
+    Object.assign(info, {
+      homeFit: [
+        [22, 25],
+        [31, 35],
+      ],
+    })
+    globe = new EarthGlobe(phone, earth.Cesium as never, src)
+    expect(earth.flights.at(-1)).toMatchObject({ at: { lat: 26.5 }, range: first.range })
+    expect(first.range).toBeGreaterThan(6_378_137)
+  })
 })

@@ -28,6 +28,12 @@ const NIGHT_URL = GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompat
 const K = 110000
 const D2R = Math.PI / 180
 const EARTH_M = 6378137
+/** Narrower than this the map is on a phone (useMapWindow.ts) */
+const PHONE = 720
+/** Latitude and longitude in the middle of the first picture when no country is known */
+const FIRST = [32, 30]
+/** The buttons on the map are looked up again at most this often */
+const OVER_MS = 500
 
 let czP: Promise<Cesium> | null = null
 /** load CesiumJS once (script + widget styles, both checked with SRI) */
@@ -87,7 +93,7 @@ type SatInfo = {
   sun: number | null
   pins: Record<string, { bg: string; tx: string; svg: string }>
   cname: (code: string, en: string, lang: string) => string
-  view: { lat: number; lon: number; dist: number }
+  view: { lat: number; lon: number; dist: number } | null
   pick: (p: W3Pick) => void
   compass: () => HTMLElement | null
 }
@@ -95,6 +101,19 @@ type Src = { satInfo(): SatInfo; onZoomIn: ((p: W3Pick) => void) | null; onPortI
 /** Marks move at most this often, and only when the step can be seen (a tenth of a second, half a pixel). */
 const GLIDE_MS = 100
 type Glide = { lat: number; lon: number; dLat: number; dLon: number; t0: number; ms: number }
+type Room = {
+  at: (pos: Cartesian3 | null) => Cartesian2 | null
+  hit: (r: number[]) => boolean
+  measure: (m: Mark) => void
+  show: (m: Mark, on: boolean, x?: number, y?: number) => void
+  taken: number[][]
+  d: number
+  W: number
+}
+/** Country names: how many, how much air around each, how far one may hang out of the picture. Farther away than farFrom a
+ *  phone shows fewer, and none that would hang over the edge of the earth (facing: 1 in the middle, 0 at the edge). */
+const WIDE_NAMES = { near: 70, far: 70, farFrom: Infinity, facing: 0, air: 0, out: Infinity }
+const PHONE_NAMES = { near: 70, far: 14, farFrom: 100, facing: 0.55, air: 7, out: 0 }
 type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number }
 
 const ICON: Record<string, string> = {
@@ -118,7 +137,9 @@ export class EarthGlobe {
   private routeLines: PolylineCollection
   private flowLines: PolylineCollection
   private trackLines: PolylineCollection
-  private cMarks: (Mark & { code: string; en: string; size: number })[] = []
+  private cMarks: (Mark & { code: string; en: string; size: number; lat: number; lon: number })[] = []
+  private over: number[][] = []
+  private overAt = 0
   private pMarks: (Mark & { p: W3Port })[] = []
   private kinds: Set<string> | null = null
   private carriers: Record<string, Mark & { c: W3Carrier; since: number; glide: Glide | null }> = {}
@@ -149,8 +170,7 @@ export class EarthGlobe {
       }),
     )
     this.credit = document.createElement('div')
-    this.credit.style.cssText =
-      'position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;font:10px/1.2 sans-serif;color:#fff;text-shadow:0 0 3px #000;pointer-events:auto;white-space:nowrap'
+    this.credit.className = 'byk-globe-credit'
     const host = document.createElement('div')
     host.style.cssText = 'position:absolute;inset:0'
     el.appendChild(host)
@@ -219,7 +239,8 @@ export class EarthGlobe {
     }
     // start where the drawn map was looking
     const v = info.view
-    this.look(v.lat, v.lon, Math.max(3, v.dist) * K, 0, -Math.PI / 2, 0)
+    if (v) this.look(v.lat, v.lon, Math.max(3, v.dist) * K, 0, -Math.PI / 2, 0)
+    else if (!this.showHome(0)) this.look(FIRST[0], FIRST[1], this.wholeEarth(), 0, -Math.PI / 2, 0)
   }
 
   dispose() {
@@ -293,14 +314,20 @@ export class EarthGlobe {
     const asp = cv.clientWidth / Math.max(1, cv.clientHeight)
     return Math.min(fr.fovy || fr.fov, 2 * Math.atan(Math.tan((fr.fovy || fr.fov) / 2) * asp)) / 2
   }
-  /** the whole earth in the picture, turned to the country that was chosen */
-  showHome() {
+  /** how far away the whole earth fills the picture; on a phone it reaches nearly from side to side */
+  private wholeEarth() {
+    const air = this.scene.canvas.clientWidth < PHONE ? 1.03 : 1.12
+    return (EARTH_M * air) / Math.sin(this.halfView()) - EARTH_M
+  }
+  /** the whole earth in the picture, turned to the country that was chosen; false when there is none */
+  showHome(dur = 1.1) {
     const f = this.src.satInfo().homeFit
-    if (!f?.length) return
+    if (!f?.length) return false
     const Cz = this.Cz
     const { center } = Cz.BoundingSphere.fromPoints(f.map(p => this.cart(p[0], p[1])))
     const ground = Cz.Ellipsoid.WGS84.scaleToGeodeticSurface(center, new Cz.Cartesian3()) || center
-    this.lookAt(ground, 0, -Math.PI / 2, (EARTH_M * 1.12) / Math.sin(this.halfView()) - EARTH_M, 1.1)
+    this.lookAt(ground, 0, -Math.PI / 2, this.wholeEarth(), dur)
+    return true
   }
   fitPoints(pts: [number, number][], maxDist = 320, minDist = 22, pad = 1.2, north = false) {
     if (!pts.length) return
@@ -383,7 +410,17 @@ export class EarthGlobe {
         `position:absolute;left:0;top:0;white-space:nowrap;display:none;will-change:transform;font:${major ? '700 12px' : '600 10.5px'}/1.15 'Poppins',sans-serif;` +
         `letter-spacing:${major ? '0.12em' : '0.06em'};text-transform:uppercase;color:#fff;text-shadow:0 0 2px #000,0 0 4px rgba(0,0,0,.85)`
       this.layer.appendChild(el)
-      return { el, pos: this.cart(c.lat, c.lon), on: false, w: 0, code: c.code, en: c.en, size: c.size }
+      return {
+        el,
+        pos: this.cart(c.lat, c.lon),
+        on: false,
+        w: 0,
+        code: c.code,
+        en: c.en,
+        size: c.size,
+        lat: c.lat,
+        lon: c.lon,
+      }
     })
     this.nameCountries()
   }
@@ -717,6 +754,26 @@ export class EarthGlobe {
     this.scene.requestRender()
   }
 
+  /** the places of the buttons and boxes on the map (data-over-map): no country name goes under them */
+  private covered() {
+    const now = Date.now()
+    if (now - this.overAt < OVER_MS) return this.over
+    this.overAt = now
+    const me = this.el.getBoundingClientRect()
+    const all = this.el.closest('.byk-mapwrap')?.querySelectorAll('[data-over-map]') || []
+    this.over = Array.from(all, x => {
+      const r = x.getBoundingClientRect()
+      return [r.left - me.left, r.top - me.top, r.right - me.left, r.bottom - me.top]
+    })
+    return this.over
+  }
+  /** how much a place is turned to the viewer: 1 in the middle of the earth, 0 at its edge */
+  private facing(lat: number, lon: number) {
+    const c = this.scene.camera.positionCartographic
+    const a = lat * D2R
+    return Math.sin(a) * Math.sin(c.latitude) + Math.cos(a) * Math.cos(c.latitude) * Math.cos(lon * D2R - c.longitude)
+  }
+
   // ---------- every rendered frame: move the HTML marks ----------
   private place = () => {
     if (!this.alive) return
@@ -820,22 +877,31 @@ export class EarthGlobe {
       taken.push(r)
       show(m, true, s.x - 11, s.y - 11)
     })
-    // country names: only when not too close, biggest first, never on top of anything else
+    this.placeNames({ at, hit, measure, show, taken, d, W })
+  }
+  /** country names: only when not too close, biggest first, never on top of anything else */
+  private placeNames({ at, hit, measure, show, taken, d, W }: Room) {
+    if (d <= 4 || d >= 700) {
+      this.cMarks.forEach(c => show(c, false))
+      return
+    }
+    const rule = W < PHONE ? PHONE_NAMES : WIDE_NAMES
+    const far = d > rule.farFrom
+    const most = far ? rule.far : rule.near
+    taken.push(...this.covered())
     let n = 0
     this.cMarks.forEach(c => {
-      const s = d > 4 && d < 700 && n < 70 ? at(c.pos) : null
+      const wanted = n < most && !(d > 260 && c.size < 6) && !(far && this.facing(c.lat, c.lon) < rule.facing)
+      const s = wanted ? at(c.pos) : null
       if (!s) {
-        show(c, false)
-        return
-      }
-      if (d > 260 && c.size < 6) {
         show(c, false)
         return
       }
       measure(c)
       const hh = 14
-      const r = [s.x - c.w / 2 - 4, s.y - hh / 2, s.x + c.w / 2 + 4, s.y + hh / 2]
-      if (hit(r)) {
+      const half = c.w / 2 + 4 + rule.air
+      const r = [s.x - half, s.y - hh / 2 - rule.air, s.x + half, s.y + hh / 2 + rule.air]
+      if (hit(r) || r[0] < -rule.out || r[2] > W + rule.out) {
         show(c, false)
         return
       }

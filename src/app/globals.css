@@ -751,3 +751,92 @@ body:has([aria-modal='true']) .byk-mv-open {
 html[data-theme='light'] .byk-icon {
   background-image: var(--icon-light);
 }
+
+/* The makers of the satellite pictures, at the foot of the globe on My MAP */
+.byk-globe-credit {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  z-index: 3;
+  font: 10px/1.2 sans-serif;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+  white-space: nowrap;
+}
+@media (max-width: 719px) {
+  .byk-globe-credit {
+    left: auto;
+    right: 10px;
+    transform: none;
+    max-width: calc(100% - 120px);
+    font-size: 9px;
+    white-space: normal;
+    text-align: end;
+  }
+  .byk-globe-credit > div {
+    position: static !important;
+  }
+  .byk-globe-credit img {
+    height: 16px !important;
+    width: auto !important;
+    vertical-align: middle;
+  }
+  html[dir='rtl'] .byk-globe-credit {
+    right: auto;
+    left: 10px;
+  }
+  /* My MAP settings on a phone: every choice goes from side to side */
+  .byk-map-settings > * {
+    display: flex !important;
+    box-shadow: none !important;
+    background: #f1f5f9 !important;
+    min-height: 44px;
+  }
+  .byk-map-settings > details > summary {
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px !important;
+  }
+  .byk-map-settings > div:last-child {
+    display: grid !important;
+    background: none !important;
+  }
+  .byk-map-settings > label select {
+    flex: 1;
+    max-width: none !important;
+    min-height: 38px;
+  }
+}
+
+/* The foot of the side menu on a phone: two equal buttons in every row */
+@media (max-width: 768px) {
+  .byk-foot-pair {
+    width: 100%;
+    gap: 8px !important;
+  }
+  .byk-foot-pair > span,
+  .byk-foot-pair > form {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    margin: 0 !important;
+  }
+  .byk-foot-pair button,
+  .byk-foot-pair select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none !important;
+    min-height: 40px;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+  }
+  .byk-foot-pair select {
+    font-size: 16px !important;
+  }
+}

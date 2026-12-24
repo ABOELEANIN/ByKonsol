@@ -113,11 +113,12 @@ function Full({ me, role }: { me: Me; role: Role }) {
         </span>
         <SocialLinks />
       </div>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
+      <div className="byk-foot-pair" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
         <ThemeToggle />
         <LanguageSwitch compact />
       </div>
       <div
+        className="byk-foot-pair"
         style={{
           display: 'flex',
           justifyContent: 'space-between',

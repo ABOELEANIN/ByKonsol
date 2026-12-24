@@ -71,7 +71,7 @@ export function SocialLinks() {
       </button>
     )
   return (
-    <span style={{ display: 'flex', gap: 4, alignItems: 'center' }} title={msg}>
+    <span className="byk-foot-pair" style={{ display: 'flex', gap: 4, alignItems: 'center' }} title={msg}>
       {chip('google', 'Google', '#4285F4')}
       {chip('linkedin_oidc', 'LinkedIn', '#0A66C2')}
     </span>
