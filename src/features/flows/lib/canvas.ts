@@ -80,11 +80,11 @@ export function arrowColor(e: WEdge, plain: string) {
 
 /** The words on an arrow that leaves box `from` */
 export function arrowText(e: WEdge, from: WNode, fields: FField[]) {
-  const rules = e.config?.rules || []
+  const { rules, fallback, category, match, is_else }: NonNullable<WEdge['config']> = e.config || {}
   if (e.branch) return branchLabel(from, e.branch)
-  if (e.config?.fallback) return 'FALLBACK'
-  if (e.config?.category) return e.config.category
-  if (rules.length) return ruleText(rules, e.config?.match || 'ALL', fields)
-  if (e.config?.is_else) return 'ELSE'
+  if (fallback) return 'FALLBACK'
+  if (category) return category
+  if (rules?.length) return ruleText(rules, match || 'ALL', fields)
+  if (is_else) return 'ELSE'
   return from.kind === 'AI_ROUTER' ? 'CHOOSE CATEGORY' : ''
 }

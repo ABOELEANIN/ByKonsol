@@ -365,10 +365,11 @@ const refusal = (x: unknown) => (x && typeof x === 'object' && 'error' in x ? x 
 const hostOf = (url: unknown) => (URL.canParse(String(url)) ? new URL(String(url)).host : '')
 
 /** Calls the web address of another app. Written down before and after the call, so a run that is cut off still shows it. */
-async function callApp(job: Job, at: Place, run: Run, name: string, def: ToolCfg, input: Obj | undefined) {
+async function callApp(job: Job, at: Place, run: Run, name: string, def: ToolCfg, input: Obj = {}) {
+  const payload = input.payload ?? {}
   if (job.is_test && !job.test_opts?.live_calls)
-    return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: input?.payload ?? {} }
-  const refused = refusal(await dbTool(at, run, 'webhook_start', { name, host: hostOf(def.url), input: input ?? {} }))
+    return { dry_run: true, note: 'Test run: the outside tool was not called', would_send: payload }
+  const refused = refusal(await dbTool(at, run, 'webhook_start', { name, host: hostOf(def.url), input }))
   if (refused) return refused
   const method = def.method || 'POST'
   const r = await callPublic(String(def.url), {
@@ -376,7 +377,7 @@ async function callApp(job: Job, at: Place, run: Run, name: string, def: ToolCfg
     timeoutMs: run.time.upTo(ONE_CALL_MS),
     method,
     headers: { 'content-type': 'application/json', ...def.headers },
-    body: method === 'GET' ? undefined : JSON.stringify(input?.payload ?? {}),
+    body: method === 'GET' ? undefined : JSON.stringify(payload),
   })
   await dbTool(at, run, 'webhook_done', { name, answer: r ? `HTTP ${r.status}` : 'no answer' })
   return r ? { status: r.status, body: r.text.slice(0, 4000) } : { error: 'The outside service could not be reached' }
@@ -592,6 +593,34 @@ function runBox(job: Job, at: Place, run: Run) {
   return box ? box(job, run) : runAgent(job, at, run)
 }
 
+/** Runs the box. A failure is a result too: the workflow goes on along the arrow for it. */
+async function resultOf(
+  j: Job,
+  at: Place,
+  run: Run,
+): Promise<{ pause: NonNullable<AgentResult['pause']>; result?: undefined } | { pause?: undefined; result: Obj }> {
+  const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: aiCost(j.model, run.usage), model: j.model })
+  try {
+    const { pause, steps, ...r } = await runBox(j, at, run)
+    if (pause) return { pause }
+    const { outcome, output, vars, note, memory } = r
+    const memory_key = memory ? j.memory_key : undefined
+    return { result: { outcome, output, vars, note, memory, memory_key, ai: ai(steps || []) } }
+  } catch (e) {
+    const msg = errorText(e) || 'The AI box failed'
+    return {
+      result: {
+        outcome: j.kind === 'AI_GUARD' ? 'NO' : 'FALLBACK',
+        error: msg,
+        output: { error: msg },
+        note: msg,
+        // what the agent did before it stopped stays in the log
+        ai: ai([...run.steps, { note: msg }]),
+      },
+    }
+  }
+}
+
 export async function POST(req: NextRequest) {
   const secret = req.headers.get('x-flow-secret') || ''
   const { ship, node } = await readBody(req, { ship: text, node: text })
@@ -608,46 +637,13 @@ export async function POST(req: NextRequest) {
     time: clock(TOTAL_MS),
     meter: aiMeter(admin, j.tenant_id, 'process'),
   }
-  const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: aiCost(j.model, run.usage), model: j.model })
-  let result: Obj
-  try {
-    const r = await runBox(j, { admin, secret, ship, node }, run)
-    if (r.pause) {
-      await flowAiPause(admin, {
-        p_secret: secret,
-        p_ship: ship,
-        p_node: node,
-        p_pending: r.pause.pending,
-        p_ai: r.pause.ai,
-      })
-      return NextResponse.json({ ok: true, paused: true })
-    }
-    result = {
-      outcome: r.outcome,
-      output: r.output,
-      vars: r.vars,
-      note: r.note,
-      memory: r.memory,
-      memory_key: r.memory ? j.memory_key : undefined,
-      ai: ai(r.steps || []),
-    }
-  } catch (e) {
-    const msg = errorText(e) || 'The AI box failed'
-    result = {
-      outcome: j.kind === 'AI_GUARD' ? 'NO' : 'FALLBACK',
-      error: msg,
-      output: { error: msg },
-      note: msg,
-      // what the agent did before it stopped stays in the log
-      ai: ai([...run.steps, { note: msg }]),
-    }
+  const at = { p_secret: secret, p_ship: ship, p_node: node }
+  const { pause, result } = await resultOf(j, { admin, secret, ship, node }, run)
+  if (pause) {
+    await flowAiPause(admin, { ...at, p_pending: pause.pending, p_ai: pause.ai })
+    return NextResponse.json({ ok: true, paused: true })
   }
-  const { error: e2 } = await flowAiDone(admin, {
-    p_secret: secret,
-    p_ship: ship,
-    p_node: node,
-    p_result: result,
-  })
+  const { error: e2 } = await flowAiDone(admin, { ...at, p_result: result })
   if (e2) return refuse(e2.message, 500)
   return NextResponse.json({ ok: true })
 }

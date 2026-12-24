@@ -23,6 +23,22 @@ import { useLayouts } from './table/useLayouts'
 import { useTables } from './table/useTables'
 import { useTableUnderPointer } from './table/useTableUnderPointer'
 
+type ButtonProps = { labels: number; hidden: number; byDefault: boolean; open: boolean; onClick: () => void }
+function ColumnsButton({ labels, hidden, byDefault, open, onClick }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      style={{ ...btn, whiteSpace: 'nowrap', opacity: open ? 1 : 0.92 }}
+      aria-expanded={open}
+      onClick={onClick}
+      title="Show, hide and order columns. Drag a header to move it; drag its right edge to resize."
+    >
+      ⚙ COLUMNS{byDefault ? ' · DEFAULT' : ''}
+      {hidden ? ` (${labels - hidden}/${labels})` : ''}
+    </button>
+  )
+}
+
 export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
   const path = usePathname() || ''
   const layouts = useLayouts()
@@ -47,16 +63,13 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
             zIndex: 60,
           }}
         >
-          <button
-            type="button"
-            style={{ ...btn, whiteSpace: 'nowrap', opacity: open ? 1 : 0.92 }}
-            aria-expanded={open}
+          <ColumnsButton
+            labels={meta.labels.length}
+            hidden={hidden}
+            byDefault={!own[meta.h] && !!defaults[meta.h]}
+            open={open}
             onClick={() => setOpen(o => !o)}
-            title="Show, hide and order columns. Drag a header to move it; drag its right edge to resize."
-          >
-            ⚙ COLUMNS{!own[meta.h] && defaults[meta.h] ? ' · DEFAULT' : ''}
-            {hidden ? ` (${meta.labels.length - hidden}/${meta.labels.length})` : ''}
-          </button>
+          />
           {open && (
             <ColumnChooser meta={meta} layouts={layouts} isSuperAdmin={isSuperAdmin} onDone={() => setOpen(false)} />
           )}

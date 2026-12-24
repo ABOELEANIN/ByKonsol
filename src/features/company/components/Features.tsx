@@ -257,82 +257,87 @@ const MOD_COLORS: Record<string, string> = {
 /** The module's picture, where the badges beside it have pictures too (Settings > SYSTEM shows letters only). */
 const moduleIcon = (code: string, beside: Element) =>
   COMPLIANCE_ICONS[code] && beside.querySelector('.byk-icon') ? [iconNode(COMPLIANCE_ICONS[code], 18)] : []
+const isBadgeRow = (el: Element) => {
+  const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
+  return (
+    kids.length === 4 &&
+    kids.every((c, i) => !c.querySelector(':scope > :not(.byk-icon)') && (c.textContent || '').trim() === LOGI[i])
+  )
+}
+const badgeTitle = (text: string) => {
+  const d = document.createElement('div')
+  d.dataset.bykMb = 'l'
+  d.textContent = text
+  d.style.cssText =
+    "flex-basis:100%;width:100%;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;margin:2px 0 0;font-family:'Poppins',sans-serif"
+  return d
+}
+/** A faint background of the badge beside it means that badges have a coloured text, a strong one a coloured face. */
+function isSolid(badge: Element) {
+  const parts = /rgba?\(([^)]+)\)/.exec(getComputedStyle(badge).backgroundColor || '')?.[1].split(',')
+  return !!parts && (parts.length < 4 || parseFloat(parts[3]) >= 0.5)
+}
+type Module = { code: string; name: string }
+function badgeLike(first: HTMLElement, m: Module) {
+  const b = first.cloneNode(true) as HTMLElement
+  b.dataset.bykMb = 'b'
+  b.textContent = m.code
+  b.title = m.name
+  b.prepend(...moduleIcon(m.code, first))
+  const col = MOD_COLORS[m.code] || '#64748B'
+  if (isSolid(first)) {
+    b.style.background = col
+    b.style.borderColor = col
+  } else {
+    b.style.color = col
+    b.style.borderColor = col + '33'
+    b.style.background = col + '10'
+  }
+  return b
+}
+function noneBadge() {
+  const n = document.createElement('span')
+  n.dataset.bykMb = 'n'
+  n.textContent = '—'
+  n.style.opacity = '.5'
+  return n
+}
+function wrapRow(r: HTMLElement) {
+  if (!getComputedStyle(r).display.includes('flex')) {
+    r.style.display = 'flex'
+    r.style.gap = r.style.gap || '6px'
+  }
+  r.style.flexWrap = 'wrap'
+  r.style.rowGap = '4px'
+}
+/** Draws one badge row again, with the modules that are on. */
+function splitRow(r: HTMLElement, on: Module[]) {
+  r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
+  const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
+  wrapRow(r)
+  // In Settings (inside .byk-set2) the badges sit on the right like the other values; in the side menu they stay left.
+  const right = !!r.closest('.byk-set2') || ['flex-end', 'end', 'right'].includes(getComputedStyle(r).justifyContent)
+  const titles = [badgeTitle('LOGISTICS MODULES'), badgeTitle('COMPLIANCE MODULES')]
+  if (right) {
+    r.style.justifyContent = 'flex-end'
+    r.style.marginLeft = 'auto'
+    titles.forEach(l => (l.style.textAlign = 'end'))
+  }
+  r.insertBefore(titles[0], first)
+  r.append(titles[1], ...(on.length ? on.map(m => badgeLike(first, m)) : [noneBadge()]))
+}
+
 export function useModuleBadgeSplit() {
   useEffect(() => {
     let off = false
-    let on: { code: string; name: string }[] = []
-    const isRow = (el: Element) => {
-      const kids = Array.from(el.children).filter(c => !(c as HTMLElement).dataset.bykMb)
-      return (
-        kids.length === 4 &&
-        kids.every((c, i) => !c.querySelector(':scope > :not(.byk-icon)') && (c.textContent || '').trim() === LOGI[i])
-      )
-    }
-    const label = (text: string) => {
-      const d = document.createElement('div')
-      d.dataset.bykMb = 'l'
-      d.textContent = text
-      d.style.cssText =
-        "flex-basis:100%;width:100%;font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.65;margin:2px 0 0;font-family:'Poppins',sans-serif"
-      return d
-    }
+    let on: Module[] = []
     const apply = () => {
-      const rows = Array.from(document.querySelectorAll('div,span,td')).filter(isRow)
-      for (const row of rows) {
-        const r = row as HTMLElement
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('div,span,td')).filter(isBadgeRow)
+      for (const r of rows) {
         if (r.dataset.bykMbDone === undefined && Date.now() - lastRead > 3000) read()
         const want = on.map(m => m.code).join(',')
         if (r.dataset.bykMbDone === want) continue
-        r.querySelectorAll(':scope > [data-byk-mb]').forEach(n => n.remove())
-        const first = Array.from(r.children).find(c => (c.textContent || '').trim() === 'FOU') as HTMLElement
-        if (getComputedStyle(r).display.includes('flex')) r.style.flexWrap = 'wrap'
-        else {
-          r.style.display = 'flex'
-          r.style.flexWrap = 'wrap'
-          r.style.gap = r.style.gap || '6px'
-        }
-        r.style.rowGap = '4px'
-        // In Settings (inside .byk-set2) the badges sit on the right like the other values; in the side menu they stay left.
-        const right =
-          !!r.closest('.byk-set2') || ['flex-end', 'end', 'right'].includes(getComputedStyle(r).justifyContent)
-        const l1 = label('LOGISTICS MODULES')
-        const l2 = label('COMPLIANCE MODULES')
-        if (right) {
-          r.style.justifyContent = 'flex-end'
-          r.style.marginLeft = 'auto'
-          l1.style.textAlign = 'end'
-          l2.style.textAlign = 'end'
-        }
-        r.insertBefore(l1, first)
-        r.appendChild(l2)
-        if (!on.length) {
-          const n = document.createElement('span')
-          n.dataset.bykMb = 'n'
-          n.textContent = '—'
-          n.style.opacity = '.5'
-          r.appendChild(n)
-        }
-        for (const m of on) {
-          const b = first.cloneNode(true) as HTMLElement
-          b.dataset.bykMb = 'b'
-          b.textContent = m.code
-          b.title = m.name
-          b.prepend(...moduleIcon(m.code, first))
-          const col = MOD_COLORS[m.code] || '#64748B'
-          const bg = getComputedStyle(first).backgroundColor
-          const pm = /rgba?\(([^)]+)\)/.exec(bg || '')
-          const parts = pm ? pm[1].split(',') : []
-          const solid = !!pm && (parts.length < 4 || parseFloat(parts[3]) >= 0.5)
-          if (solid) {
-            b.style.background = col
-            b.style.borderColor = col
-          } else {
-            b.style.color = col
-            b.style.borderColor = col + '33'
-            b.style.background = col + '10'
-          }
-          r.appendChild(b)
-        }
+        splitRow(r, on)
         r.dataset.bykMbDone = want
       }
     }

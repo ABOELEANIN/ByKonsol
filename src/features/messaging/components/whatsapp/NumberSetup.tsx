@@ -65,6 +65,70 @@ function Webhook({ setup }: { setup: WaSetup }) {
   )
 }
 
+const Steps = () => (
+  <ol
+    style={{
+      margin: 0,
+      paddingLeft: 18,
+      listStyle: 'decimal',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 6,
+    }}
+  >
+    {STEPS.map(s => (
+      <li key={s.text}>
+        <span>{s.text}</span>{' '}
+        <a href={s.href} target="_blank" rel="noreferrer" style={{ color: C.blue, textDecoration: 'underline' }}>
+          {s.link}
+        </a>
+      </li>
+    ))}
+  </ol>
+)
+
+type Form = Pick<ReturnType<typeof useWaSetup>, 'f' | 'set' | 'busy' | 'save'>
+function KeysForm({ ready, form: { f, set, busy, save } }: { ready: boolean; form: Form }) {
+  const keep = ready ? ' (LEAVE EMPTY TO KEEP THE SAVED ONE)' : ''
+  return (
+    <>
+      <Field label="PHONE NUMBER ID" required>
+        <Input value={f.phone_id} inputMode="numeric" onChange={e => set('phone_id', e.target.value)} />
+      </Field>
+      <Field label="WHATSAPP BUSINESS ACCOUNT ID" required>
+        <Input value={f.account_id} inputMode="numeric" onChange={e => set('account_id', e.target.value)} />
+      </Field>
+      <Field label={`ACCESS TOKEN${keep}`} required={!ready}>
+        <PasswordInput autoComplete="new-password" value={f.token} onChange={e => set('token', e.target.value)} />
+      </Field>
+      <Field label={`APP SECRET${keep}`} required={!ready}>
+        <PasswordInput
+          autoComplete="new-password"
+          value={f.app_secret}
+          onChange={e => set('app_secret', e.target.value)}
+        />
+      </Field>
+      <Field label="6-DIGIT PIN (ONLY FOR A NUMBER THAT IS NOT REGISTERED YET)">
+        <Input
+          value={f.pin}
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={6}
+          onChange={e => set('pin', e.target.value.replace(/\D/g, ''))}
+        />
+      </Field>
+      <div>
+        <Btn small onClick={save} disabled={busy || !canSaveKeys(f, ready)}>
+          {busy ? 'TESTING…' : 'TEST AND SAVE'}
+        </Btn>
+      </div>
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
+        THE KEYS ARE STORED ENCRYPTED AND NEVER SHOWN AGAIN.
+      </div>
+    </>
+  )
+}
+
 /** Portal Super Admin and Portal Admins: the one ByKonsol number that serves every organization */
 export function NumberSetup({
   ready,
@@ -78,8 +142,8 @@ export function NumberSetup({
   onSaved: () => void
 }) {
   const [open, setOpen] = useState(!ready)
-  const { f, set, busy, err, answer, save } = useWaSetup(setup, onSaved)
-  const keep = ready ? ' (LEAVE EMPTY TO KEEP THE SAVED ONE)' : ''
+  const form = useWaSetup(setup, onSaved)
+  const { err, answer } = form
   return (
     <Panel title={`BYKONSOL WHATSAPP NUMBER · PORTAL SUPER ADMIN · ${ready ? 'ON' : 'NOT SET UP'}`}>
       <div
@@ -101,63 +165,8 @@ export function NumberSetup({
         </div>
         {open && (
           <>
-            <ol
-              style={{
-                margin: 0,
-                paddingLeft: 18,
-                listStyle: 'decimal',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
-              {STEPS.map(s => (
-                <li key={s.text}>
-                  <span>{s.text}</span>{' '}
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ color: C.blue, textDecoration: 'underline' }}
-                  >
-                    {s.link}
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <Field label="PHONE NUMBER ID" required>
-              <Input value={f.phone_id} inputMode="numeric" onChange={e => set('phone_id', e.target.value)} />
-            </Field>
-            <Field label="WHATSAPP BUSINESS ACCOUNT ID" required>
-              <Input value={f.account_id} inputMode="numeric" onChange={e => set('account_id', e.target.value)} />
-            </Field>
-            <Field label={`ACCESS TOKEN${keep}`} required={!ready}>
-              <PasswordInput autoComplete="new-password" value={f.token} onChange={e => set('token', e.target.value)} />
-            </Field>
-            <Field label={`APP SECRET${keep}`} required={!ready}>
-              <PasswordInput
-                autoComplete="new-password"
-                value={f.app_secret}
-                onChange={e => set('app_secret', e.target.value)}
-              />
-            </Field>
-            <Field label="6-DIGIT PIN (ONLY FOR A NUMBER THAT IS NOT REGISTERED YET)">
-              <Input
-                value={f.pin}
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={6}
-                onChange={e => set('pin', e.target.value.replace(/\D/g, ''))}
-              />
-            </Field>
-            <div>
-              <Btn small onClick={save} disabled={busy || !canSaveKeys(f, ready)}>
-                {busy ? 'TESTING…' : 'TEST AND SAVE'}
-              </Btn>
-            </div>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>
-              THE KEYS ARE STORED ENCRYPTED AND NEVER SHOWN AGAIN.
-            </div>
+            <Steps />
+            <KeysForm ready={ready} form={form} />
           </>
         )}
         {err && <div style={{ color: C.red }}>{err}</div>}

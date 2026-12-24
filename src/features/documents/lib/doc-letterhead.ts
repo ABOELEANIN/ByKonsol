@@ -192,10 +192,10 @@ export function withDefaults(s?: DocSettings | null): typeof DOC_DEFAULTS {
     pageNo: v.pageNo !== false,
     printDate: v.printDate ?? v.footer?.date ?? DOC_DEFAULTS.printDate,
     printedBy: v.printedBy !== false,
-    header: { ...DOC_DEFAULTS.header, ...(v.header || {}) },
-    footer: { ...DOC_DEFAULTS.footer, ...(v.footer || {}) },
-    stamp: { ...DOC_DEFAULTS.stamp, ...(v.stamp || {}) },
-    watermark: { ...DOC_DEFAULTS.watermark, ...(v.watermark || {}) },
+    header: { ...DOC_DEFAULTS.header, ...v.header },
+    footer: { ...DOC_DEFAULTS.footer, ...v.footer },
+    stamp: { ...DOC_DEFAULTS.stamp, ...v.stamp },
+    watermark: { ...DOC_DEFAULTS.watermark, ...v.watermark },
   }
 }
 

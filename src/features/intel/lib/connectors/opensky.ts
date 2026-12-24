@@ -53,15 +53,16 @@ const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const iso = (sec: unknown) => (typeof sec === 'number' && sec > 0 ? new Date(sec * 1000).toISOString() : null)
 
+const kmh = (metresPerSecond: number | null) =>
+  metresPerSecond == null ? null : Math.round(metresPerSecond * 3.6 * 10) / 10
+
 /** Map one documented state vector (array by index) to a normalized row. Invalid rows return null. */
 function mapState(v: unknown[]): AviationRow | null {
   if (!Array.isArray(v) || typeof v[0] !== 'string' || !/^[0-9a-f]{6}$/i.test(v[0])) return null
   const lat = n(v[6]),
     lon = n(v[5])
-  if (lat != null && (lat < -90 || lat > 90)) return null
-  if (lon != null && (lon < -180 || lon > 180)) return null
+  if (Math.abs(lat ?? 0) > 90 || Math.abs(lon ?? 0) > 180) return null
   const icao24 = (v[0] as string).toLowerCase()
-  const speed = n(v[9])
   return {
     record_key: `AC:${icao24}`,
     record_kind: 'AIRCRAFT_STATE',
@@ -73,7 +74,7 @@ function mapState(v: unknown[]): AviationRow | null {
     latitude: lat,
     altitude_m: n(v[13]) ?? n(v[7]), // geometric altitude, else barometric
     on_ground: typeof v[8] === 'boolean' ? v[8] : null,
-    speed_kmh: speed == null ? null : Math.round(speed * 3.6 * 10) / 10,
+    speed_kmh: kmh(n(v[9])),
     heading_deg: n(v[10]),
     source_record_id: icao24,
     raw_payload: v,

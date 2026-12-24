@@ -77,30 +77,30 @@ export function storeNavLayout(rows: LayoutRow[] | null) {
   } catch {}
 }
 
+type BuiltIn = { key: string; label: string }
+/** A group that still has its built-in name shows it in the language of the page. */
+function groupLabel(label: string, def: NavGroupDef | undefined, builtIn: BuiltIn[]): string {
+  const unchanged = def && label && label === builtIn.find(b => b.key === def.key)?.label
+  return unchanged ? def.label : label
+}
+
 /** Builds the menu tree from the layout and the links this user may see. Links the layout does not
  *  mention yet (new pages) stay in their built-in group, so nothing ever disappears by accident. */
 export function buildTree(
   rows: LayoutRow[],
   top: NavLink[],
   groups: NavGroupDef[],
-  builtIn: { key: string; label: string }[] = [],
+  builtIn: BuiltIn[] = [],
 ): TreeNode[] {
   const visible = new Map<string, NavLink>()
   const home = new Map<string, string>() // href -> built-in group key ('' = top)
-  top.forEach(i => {
-    if (!visible.has(i.href)) {
-      visible.set(i.href, i)
-      home.set(i.href, '')
-    }
-  })
-  groups.forEach(g =>
-    g.items.forEach(i => {
-      if (!visible.has(i.href)) {
-        visible.set(i.href, i)
-        home.set(i.href, g.key)
-      }
-    }),
-  )
+  const place = (i: NavLink, key: string) => {
+    if (visible.has(i.href)) return
+    visible.set(i.href, i)
+    home.set(i.href, key)
+  }
+  top.forEach(i => place(i, ''))
+  groups.forEach(g => g.items.forEach(i => place(i, g.key)))
   const kids = new Map<string | null, LayoutRow[]>()
   rows.forEach(r => {
     const k = r.parent_id || null
@@ -110,27 +110,29 @@ export function buildTree(
   kids.forEach(l => l.sort((a, b) => a.sort_order - b.sort_order))
   const used = new Set<string>()
   const byKey = new Map<string, TreeNode & { type: 'group' }>()
+  const link = (r: LayoutRow): TreeNode | null => {
+    if (!r.href) return null
+    const href = currentHref(r.href)
+    used.add(href)
+    const item = visible.get(href)
+    return item && !r.hidden ? { type: 'link', item } : null
+  }
+  const below = (id: string | null, depth: number) => (kids.get(id) || []).flatMap(r => make(r, depth) ?? [])
   const make = (r: LayoutRow, depth: number): TreeNode | null => {
-    if (r.kind === 'link') {
-      if (!r.href) return null
-      const href = currentHref(r.href)
-      used.add(href)
-      const item = visible.get(href)
-      return item && !r.hidden ? { type: 'link', item } : null
-    }
+    if (r.kind === 'link') return link(r)
     if (depth > 8) return null
     const def = groups.find(g => g.key === r.group_key)
     const g: TreeNode & { type: 'group' } = {
       type: 'group',
       key: r.group_key || r.id,
       color: r.color || def?.color || '#6366F1',
-      label: def && r.label && r.label === builtIn.find(b => b.key === def.key)?.label ? def.label : r.label || '',
-      children: (kids.get(r.id) || []).map(c => make(c, depth + 1)).filter(Boolean) as TreeNode[],
+      label: groupLabel(r.label || '', def, builtIn),
+      children: below(r.id, depth + 1),
     }
     if (r.group_key && !byKey.has(r.group_key)) byKey.set(r.group_key, g)
     return g
   }
-  const root = (kids.get(null) || []).map(r => make(r, 0)).filter(Boolean) as TreeNode[]
+  const root = below(null, 0)
   // links not placed yet: built-in place
   const looseTop: TreeNode[] = []
   const extra: (TreeNode & { type: 'group' })[] = []

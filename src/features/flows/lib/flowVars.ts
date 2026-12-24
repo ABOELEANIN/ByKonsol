@@ -26,6 +26,75 @@ export function aiFieldsOf(x: WNode, title: (n?: WNode | null) => string): FFiel
   return []
 }
 
+const ALWAYS: VarGroup[] = [
+  {
+    title: 'This shipment',
+    items: [
+      { token: 'shipment.reference', label: 'Reference' },
+      { token: 'shipment.status', label: 'Status' },
+      { token: 'shipment.created_at', label: 'Created on' },
+    ],
+  },
+  {
+    title: 'General',
+    items: [
+      { token: 'company', label: 'Organization name' },
+      { token: 'created_by', label: 'Person who started it' },
+      { token: 'today', label: "Today's date" },
+    ],
+  },
+]
+
+/** The names inside the sample of the starting data, a name inside another one with a dot. */
+const flat = (o: unknown, p = ''): string[] =>
+  isGroup(o) ? Object.entries(o).flatMap(([k, v]) => (isGroup(v) ? flat(v, p + k + '.') : [p + k])) : []
+const isGroup = (o: unknown): o is object => !!o && typeof o === 'object' && !Array.isArray(o)
+
+function startGroup(start?: WNode): VarGroup {
+  const known = flat(start?.config?.sample)
+  return {
+    title: 'Starting data (trigger)',
+    items: (known.length ? known : ['reference']).map(k => ({
+      token: 'trigger.' + k,
+      label: k.replace(/[._]/g, ' '),
+    })),
+  }
+}
+
+/** Every box from which arrows lead to this one, directly or over other boxes. */
+function boxesBefore(id: string, edges: WEdge[]): Set<string> {
+  const before = new Set<string>()
+  const open = [id]
+  while (open.length) {
+    const at = open.shift()
+    for (const { from_node } of edges.filter(e => e.to_node === at && !before.has(e.from_node))) {
+      before.add(from_node)
+      open.push(from_node)
+    }
+  }
+  return before
+}
+
+function resultGroup(x: WNode, title: (n?: WNode | null) => string): VarGroup {
+  return {
+    title: `${KIND[x.kind].label} · ${title(x)}`,
+    items: aiFieldsOf(x, title).map(f => ({
+      token: `vars.${f.field_key}`,
+      label: f.label.split(' · ').pop() || f.field_key,
+    })),
+  }
+}
+
+const NO_TEXT = ['TABLE', 'ATTACHMENT', 'OLE_OBJECT']
+function formGroup(sid: string, steps: Step[], fields: FField[]): VarGroup {
+  return {
+    title: `Form · ${steps.find(s => s.id === sid)?.name || 'Step'}`,
+    items: fields
+      .filter(f => f.step_id === sid && !NO_TEXT.includes(f.field_type))
+      .map(f => ({ token: 'form.' + f.field_key, label: f.label })),
+  }
+}
+
 // ── Data menu for a box: what is known at that point of the flow ───────
 export function varsFor(
   n: WNode | null,
@@ -39,63 +108,13 @@ export function varsFor(
   },
 ): VarGroup[] {
   const { start, nodes, edges, steps, fields, title } = ctx
-  const g: VarGroup[] = [
-    {
-      title: 'This shipment',
-      items: [
-        { token: 'shipment.reference', label: 'Reference' },
-        { token: 'shipment.status', label: 'Status' },
-        { token: 'shipment.created_at', label: 'Created on' },
-      ],
-    },
-    {
-      title: 'General',
-      items: [
-        { token: 'company', label: 'Organization name' },
-        { token: 'created_by', label: 'Person who started it' },
-        { token: 'today', label: "Today's date" },
-      ],
-    },
+  const before = n && boxesBefore(n.id, edges)
+  const known = before ? nodes.filter(x => before.has(x.id)) : nodes
+  const results = known.filter(x => AI_KINDS.includes(x.kind) || x.kind === 'SUBFLOW')
+  const upSteps = n ? known.flatMap(x => x.step_id || []) : steps.map(s => s.id)
+  const found = [
+    ...results.map(x => resultGroup(x, title)),
+    ...Array.from(new Set(upSteps), sid => formGroup(sid, steps, fields)),
   ]
-  const sample = start?.config?.sample
-  const flat = (o: unknown, p = ''): string[] =>
-    o && typeof o === 'object' && !Array.isArray(o)
-      ? Object.entries(o).flatMap(([k, v]) =>
-          typeof v === 'object' && v && !Array.isArray(v) ? flat(v, p + k + '.') : [p + k],
-        )
-      : []
-  const tk = typeof sample === 'object' ? flat(sample) : []
-  g.push({
-    title: 'Starting data (trigger)',
-    items: (tk.length ? tk : ['reference']).map(k => ({ token: 'trigger.' + k, label: k.replace(/[._]/g, ' ') })),
-  })
-  const up = new Set<string>()
-  if (n) {
-    const q = [n.id]
-    while (q.length) {
-      const id = q.shift()!
-      for (const e of edges)
-        if (e.to_node === id && !up.has(e.from_node)) {
-          up.add(e.from_node)
-          q.push(e.from_node)
-        }
-    }
-  }
-  for (const x of nodes.filter(x => (n ? up.has(x.id) : true) && (AI_KINDS.includes(x.kind) || x.kind === 'SUBFLOW'))) {
-    const items = aiFieldsOf(x, title).map(f => ({
-      token: `vars.${f.field_key}`,
-      label: f.label.split(' · ').pop() || f.field_key,
-    }))
-    if (items.length) g.push({ title: `${KIND[x.kind].label} · ${title(x)}`, items })
-  }
-  const upSteps = n ? nodes.filter(x => up.has(x.id) && x.step_id).map(x => x.step_id!) : steps.map(s => s.id)
-  for (const sid of Array.from(new Set(upSteps))) {
-    const fs = fields.filter(f => f.step_id === sid && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT'].includes(f.field_type))
-    if (fs.length)
-      g.push({
-        title: `Form · ${steps.find(s => s.id === sid)?.name || 'Step'}`,
-        items: fs.map(f => ({ token: 'form.' + f.field_key, label: f.label })),
-      })
-  }
-  return g
+  return [...ALWAYS, startGroup(start), ...found.filter(g => g.items.length)]
 }

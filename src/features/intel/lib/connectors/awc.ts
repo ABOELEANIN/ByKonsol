@@ -23,13 +23,12 @@ function dayTimeToIso(group: string, now = new Date()): string | null {
   if (!m) return null
   const [d, h, mi] = [Number(m[1]), Number(m[2]), Number(m[3])]
   if (d < 1 || d > 31 || h > 23 || mi > 59) return null
-  let best: Date | null = null
-  for (const off of [-1, 0, 1]) {
-    const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + off, d, h, mi))
-    if (t.getUTCDate() !== d) continue
-    if (!best || Math.abs(t.getTime() - now.getTime()) < Math.abs(best.getTime() - now.getTime())) best = t
-  }
-  return best ? best.toISOString() : null
+  const far = (t: Date) => Math.abs(t.getTime() - now.getTime())
+  const [best] = [-1, 0, 1]
+    .map(off => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + off, d, h, mi)))
+    .filter(t => t.getUTCDate() === d)
+    .sort((a, b) => far(a) - far(b))
+  return best?.toISOString() ?? null
 }
 
 /** The sight in statute miles: "3SM", "1/2SM", "1 1/2SM" is one and a half, "M1/4SM" is less than a quarter. */
@@ -44,39 +43,44 @@ function sightInMiles(raw: string): { text: string; miles: number } | null {
 }
 
 /** Parse one raw METAR line into a weather row (station, time, wind, visibility, temperature, category). */
+function windOf(raw: string): Pick<WeatherRow, 'wind_dir_deg' | 'wind_speed_kt'> {
+  const wind = raw.match(/\s(VRB|\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/)
+  if (!wind) return {}
+  const speed = Number(wind[2])
+  return {
+    wind_dir_deg: wind[1] === 'VRB' ? null : Number(wind[1]),
+    wind_speed_kt: wind[3] === 'MPS' ? Math.round(speed * 1.943844) : speed,
+  }
+}
+function visibilityOf(raw: string): Pick<WeatherRow, 'visibility'> {
+  if (/\sCAVOK(\s|$)/.test(raw)) return { visibility: 'CAVOK' }
+  const sight = sightInMiles(raw)
+  if (sight) return { visibility: sight.text }
+  const metres = raw.match(/\s(\d{4})(?:NDV)?\s/) // e.g. 9999
+  return metres ? { visibility: metres[1] + 'M' } : {}
+}
+
 function parseMetar(line: string, now = new Date()): WeatherRow | null {
   const raw = line.trim().replace(/\s+/g, ' ')
   if (!raw) return null
-  const tok = raw.split(' ')
-  let i = 0
-  if (tok[i] === 'METAR' || tok[i] === 'SPECI') i++
-  if (tok[i] === 'COR') i++ // a corrected report
-  const station = tok[i++]
-  if (!station || !ICAO.test(station)) return null
-  const observed = dayTimeToIso(tok[i] || '', now)
-  const row: WeatherRow = {
+  // the kind of report and COR (a corrected one) may stand in front
+  const [station, at = ''] = raw
+    .replace(/^(METAR|SPECI)(\s|$)/, '')
+    .replace(/^COR(\s|$)/, '')
+    .split(' ')
+  if (!ICAO.test(station)) return null
+  const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
+  return {
     station_icao: station,
     report_type: 'METAR',
-    observed_at: observed,
+    observed_at: dayTimeToIso(at, now),
     raw_text: raw,
     raw_payload: raw,
+    ...windOf(raw),
+    ...(temp && { temp_c: Number(temp[1].replace('M', '-')) }),
+    ...visibilityOf(raw),
+    flight_category: flightCategory(raw),
   }
-
-  const wind = raw.match(/\s(VRB|\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/)
-  if (wind) {
-    row.wind_dir_deg = wind[1] === 'VRB' ? null : Number(wind[1])
-    const sp = Number(wind[2])
-    row.wind_speed_kt = wind[3] === 'MPS' ? Math.round(sp * 1.943844) : sp
-  }
-  const temp = raw.match(/\s(M?\d{2})\/(M?\d{2})?(\s|$)/)
-  if (temp) row.temp_c = Number(temp[1].replace('M', '-'))
-  const sight = sightInMiles(raw)
-  const visM = raw.match(/\s(\d{4})(?:NDV)?\s/) // metres, e.g. 9999
-  if (/\sCAVOK(\s|$)/.test(raw)) row.visibility = 'CAVOK'
-  else if (sight) row.visibility = sight.text
-  else if (visM) row.visibility = visM[1] + 'M'
-  row.flight_category = flightCategory(raw)
-  return row
 }
 
 /** Statute miles a report says one can see, null when it does not say. */

@@ -23,6 +23,10 @@ const stepChanged = (a: Step, b: Step) =>
   (a.sla_hours ?? null) !== (b.sla_hours ?? null) ||
   (a.description || '') !== (b.description || '')
 
+type Told = { config?: unknown; label?: string | null }
+const boxChanged = (a: Told, b: Told) =>
+  JSON.stringify(a.config || {}) !== JSON.stringify(b.config || {}) || (a.label || '') !== (b.label || '')
+
 /** What the draft added, changed and removed since a saved version. */
 export function compareDraft(
   draft: { nodes: WNode[]; edges: WEdge[]; steps: Step[] },
@@ -33,21 +37,17 @@ export function compareDraft(
   const oldKeys = boxKeys(oldBoxes)
   const keys = boxKeys(draft.nodes)
   const oldByKey = new Map(oldBoxes.map(n => [oldKeys[n.id], n]))
-  const marks: Diff['marks'] = {}
-  for (const n of draft.nodes) {
+  const markOf = (n: WNode) => {
     const o = oldByKey.get(keys[n.id])
-    if (!o) {
-      marks[n.id] = 'ADDED'
-      continue
-    }
+    if (!o) return 'ADDED'
     const now = draft.steps.find(s => s.id === n.step_id)
     const before = oldStep(n.step_id)
-    if (
-      JSON.stringify(o.config || {}) !== JSON.stringify(n.config || {}) ||
-      (o.label || '') !== (n.label || '') ||
-      (now && before && stepChanged(now, before))
-    )
-      marks[n.id] = 'CHANGED'
+    return boxChanged(o, n) || (now && before && stepChanged(now, before)) ? 'CHANGED' : null
+  }
+  const marks: Diff['marks'] = {}
+  for (const n of draft.nodes) {
+    const mark = markOf(n)
+    if (mark) marks[n.id] = mark
   }
   const kept = new Set(Object.values(keys))
   const nameOf = (o: Box) =>

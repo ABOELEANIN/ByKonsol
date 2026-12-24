@@ -4,9 +4,42 @@ import { Badge, Btn, C, Drawer, exo, mono } from '@/shared/ui/kit'
 import { FREE_LABEL, when } from './shared'
 import type { ProviderDetail } from './types'
 
+/** Only a source that is connected can be tested and switched. */
+function Foot({ m }: { m: Integrations }) {
+  const { open, setOpen, busy, testConn, setEnabled } = m
+  const source = open?.connector_key ? open : null
+  return (
+    <>
+      {source && (
+        <Btn
+          variant="ghost"
+          color={C.blue}
+          disabled={busy === 'test:' + source.code}
+          onClick={() => testConn(source.code)}
+        >
+          TEST CONNECTION
+        </Btn>
+      )}
+      <span style={{ flex: 1 }} />
+      {source && (
+        <Btn
+          variant="ghost"
+          color={source.enabled ? C.red : C.green}
+          onClick={() => setEnabled(source, !source.enabled)}
+        >
+          {source.enabled ? 'SWITCH OFF' : 'SWITCH ON'}
+        </Btn>
+      )}
+      <Btn variant="ghost" color={C.muted} onClick={() => setOpen(null)}>
+        CLOSE
+      </Btn>
+    </>
+  )
+}
+
 /** One data source: its links, licence, keys, endpoints and jobs. */
 export function ProviderDrawer({ m }: { m: Integrations }) {
-  const { open, setOpen, busy, testConn, setEnabled } = m
+  const { open, setOpen } = m
   return (
     <Drawer
       open={!!open}
@@ -14,33 +47,7 @@ export function ProviderDrawer({ m }: { m: Integrations }) {
       kicker={open?.industry}
       title={open?.provider_name || ''}
       width={620}
-      footer={
-        <>
-          {open?.connector_key && (
-            <Btn
-              variant="ghost"
-              color={C.blue}
-              disabled={busy === 'test:' + open?.code}
-              onClick={() => testConn(open.code)}
-            >
-              TEST CONNECTION
-            </Btn>
-          )}
-          <span style={{ flex: 1 }} />
-          {open?.connector_key && (
-            <Btn
-              variant="ghost"
-              color={open?.enabled ? C.red : C.green}
-              onClick={() => setEnabled(open, !open.enabled)}
-            >
-              {open?.enabled ? 'SWITCH OFF' : 'SWITCH ON'}
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.muted} onClick={() => setOpen(null)}>
-            CLOSE
-          </Btn>
-        </>
-      }
+      footer={<Foot m={m} />}
     >
       {open && <ProviderDetails m={m} open={open} />}
     </Drawer>
