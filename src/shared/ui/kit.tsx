@@ -239,7 +239,7 @@ function Label({ id, children, required }: { id?: string; children: ReactNode; r
   )
 }
 
-const inputStyle: CSSProperties = {
+export const inputStyle: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   background: C.bg,

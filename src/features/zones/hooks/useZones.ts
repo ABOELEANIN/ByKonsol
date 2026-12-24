@@ -5,9 +5,10 @@ import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/zones'
+import type { LicenceForm } from '../lib/licences'
 import type { Certificate, CertificateForm, Home, Period, PeriodLine, RuleForm, Step } from '../lib/zones'
 
-export type Tab = 'PERIODS' | 'CERTIFICATES' | 'RULES'
+export type Tab = 'PERIODS' | 'CERTIFICATES' | 'LICENCES' | 'RULES'
 export type NewPeriod = { regime: string; first_day: string; last_day: string; note: string }
 
 /** The page FREE & ECONOMIC ZONES: what is read, and every change that can be made */
@@ -23,6 +24,7 @@ export function useZones(flash: (msg: string, ok?: boolean) => void) {
   const period = useWindow<Period>()
   const certificate = useWindow<CertificateForm>()
   const step = useWindow<{ certificate: Certificate; step: Step }>()
+  const licence = useWindow<LicenceForm>()
   const rule = useWindow<RuleForm>()
 
   const load = useCallback(async () => {
@@ -61,7 +63,7 @@ export function useZones(flash: (msg: string, ok?: boolean) => void) {
     return true
   }
   return {
-    ...{ home, why, load, tab, setTab, busy, newPeriod, period, certificate, step, rule },
+    ...{ home, why, load, tab, setTab, busy, newPeriod, period, certificate, step, licence, rule },
     // the lines of the period that is open, never those of the one before
     lines: lines && lines.of === open ? lines.rows : null,
     ...{ linesWhy, loadLines },
@@ -76,6 +78,7 @@ export function useZones(flash: (msg: string, ok?: boolean) => void) {
     },
     saveCertificate: (p: CertificateForm) => certificate.save(() => change(() => data.saveCertificate(db, p))),
     saveStep: (p: Json) => step.save(() => change(() => data.certificateStep(db, p))),
+    saveLicence: (p: LicenceForm) => licence.save(() => change(() => data.saveLicence(db, p))),
     saveRule: (p: Json) => rule.save(() => change(() => data.saveRule(db, p))),
     endRule: (id: string, day: string) => rule.save(() => change(() => data.endRule(db, id, day))),
   }

@@ -17,8 +17,9 @@ import type {
   Source,
   Step,
 } from '../lib/claims'
+import type { ProgrammeForm } from '../lib/programmes'
 
-export type Tab = 'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'PAIRS' | 'SOURCES'
+export type Tab = 'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'PROGRAMMES' | 'PAIRS' | 'SOURCES'
 type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; EDF: ExportLine[] | null }
 
 /** The page GUARANTEES & CLAIMS: what is read, and every change that can be made */
@@ -35,6 +36,7 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
   const claim = useWindow<ClaimForm>()
   const step = useWindow<{ claim: Claim; step: Step }>()
   const payment = useWindow<Payment>()
+  const programme = useWindow<ProgrammeForm>()
   const source = useWindow<Partial<Source>>()
 
   const load = useCallback(async () => {
@@ -76,12 +78,13 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...{ home, why, load, lines, linesWhy, loadLines, tab, setTab, busy },
-    ...{ guarantee, move, claim, step, payment, source },
+    ...{ guarantee, move, claim, step, payment, programme, source },
     saveGuarantee: (p: Json) => guarantee.save(() => change(() => data.saveGuarantee(db, p))),
     saveMove: (p: Json) => move.save(() => change(() => data.saveGuaranteeMove(db, p))),
     saveClaim: (p: ClaimForm) => claim.save(() => change(() => data.saveClaim(db, p))),
     saveStep: (p: Json) => step.save(() => change(() => data.saveClaimStep(db, p))),
     savePayment: (p: Json) => payment.save(() => change(() => data.savePayment(db, p))),
+    saveProgramme: (p: ProgrammeForm) => programme.save(() => change(() => data.saveProgramme(db, p))),
     saveSource: (p: Json) => source.save(() => change(() => data.saveSource(db, p))),
     /** Takes a movement or a step of a claim back; the reason is kept with it */
     reverseMove: (id: number, of: string, note: string) =>

@@ -1,4 +1,6 @@
 // Periods of customs custody, component certificates and valuation rules as the database gives them, with the words of their codes.
+import type { Licence, Unlicensed } from './licences'
+
 type Opt = { value: string; label: string }
 
 export type Period = {
@@ -104,6 +106,8 @@ export type Home = {
   on: boolean
   periods: Period[]
   certificates: Certificate[]
+  licences: Licence[]
+  unlicensed: Unlicensed[]
   rules: Rule[]
   sources: { id: string; module: string; regulation: string; article: string | null }[]
   lots: Lot[]

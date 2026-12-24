@@ -17,4 +17,5 @@ export const reopenPeriod = (db: Db, id: string, reason: string) =>
 export const saveCertificate = (db: Db, p: Json) => db.rpc('fn_zone_certificate_save', { p })
 export const certificateStep = (db: Db, p: Json) => db.rpc('fn_zone_certificate_step', { p })
 export const saveRule = (db: Db, p: Json) => db.rpc('fn_zone_rule_save', { p })
+export const saveLicence = (db: Db, p: Json) => db.rpc('fn_zone_licence_save', { p })
 export const endRule = (db: Db, id: string, day: string) => db.rpc('fn_zone_rule_end', { p_rule: id, p_last_day: day })

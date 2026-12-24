@@ -17,6 +17,14 @@ export const Hint = ({ children }: { children: string }) => (
   <div style={{ color: C.faint, fontSize: 12, lineHeight: 1.6 }}>{children}</div>
 )
 
+/** A yes or no with its words beside it */
+export const Tick = ({ on, set, children }: { on: boolean; set: (on: boolean) => void; children: string }) => (
+  <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13, marginTop: 8 }}>
+    <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} />
+    <span>{children}</span>
+  </label>
+)
+
 export function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
   return (
     <div style={{ overflowX: 'auto' }}>

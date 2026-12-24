@@ -15,6 +15,7 @@ import {
   type Home,
   type LineForm,
 } from '../lib/claims'
+import { inTime, named, programmeOf, ratesFor, type Programme } from '../lib/programmes'
 import { grid, Hint, num, Table, Value } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 
@@ -79,12 +80,51 @@ function DutyLines({ rows, f, mine, setLine }: LineProps & { rows: DutyLine[] })
   )
 }
 
+type RateProps = { r: ExportLine; at?: LineForm; g?: Programme; setLine: LineProps['setLine'] }
+/** A programme of the list gives the rates to choose from; for a typed one the rate is typed */
+function RateBox({ r, at, g, setLine }: RateProps) {
+  const set = (rate_pct: string) => setLine(r.line_id, { rate_pct })
+  const name = `Rate for ${lineName(r)}`
+  if (!g)
+    return (
+      <Amount
+        aria-label={name}
+        value={at?.rate_pct || ''}
+        max={100}
+        disabled={!at}
+        onChange={e => set(e.target.value)}
+      />
+    )
+  const rates = ratesFor(g, r.hs_code)
+  if (!rates.length) return <span style={{ color: C.amber }}>No rate for this HS code</span>
+  return (
+    <Select
+      aria-label={name}
+      value={at?.rate_pct || ''}
+      disabled={!at}
+      onChange={set}
+      placeholder="Choose"
+      options={rates.map(x => ({ value: String(x.rate_pct), label: `${x.rate_pct} % · ${x.sector}` }))}
+    />
+  )
+}
+
 /** Lines of released exports: the part of their value that is claimed, times the rate of the programme */
-function ExportLines({ rows, f, mine, setLine }: LineProps & { rows: ExportLine[] }) {
+function ExportLines({ rows, f, mine, setLine, g }: LineProps & { rows: ExportLine[]; g?: Programme }) {
+  // the closest rate of the programme is filled in with the value
+  const setBasis = (r: ExportLine, basis: string) => {
+    const known = f.lines.find(l => l.declaration_line_id === r.line_id)?.rate_pct
+    const rate = known || (g && ratesFor(g, r.hs_code)[0]?.rate_pct)
+    setLine(r.line_id, basis ? { basis, rate_pct: rate ? String(rate) : '' } : null)
+  }
   return (
     <Table heads={['EXPORT LINE', 'LEFT TO CLAIM', 'VALUE CLAIMED', 'RATE %', 'AMOUNT']}>
       {rows
-        .filter(r => r.status === 'RELEASED')
+        .filter(
+          r =>
+            r.status === 'RELEASED' &&
+            (!g || inTime(g, r.released_at) || f.lines.some(l => l.declaration_line_id === r.line_id)),
+        )
         .map(r => {
           const at = f.lines.find(l => l.declaration_line_id === r.line_id)
           return (
@@ -106,17 +146,11 @@ function ExportLines({ rows, f, mine, setLine }: LineProps & { rows: ExportLine[
                   aria-label={`Value for ${lineName(r)}`}
                   value={at?.basis || ''}
                   disabled={r.value === null}
-                  onChange={e => setLine(r.line_id, e.target.value ? { basis: e.target.value } : null)}
+                  onChange={e => setBasis(r, e.target.value)}
                 />
               </Td>
               <Td>
-                <Amount
-                  aria-label={`Rate for ${lineName(r)}`}
-                  value={at?.rate_pct || ''}
-                  max={100}
-                  disabled={!at}
-                  onChange={e => setLine(r.line_id, { rate_pct: e.target.value })}
-                />
+                <RateBox r={r} at={at} g={g} setLine={setLine} />
               </Td>
               <Td style={num}>
                 <Value>{at ? money(support(at)) : ''}</Value>
@@ -147,7 +181,17 @@ function Head({ f, set, home }: { f: ClaimForm; set: (p: Partial<ClaimForm>) => 
       </Field>
       {f.module === 'EDF' && (
         <Field label="SUPPORT PROGRAMME" required>
-          <Input value={f.programme} maxLength={200} onChange={e => set({ programme: e.target.value })} />
+          <Input
+            value={f.programme}
+            maxLength={200}
+            list="support-programmes"
+            onChange={e => set(named(f, e.target.value, home.programmes))}
+          />
+          <datalist id="support-programmes">
+            {home.programmes.map(g => (
+              <option key={g.id} value={g.name} />
+            ))}
+          </datalist>
         </Field>
       )}
       <Field label="AUTHORITY">
@@ -182,7 +226,13 @@ function Lines({ m, f, home }: { m: Claims; f: ClaimForm; home: Home }) {
       <Empty>No import line with paid duty yet.</Empty>
     )
   return rows.length ? (
-    <ExportLines rows={rows as ExportLine[]} f={f} mine={mine} setLine={setLine} />
+    <ExportLines
+      rows={rows as ExportLine[]}
+      f={f}
+      mine={mine}
+      setLine={setLine}
+      g={programmeOf(home.programmes, f.programme)}
+    />
   ) : (
     <Empty>No export declaration yet.</Empty>
   )

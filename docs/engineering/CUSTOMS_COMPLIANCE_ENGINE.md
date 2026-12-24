@@ -160,6 +160,17 @@ Each rule (`cst.qiz_rule`, with its legal source) names which content counts and
 - A claim without a confirmed legal source needs a reason at its approval.
 - Two people at the same time: each change of an organization waits for the one before it, so what is left goes to one of them.
 
+## Support programmes and licences of a zone
+
+`cst.support_programme` keeps what a paper of the authority says: which days of release count, by when to apply, the most one organization can get,
+and whether exports from a zone are left out. `cst.support_rate` has its rates per sector and start of the HS code. Only a portal admin writes them,
+and only with a legal source; the list starts empty. A claim that names a programme of the list, in whatever letters, takes only a rate of its HS
+code, only exports of its days, and never brings the claims of the organization above the limit; what the authority refused is free again. Once a
+claim uses it, the rates and the limit stay: new rates are a new programme. A claim that is sent after the last day needs a reason.
+
+`cst.zone_licence` is the licence of an organization in a zone: approved activity, goods, customs office and days. Goods in a zone that no licence
+of today covers are named on the tab LICENCES. Nothing is refused, because the zone decides about it. Both last days stand in DEADLINES.
+
 ## Which regimes go together
 
 One export may support several assessments. `cst.regime_pair` has one answer for each two of the eight modules, the same for every organization:

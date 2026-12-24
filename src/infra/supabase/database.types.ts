@@ -5341,6 +5341,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_programme_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
       fn_publish_site: {
         Args: {
           p_key: string | null
@@ -6360,6 +6366,12 @@ export type Database = {
       fn_zone_home: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_zone_licence_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_zone_period_close: {
         Args: {

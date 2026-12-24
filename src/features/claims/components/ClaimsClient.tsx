@@ -10,6 +10,7 @@ import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
 import { Overview } from './Overview'
 import { PaidDuty, PaymentWindow } from './PaidDuty'
 import { Pairs } from './Pairs'
+import { Programmes, ProgrammeWindow } from './Programmes'
 import { Sources, SourceWindow } from './Sources'
 import { StepWindow } from './StepWindow'
 
@@ -18,6 +19,7 @@ const TABS: [Tab, string][] = [
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
   ['PAID', 'PAID DUTY'],
+  ['PROGRAMMES', 'SUPPORT PROGRAMMES'],
   ['PAIRS', 'WHAT GOES TOGETHER'],
   ['SOURCES', 'LEGAL SOURCES'],
 ]
@@ -29,6 +31,7 @@ function Content({ m, home, flash }: { m: Claims; home: Home; flash: (msg: strin
       {m.tab === 'GUARANTEES' && <Guarantees m={m} list={home.guarantees} />}
       {m.tab === 'CLAIMS' && <ClaimsList m={m} home={home} />}
       {m.tab === 'PAID' && <PaidDuty m={m} />}
+      {m.tab === 'PROGRAMMES' && <Programmes m={m} home={home} />}
       {m.tab === 'PAIRS' && <Pairs sources={home.sources} flash={flash} />}
       {m.tab === 'SOURCES' && <Sources m={m} home={home} />}
       <GuaranteeWindow m={m} />
@@ -36,6 +39,7 @@ function Content({ m, home, flash }: { m: Claims; home: Home; flash: (msg: strin
       <ClaimWindow m={m} home={home} />
       <StepWindow m={m} />
       <PaymentWindow m={m} />
+      <ProgrammeWindow m={m} home={home} />
       <SourceWindow m={m} />
     </>
   )
