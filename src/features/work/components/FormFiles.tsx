@@ -108,7 +108,11 @@ export function FilePicker({
       setPreview('')
       return
     }
-    formFileUrl(createClient(), first.path, 600).then(({ data }) => setPreview(data?.signedUrl || ''))
+    let live = true // the picture of the file before must not come in after it was replaced
+    formFileUrl(createClient(), first.path, 600).then(({ data }) => live && setPreview(data?.signedUrl || ''))
+    return () => {
+      live = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sign only when the first file changes
   }, [single, firstPath])
 
@@ -119,13 +123,14 @@ export function FilePicker({
     const added: FileRef[] = []
     const chosen = Array.from(list)
     const room = Math.max(0, max - (single ? 0 : files.length))
-    if (chosen.length > room) setErr(`Up to ${max} files`)
+    const refused = chosen.length > room ? [`Up to ${max} files`] : []
     for (const file of chosen.slice(0, room)) {
       const kept = await keep(ssId, file)
-      if (typeof kept === 'string') setErr(kept)
+      if (typeof kept === 'string') refused.push(kept)
       else added.push(kept)
     }
     setBusy(false)
+    setErr(refused.join(' · '))
     if (added.length) set(JSON.stringify(single ? added.slice(0, 1) : [...files, ...added]))
     if (input.current) input.current.value = ''
   }
