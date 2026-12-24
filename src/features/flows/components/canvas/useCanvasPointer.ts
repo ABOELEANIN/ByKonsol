@@ -12,6 +12,11 @@ const boxAt = (e: RPE) =>
     .map(x => x.closest<HTMLElement>('[data-node]'))
     .find(Boolean)?.dataset.node || null
 
+/** With one of these keys a click adds to what is chosen */
+const addsTo = (e: RPE) => e.shiftKey || e.metaKey || e.ctrlKey
+
+const placeOf = (a?: Ann) => ({ ox: a?.pos_x || 0, oy: a?.pos_y || 0 })
+
 type Refused = { error: { message: string } | null } | null
 
 /** Moves the canvas, boxes, folders and notes with the mouse, draws arrows and chooses boxes */
@@ -26,11 +31,9 @@ export function useCanvasPointer(p: CanvasIn, toWorld: (x: number, y: number) =>
   /** What moves along with the box, folder or note that was taken */
   function startOf(mode: Drag['mode'], id: string): Partial<Drag> {
     const inFolder = (g?: Ann) => ({ origins: placesOf(nodes, g?.node_ids || []) })
-    if (mode === 'group') return inFolder(notes.find(x => x.id === id))
-    if (mode === 'note') {
-      const a = notes.find(x => x.id === id)
-      return { ox: a?.pos_x || 0, oy: a?.pos_y || 0 }
-    }
+    const note = notes.find(x => x.id === id)
+    if (mode === 'group') return inFolder(note)
+    if (mode === 'note') return placeOf(note)
     if (mode !== 'node') return {}
     if (id.startsWith('g:')) return inFolder(gnodes[id]?.ann)
     return { origins: placesOf(nodes, p.sel.has(id) ? [...p.sel] : [id]) }
@@ -38,9 +41,9 @@ export function useCanvasPointer(p: CanvasIn, toWorld: (x: number, y: number) =>
   function onDown(e: RPE, wanted: Drag['mode'], id?: string, branch?: 'YES' | 'NO' | null) {
     if (e.button !== 0) return
     e.stopPropagation()
-    const add = e.shiftKey || e.metaKey || e.ctrlKey
+    const add = addsTo(e)
     const mode = wanted === 'pan' && add ? 'marquee' : wanted
-    if (ro && (mode === 'link' || mode === 'note')) return
+    if (ro && ['link', 'note'].includes(mode)) return
     const d: Drag = { mode, id, branch, sx: e.clientX, sy: e.clientY, ox: pan.x, oy: pan.y, add }
     if (id) Object.assign(d, startOf(mode, id))
     if (mode === 'marquee') {
@@ -51,25 +54,27 @@ export function useCanvasPointer(p: CanvasIn, toWorld: (x: number, y: number) =>
     boxRef.current?.setPointerCapture?.(e.pointerId)
   }
 
+  /** Boxes and notes follow the mouse */
+  function carry(d: Drag, dx: number, dy: number) {
+    const to = (o: Pt) => ({ pos_x: snap(o.x + dx / zoom), pos_y: snap(o.y + dy / zoom) })
+    if (d.mode === 'note') setNotes(as => as.map(a => (a.id === d.id ? { ...a, ...to({ x: d.ox, y: d.oy }) } : a)))
+    else {
+      const o = d.origins || {}
+      setNodes(ns => ns.map(n => (o[n.id] ? { ...n, ...to(o[n.id]) } : n)))
+    }
+  }
   function onMove(e: RPE) {
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.sx
     const dy = e.clientY - d.sy
     if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true
-    const to = (o: Pt) => ({ pos_x: snap(o.x + dx / zoom), pos_y: snap(o.y + dy / zoom) })
     if (d.mode === 'pan') setPan({ x: d.ox + dx, y: d.oy + dy })
     else if (d.mode === 'marquee' && d.w0) setMarquee({ a: d.w0, b: toWorld(e.clientX, e.clientY) })
     else if (d.mode === 'link') {
       setLinkTo(toWorld(e.clientX, e.clientY))
       setHover(boxAt(e))
-    } else if (!d.moved || ro) return
-    else if (d.mode === 'note') {
-      setNotes(as => as.map(a => (a.id === d.id ? { ...a, ...to({ x: d.ox, y: d.oy }) } : a)))
-    } else {
-      const o = d.origins || {}
-      setNodes(ns => ns.map(n => (o[n.id] ? { ...n, ...to(o[n.id]) } : n)))
-    }
+    } else if (d.moved && !ro) carry(d, dx, dy)
   }
 
   /** Says when a new place was refused, and shows again where things really stand */
@@ -123,20 +128,28 @@ export function useCanvasPointer(p: CanvasIn, toWorld: (x: number, y: number) =>
       'Arrow added',
     )
   }
+  function endMarquee(add: boolean) {
+    setMarquee(null)
+    const hit = marquee ? boxesIn(p.visible, marquee.a, marquee.b) : []
+    setSel(s => new Set([...(add ? s : []), ...hit]))
+  }
+  async function endMove(d: Drag) {
+    if (d.mode === 'pan') return
+    await (d.mode === 'note' && d.id ? saveNotePlace(d.id) : saveBoxes(Object.keys(d.origins || {})))
+  }
+  function endClick(d: Drag) {
+    if (d.mode === 'pan') setSel(new Set())
+    else if (d.mode === 'node' && d.id) clickBox(d.id, !!d.add)
+  }
   async function onUp(e: RPE) {
     const d = drag.current
     drag.current = null
     boxRef.current?.releasePointerCapture?.(e.pointerId)
     if (!d) return
-    if (d.mode === 'marquee') {
-      setMarquee(null)
-      const hit = marquee ? boxesIn(p.visible, marquee.a, marquee.b) : []
-      setSel(s => new Set([...(d.add ? s : []), ...hit]))
-    } else if (d.mode === 'pan') {
-      if (!d.moved) setSel(new Set())
-    } else if (d.mode === 'link' && d.id) await endArrow(e, d.id, d.branch || null, d.moved)
-    else if (d.moved) await (d.mode === 'note' && d.id ? saveNotePlace(d.id) : saveBoxes(Object.keys(d.origins || {})))
-    else if (d.mode === 'node' && d.id) clickBox(d.id, !!d.add)
+    if (d.mode === 'marquee') endMarquee(!!d.add)
+    else if (d.mode === 'link' && d.id) await endArrow(e, d.id, d.branch || null, d.moved)
+    else if (d.moved) await endMove(d)
+    else endClick(d)
   }
   /** The browser took the finger away, for example for a gesture of its own: nothing is changed */
   function onCancel() {

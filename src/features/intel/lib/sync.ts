@@ -49,6 +49,45 @@ async function save(db: Db, provider: string, r: SyncResult) {
   return { inserted, updated }
 }
 
+function connectorOf(job: Job, env: ConnectorCtx['env']) {
+  const c = job.connector ? CONNECTORS[job.connector] : undefined
+  if (!c) throw new Error(`No connector "${job.connector}" for ${job.provider}`)
+  const miss = missingEnv(c, env)
+  if (miss.length) throw new Error(`Missing environment variable(s): ${miss.join(', ')}`)
+  return c
+}
+
+/** Runs one job and writes down how it went. */
+async function runJob(db: Db, job: Job, ctx: ConnectorCtx): Promise<JobOutcome> {
+  try {
+    const r = await connectorOf(job, ctx.env).run(job.endpoint, job.params || {}, ctx)
+    const s = await save(db, job.provider, r)
+    needed(
+      await intelFinishJob(db, {
+        p_job_id: job.id,
+        p_ok: true,
+        p_fetched: r.fetched,
+        p_inserted: s.inserted,
+        p_updated: s.updated,
+        p_error: null,
+      }),
+    )
+    return { job_key: job.job_key, ok: true, fetched: r.fetched, ...s }
+  } catch (e) {
+    const error = redact(String(errorText(e) || e)).slice(0, 1000)
+    await intelFinishJob(db, {
+      p_job_id: job.id,
+      p_ok: false,
+      p_fetched: 0,
+      p_inserted: 0,
+      p_updated: 0,
+      p_error: error,
+    })
+    return { job_key: job.job_key, ok: false, fetched: 0, inserted: 0, updated: 0, error }
+  }
+}
+
+type Job = NonNullable<Awaited<ReturnType<typeof intelClaimJobs>>['data']>[number]
 export async function runDueJobs(
   db: Db,
   env: Record<string, string | undefined>,
@@ -61,37 +100,7 @@ export async function runDueJobs(
   if (error) throw new Error(`fn_intel_claim_jobs: ${error.message || error}`)
   const out: JobOutcome[] = []
   for (const job of jobs || []) {
-    const ctx: ConnectorCtx = { log: dbLogger(db), env, ...opts.ctx }
-    try {
-      const c = job.connector ? CONNECTORS[job.connector] : undefined
-      if (!c) throw new Error(`No connector "${job.connector}" for ${job.provider}`)
-      const miss = missingEnv(c, env)
-      if (miss.length) throw new Error(`Missing environment variable(s): ${miss.join(', ')}`)
-      const r = await c.run(job.endpoint, job.params || {}, ctx)
-      const s = await save(db, job.provider, r)
-      needed(
-        await intelFinishJob(db, {
-          p_job_id: job.id,
-          p_ok: true,
-          p_fetched: r.fetched,
-          p_inserted: s.inserted,
-          p_updated: s.updated,
-          p_error: null,
-        }),
-      )
-      out.push({ job_key: job.job_key, ok: true, fetched: r.fetched, ...s })
-    } catch (e) {
-      const msg = redact(String(errorText(e) || e)).slice(0, 1000)
-      await intelFinishJob(db, {
-        p_job_id: job.id,
-        p_ok: false,
-        p_fetched: 0,
-        p_inserted: 0,
-        p_updated: 0,
-        p_error: msg,
-      })
-      out.push({ job_key: job.job_key, ok: false, fetched: 0, inserted: 0, updated: 0, error: msg })
-    }
+    out.push(await runJob(db, job, { log: dbLogger(db), env, ...opts.ctx }))
   }
   return out
 }

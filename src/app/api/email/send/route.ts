@@ -225,20 +225,24 @@ async function readMail(req: NextRequest) {
   return wrong ? refuse(wrong, 400) : { supabase, user: data.user, b, people }
 }
 
-export async function POST(req: NextRequest) {
+// the mail with all it needs, or why it may not go
+async function readyMail(req: NextRequest, admin: ReturnType<typeof createAdminClient>) {
   const asked = await readMail(req)
   if (asked instanceof Response) return asked
-  const { supabase, user, b, people } = asked
+  const { supabase, user, b } = asked
   const talk = await allowedTalk(supabase, b)
   if (talk instanceof Response) return talk
-
-  const admin = createAdminClient()
   const signIn = await signInOf(admin, b)
   if (signIn instanceof Response) return signIn
-  const { cred, accessToken } = signIn
+  const files = await allFiles(supabase, admin, `${signIn.cred.organization_id}/outbox/${user.id}/`, b)
+  return files instanceof Response ? files : { ...asked, ...signIn, talk, files }
+}
 
-  const files = await allFiles(supabase, admin, `${cred.organization_id}/outbox/${user.id}/`, b)
-  if (files instanceof Response) return files
+export async function POST(req: NextRequest) {
+  const admin = createAdminClient()
+  const ready = await readyMail(req, admin)
+  if (ready instanceof Response) return ready
+  const { user, b, people, talk, cred, accessToken, files } = ready
 
   // send it, then file the same copy in Sent
   const messageId = `<${randomUUID()}@${String(cred.email).split('@')[1] || 'bykonsol.app'}>`

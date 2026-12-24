@@ -60,6 +60,16 @@ function send(key: string, urls: string[], lib = false) {
 const idle = (f: () => void, ms: number) =>
   setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => f()) : f()), ms)
 
+/** Every picture of the Earth from one level to another, row by row. */
+function wholeEarth(base: string, from: number, to: number): string[] {
+  const urls: string[] = []
+  for (let z = from; z <= to; z++) {
+    const n = 1 << z
+    for (let i = 0; i < n * n; i++) urls.push(`${base}${z}/${Math.floor(i / n)}/${i % n}.jpeg`)
+  }
+  return urls
+}
+
 let worldAsked = false
 /** after sign-in: map engine + world shapes + the whole Earth at low detail */
 export function warmWorld() {
@@ -67,26 +77,9 @@ export function warmWorld() {
   worldAsked = true
   idle(() => {
     send('lib2', LIB, true)
-    const urls: string[] = []
-    for (let z = 0; z <= WORLD_LEVEL; z++) {
-      const n = 1 << z
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) urls.push(BASE + z + '/' + y + '/' + x + '.jpeg')
-    }
-    send('world' + WORLD_LEVEL, urls)
-    const det: string[] = []
-    for (let z = DETAIL_FROM; z <= DETAIL_WORLD; z++) {
-      const n = 1 << z
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) det.push(DETAIL + z + '/' + y + '/' + x + '.jpeg')
-    }
-    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, det)
-    if (keepsMore()) {
-      const more: string[] = []
-      for (let z = WORLD_LEVEL + 1; z <= WORLD_FULL; z++) {
-        const n = 1 << z
-        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) more.push(BASE + z + '/' + y + '/' + x + '.jpeg')
-      }
-      send('world' + WORLD_LEVEL + '-' + WORLD_FULL, more)
-    }
+    send('world' + WORLD_LEVEL, wholeEarth(BASE, 0, WORLD_LEVEL))
+    send('detail' + DETAIL_FROM + '-' + DETAIL_WORLD, wholeEarth(DETAIL, DETAIL_FROM, DETAIL_WORLD))
+    if (keepsMore()) send('world' + WORLD_LEVEL + '-' + WORLD_FULL, wholeEarth(BASE, WORLD_LEVEL + 1, WORLD_FULL))
   }, 8000)
 }
 
@@ -176,6 +169,15 @@ export function warmCountry(code: string, rings: [number, number][][] | undefine
   }, 3000)
 }
 
+/** The picture with this point and the eight around it. */
+function tilesAround(p: { lat: number; lon: number }, z: number): string[] {
+  const n = 1 << z,
+    x0 = tx(p.lon, z),
+    y0 = ty(p.lat, z)
+  const rows = [y0 - 1, y0, y0 + 1].filter(y => y >= 0 && y < n)
+  return rows.flatMap(y => [-1, 0, 1].map(dx => `${z}/${y}/${(x0 + dx + n) % n}`))
+}
+
 /** every shipment, vessel, flight, truck and place on the map: close-up pictures around it (levels 8-12, 3 x 3 each),
  *  so zooming in on your own cargo shows at once (21 Dec 2026, owner "put extra map layers/levels to speed my map") */
 const ptAsked = new Set<string>()
@@ -190,25 +192,12 @@ export function warmPoints(pts: { lat: number; lon: number }[]) {
   })
   if (!fresh.length) return
   idle(() => {
-    const seen = new Set<string>()
-    const urls: string[] = []
-    for (const p of fresh)
-      for (let z = 8; z <= 12; z++) {
-        const n = 1 << z,
-          x0 = tx(p.lon, z),
-          y0 = ty(p.lat, z)
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++) {
-            const y = y0 + dy,
-              x = (x0 + dx + n) % n
-            if (y < 0 || y >= n) continue
-            const k = z + '/' + y + '/' + x
-            if (seen.has(k)) continue
-            seen.add(k)
-            if (z <= 8) urls.push(BASE + k + '.jpeg')
-            urls.push(DETAIL + k + '.jpeg')
-          }
-      }
+    const LEVELS = [8, 9, 10, 11, 12]
+    const tiles = new Set(fresh.flatMap(p => LEVELS.flatMap(z => tilesAround(p, z))))
+    const urls = Array.from(tiles).flatMap(k => {
+      const detail = DETAIL + k + '.jpeg'
+      return k.startsWith('8/') ? [BASE + k + '.jpeg', detail] : [detail]
+    })
     let h = 0
     for (const u of urls) for (let i = u.length - 12; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) | 0
     send('pts-' + urls.length + '-' + (h >>> 0).toString(36), urls)
@@ -266,6 +255,14 @@ type RpcClient = {
   rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>
   auth: { getSession: () => Promise<{ data: { session: { user?: { id?: string } } | null } }> }
 }
+async function uidOf(sb: RpcClient): Promise<string> {
+  try {
+    const { data } = await sb.auth.getSession()
+    return data?.session?.user?.id || ''
+  } catch {
+    return ''
+  }
+}
 /** sb.rpc(fn, args) with a kept copy: early(copy) runs first when the browser has one; the database answer is kept */
 export async function mapRpc<T = unknown>(
   db: Db,
@@ -274,36 +271,23 @@ export async function mapRpc<T = unknown>(
   early?: (data: T) => void,
 ): Promise<RpcRes<T>> {
   const sb = db as RpcClient
-  let uid = ''
-  try {
-    const { data } = await sb.auth.getSession()
-    uid = data?.session?.user?.id || ''
-  } catch {}
-  const key = uid
-    ? uid +
-      '|' +
-      (typeof document !== 'undefined' ? document.documentElement.lang || 'en' : 'en') +
-      '|' +
-      fn +
-      '|' +
-      JSON.stringify(args)
-    : ''
+  const uid = typeof indexedDB === 'undefined' ? '' : await uidOf(sb)
+  const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en'
+  const key = uid && [uid, lang, fn, JSON.stringify(args)].join('|')
   let fresh = false
   const net = Promise.resolve(sb.rpc(fn, args)).then(r => {
     fresh = !r.error // a refusal that comes before the kept copy is read does not replace it
     return r as RpcRes<T>
   })
-  if (key && early && typeof indexedDB !== 'undefined') {
+  if (key && early)
     ddo<{ uid: string; data: T }>('readonly', s => s.get(key)).then(v => {
-      if (!fresh && v && v.uid === uid) {
-        try {
-          early(v.data)
-        } catch {}
-      }
+      if (fresh || v?.uid !== uid) return
+      try {
+        early(v.data)
+      } catch {}
     })
-  }
   const r = await net
-  if (key && !r.error && r.data != null && typeof indexedDB !== 'undefined')
+  if (key && !r.error && r.data != null)
     ddo('readwrite', s => {
       s.put({ uid, at: Date.now(), data: r.data }, key)
     })

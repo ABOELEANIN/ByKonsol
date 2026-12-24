@@ -70,14 +70,14 @@ export function useOrderDraft({
     setBusy(true)
     const r = await lock.open(row.id)
     // the list can be older than the last change, so the editor starts from the order as it is now
-    const fresh = r.error || r.heldBy !== undefined ? null : await getOrder(supabase, kind, row.id)
+    const held = r.heldBy !== undefined ? `${r.heldBy} · Editing this order right now, try again later` : ''
+    const closed = r.error || held
+    const fresh = closed ? null : await getOrder(supabase, kind, row.id)
     setBusy(false)
     const now = recordOf<Order>(fresh?.data)
     if (!now) {
       if (fresh) lock.close()
-      const held = r.heldBy !== undefined ? `${r.heldBy} · Editing this order right now, try again later` : ''
-      flash(r.error || held || fresh?.error?.message || 'You cannot change this order', false)
-      return
+      return flash(closed || fresh?.error?.message || 'You cannot change this order', false)
     }
     const o: Order = { ...row, ...now, lines: [...now.lines].sort((a, b) => a.line_no - b.line_no) }
     const sp = parties.find(x => x.id === o.stakeholder_id)

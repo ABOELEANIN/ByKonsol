@@ -22,6 +22,20 @@ type Props = {
   flash: (text: string, ok?: boolean) => void
 }
 
+/** What this person may do with the rows of a list. */
+function rightsOn(sel: Tbl | null, me: Me, levels: Record<string, Level>) {
+  const ofCompany = sel?.scope === 'company'
+  const isOwner =
+    !!sel && ofCompany && levels[sel.id] === 'O' && [null, undefined, '', me.tenant_id].includes(sel.tenant_id)
+  return {
+    canWrite: isOwner || (!!sel && me.isPlatformAdmin),
+    /** the organization a new row belongs to */
+    writeTenant: sel?.scope === 'portal' ? PLATFORM : sel?.tenant_id || (me.isPlatformAdmin ? '' : me.tenant_id),
+    /** an admin sees the rows of every organization in one list */
+    perOrganization: ofCompany && me.isPlatformAdmin && !sel.tenant_id,
+  }
+}
+
 export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
   const supabase = useMemo(() => createClient(), [])
   const [tables, setTables] = useState<Tbl[]>([])
@@ -152,24 +166,17 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     counts,
     levels,
     companies,
-    companyName: (id: string) =>
-      id === PLATFORM
-        ? 'Portal'
-        : companies.find(c => c.id === id)?.name || (id === me.tenant_id ? me.organization_name : '—'),
+    companyName: (id: string) => {
+      if (id === PLATFORM) return 'Portal'
+      return companies.find(c => c.id === id)?.name || (id === me.tenant_id ? me.organization_name : '—')
+    },
     sel,
     choose: (id: string) => {
       setSelId(id)
       setQ('')
     },
     ...list,
-    canWrite:
-      !!sel &&
-      (me.isPlatformAdmin ||
-        (sel.scope === 'company' && levels[sel.id] === 'O' && (!sel.tenant_id || sel.tenant_id === me.tenant_id))),
-    /** the organization a new row belongs to */
-    writeTenant: sel?.scope === 'portal' ? PLATFORM : sel?.tenant_id || (me.isPlatformAdmin ? '' : me.tenant_id),
-    /** an admin sees the rows of every organization in one list */
-    perOrganization: !!sel && sel.scope === 'company' && me.isPlatformAdmin && !sel.tenant_id,
+    ...rightsOn(sel, me, levels),
     form,
     busy,
     saveRow,

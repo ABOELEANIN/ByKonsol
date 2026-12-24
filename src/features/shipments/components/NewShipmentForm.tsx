@@ -4,6 +4,7 @@ import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
 import { useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import type { Db } from '@/infra/supabase/types'
 import { needed } from '@/shared/lib/answers'
 import { createShipment, findProcess, startShipment } from '../data/shipments'
 import { useRouter } from 'next/navigation'
@@ -47,23 +48,48 @@ const inputStyle: React.CSSProperties = {
 
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: 'none' as const }
 
+const EMPTY = {
+  module_code: 'FOU',
+  reference: '',
+  description: '',
+  counterparty_id: '',
+  port_of_loading: '',
+  port_of_discharge: '',
+  incoterm: 'FOB',
+  bl_type: '',
+  bl_originals: '',
+}
+
+/** The organization's own process for the module, else the one ByKonsol recommends to everyone. */
+async function processOf(supabase: Db, tenantId: string, module: string) {
+  const found = needed(await findProcess(supabase, tenantId, module)) || []
+  const process = found.find(p => p.tenant_id === tenantId) ?? found[0]
+  if (!process) throw new Error('There is no process for this module yet.')
+  return process
+}
+
+/** What is saved of the form: a field left empty has no value. */
+function recordOf(form: typeof EMPTY) {
+  const filled = (k: keyof typeof EMPTY) => form[k] || null
+  return {
+    reference: form.reference.trim(),
+    description: filled('description'),
+    counterparty_id: filled('counterparty_id'),
+    port_of_loading: filled('port_of_loading'),
+    port_of_discharge: filled('port_of_discharge'),
+    incoterm: filled('incoterm'),
+    bl_type: filled('bl_type'),
+    bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
+  }
+}
+
 export default function NewShipmentForm({ counterparties }: { counterparties: { id: string; name: string }[] }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   /** The shipment that was created but not started: trying again starts it, instead of creating it twice. */
   const created = useRef<{ id: string; as: typeof form } | null>(null)
-  const [form, setForm] = useState({
-    module_code: 'FOU',
-    reference: '',
-    description: '',
-    counterparty_id: '',
-    port_of_loading: '',
-    port_of_discharge: '',
-    incoterm: 'FOB',
-    bl_type: '',
-    bl_originals: '',
-  })
+  const [form, setForm] = useState(EMPTY)
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
@@ -73,23 +99,12 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   async function create() {
     const supabase = createClient()
     const tenantId = await getTenantId()
-    // The organization's own process for the module, else the one ByKonsol recommends to everyone
-    const found = needed(await findProcess(supabase, tenantId, form.module_code))
-    const process = found?.find(p => p.tenant_id === tenantId) ?? found?.[0]
-    if (!process) throw new Error('There is no process for this module yet.')
-
+    const process = await processOf(supabase, tenantId, form.module_code)
     const { data: shipment, error: err } = await createShipment(supabase, {
       tenant_id: tenantId,
       module_id: process.module_id,
       template_id: process.id,
-      reference: form.reference.trim(),
-      description: form.description || null,
-      counterparty_id: form.counterparty_id || null,
-      port_of_loading: form.port_of_loading || null,
-      port_of_discharge: form.port_of_discharge || null,
-      incoterm: form.incoterm || null,
-      bl_type: form.bl_type || null,
-      bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
+      ...recordOf(form),
       status: 'PENDING',
     })
     if (err || !shipment) throw new Error(err?.message ?? 'Failed to create shipment')

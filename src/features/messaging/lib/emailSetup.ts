@@ -108,17 +108,26 @@ export type Servers = {
 }
 export type MailForm = Servers & { username: string; password: string; display_name: string }
 
-export const formOf = (m?: Mailbox | null): MailForm => ({
-  imap_host: m?.imap_host || '',
-  imap_port: String(m?.imap_port || 993),
-  imap_ssl: m?.imap_use_ssl ?? true,
-  smtp_host: m?.smtp_host || '',
-  smtp_port: String(m?.smtp_port || 465),
-  smtp_ssl: m?.smtp_use_ssl ?? true,
-  username: m?.username || '',
-  password: '',
-  display_name: m?.display_name || '',
-})
+/** The form of a mailbox that does not exist yet */
+const NEW_FORM: MailForm = {
+  ...{ imap_host: '', imap_port: '993', imap_ssl: true },
+  ...{ smtp_host: '', smtp_port: '465', smtp_ssl: true },
+  ...{ username: '', password: '', display_name: '' },
+}
+export const formOf = (m?: Mailbox | null): MailForm =>
+  m
+    ? {
+        ...NEW_FORM,
+        imap_host: m.imap_host || '',
+        imap_port: String(m.imap_port || NEW_FORM.imap_port),
+        imap_ssl: m.imap_use_ssl ?? true,
+        smtp_host: m.smtp_host || '',
+        smtp_port: String(m.smtp_port || NEW_FORM.smtp_port),
+        smtp_ssl: m.smtp_use_ssl ?? true,
+        username: m.username || '',
+        display_name: m.display_name || '',
+      }
+    : NEW_FORM
 
 /** The servers of a provider; for an own domain mail.<domain>, or what stands there when there is no domain yet */
 export function serversOf(key: string, email: string, now: Servers): Servers {

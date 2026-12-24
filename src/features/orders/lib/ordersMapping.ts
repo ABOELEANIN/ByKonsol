@@ -1,5 +1,6 @@
 'use client'
 /** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
+import { readCsv } from '@/shared/lib/csv'
 import type { OrderLineIn, ParsedOrder } from './ordersExcel'
 import { numberLines } from './ordersBulk'
 
@@ -58,34 +59,9 @@ export function parseCsv(text: string): string[][] {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
   const first = text.slice(0, text.indexOf('\n') > 0 ? text.indexOf('\n') : text.length)
   const sep = [',', ';', '\t'].map(s => [s, first.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0]
-  const rows: string[][] = []
-  let row: string[] = [],
-    cell = '',
-    q = false
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (q) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"'
-          i++
-        } else q = false
-      } else cell += ch
-    } else if (ch === '"') q = true
-    else if (ch === sep) {
-      row.push(cell.trim())
-      cell = ''
-    } else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++
-      row.push(cell.trim())
-      cell = ''
-      if (row.some(c => c !== '')) rows.push(row)
-      row = []
-    } else cell += ch
-  }
-  row.push(cell.trim())
-  if (row.some(c => c !== '')) rows.push(row)
-  return rows
+  return readCsv(text, sep)
+    .map(row => row.map(c => c.trim()))
+    .filter(row => row.some(c => c !== ''))
 }
 
 /** A first row that is all text, mostly distinct and not like the rows under it is a header row. */

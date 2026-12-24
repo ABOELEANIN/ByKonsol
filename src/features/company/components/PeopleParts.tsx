@@ -168,11 +168,13 @@ export function Chips({
   )
 }
 
-/** The buttons of a person. The user card in Users (`directors`) also makes Logistics Directors. */
-export function PersonActions({ a, p, directors = false }: { a: PeopleAdmin; p: Person; directors?: boolean }) {
+type ActionProps = { a: PeopleAdmin; p: Person; directors?: boolean }
+/** Giving a person one of the two leading roles */
+function RoleButtons({ a, p, directors }: ActionProps) {
   const can = a.rights(p)
+  const isDirector = directors && p.portal_role === 'logistics_director'
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: directors ? undefined : 'wrap' }}>
+    <>
       {directors && can.makeDirector && (
         <Btn
           small
@@ -184,7 +186,7 @@ export function PersonActions({ a, p, directors = false }: { a: PeopleAdmin; p: 
           MAKE LD
         </Btn>
       )}
-      {can.makeManager && !(directors && p.portal_role === 'logistics_director') && (
+      {can.makeManager && !isDirector && (
         <Btn
           small
           variant="ghost"
@@ -195,6 +197,39 @@ export function PersonActions({ a, p, directors = false }: { a: PeopleAdmin; p: 
           MAKE LM
         </Btn>
       )}
+    </>
+  )
+}
+/** Switching a person off, taking them out, and back in */
+function StateButtons({ a, p }: ActionProps) {
+  const can = a.rights(p)
+  return (
+    <>
+      {can.switchOff && (
+        <Btn small variant="ghost" color={p.is_active ? C.amber : C.green} onClick={() => a.toggleActive(p)}>
+          {p.is_active ? 'DEACTIVATE' : 'REACTIVATE'}
+        </Btn>
+      )}
+      {can.remove && (
+        <Btn small variant="ghost" color={C.red} onClick={() => a.setRemoving(p)}>
+          REMOVE
+        </Btn>
+      )}
+      {can.restore && (
+        <Btn small variant="ghost" color={C.green} onClick={() => a.toggleActive(p)}>
+          RESTORE
+        </Btn>
+      )}
+    </>
+  )
+}
+
+/** The buttons of a person. The user card in Users (`directors`) also makes Logistics Directors. */
+export function PersonActions({ a, p, directors = false }: ActionProps) {
+  const can = a.rights(p)
+  return (
+    <div style={{ display: 'flex', gap: 6, flexWrap: directors ? undefined : 'wrap' }}>
+      <RoleButtons a={a} p={p} directors={directors} />
       {can.edit && (
         <Btn small variant="ghost" color={C.sec} onClick={() => a.openEdit(p)}>
           EDIT
@@ -211,21 +246,7 @@ export function PersonActions({ a, p, directors = false }: { a: PeopleAdmin; p: 
           RESET PASSWORD
         </Btn>
       )}
-      {can.switchOff && (
-        <Btn small variant="ghost" color={p.is_active ? C.amber : C.green} onClick={() => a.toggleActive(p)}>
-          {p.is_active ? 'DEACTIVATE' : 'REACTIVATE'}
-        </Btn>
-      )}
-      {can.remove && (
-        <Btn small variant="ghost" color={C.red} onClick={() => a.setRemoving(p)}>
-          REMOVE
-        </Btn>
-      )}
-      {can.restore && (
-        <Btn small variant="ghost" color={C.green} onClick={() => a.toggleActive(p)}>
-          RESTORE
-        </Btn>
-      )}
+      <StateButtons a={a} p={p} />
     </div>
   )
 }

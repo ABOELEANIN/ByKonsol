@@ -108,10 +108,15 @@ export function usePersonForms({
       const { error } = await userSetFunctions(supabase, { p_user: p.id, p_functions: formFns })
       if (error) return `Details saved, but the function was not: ${errMsg(error)}`
     }
-    if ((form.manager_id || '') !== (p.manager_id || '')) {
-      const { error } = await setUserManager(supabase, { p_user: p.id, p_manager: form.manager_id || null })
+    const manager = form.manager_id || null
+    if (manager !== (p.manager_id || null)) {
+      const { error } = await setUserManager(supabase, { p_user: p.id, p_manager: manager })
       if (error) return `Details saved, but the manager was not: ${errMsg(error)}`
     }
+    return saveSignIn(p)
+  }
+  /** Only a Portal Admin changes usernames and roles. */
+  async function saveSignIn(p: Person): Promise<string | null> {
     const renamed = form.username !== (p.username || '')
     const newRole = !!form.portal_role && form.portal_role !== p.portal_role
     if (isPlatformRole(viewer.role) && (renamed || newRole)) {

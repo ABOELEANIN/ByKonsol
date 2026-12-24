@@ -157,6 +157,28 @@ function BoxWords({ m, n, run, mark }: { m: FlowB; n: Box; run?: RunState; mark?
   )
 }
 
+/** Where an arrow comes in */
+const WayIn = ({ color }: { color: string }) => (
+  <span
+    aria-hidden
+    style={{
+      position: 'absolute',
+      left: W / 2 - 5,
+      top: -6,
+      width: 10,
+      height: 10,
+      borderRadius: '50%',
+      background: C.bg,
+      border: `1.5px solid ${color}`,
+    }}
+  />
+)
+const worstOf = (errs: { severity: string }[]) =>
+  !errs.length ? null : errs.some(i => i.severity === 'ERROR') ? C.red : C.amber
+/** A ring in the colour of the state while a run is looked at, else in the colour of the box */
+const glowOf = (status: string | undefined, color: string) =>
+  status && RUN_COLOR[status] ? `0 0 0 3px ${RUN_COLOR[status]}22` : `0 0 0 1px ${color}10`
+
 function FlowBox({ m, n }: { m: FlowB; n: Box }) {
   const { accent, replay, onDown } = m
   const k = KIND[n.kind],
@@ -164,8 +186,7 @@ function FlowBox({ m, n }: { m: FlowB; n: Box }) {
     picked = m.sel.has(n.id),
     mark = m.diff?.marks[n.id],
     run = replay ? m.rmap.flow[n.id] : undefined
-  const worst = !errs.length ? null : errs.some(i => i.severity === 'ERROR') ? C.red : C.amber
-  const glow = run && RUN_COLOR[run.status] ? `0 0 0 3px ${RUN_COLOR[run.status]}22` : `0 0 0 1px ${k.color}10`
+  const worst = worstOf(errs)
   return (
     <div
       data-node={n.id}
@@ -183,7 +204,7 @@ function FlowBox({ m, n }: { m: FlowB; n: Box }) {
         border: `${picked || mark ? 2 : 1.5}px solid ${edgeOf(m, n, run, mark, worst)}`,
         borderRadius: ['START', 'END'].includes(n.kind) ? 30 : 12,
         padding: '10px 12px',
-        boxShadow: `${glow}, 0 8px 20px rgba(0,0,0,0.22)`,
+        boxShadow: `${glowOf(run?.status, k.color)}, 0 8px 20px rgba(0,0,0,0.22)`,
         display: 'flex',
         gap: 10,
         opacity: replay ? shownIn(run) : 1,
@@ -193,21 +214,7 @@ function FlowBox({ m, n }: { m: FlowB; n: Box }) {
       <AppIcon name={WORKFLOW_ICONS[n.kind]} size={34} />
       <BoxWords m={m} n={n} run={run} mark={mark} />
       {worst && <Problems errs={errs} color={worst} />}
-      {n.kind !== 'START' && (
-        <span
-          aria-hidden
-          style={{
-            position: 'absolute',
-            left: W / 2 - 5,
-            top: -6,
-            width: 10,
-            height: 10,
-            borderRadius: '50%',
-            background: C.bg,
-            border: `1.5px solid ${accent}`,
-          }}
-        />
-      )}
+      {n.kind !== 'START' && <WayIn color={accent} />}
       <WaysOut m={m} n={n} />
     </div>
   )

@@ -15,6 +15,12 @@ const fake = vi.hoisted(() => ({
 }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => fake.db }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/my-map' }))
+// asks for pictures of the Earth seconds after a page opened, when the test is over: mapPreload.test.ts covers it
+vi.mock('@/infra/cache/mapcache', async original => ({
+  ...(await original<typeof import('@/infra/cache/mapcache')>()),
+  warmWorld: () => {},
+  warmPoints: () => {},
+}))
 /** Writes down every command by its name. */
 const noted = <T extends object>(own: T) => {
   const did: Record<string, unknown[][]> = {}

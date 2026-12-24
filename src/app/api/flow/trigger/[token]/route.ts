@@ -8,24 +8,27 @@ import { flowWebhookStart } from '@/features/flows/api'
 
 export const dynamic = 'force-dynamic'
 
+// the object of a JSON text, empty when nothing was sent, null for anything else
+function objectOf(text: string): Record<string, unknown> | null {
+  if (!text.trim()) return {}
+  try {
+    const parsed: unknown = JSON.parse(text)
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Start signal from another app: POST JSON to /api/flow/trigger/<token>.
  * The same Idempotency-Key header (or "id" / "idempotency_key" field) never starts a second run.
  */
 export async function POST(req: NextRequest, props: { params: Promise<{ token: string }> }) {
   const params = await props.params
-  let payload: Record<string, unknown> = {}
   const text = await textBody(req)
   if (text === null) return refuse('The request body is over 1 MB', 413)
-  if (text.trim()) {
-    try {
-      const parsed = JSON.parse(text)
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
-      payload = parsed
-    } catch {
-      return refuse('Send a JSON object in the request body', 400)
-    }
-  }
+  const payload = objectOf(text)
+  if (!payload) return refuse('Send a JSON object in the request body', 400)
   const key = req.headers.get('idempotency-key') || readText(payload.idempotency_key) || readText(payload.id)
   const { data, error } = await flowWebhookStart(createAdminClient(), {
     p_token: params.token,
