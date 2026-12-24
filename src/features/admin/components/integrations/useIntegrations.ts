@@ -73,24 +73,16 @@ function useDataSearch(supabase: Db, flash: Flash, shown: boolean) {
   return { kind, setKind, dq, setDq, box, setBox, since, setSince, rows, dataLoading, loadData }
 }
 
-/** The data and the actions of the API INTEGRATIONS screen. */
-export function useIntegrations() {
-  const supabase = useMemo(() => createClient(), [])
-  const { flash, node } = useToast()
-  const [tab, setTab] = useState<Tab>('REGISTRY')
+/** The list of providers, and what it is narrowed down to */
+function useProviders(supabase: Db, flash: Flash) {
   const [providers, setProviders] = useState<Provider[]>([])
   const [loading, setLoading] = useState(true)
-  const [why, setWhy] = useState({ list: '', monitor: '' })
+  const [why, setWhy] = useState('')
   const [q, setQ] = useState('')
   const [industry, setIndustry] = useState('')
   const [category, setCategory] = useState('')
   const [free, setFree] = useState('')
-  const [open, setOpen] = useState<ProviderDetail | null>(null)
-  const { busy, post } = usePost(flash)
-  const [monitor, setMonitor] = useState<Monitor | null>(null)
-  const [allOn, setAllOn] = useState<boolean | null>(null)
   const latestList = useLatest()
-  const search = useDataSearch(supabase, flash, tab === 'DATA')
 
   // A read that fails leaves what was shown; the answer to the newest question counts.
   const loadProviders = useCallback(async () => {
@@ -103,15 +95,50 @@ export function useIntegrations() {
       p_free: free || null,
     })
     if (!newest()) return
-    setWhy(w => ({ ...w, list: error ? errMsg(error) : '' }))
+    setWhy(error ? errMsg(error) : '')
     if (error) flash(errMsg(error), false)
     else setProviders(rowsOf<Provider>(data))
     setLoading(false)
   }, [supabase, q, industry, category, free, flash, latestList])
 
+  useEffect(() => {
+    loadProviders()
+  }, [loadProviders])
+  const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
+  return {
+    providers,
+    loading,
+    why,
+    loadProviders,
+    q,
+    setQ,
+    industry,
+    setIndustry,
+    category,
+    setCategory,
+    free,
+    setFree,
+    categories,
+  }
+}
+
+/** The data and the actions of the API INTEGRATIONS screen. */
+export function useIntegrations() {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
+  const [tab, setTab] = useState<Tab>('REGISTRY')
+  const list = useProviders(supabase, flash)
+  const { loadProviders } = list
+  const [monitorWhy, setMonitorWhy] = useState('')
+  const [open, setOpen] = useState<ProviderDetail | null>(null)
+  const { busy, post } = usePost(flash)
+  const [monitor, setMonitor] = useState<Monitor | null>(null)
+  const [allOn, setAllOn] = useState<boolean | null>(null)
+  const search = useDataSearch(supabase, flash, tab === 'DATA')
+
   const loadMonitor = useCallback(async () => {
     const { data, error } = await intelMonitor(supabase)
-    setWhy(w => ({ ...w, monitor: error ? errMsg(error) : '' }))
+    setMonitorWhy(error ? errMsg(error) : '')
     if (error) return flash(errMsg(error), false)
     setMonitor(recordOf<Monitor>(data))
   }, [supabase, flash])
@@ -136,9 +163,6 @@ export function useIntegrations() {
   useEffect(() => {
     loadAll()
   }, [loadAll])
-  useEffect(() => {
-    loadProviders()
-  }, [loadProviders])
   useEffect(() => {
     if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
   }, [tab, loadMonitor])
@@ -206,26 +230,15 @@ export function useIntegrations() {
     }
   }
 
-  const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
   const exportUrl = (what: string, format: 'csv' | 'json') =>
     `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && search.dq ? '&q=' + encodeURIComponent(search.dq) : ''}`
 
   return {
     tab,
     setTab,
-    providers,
-    loading,
-    why,
-    loadProviders,
+    ...list,
+    why: { list: list.why, monitor: monitorWhy },
     loadMonitor,
-    q,
-    setQ,
-    industry,
-    setIndustry,
-    category,
-    setCategory,
-    free,
-    setFree,
     open,
     setOpen,
     busy,
@@ -238,7 +251,6 @@ export function useIntegrations() {
     jobSet,
     syncNow,
     checkCreds,
-    categories,
     exportUrl,
     openProvider,
     node,

@@ -101,6 +101,40 @@ function useDragField(addField: (type: FieldType, at: number) => void, move: (ui
   return { dragFrom, startDrag: setDragFrom, endDrag, dropAt, setDropAt, onDrop }
 }
 
+/** A wide window from the side over the page */
+function Window({ name, close, children }: { name: string; close: () => void; children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 60,
+        background: 'rgba(0,0,0,0.6)',
+        display: 'flex',
+        alignItems: 'stretch',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div aria-hidden="true" onClick={close} style={{ flex: 1 }} />
+      <div
+        className="byk-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Form builder: ${name}`}
+        style={{
+          width: '80vw',
+          background: C.surface,
+          borderLeft: `1px solid ${C.border}`,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function FormBuilder({
   stepId,
   stepName,
@@ -187,82 +221,57 @@ export default function FormBuilder({
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 60,
-        background: 'rgba(0,0,0,0.6)',
-        display: 'flex',
-        alignItems: 'stretch',
-        justifyContent: 'flex-end',
-      }}
-    >
-      <div aria-hidden="true" onClick={close} style={{ flex: 1 }} />
-      <div
-        className="byk-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Form builder: ${stepName}`}
-        style={{
-          width: '80vw',
-          background: C.surface,
-          borderLeft: `1px solid ${C.border}`,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <Head {...{ stepName, accent, tab, setTab, saving, dirty, save, close }} />
-        {error && (
-          <div
-            style={{
-              padding: '8px 22px',
-              background: 'rgba(239,68,68,0.1)',
-              color: C.red,
-              fontFamily: exo,
-              fontSize: 13,
-            }}
-          >
-            {error}
-          </div>
-        )}
+    <Window name={stepName} close={close}>
+      <Head {...{ stepName, accent, tab, setTab, saving, dirty, save, close }} />
+      {error && (
+        <div
+          style={{
+            padding: '8px 22px',
+            background: 'rgba(239,68,68,0.1)',
+            color: C.red,
+            fontFamily: exo,
+            fontSize: 13,
+          }}
+        >
+          {error}
+        </div>
+      )}
 
-        {loading ? (
-          <Waiting why={why} again={load} />
-        ) : tab === 'preview' ? (
-          <FbPreview fields={fields} accent={accent} change={change} />
-        ) : (
-          <div
-            style={{
-              flex: 1,
-              display: 'grid',
-              gridTemplateColumns: '210px 1fr 340px',
-              minHeight: 0,
-              overflowY: 'auto',
-            }}
-          >
-            <FbPalette addField={addField} startDrag={drag.startDrag} endDrag={drag.endDrag} />
-            <FbCanvas
-              fields={fields}
-              targets={targets}
-              selected={selected}
-              accent={accent}
-              {...drag}
-              setSelected={setSelected}
-              move={move}
-              remove={remove}
-            />
-            <FbSettings
-              sel={fields.find(f => f.uid === selected) || null}
-              fields={fields}
-              targets={targets}
-              accent={accent}
-              problems={problems}
-              update={(u, patch) => change(patched(fields, u, patch))}
-            />
-          </div>
-        )}
-      </div>
-    </div>
+      {loading ? (
+        <Waiting why={why} again={load} />
+      ) : tab === 'preview' ? (
+        <FbPreview fields={fields} accent={accent} change={change} />
+      ) : (
+        <div
+          style={{
+            flex: 1,
+            display: 'grid',
+            gridTemplateColumns: '210px 1fr 340px',
+            minHeight: 0,
+            overflowY: 'auto',
+          }}
+        >
+          <FbPalette addField={addField} startDrag={drag.startDrag} endDrag={drag.endDrag} />
+          <FbCanvas
+            fields={fields}
+            targets={targets}
+            selected={selected}
+            accent={accent}
+            {...drag}
+            setSelected={setSelected}
+            move={move}
+            remove={remove}
+          />
+          <FbSettings
+            sel={fields.find(f => f.uid === selected) || null}
+            fields={fields}
+            targets={targets}
+            accent={accent}
+            problems={problems}
+            update={(u, patch) => change(patched(fields, u, patch))}
+          />
+        </div>
+      )}
+    </Window>
   )
 }

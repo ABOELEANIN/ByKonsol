@@ -67,6 +67,52 @@ export function RoutingsTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   )
 }
 
+type StepProps = { x: Any; canWrite: boolean; set: (y: Partial<Any>) => void; remove: () => void }
+function StepRow({ x, canWrite: w, set, remove }: StepProps) {
+  return (
+    <tr>
+      <Td style={{ width: 70 }}>
+        <Input type="number" value={x.step_no} disabled={!w} onChange={e => set({ step_no: e.target.value })} />
+      </Td>
+      <Td>
+        <Input value={x.operation} disabled={!w} onChange={e => set({ operation: e.target.value })} />
+      </Td>
+      <Td>
+        <Input value={x.work_center} disabled={!w} onChange={e => set({ work_center: e.target.value })} />
+      </Td>
+      {(['setup_minutes', 'run_minutes', 'cost_per_hour'] as const).map(c => (
+        <Td key={c} style={{ width: 100 }}>
+          <Input
+            type="number"
+            value={s(x[c])}
+            disabled={!w}
+            onChange={e =>
+              set({
+                [c]: e.target.value,
+                ...(c === 'cost_per_hour' && e.target.value && !x.currency ? { currency: 'EGP' } : {}),
+              })
+            }
+          />
+        </Td>
+      ))}
+      <Td style={{ width: 80 }}>
+        <Input
+          value={x.currency}
+          disabled={!w || !x.cost_per_hour}
+          onChange={e => set({ currency: e.target.value.toUpperCase().slice(0, 3) })}
+        />
+      </Td>
+      <Td>
+        {w && (
+          <Btn small variant="ghost" color="#FB7185" onClick={remove}>
+            REMOVE
+          </Btn>
+        )}
+      </Td>
+    </tr>
+  )
+}
+
 function RoutingDrawer({
   row,
   meta,
@@ -155,61 +201,15 @@ function RoutingDrawer({
           </tr>
         </thead>
         <tbody>
-          {steps.map((x, k) => {
-            const set = (y: Partial<Any>) => setSteps(xs => xs.map((z, j) => (j === k ? { ...z, ...y } : z)))
-            return (
-              <tr key={k}>
-                <Td style={{ width: 70 }}>
-                  <Input
-                    type="number"
-                    value={x.step_no}
-                    disabled={!w}
-                    onChange={e => set({ step_no: e.target.value })}
-                  />
-                </Td>
-                <Td>
-                  <Input value={x.operation} disabled={!w} onChange={e => set({ operation: e.target.value })} />
-                </Td>
-                <Td>
-                  <Input value={x.work_center} disabled={!w} onChange={e => set({ work_center: e.target.value })} />
-                </Td>
-                {(['setup_minutes', 'run_minutes', 'cost_per_hour'] as const).map(c => (
-                  <Td key={c} style={{ width: 100 }}>
-                    <Input
-                      type="number"
-                      value={s(x[c])}
-                      disabled={!w}
-                      onChange={e =>
-                        set({
-                          [c]: e.target.value,
-                          ...(c === 'cost_per_hour' && e.target.value && !x.currency ? { currency: 'EGP' } : {}),
-                        })
-                      }
-                    />
-                  </Td>
-                ))}
-                <Td style={{ width: 80 }}>
-                  <Input
-                    value={x.currency}
-                    disabled={!w || !x.cost_per_hour}
-                    onChange={e => set({ currency: e.target.value.toUpperCase().slice(0, 3) })}
-                  />
-                </Td>
-                <Td>
-                  {w && (
-                    <Btn
-                      small
-                      variant="ghost"
-                      color="#FB7185"
-                      onClick={() => setSteps(xs => xs.filter((_, j) => j !== k))}
-                    >
-                      REMOVE
-                    </Btn>
-                  )}
-                </Td>
-              </tr>
-            )
-          })}
+          {steps.map((x, k) => (
+            <StepRow
+              key={k}
+              x={x}
+              canWrite={w}
+              set={y => setSteps(xs => xs.map((z, j) => (j === k ? { ...z, ...y } : z)))}
+              remove={() => setSteps(xs => xs.filter((_, j) => j !== k))}
+            />
+          ))}
         </tbody>
       </table>
       {w && (

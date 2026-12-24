@@ -8,28 +8,21 @@ import { forceDelete, functionDelete, orgFunctionSave, orgReorder, orgRestoreDef
 import { deleteDepartment, insertDepartment, updateDepartment } from '../data/tables'
 import { NO_DEPT, type Dept, type Fn, type FnForm } from './OrganisationClientParts'
 
-/** Adding, renaming, switching off, moving and deleting departments and functions, with the forms for it. */
-export function useOrgEdits({
-  supabase,
-  companyId,
-  depts,
-  flash,
-  loadOrg,
-  reload,
-}: {
+type EditsIn = {
   supabase: Db
   companyId: string
   depts: Dept[]
   flash: (m: string, ok?: boolean) => void
   loadOrg: () => void
   reload: () => void
-}) {
-  const [deptForm, setDeptForm] = useState<{ id: string | null; name: string } | null>(null)
-  const [fnForm, setFnForm] = useState<FnForm | null>(null)
-  const [confirm, setConfirm] = useState<{ id: string; name: string; detail: string } | null>(null)
-  const [confirmDept, setConfirmDept] = useState<Dept | null>(null)
-  const [busy, setBusy] = useState(false)
+}
 
+function useDeptEdits(
+  { supabase, companyId, depts, flash, loadOrg, reload }: EditsIn,
+  setBusy: (busy: boolean) => void,
+) {
+  const [deptForm, setDeptForm] = useState<{ id: string | null; name: string } | null>(null)
+  const [confirmDept, setConfirmDept] = useState<Dept | null>(null)
   const saveDept = async () => {
     if (!deptForm || !deptForm.name.trim()) return
     setBusy(true)
@@ -69,6 +62,16 @@ export function useOrgEdits({
       reload()
     }
   }
+  return { deptForm, setDeptForm, confirmDept, setConfirmDept, saveDept, toggleDept, removeDept }
+}
+
+/** Adding, renaming, switching off, moving and deleting departments and functions, with the forms for it. */
+export function useOrgEdits({ supabase, companyId, depts, flash, loadOrg, reload }: EditsIn) {
+  const [fnForm, setFnForm] = useState<FnForm | null>(null)
+  const [confirm, setConfirm] = useState<{ id: string; name: string; detail: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const deptEdits = useDeptEdits({ supabase, companyId, depts, flash, loadOrg, reload }, setBusy)
+
   const saveFn = async () => {
     if (!fnForm || !fnForm.name.trim()) return
     setBusy(true)
@@ -142,18 +145,12 @@ export function useOrgEdits({
   }
 
   return {
-    deptForm,
-    setDeptForm,
+    ...deptEdits,
     fnForm,
     setFnForm,
     confirm,
     setConfirm,
-    confirmDept,
-    setConfirmDept,
     busy,
-    saveDept,
-    toggleDept,
-    removeDept,
     saveFn,
     toggleFn,
     move,

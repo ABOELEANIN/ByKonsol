@@ -281,6 +281,71 @@ export function SourcesEditor({
   )
 }
 
+type QueryProps = {
+  x: LegalRow
+  open: boolean
+  setOpen: (open: boolean) => void
+  save: (patch: Partial<LegalRow>) => void
+}
+function QueryRow({ x, open, setOpen, save }: QueryProps) {
+  const [editText, setEditText] = useState('')
+  return (
+    <Row>
+      <Badge>{String(x.lang).toUpperCase()}</Badge>
+      {open ? (
+        <span style={{ display: 'flex', gap: 6, flex: '1 1 300px' }}>
+          <Input
+            value={editText}
+            onChange={e => setEditText(e.target.value)}
+            dir="auto"
+            style={{ flex: 1 }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && editText.trim()) save({ query: editText })
+            }}
+          />
+          <Btn small disabled={!editText.trim()} onClick={() => save({ query: editText })}>
+            SAVE
+          </Btn>
+          <Btn small variant="ghost" onClick={() => setOpen(false)}>
+            CANCEL
+          </Btn>
+        </span>
+      ) : (
+        <span
+          dir="auto"
+          style={{
+            color: x.retired ? C.faint : C.text,
+            flex: '1 1 300px',
+            textDecoration: x.retired ? 'line-through' : undefined,
+          }}
+        >
+          {x.query}
+          {typeof x.note === 'string' && x.note && <span style={{ color: C.faint }}> · {x.note}</span>}
+        </span>
+      )}
+      {x.owner_added && <Badge color={C.purple}>ADDED BY SUPER ADMIN</Badge>}
+      <span>
+        {x.hits} hits / {x.tries} tries
+      </span>
+      {!open && (
+        <Btn
+          small
+          variant="ghost"
+          onClick={() => {
+            setOpen(true)
+            setEditText(x.query)
+          }}
+        >
+          EDIT
+        </Btn>
+      )}
+      <Btn small variant="ghost" onClick={() => save({ retired: !x.retired })}>
+        {x.retired ? 'USE AGAIN' : 'STOP'}
+      </Btn>
+    </Row>
+  )
+}
+
 export function QueriesEditor({
   supabase,
   flash,
@@ -297,7 +362,6 @@ export function QueriesEditor({
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
-  const [editText, setEditText] = useState('')
   const add = async () => {
     setBusy(true)
     const { error } = await lexQuerySave(supabase, {
@@ -376,59 +440,13 @@ export function QueriesEditor({
         </div>
       </div>
       {queries.map(x => (
-        <Row key={x.id}>
-          <Badge>{String(x.lang).toUpperCase()}</Badge>
-          {editId === x.id ? (
-            <span style={{ display: 'flex', gap: 6, flex: '1 1 300px' }}>
-              <Input
-                value={editText}
-                onChange={e => setEditText(e.target.value)}
-                dir="auto"
-                style={{ flex: 1 }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && editText.trim()) save(x, { query: editText })
-                }}
-              />
-              <Btn small disabled={!editText.trim()} onClick={() => save(x, { query: editText })}>
-                SAVE
-              </Btn>
-              <Btn small variant="ghost" onClick={() => setEditId(null)}>
-                CANCEL
-              </Btn>
-            </span>
-          ) : (
-            <span
-              dir="auto"
-              style={{
-                color: x.retired ? C.faint : C.text,
-                flex: '1 1 300px',
-                textDecoration: x.retired ? 'line-through' : undefined,
-              }}
-            >
-              {x.query}
-              {typeof x.note === 'string' && x.note && <span style={{ color: C.faint }}> · {x.note}</span>}
-            </span>
-          )}
-          {x.owner_added && <Badge color={C.purple}>ADDED BY SUPER ADMIN</Badge>}
-          <span>
-            {x.hits} hits / {x.tries} tries
-          </span>
-          {editId !== x.id && (
-            <Btn
-              small
-              variant="ghost"
-              onClick={() => {
-                setEditId(x.id)
-                setEditText(x.query)
-              }}
-            >
-              EDIT
-            </Btn>
-          )}
-          <Btn small variant="ghost" onClick={() => save(x, { retired: !x.retired })}>
-            {x.retired ? 'USE AGAIN' : 'STOP'}
-          </Btn>
-        </Row>
+        <QueryRow
+          key={x.id}
+          x={x}
+          open={editId === x.id}
+          setOpen={on => setEditId(on ? x.id : null)}
+          save={patch => save(x, patch)}
+        />
       ))}
     </>
   )
