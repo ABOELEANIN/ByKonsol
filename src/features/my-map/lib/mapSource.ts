@@ -133,7 +133,7 @@ export class MapSource {
     this.compass = el
   }
 
-  /** Outline the user's country, show its ports and fly so it fills the view. False when the country is not on the map. */
+  /** Outline the user's country, show its ports and turn the whole earth to it. False when the country is not on the map. */
   focusCountry(code: string, ports: W3Port[]) {
     this.homeFit = null
     this.homeCc = ''
@@ -177,7 +177,7 @@ export class MapSource {
     this.homeCc = code
     this.sat?.setHome()
     import('@/infra/cache/mapcache').then(m => m.warmCountry(code, this.cShapes[code])).catch(() => {})
-    this.fitHome()
+    this.sat?.showHome()
     return true
   }
   /** every country on the map, with its name in the given language, A to Z */

@@ -188,7 +188,7 @@
     "src/features/my-map/components/useMyMap.ts": 23,
     "src/features/my-map/lib/closeup.ts": 36,
     "src/features/my-map/lib/closeupScene.ts": 3,
-    "src/features/my-map/lib/globe.ts": 14,
+    "src/features/my-map/lib/globe.ts": 13,
     "src/features/my-map/lib/mapLib.ts": 7,
     "src/features/my-map/lib/world3d-geo.ts": 5,
     "src/features/my-map/lib/world3d-models.ts": 17,
