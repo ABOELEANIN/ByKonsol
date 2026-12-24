@@ -1,5 +1,6 @@
 'use client'
 import { Btn, C, Drawer, Field, Input, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { becomesText, type Candidate } from '../lib/companies'
 import type { MakePortal } from './useMakePortal'
 
@@ -95,7 +96,7 @@ export function CompanyMakePortal({ m }: { m: MakePortal }) {
           />
         </Field>
       )}
-      <Candidates m={m} />
+      {m.why ? <NoAnswer why={m.why} again={m.again} /> : <Candidates m={m} />}
       {m.pick && <Outcome pick={m.pick} />}
     </Drawer>
   )

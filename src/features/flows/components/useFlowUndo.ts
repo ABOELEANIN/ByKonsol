@@ -23,13 +23,15 @@ export function useFlowUndo(p: {
   const [, bump] = useState(0)
   const redraw = () => bump(x => x + 1)
 
+  /** Keeps the draft as it is now; false when it could not be read. */
   async function checkpoint() {
     const { data, error } = await flowSnapshot(supabase, { p_template: templateId })
-    if (error || !data) return
+    if (error || !data) return false
     undoS.current.push(data)
     if (undoS.current.length > 40) undoS.current.shift()
     redoS.current = []
     redraw()
+    return true
   }
   async function swap(from: RefObject<Json[]>, to: RefObject<Json[]>, word: 'Undone' | 'Redone') {
     if (ro || busy || !from.current.length) return
@@ -59,11 +61,11 @@ export function useFlowUndo(p: {
       return undefined
     }
     setBusy(true)
-    if (undoable) await checkpoint()
+    const kept = undoable && (await checkpoint())
     const { data, error } = await fn()
     setBusy(false)
     if (error) {
-      if (undoable) {
+      if (kept) {
         undoS.current.pop()
         redraw()
       }
@@ -76,7 +78,8 @@ export function useFlowUndo(p: {
     return (data ?? true) as T
   }
   return {
-    ...{ busy, setBusy, checkpoint, run },
+    ...{ busy, setBusy, run },
+    checkpoint: async () => void (await checkpoint()),
     undo: () => swap(undoS, redoS, 'Undone'),
     redo: () => swap(redoS, undoS, 'Redone'),
     undoCount: undoS.current.length,

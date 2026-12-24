@@ -14,7 +14,8 @@ type Props = { at: LinkEdit; c: LandingContent; onClose: () => void; onSave: (l:
 /** Where a button of the page leads, asked beside that button. */
 export function LinkEditor({ at, c, onClose, onSave }: Props) {
   const cur = at.get(c)
-  const sections = c.sections.filter(s => s.show)
+  // a button may lead to a section that is hidden now: it stays in the list, or another one would look chosen
+  const sections = c.sections.filter(s => s.show || cur.href === `#${s.id}`)
   const [label, setLabel] = useState(cur.label)
   const [kind, setKind] = useState(linkKind(cur.href))
   const [section, setSection] = useState(cur.href.startsWith('#') ? cur.href.slice(1) : sections[0]?.id || '')

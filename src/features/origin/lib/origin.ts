@@ -149,7 +149,8 @@ export const endingSoon = (proofs: Proof[]) =>
     .filter(p => p.status === 'CONFIRMED' && p.days_left !== null && p.days_left >= 0 && p.days_left <= WARN_DAYS)
     .sort((a, b) => Number(a.days_left) - Number(b.days_left))
 
-export type LineForm = { id: number; key: string; quantity: string; ex_works: string }
+/** name: the goods of a stored line, also when its export or lot is no longer offered */
+export type LineForm = { id: number; key: string; name: string; quantity: string; ex_works: string }
 type Text =
   | ('id' | 'kind' | 'proof_no' | 'scheme_code' | 'origin_country' | 'authority' | 'exporter' | 'manufacturer')
   | ('importer' | 'invoice_ref' | 'shipment_ref' | 'issued_on' | 'valid_until' | 'replaces_id' | 'note')
@@ -168,11 +169,17 @@ export const proofForm = (p: Partial<Proof>, today: string): ProofForm => ({
   ...{ shipment_ref: text(p.shipment_ref), issued_on: p.issued_on || today, valid_until: text(p.valid_until) },
   ...{ replaces_id: text(p.replaces_id), note: text(p.note) },
   // the ex-works value belongs to the check, which is made again with every save
-  lines: (p.lines || []).map((l, i) => ({ id: i + 1, key: lineKey(l), quantity: text(l.quantity), ex_works: '' })),
+  lines: (p.lines || []).map((l, i) => ({
+    ...{ id: i + 1, key: lineKey(l), name: [l.item_code, l.lot_no].filter(Boolean).join(' · ') },
+    ...{ quantity: text(l.quantity), ex_works: '' },
+  })),
 })
 export const withLine = (f: ProofForm): ProofForm => ({
   ...f,
-  lines: [...f.lines, { id: 1 + Math.max(0, ...f.lines.map(l => l.id)), key: '', quantity: '', ex_works: '' }],
+  lines: [
+    ...f.lines,
+    { id: 1 + Math.max(0, ...f.lines.map(l => l.id)), key: '', name: '', quantity: '', ex_works: '' },
+  ],
 })
 /** The proof as the database takes it: an export by its number, a lot by its goods and its own number */
 export const proofPayload = (f: ProofForm) => ({
@@ -196,6 +203,12 @@ export const choices = (home: Home, direction: Proof['direction']): Opt[] =>
         value: `${l.item_code}|${l.lot_no}`,
         label: `${l.item_code} · ${l.lot_no} · ${qty(l.quantity)}`,
       }))
+
+/** What a line can name; its stored choice stays among them when the newest ones no longer hold it */
+export function choicesFor(home: Home, direction: Proof['direction'], l: LineForm): Opt[] {
+  const list = choices(home, direction)
+  return !l.name || list.some(o => o.value === l.key) ? list : [{ value: l.key, label: l.name }, ...list]
+}
 
 /** The rows of the file of the register: one per line of goods */
 export const registerFile = (proofs: Proof[]) =>

@@ -93,7 +93,7 @@ export function OrgTypeEditor({ companyId, flash }: { companyId: string; flash: 
     const before = type
     setType(code)
     const { error } = await orgTypeSet(supabase, { p_company: companyId, p_type: code })
-    if (error) setType(before)
+    if (error && asked.current === companyId) setType(before)
     flash(error ? errMsg(error) : t('Saved'), !error)
   }
   // "No type yet" would invite to choose one over the type it has

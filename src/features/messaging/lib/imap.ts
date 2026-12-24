@@ -58,7 +58,7 @@ type MailAuth = {
 }
 
 export async function imapClient(o: MailAuth) {
-  return new ImapFlow({
+  const client = new ImapFlow({
     ...(await mailHost('imap', o.host, o.port || 993)),
     secure: o.secure !== false,
     auth: o.accessToken ? { user: o.user, accessToken: o.accessToken } : { user: o.user, pass: o.password || '' },
@@ -67,6 +67,9 @@ export async function imapClient(o: MailAuth) {
     greetingTimeout: 15_000,
     connectionTimeout: 15_000,
   })
+  // a connection that breaks also fails the command that waits for it; an event nobody listens to would stop the server
+  client.on('error', () => {})
+  return client
 }
 
 /** Plain-language explanation of common connection failures. */
@@ -145,6 +148,12 @@ const addrs = (a: AddressObject | AddressObject[] | undefined) =>
 const ids = (v: string | string[] | undefined) =>
   (Array.isArray(v) ? v : v ? String(v).split(/\s+/) : []).map(s => s.trim()).filter(Boolean)
 
+const tooLarge = (m: FetchMessageObject) => (m.size || 0) > MAX_SOURCE_BYTES
+
+/** The first of these that is a date. */
+const isoOf = (...given: (string | Date | undefined)[]) =>
+  given.flatMap(d => (d && Number.isFinite(+new Date(d)) ? [new Date(d).toISOString()] : []))[0] ?? null
+
 function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject, p: ParsedMail | null): OutMessage {
   const env = msg.envelope
   const messageId = (p?.messageId || env?.messageId || '').trim() || null
@@ -163,11 +172,12 @@ function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject,
     bcc: p ? addrs(p.bcc) : [],
     subject: p?.subject ?? env?.subject ?? null,
     html: p && typeof p.html === 'string' ? p.html : null,
-    text: p?.text ?? (p ? null : '(This message is too large to show here. Open it in your email app.)'),
-    date:
-      p?.date || env?.date || msg.internalDate || null
-        ? new Date((p?.date || env?.date || msg.internalDate) as string | number | Date).toISOString()
-        : null,
+    text:
+      p?.text ??
+      (p
+        ? null
+        : `(This message ${tooLarge(msg) ? 'is too large to show' : 'cannot be shown'} here. Open it in your email app.)`),
+    date: isoOf(p?.date, env?.date, msg.internalDate),
     seen: !!msg.flags?.has('\\Seen'),
     folder,
     attachments: files.map(a => ({
@@ -242,9 +252,11 @@ export async function syncImap(
             continue
           }
           let parsed: ParsedMail | null = null
-          if ((head.size || 0) <= MAX_SOURCE_BYTES) {
+          if (!tooLarge(head)) {
             const full = await client.fetchOne(String(uid), { source: true }, { uid: true })
-            if (full && full.source) parsed = await simpleParser(full.source, { skipImageLinks: true })
+            // one message that cannot be taken apart does not hold back the ones after it
+            if (full && full.source)
+              parsed = await simpleParser(full.source, { skipImageLinks: true }).catch(() => null)
           }
           batch.push(toMessage(folder, uidValidity, head, parsed))
           state.lastUid = uid

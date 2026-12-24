@@ -68,7 +68,12 @@ export default function AssistantWidget({
       const reply = j.reply || j.error || 'Something went wrong. Please try again.'
       setMsgs(m => [
         ...m,
-        { role: 'assistant', content: reply, tone: j.verdict && j.verdict !== 'answer' ? 'muted' : undefined },
+        // an error is not an answer: it is not sent along with the next question
+        {
+          role: 'assistant',
+          content: reply,
+          tone: (j.verdict || 'answer') !== 'answer' || !r.ok ? 'muted' : undefined,
+        },
       ])
     } catch {
       setMsgs(m => [

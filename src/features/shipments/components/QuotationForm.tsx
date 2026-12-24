@@ -252,7 +252,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
 
       <button
         onClick={save}
-        disabled={saving || !lspName}
+        disabled={saving || !lspName.trim()}
         style={{
           background: saving || !lspName ? 'var(--byk-muted)' : '#6366F1',
           color: saving || !lspName ? 'var(--byk-sub)' : '#FFFFFF',

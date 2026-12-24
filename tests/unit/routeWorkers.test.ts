@@ -22,7 +22,7 @@ vi.mock('imapflow', () => ({
   ImapFlow: class {
     constructor() {
       if (!now.imap) throw new Error('getaddrinfo ENOTFOUND')
-      return now.imap
+      return Object.assign(now.imap, { on: () => {} }) as object
     }
   },
 }))

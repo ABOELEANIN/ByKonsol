@@ -1,15 +1,10 @@
 'use client'
-import { useState } from 'react'
 import { Btn, Field, Input } from '@/shared/ui/kit'
+import { useCopy } from '../hooks/useCopy'
 
 /** A value to paste somewhere else, with a button that copies it */
 export function Copyable({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    navigator.clipboard?.writeText(value)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
+  const { copied, copy } = useCopy(value)
   return (
     <Field label={label}>
       <div style={{ display: 'flex', gap: 6 }}>

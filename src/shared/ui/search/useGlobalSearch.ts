@@ -4,13 +4,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { SEARCH_RECENT_KEY as RECENT_KEY } from '@/infra/cache/privateKeys'
 import type { Hit } from './places'
+import { rowsOf } from '@/shared/lib/answers'
 import { completionOf, findHits, groupHits, withRecent, type Answer } from './rules'
 
 /** Asks the server a moment after the last key. */
 function useServerHits(term: string) {
   const [answer, setAnswer] = useState<Answer>({ words: '', hits: [] })
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
+    setFailed(false)
     if (term.length < 2) {
       setAnswer({ words: '', hits: [] })
       setLoading(false)
@@ -20,11 +23,11 @@ function useServerHits(term: string) {
     const ctl = new AbortController()
     const t = setTimeout(async () => {
       const hits = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctl.signal })
-        .then(r => r.json())
-        .then((j: { hits?: Hit[] }) => j.hits || [])
-        .catch(() => [])
+        .then(async r => (r.ok ? rowsOf<Hit>((await r.json()).hits) : null))
+        .catch(() => null)
       if (ctl.signal.aborted) return // other words are typed by now
-      setAnswer({ words: term, hits })
+      setFailed(!hits) // no answer is not "nothing found"
+      setAnswer({ words: term, hits: hits ?? [] })
       setLoading(false)
     }, 180)
     return () => {
@@ -32,14 +35,14 @@ function useServerHits(term: string) {
       ctl.abort()
     }
   }, [term])
-  return { answer, loading }
+  return { answer, loading, failed }
 }
 
 function useRecent() {
   const [recent, setRecent] = useState<string[]>([])
   useEffect(() => {
     try {
-      setRecent(JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'))
+      setRecent(rowsOf(JSON.parse(localStorage.getItem(RECENT_KEY) || '[]')))
     } catch {
       /* storage unavailable */
     }
@@ -91,7 +94,7 @@ export function useGlobalSearch() {
   }, [])
 
   const needle = q.trim().toLowerCase()
-  const { answer, loading } = useServerHits(needle)
+  const { answer, loading, failed } = useServerHits(needle)
   const hits = useMemo(() => findHits(needle, answer, scope), [needle, answer, scope])
   const groups = useMemo(() => groupHits(hits), [hits])
   const flat = useMemo(() => groups.flatMap(g => g.items), [groups])
@@ -120,7 +123,7 @@ export function useGlobalSearch() {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setOpen(true)
-      setActive(a => Math.min(a + 1, flat.length - 1))
+      setActive(a => Math.max(0, Math.min(a + 1, flat.length - 1)))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActive(a => Math.max(a - 1, 0))
@@ -134,7 +137,7 @@ export function useGlobalSearch() {
 
   return {
     ...{ box, wrap, q, setQ, open, setOpen, scope, setScope, active, setActive },
-    ...{ recent, needle, loading, hits, groups, flat, completion, go, onKeyDown },
+    ...{ recent, needle, loading, failed, hits, groups, flat, completion, go, onKeyDown },
   }
 }
 export type Search = ReturnType<typeof useGlobalSearch>

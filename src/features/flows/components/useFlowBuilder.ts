@@ -79,7 +79,7 @@ export function useFlowBuilder(props: { templateId: string; accent: string; onCh
   const { jump, centre, ...view } = useFlowView(nodes, data.loading)
   const sticky = useFlowNotes({ supabase, templateId, ro, flash, load, checkpoint, setNotes: data.setNotes, centre })
   const publishing = useFlowPublish({ supabase, templateId, nodes, setIssues: data.setIssues, flash, run })
-  const replaying = useFlowReplay({ supabase, templateId, nodes, edges })
+  const replaying = useFlowReplay({ supabase, templateId, nodes, edges, flash })
   const [diff, setDiff] = useState<Diff | null>(null)
 
   const nodeById = (id: string) => nodes.find(n => n.id === id)

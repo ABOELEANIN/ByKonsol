@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { setOauthClient } from '../data/messaging'
 import { errMsg, C, Panel, exo, Btn, Field, Input, PasswordInput, mono } from '@/shared/ui/kit'
+import { Copyable } from './Copyable'
 
 /** Portal Super Admin only: the Google Cloud / Microsoft Entra app that powers one-click sign-in for every company. */
 export function OAuthSetup({
@@ -22,7 +23,6 @@ export function OAuthSetup({
   const [id, setId] = useState(status.client_id || '')
   const [secret, setSecret] = useState('')
   const [busy, setBusy] = useState(false)
-  const [copied, setCopied] = useState(false)
   useEffect(() => {
     setId(status.client_id || '')
   }, [status.client_id])
@@ -135,26 +135,7 @@ export function OAuthSetup({
                 <li key={i}>{x}</li>
               ))}
             </ol>
-            <Field label={`REDIRECT URI TO PASTE IN ${g ? 'GOOGLE' : 'MICROSOFT'}`}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <Input value={redirect} readOnly onFocus={e => e.target.select()} />
-                <Btn
-                  small
-                  variant="ghost"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(redirect)
-                    } catch {
-                      return // not copied: the address stays there to be copied by hand
-                    }
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1500)
-                  }}
-                >
-                  {copied ? 'COPIED' : 'COPY'}
-                </Btn>
-              </div>
-            </Field>
+            <Copyable label={`REDIRECT URI TO PASTE IN ${g ? 'GOOGLE' : 'MICROSOFT'}`} value={redirect} />
             <Field label={g ? 'CLIENT ID' : 'APPLICATION (CLIENT) ID'} required>
               <Input
                 value={id}

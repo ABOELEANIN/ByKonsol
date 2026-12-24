@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { changeVariants, itemxGet, itemxPacks, recipeList } from '../../../data/items'
 import { axesOf, namedAxes, recipeOf, sameAxes, type Axis } from '../../../lib/variants'
@@ -27,7 +28,9 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
         recipeList(supabase, { p_tenant: tenant, p_q: c }),
       ])
       if (mine !== round.current) return
-      if (g.error) return flashRef.current(errMsg(g.error), false)
+      // without its recipes the style would look as if it had none
+      const why = unread(g, pk, rl)
+      if (why) return flashRef.current(why, false)
       const d = g.data as Any
       const packs = pk.data as Any | null
       setNow({

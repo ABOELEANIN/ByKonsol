@@ -1,7 +1,7 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { grid, Hint, RecordWindow, Table } from '@/shared/ui/register'
 import type { Origin } from '../hooks/useOrigin'
-import { choices, DIRECTIONS, KINDS, withLine, type Home, type LineForm, type ProofForm } from '../lib/origin'
+import { choicesFor, DIRECTIONS, KINDS, withLine, type Home, type LineForm, type ProofForm } from '../lib/origin'
 
 type Set = (part: Partial<ProofForm>) => void
 
@@ -81,9 +81,9 @@ function Line({ l, f, home, set }: LineProps) {
       <Td>
         <Select
           value={l.key}
-          onChange={key => set({ key })}
+          onChange={key => set({ key, name: '' })}
           placeholder={issued ? 'Choose an export' : 'Choose a lot'}
-          options={choices(home, f.direction)}
+          options={choicesFor(home, f.direction, l)}
         />
       </Td>
       {number('quantity', 'Quantity on the proof')}

@@ -24,14 +24,15 @@ const twoLetters = (text: string) => text.length >= 2
 export function useCustoms(flash: (text: string, ok?: boolean) => void) {
   const supabase = useMemo(() => createClient(), [])
   const [home, setHome] = useState<Home | null>(null)
+  const [why, setWhy] = useState('')
   const declaration = useRecordForm<Dec>(flash, forForm)
   const invoice = useRecordForm<Inv>(flash, invoiceForForm)
 
   const load = useCallback(async () => {
     const { data, error } = await cstHome(supabase)
-    if (error) flash(errMsg(error), false)
-    else setHome(data)
-  }, [flash, supabase])
+    setWhy(error ? errMsg(error) : '')
+    if (!error) setHome(data)
+  }, [supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -80,7 +81,7 @@ export function useCustoms(flash: (text: string, ok?: boolean) => void) {
   return {
     supabase,
     flash,
-    home,
+    ...{ home, why, load },
     shipOpts,
     hs,
     ports,
