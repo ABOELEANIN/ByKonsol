@@ -751,9 +751,3 @@ body:has([aria-modal='true']) .byk-mv-open {
 html[data-theme='light'] .byk-icon {
   background-image: var(--icon-light);
 }
-/* a place that stays empty until its picture is uploaded in ICON LIBRARY */
-.byk-icon-later {
-  display: none;
-  width: 18px;
-  height: 18px;
-}

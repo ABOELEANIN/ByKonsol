@@ -73,7 +73,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
 
   const list = useInboxThreads({ supabase, toast, boxes, scope, folder })
   const { threads, setThreads, setLoading, agents, setAgents, pending, load } = list
-  const folderPart = useInboxFolders({ supabase, toast, boxes, scope, folder, setFolder, open, setOpen, list })
+  const folderPart = useInboxFolders({ supabase, toast, boxes, scope, folder, setFolder, setOpen, list })
   const shipmentPart = useInboxShipments({ supabase, toast, open, setLinked: list.setLinked })
   const agentPart = useInboxAgents({ supabase, toast, list })
 

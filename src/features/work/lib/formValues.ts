@@ -2,6 +2,9 @@
 import { fieldOpts, type FormFieldDef } from './fieldTypes'
 import { evalFormula, type Get } from './formula'
 
+/** An address typed without its beginning ("example.com") leads to the website, not to a page of this app. */
+export const webAddress = (typed: string) => (/^([a-z]+:\/\/|mailto:)/i.test(typed) ? typed : `https://${typed}`)
+
 /** Value of every field as it will be stored, Calculated fields included */
 export function computeValues(fields: FormFieldDef[], vals: Record<string, string>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
@@ -49,7 +52,7 @@ function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): unkno
       }
     }
     case 'HYPERLINK':
-      return raw && !/^[a-z]+:\/\//i.test(raw) && !raw.startsWith('mailto:') ? `https://${raw}` : raw
+      return raw && webAddress(raw)
     default:
       return raw
   }

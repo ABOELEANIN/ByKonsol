@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { PAGE_ICONS, pictureOf, type IconName } from './iconMap'
 
-const FOLDER = '/icons/v1'
+export const ICON_FOLDER = '/icons/v1'
 
 /** One picture of the icon set. It follows the dark or light theme by itself (only that picture is loaded); pass `on`
  *  where the surface behind it is always dark or always light. The label beside it or the button's name says what it is.
@@ -22,8 +22,8 @@ export function AppIcon({
 }) {
   const file = pictureOf(name)
   const pictures = file && {
-    '--icon-dark': `url(${FOLDER}/${on ?? 'dark'}/${file}.webp)`,
-    '--icon-light': `url(${FOLDER}/${on ?? 'light'}/${file}.webp)`,
+    '--icon-dark': `url(${ICON_FOLDER}/${on ?? 'dark'}/${file}.webp)`,
+    '--icon-light': `url(${ICON_FOLDER}/${on ?? 'light'}/${file}.webp)`,
   }
   return (
     <span

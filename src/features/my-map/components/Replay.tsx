@@ -96,13 +96,11 @@ export function snapshotAt(live: MapData, rp: ReplayData, t: number): MapData {
     }
   })
   // carriers in transit carry their shipments to where they were
-  shipments.forEach(s => {
-    if (s.status === 'IN_TRANSIT' && s.carrier_key && byKey[s.carrier_key]) {
-      s.lat = byKey[s.carrier_key].lat
-      s.lon = byKey[s.carrier_key].lon
-    }
+  const carried = shipments.map(s => {
+    const c = s.status === 'IN_TRANSIT' && s.carrier_key ? byKey[s.carrier_key] : null
+    return c ? { ...s, lat: c.lat, lon: c.lon } : s // a new record: the live one keeps its own place
   })
-  return { ...live, now: new Date(t).toISOString(), carriers, shipments }
+  return { ...live, now: new Date(t).toISOString(), carriers, shipments: carried }
 }
 
 /** Track actually travelled by a carrier from the start of the replay up to time t. */

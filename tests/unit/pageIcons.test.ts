@@ -5,7 +5,15 @@ import { GROUPS, TOP, adminItems, modules, navItems, platformItems } from '@/fea
 import { FIELD_TYPES } from '@/features/work/forms'
 import { findIcons, iconEntries } from '@/features/platform/lib/iconUses'
 import { ownIconsCss } from '@/shared/lib/ownIcons'
-import { FIELD_ICONS, GROUP_ICONS, ICON_NAMES, MODULE_ICONS, NEEDED_ICONS, PAGE_ICONS } from '@/shared/ui/iconMap'
+import {
+  COMPLIANCE_ICONS,
+  FIELD_ICONS,
+  GROUP_ICONS,
+  ICON_NAMES,
+  MODULE_ICONS,
+  NEEDED_ICONS,
+  PAGE_ICONS,
+} from '@/shared/ui/iconMap'
 
 // A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
 // in ICON LIBRARY and uploads the picture.
@@ -14,6 +22,18 @@ it('every menu page, group and module, and every field type has a picture', () =
   expect(pages.filter(h => !PAGE_ICONS[h])).toEqual([])
   expect(GROUPS.filter(g => !GROUP_ICONS[g.key])).toEqual([])
   expect(modules.filter(m => !MODULE_ICONS[m.code])).toEqual([])
+  expect(Object.keys(COMPLIANCE_ICONS).sort()).toEqual([
+    'COO',
+    'CST',
+    'DRW',
+    'EDF',
+    'EZN',
+    'FZN',
+    'LCM',
+    'QIZ',
+    'TAD',
+    'TMP',
+  ])
   expect(FIELD_TYPES.filter(f => !FIELD_ICONS[f.type])).toEqual([])
 })
 

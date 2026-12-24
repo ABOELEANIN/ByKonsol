@@ -59,7 +59,7 @@ function ExtraOrganizations({ orgs }: { orgs: Registration['extra_orgs'] }) {
 export default function NewRegistrations({ onChanged }: { onChanged?: () => void }) {
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Registration[]>([])
-  const [busy, setBusy] = useState('')
+  const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<[string, boolean] | null>(null)
   const [unsent, setUnsent] = useState('')
   const [skipped, setSkipped] = useState<string[]>([])
@@ -75,12 +75,12 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
   }, [load])
 
   async function decide(r: Registration, action: Action, reason = '') {
-    setBusy(r.id)
+    setBusy(true)
     setMsg(null)
     setUnsent('')
     setSkipped([])
     const a = await post('/api/admin/signups', { id: r.id, action, reason })
-    setBusy('')
+    setBusy(false)
     if (!a.ok) {
       setMsg([a.error || 'Something went wrong. Please try again', false])
       return
@@ -88,7 +88,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
     setMsg(a.warning ? [String(a.warning), false] : [DONE[action], true])
     if (a.mailed === false) setUnsent(r.email)
     setSkipped((a.skipped as string[]) || [])
-    setAsk(null)
+    setAsk(now => (now?.id === r.id ? null : now)) // words typed for someone else stay
     load()
     onChanged?.()
   }
@@ -119,7 +119,6 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
           </div>
         )}
         {rows.map(r => {
-          const off = busy === r.id
           return (
             <div key={r.id} style={{ padding: '14px 0', borderTop: `1px solid ${C.border}` }}>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -183,33 +182,33 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   {r.status === 'ACTIVE' ? (
                     <>
                       {!r.manager && (
-                        <Btn color={C.green} disabled={off} onClick={() => decide(r, 'LM')}>
+                        <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'LM')}>
                           ASSIGN AS LOGISTICS MANAGER
                         </Btn>
                       )}
-                      <Btn color={C.blue} disabled={off} onClick={() => decide(r, 'LD')}>
+                      <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'LD')}>
                         ASSIGN AS LOGISTICS DIRECTOR
                       </Btn>
-                      <Btn variant="ghost" color={C.blue} disabled={off} onClick={() => decide(r, 'USER')}>
+                      <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => decide(r, 'USER')}>
                         KEEP AS INTERNAL USER
                       </Btn>
                     </>
                   ) : (
                     <>
                       {r.match && r.match.account !== 'platform' && (
-                        <Btn color={C.green} disabled={off} onClick={() => decide(r, 'MATCH')}>
+                        <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'MATCH')}>
                           JOIN THE EXISTING ORGANIZATION
                         </Btn>
                       )}
                       {r.hold_reason !== 'TAX' && (
-                        <Btn color={C.blue} disabled={off} onClick={() => decide(r, 'NEW')}>
+                        <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'NEW')}>
                           CREATE A NEW ORGANIZATION
                         </Btn>
                       )}
                       <Btn
                         variant="ghost"
                         color={C.blue}
-                        disabled={off}
+                        disabled={busy}
                         onClick={() => setAsk({ id: r.id, action: 'INFO', reason: '' })}
                       >
                         ASK FOR INFORMATION
@@ -219,7 +218,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   <Btn
                     variant="ghost"
                     color={C.red}
-                    disabled={off}
+                    disabled={busy}
                     onClick={() => setAsk({ id: r.id, action: 'REJECT', reason: '' })}
                   >
                     REJECT
@@ -242,7 +241,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
                   />
                   <Btn
                     color={ask.action === 'INFO' ? C.blue : C.red}
-                    disabled={off || !ask.reason.trim()}
+                    disabled={busy || !ask.reason.trim()}
                     onClick={() => decide(r, ask.action, ask.reason)}
                   >
                     {ask.action === 'INFO' ? 'SEND' : 'REJECT'}

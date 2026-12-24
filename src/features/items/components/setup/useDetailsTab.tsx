@@ -11,6 +11,7 @@ const unfinished = (rows: Any[], ...fields: string[]) =>
 export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initialItem?: string }) {
   const [code, setCode] = useState(s(initialItem).toUpperCase())
   const [d, setD] = useState<Any | null>(null)
+  const [failed, setFailed] = useState('')
   const [it, setIt] = useState<Any>({} as Any)
   const [mf, setMf] = useState<Any | null>(null)
   const [tr, setTr] = useState<Any | null>(null)
@@ -105,16 +106,19 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     async (c: string) => {
       const { data, error } = await itemxGet(supabase, { p_tenant: tenant, p_item: c })
       if (opened.current !== c) return null
+      setFailed(error ? errMsg(error) : '')
       if (error) flashRef.current(errMsg(error), false)
       return error ? null : (data as Any)
     },
     [supabase, tenant],
   )
-  useEffect(() => {
+  const read = useCallback(() => {
     opened.current = code
+    setFailed('')
     setD(null) // until the answer is there, nothing of the one before can be saved under this code
     if (code) ask(code).then(x => x && apply(x))
   }, [code, ask])
+  useEffect(read, [read])
   /** Shows the files again after one was added or removed. What is typed in the other fields stays. */
   const reloadFiles = () => ask(code).then(x => x && setD(x))
 
@@ -207,6 +211,8 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     flash,
     code,
     setCode,
+    failed,
+    read,
     d,
     it,
     mf,
