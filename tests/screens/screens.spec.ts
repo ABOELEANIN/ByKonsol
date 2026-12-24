@@ -5627,6 +5627,63 @@ test.describe('customs with a second person', () => {
     await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
   })
 
+  test('machinery released temporarily: the charge of the months, a payment, and the day it left', async ({ page }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `T${Date.now() % 1000000}`
+    // customs released it 5 days ago; its duty is 1,000
+    const icd = {
+      ...{ decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
+      ...{ released_at: daysAgo(5), lodged_at: daysAgo(6) },
+      lines: [{ hs_code: '110100', description: 'Press', quantity: 1, uom: 'KG', customs_value: 9000 }],
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'TAD', 'Temporary admission', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'TAD');
+    with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
+      values ('TAD', 'EG', 'Customs', 'Law ${no}', 'Only for the test') returning id)
+    insert into cst.machine_rule (jurisdiction, kind, month_pct, year_pct, source_id, effective_from)
+      select 'EG', 'GENERAL', 2, 20, id, '2020-01-01' from s where not exists (select 1 from cst.machine_rule)`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('TAD', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}')`)
+    screenSql(`with l as (select l.id, l.tenant_id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}')
+      insert into cst.declaration_tax (line_id, tenant_id, tax_type, base, amount) select id, tenant_id, 'DUTY', 9000, 1000 from l
+      on conflict (line_id, tax_type) do update set amount = 1000`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/claims')
+    await main.getByRole('button', { name: 'MACHINERY', exact: true }).click()
+    await main.getByRole('button', { name: '+ NEW MACHINE' }).click()
+    await field('IMPORT LINE').selectOption({ label: `${no} / 1 · Press · ${daysAgo(5)}` })
+    await save()
+    await expect(page.getByText('Enter the name of the machine')).toBeVisible()
+    await field('NAME').fill(`Press ${no}`)
+    await save()
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no }).first()
+    await expect(row).toContainText('20.00 EGP') // one started month: 2 % of 1,000
+    await row.getByRole('button', { name: 'RECORD PAYMENT' }).click()
+    await expect(field('AMOUNT')).toHaveValue('20')
+    await field('CUSTOMS RECEIPT').fill('R-5')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(row).toContainText('0.00 EGP')
+    await row.getByRole('button', { name: 'EDIT' }).click()
+    await field('HOW IT LEFT').selectOption({ label: 'Exported again' })
+    await save()
+    await expect(page.getByText('Enter how the machine left, the day and the declaration together')).toBeVisible()
+    await field('LEFT ON').fill(daysAgo(1))
+    await field('CUSTOMS DECLARATION').fill('E-7')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(row).toContainText('E-7')
+    await row.getByRole('button', { name: 'OPEN', exact: true }).click()
+    await expect(main.locator('tr', { hasText: 'R-5' }).last()).toContainText('20.00')
+  })
+
   test('duty back: goods that left again unchanged are recorded, and one button claims all that is proven', async ({
     page,
   }) => {

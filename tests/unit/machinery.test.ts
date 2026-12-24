@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+// Machinery released temporarily: what is shown, and what is sent to the database.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+import { Machinery } from '@/features/claims/components/Machinery'
+import { chargeForm, machinesFile, openCharge, type Machine, type MachinesHome } from '@/features/claims/lib/machines'
+
+const PRESS: Machine = {
+  ...{ id: 'm1', name: 'Press', kind: 'GENERAL', line_id: 'l1', declaration_no: 'ICD-1', line_no: 1 },
+  ...{ released_on: '2026-01-10', duty: 1000, currency: 'EGP', months: 12, month_pct: 2, year_pct: 20 },
+  ...{ share_pct: 20, charge: 200, paid: 50, left_how: null, left_on: null, left_ref: null, note: 'Hall 2' },
+  payments: [
+    { id: 5, paid_on: '2026-02-01', amount: 50, receipt: 'R-1', undone_why: null, by: 'Mona' },
+    { id: 6, paid_on: '2026-02-02', amount: 9, receipt: 'R-2', undone_why: 'typed twice', by: null },
+  ],
+}
+const TURBINE: Machine = {
+  ...{ ...PRESS, id: 'm2', name: 'Turbine', kind: 'RENEWABLE', declaration_no: null, duty: null, charge: null },
+  ...{ share_pct: null, months: null, paid: 0, note: null, payments: [] },
+  ...{ left_how: 'RE_EXPORTED', left_on: '2026-05-01', left_ref: 'E-1' },
+}
+const HOME: MachinesHome = {
+  ...{ on: true, unconfirmed: true, machines: [PRESS, TURBINE] },
+  lines: [{ line_id: 'l9', declaration_no: 'ICD-9', line_no: 2, description: 'Loom', released_on: '2026-03-03' }],
+}
+
+describe('machinery released temporarily', () => {
+  let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+  let server: ReturnType<typeof fakeDb>
+  const flash = vi.fn()
+  afterEach(async () => {
+    await page.leave()
+    vi.clearAllMocks()
+  })
+  const open = async (home: unknown = HOME) => {
+    server = fakeDb({ 'rpc.fn_tad_machines': home })
+    client.db = server.db
+    page = await partOf(Machinery, { flash })
+  }
+  const sent = (fn: string) => server.last(`rpc.${fn}`, 'call')
+  const rows = () => [...page.at.querySelectorAll('tr')].map(r => r.textContent)
+
+  it('tells the charge, what was paid and what is open; an unknown charge is never 0', async () => {
+    await open()
+    expect(rows()[1]).toContain('1220 %200.0050.00150.00 EGP')
+    expect(rows()[1]).toContain('In the country')
+    expect(rows()[2]).toContain('Exported again2026-05-01 · E-1')
+    expect(rows()[2]).toContain('———0.00— EGP')
+    expect(page.text()).toContain('The rates come from a law that nobody confirmed yet.')
+    expect(openCharge({ charge: 0.3, paid: 0.1 })).toBe(0.2)
+    expect(machinesFile([PRESS, TURBINE]).map(x => x.OPEN)).toEqual([150, null])
+  })
+
+  it('a new machine is an import line with a name and a kind', async () => {
+    await open()
+    await page.press('+ NEW MACHINE')
+    expect(page.text()).not.toContain('HOW IT LEFT')
+    await page.fill('IMPORT LINE', 'l9')
+    await page.fill('NAME', 'Loom 1')
+    await page.fill('KIND', 'RENEWABLE')
+    server.answers['rpc.fn_tad_machine_save'] = { error: { message: 'This import line is already in the list' } }
+    await page.press('SAVE')
+    expect(flash).toHaveBeenLastCalledWith('This import line is already in the list', false)
+    server.answers['rpc.fn_tad_machine_save'] = 'm3'
+    await page.press('SAVE')
+    expect(sent('fn_tad_machine_save')).toMatchObject({
+      p: { id: '', line_id: 'l9', name: 'Loom 1', kind: 'RENEWABLE' },
+    })
+    expect(flash).toHaveBeenLastCalledWith('Saved', true)
+  })
+
+  it('records how it left', async () => {
+    await open()
+    await page.press('EDIT')
+    await page.fill('HOW IT LEFT', 'FINAL_RELEASE')
+    await page.fill('LEFT ON', '2026-12-01')
+    await page.fill('CUSTOMS DECLARATION', 'D-3')
+    await page.press('SAVE')
+    expect(sent('fn_tad_machine_save')).toMatchObject({
+      p: { id: 'm1', left_how: 'FINAL_RELEASE', left_on: '2026-12-01', left_ref: 'D-3', note: 'Hall 2' },
+    })
+  })
+
+  it('a payment starts with what is open and needs its receipt; one can be taken back with a reason', async () => {
+    await open()
+    await page.press('RECORD PAYMENT')
+    expect(page.box('AMOUNT').value).toBe('150')
+    await page.fill('DAY', '2026-12-20')
+    await page.fill('AMOUNT', '140')
+    await page.fill('CUSTOMS RECEIPT', 'R-3')
+    await page.press('SAVE')
+    expect(sent('fn_tad_payment_save')).toEqual({
+      p: { machine_id: 'm1', paid_on: '2026-12-20', amount: '140', receipt: 'R-3' },
+    })
+    expect(chargeForm(TURBINE, '2026-12-24').amount).toBe('')
+    await page.press('OPEN')
+    expect(page.text()).toContain('Taken back: typed twice')
+    await page.press('TAKE BACK')
+    await page.type('wrong receipt', '[aria-label="Reason"]')
+    await page.press('TAKE BACK')
+    expect(sent('fn_tad_payment_undo')).toEqual({ p_id: 5, p_note: 'wrong receipt' })
+  })
+
+  it('a machine without payments can be taken out; the page says why its charge is unknown', async () => {
+    await open({ ...HOME, machines: [TURBINE] })
+    await page.press('OPEN')
+    expect(page.text()).toContain('The charge is unknown')
+    expect(page.text()).toContain('No charge was paid yet.')
+    await page.press('TAKE OUT')
+    await page.type('wrong line', '[aria-label="Reason"]')
+    await page.press('TAKE OUT')
+    expect(sent('fn_tad_machine_remove')).toEqual({ p_id: 'm2', p_note: 'wrong line' })
+    await page.press('CLOSE')
+    expect(page.text()).not.toContain('The charge is unknown')
+  })
+
+  it('says why nothing can be shown, and what to switch on first', async () => {
+    await open({ error: { message: 'Not allowed' } })
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_tad_machines'] = { on: false, machines: [], lines: [], unconfirmed: false }
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('No machinery yet.')
+    expect(page.text()).toContain('Switch on Temporary admission in Settings')
+    expect(page.button('+ NEW MACHINE')).toBeUndefined()
+  })
+})

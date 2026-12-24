@@ -449,3 +449,35 @@ Take a paper out of a claim | again | again: a paper is taken out twice
 Take a paper out of a claim | breaks off halfway | halfway: take a paper out of a claim: nothing of it stays
 Take a paper out of a claim | works afterwards | afterwards: take a paper out of a claim
 Take a paper out of a claim | history | who did it: take a paper out of a claim
+Add a machine released temporarily | works | machinery: 3 months and a day: 4 started months, 8 % of 1,000
+Add a machine released temporarily | wrong input | wrong input: a machine whose import was not released temporarily
+Add a machine released temporarily | no right | no right: an internal user adds a machine
+Add a machine released temporarily | two at once | two at once: one import line becomes one machine
+Add a machine released temporarily | again | again: the same import line is added twice
+Add a machine released temporarily | breaks off halfway | halfway: add a machine: nothing of it stays
+Add a machine released temporarily | works afterwards | afterwards: add a machine
+Add a machine released temporarily | history | who did it: add a machine
+Take out a machine released temporarily | works | machinery: its import line can be chosen again
+Take out a machine released temporarily | wrong input | wrong input: take a machine out without a reason
+Take out a machine released temporarily | no right | no right: an internal user takes a machine out
+Take out a machine released temporarily | two at once | two at once: a machine is taken out once
+Take out a machine released temporarily | again | again: a machine is taken out twice
+Take out a machine released temporarily | breaks off halfway | halfway: take a machine out: nothing of it stays
+Take out a machine released temporarily | works afterwards | afterwards: take a machine out
+Take out a machine released temporarily | history | who did it: take a machine out
+Record a charge for a machine | works | machinery: what was paid is told beside the charge
+Record a charge for a machine | wrong input | wrong input: a charge without a receipt
+Record a charge for a machine | no right | no right: an internal user records a charge
+Record a charge for a machine | two at once | two at once: one receipt is recorded once for a machine
+Record a charge for a machine | again | again: the same receipt twice
+Record a charge for a machine | breaks off halfway | halfway: record a charge for a machine: nothing of it stays
+Record a charge for a machine | works afterwards | afterwards: record a charge for a machine
+Record a charge for a machine | history | who did it: record a charge for a machine
+Take back a charge for a machine | works | machinery: taken back, it stays in the list with its reason and does not count
+Take back a charge for a machine | wrong input | wrong input: take a charge back without a reason
+Take back a charge for a machine | no right | no right: an internal user takes a charge back
+Take back a charge for a machine | two at once | two at once: a charge is taken back once
+Take back a charge for a machine | again | again: a charge is taken back twice
+Take back a charge for a machine | breaks off halfway | halfway: take back a charge: nothing of it stays
+Take back a charge for a machine | works afterwards | afterwards: take back a charge
+Take back a charge for a machine | history | who did it: take back a charge

@@ -267,3 +267,12 @@ A cancelled claim takes no more papers. The app does not read what is in a paper
 out on (value for customs, with duty, with duty and the taxes above, or the selling price) and the law or paper that gives the rate. The app
 knows no rate and proposes none. `cst.fn_certificate_taxes` works out the amounts. While a value is unknown, the tax stays empty, and so does
 every tax that counts it. Then the certificate cannot be approved. The approval keeps the amounts, and sending back clears them.
+
+## Machinery released temporarily
+
+`cst.machine_stay` lists the machines that customs released temporarily, each with its import line. `cst.machine_rule` keeps the charge: a
+share of the duty for each month or part of a month, and the most in a year, with its legal source and its days. `cst.fn_machines` works out
+the charge until today, or until the day the machine left. It stays empty while the duty or the rule is unknown. `cst.machine_payment` keeps
+what was paid, as the receipts of customs say. The law does not say from when a year is counted: the app counts from the release. At a final
+release customs takes the charge of that month off the duty; the app does not do that yet. Passenger cars and yachts have another charge and
+are not covered.

@@ -412,6 +412,9 @@ read | cst.compliance_setting | SL
 read | cst.component_certificate | SL
 read | cst.component_line | SL
 read | cst.component_tax | SL
+read | cst.machine_payment | SL
+read | cst.machine_rule | SLX
+read | cst.machine_stay | SL
 read | cst.custody_count | SL
 read | cst.custody_period | SL
 read | cst.declaration | SLDIU

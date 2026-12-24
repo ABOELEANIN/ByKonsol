@@ -17,3 +17,4 @@ customs reports | 95 | ^(public\.fn_tad_report|cst\.fn_lot_taxes)$
 exported again | 95 | ^(public\.fn_rcv_return(s|_save|_undo)|cst\.fn_return(s|_rule))$
 claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$
 zone taxes | 95 | ^cst\.fn_certificate_taxes(_put)?$
+machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+)|cst\.fn_machine(s|_share))$

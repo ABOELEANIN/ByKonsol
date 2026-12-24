@@ -24,6 +24,15 @@ export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
 export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
 export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
 
+/** public.fn_tad_machines: machinery released temporarily, its charge, its payments, and the import lines to choose from */
+export const machinesHome = (db: Db) => db.rpc('fn_tad_machines')
+export const saveMachine = (db: Db, p: Json) => db.rpc('fn_tad_machine_save', { p })
+export const removeMachine = (db: Db, id: string, note: string) =>
+  db.rpc('fn_tad_machine_remove', { p_id: id, p_note: note })
+export const saveCharge = (db: Db, p: Json) => db.rpc('fn_tad_payment_save', { p })
+export const undoCharge = (db: Db, id: number, note: string) =>
+  db.rpc('fn_tad_payment_undo', { p_id: id, p_note: note })
+
 // The files of the papers: storage bucket documents, <organization>/claims/<claim>/...
 const bucket = (db: Db) => db.storage.from('documents')
 export const sendPaper = (db: Db, path: string, file: File) =>

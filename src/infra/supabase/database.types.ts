@@ -6132,6 +6132,36 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_tad_machine_remove: {
+        Args: {
+          p_id: string | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_tad_machine_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_tad_machines: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_tad_payment_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_tad_payment_undo: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
       fn_tad_report: {
         Args: {
           p_from: string | null

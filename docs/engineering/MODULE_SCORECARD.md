@@ -10,7 +10,7 @@ Each dimension has 0 to 10 points. The requirements behind a number, with their 
 
 | Module                                            | Database (20 %) | Logic (20 %) | Regulatory basis (20 %) | Automation (15 %) | Reports (10 %) | Tests (15 %) | Before | Now     |
 | ------------------------------------------------- | --------------- | ------------ | ----------------------- | ----------------- | -------------- | ------------ | ------ | ------- |
-| [TAD](modules/TAD.md) Temporary admission         | 10.0            | 10.0         | 2.5                     | 10.0              | 10.0           | 10.0         | 2.8    | **8.5** |
+| [TAD](modules/TAD.md) Temporary admission         | 10.0            | 10.0         | 5.0                     | 10.0              | 10.0           | 10.0         | 2.8    | **9.0** |
 | [DRW](modules/DRW.md) Drawback                    | 10.0            | 10.0         | 5.0                     | 10.0              | 10.0           | 10.0         | 0.0    | **9.0** |
 | [QIZ](modules/QIZ.md) Qualifying industrial zones | 10.0            | 10.0         | 5.0                     | 10.0              | 10.0           | 10.0         | 0.0    | **9.0** |
 | [EDF](modules/EDF.md) Export support              | 10.0            | 10.0         | 0.0                     | 10.0              | 10.0           | 10.0         | 0.0    | **8.0** |

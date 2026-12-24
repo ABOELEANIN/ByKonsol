@@ -171,6 +171,9 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
+| cst.machine_payment                          | SL      |      |        |        |
+| cst.machine_rule                             | SL      |      |        |        |
+| cst.machine_stay                             | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |

@@ -21,7 +21,16 @@ import { fileProblem, paperPath, type Paper } from '../lib/papers'
 import type { ProgrammeForm } from '../lib/programmes'
 
 export type Tab =
-  'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'RETURNS' | 'PROGRAMMES' | 'PAIRS' | 'REPORTS' | 'SOURCES'
+  | 'OVERVIEW'
+  | 'GUARANTEES'
+  | 'CLAIMS'
+  | 'PAID'
+  | 'RETURNS'
+  | 'MACHINERY'
+  | 'PROGRAMMES'
+  | 'PAIRS'
+  | 'REPORTS'
+  | 'SOURCES'
 type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; EDF: ExportLine[] | null }
 
 /** The page GUARANTEES & CLAIMS: what is read, and every change that can be made */

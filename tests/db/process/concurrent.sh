@@ -270,3 +270,13 @@ twice manager approver "t.claim_paper('DB-1', 'race.pdf')"
 q "select t.ok('two at once', 'one file becomes one paper of a claim', (select count(*) = 1 from cst.claim_file where file_name = 'race.pdf') and $(says 'already with the claim'), '$(err)')" >/dev/null
 twice manager approver "t.unpaper('race.pdf')"
 q "select t.ok('two at once', 'a paper is taken out once', $(says 'not with the claim any more'), '$(err)')" >/dev/null
+
+# machinery released temporarily
+twice manager approver "t.machine('MC-6')"
+q "select t.ok('two at once', 'one import line becomes one machine', (select count(*) = 1 from cst.machine_stay where name = 'Press MC-6') and $(says 'already in the list'), '$(err)')" >/dev/null
+twice manager approver "t.charge('MC-6', 'R-RACE')"
+q "select t.ok('two at once', 'one receipt is recorded once for a machine', (select count(*) = 1 from cst.machine_payment where receipt = 'R-RACE') and $(says 'already recorded'), '$(err)')" >/dev/null
+twice manager approver "t.uncharge('R-RACE')"
+q "select t.ok('two at once', 'a charge is taken back once', $(says 'already taken back'), '$(err)')" >/dev/null
+twice manager approver "t.unmachine('MC-6')"
+q "select t.ok('two at once', 'a machine is taken out once', $(says 'Machine not found'), '$(err)')" >/dev/null
