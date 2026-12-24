@@ -21,6 +21,7 @@ import {
   Rules,
   type EdgeConfig,
 } from './flowShared'
+import { arrowToSave, followOf, type Follow } from '../lib/arrowRules'
 import { useState } from 'react'
 import { Drawer, Btn, C, mono, Field, Input, Select } from '@/shared/ui/kit'
 export { NodeDrawer } from './NodeDrawer'
@@ -44,6 +45,7 @@ export function AddDrawer({
   const [name, setName] = useState('')
   const [phase, setPhase] = useState(phases[phases.length - 1]?.id || '')
   const needsName = STEP_KINDS.includes(kind)
+  const ready = !busy && (!needsName || !!name.trim())
   return (
     <Drawer
       open
@@ -57,7 +59,7 @@ export function AddDrawer({
           <Btn variant="ghost" color={C.muted} onClick={onClose}>
             CANCEL
           </Btn>
-          <Btn disabled={busy || (needsName && !name.trim())} onClick={() => onAdd(kind, name, phase)}>
+          <Btn disabled={!ready} onClick={() => onAdd(kind, name, phase)}>
             {busy ? 'ADDING…' : 'ADD'}
           </Btn>
         </>
@@ -111,7 +113,7 @@ export function AddDrawer({
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={e => {
-            if (e.key === 'Enter' && (!needsName || name.trim())) onAdd(kind, name, phase)
+            if (e.key === 'Enter' && ready) onAdd(kind, name, phase)
           }}
           placeholder={
             kind === 'DECISION'
@@ -172,23 +174,12 @@ export function EdgeDrawer({
   const branching = !!from && BRANCHING.includes(from.kind)
   const isRouter = from?.kind === 'AI_ROUTER',
     canFallback = !!from && FALLBACK_KINDS.includes(from.kind)
-  const [mode, setMode] = useState<'ALWAYS' | 'RULE' | 'ELSE' | 'FALLBACK' | 'CATEGORY'>(
-    e.config?.fallback
-      ? 'FALLBACK'
-      : e.config?.category
-        ? 'CATEGORY'
-        : e.config?.is_else
-          ? 'ELSE'
-          : (e.config?.rules || []).length
-            ? 'RULE'
-            : isRouter
-              ? 'CATEGORY'
-              : 'ALWAYS',
-  )
+  const [mode, setMode] = useState(() => followOf(e.config, isRouter))
   const [cat, setCat] = useState<string>(e.config?.category || from?.config?.categories?.[0]?.name || '')
   const [rules, setRules] = useState<Rule[]>(e.config?.rules || [])
   const [match, setMatch] = useState<string>(e.config?.match || 'ALL')
   const [branch, setBranch] = useState<'YES' | 'NO'>(e.branch || 'YES')
+  const cfg = arrowToSave(mode, cat, match, rules)
   return (
     <Drawer
       open
@@ -208,23 +199,7 @@ export function EdgeDrawer({
             {readOnly ? 'CLOSE' : 'CANCEL'}
           </Btn>
           {!readOnly && (
-            <Btn
-              onClick={() =>
-                branching
-                  ? onBranch(branch)
-                  : onSave(
-                      mode === 'ALWAYS'
-                        ? {}
-                        : mode === 'ELSE'
-                          ? { is_else: true }
-                          : mode === 'FALLBACK'
-                            ? { fallback: true }
-                            : mode === 'CATEGORY'
-                              ? { category: cat }
-                              : { match, rules: rules.filter(r => r.step_id && r.field_key) },
-                    )
-              }
-            >
+            <Btn disabled={!branching && !cfg} onClick={() => (branching ? onBranch(branch) : cfg && onSave(cfg))}>
               SAVE
             </Btn>
           )}
@@ -266,7 +241,7 @@ export function EdgeDrawer({
             <Field label="FOLLOW THIS ARROW">
               <Select
                 value={mode}
-                onChange={v => setMode(v as typeof mode)}
+                onChange={v => setMode(v as Follow)}
                 options={[
                   ...(isRouter
                     ? [{ value: 'CATEGORY', label: 'When the AI chooses a category' }]

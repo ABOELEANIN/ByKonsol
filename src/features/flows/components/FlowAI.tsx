@@ -675,35 +675,23 @@ export function DescribeDrawer({
   )
 }
 
-export function AiSettingsDrawer({
-  company,
-  onClose,
-  onChanged,
+type AiStatus = { connected: boolean; model: string; can_set: boolean }
+
+/** The key and the model of the AI service. A model that is being typed stays when the rest of the window is read again. */
+function AiKey({
+  st,
+  flash,
+  onSaved,
 }: {
-  company: string
-  onClose: () => void
-  onChanged: () => void
+  st: AiStatus
+  flash: (m: string, ok?: boolean) => void
+  onSaved: () => void
 }) {
   const supabase = createClient()
-  const { flash, node: toast } = useToast()
-  const [st, setSt] = useState<{ connected: boolean; model: string; can_set: boolean } | null>(null)
   const [key, setKey] = useState('')
-  const [model, setModel] = useState('')
-  const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
-  const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
+  const [typed, setModel] = useState<string | null>(null)
+  const model = typed ?? (st.model || '')
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState('')
-  const load = useCallback(async () => {
-    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
-    const why = unread(status, texts)
-    setFailed(why)
-    setSt(why ? null : status.data)
-    setModel(status.data?.model || '')
-    setDocs(texts.data || [])
-  }, [company, supabase])
-  useEffect(() => {
-    load()
-  }, [company, load])
   async function saveKey(clear = false) {
     if (clear && !window.confirm('Remove the AI key? AI boxes will take their fallback arrows.')) return
     setBusy(true)
@@ -717,10 +705,68 @@ export function AiSettingsDrawer({
       return
     }
     setKey('')
+    setModel(null)
     flash(clear ? 'AI key removed' : 'Saved')
-    load()
-    onChanged()
+    onSaved()
   }
+  return (
+    <>
+      <Field label={st.connected ? 'REPLACE THE AI SERVICE KEY (ANTHROPIC)' : 'AI SERVICE KEY (ANTHROPIC)'}>
+        <PasswordInput
+          eyeName="Show"
+          autoComplete="off"
+          value={key}
+          onChange={e => setKey(e.target.value)}
+          placeholder="sk-ant-…"
+        />
+      </Field>
+      <Field label="MODEL">
+        <Input value={model} onChange={e => setModel(e.target.value)} placeholder="claude-sonnet-5-5" />
+      </Field>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Btn disabled={busy || (!key.trim() && model === st.model)} onClick={() => saveKey()}>
+          SAVE
+        </Btn>
+        {st.connected && (
+          <Btn variant="ghost" color={C.red} disabled={busy} onClick={() => saveKey(true)}>
+            REMOVE KEY
+          </Btn>
+        )}
+      </div>
+      <div style={{ fontSize: 13, color: C.faint, lineHeight: 1.6 }}>
+        The key is kept encrypted in the database vault and is only used on the server. It is never shown again after
+        saving. Each AI box shows its approximate cost per run.
+      </div>
+    </>
+  )
+}
+
+export function AiSettingsDrawer({
+  company,
+  onClose,
+  onChanged,
+}: {
+  company: string
+  onClose: () => void
+  onChanged: () => void
+}) {
+  const supabase = createClient()
+  const { flash, node: toast } = useToast()
+  const [st, setSt] = useState<AiStatus | null>(null)
+  const [docs, setDocs] = useState<{ id: string; title: string; content: string; updated_at: string }[] | null>(null)
+  const [edit, setEdit] = useState<{ id?: string; title: string; content: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+  const load = useCallback(async () => {
+    const [status, texts] = await Promise.all([flowAiStatus(supabase), knowledgeDocs(supabase, company)])
+    const why = unread(status, texts)
+    setFailed(why)
+    setSt(why ? null : status.data)
+    setDocs(texts.data || [])
+  }, [company, supabase])
+  useEffect(() => {
+    load()
+  }, [company, load])
   async function saveDoc() {
     if (!edit?.title.trim()) return
     setBusy(true)
@@ -786,34 +832,14 @@ export function AiSettingsDrawer({
             </span>
           </div>
           {st.can_set ? (
-            <>
-              <Field label={st.connected ? 'REPLACE THE AI SERVICE KEY (ANTHROPIC)' : 'AI SERVICE KEY (ANTHROPIC)'}>
-                <PasswordInput
-                  eyeName="Show"
-                  autoComplete="off"
-                  value={key}
-                  onChange={e => setKey(e.target.value)}
-                  placeholder="sk-ant-…"
-                />
-              </Field>
-              <Field label="MODEL">
-                <Input value={model} onChange={e => setModel(e.target.value)} placeholder="claude-sonnet-5-5" />
-              </Field>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <Btn disabled={busy || (!key.trim() && model === st.model)} onClick={() => saveKey()}>
-                  SAVE
-                </Btn>
-                {st.connected && (
-                  <Btn variant="ghost" color={C.red} disabled={busy} onClick={() => saveKey(true)}>
-                    REMOVE KEY
-                  </Btn>
-                )}
-              </div>
-              <div style={{ fontSize: 13, color: C.faint, lineHeight: 1.6 }}>
-                The key is kept encrypted in the database vault and is only used on the server. It is never shown again
-                after saving. Each AI box shows its approximate cost per run.
-              </div>
-            </>
+            <AiKey
+              st={st}
+              flash={flash}
+              onSaved={() => {
+                load()
+                onChanged()
+              }}
+            />
           ) : (
             <div style={{ fontSize: 13, color: C.muted }}>
               Only the Portal Super Admin can add or change the AI key.
