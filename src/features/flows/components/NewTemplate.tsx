@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
+import type { Db } from '@/infra/supabase/types'
 import { flowBuild } from '../data/flow'
 import { templateCreate } from '../data/templates'
 import { Btn, C, Drawer, Field, Input, Select, errMsg, mono, useToast } from '@/shared/ui/kit'
@@ -25,6 +26,18 @@ interface Tpl {
   is_default: boolean
   module_code: string
   company: string
+}
+
+/** Puts a ready-made workflow into a new template; answers why that did not work. */
+async function buildReadyMade(supabase: Db, template: string, recipe: string) {
+  const r = RECIPES.find(x => x.id === recipe)!
+  const { error } = await flowBuild(supabase, {
+    p_template: template,
+    p_spec: r.spec,
+    p_replace: true,
+    p_summary: `started from the ready-made “${r.name}” workflow`,
+  })
+  return error ? errMsg(error) : ''
 }
 
 /** "+ NEW TEMPLATE": start a process map from scratch, or as a copy of an existing template. */
@@ -72,7 +85,6 @@ export default function NewTemplate({
 
   async function create() {
     setBusy(true)
-    let notBuilt = ''
     const { data, error } = await templateCreate(supabase, {
       p_company: company,
       p_module: start === 'copy' && !module ? null : module || null,
@@ -80,16 +92,7 @@ export default function NewTemplate({
       p_description: desc.trim() || null,
       p_copy_from: start === 'copy' ? copyFrom || null : null,
     })
-    if (!error && start === 'recipe') {
-      const r = RECIPES.find(x => x.id === recipe)!
-      const b = await flowBuild(supabase, {
-        p_template: data,
-        p_spec: r.spec,
-        p_replace: true,
-        p_summary: `started from the ready-made “${r.name}” workflow`,
-      })
-      if (b.error) notBuilt = errMsg(b.error)
-    }
+    const notBuilt = !error && start === 'recipe' ? await buildReadyMade(supabase, data, recipe) : ''
     setBusy(false)
     if (error) {
       flash(errMsg(error), false)
