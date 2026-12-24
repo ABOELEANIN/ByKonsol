@@ -443,3 +443,50 @@ describe('folders in unusual cases', () => {
     expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
   })
 })
+
+describe('an e-mail with little in it', () => {
+  const cred = { ...LOGIN, organization_id: uuid(8), email: 'sales@nile.example' }
+  const mine = [{ mailbox_id: BOX, kind: 'personal', is_active: true }]
+  const thread = { id: THREAD, mailbox_id: null, user_mailbox_id: BOX }
+  const mail = { kind: 'personal', mailbox_id: BOX, to: ['a@delta.example'], bcc: [], html: '<p>Hi</p>' }
+  const go = async (body: object, own: object = {}, admin: object = {}) => {
+    const db = world(
+      { 'rpc.fn_email_my_mailboxes': mine, email_threads: thread, ...own },
+      {
+        'rpc.fn_email_smtp_creds': cred,
+        'rpc.fn_email_record_sent': { company: 'C', thread: 'T', message: 'M' },
+        ...admin,
+      },
+    )
+    mailServer(['Sent'])
+    const res = await answer(await SEND(sent({ ...mail, ...body }) as never))
+    return { db, res, kept: db.admin.last('rpc.fn_email_record_sent', 'call') as { p_msg: object } }
+  }
+  it('has a subject all the same, and the plain address of the mailbox', async () => {
+    const { res, kept } = await go({ mode: 'new', cc: ['c@delta.example'], subject: '' })
+    expect(res.ok).toBe(true)
+    expect(kept.p_msg).toMatchObject({ subject: '(no subject)' })
+    expect(String(now.smtp.mock.calls.at(-1)?.[0].raw)).toMatch(/From: sales@nile\.example/)
+  })
+  it('the first answer of a conversation, one without earlier ids, and one that is forwarded', async () => {
+    const reply = { mode: 'reply', thread_id: THREAD, cc: [], subject: 'Re' }
+    const none = { in_reply_to: null, references: [] }
+    expect((await go(reply, { email_messages: null })).kept.p_msg).toMatchObject(none)
+    const last = { email_messages: { message_id_header: '<last>', references_ids: null } }
+    expect((await go(reply, last)).kept.p_msg).toMatchObject({ in_reply_to: '<last>', references: ['<last>'] })
+    expect((await go({ ...reply, mode: 'forward' }, last)).kept.p_msg).toMatchObject(none)
+  })
+  it("a mailbox list that is empty is nobody's, and files that are too large together do not go", async () => {
+    expect((await go({ cc: [] }, { 'rpc.fn_email_my_mailboxes': null })).res.status).toBe(403)
+    const path = `${uuid(8)}/outbox/${ME.id}/big`
+    const attachments = [{ path, name: 'big', mime: '' }]
+    const big = { 'storage.download': () => new Blob([new Uint8Array(21 * 1024 * 1024)]) }
+    expect((await go({ cc: [], attachments }, {}, big)).res.error).toMatch(/over 20 MB/)
+    const small = { 'storage.download': () => new Blob(['x']), 'storage.upload': { error: { message: 'full' } } }
+    const { db, res } = await go({ cc: [], attachments }, {}, small)
+    expect(res.ok).toBe(true)
+    expect(db.admin.last('email_messages', 'update')).toMatchObject({
+      attachments: [{ mime: 'application/octet-stream', storage_path: null }],
+    })
+  })
+})
