@@ -6487,7 +6487,8 @@ test('a temporary password is changed before anything else, and each refusal is 
     return r.fulfill({ json: await known.json() })
   })
   await type('camel-lamp-42', 'camel-lamp-42')
-  await expect(page.getByText('Too weak today')).toBeVisible()
+  // said in words that every language has, not in those of the sign-in service
+  await expect(page.getByText('Use at least 8 characters, with letters and numbers')).toBeVisible()
   refuse = false
   await page.route('**/rpc/fn_password_changed', r => r.fulfill({ status: 500, json: { message: 'Not noted' } }), {
     times: 1,
