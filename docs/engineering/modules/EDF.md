@@ -4,7 +4,7 @@
 
 A share of the export value that a support programme pays back.
 
-**8.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**8.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `cst.claim`, `cst.claim_line`, `cst.claim_event`, `cst.declaration_line`, `cst.regime_pair`, `cst.support_programme`, `cst.support_rate`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`
@@ -26,9 +26,9 @@ A share of the export value that a support programme pays back.
 
 ## Regulatory basis
 
-| Id    | Requirement                                  | Status | Evidence                                                                         | Still open                            |
-| ----- | -------------------------------------------- | ------ | -------------------------------------------------------------------------------- | ------------------------------------- |
-| EDF-6 | Rates, ceilings and conditions have a source | FAILED | State Information Service: no rate on the page. No source for 40 % local content | Papers of the Export Development Fund |
+| Id    | Requirement                                  | Status | Evidence                                                                                                           | Still open                                                               |
+| ----- | -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| EDF-6 | Rates, ceilings and conditions have a source | FAILED | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme | Decision of the Export Development Fund with rates, limits and last days |
 
 ## Automation
 

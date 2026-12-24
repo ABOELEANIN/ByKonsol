@@ -67,9 +67,19 @@ const CLAIM: Claim = {
       ...{ reference: 'D-7', note: null, by: 'Mona', reversed: false },
     },
   ],
+  files: [
+    {
+      ...{ id: 31, kind: 'RECEIPT', file_name: 'receipt.pdf', storage_path: 'o1/claims/c1/1_receipt.pdf' },
+      ...{ size_bytes: 2_500_000, added_on: '2026-12-02', by: 'Mona', removed_why: null },
+    },
+    {
+      ...{ id: 32, kind: 'LETTER', file_name: 'old.pdf', storage_path: 'o1/claims/c1/1_old.pdf' },
+      ...{ size_bytes: null, added_on: '2026-12-01', by: null, removed_why: 'wrong year' },
+    },
+  ],
 }
 const HOME: Home = {
-  ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', is_admin: true },
+  ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', organization: 'o1', is_admin: true },
   notice_days: [30, 7, 1],
   ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
   programmes: [],
@@ -282,6 +292,21 @@ describe('guarantees and claims', () => {
     ])
   })
 
+  it('duty back: one button takes everything that is proven, in one currency', async () => {
+    const more = [
+      { ...DRW[0], line_id: 'l8', declaration_no: 'ICD-8', entitled: 70, claimed: 0 },
+      { ...DRW[0], line_id: 'l9', declaration_no: 'ICD-9', currency: 'USD', entitled: 70, claimed: 0 },
+    ]
+    await open('CLAIMS', {}, { 'rpc.fn_rcv_lines': [...DRW, ...more] })
+    await page.press('+ CLAIM DUTY BACK')
+    await page.press('CLAIM ALL THAT IS PROVEN')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([
+      { declaration_line_id: 'l1', amount: '50', basis: '', rate_pct: '' },
+      { declaration_line_id: 'l8', amount: '70', basis: '', rate_pct: '' },
+    ])
+  })
+
   it('export support: the programme decides what is left, and value times rate is the amount', async () => {
     await open('CLAIMS')
     await page.press('+ CLAIM EXPORT SUPPORT')
@@ -303,6 +328,49 @@ describe('guarantees and claims', () => {
     await labelled('Value for ECD-1 / 1 · SHIRT', '')
     await page.press('SAVE')
     expect(sent('fn_rcv_claim_save').lines).toEqual([])
+  })
+
+  it('a programme of the list brings its rate, and leaves out exports outside its days', async () => {
+    const programme = {
+      ...{ id: 'p1', name: 'FAIRS', source_id: 's1', exports_from: '2026-07-01', exports_to: '2027-06-30' },
+      ...{ apply_by: null, ceiling: null, currency: 'EGP', without_zones: false, conditions: null },
+      ...{ regulation: 'Decree 1', article: null, verified_on: null },
+      rates: [
+        { sector: 'All goods', hs_prefix: null, rate_pct: 3 },
+        { sector: 'Shirts', hs_prefix: '6205', rate_pct: 8 },
+        { sector: 'Food', hs_prefix: '20', rate_pct: 5 },
+      ],
+    }
+    const line = { ...EDF[0], claimed: {} }
+    await open(
+      'CLAIMS',
+      { programmes: [programme], claims: [{ ...CLAIM, module: 'EDF', programme: 'FAIRS', due_on: null }] },
+      {
+        'rpc.fn_rcv_lines': [
+          { ...line, hs_code: '6205.20', released_at: '2026-08-01T10:00:00Z' },
+          { ...line, line_id: 'e4', declaration_no: 'ECD-4', hs_code: '6205.20', released_at: '2026-06-30T10:00:00Z' },
+        ],
+      },
+    )
+    expect(page.text()).toContain('FAIRS')
+    await page.press('+ CLAIM EXPORT SUPPORT')
+    expect(page.text()).toContain('ECD-4')
+    await fill('SUPPORT PROGRAMME', 'fairs')
+    expect(page.text()).not.toContain('ECD-4')
+    await labelled('Value for ECD-1 / 1 · SHIRT', '200')
+    // the closest rate comes first; the one of another kind of goods is not offered
+    const rate = page.at.querySelector<HTMLSelectElement>('[aria-label="Rate for ECD-1 / 1 · SHIRT"]')
+    expect(rate?.value).toBe('8')
+    expect(rate?.textContent).not.toContain('Food')
+    expect(cells()).toContain('16.00')
+    await labelled('Rate for ECD-1 / 1 · SHIRT', '3')
+    expect(cells()).toContain('6.00')
+    // the rates of the list do not belong to a programme that is typed
+    await fill('SUPPORT PROGRAMME', 'Other')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([
+      { declaration_line_id: 'e1', amount: '', basis: '200', rate_pct: '' },
+    ])
   })
 
   it('lines to claim that cannot be read say why', async () => {
@@ -375,6 +443,74 @@ describe('guarantees and claims', () => {
     await page.press('SAVE')
     expect(sent('fn_pair_save')).toEqual({ id: 'p1', answer: 'EXCLUSIVE', why: 'The law says so', source_id: 's1' })
     expect(page.at.querySelector('textarea')).toBeNull()
+  })
+})
+
+describe('the papers of a claim', () => {
+  const choose = async (name: string, size = 9) => {
+    await labelled('Kind of paper', 'EXPORT')
+    const box = page.at.querySelector<HTMLInputElement>('[aria-label="Paper of the claim"]')!
+    const file = Object.defineProperty(new File(['x'], name), 'size', { value: size })
+    Object.defineProperty(box, 'files', { value: [file], configurable: true })
+    await act(async () => void box.dispatchEvent(new Event('change', { bubbles: true })))
+  }
+  const start = async (given: Record<string, unknown> = {}, home: Partial<Home> = {}) => {
+    await open('CLAIMS', home, given)
+    await page.press('OPEN')
+  }
+
+  it('shows them with their size, and opens one for 5 minutes', async () => {
+    const shown = vi.spyOn(window, 'open').mockReturnValue(null)
+    await start({ 'storage.createSignedUrl': { signedUrl: 'https://example.com/file' } })
+    expect(cells()).toEqual(expect.arrayContaining(['Customs receipt', 'receipt.pdf 2.4 MB', '2026-12-02']))
+    expect(page.text()).toContain('Taken out: wrong year')
+    await page.press('receipt.pdf')
+    expect(server.last('storage', 'createSignedUrl')).toEqual(['o1/claims/c1/1_receipt.pdf', 300])
+    expect(shown).toHaveBeenCalledWith('https://example.com/file', '_blank', 'noopener')
+    server.answers['storage.createSignedUrl'] = NO
+    await page.press('receipt.pdf')
+    expect(page.text()).toContain('Not allowed')
+    expect(shown).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends a file first, then puts it with the claim', async () => {
+    await start()
+    await choose('ECD 7 é.pdf')
+    const [path] = server.last('storage', 'upload') as [string]
+    expect(path).toMatch(/^o1\/claims\/c1\/\d+_ECD_7__\.pdf$/)
+    expect(sent('fn_rcv_file_save')).toEqual({
+      claim_id: 'c1',
+      kind: 'EXPORT',
+      file_name: 'ECD 7 é.pdf',
+      storage_path: path,
+    })
+    expect(page.at.querySelector('[aria-label="Paper of the claim"]')).toBeNull()
+  })
+
+  it('leaves no file behind that the claim did not take', async () => {
+    await start({ 'storage.upload': NO })
+    await choose('a.pdf')
+    expect(count('rpc.fn_rcv_file_save')).toBe(0)
+    server.answers['storage.upload'] = null
+    server.answers['rpc.fn_rcv_file_save'] = NO
+    await choose('a.pdf')
+    const [path] = server.last('storage', 'upload') as [string]
+    expect(server.last('storage', 'remove')).toEqual([[path]])
+  })
+
+  it('refuses other files and files that are too large before they are sent', async () => {
+    await start()
+    await choose('run.exe')
+    expect(page.text()).toContain('Choose a PDF, a picture, or a Word or Excel file')
+    await choose('film.pdf', 51 * 1024 * 1024)
+    expect(page.text()).toContain('The file is over 50 MB')
+    expect(count('storage')).toBe(0)
+  })
+
+  it('takes no papers for a cancelled claim', async () => {
+    await start({}, { claims: [{ ...CLAIM, status: 'CANCELLED', files: [] }] })
+    expect(page.text()).toContain('No papers yet.')
+    expect(page.at.querySelector('[aria-label="Kind of paper"]')).toBeNull()
   })
 })
 

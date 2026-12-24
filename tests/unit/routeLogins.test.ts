@@ -343,6 +343,12 @@ describe('answers that do not come', () => {
     expect((await answer(await POST(sent(login({ department_ids: [uuid(3)] }))))).error).toMatch(/department/)
     expect((await answer(await POST(sent(login({ function_ids: [uuid(3)] }))))).error).toMatch(/function/)
   })
+  it('a list that is not read is not called one of another organization', async () => {
+    const no = { error: { message: 'no' } }
+    world(person('portal_admin'), 'customer', { departments: no, functions: no })
+    for (const chosen of [{ department_ids: [uuid(3)] }, { function_ids: [uuid(3)] }])
+      expect(await answer(await POST(sent(login(chosen))))).toMatchObject({ error: expect.stringMatching(/try again/) })
+  })
   it('an invitation that cannot be changed makes no login', async () => {
     const admin = { portal_invites: invited, 'portal_invites.update': { error: { message: 'no' } } }
     const db = world(person('portal_admin'), 'customer', admin)

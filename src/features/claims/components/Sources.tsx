@@ -1,21 +1,40 @@
+import { useRef, useState } from 'react'
+import { PrintButton } from '@/features/documents/print'
+import { downloadCsv } from '@/shared/lib/download'
 import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { EVIDENCE, labelIn, MODULES, type Home, type Source } from '../lib/claims'
+import { sourcesFile, sourcesToShow } from '../lib/files'
 import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 
+const SHOWN = [{ value: '', label: 'All sources' }, { value: 'OPEN', label: 'Not confirmed' }, ...MODULES]
+
 /** Where each customs rule comes from. A rule nobody confirmed says so. */
-export function Sources({ m, home }: { m: Claims; home: Home }) {
+export function Sources({ m, home, flash }: { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void }) {
+  const [shown, setShown] = useState('')
+  const area = useRef<HTMLDivElement>(null)
+  const list = sourcesToShow(home.sources, shown)
   return (
     <Card
       title="LEGAL SOURCES"
-
       right={
-        home.is_admin && (
-          <Btn small onClick={() => m.source.open({ module: 'CST', jurisdiction: 'EG', evidence: 'NONE' })}>
-            + NEW SOURCE
-          </Btn>
-        )
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Select value={shown} onChange={setShown} options={SHOWN} />
+          {list.length > 0 && (
+            <>
+              <PrintButton area={area} title="Legal sources to confirm" flash={flash} />
+              <Btn small variant="ghost" onClick={() => downloadCsv('legal-sources', sourcesFile(list))}>
+                DOWNLOAD
+              </Btn>
+            </>
+          )}
+          {home.is_admin && (
+            <Btn small onClick={() => m.source.open({ module: 'CST', jurisdiction: 'EG', evidence: 'NONE' })}>
+              + NEW SOURCE
+            </Btn>
+          )}
+        </div>
       }
     >
       <div style={{ padding: '10px 14px' }}>
@@ -24,50 +43,60 @@ export function Sources({ m, home }: { m: Claims; home: Home }) {
           person has compared it with the law.
         </Hint>
       </div>
-      {home.sources.length === 0 ? (
-        <Empty>No legal sources yet.</Empty>
-      ) : (
-        <Table heads={['FOR', 'LAW AND ARTICLE', 'WHAT IT SAYS', 'WHERE FROM', 'CONFIRMED', '']}>
-          {home.sources.map(s => (
-            <tr key={s.id}>
-              <Td>
-                <Word>{labelIn(MODULES, s.module)}</Word>
-              </Td>
-              <Td style={{ color: C.text }}>
-                <Value>{s.regulation + (s.article ? ` · ${s.article}` : '')}</Value>
-                <div style={{ color: C.faint, fontSize: 12 }}>
-                  <Value>
-                    {s.authority} · {s.jurisdiction}
-                  </Value>
-                </div>
-              </Td>
-              <Td>
-                <Value>{s.says}</Value>
-              </Td>
-              <Td>
-                {s.url ? (
-                  <a href={s.url} target="_blank" rel="noreferrer noopener" style={{ color: C.blue }}>
-                    {labelIn(EVIDENCE, s.evidence)}
-                  </a>
-                ) : (
-                  <Word>{labelIn(EVIDENCE, s.evidence)}</Word>
-                )}
-              </Td>
-              <Td style={nowrap}>
-                {s.verified_on ? <Value>{s.verified_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
-              </Td>
-              <Td>
-                {home.is_admin && (
-                  <Btn small variant="ghost" onClick={() => m.source.open(s)}>
-                    EDIT
-                  </Btn>
-                )}
-              </Td>
-            </tr>
-          ))}
-        </Table>
-      )}
+      <div ref={area}>
+        <List m={m} list={list} admin={home.is_admin} />
+      </div>
     </Card>
+  )
+}
+
+function List({ m, list, admin }: { m: Claims; list: Source[]; admin: boolean }) {
+  if (list.length === 0) return <Empty>No legal sources yet.</Empty>
+  return (
+    <Table heads={['FOR', 'LAW AND ARTICLE', 'WHAT IT SAYS', 'WHERE FROM', 'CONFIRMED', '']}>
+      {list.map(s => (
+        <tr key={s.id}>
+          <Td>
+            <Word>{labelIn(MODULES, s.module)}</Word>
+          </Td>
+          <Td style={{ color: C.text }}>
+            <Value>{s.regulation + (s.article ? ` · ${s.article}` : '')}</Value>
+            <div style={{ color: C.faint, fontSize: 12 }}>
+              <Value>
+                {s.authority} · {s.jurisdiction}
+              </Value>
+            </div>
+          </Td>
+          <Td>
+            <Value>{s.says}</Value>
+            {s.note && (
+              <div style={{ color: C.faint, fontSize: 12 }}>
+                <Value>{s.note}</Value>
+              </div>
+            )}
+          </Td>
+          <Td>
+            {s.url ? (
+              <a href={s.url} target="_blank" rel="noreferrer noopener" style={{ color: C.blue }}>
+                {labelIn(EVIDENCE, s.evidence)}
+              </a>
+            ) : (
+              <Word>{labelIn(EVIDENCE, s.evidence)}</Word>
+            )}
+          </Td>
+          <Td style={nowrap}>
+            {s.verified_on ? <Value>{s.verified_on}</Value> : <Badge color={C.amber}>Not confirmed</Badge>}
+          </Td>
+          <Td>
+            {admin && (
+              <Btn small variant="ghost" onClick={() => m.source.open(s)}>
+                EDIT
+              </Btn>
+            )}
+          </Td>
+        </tr>
+      ))}
+    </Table>
   )
 }
 

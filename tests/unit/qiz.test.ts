@@ -6,6 +6,7 @@ import {
   labelIn,
   missingWords,
   periodForm,
+  quarterEnd,
   ruleForm,
   ruleName,
   statement,
@@ -39,9 +40,18 @@ describe('a period of a qualified zone', () => {
       facilities: [{ id: 'f' }, { id: 'g' }],
       periods: [period, { ...period, first_day: '2025-10-01', last_day: '2025-12-31', currency: 'EGP' }],
     } as Home
-    expect(periodForm(home)).toMatchObject({ facility_id: 'f', first_day: '2026-04-01', last_day: '', currency: 'USD' })
+    expect(periodForm(home)).toMatchObject({
+      facility_id: 'f',
+      first_day: '2026-04-01',
+      last_day: '2026-06-30',
+      currency: 'USD',
+    })
     expect(periodForm(home, 'g')).toMatchObject({ first_day: '', currency: 'USD' })
     expect(periodForm({ facilities: [], periods: [] } as unknown as Home).facility_id).toBe('')
+  })
+  it('ends a period with its calendar quarter', () => {
+    const ends = ['2026-01-01', '2026-06-30', '2026-11-15', '2028-02-29', ''].map(quarterEnd)
+    expect(ends).toEqual(['2026-03-31', '2026-06-30', '2026-12-31', '2028-03-31', ''])
   })
   it('is at risk only while it is open and would fail', () => {
     expect(atRisk(period)).toBe(true)

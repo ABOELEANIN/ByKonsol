@@ -81,6 +81,7 @@ export type AgreementResult = {
   state: Outcome
   why?: string
   rules: RuleResult[]
+  source?: { law: string; url: string | null; confirmed_on: string | null } | null
 }
 export type Comparison = {
   unknown: { item_code: string; lot_no: string; qty: number }[]
@@ -95,6 +96,7 @@ export const checkFile = (about: Record<string, unknown>, r: Comparison) =>
       ...{ AGREEMENT: a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, RULE: rule?.rule_code },
       ...{ GROUP: rule?.group_code, MEASURE: rule?.measure, ACTUAL: rule?.actual_pct, LIMIT: rule?.threshold },
       ...{ 'RULE MET': rule && (rule.passed ? 'YES' : 'NO') },
+      ...{ 'LEGAL SOURCE': a.source?.law, 'CONFIRMED ON': a.source?.confirmed_on },
     })),
   )
 

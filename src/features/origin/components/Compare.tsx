@@ -58,6 +58,25 @@ function Rules({ rules }: { rules: RuleResult[] }) {
   )
 }
 
+/** Where the rules of the agreement were read, and whether a person has compared them with the law */
+function Law({ source }: { source: AgreementResult['source'] }) {
+  if (!source) return <Word>No source found</Word>
+  return (
+    <>
+      {source.url ? (
+        <a href={source.url} target="_blank" rel="noreferrer noopener" style={{ color: C.blue }}>
+          {source.law}
+        </a>
+      ) : (
+        <Value>{source.law}</Value>
+      )}
+      <div style={{ color: C.faint, fontSize: 12 }}>
+        {source.confirmed_on ? <Value>{source.confirmed_on}</Value> : <Word>Not confirmed</Word>}
+      </div>
+    </>
+  )
+}
+
 function Agreement({ a }: { a: AgreementResult }) {
   return (
     <tr>
@@ -71,6 +90,9 @@ function Agreement({ a }: { a: AgreementResult }) {
         <State code={a.state} name={outcomeName(a.state)} />
       </Td>
       <Td>{a.why ? <Word>{a.why}</Word> : <Rules rules={a.rules} />}</Td>
+      <Td>
+        <Law source={a.source} />
+      </Td>
     </tr>
   )
 }
@@ -84,7 +106,7 @@ function Result({ r }: { r: Comparison }) {
           <Value>{r.unknown.map(u => `${u.item_code} · ${u.lot_no} · ${qty(u.qty)}`).join(', ')}</Value>
         </div>
       )}
-      <Table heads={['AGREEMENT', 'RESULT', 'RULES']}>
+      <Table heads={['AGREEMENT', 'RESULT', 'RULES', 'LEGAL SOURCE']}>
         {r.agreements.map(a => (
           <Agreement key={a.scheme_code} a={a} />
         ))}

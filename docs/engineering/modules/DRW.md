@@ -4,10 +4,10 @@
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**8.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`
-- Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`
+- Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
+- Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`
 
 ## Database
 
@@ -18,24 +18,24 @@ Duty that was paid on materials is claimed back after the products are exported.
 
 ## Logic
 
-| Id    | Requirement                                                                          | Status        | Evidence                                                                               | Still open                |
-| ----- | ------------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------------------------------- | ------------------------- |
-| DRW-3 | Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused | VERIFIED PASS | 29_claims.sql "V5.0 2"; tests/db/process/concurrent.sh for two people at the same time |                           |
-| DRW-4 | Only goods used in an export that customs released prove a claim                     | VERIFIED PASS | 29_claims.sql "claims"                                                                 |                           |
-| DRW-5 | Foreign goods that are exported again unchanged (article 37)                         | FAILED        | Not built                                                                              | Own rule and own last day |
+| Id    | Requirement                                                                          | Status        | Evidence                                                                                                                                                                                                                                         | Still open |
+| ----- | ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| DRW-3 | Of 100,000 paid, 40,000 and 35,000 claimed leaves 25,000, and 30,000 more is refused | VERIFIED PASS | 29_claims.sql "V5.0 2"; tests/db/process/concurrent.sh for two people at the same time                                                                                                                                                           |            |
+| DRW-4 | Only goods used in an export that customs released prove a claim                     | VERIFIED PASS | 29_claims.sql "claims"                                                                                                                                                                                                                           |            |
+| DRW-5 | Foreign goods that are exported again unchanged (article 37)                         | VERIFIED PASS | cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: "300 of 1,000 released abroad give back 30,000 of 100,000", "the last day is one year after the payment, and is among the deadlines", "the same goods never count twice" |            |
 
 ## Regulatory basis
 
-| Id    | Requirement                          | Status  | Evidence                                              | Still open                                               |
-| ----- | ------------------------------------ | ------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation | Confirmation; the extra year is not in the scheme EG-DRW |
+| Id    | Requirement                          | Status  | Evidence                                                                                      | Still open               |
+| ----- | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more | Confirmation by a person |
 
 ## Automation
 
-| Id    | Requirement                                                                                         | Status        | Evidence                                            | Still open                                          |
-| ----- | --------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------- | --------------------------------------------------- |
-| DRW-7 | Claim with approval by a second person, dispatch, decision, appeal, receipt, write-off and reversal | VERIFIED PASS | 29_claims.sql; browser test "guarantees and claims" |                                                     |
-| DRW-8 | The claim fills itself with every line that is proven                                               | PARTIAL       | One button per line takes all that is left          | One button for all lines; the form of the authority |
+| Id    | Requirement                                                                                         | Status        | Evidence                                                                                                                                                                                          | Still open |
+| ----- | --------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| DRW-7 | Claim with approval by a second person, dispatch, decision, appeal, receipt, write-off and reversal | VERIFIED PASS | 29_claims.sql; browser test "guarantees and claims"                                                                                                                                               |            |
+| DRW-8 | The claim fills itself with every line that is proven                                               | VERIFIED PASS | CLAIM ALL THAT IS PROVEN fills every line in one currency; the claim is printed; browser test "duty back: goods that left again unchanged are recorded, and one button claims all that is proven" |            |
 
 ## Reports
 

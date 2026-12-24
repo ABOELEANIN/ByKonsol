@@ -158,7 +158,14 @@ export type RuleForm = Record<(typeof RULE)[number], string> & { counts: string[
 export const ruleForm = (r?: Rule): RuleForm => ({ ...boxes(RULE, r), counts: r?.counts ?? [] })
 
 export type PeriodForm = Record<'id' | 'facility_id' | 'first_day' | 'last_day' | 'currency' | 'note', string>
-/** A new period begins the day after the last one of the factory. How long it is comes from the zone. */
+/** The protocol counts per calendar quarter: the last day of the quarter in which this day lies */
+export function quarterEnd(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Date(Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3 + 3, 0)).toISOString().slice(0, 10)
+}
+
+/** A new period begins the day after the last one of the factory and ends with its quarter */
 export function periodForm(home: Home, facility = home.facilities[0]?.id ?? ''): PeriodForm {
   const before = home.periods
     .filter(p => p.facility_id === facility)
@@ -166,7 +173,8 @@ export function periodForm(home: Home, facility = home.facilities[0]?.id ?? ''):
   const empty = { id: '', facility_id: facility, last_day: '', note: '' }
   if (!before) return { ...empty, first_day: '', currency: 'USD' }
   const next = new Date(Date.parse(`${before.last_day}T00:00:00Z`) + 86_400_000)
-  return { ...empty, first_day: next.toISOString().slice(0, 10), currency: before.currency }
+  const first_day = next.toISOString().slice(0, 10)
+  return { ...empty, first_day, last_day: quarterEnd(first_day), currency: before.currency }
 }
 
 const ENTRY = [

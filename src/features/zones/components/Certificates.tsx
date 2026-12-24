@@ -16,7 +16,9 @@ import {
   type Home,
   type Step,
 } from '../lib/zones'
+import { dutyAndTaxes, taxTotal } from '../lib/taxes'
 import { FormWindow } from './parts'
+import { TaxList } from './Taxes'
 
 const COLOR = { DRAFT: C.sec, APPROVED: C.blue, RELEASED: C.green, CANCELLED: C.faint }
 
@@ -64,6 +66,7 @@ function Row({ m, c }: { m: Zones; c: Certificate }) {
           {amount(c.money.duty)} {c.currency}
         </Value>
       </Td>
+      <Money n={c.taxes.length ? taxTotal(c.taxes) : null} />
       <Td>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {c.status === 'DRAFT' && (
@@ -99,7 +102,7 @@ export function Certificates({ m, home }: { m: Zones; home: Home }) {
         <Table
           heads={[
             ...['NUMBER', 'PRODUCT', 'STATUS', 'FOREIGN PARTS', 'LOCAL PARTS', 'COSTS', 'SELLING PRICE', 'MARGIN'],
-            ...['VALUE IN THE BOOKS', 'VALUE FOR CUSTOMS', 'DUTY', ''],
+            ...['VALUE IN THE BOOKS', 'VALUE FOR CUSTOMS', 'DUTY', 'OTHER TAXES', ''],
           ]}
         >
           {home.certificates.map(c => (
@@ -137,10 +140,16 @@ function Decision({ c, home }: { c: Certificate; home: Home }) {
             {amount(c.money.duty)} {c.currency}
           </Value>
         </Fact>
+        <Fact label="DUTY AND THE TAXES ENTERED">
+          <Value>
+            {amount(dutyAndTaxes(c.money.duty, c.taxes))} {c.currency}
+          </Value>
+        </Fact>
         <Fact label="LEGAL SOURCE">
           <Value>{lawOf(rule)}</Value>
         </Fact>
       </div>
+      <TaxList taxes={c.taxes} currency={c.currency} />
       <Hint>
         {rule.verified_on
           ? 'This is the approval of your organization. Customs decides later.'
@@ -165,7 +174,9 @@ function StepForm({ m, home, c, step }: { m: Zones; home: Home; c: Certificate; 
       {action === 'APPROVE' && <Decision c={c} home={home} />}
       {action === 'RELEASE' ? (
         <>
-          <Hint>The foreign parts leave customs custody with this step. The duty has to be paid at customs.</Hint>
+          <Hint>
+            The foreign parts leave customs custody with this step. The duty and the taxes have to be paid at customs.
+          </Hint>
           <div style={grid}>
             <Field label="CUSTOMS DECLARATION" required>
               <Input value={f.reference} maxLength={200} onChange={e => set({ reference: e.target.value })} />

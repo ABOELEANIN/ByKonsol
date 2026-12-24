@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Claim, Guarantee } from '@/features/claims/lib/claims'
-import { claimFile, claimsFile, guaranteesFile } from '@/features/claims/lib/files'
+import type { Claim, Guarantee, Source } from '@/features/claims/lib/claims'
+import { claimFile, claimsFile, guaranteesFile, sourcesFile, sourcesToShow } from '@/features/claims/lib/files'
 import {
   inTime,
   lateFor,
@@ -97,5 +97,23 @@ describe('lists to download', () => {
   it('has what is free of each guarantee', () => {
     const g = { guarantee_no: 'G', kind: 'BANK', scheme: 'ANY', amount: 1000, used: 300.1 } as Guarantee
     expect(guaranteesFile([g])[0]).toMatchObject({ KIND: 'Bank guarantee', FOR: 'Any regime', FREE: 699.9 })
+  })
+})
+
+describe('legal sources to confirm', () => {
+  const source = {
+    ...{ id: 's', module: 'COO', authority: 'A', regulation: 'Protocol', article: '2', says: 'At most 60 %' },
+    ...{ url: 'https://example.com/p', evidence: 'OFFICIAL', verified_on: null, note: null },
+  } as Source
+  const sources = [source, { ...source, id: 'q', module: 'QIZ', verified_on: '2026-12-24' }]
+  it('shows all of them, one module, or the ones that wait for a person', () => {
+    const ids = (shown: string) => sourcesToShow(sources, shown).map(s => s.id)
+    expect([ids(''), ids('OPEN'), ids('QIZ'), ids('EDF')]).toEqual([['s', 'q'], ['s'], ['q'], []])
+  })
+  it('leaves room for the answer of the specialist', () => {
+    expect(sourcesFile([source])[0]).toMatchObject({
+      ...{ FOR: 'Certificate of origin', LAW: 'Protocol', 'WHERE FROM': 'Page of the authority' },
+      ...{ CONFIRMED: null, 'RIGHT OR WRONG': '', REMARK: '' },
+    })
   })
 })

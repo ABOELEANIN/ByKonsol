@@ -1,7 +1,7 @@
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
-import { atRisk, labelIn, periodForm, STATES, type Home, type PeriodForm } from '../lib/qiz'
+import { atRisk, labelIn, periodForm, quarterEnd, STATES, type Home, type PeriodForm } from '../lib/qiz'
 import { FormWindow, State } from './parts'
 
 /** The periods of every factory, the newest first, each with its result as it stands */
@@ -76,7 +76,14 @@ export function PeriodWindow({ m, home }: { m: QizPage; home: Home }) {
           />
         </Field>
         <Field label="FIRST DAY" required>
-          <Input type="date" value={f.first_day} onChange={e => set({ first_day: e.target.value })} />
+          <Input
+            type="date"
+            value={f.first_day}
+            onChange={e => {
+              const first_day = e.target.value
+              set({ first_day, last_day: f.last_day || quarterEnd(first_day) })
+            }}
+          />
         </Field>
         <Field label="LAST DAY" required>
           <Input type="date" value={f.last_day} onChange={e => set({ last_day: e.target.value })} />
@@ -88,6 +95,9 @@ export function PeriodWindow({ m, home }: { m: QizPage; home: Home }) {
           <Input value={f.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
         </Field>
       </div>
+      <Hint>
+        The protocol counts per organization and per calendar quarter. The evidence is due 15 days after its end.
+      </Hint>
     </FormWindow>
   )
 }
