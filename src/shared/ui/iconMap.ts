@@ -16,8 +16,10 @@ export const ICON_NAMES = [
   'artificial-intelligence',
   'attachment',
   'auto-number',
+  'bom-entry-settings',
   'calculated',
   'change-log',
+  'compliance-settings',
   'condition',
   'contracts-and-tariffs',
   'corporate-personal-inbox',
@@ -45,6 +47,7 @@ export const ICON_NAMES = [
   'email-setup',
   'end',
   'engineering-health',
+  'exchange-rate-settings',
   'external-organizations',
   'file',
   'folder',
@@ -55,6 +58,7 @@ export const ICON_NAMES = [
   'goods-and-services',
   'hyperlink',
   'icon-library',
+  'item-entry-settings',
   'key',
   'landed-cost',
   'large-number',
@@ -103,6 +107,7 @@ export const ICON_NAMES = [
   'number',
   'ole-object',
   'operations',
+  'order-entry-settings',
   'organisation',
   'organizations',
   'organizations-and-users',
@@ -133,6 +138,7 @@ export const ICON_NAMES = [
   'step-performance',
   'subflow',
   'super-admin-settings',
+  'system-settings',
   'task',
   'time',
   'tool-results',
@@ -159,14 +165,7 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'order-entry-settings', label: 'ORDER ENTRY SETTINGS', place: 'Side menu', standIn: 'purchase-orders' },
-  { name: 'item-entry-settings', label: 'ITEM ENTRY SETTINGS', place: 'Side menu', standIn: 'goods-and-services' },
-  { name: 'bom-entry-settings', label: 'BOM ENTRY SETTINGS', place: 'Side menu', standIn: 'data-lookup' },
-  { name: 'compliance-settings', label: 'COMPLIANCE SETTINGS', place: 'Side menu', standIn: 'customs' },
-  { name: 'exchange-rate-settings', label: 'EXCHANGE RATE SETTINGS', place: 'Side menu', standIn: 'currency' },
-  { name: 'system-settings', label: 'SYSTEM SETTINGS', place: 'Side menu', standIn: 'admin-panel' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 

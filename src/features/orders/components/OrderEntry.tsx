@@ -137,7 +137,7 @@ export default function OrderEntrySettings({ company }: { company?: string }) {
   }
   const dirty = po !== saved.po || so !== saved.so
   return (
-    <SettingsCard id="order-entry" icon="purchase-orders" title="ORDER ENTRY SETTINGS">
+    <SettingsCard id="order-entry" icon="order-entry-settings" title="ORDER ENTRY SETTINGS">
       <div
         style={{
           padding: '12px 20px',
