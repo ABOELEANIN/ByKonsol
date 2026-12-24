@@ -27,12 +27,14 @@ export function ImportDrawer({
 }) {
   const [plans, setPlans] = useState<Plan[]>([])
   const [owner, setOwner] = useState('')
-  const [matrix, setMatrix] = useState<Record<string, Access>>({})
+  // null until it is known which tables belong to one organization: before that nothing may be imported
+  const [matrix, setMatrix] = useState<Record<string, Access> | null>(null)
   const [failed, setFailed] = useState('')
   const readAccess = useCallback(
     () =>
       mdxAccessDefaults(supabase).then(({ data, error }) => {
         setFailed(error ? errorText(error) : '')
+        if (error) return
         const known = rowsOf<{ code: string } & Access>(data)
         setMatrix(Object.fromEntries(known.map(m => [m.code, { lm: m.lm, int: m.int, ext: m.ext }])))
       }),
@@ -63,7 +65,7 @@ export function ImportDrawer({
     setBusy(false)
   }
 
-  const perCo = (p: Plan) => !!matrix[p.code] && isCompanyAccess(matrix[p.code])
+  const perCo = (p: Plan) => !!matrix?.[p.code] && isCompanyAccess(matrix[p.code])
   async function run() {
     const todo = plans.filter(p => p.pick)
     if (!todo.length) return
@@ -123,7 +125,7 @@ export function ImportDrawer({
           <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
             CLOSE
           </Btn>
-          <Btn onClick={run} disabled={busy || !!failed || !picked.length}>
+          <Btn onClick={run} disabled={busy || !matrix || !picked.length}>
             {busy && plans.length ? 'IMPORTING…' : `IMPORT ${picked.length} TABLE${picked.length === 1 ? '' : 'S'}`}
           </Btn>
         </>
@@ -149,7 +151,11 @@ export function ImportDrawer({
         accept=".xlsx,.xls,.xlsm,.csv"
         disabled={busy}
         aria-label="Choose file"
-        onChange={e => e.target.files?.[0] && readFile(e.target.files[0])}
+        onChange={e => {
+          const file = e.target.files?.[0]
+          e.target.value = '' // the same file can be chosen again after it was corrected
+          if (file) readFile(file)
+        }}
         style={{ fontFamily: exo, fontSize: 13, color: C.sec }}
       />
       {fileName && <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{fileName}</div>}

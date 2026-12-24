@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { fileWecom, saveWecomContact, uploadWecomFile, wecomConversations, wecomMessages } from '../data/wecom'
 import { whatsAppMediaUrl } from '../data/whatsapp'
@@ -25,20 +25,17 @@ function useKeptFresh(load: () => void) {
 }
 
 /** The conversations the person may see. Without an answer the list stays as it was. */
-export function useConversations(flash: Flash) {
+export function useConversations() {
   const supabase = useMemo(() => createClient(), [])
   const [list, setList] = useState<Conversation[] | null>(null)
-  const [told, setTold] = useState(false)
+  const [why, setWhy] = useState('')
   const reload = useCallback(async () => {
     const { data, error } = await wecomConversations(supabase)
-    if (!error) return setList(rowsOf<Conversation>(data))
-    setTold(true)
+    setWhy(error ? 'The conversations cannot be read now' : '')
+    if (!error) setList(rowsOf<Conversation>(data))
   }, [supabase])
   useKeptFresh(reload)
-  useEffect(() => {
-    if (told) flash('The conversations cannot be read now', false)
-  }, [told, flash])
-  return { list, reload }
+  return { list, why, reload }
 }
 
 async function post(body: object): Promise<string> {
@@ -58,10 +55,12 @@ async function post(body: object): Promise<string> {
 export function useChat(c: Conversation, reloadList: () => Promise<void>, flash: Flash) {
   const supabase = useMemo(() => createClient(), [])
   const [msgs, setMsgs] = useState<ChatMessage[] | null>(null)
+  const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
   const load = useCallback(async () => {
-    const { data, error } = await wecomMessages(supabase, c.id)
-    if (!error) setMsgs(rowsOf<ChatMessage>(data).reverse())
+    const answer = await wecomMessages(supabase, c.id)
+    setWhy(unread(answer))
+    if (!answer.error) setMsgs(rowsOf<ChatMessage>(answer.data).reverse())
   }, [supabase, c.id])
   useKeptFresh(load)
 
@@ -110,6 +109,6 @@ export function useChat(c: Conversation, reloadList: () => Promise<void>, flash:
     if (error || !data) flash('This file cannot be opened', false)
     else window.open(data.signedUrl, '_blank', 'noopener')
   }
-  return { msgs, busy, sendText, sendFile, fileOn, saveContact, openFile }
+  return { msgs, why, again: load, busy, sendText, sendFile, fileOn, saveContact, openFile }
 }
 export type Chat = ReturnType<typeof useChat>

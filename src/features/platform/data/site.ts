@@ -22,7 +22,7 @@ export const assistantLog = (db: Db) =>
     .order('created_at', { ascending: false })
     .limit(200)
 export const markAssistantReviewed = (db: Db, id: string) =>
-  db.from('site_assistant_log').update({ reviewed: true }).eq('id', id)
+  db.from('site_assistant_log').update({ reviewed: true }).eq('id', id).select('id')
 
 /** A document sent to the legal registry inbox. */
 export const uploadLegalFile = (db: Db, path: string, file: File) => db.storage.from('legal-inbox').upload(path, file)

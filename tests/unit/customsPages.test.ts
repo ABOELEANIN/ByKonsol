@@ -1,0 +1,408 @@
+// @vitest-environment jsdom
+// Customs custody and landed cost as a person uses them.
+import { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const { client, downloadCsv } = vi.hoisted(() => ({ client: { db: {} as object }, downloadCsv: vi.fn() }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+vi.mock('@/shared/lib/download', () => ({ downloadCsv }))
+import CustodyClient from '@/features/customs/components/custody/CustodyClient'
+import type { Home as Custody } from '@/features/customs/lib/custody'
+import { LandedClient } from '@/features/landed/components/LandedClient'
+import type { CostFile, Home, LotCost } from '@/features/landed/lib/landed'
+
+let server: ReturnType<typeof fakeDb>
+let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+const NO = { error: { message: 'Not allowed' } }
+beforeEach(() => {
+  vi.restoreAllMocks()
+  Element.prototype.scrollIntoView = vi.fn()
+})
+afterEach(() => page.leave())
+
+const sent = (fn: string) => server.last(`rpc.${fn}`, 'call')
+const count = (fn: string) => server.calls.filter(c => c.on === `rpc.${fn}`).length
+/** The box in the field with this heading. */
+const box = (heading: string) => {
+  const found = [...page.at.querySelectorAll<HTMLInputElement>('input,select')].find(b =>
+    document.getElementById(b.getAttribute('aria-labelledby') || '')?.textContent?.startsWith(heading),
+  )
+  if (!found) throw new Error(`No box "${heading}"`)
+  return found
+}
+const fill = async (heading: string, value: string) => {
+  box(heading).setAttribute('data-now', '')
+  await page.type(value, '[data-now]')
+  page.at.querySelector('[data-now]')?.removeAttribute('data-now')
+}
+const key = (heading: string, name: string) =>
+  act(async () => void box(heading).dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true })))
+const rest = (ms: number) => act(() => new Promise(done => setTimeout(done, ms)))
+const click = (text: string) =>
+  act(async () => {
+    const at = [...page.at.querySelectorAll<HTMLElement>('td,span,button')].find(e => e.textContent === text)
+    if (!at) throw new Error(`Nothing says "${text}"`)
+    at.click()
+  })
+
+describe('custody', () => {
+  const HOME: Custody = {
+    can_edit: true,
+    sites: [
+      { site_code: 'HOME', name_en: 'Store', customs_regime: 'DOMESTIC' },
+      { site_code: 'FREE', name_en: 'Zone store', customs_regime: 'FREEZONE' },
+    ],
+    schemes: [{ scheme_code: 'EG-TAD', kind: 'TEMPORARY_ADMISSION' }],
+    custody: [{ item_code: 'YARN', lot_no: 'L1', balance_qty: 5, uom: 'KGM', deadline: '2026-12-30', days_left: 6 }],
+    alerts: [{ item_code: 'YARN', lot_no: 'L1', balance_qty: 5, uom: 'KGM', level: 'D30', scheme_code: 'EG-TAD' }],
+    releases: [
+      { release_id: 4, kind: 'RELEASE', item_code: 'YARN', lot_no: 'L1', reason: 'LOCAL_USE_DUTY_PAID', qty: 2 },
+      { release_id: 5, kind: 'REVERSAL', reverses_id: 3, item_code: 'YARN', lot_no: 'L1', qty: 1 },
+    ],
+    consumptions: [{ consumption_id: 7, output_item: 'SHIRT', qty: 10, uom: 'EA', scheme_codes: ['EG-TAD'] }],
+  }
+  const DECLARED: Custody = {
+    icds: [
+      {
+        ...{ declaration_id: 'd1', declaration_no: 'ICD-9', regime: 'HOME', status: 'RELEASED' },
+        lines: [
+          { line_id: 'a', line_no: 1, item_code: 'YARN', quantity: 5, received: false },
+          {
+            ...{ line_id: 'b', line_no: 2, item_code: 'DYE', quantity: 3, received: true, lot_no: 'ICD-9/2' },
+            ...{ origin_country: 'CN', preference: 'EUR1', used_by: [{ consumption_id: 7, qty: 1 }] },
+          },
+        ],
+      },
+    ],
+  }
+  async function open(home: Custody | typeof NO = HOME, given: Record<string, unknown> = {}) {
+    server = fakeDb({ 'rpc.fn_cmp_home': home, 'rpc.fn_cmp_icd_home': DECLARED, ...given })
+    client.db = server.db
+    page = await partOf(CustodyClient, { companyName: 'Nile' })
+    if (page.button('EXPAND')) await page.unfold()
+  }
+
+  it('says why nothing can be shown, and asks again', async () => {
+    await open(NO)
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_cmp_home'] = HOME
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('CUSTODY & DUTY RECOVERY')
+  })
+
+  it('a supplier that was typed but not picked is not saved as an opening balance', async () => {
+    const found = [
+      { partner_uid: 'p1', name: 'Delta', country_code: 'CN' },
+      { partner_uid: 'p2', name: 'Delta Two', country_code: 'TR' },
+    ]
+    await open(HOME, { 'rpc.fn_cmp_partner_search': found })
+    await page.press('+ NEW IMPORTED LOT')
+    expect(box('SITE').value).toBe('FREE')
+    await fill('LOT NO', 'l2')
+    await fill('SUPPLIER', 'Del')
+    await page.press('SAVE')
+    expect(page.text()).toContain('Pick the supplier from the list, or leave the field empty')
+    expect(count('fn_cmp_lot_save')).toBe(0)
+    await rest(300)
+    expect(page.at.querySelectorAll('[role=option]')).toHaveLength(2)
+    await key('SUPPLIER', 'ArrowDown')
+    await key('SUPPLIER', 'ArrowDown')
+    await key('SUPPLIER', 'Enter')
+    expect(box('SUPPLIER').value).toBe('Delta Two')
+    expect(box('ORIGIN COUNTRY').value).toBe('TR')
+    await page.press('SAVE')
+    expect(sent('fn_cmp_lot_save')).toMatchObject({ p: { lot_no: 'L2', partner_uid: 'p2', site_code: 'FREE' } })
+    expect(page.text()).not.toContain('NEW IMPORTED LOTGOODS')
+  })
+
+  it('a search that is refused says why, and the mouse picks as well', async () => {
+    await open(HOME, { 'rpc.fn_bom_item_search': NO })
+    await page.press('+ NEW IMPORTED LOT')
+    await fill('GOODS/SERVICE', 'ya')
+    await rest(300)
+    expect(page.at.querySelector('[role=alert]')?.textContent).toBe('Not allowed')
+    server.answers['rpc.fn_bom_item_search'] = [{ item_code: 'YARN', name: 'Yarn', base_uom: 'KGM' }]
+    await fill('GOODS/SERVICE', 'yar')
+    await rest(300)
+    const line = page.at.querySelector('[role=option]')
+    await act(async () => void line?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
+    expect(box('GOODS/SERVICE').value).toBe('YARN')
+    expect(box('QUANTITY (KGM)')).toBeDefined()
+    expect(page.at.querySelector('[role=option]')).toBeNull()
+  })
+
+  it('without a customs site there is nowhere to put a lot', async () => {
+    await open({ ...HOME, sites: [HOME.sites![0]] })
+    await page.press('+ NEW IMPORTED LOT')
+    expect(page.text()).toContain('Add a customs site first')
+  })
+
+  it('takes a quantity out of custody, and brings it back only after a yes', async () => {
+    await open()
+    await page.press('RELEASE')
+    await fill('QUANTITY (MAX 5 KGM)', '3')
+    await page.press('SAVE')
+    expect(sent('fn_cmp_release_save')).toMatchObject({ p: { item_code: 'YARN', lot_no: 'L1', qty: '3' } })
+    const sure = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await page.press('REVERSE')
+    expect(count('fn_cmp_release_reverse')).toBe(0)
+    sure.mockReturnValue(true)
+    await page.press('REVERSE')
+    expect(sent('fn_cmp_release_reverse')).toMatchObject({ p_release_id: 4 })
+  })
+
+  it('opens a site by its line; its code and first day stay', async () => {
+    await open()
+    await click('Zone store')
+    expect(box('SITE CODE').disabled).toBe(true)
+    await fill('NAME', 'Big store')
+    await page.press('SAVE')
+    expect(sent('fn_cmp_site_save')).toMatchObject({ p: { site_code: 'FREE', name_en: 'Big store' } })
+    await page.press('+ NEW SITE')
+    await fill('SITE CODE', 'new site!')
+    expect(box('SITE CODE').value).toBe('NEWSITE')
+  })
+
+  it('receives a declaration, and opens the export that used a line', async () => {
+    await open(HOME, {
+      'rpc.fn_cmp_consumption_get': { ...HOME.consumptions![0], allocations: [], lines: [], recipe_id: 1 },
+    })
+    await page.press('IMPORT DECLARATIONS (ICD)')
+    expect(page.text()).toContain('NOT RECEIVED')
+    expect(page.text()).toContain('CN · EUR1')
+    await page.press('RECEIVE INTO CUSTODY')
+    await fill('SITE', 'FREE')
+    server.answers['rpc.fn_cmp_icd_receive'] = { icds: [] }
+    await page.press('SAVE')
+    expect(sent('fn_cmp_icd_receive')).toMatchObject({ p_declaration_id: 'd1', p_site_code: 'FREE' })
+    expect(page.text()).toContain('NO IMPORT DECLARATIONS YET')
+    await page.press('EXPORT CONSUMPTION (1)')
+    await click('SHIRT')
+    expect(page.text()).toContain('#7 · SHIRT')
+    expect(page.text()).toContain('No lot under customs custody was used.')
+    await page.press('CLOSE')
+    expect(page.text()).not.toContain('#7 · SHIRT')
+  })
+
+  it('declarations that cannot be read are not called missing', async () => {
+    await open(HOME, { 'rpc.fn_cmp_icd_home': NO })
+    await page.press('IMPORT DECLARATIONS (ICD)')
+    expect(page.text()).toContain('Not allowed')
+    expect(page.text()).not.toContain('NO IMPORT DECLARATIONS YET')
+  })
+
+  it('a reader sees the loss rules, a manager changes them', async () => {
+    await open()
+    await page.press('LOSS RULES')
+    const [first] = page.at.querySelectorAll('select')
+    expect(first.selectedOptions[0].textContent).toBe('NOT SET')
+    await page.type([...first.options].at(-1)!.value, 'select')
+    expect(sent('fn_cmp_loss_rule_save')).toMatchObject({ p_scheme: 'EG-TAD', p_confirmed_ref: null })
+    await page.leave()
+    await open({ ...HOME, can_edit: false })
+    await page.press('LOSS RULES')
+    expect(page.at.querySelector('select')).toBeNull()
+    expect(page.button('+ NEW SITE')).toBeUndefined()
+  })
+
+  it('shows what an export would use before it is frozen', async () => {
+    const line = { line_no: 1, depth: 2, item_code: 'YARN', line_role: 'INPUT', net_qty: 4, gross_qty: 5, leaf: false }
+    await open(HOME, {
+      'rpc.fn_bom_item_search': [{ item_code: 'SHIRT', name: 'Shirt', has_recipe: true }],
+      'rpc.fn_export_consumption_build': {
+        ...{ item_code: 'SHIRT', qty: 10, uom: 'EA', recipe_id: 1, recipe_version: 2, approval_id: 9 },
+        totals_by_item: { YARN: { uom: 'KGM', treatment: null } },
+        allocations: [{ line_no: 1, item_code: 'YARN', lot_no: 'L1', qty: 5, customs_regime: 'FREEZONE' }],
+        not_in_custody: [{ item_code: 'DYE', qty_not_in_custody: 2 }],
+        lines: [{ ...line, losses: [{ loss_class: 'WASTE', loss_pct: 3, qty: 1 }], treatment: { WRITE_OFF: 5 } }],
+      },
+    })
+    await page.press('EXPORT CONSUMPTION (1)')
+    expect(page.button('SAVE')?.disabled).toBe(true)
+    await fill('EXPORTED GOODS', 'shi')
+    await rest(300)
+    await key('EXPORTED GOODS', 'ArrowDown')
+    await key('EXPORTED GOODS', 'Enter')
+    await fill('QUANTITY', '10')
+    await page.press('EG-TAD')
+    await page.press('PREVIEW')
+    expect(page.text()).toContain('CUSTOMS NORM 9')
+    expect(page.text()).toContain('DYE: 2')
+    expect(page.text()).toContain('SUB-ASSEMBLY')
+    const sure = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await page.press('SAVE')
+    expect(count('fn_export_consumption_build')).toBe(1)
+    sure.mockReturnValue(true)
+    await page.press('SAVE')
+    expect(count('fn_export_consumption_build')).toBe(2)
+  })
+})
+
+describe('landed cost', () => {
+  const lot = (more: Partial<LotCost> = {}): LotCost => ({
+    ...{ item_code: 'YARN', lot_no: 'L1', quantity: 5, uom: 'KGM', received_on: '2026-12-01', origin_country: 'CN' },
+    ...{ net_kg: 5, goods: 100, charges: [], duty: null, final: true, total: 100, per_unit: 20, ...more },
+  })
+  const charge = { fx_rate: null, invoice_ref: null, item_code: null, note: null, reason: null, reversed: false }
+  const FILE: CostFile = {
+    ...{ consignment: 'BL-1', currency: 'EGP', recalculate: true, shipments: [] },
+    lots: [
+      lot({
+        charges: [
+          { charge_code: 'FREIGHT', estimate: 9, actual: 10, amount: 10, variance: 1, treatment: 'STOCK' },
+          { charge_code: 'VAT', estimate: 5, actual: null, amount: 5, variance: null, treatment: 'RECOVERABLE' },
+        ],
+        duty: { state: 'PAID', amount: 7, refunded: 2, refund_due: 1, currency: 'EGP' },
+      }),
+      lot({ lot_no: 'L2', total: null, per_unit: null, final: false }),
+    ],
+    charges: [
+      {
+        ...charge,
+        id: 1,
+        charge_code: 'FREIGHT',
+        stage: 'ACTUAL',
+        amount: 10,
+        currency: 'EGP',
+        charge_date: '2026-12-02',
+        lot_no: null,
+      },
+      {
+        ...{ ...charge, id: 2, charge_code: 'VAT', stage: 'ESTIMATE', amount: 5, currency: 'EGP', lot_no: 'L1' },
+        ...{ charge_date: '2026-12-02', reversed: true, reason: 'Twice' },
+      },
+    ],
+  }
+  const HOME: Home = {
+    ...{ on: true, currency: 'EGP', shipments: [{ id: 's1', reference: 'FOU-1', units: 1 }] },
+    types: [
+      {
+        ...{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', volumetric: null },
+        ...{ effective_from: '2026-01-01', effective_to: null, used: true },
+      },
+    ],
+    consignments: [
+      { consignment: 'BL-1', received_on: '2026-12-01', lots: 2, goods: 200, no_value: false, charges: 2 },
+      { consignment: 'BL-2', received_on: '2026-12-02', lots: 1, goods: null, no_value: true, charges: 0 },
+    ],
+  }
+  const BOX = {
+    ...{ unit_id: 'u1', container_no: 'MSCU1', size_type: '40HC', arrived_on: '2026-12-01', running: true, days: 23 },
+    ...{ free_days: 10, charged_days: 13, amount: null, currency: 'USD' },
+  }
+  async function open(home: Home | typeof NO = HOME) {
+    server = fakeDb({
+      'rpc.fn_lcm_home': home,
+      'rpc.fn_lcm_file': FILE,
+      'rpc.fn_lcm_units': { currency: 'USD', units: [BOX], unknown: 1, totals: [] },
+    })
+    client.db = server.db
+    page = await partOf(LandedClient, {})
+  }
+
+  it('shows each part of the cost, and no total while a part is missing', async () => {
+    await open()
+    await page.press('OPEN')
+    expect(page.text()).toContain('Difference to the estimate 1.00')
+    expect(page.text()).toContain('Comes back, such as a tax')
+    expect(page.text()).toContain('Came back 2.00')
+    expect(page.text()).toContain('Approved, not received yet 1.00')
+    expect(page.text()).toContain('Landed cost of the consignment — EGP')
+    expect(page.text()).toContain('Taken backTwice')
+    await page.press('DOWNLOAD CSV')
+    expect(downloadCsv.mock.lastCall?.[0]).toBe('landed-cost-BL-1')
+    await page.press('DIVIDE AGAIN')
+    expect(sent('fn_lcm_recalculate')).toEqual({ p_consignment: 'BL-1' })
+    await page.press('ALL CONSIGNMENTS')
+    expect(page.text()).toContain('LINES OF GOODS')
+  })
+
+  it('adds a cost in another currency to one lot, and keeps the window when it is refused', async () => {
+    await open()
+    await page.press('OPEN')
+    await page.press('+ ADD COST')
+    await fill('KIND OF COST', 'FREIGHT')
+    await fill('AMOUNT', '12.5')
+    await fill('CURRENCY', 'usd')
+    await fill('EXCHANGE RATE', '50')
+    await fill('GOODS', 'YARN|L1')
+    server.answers['rpc.fn_lcm_charge_save'] = NO
+    await page.press('SAVE')
+    expect(page.text()).toContain('Not allowed')
+    expect(box('AMOUNT').value).toBe('12.5')
+    server.answers['rpc.fn_lcm_charge_save'] = 3
+    await page.press('SAVE')
+    expect(sent('fn_lcm_charge_save')).toMatchObject({
+      p: { consignment: 'BL-1', item_code: 'YARN', lot_no: 'L1', currency: 'USD', fx_rate: '50', amount: '12.5' },
+    })
+    expect(() => box('AMOUNT')).toThrow()
+  })
+
+  it('takes a cost back only with a reason', async () => {
+    await open()
+    await page.press('OPEN')
+    await page.press('TAKE BACK')
+    expect(page.button('TAKE BACK')?.disabled).toBe(true)
+    await page.type('Wrong invoice', '[aria-label=Reason]')
+    await page.press('TAKE BACK')
+    expect(sent('fn_lcm_charge_reverse')).toEqual({ p_id: 1, p_reason: 'Wrong invoice' })
+  })
+
+  it('a consignment that is not there says so instead of loading for ever', async () => {
+    await open()
+    server.answers['rpc.fn_lcm_file'] = null
+    await page.press('OPEN')
+    expect(page.text()).toContain('Something went wrong. Please try again.')
+    server.answers['rpc.fn_lcm_file'] = FILE
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('ENTERED COSTS')
+  })
+
+  it('counts the days of the containers of a shipment', async () => {
+    await open()
+    await page.press('CONTAINER DAYS')
+    expect(page.button('+ CONTAINER')?.disabled).toBe(true)
+    await fill('SHIPMENT', 's1')
+    expect(page.text()).toContain('Not returned yet')
+    expect(page.text()).toContain('not in the total: 1')
+    await page.press('EDIT')
+    await fill('RETURNED ON', '2026-12-20')
+    await fill('PRICE PER DAY', '75')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_unit_save')).toMatchObject({
+      p: { shipment: 's1', id: 'u1', returned_on: '2026-12-20', per_day: '75' },
+    })
+  })
+
+  it('a kind of cost in use changes only its name; a new one by weight needs its factor', async () => {
+    await open()
+    await page.press('KINDS OF COST')
+    await page.press('EDIT')
+    expect(box('CODE').disabled).toBe(true)
+    expect(box('DIVIDED BY').disabled).toBe(true)
+    expect(page.text()).toContain('only its name can be changed')
+    await page.press('CANCEL')
+    await page.press('+ NEW KIND')
+    await fill('CODE', 'air')
+    await fill('NAME', 'Air freight')
+    expect(() => box('KG PER CUBIC METRE')).toThrow()
+    await fill('DIVIDED BY', 'CHARGEABLE_WEIGHT')
+    await fill('KG PER CUBIC METRE', '167')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_type_save')).toMatchObject({ p: { charge_code: 'AIR', volumetric: '167', treatment: 'STOCK' } })
+  })
+
+  it('a module that is off can be read but not changed', async () => {
+    await open({ ...HOME, on: false, consignments: [] })
+    expect(page.text()).toContain('This module is switched off for this organization.')
+    expect(page.text()).toContain('No received goods yet.')
+    await page.press('KINDS OF COST')
+    expect(page.button('+ NEW KIND')?.disabled).toBe(true)
+    await page.leave()
+    await open(NO)
+    expect(page.text()).toContain('Not allowed')
+    expect(page.text()).not.toContain('switched off')
+  })
+})

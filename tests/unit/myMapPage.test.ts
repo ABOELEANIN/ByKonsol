@@ -1,0 +1,305 @@
+// @vitest-environment jsdom
+// My MAP as a person uses it: the page, its lists and windows, on a globe and a close-up that only write down what they are told.
+import { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { disk, fakeIndexedDb } from './support/fakeDisk'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const fake = vi.hoisted(() => ({
+  db: {} as object,
+  globes: [] as { source: MapSource; did: Record<string, unknown[][]>; gone: boolean }[],
+  stages: [] as { did: Record<string, unknown[][]>; onZoomOut?: () => void; onCargo?: (ref: string | null) => void }[],
+  cesium: () => Promise.resolve({}) as Promise<object>,
+  three: () => Promise.resolve({}) as Promise<object>,
+}))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => fake.db }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/my-map' }))
+/** Writes down every command by its name. */
+const noted = <T extends object>(own: T) => {
+  const did: Record<string, unknown[][]> = {}
+  const self = Object.assign(own, { did })
+  return new Proxy(self, {
+    get: (at, name: string) =>
+      name in at || typeof name !== 'string'
+        ? at[name as keyof typeof at]
+        : (...args: unknown[]) => void (did[name] ??= []).push(args),
+  })
+}
+vi.mock('@/features/my-map/lib/globe', () => ({
+  loadCesium: () => fake.cesium(),
+  EarthGlobe: class {
+    constructor(_: HTMLElement, __: object, source: MapSource) {
+      const globe = noted({ source, gone: false, view: () => ({ lat: 1, lon: 2, dist: 3 }), dispose: () => {} })
+      globe.dispose = () => void (globe.gone = true)
+      fake.globes.push(globe)
+      return globe
+    }
+  },
+}))
+vi.mock('@/features/my-map/lib/closeup', () => ({
+  loadThree: () => fake.three(),
+  CloseUpStage: class {
+    constructor() {
+      const stage = noted({ onZoomOut: undefined, onCargo: undefined })
+      fake.stages.push(stage)
+      return stage
+    }
+  },
+}))
+import MyMapClient from '@/features/my-map/components/MyMapClient'
+import type { Carrier, MapData, Ship } from '@/features/my-map/lib/mapLib'
+import type { MapSource } from '@/features/my-map/lib/mapSource'
+import type { W3Port } from '@/features/my-map/lib/w3-types'
+
+const none = <K extends string>(...keys: K[]) => Object.fromEntries(keys.map(k => [k, null])) as Record<K, null>
+const ship = (id: string, more: Partial<Ship>): Ship => ({
+  ...none('company', 'acid', 'module', 'status_at', 'carrier_key', 'carrier_kind', 'carrier_name', 'carrier_ident'),
+  ...none('voyage', 'bl_awb', 'containers', 'origin_code', 'origin', 'origin_country', 'dest_code', 'dest'),
+  ...none('dest_country', 'customs', 'place_code', 'place', 'place_kind', 'lat', 'lon', 'shipper', 'consignee'),
+  ...none('goods', 'hs_code', 'packages', 'gross_kg', 'cbm', 'incoterm', 'value', 'currency', 'etd', 'eta'),
+  ...{ id, organization_id: 'o1', reference: `REF-${id}`, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT' },
+  ...{ is_sample: false, ...more },
+})
+const VESSEL: Carrier = {
+  ...none('ident', 'operator', 'altitude_m', 'nav', 'from_code', 'from', 'to_code', 'to', 'position_at', 'trail'),
+  ...{ key: 'v1', kind: 'VESSEL', name: 'Sea Lark', lat: 35, lon: 20, heading: 90, speed_kmh: 30 },
+  ...{ state: 'UNDERWAY', leg: 'A', progress: 0.4, eta: '2026-12-28T00:00:00Z', is_sample: false },
+  route: [
+    [36, 10, 0],
+    [31, 30, 2000],
+  ],
+}
+const DATA: MapData = {
+  ...{ is_admin: true, now: '2026-12-24T10:00:00Z', carriers: [VESSEL] },
+  shipments: [
+    ship('1', { carrier_key: 'v1', carrier_kind: 'VESSEL', carrier_name: 'Sea Lark', lat: 35, lon: 20, gross_kg: 900 }),
+    ship('2', {
+      ...{
+        status: 'AT_CUSTOMS',
+        place_code: 'EGALY',
+        place: 'Alexandria',
+        place_kind: 'CUSTOMS',
+        lat: 31.2,
+        lon: 29.9,
+      },
+      ...{ organization_id: 'o2', direction: 'EXPORT', packages: 12 },
+    }),
+  ],
+  companies: [
+    { id: 'o1', name: 'Nile' },
+    { id: 'o2', name: 'Delta' },
+  ],
+}
+// one square country, Egypt
+const WORLD = {
+  transform: { scale: [1, 1], translate: [0, 0] },
+  arcs: [
+    [
+      [25, 22],
+      [10, 0],
+      [0, 9],
+      [-10, 0],
+      [0, -9],
+    ],
+  ],
+  objects: { countries: { geometries: [{ type: 'Polygon', id: '818', properties: { name: 'Egypt' }, arcs: [[0]] }] } },
+}
+const HOME = {
+  ...{ cc: 'EG', home: 'EG' },
+  ports: [
+    { k: 'S', c: 'EGALY', n: 'Alexandria', la: 31.2, lo: 29.9, r: 1 },
+    { k: 'B', c: 'EGSAL', n: 'Salloum', la: 31.5, lo: 25.1, r: 2, x: 'LYMSA', xc: 'LY', xn: 'Musaid' },
+  ],
+}
+const REPLAY = {
+  ...{ from: '2026-12-21T10:00:00Z', to: '2026-12-24T10:00:00Z', step_min: 1440, steps: 4 },
+  ...{ ships: {}, places: {} },
+  carriers: { v1: [0, 1, 2, 3].map(i => [35, 10 + i, 90, 'UNDERWAY', 'A', i / 10]) },
+}
+
+let server: ReturnType<typeof fakeDb>
+let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+const settle = (ms = 0) => act(() => new Promise(done => setTimeout(done, ms)))
+/** Waits for something that takes as long as the machine needs. */
+async function until(holds: () => boolean) {
+  for (let i = 0; i < 100 && !holds(); i++) await settle(20)
+}
+const globe = () => fake.globes.at(-1)!
+const stage = () => fake.stages.at(-1)!
+const last = (name: string) => globe().did[name]?.at(-1)
+const NOTE = 'The 3D map could not start on this device, so the 2D map is shown.'
+
+beforeEach(() => {
+  fake.globes.length = 0
+  fake.stages.length = 0
+  fake.cesium = fake.three = () => Promise.resolve({})
+  localStorage.clear()
+  disk.clear()
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
+  Object.assign(window, { __bykCountries: Promise.resolve(WORLD), L: undefined, __bykLeaflet: undefined })
+  Element.prototype.scrollIntoView = vi.fn()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never)
+})
+afterEach(async () => {
+  await page.leave()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+async function open(given: Record<string, unknown> = {}, session = false) {
+  server = fakeDb({
+    ...{ 'rpc.fn_my_map': DATA, 'rpc.fn_map_country_geo': HOME, 'rpc.fn_my_map_replay': REPLAY },
+    ...given,
+  })
+  const auth = { getSession: async () => ({ data: { session: session ? { user: { id: 'u1' } } : null } }) }
+  fake.db = { ...server.db, auth }
+  page = await partOf(MyMapClient, { isAdmin: true, companyName: 'Nile' })
+  await settle()
+}
+
+describe('the globe', () => {
+  it('gets the carriers, places and ports, and shows the own country first', async () => {
+    await open()
+    const { carriers, places } = globe().source.satInfo()
+    expect(carriers).toMatchObject([{ key: 'v1', count: 1, active: false, route: VESSEL.route }])
+    expect(places).toMatchObject([{ key: 'EGALY', kind: 'CUSTOMS', count: 1 }])
+    expect(globe().source.satInfo()).toMatchObject({ homeCc: 'EG', flows: true })
+    expect(
+      globe()
+        .source.satInfo()
+        .ports.map(p => p.code),
+    ).toEqual(['EGALY', 'EGSAL'])
+    await page.leave()
+    expect(globe().gone).toBe(true)
+  })
+
+  it('a device that cannot draw it gets the flat map, and is told', async () => {
+    fake.cesium = () => Promise.reject(new Error('no memory'))
+    await open()
+    expect(page.text()).toContain(NOTE)
+    await page.leave()
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null)
+    fake.cesium = () => Promise.resolve({})
+    await open()
+    expect(page.text()).toContain(NOTE)
+    expect(fake.globes).toHaveLength(0)
+  })
+
+  it('shipments that cannot be read say why', async () => {
+    await open({ 'rpc.fn_my_map': { error: { message: 'Not allowed' } } })
+    expect(page.at.querySelector('[role=alert]')?.textContent).toBe('Not allowed')
+  })
+
+  it('a pin that is picked opens its details, and the camera goes there', async () => {
+    await open()
+    await act(async () => globe().source.satInfo().pick({ type: 'carrier', key: 'v1' }))
+    expect(last('flyTo')?.slice(0, 2)).toEqual([35, 20])
+    expect((last('setRoute') as [{ key: string }])[0].key).toBe('v1')
+    expect(last('setData')?.[2]).toBe('v1')
+    await act(async () => globe().source.satInfo().pick({ type: 'place', key: 'EGALY' }))
+    expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
+    expect(last('setRoute')).toEqual([null])
+    expect(page.text()).toContain('REF-2')
+  })
+})
+
+describe('the ports', () => {
+  const crossing = () =>
+    globe()
+      .source.satInfo()
+      .ports.find(p => p.code === 'EGSAL') as W3Port
+  const code = (call: { value: unknown }) => (call.value as { p_code: string }).p_code
+
+  it('a border crossing shows both sides', async () => {
+    await open({
+      'rpc.fn_map_port_info': (call: { value: unknown }) =>
+        code(call) === 'LYMSA' ? { name: 'Musaid Gate', cc: 'LY' } : { name: 'Salloum Gate', cc: 'EG' },
+    })
+    await act(async () => globe().source.onPortInfo?.(crossing()))
+    expect(page.text()).toContain('Salloum Gate')
+    expect(page.text()).toContain('Musaid Gate')
+    await page.press('Zoom in here')
+    await settle()
+    expect((stage().did.openCloseUp.at(-1) as [object])[0]).toMatchObject({
+      ...{ type: 'place', key: 'pin:EGSAL', name: 'Salloum Gate', sub: 'TWIN|EG|LY|Musaid Gate|LYMSA', cargo: [] },
+    })
+  })
+
+  it('without a connection the ports and details of the last visit stay on the screen', async () => {
+    vi.stubGlobal('indexedDB', fakeIndexedDb())
+    const info = { name: 'Salloum Gate', cc: 'EG' }
+    await open({ 'rpc.fn_map_port_info': info }, true)
+    await act(async () => globe().source.onPortInfo?.(crossing()))
+    await until(() => page.text().includes('Salloum Gate'))
+    await settle(20)
+    await page.leave()
+
+    const down = () => new Promise(done => setTimeout(done, 40)).then(() => ({ error: { message: 'Down' } }))
+    await open({}, true)
+    const rpc = server.db.rpc
+    const slow = (name: string, args?: unknown) =>
+      name === 'fn_my_map' ? rpc(name, args) : down().then(({ error }) => ({ data: null, error }))
+    await page.leave()
+    fake.db = { ...fake.db, rpc: slow }
+    page = await partOf(MyMapClient, { isAdmin: true, companyName: 'Nile' })
+    await settle(100)
+    await until(() => globe().source.satInfo().ports?.length === 2)
+    expect(globe().source.satInfo().ports).toHaveLength(2)
+    await act(async () => globe().source.onPortInfo?.(crossing()))
+    await until(() => page.text().includes('Salloum Gate'))
+    expect(page.text()).toContain('Salloum Gate')
+  })
+})
+
+describe('the close-up', () => {
+  it('opens from the globe, marks the cargo, and goes back when zoomed out', async () => {
+    await open()
+    await act(async () => globe().source.onZoomIn?.({ type: 'carrier', key: 'v1' }))
+    await settle()
+    expect((stage().did.openCloseUp.at(-1) as [object])[0]).toMatchObject({
+      ...{ type: 'carrier', name: 'Sea Lark', cargo: [{ ref: 'REF-1', label: '900 kg' }] },
+    })
+    expect(page.text()).toContain('CLOSE-UP')
+    expect(stage().did.setStagePad.at(-1)).toEqual([370])
+    await act(async () => stage().onCargo?.('REF-1'))
+    expect(stage().did.focusCargo.at(-1)).toEqual(['REF-1'])
+    await act(async () => stage().onZoomOut?.())
+    expect(page.text()).not.toContain('CLOSE-UP')
+    expect(stage().did.closeCloseUp).toBeDefined()
+  })
+
+  it('stays closed when its engine cannot be loaded', async () => {
+    fake.three = () => Promise.reject(new Error('offline'))
+    await open()
+    await act(async () => globe().source.onZoomIn?.({ type: 'place', key: 'EGALY' }))
+    await settle()
+    expect(fake.stages).toHaveLength(0)
+    expect(page.text()).not.toContain('CLOSE-UP')
+  })
+})
+
+describe('search and replay', () => {
+  it('a search that leaves one shipment goes to it', async () => {
+    await open()
+    await page.type('REF-2', 'input[type=search]')
+    await settle(550)
+    expect(last('flyTo')?.slice(0, 2)).toEqual([31.2, 29.9])
+    expect((last('setData') as [unknown[], unknown[]])[0]).toHaveLength(0)
+  })
+
+  it('the replay puts the ship where it was, and a period without an answer says why', async () => {
+    await open()
+    const toggle = [...page.at.querySelectorAll('button')].find(b =>
+      /replay/i.test(b.getAttribute('aria-label') || b.title || b.textContent || ''),
+    )
+    await act(async () => toggle?.click())
+    expect(server.last('rpc.fn_my_map_replay', 'call')).toEqual({ p_company: null, p_hours: 72, p_step_min: 30 })
+    expect((last('setData') as [{ lon: number }[]])[0][0].lon).toBeCloseTo(10, 0)
+    server.answers['rpc.fn_my_map_replay'] = { error: { message: 'Too long' } }
+    await page.type('24', '[aria-label=Period]')
+    expect(server.last('rpc.fn_my_map_replay', 'call')).toMatchObject({ p_hours: 24, p_step_min: 10 })
+    expect(page.text()).toContain('Too long')
+    expect((last('setData') as [{ lon: number }[]])[0][0].lon).toBe(20)
+  })
+})

@@ -61,6 +61,42 @@ type UseGlobeMapIn = {
   inCloseUp: boolean
 }
 
+type Home = NonNullable<UseGlobeMapIn['home']>
+type Geo = {
+  cc: string | null
+  home: string | null
+  ports: {
+    k: W3Port['kind']
+    c: string
+    n: string
+    la: number
+    lo: number
+    r: number
+    x?: string
+    xc?: string
+    xn?: string
+  }[]
+} | null
+
+/** The country and its ports as public.fn_map_country_geo answers; null when the organization has no country */
+function homeOf(answer: unknown): Home | null {
+  const d = answer as Geo
+  if (!d?.cc) return null
+  return {
+    cc: d.cc,
+    home: d.home,
+    ports: (d.ports || []).map(p => ({
+      kind: p.k,
+      code: p.c,
+      name: p.n,
+      lat: p.la,
+      lon: p.lo,
+      rank: p.r,
+      nb: p.k === 'B' && p.xc ? { code: p.x, cc: p.xc, name: p.xn } : undefined,
+    })),
+  }
+}
+
 export function useGlobeMap(p: UseGlobeMapIn) {
   const {
     supabase,
@@ -175,44 +211,14 @@ export function useGlobeMap(p: UseGlobeMapIn) {
     let off = false
     let shown = ''
     const geo = (res: { data: unknown; error: { message: string } | null }) => {
-      if (off) return
+      // a refused question leaves the kept answer that is shown already
+      if (off || (res.error && shown)) return
       const sig = res.error ? 'e' : JSON.stringify(res.data)
       if (sig === shown) return
       shown = sig
-      const d = res.data as {
-        cc: string | null
-        home: string | null
-        ports: {
-          k: W3Port['kind']
-          c: string
-          n: string
-          la: number
-          lo: number
-          r: number
-          x?: string
-          xc?: string
-          xn?: string
-        }[]
-      } | null
       setPortInfo(null)
       w3Ref.current?.markPort(null)
-      if (res.error || !d || !d.cc) {
-        setHome(null)
-        return
-      }
-      setHome({
-        cc: d.cc,
-        home: d.home,
-        ports: (d.ports || []).map(p => ({
-          kind: p.k,
-          code: p.c,
-          name: p.n,
-          lat: p.la,
-          lon: p.lo,
-          rank: p.r,
-          nb: p.k === 'B' && p.xc ? { code: p.x, cc: p.xc, name: p.xn } : undefined,
-        })),
-      })
+      setHome(res.error ? null : homeOf(res.data))
     }
     mapRpc(supabase, 'fn_map_country_geo', { p_company: company || null, p_cc: pickCc || null }, (k: unknown) =>
       geo({ data: k, error: null }),

@@ -5943,6 +5943,7 @@
  "Choose the legal source of the answer": "请选择答案的法律来源",
  "This pair was not found": "未找到该组合",
  "One export cannot use both: {a} ({b}) and {c} ({d})": "一次出口不能同时使用：{a}（{b}）和 {c}（{d}）",
+ "Pick the supplier from the list, or leave the field empty": "请从列表中选择供应商，或将该字段留空",
  "SUPPORT PROGRAMMES": "支持计划",
  "NEW PROGRAMME": "新计划",
  "EDIT PROGRAMME": "编辑计划",

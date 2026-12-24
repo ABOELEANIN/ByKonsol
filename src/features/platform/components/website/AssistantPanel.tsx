@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { unread } from '@/shared/lib/answers'
+import { unread, whyNot } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { assistantLog, assistantSettings, markAssistantReviewed, saveAssistantSettings } from '../../data/site'
 
@@ -70,8 +70,8 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
     flash('Assistant settings saved. They apply to the website straight away.')
   }
   async function markReviewed(id: string) {
-    const { error } = await markAssistantReviewed(supabase, id)
-    if (error) return flash(error.message, false)
+    const refused = whyNot(await markAssistantReviewed(supabase, id))
+    if (refused) return flash(refused, false)
     setLogs(ls => ls.map(l => (l.id === id ? { ...l, reviewed: true } : l)))
   }
 

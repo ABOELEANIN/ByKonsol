@@ -1,10 +1,11 @@
 'use client'
 // Data quality (ISO/IEC 25012, ISO 8000): share of records passing each rule, measured nightly by
 // public.fn_data_quality_measure into public.data_quality_score. Rules are described in docs/data/quality.md.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
-import { C, Empty, PageHeader, Panel, Td, Th, errMsg, mono } from '@/shared/ui/kit'
+import { C, Empty, PageHeader, Panel, Td, Th, errMsg } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { dataQualityLatest } from '../data/admin'
 
 type Row = {
@@ -54,12 +55,12 @@ export default function DataQualityClient() {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [err, setErr] = useState('')
 
-  useEffect(() => {
-    dataQualityLatest(createClient()).then(({ data, error }) => {
-      if (error) setErr(errMsg(error))
-      else setRows((data ?? []) as Row[])
-    })
+  const load = useCallback(async () => {
+    const { data, error } = await dataQualityLatest(createClient())
+    setErr(error ? errMsg(error) : '')
+    if (!error) setRows((data ?? []) as Row[])
   }, [])
+  useEffect(() => void load(), [load])
 
   const day = rows?.[0]?.measured_on
   return (
@@ -69,9 +70,10 @@ export default function DataQualityClient() {
         title={t('DATA QUALITY')}
         sub={t('Share of records that pass each rule, measured every night (ISO/IEC 25012).')}
       />
-      {err && <div style={{ color: C.red, fontFamily: mono, fontSize: 13, marginBottom: 12 }}>{err}</div>}
       <Panel title={day ? `${t('MEASURED ON')} ${day}` : t('DATA QUALITY')}>
-        {rows && rows.length === 0 ? (
+        {!rows ? (
+          <Waiting why={err} again={load} />
+        ) : rows.length === 0 ? (
           <Empty>{t('No measurement yet. It runs every night.')}</Empty>
         ) : (
           <div style={{ overflowX: 'auto' }}>
@@ -87,7 +89,7 @@ export default function DataQualityClient() {
                 </tr>
               </thead>
               <tbody>
-                {(rows ?? []).map(r => {
+                {rows.map(r => {
                   const diff = r.score != null && r.prev_score != null ? +(r.score - r.prev_score).toFixed(1) : null
                   return (
                     <tr key={r.area + r.rule}>

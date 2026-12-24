@@ -16,6 +16,8 @@ import { type Home, type Row, type Tab, shownLots } from '../lib/custody'
 import { useExport } from './useExport'
 import { useWindow } from '@/shared/ui/useWindow'
 
+const PICK_SUPPLIER = 'Pick the supplier from the list, or leave the field empty'
+
 /** The import declarations: asked when their tab opens, and again after the custody changed. */
 function useDeclarations(supabase: ReturnType<typeof createClient>, shown: boolean) {
   const [icd, setIcd] = useState<Home | null>(null)
@@ -85,16 +87,21 @@ export function useCustody({ companyName }: { companyName: string }) {
     return true
   }
 
+  /** A typed name that was not picked would be saved as an opening balance, without a supplier. */
+  const refused = (problem: string) => {
+    if (problem) flash(problem, false)
+    return !!problem
+  }
+  const supplierOpen = (r: Row | null) => (r?.partner_name?.trim() && !r.partner_uid ? PICK_SUPPLIER : '')
+  const saveLot = async (row: Row | null) => !refused(supplierOpen(row)) && call('fn_cmp_lot_save', { p: row }, 'Saved')
+
   async function receiveIcd(recv: Row | null) {
-    if (!recv?.site_code) {
-      flash('Pick the site', false)
-      return false
-    }
+    if (!recv || refused(recv.site_code ? supplierOpen(recv) : 'Pick the site')) return false
     setBusy(true)
     const { data, error } = await cmpIcdReceive(supabase, {
       p_tenant: null,
       p_declaration_id: recv.declaration_id as string,
-      p_site_code: recv.site_code,
+      p_site_code: recv.site_code as string,
       p_partner_uid: recv.partner_uid || null,
     })
     setBusy(false)
@@ -155,6 +162,7 @@ export function useCustody({ companyName }: { companyName: string }) {
     release,
     receive,
     receiveIcd,
+    saveLot,
     openOnly,
     setOpenOnly,
     q,

@@ -31,8 +31,9 @@ function useChosen<T extends object>(read: (key: string) => PromiseLike<{ data: 
       if (!to) return
       const { data: answer, error } = await read(to)
       if (!mine()) return
-      setWhy(error ? errMsg(error) : '')
-      if (!error) setRecord(recordOf<T>(answer))
+      const found = recordOf<T>(answer)
+      setWhy(error ? errMsg(error) : found ? '' : 'Something went wrong. Please try again.')
+      if (!error) setRecord(found)
     },
     [read, latest],
   )
