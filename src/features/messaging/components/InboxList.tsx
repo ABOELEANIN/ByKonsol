@@ -1,7 +1,8 @@
 'use client'
 import type { InboxM } from './useInbox'
-import { boxOfThread, ownerKey } from '../lib/inbox'
+import { boxOfThread, emptyText, ownerKey } from '../lib/inbox'
 import { C, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { agentState, when } from './InboxClientParts'
 
 export default function InboxList({ m }: { m: InboxM }) {
@@ -24,20 +25,15 @@ export default function InboxList({ m }: { m: InboxM }) {
   return (
     <>
       <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', background: C.surface }}>
+        <NoAnswer why={m.listWhy} again={m.load} />
         {loading ? (
           <div style={{ padding: 20, color: C.faint, fontFamily: mono, fontSize: 13 }}>Loading…</div>
         ) : !shown.length ? (
-          <div style={{ padding: 20, color: C.sec, fontFamily: exo, fontSize: 14 }}>
-            {q
-              ? 'Nothing matches that search.'
-              : folder === 'sent'
-                ? 'Nothing sent yet. Emails you send from ByKonsol or Gmail appear here.'
-                : folder === 'inbox'
-                  ? filter !== 'all'
-                    ? 'Nothing matches this filter.'
-                    : 'No emails in the last 30 days.'
-                  : 'This folder is empty. Drag emails here from the Inbox.'}
-          </div>
+          !m.listWhy && (
+            <div style={{ padding: 20, color: C.sec, fontFamily: exo, fontSize: 14 }}>
+              {emptyText(q, filter, folder)}
+            </div>
+          )
         ) : (
           shown.map(t => {
             const b = boxOfThread(m.boxes, t)
