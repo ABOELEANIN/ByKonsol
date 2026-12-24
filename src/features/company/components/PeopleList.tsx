@@ -5,6 +5,7 @@ import { counted, isPlatformRole, nextSort, type Sort, type SortKey } from '../l
 import CompanyFunctions from './CompanyFunctions'
 import { Chips, PersonActions, RoleBadge } from './PeopleParts'
 import type { PeopleM } from './useCompanyPeople'
+import type { Person } from '../lib/people'
 
 function SortTh({ k, label, sort, onSort }: { k: SortKey; label: string; sort: Sort; onSort: (k: SortKey) => void }) {
   const on = sort.key === k
@@ -39,21 +40,70 @@ function StateBadge({ p }: { p: { removed_at?: string | null; is_active?: boolea
   return p.is_active ? <Badge color={C.green}>ACTIVE</Badge> : <Badge color={C.faint}>INACTIVE</Badge>
 }
 
+function PersonRow({ m, p }: { m: PeopleM; p: Person }) {
+  const { depts, fns, userDepts } = m
+  return (
+    <tr>
+      <Td style={{ color: C.text, fontWeight: 600 }}>
+        {p.full_name}
+        {p.is_protected && (
+          <span style={{ marginLeft: 6, color: C.purple, fontSize: 12 }} title="Protected account">
+            ◆
+          </span>
+        )}
+      </Td>
+      <Td style={{ fontFamily: mono, fontSize: 13 }}>{p.username || p.email}</Td>
+      <Td>{p.portal_role ? <RoleBadge a={m} role={p.portal_role} /> : '—'}</Td>
+      <Td>
+        <Chips
+          items={depts}
+          value={userDepts[p.id] || []}
+          editable={m.rights(p).change}
+          onAdd={id => m.addDepartment(p.id, id)}
+          onRemove={id => m.removeDepartment(p.id, id)}
+        />
+      </Td>
+      <Td>
+        <Chips
+          items={fns}
+          value={(p.function_ids || []).filter(id => fns.some(f => f.id === id))}
+          editable={m.rights(p).change}
+          onAdd={id => m.setFunctions(p, [...(p.function_ids || []), id])}
+          onRemove={id =>
+            m.setFunctions(
+              p,
+              (p.function_ids || []).filter(x => x !== id),
+            )
+          }
+        />
+      </Td>
+      <Td>
+        {m.rights(p).change ? (
+          <Select
+            value={p.manager_id || ''}
+            onChange={v => m.setManager(p.id, v)}
+            placeholder="Top Management"
+            options={m.managerOptions(p.id)}
+            style={{ padding: '4px 8px', fontSize: 13, minWidth: 140 }}
+          />
+        ) : (
+          m.personName(p.manager_id)
+        )}
+      </Td>
+      <Td>
+        <StateBadge p={p} />
+      </Td>
+      <Td style={{ textAlign: 'right' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <PersonActions a={m} p={p} directors />
+        </div>
+      </Td>
+    </tr>
+  )
+}
+
 export default function PeopleList({ m }: { m: PeopleM }) {
-  const {
-    companyId,
-    viewer,
-    people,
-    depts,
-    fns,
-    loading,
-    userDepts,
-    sort,
-    setSort,
-    showRemoved,
-    setShowRemoved,
-    listed,
-  } = m
+  const { companyId, viewer, people, loading, sort, setSort, showRemoved, setShowRemoved, listed } = m
   const removedCount = people.filter(p => p.removed_at).length
   const SORTABLE: [SortKey, string][] = [
     ['name', 'NAME'],
@@ -99,62 +149,7 @@ export default function PeopleList({ m }: { m: PeopleM }) {
             </thead>
             <tbody>
               {listed.map(p => (
-                <tr key={p.id}>
-                  <Td style={{ color: C.text, fontWeight: 600 }}>
-                    {p.full_name}
-                    {p.is_protected && (
-                      <span style={{ marginLeft: 6, color: C.purple, fontSize: 12 }} title="Protected account">
-                        ◆
-                      </span>
-                    )}
-                  </Td>
-                  <Td style={{ fontFamily: mono, fontSize: 13 }}>{p.username || p.email}</Td>
-                  <Td>{p.portal_role ? <RoleBadge a={m} role={p.portal_role} /> : '—'}</Td>
-                  <Td>
-                    <Chips
-                      items={depts}
-                      value={userDepts[p.id] || []}
-                      editable={m.rights(p).change}
-                      onAdd={id => m.addDepartment(p.id, id)}
-                      onRemove={id => m.removeDepartment(p.id, id)}
-                    />
-                  </Td>
-                  <Td>
-                    <Chips
-                      items={fns}
-                      value={(p.function_ids || []).filter(id => fns.some(f => f.id === id))}
-                      editable={m.rights(p).change}
-                      onAdd={id => m.setFunctions(p, [...(p.function_ids || []), id])}
-                      onRemove={id =>
-                        m.setFunctions(
-                          p,
-                          (p.function_ids || []).filter(x => x !== id),
-                        )
-                      }
-                    />
-                  </Td>
-                  <Td>
-                    {m.rights(p).change ? (
-                      <Select
-                        value={p.manager_id || ''}
-                        onChange={v => m.setManager(p.id, v)}
-                        placeholder="Top Management"
-                        options={m.managerOptions(p.id)}
-                        style={{ padding: '4px 8px', fontSize: 13, minWidth: 140 }}
-                      />
-                    ) : (
-                      m.personName(p.manager_id)
-                    )}
-                  </Td>
-                  <Td>
-                    <StateBadge p={p} />
-                  </Td>
-                  <Td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                      <PersonActions a={m} p={p} directors />
-                    </div>
-                  </Td>
-                </tr>
+                <PersonRow key={p.id} m={m} p={p} />
               ))}
             </tbody>
           </table>

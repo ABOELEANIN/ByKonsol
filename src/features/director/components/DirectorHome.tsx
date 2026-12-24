@@ -34,14 +34,12 @@ function setPicked() {
   } catch {}
 }
 
-export default function DirectorHome() {
-  const [supabase] = useState(() => createClient())
+/** The organizations this person manages as well, once per sign-in, when there is a choice to make */
+function useSeats(supabase: ReturnType<typeof createClient>) {
   const path = usePathname()
   const router = useRouter()
   const [seats, setSeats] = useState<Co[] | null>(null)
   const [cur, setCur] = useState<{ internal_user_id?: string | null; manager_customer_id?: string | null } | null>(null)
-  const [busy, setBusy] = useState('')
-  const [err, setErr] = useState('')
   useEffect(() => {
     const home = path === '/home' || path === '/dashboard'
     // the chooser shows on whatever page the sign-in lands on (/home is sent on to /inbox); the old redirect stays /home-only
@@ -67,51 +65,10 @@ export default function DirectorHome() {
     }
   }, [path, supabase, router])
 
-  const stay = (why: string) => {
-    setErr(why)
-    setBusy('')
-  }
-  async function asDirector() {
-    setBusy('ld')
-    setErr('')
-    const refused =
-      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
-      (cur?.manager_customer_id && whyNot(await actAsManagerStop(supabase)))
-    if (refused) return stay(refused)
-    setPicked()
-    setSeats(null)
-    window.dispatchEvent(new Event('bykonsol-act-as'))
-    router.replace(await startPageOr(supabase, '/director'))
-    router.refresh()
-  }
-  async function asManager(id: string) {
-    setBusy(id)
-    setErr('')
-    const refused =
-      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
-      whyNot(await actAsManagerStart(supabase, { p_customer: id }))
-    if (refused) return stay(refused)
-    setPicked()
-    window.location.href = '/start'
-  }
+  return { seats, setSeats, cur }
+}
 
-  if (!seats) return null
-  const box = (c: string, on: boolean): React.CSSProperties => ({
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 4,
-    width: '100%',
-    textAlign: 'start',
-    background: 'var(--byk-bg)',
-    border: `1px solid ${on ? c : 'var(--byk-border)'}`,
-    borderInlineStart: `4px solid ${c}`,
-    borderRadius: 8,
-    padding: '14px 16px',
-    cursor: busy ? 'wait' : 'pointer',
-    opacity: busy && !on ? 0.5 : 1,
-    fontFamily: font,
-  })
+function Question({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{
@@ -161,45 +118,103 @@ export default function DirectorHome() {
         <div style={{ fontSize: 13, color: 'var(--byk-sub)', textAlign: 'center', margin: '8px 0 22px' }}>
           You are a Logistics Director and also a Logistics Manager. Choose one for this sign-in.
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <button type="button" disabled={!!busy} onClick={asDirector} style={box(GOLD, busy === 'ld')}>
-            <span style={{ fontWeight: 700, fontSize: 14, color: GOLD, letterSpacing: '0.03em' }}>
-              LOGISTICS DIRECTOR
-            </span>
-            <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>All your organizations together</span>
-          </button>
-          {seats.map(c => (
-            <button
-              key={c.id}
-              type="button"
-              disabled={!!busy}
-              onClick={() => asManager(c.id)}
-              style={box(GREEN, busy === c.id)}
-            >
-              <span style={{ fontWeight: 700, fontSize: 14, color: GREEN, letterSpacing: '0.03em' }}>
-                LOGISTICS MANAGER
-              </span>
-              <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--byk-text)' }}>{c.name}</span>
-              <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>Inside this organization only</span>
-            </button>
-          ))}
-        </div>
-        {err && (
-          <div
-            style={{
-              marginTop: 14,
-              background: 'rgba(251,113,133,0.1)',
-              border: '1px solid rgba(251,113,133,0.3)',
-              borderRadius: 6,
-              padding: '8px 12px',
-              color: '#FB7185',
-              fontSize: 14,
-            }}
-          >
-            {err}
-          </div>
-        )}
+        {children}
       </div>
     </div>
+  )
+}
+
+export default function DirectorHome() {
+  const [supabase] = useState(() => createClient())
+  const router = useRouter()
+  const { seats, setSeats, cur } = useSeats(supabase)
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const stay = (why: string) => {
+    setErr(why)
+    setBusy('')
+  }
+  async function asDirector() {
+    setBusy('ld')
+    setErr('')
+    const refused =
+      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
+      (cur?.manager_customer_id && whyNot(await actAsManagerStop(supabase)))
+    if (refused) return stay(refused)
+    setPicked()
+    setSeats(null)
+    window.dispatchEvent(new Event('bykonsol-act-as'))
+    router.replace(await startPageOr(supabase, '/director'))
+    router.refresh()
+  }
+  async function asManager(id: string) {
+    setBusy(id)
+    setErr('')
+    const refused =
+      (cur?.internal_user_id && whyNot(await actAsInternalStop(supabase))) ||
+      whyNot(await actAsManagerStart(supabase, { p_customer: id }))
+    if (refused) return stay(refused)
+    setPicked()
+    window.location.href = '/start'
+  }
+
+  if (!seats) return null
+  const box = (c: string, on: boolean): React.CSSProperties => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 4,
+    width: '100%',
+    textAlign: 'start',
+    background: 'var(--byk-bg)',
+    border: `1px solid ${on ? c : 'var(--byk-border)'}`,
+    borderInlineStart: `4px solid ${c}`,
+    borderRadius: 8,
+    padding: '14px 16px',
+    cursor: busy ? 'wait' : 'pointer',
+    opacity: busy && !on ? 0.5 : 1,
+    fontFamily: font,
+  })
+  return (
+    <Question>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <button type="button" disabled={!!busy} onClick={asDirector} style={box(GOLD, busy === 'ld')}>
+          <span style={{ fontWeight: 700, fontSize: 14, color: GOLD, letterSpacing: '0.03em' }}>
+            LOGISTICS DIRECTOR
+          </span>
+          <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>All your organizations together</span>
+        </button>
+        {seats.map(c => (
+          <button
+            key={c.id}
+            type="button"
+            disabled={!!busy}
+            onClick={() => asManager(c.id)}
+            style={box(GREEN, busy === c.id)}
+          >
+            <span style={{ fontWeight: 700, fontSize: 14, color: GREEN, letterSpacing: '0.03em' }}>
+              LOGISTICS MANAGER
+            </span>
+            <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--byk-text)' }}>{c.name}</span>
+            <span style={{ fontSize: 13, color: 'var(--byk-dim)' }}>Inside this organization only</span>
+          </button>
+        ))}
+      </div>
+      {err && (
+        <div
+          style={{
+            marginTop: 14,
+            background: 'rgba(251,113,133,0.1)',
+            border: '1px solid rgba(251,113,133,0.3)',
+            borderRadius: 6,
+            padding: '8px 12px',
+            color: '#FB7185',
+            fontSize: 14,
+          }}
+        >
+          {err}
+        </div>
+      )}
+    </Question>
   )
 }

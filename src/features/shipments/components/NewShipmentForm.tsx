@@ -83,6 +83,168 @@ function recordOf(form: typeof EMPTY) {
   }
 }
 
+type SetField = (k: keyof typeof EMPTY, v: string) => void
+type Counterparty = { id: string; name: string }
+
+/** Which way the goods go: abroad or at home, out or in */
+function ModuleChoice({ chosen, set }: { chosen: string; set: SetField }) {
+  return (
+    <div style={{ display: 'flex', gap: 10, marginBottom: 28 }}>
+      {MODULES.map(m => (
+        <button
+          key={m}
+          type="button"
+          onClick={() => set('module_code', m)}
+          style={{
+            flex: 1,
+            padding: '14px 10px',
+            borderRadius: 8,
+            border: `1px solid ${chosen === m ? moduleColor[m] : 'var(--byk-border)'}`,
+            background: chosen === m ? `${moduleColor[m]}14` : 'var(--byk-bg)',
+            color: chosen === m ? moduleColor[m] : 'var(--byk-dim)',
+            fontFamily: "'Poppins',sans-serif",
+            fontWeight: 900,
+            fontSize: 14,
+            letterSpacing: '0.03em',
+            cursor: 'pointer',
+            transition: 'all 0.15s',
+          }}
+        >
+          {m}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function PortsAndTerms({ form, set }: { form: typeof EMPTY; set: SetField }) {
+  return (
+    <>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        {field(
+          'PORT OF LOADING',
+          <PortPicker value={form.port_of_loading} onChange={v => set('port_of_loading', v)} />,
+        )}
+        {field(
+          'PORT OF DISCHARGE',
+          <PortPicker value={form.port_of_discharge} onChange={v => set('port_of_discharge', v)} />,
+        )}
+      </div>
+
+      {/* Incoterm + B/L */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+        {field(
+          'INCOTERM',
+          <select style={selectStyle} value={form.incoterm} onChange={e => set('incoterm', e.target.value)}>
+            {INCOTERMS.map(i => (
+              <option key={i} value={i}>
+                {i}
+              </option>
+            ))}
+          </select>,
+        )}
+        {field(
+          'B/L TYPE',
+          <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
+            <option value="">—</option>
+            <option value="ORIGINAL">ORIGINAL</option>
+            <option value="SEAWAY">SEAWAY</option>
+            <option value="EXPRESS">EXPRESS</option>
+            <option value="TELEX">TELEX</option>
+          </select>,
+        )}
+        {field(
+          'B/L ORIGINALS',
+          <input
+            type="number"
+            style={inputStyle}
+            placeholder="3"
+            min={0}
+            max={9}
+            value={form.bl_originals}
+            onChange={e => set('bl_originals', e.target.value)}
+          />,
+        )}
+      </div>
+    </>
+  )
+}
+
+function WhoAndWhat({
+  form,
+  set,
+  counterparties,
+}: {
+  form: typeof EMPTY
+  set: SetField
+  counterparties: Counterparty[]
+}) {
+  return (
+    <>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        {field(
+          'REFERENCE',
+          <input
+            style={inputStyle}
+            required
+            placeholder="e.g. FOU-2026-001"
+            value={form.reference}
+            onChange={e => set('reference', e.target.value)}
+          />,
+        )}
+        {field(
+          'COUNTERPARTY',
+          <select
+            style={selectStyle}
+            value={form.counterparty_id}
+            onChange={e => set('counterparty_id', e.target.value)}
+          >
+            <option value="">— select —</option>
+            {counterparties.map(c => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>,
+        )}
+      </div>
+
+      {field(
+        'DESCRIPTION',
+        <input
+          style={inputStyle}
+          placeholder="Brief shipment description"
+          value={form.description}
+          onChange={e => set('description', e.target.value)}
+        />,
+      )}
+    </>
+  )
+}
+
+function Refused({ error }: { error: string }) {
+  return (
+    <>
+      {error && (
+        <div
+          style={{
+            marginTop: 16,
+            padding: '10px 16px',
+            background: 'rgba(251,113,133,0.1)',
+            border: '1px solid rgba(251,113,133,0.3)',
+            borderRadius: 6,
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 13,
+            color: '#FB7185',
+          }}
+        >
+          ERROR: {error}
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function NewShipmentForm({ counterparties }: { counterparties: { id: string; name: string }[] }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
@@ -132,33 +294,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
-      {/* Module selector */}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 28 }}>
-        {MODULES.map(m => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => set('module_code', m)}
-            style={{
-              flex: 1,
-              padding: '14px 10px',
-              borderRadius: 8,
-              border: `1px solid ${form.module_code === m ? moduleColor[m] : 'var(--byk-border)'}`,
-              background: form.module_code === m ? `${moduleColor[m]}14` : 'var(--byk-bg)',
-              color: form.module_code === m ? moduleColor[m] : 'var(--byk-dim)',
-              fontFamily: "'Poppins',sans-serif",
-              fontWeight: 900,
-              fontSize: 14,
-              letterSpacing: '0.03em',
-              cursor: 'pointer',
-              transition: 'all 0.15s',
-            }}
-          >
-            {m}
-          </button>
-        ))}
-      </div>
-
+      <ModuleChoice chosen={form.module_code} set={set} />
       <div
         style={{
           background: 'var(--byk-surface)',
@@ -171,111 +307,11 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
           gap: 20,
         }}
       >
-        {/* Reference + counterparty */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          {field(
-            'REFERENCE',
-            <input
-              style={inputStyle}
-              required
-              placeholder="e.g. FOU-2026-001"
-              value={form.reference}
-              onChange={e => set('reference', e.target.value)}
-            />,
-          )}
-          {field(
-            'COUNTERPARTY',
-            <select
-              style={selectStyle}
-              value={form.counterparty_id}
-              onChange={e => set('counterparty_id', e.target.value)}
-            >
-              <option value="">— select —</option>
-              {counterparties.map(c => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>,
-          )}
-        </div>
-
-        {field(
-          'DESCRIPTION',
-          <input
-            style={inputStyle}
-            placeholder="Brief shipment description"
-            value={form.description}
-            onChange={e => set('description', e.target.value)}
-          />,
-        )}
-
-        {/* Ports */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          {field(
-            'PORT OF LOADING',
-            <PortPicker value={form.port_of_loading} onChange={v => set('port_of_loading', v)} />,
-          )}
-          {field(
-            'PORT OF DISCHARGE',
-            <PortPicker value={form.port_of_discharge} onChange={v => set('port_of_discharge', v)} />,
-          )}
-        </div>
-
-        {/* Incoterm + B/L */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-          {field(
-            'INCOTERM',
-            <select style={selectStyle} value={form.incoterm} onChange={e => set('incoterm', e.target.value)}>
-              {INCOTERMS.map(i => (
-                <option key={i} value={i}>
-                  {i}
-                </option>
-              ))}
-            </select>,
-          )}
-          {field(
-            'B/L TYPE',
-            <select style={selectStyle} value={form.bl_type} onChange={e => set('bl_type', e.target.value)}>
-              <option value="">—</option>
-              <option value="ORIGINAL">ORIGINAL</option>
-              <option value="SEAWAY">SEAWAY</option>
-              <option value="EXPRESS">EXPRESS</option>
-              <option value="TELEX">TELEX</option>
-            </select>,
-          )}
-          {field(
-            'B/L ORIGINALS',
-            <input
-              type="number"
-              style={inputStyle}
-              placeholder="3"
-              min={0}
-              max={9}
-              value={form.bl_originals}
-              onChange={e => set('bl_originals', e.target.value)}
-            />,
-          )}
-        </div>
+        <WhoAndWhat {...{ form, set, counterparties }} />
+        <PortsAndTerms {...{ form, set }} />
       </div>
 
-      {error && (
-        <div
-          style={{
-            marginTop: 16,
-            padding: '10px 16px',
-            background: 'rgba(251,113,133,0.1)',
-            border: '1px solid rgba(251,113,133,0.3)',
-            borderRadius: 6,
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 13,
-            color: '#FB7185',
-          }}
-        >
-          ERROR: {error}
-        </div>
-      )}
-
+      <Refused {...{ error }} />
       <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
         <button
           type="submit"

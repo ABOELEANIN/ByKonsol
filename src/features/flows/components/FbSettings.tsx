@@ -35,6 +35,40 @@ function DefaultValue({ sel, accent, update }: { sel: BuilderField; accent: stri
 }
 
 /** Everything that can be set for the chosen field, and what still has to be corrected in the form. */
+/** Tells when the app keeps a table of what this field asks for */
+function TableHint({ sel, accent, update }: { sel: BuilderField; accent: string; update: Update }) {
+  if (!['TEXT', 'DROPDOWN', 'LONG_TEXT'].includes(sel.field_type)) return null
+  const sug = suggestLookup(sel.label, sel.field_key)
+  if (!sug) return null
+  return (
+    <div
+      style={{
+        border: `1px dashed ${accent}`,
+        background: `${accent}10`,
+        borderRadius: 8,
+        padding: 10,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+      }}
+    >
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.4 }}>
+        This field holds data that the app already keeps in a table. Pick it from the table instead of typing it.
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Badge color={accent}>{sug.table}</Badge>
+        <Btn
+          small
+          color={accent}
+          onClick={() => update(sel.uid, { field_type: 'MASTER_DATA', default_value: '', lookup: sug, props: {} })}
+        >
+          USE TABLE DATA
+        </Btn>
+      </div>
+    </div>
+  )
+}
+
 export function FbSettings({
   sel,
   fields,
@@ -85,41 +119,7 @@ export function FbSettings({
             />
           </Field>
 
-          {(() => {
-            if (!['TEXT', 'DROPDOWN', 'LONG_TEXT'].includes(sel.field_type)) return null
-            const sug = suggestLookup(sel.label, sel.field_key)
-            if (!sug) return null
-            return (
-              <div
-                style={{
-                  border: `1px dashed ${accent}`,
-                  background: `${accent}10`,
-                  borderRadius: 8,
-                  padding: 10,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                }}
-              >
-                <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.4 }}>
-                  This field holds data that the app already keeps in a table. Pick it from the table instead of typing
-                  it.
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Badge color={accent}>{sug.table}</Badge>
-                  <Btn
-                    small
-                    color={accent}
-                    onClick={() =>
-                      update(sel.uid, { field_type: 'MASTER_DATA', default_value: '', lookup: sug, props: {} })
-                    }
-                  >
-                    USE TABLE DATA
-                  </Btn>
-                </div>
-              </div>
-            )
-          })()}
+          <TableHint {...{ sel, accent, update }} />
 
           <TypeSettings
             f={sel}

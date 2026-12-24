@@ -18,6 +18,85 @@ const label: CSSProperties = {
   marginBottom: 6,
 }
 
+type CodeProps = {
+  code: string
+  setCode: (code: string) => void
+  err: string
+  ready: boolean
+  verify: (e: React.FormEvent) => void
+}
+function CodeForm({ code, setCode, err, ready, verify }: CodeProps) {
+  return (
+    <form onSubmit={verify} style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <label style={label} htmlFor="mfa-code">
+          CODE
+        </label>
+        <input
+          id="mfa-code"
+          value={code}
+          onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={7}
+          autoFocus
+          required
+          style={{
+            width: '100%',
+            boxSizing: 'border-box',
+            background: 'var(--byk-bg)',
+            border: '1px solid var(--byk-border)',
+            borderRadius: 6,
+            color: 'var(--byk-text)',
+            padding: '10px 14px',
+            fontFamily: F,
+            fontSize: 20,
+            letterSpacing: '0.3em',
+            textAlign: 'center',
+          }}
+        />
+      </div>
+      {err && <div style={{ color: '#F87171', fontSize: 12 }}>{err}</div>}
+      <button
+        type="submit"
+        disabled={!ready}
+        style={{
+          background: ACCENT,
+          color: 'var(--byk-bg)',
+          border: 'none',
+          borderRadius: 6,
+          padding: '11px 24px',
+          fontFamily: F,
+          fontWeight: 700,
+          fontSize: 13,
+          letterSpacing: '0.03em',
+          cursor: 'pointer',
+        }}
+      >
+        VERIFY
+      </button>
+    </form>
+  )
+}
+
+const SignOut = () => (
+  <form action="/auth/signout" method="post" style={{ marginTop: 14, textAlign: 'center' }}>
+    <button
+      style={{
+        background: 'transparent',
+        border: '1px solid var(--byk-muted)',
+        color: 'var(--byk-sub)',
+        borderRadius: 6,
+        padding: '6px 14px',
+        fontFamily: F,
+        cursor: 'pointer',
+      }}
+    >
+      SIGN OUT
+    </button>
+  </form>
+)
+
 export default function MfaPage() {
   const router = useRouter()
   const [supabase] = useState(() => createClient())
@@ -97,70 +176,8 @@ export default function MfaPage() {
           Enter the 6-digit code from your authenticator app.
         </div>
         <NoAnswer why={why} again={() => setRound(n => n + 1)} />
-        <form onSubmit={verify} style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <label style={label} htmlFor="mfa-code">
-              CODE
-            </label>
-            <input
-              id="mfa-code"
-              value={code}
-              onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              autoFocus
-              required
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                background: 'var(--byk-bg)',
-                border: '1px solid var(--byk-border)',
-                borderRadius: 6,
-                color: 'var(--byk-text)',
-                padding: '10px 14px',
-                fontFamily: F,
-                fontSize: 20,
-                letterSpacing: '0.3em',
-                textAlign: 'center',
-              }}
-            />
-          </div>
-          {err && <div style={{ color: '#F87171', fontSize: 12 }}>{err}</div>}
-          <button
-            type="submit"
-            disabled={busy || !factorId}
-            style={{
-              background: ACCENT,
-              color: 'var(--byk-bg)',
-              border: 'none',
-              borderRadius: 6,
-              padding: '11px 24px',
-              fontFamily: F,
-              fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: '0.03em',
-              cursor: 'pointer',
-            }}
-          >
-            VERIFY
-          </button>
-        </form>
-        <form action="/auth/signout" method="post" style={{ marginTop: 14, textAlign: 'center' }}>
-          <button
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--byk-muted)',
-              color: 'var(--byk-sub)',
-              borderRadius: 6,
-              padding: '6px 14px',
-              fontFamily: F,
-              cursor: 'pointer',
-            }}
-          >
-            SIGN OUT
-          </button>
-        </form>
+        <CodeForm {...{ code, setCode, err, verify }} ready={!busy && !!factorId} />
+        <SignOut />
       </div>
     </div>
   )

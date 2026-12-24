@@ -106,6 +106,74 @@ function resolve(lays: Record<string, Lay>, fixed: string | null): Record<string
 
 type Drag = { id: string; mode: 'move' | 'size'; sx: number; sy: number; start: Lay; colW: number }
 
+type Item = { id: string; title: string; node: ReactNode }
+type CellProps = {
+  it: Item
+  l: Lay
+  /** What is done with this field at the moment */
+  mode: Drag['mode'] | null
+  editable?: boolean
+  accent: string
+  begin: (e: React.PointerEvent, id: string, mode: Drag['mode']) => void
+  onKey: (e: React.KeyboardEvent) => void
+}
+function Cell({ it, l, mode, editable, accent, begin, onKey }: CellProps) {
+  const active = mode !== null
+  return (
+    <div
+      className="byk-fi"
+      style={{
+        gridColumn: `${l.x + 1} / span ${l.w}`,
+        gridRow: `${l.y + 1} / span ${l.h}`,
+        position: 'relative',
+        ...(editable
+          ? {
+              outline: `1px dashed ${active ? accent : C.line}`,
+              outlineOffset: 4,
+              borderRadius: 4,
+              background: active ? `${accent}0a` : undefined,
+            }
+          : {}),
+      }}
+    >
+      {editable && (
+        <button
+          type="button"
+          aria-label={`Move ${it.title}. Arrow keys move, Shift+arrow keys resize`}
+          onPointerDown={e => begin(e, it.id, 'move')}
+          onKeyDown={onKey}
+          style={handleStyle(accent, active, mode === 'move')}
+        >
+          <span>⠿ {it.title.toUpperCase()}</span>
+          <span>
+            {l.w}/{COLS} · {l.h}R
+          </span>
+        </button>
+      )}
+      <div className="byk-fi-body">{it.node}</div>
+      {editable && (
+        <span
+          role="presentation"
+          onPointerDown={e => begin(e, it.id, 'size')}
+          style={{
+            position: 'absolute',
+            right: -6,
+            bottom: -6,
+            width: 14,
+            height: 14,
+            cursor: 'nwse-resize',
+            touchAction: 'none',
+            zIndex: 2,
+            borderRight: `2px solid ${accent}`,
+            borderBottom: `2px solid ${accent}`,
+            borderRadius: '0 0 3px 0',
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
 /** Lays out items on the grid; when `editable`, each item can be dragged by its bar and resized from its corner */
 export function FormGrid({
   items,
@@ -114,7 +182,7 @@ export function FormGrid({
   onChange,
   accent = C.blue,
 }: {
-  items: { id: string; title: string; node: ReactNode }[]
+  items: Item[]
   lays: Record<string, Lay>
   editable?: boolean
   onChange?: (next: Record<string, Lay>) => void
@@ -188,62 +256,8 @@ export function FormGrid({
       <style dangerouslySetInnerHTML={{ __html: FGRID_CSS }} />
       {items.map(it => {
         const l = lays[it.id]
-        if (!l) return null
-        const active = drag?.id === it.id
-        return (
-          <div
-            key={it.id}
-            className="byk-fi"
-            style={{
-              gridColumn: `${l.x + 1} / span ${l.w}`,
-              gridRow: `${l.y + 1} / span ${l.h}`,
-              position: 'relative',
-              ...(editable
-                ? {
-                    outline: `1px dashed ${active ? accent : C.line}`,
-                    outlineOffset: 4,
-                    borderRadius: 4,
-                    background: active ? `${accent}0a` : undefined,
-                  }
-                : {}),
-            }}
-          >
-            {editable && (
-              <button
-                type="button"
-                aria-label={`Move ${it.title}. Arrow keys move, Shift+arrow keys resize`}
-                onPointerDown={e => begin(e, it.id, 'move')}
-                onKeyDown={e => key(e, it.id)}
-                style={handleStyle(accent, active, active && drag?.mode === 'move')}
-              >
-                <span>⠿ {it.title.toUpperCase()}</span>
-                <span>
-                  {l.w}/{COLS} · {l.h}R
-                </span>
-              </button>
-            )}
-            <div className="byk-fi-body">{it.node}</div>
-            {editable && (
-              <span
-                role="presentation"
-                onPointerDown={e => begin(e, it.id, 'size')}
-                style={{
-                  position: 'absolute',
-                  right: -6,
-                  bottom: -6,
-                  width: 14,
-                  height: 14,
-                  cursor: 'nwse-resize',
-                  touchAction: 'none',
-                  zIndex: 2,
-                  borderRight: `2px solid ${accent}`,
-                  borderBottom: `2px solid ${accent}`,
-                  borderRadius: '0 0 3px 0',
-                }}
-              />
-            )}
-          </div>
-        )
+        const mode = drag?.id === it.id ? drag.mode : null
+        return l && <Cell key={it.id} {...{ it, l, mode, editable, accent, begin }} onKey={e => key(e, it.id)} />
       })}
     </div>
   )

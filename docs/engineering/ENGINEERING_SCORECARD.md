@@ -4,9 +4,9 @@
 
 Measured 2026-12-23 at commit `0f18419`. Self-assessed: this is not a certification.
 
-- **Verified score: 80 of 100 (8.0 of 10)**
+- **Verified score: 82 of 100 (8.2 of 10)**
 - Evidence completeness: 92% of the weight has a measured result
-- Criteria met in full: 40 of 51
+- Criteria met in full: 42 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
 A score of 100 needs every criterion met, including an independent security assessment, a verified restore and a representative
@@ -17,7 +17,7 @@ load test.
 | Security and tenant isolation         | 20     | 14     |
 | Business logic and data integrity     | 15     | 15     |
 | Software architecture                 | 10     | 10     |
-| Code quality and maintainability      | 10     | 8      |
+| Code quality and maintainability      | 10     | 10     |
 | Automated testing                     | 15     | 13     |
 | Performance and scalability           | 10     | 4      |
 | Reliability and disaster recovery     | 10     | 6      |
@@ -61,16 +61,16 @@ load test.
 
 ## Code quality and maintainability
 
-| Id    | Weight | Requirement                                   | Threshold                                             | Measured by                                         | Result                                                                                                     | Status  | Next step                            |
-| ----- | ------ | --------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------ |
-| COD-1 | 2      | Strict types and code rules without errors    | 0 errors, 0 warnings                                  | tsc --noEmit, eslint .                              | 0 and 0                                                                                                    | pass    | Keep                                 |
-| COD-2 | 1      | No explicit any in handwritten code           | 0                                                     | npm run any:check                                   | 0                                                                                                          | pass    | Keep                                 |
-| COD-3 | 1      | No unjustified double type assertion          | 0                                                     | ESLint local/no-double-assertion                    | 0; one is left, in the function that gives the reason                                                      | pass    | Keep                                 |
-| COD-4 | 1      | Every switched-off rule says why              | 0 without a reason                                    | ESLint local/off-needs-reason                       | 0; a local ESLint rule checks it                                                                           | pass    | Keep                                 |
-| COD-5 | 2      | Functions stay readable                       | 0 over 300 lines; over 100 only with a reason         | npm run structure:check, ESLint                     | 0 over 300 (75 at the start). Functions of 100 to 300 lines do not yet carry a reason                      | partial | Take parts out when they are touched |
-| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 35 over 10, all of them in My MAP (366 at the start), none over 50 (20 at the start). The sum may not grow | fail    | ENG-008                              |
-| COD-7 | 1      | Little duplicated code                        | Below 2%                                              | npm run duplicates:check (jscpd 4.3.0, .jscpd.json) | 1.35% of the lines; 2.99% at the start, measured with the same settings                                    | pass    |                                      |
-| COD-8 | 1      | No dead code and no unused production package | 0                                                     | npm run unused:check (knip)                         | 0 unused packages, exports and types                                                                       | pass    | Keep                                 |
+| Id    | Weight | Requirement                                   | Threshold                                             | Measured by                                         | Result                                                                                                                                                                                     | Status | Next step |
+| ----- | ------ | --------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | --------- |
+| COD-1 | 2      | Strict types and code rules without errors    | 0 errors, 0 warnings                                  | tsc --noEmit, eslint .                              | 0 and 0                                                                                                                                                                                    | pass   | Keep      |
+| COD-2 | 1      | No explicit any in handwritten code           | 0                                                     | npm run any:check                                   | 0                                                                                                                                                                                          | pass   | Keep      |
+| COD-3 | 1      | No unjustified double type assertion          | 0                                                     | ESLint local/no-double-assertion                    | 0; one is left, in the function that gives the reason                                                                                                                                      | pass   | Keep      |
+| COD-4 | 1      | Every switched-off rule says why              | 0 without a reason                                    | ESLint local/off-needs-reason                       | 0; a local ESLint rule checks it                                                                                                                                                           | pass   | Keep      |
+| COD-5 | 2      | Functions stay readable                       | 0 over 300 lines; over 100 only with a reason         | npm run structure:check                             | 0 over 150 (75 over 300 at the start). 95 of 101 to 150 lines (262 over 100 at the start), each with its own reason in scripts/long-functions.json; the check refuses one without a reason | pass   |           |
+| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 0 over 10 (366 at the start) and no nesting deeper than 3. The check allows no new one, and nobody can switch it off for one function                                                      | pass   |           |
+| COD-7 | 1      | Little duplicated code                        | Below 2%                                              | npm run duplicates:check (jscpd 4.3.0, .jscpd.json) | 1.35% of the lines; 2.99% at the start, measured with the same settings                                                                                                                    | pass   |           |
+| COD-8 | 1      | No dead code and no unused production package | 0                                                     | npm run unused:check (knip)                         | 0 unused packages, exports and types                                                                                                                                                       | pass   | Keep      |
 
 ## Automated testing
 

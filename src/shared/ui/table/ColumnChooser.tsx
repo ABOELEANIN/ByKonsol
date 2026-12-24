@@ -4,6 +4,62 @@ import { snapshot } from './headerEvents'
 import { btn } from './look'
 import type { Layouts } from './useLayouts'
 
+type LineProps = {
+  l: string
+  on: boolean
+  /** The only column still shown: it stays */
+  last: boolean
+  canMove: (dir: -1 | 1) => boolean
+  toggle: () => void
+  move: (dir: -1 | 1) => void
+}
+function ColumnLine({ l, on, last, canMove, toggle, move }: LineProps) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '3px 0',
+        borderBottom: '1px solid var(--byk-muted)',
+      }}
+    >
+      <input type="checkbox" checked={on} onChange={toggle} disabled={last} aria-label={`Show ${l}`} />
+      <span
+        style={{
+          flex: 1,
+          fontSize: 13,
+          color: on ? 'var(--byk-text)' : 'var(--byk-dim)',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+        title={l}
+      >
+        {l}
+      </span>
+      <button
+        type="button"
+        style={{ ...btn, padding: '1px 6px' }}
+        disabled={!canMove(-1)}
+        onClick={() => move(-1)}
+        aria-label={`Move ${l} left`}
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        style={{ ...btn, padding: '1px 6px' }}
+        disabled={!canMove(1)}
+        onClick={() => move(1)}
+        aria-label={`Move ${l} right`}
+      >
+        ↓
+      </button>
+    </div>
+  )
+}
+
 /** Shows, hides and moves the columns of one table. */
 export function ColumnChooser({
   meta,
@@ -60,55 +116,15 @@ export function ColumnChooser({
         TICK TO SHOW. ↑ ↓ OR DRAG A HEADER TO MOVE. DRAG A HEADER&apos;S RIGHT EDGE TO RESIZE.
       </div>
       {order.map((l, i) => (
-        <div
+        <ColumnLine
           key={l}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '3px 0',
-            borderBottom: '1px solid var(--byk-muted)',
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={!hidden.has(l)}
-            onChange={() => toggle(l)}
-            disabled={!hidden.has(l) && meta.labels.length - hidden.size <= 1}
-            aria-label={`Show ${l}`}
-          />
-          <span
-            style={{
-              flex: 1,
-              fontSize: 13,
-              color: hidden.has(l) ? 'var(--byk-dim)' : 'var(--byk-text)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-            title={l}
-          >
-            {l}
-          </span>
-          <button
-            type="button"
-            style={{ ...btn, padding: '1px 6px' }}
-            disabled={i === 0}
-            onClick={() => move(l, -1)}
-            aria-label={`Move ${l} left`}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            style={{ ...btn, padding: '1px 6px' }}
-            disabled={i === order.length - 1}
-            onClick={() => move(l, 1)}
-            aria-label={`Move ${l} right`}
-          >
-            ↓
-          </button>
-        </div>
+          l={l}
+          on={!hidden.has(l)}
+          last={!hidden.has(l) && meta.labels.length - hidden.size <= 1}
+          canMove={dir => (dir < 0 ? i > 0 : i < order.length - 1)}
+          toggle={() => toggle(l)}
+          move={dir => move(l, dir)}
+        />
       ))}
       <div style={{ display: 'flex', gap: 6, marginTop: 10, justifyContent: 'space-between' }}>
         <button

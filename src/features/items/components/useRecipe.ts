@@ -19,6 +19,37 @@ export type RecipeProps = {
   onChanged: (id?: number | null) => void
 }
 
+/** The recipe as the fields of the screen hold it: numbers as text */
+const headOf = (r: Any) =>
+  ({
+    item_code: r.item_code,
+    description: r.description,
+    uom: r.uom,
+    base_qty: s(r.base_qty),
+    alternative: s(r.alternative),
+    effective_from: s(r.effective_from),
+    effective_to: s(r.effective_to),
+    note: s(r.note),
+    status: r.status,
+    version: s(r.version),
+    approved_by: s(r.approved_by),
+    approved_at: s(r.approved_at),
+  }) as Any
+const linesOf = (r: Any): Line[] =>
+  (r.lines as Any[]).map(l => ({
+    component_code: l.component_code,
+    description: s(l.description),
+    type_code: s(l.type_code),
+    kind: s(l.kind),
+    uom: s(l.uom),
+    qty: s(l.qty),
+    qty_basis: l.qty_basis,
+    losses: ((l.losses || []) as Any[]).map(x => ({ loss_class: x.loss_class, loss_pct: s(x.loss_pct) })),
+    alt_group: s(l.alt_group),
+    alt_priority: s(l.alt_priority),
+    has_recipe: !!l.has_recipe,
+  }))
+
 /** One bill of material: reading, changing, saving, approving, and all its levels. */
 export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChanged }: RecipeProps) {
   const [h, setH] = useState<Any>(
@@ -53,35 +84,8 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
       setWhy(error ? errMsg(error) : '')
       if (error) return
       const r = data as Any
-      setH({
-        item_code: r.item_code,
-        description: r.description,
-        uom: r.uom,
-        base_qty: s(r.base_qty),
-        alternative: s(r.alternative),
-        effective_from: s(r.effective_from),
-        effective_to: s(r.effective_to),
-        note: s(r.note),
-        status: r.status,
-        version: s(r.version),
-        approved_by: s(r.approved_by),
-        approved_at: s(r.approved_at),
-      } as Any)
-      setLines(
-        (r.lines as Any[]).map(l => ({
-          component_code: l.component_code,
-          description: s(l.description),
-          type_code: s(l.type_code),
-          kind: s(l.kind),
-          uom: s(l.uom),
-          qty: s(l.qty),
-          qty_basis: l.qty_basis,
-          losses: ((l.losses || []) as Any[]).map(x => ({ loss_class: x.loss_class, loss_pct: s(x.loss_pct) })),
-          alt_group: s(l.alt_group),
-          alt_priority: s(l.alt_priority),
-          has_recipe: !!l.has_recipe,
-        })),
-      )
+      setH(headOf(r))
+      setLines(linesOf(r))
       setLoaded(true)
     })
     return () => {

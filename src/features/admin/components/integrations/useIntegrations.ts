@@ -6,67 +6,46 @@ import { errMsg, useToast } from '@/shared/ui/kit'
 import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../../data/admin'
 import type { ApiAnswer, DataRow, Kind, Monitor, Provider, ProviderDetail, Tab } from './types'
 
-/** The data and the actions of the API INTEGRATIONS screen. */
-export function useIntegrations() {
-  const supabase = useMemo(() => createClient(), [])
-  const { flash, node } = useToast()
-  const [tab, setTab] = useState<Tab>('REGISTRY')
-  const [providers, setProviders] = useState<Provider[]>([])
-  const [loading, setLoading] = useState(true)
-  const [why, setWhy] = useState({ list: '', monitor: '' })
-  const [q, setQ] = useState('')
-  const [industry, setIndustry] = useState('')
-  const [category, setCategory] = useState('')
-  const [free, setFree] = useState('')
-  const [open, setOpen] = useState<ProviderDetail | null>(null)
+type Db = ReturnType<typeof createClient>
+type Flash = ReturnType<typeof useToast>['flash']
+
+/** Sends one order to the server; `busy` names the button that waits for the answer */
+function usePost(flash: Flash) {
   const [busy, setBusy] = useState('')
-  const [monitor, setMonitor] = useState<Monitor | null>(null)
+  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
+    setBusy(label)
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const j: ApiAnswer = await r.json().catch(() => ({}))
+      if (!r.ok || j.error) {
+        flash(j.error || j.detail || `Failed (${r.status})`, false)
+        return j
+      }
+      return j
+    } catch (e) {
+      flash(errMsg(e), false)
+      return {}
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return { busy, post }
+}
+
+/** The search in the data that was fetched */
+function useDataSearch(supabase: Db, flash: Flash, shown: boolean) {
   const [kind, setKind] = useState<Kind>('WEATHER')
   const [dq, setDq] = useState('')
   const [box, setBox] = useState('')
   const [since, setSince] = useState('')
   const [rows, setRows] = useState<DataRow[]>([])
   const [dataLoading, setDataLoading] = useState(false)
-  const [allOn, setAllOn] = useState<boolean | null>(null)
-  const latestList = useLatest()
   const latestData = useLatest()
-
-  // A read that fails leaves what was shown; the answer to the newest question counts.
-  const loadProviders = useCallback(async () => {
-    const newest = latestList()
-    setLoading(true)
-    const { data, error } = await intelProviders(supabase, {
-      p_q: q || null,
-      p_industry: industry || null,
-      p_category: category || null,
-      p_free: free || null,
-    })
-    if (!newest()) return
-    setWhy(w => ({ ...w, list: error ? errMsg(error) : '' }))
-    if (error) flash(errMsg(error), false)
-    else setProviders(rowsOf<Provider>(data))
-    setLoading(false)
-  }, [supabase, q, industry, category, free, flash, latestList])
-
-  const loadMonitor = useCallback(async () => {
-    const { data, error } = await intelMonitor(supabase)
-    setWhy(w => ({ ...w, monitor: error ? errMsg(error) : '' }))
-    if (error) return flash(errMsg(error), false)
-    setMonitor(recordOf<Monitor>(data))
-  }, [supabase, flash])
-
-  const openProvider = useCallback(
-    async (code: string) => {
-      const { data, error } = await intelProvider(supabase, { p_code: code })
-      if (error) {
-        flash(errMsg(error), false)
-        return
-      }
-      setOpen(recordOf<ProviderDetail>(data))
-    },
-    [supabase, flash],
-  )
-
   const loadData = useCallback(async () => {
     const newest = latestData()
     setDataLoading(true)
@@ -88,6 +67,94 @@ export function useIntegrations() {
     setDataLoading(false)
   }, [supabase, kind, dq, box, since, flash, latestData])
 
+  useEffect(() => {
+    if (shown) loadData()
+  }, [shown, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
+  return { kind, setKind, dq, setDq, box, setBox, since, setSince, rows, dataLoading, loadData }
+}
+
+/** The list of providers, and what it is narrowed down to */
+function useProviders(supabase: Db, flash: Flash) {
+  const [providers, setProviders] = useState<Provider[]>([])
+  const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
+  const [q, setQ] = useState('')
+  const [industry, setIndustry] = useState('')
+  const [category, setCategory] = useState('')
+  const [free, setFree] = useState('')
+  const latestList = useLatest()
+
+  // A read that fails leaves what was shown; the answer to the newest question counts.
+  const loadProviders = useCallback(async () => {
+    const newest = latestList()
+    setLoading(true)
+    const { data, error } = await intelProviders(supabase, {
+      p_q: q || null,
+      p_industry: industry || null,
+      p_category: category || null,
+      p_free: free || null,
+    })
+    if (!newest()) return
+    setWhy(error ? errMsg(error) : '')
+    if (error) flash(errMsg(error), false)
+    else setProviders(rowsOf<Provider>(data))
+    setLoading(false)
+  }, [supabase, q, industry, category, free, flash, latestList])
+
+  useEffect(() => {
+    loadProviders()
+  }, [loadProviders])
+  const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
+  return {
+    providers,
+    loading,
+    why,
+    loadProviders,
+    q,
+    setQ,
+    industry,
+    setIndustry,
+    category,
+    setCategory,
+    free,
+    setFree,
+    categories,
+  }
+}
+
+/** The data and the actions of the API INTEGRATIONS screen. */
+export function useIntegrations() {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node } = useToast()
+  const [tab, setTab] = useState<Tab>('REGISTRY')
+  const list = useProviders(supabase, flash)
+  const { loadProviders } = list
+  const [monitorWhy, setMonitorWhy] = useState('')
+  const [open, setOpen] = useState<ProviderDetail | null>(null)
+  const { busy, post } = usePost(flash)
+  const [monitor, setMonitor] = useState<Monitor | null>(null)
+  const [allOn, setAllOn] = useState<boolean | null>(null)
+  const search = useDataSearch(supabase, flash, tab === 'DATA')
+
+  const loadMonitor = useCallback(async () => {
+    const { data, error } = await intelMonitor(supabase)
+    setMonitorWhy(error ? errMsg(error) : '')
+    if (error) return flash(errMsg(error), false)
+    setMonitor(recordOf<Monitor>(data))
+  }, [supabase, flash])
+
+  const openProvider = useCallback(
+    async (code: string) => {
+      const { data, error } = await intelProvider(supabase, { p_code: code })
+      if (error) {
+        flash(errMsg(error), false)
+        return
+      }
+      setOpen(recordOf<ProviderDetail>(data))
+    },
+    [supabase, flash],
+  )
+
   const loadAll = useCallback(async () => {
     const { data, error } = await intelAllGet(supabase)
     if (error) flash(errMsg(error), false)
@@ -97,42 +164,14 @@ export function useIntegrations() {
     loadAll()
   }, [loadAll])
   useEffect(() => {
-    loadProviders()
-  }, [loadProviders])
-  useEffect(() => {
     if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
   }, [tab, loadMonitor])
-  useEffect(() => {
-    if (tab === 'DATA') loadData()
-  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
 
   // The provider that is on the screen when an answer comes, which may not be the one that was asked about
   const shown = useRef(open)
   shown.current = open
   const readAgain = (code = shown.current?.code) => {
     if (code && shown.current?.code === code) openProvider(code)
-  }
-
-  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
-    setBusy(label)
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const j: ApiAnswer = await r.json().catch(() => ({}))
-      if (!r.ok || j.error) {
-        flash(j.error || j.detail || `Failed (${r.status})`, false)
-        return j
-      }
-      return j
-    } catch (e) {
-      flash(errMsg(e), false)
-      return {}
-    } finally {
-      setBusy('')
-    }
   }
 
   const testConn = async (code: string) => {
@@ -191,49 +230,27 @@ export function useIntegrations() {
     }
   }
 
-  const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
   const exportUrl = (what: string, format: 'csv' | 'json') =>
-    `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && dq ? '&q=' + encodeURIComponent(dq) : ''}`
+    `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && search.dq ? '&q=' + encodeURIComponent(search.dq) : ''}`
 
   return {
     tab,
     setTab,
-    providers,
-    loading,
-    why,
-    loadProviders,
+    ...list,
+    why: { list: list.why, monitor: monitorWhy },
     loadMonitor,
-    q,
-    setQ,
-    industry,
-    setIndustry,
-    category,
-    setCategory,
-    free,
-    setFree,
     open,
     setOpen,
     busy,
     monitor,
-    kind,
-    setKind,
-    dq,
-    setDq,
-    box,
-    setBox,
-    since,
-    setSince,
-    rows,
-    dataLoading,
+    ...search,
     allOn,
-    loadData,
     testConn,
     setEnabled,
     setAll,
     jobSet,
     syncNow,
     checkCreds,
-    categories,
     exportUrl,
     openProvider,
     node,

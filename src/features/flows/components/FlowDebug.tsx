@@ -104,6 +104,50 @@ function JsonView({ v }: { v: unknown }) {
   )
 }
 
+/** Which way the test goes at a box that asks a question */
+function AnswerRow({
+  n,
+  name,
+  answer,
+  set,
+}: {
+  n: WNode
+  name: string
+  answer: string
+  set: (answer: string) => void
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec }}>
+      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {name}
+      </span>
+      {(['YES', 'NO'] as const).map(b => {
+        const on = answer === b
+        return (
+          <button
+            key={b}
+            type="button"
+            aria-pressed={on}
+            onClick={() => set(b)}
+            style={{
+              cursor: 'pointer',
+              fontFamily: mono,
+              fontSize: 12,
+              padding: '3px 8px',
+              borderRadius: 4,
+              border: `1px solid ${on ? (b === 'YES' ? C.green : C.red) : C.border}`,
+              background: on ? `${b === 'YES' ? C.green : C.red}18` : 'transparent',
+              color: on ? C.text : C.muted,
+            }}
+          >
+            {branchLabel(n, b)}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 // ── Start a test run ─────────────────────────────────────────────────────────
 export function TestDrawer({
   templateId,
@@ -197,36 +241,13 @@ export function TestDrawer({
       {auto && choices.length > 0 && (
         <div style={{ display: 'grid', gap: 6, paddingLeft: 24 }}>
           {choices.map(n => (
-            <div key={n.id} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: C.sec }}>
-              <span
-                style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-              >
-                {title(n)}
-              </span>
-              {(['YES', 'NO'] as const).map(b => {
-                const on = (answers[n.id] || 'YES') === b
-                return (
-                  <button
-                    key={b}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setAnswers(a => ({ ...a, [n.id]: b }))}
-                    style={{
-                      cursor: 'pointer',
-                      fontFamily: mono,
-                      fontSize: 12,
-                      padding: '3px 8px',
-                      borderRadius: 4,
-                      border: `1px solid ${on ? (b === 'YES' ? C.green : C.red) : C.border}`,
-                      background: on ? `${b === 'YES' ? C.green : C.red}18` : 'transparent',
-                      color: on ? C.text : C.muted,
-                    }}
-                  >
-                    {branchLabel(n, b)}
-                  </button>
-                )
-              })}
-            </div>
+            <AnswerRow
+              key={n.id}
+              n={n}
+              name={title(n)}
+              answer={answers[n.id] || 'YES'}
+              set={b => setAnswers(a => ({ ...a, [n.id]: b }))}
+            />
           ))}
         </div>
       )}
@@ -247,6 +268,64 @@ export function TestDrawer({
         figures, and is deleted after 7 days. Boxes with a 📌 pinned output reuse it instead of running.
       </div>
     </Drawer>
+  )
+}
+
+function RunLine({ r, on, pick }: { r: RunRow; on: boolean; pick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={pick}
+      style={{
+        display: 'flex',
+        width: '100%',
+        gap: 8,
+        alignItems: 'center',
+        textAlign: 'left',
+        cursor: 'pointer',
+        padding: '7px 8px',
+        borderRadius: 6,
+        border: 'none',
+        background: on ? `${C.blue}18` : 'transparent',
+        color: C.text,
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          flex: '0 0 8px',
+          background:
+            r.flow_status === 'COMPLETED'
+              ? C.green
+              : r.flow_status === 'FAILED'
+                ? C.red
+                : r.flow_status === 'RUNNING'
+                  ? C.blue
+                  : C.muted,
+        }}
+      />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span
+          style={{
+            display: 'block',
+            fontSize: 13,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {r.reference}
+        </span>
+        <span style={{ display: 'block', fontFamily: mono, fontSize: 12, color: C.faint }}>
+          {(r.flow_status || '').toUpperCase()} · {r.done}/{r.total} BOXES ·{' '}
+          {r.flow_version ? `v${r.flow_version}` : 'DRAFT'} · {ago(r.created_at).toUpperCase()}
+        </span>
+      </span>
+      {r.is_test && <Badge color={C.purple}>TEST</Badge>}
+    </button>
   )
 }
 
@@ -336,62 +415,7 @@ export function RunPicker({
           No runs yet. Start a test run to see the flow light up.
         </div>
       ) : (
-        runs.map(r => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => onPick(r)}
-            style={{
-              display: 'flex',
-              width: '100%',
-              gap: 8,
-              alignItems: 'center',
-              textAlign: 'left',
-              cursor: 'pointer',
-              padding: '7px 8px',
-              borderRadius: 6,
-              border: 'none',
-              background: r.id === current ? `${C.blue}18` : 'transparent',
-              color: C.text,
-            }}
-          >
-            <span
-              aria-hidden
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                flex: '0 0 8px',
-                background:
-                  r.flow_status === 'COMPLETED'
-                    ? C.green
-                    : r.flow_status === 'FAILED'
-                      ? C.red
-                      : r.flow_status === 'RUNNING'
-                        ? C.blue
-                        : C.muted,
-              }}
-            />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span
-                style={{
-                  display: 'block',
-                  fontSize: 13,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {r.reference}
-              </span>
-              <span style={{ display: 'block', fontFamily: mono, fontSize: 12, color: C.faint }}>
-                {(r.flow_status || '').toUpperCase()} · {r.done}/{r.total} BOXES ·{' '}
-                {r.flow_version ? `v${r.flow_version}` : 'DRAFT'} · {ago(r.created_at).toUpperCase()}
-              </span>
-            </span>
-            {r.is_test && <Badge color={C.purple}>TEST</Badge>}
-          </button>
-        ))
+        runs.map(r => <RunLine key={r.id} r={r} on={r.id === current} pick={() => onPick(r)} />)
       )}
     </div>
   )

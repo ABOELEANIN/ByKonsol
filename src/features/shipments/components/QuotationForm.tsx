@@ -17,6 +17,136 @@ const rateTypes = [
   'OTHER',
 ]
 
+const inp: React.CSSProperties = {
+  background: 'var(--byk-bg)',
+  border: '1px solid var(--byk-border)',
+  borderRadius: 5,
+  color: 'var(--byk-text)',
+  padding: '7px 10px',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 14,
+  outline: 'none',
+}
+
+const fieldTitle: React.CSSProperties = {
+  display: 'block',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 12,
+  color: 'var(--byk-sub)',
+  letterSpacing: '0.03em',
+  marginBottom: 5,
+}
+type Line = { type: string; desc: string; amount: string }
+
+function RateLines({
+  lines,
+  addLine,
+  removeLine,
+  updateLine,
+}: {
+  lines: Line[]
+  addLine: () => void
+  removeLine: (i: number) => void
+  updateLine: (i: number, field: string, val: string) => void
+}) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}>
+        {['TYPE', 'DESCRIPTION', 'AMOUNT', ''].map(h => (
+          <span
+            key={h}
+            style={{
+              fontFamily: "'Poppins',sans-serif",
+              fontSize: 12,
+              color: 'var(--byk-dim)',
+              letterSpacing: '0.03em',
+            }}
+          >
+            {h}
+          </span>
+        ))}
+      </div>
+      {lines.map((line, i) => (
+        <div key={i} style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}>
+          <select style={inp} value={line.type} onChange={e => updateLine(i, 'type', e.target.value)}>
+            {rateTypes.map(r => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+          <input
+            style={inp}
+            value={line.desc}
+            onChange={e => updateLine(i, 'desc', e.target.value)}
+            placeholder="Description"
+          />
+          <input
+            type="number"
+            style={{ ...inp, textAlign: 'right' }}
+            value={line.amount}
+            onChange={e => updateLine(i, 'amount', e.target.value)}
+            placeholder="0.00"
+          />
+          <button
+            onClick={() => removeLine(i)}
+            style={{
+              background: 'transparent',
+              border: '1px solid var(--byk-border)',
+              borderRadius: 4,
+              color: '#FB7185',
+              cursor: 'pointer',
+              fontSize: 14,
+            }}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <button
+        onClick={addLine}
+        style={{
+          background: 'transparent',
+          border: '1px dashed var(--byk-border)',
+          borderRadius: 5,
+          color: '#6366F1',
+          padding: '6px 14px',
+          cursor: 'pointer',
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 12,
+          letterSpacing: '0.03em',
+          marginTop: 4,
+        }}
+      >
+        + ADD LINE
+      </button>
+    </div>
+  )
+}
+
+function Total({ currency, total }: { currency: string; total: number }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: 12,
+        marginBottom: 16,
+        padding: '10px 0',
+        borderTop: '1px solid var(--byk-border)',
+      }}
+    >
+      <span
+        style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}
+      >
+        TOTAL
+      </span>
+      <span style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: '#38BDF8' }}>
+        {currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+      </span>
+    </div>
+  )
+}
+
 export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: string; tenantId: string }) {
   const router = useRouter()
   const [lspName, setLspName] = useState('')
@@ -60,17 +190,6 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
     setLines([{ type: 'OCEAN_FREIGHT', desc: '', amount: '' }])
   }
 
-  const inp: React.CSSProperties = {
-    background: 'var(--byk-bg)',
-    border: '1px solid var(--byk-border)',
-    borderRadius: 5,
-    color: 'var(--byk-text)',
-    padding: '7px 10px',
-    fontFamily: "'Poppins',sans-serif",
-    fontSize: 14,
-    outline: 'none',
-  }
-
   return (
     <div
       style={{
@@ -95,18 +214,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 16 }}>
         <div>
-          <label
-            style={{
-              display: 'block',
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 12,
-              color: 'var(--byk-sub)',
-              letterSpacing: '0.03em',
-              marginBottom: 5,
-            }}
-          >
-            LSP NAME
-          </label>
+          <label style={fieldTitle}>LSP NAME</label>
           <input
             style={{ ...inp, width: '100%' }}
             value={lspName}
@@ -115,18 +223,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
           />
         </div>
         <div>
-          <label
-            style={{
-              display: 'block',
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 12,
-              color: 'var(--byk-sub)',
-              letterSpacing: '0.03em',
-              marginBottom: 5,
-            }}
-          >
-            LSP ROLE
-          </label>
+          <label style={fieldTitle}>LSP ROLE</label>
           <select style={{ ...inp, width: '100%' }} value={lspRole} onChange={e => setLspRole(e.target.value)}>
             {lspRoles.map(r => (
               <option key={r}>{r}</option>
@@ -134,18 +231,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
           </select>
         </div>
         <div>
-          <label
-            style={{
-              display: 'block',
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 12,
-              color: 'var(--byk-sub)',
-              letterSpacing: '0.03em',
-              marginBottom: 5,
-            }}
-          >
-            CURRENCY
-          </label>
+          <label style={fieldTitle}>CURRENCY</label>
           <select style={{ ...inp, width: '100%' }} value={currency} onChange={e => setCurrency(e.target.value)}>
             {['USD', 'EUR', 'EGP', 'GBP'].map(c => (
               <option key={c}>{c}</option>
@@ -154,102 +240,8 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
         </div>
       </div>
 
-      {/* Rate lines */}
-      <div style={{ marginBottom: 12 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}>
-          {['TYPE', 'DESCRIPTION', 'AMOUNT', ''].map(h => (
-            <span
-              key={h}
-              style={{
-                fontFamily: "'Poppins',sans-serif",
-                fontSize: 12,
-                color: 'var(--byk-dim)',
-                letterSpacing: '0.03em',
-              }}
-            >
-              {h}
-            </span>
-          ))}
-        </div>
-        {lines.map((line, i) => (
-          <div
-            key={i}
-            style={{ display: 'grid', gridTemplateColumns: '180px 1fr 120px 32px', gap: 8, marginBottom: 6 }}
-          >
-            <select style={inp} value={line.type} onChange={e => updateLine(i, 'type', e.target.value)}>
-              {rateTypes.map(r => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-            <input
-              style={inp}
-              value={line.desc}
-              onChange={e => updateLine(i, 'desc', e.target.value)}
-              placeholder="Description"
-            />
-            <input
-              type="number"
-              style={{ ...inp, textAlign: 'right' }}
-              value={line.amount}
-              onChange={e => updateLine(i, 'amount', e.target.value)}
-              placeholder="0.00"
-            />
-            <button
-              onClick={() => removeLine(i)}
-              style={{
-                background: 'transparent',
-                border: '1px solid var(--byk-border)',
-                borderRadius: 4,
-                color: '#FB7185',
-                cursor: 'pointer',
-                fontSize: 14,
-              }}
-            >
-              ×
-            </button>
-          </div>
-        ))}
-        <button
-          onClick={addLine}
-          style={{
-            background: 'transparent',
-            border: '1px dashed var(--byk-border)',
-            borderRadius: 5,
-            color: '#6366F1',
-            padding: '6px 14px',
-            cursor: 'pointer',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 12,
-            letterSpacing: '0.03em',
-            marginTop: 4,
-          }}
-        >
-          + ADD LINE
-        </button>
-      </div>
-
-      {/* Total */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: 12,
-          marginBottom: 16,
-          padding: '10px 0',
-          borderTop: '1px solid var(--byk-border)',
-        }}
-      >
-        <span
-          style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-dim)', letterSpacing: '0.03em' }}
-        >
-          TOTAL
-        </span>
-        <span style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: 20, color: '#38BDF8' }}>
-          {currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-        </span>
-      </div>
-
+      <RateLines {...{ lines, addLine, removeLine, updateLine }} />
+      <Total {...{ currency, total }} />
       <button
         onClick={save}
         disabled={saving || !lspName.trim()}

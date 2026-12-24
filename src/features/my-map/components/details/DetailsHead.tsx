@@ -12,6 +12,26 @@ function namesOf(sel: Sel, one: Ship | null, c: Carrier | null, place: Place | n
   return { kindLabel: 'Shipment', title: one?.reference || '' }
 }
 
+/** A close-up needs a place; a shipment may have none yet */
+const hasPlace = (sel: Sel, one: Ship | null) => sel?.type !== 'ship' || one?.lat != null
+
+/** What is not real: a sample, or a place that was worked out */
+const Marks = ({ one, c }: { one: Ship | null; c: Carrier | null }) => (
+  <>
+    {(one?.is_sample || c?.is_sample) && <Mark text="SAMPLE" color="#F59E0B" />}
+    {c?.estimated && <Mark text="ESTIMATED" color="#0EA5E9" />}
+  </>
+)
+
+const Acid = ({ acid }: { acid: string }) => (
+  <div style={{ marginTop: 4, fontSize: 12, color: 'var(--byk-sub)' }}>
+    ACID{' '}
+    <span translate="no" style={{ fontFamily: mono, color: 'var(--byk-text)', fontSize: 13, letterSpacing: '0.04em' }}>
+      {acid}
+    </span>
+  </div>
+)
+
 export function DetailsHead({
   sel,
   one,
@@ -42,8 +62,7 @@ export function DetailsHead({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 11, letterSpacing: '0.1em', color, fontWeight: 700 }}>{kindLabel.toUpperCase()}</span>
-        {(one?.is_sample || c?.is_sample) && <Mark text="SAMPLE" color="#F59E0B" />}
-        {c?.estimated && <Mark text="ESTIMATED" color="#0EA5E9" />}
+        <Marks one={one} c={c} />
         <span style={{ flex: 1 }} />
         <button
           type="button"
@@ -64,18 +83,8 @@ export function DetailsHead({
       <div translate="no" style={{ fontSize: 18, fontWeight: 800, color: 'var(--byk-text)', marginTop: 2 }}>
         {title}
       </div>
-      {one?.acid && (
-        <div style={{ marginTop: 4, fontSize: 12, color: 'var(--byk-sub)' }}>
-          ACID{' '}
-          <span
-            translate="no"
-            style={{ fontFamily: mono, color: 'var(--byk-text)', fontSize: 13, letterSpacing: '0.04em' }}
-          >
-            {one.acid}
-          </span>
-        </div>
-      )}
-      {onCloseUp && (sel?.type !== 'ship' || one?.lat != null) && <CloseUpButton color={color} onOpen={onCloseUp} />}
+      {one?.acid && <Acid acid={one.acid} />}
+      {onCloseUp && hasPlace(sel, one) && <CloseUpButton color={color} onOpen={onCloseUp} />}
     </div>
   )
 }

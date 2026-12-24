@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { CAT, CAT_ORDER, font, KIND_COLOR } from '../../lib/mapLib'
 import { FLOW_COLOR, PLACE_COLOR } from '../../lib/map-helpers'
 import type { MyMap } from '../useMyMap'
@@ -53,16 +54,48 @@ export function LegendButton({ m }: { m: MyMap }) {
 
 const NewLine = () => <span style={{ flexBasis: '100%', height: 0 }} />
 
+const ON_PHONE: CSSProperties = {
+  bottom: 54,
+  insetInlineStart: 10,
+  maxWidth: 'calc(100% - 20px)',
+  maxHeight: '55%',
+  overflowY: 'auto',
+  pointerEvents: 'auto',
+}
+const ON_WIDE: CSSProperties = { maxWidth: 460, pointerEvents: 'none' }
+
+const Ring = ({ color, children }: { color: string; children: ReactNode }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+    <span style={{ width: 10, height: 10, borderRadius: '50%', border: `2px solid ${color}` }} />
+    {children}
+  </span>
+)
+
+/** The ring around a mark: the state of its shipments, or their organization */
+function Rings({ m }: { m: MyMap }) {
+  const { byCompany, liveData, compColor } = m
+  if (!byCompany)
+    return CAT_ORDER.map(k => (
+      <Ring key={'c' + k} color={CAT[k].color}>
+        {CAT[k].label}
+      </Ring>
+    ))
+  return (liveData?.companies || []).map(c => (
+    <Ring key={'k' + c.id} color={compColor[c.id]}>
+      <span translate="no">{c.name}</span>
+    </Ring>
+  ))
+}
+
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
-  const { narrow, listOpen, replayOn, flows, byCompany, liveData, compColor, view, home } = m
+  const { narrow, listOpen, replayOn, flows, view, home } = m
   return (
     <div
       style={{
         position: 'absolute',
         zIndex: 999,
-        bottom: narrow ? 54 : replayOn ? 112 : 24,
-        insetInlineStart: narrow ? 10 : listOpen ? 312 : 12,
+        ...(narrow ? ON_PHONE : { ...ON_WIDE, bottom: replayOn ? 112 : 24, insetInlineStart: listOpen ? 312 : 12 }),
         background: 'rgba(6,8,13,.78)',
         color: '#CBD5E1',
         borderRadius: 8,
@@ -72,10 +105,6 @@ export function Legend({ m }: { m: MyMap }) {
         gap: 10,
         rowGap: 5,
         flexWrap: 'wrap',
-        maxWidth: narrow ? 'calc(100% - 20px)' : 460,
-        maxHeight: narrow ? '55%' : undefined,
-        overflowY: narrow ? 'auto' : undefined,
-        pointerEvents: narrow ? 'auto' : 'none',
       }}
     >
       {flows &&
@@ -87,20 +116,7 @@ export function Legend({ m }: { m: MyMap }) {
           </span>
         ))}
       {flows && <NewLine />}
-      {!byCompany &&
-        CAT_ORDER.map(k => (
-          <span key={'c' + k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', border: `2px solid ${CAT[k].color}` }} />
-            {CAT[k].label}
-          </span>
-        ))}
-      {byCompany &&
-        (liveData?.companies || []).map(c => (
-          <span key={'k' + c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', border: `2px solid ${compColor[c.id]}` }} />
-            <span translate="no">{c.name}</span>
-          </span>
-        ))}
+      <Rings m={m} />
       {replayOn && (
         <>
           <NewLine />

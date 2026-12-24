@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { bomItemSearch } from '../data/items'
 import { mono, C, exo, Badge } from '@/shared/ui/kit'
+import { PickList } from '@/shared/ui/PickList'
 import { useListKeys } from '@/shared/ui/useListKeys'
 import { unread } from '@/shared/lib/answers'
 import { itemDisplayName } from '@/shared/lib/itemName'
@@ -99,62 +100,35 @@ export function ItemPick({
           {why}
         </div>
       )}
-      {listed.length > 0 && (
-        <div
-          id={keys.id}
-          role="listbox"
-          style={{
-            position: 'absolute',
-            zIndex: 30,
-            top: '100%',
-            left: 0,
-            minWidth: 380,
-            maxHeight: 260,
-            overflow: 'auto',
-            background: C.surface,
-            border: `1px solid ${C.border}`,
-            borderRadius: 6,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
-          }}
-        >
-          {listed.map((h, i) => (
-            <div
-              key={h.item_code}
-              id={`${keys.id}-${i}`}
-              role="option"
-              aria-selected={i === keys.on}
-              ref={i === keys.on ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
-              onMouseDown={() => pick(h)}
+      <PickList
+        keys={keys}
+        list={listed}
+        keyOf={h => h.item_code}
+        pick={pick}
+        render={h => (
+          <>
+            {' '}
+            <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.item_code}</span>
+            <span
               style={{
-                padding: '6px 10px',
-                cursor: 'pointer',
-                background: i === keys.on ? `${C.blue}18` : undefined,
-                borderBottom: `1px solid ${C.border}`,
-                display: 'flex',
-                gap: 8,
-                alignItems: 'center',
+                fontFamily: exo,
+                color: C.sec,
+                fontSize: 12,
+                flex: 1,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
-              <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.item_code}</span>
-              <span
-                style={{
-                  fontFamily: exo,
-                  color: C.sec,
-                  fontSize: 12,
-                  flex: 1,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {itemDisplayName(h)}
-              </span>
-              <Badge color={KIND_COLOR[h.kind] || C.muted}>{h.type_code}</Badge>
-              {h.has_recipe && <span style={{ ...lab, color: '#22C55E' }}>HAS BILL OF MATERIAL</span>}
-            </div>
-          ))}
-        </div>
-      )}
+              {itemDisplayName(h)}
+            </span>
+            <Badge color={KIND_COLOR[h.kind] || C.muted}>{h.type_code}</Badge>
+            {h.has_recipe && <span style={{ ...lab, color: '#22C55E' }}>HAS BILL OF MATERIAL</span>}
+          </>
+        )}
+        style={{ minWidth: 380, background: C.surface, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}
+        lineStyle={{ display: 'flex', gap: 8, alignItems: 'center' }}
+      />
     </div>
   )
 }

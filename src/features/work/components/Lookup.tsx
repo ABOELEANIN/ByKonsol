@@ -334,6 +334,66 @@ function FilterChoice({
   )
 }
 
+type FillProps = {
+  cfg: LookupCfg
+  onChange: (c: LookupCfg) => void
+  colOpts: { value: string; label: string }[]
+  fieldOpts: { value: string; label: string }[]
+  accent: string
+}
+function AutoFill({ cfg, onChange, colOpts, fieldOpts, accent }: FillProps) {
+  return (
+    <Field label="WHEN PICKED, FILL OTHER FIELDS">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {(cfg.fill || []).map((m, i) => (
+          <div
+            key={i}
+            className="byk-keepgrid"
+            style={{ display: 'grid', gridTemplateColumns: '1fr 14px 1fr 24px', gap: 4, alignItems: 'center' }}
+          >
+            <Select
+              value={m.col}
+              onChange={v => onChange({ ...cfg, fill: cfg.fill!.map((x, j) => (j === i ? { ...x, col: v } : x)) })}
+              placeholder="column"
+              options={colOpts}
+            />
+            <span style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>→</span>
+            <Select
+              value={m.field}
+              onChange={v => onChange({ ...cfg, fill: cfg.fill!.map((x, j) => (j === i ? { ...x, field: v } : x)) })}
+              placeholder="field"
+              options={fieldOpts}
+            />
+            <button
+              type="button"
+              aria-label="Remove auto-fill"
+              onClick={() => onChange({ ...cfg, fill: cfg.fill!.filter((_, j) => j !== i) })}
+              style={{
+                background: 'transparent',
+                border: `1px solid ${C.line}`,
+                borderRadius: 4,
+                color: C.red,
+                cursor: 'pointer',
+                height: 24,
+              }}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <Btn
+          small
+          variant="ghost"
+          color={accent}
+          onClick={() => onChange({ ...cfg, fill: [...(cfg.fill || []), { col: '', field: '' }] })}
+        >
+          + ADD AUTO-FILL
+        </Btn>
+      </div>
+    </Field>
+  )
+}
+
 /** Builder panel: choose source table, stored column, shown columns, filter and auto-fill */
 export function LookupSettings({
   cfg,
@@ -426,58 +486,7 @@ export function LookupSettings({
             </div>
           </Field>
           <FilterChoice cfg={cfg} onChange={onChange} colOpts={colOpts} fieldOpts={fieldOpts} />
-          <Field label="WHEN PICKED, FILL OTHER FIELDS">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {(cfg.fill || []).map((m, i) => (
-                <div
-                  key={i}
-                  className="byk-keepgrid"
-                  style={{ display: 'grid', gridTemplateColumns: '1fr 14px 1fr 24px', gap: 4, alignItems: 'center' }}
-                >
-                  <Select
-                    value={m.col}
-                    onChange={v =>
-                      onChange({ ...cfg, fill: cfg.fill!.map((x, j) => (j === i ? { ...x, col: v } : x)) })
-                    }
-                    placeholder="column"
-                    options={colOpts}
-                  />
-                  <span style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>→</span>
-                  <Select
-                    value={m.field}
-                    onChange={v =>
-                      onChange({ ...cfg, fill: cfg.fill!.map((x, j) => (j === i ? { ...x, field: v } : x)) })
-                    }
-                    placeholder="field"
-                    options={fieldOpts}
-                  />
-                  <button
-                    type="button"
-                    aria-label="Remove auto-fill"
-                    onClick={() => onChange({ ...cfg, fill: cfg.fill!.filter((_, j) => j !== i) })}
-                    style={{
-                      background: 'transparent',
-                      border: `1px solid ${C.line}`,
-                      borderRadius: 4,
-                      color: C.red,
-                      cursor: 'pointer',
-                      height: 24,
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-              <Btn
-                small
-                variant="ghost"
-                color={accent}
-                onClick={() => onChange({ ...cfg, fill: [...(cfg.fill || []), { col: '', field: '' }] })}
-              >
-                + ADD AUTO-FILL
-              </Btn>
-            </div>
-          </Field>
+          <AutoFill {...{ cfg, onChange, colOpts, fieldOpts, accent }} />
         </>
       )}
     </div>

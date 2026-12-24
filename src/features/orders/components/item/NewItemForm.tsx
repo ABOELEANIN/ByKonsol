@@ -22,6 +22,70 @@ const withChosen = <T extends { code: string; name?: string }>(list: T[], code: 
   !code || list.some(x => x.code === code) ? list : [{ code, name: code } as T, ...list]
 
 /** Makes a missing goods/service in the organization's list, without leaving the order */
+type FieldsProps = {
+  item: NewItem
+  set: (part: Partial<NewItem>) => void
+  types: { code: string; name: string }[]
+  uoms: { code: string; name?: string }[]
+  fld: React.CSSProperties
+  /** Why the types could not be read */
+  unread: React.ReactNode
+}
+function ItemFields({ item, set, types, uoms, fld, unread }: FieldsProps) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+      <div>
+        <div style={lab}>GOODS/SERVICE CODE *</div>
+        <input
+          aria-label="Goods/service code"
+          value={item.item_code}
+          onChange={e => set({ item_code: e.target.value.toUpperCase() })}
+          style={fld}
+        />
+      </div>
+      <div>
+        <div style={lab}>GOODS/SERVICE TYPE</div>
+        <select
+          aria-label="Goods/service type"
+          value={item.type_code}
+          onChange={e => set({ type_code: e.target.value })}
+          style={fld}
+        >
+          {withChosen(types, item.type_code).map(t => (
+            <option key={t.code} value={t.code}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+        {unread}
+      </div>
+      <div style={{ gridColumn: '1 / -1' }}>
+        <div style={lab}>DESCRIPTION *</div>
+        <input
+          aria-label="Description"
+          value={item.description}
+          onChange={e => set({ description: e.target.value })}
+          style={fld}
+        />
+      </div>
+      <div>
+        <div style={lab}>UOM</div>
+        <select aria-label="UOM" value={item.uom} onChange={e => set({ uom: e.target.value })} style={fld}>
+          {withChosen(uoms, item.uom).map(u => (
+            <option key={u.code} value={u.code}>
+              {u.code}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <div style={lab}>HS CODE</div>
+        <input aria-label="HS code" value={item.hs_code} onChange={e => set({ hs_code: e.target.value })} style={fld} />
+      </div>
+    </div>
+  )
+}
+
 export function NewItemForm({
   supabase,
   kind,
@@ -107,61 +171,7 @@ export function NewItemForm({
         <div style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
           It is added to your organization&apos;s goods &amp; services and this line is linked to it.
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-          <div>
-            <div style={lab}>GOODS/SERVICE CODE *</div>
-            <input
-              aria-label="Goods/service code"
-              value={item.item_code}
-              onChange={e => set({ item_code: e.target.value.toUpperCase() })}
-              style={fld}
-            />
-          </div>
-          <div>
-            <div style={lab}>GOODS/SERVICE TYPE</div>
-            <select
-              aria-label="Goods/service type"
-              value={item.type_code}
-              onChange={e => set({ type_code: e.target.value })}
-              style={fld}
-            >
-              {withChosen(types, item.type_code).map(t => (
-                <option key={t.code} value={t.code}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-            <NoAnswer why={why} again={load} />
-          </div>
-          <div style={{ gridColumn: '1 / -1' }}>
-            <div style={lab}>DESCRIPTION *</div>
-            <input
-              aria-label="Description"
-              value={item.description}
-              onChange={e => set({ description: e.target.value })}
-              style={fld}
-            />
-          </div>
-          <div>
-            <div style={lab}>UOM</div>
-            <select aria-label="UOM" value={item.uom} onChange={e => set({ uom: e.target.value })} style={fld}>
-              {withChosen(uoms, item.uom).map(u => (
-                <option key={u.code} value={u.code}>
-                  {u.code}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <div style={lab}>HS CODE</div>
-            <input
-              aria-label="HS code"
-              value={item.hs_code}
-              onChange={e => set({ hs_code: e.target.value })}
-              style={fld}
-            />
-          </div>
-        </div>
+        <ItemFields {...{ item, set, types, uoms, fld }} unread={<NoAnswer why={why} again={load} />} />
         {err && <div style={{ color: C.red, fontFamily: exo, fontSize: 13 }}>{err}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Btn variant="ghost" color={C.muted} onClick={() => onClose()}>

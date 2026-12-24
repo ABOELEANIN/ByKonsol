@@ -14,86 +14,87 @@ export type ReplayData = {
   places: Record<string, [number, number, string, string]>
 }
 
+type Point = NonNullable<ReplayData['carriers'][string][number]>
+type Moment = { i0: number; i1: number; g: number; time: string }
+
+const round180 = (lon: number) => (lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon)
+
+/** The place between two steps, a part g of the way; the short way round the globe */
+function between(a: Point, b: Point, g: number) {
+  const bl = a[1] + round180(b[1] - a[1])
+  const prog = a[5] != null && b[5] != null ? a[5] + (b[5] - a[5]) * g : a[5]
+  return { lat: a[0] + (b[0] - a[0]) * g, lon: round180(a[1] + (bl - a[1]) * g), prog }
+}
+
+/** The leg a carrier was on. The replay may show the other leg of the round trip: then origin and destination swap. */
+function legAt(c: Carrier, leg: string | null) {
+  if (leg == null || c.leg == null || leg === c.leg) return { leg: leg ?? c.leg }
+  return { leg, from_code: c.to_code, to_code: c.from_code, from: c.to, to: c.from }
+}
+
+function carrierAt(c: Carrier, pts: ReplayData['carriers'][string] | undefined, { i0, i1, g, time }: Moment): Carrier {
+  const a = pts?.[i0]
+  const b = pts?.[i1]
+  if (!a) return c
+  const same = b && b[3] === a[3] && b[4] === a[4] // the same state on the same leg: it moved from a to b
+  const { lat, lon, prog } = between(a, same ? b : a, g)
+  const state = a[3] || c.state
+  const moving = state === 'UNDERWAY'
+  return {
+    ...c,
+    ...legAt(c, a[4]),
+    ...(moving ? { progress: prog, nav: 'Under way' } : { progress: null, nav: 'Moored', speed_kmh: 0 }),
+    lat,
+    lon,
+    heading: a[2] ?? c.heading,
+    state,
+    position_at: time,
+  }
+}
+
+/** A shipment that was on its carrier then */
+const onTheWay = (s: Ship, c: Carrier | null): Ship => ({
+  ...s,
+  status: 'IN_TRANSIT',
+  place_code: null,
+  place: null,
+  place_kind: null,
+  lat: c ? c.lat : s.lat,
+  lon: c ? c.lon : s.lon,
+  cx: s.cx && { ...s.cx, hold: false },
+})
+
+/** A shipment that stood at a place then */
+const atPlace = (
+  s: Ship,
+  [status, place_code]: [string, string | null],
+  p: ReplayData['places'][string] | null | undefined,
+): Ship => ({
+  ...s,
+  status,
+  place_code,
+  ...(p ? { lat: p[0], lon: p[1], place: p[2], place_kind: p[3] } : {}),
+  cx: s.cx && { ...s.cx, hold: status === s.status && s.cx.hold },
+})
+
 /** The live data turned back to time t (ms): carriers moved, shipment states and places set as they were then. */
 export function snapshotAt(live: MapData, rp: ReplayData, t: number): MapData {
   const t0 = Date.parse(rp.from),
     step = rp.step_min * 60000
   const x = Math.max(0, Math.min(rp.steps - 1, (t - t0) / step))
   const i0 = Math.floor(x),
-    i1 = Math.min(rp.steps - 1, i0 + 1),
-    g = x - i0
-  const carriers: Carrier[] = live.carriers.map(c => {
-    const pts = rp.carriers[c.key]
-    const a = pts && pts[i0],
-      b = pts && pts[i1]
-    if (!a) return c
-    let lat = a[0],
-      lon = a[1],
-      prog = a[5]
-    if (b && b[3] === a[3] && b[4] === a[4]) {
-      let bl = b[1]
-      if (bl - lon > 180) bl -= 360
-      if (lon - bl > 180) bl += 360
-      lat = a[0] + (b[0] - a[0]) * g
-      lon = lon + (bl - lon) * g
-      if (a[5] != null && b[5] != null) prog = a[5] + (b[5] - a[5]) * g
-    }
-    if (lon > 180) lon -= 360
-    if (lon < -180) lon += 360
-    const st = a[3] || c.state
-    // the replay may show the other leg of the round trip: then origin and destination swap
-    const swap = a[4] != null && c.leg != null && a[4] !== c.leg
-    return {
-      ...c,
-      lat,
-      lon,
-      heading: a[2] ?? c.heading,
-      state: st,
-      leg: a[4] ?? c.leg,
-      progress: st === 'UNDERWAY' ? prog : null,
-      position_at: new Date(t).toISOString(),
-      nav: st === 'UNDERWAY' ? 'Under way' : 'Moored',
-      speed_kmh: st === 'UNDERWAY' ? c.speed_kmh : 0,
-      from_code: swap ? c.to_code : c.from_code,
-      to_code: swap ? c.from_code : c.to_code,
-      from: swap ? c.to : c.from,
-      to: swap ? c.from : c.to,
-    }
-  })
+    i1 = Math.min(rp.steps - 1, i0 + 1)
+  const at = { i0, i1, g: x - i0, time: new Date(t).toISOString() }
+  const carriers = live.carriers.map(c => carrierAt(c, rp.carriers[c.key], at))
   const byKey: Record<string, Carrier> = {}
   carriers.forEach(c => {
     byKey[c.key] = c
   })
-  const shipments: Ship[] = live.shipments.map(s => {
-    const h = rp.ships[s.id]
-    const e = h && h[Math.round(x)]
-    if (!e) return s
-    const [status, place] = e
-    if (status === s.status && place === s.place_code) return s
-    if (status === 'IN_TRANSIT') {
-      const c = s.carrier_key ? byKey[s.carrier_key] : null
-      return {
-        ...s,
-        status,
-        place_code: null,
-        place: null,
-        place_kind: null,
-        lat: c ? c.lat : s.lat,
-        lon: c ? c.lon : s.lon,
-        cx: s.cx && { ...s.cx, hold: false },
-      }
-    }
-    const p = place ? rp.places[place] : null
-    return {
-      ...s,
-      status,
-      place_code: place,
-      place: p ? p[2] : s.place,
-      place_kind: p ? p[3] : s.place_kind,
-      lat: p ? p[0] : s.lat,
-      lon: p ? p[1] : s.lon,
-      cx: s.cx && { ...s.cx, hold: status === s.status ? s.cx.hold : false },
-    }
+  const shipments = live.shipments.map(s => {
+    const e = rp.ships[s.id]?.[Math.round(x)]
+    if (!e || (e[0] === s.status && e[1] === s.place_code)) return s
+    if (e[0] === 'IN_TRANSIT') return onTheWay(s, s.carrier_key ? byKey[s.carrier_key] : null)
+    return atPlace(s, e, e[1] ? rp.places[e[1]] : null)
   })
   // carriers in transit carry their shipments to where they were
   const carried = shipments.map(s => {
@@ -130,6 +131,148 @@ const REPLAY_SPEEDS: [number, string][] = [
   [12, '12 h/s'],
 ]
 
+const timeText = (t: number) =>
+  new Date(t).toLocaleString(lang(), {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+/** Where each day starts on the slider, as a part of its length */
+function dayTicks(t0: number, t1: number) {
+  const ticks: number[] = []
+  const d = new Date(t0)
+  d.setHours(24, 0, 0, 0)
+  for (let x = d.getTime(); x < t1; x += 86400e3) ticks.push((x - t0) / Math.max(1, t1 - t0))
+  return ticks
+}
+
+type ChooseProps = { label: string; value: number; choices: [number, string][]; onChange: (n: number) => void }
+const Choose = ({ label, value, choices, onChange }: ChooseProps) => (
+  <select
+    value={value}
+    onChange={e => onChange(+e.target.value)}
+    aria-label={label}
+    style={{
+      background: '#1E293B',
+      color: '#E2E8F0',
+      border: '1px solid #334155',
+      borderRadius: 6,
+      padding: '4px 6px',
+      fontFamily: font,
+      fontSize: 11,
+    }}
+  >
+    {choices.map(([k, l]) => (
+      <option key={k} value={k}>
+        {l}
+      </option>
+    ))}
+  </select>
+)
+
+type HeadProps = {
+  when: string
+  hours: number
+  speed: number
+  loading: boolean
+  err: string
+  onHours: (h: number) => void
+  onSpeed: (s: number) => void
+  onClose: () => void
+}
+function BarHead({ when, hours, speed, loading, err, onHours, onSpeed, onClose }: HeadProps) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: '#FACC15' }}>REPLAY</span>
+      <b translate="no" style={{ fontSize: 13 }}>
+        {loading ? '' : when}
+      </b>
+      {loading && <span style={{ fontSize: 12, color: '#94A3B8' }}>Loading the history…</span>}
+      {err && <span style={{ fontSize: 12, color: '#FCA5A5' }}>{err}</span>}
+      <span style={{ flex: 1 }} />
+      <Choose label="Period" value={hours} choices={REPLAY_RANGES} onChange={onHours} />
+      <Choose label="Speed" value={speed} choices={REPLAY_SPEEDS} onChange={onSpeed} />
+      <button
+        type="button"
+        onClick={onClose}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 5,
+          border: 'none',
+          borderRadius: 6,
+          padding: '4px 9px',
+          cursor: 'pointer',
+          background: '#22C55E',
+          color: '#06280F',
+          fontFamily: font,
+          fontSize: 11,
+          fontWeight: 800,
+        }}
+      >
+        <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#06280F' }} />
+        <span>Back to live</span>
+      </button>
+    </div>
+  )
+}
+
+type PlayProps = { ready: boolean; playing: boolean; onPlay: (p: boolean) => void }
+const PlayButton = ({ ready, playing, onPlay }: PlayProps) => (
+  <button
+    type="button"
+    disabled={!ready}
+    onClick={() => onPlay(!playing)}
+    aria-label={playing ? 'Pause' : 'Play'}
+    title={playing ? 'Pause' : 'Play'}
+    style={{
+      width: 34,
+      height: 34,
+      borderRadius: '50%',
+      border: 'none',
+      cursor: ready ? 'pointer' : 'default',
+      background: '#FACC15',
+      color: '#0F172A',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4l13 8-13 8z" />}
+    </svg>
+  </button>
+)
+
+/** What the two lines of a chosen carrier mean */
+const TrackKey = () => (
+  <div style={{ display: 'flex', gap: 14, marginTop: 4, fontSize: 10, color: '#94A3B8' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+      <span style={{ width: 16, borderTop: '2px dashed #94A3B8' }} />
+      <span>Planned route</span>
+    </span>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+      <span style={{ display: 'inline-flex', gap: 2 }}>
+        {[0, 1, 2].map(i => (
+          <span key={i} style={{ width: 4, height: 4, borderRadius: '50%', background: '#FACC15' }} />
+        ))}
+      </span>
+      <span>Actual track</span>
+    </span>
+    <span>Select a vessel or flight to compare its planned route with its actual track.</span>
+  </div>
+)
+
+/** Between the panels; on a phone over the whole width */
+const barPlace = (narrow: boolean, pad = { start: 0, end: 0 }) =>
+  narrow
+    ? { insetInlineStart: 8, insetInlineEnd: 8, bottom: 8 }
+    : { insetInlineStart: pad.start + 12, insetInlineEnd: pad.end + 12, bottom: 14, maxWidth: 760 }
+
 export function ReplayBar({
   rp,
   t,
@@ -163,31 +306,14 @@ export function ReplayBar({
 }) {
   const t0 = rp ? Date.parse(rp.from) : 0,
     t1 = rp ? Date.parse(rp.to) : 0
-  const when = rp
-    ? new Date(t).toLocaleString(lang(), {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : ''
-  // day ticks on the slider
-  const ticks: number[] = []
-  if (rp) {
-    const d = new Date(t0)
-    d.setHours(24, 0, 0, 0)
-    for (let x = d.getTime(); x < t1; x += 86400e3) ticks.push((x - t0) / Math.max(1, t1 - t0))
-  }
+  const when = rp ? timeText(t) : ''
+  const ticks = rp ? dayTicks(t0, t1) : []
   return (
     <div
       style={{
         position: 'absolute',
         zIndex: 1002,
-        insetInlineStart: narrow ? 8 : (pad?.start || 0) + 12,
-        insetInlineEnd: narrow ? 8 : (pad?.end || 0) + 12,
-        bottom: narrow ? 8 : 14,
-        maxWidth: narrow ? undefined : 760,
+        ...barPlace(narrow, pad),
         marginInline: 'auto',
         background: 'rgba(15,23,42,.94)',
         color: '#E2E8F0',
@@ -197,101 +323,9 @@ export function ReplayBar({
         fontFamily: font,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: '#FACC15' }}>REPLAY</span>
-        <b translate="no" style={{ fontSize: 13 }}>
-          {loading ? '' : when}
-        </b>
-        {loading && <span style={{ fontSize: 12, color: '#94A3B8' }}>Loading the history…</span>}
-        {err && <span style={{ fontSize: 12, color: '#FCA5A5' }}>{err}</span>}
-        <span style={{ flex: 1 }} />
-        <select
-          value={hours}
-          onChange={e => onHours(+e.target.value)}
-          aria-label="Period"
-          style={{
-            background: '#1E293B',
-            color: '#E2E8F0',
-            border: '1px solid #334155',
-            borderRadius: 6,
-            padding: '4px 6px',
-            fontFamily: font,
-            fontSize: 11,
-          }}
-        >
-          {REPLAY_RANGES.map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <select
-          value={speed}
-          onChange={e => onSpeed(+e.target.value)}
-          aria-label="Speed"
-          style={{
-            background: '#1E293B',
-            color: '#E2E8F0',
-            border: '1px solid #334155',
-            borderRadius: 6,
-            padding: '4px 6px',
-            fontFamily: font,
-            fontSize: 11,
-          }}
-        >
-          {REPLAY_SPEEDS.map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            border: 'none',
-            borderRadius: 6,
-            padding: '4px 9px',
-            cursor: 'pointer',
-            background: '#22C55E',
-            color: '#06280F',
-            fontFamily: font,
-            fontSize: 11,
-            fontWeight: 800,
-          }}
-        >
-          <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#06280F' }} />
-          <span>Back to live</span>
-        </button>
-      </div>
+      <BarHead {...{ when, hours, speed, loading, err, onHours, onSpeed, onClose }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <button
-          type="button"
-          disabled={!rp}
-          onClick={() => onPlay(!playing)}
-          aria-label={playing ? 'Pause' : 'Play'}
-          title={playing ? 'Pause' : 'Play'}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: '50%',
-            border: 'none',
-            cursor: rp ? 'pointer' : 'default',
-            background: '#FACC15',
-            color: '#0F172A',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4l13 8-13 8z" />}
-          </svg>
-        </button>
+        <PlayButton ready={!!rp} playing={playing} onPlay={onPlay} />
         <div style={{ position: 'relative', flex: 1, height: 26, display: 'flex', alignItems: 'center' }}>
           {ticks.map((f, i) => (
             <span
@@ -316,23 +350,7 @@ export function ReplayBar({
           />
         </div>
       </div>
-      {!narrow && (
-        <div style={{ display: 'flex', gap: 14, marginTop: 4, fontSize: 10, color: '#94A3B8' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 16, borderTop: '2px dashed #94A3B8' }} />
-            <span>Planned route</span>
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ display: 'inline-flex', gap: 2 }}>
-              {[0, 1, 2].map(i => (
-                <span key={i} style={{ width: 4, height: 4, borderRadius: '50%', background: '#FACC15' }} />
-              ))}
-            </span>
-            <span>Actual track</span>
-          </span>
-          <span>Select a vessel or flight to compare its planned route with its actual track.</span>
-        </div>
-      )}
+      {!narrow && <TrackKey />}
     </div>
   )
 }

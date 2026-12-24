@@ -11,6 +11,162 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { lab, GOLD, card, selS } from './directorShared'
 import type { Dir, Person } from './directorShared'
 
+type Org = { id: string; name: string }
+type AddProps = {
+  supabase: ReturnType<typeof createClient>
+  customers: Org[]
+  busy: string
+  setMsg: (text: string) => void
+  /** Whether the person is a director now */
+  make: (user: string) => Promise<boolean>
+}
+function AddDirector({ supabase, customers, busy, setMsg, make }: AddProps) {
+  const [addCo, setAddCo] = useState('')
+  const [addPeople, setAddPeople] = useState<Person[]>([])
+  const [addUser, setAddUser] = useState('')
+  useEffect(() => {
+    setAddUser('')
+    setAddPeople([])
+    if (!addCo) return
+    let left = false
+    directorPeople(supabase, { p_company: addCo }).then(({ data, error }) => {
+      if (left) return
+      if (error) setMsg(errMsg(error))
+      setAddPeople(rowsOf<Person>(data).filter(p => p.is_active && p.portal_role !== 'logistics_director'))
+    })
+    return () => {
+      left = true
+    }
+  }, [supabase, addCo, setMsg])
+  return (
+    <div style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <span style={{ ...lab, color: GOLD }}>ADD A LOGISTICS DIRECTOR</span>
+      <select aria-label="Choose an organization" value={addCo} onChange={e => setAddCo(e.target.value)} style={selS}>
+        <option value="">Choose an organization</option>
+        {customers.map(c => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="Choose a person"
+        value={addUser}
+        disabled={!addCo}
+        onChange={e => setAddUser(e.target.value)}
+        style={selS}
+      >
+        <option value="">Choose a person</option>
+        {addPeople.map(p => (
+          <option key={p.id} value={p.id}>
+            {p.full_name}
+            {p.portal_role === 'logistics_manager' ? ' (LM)' : ''}
+          </option>
+        ))}
+      </select>
+      <Btn small color={GOLD} disabled={!addUser || !!busy} onClick={async () => (await make(addUser)) && setAddCo('')}>
+        MAKE LOGISTICS DIRECTOR
+      </Btn>
+    </div>
+  )
+}
+
+type CardProps = {
+  d: Dir
+  customers: Org[]
+  /** The organizations that are ticked, per director */
+  sel: Record<string, string[]>
+  busy: string
+  save: (d: Dir) => void
+  make: (user: string, on: boolean) => void
+  seat: (d: Dir, organization: string) => void
+  toggle: (user: string, organization: string) => void
+}
+/** One organization that a director may direct, with the seat of its Logistics Manager */
+function OneOf({ d, c, sel, busy, seat, toggle }: Omit<CardProps, 'customers' | 'save' | 'make'> & { c: Org }) {
+  const on = (sel[d.user_id] || []).includes(c.id) || c.id === d.home_id
+  return (
+    <label
+      style={{
+        display: 'flex',
+        gap: 6,
+        alignItems: 'center',
+        border: `1px solid ${on ? GOLD : C.border}`,
+        borderRadius: 6,
+        padding: '5px 10px',
+        cursor: c.id === d.home_id ? 'default' : 'pointer',
+        fontFamily: exo,
+        fontSize: 13,
+        color: C.text,
+      }}
+    >
+      <input type="checkbox" checked={on} disabled={c.id === d.home_id} onChange={() => toggle(d.user_id, c.id)} />
+      {c.name}
+      {d.companies.some(x => x.id === c.id && x.is_lm) && <span style={{ ...lab, fontSize: 10, color: GOLD }}>LM</span>}
+      {d.companies.some(x => x.id === c.id && !x.is_lm) && (
+        <button
+          type="button"
+          disabled={!!busy}
+          onClick={e => {
+            e.preventDefault()
+            seat(d, c.id)
+          }}
+          title="Make this Director the organization's Logistics Manager"
+          style={{
+            ...lab,
+            fontSize: 10,
+            color: GOLD,
+            background: 'none',
+            border: `1px solid ${GOLD}55`,
+            borderRadius: 4,
+            padding: '1px 5px',
+            cursor: 'pointer',
+          }}
+        >
+          SET AS ITS LM
+        </button>
+      )}
+    </label>
+  )
+}
+
+function DirectorCard({ d, customers, sel, busy, save, make, seat, toggle }: CardProps) {
+  return (
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: 10,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div>
+          <span style={{ fontFamily: exo, fontSize: 16, fontWeight: 700, color: C.text }}>{d.full_name}</span>
+          {d.username && <span style={{ fontFamily: mono, fontSize: 12, color: C.sec }}> · {d.username}</span>}
+          <div style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
+            <span>Home organization</span>: {d.home}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Btn small color={GOLD} disabled={!!busy} onClick={() => save(d)}>
+            {busy === d.user_id ? 'SAVING…' : 'SAVE ORGANIZATIONS'}
+          </Btn>
+          <Btn small variant="ghost" color={C.red} disabled={!!busy} onClick={() => make(d.user_id, false)}>
+            STOP AS DIRECTOR
+          </Btn>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {customers.map(c => (
+          <OneOf key={c.id} {...{ d, c, sel, busy, seat, toggle }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Platform admins: Directors and their companies ---------------- */
 export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onChange?: () => void } = {}) {
   const [supabase] = useState(() => createClient())
@@ -47,33 +203,14 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
   useEffect(() => {
     void load()
   }, [load])
-  const [addCo, setAddCo] = useState('')
-  const [addPeople, setAddPeople] = useState<Person[]>([])
-  const [addUser, setAddUser] = useState('')
-  useEffect(() => {
-    setAddUser('')
-    setAddPeople([])
-    if (!addCo) return
-    let left = false
-    directorPeople(supabase, { p_company: addCo }).then(({ data, error }) => {
-      if (left) return
-      if (error) setMsg(errMsg(error))
-      setAddPeople(rowsOf<Person>(data).filter(p => p.is_active && p.portal_role !== 'logistics_director'))
-    })
-    return () => {
-      left = true
-    }
-  }, [supabase, addCo])
   async function make(u: string, on: boolean) {
     setBusy(u)
     setMsg('')
     const { error } = await directorMake(supabase, { p_user: u, p_on: on })
     setBusy('')
     if (error) setMsg(errMsg(error))
-    else {
-      setAddCo('')
-      void load(u)
-    }
+    else void load(u)
+    return !error
   }
   async function seat(d: Dir, c: string) {
     setBusy(d.user_id)
@@ -117,35 +254,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
           <span>You can also do it in Users &amp; Logins with MAKE LD.</span>
         </div>
       </div>
-      <div style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ ...lab, color: GOLD }}>ADD A LOGISTICS DIRECTOR</span>
-        <select aria-label="Choose an organization" value={addCo} onChange={e => setAddCo(e.target.value)} style={selS}>
-          <option value="">Choose an organization</option>
-          {customers.map(c => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Choose a person"
-          value={addUser}
-          disabled={!addCo}
-          onChange={e => setAddUser(e.target.value)}
-          style={selS}
-        >
-          <option value="">Choose a person</option>
-          {addPeople.map(p => (
-            <option key={p.id} value={p.id}>
-              {p.full_name}
-              {p.portal_role === 'logistics_manager' ? ' (LM)' : ''}
-            </option>
-          ))}
-        </select>
-        <Btn small color={GOLD} disabled={!addUser || !!busy} onClick={() => make(addUser, true)}>
-          MAKE LOGISTICS DIRECTOR
-        </Btn>
-      </div>
+      <AddDirector {...{ supabase, customers, busy, setMsg }} make={u => make(u, true)} />
       {msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{msg}</div>}
       <NoAnswer why={why} again={() => void load()} />
       {dirs && dirs.length === 0 && (
@@ -154,89 +263,7 @@ export function DirectorsAdmin({ embedded, onChange }: { embedded?: boolean; onC
         </div>
       )}
       {(dirs || []).map(d => (
-        <div key={d.user_id} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              gap: 10,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <span style={{ fontFamily: exo, fontSize: 16, fontWeight: 700, color: C.text }}>{d.full_name}</span>
-              {d.username && <span style={{ fontFamily: mono, fontSize: 12, color: C.sec }}> · {d.username}</span>}
-              <div style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                <span>Home organization</span>: {d.home}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Btn small color={GOLD} disabled={!!busy} onClick={() => save(d)}>
-                {busy === d.user_id ? 'SAVING…' : 'SAVE ORGANIZATIONS'}
-              </Btn>
-              <Btn small variant="ghost" color={C.red} disabled={!!busy} onClick={() => make(d.user_id, false)}>
-                STOP AS DIRECTOR
-              </Btn>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {customers.map(c => {
-              const on = (sel[d.user_id] || []).includes(c.id) || c.id === d.home_id
-              return (
-                <label
-                  key={c.id}
-                  style={{
-                    display: 'flex',
-                    gap: 6,
-                    alignItems: 'center',
-                    border: `1px solid ${on ? GOLD : C.border}`,
-                    borderRadius: 6,
-                    padding: '5px 10px',
-                    cursor: c.id === d.home_id ? 'default' : 'pointer',
-                    fontFamily: exo,
-                    fontSize: 13,
-                    color: C.text,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    disabled={c.id === d.home_id}
-                    onChange={() => toggle(d.user_id, c.id)}
-                  />
-                  {c.name}
-                  {d.companies.some(x => x.id === c.id && x.is_lm) && (
-                    <span style={{ ...lab, fontSize: 10, color: GOLD }}>LM</span>
-                  )}
-                  {d.companies.some(x => x.id === c.id && !x.is_lm) && (
-                    <button
-                      type="button"
-                      disabled={!!busy}
-                      onClick={e => {
-                        e.preventDefault()
-                        seat(d, c.id)
-                      }}
-                      title="Make this Director the organization's Logistics Manager"
-                      style={{
-                        ...lab,
-                        fontSize: 10,
-                        color: GOLD,
-                        background: 'none',
-                        border: `1px solid ${GOLD}55`,
-                        borderRadius: 4,
-                        padding: '1px 5px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      SET AS ITS LM
-                    </button>
-                  )}
-                </label>
-              )
-            })}
-          </div>
-        </div>
+        <DirectorCard key={d.user_id} {...{ d, customers, sel, busy, save, make, seat, toggle }} />
       ))}
     </div>
   )
