@@ -43,6 +43,19 @@ describe('middleware, with a sign-in token', () => {
     expect((await open(await token(ours.privateKey, exp), exp)).status).toBe(200)
     expect(asked).not.toContain('/auth/v1/user')
   })
+  it('asks once more for the key when the connection was closed', async () => {
+    const answers = globalThis.fetch
+    const once = vi.fn(answers).mockRejectedValueOnce(new TypeError('fetch failed'))
+    vi.stubGlobal('fetch', once)
+    // another address of the sign-in service: its key is not known yet
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://second.supabase.co')
+    const exp = inOneHour()
+    const res = await open(await token(ours.privateKey, exp), exp)
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co')
+    vi.stubGlobal('fetch', answers)
+    expect(res.status).toBe(200)
+    expect(once).toHaveBeenCalledTimes(2)
+  })
   it('sends a token signed by somebody else to /login', async () => {
     const exp = inOneHour()
     const res = await open(await token((await newKey()).privateKey, exp), exp)

@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { getSignedIn } from '@/infra/session/user'
 import { companyRows } from '@/infra/session/companies'
+import { allNeeded, needed } from '@/shared/lib/answers'
 
 export type PortalRole = 'super_admin' | 'portal_admin' | 'logistics_manager' | 'stakeholder_admin' | 'stakeholder_user'
 
@@ -39,11 +40,14 @@ export const getMe = cache(loadMe)
 async function loadMe(): Promise<Me | null> {
   const { supabase, user } = await getSignedIn()
   if (!user) return null
-  const { data } = await supabase
-    .from('users')
-    .select('id, email, full_name, username, tenant_id, portal_role, department_id, must_change_password')
-    .eq('id', user.id)
-    .maybeSingle()
+  // Who this is and as whom they act must be known: without an answer there is no page, instead of one with other rights
+  const data = needed(
+    await supabase
+      .from('users')
+      .select('id, email, full_name, username, tenant_id, portal_role, department_id, must_change_password')
+      .eq('id', user.id)
+      .maybeSingle(),
+  )
   if (!data) return null
   const role = data.portal_role as PortalRole | null
   const out: Me = {
@@ -88,6 +92,7 @@ async function loadMe(): Promise<Me | null> {
           .maybeSingle()
       : null,
   ])
+  allNeeded(aal, internal, external, manager)
   out.organization_name = org.data?.name || ''
   out.company_type = (org.data?.company_type || 'customer') as 'customer' | 'stakeholder'
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an

@@ -1,23 +1,18 @@
+import { visitorRead } from '@/infra/supabase/visitorRead'
+
 /** The browser-tab title and icon, set by the Portal Super Admin in the website editor (site_content 'landing' → tab). */
 export const DEFAULT_TAB_TITLE = 'ByKONSOL'
 
+type Row = { tab: { title?: unknown; icon?: unknown } | null; updated_at: string | null }
+
 export async function readSiteTab(): Promise<{ title: string; icon: string; version: string }> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-    key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  try {
-    const res = await fetch(`${url}/rest/v1/site_content?key=eq.landing&select=tab:content->tab,updated_at`, {
-      headers: { apikey: key!, Authorization: `Bearer ${key}` },
-      next: { revalidate: 60 },
-    })
-    const row = res.ok ? (await res.json())[0] : null
-    const tab = row?.tab || {}
-    return {
-      title: typeof tab.title === 'string' && tab.title.trim() ? tab.title.trim() : DEFAULT_TAB_TITLE,
-      icon: typeof tab.icon === 'string' ? tab.icon : '',
-      version: row?.updated_at ? String(Date.parse(row.updated_at) || '') : '0',
-    }
-  } catch {
-    return { title: DEFAULT_TAB_TITLE, icon: '', version: '0' }
+  const rows = await visitorRead<Row>('site_content?key=eq.landing&select=tab:content->tab,updated_at', 60)
+  const row = rows?.[0]
+  const { title, icon } = row?.tab || {}
+  return {
+    title: (typeof title === 'string' && title.trim()) || DEFAULT_TAB_TITLE,
+    icon: typeof icon === 'string' ? icon : '',
+    version: row?.updated_at ? String(Date.parse(row.updated_at) || '') : '0',
   }
 }
 
