@@ -30,9 +30,14 @@ export const openThreads = (db: Db) =>
 
 export const threadById = (db: Db, id: string) => db.from('email_threads').select(THREAD).eq('id', id).maybeSingle()
 
-/** Thread ids of the newest 1000 messages (caller filters sent / received). */
+/** Thread ids of the newest 1000 messages that are not archived (caller filters sent / received, and the thread). */
 export const recentMessageThreads = (db: Db) =>
-  db.from('email_messages').select('thread_id').order('sent_at', { ascending: false }).limit(1000)
+  db
+    .from('email_messages')
+    .select('thread_id,email_threads!inner(id)')
+    .eq('email_threads.is_archived', false)
+    .order('sent_at', { ascending: false })
+    .limit(1000)
 
 export const threadMessages = (db: Db, threadId: string) =>
   db.from('email_messages').select(MESSAGE).eq('thread_id', threadId).order('sent_at', { ascending: true })

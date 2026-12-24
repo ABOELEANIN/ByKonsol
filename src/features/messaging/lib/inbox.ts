@@ -138,3 +138,12 @@ export function without<K, V>(m: Map<K, V>, key: K): Map<K, V> {
 /** Under the title: how many mailboxes are connected; nothing as long as that is not known */
 export const connectedText = (n: number, known: boolean) =>
   n ? `${n} mailbox${n > 1 ? 'es' : ''} connected` : known ? 'No mailbox connected yet' : ''
+
+/** Why the list shows nothing: the search, the filter, or because there is no e-mail */
+export function emptyText(q: string, filter: ThreadFilter, folder: Folder): string {
+  if (q) return 'Nothing matches that search.'
+  if (filter !== 'all') return 'Nothing matches this filter.'
+  if (folder === 'sent') return 'Nothing sent yet. Emails you send from ByKonsol or Gmail appear here.'
+  if (folder === 'inbox') return 'No emails in the last 30 days.'
+  return 'This folder is empty. Drag emails here from the Inbox.'
+}
