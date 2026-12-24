@@ -21,6 +21,7 @@ const ME = { id: uuid(1) }
 const BOX = uuid(2)
 const FOLDER = uuid(3)
 const THREAD = uuid(4)
+const OTHER = uuid(6)
 const LOGIN = {
   imap_host: 'mail.example.com',
   imap_port: 993,
@@ -396,5 +397,49 @@ describe('sending an e-mail', () => {
       ok: true,
       warning: expect.stringMatching(/^Sent, but ByKonsol could not file a copy: full/),
     })
+  })
+})
+
+describe('folders in unusual cases', () => {
+  it('between two folders the received e-mails move, sent ones stay in Sent; a folder that is not on the server yet is made', async () => {
+    const at = (id: unknown) =>
+      id === FOLDER ? folder({ imap_path: null }) : folder({ id: OTHER, name: 'Old', imap_path: 'Old' })
+    const db = world({
+      email_threads: { id: THREAD, folder_id: OTHER, mailbox_id: null, user_mailbox_id: BOX },
+      email_folders: (c: { filters: unknown[][] }) => at(c.filters.flat().find(x => x === FOLDER || x === OTHER)),
+      email_messages: messages,
+    })
+    const server = mailServer(['INBOX', 'Old'], { '<a>': 11, '<b>': 12 })
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
+    expect(server.did).toEqual(['create Customs', 'open Old', 'move 11 to INBOX/Customs'])
+    expect(db.admin.last('email_folders', 'update')).toEqual({ imap_path: 'INBOX/Customs', imap_error: null })
+  })
+  it('refusals of the database keep their own words', async () => {
+    world({ 'email_folders.insert': { error: { message: 'no right' } } })
+    expect((await run({ action: 'create', kind: 'shared', mailbox_id: BOX, name: 'New' })).error).toBe('no right')
+    const taken = { error: { message: 'duplicate', code: '23505' } }
+    world({ email_folders: folder(), 'email_folders.update': taken })
+    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).error).toMatch(/already a folder called/)
+    world({ email_folders: folder(), 'email_folders.update': { error: { message: 'no right' } } })
+    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).error).toBe('no right')
+    world({
+      email_threads: { id: THREAD, folder_id: null, mailbox_id: BOX },
+      email_folders: folder(),
+      'email_threads.update': { error: { message: 'no right' } },
+    })
+    expect((await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).error).toBe('no right')
+    world({})
+    expect((await run({ action: 'delete', id: FOLDER })).status).toBe(404)
+  })
+  it('a conversation without ids of its e-mails moves here, and nothing on the server', async () => {
+    const thread = { id: THREAD, folder_id: null, mailbox_id: BOX, user_mailbox_id: null }
+    world({ email_threads: thread, email_folders: folder(), email_messages: null })
+    const server = mailServer(['INBOX', 'Customs'])
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
+    expect(server.did).toEqual([])
+    world({ email_threads: thread, email_folders: folder(), email_messages: messages })
+    mailServer(['INBOX', 'Customs'])
+    // the e-mail is no longer on the server
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
   })
 })
