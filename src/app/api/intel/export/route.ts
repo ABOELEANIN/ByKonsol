@@ -8,6 +8,18 @@ export const dynamic = 'force-dynamic'
 
 const KINDS = ['AVIATION', 'MARITIME', 'WEATHER', 'AIRPORT'] as const
 
+// null for something that cannot be exported
+async function rowsFor(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  what: string,
+  q: string | null,
+  since: string | null,
+) {
+  if (what === 'PROVIDERS') return intelProviders(supabase, { p_q: q })
+  if (!(KINDS as readonly string[]).includes(what)) return null
+  return intelSearch(supabase, { p_kind: what, p_q: q, p_since: since, p_limit: 2000 })
+}
+
 /** GET /api/intel/export?what=providers|AVIATION|MARITIME|WEATHER|AIRPORT&format=csv|json&q=&since= */
 export async function GET(req: Request) {
   const me = await getMe()
@@ -18,27 +30,17 @@ export async function GET(req: Request) {
   const q = asked.q.slice(0, 60) || null
   const { since } = asked
   const supabase = await createClient()
-  let rows: Record<string, unknown>[] = []
-  if (what === 'PROVIDERS') {
-    const { data, error } = await intelProviders(supabase, { p_q: q })
-    if (error) return new Response(error.message, { status: 400 })
-    rows = data || []
-  } else if ((KINDS as readonly string[]).includes(what)) {
-    const { data, error } = await intelSearch(supabase, {
-      p_kind: what,
-      p_q: q,
-      p_since: since && !isNaN(Date.parse(since)) ? since : null,
-      p_limit: 2000,
-    })
-    if (error) return new Response(error.message, { status: 400 })
-    rows = data || []
-  } else return new Response('Unknown export', { status: 400 })
+  const answer = await rowsFor(supabase, what, q, isNaN(Date.parse(since)) ? null : since)
+  if (!answer) return new Response('Unknown export', { status: 400 })
+  if (answer.error) return new Response(answer.error.message, { status: 400 })
+  const rows: Record<string, unknown>[] = answer.data || []
 
   const name = `bykonsol_${what.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.${fmt}`
-  const body = fmt === 'json' ? JSON.stringify(rows, null, 2) : csvOf(rows)
+  const [type, body] =
+    fmt === 'json' ? ['application/json', JSON.stringify(rows, null, 2)] : ['text/csv; charset=utf-8', csvOf(rows)]
   return new Response(body, {
     headers: {
-      'Content-Type': fmt === 'json' ? 'application/json' : 'text/csv; charset=utf-8',
+      'Content-Type': type,
       'Content-Disposition': `attachment; filename="${name}"`,
     },
   })

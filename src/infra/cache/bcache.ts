@@ -46,7 +46,8 @@ type Patchable = {
   __bykCache?: boolean
 }
 // cached list shapes (see the fn_cache_* functions)
-type MdxData = { key_col: string | null; rows: [string, Json][] }
+type MdxRow = [string, Json]
+type MdxData = { key_col: string | null; rows: MdxRow[] }
 // items row: [code, desc, desc_ar, uom, hs, type, status, barcode, names, kind, is_manufacturable, has_recipe]
 type ItemRow = [string, string, string, string, string, string, string, string, Json, string, boolean, boolean]
 // ports row: [code, name, country, country_name, seaport, airport, dryport]
@@ -242,6 +243,7 @@ function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean;
   setBusy.set(key, p)
   return p
 }
+const isMine = (e: SetEntry, uid: string) => e.uid === uid && (me?.uid !== uid || e.ctx == null || e.ctx === me.ctx)
 /** answer from the kept copy when it belongs to this person (and context), otherwise wait for the database */
 async function setGet(
   key: string,
@@ -249,24 +251,16 @@ async function setGet(
 ): Promise<{ hit: boolean; data: unknown }> {
   const uid = await sessionUid()
   if (!uid) return { hit: false, data: (await load()).data }
-  let e = mem.get(key) as SetEntry | undefined
-  if (!e) {
-    e = await idbGet<SetEntry>(key)
-    if (e) mem.set(key, e)
-  }
-  const usable = !!e && e.uid === uid && (!me || me.uid !== uid || e.ctx == null || e.ctx === me.ctx)
-  if (usable) {
-    const cur = me && me.uid === uid ? me.v?.['settings'] : undefined
-    if (cur === undefined || e!.ver !== cur) {
-      // version unknown yet or changed: answer now, refresh behind (the next page gets the new copy)
+  const e = (mem.get(key) as SetEntry | undefined) ?? (await idbGet<SetEntry>(key))
+  if (e) mem.set(key, e)
+  if (e && isMine(e, uid)) {
+    const current = () => e.ver !== undefined && me?.uid === uid && me.v?.['settings'] === e.ver
+    // version unknown yet or changed: answer now, refresh behind (the next page gets the new copy)
+    if (!current())
       sync()
-        .then(() => {
-          const c2 = me?.v?.['settings']
-          if (c2 === undefined || e!.ver !== c2) setRefresh(key, uid, load).catch(() => {})
-        })
+        .then(() => (current() ? null : setRefresh(key, uid, load)))
         .catch(() => {})
-    }
-    return { hit: true, data: e!.data }
+    return { hit: true, data: e.data }
   }
   return { hit: false, data: await setRefresh(key, uid, load) }
 }
@@ -281,91 +275,114 @@ function oneAtATime(f: () => Promise<void>): Promise<void> {
   return p
 }
 
+/** Everything kept belongs to one person in one context: for another one it is taken away. */
+async function keepFor(m: Me) {
+  const meta = await idbGet<{ ctx: string; uid: string }>(META)
+  if (meta && meta.ctx === m.ctx && meta.uid === m.uid) return
+  mem.clear()
+  await idbClear()
+  // another person, organization, role or set of rights: the last-seen pages and the map copies were made with the old ones
+  await Promise.all([lastClear(), clearMapData()])
+  await idbPut(META, { ctx: m.ctx, uid: m.uid })
+}
+
+/** The lists that are missing or old, without those that failed a moment ago. */
+async function outdated(defs: ListDef[], m: Me): Promise<ListDef[]> {
+  const failed = failGet(),
+    now = Date.now()
+  const need: ListDef[] = []
+  for (const d of defs) {
+    if (failed[d.key] && now - failed[d.key] < FAIL_MS) continue
+    const e = mem.get(d.key) ?? (await idbGet<Entry>(d.key))
+    if (e) mem.set(d.key, e)
+    if (e?.ver !== (d.ver(m) ?? 0) || !e) need.push(d)
+  }
+  return need
+}
+
+/** What another tab loaded while this one waited for its turn. */
+async function loadedElsewhere(key: string, want: Entry['ver'], m: Me): Promise<Entry | null> {
+  const kept = await idbGet<Entry>(key)
+  const owner = await idbGet<{ ctx: string; uid: string }>(META)
+  return kept?.ver === want && owner?.ctx === m.ctx && owner.uid === m.uid ? kept : null
+}
+async function fetchList(d: ListDef, m: Me) {
+  const want = d.ver(m) ?? 0
+  try {
+    const kept = await loadedElsewhere(d.key, want, m)
+    if (kept) {
+      mem.set(d.key, kept)
+      return
+    }
+    // or it failed there
+    if (Date.now() - (failGet()[d.key] ?? 0) < FAIL_MS) return
+    const e = { ver: want, data: await d.load() }
+    mem.set(d.key, e)
+    await idbPut(d.key, e)
+    failSet(d.key, null)
+  } catch {
+    mem.delete(d.key)
+    failSet(d.key, Date.now())
+  }
+}
+
+/** The lists a page waits for, one after the other, with the progress shown. first: nothing was kept before. */
+async function loadNow(need: ListDef[], first: boolean, m: Me) {
+  const total = need.length
+  if (total) emit({ busy: true, done: 0, total, first })
+  let done = 0
+  for (const d of need) {
+    await oneAtATime(() => fetchList(d, m))
+    done++
+    emit({ busy: done < total, done, total, first })
+  }
+}
+/** Big lists: one at a time, behind the page. */
+async function loadBehind(later: ListDef[], m: Me) {
+  later.forEach(d => bgBusy.add(d.key))
+  try {
+    for (const d of later) {
+      await oneAtATime(() => fetchList(d, m))
+      bgBusy.delete(d.key)
+    }
+  } catch {
+    later.forEach(d => bgBusy.delete(d.key))
+  }
+}
+
+async function readVersions(): Promise<boolean> {
+  try {
+    if (typeof document !== 'undefined') lang = document.documentElement.lang || 'en'
+    const m: Me | null = await call('fn_cache_versions')
+    if (!m) {
+      await clearCache()
+      return false
+    }
+    await keepFor(m)
+    me = m
+    dirty = false
+    const defs = lists(m)
+    const need = await outdated(defs, m)
+    const now = need.filter(d => !d.bg)
+    await loadNow(now, now.length === defs.filter(d => !d.bg).length, m)
+    void loadBehind(
+      need.filter(d => d.bg && !bgBusy.has(d.key)),
+      m,
+    )
+    checkedAt = Date.now()
+    return true
+  } catch {
+    return false
+  } finally {
+    syncing = null
+  }
+}
+
 /** Ask the database who we are and what changed; fetch what is missing or old. true = cache usable. */
 export function sync(force = false): Promise<boolean> {
   if (syncing) return syncing
   if (!force && !dirty && me && Date.now() - checkedAt < RECHECK_MS) return Promise.resolve(true)
-  syncing = (async () => {
-    try {
-      if (typeof document !== 'undefined') lang = document.documentElement.lang || 'en'
-      const m: Me | null = await call('fn_cache_versions')
-      if (!m) {
-        await clearCache()
-        return false
-      }
-      const meta = await idbGet<{ ctx: string; uid: string }>(META)
-      if (!meta || meta.ctx !== m.ctx || meta.uid !== m.uid) {
-        mem.clear()
-        await idbClear()
-        // another person, organization, role or set of rights: the last-seen pages and the map copies were made with the old ones
-        await Promise.all([lastClear(), clearMapData()])
-        await idbPut(META, { ctx: m.ctx, uid: m.uid })
-      }
-      me = m
-      dirty = false
-      const defs = lists(m)
-      const need: ListDef[] = []
-      const failed = failGet(),
-        now = Date.now()
-      for (const d of defs) {
-        if (failed[d.key] && now - failed[d.key] < FAIL_MS) continue
-        const want = d.ver(m) ?? 0
-        let e = mem.get(d.key)
-        if (!e) {
-          e = await idbGet<Entry>(d.key)
-          if (e) mem.set(d.key, e)
-        }
-        if (!e || e.ver !== want) need.push(d)
-      }
-      const fetchOne = async (d: ListDef) => {
-        const want = d.ver(m) ?? 0
-        try {
-          // another tab may have loaded it, or failed to, while this one waited for its turn
-          const kept = await idbGet<Entry>(d.key)
-          const owner = await idbGet<{ ctx: string; uid: string }>(META)
-          if (kept && kept.ver === want && owner?.ctx === m.ctx && owner.uid === m.uid) {
-            mem.set(d.key, kept)
-            return
-          }
-          if (Date.now() - (failGet()[d.key] ?? 0) < FAIL_MS) return
-          const data = await d.load()
-          const e = { ver: want, data }
-          mem.set(d.key, e)
-          await idbPut(d.key, e)
-          failSet(d.key, null)
-        } catch {
-          mem.delete(d.key)
-          failSet(d.key, Date.now())
-        }
-      }
-      const later = need.filter(d => d.bg && !bgBusy.has(d.key))
-      const now1 = need.filter(d => !d.bg)
-      const first = now1.length > 0 && now1.length === defs.filter(d => !d.bg).length
-      let done = 0
-      if (now1.length) emit({ busy: true, done, total: now1.length, first })
-      for (const d of now1) {
-        await oneAtATime(() => fetchOne(d))
-        done++
-        emit({ busy: done < now1.length, done, total: now1.length, first })
-      }
-      // big lists: one at a time, behind the page
-      if (later.length) {
-        later.forEach(d => bgBusy.add(d.key))
-        ;(async () => {
-          for (const d of later) {
-            await oneAtATime(() => fetchOne(d))
-            bgBusy.delete(d.key)
-          }
-        })().catch(() => later.forEach(d => bgBusy.delete(d.key)))
-      }
-      checkedAt = Date.now()
-      return true
-    } catch {
-      return false
-    } finally {
-      syncing = null
-    }
-  })()
+  syncing = readVersions()
   return syncing
 }
 
@@ -391,34 +408,28 @@ const txt = (v: unknown) => (v === null || v === undefined ? null : typeof v ===
 const limitOf = (a: Args, usual: number, most: number) =>
   Math.min(Math.max(Number(a?.p_limit ?? usual) || usual, 1), most)
 
+/** The order of public.mdx_lookup: the code itself, codes that start with it, names that start with it or contain it. */
+const rankOf = (code: string, name: string, q: string) =>
+  +(code === q) * 8 + +code.startsWith(q) * 4 + +name.startsWith(q) * 2 + +name.includes(q)
+
 function mdxLookup(code: string, a: Args) {
   const data = mem.get('mdx:' + code)?.data as MdxData | undefined
   if (!data) return undefined
   const keyCol = data.key_col
   const rows = data.rows || []
-  const q = str(a?.p_q).trim() || null
-  const key = a?.p_key ?? null
-  const fc = a?.p_filter_col ? String(a.p_filter_col) : null,
-    fv = a?.p_filter_val || null
+  const q = str(a?.p_q).trim()
+  const key = a?.p_key
   const lim = limitOf(a, 30, 100)
-  const ql = q ? q.toLowerCase() : ''
-  let out = rows.filter(
-    ([rk, d]) =>
-      (key == null || rk === key || (keyCol != null && txt(field(d, keyCol)) === key)) &&
-      (fc == null || fv == null || txt(field(d, fc)) === fv) &&
-      (q == null || lc(rk).includes(ql) || lc(pgText(d)).includes(ql)),
-  )
+  const ql = q.toLowerCase()
+  const isKey = ([rk, d]: MdxRow) => key == null || rk === key || (keyCol != null && txt(field(d, keyCol)) === key)
+  const { p_filter_col: fc, p_filter_val: fv } = a || {}
+  const fits = ([, d]: MdxRow) => !fc || !fv || txt(field(d, String(fc))) === fv
+  // everything contains the empty text
+  const says = ([rk, d]: MdxRow) => lc(rk).includes(ql) || lc(pgText(d)).includes(ql)
+  let out = rows.filter(r => isKey(r) && fits(r) && says(r))
   if (q) {
-    // same order as public.mdx_lookup: the code itself, codes that start with it, names that start with it, names that contain it
-    const rank = ([rk, d]: [string, Json]) => {
-      const k = lc(rk),
-        name = lc(txt(field(d, code + '_NAME')))
-      return (
-        (k === ql ? 8 : 0) + (k.startsWith(ql) ? 4 : 0) + (name.startsWith(ql) ? 2 : 0) + (name.includes(ql) ? 1 : 0)
-      )
-    }
     out = out
-      .map(r => ({ r, s: rank(r) }))
+      .map(r => ({ r, s: rankOf(lc(r[0]), lc(txt(field(r[1], code + '_NAME'))), ql) }))
       .sort((x, y) => y.s - x.s || cmp(x.r[0], y.r[0]))
       .map(x => x.r)
   }
@@ -587,6 +598,107 @@ class Local<T> implements PromiseLike<T> {
   }
 }
 
+/** Something was written: what is kept may be old now. */
+function forget() {
+  dirty = true
+  shared.clear()
+  clearSettings().catch(() => {})
+}
+
+type Ask = () => PromiseLike<RpcAnswer>
+const given = (data: unknown, how = 'cache'): RpcAnswer => ({
+  data,
+  error: null,
+  count: null,
+  status: 200,
+  statusText: `OK (${how})`,
+})
+
+/** A signed-out tab has nothing to keep alive: the database is not called (it would only answer "permission denied"). */
+async function touchSession(c: Patchable, ask: Ask): Promise<RpcAnswer> {
+  try {
+    const s = await c.auth?.getSession?.()
+    if (s?.data && !s.data.session) return given({ ok: true, tracked: false }, 'signed out')
+  } catch {}
+  return await ask()
+}
+
+/** The same question asked by several parts of a page goes out once. */
+function askTogether(fn: string, ask: Ask): Promise<RpcAnswer> {
+  const h = shared.get(fn)
+  if (h && Date.now() - h.t < SHARE_MS) return h.p
+  const p: Promise<RpcAnswer> = Promise.resolve(ask()).then(
+    r => {
+      if (!r || r.error) shared.delete(fn)
+      return r
+    },
+    e => {
+      shared.delete(fn)
+      throw e
+    },
+  )
+  shared.set(fn, { t: Date.now(), p })
+  return p
+}
+
+async function keptSetting(fn: string, ask: Ask): Promise<RpcAnswer> {
+  try {
+    const { data } = await setGet('set:rpc:' + fn, async () => {
+      const r = await ask()
+      return { ok: !!r && !r.error, data: r }
+    })
+    const isAnswer = data && typeof data === 'object' && 'error' in data && 'data' in data
+    return isAnswer ? (data as RpcAnswer) : given(data)
+  } catch {}
+  return await ask()
+}
+
+/** From the lists kept in the browser, when they are up to date within 4 seconds; else from the database. */
+async function answerHere(fn: string, args: Args, ask: Ask): Promise<RpcAnswer> {
+  try {
+    const ok = await Promise.race([sync(), new Promise<boolean>(r => setTimeout(() => r(false), 4000))])
+    const d = ok ? answer(fn, args) : undefined
+    if (d !== undefined) return given(d)
+  } catch {}
+  return await ask()
+}
+
+type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+type KeptPage = { status: number; cr: string | null; ct: string | null; body: string }
+const urlOf = (input: RequestInfo | URL) =>
+  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+const methodOf = (input: RequestInfo | URL, init?: RequestInit) =>
+  String(init?.method || (input instanceof Request && input.method) || 'GET').toUpperCase()
+const pageOf = (d: KeptPage) =>
+  new Response(d.body, {
+    status: d.status,
+    headers: { 'content-type': d.ct || 'application/json', ...(d.cr && { 'content-range': d.cr }) },
+  })
+async function toKeep(r: Response) {
+  const [cr, ct] = [r.headers.get('content-range'), r.headers.get('content-type')]
+  const data: KeptPage = { status: r.status, cr, ct, body: await r.text() }
+  return { ok: r.status === 200 || r.status === 206, data }
+}
+/** Table layouts are read with .from(): GET answers are kept, and forgotten on any change to those tables. */
+function layoutFetch(of: Fetch): Fetch {
+  return async (input, init) => {
+    const url = urlOf(input)
+    if (!SET_TABLE_RE.test(url)) return of(input, init)
+    if (methodOf(input, init) !== 'GET') {
+      dirty = true
+      return clearSettings().then(() => of(input, init))
+    }
+    const accept = new Headers(init?.headers || undefined).get('Accept') || ''
+    try {
+      const key = 'set:get:' + accept + '|' + url.replace(/^https?:\/\/[^/]+/, '')
+      const { data } = await setGet(key, () => of(input, init).then(toKeep))
+      return pageOf(data as KeptPage)
+    } catch {
+      return of(input, init)
+    }
+  }
+}
+
 export function wrapClient<C extends object>(client: C): C {
   const c = client as Patchable
   if (typeof window === 'undefined' || !client || c.__bykCache) return client
@@ -594,116 +706,21 @@ export function wrapClient<C extends object>(client: C): C {
   rawRpc = orig
   clientRef = c
   c.__bykCache = true
-  // table layouts are read with .from(): keep GET answers, forget them on any change to those tables
-  try {
-    const rest = c.rest
-    if (rest && typeof rest.fetch === 'function') {
-      const of = rest.fetch
-      rest.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-        const method = String(init?.method || (input instanceof Request && input.method) || 'GET').toUpperCase()
-        if (!SET_TABLE_RE.test(url)) return of(input, init)
-        if (method !== 'GET') {
-          dirty = true
-          return clearSettings().then(() => of(input, init))
-        }
-        const h = new Headers(init?.headers || undefined)
-        const key = 'set:get:' + (h.get('Accept') || '') + '|' + url.replace(/^https?:\/\/[^/]+/, '')
-        return setGet(key, async () => {
-          const r: Response = await of(input, init)
-          const body = await r.text()
-          return {
-            ok: r.status === 200 || r.status === 206,
-            data: { status: r.status, cr: r.headers.get('content-range'), ct: r.headers.get('content-type'), body },
-          }
-        })
-          .then(({ data }) => {
-            const d = data as { status: number; cr: string | null; ct: string | null; body: string }
-            const hd: Record<string, string> = { 'content-type': d.ct || 'application/json' }
-            if (d.cr) hd['content-range'] = d.cr
-            return new Response(d.body, { status: d.status, headers: hd })
-          })
-          .catch(() => of(input, init))
-      }
-    }
-  } catch {}
+  const rest = c.rest
+  if (typeof rest?.fetch === 'function') rest.fetch = layoutFetch(rest.fetch)
   try {
     c.auth?.onAuthStateChange?.((ev: string) => {
       if (ev !== 'TOKEN_REFRESHED' && ev !== 'INITIAL_SESSION') shared.clear()
     })
   } catch {}
   c.rpc = (fn: string, args?: Args, opts?: unknown) => {
-    // a signed-out tab has nothing to keep alive: do not call the database (it would only answer "permission denied")
-    if (fn === 'fn_session_touch') {
-      return new Local(
-        (async () => {
-          try {
-            const s = await c.auth?.getSession?.()
-            if (s && s.data && !s.data.session)
-              return {
-                data: { ok: true, tracked: false },
-                error: null,
-                count: null,
-                status: 200,
-                statusText: 'OK (signed out)',
-              }
-          } catch {}
-          return await orig(fn, args, opts)
-        })(),
-      )
-    }
-    if (SHARE.has(fn) && !opts && emptyArgs(args)) {
-      const h = shared.get(fn)
-      if (h && Date.now() - h.t < SHARE_MS) return new Local(h.p)
-      const p: Promise<RpcAnswer> = Promise.resolve(orig(fn, args)).then(
-        r => {
-          if (!r || r.error) shared.delete(fn)
-          return r
-        },
-        e => {
-          shared.delete(fn)
-          throw e
-        },
-      )
-      shared.set(fn, { t: Date.now(), p })
-      return new Local(p)
-    }
-    if (SET_RPC.has(fn) && !opts && emptyArgs(args)) {
-      const key = 'set:rpc:' + fn
-      return new Local(
-        (async () => {
-          try {
-            const { data } = await setGet(key, async () => {
-              const r = await orig(fn, args)
-              return { ok: !!r && !r.error, data: r }
-            })
-            if (data && typeof data === 'object' && 'error' in data && 'data' in data) return data
-            return { data, error: null, count: null, status: 200, statusText: 'OK (cache)' }
-          } catch {}
-          return await orig(fn, args)
-        })(),
-      )
-    }
-    if (!Object.hasOwn(LOCAL, fn) || opts) {
-      if (isWrite(fn) && !fn.startsWith('fn_cache_')) {
-        dirty = true
-        shared.clear()
-        clearSettings().catch(() => {})
-      }
-      return orig(fn, args, opts)
-    }
-    return new Local(
-      (async () => {
-        try {
-          const ok = await Promise.race([sync(), new Promise<boolean>(r => setTimeout(() => r(false), 4000))])
-          if (ok) {
-            const d = answer(fn, args)
-            if (d !== undefined) return { data: d, error: null, count: null, status: 200, statusText: 'OK (cache)' }
-          }
-        } catch {}
-        return await orig(fn, args)
-      })(),
-    )
+    const plain = !opts && emptyArgs(args)
+    if (fn === 'fn_session_touch') return new Local(touchSession(c, () => orig(fn, args, opts)))
+    if (SHARE.has(fn) && plain) return new Local(askTogether(fn, () => orig(fn, args)))
+    if (SET_RPC.has(fn) && plain) return new Local(keptSetting(fn, () => orig(fn, args)))
+    if (Object.hasOwn(LOCAL, fn) && !opts) return new Local(answerHere(fn, args, () => orig(fn, args)))
+    if (isWrite(fn) && !fn.startsWith('fn_cache_')) forget()
+    return orig(fn, args, opts)
   }
   return client
 }

@@ -67,15 +67,21 @@ const btn = (color: string): React.CSSProperties => ({
   cursor: 'pointer',
 })
 
-export default function SharedShipmentCard({
-  shipmentId,
-  initial,
-  isLogisticsManager,
-}: {
-  shipmentId: string
-  initial: Shared
-  isLogisticsManager: boolean
-}) {
+const selS: React.CSSProperties = {
+  fontFamily: F,
+  fontSize: 12,
+  padding: '5px 8px',
+  borderRadius: 6,
+  border: '1px solid var(--byk-border)',
+  background: 'var(--byk-surface)',
+  color: 'var(--byk-text)',
+}
+
+type Props = { shipmentId: string; initial: Shared; isLogisticsManager: boolean }
+type Model = ReturnType<typeof useShared>
+
+/** The shared shipment and what this organization may do with it: join it, or add another one as its owner. */
+function useShared({ shipmentId, initial, isLogisticsManager }: Props) {
   const supabase = createClient()
   const router = useRouter()
   const [data, setData] = useState<Shared>(initial)
@@ -87,7 +93,8 @@ export default function SharedShipmentCard({
 
   const isOwner = data.owner_id === data.my_company
   const iAmParty = data.parties.some(p => p.organization_id === data.my_company)
-  const onRun = shipmentId === data.my_run
+  const canJoin = iAmParty && !data.my_run && isLogisticsManager
+  const canAdd = isOwner && isLogisticsManager && candidates.length > 0
 
   const reload = async () => {
     const answer = await getShared(supabase, shipmentId)
@@ -125,10 +132,150 @@ export default function SharedShipmentCard({
     }
     router.push(`/shipments/${run}`)
   }
+  return { data, candidates, pick, setPick, mod, setMod, busy, msg, canJoin, canAdd, addParty, join }
+}
 
-  const date = (s: string | null) => (s ? new Date(s).toLocaleDateString() : '')
-  const others = data.parties.filter(p => p.organization_id !== data.my_company)
+function PartyRow({ p, mine }: { p: Party; mine: boolean }) {
+  const [state, color] = p.run_id
+    ? [p.run_status || 'RUNNING', statusColor[p.run_status || ''] || 'var(--byk-sub)']
+    : ['NOT STARTED', 'var(--byk-dim)']
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '7px 10px',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 8,
+      }}
+    >
+      <span style={{ fontFamily: F, fontWeight: 600, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>
+        {p.name}
+        {mine && <span style={{ color: 'var(--byk-dim)', fontWeight: 400 }}> (your organization)</span>}
+      </span>
+      <span
+        style={{
+          fontFamily: F,
+          fontSize: 11,
+          color: '#A855F7',
+          border: '1px solid #A855F755',
+          borderRadius: 4,
+          padding: '1px 6px',
+        }}
+      >
+        {roleLabel[p.role] || p.role}
+      </span>
+      <span
+        style={{
+          fontFamily: F,
+          fontSize: 12,
+          color,
+          minWidth: 110,
+          textAlign: 'right',
+        }}
+      >
+        {state}
+      </span>
+    </div>
+  )
+}
 
+function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
+  const done = m.completed_at && new Date(m.completed_at).toLocaleDateString()
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '6px 0',
+        borderBottom: last ? 'none' : '1px solid var(--byk-border)',
+      }}
+    >
+      <span
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          background: statusColor[m.status] || 'var(--byk-dim)',
+          flexShrink: 0,
+        }}
+      />
+      <span style={{ fontFamily: F, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>{m.step}</span>
+      <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)' }}>{m.company}</span>
+      <span
+        style={{
+          fontFamily: F,
+          fontSize: 12,
+          color: statusColor[m.status] || 'var(--byk-sub)',
+          minWidth: 96,
+          textAlign: 'right',
+        }}
+      >
+        {m.status}
+        {done ? ` · ${done}` : ''}
+      </span>
+    </div>
+  )
+}
+function Milestones({ list }: { list: Milestone[] }) {
+  if (!list.length)
+    return (
+      <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 14 }}>
+        No milestones yet. Mark steps as milestones in each organization&apos;s process (Processes › Phases &amp; Steps
+        › edit a step › Milestone).
+      </div>
+    )
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 14 }}>
+      {list.map((m, i) => (
+        <MilestoneRow key={i} m={m} last={i === list.length - 1} />
+      ))}
+    </div>
+  )
+}
+
+function Join({ m: { mod, setMod, busy, join } }: { m: Model }) {
+  return (
+    <>
+      <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-sub)' }}>
+        Start your organization&apos;s process on this shipment:
+      </span>
+      <select value={mod} onChange={e => setMod(e.target.value)} style={selS}>
+        <option value="FIN">FIN · Foreign Inbound</option>
+        <option value="LIN">LIN · Local Inbound</option>
+        <option value="FOU">FOU · Foreign Outbound</option>
+        <option value="LOU">LOU · Local Outbound</option>
+      </select>
+      <button type="button" style={btn('#22C55E')} disabled={busy} onClick={join}>
+        START OUR PROCESS
+      </button>
+    </>
+  )
+}
+function AddParty({ m: { pick, setPick, busy, candidates, addParty } }: { m: Model }) {
+  return (
+    <>
+      <select value={pick} onChange={e => setPick(e.target.value)} style={selS}>
+        <option value="">Add a Portal Customer…</option>
+        {candidates.map(c => (
+          <option key={c.organization_id} value={c.organization_id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <button type="button" style={btn('#A855F7')} disabled={busy || !pick} onClick={addParty}>
+        ADD ORGANIZATION
+      </button>
+    </>
+  )
+}
+
+export default function SharedShipmentCard(p: Props) {
+  const m = useShared(p)
+  const { data, msg, canJoin, canAdd } = m
+  const onRun = p.shipmentId === data.my_run
   return (
     <CollapseCard
       id={'shared-' + data.root}
@@ -159,47 +306,7 @@ export default function SharedShipmentCard({
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
         {data.parties.map(p => (
-          <div
-            key={p.organization_id}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '7px 10px',
-              border: '1px solid var(--byk-border)',
-              borderRadius: 8,
-            }}
-          >
-            <span style={{ fontFamily: F, fontWeight: 600, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>
-              {p.name}
-              {p.organization_id === data.my_company && (
-                <span style={{ color: 'var(--byk-dim)', fontWeight: 400 }}> (your organization)</span>
-              )}
-            </span>
-            <span
-              style={{
-                fontFamily: F,
-                fontSize: 11,
-                color: '#A855F7',
-                border: '1px solid #A855F755',
-                borderRadius: 4,
-                padding: '1px 6px',
-              }}
-            >
-              {roleLabel[p.role] || p.role}
-            </span>
-            <span
-              style={{
-                fontFamily: F,
-                fontSize: 12,
-                color: p.run_id ? statusColor[p.run_status || ''] || 'var(--byk-sub)' : 'var(--byk-dim)',
-                minWidth: 110,
-                textAlign: 'right',
-              }}
-            >
-              {p.run_id ? p.run_status || 'RUNNING' : 'NOT STARTED'}
-            </span>
-          </div>
+          <PartyRow key={p.organization_id} p={p} mine={p.organization_id === data.my_company} />
         ))}
       </div>
 
@@ -207,115 +314,17 @@ export default function SharedShipmentCard({
       <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em', marginBottom: 6 }}>
         COMMON MILESTONES
       </div>
-      {data.milestones.length === 0 ? (
-        <div style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)', marginBottom: 14 }}>
-          No milestones yet. Mark steps as milestones in each organization&apos;s process (Processes › Phases &amp;
-          Steps › edit a step › Milestone).
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 14 }}>
-          {data.milestones.map((m, i) => (
-            <div
-              key={i}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '6px 0',
-                borderBottom: i < data.milestones.length - 1 ? '1px solid var(--byk-border)' : 'none',
-              }}
-            >
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  background: statusColor[m.status] || 'var(--byk-dim)',
-                  flexShrink: 0,
-                }}
-              />
-              <span style={{ fontFamily: F, fontSize: 13, color: 'var(--byk-text)', flex: 1 }}>{m.step}</span>
-              <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-dim)' }}>{m.company}</span>
-              <span
-                style={{
-                  fontFamily: F,
-                  fontSize: 12,
-                  color: statusColor[m.status] || 'var(--byk-sub)',
-                  minWidth: 96,
-                  textAlign: 'right',
-                }}
-              >
-                {m.status}
-                {m.completed_at ? ` · ${date(m.completed_at)}` : ''}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      <Milestones list={data.milestones} />
 
       {/* Actions */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        {iAmParty && !data.my_run && isLogisticsManager && (
-          <>
-            <span style={{ fontFamily: F, fontSize: 12, color: 'var(--byk-sub)' }}>
-              Start your organization&apos;s process on this shipment:
-            </span>
-            <select
-              value={mod}
-              onChange={e => setMod(e.target.value)}
-              style={{
-                fontFamily: F,
-                fontSize: 12,
-                padding: '5px 8px',
-                borderRadius: 6,
-                border: '1px solid var(--byk-border)',
-                background: 'var(--byk-surface)',
-                color: 'var(--byk-text)',
-              }}
-            >
-              <option value="FIN">FIN · Foreign Inbound</option>
-              <option value="LIN">LIN · Local Inbound</option>
-              <option value="FOU">FOU · Foreign Outbound</option>
-              <option value="LOU">LOU · Local Outbound</option>
-            </select>
-            <button type="button" style={btn('#22C55E')} disabled={busy} onClick={join}>
-              START OUR PROCESS
-            </button>
-          </>
-        )}
+        {canJoin && <Join m={m} />}
         {data.my_run && !onRun && (
           <Link href={`/shipments/${data.my_run}`} style={{ ...btn('#38BDF8'), textDecoration: 'none' }}>
             OPEN OUR STEPS
           </Link>
         )}
-        {isOwner && isLogisticsManager && candidates.length > 0 && (
-          <>
-            <select
-              value={pick}
-              onChange={e => setPick(e.target.value)}
-              style={{
-                fontFamily: F,
-                fontSize: 12,
-                padding: '5px 8px',
-                borderRadius: 6,
-                border: '1px solid var(--byk-border)',
-                background: 'var(--byk-surface)',
-                color: 'var(--byk-text)',
-              }}
-            >
-              <option value="">Add a Portal Customer…</option>
-              {candidates.map(c => (
-                <option key={c.organization_id} value={c.organization_id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <button type="button" style={btn('#A855F7')} disabled={busy || !pick} onClick={addParty}>
-              ADD ORGANIZATION
-            </button>
-          </>
-        )}
-        {others.length === 0 && !isOwner && null}
+        {canAdd && <AddParty m={m} />}
       </div>
       {msg && (
         <div style={{ fontFamily: F, fontSize: 12, marginTop: 8, color: msg.ok ? '#22C55E' : '#FB7185' }}>{msg.t}</div>

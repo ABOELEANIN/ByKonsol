@@ -75,24 +75,29 @@ export function useFlowData(supabase: Db, templateId: string) {
     put(setSteps, { data: st, error: ph.error })
     setTpl(t.data)
     const company = t.data?.tenant_id
+    // a template of ByKonsol itself has no departments and people of its own
+    const of = <T>(ask: (id: string) => T) => (company ? ask(company) : none)
+    const forSteps = <T>(ask: (ids: string[]) => T) => (ids.length ? ask(ids) : none)
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([
-      ids.length ? formFields(supabase, ids) : none,
-      company ? departments(supabase, company) : none,
-      company ? jobFunctions(supabase, company) : none,
-      ids.length ? assignedSteps(supabase, ids) : none,
+      forSteps(ids => formFields(supabase, ids)),
+      of(id => departments(supabase, id)),
+      of(id => jobFunctions(supabase, id)),
+      forSteps(ids => assignedSteps(supabase, ids)),
       n.data?.length ? flowValidate(supabase, { p_template: templateId }) : none,
-      company ? otherTemplates(supabase, company, templateId) : none,
-      company ? knowledgeTitles(supabase, company) : none,
+      of(id => otherTemplates(supabase, id, templateId)),
+      of(id => knowledgeTitles(supabase, id)),
       flowAiStatus(supabase),
     ])
     if (mine !== round.current) return
     put(setTplList, tl)
     put(setKb, kn)
     setAi(as.data || null)
-    put(setFields, ph.error ? ph : ff)
+    // without the phases the steps are not known, so neither is what belongs to them
+    const known = <A>(answer: A) => (ph.error ? ph : answer)
+    put(setFields, known(ff))
     put(setDepts, dd)
     put(setFns, fx)
-    put<{ step_id: string }>(rows => setAssigned(new Set(rows.map(r => r.step_id))), ph.error ? ph : sa)
+    put<{ step_id: string }>(rows => setAssigned(new Set(rows.map(r => r.step_id))), known(sa))
     put(setIssues, iv)
     setLoading(false)
   }, [supabase, templateId])

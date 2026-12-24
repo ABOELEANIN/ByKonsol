@@ -73,6 +73,77 @@ export function PageHeader({
   )
 }
 
+type Fold = { collapsed: boolean; toggle: () => void }
+function PanelTitle({
+  title,
+  right,
+  collapsed,
+  toggle,
+}: {
+  title: string
+  right?: ReactNode
+  collapsed: boolean
+  toggle?: () => void
+}) {
+  return (
+    <div
+      role="presentation"
+      onClick={toggle}
+      style={{
+        padding: '10px 16px',
+        borderBottom: collapsed ? 'none' : `1px solid ${C.border}`,
+        background: C.bg,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        cursor: toggle ? 'pointer' : undefined,
+        userSelect: 'none',
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {toggle && <Chevron collapsed={collapsed} onClick={toggle} color={C.faint} size={10} />}
+        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{title}</span>
+      </span>
+      <span role="presentation" onClick={e => e.stopPropagation()}>
+        {right}
+      </span>
+    </div>
+  )
+}
+function PanelFoot({ collapsed, toggle }: Fold) {
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      style={{
+        display: 'block',
+        width: '100%',
+        background: C.bg,
+        border: 'none',
+        borderTop: `1px solid ${C.border}`,
+        cursor: 'pointer',
+        color: C.faint,
+        fontFamily: mono,
+        fontSize: 11,
+        letterSpacing: '0.03em',
+        padding: '3px 0',
+      }}
+    >
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <PlusBox open={!collapsed} size={12} />
+        {collapsed ? 'EXPAND' : 'COLLAPSE'}
+      </span>
+    </button>
+  )
+}
+
+/** Only a panel with a name of its own remembers whether it is folded. */
+function usePanelKey(id: string | undefined, title: string | undefined, collapsible: boolean) {
+  const path = usePathname() || ''
+  const name = id || title?.split(' · ')[0]
+  return name && collapsible ? path + '#' + name : null
+}
+
 export function Panel({
   children,
   style,
@@ -86,67 +157,18 @@ export function Panel({
   right?: ReactNode
   id?: string
 }) {
-  const path = usePathname() || ''
   const kids = Children.toArray(children)
   // Titled panels collapse to their title bar; untitled ones to their first block (their own header).
-  const collapsible = title ? kids.length > 0 : kids.length > 1
-  const key = collapsible ? path + '#' + (id || (title ? title.split(' · ')[0] : 'panel')) : null
-  const [collapsed, setCollapsed] = useCollapsed(id || title ? key : null, collapsible)
+  const collapsible = kids.length > (title ? 0 : 1)
+  const [collapsed, setCollapsed] = useCollapsed(usePanelKey(id, title, collapsible), collapsible)
+  const toggle = () => setCollapsed(!collapsed)
   return (
     <div
       style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', ...style }}
     >
-      {title && (
-        <div
-          role="presentation"
-          onClick={collapsible ? () => setCollapsed(!collapsed) : undefined}
-          style={{
-            padding: '10px 16px',
-            borderBottom: collapsed ? 'none' : `1px solid ${C.border}`,
-            background: C.bg,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: collapsible ? 'pointer' : undefined,
-            userSelect: 'none',
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {collapsible && (
-              <Chevron collapsed={collapsed} onClick={() => setCollapsed(!collapsed)} color={C.faint} size={10} />
-            )}
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }}>{title}</span>
-          </span>
-          <span role="presentation" onClick={e => e.stopPropagation()}>
-            {right}
-          </span>
-        </div>
-      )}
-      {title ? !collapsed && children : collapsed ? kids[0] : children}
-      {!title && collapsible && (
-        <button
-          type="button"
-          onClick={() => setCollapsed(!collapsed)}
-          style={{
-            display: 'block',
-            width: '100%',
-            background: C.bg,
-            border: 'none',
-            borderTop: `1px solid ${C.border}`,
-            cursor: 'pointer',
-            color: C.faint,
-            fontFamily: mono,
-            fontSize: 11,
-            letterSpacing: '0.03em',
-            padding: '3px 0',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <PlusBox open={!collapsed} size={12} />
-            {collapsed ? 'EXPAND' : 'COLLAPSE'}
-          </span>
-        </button>
-      )}
+      {title && <PanelTitle {...{ title, right, collapsed }} toggle={collapsible ? toggle : undefined} />}
+      {collapsed ? !title && kids[0] : children}
+      {!title && collapsible && <PanelFoot collapsed={collapsed} toggle={toggle} />}
     </div>
   )
 }
@@ -170,7 +192,10 @@ export function Btn({
   small?: boolean
   title?: string
 }) {
-  const solid = variant === 'solid'
+  const look: CSSProperties =
+    variant === 'solid'
+      ? { background: color, color: 'var(--byk-bg)', border: `1px solid ${color}`, fontFamily: orb, fontWeight: 700 }
+      : { background: 'transparent', color, border: `1px solid ${color}66`, fontFamily: mono, fontWeight: 400 }
   return (
     <button
       type={type}
@@ -178,14 +203,10 @@ export function Btn({
       disabled={disabled}
       title={title}
       style={{
-        background: solid ? color : 'transparent',
-        color: solid ? 'var(--byk-bg)' : color,
-        border: `1px solid ${solid ? color : color + '66'}`,
+        ...look,
         borderRadius: 6,
         padding: small ? '4px 10px' : '8px 16px',
         cursor: disabled ? 'not-allowed' : 'pointer',
-        fontFamily: solid ? orb : mono,
-        fontWeight: solid ? 700 : 400,
         fontSize: small ? 9 : 10,
         letterSpacing: '0.03em',
         opacity: disabled ? 0.45 : 1,

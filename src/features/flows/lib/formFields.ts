@@ -279,28 +279,28 @@ export function toSaved(fields: BuilderField[]) {
 }
 
 function lookupSummary(l: BuilderField['lookup']): string {
-  const by = l?.filter?.field ? ` · by ${l.filter.field}` : ''
-  const only = l?.filter?.is ? ` · ${l.filter.col} = ${l.filter.is}` : ''
-  const filled = (l?.fill || []).map(m => m.field).filter(Boolean)
-  return `${l?.table || 'no table'}${by}${only}${l?.fill?.length ? ` · fills ${filled.join(', ')}` : ''}`
+  if (!l) return 'no table'
+  const { field, col, is } = l.filter || {}
+  const filled = (l.fill || []).map(m => m.field).filter(Boolean)
+  return [
+    l.table || 'no table',
+    field && `by ${field}`,
+    is && `${col} = ${is}`,
+    l.fill?.length && `fills ${filled.join(', ')}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
-/** The settings of a field in a few words. */
-export function fieldSummary(f: BuilderField): string {
-  switch (f.field_type) {
-    case 'DROPDOWN':
-      return f.options.filter(Boolean).join(' / ')
-    case 'MASTER_DATA':
-      return lookupSummary(f.lookup)
-    case 'CURRENCY':
-      return `${f.props.currency || 'EGP'}${f.props.lockCurrency ? ' only' : ''}`
-    case 'AUTO_NUMBER':
-      return `${f.props.prefix || ''}${String(f.props.start || 1).padStart(Number(f.props.digits || 1), '0')}…`
-    case 'CALCULATED':
-      return f.props.expr ? `= ${f.props.expr}` : 'no formula'
-    case 'ATTACHMENT':
-      return `up to ${f.props.maxFiles || 10} files`
-    default:
-      return ''
-  }
+const SUMMARY: Record<string, (f: BuilderField) => string> = {
+  DROPDOWN: f => f.options.filter(Boolean).join(' / '),
+  MASTER_DATA: f => lookupSummary(f.lookup),
+  CURRENCY: ({ props }) => `${props.currency || 'EGP'}${props.lockCurrency ? ' only' : ''}`,
+  AUTO_NUMBER: ({ props }) =>
+    `${props.prefix || ''}${String(props.start || 1).padStart(Number(props.digits || 1), '0')}…`,
+  CALCULATED: ({ props }) => (props.expr ? `= ${props.expr}` : 'no formula'),
+  ATTACHMENT: ({ props }) => `up to ${props.maxFiles || 10} files`,
 }
+/** The settings of a field in a few words. */
+export const fieldSummary = (f: BuilderField): string =>
+  Object.hasOwn(SUMMARY, f.field_type) ? SUMMARY[f.field_type](f) : ''

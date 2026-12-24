@@ -9,6 +9,20 @@ import type { Run, RunBox, RunEvent, RunNode, RunView } from '../lib/run'
 
 const present = (ids: (string | null)[]) => Array.from(new Set(ids.filter((x): x is string => !!x)))
 
+/** The names of the steps and of the people who did something. */
+async function readNames(db: Db, nodes: RunNode[], events: RunEvent[]): Promise<Pick<RunView, 'names' | 'people'>> {
+  const steps = present(nodes.map(x => x.step_id))
+  const actors = present(events.map(e => e.actor))
+  const [st, us] = await Promise.all([
+    steps.length ? stepNames(db, steps) : null,
+    actors.length ? userNames(db, actors) : null,
+  ])
+  return {
+    names: Object.fromEntries((st?.data || []).map(s => [s.id, s.name])),
+    people: Object.fromEntries((us?.data || []).map(u => [u.id, u.full_name])),
+  }
+}
+
 /** Reads the whole card. A missing answer is an error, so that it never looks as if nothing had run. */
 async function readRun(db: Db, shipmentId: string): Promise<{ error?: string; view?: RunView | null }> {
   const { data: r, error } = await getRun(db, shipmentId)
@@ -23,22 +37,8 @@ async function readRun(db: Db, shipmentId: string): Promise<{ error?: string; vi
   if (missing) return { error: errMsg(missing) }
   const nodes = (n.data || []) as RunNode[]
   const events = (ev.data || []) as RunEvent[]
-  const steps = present(nodes.map(x => x.step_id))
-  const actors = present(events.map(e => e.actor))
-  const [st, us] = await Promise.all([
-    steps.length ? stepNames(db, steps) : null,
-    actors.length ? userNames(db, actors) : null,
-  ])
-  return {
-    view: {
-      run: r as Run,
-      nodes,
-      events,
-      flow: (f.data || []) as RunBox[],
-      names: Object.fromEntries((st?.data || []).map(s => [s.id, s.name])),
-      people: Object.fromEntries((us?.data || []).map(u => [u.id, u.full_name])),
-    },
-  }
+  const names = await readNames(db, nodes, events)
+  return { view: { run: r as Run, nodes, events, flow: (f.data || []) as RunBox[], ...names } }
 }
 
 export type Act = (fn: RpcName, args: Record<string, unknown>, ok: string, confirm?: string) => Promise<void>

@@ -45,7 +45,7 @@
       "file": "src/features/documents/components/DocsPresentation.tsx",
       "rule": "react/no-danger",
       "count": 1,
-      "reason": "Document bodies pass DOMPurify (cleanHtml) first; read again when the screen was split, and a browser test checks that a script in a body does not run.",
+      "reason": "Document bodies pass DOMPurify (cleanHtml) first; read again when the screen was split (cleanHtml now stands on the same line), and a browser test checks that a script in a body does not run.",
       "date": "2026-12-23",
       "code": ["67a2bfa6dccb"]
     },
@@ -53,9 +53,9 @@
       "file": "src/features/documents/components/DocsReader.tsx",
       "rule": "react/no-danger",
       "count": 1,
-      "reason": "Document bodies pass DOMPurify (cleanHtml) first; read again when the screen was split, and a browser test checks that a script in a body does not run.",
+      "reason": "Document bodies pass DOMPurify (cleanHtml) first; read again when the screen was split (cleanHtml now stands on the same line), and a browser test checks that a script in a body does not run.",
       "date": "2026-12-23",
-      "code": ["6216a83b886b"]
+      "code": ["e9edbe177598"]
     },
     {
       "file": "src/features/work/components/FormGrid.tsx",

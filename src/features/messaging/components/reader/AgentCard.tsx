@@ -80,14 +80,61 @@ function FollowUp({ m, pd }: { m: InboxM; pd: Pending }) {
   )
 }
 
+type CardProps = { m: InboxM; a: Agent }
+
+function CardButtons({ m: { busy, takeOver, startReply }, a }: CardProps) {
+  const { you } = agentState(a)
+  const canTake = !['action_taken', 'taken_over'].includes(a.status)
+  return (
+    <>
+      {canTake && (
+        <Btn
+          small
+          color={you ? C.amber : undefined}
+          variant={you ? undefined : 'ghost'}
+          disabled={busy === a.id}
+          onClick={() => takeOver(a)}
+        >
+          {busy === a.id ? 'Taking over…' : 'Take over'}
+        </Btn>
+      )}
+      {you && (
+        <Btn small onClick={() => startReply('reply')}>
+          Reply now
+        </Btn>
+      )}
+    </>
+  )
+}
+/** Why it came to a person, what the AI understood and who took over */
+function CardNotes({ a }: { a: Agent }) {
+  return (
+    <>
+      {agentState(a).you && a.escalation_reason && (
+        <div style={{ marginTop: 6, color: C.sec }}>Why it came to you: {a.escalation_reason}</div>
+      )}
+      {a.reply_parsed?.summary && (
+        <div style={{ marginTop: 6, color: C.sec }}>
+          What the AI understood from the reply: {a.reply_parsed.summary}
+        </div>
+      )}
+      {a.status === 'taken_over' && (
+        <div style={{ marginTop: 6, color: C.sec }}>
+          A person took this over
+          {a.taken_over_at ? ` on ${new Date(a.taken_over_at).toLocaleDateString()}` : ''}. The AI no longer follows up.
+        </div>
+      )}
+    </>
+  )
+}
+
 /** What the AI does with the open e-mail, and taking it over. */
 export function AgentCard({ m, open }: { m: InboxM; open: Thread }) {
-  const { agents, pending, busy, takeOver, startReply } = m
+  const { agents, pending } = m
   const a = agents.get(open.id)
   if (!a) return null
   const st = agentState(a)
   const pd = pending.get(a.id)
-  const canTake = !['action_taken', 'taken_over'].includes(a.status)
   return (
     <div
       style={{
@@ -106,37 +153,9 @@ export function AgentCard({ m, open }: { m: InboxM; open: Thread }) {
           {st.icon} {st.label}
         </span>
         <WhatFor m={m} a={a} />
-        {canTake && (
-          <Btn
-            small
-            color={st.you ? C.amber : undefined}
-            variant={st.you ? undefined : 'ghost'}
-            disabled={busy === a.id}
-            onClick={() => takeOver(a)}
-          >
-            {busy === a.id ? 'Taking over…' : 'Take over'}
-          </Btn>
-        )}
-        {st.you && (
-          <Btn small onClick={() => startReply('reply')}>
-            Reply now
-          </Btn>
-        )}
+        <CardButtons m={m} a={a} />
       </div>
-      {st.you && a.escalation_reason && (
-        <div style={{ marginTop: 6, color: C.sec }}>Why it came to you: {a.escalation_reason}</div>
-      )}
-      {a.reply_parsed?.summary && (
-        <div style={{ marginTop: 6, color: C.sec }}>
-          What the AI understood from the reply: {a.reply_parsed.summary}
-        </div>
-      )}
-      {a.status === 'taken_over' && (
-        <div style={{ marginTop: 6, color: C.sec }}>
-          A person took this over
-          {a.taken_over_at ? ` on ${new Date(a.taken_over_at).toLocaleDateString()}` : ''}. The AI no longer follows up.
-        </div>
-      )}
+      <CardNotes a={a} />
       {pd && <FollowUp m={m} pd={pd} />}
     </div>
   )

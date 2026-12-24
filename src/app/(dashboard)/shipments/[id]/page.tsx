@@ -29,6 +29,9 @@ import { getMe } from '@/infra/session/me'
 import type { SystemTool } from '@/lib/tools'
 import { found, needed, rowsOf } from '@/shared/lib/answers'
 
+/** With somebody else on it, or here with the one who may add others. */
+const isShared = (s: Shared, isManager: boolean) => s.parties.length > 1 || (s.owner_id === s.my_company && isManager)
+
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
   const supabase = await createClient()
@@ -65,7 +68,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <ShipmentHeader id={id} shipment={shipment} description={detail?.description} />
       <RunPanel shipmentId={id} />
       <ShipmentWhatsApp shipmentId={id} />
-      {shared && (shared.parties.length > 1 || (shared.owner_id === shared.my_company && isManager)) && (
+      {shared && isShared(shared, isManager) && (
         <SharedShipmentCard shipmentId={id} initial={shared} isLogisticsManager={isManager} />
       )}
       <ShipmentFacts shipment={shipment} detail={detail} />

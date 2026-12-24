@@ -71,24 +71,29 @@ export type AiSpec = {
 }
 const AI_KINDS = ['FORM', 'CHECKLIST', 'AI', 'LINK']
 
+const fieldOf = (f: NonNullable<AiSpec['fields']>[number]) => ({
+  key: toKey(f.key || f.label || ''),
+  label: f.label ?? '',
+  type: f.type && FIELD_TYPES.includes(f.type) ? f.type : 'TEXT',
+  options: Array.isArray(f.options) ? f.options.map(String) : undefined,
+  required: !!f.required,
+})
+const lookOf = ({ kind = '', icon, color = '' }: AiSpec) => ({
+  kind: AI_KINDS.includes(kind) ? (kind as SystemTool['kind']) : 'FORM',
+  icon: (icon || ICON).slice(0, 2),
+  color: /^#[0-9a-f]{6}$/i.test(color) ? color : COLOR,
+})
+
 export function cleanSpec(spec: AiSpec): ToolDraft {
   return {
     name: spec.name,
     code: toCode(spec.code || spec.name || ''),
     description: spec.description || '',
-    kind: AI_KINDS.includes(spec.kind ?? '') ? (spec.kind as SystemTool['kind']) : 'FORM',
     url: spec.url || '',
     instructions: spec.instructions || '',
-    icon: (spec.icon || ICON).slice(0, 2),
-    color: /^#[0-9a-f]{6}$/i.test(spec.color || '') ? spec.color : COLOR,
+    ...lookOf(spec),
     modules: (spec.modules || []).filter(m => MODULES.includes(m)),
-    fields: (spec.fields || []).map(f => ({
-      key: toKey(f.key || f.label || ''),
-      label: f.label ?? '',
-      type: f.type && FIELD_TYPES.includes(f.type) ? f.type : 'TEXT',
-      options: Array.isArray(f.options) ? f.options.map(String) : undefined,
-      required: !!f.required,
-    })),
+    fields: (spec.fields || []).map(fieldOf),
     checks: (spec.checks || []).map(c => ({ category: c.category ?? '', rule: c.rule ?? '' })),
   }
 }

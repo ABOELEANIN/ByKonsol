@@ -26,7 +26,38 @@ function load(): St | null {
   }
 }
 
-export default function MobilePreview() {
+const btn = (active = false): CSSProperties => ({
+  background: active ? '#A855F7' : 'transparent',
+  color: active ? '#fff' : '#E5E7EB',
+  border: '1px solid ' + (active ? '#A855F7' : '#4B5563'),
+  borderRadius: 6,
+  padding: '5px 10px',
+  fontFamily: "'Poppins',sans-serif",
+  fontSize: 11,
+  letterSpacing: '0.04em',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+})
+
+const PhoneIcon = ({ size }: { size: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="6" y="2" width="12" height="20" rx="2.5" />
+    <line x1="11" y1="18" x2="13" y2="18" />
+  </svg>
+)
+
+/** Whether the button may be shown, what is open in the frame and how large the window is */
+function usePreview() {
   const [ok, setOk] = useState(false)
   const [st, setSt] = useState<St>({ on: false, dev: 0, land: false, fit: true, path: '' })
   const [win, setWin] = useState({ w: 1200, h: 800 })
@@ -72,97 +103,6 @@ export default function MobilePreview() {
       window.removeEventListener('keydown', esc)
     }
   }, [open])
-
-  if (!ok) return null
-  if (!open && win.w < 700) return null
-
-  const btn = (active = false): CSSProperties => ({
-    background: active ? '#A855F7' : 'transparent',
-    color: active ? '#fff' : '#E5E7EB',
-    border: '1px solid ' + (active ? '#A855F7' : '#4B5563'),
-    borderRadius: 6,
-    padding: '5px 10px',
-    fontFamily: "'Poppins',sans-serif",
-    fontSize: 11,
-    letterSpacing: '0.04em',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-  })
-  const phone = (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="6" y="2" width="12" height="20" rx="2.5" />
-      <line x1="11" y1="18" x2="13" y2="18" />
-    </svg>
-  )
-
-  // 20 Dec: the closed button is a small round button with only the phone icon (owner); the tooltip says what it does
-  const phoneBig = (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="6" y="2" width="12" height="20" rx="2.5" />
-      <line x1="11" y1="18" x2="13" y2="18" />
-    </svg>
-  )
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        className="byk-mv-open"
-        onClick={() => setSt(s => ({ ...s, on: true, path: window.location.pathname + window.location.search }))}
-        title="See this page as it looks on a phone (only the Super Admin sees this)"
-        aria-label="Mobile view"
-        style={{
-          position: 'fixed',
-          right: 16,
-          bottom: 16,
-          zIndex: 9990,
-          width: 40,
-          height: 40,
-          padding: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#A855F7',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '50%',
-          boxShadow: '0 4px 14px rgba(0,0,0,.35)',
-          cursor: 'pointer',
-          opacity: 0.9,
-        }}
-      >
-        {phoneBig}
-      </button>
-    )
-  }
-
-  const d = DEVICES[st.dev] || DEVICES[0]
-  const w = st.land ? d.h : d.w,
-    h = st.land ? d.w : d.h
-  const bezel = 12,
-    barH = 58
-  const scale = st.fit ? Math.min(1, (win.w - 40) / (w + bezel * 2), (win.h - barH - 30) / (h + bezel * 2)) : 1
-  const src = st.path || '/'
   const savePath = () => {
     try {
       const l = frame.current?.contentWindow?.location
@@ -171,7 +111,181 @@ export default function MobilePreview() {
       /* another site */
     }
   }
+  return { ok, open, st, setSt, win, nonce, setNonce, frame, savePath }
+}
+type Model = ReturnType<typeof usePreview>
 
+const BEZEL = 12
+const BAR_H = 58
+/** The size of the chosen device as it is held, and how much smaller it is drawn to fit the window */
+function sizeOf({ st, win }: Model) {
+  const d = DEVICES[st.dev] || DEVICES[0]
+  const [w, h] = st.land ? [d.h, d.w] : [d.w, d.h]
+  const fit = Math.min(1, (win.w - 40) / (w + BEZEL * 2), (win.h - BAR_H - 30) / (h + BEZEL * 2))
+  return { w, h, scale: st.fit ? fit : 1 }
+}
+
+// 20 Dec: the closed button is a small round button with only the phone icon (owner); the tooltip says what it does
+function OpenButton({ setSt }: Model) {
+  return (
+    <button
+      type="button"
+      className="byk-mv-open"
+      onClick={() => setSt(s => ({ ...s, on: true, path: window.location.pathname + window.location.search }))}
+      title="See this page as it looks on a phone (only the Super Admin sees this)"
+      aria-label="Mobile view"
+      style={{
+        position: 'fixed',
+        right: 16,
+        bottom: 16,
+        zIndex: 9990,
+        width: 40,
+        height: 40,
+        padding: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#A855F7',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '50%',
+        boxShadow: '0 4px 14px rgba(0,0,0,.35)',
+        cursor: 'pointer',
+        opacity: 0.9,
+      }}
+    >
+      <PhoneIcon size={20} />
+    </button>
+  )
+}
+
+function Bar({ m }: { m: Model }) {
+  const { st, setSt, setNonce, frame, savePath } = m
+  const { w, h, scale } = sizeOf(m)
+  return (
+    <div
+      style={{
+        height: BAR_H,
+        flex: '0 0 auto',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '0 14px',
+        borderBottom: '1px solid #1F2937',
+        flexWrap: 'wrap',
+        overflowX: 'auto',
+      }}
+    >
+      <span
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          color: '#A855F7',
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 12,
+          letterSpacing: '0.06em',
+          marginRight: 6,
+        }}
+      >
+        <PhoneIcon size={14} />
+        <span>MOBILE VIEW</span>
+      </span>
+      {DEVICES.map((x, i) => (
+        <button key={x.name} type="button" style={btn(i === st.dev)} onClick={() => setSt(s => ({ ...s, dev: i }))}>
+          {x.name}
+        </button>
+      ))}
+      <button type="button" style={btn(st.land)} onClick={() => setSt(s => ({ ...s, land: !s.land }))}>
+        ⟳ <span>ROTATE</span>
+      </button>
+      <button type="button" style={btn(!st.fit)} onClick={() => setSt(s => ({ ...s, fit: !s.fit }))}>
+        <span>{st.fit ? 'ACTUAL SIZE' : 'FIT TO SCREEN'}</span>
+      </button>
+      <button
+        type="button"
+        style={btn()}
+        onClick={() => {
+          try {
+            frame.current?.contentWindow?.history.back()
+          } catch {
+            /* ignore */
+          }
+        }}
+      >
+        ← <span>BACK</span>
+      </button>
+      <button
+        type="button"
+        style={btn()}
+        onClick={() => {
+          savePath()
+          setNonce(n => n + 1)
+        }}
+      >
+        ↻ <span>RELOAD</span>
+      </button>
+      <span style={{ color: '#9CA3AF', fontFamily: 'monospace', fontSize: 11, marginLeft: 4 }}>
+        {w} × {h}
+        {scale < 1 ? ` · ${Math.round(scale * 100)}%` : ''}
+      </span>
+      <button
+        type="button"
+        style={{ ...btn(), marginLeft: 'auto', borderColor: '#EF4444', color: '#FCA5A5' }}
+        onClick={() => setSt(s => ({ ...s, on: false }))}
+      >
+        ✕ <span>EXIT MOBILE VIEW</span>
+      </button>
+    </div>
+  )
+}
+
+function Stage({ m }: { m: Model }) {
+  const { st, nonce, frame, savePath } = m
+  const { w, h, scale } = sizeOf(m)
+  return (
+    <div
+      style={{
+        flex: 1,
+        overflow: 'auto',
+        display: 'flex',
+        alignItems: st.fit ? 'center' : 'flex-start',
+        justifyContent: 'center',
+        padding: st.fit ? 0 : 20,
+      }}
+    >
+      <div style={{ width: (w + BEZEL * 2) * scale, height: (h + BEZEL * 2) * scale, flex: '0 0 auto' }}>
+        <div
+          style={{
+            width: w + BEZEL * 2,
+            height: h + BEZEL * 2,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            background: '#0B0B0F',
+            borderRadius: 38,
+            padding: BEZEL,
+            boxShadow: '0 0 0 2px #374151, 0 20px 60px rgba(0,0,0,.6)',
+            boxSizing: 'border-box',
+          }}
+        >
+          <iframe
+            key={nonce + ':' + w + 'x' + h}
+            ref={frame}
+            src={st.path || '/'}
+            onLoad={savePath}
+            title="Mobile view"
+            style={{ width: w, height: h, border: 'none', borderRadius: 28, background: '#fff', display: 'block' }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function MobilePreview() {
+  const m = usePreview()
+  if (!m.ok) return null
+  if (!m.open) return m.win.w < 700 ? null : <OpenButton {...m} />
   return (
     <div
       style={{
@@ -183,115 +297,8 @@ export default function MobilePreview() {
         flexDirection: 'column',
       }}
     >
-      <div
-        style={{
-          height: barH,
-          flex: '0 0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          padding: '0 14px',
-          borderBottom: '1px solid #1F2937',
-          flexWrap: 'wrap',
-          overflowX: 'auto',
-        }}
-      >
-        <span
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            color: '#A855F7',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 12,
-            letterSpacing: '0.06em',
-            marginRight: 6,
-          }}
-        >
-          {phone}
-          <span>MOBILE VIEW</span>
-        </span>
-        {DEVICES.map((x, i) => (
-          <button key={x.name} type="button" style={btn(i === st.dev)} onClick={() => setSt(s => ({ ...s, dev: i }))}>
-            {x.name}
-          </button>
-        ))}
-        <button type="button" style={btn(st.land)} onClick={() => setSt(s => ({ ...s, land: !s.land }))}>
-          ⟳ <span>ROTATE</span>
-        </button>
-        <button type="button" style={btn(!st.fit)} onClick={() => setSt(s => ({ ...s, fit: !s.fit }))}>
-          <span>{st.fit ? 'ACTUAL SIZE' : 'FIT TO SCREEN'}</span>
-        </button>
-        <button
-          type="button"
-          style={btn()}
-          onClick={() => {
-            try {
-              frame.current?.contentWindow?.history.back()
-            } catch {
-              /* ignore */
-            }
-          }}
-        >
-          ← <span>BACK</span>
-        </button>
-        <button
-          type="button"
-          style={btn()}
-          onClick={() => {
-            savePath()
-            setNonce(n => n + 1)
-          }}
-        >
-          ↻ <span>RELOAD</span>
-        </button>
-        <span style={{ color: '#9CA3AF', fontFamily: 'monospace', fontSize: 11, marginLeft: 4 }}>
-          {w} × {h}
-          {scale < 1 ? ` · ${Math.round(scale * 100)}%` : ''}
-        </span>
-        <button
-          type="button"
-          style={{ ...btn(), marginLeft: 'auto', borderColor: '#EF4444', color: '#FCA5A5' }}
-          onClick={() => setSt(s => ({ ...s, on: false }))}
-        >
-          ✕ <span>EXIT MOBILE VIEW</span>
-        </button>
-      </div>
-      <div
-        style={{
-          flex: 1,
-          overflow: 'auto',
-          display: 'flex',
-          alignItems: st.fit ? 'center' : 'flex-start',
-          justifyContent: 'center',
-          padding: st.fit ? 0 : 20,
-        }}
-      >
-        <div style={{ width: (w + bezel * 2) * scale, height: (h + bezel * 2) * scale, flex: '0 0 auto' }}>
-          <div
-            style={{
-              width: w + bezel * 2,
-              height: h + bezel * 2,
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-              background: '#0B0B0F',
-              borderRadius: 38,
-              padding: bezel,
-              boxShadow: '0 0 0 2px #374151, 0 20px 60px rgba(0,0,0,.6)',
-              boxSizing: 'border-box',
-            }}
-          >
-            <iframe
-              key={nonce + ':' + w + 'x' + h}
-              ref={frame}
-              src={src}
-              onLoad={savePath}
-              title="Mobile view"
-              style={{ width: w, height: h, border: 'none', borderRadius: 28, background: '#fff', display: 'block' }}
-            />
-          </div>
-        </div>
-      </div>
+      <Bar m={m} />
+      <Stage m={m} />
     </div>
   )
 }

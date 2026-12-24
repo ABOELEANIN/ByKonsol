@@ -51,7 +51,30 @@ const shutOut = ({ data, error }: Awaited<ReturnType<typeof profileById>>) => {
   if (error) return AGAIN
   return data?.is_active === false ? SWITCHED_OFF : ''
 }
+/** Whether somebody signed in with Google or LinkedIn is known here; one who may not enter is signed out again. */
+async function enter(supabase: Awaited<ReturnType<typeof createClient>>, admin: AnyDb, u: User) {
+  const profile = await profileById(admin, u.id)
+  const refused = shutOut(profile)
+  if (refused) await supabase.auth.signOut()
+  return { refused, isNew: !profile.data }
+}
 const isSso = (u: User) => u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
+
+const reasonOf = (p: { error: string; error_description: string }) =>
+  (p.error && (p.error_description || p.error)).replace(/\+/g, ' ')
+
+/** Signs in with the code; where the person goes next, or why they may not enter. linked: the account that is being linked. */
+async function signIn(code: string, linked: string): Promise<{ refused?: string; to?: string }> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+  if (error || !data.user) return { refused: `Sign-in failed: ${error?.message || 'no account returned'}` }
+  const u = data.user
+  const admin = createAdminClient()
+  if (isSso(u)) return { refused: await handOver(supabase, admin, u), to: '/start' }
+  const { refused, isNew } = await enter(supabase, admin, u)
+  if (isNew) return { refused, to: '/onboarding' }
+  return { refused, to: linked ? `/inbox?linked=${encodeURIComponent(linked)}` : '/start' }
+}
 
 /**
  * Return point for "Sign in with Google / LinkedIn / company SSO" (and for linking either to an existing login).
@@ -68,34 +91,12 @@ export async function GET(req: NextRequest) {
     return res
   }
 
-  if (p.error) {
-    const d = (p.error_description || p.error).replace(/\+/g, ' ')
-    if (linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
-    return toLogin(refusedBecause(d))
-  }
+  const d = reasonOf(p)
+  if (d && linking) return NextResponse.redirect(`${origin}/inbox?link_error=${encodeURIComponent(d)}`)
+  if (d) return toLogin(refusedBecause(d))
   const { code } = p
   if (!code) return toLogin(AGAIN)
 
-  const supabase = await createClient()
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
-  if (error || !data.user) return toLogin(`Sign-in failed: ${error?.message || 'no account returned'}`)
-  const u = data.user
-
-  const admin = createAdminClient()
-
-  if (isSso(u)) {
-    const problem = await handOver(supabase, admin, u)
-    return problem ? toLogin(problem) : NextResponse.redirect(`${origin}/start`)
-  }
-
-  const profile = await profileById(admin, u.id)
-  const refused = shutOut(profile)
-  if (refused) {
-    await supabase.auth.signOut()
-    return toLogin(refused)
-  }
-  if (!profile.data) return NextResponse.redirect(`${origin}/onboarding`)
-  return NextResponse.redirect(
-    `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.provider || 'account')}` : '/start'}`,
-  )
+  const { refused, to } = await signIn(code, linking ? p.provider || 'account' : '')
+  return refused ? toLogin(refused) : NextResponse.redirect(origin + to)
 }

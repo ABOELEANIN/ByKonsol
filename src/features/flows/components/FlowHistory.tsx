@@ -16,6 +16,86 @@ interface HRow {
   at: string
 }
 
+const DOT = { PUBLISH: C.green, SAVE: C.blue, CHANGE: C.border }
+const DayLine = ({ day }: { day: string }) => (
+  <div
+    style={{
+      fontFamily: mono,
+      fontSize: 12,
+      color: C.faint,
+      letterSpacing: '0.03em',
+      padding: '12px 0 4px',
+    }}
+  >
+    {day.toUpperCase()}
+  </div>
+)
+function RowWords({ r }: { r: HRow }) {
+  const version = r.kind !== 'CHANGE'
+  return (
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontSize: 13, color: version ? C.text : C.sec }}>
+        {r.kind === 'CHANGE' ? (
+          <>
+            <b style={{ color: C.text }}>{r.who || 'Someone'}</b> {r.label}
+          </>
+        ) : (
+          r.label
+        )}
+      </div>
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 2 }}>
+        {version && r.who ? `${r.who.toUpperCase()} · ` : ''}
+        {ago(r.at).toUpperCase()} ·{' '}
+        {new Date(r.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+      </div>
+    </div>
+  )
+}
+type RowProps = {
+  r: HRow
+  readOnly: boolean
+  busy: boolean
+  compare: (r: HRow) => void
+  restore: (r: HRow) => void
+}
+function HistoryRow({ r, readOnly, busy, compare, restore }: RowProps) {
+  const version = r.kind !== 'CHANGE'
+  return (
+    <div
+      style={{
+        display: 'flex',
+        gap: 10,
+        alignItems: 'center',
+        padding: '7px 0',
+        borderBottom: `1px solid ${C.border}`,
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          flex: '0 0 8px',
+          background: DOT[r.kind],
+        }}
+      />
+      <RowWords r={r} />
+      {r.kind === 'PUBLISH' && <Badge color={C.green}>LIVE COPY</Badge>}
+      {version && (
+        <Btn small variant="ghost" color={C.blue} disabled={busy} onClick={() => compare(r)}>
+          COMPARE
+        </Btn>
+      )}
+      {version && !readOnly && (
+        <Btn small variant="ghost" color={C.orange} disabled={busy} onClick={() => restore(r)}>
+          RESTORE
+        </Btn>
+      )}
+    </div>
+  )
+}
+
 export default function FlowHistory({
   templateId,
   readOnly,
@@ -168,69 +248,10 @@ export default function FlowHistory({
           {shown.map((r, i) => {
             const day = new Date(r.at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
             const head = day !== lastDay ? (lastDay = day) : null
-            const version = r.kind !== 'CHANGE'
             return (
               <div key={r.kind + r.ref + i}>
-                {head && (
-                  <div
-                    style={{
-                      fontFamily: mono,
-                      fontSize: 12,
-                      color: C.faint,
-                      letterSpacing: '0.03em',
-                      padding: '12px 0 4px',
-                    }}
-                  >
-                    {head.toUpperCase()}
-                  </div>
-                )}
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    alignItems: 'center',
-                    padding: '7px 0',
-                    borderBottom: `1px solid ${C.border}`,
-                  }}
-                >
-                  <span
-                    aria-hidden
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      flex: '0 0 8px',
-                      background: r.kind === 'PUBLISH' ? C.green : r.kind === 'SAVE' ? C.blue : C.border,
-                    }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, color: version ? C.text : C.sec }}>
-                      {r.kind === 'CHANGE' ? (
-                        <>
-                          <b style={{ color: C.text }}>{r.who || 'Someone'}</b> {r.label}
-                        </>
-                      ) : (
-                        r.label
-                      )}
-                    </div>
-                    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 2 }}>
-                      {version && r.who ? `${r.who.toUpperCase()} · ` : ''}
-                      {ago(r.at).toUpperCase()} ·{' '}
-                      {new Date(r.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                  </div>
-                  {r.kind === 'PUBLISH' && <Badge color={C.green}>LIVE COPY</Badge>}
-                  {version && (
-                    <Btn small variant="ghost" color={C.blue} disabled={busy} onClick={() => compare(r)}>
-                      COMPARE
-                    </Btn>
-                  )}
-                  {version && !readOnly && (
-                    <Btn small variant="ghost" color={C.orange} disabled={busy} onClick={() => restore(r)}>
-                      RESTORE
-                    </Btn>
-                  )}
-                </div>
+                {head && <DayLine day={head} />}
+                <HistoryRow {...{ r, readOnly, busy, compare, restore }} />
               </div>
             )
           })}

@@ -151,26 +151,41 @@ async function mayCreate(supabase: AnyDb, me: Maker, invite: Invite, isCustomer:
   return ok === true
 }
 
+// whether one of the chosen ones is not among those of the organization
+async function foreign(ids: string[] | null | undefined, own: (ids: string[]) => PromiseLike<{ data: unknown }>) {
+  if (!ids?.length) return false
+  const { data } = await own(ids)
+  return ((data as unknown[] | null) || []).length !== ids.length
+}
+
 /** Why the person cannot be entered like this: departments, functions and manager must be of their own organization. */
 async function placeProblem(admin: AnyDb, invite: Invite) {
   const { organization_id, department_ids, manager_id } = invite
   // the functions of a waiting invite were looked at when it was made
   const function_ids = invite.id ? null : invite.function_ids
-  if (department_ids?.length) {
-    const { data: ok } = await departmentsOf(admin, organization_id, department_ids)
-    if ((ok || []).length !== department_ids.length)
-      return refuse('A chosen department belongs to another organization', 400)
-  }
-  if (function_ids?.length) {
-    const { data: ok } = await functionsOf(admin, organization_id, function_ids)
-    if ((ok || []).length !== function_ids.length)
-      return refuse('A chosen function belongs to another organization', 400)
-  }
+  if (await foreign(department_ids, ids => departmentsOf(admin, organization_id, ids)))
+    return refuse('A chosen department belongs to another organization', 400)
+  if (await foreign(function_ids, ids => functionsOf(admin, organization_id, ids)))
+    return refuse('A chosen function belongs to another organization', 400)
   if (manager_id) {
     const { data: m } = await personOf(admin, manager_id, organization_id)
     if (!m) return refuse('The manager must work in the same organization', 400)
   }
   return null
+}
+
+// writes the username to the invite; a new one comes back as the database wrote it
+async function keepInvite(
+  admin: ReturnType<typeof createAdminClient>,
+  invite: Invite,
+  { email, username, invited_by }: { email: string; username: string; invited_by: string },
+) {
+  if (invite.id) {
+    const { error } = await setInviteLogin(admin, invite.id, { email, username })
+    return { error, row: invite }
+  }
+  const { data, error } = await createInvite(admin, { ...invite, email, username, invited_by })
+  return { error, row: recordOf<Invite>(data) ?? invite }
 }
 
 /** Makes the login. When that fails, the invite is put back as it was. */
@@ -182,11 +197,9 @@ async function createLogin(
   const { username, password, invited_by } = login
   const email = usernameToEmail(username)
   const isNew = !invite.id
-  const kept = isNew
-    ? await createInvite(admin, { ...invite, email, username, invited_by })
-    : await setInviteLogin(admin, invite.id ?? '', { email, username })
+  const kept = await keepInvite(admin, invite, { email, username, invited_by })
   if (kept.error) return refuse(kept.error.message, 400)
-  const row = isNew ? (recordOf<Invite>(kept.data) ?? invite) : invite // a new one as the database wrote it
+  const { row } = kept
   const inviteId = row.id ?? ''
 
   const { data: created, error } = await admin.auth.admin.createUser({
@@ -209,6 +222,26 @@ async function wordProblem(username: string, password: string) {
   return (await leakedPassword(password)) ? refuse(LEAKED_PASSWORD, 400) : null
 }
 
+// why this person may not get a login here, null when they may
+async function inviteProblem(
+  admin: ReturnType<typeof createAdminClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  me: Maker,
+  invite: Invite,
+  isNew: boolean,
+) {
+  const { data: company } = await companyRows(admin, [invite.organization_id])
+    .select('id, company_type')
+    .eq('id', invite.organization_id)
+    .maybeSingle()
+  if (!company) return refuse('Organization not found', 404)
+  if (!(await mayCreate(supabase, me, invite, company.company_type === 'customer')))
+    return refuse('You are not allowed to create this login', 403)
+  // The ID of a new person (country + number) must not belong to someone else
+  const taken = isNew && (invite.national_id || invite.passport_number) && (await idProblem(supabase, invite))
+  return taken || placeProblem(admin, invite)
+}
+
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return refuse('Not signed in', 401)
@@ -223,24 +256,13 @@ export async function POST(req: Request) {
   const invite = await invited(admin, body)
   if (invite instanceof Response) return invite
 
-  const { data: company } = await companyRows(admin, [invite.organization_id])
-    .select('id, company_type')
-    .eq('id', invite.organization_id)
-    .maybeSingle()
-  if (!company) return refuse('Organization not found', 404)
-  if (!(await mayCreate(supabase, me, invite, company.company_type === 'customer')))
-    return refuse('You are not allowed to create this login', 403)
-
   if (!body.invite_id) {
-    // The person's ID (country + number) must not belong to someone else
-    const taken = invite.national_id || invite.passport_number ? await idProblem(supabase, invite) : null
-    if (taken) return taken
     // The person's function(s), from the company's Functions list
     const want = Array.from(new Set(body.function_ids.filter(Boolean)))
     invite.function_ids = want.length ? want : null
   }
-  const misplaced = await placeProblem(admin, invite)
-  if (misplaced) return misplaced
+  const problem = await inviteProblem(admin, supabase, me, invite, !body.invite_id)
+  if (problem) return problem
 
   const { data: taken } = await usernameOwner(admin, username)
   if (taken) return refuse('That username is already in use', 409)
@@ -249,6 +271,9 @@ export async function POST(req: Request) {
 
 type Login = NonNullable<Awaited<ReturnType<typeof loginOwner>>['data']>
 
+const rolesAtCustomer = (me: Maker) =>
+  me.isSuperAdmin ? ['stakeholder_user', 'portal_admin', 'logistics_director'] : ['stakeholder_user', 'portal_admin']
+
 /** Why this person cannot be given that role, or null when it is allowed. */
 async function roleProblem(admin: AnyDb, me: Maker, u: Login, to: PortalRole) {
   const { data: company, error: unread } = await companyRows(admin, [u.tenant_id])
@@ -256,15 +281,12 @@ async function roleProblem(admin: AnyDb, me: Maker, u: Login, to: PortalRole) {
     .eq('id', u.tenant_id)
     .maybeSingle()
   if (unread) return refuse(unread.message, 400)
-  const either = (role: PortalRole) => u.portal_role === role || to === role
-  if (u.is_protected || either('super_admin')) return refuse('The Super Admin role cannot be changed', 403)
-  if (either('logistics_manager')) return refuse('Use MAKE LM to appoint or replace a Logistics Manager', 400)
-  if (either('portal_admin') && !me.isSuperAdmin)
+  const either = [u.portal_role, to]
+  if (u.is_protected || either.includes('super_admin')) return refuse('The Super Admin role cannot be changed', 403)
+  if (either.includes('logistics_manager')) return refuse('Use MAKE LM to appoint or replace a Logistics Manager', 400)
+  if (either.includes('portal_admin') && !me.isSuperAdmin)
     return refuse('Only the Super Admin can add or remove Portal Admins', 403)
-  const okFor =
-    company?.company_type === 'customer'
-      ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
-      : ['stakeholder_admin', 'stakeholder_user']
+  const okFor = company?.company_type === 'customer' ? rolesAtCustomer(me) : ['stakeholder_admin', 'stakeholder_user']
   return okFor.includes(to) ? null : refuse('That role does not fit this organization', 400)
 }
 
@@ -283,6 +305,37 @@ async function saveLogin(admin: ReturnType<typeof createAdminClient>, u: Login, 
   if (patch.email && u.username)
     await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })
   return refuse(error.message, 400)
+}
+
+// what is wrong with a new username, null when it can be taken
+async function usernameProblem(admin: ReturnType<typeof createAdminClient>, username: string, id: string) {
+  if (!USERNAME.test(username)) return refuse(BAD_USERNAME, 400)
+  const { data: taken } = await otherUsernameOwner(admin, username, id)
+  return taken ? refuse('That username is already in use', 409) : null
+}
+
+// what changes at the person, or why it may not
+async function patchFor(
+  admin: ReturnType<typeof createAdminClient>,
+  me: Maker,
+  u: Login,
+  username: string | undefined,
+  to: PortalRole,
+) {
+  const patch: TablesUpdate<'users'> = {}
+  if (username !== undefined && username !== (u.username || '')) {
+    const problem = await usernameProblem(admin, username, u.id)
+    if (problem) return problem
+    patch.username = username
+    patch.email = usernameToEmail(username)
+  }
+  if (to && to !== u.portal_role) {
+    const problem = await roleProblem(admin, me, u, to)
+    if (problem) return problem
+    patch.portal_role = to
+    patch.role = to === 'stakeholder_user' ? 'OPERATOR' : 'ADMIN'
+  }
+  return patch
 }
 
 /**
@@ -304,20 +357,7 @@ export async function PATCH(req: Request) {
   if (!u) return refuse('User not found', 404)
   if (u.is_protected && u.id !== me.id) return refuse('The Super Admin account cannot be changed by other users', 403)
 
-  const patch: TablesUpdate<'users'> = {}
-  if (username !== undefined && username !== (u.username || '')) {
-    if (!USERNAME.test(username)) return refuse(BAD_USERNAME, 400)
-    const { data: taken } = await otherUsernameOwner(admin, username, u.id)
-    if (taken) return refuse('That username is already in use', 409)
-    patch.username = username
-    patch.email = usernameToEmail(username)
-  }
-  if (portal_role && portal_role !== u.portal_role) {
-    const to = portal_role as PortalRole
-    const problem = await roleProblem(admin, me, u, to)
-    if (problem) return problem
-    patch.portal_role = to
-    patch.role = to === 'stakeholder_user' ? 'OPERATOR' : 'ADMIN'
-  }
+  const patch = await patchFor(admin, me, u, username, portal_role as PortalRole)
+  if (patch instanceof Response) return patch
   return Object.keys(patch).length ? saveLogin(admin, u, patch) : NextResponse.json({ ok: true })
 }
