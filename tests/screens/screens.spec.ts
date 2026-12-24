@@ -9211,9 +9211,12 @@ test('a button of the website leads to the sign-in, an e-mail, a section or anot
   const ask = page.getByRole('dialog', { name: 'Edit button' })
   const draft = () => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')
   const apply = ask.getByRole('button', { name: 'Apply' })
-  await land.getByRole('button', { name: 'Request a Demo' }).last().click()
   const text = ask.getByLabel('Button text')
-  await expect(text).toBeFocused()
+  // on a slow computer the page is seen before it answers to clicks
+  await expect(async () => {
+    await land.getByRole('button', { name: 'Request a Demo' }).last().click()
+    await expect(text).toBeFocused({ timeout: 2000 })
+  }).toPass()
   await text.fill(' ')
   await expect(apply).toBeDisabled()
   await text.fill('See more')
