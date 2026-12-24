@@ -6,6 +6,19 @@ import { useState } from 'react'
 import { Badge, Btn, C, Input, Select, errMsg, exo, orb } from '@/shared/ui/kit'
 import { LegalRow, day, Link } from './legal-shared'
 
+/** Stores a file for the inbox. One that is stored already is not sent again when the rest was refused. */
+function useStoredFile(supabase: Db) {
+  const [stored, setStored] = useState<{ file: File; path: string } | null>(null)
+  return async (file: File | null) => {
+    if (!file) return { path: null, error: null }
+    if (stored?.file === file) return { path: stored.path, error: null }
+    const path = `${Date.now()}-${file.name.replace(/[^\w.\-]+/g, '_')}`
+    const { error } = await uploadLegalFile(supabase, path, file)
+    if (!error) setStored({ file, path })
+    return { path, error }
+  }
+}
+
 export function Inbox({
   supabase,
   flash,
@@ -21,16 +34,14 @@ export function Inbox({
   const [url, setUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
+  const store = useStoredFile(supabase)
+  const [round, setRound] = useState(0)
   const send = async () => {
     setBusy(true)
-    let path: string | null = null
-    if (file) {
-      path = `${Date.now()}-${file.name.replace(/[^\w.\-]+/g, '_')}`
-      const { error } = await uploadLegalFile(supabase, path, file)
-      if (error) {
-        setBusy(false)
-        return flash(errMsg(error), false)
-      }
+    const { path, error: notStored } = await store(file)
+    if (notStored) {
+      setBusy(false)
+      return flash(errMsg(notStored), false)
     }
     const { error } = await lexInboxAdd(supabase, {
       p_kind: file && kind === 'signal' ? 'document' : kind,
@@ -48,6 +59,7 @@ export function Inbox({
     setText('')
     setUrl('')
     setFile(null)
+    setRound(round + 1)
     onDone()
   }
   return (
@@ -98,7 +110,9 @@ export function Inbox({
           style={{ flex: '1 1 260px' }}
         />
         <input
+          key={round}
           type="file"
+          aria-label="File to send"
           onChange={e => setFile(e.target.files?.[0] || null)}
           style={{ fontFamily: exo, fontSize: 13, color: C.sec }}
         />

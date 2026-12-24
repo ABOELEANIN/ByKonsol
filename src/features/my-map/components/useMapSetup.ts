@@ -84,11 +84,12 @@ export function useMapSetup(p: UseMapSetupIn) {
           w.onPortInfo = p => {
             setSel(null) // its details stand in the same place
             setPortInfo({ p, d: null })
+            // no answer leaves the kept one that is shown already
             const put = (d: unknown) =>
-              setPortInfo(cur => (cur && cur.p === p ? { ...cur, d: (d as PortDetail) || {} } : cur))
+              setPortInfo(cur => (cur && cur.p === p ? { ...cur, d: (d as PortDetail) || cur.d || {} } : cur))
             if (p.nb && p.nb.code) {
               const put2 = (d: unknown) =>
-                setPortInfo(cur => (cur && cur.p === p ? { ...cur, d2: (d as PortDetail) || {} } : cur))
+                setPortInfo(cur => (cur && cur.p === p ? { ...cur, d2: (d as PortDetail) || cur.d2 || {} } : cur))
               mapRpc(supabase, 'fn_map_port_info', { p_kind: 'B', p_code: p.nb.code }, put2).then(
                 (res: { data: unknown; error: { message: string } | null }) => {
                   put2(res.data)

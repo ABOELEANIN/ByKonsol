@@ -1,5 +1,6 @@
 import type { Integrations } from './useIntegrations'
-import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Badge, Btn, C, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { ApiSwitch } from './ApiSwitch'
 import { mb, when } from './shared'
 import type { Monitor } from './types'
@@ -7,7 +8,7 @@ import type { Monitor } from './types'
 /** Sizes, sync jobs and calls of the last 24 hours. */
 export function MonitoringTab({ m }: { m: Integrations }) {
   const { monitor } = m
-  if (!monitor) return <Empty>LOADING…</Empty>
+  if (!monitor) return <Waiting why={m.why.monitor} again={m.loadMonitor} />
   return (
     <>
       <Sizes monitor={monitor} />
