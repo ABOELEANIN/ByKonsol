@@ -419,7 +419,7 @@ test.describe('the workflow of one template', () => {
     await expect(step).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0) // its editor closes a moment after the step is gone
 
-    await page.getByRole('button', { name: 'EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT', exact: true }).last().click()
     await page.getByPlaceholder('Phase name').fill('End of the file')
     await page.getByRole('button', { name: 'SAVE', exact: true }).click()
     await expect(page.getByText('End of the file')).toBeVisible()
@@ -429,7 +429,7 @@ test.describe('the workflow of one template', () => {
     await page.getByRole('button', { name: 'Expand phase' }).last().click()
     await expect(step).toHaveCount(1)
     await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
-    await page.getByRole('button', { name: 'EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT', exact: true }).last().click()
     await page.getByRole('button', { name: 'DELETE PHASE' }).click()
     await expect(page.getByText('Phase deleted')).toBeVisible()
     await expect(page.getByText('End of the file')).toHaveCount(0)
@@ -464,7 +464,7 @@ test.describe('the workflow of one template', () => {
 
     const down = (r: import('@playwright/test').Route) => r.fulfill({ status: 500, json: { message: 'down' } })
     await page.route('**/rest/v1/phases*', r => (r.request().method() === 'DELETE' ? down(r) : r.continue()))
-    await page.getByRole('button', { name: 'EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT', exact: true }).last().click()
     await page.getByRole('button', { name: 'DELETE PHASE' }).click()
     await expect.soft(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible()
     await page.waitForTimeout(500)
@@ -1123,7 +1123,7 @@ test('one person at a time edits an order', async ({ browser }) => {
     }),
   )
   const row = (p: Page) => p.locator('tr', { hasText: 'PO-1' }).first()
-  const edit = (p: Page) => row(p).getByRole('button', { name: 'EDIT' })
+  const edit = (p: Page) => row(p).getByRole('button', { name: 'EDIT', exact: true })
 
   await edit(first).click()
   await expect(first.getByRole('dialog')).toBeVisible()
@@ -2935,7 +2935,7 @@ test('system tools: a new tool, the choices of a field, the AI, a copy, switchin
   expect(saved('SEAL_CHECK', `fields->0->>'options' || kind`)).toBe('["Bolt", "Cable"]FORM')
 
   // the AI changes a built-in screen: it stays one, with its code and its icon
-  await card('SCR_BL').getByRole('button', { name: 'EDIT' }).click()
+  await card('SCR_BL').getByRole('button', { name: 'EDIT', exact: true }).click()
   await drawer.getByPlaceholder(/^Ask the AI/).fill('explain it better')
   await button('✦ IMPROVE').click()
   await says('Draft updated. Review it, then save.')
@@ -4187,7 +4187,7 @@ test('the legal registry page: sources, search words, links and messages are add
   await expect(drawer).toHaveCount(0)
   const source = main.getByRole('row').filter({ hasText: 'Harbour office' })
   await expect(source).toContainText('daily')
-  await source.getByRole('button', { name: 'EDIT' }).click()
+  await source.getByRole('button', { name: 'EDIT', exact: true }).click()
   await drawer.getByLabel('What to look for there (optional)').fill('Circulars')
   await drawer.getByRole('button', { name: 'SAVE SOURCE' }).click()
   await expect(source).toContainText('Circulars')
@@ -4208,7 +4208,7 @@ test('the legal registry page: sources, search words, links and messages are add
   await refused('fn_lex_query_save', () => words.press('Enter'))
   await words.press('Enter')
   const query = main.getByText('Harbour fees decree').locator('..')
-  await query.getByRole('button', { name: 'EDIT' }).click()
+  await query.getByRole('button', { name: 'EDIT', exact: true }).click()
   const edited = main.locator('input[dir="auto"]')
   await edited.fill('Harbour dues decree')
   await edited.press('Enter')
@@ -4813,7 +4813,7 @@ test('the table designer: the key stays on its column, and choices can be typed 
   expect.soft(stored()).toBe('CODE ["Red", "Dark blue"]')
 
   page.on('dialog', d => d.accept())
-  await main.getByRole('button', { name: 'TABLE' }).click()
+  await main.getByRole('button', { name: 'TABLE', exact: true }).click()
   await expect(drawer.getByText('TSTDSN · TABLE DESIGN')).toBeVisible()
   await drawer.getByRole('button', { name: 'DELETE TABLE' }).click()
   await expect(drawer).toHaveCount(0)
@@ -5694,7 +5694,7 @@ test.describe('customs with a second person', () => {
     await save()
     await expect(form).toHaveCount(0)
     await expect(row).toContainText('0.00 EGP')
-    await row.getByRole('button', { name: 'EDIT' }).click()
+    await row.getByRole('button', { name: 'EDIT', exact: true }).click()
     await field('HOW IT LEFT').selectOption({ label: 'Exported again' })
     await save()
     await expect(page.getByText('Enter how the machine left, the day and the declaration together')).toBeVisible()
@@ -5840,7 +5840,7 @@ test.describe('customs with a second person', () => {
     await page.goto('/customs/claims')
     await tab('SUPPORT PROGRAMMES')
     await expect(row).toContainText('40.00 EGP')
-    await expect(row.getByRole('button', { name: 'EDIT' })).toHaveCount(0)
+    await expect(row.getByRole('button', { name: 'EDIT', exact: true })).toHaveCount(0)
     await tab('CLAIMS')
     await main.getByRole('button', { name: '+ CLAIM EXPORT SUPPORT' }).click()
     await field('CLAIM NUMBER').fill(no)
@@ -5929,7 +5929,7 @@ test.describe('customs with a second person', () => {
     await expect(rule).toContainText('Evidence is missing')
     const bought = main.locator('tr', { hasText: `I-${no}` })
     await expect(bought).toContainText('No evidence')
-    await bought.getByRole('button', { name: 'EDIT' }).click()
+    await bought.getByRole('button', { name: 'EDIT', exact: true }).click()
     await field('EVIDENCE').fill('EV-1')
     await save()
     await expect(rule).toContainText('Met, rule not confirmed')
@@ -6456,7 +6456,7 @@ test('what goes together: a portal admin gives an answer in law only with its so
   await main.getByRole('button', { name: 'WHAT GOES TOGETHER', exact: true }).click()
   const pair = main.locator('tr', { hasText: 'Economic zone + Free zone' })
   await expect(pair).toContainText('Has to be checked')
-  await pair.getByRole('button', { name: 'EDIT' }).click()
+  await pair.getByRole('button', { name: 'EDIT', exact: true }).click()
   await field('ANSWER').selectOption({ label: 'Go together' })
   await form.getByRole('button', { name: 'SAVE', exact: true }).click()
   await expect(page.getByText('Choose the legal source of the answer')).toBeVisible()
@@ -9050,7 +9050,7 @@ test("an organization's own columns are made, filled in on an order, changed and
 
   // changed and removed, with the question answered both ways
   await drawer.getByRole('button', { name: '+ COLUMNS' }).first().click()
-  await panel.getByRole('button', { name: 'EDIT' }).last().click()
+  await panel.getByRole('button', { name: 'EDIT', exact: true }).last().click()
   await panel.getByPlaceholder(/^Column name/).fill('Inspected')
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
   await expect(panel.getByText('Inspected saved')).toBeVisible()
