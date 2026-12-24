@@ -177,29 +177,33 @@ export function blankSection(type: SectionType): Section {
   }
 }
 
+/** The saved fields over the default ones */
+const over = <T extends object>(standard: T, saved: Partial<T> | undefined): T => ({ ...standard, ...saved })
+const SECTIONS = ['modules', 'zones', 'features', 'cta']
+
 /** Saved content merged over the defaults, so older saves keep working after new fields are added */
 export function normalize(input: unknown): LandingContent {
-  if (!input || typeof input !== 'object' || !Array.isArray((input as { sections?: unknown }).sections))
-    return DEFAULT_CONTENT
-  const saved = input as Partial<LandingContent> & { sections: LandingContent['sections'] }
+  const saved = input as (Partial<LandingContent> & { sections?: unknown }) | null | undefined
+  if (!Array.isArray(saved?.sections)) return DEFAULT_CONTENT
+  const page = saved as Partial<LandingContent> & { sections: LandingContent['sections'] }
   // a page saved before the design of December 2026 has no extras
-  const raw = saved.extras ? saved : upgraded(saved)
+  const raw = page.extras ? page : upgraded(page)
   const d = DEFAULT_CONTENT
+  const { nav, hero } = raw
   return {
     v: 1,
-    theme: { ...d.theme, ...raw.theme },
-    brand: { ...d.brand, ...raw.brand },
-    tab: { ...d.tab, ...raw.tab },
-    contact: { ...d.contact, ...raw.contact },
-    nav: { login: { ...d.nav.login, ...raw.nav?.login }, cta: { ...d.nav.cta, ...raw.nav?.cta } },
+    theme: over(d.theme, raw.theme),
+    brand: over(d.brand, raw.brand),
+    tab: over(d.tab, raw.tab),
+    contact: over(d.contact, raw.contact),
+    nav: { login: over(d.nav.login, nav?.login), cta: over(d.nav.cta, nav?.cta) },
     hero: {
-      ...d.hero,
-      ...raw.hero,
-      primary: { ...d.hero.primary, ...raw.hero?.primary },
-      secondary: { ...d.hero.secondary, ...raw.hero?.secondary },
+      ...over(d.hero, hero),
+      primary: over(d.hero.primary, hero?.primary),
+      secondary: over(d.hero.secondary, hero?.secondary),
     },
-    sections: raw.sections.filter(s => s && ['modules', 'zones', 'features', 'cta'].includes(s.type)),
-    footer: { ...d.footer, ...raw.footer },
-    extras: { ...d.extras, ...raw.extras },
+    sections: raw.sections.filter(s => s && SECTIONS.includes(s.type)),
+    footer: over(d.footer, raw.footer),
+    extras: over(d.extras, raw.extras),
   }
 }

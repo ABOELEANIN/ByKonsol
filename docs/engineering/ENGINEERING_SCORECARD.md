@@ -4,9 +4,9 @@
 
 Measured 2026-12-23 at commit `0f18419`. Self-assessed: this is not a certification.
 
-- **Verified score: 76.5 of 100 (7.7 of 10)**
+- **Verified score: 80 of 100 (8.0 of 10)**
 - Evidence completeness: 92% of the weight has a measured result
-- Criteria met in full: 38 of 51
+- Criteria met in full: 40 of 51
 
 Points: pass gives all points, partial gives half, fail and unverified give none. Work that is tested but not live is partial.
 A score of 100 needs every criterion met, including an independent security assessment, a verified restore and a representative
@@ -18,7 +18,7 @@ load test.
 | Business logic and data integrity     | 15     | 15     |
 | Software architecture                 | 10     | 10     |
 | Code quality and maintainability      | 10     | 8      |
-| Automated testing                     | 15     | 9.5    |
+| Automated testing                     | 15     | 13     |
 | Performance and scalability           | 10     | 4      |
 | Reliability and disaster recovery     | 10     | 6      |
 | CI/CD and deployment governance       | 5      | 5      |
@@ -68,21 +68,21 @@ load test.
 | COD-3 | 1      | No unjustified double type assertion          | 0                                                     | ESLint local/no-double-assertion                    | 0; one is left, in the function that gives the reason                                 | pass    | Keep                                 |
 | COD-4 | 1      | Every switched-off rule says why              | 0 without a reason                                    | ESLint local/off-needs-reason                       | 0; a local ESLint rule checks it                                                      | pass    | Keep                                 |
 | COD-5 | 2      | Functions stay readable                       | 0 over 300 lines; over 100 only with a reason         | npm run structure:check, ESLint                     | 0 over 300 (75 at the start). Functions of 100 to 300 lines do not yet carry a reason | partial | Take parts out when they are touched |
-| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 343 over 10 (366 at the start), 7 over 50 (20 at the start). The sum may not grow     | fail    | ENG-008                              |
+| COD-6 | 1      | Functions stay simple                         | Complexity at most 10, nesting at most 3, or a reason | npm run structure:check (complexity)                | 242 over 10 (366 at the start), none over 50 (20 at the start). The sum may not grow  | fail    | ENG-008                              |
 | COD-7 | 1      | Little duplicated code                        | Below 2%                                              | npm run duplicates:check (jscpd 4.3.0, .jscpd.json) | 1.35% of the lines; 2.99% at the start, measured with the same settings               | pass    |                                      |
 | COD-8 | 1      | No dead code and no unused production package | 0                                                     | npm run unused:check (knip)                         | 0 unused packages, exports and types                                                  | pass    | Keep                                 |
 
 ## Automated testing
 
-| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                            | Result                                                                                              | Status     | Next step                                         |
-| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
-| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens             | 2,292 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed | pass       | Keep                                              |
-| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | npm run test:reach (docs/engineering/TEST_COVERAGE.md) | 91.1% of all lines together with the browser tests; the unit tests alone 45%                        | partial    | ENG-014: the unit tests alone are still below 90% |
-| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src                      | 35.2% of all branches                                                                               | fail       | ENG-014                                           |
-| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                                   | 0 violations in the check of 23 Dec                                                                 | pass       | Keep                                              |
-| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | npm run test:pictures                                  | 11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed    | pass       | Keep                                              |
-| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                                     | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database                    | pass       | Keep                                              |
-| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                                          | Not done                                                                                            | unverified | Owner or an outside tester                        |
+| Id    | Weight | Requirement                                                                      | Threshold                              | Measured by                                 | Result                                                                                              | Status     | Next step                      |
+| ----- | ------ | -------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------ |
+| TST-1 | 3      | All mandatory tests pass                                                         | 100%                                   | Every suite of check, database and screens  | 3,357 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed | pass       | Keep                           |
+| TST-2 | 3      | Unit tests reach the code                                                        | 90% of lines                           | npm test: vitest --coverage over all of src | 91.5% of 29,632 lines by the unit tests alone (24 Dec)                                              | pass       | Keep: npm test fails below 89% |
+| TST-3 | 2      | Unit tests reach the branches                                                    | 85% of branches                        | vitest --coverage over all of src           | 85.2% of 28,211 branches (24 Dec)                                                                   | pass       | Keep: npm test fails below 83% |
+| TST-4 | 3      | Screens open signed in, dark and light, and pass the automatic WCAG 2.2 AA rules | 0 violations                           | npm run test:screens                        | 0 violations in the check of 23 Dec                                                                 | pass       | Keep                           |
+| TST-5 | 1      | An unintended change of the look is noticed                                      | Picture comparison of the main screens | npm run test:pictures                       | 11 main screens, 26 pictures: dark, light, Arabic, phone. A button in another colour was noticed    | pass       | Keep                           |
+| TST-6 | 1      | Every text exists in the languages kept in the repository                        | 0 missing                              | npm run i18n:check                          | 0 of 4,405 missing in 5 dictionaries; the other 6 languages live in the database                    | pass       | Keep                           |
+| TST-7 | 2      | A person has used the main journeys with a screen reader and in Arabic           | No blocker                             | Manual record                               | Not done                                                                                            | unverified | Owner or an outside tester     |
 
 ## Performance and scalability
 

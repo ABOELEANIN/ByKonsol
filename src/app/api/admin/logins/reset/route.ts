@@ -6,6 +6,25 @@ import { createAdminClient } from '@/infra/supabase/admin'
 import { id, rawText, readBody } from '@/infra/http/input'
 import { endSessions, loginToReset, requirePasswordChange } from '@/features/company/api'
 
+type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>
+type Login = Awaited<ReturnType<typeof loginToReset>>['data']
+// Whose password this person may set: an admin a Logistics Manager's, a Logistics Manager those of the own internal users
+const mayReset = (me: Me, u: NonNullable<Login>) =>
+  me.isPlatformAdmin && u.portal_role === 'logistics_manager'
+    ? true
+    : me.portal_role === 'logistics_manager' && u.portal_role === 'stakeholder_user' && u.tenant_id === me.tenant_id
+const NOT_FOUND: [string, number] = ['Person not found', 404]
+function refusedFor(me: Me, u: Login): [string, number] | null {
+  if (!u) return NOT_FOUND
+  if (u.id === me.id) return ['Change your own password from the sign-in page, not here', 400]
+  if (u.is_protected) return ['The Super Admin password cannot be reset by others', 403]
+  if (u.removed_at) return ['This person was removed', 400]
+  if (mayReset(me, u)) return null
+  return me.isPlatformAdmin
+    ? ['Portal admins reset Logistics Manager passwords; the Logistics Manager resets their own internal users', 403]
+    : ['You can only reset passwords of internal users in your own organization', 403]
+}
+
 /**
  * Reset someone's password to a temporary one typed by the admin; they must choose their own at next sign-in.
  *  - Portal Super Admin and Portal Admins: Logistics Managers.
@@ -22,21 +41,8 @@ export async function POST(req: Request) {
 
   const admin = createAdminClient()
   const { data: u } = await loginToReset(admin, user_id)
-  if (!u) return refuse('Person not found', 404)
-  if (u.id === me.id) return refuse('Change your own password from the sign-in page, not here', 400)
-  if (u.is_protected) return refuse('The Super Admin password cannot be reset by others', 403)
-  if (u.removed_at) return refuse('This person was removed', 400)
-
-  const allowed =
-    (me.isPlatformAdmin && u.portal_role === 'logistics_manager') ||
-    (me.portal_role === 'logistics_manager' && u.portal_role === 'stakeholder_user' && u.tenant_id === me.tenant_id)
-  if (!allowed)
-    return refuse(
-      me.isPlatformAdmin
-        ? 'Portal admins reset Logistics Manager passwords; the Logistics Manager resets their own internal users'
-        : 'You can only reset passwords of internal users in your own organization',
-      403,
-    )
+  const no = refusedFor(me, u)
+  if (no || !u) return refuse(...(no ?? NOT_FOUND))
 
   const { error } = await admin.auth.admin.updateUserById(u.id, { password })
   if (error) return refuse(error.message, 400)

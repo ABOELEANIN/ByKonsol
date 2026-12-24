@@ -50,7 +50,8 @@ export class MapSource {
   private lastTrack: { lat: number; lon: number }[] | null = null
   private flowsOn = true
   private compass: HTMLElement | null = null
-  private last = { lat: unMiller(35), lon: 30, dist: 230 }
+  /** where the globe looked before it was closed; null: it was not opened yet */
+  private last: { lat: number; lon: number; dist: number } | null = null
 
   constructor(countries: Topo | null, onPick: (p: W3Pick) => void) {
     this.onPick = onPick

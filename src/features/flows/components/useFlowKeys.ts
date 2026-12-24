@@ -18,26 +18,37 @@ type Keys = {
   fit: () => void
 }
 
+type Press = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
+/** One shortcut. Some need a selection, some change the workflow and are off when it can only be looked at. */
+type Shortcut = { act: (k: Keys, e: Press) => () => void; selection?: true; changes?: true }
+const remove: Shortcut = { act: k => k.remove, selection: true, changes: true }
+const larger: Shortcut = { act: k => () => k.zoomBy(1.15) }
+const ANY: Record<string, Shortcut> = { delete: remove, backspace: remove, escape: { act: k => k.escape } }
+const WITH_CTRL: Record<string, Shortcut> = {
+  ...ANY,
+  z: { act: (k, e) => (e.shiftKey ? k.redo : k.undo) },
+  y: { act: k => k.redo },
+  c: { act: k => k.copy, selection: true },
+  v: { act: k => k.paste, changes: true },
+  d: { act: k => k.duplicate, selection: true, changes: true },
+  a: { act: k => k.selectAll },
+  g: { act: k => k.group, selection: true, changes: true },
+}
+const ALONE: Record<string, Shortcut> = {
+  ...ANY,
+  '+': larger,
+  '=': larger,
+  '-': { act: k => () => k.zoomBy(0.87) },
+  '0': { act: k => k.fit },
+}
+
 /** What a key does on the canvas, or undefined when it is not ours. */
-export function flowKey(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey'>, k: Keys) {
+export function flowKey(e: Press, k: Keys) {
+  const keys = e.ctrlKey || e.metaKey ? WITH_CTRL : ALONE
   const key = e.key.toLowerCase()
-  const edit = !k.ro
-  if (e.ctrlKey || e.metaKey) {
-    if (key === 'z') return e.shiftKey ? k.redo : k.undo
-    if (key === 'y') return k.redo
-    if (key === 'c' && k.selected) return k.copy
-    if (key === 'v' && edit) return k.paste
-    if (key === 'd' && k.selected && edit) return k.duplicate
-    if (key === 'a') return k.selectAll
-    if (key === 'g' && k.selected && edit) return k.group
-  }
-  if ((key === 'delete' || key === 'backspace') && k.selected && edit) return k.remove
-  if (key === 'escape') return k.escape
-  if (e.ctrlKey || e.metaKey) return undefined
-  if (key === '+' || key === '=') return () => k.zoomBy(1.15)
-  if (key === '-') return () => k.zoomBy(0.87)
-  if (key === '0') return k.fit
-  return undefined
+  const s = Object.hasOwn(keys, key) ? keys[key] : undefined
+  if (!s || (s.selection && !k.selected) || (s.changes && k.ro)) return undefined
+  return s.act(k, e)
 }
 
 /** The keyboard shortcuts of the canvas; typing in a field is left alone. */

@@ -148,3 +148,38 @@ describe('suggestions', () => {
     expect(portOptions([{ ...port, country_name: 'Egypt' }])[0]!.label).toBe('EGALY · Alexandria, Egypt')
   })
 })
+
+describe('records with gaps', () => {
+  it('of a declaration without lines, or lines without values', () => {
+    expect(forForm({ direction: 'IMPORT' } as Dec).lines).toEqual([])
+    const { lines } = forForm({ direction: 'IMPORT', lines: [{ hs_code: '1' }] } as Dec)
+    expect(lines[0]).toEqual({ hs_code: '1', quantity: '', customs_value: '', invoice_links: [] })
+  })
+  it('of an invoice line without words or numbers', () => {
+    const bare = row({
+      hs_code: undefined,
+      description: undefined,
+      origin_country: undefined,
+      uom: undefined,
+      quantity: null,
+      line_value: null,
+    })
+    const [line] = addInvoiceLines(newDeclaration('ICD'), [bare]).lines
+    expect(line).toMatchObject({
+      hs_code: '',
+      description: '',
+      origin_country: '',
+      uom: '',
+      quantity: '',
+      customs_value: '',
+    })
+    const half = addInvoiceLines(newDeclaration('ICD'), [row({ declared_qty: 5, line_value: null })]).lines[0]
+    expect([half.quantity, half.customs_value]).toEqual([5, 0])
+  })
+  it('a line with only one thing typed is in use', () => {
+    for (const typed of [{ hs_code: '1' }, { description: 'x' }, { origin_country: 'EG' }, { uom: 'KG' }]) {
+      const d = withLine(newDeclaration('ICD'), 0, { hs_code: '', ...typed })
+      expect(addInvoiceLines(d, [row()]).lines).toHaveLength(2)
+    }
+  })
+})

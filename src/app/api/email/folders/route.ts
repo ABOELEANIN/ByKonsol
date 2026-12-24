@@ -1,3 +1,4 @@
+import type { ImapFlow } from 'imapflow'
 import type { AnyDb } from '@/infra/supabase/types'
 import { refuse } from '@/infra/http/refuse'
 import { needed } from '@/shared/lib/answers'
@@ -204,117 +205,116 @@ async function deleteWithServer(db: AnyDb, f: Folder) {
   return error ? refuse(error.message, 400) : NextResponse.json({ ok: true, warning })
 }
 
+const ASKED = { action: text, kind: text, id, mailbox_id: id, thread_id: id, folder_id: id, name: text }
+type Asked = Awaited<ReturnType<typeof readBody<typeof ASKED>>>
+type Work = { db: AnyDb; admin: ReturnType<typeof createAdminClient>; b: Asked }
+
+const getFolder = async (db: AnyDb, folderId: string) => (await folderById(db, folderId)).data as Folder | null
+const note = ({ admin }: Work, folderId: string, patch: TablesUpdate<'email_folders'>) =>
+  updateFolder(admin, folderId, patch)
+const nameTaken = (error: Parameters<typeof dup>[0] & { message: string }, name: string) =>
+  refuse(dup(error) ? `There is already a folder called "${name}"` : error.message, 400)
+/** Done here; what the mail server did not do is said beside it. */
+const doneHere = (what: string, e: unknown, more = {}) =>
+  NextResponse.json({
+    ok: true,
+    ...more,
+    warning: `${what} in ByKonsol, but not on the mail server: ${friendlyError(e)}`,
+  })
+
+async function create(w: Work) {
+  const { name, kind, mailbox_id } = w.b
+  if (!name) return refuse('Give the folder a name', 400)
+  if (/^(inbox|sent|\[gmail\].*)$/i.test(name)) return refuse(`"${name}" is a reserved name`, 400)
+  // organization_id is filled in by the database from the mailbox
+  const owner = kind === 'personal' ? { user_mailbox_id: mailbox_id } : { mailbox_id }
+  const { data, error } = await createFolder(w.db, { ...owner, name } as TablesInsert<'email_folders'>)
+  if (error) return nameTaken(error, name)
+  const f = data as Folder
+  try {
+    const path = await withImap(box(f).kind, box(f).id, c => ensure(c, f.name, null))
+    await note(w, f.id, { imap_path: path, imap_error: null })
+    return NextResponse.json({ ok: true, id: f.id })
+  } catch (e) {
+    await note(w, f.id, { imap_error: friendlyError(e) })
+    return doneHere('Folder created', e, { id: f.id })
+  }
+}
+
+async function rename(w: Work) {
+  const { name } = w.b
+  const f = await getFolder(w.db, w.b.id)
+  if (!f) return refuse('Folder not found', 404)
+  if (!name || name === f.name) return NextResponse.json({ ok: true })
+  const { error } = await renameFolder(w.db, f.id, name)
+  if (error) return nameTaken(error, name)
+  try {
+    const path = await withImap(box(f).kind, box(f).id, async c => {
+      if (!f.imap_path) return ensure(c, name, null)
+      const r = await c.mailboxRename(f.imap_path, name)
+      return r?.newPath || name
+    })
+    await note(w, f.id, { imap_path: path, imap_error: null })
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    return doneHere('Renamed', e)
+  }
+}
+
+async function remove({ db, b }: Work) {
+  const f = await getFolder(db, b.id)
+  return f ? deleteWithServer(db, f) : refuse('Folder not found', 404)
+}
+
+/** Where a folder is on the mail server; made there when it is not there yet. */
+async function pathOf(w: Work, c: ImapFlow, f: Folder | null) {
+  if (!f) return 'INBOX'
+  if (f.imap_path) return f.imap_path
+  const path = await ensure(c, f.name, null)
+  await note(w, f.id, { imap_path: path, imap_error: null })
+  return path
+}
+
+async function move(w: Work) {
+  const { db, b } = w
+  const target = b.folder_id || null
+  const { data: t } = await threadPlace(db, b.thread_id)
+  if (!t) return refuse('Email not found', 404)
+  if ((t.folder_id || null) === target) return NextResponse.json({ ok: true })
+  const from = t.folder_id ? await getFolder(db, t.folder_id) : null
+  const to = target ? await getFolder(db, target) : null
+  if (target && !to) return refuse('Folder not found', 404)
+  const { error } = await moveThread(db, b.thread_id, target)
+  if (error) {
+    const other = /different mailbox/i.test(error.message)
+    return refuse(other ? 'Emails can only move within their own mailbox' : error.message, 400)
+  }
+  try {
+    await withImap(box(t).kind, box(t).id, async (c, gmail) => {
+      const fromPath = await pathOf(w, c, from)
+      const toPath = await pathOf(w, c, to)
+      const ids = await threadIds(db, b.thread_id)
+      await mirrorMove(c, gmail, fromPath, toPath, ids.received, ids.sent)
+    })
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    return doneHere('Moved', e)
+  }
+}
+
+const ACTIONS: Record<string, (w: Work) => Promise<Response>> = { create, rename, delete: remove, move }
+
 export async function POST(req: NextRequest) {
   const db = await createClient()
   const {
     data: { user },
   } = await db.auth.getUser()
   if (!user) return refuse('Sign in again', 401)
-  const admin = createAdminClient()
-  const b = await readBody(req, {
-    action: text,
-    kind: text,
-    id,
-    mailbox_id: id,
-    thread_id: id,
-    folder_id: id,
-    name: text,
-  })
+  const b = await readBody(req, ASKED)
   if (!b.action) return refuse('Bad request', 400)
-  const getFolder = async (id: string) => (await folderById(db, id)).data as Folder | null
-  const note = async (id: string, patch: TablesUpdate<'email_folders'>) => {
-    await updateFolder(admin, id, patch)
-  }
-
+  if (!Object.hasOwn(ACTIONS, b.action)) return refuse('Unknown action', 400)
   try {
-    if (b.action === 'create') {
-      const name = b.name
-      if (!name) return refuse('Give the folder a name', 400)
-      if (/^(inbox|sent|\[gmail\].*)$/i.test(name)) return refuse(`"${name}" is a reserved name`, 400)
-      // organization_id is filled in by the database from the mailbox
-      const row = (
-        b.kind === 'personal' ? { user_mailbox_id: b.mailbox_id, name } : { mailbox_id: b.mailbox_id, name }
-      ) as TablesInsert<'email_folders'>
-      const { data, error } = await createFolder(db, row)
-      if (error) return refuse(dup(error) ? `There is already a folder called "${name}"` : error.message, 400)
-      const f = data as Folder
-      try {
-        const path = await withImap(box(f).kind, box(f).id, c => ensure(c, f.name, null))
-        await note(f.id, { imap_path: path, imap_error: null })
-        return NextResponse.json({ ok: true, id: f.id })
-      } catch (e) {
-        const w = friendlyError(e)
-        await note(f.id, { imap_error: w })
-        return NextResponse.json({
-          ok: true,
-          id: f.id,
-          warning: `Folder created in ByKonsol, but not on the mail server: ${w}`,
-        })
-      }
-    }
-
-    if (b.action === 'rename') {
-      const f = await getFolder(b.id)
-      const name = b.name
-      if (!f) return refuse('Folder not found', 404)
-      if (!name || name === f.name) return NextResponse.json({ ok: true })
-      const { error } = await renameFolder(db, f.id, name)
-      if (error) return refuse(dup(error) ? `There is already a folder called "${name}"` : error.message, 400)
-      try {
-        const path = await withImap(box(f).kind, box(f).id, async c => {
-          if (!f.imap_path) return ensure(c, name, null)
-          const r = await c.mailboxRename(f.imap_path, name)
-          return r?.newPath || name
-        })
-        await note(f.id, { imap_path: path, imap_error: null })
-        return NextResponse.json({ ok: true })
-      } catch (e) {
-        return NextResponse.json({
-          ok: true,
-          warning: `Renamed in ByKonsol, but not on the mail server: ${friendlyError(e)}`,
-        })
-      }
-    }
-
-    if (b.action === 'delete') {
-      const f = await getFolder(b.id)
-      if (!f) return refuse('Folder not found', 404)
-      return deleteWithServer(db, f)
-    }
-
-    if (b.action === 'move') {
-      const threadId = b.thread_id
-      const target = b.folder_id || null
-      const { data: t } = await threadPlace(db, threadId)
-      if (!t) return refuse('Email not found', 404)
-      if ((t.folder_id || null) === target) return NextResponse.json({ ok: true })
-      const from = t.folder_id ? await getFolder(t.folder_id) : null
-      const to = target ? await getFolder(target) : null
-      if (target && !to) return refuse('Folder not found', 404)
-      const { error } = await moveThread(db, threadId, target)
-      if (error)
-        return refuse(
-          /different mailbox/i.test(error.message) ? 'Emails can only move within their own mailbox' : error.message,
-          400,
-        )
-      try {
-        await withImap(box(t).kind, box(t).id, async (c, gmail) => {
-          const fromPath = from ? from.imap_path || (await ensure(c, from.name, null)) : 'INBOX'
-          const toPath = to ? to.imap_path || (await ensure(c, to.name, null)) : 'INBOX'
-          if (to && !to.imap_path) await note(to.id, { imap_path: toPath, imap_error: null })
-          if (from && !from.imap_path) await note(from.id, { imap_path: fromPath, imap_error: null })
-          const ids = await threadIds(db, threadId)
-          await mirrorMove(c, gmail, fromPath, toPath, ids.received, ids.sent)
-        })
-        return NextResponse.json({ ok: true })
-      } catch (e) {
-        return NextResponse.json({
-          ok: true,
-          warning: `Moved in ByKonsol, but not on the mail server: ${friendlyError(e)}`,
-        })
-      }
-    }
-    return refuse('Unknown action', 400)
+    return await ACTIONS[b.action]({ db, admin: createAdminClient(), b })
   } catch (e) {
     return refuse(String(errorText(e) || e), 500)
   }

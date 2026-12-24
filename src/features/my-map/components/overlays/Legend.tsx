@@ -20,16 +20,19 @@ const THINGS = [
 
 /** On a phone the legend is opened with a button */
 export function LegendButton({ m }: { m: MyMap }) {
-  const { legendOpen, setLegendOpen } = m
+  const { legendOpen, setLegendOpen, replayOn } = m
+  if (replayOn) return null // the replay stands there
   return (
     <button
       type="button"
       onClick={() => setLegendOpen(o => !o)}
       aria-pressed={legendOpen}
+      data-over-map=""
       style={{
         position: 'absolute',
         zIndex: 1000,
         bottom: 10,
+        minHeight: 36,
         insetInlineStart: 10,
         border: 'none',
         borderRadius: 8,
@@ -58,7 +61,7 @@ export function Legend({ m }: { m: MyMap }) {
       style={{
         position: 'absolute',
         zIndex: 999,
-        bottom: narrow ? 46 : replayOn ? 112 : 24,
+        bottom: narrow ? 54 : replayOn ? 112 : 24,
         insetInlineStart: narrow ? 10 : listOpen ? 312 : 12,
         background: 'rgba(6,8,13,.78)',
         color: '#CBD5E1',

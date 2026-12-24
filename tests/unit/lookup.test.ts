@@ -77,3 +77,33 @@ describe('translateText', () => {
       expect(t(s)).toBe(s)
   })
 })
+
+describe('texts with little in them', () => {
+  it('nothing to translate, too long, or too vague to find', () => {
+    const t = screen('fr', { '{a} of {b}': '{a} de {b}', 'Saved {a} rows': 'Lignes {b} gardées', '…': 'x' })
+    expect([t('—'), t('3 of 4 OF')]).toEqual(['—', '3 of 4 OF'])
+    const long = `Saved ${'x'.repeat(1200)} rows`
+    expect(t(long)).toBe(long)
+    // a sign that the text does not have stays out
+    expect(t('Saved ten rows')).toBe('Lignes  gardées')
+  })
+  it('the same text once, and the first one stays unless it is replaced', () => {
+    const m = buildDict('fr', { 'Hello there': 'Bonjour' })
+    expect(addTranslation(m, 'Hello there', 'Salut')).toBe(false)
+    expect(addTranslation(m, 'Hello there', 'Salut', true)).toBe(true)
+    expect(addTranslation(m, 'Hello there', 'Salut', true)).toBe(false)
+    expect(addTranslation(m, 'Row {a} gone', 'Ligne {a}')).toBe(true)
+    expect(addTranslation(m, 'Row {a} gone', 'Ligne {a}')).toBe(false)
+    expect(addTranslation(m, '', 'x')).toBe(false)
+    expect(addTranslation(m, 'Hello', null)).toBe(false)
+  })
+  it('an example, a list of parts, and a full stop in Hindi', () => {
+    expect(screen('ar', { 'e.g.': 'مثال:' })('e.g. SH-1')).toBe('مثال: SH-1')
+    const fr = screen('fr', { 'e.g.': 'par ex.', Flour: 'Farine', Open: 'Ouvert' })
+    expect(fr('e.g. Flour')).toBe('par ex. Farine')
+    expect(fr('Open / SH-1')).toBe('Ouvert / SH-1')
+    expect(fr('SH-A / SH-B')).toBe('SH-A / SH-B')
+    const hi = screen('hi' as Locale, { 'All good': 'सब ठीक' })
+    expect([hi('All good.'), hi('All good:')]).toEqual(['सब ठीक।', 'सब ठीक:'])
+  })
+})

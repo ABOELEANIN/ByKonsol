@@ -52,82 +52,93 @@ function backoffMs(attempt: number, base = 1000, cap = 30000, rnd = Math.random)
   return Math.min(cap, Math.round(base * Math.pow(2, attempt) * (0.5 + rnd() / 2)))
 }
 
-export async function request<T = unknown>(o: RequestOpts): Promise<{ data: T; status: number; headers: Headers }> {
-  const f = o.fetchImpl || fetch
+type Answer<T> = { data: T; status: number; headers: Headers }
+/** An answer that asks to come back later says after how many milliseconds. */
+class TryLater extends ApiError {
+  constructor(
+    message: string,
+    status: number,
+    readonly waitMs: number | null,
+  ) {
+    super(message, status, true)
+  }
+}
+
+/** Asks once, and writes down how it went. */
+async function askOnce<T>(o: RequestOpts): Promise<Answer<T>> {
+  const started = Date.now()
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), o.timeoutMs ?? 20000)
+  const at = `${o.provider}/${o.endpoint}`
+  let status = 0
+  let quotaRemaining: number | null | undefined
+  let error: ApiError | null = null
+  try {
+    const res = await (o.fetchImpl || fetch)(o.url, {
+      ...o.init,
+      headers: {
+        'User-Agent': UA,
+        Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json',
+        ...o.init?.headers,
+      },
+      signal: ctrl.signal,
+      cache: 'no-store',
+    })
+    status = res.status
+    quotaRemaining = o.quotaHeader ? numOrNull(res.headers.get(o.quotaHeader)) : null
+    const body = await res.text()
+    if (!res.ok) throw refusedBy(o, res, body)
+    const data = (o.expect === 'text' ? body : jsonOf(body, at, status)) as T
+    return { data, status, headers: res.headers }
+  } catch (e) {
+    error = e instanceof ApiError ? e : noAnswer(e, at)
+    throw error
+  } finally {
+    clearTimeout(timer)
+    await safeLog(o, { status, ms: Date.now() - started, quotaRemaining, error: error?.message ?? null })
+  }
+}
+
+function jsonOf(body: string, at: string, status: number): unknown {
+  try {
+    return body.length ? JSON.parse(body) : null
+  } catch {
+    throw new ApiError(`Invalid JSON from ${at}`, status, false)
+  }
+}
+
+/** The service answered, but not with what was asked. Only some refusals are worth another try. */
+function refusedBy(o: RequestOpts, res: Response, body: string) {
+  const { status } = res
+  const msg = `HTTP ${status} from ${o.provider}/${o.endpoint}: ${body.slice(0, 200)}`
+  const again = status === 429 || status === 408 || status >= 500
+  return again
+    ? new TryLater(msg, status, retryAfterMs(res.headers, o.retryAfterHeader))
+    : new ApiError(msg, status, false)
+}
+
+/** The network failed or the time was up. */
+function noAnswer(e: unknown, at: string) {
+  const { name, message } = (e ?? {}) as { name?: string; message?: string }
+  const msg = name === 'AbortError' ? `Timeout calling ${at}` : `Network error calling ${at}: ${message || e}`
+  return new TryLater(msg, 0, null)
+}
+
+/** Asks an outside service, and asks again after a while when it is busy or does not answer. */
+export async function request<T = unknown>(o: RequestOpts): Promise<Answer<T>> {
   const sleep = o.sleep || defaultSleep
   const retries = o.retries ?? 3
-  let lastErr: ApiError | null = null
-
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const started = Date.now()
-    const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), o.timeoutMs ?? 20000)
-    let status = 0
-    let headers = new Headers()
+  const longest = o.maxDelayMs ?? 30000
+  for (let attempt = 0; ; attempt++) {
     try {
-      const res = await f(o.url, {
-        ...o.init,
-        headers: {
-          'User-Agent': UA,
-          Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json',
-          ...(o.init?.headers || {}),
-        },
-        signal: ctrl.signal,
-        cache: 'no-store',
-      })
-      status = res.status
-      headers = res.headers
-      const quota = o.quotaHeader ? numOrNull(res.headers.get(o.quotaHeader)) : null
-      const body = await res.text()
-      const ms = Date.now() - started
-
-      if (res.ok) {
-        let data: unknown = body
-        if ((o.expect ?? 'json') === 'json') {
-          try {
-            data = body.length ? JSON.parse(body) : null
-          } catch {
-            const e = new ApiError(`Invalid JSON from ${o.provider}/${o.endpoint}`, status, false)
-            await safeLog(o, { status, ms, quotaRemaining: quota, error: e.message })
-            throw e
-          }
-        }
-        await safeLog(o, { status, ms, quotaRemaining: quota, error: null })
-        return { data: data as T, status, headers }
-      }
-
-      const retryable = status === 429 || status >= 500 || status === 408
-      const msg = `HTTP ${status} from ${o.provider}/${o.endpoint}: ${body.slice(0, 200)}`
-      await safeLog(o, { status, ms, quotaRemaining: quota, error: msg })
-      lastErr = new ApiError(msg, status, retryable)
-      if (!retryable || attempt === retries) throw lastErr
-
-      const wait =
-        retryAfterMs(res.headers, o.retryAfterHeader) ??
-        backoffMs(attempt, o.baseDelayMs ?? 1000, o.maxDelayMs ?? 30000)
-      if (wait > (o.maxDelayMs ?? 30000))
-        throw new ApiError(msg + ` (retry after ${Math.round(wait / 1000)} s)`, status, false) // stop; the job backs off
-      await sleep(wait)
+      return await askOnce<T>(o)
     } catch (e) {
-      if (e instanceof ApiError) {
-        if (!e.retryable || attempt === retries) throw e
-        continue
-      }
-      // network error or timeout
-      const ms = Date.now() - started
-      const msg =
-        (e as { name?: string } | null)?.name === 'AbortError'
-          ? `Timeout calling ${o.provider}/${o.endpoint}`
-          : `Network error calling ${o.provider}/${o.endpoint}: ${(e as { message?: string } | null)?.message || e}`
-      await safeLog(o, { status: status || 0, ms, error: msg })
-      lastErr = new ApiError(msg, 0, true)
-      if (attempt === retries) throw lastErr
-      await sleep(backoffMs(attempt, o.baseDelayMs ?? 1000, o.maxDelayMs ?? 30000))
-    } finally {
-      clearTimeout(timer)
+      if (!(e instanceof TryLater) || attempt >= retries) throw e
+      const wait = e.waitMs ?? backoffMs(attempt, o.baseDelayMs ?? 1000, longest)
+      if (wait > longest) throw new ApiError(`${e.message} (retry after ${Math.round(wait / 1000)} s)`, e.status, false) // stop; the job backs off
+      await sleep(wait)
     }
   }
-  throw lastErr || new ApiError('Request failed', 0, false)
 }
 
 function numOrNull(v: string | null) {

@@ -23,39 +23,42 @@ export function computeValues(fields: FormFieldDef[], vals: Record<string, strin
   fields.forEach(f => get(f.field_key))
   return out
 }
+const filesOf = (raw: string): unknown => {
+  try {
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+/** The result of a formula, rounded as the field says; empty when it cannot be worked out. */
+function calculated(f: FormFieldDef, get: Get): unknown {
+  const { expr, decimals } = fieldOpts(f)
+  try {
+    const v = expr ? evalFormula(expr, get) : ''
+    if (typeof v !== 'number') return v
+    if (!isFinite(v)) return ''
+    return decimals !== undefined && decimals !== '' ? Number(v.toFixed(Number(decimals))) : v
+  } catch {
+    return ''
+  }
+}
+const number = (raw: string) => (raw === '' ? '' : Number(raw))
+const yes = (raw: string) => (raw === '' ? '' : raw === 'YES')
+/** How what was typed becomes a value; the other kinds of fields keep their text. */
+const VALUE: Partial<Record<FormFieldDef['field_type'], (raw: string, f: FormFieldDef, get: Get) => unknown>> = {
+  NUMBER: number,
+  CURRENCY: number,
+  YES_NO: yes,
+  CHECKBOX: yes,
+  ATTACHMENT: filesOf,
+  OLE_OBJECT: filesOf,
+  CALCULATED: (_, f, get) => calculated(f, get),
+  HYPERLINK: raw => raw && webAddress(raw),
+}
 function valueOf(f: FormFieldDef, vals: Record<string, string>, get: Get): unknown {
   const raw = vals[f.field_key] ?? ''
-  switch (f.field_type) {
-    case 'NUMBER':
-    case 'CURRENCY':
-      return raw === '' ? '' : Number(raw)
-    case 'YES_NO':
-    case 'CHECKBOX':
-      return raw === '' ? '' : raw === 'YES'
-    case 'ATTACHMENT':
-    case 'OLE_OBJECT':
-      try {
-        return raw ? JSON.parse(raw) : []
-      } catch {
-        return []
-      }
-    case 'CALCULATED': {
-      const pr = fieldOpts(f)
-      if (!pr.expr) return ''
-      try {
-        const v = evalFormula(pr.expr, k => get(k))
-        if (typeof v === 'number' && isFinite(v) && pr.decimals !== undefined && pr.decimals !== '')
-          return Number(v.toFixed(Number(pr.decimals)))
-        return typeof v === 'number' && !isFinite(v) ? '' : v
-      } catch {
-        return ''
-      }
-    }
-    case 'HYPERLINK':
-      return raw && webAddress(raw)
-    default:
-      return raw
-  }
+  const read = VALUE[f.field_type]
+  return read ? read(raw, f, get) : raw
 }
 
 /** What gets saved for a submission */

@@ -47,6 +47,148 @@ function F({ label, children }: { label: string; children: ReactNode }) {
 /** What became of the new record in one organization. */
 type Saved = { company: string; ok: boolean; error?: string; code?: string }
 const hasIt = (answers: Saved[], id: string) => answers.some(x => x.ok && x.company === id)
+const flip = (l: string[], x: string) => (l.includes(x) ? l.filter(y => y !== x) : [...l, x])
+
+type Words = Record<string, string>
+/** What is typed so far. `types` and `noTax` are only asked for an external organization. */
+type Draft = { v: Words; types: string[]; noTax: boolean }
+type Db = ReturnType<typeof createClient>
+/** One box to type in: which word it fills and what is special about it. */
+type Line = { k: string; label: string; upper?: boolean; max?: number; options?: string[] }
+type Sort = {
+  title: string
+  hint: string
+  lines: Line[]
+  ready: (d: Draft) => boolean
+  save: (db: Db, companies: string[], d: Draft) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+}
+const only = (v: Words, lines: Line[]) => Object.fromEntries(lines.map(({ k }) => [k, v[k]]))
+
+const OWN_COPY = 'Each ticked organization gets its own copy, which it can change later.'
+const GOODS: Line[] = [
+  { k: 'item_code', label: 'GOODS/SERVICE CODE' },
+  { k: 'description', label: 'DESCRIPTION' },
+  { k: 'type_code', label: 'TYPE', options: KINDS },
+  { k: 'base_uom', label: 'UNIT' },
+  { k: 'hs_code', label: 'HS CODE' },
+  { k: 'barcode', label: 'BARCODE' },
+]
+const PLACE: Line[] = [
+  { k: 'LOC_CODE', label: 'LOCATION CODE', upper: true },
+  { k: 'LOC_NAME', label: 'NAME' },
+  { k: 'CNT_CODE', label: 'COUNTRY', upper: true, max: 2 },
+  { k: 'CITY', label: 'CITY' },
+  { k: 'ADDRESS', label: 'ADDRESS' },
+]
+const SORTS: Record<'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS', Sort> = {
+  'GOODS & SERVICES': {
+    title: 'NEW GOODS/SERVICE',
+    hint: OWN_COPY,
+    lines: GOODS,
+    ready: ({ v }) => !!(v.item_code && v.description),
+    save: (db, p_companies, { v }) => directorItemAdd(db, { p_companies, p_item: only(v, GOODS) }),
+  },
+  'EXTERNAL ORGANIZATIONS': {
+    title: 'NEW EXTERNAL ORGANIZATION',
+    hint: 'One external organization, linked to each ticked organization with its own external organization code.',
+    lines: [
+      { k: 'name', label: 'NAME' },
+      { k: 'country', label: 'COUNTRY', upper: true, max: 2 },
+      { k: 'tax', label: 'TAX NUMBER' },
+      { k: 'alias', label: 'SHORT NAME' },
+    ],
+    ready: ({ v, types, noTax }) =>
+      !!(v.name && types.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax })),
+    save: (db, p_companies, { v, types, noTax }) =>
+      directorPartnerAdd(db, {
+        p_companies,
+        p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles: types },
+      }),
+  },
+  LOCATIONS: {
+    title: 'NEW LOCATION',
+    hint: OWN_COPY,
+    lines: PLACE,
+    ready: ({ v }) => !!(v.LOC_CODE && v.LOC_NAME),
+    save: (db, p_companies, { v }) => directorLocationAdd(db, { p_companies, p: only(v, PLACE) }),
+  },
+}
+
+function Box({ line, d, set }: { line: Line; d: Draft; set: (words: Words) => void }) {
+  const { k, label, upper, max, options } = line
+  const type = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    set({ [k]: upper ? e.target.value.toUpperCase() : e.target.value })
+  return (
+    <F label={label}>
+      {options ? (
+        <select style={fieldS} value={d.v[k]} onChange={type}>
+          {options.map(o => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input style={fieldS} maxLength={max} disabled={k === 'tax' && d.noTax} value={d.v[k] || ''} onChange={type} />
+      )}
+    </F>
+  )
+}
+
+function Ticks({
+  title,
+  all,
+  on,
+  toggle,
+  framed,
+}: {
+  title: string
+  all: [string, string][]
+  on: string[]
+  toggle: (k: string) => void
+  framed?: boolean
+}) {
+  const frame = (k: string): CSSProperties =>
+    framed ? { border: `1px solid ${on.includes(k) ? GOLD : C.border}`, borderRadius: 6, padding: '5px 10px' } : {}
+  return (
+    <>
+      <div style={lab}>{title}</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+        {all.map(([k, l]) => (
+          <label
+            key={k}
+            style={{
+              display: 'flex',
+              gap: 6,
+              alignItems: 'center',
+              ...frame(k),
+              cursor: 'pointer',
+              fontFamily: exo,
+              fontSize: 13,
+              color: C.text,
+            }}
+          >
+            <input type="checkbox" checked={on.includes(k)} onChange={() => toggle(k)} />
+            {l}
+          </label>
+        ))}
+      </div>
+    </>
+  )
+}
+
+/** What each organization answered. */
+const Answers = ({ res, cos }: { res: Saved[]; cos: Co[] }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    {res.map(x => (
+      <div key={x.company} style={{ fontFamily: exo, fontSize: 13, color: x.ok ? '#22C55E' : C.red }}>
+        {x.ok ? '✓' : '✕'} {cos.find(c => c.id === x.company)?.name || x.company}
+        {x.code ? ` · ${x.code}` : ''}
+        {x.error ? `: ${x.error}` : ''}
+      </div>
+    ))}
+  </div>
+)
 
 export function NewShared({
   kind,
@@ -54,55 +196,28 @@ export function NewShared({
   start,
   onDone,
 }: {
-  kind: 'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS'
+  kind: keyof typeof SORTS
   cos: Co[]
   start: string
   onDone: () => void
 }) {
   const [supabase] = useState(() => createClient())
   const [pick, setPick] = useState<string[]>(start ? [start] : cos.map(c => c.id))
-  const [v, setV] = useState<Record<string, string>>({
-    base_uom: 'PCS',
-    type_code: 'UNSORTED',
-    country: 'EG',
-    CNT_CODE: 'EG',
+  const [d, setD] = useState<Draft>({
+    v: { base_uom: 'PCS', type_code: 'UNSORTED', country: 'EG', CNT_CODE: 'EG' },
+    types: ['VND'],
+    noTax: false,
   })
-  const [roles, setRoles] = useState<string[]>(['VND'])
-  const [noTax, setNoTax] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [res, setRes] = useState<Saved[] | null>(null)
-  const name = Object.fromEntries(cos.map(c => [c.id, c.name]))
-  const set = (k: string) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setV(x => ({ ...x, [k]: e.target.value }))
-  const tog = (l: string[], x: string) => (l.includes(x) ? l.filter(y => y !== x) : [...l, x])
+  const sort = SORTS[kind]
+  const set = (words: Words) => setD(x => ({ ...x, v: { ...x.v, ...words } }))
   async function save() {
     setBusy(true)
     setErr('')
     setRes(null)
-    let r: { data: unknown; error: { message: string } | null }
-    if (kind === 'GOODS & SERVICES')
-      r = await directorItemAdd(supabase, {
-        p_companies: pick,
-        p_item: {
-          item_code: v.item_code,
-          description: v.description,
-          type_code: v.type_code,
-          base_uom: v.base_uom,
-          hs_code: v.hs_code,
-          barcode: v.barcode,
-        },
-      })
-    else if (kind === 'EXTERNAL ORGANIZATIONS')
-      r = await directorPartnerAdd(supabase, {
-        p_companies: pick,
-        p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles },
-      })
-    else
-      r = await directorLocationAdd(supabase, {
-        p_companies: pick,
-        p: { LOC_CODE: v.LOC_CODE, LOC_NAME: v.LOC_NAME, CNT_CODE: v.CNT_CODE, CITY: v.CITY, ADDRESS: v.ADDRESS },
-      })
+    const r = await sort.save(supabase, pick, d)
     setBusy(false)
     if (r.error) {
       setErr(errMsg(r.error))
@@ -114,19 +229,6 @@ export function NewShared({
     setPick(p => p.filter(id => !hasIt(answers, id)))
     onDone()
   }
-  const title =
-    kind === 'GOODS & SERVICES'
-      ? 'NEW GOODS/SERVICE'
-      : kind === 'EXTERNAL ORGANIZATIONS'
-        ? 'NEW EXTERNAL ORGANIZATION'
-        : 'NEW LOCATION'
-  const ready =
-    pick.length > 0 &&
-    (kind === 'GOODS & SERVICES'
-      ? !!(v.item_code && v.description)
-      : kind === 'EXTERNAL ORGANIZATIONS'
-        ? !!(v.name && roles.length && v.country?.length === 2 && taxAnswered({ tax: v.tax || '', none: noTax }))
-        : !!(v.LOC_CODE && v.LOC_NAME))
   return (
     <div
       style={{
@@ -140,151 +242,40 @@ export function NewShared({
         gap: 12,
       }}
     >
-      <div style={{ ...lab, color: GOLD }}>{title}</div>
+      <div style={{ ...lab, color: GOLD }}>{sort.title}</div>
       <div>
-        <div style={lab}>USED BY THESE ORGANIZATIONS</div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-          {cos.map(c => (
-            <label
-              key={c.id}
-              style={{
-                display: 'flex',
-                gap: 6,
-                alignItems: 'center',
-                border: `1px solid ${pick.includes(c.id) ? GOLD : C.border}`,
-                borderRadius: 6,
-                padding: '5px 10px',
-                cursor: 'pointer',
-                fontFamily: exo,
-                fontSize: 13,
-                color: C.text,
-              }}
-            >
-              <input type="checkbox" checked={pick.includes(c.id)} onChange={() => setPick(p => tog(p, c.id))} />
-              {c.name}
-            </label>
-          ))}
-        </div>
-        <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 6 }}>
-          {kind === 'EXTERNAL ORGANIZATIONS'
-            ? 'One external organization, linked to each ticked organization with its own external organization code.'
-            : 'Each ticked organization gets its own copy, which it can change later.'}
-        </div>
+        <Ticks
+          title="USED BY THESE ORGANIZATIONS"
+          all={cos.map(c => [c.id, c.name])}
+          on={pick}
+          toggle={id => setPick(p => flip(p, id))}
+          framed
+        />
+        <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 6 }}>{sort.hint}</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
-        {kind === 'GOODS & SERVICES' && (
-          <>
-            <F label="GOODS/SERVICE CODE">
-              <input style={fieldS} value={v.item_code || ''} onChange={set('item_code')} />
-            </F>
-            <F label="DESCRIPTION">
-              <input style={fieldS} value={v.description || ''} onChange={set('description')} />
-            </F>
-            <F label="TYPE">
-              <select style={fieldS} value={v.type_code} onChange={set('type_code')}>
-                {KINDS.map(k => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
-            </F>
-            <F label="UNIT">
-              <input style={fieldS} value={v.base_uom || ''} onChange={set('base_uom')} />
-            </F>
-            <F label="HS CODE">
-              <input style={fieldS} value={v.hs_code || ''} onChange={set('hs_code')} />
-            </F>
-            <F label="BARCODE">
-              <input style={fieldS} value={v.barcode || ''} onChange={set('barcode')} />
-            </F>
-          </>
-        )}
-        {kind === 'EXTERNAL ORGANIZATIONS' && (
-          <>
-            <F label="NAME">
-              <input style={fieldS} value={v.name || ''} onChange={set('name')} />
-            </F>
-            <F label="COUNTRY">
-              <input
-                style={fieldS}
-                maxLength={2}
-                value={v.country || ''}
-                onChange={e => setV(x => ({ ...x, country: e.target.value.toUpperCase() }))}
-              />
-            </F>
-            <F label="TAX NUMBER">
-              <input style={fieldS} disabled={noTax} value={v.tax || ''} onChange={set('tax')} />
-            </F>
-            <F label="SHORT NAME">
-              <input style={fieldS} value={v.alias || ''} onChange={set('alias')} />
-            </F>
-          </>
-        )}
-        {kind === 'LOCATIONS' && (
-          <>
-            <F label="LOCATION CODE">
-              <input
-                style={fieldS}
-                value={v.LOC_CODE || ''}
-                onChange={e => setV(x => ({ ...x, LOC_CODE: e.target.value.toUpperCase() }))}
-              />
-            </F>
-            <F label="NAME">
-              <input style={fieldS} value={v.LOC_NAME || ''} onChange={set('LOC_NAME')} />
-            </F>
-            <F label="COUNTRY">
-              <input
-                style={fieldS}
-                maxLength={2}
-                value={v.CNT_CODE || ''}
-                onChange={e => setV(x => ({ ...x, CNT_CODE: e.target.value.toUpperCase() }))}
-              />
-            </F>
-            <F label="CITY">
-              <input style={fieldS} value={v.CITY || ''} onChange={set('CITY')} />
-            </F>
-            <F label="ADDRESS">
-              <input style={fieldS} value={v.ADDRESS || ''} onChange={set('ADDRESS')} />
-            </F>
-          </>
-        )}
+        {sort.lines.map(line => (
+          <Box key={line.k} line={line} d={d} set={set} />
+        ))}
       </div>
       {kind === 'EXTERNAL ORGANIZATIONS' && (
-        <NoTaxId
-          none={noTax}
-          onChange={none => {
-            setNoTax(none)
-            if (none) setV(x => ({ ...x, tax: '' }))
-          }}
-        />
-      )}
-      {kind === 'EXTERNAL ORGANIZATIONS' && (
-        <div>
-          <div style={lab}>EXTERNAL ORGANIZATION TYPE</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-            {PTYPES.map(([k, l]) => (
-              <label
-                key={k}
-                style={{
-                  display: 'flex',
-                  gap: 6,
-                  alignItems: 'center',
-                  fontFamily: exo,
-                  fontSize: 13,
-                  color: C.text,
-                  cursor: 'pointer',
-                }}
-              >
-                <input type="checkbox" checked={roles.includes(k)} onChange={() => setRoles(r => tog(r, k))} />
-                {l}
-              </label>
-            ))}
+        <>
+          <NoTaxId
+            none={d.noTax}
+            onChange={none => setD(x => ({ ...x, noTax: none, v: none ? { ...x.v, tax: '' } : x.v }))}
+          />
+          <div>
+            <Ticks
+              title="EXTERNAL ORGANIZATION TYPE"
+              all={PTYPES}
+              on={d.types}
+              toggle={k => setD(x => ({ ...x, types: flip(x.types, k) }))}
+            />
           </div>
-        </div>
+        </>
       )}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <Btn small color={GOLD} disabled={busy || !ready} onClick={save}>
+        <Btn small color={GOLD} disabled={busy || !pick.length || !sort.ready(d)} onClick={save}>
           {busy ? 'SAVING…' : 'SAVE'}
         </Btn>
         {pick.length === 0 && (
@@ -292,17 +283,7 @@ export function NewShared({
         )}
         {err && <span style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{err}</span>}
       </div>
-      {res && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {res.map(x => (
-            <div key={x.company} style={{ fontFamily: exo, fontSize: 13, color: x.ok ? '#22C55E' : C.red }}>
-              {x.ok ? '✓' : '✕'} {name[x.company] || x.company}
-              {x.code ? ` · ${x.code}` : ''}
-              {x.error ? `: ${x.error}` : ''}
-            </div>
-          ))}
-        </div>
-      )}
+      {res && <Answers res={res} cos={cos} />}
     </div>
   )
 }

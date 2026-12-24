@@ -1,67 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/infra/supabase/server'
-import { readCookie, readQuery, text } from '@/infra/http/input'
-import { googleClient, redirectUri } from '@/features/messaging/mailServer'
+import { NextRequest } from 'next/server'
+import { googleClient, mailSignInReturned, redirectUri, type MailProvider } from '@/features/messaging/mailServer'
 import { emailSaveGoogle } from '@/features/messaging/api'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-/** Google sends the user back here; we swap the code for a lasting sign-in and save the mailbox. */
-export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin
-  const saved = readCookie(req.cookies.get('byk_g_oauth')?.value, { state: text, kind: text, fn: text, uid: text })
-  const hash = saved.kind === 'shared' && saved.fn ? `#fn-${saved.fn}` : ''
-  const done = (q: string) => {
-    const res = NextResponse.redirect(`${origin}/email-setup?${q}${hash}`)
-    res.cookies.set('byk_g_oauth', '', { path: '/api/email/oauth/google', maxAge: 0 })
-    return res
-  }
-  const fail = (m: string) => done('google_error=' + encodeURIComponent(m))
-
-  const p = readQuery(req, { error: text, state: text, code: text })
-  if (p.error) return fail(p.error === 'access_denied' ? 'Google sign-in was cancelled' : `Google said: ${p.error}`)
-  if (!saved.state || p.state !== saved.state)
-    return fail('The sign-in took too long or was opened in another browser. Please try again.')
-
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.id !== saved.uid) return fail('Please sign in to ByKonsol again, then retry')
-
-  const c = await googleClient()
-  if (!c) return fail('Google sign-in is not set up yet')
-  const tr = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code: p.code,
-      client_id: c.client_id,
-      client_secret: c.client_secret,
-      redirect_uri: redirectUri(origin),
-      grant_type: 'authorization_code',
-    }),
-  })
-  const tok = await tr.json().catch(() => ({}))
-  if (!tr.ok || !tok.access_token)
-    return fail(`Google refused the sign-in: ${tok.error_description || tok.error || tr.status}`)
-  if (!String(tok.scope || '').includes('https://mail.google.com/'))
-    return fail('Please tick the box that lets ByKonsol read, send and organise your Gmail, then try again')
-
-  const ui = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-    headers: { Authorization: `Bearer ${tok.access_token}` },
-  })
-  const info = await ui.json().catch(() => ({}))
-  if (!info.email) return fail('Google did not share the email address')
-
-  const { error } = await emailSaveGoogle(supabase, {
-    p_kind: saved.kind === 'shared' ? 'shared' : 'personal',
-    p_function: saved.kind === 'shared' ? saved.fn : null,
-    p_email: String(info.email),
-    p_refresh_token: tok.refresh_token || '',
-    p_display_name: saved.kind === 'shared' ? null : info.name || null,
-  })
-  if (error) return fail(error.message)
-  return done('google=' + encodeURIComponent(String(info.email)))
+const GOOGLE: MailProvider = {
+  name: 'Google',
+  cookie: 'byk_g_oauth',
+  path: '/api/email/oauth/google',
+  failure: 'google_error',
+  success: email => `google=${encodeURIComponent(email)}`,
+  refused: ({ error }) => (error === 'access_denied' ? 'Google sign-in was cancelled' : `Google said: ${error}`),
+  client: googleClient,
+  tokenUrl: 'https://oauth2.googleapis.com/token',
+  redirectUri,
+  mailAllowed: scope => scope.includes('https://mail.google.com/'),
+  allowMail: 'Please tick the box that lets ByKonsol read, send and organise your Gmail, then try again',
+  who: async token => {
+    const answer = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${token.access_token}` },
+    })
+    const info: { email?: string; name?: string } = await answer.json().catch(() => ({}))
+    return { email: String(info.email || ''), name: info.name || null }
+  },
+  save: emailSaveGoogle,
 }
+
+/** Google sends the user back here; we swap the code for a lasting sign-in and save the mailbox. */
+export const GET = (req: NextRequest) => mailSignInReturned(req, GOOGLE)

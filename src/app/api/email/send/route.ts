@@ -6,7 +6,7 @@ import nodemailer from 'nodemailer'
 import { createClient } from '@/infra/supabase/server'
 import { refuse } from '@/infra/http/refuse'
 import { createAdminClient } from '@/infra/supabase/admin'
-import { friendlyError, imapClient, smtpTransport } from '@/features/messaging/mailServer'
+import { answerTo, fileInSent, sendRaw, toText } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { fields, id, listOf, numberIn, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
@@ -14,7 +14,6 @@ import {
   emailRecordSent,
   emailSmtpCreds,
   threadMailbox,
-  lastMessageIds,
   downloadAttachment,
   messageAttachments,
   uploadAttachment,
@@ -49,21 +48,6 @@ const MAIL = {
 const EMAIL = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/
 const MAX_BYTES = 20 * 1024 * 1024
 const clean = (list: string[]) => Array.from(new Set(list.map(s => s.toLowerCase()).filter(Boolean)))
-const toText = (html: string) =>
-  html
-    .replace(/<(br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-// providers that already file messages sent through their SMTP server into Sent
-const AUTO_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i
-
 type Attached = { name: string; mime: string; content: Buffer; from?: string }
 
 /** The chosen attachments of the emails that are forwarded. One that cannot be read stops it: never sent without it in silence. */
@@ -87,67 +71,37 @@ async function forwardedFiles(db: AnyDb, admin: AnyDb, chosen: { message_id: str
   return files
 }
 
-export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return refuse('Please sign in again', 401)
-  const b = await readBody(req, MAIL, { large: true })
-  if (!b.mailbox_id || !b.kind) return refuse('Choose a mailbox', 400)
+type Mail = Awaited<ReturnType<typeof readBody<typeof MAIL>>>
+type Creds = NonNullable<Awaited<ReturnType<typeof emailSmtpCreds>>['data']>
+type People = { to: string[]; cc: string[]; bcc: string[] }
 
-  const to = clean(b.to),
-    cc = clean(b.cc),
-    bcc = clean(b.bcc)
-  const bad = [...to, ...cc, ...bcc].filter(a => !EMAIL.test(a))
-  if (!to.length) return refuse('Add at least one recipient', 400)
-  if (bad.length) return refuse(`Check these addresses: ${bad.join(', ')}`, 400)
-  if (to.length + cc.length + bcc.length > 50) return refuse('Up to 50 recipients per email', 400)
+/** What is wrong with the addresses, or empty. */
+function addressProblem({ to, cc, bcc }: People) {
+  const all = [...to, ...cc, ...bcc]
+  const bad = all.filter(a => !EMAIL.test(a))
+  if (!to.length) return 'Add at least one recipient'
+  if (bad.length) return `Check these addresses: ${bad.join(', ')}`
+  return all.length > 50 ? 'Up to 50 recipients per email' : ''
+}
 
-  // 1. may this person send from this mailbox? (shared = their function, personal = their own)
-  const { data: mine } = await emailMyMailboxes(supabase)
-  const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
-  if (!box) return refuse('You cannot send from this mailbox', 403)
+const NEW_CONVERSATION = { id: null, inReplyTo: null, references: [] as string[] }
+/** The conversation that is answered or forwarded: it must be visible to the person and belong to this mailbox. Null when it is not. */
+async function conversation(db: AnyDb, b: Mail) {
+  const { data: t } = await threadMailbox(db, b.thread_id)
+  const mailbox = b.kind === 'shared' ? t?.mailbox_id : t?.user_mailbox_id
+  if (!t || mailbox !== b.mailbox_id) return null
+  const { inReplyTo, references } = b.mode === 'forward' ? NEW_CONVERSATION : await answerTo(db, t.id)
+  return { id: t.id as string | null, inReplyTo, references }
+}
+type Conversation = NonNullable<Awaited<ReturnType<typeof conversation>>>
 
-  // 2. reply / forward: the thread must be visible to them and belong to this mailbox
-  let inReplyTo: string | null = null,
-    references: string[] = []
-  let thread: { id: string } | null = null
-  if (b.thread_id) {
-    const { data: t } = await threadMailbox(supabase, b.thread_id)
-    if (!t || (b.kind === 'shared' ? t.mailbox_id : t.user_mailbox_id) !== b.mailbox_id) {
-      return refuse('This conversation is not in that mailbox', 403)
-    }
-    thread = t
-    if (b.mode !== 'forward') {
-      const { data: last } = await lastMessageIds(supabase, t.id)
-      if (last?.message_id_header) {
-        inReplyTo = last.message_id_header
-        references = [...(last.references_ids || []), last.message_id_header].slice(-20)
-      }
-    }
-  }
-
-  const admin = createAdminClient()
-  const { data: cred, error: cErr } = await emailSmtpCreds(admin, {
-    p_kind: b.kind,
-    p_mailbox: b.mailbox_id,
-  })
-  if (cErr || !hasLogin(cred)) return refuse('This mailbox has no saved sign-in. Reconnect it in Email Setup.', 400)
-  let accessToken: string | undefined
-  try {
-    accessToken = (await withToken(cred)).accessToken
-  } catch (e) {
-    return refuse(errorText(e), 400)
-  }
-
-  // 3. attachments: the sender's own uploads + (forward) attachments of the original message
+/** The files the sender uploaded for this e-mail: only from their own outbox. */
+async function ownFiles(admin: AnyDb, outbox: string, chosen: Mail['attachments']) {
   const files: Attached[] = []
-  const outboxPrefix = `${cred.organization_id}/outbox/${user.id}/`
-  for (const a of b.attachments) {
-    if (!a.path.startsWith(outboxPrefix)) return refuse('Attachment not found', 400)
+  for (const a of chosen) {
+    if (!a.path.startsWith(outbox)) throw new Error('Attachment not found')
     const { data, error } = await downloadAttachment(admin, a.path)
-    if (error || !data) return refuse(`Could not read ${a.name}`, 400)
+    if (error || !data) throw new Error(`Could not read ${a.name}`)
     files.push({
       name: a.name,
       mime: a.mime || data.type || 'application/octet-stream',
@@ -155,113 +109,147 @@ export async function POST(req: NextRequest) {
       from: a.path,
     })
   }
-  try {
-    files.push(...(await forwardedFiles(supabase, admin, b.forward_files)))
-  } catch (e) {
-    return refuse(errorText(e), 400)
-  }
-  if (files.reduce((s, f) => s + f.content.length, 0) > MAX_BYTES)
-    return refuse('Attachments are over 20 MB in total', 400)
+  return files
+}
 
-  // 4. build the message once, send it, then file the same copy in Sent
-  const domain = String(cred.email).split('@')[1] || 'bykonsol.app'
-  const messageId = `<${randomUUID()}@${domain}>`
-  const subject = b.subject || '(no subject)'
-  const { html } = b
-  const text = toText(html)
-  const fromHeader = cred.display_name
-    ? { name: String(cred.display_name), address: String(cred.email) }
-    : String(cred.email)
+/** Moves the attachments next to the conversation and writes down where they are. */
+async function keepFiles(admin: AnyDb, rec: { company: string; thread: string; message: string }, files: Attached[]) {
+  const meta: { name: string; size: number; mime: string; storage_path: string | null }[] = []
+  for (const [i, f] of files.entries()) {
+    const path = `${rec.company}/${rec.thread}/${rec.message}/${i}-${f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120)}`
+    const up = await uploadAttachment(admin, path, f.content, f.mime)
+    meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
+    if (f.from) await removeAttachment(admin, f.from)
+  }
+  await setMessageAttachments(admin, rec.message, meta)
+}
+
+/** Builds the message once and sends it. Returns the same copy for Sent. */
+async function sendOut(
+  cred: Creds,
+  accessToken: string | undefined,
+  { to, cc, bcc }: People,
+  mail: { subject: string; html: string; text: string; messageId: string; files: Attached[]; talk: Conversation },
+) {
+  const { subject, html, text, messageId, files, talk } = mail
+  const address = String(cred.email)
   const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
-    from: fromHeader,
+    from: cred.display_name ? { name: String(cred.display_name), address } : address,
     to,
     cc: cc.length ? cc : undefined, // the bcc addresses are only in the envelope below, never in the e-mail itself
     subject,
     html,
     text,
     messageId,
-    inReplyTo: inReplyTo || undefined,
-    references: references.length ? references : undefined,
+    inReplyTo: talk.inReplyTo || undefined,
+    references: talk.references.length ? talk.references : undefined,
     headers: { 'X-Mailer': 'ByKonsol' },
     attachments: files.map(f => ({ filename: f.name, content: f.content, contentType: f.mime })),
   })
   const raw = built.message as Buffer
+  const failed = await sendRaw(cred, accessToken, [...to, ...cc, ...bcc], raw)
+  return failed ? refuse(failed, 502) : raw
+}
 
+/** The saved sign-in of the mailbox, with a fresh token when it uses one. */
+async function signInOf(admin: AnyDb, b: Mail) {
+  const { data: cred, error } = await emailSmtpCreds(admin, { p_kind: b.kind, p_mailbox: b.mailbox_id })
+  if (error || !hasLogin(cred)) return refuse('This mailbox has no saved sign-in. Reconnect it in Email Setup.', 400)
   try {
-    await (
-      await smtpTransport({
-        host: cred.smtp_host,
-        port: cred.smtp_port,
-        secure: cred.smtp_ssl !== false,
-        user: cred.username,
-        password: cred.password,
-        accessToken,
-      })
-    ).sendMail({ envelope: { from: cred.email, to: [...to, ...cc, ...bcc] }, raw })
+    return { cred, accessToken: (await withToken(cred)).accessToken }
   } catch (e) {
-    return refuse(friendlyError(e, 'SMTP'), 502)
+    return refuse(errorText(e), 400)
   }
+}
 
-  let filed = AUTO_SENT.test(String(cred.smtp_host))
-  if (!filed) {
-    let c: Awaited<ReturnType<typeof imapClient>> | undefined
-    try {
-      c = await imapClient({
-        host: cred.imap_host,
-        port: cred.imap_port,
-        secure: cred.imap_ssl !== false,
-        user: cred.username,
-        password: cred.password,
-        accessToken,
-      })
-      await c.connect()
-      const sent = (await c.list()).find(f => f.specialUse === '\\Sent')?.path
-      if (sent) {
-        // the copy in Sent does say who got it as bcc, as in other mail programs
-        const copy = bcc.length ? Buffer.concat([Buffer.from(`Bcc: ${bcc.join(', ')}\n`), raw]) : raw
-        await c.append(sent, copy, ['\\Seen'])
-        filed = true
-      }
-      await c.logout()
-    } catch {
-      try {
-        c?.close()
-      } catch {}
-    }
+/** The sender's own uploads, and the chosen files of the message that is forwarded; together up to 20 MB */
+async function allFiles(db: AnyDb, admin: AnyDb, outbox: string, b: Mail) {
+  try {
+    const files = [
+      ...(await ownFiles(admin, outbox, b.attachments)),
+      ...(await forwardedFiles(db, admin, b.forward_files)),
+    ]
+    const size = files.reduce((s, f) => s + f.content.length, 0)
+    return size > MAX_BYTES ? refuse('Attachments are over 20 MB in total', 400) : files
+  } catch (e) {
+    return refuse(errorText(e), 400)
   }
+}
 
-  // 5. record it in ByKonsol and move the attachments next to the conversation
-  const { data: rec, error: rErr } = await emailRecordSent(admin, {
+/** May this person send from this mailbox (shared = their function, personal = their own), and which conversation is it? */
+async function allowedTalk(db: AnyDb, b: Mail) {
+  const { data: mine } = await emailMyMailboxes(db)
+  const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
+  if (!box) return refuse('You cannot send from this mailbox', 403)
+  const talk = b.thread_id ? await conversation(db, b) : NEW_CONVERSATION
+  return talk ?? refuse('This conversation is not in that mailbox', 403)
+}
+
+type Sent = {
+  cred: Creds
+  people: People
+  talk: Conversation
+  mail: { subject: string; html: string; text: string; messageId: string }
+  files: Attached[]
+}
+/** Writes the sent e-mail down in its conversation, or in a new one */
+const recorded = (admin: AnyDb, user: string, b: Mail, { cred, people, talk, mail, files }: Sent) =>
+  emailRecordSent(admin, {
     p_kind: b.kind,
     p_mailbox: b.mailbox_id,
-    p_thread: thread?.id || null,
-    p_user: user.id,
+    p_thread: talk.id,
+    p_user: user,
     p_msg: {
-      message_id: messageId,
-      in_reply_to: inReplyTo,
-      references,
+      message_id: mail.messageId,
+      in_reply_to: talk.inReplyTo,
+      references: talk.references,
       from: String(cred.email).toLowerCase(),
       from_name: cred.display_name,
-      to,
-      cc,
-      bcc,
-      subject,
-      html,
-      text,
+      ...people,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
       has_attachments: files.length > 0,
     },
   })
+
+/** The person, the mailbox and the addresses of a call, or why it cannot be sent */
+async function readMail(req: NextRequest) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return refuse('Please sign in again', 401)
+  const b = await readBody(req, MAIL, { large: true })
+  if (!b.mailbox_id || !b.kind) return refuse('Choose a mailbox', 400)
+  const people = { to: clean(b.to), cc: clean(b.cc), bcc: clean(b.bcc) }
+  const wrong = addressProblem(people)
+  return wrong ? refuse(wrong, 400) : { supabase, user: data.user, b, people }
+}
+
+export async function POST(req: NextRequest) {
+  const asked = await readMail(req)
+  if (asked instanceof Response) return asked
+  const { supabase, user, b, people } = asked
+  const talk = await allowedTalk(supabase, b)
+  if (talk instanceof Response) return talk
+
+  const admin = createAdminClient()
+  const signIn = await signInOf(admin, b)
+  if (signIn instanceof Response) return signIn
+  const { cred, accessToken } = signIn
+
+  const files = await allFiles(supabase, admin, `${cred.organization_id}/outbox/${user.id}/`, b)
+  if (files instanceof Response) return files
+
+  // send it, then file the same copy in Sent
+  const messageId = `<${randomUUID()}@${String(cred.email).split('@')[1] || 'bykonsol.app'}>`
+  const mail = { subject: b.subject || '(no subject)', html: b.html, text: toText(b.html), messageId }
+  const raw = await sendOut(cred, accessToken, people, { ...mail, files, talk })
+  if (raw instanceof Response) return raw
+  const filed = await fileInSent(cred, accessToken, people.bcc, raw)
+
+  // record it in ByKonsol and move the attachments next to the conversation
+  const { data: rec, error: rErr } = await recorded(admin, user.id, b, { cred, people, talk, mail, files })
   if (rErr) return NextResponse.json({ ok: true, warning: 'Sent, but ByKonsol could not file a copy: ' + rErr.message })
-  if (files.length && rec?.message) {
-    const meta: { name: string; size: number; mime: string; storage_path: string | null }[] = []
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i]
-      const path = `${rec.company}/${rec.thread}/${rec.message}/${i}-${f.name.replace(/[^\w.\-() ]+/g, '_').slice(-120)}`
-      const up = await uploadAttachment(admin, path, f.content, f.mime)
-      meta.push({ name: f.name, size: f.content.length, mime: f.mime, storage_path: up.error ? null : path })
-      if (f.from) await removeAttachment(admin, f.from)
-    }
-    await setMessageAttachments(admin, rec.message, meta)
-  }
+  if (files.length && rec?.message) await keepFiles(admin, rec, files)
   return NextResponse.json({ ok: true, thread_id: rec?.thread, message_id: rec?.message, filed_in_sent: filed })
 }

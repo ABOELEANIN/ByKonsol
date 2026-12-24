@@ -13,12 +13,54 @@ export { ActAsTasks, ActAsButton, UpgradeButton, UpgradeRequests } from './ActAs
 
 const light = { fontWeight: 400, color: C.sec } as const
 
+const mayAct = (st: BarProps['st']) => !!(st.types.length || st.as_admin || st.internal_ok || st.internal_user_id)
+type Acting = ReturnType<typeof useActing>
+type BarProps = {
+  st: NonNullable<ReturnType<typeof useActAs>[0]>
+  acting: Acting
+  bar: { color: string; busy: Acting['busy']; msg: string; stopText: string }
+  show: () => void
+}
+const AsExternal = ({ st, acting, bar }: BarProps) => (
+  <PersonBar
+    {...bar}
+    title="ACTING AS EXTERNAL ADMIN"
+    onStop={acting.stop}
+    who={
+      <span translate="no">
+        {st.name}
+        {st.prt_code ? (
+          <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 400, color: C.faint }}> · {st.prt_code}</span>
+        ) : null}
+        {st.customer_name ? <span style={light}> · {st.customer_name}</span> : null}
+      </span>
+    }
+  />
+)
+const AsManager = ({ st, acting, bar, show }: BarProps) => (
+  <PersonBar
+    {...bar}
+    title="ACTING AS LOGISTICS MANAGER"
+    onStop={acting.stopManager}
+    who={
+      <>
+        {st.manager_customer_name}
+        {st.manager_names ? <span style={light}> · {st.manager_names}</span> : null}
+      </>
+    }
+  >
+    <Btn small variant="ghost" color={C.sec} disabled={acting.busy} onClick={show}>
+      ACT AS EXTERNAL ORGANIZATION
+    </Btn>
+  </PersonBar>
+)
+
 /** The "ACT AS" control shown on every page to users allowed to act on behalf of partners. */
 export default function ActAsBar() {
   const [st] = useActAs()
   const picker = useActPicker(st)
   const acting = useActing(st, picker)
-  if (!st || (!st.types.length && !st.as_admin && !st.internal_ok && !st.internal_user_id)) return null
+  if (!st || !mayAct(st)) return null
 
   const show = () => {
     acting.forget()
@@ -26,31 +68,14 @@ export default function ActAsBar() {
   }
   const said = picker.open ? '' : acting.msg
   const bar = { color: ACT_COLOR, busy: acting.busy, msg: said, stopText: 'STOP' }
+  const bars = { st, acting, bar, show }
   return (
     <>
       {st.active && !st.as_admin ? (
         <PartnerPage st={st} acting={acting} onSwitch={show} />
       ) : (
         <>
-          {st.active && (
-            <PersonBar
-              {...bar}
-              title="ACTING AS EXTERNAL ADMIN"
-              onStop={acting.stop}
-              who={
-                <span translate="no">
-                  {st.name}
-                  {st.prt_code ? (
-                    <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 400, color: C.faint }}>
-                      {' '}
-                      · {st.prt_code}
-                    </span>
-                  ) : null}
-                  {st.customer_name ? <span style={light}> · {st.customer_name}</span> : null}
-                </span>
-              }
-            />
-          )}
+          {st.active && <AsExternal {...bars} />}
           {st.internal_user_id && (
             <InternalBanner
               st={st}
@@ -60,23 +85,7 @@ export default function ActAsBar() {
               }}
             />
           )}
-          {st.manager_customer_id && !st.internal_user_id && (
-            <PersonBar
-              {...bar}
-              title="ACTING AS LOGISTICS MANAGER"
-              onStop={acting.stopManager}
-              who={
-                <>
-                  {st.manager_customer_name}
-                  {st.manager_names ? <span style={light}> · {st.manager_names}</span> : null}
-                </>
-              }
-            >
-              <Btn small variant="ghost" color={C.sec} disabled={acting.busy} onClick={show}>
-                ACT AS EXTERNAL ORGANIZATION
-              </Btn>
-            </PersonBar>
-          )}
+          {st.manager_customer_id && !st.internal_user_id && <AsManager {...bars} />}
         </>
       )}
       {picker.open && <Picker st={st} picker={picker} acting={acting} />}

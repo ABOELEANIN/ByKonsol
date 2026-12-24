@@ -65,11 +65,16 @@ export function chooseLanguage(l: Locale, next?: string) {
   // Signed-in visitors also keep it on their profile (ignored for visitors)
   // The installed app skips the website and opens the sign-in page
   const target = next ?? (isStandalone() ? '/login' : null)
-  const go = () => (target ? window.location.replace(target) : window.location.reload())
+  const go = () => {
+    clearTimeout(late)
+    if (target) window.location.replace(target)
+    else window.location.reload()
+  }
+  // The page does not wait longer than this for the profile
+  const late = setTimeout(go, 1500)
   Promise.resolve(setMyLanguage(createClient(), { p_lang: l }))
     .catch(() => {})
     .finally(go)
-  setTimeout(go, 1500)
 }
 
 /** Full-screen language chooser shown before the landing page until the visitor picks a language */

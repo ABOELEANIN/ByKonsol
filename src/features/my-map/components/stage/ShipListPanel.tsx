@@ -189,10 +189,12 @@ export function ShowList({ m }: { m: MyMap }) {
     <button
       type="button"
       onClick={() => setListOpen(true)}
+      data-over-map=""
       style={{
         position: 'absolute',
         zIndex: 1000,
-        top: narrow && full ? 54 : 10,
+        top: narrow && full ? 60 : 10,
+        minHeight: 36,
         insetInlineStart: narrow && view === '3D' ? 10 : 56,
         background: 'var(--byk-surface)',
         color: 'var(--byk-text)',

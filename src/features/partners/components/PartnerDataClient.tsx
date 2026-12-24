@@ -36,18 +36,76 @@ const LIST: Record<Code, string[]> = {
 }
 const label = (n: string) => n.replace(/_/g, ' ')
 
-export default function PartnerDataClient({ companyName }: { companyName: string }) {
-  const supabase = useMemo(() => createClient(), [])
-  const { flash, node } = useToast()
-  const { customers, tables, rows, cust, setCust, loading, failed, again, load } = usePartnerData()
-  const [tab, setTab] = useState<Code>('PRB')
-  const [edit, setEdit] = useState<{ key: string | null; data: Values } | null>(null)
-  const [busy, setBusy] = useState(false)
+type Choices = { value: string; label: string }[]
+type FieldProps = {
+  c: Col
+  tab: Code
+  data: Values
+  put: (part: Values) => void
+  rows: ReturnType<typeof usePartnerData>['rows']
+  country?: string
+}
+const YES_NO: Choices = [
+  { value: 'Y', label: 'Yes' },
+  { value: 'N', label: 'No' },
+]
+const Branch = ({ data, put, rows, tab }: FieldProps) => (
+  <Field label="BRANCH" required>
+    <Select
+      value={data.BRN_CODE ?? ''}
+      // a department belongs to one branch: another branch, another choice of department
+      onChange={x => put({ ...(tab === 'PUS' ? { PDP_CODE: '' } : {}), BRN_CODE: x })}
+      placeholder="Choose…"
+      options={rows.PRB.map(r => ({ value: r.row_key, label: `${r.data.BRN_NAME || r.row_key} · ${r.row_key}` }))}
+    />
+  </Field>
+)
+const Department = ({ data, put, rows }: FieldProps) => (
+  <Field label="DEPARTMENT">
+    <Select
+      value={data.PDP_CODE ?? ''}
+      onChange={x => put({ PDP_CODE: x })}
+      placeholder="None"
+      options={rows.PDP.filter(r => !data.BRN_CODE || r.data.BRN_CODE === data.BRN_CODE).map(r => ({
+        value: r.row_key,
+        label: `${r.data.PDP_NAME || r.row_key} · ${r.row_key}`,
+      }))}
+    />
+  </Field>
+)
+const isAuto = ({ n }: Col, tab: Code) => AUTO.has(n) && !(n === 'BRN_NAME' && tab === 'PRB')
+/** One column of the row; nothing for what the portal fills in itself */
+function RowField(p: FieldProps) {
+  const { c, tab, data, put, country } = p
+  if (c.n === 'BRN_CODE' && tab !== 'PRB') return <Branch {...p} />
+  if (c.n === 'PDP_CODE' && tab === 'PUS') return <Department {...p} />
+  if (isAuto(c, tab)) return null
+  const v = data[c.n] ?? ''
+  const [standard, empty] = c.n === 'ACTIVE' ? ['Y', undefined] : ['', '—']
+  return (
+    <Field label={label(c.n)}>
+      {c.t === 'yesno' ? (
+        <Select value={v || standard} onChange={x => put({ [c.n]: x })} placeholder={empty} options={YES_NO} />
+      ) : (
+        <Input
+          value={v}
+          onChange={e => put({ [c.n]: e.target.value })}
+          placeholder={c.n === 'CNT_CODE' ? country : undefined}
+        />
+      )}
+    </Field>
+  )
+}
 
-  const me = customers.find(c => c.tenant_id === cust)
-  const tbl = tables.find(t => t.code === tab)
-  const branches = rows.PRB.map(r => ({ value: r.row_key, label: `${r.data.BRN_NAME || r.row_key} · ${r.row_key}` }))
-  const depts = rows.PDP.map(r => ({ value: r.row_key, label: `${r.data.PDP_NAME || r.row_key} · ${r.row_key}` }))
+type Edit = { key: string | null; data: Values }
+/** The lists of the chosen customer, the open row, and saving or deleting it */
+function useRows(flash: ReturnType<typeof useToast>['flash']) {
+  const supabase = useMemo(() => createClient(), [])
+  const lists = usePartnerData()
+  const { rows, cust, load } = lists
+  const [tab, setTab] = useState<Code>('PRB')
+  const [edit, setEdit] = useState<Edit | null>(null)
+  const [busy, setBusy] = useState(false)
 
   async function save() {
     if (!edit || !cust) return
@@ -84,58 +142,158 @@ export default function PartnerDataClient({ companyName }: { companyName: string
     load()
   }
 
-  const field = (c: Col) => {
-    const v = edit?.data[c.n] ?? ''
-    // a department belongs to one branch: another branch, another choice of department
-    const also = c.n === 'BRN_CODE' && tab === 'PUS' ? { PDP_CODE: '' } : {}
-    const set = (x: string) => setEdit(e => e && { ...e, data: { ...e.data, ...also, [c.n]: x } })
-    if (c.n === 'BRN_CODE' && tab !== 'PRB')
-      return (
-        <Field key={c.n} label="BRANCH" required>
-          <Select value={v} onChange={set} placeholder="Choose…" options={branches} />
-        </Field>
-      )
-    if (c.n === 'PDP_CODE' && tab === 'PUS')
-      return (
-        <Field key={c.n} label="DEPARTMENT">
-          <Select
-            value={v}
-            onChange={set}
-            placeholder="None"
-            options={depts.filter(
-              o =>
-                !edit?.data.BRN_CODE ||
-                rows.PDP.find(r => r.row_key === o.value)?.data.BRN_CODE === edit?.data.BRN_CODE,
-            )}
-          />
-        </Field>
-      )
-    if (AUTO.has(c.n) && !(c.n === 'BRN_NAME' && tab === 'PRB')) return null
-    if (c.t === 'yesno')
-      return (
-        <Field key={c.n} label={label(c.n)}>
-          <Select
-            value={v || (c.n === 'ACTIVE' ? 'Y' : '')}
-            onChange={set}
-            placeholder={c.n === 'ACTIVE' ? undefined : '—'}
-            options={[
-              { value: 'Y', label: 'Yes' },
-              { value: 'N', label: 'No' },
-            ]}
-          />
-        </Field>
-      )
-    return (
-      <Field key={c.n} label={label(c.n)}>
-        <Input
-          value={v}
-          onChange={e => set(e.target.value)}
-          placeholder={c.n === 'CNT_CODE' ? me?.cnt_code : undefined}
-        />
-      </Field>
-    )
+  return {
+    ...lists,
+    tab,
+    setTab,
+    edit,
+    setEdit,
+    busy,
+    save,
+    remove,
+    me: lists.customers.find(c => c.tenant_id === cust),
   }
+}
+type Part = { m: ReturnType<typeof useRows> }
 
+/** Which customer, and which of the three lists */
+const Bar = ({ m: { customers, cust, setCust, me, tab, setTab, rows } }: Part) => (
+  <div
+    style={{
+      padding: 12,
+      borderBottom: `1px solid ${C.border}`,
+      display: 'flex',
+      gap: 14,
+      alignItems: 'center',
+      flexWrap: 'wrap',
+    }}
+  >
+    <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>CUSTOMER</span>
+    <select
+      aria-label="Customer"
+      value={cust}
+      onChange={e => setCust(e.target.value)}
+      style={{
+        background: C.bg,
+        color: C.text,
+        border: `1px solid ${C.border}`,
+        borderRadius: 6,
+        padding: '6px 10px',
+        fontFamily: exo,
+        fontSize: 13,
+      }}
+    >
+      {customers.map(c => (
+        <option key={c.tenant_id} value={c.tenant_id}>
+          {c.customer}
+        </option>
+      ))}
+    </select>
+    {me && (
+      <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
+        You are <b style={{ color: C.text }}>{me.prt_name}</b> · external organization code {me.prt_code}
+      </span>
+    )}
+    <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+      {CODES.map(k => (
+        <button
+          key={k}
+          onClick={() => setTab(k)}
+          style={{
+            background: 'none',
+            border: 'none',
+            borderBottom: `2px solid ${tab === k ? C.orange : 'transparent'}`,
+            padding: '6px 10px',
+            color: tab === k ? C.text : C.muted,
+            fontFamily: mono,
+            fontSize: 12,
+            letterSpacing: '0.03em',
+            cursor: 'pointer',
+          }}
+        >
+          {TAB[k]} ({rows[k].length})
+        </button>
+      ))}
+    </span>
+  </div>
+)
+function Rows({ m: { failed, loading, again, rows, tab, setEdit } }: Part) {
+  if (failed || loading) return <Waiting why={failed} again={again} />
+  if (!rows[tab].length) return <Empty>NONE YET — ADD THE FIRST ONE</Empty>
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          <tr>
+            {LIST[tab].map(c => (
+              <Th key={c}>{label(c)}</Th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows[tab].map(r => (
+            <tr
+              key={r.row_key}
+              {...pressRow(() => setEdit({ key: r.row_key, data: { ...r.data } }))}
+              style={{ cursor: 'pointer' }}
+            >
+              {LIST[tab].map(c => (
+                <Td key={c} style={{ fontFamily: c === KEY[tab] ? mono : exo, fontSize: 13, whiteSpace: 'nowrap' }}>
+                  {String(r.data[c] ?? '')}
+                </Td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+function Fields({ m: { tab, tables, rows, me, setEdit }, edit }: Part & { edit: Edit }) {
+  const put = (part: Values) => setEdit(e => e && { ...e, data: { ...e.data, ...part } })
+  const cols = tables.find(t => t.code === tab)?.cols
+  return cols?.map(c => <RowField key={c.n} {...{ c, tab, put, rows }} data={edit.data} country={me?.cnt_code} />)
+}
+function RowDrawer({ m }: Part) {
+  const { edit, setEdit, tab, busy, save, remove } = m
+  return (
+    <Drawer
+      open={!!edit}
+      onClose={() => setEdit(null)}
+      kicker={TAB[tab]}
+      title={edit?.key || 'NEW'}
+      width={520}
+      footer={
+        <>
+          {edit?.key && (
+            <Btn variant="ghost" color={C.red} disabled={busy} onClick={remove}>
+              DELETE
+            </Btn>
+          )}
+          <span style={{ flex: 1 }} />
+          <Btn variant="ghost" color={C.muted} onClick={() => setEdit(null)}>
+            CANCEL
+          </Btn>
+          <Btn disabled={busy} onClick={save}>
+            {busy ? 'SAVING…' : 'SAVE'}
+          </Btn>
+        </>
+      }
+    >
+      {!edit?.key && (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
+          The code is made for you when you save.
+        </div>
+      )}
+      {edit && <Fields m={m} edit={edit} />}
+    </Drawer>
+  )
+}
+
+export default function PartnerDataClient({ companyName }: { companyName: string }) {
+  const { flash, node } = useToast()
+  const m = useRows(flash)
+  const { customers, cust, loading, failed, again, tab, setEdit } = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
@@ -158,132 +316,11 @@ export default function PartnerDataClient({ companyName }: { companyName: string
         </Panel>
       ) : (
         <Panel>
-          <div
-            style={{
-              padding: 12,
-              borderBottom: `1px solid ${C.border}`,
-              display: 'flex',
-              gap: 14,
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}
-          >
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>CUSTOMER</span>
-            <select
-              aria-label="Customer"
-              value={cust}
-              onChange={e => setCust(e.target.value)}
-              style={{
-                background: C.bg,
-                color: C.text,
-                border: `1px solid ${C.border}`,
-                borderRadius: 6,
-                padding: '6px 10px',
-                fontFamily: exo,
-                fontSize: 13,
-              }}
-            >
-              {customers.map(c => (
-                <option key={c.tenant_id} value={c.tenant_id}>
-                  {c.customer}
-                </option>
-              ))}
-            </select>
-            {me && (
-              <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-                You are <b style={{ color: C.text }}>{me.prt_name}</b> · external organization code {me.prt_code}
-              </span>
-            )}
-            <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
-              {CODES.map(k => (
-                <button
-                  key={k}
-                  onClick={() => setTab(k)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: `2px solid ${tab === k ? C.orange : 'transparent'}`,
-                    padding: '6px 10px',
-                    color: tab === k ? C.text : C.muted,
-                    fontFamily: mono,
-                    fontSize: 12,
-                    letterSpacing: '0.03em',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {TAB[k]} ({rows[k].length})
-                </button>
-              ))}
-            </span>
-          </div>
-          {failed || loading ? (
-            <Waiting why={failed} again={again} />
-          ) : rows[tab].length === 0 ? (
-            <Empty>NONE YET — ADD THE FIRST ONE</Empty>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    {LIST[tab].map(c => (
-                      <Th key={c}>{label(c)}</Th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows[tab].map(r => (
-                    <tr
-                      key={r.row_key}
-                      {...pressRow(() => setEdit({ key: r.row_key, data: { ...r.data } }))}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      {LIST[tab].map(c => (
-                        <Td
-                          key={c}
-                          style={{ fontFamily: c === KEY[tab] ? mono : exo, fontSize: 13, whiteSpace: 'nowrap' }}
-                        >
-                          {String(r.data[c] ?? '')}
-                        </Td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <Bar m={m} />
+          <Rows m={m} />
         </Panel>
       )}
-
-      <Drawer
-        open={!!edit}
-        onClose={() => setEdit(null)}
-        kicker={TAB[tab]}
-        title={edit?.key || 'NEW'}
-        width={520}
-        footer={
-          <>
-            {edit?.key && (
-              <Btn variant="ghost" color={C.red} disabled={busy} onClick={remove}>
-                DELETE
-              </Btn>
-            )}
-            <span style={{ flex: 1 }} />
-            <Btn variant="ghost" color={C.muted} onClick={() => setEdit(null)}>
-              CANCEL
-            </Btn>
-            <Btn disabled={busy} onClick={save}>
-              {busy ? 'SAVING…' : 'SAVE'}
-            </Btn>
-          </>
-        }
-      >
-        {!edit?.key && (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 }}>
-            The code is made for you when you save.
-          </div>
-        )}
-        {tbl?.cols.map(field)}
-      </Drawer>
+      <RowDrawer m={m} />
       {node}
     </div>
   )

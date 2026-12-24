@@ -18,6 +18,8 @@ type Dict = {
   exact: Map<string, string>
   /** texts with {a}, {b}, … by the first word of the text, by its last word when it starts with a changing part, else under '' */
   patterns: Map<string, Map<string, Pattern>>
+  /** "e.g." with the signs of the language: "p. ej.", "مثال:" */
+  example?: string
 }
 
 const key = (s: string) => s.replace(/\s+/g, ' ').trim().toUpperCase()
@@ -83,6 +85,7 @@ export function addTranslation(m: Dict, en: string, translation: string | null |
   const k = key(split(en).core)
   const t = split(translation).core || translation
   if (!k) return false
+  if (k === 'E.G') m.example = translation.trim()
   // {n} beside a fixed number ("{n} ready (3+ organizations)") cannot be found by its numbers alone
   if (HOLE.test(k) || (k.includes('{N}') && /\d/.test(k))) return addPattern(m, split(en).core, t)
   if (m.exact.has(k) && (!replace || m.exact.get(k) === t)) return false
@@ -121,6 +124,11 @@ function lookPattern(m: Dict, core: string, depth: number): string | undefined {
   })
 }
 
+/** "e.g. Flour": the sign for an example as the language writes it, then the example */
+function lookExample(m: Dict, core: string, depth: number): string | undefined {
+  const eg = /^e\.g\.\s+/i.exec(core)
+  if (eg && m.example) return m.example + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
+}
 function look(m: Dict, core: string, depth: number): string | undefined {
   const hit = m.exact.get(key(core))
   if (hit !== undefined) return hit
@@ -142,12 +150,7 @@ function look(m: Dict, core: string, depth: number): string | undefined {
   const count = /^(\d+(?:[.,]\d+)*) (.+)$/.exec(core)
   const counted = count && m.exact.get(key(count[2]))
   if (counted) return `${count[1]} ${counted}`
-  const eg = /^e\.g\.\s+/i.exec(core)
-  if (eg && depth < 2) {
-    const p = m.exact.get('E.G')
-    if (p) return p + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
-  }
-  const byPattern = depth < 2 ? lookPattern(m, core, depth) : undefined
+  const byPattern = depth < 2 ? (lookExample(m, core, depth) ?? lookPattern(m, core, depth)) : undefined
   if (byPattern !== undefined) return byPattern
   if (depth < 2)
     for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {

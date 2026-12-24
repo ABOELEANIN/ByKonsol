@@ -21,44 +21,54 @@ import {
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
+type Db = ReturnType<typeof createAdminClient>
+type Payload = {
+  url?: string
+  buttons?: { id: string; title: string }[]
+  template?: string
+  params?: string[]
+}
+
+/** WhatsApp takes free text only within a day of the last message of a person; asked once for each phone */
+const windows = (db: Db) => {
+  const open: Record<string, boolean> = {}
+  return async (phone: string) => {
+    if (open[phone] === undefined) {
+      const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
+      const { count } = await messagesFromSince(db, phone, since)
+      open[phone] = (count || 0) > 0
+    }
+    return open[phone]
+  }
+}
+function sendAlert(phone: string, body: string, given: Payload | null, free: boolean) {
+  const p = given || {}
+  if (!free) return sendTemplate(phone, p.template || 'byk_notice', p.params || [body], p.buttons || [])
+  const text = p.url ? `${body}\n\nOpen: ${SITE}${p.url}` : body
+  return p.buttons?.length ? sendButtons(phone, text, p.buttons) : sendText(phone, text)
+}
+
 async function run() {
   const db = createAdminClient()
   const { data: queued } = await queuedMessages(db)
   if (!queued?.length) return { sent: 0 }
-  if (!(await waKeys())) {
-    await holdMessages(
-      db,
-      queued.map(q => q.id),
-    )
-    return { sent: 0, waiting_setup: queued.length }
-  }
-  let sent = 0,
-    failed = 0
-  const windowOpen: Record<string, boolean> = {}
+  const ids = queued.map(q => q.id)
+  if (await waKeys()) return sendAll(db, queued)
+  await holdMessages(db, ids)
+  return { sent: 0, waiting_setup: ids.length }
+}
+
+type Queued = NonNullable<Awaited<ReturnType<typeof queuedMessages>>['data']>
+async function sendAll(db: Db, queued: Queued) {
+  const isOpen = windows(db)
+  let sent = 0
+  let failed = 0
   // only WeCom messages have no phone, and those never wait in this queue
   for (const { phone, ...q } of queued.flatMap(q => (q.phone ? [{ ...q, phone: q.phone }] : []))) {
     // claim it, so two runs never send the same alert
     const { data: claimed } = await claimMessage(db, q.id)
     if (!claimed?.length) continue
-    if (windowOpen[phone] === undefined) {
-      const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { count } = await messagesFromSince(db, phone, since)
-      windowOpen[phone] = (count || 0) > 0
-    }
-    const p = (q.payload || {}) as {
-      url?: string
-      buttons?: { id: string; title: string }[]
-      template?: string
-      params?: string[]
-    }
-    const link = p.url ? `${SITE}${p.url}` : ''
-    let r: { id?: string; error?: string }
-    if (windowOpen[phone]) {
-      const text = `${q.body || ''}${link ? `\n\nOpen: ${link}` : ''}`
-      r = p.buttons?.length ? await sendButtons(phone, text, p.buttons) : await sendText(phone, text)
-    } else {
-      r = await sendTemplate(phone, p.template || 'byk_notice', p.params || [q.body || ''], p.buttons || [])
-    }
+    const r = await sendAlert(phone, q.body || '', q.payload as Payload | null, await isOpen(phone))
     if (r.id) {
       sent++
       await markSent(db, q.id, r.id)

@@ -42,37 +42,38 @@ function parseCsv(text: string): string[][] {
   return rows
 }
 
+const codeIn = (v: string) => v.trim().toUpperCase()
+/** An empty field is no place, and not the place 0 */
+function degrees(v: string) {
+  const n = parseFloat(v)
+  return Number.isFinite(n) ? n : null
+}
+/** One airport; `at` gives a column of its row, empty when the file does not have it */
+function airportOf(at: (name: string) => string): AirportRow {
+  const icao = codeIn(at('icao_code') || at('gps_code'))
+  return {
+    ident: at('ident'),
+    iata_code: codeIn(at('iata_code')),
+    icao_code: /^[A-Z]{4}$/.test(icao) ? icao : null,
+    name: at('name'),
+    airport_type: at('type'),
+    latitude: degrees(at('latitude_deg')),
+    longitude: degrees(at('longitude_deg')),
+    country_code: at('iso_country') || null,
+    municipality: at('municipality') || null,
+  }
+}
+
 function mapAirports(csv: string, types: string[] = ['large_airport', 'medium_airport']): AirportRow[] {
   const [head, ...rows] = parseCsv(csv)
   if (!head) return []
   const ix = (name: string) => head.indexOf(name)
   const need = ['ident', 'type', 'name', 'latitude_deg', 'longitude_deg', 'iso_country', 'municipality', 'iata_code']
   for (const k of need) if (ix(k) < 0) throw new Error(`OurAirports CSV is missing column ${k}`)
-  const iIcao = ix('icao_code'),
-    iGps = ix('gps_code')
-  const out: AirportRow[] = []
-  for (const r of rows) {
-    const type = r[ix('type')]
-    const iata = (r[ix('iata_code')] || '').trim().toUpperCase()
-    if (!types.includes(type) || !/^[A-Z0-9]{3}$/.test(iata)) continue
-    const icaoRaw = ((iIcao >= 0 ? r[iIcao] : '') || (iGps >= 0 ? r[iGps] : '') || '').trim().toUpperCase()
-    // an empty field is no place, and not the place 0
-    const degrees = (name: string) => parseFloat(r[ix(name)])
-    const lat = degrees('latitude_deg'),
-      lon = degrees('longitude_deg')
-    out.push({
-      ident: r[ix('ident')],
-      iata_code: iata,
-      icao_code: /^[A-Z]{4}$/.test(icaoRaw) ? icaoRaw : null,
-      name: r[ix('name')],
-      airport_type: type,
-      latitude: Number.isFinite(lat) ? lat : null,
-      longitude: Number.isFinite(lon) ? lon : null,
-      country_code: r[ix('iso_country')] || null,
-      municipality: r[ix('municipality')] || null,
-    })
-  }
-  return out
+  const at = (r: string[], name: string) => r[ix(name)] || ''
+  return rows
+    .filter(r => types.includes(at(r, 'type')) && /^[A-Z0-9]{3}$/.test(codeIn(at(r, 'iata_code'))))
+    .map(r => airportOf(name => at(r, name)))
 }
 
 export const ourairports: Connector = {
