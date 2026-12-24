@@ -43,6 +43,19 @@ export default function ResetClient() {
     window.location.href = '/home'
   }
 
+  /** The link in the e-mail works once; false: the person was told why it did not */
+  async function spendLink() {
+    const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: token })
+    if (!error) {
+      setToken('')
+      return true
+    }
+    // no connection is not a used link: the person can press the button again
+    if (isAuthRetryableFetchError(error)) setErr('Something went wrong. Please try again')
+    else setStage('dead')
+    return false
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setErr('')
@@ -58,16 +71,7 @@ export default function ResetClient() {
         setErr(LEAKED_PASSWORD)
         return
       }
-      if (token) {
-        const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: token })
-        if (error) {
-          // no connection is not a used link: the person can press the button again
-          if (isAuthRetryableFetchError(error)) setErr('Something went wrong. Please try again')
-          else setStage('dead')
-          return
-        }
-        setToken('')
-      }
+      if (token && !(await spendLink())) return
       const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
       if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
         setStage('code')
