@@ -128,6 +128,18 @@ with an opposite line. The duty is never entered as a cost: it is read from the 
 Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
 container never ends the days of another.
 
+## A period of a qualified industrial zone
+
+A factory (`cst.qiz_facility`) has periods (`cst.qiz_period`) with exports and content that was bought or worked in (`cst.qiz_entry`).
+Each rule (`cst.qiz_rule`, with its legal source) names which content counts and its smallest share of the exports.
+
+- share = content that counts / exports, in the currency of the period. It is compared before it is rounded; exactly the smallest share is enough.
+- Content counts only with evidence that is valid on the day of its invoice. When the content without evidence would be enough, the result is
+  "evidence is missing" and not "not met".
+- Every rule is worked out by itself: too much of one content does not help another rule. The period has the rules of its last day.
+- A result under a source that nobody has confirmed is met with a condition. An export on a day without qualification gives "factory not qualified".
+- An invoice or an export declaration line counts once, in one period. A closed period keeps the result it was closed with, and its rule cannot change.
+
 ## Amounts that are never added together
 
 | Amount                      | Kept in                                        | Never shown as       |
@@ -150,11 +162,21 @@ container never ends the days of another.
 
 ## Which regimes go together
 
-| Two uses of the same goods                  | Enforced now                                              |
-| ------------------------------------------- | --------------------------------------------------------- |
-| Suspended duty and duty back                | Yes: suspended duty cannot be recorded as paid            |
-| The same duty in two claims                 | Yes                                                       |
-| The same export value twice in a programme  | Yes                                                       |
-| The same material in two exports            | Yes: the balance of the lot                               |
-| Export support for goods from a free zone   | No, open                                                  |
-| Duty back and export support for one export | Allowed; no source read says that they exclude each other |
+One export may support several assessments. `cst.regime_pair` has one answer for each two of the eight modules, the same for every organization:
+go together, go together under a condition, exclude each other, have nothing to do with each other, has to be checked, or does not occur. An
+answer in law needs its legal source; without one it stays "has to be checked". At the start only landed cost has an answer, because it uses no
+goods and claims nothing. The tab WHAT GOES TOGETHER shows every export that is used more than once and the pairs that somebody has to check.
+
+When two exclude each other, the database refuses whichever comes second for the same export: a claim, a proof of origin, an entry of a qualified
+zone, or goods of a regime that go into it.
+
+What never counts twice, whatever the list says:
+
+| Two uses of the same goods                 | How it is refused                             |
+| ------------------------------------------ | --------------------------------------------- |
+| Suspended duty and duty back               | Suspended duty cannot be recorded as paid     |
+| The same duty in two claims                | The proven duty of the import line            |
+| The same export value twice in a programme | The value of the export line                  |
+| The same material in two exports           | The balance of the lot                        |
+| The same export in two periods of a zone   | One entry per export line                     |
+| Duty and its refund in the landed cost     | The refund counts when the money was received |

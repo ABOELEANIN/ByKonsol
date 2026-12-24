@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/infra/session/me'
 import { OriginClient } from '@/features/origin'
+import { Qiz } from '@/features/qiz'
 
 export const dynamic = 'force-dynamic'
 
-// PROOF OF ORIGIN: the register of certificates and declarations, and one product under every agreement.
+// PROOF OF ORIGIN: the register of certificates and declarations, one product under every agreement, and the qualified zones.
 // For the same people as CUSTODY & DUTY RECOVERY; the database checks every call.
 export default async function OriginPage() {
   const me = await getMe()
@@ -17,5 +18,5 @@ export default async function OriginPage() {
       </div>
     )
   }
-  return <OriginClient />
+  return <OriginClient qiz={<Qiz />} />
 }

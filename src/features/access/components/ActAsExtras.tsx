@@ -5,6 +5,7 @@ import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
 import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg, mono, C, exo, Btn, Input } from '@/shared/ui/kit'
 import { useActAs, ACT_EVENT, ACT_COLOR, ACT_TYPE, ACT_OPEN } from './actAsShared'
 
@@ -28,16 +29,24 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ t: string; ok: boolean; d?: string } | null>(null)
+  const ask = useLatest()
   const load = useCallback(() => {
+    const newest = ask()
     actAsSteps(supabase).then(({ data, error }) => {
+      if (!newest()) return
       if (error) {
         setMsg({ t: errMsg(error), ok: false })
       } else setRows((data || []) as Row[])
     })
-  }, [supabase])
+  }, [supabase, ask])
   useEffect(() => {
     load()
-    const h = () => load()
+    const h = () => {
+      // the steps of the organization acted for before must not stand under the name of the new one
+      setRows(null)
+      setMsg(null)
+      load()
+    }
     window.addEventListener(ACT_EVENT, h)
     return () => window.removeEventListener(ACT_EVENT, h)
   }, [load])

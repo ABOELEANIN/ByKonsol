@@ -18,7 +18,7 @@ import type {
   Step,
 } from '../lib/claims'
 
-export type Tab = 'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'SOURCES'
+export type Tab = 'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'PAIRS' | 'SOURCES'
 type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; EDF: ExportLine[] | null }
 
 /** The page GUARANTEES & CLAIMS: what is read, and every change that can be made */

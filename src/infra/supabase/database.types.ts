@@ -5262,6 +5262,16 @@ export type Database = {
         }
         Returns: { code: string | null; name: string | null }[]
       }
+      fn_pair_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_pair_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_partner_delete_row: {
         Args: {
           p_tenant: string | null
@@ -5402,6 +5412,60 @@ export type Database = {
           p: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_qiz_entries: {
+        Args: {
+          p_period: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_qiz_entry_remove: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: undefined
+      }
+      fn_qiz_entry_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_qiz_facility_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_qiz_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_qiz_period_close: {
+        Args: {
+          p_period: string | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_qiz_period_reopen: {
+        Args: {
+          p_period: string | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_qiz_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_qiz_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_query_speed: {
         Args: {

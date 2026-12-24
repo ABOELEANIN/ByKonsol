@@ -1,0 +1,206 @@
+// Factories in qualified zones, their periods and rules as the database gives them, with the words of their codes.
+type Opt = { value: string; label: string }
+
+export type Facility = {
+  id: string
+  name: string
+  zone: string | null
+  qualification_no: string | null
+  valid_from: string | null
+  valid_to: string | null
+  suspended_on: string | null
+  note: string | null
+  state: string
+}
+export type Rule = {
+  id: string
+  rule_code: string
+  counts: string[]
+  min_pct: number
+  source_id: string
+  source: string
+  url: string | null
+  verified_on: string | null
+  effective_from: string
+  effective_to: string | null
+  note: string | null
+}
+export type RuleResult = {
+  rule_code: string
+  counts: string[]
+  min_pct: number
+  counted: number
+  open: number
+  needed: number
+  difference: number
+  share: number | null
+  state: string
+}
+export type Result = {
+  exports: number
+  exports_outside: number
+  inputs_unproven: number
+  rules: RuleResult[]
+  state: string
+}
+export type Period = {
+  id: string
+  facility_id: string
+  facility: string
+  first_day: string
+  last_day: string
+  currency: string
+  status: 'OPEN' | 'CLOSED'
+  note: string | null
+  days_left: number
+  result: Result
+}
+export type Export = {
+  id: string
+  declaration_no: string | null
+  item_code: string | null
+  day: string | null
+  amount: number
+  currency: string | null
+}
+export type Entry = {
+  id: string
+  kind: 'EXPORT' | 'INPUT'
+  content: string | null
+  day: string
+  partner: string
+  document_ref: string
+  description: string | null
+  amount: number
+  currency: string
+  fx_rate: number
+  evidence_ref: string | null
+  evidence_until: string | null
+  declaration_line_id: string | null
+  intermediary: string | null
+  importer: string | null
+  sale_ref: string | null
+  transport_ref: string | null
+  direct_shipment: boolean | null
+  value: number
+  state: string
+  missing: string[] | null
+}
+export type Home = {
+  on: boolean
+  is_admin: boolean
+  facilities: Facility[]
+  rules: Rule[]
+  sources: { id: string; name: string }[]
+  periods: Period[]
+  exports: Export[]
+}
+
+export const CONTENTS: Opt[] = [
+  { value: 'ISRAEL', label: 'Israeli content' },
+  { value: 'EGYPT', label: 'Egyptian content' },
+  { value: 'US', label: 'Content from the United States' },
+  { value: 'PROCESSING', label: 'Processing in the zone' },
+  { value: 'OTHER', label: 'Other content, does not count' },
+]
+export const STATES: Opt[] = [
+  { value: 'MET', label: 'Met' },
+  { value: 'CONDITIONAL', label: 'Met, rule not confirmed' },
+  { value: 'NOT_MET', label: 'Not met' },
+  { value: 'EVIDENCE_MISSING', label: 'Evidence is missing' },
+  { value: 'FACILITY', label: 'Factory not qualified' },
+  { value: 'NOT_ASSESSED', label: 'Not judged yet' },
+]
+export const FACILITY_STATES: Opt[] = [
+  { value: 'QUALIFIED', label: 'Qualified' },
+  { value: 'EXPIRED', label: 'Ended' },
+  { value: 'NOT_YET', label: 'Not valid yet' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+  { value: 'NO_EVIDENCE', label: 'No evidence' },
+]
+export const ENTRY_STATES: Opt[] = [
+  ...FACILITY_STATES,
+  { value: 'COUNTS', label: 'Counts' },
+  { value: 'DOES_NOT_COUNT', label: 'Does not count' },
+]
+const MISSING: Opt[] = [
+  { value: 'TRANSPORT', label: 'Transport document' },
+  { value: 'DIRECT', label: 'Direct shipment' },
+  { value: 'SALE', label: 'Evidence of the sale' },
+  { value: 'IMPORTER', label: 'Importer' },
+]
+export const labelIn = (list: Opt[], value: string | null) => list.find(o => o.value === value)?.label ?? value ?? ''
+export const missingWords = (e: Entry) => (e.missing ?? []).map(m => labelIn(MISSING, m))
+/** ISRAELI_CONTENT is shown as ISRAELI CONTENT */
+export const ruleName = (code: string) => code.replaceAll('_', ' ')
+
+const GOOD = ['MET', 'QUALIFIED', 'COUNTS']
+const BAD = ['NOT_MET', 'FACILITY', 'EXPIRED', 'SUSPENDED']
+export const tone = (state: string): 'good' | 'bad' | 'open' =>
+  GOOD.includes(state) ? 'good' : BAD.includes(state) ? 'bad' : 'open'
+
+/** An open period that would fail as it stands: there is still time to buy or to get evidence */
+export const atRisk = (p: Period) =>
+  p.status === 'OPEN' && ['NOT_MET', 'EVIDENCE_MISSING', 'FACILITY'].includes(p.result.state)
+
+/** The boxes of a form: what the record has as text, or empty */
+const boxes = <K extends string>(keys: readonly K[], from?: Partial<Record<K, unknown>>) =>
+  Object.fromEntries(keys.map(k => [k, String(from?.[k] ?? '')])) as Record<K, string>
+
+const FACILITY = [
+  ...(['id', 'name', 'zone', 'qualification_no', 'valid_from', 'valid_to', 'suspended_on', 'note'] as const),
+]
+export type FacilityForm = Record<(typeof FACILITY)[number], string>
+export const facilityForm = (f?: Facility): FacilityForm => boxes(FACILITY, f)
+
+const RULE = ['id', 'rule_code', 'min_pct', 'source_id', 'effective_from', 'effective_to', 'note'] as const
+export type RuleForm = Record<(typeof RULE)[number], string> & { counts: string[] }
+export const ruleForm = (r?: Rule): RuleForm => ({ ...boxes(RULE, r), counts: r?.counts ?? [] })
+
+export type PeriodForm = Record<'id' | 'facility_id' | 'first_day' | 'last_day' | 'currency' | 'note', string>
+/** A new period begins the day after the last one of the factory. How long it is comes from the zone. */
+export function periodForm(home: Home, facility = home.facilities[0]?.id ?? ''): PeriodForm {
+  const before = home.periods
+    .filter(p => p.facility_id === facility)
+    .sort((a, b) => b.last_day.localeCompare(a.last_day))[0]
+  const empty = { id: '', facility_id: facility, last_day: '', note: '' }
+  if (!before) return { ...empty, first_day: '', currency: 'USD' }
+  const next = new Date(Date.parse(`${before.last_day}T00:00:00Z`) + 86_400_000)
+  return { ...empty, first_day: next.toISOString().slice(0, 10), currency: before.currency }
+}
+
+const ENTRY = [
+  ...(['id', 'content', 'day', 'partner', 'document_ref', 'description', 'currency', 'evidence_ref'] as const),
+  ...(['evidence_until', 'declaration_line_id', 'intermediary', 'importer', 'sale_ref', 'transport_ref'] as const),
+  ...(['amount', 'fx_rate', 'direct_shipment'] as const),
+]
+export type EntryForm = Record<(typeof ENTRY)[number], string> & { period_id: string; kind: Entry['kind'] }
+export const entryForm = (p: Period, kind: Entry['kind'], e?: Entry): EntryForm => ({
+  ...boxes(ENTRY, e ?? { currency: p.currency }),
+  period_id: p.id,
+  kind,
+})
+/** Choosing a released export fills in what its declaration says */
+export function withExport(f: EntryForm, x: Export | undefined): EntryForm {
+  if (!x) return { ...f, declaration_line_id: '' }
+  const said = Object.entries({ day: x.day, currency: x.currency, description: x.item_code }).filter(([, v]) => v)
+  return { ...f, ...Object.fromEntries(said), declaration_line_id: x.id, amount: String(x.amount) }
+}
+
+/** The statement of a period: first each rule, then every entry it was worked out from */
+export function statement(p: Period, entries: Entry[]): Record<string, unknown>[] {
+  const head = { factory: p.facility, first_day: p.first_day, last_day: p.last_day, currency: p.currency }
+  return [
+    ...p.result.rules.map(r => ({
+      ...head,
+      ...{ line: 'RULE', name: r.rule_code, state: r.state, required_pct: r.min_pct, share_pct: r.share },
+      ...{ value: r.counted, needed: r.needed, difference: r.difference },
+    })),
+    ...entries.map(e => ({
+      ...head,
+      ...{ line: e.kind, name: e.content ?? '', state: e.state, day: e.day, partner: e.partner },
+      ...{ document: e.document_ref, evidence: e.evidence_ref, evidence_until: e.evidence_until },
+      ...{ amount: e.amount, amount_currency: e.currency, rate: e.fx_rate, value: e.value },
+    })),
+  ]
+}
