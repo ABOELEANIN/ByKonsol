@@ -310,8 +310,9 @@ export function QueriesEditor({
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash('Query added — searched on the next run')
-    setQ('')
-    setNote('')
+    // the next words may be there already
+    setQ(now => (now === q ? '' : now))
+    setNote(now => (now === note ? '' : now))
     onChanged()
   }
   const save = async (x: LegalRow, patch: Partial<LegalRow>) => {
@@ -385,10 +386,10 @@ export function QueriesEditor({
                 dir="auto"
                 style={{ flex: 1 }}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') save(x, { query: editText })
+                  if (e.key === 'Enter' && editText.trim()) save(x, { query: editText })
                 }}
               />
-              <Btn small onClick={() => save(x, { query: editText })}>
+              <Btn small disabled={!editText.trim()} onClick={() => save(x, { query: editText })}>
                 SAVE
               </Btn>
               <Btn small variant="ghost" onClick={() => setEditId(null)}>

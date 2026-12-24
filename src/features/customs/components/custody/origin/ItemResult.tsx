@@ -19,8 +19,10 @@ const Agreement = ({ x }: { x: Row }) => (
 /** Which agreements the goods qualify for, and why: the rules of the one that is clicked. */
 export function ItemResult({ res }: { res: Row }) {
   const all = res.schemes || []
-  const [sel, setSel] = useState((all.find(x => x.qualifies !== null) || all[0])?.scheme_code ?? '')
-  const shown = all.find(x => x.scheme_code === sel)
+  const [picked, setPicked] = useState('')
+  // checked again for another agreement: the one that was clicked before may not be in the answer
+  const shown = all.find(x => x.scheme_code === picked) || all.find(x => x.qualifies !== null) || all[0]
+  const sel = shown?.scheme_code
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 6 }}>
@@ -44,7 +46,7 @@ export function ItemResult({ res }: { res: Row }) {
             {(res.schemes || []).map((x: Row) => (
               <tr
                 key={x.scheme_code}
-                {...pressRow(() => setSel(x.scheme_code ?? ''))}
+                {...pressRow(() => setPicked(x.scheme_code ?? ''))}
                 style={{
                   cursor: 'pointer',
                   background: sel === x.scheme_code ? 'rgba(249,115,22,0.08)' : undefined,

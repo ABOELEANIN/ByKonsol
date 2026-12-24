@@ -3,6 +3,7 @@ import type { Db } from '@/infra/supabase/types'
 import { lexLive, runLegalAction } from '../../data/platform'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { LegalRow } from './legal-shared'
 
 export function EngineCard({
@@ -16,9 +17,11 @@ export function EngineCard({
 }) {
   const [live, setLive] = useState<LegalRow | null>(null)
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
   const prev = useRef<string | null>(null)
   const poll = useCallback(async () => {
     const { data, error } = await lexLive(supabase)
+    setWhy(error ? errMsg(error) : '')
     if (error) return
     setLive(data)
     if (prev.current === 'running' && data.state !== 'running') onRunEnded()
@@ -38,7 +41,7 @@ export function EngineCard({
     setLive(data)
     flash(ok)
   }
-  if (!live) return null
+  if (!live) return <NoAnswer why={why} again={poll} />
   const r = live.run || {}
   const state = live.state as 'running' | 'queued' | 'idle'
   const color = state === 'running' ? C.green : state === 'queued' ? C.amber : C.faint

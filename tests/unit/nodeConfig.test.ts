@@ -66,6 +66,10 @@ describe('the settings of a workflow box as they are saved', () => {
     expect(conf('AI_EXTRACT', {})).toEqual({ fields: [] })
   })
 
+  it('refuses keys without a Latin letter or a number: they would all become one', () => {
+    expect(conf('AI_EXTRACT', { fields: [{ key: 'رقم' }, { key: 'مورد' }] })).toMatch(/^Write the key of each field/)
+  })
+
   it('makes a list of the blocked words, and keeps the other checks', () => {
     expect(conf('AI_GUARD', { checks: { words: 'free, , now ', tone: false } })).toEqual({
       checks: { words: ['free', 'now'], tone: false },

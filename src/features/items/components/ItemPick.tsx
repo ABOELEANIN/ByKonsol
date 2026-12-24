@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { bomItemSearch } from '../data/items'
 import { mono, C, exo, Badge } from '@/shared/ui/kit'
 import { useListKeys } from '@/shared/ui/useListKeys'
+import { unread } from '@/shared/lib/answers'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import { KIND_COLOR, lab } from './recipesShared'
 import type { Any } from './recipesShared'
@@ -28,18 +29,24 @@ export function ItemPick({
   const [q, setQ] = useState(value)
   const [hits, setHits] = useState<Any[]>([])
   const [show, setShow] = useState(false)
+  const [why, setWhy] = useState('')
+  const chosen = useRef(value)
+  chosen.current = value
   useEffect(() => {
     setQ(value)
   }, [value])
   useEffect(() => {
     if (!show || q.trim().length < 2) {
       setHits([])
+      setWhy('')
       return
     }
     let live = true // a later letter was typed: an older answer is not shown any more
     const t = setTimeout(async () => {
-      const { data } = await bomItemSearch(supabase, { p_tenant: tenant, p_q: q.trim(), p_limit: 12 })
-      if (live) setHits(((data || []) as Any[]).filter(h => !madeOnly || h.is_manufacturable))
+      const { data, error } = await bomItemSearch(supabase, { p_tenant: tenant, p_q: q.trim(), p_limit: 12 })
+      if (!live) return
+      setWhy(unread({ error }))
+      setHits(((data || []) as Any[]).filter(h => !madeOnly || h.is_manufacturable))
     }, 250)
     return () => {
       live = false
@@ -65,7 +72,12 @@ export function ItemPick({
           keys.setOn(-1)
         }}
         onFocus={() => setShow(true)}
-        onBlur={() => setTimeout(() => setShow(false), 200)}
+        onBlur={() =>
+          setTimeout(() => {
+            setShow(false)
+            setQ(chosen.current) // words that were not picked from the list are not what is saved
+          }, 200)
+        }
         placeholder="Code or words…"
         autoComplete="off"
         {...keys.field}
@@ -82,6 +94,11 @@ export function ItemPick({
           outline: 'none',
         }}
       />
+      {show && why && (
+        <div role="alert" style={{ fontSize: 11, color: C.red }}>
+          {why}
+        </div>
+      )}
       {listed.length > 0 && (
         <div
           id={keys.id}

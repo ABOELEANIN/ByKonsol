@@ -365,7 +365,7 @@ it('the legal engine is started, cancelled, and tells when a run has ended', asy
   const flash = vi.fn()
   const onRunEnded = vi.fn()
   const part = await partOf(EngineCard, { supabase: db(), flash, onRunEnded })
-  expect(part.text()).toBe('')
+  expect(part.text()).toContain('Not allowed')
   const pass = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms))
   server.answers['rpc.fn_lex_live'] = live('idle')
   await pass(30000)

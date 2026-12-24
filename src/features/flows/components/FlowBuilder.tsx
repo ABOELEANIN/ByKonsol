@@ -4,6 +4,7 @@ import FlowHeader from './FlowHeader'
 import FlowCanvas from './FlowCanvas'
 import FlowPanels from './FlowPanels'
 import FlowEmpty from './FlowEmpty'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 export default function FlowBuilder({
   templateId,
@@ -32,6 +33,7 @@ export default function FlowBuilder({
           : undefined
       }
     >
+      <NoAnswer why={m.why} again={m.load} />
       <FlowHeader m={m} />
       <FlowCanvas m={m} />
       <FlowPanels m={m} />

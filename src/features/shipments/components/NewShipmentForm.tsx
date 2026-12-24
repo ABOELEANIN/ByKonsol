@@ -2,7 +2,7 @@
 import { errorText } from '@/shared/lib/format'
 import Link from 'next/link'
 import PortPicker from '@/shared/ui/PortPicker'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { needed } from '@/shared/lib/answers'
 import { createShipment, findProcess, startShipment } from '../data/shipments'
@@ -51,6 +51,8 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  /** The shipment that was created but not started: trying again starts it, instead of creating it twice. */
+  const created = useRef<{ id: string; as: typeof form } | null>(null)
   const [form, setForm] = useState({
     module_code: 'FOU',
     reference: '',
@@ -67,41 +69,44 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
     setForm(f => ({ ...f, [k]: v }))
   }
 
+  /** Creates the shipment of the form and gives its id. */
+  async function create() {
+    const supabase = createClient()
+    const tenantId = await getTenantId()
+    // The organization's own process for the module, else the one ByKonsol recommends to everyone
+    const found = needed(await findProcess(supabase, tenantId, form.module_code))
+    const process = found?.find(p => p.tenant_id === tenantId) ?? found?.[0]
+    if (!process) throw new Error('There is no process for this module yet.')
+
+    const { data: shipment, error: err } = await createShipment(supabase, {
+      tenant_id: tenantId,
+      module_id: process.module_id,
+      template_id: process.id,
+      reference: form.reference.trim(),
+      description: form.description || null,
+      counterparty_id: form.counterparty_id || null,
+      port_of_loading: form.port_of_loading || null,
+      port_of_discharge: form.port_of_discharge || null,
+      incoterm: form.incoterm || null,
+      bl_type: form.bl_type || null,
+      bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
+      status: 'PENDING',
+    })
+    if (err || !shipment) throw new Error(err?.message ?? 'Failed to create shipment')
+    return shipment.id
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
     setError('')
     try {
-      const supabase = createClient()
-      const tenantId = await getTenantId()
-      // The organization's own process for the module, else the one ByKonsol recommends to everyone
-      const found = needed(await findProcess(supabase, tenantId, form.module_code))
-      const process = found?.find(p => p.tenant_id === tenantId) ?? found?.[0]
-      if (!process) throw new Error('There is no process for this module yet.')
-
-      // 1. Create shipment
-      const { data: shipment, error: err } = await createShipment(supabase, {
-        tenant_id: tenantId,
-        module_id: process.module_id,
-        template_id: process.id,
-        reference: form.reference.trim(),
-        description: form.description || null,
-        counterparty_id: form.counterparty_id || null,
-        port_of_loading: form.port_of_loading || null,
-        port_of_discharge: form.port_of_discharge || null,
-        incoterm: form.incoterm || null,
-        bl_type: form.bl_type || null,
-        bl_originals: form.bl_originals ? parseInt(form.bl_originals) : null,
-        status: 'PENDING',
-      })
-
-      if (err || !shipment) throw new Error(err?.message ?? 'Failed to create shipment')
-
-      // 2. Start the shipment: a template with a workflow opens its first steps, otherwise all steps open
-      const { error: startErr } = await startShipment(supabase, shipment.id)
+      if (created.current?.as !== form) created.current = { id: await create(), as: form }
+      // a template with a workflow opens its first steps, otherwise all steps open
+      const { error: startErr } = await startShipment(createClient(), created.current.id)
       if (startErr) throw new Error(startErr.message)
 
-      router.push(`/shipments/${shipment.id}`)
+      router.push(`/shipments/${created.current.id}`)
     } catch (e) {
       setError(errorText(e))
       setSaving(false)

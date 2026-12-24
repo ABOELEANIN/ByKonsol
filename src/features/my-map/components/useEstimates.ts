@@ -6,14 +6,18 @@ import { SeaMap } from '../lib/seaRoute'
 
 let sea: Promise<SeaMap | null> | null = null
 /** The sea of the whole world (4 KB), asked for once and only when a real shipment travels by sea. */
-const seaMap = () =>
-  (sea =
-    sea || fetch('/map/sea.bin').then(async r => (r.ok ? new SeaMap(new Uint8Array(await r.arrayBuffer())) : null)))
+const seaMap = () => (sea = sea || readSea())
+async function readSea() {
+  const answer = await fetch('/map/sea.bin').catch(() => null)
+  if (answer?.ok) return new SeaMap(new Uint8Array(await answer.arrayBuffer()))
+  sea = null // not kept: the next shipment asks again
+  return null
+}
 
 async function wayOf(s: Ship): Promise<Way | null> {
   const ends = endsOf(s)
   if (!ends) return null
-  const pts = s.mode === 'SEA' ? (await seaMap().catch(() => null))?.route(...ends) : null
+  const pts = s.mode === 'SEA' ? (await seaMap())?.route(...ends) : null
   return pts ? measured(pts) : straight(...ends)
 }
 
