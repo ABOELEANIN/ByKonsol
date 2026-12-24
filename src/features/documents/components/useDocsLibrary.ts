@@ -7,6 +7,8 @@ import { appDocsList, appDocGet, appDocPublish, appDocWatchRunNow } from '../dat
 import { createClient } from '@/infra/supabase/client'
 import { AUDS } from './DocsLibraryParts'
 import type { Doc, Full, Aud, Sec } from './DocsLibraryParts'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { groupDocs } from '../lib/groupDocs'
 
 /** The documentation library: the list, the open document, publishing and the automatic update. */
@@ -18,6 +20,9 @@ export function useDocsLibrary() {
   const [canPublish, setCanPublish] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   const [full, setFull] = useState<Full | null>(null)
+  const [failed, setFailed] = useState({ list: '', full: '' })
+  const [round, setRound] = useState(0) // asks for the open document once more
+  const latestList = useLatest()
   const [busy, setBusy] = useState(false)
   const [q, setQ] = useState('')
   const [actual, setActual] = useState(false) // slides at their real size; kept while other documents are opened
@@ -31,12 +36,15 @@ export function useDocsLibrary() {
   const body = useRef<HTMLDivElement>(null)
 
   const load = async () => {
-    const { data, error } = await appDocsList(createClient(), { p_lang: locale })
-    if (error) {
-      flash(errMsg(error), false)
-      setDocs([])
+    const newest = latestList()
+    const answer = await appDocsList(createClient(), { p_lang: locale })
+    if (!newest()) return // another language was chosen meanwhile
+    setFailed(f => ({ ...f, list: unread(answer) }))
+    if (answer.error) {
+      if (docs) flash(errMsg(answer.error), false) // the list from before stays on the screen
       return
     }
+    const { data } = answer
     const list = (data?.docs || []) as Doc[]
     setDocs(list)
     setCanPublish(!!data?.can_publish)
@@ -55,13 +63,11 @@ export function useDocsLibrary() {
     }
     let live = true
     setFull(null)
-    appDocGet(createClient(), { p_code: code, p_lang: locale }).then(({ data, error }) => {
+    setFailed(f => ({ ...f, full: '' }))
+    appDocGet(createClient(), { p_code: code, p_lang: locale }).then(answer => {
       if (!live) return
-      if (error) {
-        flash(errMsg(error), false)
-        return
-      }
-      setFull(data as Full)
+      setFailed(f => ({ ...f, full: unread(answer) }))
+      setFull(answer.data as Full | null)
     })
     try {
       const u = new URL(window.location.href)
@@ -71,7 +77,7 @@ export function useDocsLibrary() {
     return () => {
       live = false
     }
-  }, [code, flash, locale])
+  }, [code, locale, round])
 
   // Links between documents open inside this page.
   useEffect(() => {
@@ -142,6 +148,9 @@ export function useDocsLibrary() {
     code,
     setCode,
     full,
+    failed,
+    load,
+    readAgain: () => setRound(r => r + 1),
     busy,
     q,
     setQ,

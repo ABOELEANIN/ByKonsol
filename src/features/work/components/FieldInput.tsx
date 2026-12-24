@@ -1,14 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { mdxLookup } from '../data/work'
+import { wholeList } from '../data/work'
 import { C, Input, Select, exo, mono } from '@/shared/ui/kit'
-import { rowsOf } from '@/shared/lib/answers'
 import { fieldOpts, listOptions, type FormFieldDef } from '../lib/fieldTypes'
 import { checkFormula } from '../lib/formula'
-import { computeValues } from '../lib/formValues'
+import { computeValues, webAddress } from '../lib/formValues'
 import { filterValue, lookupCfg } from '../lib/lookupCfg'
 import { FileList, FilePicker, type FileRef } from './FormFiles'
+import { withPicked } from '../lib/pickRow'
 import { LookupInput, LookupRow } from './Lookup'
 
 /** Readable text for a stored value (submission history) */
@@ -19,7 +19,7 @@ export function displayValue(f: FormFieldDef | undefined, data: Record<string, u
     return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: Number(fieldOpts(f).decimals ?? 2), maximumFractionDigits: Number(fieldOpts(f).decimals ?? 2) })} ${data[`${key}__cur`] || ''}`
   if (f?.field_type === 'HYPERLINK')
     return (
-      <a href={String(v)} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
+      <a href={webAddress(String(v))} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
         {String(v)}
       </a>
     )
@@ -35,11 +35,11 @@ export function useCurrencies() {
   const [list, setList] = useState(curCache || [])
   useEffect(() => {
     if (curCache) return
-    mdxLookup(createClient(), { p_code: 'CUR', p_limit: 100 }).then(({ data }) => {
-      const known = rowsOf<LookupRow>(data).map(r => ({
-        value: r.row_key,
-        label: `${r.row_key} — ${r.data?.CUR_NAME ?? ''}`,
-      }))
+    // the whole list: a search gives 100 rows at most, and there are more currencies than that
+    wholeList(createClient(), 'CUR').then(({ data }) => {
+      const known = ((data?.rows || []) as [string, { CUR_NAME?: string }][])
+        .map(([value, row]) => ({ value, label: `${value} — ${row?.CUR_NAME ?? ''}` }))
+        .sort((a, b) => (a.value < b.value ? -1 : 1))
       if (known.length) curCache = known // an empty answer is not kept: the next form asks again
       setList(known.length ? known : ['EGP', 'USD', 'EUR'].map(c => ({ value: c, label: c })))
     })
@@ -136,7 +136,7 @@ export function FieldInput({
               value={cur}
               disabled={disabled}
               onChange={c => setVals(s => ({ ...s, [`${f.field_key}__cur`]: c }))}
-              options={currencies.length ? currencies : [{ value: cur, label: cur }]}
+              options={currencies.some(c => c.value === cur) ? currencies : [{ value: cur, label: cur }, ...currencies]}
             />
           )}
         </div>
@@ -204,7 +204,7 @@ export function FieldInput({
           />
           {v && (
             <a
-              href={/^[a-z]+:\/\//i.test(v) ? v : `https://${v}`}
+              href={webAddress(v)}
               target="_blank"
               rel="noopener noreferrer"
               style={{ alignSelf: 'center', fontFamily: mono, fontSize: 12, color: accent, whiteSpace: 'nowrap' }}
@@ -246,20 +246,7 @@ export function FieldInput({
       const lk = lookupCfg(f.options, f.master_data_table)
       if (!lk) return <div style={{ fontFamily: exo, fontSize: 13, color: C.muted }}>No source table chosen</div>
       const pick = (x: string, row: LookupRow | null) =>
-        setVals(s => {
-          const n: Record<string, string> = { ...s, [f.field_key]: x }
-          ;(lk.fill || []).forEach(m => {
-            if (m.col && m.field) n[m.field] = row ? String(row.data?.[m.col] ?? '') : ''
-          })
-          const changed = new Set([f.field_key, ...(lk.fill || []).map(m => m.field)])
-          fields.forEach(o => {
-            if (o.field_type !== 'MASTER_DATA' || o.field_key === f.field_key) return
-            const oc = lookupCfg(o.options, o.master_data_table)
-            if (oc?.filter?.field && changed.has(oc.filter.field) && n[oc.filter.field] !== s[oc.filter.field])
-              n[o.field_key] = ''
-          })
-          return n
-        })
+        setVals(s => withPicked(fields, s, f.field_key, lk, x, row?.data))
       return (
         <LookupInput
           cfg={lk}

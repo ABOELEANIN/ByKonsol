@@ -15,7 +15,6 @@ export function useInboxFolders({
   scope,
   folder,
   setFolder,
-  open,
   setOpen,
   list: { threads, setThreads, load },
 }: {
@@ -25,7 +24,6 @@ export function useInboxFolders({
   scope: string
   folder: Folder
   setFolder: (f: Folder) => void
-  open: Thread | null
   setOpen: Dispatch<SetStateAction<Thread | null>>
   list: InboxThreads
 }) {
@@ -127,10 +125,8 @@ export function useInboxFolders({
     if (!j.ok) return
     if (folder !== 'sent') setThreads(ts => ts.filter(x => x.id !== threadId))
     else setThreads(ts => ts.map(x => (x.id === threadId ? { ...x, folder_id: target } : x)))
-    if (open?.id === threadId) {
-      if (folder !== 'sent') setOpen(null)
-      else setOpen({ ...open, folder_id: target })
-    }
+    // another conversation opened meanwhile stays open
+    setOpen(now => (now?.id !== threadId ? now : folder === 'sent' ? { ...now, folder_id: target } : null))
     if (!j.warning) toast(target ? `Moved to ${folders.find(f => f.id === target)?.name}` : 'Moved to Inbox')
   }
   const dropProps = (target: string | null) => ({

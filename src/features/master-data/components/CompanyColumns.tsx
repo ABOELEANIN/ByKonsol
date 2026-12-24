@@ -366,6 +366,7 @@ export default function CompanyColumnsButton({
       return
     }
     setMsg({ t: `${c.label} removed`, ok: true })
+    setF(now => (now?.id === c.id ? null : now)) // it was open to be changed
     await load()
     onChanged?.()
   }

@@ -2,6 +2,7 @@
 import type { DetailsM } from './useDetailsTab'
 import { Badge, Btn, C, Empty, Panel, exo, mono } from '@/shared/ui/kit'
 import { lab, Search } from './shared'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import DetailsBasics from './DetailsBasics'
 import DetailsStock from './DetailsStock'
 import DetailsMore from './DetailsMore'
@@ -74,9 +75,7 @@ export default function DetailsView({ m }: { m: DetailsM }) {
         </div>
       </Panel>
       {!d ? (
-        <Panel>
-          <Empty>PICK GOODS/SERVICE</Empty>
-        </Panel>
+        <Panel>{code ? <Waiting why={m.failed} again={m.read} /> : <Empty>PICK GOODS/SERVICE</Empty>}</Panel>
       ) : (
         <>
           <DetailsBasics m={m} />

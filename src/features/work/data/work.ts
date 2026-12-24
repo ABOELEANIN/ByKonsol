@@ -24,6 +24,9 @@ export const stepForm = (db: Db, args: RpcArgs<'fn_step_form'>) => db.rpc('fn_st
 /** public.fn_submit_record */
 export const submitRecord = (db: Db, args: RpcArgs<'fn_submit_record'>) => db.rpc('fn_submit_record', args)
 
+/** public.fn_cache_mdx: every row of a short Master Data list, as [key, columns] */
+export const wholeList = (db: Db, code: string) => db.rpc('fn_cache_mdx', { p_code: code })
+
 /** public.mdx_lookup */
 export const mdxLookup = (db: Db, args: RpcArgs<'mdx_lookup'>) => db.rpc('mdx_lookup', args)
 

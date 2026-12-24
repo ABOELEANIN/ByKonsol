@@ -147,7 +147,7 @@ export function LookupInput({
             } else if (e.key === 'Enter' && open && rows[hi]) {
               e.preventDefault()
               pick(rows[hi])
-            } else if (e.key === 'Escape') setOpen(false)
+            } else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false)
           }}
           style={{
             flex: 1,

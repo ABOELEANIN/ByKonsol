@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, C, Drawer, Empty, Input, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { LegalRow, DOMAIN_NAMES, STATUS_COLOR, TIER_COLOR, when, day, Link } from './legal-shared'
 import { unread } from '@/shared/lib/answers'
-import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { pressRow } from '@/shared/ui/press'
 
 export function Registry({ supabase, open }: { supabase: Db; open: (id: string) => void }) {
@@ -13,7 +13,7 @@ export function Registry({ supabase, open }: { supabase: Db; open: (id: string) 
   const [year, setYear] = useState('')
   const [status, setStatus] = useState('')
   const [domain, setDomain] = useState('')
-  const [res, setRes] = useState<{ total: number; rows: LegalRow[] }>({ total: 0, rows: [] })
+  const [res, setRes] = useState<{ total: number; rows: LegalRow[] } | null>(null)
   const [failed, setFailed] = useState('')
   const asked = useRef(0)
   const run = useCallback(async () => {
@@ -72,8 +72,8 @@ export function Registry({ supabase, open }: { supabase: Db; open: (id: string) 
           options={Object.entries(DOMAIN_NAMES).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))}
         />
       </div>
-      {failed ? (
-        <NoAnswer why={failed} again={run} />
+      {failed || !res ? (
+        <Waiting why={failed} again={run} />
       ) : res.rows.length === 0 ? (
         <Empty>NO INSTRUMENTS MATCH</Empty>
       ) : (
