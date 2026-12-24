@@ -5,7 +5,7 @@ import { PlusBox } from '@/shared/ui/Collapse'
 import { AppIcon, PageIcon } from '@/shared/ui/PageIcon'
 import { GROUP_ICONS } from '@/shared/ui/iconMap'
 import type { SideMenu } from '../../hooks/useSideMenu'
-import { isActive } from '../sidebarNav'
+import { isOpenPage } from '../../lib/visibleMenu'
 import type { NavLink, TreeNode } from '../NavLayout'
 
 const rgbaOf = (hex: string, a = 0.08) => {
@@ -25,7 +25,7 @@ const placeOf = (open: boolean, inner: boolean): React.CSSProperties => {
 function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: string | null }) {
   const t = useT()
   const { open } = m
-  const active = isActive(m.path, item.href)
+  const active = isOpenPage(m.path, item.href, m.page)
   const color = parent ?? '#38BDF8'
   return (
     <Link
@@ -46,7 +46,8 @@ function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: str
         fontWeight: 600,
         fontSize: 13,
         letterSpacing: '0.03em',
-        whiteSpace: 'nowrap',
+        whiteSpace: open ? 'normal' : 'nowrap', // a long name goes on in a second line instead of being cut
+        lineHeight: 1.3,
         transition: 'background .15s, color .15s',
       }}
     >
@@ -126,7 +127,7 @@ function MenuGroup({ n, depth, m }: NodeProps & { n: Group }) {
         <Pages n={n} depth={depth} m={m} />
       </div>
     )
-  const hasActive = hasActiveIn(n, href => isActive(m.path, href))
+  const hasActive = hasActiveIn(n, href => isOpenPage(m.path, href, m.page))
   const isOpen = hasActive || (m.openGroups[n.key] ?? false)
   const toggle = () => {
     if (!hasActive) m.toggleGroup(n.key, isOpen)

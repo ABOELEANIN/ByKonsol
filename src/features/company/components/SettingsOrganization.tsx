@@ -1,8 +1,8 @@
 'use client'
 // Settings page, Portal Super Admin only: whose ORDER ENTRY, COMPLIANCE, DOCUMENT SETTINGS and MAIL cards are shown.
-// The choice is in the address (/settings?company=<id>), so a reload or a shared link keeps it.
+// The choice is in the address (?company=<id>), so a reload or a shared link keeps it.
 import { useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 const pop = "'Poppins',sans-serif"
 
@@ -14,6 +14,7 @@ export default function SettingsOrganization({
   company: string
 }) {
   const router = useRouter()
+  const path = usePathname()
   const [busy, start] = useTransition()
   return (
     <div
@@ -35,7 +36,7 @@ export default function SettingsOrganization({
         disabled={busy}
         onChange={e => {
           const id = e.target.value
-          start(() => router.replace('/settings?company=' + encodeURIComponent(id), { scroll: false }))
+          start(() => router.replace(path + '?company=' + encodeURIComponent(id), { scroll: false }))
         }}
         style={{
           background: 'var(--byk-surface)',

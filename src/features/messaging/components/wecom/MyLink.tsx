@@ -30,7 +30,7 @@ export function MyLink() {
           </div>
         ) : (
           <div style={{ color: C.amber }}>
-            Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETUP.
+            Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETTINGS.
           </div>
         )}
         {withLink.map(a => (

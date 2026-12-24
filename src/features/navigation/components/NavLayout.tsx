@@ -7,7 +7,7 @@ import { createClient } from '@/infra/supabase/client'
 import { getNavMenu } from '../data/menu'
 
 export type NavLink = { href: string; label: string; icon: string; roles: string[] }
-type NavGroupDef = { key: string; label: string; color: string; items: NavLink[] }
+type NavGroupDef = { key: string; label: string; color: string; items: NavLink[]; parent?: string }
 export type LayoutRow = {
   id: string
   parent_id: string | null
@@ -136,6 +136,17 @@ export function buildTree(
   // links not placed yet: built-in place
   const looseTop: TreeNode[] = []
   const extra: (TreeNode & { type: 'group' })[] = []
+  /** The group with this key; made in its built-in place when the layout does not have it. */
+  const groupOf = (key: string): TreeNode & { type: 'group' } => {
+    const there = byKey.get(key)
+    if (there) return there
+    const def = groups.find(x => x.key === key)!
+    const g: TreeNode & { type: 'group' } = { type: 'group', key, label: def.label, color: def.color, children: [] }
+    byKey.set(key, g)
+    const siblings = def.parent ? groupOf(def.parent).children : extra
+    siblings.push(g)
+    return g
+  }
   visible.forEach((item, href) => {
     if (used.has(href)) return
     const k = home.get(href) || ''
@@ -143,14 +154,7 @@ export function buildTree(
       looseTop.push({ type: 'link', item })
       return
     }
-    let g = byKey.get(k)
-    if (!g) {
-      const def = groups.find(x => x.key === k)!
-      g = { type: 'group', key: k, label: def.label, color: def.color, children: [] }
-      byKey.set(k, g)
-      extra.push(g)
-    }
-    g.children.push({ type: 'link', item })
+    groupOf(k).children.push({ type: 'link', item })
   })
   const prune = (l: TreeNode[]): TreeNode[] =>
     l

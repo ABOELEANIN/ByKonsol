@@ -225,7 +225,7 @@ export default function FeatureSettings({ company }: { company?: string }) {
           {row(get('MAIL'))}
           {opens(get('MAIL')) && (
             <Link href="/email-setup" style={{ ...btn, marginBottom: 10 }}>
-              OPEN EMAIL SETUP
+              OPEN E-MAIL SETTINGS
             </Link>
           )}
         </div>

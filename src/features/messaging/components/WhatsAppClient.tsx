@@ -21,7 +21,7 @@ export default function WhatsAppClient({
       <div style={{ marginBottom: 14 }}>
         <Link href="/whatsapp-setup">
           <Btn small variant="ghost" color={C.blue}>
-            OPEN WHATSAPP SETUP
+            OPEN WHATSAPP SETTINGS
           </Btn>
         </Link>
       </div>

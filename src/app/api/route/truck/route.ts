@@ -98,7 +98,10 @@ async function placesOf(supabase: Awaited<ReturnType<typeof createClient>>, b: T
   if (error) return { no: refuse(error.message, 400) }
   if (!pts?.on)
     return {
-      no: refuse('Truck routing is switched off. A Portal Admin can switch VALHALLA on in API INTEGRATIONS.', 409),
+      no: refuse(
+        'Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.',
+        409,
+      ),
     }
   const { from: start, to: end } = pts
   if (isPlace(start) && isPlace(end)) return { places: { start, end } }

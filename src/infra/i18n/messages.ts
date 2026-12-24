@@ -27,13 +27,6 @@ const T: Record<string, [string, string, string, string, string]> = {
   // navigation groups and items
   PLATFORM: ['المنصة', 'PLATFORM', 'PLATEFORME', 'PLATAFORMA', '平台'],
   'MAIL BOX': ['صندوق البريد', 'POSTA KUTUSU', 'MESSAGERIE', 'BUZÓN DE CORREO', '邮箱'],
-  'PROCESS SETUP': [
-    'إعداد الإجراءات',
-    'SÜREÇ AYARLARI',
-    'CONFIGURATION DES PROCESSUS',
-    'CONFIGURACIÓN DE PROCESOS',
-    '流程设置',
-  ],
   'ORGANIZATIONS & USERS': [
     'المؤسسات والمستخدمون',
     'KURULUŞLAR VE KULLANICILAR',
@@ -128,7 +121,6 @@ const T: Record<string, [string, string, string, string, string]> = {
   ],
   ORGANISATION: ['الهيكل التنظيمي', 'ORGANİZASYON', 'ORGANISATION', 'ORGANIZACIÓN', '组织'],
   DEPARTMENTS: ['الإدارات', 'DEPARTMANLAR', 'SERVICES', 'DEPARTAMENTOS', '部门'],
-  'EMAIL SETUP': ['إعداد البريد', 'E-POSTA AYARI', 'CONFIGURATION E-MAIL', 'CONFIGURACIÓN DE CORREO', '邮件设置'],
   OVERVIEW: ['نظرة عامة', 'GENEL BAKIŞ', 'APERÇU', 'RESUMEN', '概览'],
   'SHIPMENT REGISTER': ['سجل الشحنات', 'SEVKİYAT KAYDI', 'REGISTRE DES EXPÉDITIONS', 'REGISTRO DE ENVÍOS', '货运登记'],
   'STEP PERFORMANCE': [

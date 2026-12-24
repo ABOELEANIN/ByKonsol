@@ -65,7 +65,7 @@ export default function IntegrationsClient() {
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
         kicker="ADMIN"
-        title="API INTEGRATIONS"
+        title="API & INTEGRATION SETTINGS"
         sub="AVIATION AND MARITIME DATA PROVIDERS, CONNECTIONS, SYNC AND DATA"
         right={
           <span style={{ display: 'flex', gap: 8 }}>

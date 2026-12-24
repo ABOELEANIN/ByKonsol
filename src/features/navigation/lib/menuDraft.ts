@@ -11,7 +11,7 @@ export type MenuNode = {
   color?: string
   hidden?: boolean
 }
-type MenuGroup = { key: string; label: string; color: string; items: NavLink[] }
+type MenuGroup = { key: string; label: string; color: string; items: NavLink[]; parent?: string }
 
 /** This page itself can never be hidden: there would be no way back to it. */
 export const EDITOR = '/platform/menu'
@@ -40,6 +40,17 @@ export function catalogOf(c: { top: NavLink[]; groups: MenuGroup[] }) {
 
 type Catalog = ReturnType<typeof catalogOf>
 
+/** The group with this key in the draft; added in its built-in place when it is not there. */
+function groupIn(out: MenuNode[], cat: Catalog, key: string): string {
+  const there = out.find(n => n.kind === 'group' && n.group_key === key)
+  if (there) return there.cid
+  const def = cat.groups.find(x => x.key === key)!
+  const parent = def.parent ? groupIn(out, cat, def.parent) : null
+  const cid = nid()
+  out.push({ cid, parent, kind: 'group', group_key: key, label: def.label, color: def.color })
+  return cid
+}
+
 /** Built-in menu as a draft. */
 export function builtInDraft(cat: Catalog): MenuNode[] {
   const out: MenuNode[] = []
@@ -51,8 +62,7 @@ export function builtInDraft(cat: Catalog): MenuNode[] {
     }
   })
   cat.groups.forEach(g => {
-    const gid = nid()
-    out.push({ cid: gid, parent: null, kind: 'group', group_key: g.key, label: g.label, color: g.color })
+    const gid = groupIn(out, cat, g.key)
     g.items.forEach(i => {
       if (!seen.has(i.href)) {
         seen.add(i.href)
@@ -83,13 +93,7 @@ export function savedDraft(rows: LayoutRow[], cat: Catalog): MenuNode[] {
     if (have.has(href)) return
     let parent: string | null = null
     if (i.home) {
-      let g = out.find(n => n.kind === 'group' && n.group_key === i.home)
-      if (!g) {
-        const def = cat.groups.find(x => x.key === i.home)!
-        g = { cid: nid(), parent: null, kind: 'group', group_key: def.key, label: def.label, color: def.color }
-        out.push(g)
-      }
-      parent = g.cid
+      parent = groupIn(out, cat, i.home)
     }
     out.push({ cid: nid(), parent, kind: 'link', href })
   })

@@ -69,7 +69,7 @@ export default function IconLibrary() {
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
-      <PageHeader kicker="PLATFORM" title="ICON LIBRARY" sub="ICONS IN USE AND ICONS STILL NEEDED" />
+      <PageHeader kicker="PLATFORM" title="APP ICON SETTINGS" sub="ICONS IN USE AND ICONS STILL NEEDED" />
       <div style={{ maxWidth: 360, marginBottom: 20 }}>
         <Input
           type="search"

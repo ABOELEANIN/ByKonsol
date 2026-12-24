@@ -80,7 +80,7 @@ export default function TranslationsClient() {
       {node}
       <PageHeader
         kicker="PLATFORM"
-        title="TRANSLATION AUDIT"
+        title="TRANSLATION SETTINGS"
         sub="EVERY TRANSLATION IN THE APP. CHECK, CORRECT AND MARK AS REVIEWED"
       />
 
