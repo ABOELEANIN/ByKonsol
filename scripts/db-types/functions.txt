@@ -445,3 +445,12 @@ fn_lcm_recalculate(p_consignment text)>void
 fn_lcm_type_save(p jsonb)>void
 fn_lcm_unit_save(p jsonb)>uuid
 fn_lcm_units(p_shipment uuid)>jsonb
+fn_qiz_entries(p_period uuid)>jsonb
+fn_qiz_entry_remove(p_id uuid)>void
+fn_qiz_entry_save(p jsonb)>uuid
+fn_qiz_facility_save(p jsonb)>uuid
+fn_qiz_home()>jsonb
+fn_qiz_period_close(p_period uuid, p_note text)>void
+fn_qiz_period_reopen(p_period uuid, p_reason text)>void
+fn_qiz_period_save(p jsonb)>uuid
+fn_qiz_rule_save(p jsonb)>uuid

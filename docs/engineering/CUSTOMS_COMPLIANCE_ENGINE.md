@@ -128,6 +128,18 @@ with an opposite line. The duty is never entered as a cost: it is read from the 
 Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
 container never ends the days of another.
 
+## A period of a qualified industrial zone
+
+A factory (`cst.qiz_facility`) has periods (`cst.qiz_period`) with exports and content that was bought or worked in (`cst.qiz_entry`).
+Each rule (`cst.qiz_rule`, with its legal source) names which content counts and its smallest share of the exports.
+
+- share = content that counts / exports, in the currency of the period. It is compared before it is rounded; exactly the smallest share is enough.
+- Content counts only with evidence that is valid on the day of its invoice. When the content without evidence would be enough, the result is
+  "evidence is missing" and not "not met".
+- Every rule is worked out by itself: too much of one content does not help another rule. The period has the rules of its last day.
+- A result under a source that nobody has confirmed is met with a condition. An export on a day without qualification gives "factory not qualified".
+- An invoice or an export declaration line counts once, in one period. A closed period keeps the result it was closed with, and its rule cannot change.
+
 ## Amounts that are never added together
 
 | Amount                      | Kept in                                        | Never shown as       |

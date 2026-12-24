@@ -20,6 +20,9 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 - LANDED COST: freight and other costs are divided over the goods of a consignment by value, quantity, weight, volume or pallets; the page shows
   the cost of every lot and unit with its parts, the duty that was paid and what came back of it, as a CSV file too. Each container of a shipment
   counts its own free and charged days, also on My MAP; before, one return day ended the days of all of them.
+- QUALIFIED ZONES, a tab of PROOF OF ORIGIN: factories in qualified industrial zones with their qualification, periods with exports and content
+  that was bought or worked in, and each required share worked out by itself: met, not met, or evidence is missing. A share comes from a rule with
+  its legal source, and a rule that nobody has confirmed gives a result with a condition. A second person closes a period; CSV statement.
 - CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
   again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form

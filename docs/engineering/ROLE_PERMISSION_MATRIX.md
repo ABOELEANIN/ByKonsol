@@ -167,6 +167,10 @@ Empty: nobody.
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
+| cst.qiz_entry                                | SL      |      |        |        |
+| cst.qiz_facility                             | SL      |      |        |        |
+| cst.qiz_period                               | SL      |      |        |        |
+| cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | data_quality_score                           | S       |      |        |        |
