@@ -305,6 +305,49 @@ describe('guarantees and claims', () => {
     expect(sent('fn_rcv_claim_save').lines).toEqual([])
   })
 
+  it('a programme of the list brings its rate, and leaves out exports outside its days', async () => {
+    const programme = {
+      ...{ id: 'p1', name: 'FAIRS', source_id: 's1', exports_from: '2026-07-01', exports_to: '2027-06-30' },
+      ...{ apply_by: null, ceiling: null, currency: 'EGP', without_zones: false, conditions: null },
+      ...{ regulation: 'Decree 1', article: null, verified_on: null },
+      rates: [
+        { sector: 'All goods', hs_prefix: null, rate_pct: 3 },
+        { sector: 'Shirts', hs_prefix: '6205', rate_pct: 8 },
+        { sector: 'Food', hs_prefix: '20', rate_pct: 5 },
+      ],
+    }
+    const line = { ...EDF[0], claimed: {} }
+    await open(
+      'CLAIMS',
+      { programmes: [programme], claims: [{ ...CLAIM, module: 'EDF', programme: 'FAIRS', due_on: null }] },
+      {
+        'rpc.fn_rcv_lines': [
+          { ...line, hs_code: '6205.20', released_at: '2026-08-01T10:00:00Z' },
+          { ...line, line_id: 'e4', declaration_no: 'ECD-4', hs_code: '6205.20', released_at: '2026-06-30T10:00:00Z' },
+        ],
+      },
+    )
+    expect(page.text()).toContain('FAIRS')
+    await page.press('+ CLAIM EXPORT SUPPORT')
+    expect(page.text()).toContain('ECD-4')
+    await fill('SUPPORT PROGRAMME', 'fairs')
+    expect(page.text()).not.toContain('ECD-4')
+    await labelled('Value for ECD-1 / 1 · SHIRT', '200')
+    // the closest rate comes first; the one of another kind of goods is not offered
+    const rate = page.at.querySelector<HTMLSelectElement>('[aria-label="Rate for ECD-1 / 1 · SHIRT"]')
+    expect(rate?.value).toBe('8')
+    expect(rate?.textContent).not.toContain('Food')
+    expect(cells()).toContain('16.00')
+    await labelled('Rate for ECD-1 / 1 · SHIRT', '3')
+    expect(cells()).toContain('6.00')
+    // the rates of the list do not belong to a programme that is typed
+    await fill('SUPPORT PROGRAMME', 'Other')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([
+      { declaration_line_id: 'e1', amount: '', basis: '200', rate_pct: '' },
+    ])
+  })
+
   it('lines to claim that cannot be read say why', async () => {
     await open('CLAIMS', {}, { 'rpc.fn_rcv_lines': NO })
     await page.press('+ CLAIM DUTY BACK')

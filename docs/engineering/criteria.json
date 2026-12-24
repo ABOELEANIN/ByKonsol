@@ -336,7 +336,7 @@
       "requirement": "All mandatory tests pass",
       "threshold": "100%",
       "method": "Every suite of check, database and screens",
-      "result": "3,357 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed",
+      "result": "3,447 unit, 1,140 process and 158 screen tests, and the picture, smoke and Python tests: all passed",
       "status": "pass",
       "action": "Keep"
     },
@@ -346,9 +346,9 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm test: vitest --coverage over all of src",
-      "result": "91.5% of 29,632 lines by the unit tests alone (24 Dec)",
+      "result": "91.9% of 30,841 lines by the unit tests alone (24 Dec)",
       "status": "pass",
-      "action": "Keep: npm test fails below 89%"
+      "action": "Keep: npm test fails below 90%"
     },
     {
       "id": "TST-3",
@@ -356,9 +356,9 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "85.2% of 28,211 branches (24 Dec)",
+      "result": "85.4% of 28,131 branches (24 Dec)",
       "status": "pass",
-      "action": "Keep: npm test fails below 83%"
+      "action": "Keep: npm test fails below 84%"
     },
     {
       "id": "TST-4",
