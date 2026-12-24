@@ -20,7 +20,8 @@ const THINGS = [
 
 /** On a phone the legend is opened with a button */
 export function LegendButton({ m }: { m: MyMap }) {
-  const { legendOpen, setLegendOpen } = m
+  const { legendOpen, setLegendOpen, replayOn } = m
+  if (replayOn) return null // the replay stands there
   return (
     <button
       type="button"

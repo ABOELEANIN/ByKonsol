@@ -22,7 +22,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
       {inCloseUp && cuSpec && <CloseUpBar name={cuSpec.name} narrow={narrow} onBack={exitCloseUp} />}
       {full && <FullSearch m={m} />}
       {note && <MapNote m={m} />}
-      {narrow && !inCloseUp && !sel && !replayOn && <LegendButton m={m} />}
+      {narrow && !inCloseUp && !sel && <LegendButton m={m} />}
       {!inCloseUp && legend && <Legend m={m} />}
       {replayOn && !inCloseUp && <ReplayControls m={m} />}
       <SidePanel m={m} />
