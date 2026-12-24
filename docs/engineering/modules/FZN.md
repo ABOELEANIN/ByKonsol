@@ -4,18 +4,18 @@
 
 Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
 
-**5.6 of 10** (before: 2.5). Measured 2026-12-24 on the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**6.3 of 10** (before: 2.5). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`
-- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`
+- Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`
+- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`
 
 ## Database
 
-| Id    | Requirement                                                          | Status        | Evidence                                                                                                  | Still open                                 |
-| ----- | -------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| FZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                    |                                            |
-| FZN-2 | Stock counts and approved differences per period                     | VERIFIED PASS | cst.custody_period and cst.custody_count, 30_zones.sql: "close a period", "a difference needs its reason" |                                            |
-| FZN-9 | Licence, approved activity, goods and supervising office of the zone | FAILED        | Not built. Added on 24 December: it was missing in the first list                                         | A register of licences with their last day |
+| Id    | Requirement                                                          | Status        | Evidence                                                                                                                                                                      | Still open |
+| ----- | -------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| FZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                                                                                        |            |
+| FZN-2 | Stock counts and approved differences per period                     | VERIFIED PASS | cst.custody_period and cst.custody_count, 30_zones.sql: "close a period", "a difference needs its reason"                                                                     |            |
+| FZN-9 | Licence, approved activity, goods and supervising office of the zone | VERIFIED PASS | cst.zone_licence and zone_licence_goods, 35_papers.sql; tab LICENCES names goods that no licence covers, its last day is in DEADLINES; browser test "free and economic zones" |            |
 
 ## Logic
 

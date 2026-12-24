@@ -4,7 +4,7 @@
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**7.3 of 10** (before: 2.8). Measured 2026-12-24 on the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**7.3 of 10** (before: 2.8). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`

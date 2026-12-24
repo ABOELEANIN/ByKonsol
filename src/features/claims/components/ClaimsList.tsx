@@ -16,6 +16,8 @@ import {
   type Claim,
   type Home,
 } from '../lib/claims'
+import { claimFile, claimsFile } from '../lib/files'
+import { downloadCsv } from '@/shared/lib/download'
 import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
@@ -152,6 +154,9 @@ function Row({ c, m }: { c: Claim; m: Claims }) {
                   {s.label}
                 </Btn>
               ))}
+              <Btn small variant="ghost" onClick={() => downloadCsv(`claim-${c.claim_no}`, claimFile(c))}>
+                DOWNLOAD
+              </Btn>
             </div>
             <Details c={c} m={m} />
           </td>
@@ -176,6 +181,11 @@ export function ClaimsList({ m, home }: { m: Claims; home: Home }) {
           {home.on.EDF && (
             <Btn small onClick={() => m.claim.open(newClaim('EDF'))}>
               + CLAIM EXPORT SUPPORT
+            </Btn>
+          )}
+          {home.claims.length > 0 && (
+            <Btn small variant="ghost" onClick={() => downloadCsv('claims', claimsFile(home.claims))}>
+              DOWNLOAD
             </Btn>
           )}
         </div>

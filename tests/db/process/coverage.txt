@@ -10,3 +10,4 @@ origin | 95 | ^(public\.fn_coo_\w+|cst\.fn_(origin_word|origin_unknown|proof_sta
 landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_divide|fn_treatment|lot_landed)|ops\.fn_unit_days)$
 qualified zones | 95 | ^(public|cst)\.fn_qiz_\w+$
 regimes together | 95 | ^(public\.fn_pair_(home|save)|cst\.(fn_export_uses|fn_pairs_hold|trg_pairs_hold))$
+programmes and licences | 95 | ^(public\.fn_(programme|zone_licence)_save|cst\.(fn_(programme_line|programmes_hold|programmes|zone_unlicensed|paper_days)|trg_(programmes_hold|claim_in_time)))$

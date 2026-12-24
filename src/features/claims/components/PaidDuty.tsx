@@ -1,6 +1,6 @@
 import { todayIso } from '@/shared/lib/format'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
-import { Badge, Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, Input, inputStyle, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import type { Claims } from '../hooks/useClaims'
 import { money, type Payment } from '../lib/claims'
@@ -77,7 +77,7 @@ export function PaymentWindow({ m }: { m: Claims }) {
           <Input type="date" value={p.paid_on || ''} onChange={e => set({ paid_on: e.target.value })} />
         </Field>
         <Field label="CURRENCY">
-          <CurrencySelect value={p.currency} onChange={currency => set({ currency })} />
+          <CurrencySelect style={inputStyle} value={p.currency} onChange={currency => set({ currency })} />
         </Field>
       </div>
       <Table heads={['LINE', 'GOODS/SERVICE', 'DUTY, ESTIMATE', 'PAID DUTY']}>

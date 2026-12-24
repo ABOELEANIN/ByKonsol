@@ -217,3 +217,12 @@ q "select t.ok('two at once', 'a period of a factory is closed once', (select st
 # two admins answer the same pair
 together platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'EXCLUSIVE'); end \$\$" platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'REVIEW'); end \$\$"
 q "select t.ok('two at once', 'two admins answer a pair: the last answer stays', (select count(*) = 1 and bool_and(answer = 'REVIEW') from cst.regime_pair where module_a = 'EDF' and module_b = 'QIZ'), '$(err)')" >/dev/null
+
+# a programme and a licence of a zone are kept once under one name, and two claims never go above a limit together
+twice platform platform "t.programme('Race')"
+q "select t.ok('two at once', 'two admins write the same programme: one is kept', (select count(*) = 1 from cst.support_programme where name = 'Race') and $(says 'already a programme'), '$(err)')" >/dev/null
+twice manager approver "t.licence('L-RACE')"
+q "select t.ok('two at once', 'two people write the same zone licence: one is kept', (select count(*) = 1 from cst.zone_licence where licence_no = 'L-RACE') and $(says 'already have a licence'), '$(err)')" >/dev/null
+race_claim() { echo "do \$\$ begin execute t.edf('P-RACE-$1', '$2', 10000, 5, '{\"programme\": \"Race\"}'); end \$\$"; }
+together manager "$(race_claim 1 P-X1)" approver "$(race_claim 2 P-X2)"
+q "select t.ok('two at once', 'two claims never go above the limit of a programme', (select count(*) = 1 from cst.claim where claim_no like 'P-RACE-%') and $(says 'the limit of the programme is'), '$(err)')" >/dev/null

@@ -3,6 +3,7 @@ import { todayIso } from '@/shared/lib/format'
 import { Field, Input } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { usualAmount, type Claim, type Step } from '../lib/claims'
+import { lateFor } from '../lib/programmes'
 import { grid, Hint } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 
@@ -24,6 +25,17 @@ function Amounts({ c, s, f, set }: { c: Claim; s: Step; f: Boxes; set: (part: Pa
   )
 }
 
+/** What the person is told before a step, and whether its reason has to be written */
+function explain(action: string, confirmed: boolean, late: boolean) {
+  if (action === 'APPROVE' && confirmed)
+    return { hint: 'This is the approval of your organization. The authority decides later.', must: false }
+  if (action === 'APPROVE')
+    return { hint: 'The legal source of this claim is not confirmed. Enter why the claim may go ahead.', must: true }
+  if (action === 'SUBMIT' && late)
+    return { hint: 'The last day of the programme is over. Enter why the claim is sent later.', must: true }
+  return { hint: '', must: false }
+}
+
 /** One step of one claim. It is mounted per step, so its boxes start with the usual values each time. */
 function StepForm({ m, claim: c, step: s, confirmed }: { m: Claims; claim: Claim; step: Step; confirmed: boolean }) {
   const [f, setF] = useState({
@@ -32,16 +44,11 @@ function StepForm({ m, claim: c, step: s, confirmed }: { m: Claims; claim: Claim
   })
   const set = (part: Partial<typeof f>) => setF({ ...f, ...part })
   const { due_on, ...rest } = f
+  const why = explain(s.action, confirmed, lateFor(m.home?.programmes, c, f.happened_on))
   const save = () => m.saveStep({ claim_id: c.id, action: s.action, ...rest, ...(s.due ? { due_on } : {}) })
   return (
     <FormWindow title={`${c.claim_no} · ${s.label}`} busy={m.busy} close={m.step.close} save={save}>
-      {s.action === 'APPROVE' && (
-        <Hint>
-          {confirmed
-            ? 'This is the approval of your organization. The authority decides later.'
-            : 'The legal source of this claim is not confirmed. Enter why the claim may go ahead.'}
-        </Hint>
-      )}
+      {why.hint && <Hint>{why.hint}</Hint>}
       <div style={grid}>
         <Field label="DAY">
           <Input type="date" value={f.happened_on} onChange={e => set({ happened_on: e.target.value })} />
@@ -57,10 +64,7 @@ function StepForm({ m, claim: c, step: s, confirmed }: { m: Claims; claim: Claim
             <Input type="date" value={f.due_on} onChange={e => set({ due_on: e.target.value })} />
           </Field>
         )}
-        <Field
-          label={s.reason ? 'REASON' : 'NOTE'}
-          required={s.reason === 'must' || (s.action === 'APPROVE' && !confirmed)}
-        >
+        <Field label={s.reason ? 'REASON' : 'NOTE'} required={s.reason === 'must' || why.must}>
           <Input value={f.note} maxLength={2000} onChange={e => set({ note: e.target.value })} />
         </Field>
       </div>

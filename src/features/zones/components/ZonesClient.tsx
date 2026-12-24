@@ -5,6 +5,7 @@ import { Tabs } from '@/shared/ui/register'
 import { useZones, type Tab } from '../hooks/useZones'
 import { Certificates, StepWindow } from './Certificates'
 import { CertificateWindow } from './CertificateWindow'
+import { Licences, LicenceWindow } from './Licences'
 import { NewPeriodWindow, Periods } from './Periods'
 import { PeriodWindow } from './PeriodWindow'
 import { Rules, RuleWindow } from './Rules'
@@ -12,6 +13,7 @@ import { Rules, RuleWindow } from './Rules'
 const TABS: [Tab, string][] = [
   ['PERIODS', 'PERIODS'],
   ['CERTIFICATES', 'COMPONENT CERTIFICATES'],
+  ['LICENCES', 'LICENCES'],
   ['RULES', 'VALUATION RULES'],
 ]
 
@@ -34,11 +36,13 @@ export function ZonesClient() {
           <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
           {m.tab === 'PERIODS' && <Periods m={m} home={m.home} />}
           {m.tab === 'CERTIFICATES' && <Certificates m={m} home={m.home} />}
+          {m.tab === 'LICENCES' && <Licences m={m} home={m.home} />}
           {m.tab === 'RULES' && <Rules m={m} home={m.home} />}
           <NewPeriodWindow m={m} periods={m.home.periods} />
           <PeriodWindow m={m} />
           <CertificateWindow m={m} home={m.home} />
           <StepWindow m={m} home={m.home} />
+          <LicenceWindow m={m} />
           <RuleWindow m={m} home={m.home} />
         </>
       )}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import CurrencySelect from '@/shared/ui/CurrencySelect'
+import { downloadCsv } from '@/shared/lib/download'
 import { todayIso } from '@/shared/lib/format'
-import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import {
   GUARANTEE_KINDS,
@@ -16,6 +17,7 @@ import {
   type Move,
   type Payment,
 } from '../lib/claims'
+import { guaranteesFile } from '../lib/files'
 import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
@@ -118,9 +120,16 @@ export function Guarantees({ m, list }: { m: Claims; list: Guarantee[] }) {
       title="GUARANTEES"
 
       right={
-        <Btn small onClick={() => m.guarantee.open(newGuarantee)}>
-          + NEW GUARANTEE
-        </Btn>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <Btn small onClick={() => m.guarantee.open(newGuarantee)}>
+            + NEW GUARANTEE
+          </Btn>
+          {list.length > 0 && (
+            <Btn small variant="ghost" onClick={() => downloadCsv('guarantees', guaranteesFile(list))}>
+              DOWNLOAD
+            </Btn>
+          )}
+        </div>
       }
     >
       {list.length === 0 ? (
@@ -164,7 +173,7 @@ export function GuaranteeWindow({ m }: { m: Claims }) {
           <Input type="number" min={0} step="any" value={g.amount} onChange={e => set({ amount: e.target.value })} />
         </Field>
         <Field label="CURRENCY" required>
-          <CurrencySelect value={g.currency} onChange={currency => set({ currency })} />
+          <CurrencySelect style={inputStyle} value={g.currency} onChange={currency => set({ currency })} />
         </Field>
         <Field label="FIRST DAY" required>
           <Input type="date" value={g.issued_on} onChange={e => set({ issued_on: e.target.value })} />

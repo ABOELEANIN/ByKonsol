@@ -1,4 +1,6 @@
 // Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
+import type { Programme } from './programmes'
+
 type Opt = { value: string; label: string }
 
 export type Move = {
@@ -114,6 +116,7 @@ export type Home = {
   claims: Claim[]
   deadlines: Deadline[]
   money: Money[]
+  programmes: Programme[]
   sources: Source[]
 }
 /** An import line with paid duty: what is proven and what other claims already ask for */
@@ -140,6 +143,8 @@ export type ExportLine = {
   quantity: number | null
   uom: string | null
   status: string
+  released_at: string | null
+  hs_code: string | null
   currency: string
   value: number | null
   claimed: Record<string, number>
@@ -227,6 +232,8 @@ export const DEADLINES: Opt[] = [
   { value: 'GUARANTEE', label: 'Guarantee ends' },
   { value: 'ACID', label: 'ACID number ends' },
   { value: 'CLAIM', label: 'Claim' },
+  { value: 'PROGRAMME', label: 'Support programme: apply by' },
+  { value: 'LICENCE', label: 'Licence of a zone ends' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [
