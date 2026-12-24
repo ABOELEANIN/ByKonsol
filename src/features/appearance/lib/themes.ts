@@ -171,17 +171,20 @@ export const mix = (a: string, b: string, w: number) => {
   return toHex(A.map((x, i) => x * (1 - w) + B[i] * w))
 }
 
+const plainId = (id: unknown) =>
+  String(id || '')
+    .replace(/[^a-z0-9_-]/gi, '')
+    .slice(0, 40)
+
 /** A theme read from storage, or null when it is broken. Only #rrggbb colours pass, so nothing else reaches CSS. */
 export function cleanTheme(raw: unknown): ThemeDef | null {
   if (!raw || typeof raw !== 'object') return null
   const t = raw as Record<string, unknown>
-  if (t.mode !== 'dark' && t.mode !== 'light') return null
-  for (const k of COLOR_KEYS) if (!isHex(t[k])) return null
-  const id = String(t.id || '')
-    .replace(/[^a-z0-9_-]/gi, '')
-    .slice(0, 40)
+  const mode = t.mode === 'dark' || t.mode === 'light' ? t.mode : ''
+  if (!mode || !COLOR_KEYS.every(k => isHex(t[k]))) return null
+  const id = plainId(t.id)
   if (!id) return null
-  const out: Record<string, unknown> = { id, name: String(t.name || 'MY THEME').slice(0, 40), mode: t.mode }
+  const out: Record<string, unknown> = { id, name: String(t.name || 'MY THEME').slice(0, 40), mode }
   for (const k of COLOR_KEYS) out[k] = (t[k] as string).toLowerCase()
   return out as ThemeDef
 }

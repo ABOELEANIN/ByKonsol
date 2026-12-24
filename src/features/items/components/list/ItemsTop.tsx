@@ -6,9 +6,21 @@ import type { ItemsList } from '../../hooks/useItemsList'
 import { NEXT_STATUS, orgLabel } from '../../lib/itemForm'
 import { lab } from '../itemStyles'
 
+const PickOrganization = ({ m }: { m: ItemsList }) => (
+  <Select
+    value={m.company}
+    onChange={m.chooseCompany}
+    style={{ width: 380, maxWidth: '100%' }}
+    options={[
+      { value: '', label: 'All organizations' },
+      ...(m.meta?.companies || []).map(c => ({ value: c.tenant_id, label: orgLabel(c) })),
+    ]}
+  />
+)
+
 /** The title of the screen, whose list it is, the related screens, and the button for a new one */
 export function ItemsHeader({ m }: { m: ItemsList }) {
-  const { isPlatformAdmin, allView, company, meta, canAdd } = m
+  const { isPlatformAdmin, allView, meta, canAdd } = m
   return (
     <PageHeader
       kicker={(allView ? 'ALL ORGANIZATIONS' : meta?.organization_name || '').toUpperCase()}
@@ -16,17 +28,7 @@ export function ItemsHeader({ m }: { m: ItemsList }) {
       sub="GOODS & SERVICES MASTER · CODE, TYPE, UNIT, HS CODE, WEIGHT AND YOUR ORGANIZATION'S COLUMNS"
       right={
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          {isPlatformAdmin && (
-            <Select
-              value={company}
-              onChange={m.chooseCompany}
-              style={{ width: 380, maxWidth: '100%' }}
-              options={[
-                { value: '', label: 'All organizations' },
-                ...(meta?.companies || []).map(c => ({ value: c.tenant_id, label: orgLabel(c) })),
-              ]}
-            />
-          )}
+          {isPlatformAdmin && <PickOrganization m={m} />}
           <Link
             href="/admin/goods&services?view=classes"
             style={{ fontFamily: mono, fontSize: 12, color: C.sec, textDecoration: 'none', letterSpacing: '0.03em' }}

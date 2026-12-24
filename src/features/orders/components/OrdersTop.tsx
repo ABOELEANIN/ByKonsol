@@ -145,14 +145,23 @@ function OrderFilters({ m }: { m: OrdersM }) {
   )
 }
 
+/** How many orders are shown, how many come from others, and how many organizations wait for approval. */
+function countsText({ orders, shared, pending, T }: OrdersM) {
+  const parts = [`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}`]
+  if (shared.length) parts.push(`${shared.length} FROM ${T.who}S ON THE PORTAL`)
+  if (pending.length)
+    parts.push(`${pending.length} EXTERNAL ORGANIZATION${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL`)
+  return parts.join(' · ')
+}
+
 export default function OrdersTop({ m }: { m: OrdersM }) {
-  const { kind, canEdit, isPlatform, L, company, orders, shared, T, companyLabel, pending, entryMode, reading } = m
+  const { kind, canEdit, isPlatform, L, company, companyLabel, entryMode, reading } = m
   return (
     <>
       <PageHeader
         kicker={company ? companyLabel(company).toUpperCase() : 'ALL ORGANIZATIONS'}
         title={L.many.toUpperCase()}
-        sub={`${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}${shared.length ? ` · ${shared.length} FROM ${T.who}S ON THE PORTAL` : ''}${pending.length ? ` · ${pending.length} EXTERNAL ORGANIZATION${pending.length === 1 ? '' : 'S'} AWAITING APPROVAL` : ''}`}
+        sub={countsText(m)}
         right={<TopButtons m={m} />}
       />
       {isPlatform && <PickOrganization m={m} />}

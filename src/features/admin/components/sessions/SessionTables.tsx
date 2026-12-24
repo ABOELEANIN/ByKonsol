@@ -37,17 +37,34 @@ function EndAll({ m, u }: { m: Sessions; u: SessionUser }) {
   )
 }
 
-function UserRow({ m, u }: { m: Sessions; u: SessionUser }) {
+type UserProps = { m: Sessions; u: SessionUser }
+const WhoCell = ({ u }: { u: SessionUser }) => (
+  <Td>
+    <div style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600 }}>
+      {u.full_name || u.username || u.email}
+    </div>
+    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{u.username || u.email}</div>
+  </Td>
+)
+function RowButtons({ m, u }: UserProps) {
   const tot = openCount(u)
   const isOpen = m.open === u.user_id
   return (
+    <Td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+      {tot > 0 && (
+        <Btn small variant="ghost" color={C.blue} onClick={() => m.setOpen(isOpen ? null : u.user_id)}>
+          {isOpen ? 'HIDE' : 'DETAILS'}
+        </Btn>
+      )}
+      {(tot > 0 || u.signins > 0) && <EndAll m={m} u={u} />}
+    </Td>
+  )
+}
+function UserRow({ m, u }: UserProps) {
+  const tot = openCount(u)
+  return (
     <tr style={{ verticalAlign: 'middle' }}>
-      <Td>
-        <div style={{ fontFamily: exo, fontSize: 14, color: C.text, fontWeight: 600 }}>
-          {u.full_name || u.username || u.email}
-        </div>
-        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{u.username || u.email}</div>
-      </Td>
+      <WhoCell u={u} />
       <Td style={{ fontFamily: exo, fontSize: 13 }}>{u.company || '—'}</Td>
       <Td>
         <Badge color={C.sec}>{roleWord(u.portal_role)}</Badge>
@@ -67,14 +84,7 @@ function UserRow({ m, u }: { m: Sessions; u: SessionUser }) {
         )}
       </Td>
       <Td style={{ fontFamily: mono, fontSize: 13, color: C.sec }}>{ago(u.last_seen)}</Td>
-      <Td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
-        {tot > 0 && (
-          <Btn small variant="ghost" color={C.blue} onClick={() => m.setOpen(isOpen ? null : u.user_id)}>
-            {isOpen ? 'HIDE' : 'DETAILS'}
-          </Btn>
-        )}
-        {(tot > 0 || u.signins > 0) && <EndAll m={m} u={u} />}
-      </Td>
+      <RowButtons m={m} u={u} />
     </tr>
   )
 }

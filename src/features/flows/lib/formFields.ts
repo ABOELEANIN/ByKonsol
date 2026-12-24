@@ -134,10 +134,13 @@ interface SavedField {
   save_to: string | null
 }
 
+function propsOf({ options }: SavedField, t: FieldType): FieldProps {
+  const own = options && typeof options === 'object' && !Array.isArray(options) && t !== 'MASTER_DATA'
+  return own ? (options as FieldProps) : startProps(t)
+}
+
 export function fromSaved(f: SavedField): BuilderField {
   const t = f.field_type as FieldType
-  const objectOpts =
-    f.options && typeof f.options === 'object' && !Array.isArray(f.options) ? (f.options as FieldProps) : null
   return {
     uid: uid(),
     field_key: f.field_key,
@@ -148,7 +151,7 @@ export function fromSaved(f: SavedField): BuilderField {
     default_value: f.default_value || '',
     options: t === 'DROPDOWN' ? listOptions(f.options) : [],
     lookup: t === 'MASTER_DATA' ? lookupCfg(f.options, f.master_data_table) || { ...EMPTY_LOOKUP } : null,
-    props: t !== 'MASTER_DATA' && objectOpts ? objectOpts : startProps(t),
+    props: propsOf(f, t),
     layout: (f.layout as BuilderField['layout']) || null,
     save_to: f.save_to || '',
   }
@@ -233,6 +236,15 @@ function lookupProblems({ label, lookup }: BuilderField, others: string[]): stri
   return p
 }
 
+const digitsFit = (n: number) => n >= 1 && n <= 12
+function formulaProblems(f: BuilderField, others: string[], fields: BuilderField[]): string[] {
+  const e = calcError(f, others)
+  return [
+    ...(e ? [`"${f.label}": ${e}`] : []),
+    ...(inCycle(f.field_key, fields) ? [`"${f.label}": formulas refer to each other in a circle`] : []),
+  ]
+}
+
 /** What has to be corrected before the form can be saved. */
 export function formProblems(fields: BuilderField[]): string[] {
   const p: string[] = []
@@ -244,13 +256,8 @@ export function formProblems(fields: BuilderField[]): string[] {
     if (f.field_type === 'DROPDOWN' && f.options.filter(o => o.trim()).length < 2)
       p.push(`"${f.label}" needs at least two options`)
     if (f.field_type === 'MASTER_DATA') p.push(...lookupProblems(f, others))
-    if (f.field_type === 'CALCULATED') {
-      const e = calcError(f, others)
-      if (e) p.push(`"${f.label}": ${e}`)
-    }
-    if (f.field_type === 'CALCULATED' && inCycle(f.field_key, fields))
-      p.push(`"${f.label}": formulas refer to each other in a circle`)
-    if (f.field_type === 'AUTO_NUMBER' && !(Number(f.props.digits) >= 1 && Number(f.props.digits) <= 12))
+    if (f.field_type === 'CALCULATED') p.push(...formulaProblems(f, others, fields))
+    if (f.field_type === 'AUTO_NUMBER' && !digitsFit(Number(f.props.digits)))
       p.push(`"${f.label}": digits must be 1 to 12`)
   })
   return p

@@ -12,6 +12,26 @@ function NodeName({ children }: { children: ReactNode }) {
   return <div style={{ fontFamily: exo, fontWeight: 700, fontSize: 13, color: C.text }}>{children}</div>
 }
 
+type Group = OrgM['groups'][number]
+
+function DeptNode({ g, members }: { g: Group; members: number }) {
+  const d = g.dept
+  return (
+    <div
+      className="byk-node"
+      style={{
+        borderColor: d?.is_mandatory ? C.blue : undefined,
+        opacity: d && !d.is_active ? 0.5 : 1,
+      }}
+    >
+      <NodeName>{d ? `${d.is_mandatory ? '🔒 ' : ''}${d.name}` : 'Not in a department'}</NodeName>
+      <div style={meta}>
+        {plural(g.items.length, 'FUNCTION')} · {plural(members, 'MEMBER')}
+      </div>
+    </div>
+  )
+}
+
 /** The organization, its departments, their functions and who has them. */
 export function DeptDiagram({ m }: { m: OrgM }) {
   const { companyName, live, groups, deptsOf, unplaced, holders } = m
@@ -31,18 +51,7 @@ export function DeptDiagram({ m }: { m: OrgM }) {
                 const noFn = d ? ppl.filter(p => !g.items.some(f => (p.function_ids || []).includes(f.id))) : unplaced
                 return (
                   <li key={g.key}>
-                    <div
-                      className="byk-node"
-                      style={{
-                        borderColor: d?.is_mandatory ? C.blue : undefined,
-                        opacity: d && !d.is_active ? 0.5 : 1,
-                      }}
-                    >
-                      <NodeName>{d ? `${d.is_mandatory ? '🔒 ' : ''}${d.name}` : 'Not in a department'}</NodeName>
-                      <div style={meta}>
-                        {plural(g.items.length, 'FUNCTION')} · {plural(ppl.length, 'MEMBER')}
-                      </div>
-                    </div>
+                    <DeptNode g={g} members={ppl.length} />
                     {(g.items.length > 0 || noFn.length > 0) && (
                       <div className="byk-stack">
                         {g.items.map(f => {

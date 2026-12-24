@@ -33,6 +33,12 @@ const VERDICT: Record<string, string> = {
   error: 'Error',
 }
 
+/** Whether the e-mail about a flagged question went out. */
+function mailState(l: Pick<Log, 'alert_status' | 'alert_error'>) {
+  if (l.alert_status === 'sent') return 'Emailed'
+  return l.alert_error ? `Email not sent: ${l.alert_error}` : 'Email waiting for a connected mailbox'
+}
+
 export default function AssistantPanel({ flash }: { flash: (t: string, ok?: boolean) => void }) {
   const supabase = useMemo(() => createClient(), [])
   const [cfg, setCfg] = useState<Cfg>(DEF)
@@ -144,15 +150,7 @@ export default function AssistantPanel({ flash }: { flash: (t: string, ok?: bool
                 {new Date(l.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
               </span>
               <span>{VERDICT[l.verdict] || l.verdict}</span>
-              {l.verdict === 'suspicious' && (
-                <span>
-                  {l.alert_status === 'sent'
-                    ? 'Emailed'
-                    : l.alert_error
-                      ? `Email not sent: ${l.alert_error}`
-                      : 'Email waiting for a connected mailbox'}
-                </span>
-              )}
+              {l.verdict === 'suspicious' && <span>{mailState(l)}</span>}
             </div>
             <p className="we-log-q">{l.question}</p>
             {l.reason && <p className="we-log-r">Why: {l.reason}</p>}

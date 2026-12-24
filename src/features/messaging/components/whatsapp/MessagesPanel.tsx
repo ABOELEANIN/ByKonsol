@@ -16,24 +16,25 @@ const STATUS_COLOR: Record<string, string> = {
   waiting_setup: C.muted,
 }
 
+function ShipmentLink({ m }: { m: WaMessage }) {
+  if (!m.shipment_id) return <span style={{ color: C.faint }}>—</span>
+  return (
+    <Link href={`/shipments/${m.shipment_id}`} style={{ color: C.blue }}>
+      {m.shipments?.reference || 'open'}
+    </Link>
+  )
+}
+
 function MessageRow({ m, onFile }: { m: WaMessage; onFile: (path: string) => void }) {
   return (
     <tr>
       <Td style={{ whiteSpace: 'nowrap', fontFamily: mono, fontSize: 12 }}>
         {new Date(m.created_at).toLocaleString()}
       </Td>
-      <Td>
-        <Badge color={m.direction === 'in' ? C.green : C.blue}>{m.direction === 'in' ? '← IN' : 'OUT →'}</Badge>
-      </Td>
+      <Td>{m.direction === 'in' ? <Badge color={C.green}>← IN</Badge> : <Badge color={C.blue}>OUT →</Badge>}</Td>
       <Td>{m.users?.full_name || fmtPhone(m.phone)}</Td>
       <Td>
-        {m.shipment_id ? (
-          <Link href={`/shipments/${m.shipment_id}`} style={{ color: C.blue }}>
-            {m.shipments?.reference || 'open'}
-          </Link>
-        ) : (
-          <span style={{ color: C.faint }}>—</span>
-        )}
+        <ShipmentLink m={m} />
       </Td>
       <Td style={{ maxWidth: 520 }}>
         {m.event && EVENT_LABEL[m.event] && <span style={{ ...meta, marginRight: 6 }}>{EVENT_LABEL[m.event]}</span>}

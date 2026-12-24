@@ -8,6 +8,8 @@ import type { Any, P } from '../shared'
 
 type Style = { d: Any; packs: { variants: Any[]; packs: Any[] }; recipeId: number | null; version: number }
 
+const packsOf = (data: Any | null) => ({ variants: data?.variants || [], packs: data?.packs || [] })
+
 /** The chosen style with its axes, variants, packs and recipe. Only the newest answer is shown. */
 export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tenant' | 'flash'>) {
   const [style, setStyle] = useState('')
@@ -32,10 +34,9 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
       const why = unread(g, pk, rl)
       if (why) return flashRef.current(why, false)
       const d = g.data as Any
-      const packs = pk.data as Any | null
       setNow({
         d,
-        packs: { variants: packs?.variants || [], packs: packs?.packs || [] },
+        packs: packsOf(pk.data as Any | null),
         recipeId: recipeOf((rl.data as Any | null)?.recipes || [], c),
         version: mine,
       })

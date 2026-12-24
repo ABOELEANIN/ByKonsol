@@ -33,16 +33,17 @@ export const modeOf = (mode: string | null): JourneyMode | '' =>
 
 export function formOf(j: Journey | null): JourneyForm {
   const text = (k: keyof Journey) => j?.[k] || ''
+  const time = (k: 'etd' | 'atd' | 'eta' | 'ata') => toBox(j?.[k] ?? null)
   return {
     mode: modeOf(j?.mode ?? null),
     vessel: text('vessel'),
     voyage: text('voyage'),
     from: text('from'),
     to: text('to'),
-    etd: toBox(j?.etd ?? null),
-    atd: toBox(j?.atd ?? null),
-    eta: toBox(j?.eta ?? null),
-    ata: toBox(j?.ata ?? null),
+    etd: time('etd'),
+    atd: time('atd'),
+    eta: time('eta'),
+    ata: time('ata'),
   }
 }
 

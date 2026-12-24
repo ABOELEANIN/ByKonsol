@@ -8,6 +8,17 @@ import { FieldTable } from './mapper/FieldTable'
 import { MapperOptions } from './mapper/MapperOptions'
 import { UomGrid } from './mapper/UomGrid'
 
+function StillNeeded({ m }: { m: ReturnType<typeof useImportMapping> }) {
+  const { missing, unmappedUom } = m
+  if (!missing.length && !unmappedUom.length) return null
+  return (
+    <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>
+      {missing.length > 0 && <div>Still needed: {missing.join(', ')}.</div>}
+      {unmappedUom.length > 0 && <div>Pick a portal UOM for: {unmappedUom.map(u => u.value).join(', ')}.</div>}
+    </div>
+  )
+}
+
 /** Map a report's columns to order fields once; the mapping is saved for the company and reused for the same layout. */
 export default function ImportMapper({
   open,
@@ -105,12 +116,7 @@ export default function ImportMapper({
       <MapperOptions m={m} />
       <FieldTable m={m} />
       {uomValues.length > 0 && <UomGrid m={m} uomCodes={uomCodes} />}
-      {(missing.length > 0 || unmappedUom.length > 0) && (
-        <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>
-          {missing.length > 0 && <div>Still needed: {missing.join(', ')}.</div>}
-          {unmappedUom.length > 0 && <div>Pick a portal UOM for: {unmappedUom.map(u => u.value).join(', ')}.</div>}
-        </div>
-      )}
+      <StillNeeded m={m} />
     </Drawer>
   )
 }

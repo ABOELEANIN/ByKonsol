@@ -89,13 +89,14 @@ export function useLayouts() {
       ownRef.current = kept.own
       setOwn(kept.own)
     }
+    const keptBy = (id: string) => (kept?.owner === id ? kept : null) // another person used this browser before
     let gone = false
     ;(async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser()
       if (gone || !user) return
-      const mineKept = kept?.owner === user.id ? kept : null // another person used this browser before
+      const mineKept = keptBy(user.id)
       const [mine, defs] = await Promise.all([myLayouts(supabase), layoutDefaults(supabase)])
       if (gone) return
       uid.current = user.id

@@ -43,6 +43,28 @@ function clampLay(l: Lay): Lay {
 }
 const overlap = (a: Lay, b: Lay) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
+const handleStyle = (accent: string, active: boolean, moving: boolean): React.CSSProperties => ({
+  position: 'absolute',
+  top: -14,
+  left: 0,
+  right: 0,
+  height: 14,
+  cursor: moving ? 'grabbing' : 'grab',
+  touchAction: 'none',
+  background: active ? accent : `${accent}22`,
+  border: 'none',
+  borderRadius: '4px 4px 0 0',
+  color: active ? 'var(--byk-bg)' : accent,
+  fontFamily: mono,
+  fontSize: 11,
+  letterSpacing: '0.03em',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '0 6px',
+  zIndex: 2,
+})
+
 /** Give every item a layout: keep saved ones, stack new ones below, full width */
 export function withLayouts<T extends { id: string; type: string; layout?: unknown }>(items: T[]): Record<string, Lay> {
   const out: Record<string, Lay> = {}
@@ -192,27 +214,7 @@ export function FormGrid({
                 aria-label={`Move ${it.title}. Arrow keys move, Shift+arrow keys resize`}
                 onPointerDown={e => begin(e, it.id, 'move')}
                 onKeyDown={e => key(e, it.id)}
-                style={{
-                  position: 'absolute',
-                  top: -14,
-                  left: 0,
-                  right: 0,
-                  height: 14,
-                  cursor: active && drag?.mode === 'move' ? 'grabbing' : 'grab',
-                  touchAction: 'none',
-                  background: active ? accent : `${accent}22`,
-                  border: 'none',
-                  borderRadius: '4px 4px 0 0',
-                  color: active ? 'var(--byk-bg)' : accent,
-                  fontFamily: mono,
-                  fontSize: 11,
-                  letterSpacing: '0.03em',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '0 6px',
-                  zIndex: 2,
-                }}
+                style={handleStyle(accent, active, active && drag?.mode === 'move')}
               >
                 <span>⠿ {it.title.toUpperCase()}</span>
                 <span>

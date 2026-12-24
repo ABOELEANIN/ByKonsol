@@ -1,10 +1,10 @@
 'use client'
 
 import { Empty, useToast } from '@/shared/ui/kit'
-import { useMasterTables } from '../hooks/useMasterTables'
+import { useMasterTables, type MasterTablesM } from '../hooks/useMasterTables'
 import { ImportDrawer } from './ImportDrawer'
 import ListFooter from './ListFooter'
-import { PAGE, PLATFORM, type Me } from './masterTablesShared'
+import { PAGE, PLATFORM, type Me, type Tbl } from './masterTablesShared'
 import { RowDrawer } from './RowDrawer'
 import { TableDesigner } from './TableDesigner'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
@@ -21,10 +21,24 @@ type Props = {
   initialQ?: string
 }
 
+function Rows({ m, sel }: { m: MasterTablesM; sel: Tbl }) {
+  const none = m.q ? 'NO ROWS MATCH' : 'NO ROWS YET'
+  return (
+    <>
+      <NoAnswer why={m.rowsFailed} again={m.loadRows} />
+      {m.rows.length > 0 ? (
+        <RowsTable m={m} sel={sel} rows={m.rows} />
+      ) : (
+        !m.rowsFailed && <Empty>{m.loading ? 'LOADING…' : none}</Empty>
+      )}
+    </>
+  )
+}
+
 export default function MasterTables({ me, ...first }: Props) {
   const { flash, node: toast } = useToast()
   const m = useMasterTables({ me, flash, ...first })
-  const { sel, rows, form, design, supabase, tables, companies } = m
+  const { sel, form, design, supabase, tables, companies } = m
   return (
     <div className="byk-split" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
       {toast}
@@ -36,12 +50,7 @@ export default function MasterTables({ me, ...first }: Props) {
           <>
             <TableHead m={m} sel={sel} me={me} />
             <div style={{ flex: 1, overflow: 'auto' }}>
-              <NoAnswer why={m.rowsFailed} again={m.loadRows} />
-              {rows.length > 0 ? (
-                <RowsTable m={m} sel={sel} rows={rows} />
-              ) : (
-                !m.rowsFailed && <Empty>{m.loading ? 'LOADING…' : m.q ? 'NO ROWS MATCH' : 'NO ROWS YET'}</Empty>
-              )}
+              <Rows m={m} sel={sel} />
             </div>
             <ListFooter code={sel.code} offset={m.offset} total={m.total} page={PAGE} setOffset={m.setOffset} />
           </>
@@ -58,7 +67,7 @@ export default function MasterTables({ me, ...first }: Props) {
           canWrite={m.canWrite}
           companies={companies}
           showCompany={m.perOrganization && !form.row.row}
-          assignable={sel.access && Object.values(sel.access).includes('A') && m.canWrite}
+          assignable={m.canWrite && Object.values(sel.access || {}).includes('A')}
           myTenant={me.tenant_id}
           isAdmin={me.isPlatformAdmin}
           busy={m.busy}

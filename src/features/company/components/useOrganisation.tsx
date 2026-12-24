@@ -54,6 +54,9 @@ async function readOrg(db: Db, companyId: string) {
   return { why: unread(tree, ...steps.flat()), depts, fns: (tree.data?.functions || []) as Fn[], counts, assigned }
 }
 
+const countsOf = (counts: Record<string, Counts>, dept: { id: string } | null): Counts =>
+  (dept && counts[dept.id]) || { active: 0, open: 0 }
+
 export function useOrganisation({
   myCompanyId,
   myCompanyName,
@@ -166,7 +169,7 @@ export function useOrganisation({
     ...deptItems.map(d => ({ value: d.id, label: d.name })),
     { value: NO_DEPT, label: 'No department' },
   ]
-  const delCounts = edits.confirmDept ? counts[edits.confirmDept.id] || { active: 0, open: 0 } : { active: 0, open: 0 }
+  const delCounts = countsOf(counts, edits.confirmDept)
   const allKeys = () => [
     ...groups.map(g => g.key),
     ...groups.flatMap(g => [...g.items.map(f => `${g.key}/${f.id}`), `${g.key}/${NO_FN}`]),

@@ -741,6 +741,15 @@ function AiKey({
   )
 }
 
+const AiState = ({ st }: { st: AiStatus }) => (
+  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+    <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'AI CONNECTED' : 'NO AI KEY YET'}</Badge>
+    <span style={{ fontSize: 13, color: C.muted }}>
+      {st.connected ? `AI boxes run with ${st.model}.` : 'AI boxes take their fallback arrow until a key is saved.'}
+    </span>
+  </div>
+)
+
 export function AiSettingsDrawer({
   company,
   onClose,
@@ -823,14 +832,7 @@ export function AiSettingsDrawer({
         <Waiting why={failed} again={load} />
       ) : (
         <>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'AI CONNECTED' : 'NO AI KEY YET'}</Badge>
-            <span style={{ fontSize: 13, color: C.muted }}>
-              {st.connected
-                ? `AI boxes run with ${st.model}.`
-                : 'AI boxes take their fallback arrow until a key is saved.'}
-            </span>
-          </div>
+          <AiState st={st} />
           {st.can_set ? (
             <AiKey
               st={st}

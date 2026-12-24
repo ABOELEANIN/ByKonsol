@@ -37,6 +37,17 @@ export function isTyped(text: string): boolean {
   return !/^(?=.*\d)[A-Z0-9._/-]+$/.test(text)
 }
 
+/** Asks the database for these texts in the language of the reader; a refusal is an empty list. */
+async function translationsOf(texts: string[], locale: string, key: Record<string, string>) {
+  const r = await fetch(SB_URL + '/rest/v1/rpc/fn_shown_texts', {
+    method: 'POST',
+    body: JSON.stringify({ p_texts: texts, p_lang: locale }),
+    headers: { ...key, 'Content-Type': 'application/json' },
+  })
+  const rows: unknown = r.ok ? await r.json() : null
+  return Array.isArray(rows) ? rows : []
+}
+
 /** Collects the texts of the screen and asks for them together. `onNew` runs when translations arrived. */
 export function shownAsker(locale: string, token: () => Promise<string | null>, onNew: () => void) {
   const asked = new Map<string, number>()
@@ -52,13 +63,8 @@ export function shownAsker(locale: string, token: () => Promise<string | null>, 
     const jwt = await token().catch(() => null)
     if (!jwt || !SB_URL || !SB_KEY) return
     try {
-      const r = await fetch(SB_URL + '/rest/v1/rpc/fn_shown_texts', {
-        method: 'POST',
-        body: JSON.stringify({ p_texts: list, p_lang: locale }),
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
-      })
-      const rows: unknown = r.ok ? await r.json() : null
-      if (stopped || !Array.isArray(rows) || !rows.length) return
+      const rows = await translationsOf(list, locale, { apikey: SB_KEY, Authorization: 'Bearer ' + jwt })
+      if (stopped || !rows.length) return
       for (const row of rows) rememberShown(row.t, row.v)
       onNew()
     } catch {

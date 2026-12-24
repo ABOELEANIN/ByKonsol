@@ -345,13 +345,18 @@ export function useModuleBadgeSplit() {
     // appears (page change), on byk-modules-changed, and retried if the call fails (e.g. session not ready yet).
     let tries = 0,
       lastRead = 0
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const again = () => {
+      if (!off && tries++ < 6) retry = setTimeout(read, 1500)
+    }
     const read = () => {
       lastRead = Date.now()
       modulesGet(createClient()).then(
         ({ data, error }) => {
+          if (off) return
           if (error || !data || !Array.isArray(data.modules)) {
             console.log('byk-badges read failed', error?.message || 'no data')
-            if (!off && tries++ < 6) setTimeout(read, 1500)
+            again()
             return
           }
           tries = 0
@@ -365,7 +370,7 @@ export function useModuleBadgeSplit() {
         },
         e => {
           console.log('byk-badges read error', String(e))
-          if (!off && tries++ < 6) setTimeout(read, 1500)
+          again()
         },
       )
     }
@@ -384,6 +389,8 @@ export function useModuleBadgeSplit() {
     window.addEventListener('byk-modules-changed', read)
     return () => {
       off = true
+      if (t) clearTimeout(t)
+      clearTimeout(retry)
       mo.disconnect()
       window.removeEventListener('byk-modules-changed', read)
     }

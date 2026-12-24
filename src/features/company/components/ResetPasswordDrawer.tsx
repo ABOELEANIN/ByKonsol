@@ -3,6 +3,15 @@ import { useEffect, useState } from 'react'
 import { Btn, C, Drawer, Field, PasswordInput, errMsg } from '@/shared/ui/kit'
 import { tempPasswordProblem } from '@/shared/lib/password'
 
+type Person = { id: string; full_name?: string | null; username?: string | null }
+
+const WhatHappens = ({ person }: { person: Person | null }) => (
+  <div style={{ fontSize: 14, color: C.sec, lineHeight: 1.5, marginBottom: 12 }}>
+    Type a temporary password and give it to {person?.full_name} ({person?.username}). Their old password stops working
+    now, and ByKonsol asks them to choose their own the next time they sign in.
+  </div>
+)
+
 /** Drawer where an admin sets a temporary password for a person (People, Company people, Users & logins). */
 export default function ResetPasswordDrawer({
   person,
@@ -10,7 +19,7 @@ export default function ResetPasswordDrawer({
   onDone,
   flash,
 }: {
-  person: { id: string; full_name?: string | null; username?: string | null } | null
+  person: Person | null
   onClose: () => void
   /** Called after the password was reset (the drawer then closes itself through onClose). */
   onDone?: (id: string) => void
@@ -65,10 +74,7 @@ export default function ResetPasswordDrawer({
         </>
       }
     >
-      <div style={{ fontSize: 14, color: C.sec, lineHeight: 1.5, marginBottom: 12 }}>
-        Type a temporary password and give it to {person?.full_name} ({person?.username}). Their old password stops
-        working now, and ByKonsol asks them to choose their own the next time they sign in.
-      </div>
+      <WhatHappens person={person} />
       <Field label="TEMPORARY PASSWORD" required>
         <PasswordInput
           autoComplete="new-password"

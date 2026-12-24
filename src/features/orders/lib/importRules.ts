@@ -40,33 +40,39 @@ function partyFinder(parties: Party[]) {
     (o.stakeholder?.name ? byName.get(normName(o.stakeholder.name)) : undefined)
 }
 
+const when = (wrong: boolean, text: string) => (wrong ? [text] : [])
+
+const lineFaults = (l: OrderLineIn, uoms: Opt[]) => [
+  ...when(!Number.isInteger(l.line_no) || l.line_no < 1, 'line number'),
+  ...when(!l.item_code, 'goods/service code'),
+  ...when(!l.description_ar && !l.description_en, 'description'),
+  ...when(!l.uom, 'UOM'),
+  ...when(!!l.uom && !uoms.some(u => u.code === l.uom), `UOM "${l.uom}"`),
+  ...when(!(l.qty > 0), 'QTY'),
+  ...when(!(l.unit_price >= 0), 'unit price'),
+]
+
 function lineProblems(lines: OrderLineIn[], uoms: Opt[]): string[] {
   const problems: string[] = []
   const nums = new Set<number>()
   lines.forEach(l => {
-    const bad: string[] = []
-    if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('line number')
-    if (nums.has(l.line_no)) bad.push('repeated line number')
+    const bad = [...when(nums.has(l.line_no), 'repeated line number'), ...lineFaults(l, uoms)]
     nums.add(l.line_no)
-    if (!l.item_code) bad.push('goods/service code')
-    if (!l.description_ar && !l.description_en) bad.push('description')
-    if (!l.uom) bad.push('UOM')
-    else if (!uoms.some(u => u.code === l.uom)) bad.push(`UOM "${l.uom}"`)
-    if (!(l.qty > 0)) bad.push('QTY')
-    if (!(l.unit_price >= 0)) bad.push('unit price')
     if (bad.length) problems.push(`Line ${l.line_no || '?'}: check ${bad.join(', ')}`)
   })
   return problems
 }
 
+function partyProblems({ stakeholder }: ParsedOrder, party: Party | undefined): string[] {
+  if (party) return when(party.approval === 'rejected', `${party.name} was rejected as an external organization`)
+  if (stakeholder?.name) return []
+  const tax = normTax(stakeholder?.tax_id || '')
+  return [tax ? 'New external organization: add the name' : 'No external organization name or tax ID']
+}
+
 function headProblems(o: ParsedOrder, party: Party | undefined, incoterms: Opt[]): string[] {
-  const when = (wrong: boolean, text: string) => (wrong ? [text] : [])
-  const name = !!o.stakeholder?.name
-  const tax = !!normTax(o.stakeholder?.tax_id || '')
   return [
-    ...when(party?.approval === 'rejected', `${party?.name} was rejected as an external organization`),
-    ...when(!party && !name && !tax, 'No external organization name or tax ID'),
-    ...when(!party && !name && tax, 'New external organization: add the name'),
+    ...partyProblems(o, party),
     ...when(!o.order_no, 'Order number is missing'),
     ...when(!/^\d{4}-\d{2}-\d{2}$/.test(o.order_date || ''), 'Order date is missing or not a date'),
     ...when(!!o.incoterm && !incoterms.some(i => i.code === o.incoterm), `Unknown Incoterm "${o.incoterm}"`),
@@ -74,14 +80,17 @@ function headProblems(o: ParsedOrder, party: Party | undefined, incoterms: Opt[]
   ]
 }
 
+/** Whose order it is: the organization that was found, else what the file says. */
+const partyOf = ({ stakeholder }: ParsedOrder, p: Party | undefined) =>
+  p?.key || p?.id || normTax(stakeholder?.tax_id || '') || stakeholder?.name || ''
+
 /** Checks every order and matches external organizations the company already has. */
 export function checkOrders(list: ParsedOrder[], { parties, incoterms, uoms }: Lists): ParsedOrder[] {
   const find = partyFinder(parties)
   const seen = new Set<string>()
   return list.map(o => {
     const p = find(o)
-    const party = p?.key || p?.id || normTax(o.stakeholder?.tax_id || '') || o.stakeholder?.name || ''
-    const key = `${party.toUpperCase()}|${o.order_no.toUpperCase()}`
+    const key = `${partyOf(o, p).toUpperCase()}|${o.order_no.toUpperCase()}`
     const twice = seen.has(key)
     seen.add(key)
     return {

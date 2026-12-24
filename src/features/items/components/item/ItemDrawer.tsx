@@ -11,6 +11,15 @@ import { OwnColumns } from './OwnColumns'
 
 const READ_ONLY = 'READ ONLY · ONLY YOUR LOGISTICS MANAGER CAN CHANGE GOODS & SERVICES'
 
+const Added = ({ row }: { row: ItemRow }) => (
+  <div style={{ ...lab, marginTop: 10 }}>
+    {row.organization_uid} · ADDED {new Date(row.created_at).toLocaleDateString()}
+    {row.approved_at ? ` · APPROVED ${new Date(row.approved_at).toLocaleDateString()}` : ''}
+  </div>
+)
+const complete = (f: ReturnType<typeof formOf>, isNew: boolean) =>
+  !!s(f.description).trim() && (!isNew || !!s(f.item_code).trim())
+
 /** The window of one of the goods and services, or a new one */
 export function ItemDrawer({
   row,
@@ -64,7 +73,7 @@ export function ItemDrawer({
             {w ? 'CANCEL' : 'CLOSE'}
           </Btn>
           {w && (
-            <Btn disabled={busy || !s(f.description).trim() || (isNew && !s(f.item_code).trim())} onClick={save}>
+            <Btn disabled={busy || !complete(f, isNew)} onClick={save}>
               {busy ? 'SAVING…' : 'SAVE'}
             </Btn>
           )}
@@ -76,12 +85,7 @@ export function ItemDrawer({
       <HsField {...form} supabase={supabase} />
       <ItemFacts {...form} />
       {meta.columns.length > 0 && <OwnColumns {...form} setF={setF} />}
-      {row && (
-        <div style={{ ...lab, marginTop: 10 }}>
-          {row.organization_uid} · ADDED {new Date(row.created_at).toLocaleDateString()}
-          {row.approved_at ? ` · APPROVED ${new Date(row.approved_at).toLocaleDateString()}` : ''}
-        </div>
-      )}
+      {row && <Added row={row} />}
     </Drawer>
   )
 }

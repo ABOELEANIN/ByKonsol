@@ -246,15 +246,17 @@ async function runWrite(job: Job, run: Run) {
   }
 }
 
-async function runGuard(job: Job, run: Run) {
-  const c = job.config.checks || {}
-  const asks = [
+const guardAsks = (c: NonNullable<Job['config']['checks']>) =>
+  [
     c.made_up !== false && 'claims that are not supported by the run data or organization documents (made-up facts)',
     c.tone !== false && 'rude, abusive or unprofessional language',
     c.personal &&
       'personal data that should not be shared (ID numbers, home addresses, phone numbers of private people)',
     c.custom && `this rule: ${c.custom}`,
   ].filter(Boolean)
+
+async function runGuard(job: Job, run: Run) {
+  const asks = guardAsks(job.config.checks || {})
   const res = await claude(
     job,
     {
@@ -379,8 +381,13 @@ async function callApp(job: Job, at: Place, run: Run, name: string, def: ToolCfg
     headers: { 'content-type': 'application/json', ...def.headers },
     body: method === 'GET' ? undefined : JSON.stringify(payload),
   })
-  await dbTool(at, run, 'webhook_done', { name, answer: r ? `HTTP ${r.status}` : 'no answer' })
-  return r ? { status: r.status, body: r.text.slice(0, 4000) } : { error: 'The outside service could not be reached' }
+  const done = (answer: string) => dbTool(at, run, 'webhook_done', { name, answer })
+  if (!r) {
+    await done('no answer')
+    return { error: 'The outside service could not be reached' }
+  }
+  await done(`HTTP ${r.status}`)
+  return { status: r.status, body: r.text.slice(0, 4000) }
 }
 
 const DB_TOOL: Record<string, string> = { email: 'send_email', notify: 'notify', lookup: 'lookup_shipment' }
@@ -419,13 +426,18 @@ type Agent = {
   messages: Msg[]
   actions: number
 }
-/** The agent as it starts, or as it was when it stopped to ask a person. */
-function openAgent(job: Job, at: Place, run: Run): Agent {
-  const st: AgentState = job.state || {}
+/** Goes on where the agent stopped to ask a person. */
+function goOn(run: Run, st: AgentState) {
   run.steps.push(...(st.steps || []))
   run.id = st.run || run.id
   run.usage.input = st.usage?.input || run.usage.input
   run.usage.output = st.usage?.output || run.usage.output
+}
+
+/** The agent as it starts, or as it was when it stopped to ask a person. */
+function openAgent(job: Job, at: Place, run: Run): Agent {
+  const st: AgentState = job.state || {}
+  goOn(run, st)
   const mem = (job.memory || []).slice(-10)
   const goal = `Goal: ${job.goal}\n\nWork step by step with the tools. Explain your thinking briefly before each tool. When done, call finish.`
   const messages = st.messages || [...mem, { role: 'user' as const, content: goal }]

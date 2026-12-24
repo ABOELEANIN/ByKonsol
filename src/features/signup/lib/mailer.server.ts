@@ -13,22 +13,26 @@ const smtpSet = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && proce
 
 export const mailReady = () => smtpSet() || process.env.MAIL_FALLBACK === 'mailbox'
 
+async function bySmtp(to: string, mail: Mail) {
+  const port = Number(process.env.SMTP_PORT || 465)
+  const t = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 40_000,
+  })
+  await t.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, ...mail })
+}
+
 /** True when sent. Never throws: a mail problem is logged (without the address) and must not break the request. */
 export async function sendMail(admin: Admin, to: string, mail: Mail, toOwner = false): Promise<boolean> {
   try {
     if (smtpSet()) {
-      const port = Number(process.env.SMTP_PORT || 465)
-      const t = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port,
-        secure: port === 465,
-        requireTLS: port !== 465,
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-        connectionTimeout: 15_000,
-        greetingTimeout: 15_000,
-        socketTimeout: 40_000,
-      })
-      await t.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, ...mail })
+      await bySmtp(to, mail)
       return true
     }
     if (!toOwner && process.env.MAIL_FALLBACK !== 'mailbox') return false

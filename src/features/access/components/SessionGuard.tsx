@@ -77,6 +77,14 @@ function hardSignal(): string {
   return ''
 }
 
+/** Something people see was clicked: the app itself clicks hidden download links and file pickers after a real click. */
+function byScript(target: EventTarget | null) {
+  const el = target as (HTMLElement & Partial<HTMLAnchorElement> & Partial<HTMLInputElement>) | null
+  if (!el?.isConnected || el.offsetParent === null) return false
+  if (el.tagName === 'A') return !el.hasAttribute('download') && !/^(blob|data):/.test(el.href || '')
+  return el.tagName !== 'INPUT' || el.type !== 'file'
+}
+
 export default function SessionGuard() {
   const ended = useRef(false)
 
@@ -161,16 +169,7 @@ export default function SessionGuard() {
         // Clicks and typing made by a script, with no real key, tap or mouse press just before
         on('click', (e: MouseEvent) => {
           if (e.isTrusted || Date.now() - lastTrusted < 1500) return
-          const el = e.target as (HTMLElement & Partial<HTMLAnchorElement> & Partial<HTMLInputElement>) | null
-          // the app itself clicks hidden download links and file pickers after a real click
-          if (
-            !el ||
-            !el.isConnected ||
-            el.offsetParent === null ||
-            (el.tagName === 'A' && (el.hasAttribute('download') || /^(blob|data):/.test(el.href || ''))) ||
-            (el.tagName === 'INPUT' && el.type === 'file')
-          )
-            return
+          if (!byScript(e.target)) return
           if (++fakeClicks >= 2) flag('clicks injected by a script')
         })
         on('input', (e: Event) => {

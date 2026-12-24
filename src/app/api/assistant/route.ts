@@ -123,6 +123,22 @@ function fallback(q: string): { verdict: 'answer' | 'off_topic'; reply: string; 
     : { verdict: 'off_topic', reason: 'fallback', reply: OFF_TOPIC }
 }
 
+type Question = NonNullable<Awaited<ReturnType<typeof suspiciousQuestions>>['data']>[number]
+function questionsHtml(pending: Question[]) {
+  const esc = (s: string) =>
+    String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  return (
+    `<p>The website assistant declined ${pending.length === 1 ? 'a question that looks' : `${pending.length} questions that look`} suspicious.</p>` +
+    pending
+      .map(
+        p =>
+          `<hr><p><b>When:</b> ${new Date(p.created_at).toUTCString()}<br><b>Visitor:</b> ${esc(p.visitor_hash.slice(0, 10))}<br><b>Page:</b> ${esc(p.page || '')}<br><b>Why flagged:</b> ${esc(p.reason || '')}<br><b>Browser:</b> ${esc((p.user_agent || '').slice(0, 160))}</p><pre style="white-space:pre-wrap;font-family:inherit;background:#f4f4f5;padding:10px;border-radius:6px">${esc(p.question)}</pre>`,
+      )
+      .join('') +
+    `<p>See every question in ByKONSOL → Website editor → Assistant.</p>`
+  )
+}
+
 async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: string) {
   const { data: pending } = await suspiciousQuestions(admin)
   if (!pending?.length) return
@@ -134,23 +150,12 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
     const { data: cred } = await emailSmtpCreds(admin, { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
     if (!hasLogin(cred)) throw new Error('The alert mailbox has no saved sign-in')
     const accessToken = (await withToken(cred)).accessToken
-    const esc = (s: string) =>
-      String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-    const html =
-      `<p>The website assistant declined ${pending.length === 1 ? 'a question that looks' : `${pending.length} questions that look`} suspicious.</p>` +
-      pending
-        .map(
-          p =>
-            `<hr><p><b>When:</b> ${new Date(p.created_at).toUTCString()}<br><b>Visitor:</b> ${esc(p.visitor_hash.slice(0, 10))}<br><b>Page:</b> ${esc(p.page || '')}<br><b>Why flagged:</b> ${esc(p.reason || '')}<br><b>Browser:</b> ${esc((p.user_agent || '').slice(0, 160))}</p><pre style="white-space:pre-wrap;font-family:inherit;background:#f4f4f5;padding:10px;border-radius:6px">${esc(p.question)}</pre>`,
-        )
-        .join('') +
-      `<p>See every question in ByKONSOL → Website editor → Assistant.</p>`
     const domain = String(cred.email).split('@')[1] || 'bykonsol.com'
     const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
       from: String(cred.email),
       to,
       subject: `Website assistant: ${pending.length} flagged question${pending.length === 1 ? '' : 's'}`,
-      html,
+      html: questionsHtml(pending),
       messageId: `<${randomUUID()}@${domain}>`,
       headers: { 'X-Mailer': 'ByKonsol' },
     })
@@ -223,6 +228,16 @@ function visitorOf({ headers }: NextRequest) {
 
 type Settings = { enabled?: boolean; knowledge?: string; alert_email?: string }
 
+async function settingsOf(admin: ReturnType<typeof createAdminClient>): Promise<Settings> {
+  const { data } = await siteContent(admin, 'assistant')
+  return (data?.content || {}) as Settings
+}
+const whereAsked = (req: NextRequest, b: { session: string; page: string }) => ({
+  session_id: b.session.slice(0, 64) || randomUUID(),
+  page: b.page.slice(0, 200),
+  user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
+})
+
 export async function POST(req: NextRequest) {
   const b = await readBody(req, QUESTION, { max: 64_000 })
   const { q } = b
@@ -230,8 +245,7 @@ export async function POST(req: NextRequest) {
   if (q.length > MAX_Q) return says(`Please keep the question under ${MAX_Q} characters.`)
   const admin = createAdminClient()
 
-  const { data: s } = await siteContent(admin, 'assistant')
-  const cfg = (s?.content || {}) as Settings
+  const cfg = await settingsOf(admin)
   if (cfg.enabled === false) return refuse('The assistant is switched off', 403)
 
   const visitor = visitorOf(req)
@@ -244,14 +258,12 @@ export async function POST(req: NextRequest) {
   const { verdict, reply, reason } = await answerTo(admin, gatewayToken(req), String(cfg.knowledge || ''), history, q)
 
   await logQuestion(admin, {
-    session_id: b.session.slice(0, 64) || randomUUID(),
+    ...whereAsked(req, b),
     visitor_hash: visitor,
     question: q,
     reply,
     verdict,
     reason,
-    page: b.page.slice(0, 200),
-    user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
     alert_status: verdict === 'suspicious' ? 'pending' : null,
   })
   if (verdict === 'suspicious') await alertAdmin(admin, String(cfg.alert_email || 'ahmed@bykonsol.com'))

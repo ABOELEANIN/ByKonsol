@@ -149,12 +149,21 @@ function membersOf(m: OrgM, { dept, items }: Group) {
   return { all, noFn: all.filter(p => !items.some(f => (p.function_ids || []).includes(f.id))) }
 }
 
+const StepNumbers = ({ active, open }: { active: number; open: number }) => (
+  <>
+    {' '}
+    · <span style={{ color: active > 0 ? C.blue : C.faint }}>{plural(active, 'ASSIGNED STEP')}</span> · {open} OPEN
+  </>
+)
+
+const stepsOf = (m: OrgM, d: Group['dept']) => (d && m.counts[d.id]) || { active: 0, open: 0 }
+
 /** The line of a department: its name, its numbers and its buttons. */
 function GroupHead({ m, g, at, members }: { m: OrgM; g: Group; at: number; members: number }) {
   const d = g.dept
   const open = m.isOpen(g.key)
   const name = d ? d.name : 'Not in a department'
-  const steps = (d && m.counts[d.id]) || { active: 0, open: 0 }
+  const steps = stepsOf(m, d)
   return (
     <div
       style={{
@@ -175,16 +184,7 @@ function GroupHead({ m, g, at, members }: { m: OrgM; g: Group; at: number; membe
       {d && <DeptBadges d={d} />}
       <span style={meta}>
         {plural(g.items.length, 'FUNCTION')} · {plural(members, 'MEMBER')}
-        {d && (
-          <>
-            {' '}
-            ·{' '}
-            <span style={{ color: steps.active > 0 ? C.blue : C.faint }}>
-              {plural(steps.active, 'ASSIGNED STEP')}
-            </span>{' '}
-            · {steps.open} OPEN
-          </>
-        )}
+        {d && <StepNumbers {...steps} />}
       </span>
       <span style={{ flex: 1 }} />
       {d && open && <DeptButtons m={m} d={d} at={at} inUse={steps.active} />}

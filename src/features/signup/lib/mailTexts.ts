@@ -493,28 +493,31 @@ interface MailData {
   link?: string
 }
 
+const p = (s: string, style = '') => `<p style="margin:0 0 16px;${style}">${s}</p>`
+
+/** The button, and the address in words for a mail program that shows no buttons */
+const buttonOf = (link: string, label: string) =>
+  p(
+    `<a href="${esc(link)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:6px">${esc(label)}</a>`,
+  ) + p(esc(link), 'font-size:12px;color:#475569;word-break:break-all')
+
 /** Builds one e-mail in the person's language. Everything typed by a person is escaped. */
 export function buildMail(kind: MailKind, language: string | null | undefined, d: MailData = {}): Mail {
   const l: Locale = isLocale(language) ? language : 'en'
   const t = MAIL_TEXTS[l]
   const [subject, line, button] = t[kind]
   const fill = (s: string) => s.replace(/\{(company|reason)\}/g, (_, k: 'company' | 'reason') => d[k] || '')
-  const hello = d.name ? `${t.hi} ${d.name},` : `${t.hi},`
+  const hello = [t.hi, d.name].filter(Boolean).join(' ') + ','
   const foot = ['signup', 'reset', 'code'].includes(kind) ? t.foot : ''
   const link = button && d.link ? d.link : ''
   const text = [hello, fill(line), d.code, link, foot].filter(Boolean).join('\n\n')
-  const p = (s: string, style = '') => `<p style="margin:0 0 16px;${style}">${s}</p>`
   const html =
     `<div dir="${RTL.includes(l) ? 'rtl' : 'ltr'}" lang="${l}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:520px;margin:0 auto;padding:24px">` +
     p('ByKONSOL', 'font-weight:700;font-size:18px') +
     p(esc(hello)) +
     p(esc(fill(line))) +
     (d.code ? p(esc(d.code), 'font-size:28px;font-weight:700;letter-spacing:6px') : '') +
-    (link
-      ? p(
-          `<a href="${esc(link)}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:6px">${esc(button)}</a>`,
-        ) + p(esc(link), 'font-size:12px;color:#475569;word-break:break-all')
-      : '') +
+    (link ? buttonOf(link, button) : '') +
     (foot ? p(esc(foot), 'font-size:13px;color:#475569') : '') +
     '</div>'
   return { subject, html, text }

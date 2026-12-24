@@ -146,16 +146,18 @@ export function filtersOfLink(search: string, users: ULUser[]): { filters: Filte
   }
 }
 
+/** Somebody at work in a customer, below the director. */
+const mayRise = (c: ULCompany, u: ULUser) =>
+  c.company_type === 'customer' &&
+  u.is_active !== false &&
+  !isPlatformRole(u.portal_role) &&
+  u.portal_role !== 'logistics_director'
+
 /** The buttons of a user on this list. */
 export function loginRights(viewer: { id: string; role: Role | null }, c: ULCompany, u: ULUser) {
   const platform = isPlatformRole(viewer.role)
   const here = !u.is_protected && !u.removed_at
-  const seat =
-    here &&
-    c.company_type === 'customer' &&
-    u.is_active !== false &&
-    !isPlatformRole(u.portal_role) &&
-    u.portal_role !== 'logistics_director'
+  const seat = here && mayRise(c, u)
   return {
     makeManager: seat && platform && u.portal_role !== 'logistics_manager',
     makeDirector: seat && viewer.role === 'super_admin',

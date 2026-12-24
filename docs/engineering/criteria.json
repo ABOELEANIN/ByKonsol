@@ -306,7 +306,7 @@
       "requirement": "Functions stay simple",
       "threshold": "Complexity at most 10, nesting at most 3, or a reason",
       "method": "npm run structure:check (complexity)",
-      "result": "171 over 10 (366 at the start), none over 50 (20 at the start). The sum may not grow",
+      "result": "35 over 10, all of them in My MAP (366 at the start), none over 50 (20 at the start). The sum may not grow",
       "status": "fail",
       "action": "ENG-008"
     },

@@ -5,31 +5,81 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { DeptDiagram, ReportingDiagram } from './OrgDiagrams'
 import { meta, plural, TREE_CSS } from './OrganisationClientParts'
 
+function TopButtons({ m }: { m: OrgM }) {
+  const { isPlatformAdmin, companies, companyId, setCompanyId, setDeptForm, busy, pa, restore } = m
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      {isPlatformAdmin && companies.length > 0 && (
+        <Select
+          value={companyId}
+          onChange={v => v && setCompanyId(v)}
+          style={{ minWidth: 200 }}
+          options={companies
+            .filter(c => !c.is_platform)
+            .map(c => ({
+              value: c.id,
+              label: c.name,
+              group: c.company_type === 'customer' ? 'PORTAL CUSTOMERS' : 'EXTERNAL ORGANIZATIONS',
+            }))}
+        />
+      )}
+      <Btn
+        variant="ghost"
+        onClick={restore}
+        disabled={busy}
+        title="Put back any default departments and functions that are missing"
+      >
+        RESTORE DEFAULTS
+      </Btn>
+      {pa.grantable.length > 0 && (
+        <Btn variant="ghost" color={C.blue} onClick={() => pa.openAdd()}>
+          + PERSON
+        </Btn>
+      )}
+      <Btn onClick={() => setDeptForm({ id: null, name: '' })}>+ DEPARTMENT</Btn>
+    </div>
+  )
+}
+function ListHead({ m }: { m: OrgM }) {
+  const { depts, fns, live, removed, showRemoved, setShowRemoved, setOpen, allKeys } = m
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        margin: '18px 0 8px',
+        gap: 8,
+        flexWrap: 'wrap',
+      }}
+    >
+      <div style={meta}>
+        {plural(depts.length, 'DEPARTMENT')} · {plural(fns.length, 'FUNCTION')} · {plural(live.length, 'PERSON')}
+      </div>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {removed.length > 0 && (
+          <Btn small variant="ghost" color={C.muted} onClick={() => setShowRemoved(v => !v)}>
+            {showRemoved ? 'HIDE' : 'SHOW'} REMOVED ({removed.length})
+          </Btn>
+        )}
+        <Btn
+          small
+          variant="ghost"
+          color={C.muted}
+          onClick={() => setOpen(Object.fromEntries(allKeys().map(k => [k, true])))}
+        >
+          EXPAND ALL
+        </Btn>
+        <Btn small variant="ghost" color={C.muted} onClick={() => setOpen({})}>
+          COLLAPSE ALL
+        </Btn>
+      </div>
+    </div>
+  )
+}
+
 export default function OrgTop({ m }: { m: OrgM }) {
-  const {
-    isPlatformAdmin,
-    node,
-    companies,
-    companyId,
-    setCompanyId,
-    depts,
-    fns,
-    setOpen,
-    setDeptForm,
-    busy,
-    view,
-    setView,
-    diagramOpen,
-    setDiagramOpen,
-    showRemoved,
-    setShowRemoved,
-    companyName,
-    pa,
-    live,
-    removed,
-    restore,
-    allKeys,
-  } = m
+  const { node, view, setView, diagramOpen, setDiagramOpen, companyName } = m
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: TREE_CSS }} />
@@ -38,38 +88,7 @@ export default function OrgTop({ m }: { m: OrgM }) {
         kicker={companyName.toUpperCase()}
         title="Organisation"
         sub="Departments, their job functions and the people in each. Steps are assigned to departments; any member can action them."
-        right={
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            {isPlatformAdmin && companies.length > 0 && (
-              <Select
-                value={companyId}
-                onChange={v => v && setCompanyId(v)}
-                style={{ minWidth: 200 }}
-                options={companies
-                  .filter(c => !c.is_platform)
-                  .map(c => ({
-                    value: c.id,
-                    label: c.name,
-                    group: c.company_type === 'customer' ? 'PORTAL CUSTOMERS' : 'EXTERNAL ORGANIZATIONS',
-                  }))}
-              />
-            )}
-            <Btn
-              variant="ghost"
-              onClick={restore}
-              disabled={busy}
-              title="Put back any default departments and functions that are missing"
-            >
-              RESTORE DEFAULTS
-            </Btn>
-            {pa.grantable.length > 0 && (
-              <Btn variant="ghost" color={C.blue} onClick={() => pa.openAdd()}>
-                + PERSON
-              </Btn>
-            )}
-            <Btn onClick={() => setDeptForm({ id: null, name: '' })}>+ DEPARTMENT</Btn>
-          </div>
-        }
+        right={<TopButtons m={m} />}
       />
 
       {/* Diagram */}
@@ -116,38 +135,7 @@ export default function OrgTop({ m }: { m: OrgM }) {
       </Panel>
 
       {/* List */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          margin: '18px 0 8px',
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={meta}>
-          {plural(depts.length, 'DEPARTMENT')} · {plural(fns.length, 'FUNCTION')} · {plural(live.length, 'PERSON')}
-        </div>
-        <div style={{ display: 'flex', gap: 6 }}>
-          {removed.length > 0 && (
-            <Btn small variant="ghost" color={C.muted} onClick={() => setShowRemoved(v => !v)}>
-              {showRemoved ? 'HIDE' : 'SHOW'} REMOVED ({removed.length})
-            </Btn>
-          )}
-          <Btn
-            small
-            variant="ghost"
-            color={C.muted}
-            onClick={() => setOpen(Object.fromEntries(allKeys().map(k => [k, true])))}
-          >
-            EXPAND ALL
-          </Btn>
-          <Btn small variant="ghost" color={C.muted} onClick={() => setOpen({})}>
-            COLLAPSE ALL
-          </Btn>
-        </div>
-      </div>
+      <ListHead m={m} />
     </>
   )
 }

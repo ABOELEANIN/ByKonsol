@@ -22,14 +22,15 @@ export function PartyList({ st, picker, acting }: Props) {
   )
 }
 
+const isCurrent = (st: Props['st'], r: Party, { plat, customer, type }: Props['picker']) =>
+  st.active &&
+  st.organization_id === r.organization_id &&
+  st.party_type === type &&
+  (!plat || st.customer_id === customer)
+
 function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
-  const { plat, customer, type } = picker
-  const current =
-    st.active &&
-    st.organization_id === r.organization_id &&
-    st.party_type === type &&
-    (!plat || st.customer_id === customer)
-  const mayBeAdmin = plat || !!st.manager_customer_id || !!st.ext_ok
+  const current = isCurrent(st, r, picker)
+  const mayBeAdmin = picker.plat || !!st.manager_customer_id || !!st.ext_ok
   return (
     <div
       style={{

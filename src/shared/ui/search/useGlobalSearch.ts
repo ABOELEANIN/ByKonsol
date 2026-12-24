@@ -60,6 +60,8 @@ function useRecent() {
   return { recent, remember }
 }
 
+const isTyping = (el: HTMLElement | null) => /input|textarea|select/i.test(el?.tagName || '') || el?.isContentEditable
+
 export function useGlobalSearch() {
   const router = useRouter()
   const box = useRef<HTMLInputElement>(null)
@@ -73,10 +75,10 @@ export function useGlobalSearch() {
   // Ctrl/⌘ K or / focuses the search from anywhere
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing =
-        /input|textarea|select/i.test((e.target as HTMLElement)?.tagName || '') ||
-        (e.target as HTMLElement)?.isContentEditable
-      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+      if (
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') ||
+        (e.key === '/' && !isTyping(e.target as HTMLElement | null))
+      ) {
         e.preventDefault()
         box.current?.focus()
         setOpen(true)
@@ -114,8 +116,9 @@ export function useGlobalSearch() {
     router.push(h.href)
   }
 
+  const atEnd = () => box.current?.selectionStart === q.length
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if ((e.key === 'Tab' || (e.key === 'ArrowRight' && box.current?.selectionStart === q.length)) && completion) {
+    if ((e.key === 'Tab' || (e.key === 'ArrowRight' && atEnd())) && completion) {
       e.preventDefault()
       setQ(q + completion)
       return

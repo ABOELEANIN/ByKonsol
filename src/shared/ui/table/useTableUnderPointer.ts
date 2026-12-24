@@ -5,6 +5,17 @@ type Place = { h: string; top: number; right: number }
 const outside = (r: DOMRect, e: PointerEvent) =>
   e.clientX < r.left - 30 || e.clientX > r.right + 30 || e.clientY < r.top - 40 || e.clientY > r.bottom + 30
 
+const near = (e: PointerEvent, what: string) => (e.target as Element | null)?.closest?.(what)
+function placeOf(t: HTMLTableElement) {
+  const r = t.getBoundingClientRect()
+  const box = (t.parentElement || t).getBoundingClientRect()
+  return {
+    h: t.getAttribute('data-tk') || '',
+    top: Math.max(r.top, box.top, 0),
+    right: Math.min(r.right, box.right, window.innerWidth),
+  }
+}
+
 /** The table under the pointer and where its COLUMNS button goes. While the chooser is open, it stays. */
 export function useTableUnderPointer(path: string) {
   const [active, setActive] = useState<Place | null>(null)
@@ -16,9 +27,8 @@ export function useTableUnderPointer(path: string) {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (openRef.current) return
-      const el = e.target as Element | null
-      if (el?.closest?.('[data-tk-ui]')) return
-      const t = el?.closest?.<HTMLTableElement>('table[data-tk]')
+      if (near(e, '[data-tk-ui]')) return
+      const t = near(e, 'table[data-tk]') as HTMLTableElement | null | undefined
       if (!t) {
         if (last.current && (!last.current.isConnected || outside(last.current.getBoundingClientRect(), e))) {
           last.current = null
@@ -27,13 +37,7 @@ export function useTableUnderPointer(path: string) {
         return
       }
       last.current = t
-      const r = t.getBoundingClientRect()
-      const box = (t.parentElement || t).getBoundingClientRect()
-      const next = {
-        h: t.getAttribute('data-tk') || '',
-        top: Math.max(r.top, box.top, 0),
-        right: Math.min(r.right, box.right, window.innerWidth),
-      }
+      const next = placeOf(t)
       setActive(a => (a && a.h === next.h && a.top === next.top && a.right === next.right ? a : next))
     }
     const onScroll = () => {

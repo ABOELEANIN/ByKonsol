@@ -153,6 +153,18 @@ function targetOf(t: ToolDraft) {
   return { route, url, problem }
 }
 
+const storedSettings = (t: ToolDraft) => ({
+  color: t.color,
+  icon: t.icon || ICON,
+  status: t.status,
+  kind: t.kind,
+  instructions: words(t.instructions),
+  checks: (t.checks || []).filter(c => c.rule?.trim()),
+  modules: t.modules || [],
+  show_on_shipment: !!t.show_on_shipment,
+  sort: Number(t.sort) || 100,
+})
+
 /** What is stored, or what is still missing. */
 export function toolRow(t: ToolDraft) {
   const name = words(t.name)
@@ -166,15 +178,7 @@ export function toolRow(t: ToolDraft) {
   const row = {
     ...{ code, name, route, url, fields },
     description: words(t.description),
-    color: t.color,
-    icon: t.icon || ICON,
-    status: t.status,
-    kind: t.kind,
-    instructions: words(t.instructions),
-    checks: (t.checks || []).filter(c => c.rule?.trim()),
-    modules: t.modules || [],
-    show_on_shipment: !!t.show_on_shipment,
-    sort: Number(t.sort) || 100,
+    ...storedSettings(t),
   }
   return { problem: null, row }
 }

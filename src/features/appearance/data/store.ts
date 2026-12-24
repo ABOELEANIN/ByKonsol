@@ -18,16 +18,20 @@ const AP_KEY = 'byk-appearance'
 export const AP_CSS_KEY = 'byk-theme-css'
 const DB_KEY = '_appearance'
 
+const OLD_THEMES = new Map([
+  ['dark', 'void'],
+  ['light', 'daylight'],
+])
+const isSize = (v: unknown): v is number => typeof v === 'number' && v >= 80 && v <= 140
+
 /** Older saved values (20 Dec version: theme dark/light/system + accent) mapped to themes. */
 function upgrade(raw: unknown): Ap {
   const out: Ap = {}
   if (!raw || typeof raw !== 'object') return out
   const a = raw as Record<string, unknown>
-  if (a.theme === 'dark') out.theme = 'void'
-  else if (a.theme === 'light') out.theme = 'daylight'
-  else if (typeof a.theme === 'string') out.theme = a.theme.slice(0, 40)
+  if (typeof a.theme === 'string') out.theme = OLD_THEMES.get(a.theme) ?? a.theme.slice(0, 40)
   if (Array.isArray(a.custom)) out.custom = a.custom.map(cleanTheme).filter(Boolean).slice(0, 20) as ThemeDef[]
-  if (typeof a.size === 'number' && a.size >= 80 && a.size <= 140) out.size = a.size
+  if (isSize(a.size)) out.size = a.size
   if (typeof a.font === 'string') out.font = a.font.slice(0, 20)
   if (typeof a.ts === 'number') out.ts = a.ts
   return out

@@ -91,13 +91,22 @@ function canReset(v: Viewer, p: Person) {
   return p.portal_role === 'stakeholder_user' && v.role === 'logistics_manager' && v.ownCompany
 }
 
+/** Which higher role the viewer may give. */
+function raises(v: Viewer, p: Person) {
+  const rise = canRise(v, p)
+  return {
+    makeManager: isPlatformRole(v.role) && rise && p.portal_role !== 'logistics_manager',
+    makeDirector:
+      v.role === 'super_admin' && rise && !['logistics_director', 'portal_admin'].includes(p.portal_role || ''),
+  }
+}
+
 /** What the viewer may do with one person. */
 export function personRights(v: Viewer, p: Person) {
   const platform = isPlatformRole(v.role)
   const here = !p.removed_at
   const manage = here && canManage(v, p)
   const open = here && !p.is_protected
-  const rise = canRise(v, p)
   return {
     /** departments, functions and manager */
     change: manage || (platform && open),
@@ -105,9 +114,7 @@ export function personRights(v: Viewer, p: Person) {
     switchOff: manage,
     remove: manage,
     restore: platform && !here,
-    makeManager: platform && rise && p.portal_role !== 'logistics_manager',
-    makeDirector:
-      v.role === 'super_admin' && rise && !['logistics_director', 'portal_admin'].includes(p.portal_role || ''),
+    ...raises(v, p),
     resetPassword: canReset(v, p),
   }
 }

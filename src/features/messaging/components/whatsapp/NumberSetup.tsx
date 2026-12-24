@@ -129,6 +129,24 @@ function KeysForm({ ready, form: { f, set, busy, save } }: { ready: boolean; for
   )
 }
 
+type HeadProps = { ready: boolean; number: string | null; open: boolean; onToggle: () => void }
+function Head({ ready, number, open, onToggle }: HeadProps) {
+  const change = ready ? 'CHANGE' : 'SET UP'
+  return (
+    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+      <span style={{ flex: 1 }}>
+        {ready
+          ? 'One number sends the alerts of every organization.'
+          : 'Set this up once. One number sends the alerts of every organization.'}
+      </span>
+      {number && <span style={{ fontFamily: mono, color: C.text }}>{fmtPhone(number)}</span>}
+      <Btn small variant="ghost" onClick={onToggle}>
+        {open ? 'HIDE' : change}
+      </Btn>
+    </div>
+  )
+}
+
 /** Portal Super Admin and Portal Admins: the one ByKonsol number that serves every organization */
 export function NumberSetup({
   ready,
@@ -152,17 +170,7 @@ export function NumberSetup({
           ...{ fontFamily: exo, fontSize: 13, color: C.sec, lineHeight: 1.6 },
         }}
       >
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span style={{ flex: 1 }}>
-            {ready
-              ? 'One number sends the alerts of every organization.'
-              : 'Set this up once. One number sends the alerts of every organization.'}
-          </span>
-          {number && <span style={{ fontFamily: mono, color: C.text }}>{fmtPhone(number)}</span>}
-          <Btn small variant="ghost" onClick={() => setOpen(!open)}>
-            {open ? 'HIDE' : ready ? 'CHANGE' : 'SET UP'}
-          </Btn>
-        </div>
+        <Head {...{ ready, number, open }} onToggle={() => setOpen(!open)} />
         {open && (
           <>
             <Steps />

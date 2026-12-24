@@ -23,7 +23,7 @@ export function useItemsList({
   const [company, setCompany] = useState(initialCompany || '')
   const [meta, setMeta] = useState<Meta | null>(null)
   const [q, setQ] = useState(initialQ || '')
-  const [qx, setQx] = useState(initialQ || '')
+  const [qx, setQx] = useState(q)
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
   const [offset, setOffset] = useState(0)
@@ -95,7 +95,7 @@ export function useItemsList({
   return {
     ...{ supabase, flash, isPlatformAdmin, allView, tenant, meta, rows, total, loading, why, load, offset, setOffset },
     ...{ company, q, setQ, type, status, edit },
-    filtered: !!(qx || type || status),
+    filtered: [qx, type, status].some(Boolean),
     /** The organization's own columns, which the list of all organizations does not have */
     cols: allView ? [] : meta?.columns || [],
     canAdd: !!meta?.can_write && !allView,

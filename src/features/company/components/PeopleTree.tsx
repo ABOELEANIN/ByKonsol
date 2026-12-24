@@ -4,6 +4,15 @@ import { Btn, C, Panel, mono } from '@/shared/ui/kit'
 import type { Person } from '../lib/people'
 import { Invites, RoleBadge } from './PeopleParts'
 
+const PersonNotes = ({ p, noManager }: { p: Person; noManager: boolean }) => (
+  <>
+    {!p.is_active && <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>INACTIVE</span>}
+    {noManager && (
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>MANAGER REMOVED — CHOOSE A NEW ONE</span>
+    )}
+  </>
+)
+
 export default function PeopleTree({ m }: { m: PeopleM }) {
   const { people, loading, folded, setFolded, deptNames: deptNamesOf, fnNames } = m
   return (
@@ -71,12 +80,7 @@ export default function PeopleTree({ m }: { m: PeopleM }) {
                   <span style={{ fontWeight: 600, color: C.text, fontSize: 14 }}>{p.full_name}</span>
                   <RoleBadge a={m} role={p.portal_role} />
                   {deptNames && <span style={{ fontSize: 13, color: C.muted }}>{deptNames}</span>}
-                  {!p.is_active && <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>INACTIVE</span>}
-                  {p.manager_id && !ids.has(p.manager_id) && (
-                    <span style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>
-                      MANAGER REMOVED — CHOOSE A NEW ONE
-                    </span>
-                  )}
+                  <PersonNotes p={p} noManager={!!p.manager_id && !ids.has(p.manager_id)} />
                   {direct.length > 0 && (
                     <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
                       {direct.length} DIRECT · {team(p.id)} IN TEAM

@@ -2,7 +2,8 @@ import { AI_KINDS, FField, KIND, Step, VarGroup, WEdge, WNode } from '../compone
 
 // ── Results of AI boxes and sub-workflows (usable as {{vars.…}} and in rules)
 export function aiFieldsOf(x: WNode, title: (n?: WNode | null) => string): FField[] {
-  const key = x.config?.out_key || 'result',
+  const cfg: NonNullable<WNode['config']> = x.config || {}
+  const key = cfg.out_key || 'result',
     t = title(x)
   const mk = (f: string, l: string, ty = 'TEXT') => ({
     step_id: 'vars',
@@ -15,7 +16,7 @@ export function aiFieldsOf(x: WNode, title: (n?: WNode | null) => string): FFiel
     return [mk('category', 'Category'), mk('confidence', 'Confidence', 'NUMBER'), mk('reason', 'Reason')]
   if (x.kind === 'AI_EXTRACT')
     return [
-      ...(x.config?.fields || [])
+      ...(cfg.fields || [])
         .filter(f => f.key)
         .map(f => mk(f.key, f.label || f.key, f.type === 'number' ? 'NUMBER' : 'TEXT')),
       mk('confidence', 'Confidence', 'NUMBER'),

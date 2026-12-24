@@ -264,6 +264,10 @@ async function readMessage(client: ImapFlow, folder: string, uidValidity: string
   return toMessage(folder, uidValidity, head, parsed)
 }
 
+/** How far the folder was read; from the start again when the server numbered its mail anew. */
+const stateNow = (known: FolderState | undefined, uidValidity: string): FolderState =>
+  known?.uidValidity === uidValidity ? known : { uidValidity, lastUid: 0 }
+
 /** Reads the new mail of the folder that is open now, and hands it over in batches with how far it got. */
 async function syncFolder(
   client: ImapFlow,
@@ -275,7 +279,7 @@ async function syncFolder(
   const box = client.mailbox
   if (!box) return
   const uidValidity = String(box.uidValidity)
-  const state = known?.uidValidity === uidValidity ? known : { uidValidity, lastUid: 0 }
+  const state = stateNow(known, uidValidity)
   const uids = await newUids(client, state)
   if (!uids.length && !state.lastUid) state.lastUid = Math.max(0, (box.uidNext || 1) - 1)
 
