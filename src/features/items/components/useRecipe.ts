@@ -140,6 +140,11 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     flash('New draft version made')
     onChanged(Number((data as Any)?.recipe_id))
   }
+  /** Another quantity or day: what was worked out before no longer fits */
+  const anew = (put: () => void) => {
+    put()
+    setEx(null)
+  }
   async function explode() {
     const { data, error } = await bomExplode(supabase, {
       p_tenant: tenant,
@@ -172,9 +177,9 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     newVersion,
     ex,
     exQty,
-    setExQty,
+    setExQty: (q: string) => anew(() => setExQty(q)),
     exDate,
-    setExDate,
+    setExDate: (d: string) => anew(() => setExDate(d)),
     explode,
   }
 }

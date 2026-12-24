@@ -57,6 +57,7 @@ export function useMenuEditor(flash: (m: string, ok?: boolean) => void) {
     if (now.current === draft) await load()
   }
   const reset = async () => {
+    if (!window.confirm(t('Remove your menu layout and show the built-in menu to every user?'))) return
     setBusy(true)
     const { error } = await navMenuReset(supabase)
     setBusy(false)

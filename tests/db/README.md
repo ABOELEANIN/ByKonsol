@@ -72,6 +72,7 @@ an organization that must see nothing. The tests act as these people, with the f
 | `15_names.sql`        | names of organizations asked by id equal the whole list, and only the visible ones             |
 | `17_operations.sql`   | each operation: broken off halfway, again, wrong input, who did it                             |
 | `18_rules.sql`        | duty, tax, custody, recipe versions, invoice lines and orders, value by value                  |
+| `39_loops.sql`        | an arrow back to an earlier step: rounds, pause, skip, rewind, test runs, endless loops        |
 | `matrix.txt`          | the operations against eight cases; a case without a proof fails the run                       |
 | `16_org_types.sql`    | organization types: from a role, chosen by hand, filter and counts                             |
 | `19_own_language.sql` | texts typed in one language, kept in 12: goods, categories, departments, Master Data, screens  |

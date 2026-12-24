@@ -19,8 +19,8 @@ export default defineConfig({
       // below what is reached, so that one new screen does not stop everybody. Raise a limit when the coverage grows; never lower one.
       include: ['src/**/*.{ts,tsx}'],
       thresholds: {
-        lines: 89,
-        branches: 83,
+        lines: 90,
+        branches: 84,
         'src/features/orders/lib/**': { lines: 80, functions: 80 },
         'src/features/signup/lib/**': { lines: 65, functions: 75 },
         'src/features/flows/lib/**': { lines: 80, functions: 80 },

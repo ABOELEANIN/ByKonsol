@@ -132,6 +132,23 @@ it('menu layout: a group without a name is not saved; a refusal leaves the chang
   await part.leave()
 })
 
+it('menu layout: the built-in menu comes back for everybody only after a yes', async () => {
+  server.answers['rpc.fn_nav_menu_get'] = MENU
+  const part = await partOf(NavMenuEditor, {})
+  await part.unfold()
+  const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  await part.press('BACK TO BUILT-IN MENU')
+  expect(ask).toHaveBeenCalledOnce()
+  expect(server.calls.some(c => c.on === 'rpc.fn_nav_menu_reset')).toBe(false)
+  ask.mockReturnValue(true)
+  server.answers['rpc.fn_nav_menu_get'] = []
+  await part.press('BACK TO BUILT-IN MENU')
+  expect(server.calls.some(c => c.on === 'rpc.fn_nav_menu_reset')).toBe(true)
+  expect(part.text()).toContain('The built-in menu is in use.')
+  ask.mockRestore()
+  await part.leave()
+})
+
 type CloseUp = Parameters<typeof CloseUpPanel>[0]
 const ship = (reference: string, more: object = {}) => ({
   ...{ id: reference, reference, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT', goods: `Goods ${reference}` },

@@ -296,5 +296,11 @@ it('an AI check keeps the answer of the AI, and says why there is none', async (
   await part.unfold()
   expect(part.text()).toContain('All good')
   expect(server.last('tool_runs', 'upsert')).toMatchObject({ verdict: 'PASS', ai_summary: 'All good', data: { n: 5 } })
+  // another answer: the AI has not looked at it, so nothing of the old check is kept
+  await part.type('6', '[type=number]')
+  expect(part.text()).not.toContain('All good')
+  expect(part.text()).not.toContain('p. 1')
+  await part.press('SAVE')
+  expect(server.last('tool_runs', 'upsert')).toMatchObject({ verdict: null, ai_summary: null, data: { n: 6 } })
   await part.leave()
 })
