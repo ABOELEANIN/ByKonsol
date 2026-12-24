@@ -47,7 +47,7 @@ export default function FlowHistory({
   }, [load, templateId])
 
   async function savePoint() {
-    if (!name.trim()) return
+    if (!name.trim() || busy) return
     setBusy(true)
     const { error } = await flowSavePoint(supabase, { p_template: templateId, p_label: name.trim() })
     setBusy(false)

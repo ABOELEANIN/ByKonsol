@@ -324,7 +324,8 @@ export function QueriesEditor({
     })
     if (error) flash(errMsg(error), false)
     else {
-      setEditId(null)
+      // STOP on one query leaves the words being typed in another one alone
+      if (patch.query !== undefined) setEditId(open => (open === x.id ? null : open))
       onChanged()
     }
   }
@@ -358,7 +359,7 @@ export function QueriesEditor({
                   : 'e.g. Egypt pre-arrival clearance decree'
             }
             onKeyDown={e => {
-              if (e.key === 'Enter' && q.trim()) add()
+              if (e.key === 'Enter' && q.trim() && !busy) add()
             }}
             style={{ flex: '2 1 280px' }}
           />
