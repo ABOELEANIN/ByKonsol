@@ -1,5 +1,6 @@
 'use client'
 // Sessions (2026-12-15): open sessions per user (phone / computer browser), forced sign-outs, and the Super Admin settings.
+import Link from 'next/link'
 import { Btn, C, Input, PageHeader, exo, mono, useToast } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import type { SessionLimits } from '../lib/sessions'
@@ -47,9 +48,9 @@ function Limits({ limits, isSuperAdmin }: { limits: SessionLimits; isSuperAdmin:
       <span>·</span>
       <span>{limits.bot_check ? 'AI agent check on' : 'AI agent check off'}</span>
       {isSuperAdmin && (
-        <a href="/admin/settings" style={{ color: C.blue, fontFamily: exo, fontSize: 13 }}>
+        <Link href="/settings?open=super-admin" style={{ color: C.blue, fontFamily: exo, fontSize: 13 }}>
           CHANGE IN SUPER ADMIN SETTINGS
-        </a>
+        </Link>
       )}
     </div>
   )

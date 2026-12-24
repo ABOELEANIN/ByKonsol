@@ -50,6 +50,7 @@ const BUTTONS: [IconName, IconUse][] = [
   ['email-setup', { place: 'Page', label: 'ALL SETTINGS' }],
   ['whatsapp-setup', { place: 'Page', label: 'ALL SETTINGS' }],
   ['wecom-setup', { place: 'Page', label: 'ALL SETTINGS' }],
+  ['super-admin-settings', { place: 'Page', label: 'ALL SETTINGS' }],
   ['departments', { place: 'Page', label: 'DEPARTMENTS' }],
   ['data-quality', { place: 'ADMIN PANEL', label: 'DATA QUALITY' }],
   ['speed', { place: 'ADMIN PANEL', label: 'SPEED' }],

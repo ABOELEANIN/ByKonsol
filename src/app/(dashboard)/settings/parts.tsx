@@ -1,4 +1,4 @@
-// What the page with all settings (page.tsx) and the page of one setting ([section]/page.tsx) share.
+// Parts of the page with all settings: whose settings are shown, and the ACCOUNT and SYSTEM cards.
 import { cache } from 'react'
 import Link from 'next/link'
 import { companyRows } from '@/infra/session/companies'

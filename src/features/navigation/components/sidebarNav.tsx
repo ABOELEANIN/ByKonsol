@@ -15,15 +15,11 @@ export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-ma
 
 const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
-/** The cards of one organization: its Logistics Manager, and the Portal Super Admin for the organization they pick. */
-const ORGANIZATION_CARDS: Role[] = ['super_admin', 'logistics_manager']
-
 export const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
   { href: '/platform/organizations', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
   { href: '/admin/access', label: 'USERS & LOGINS', icon: '◈', roles: ADMINS },
   { href: '/admin/sessions', label: 'SESSIONS', icon: '◷', roles: ADMINS },
-  { href: '/admin/settings', label: 'SUPER ADMIN SETTINGS', icon: '⚙', roles: ['super_admin'] },
   { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◆', roles: ADMINS },
   { href: '/admin/integrations', label: 'API & INTEGRATION SETTINGS', icon: '⇌', roles: ADMINS },
   { href: '/platform/website', label: 'WEBSITE SETTINGS', icon: '◩', roles: ['super_admin'] },
@@ -118,10 +114,6 @@ export const navItems: NavItem[] = [
   },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
   { href: '/settings', label: 'ALL SETTINGS', icon: '⚙', roles: ALL },
-  { href: '/settings/order-entry', label: 'ORDER ENTRY SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
-  { href: '/settings/compliance', label: 'COMPLIANCE SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
-  { href: '/settings/exchange-rates', label: 'EXCHANGE RATE SETTINGS', icon: '⚙', roles: ADMINS },
-  { href: '/settings/system', label: 'SYSTEM SETTINGS', icon: '⚙', roles: MANAGERS },
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
 ]
 
@@ -217,8 +209,8 @@ export const GROUPS: Group[] = [
     color: '#F97316',
     items: byHref(platformItems, '/platform/learning', '/platform/learning/legal'),
   },
-  // Every setting of the app is in SETTINGS (owner, 24 Dec 2026). Account, appearance, My MAP, e-mail, WhatsApp, WeCom, and mail
-  // and documents on or off are cards on ALL SETTINGS, not pages of their own.
+  // Every setting of the app is in SETTINGS (owner, 24 Dec 2026). A form with switches or a few fields is a card on ALL
+  // SETTINGS, not a page of its own; only the big screens have a line here.
   { key: 'settings', label: 'SETTINGS', color: SETTINGS_COLOR, items: byHref(navItems, '/settings') },
   {
     key: 'settings-entry',
@@ -226,9 +218,8 @@ export const GROUPS: Group[] = [
     label: 'DATA ENTRY',
     color: SETTINGS_COLOR,
     items: [
-      ...byHref(navItems, '/settings/order-entry'),
       ...byHref(adminItems, '/admin/goods&services/setup', '/admin/goods&services/recipes'),
-      ...byHref(navItems, '/document-settings', '/settings/compliance', '/settings/exchange-rates'),
+      ...byHref(navItems, '/document-settings'),
     ],
   },
   {
@@ -257,11 +248,7 @@ export const GROUPS: Group[] = [
     parent: 'settings',
     label: 'SYSTEM',
     color: SETTINGS_COLOR,
-    items: [
-      ...byHref(navItems, '/settings/system'),
-      ...byHref(platformItems, '/admin/settings'),
-      ...byHref(adminItems, '/admin/change-log', '/admin/tools', '/admin'),
-    ],
+    items: byHref(adminItems, '/admin/change-log', '/admin/tools', '/admin'),
   },
 ]
 
