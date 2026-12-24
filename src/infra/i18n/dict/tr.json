@@ -5942,5 +5942,6 @@
  "Choose an answer": "Bir yanıt seçin",
  "Choose the legal source of the answer": "Yanıtın yasal kaynağını seçin",
  "This pair was not found": "Bu çift bulunamadı",
- "One export cannot use both: {a} ({b}) and {c} ({d})": "Bir ihracat ikisini birden kullanamaz: {a} ({b}) ve {c} ({d})"
+ "One export cannot use both: {a} ({b}) and {c} ({d})": "Bir ihracat ikisini birden kullanamaz: {a} ({b}) ve {c} ({d})",
+ "Pick the supplier from the list, or leave the field empty": "Tedarikçiyi listeden seçin veya alanı boş bırakın"
 }

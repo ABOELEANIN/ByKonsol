@@ -3,7 +3,7 @@
 // company stamp and watermark of the company's generated documents, with a live output preview.
 // 16 Dec: per document type (invoice, packing list, bill of lading ...) own paper size, orientation and, if wanted, own design.
 import { errorText } from '@/shared/lib/format'
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import { docTypesOf, type DocSettings } from '../lib/doc-letterhead'
 
@@ -100,6 +100,34 @@ export function Fld({
       <span style={lab}>{label}</span>
       {children}
     </Box>
+  )
+}
+/** A box for a number. An empty box or a lone minus sign is no number yet, so nothing changes until there is one. */
+export function Num({
+  value,
+  onChange,
+  min,
+  max,
+}: {
+  value: number
+  onChange: (n: number) => void
+  min: number
+  max: number
+}) {
+  const [typed, setTyped] = useState<string | null>(null)
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      style={inp}
+      value={typed ?? value}
+      onChange={e => {
+        setTyped(e.target.value)
+        if (e.target.value !== '') onChange(Number(e.target.value))
+      }}
+      onBlur={() => setTyped(null)}
+    />
   )
 }
 export function Sec({

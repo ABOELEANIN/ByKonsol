@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { useT } from '@/infra/i18n/client'
+import { recordOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { refusal } from '@/shared/ui/refusal'
 import { pv2Detail } from '../data/partners'
@@ -40,12 +41,12 @@ export function usePartner({ id, onClose, onChanged, roleTypes, cname, roleLabel
 
   const load = useCallback(async () => {
     const { data, error } = await pv2Detail(supabase, { p_rel: id })
-    if (error) {
-      flash(errMsg(error), false)
+    const x = recordOf<Detail>(data)
+    if (error || !x) {
+      flash(error ? errMsg(error) : 'Something went wrong. Please try again.', false)
       onClose()
       return
     }
-    const x = data as Detail
     setD(x)
     setCard({
       name: x.org.name,

@@ -1,7 +1,7 @@
 'use client'
 import type { DsModel } from './useDocSettings'
 import { C, mono } from '@/shared/ui/kit'
-import { inp, row, Fld, Sec, Pic } from './DocSettingsClientParts'
+import { inp, row, Fld, Num, Sec, Pic } from './DocSettingsClientParts'
 
 export default function DsWatermark({ m }: { m: DsModel }) {
   const { got, v, canEdit, own, set, sameBox, err } = m
@@ -49,24 +49,10 @@ export default function DsWatermark({ m }: { m: DsModel }) {
         {v.watermark.kind !== 'none' && (
           <div style={row}>
             <Fld label="Size" w={100}>
-              <input
-                type="number"
-                min={16}
-                max={200}
-                style={inp}
-                value={v.watermark.size ?? 72}
-                onChange={e => set('watermark', { size: Number(e.target.value) })}
-              />
+              <Num min={16} max={200} value={v.watermark.size ?? 72} onChange={size => set('watermark', { size })} />
             </Fld>
             <Fld label="Angle (degrees)" w={120}>
-              <input
-                type="number"
-                min={-90}
-                max={90}
-                style={inp}
-                value={v.watermark.angle ?? 35}
-                onChange={e => set('watermark', { angle: Number(e.target.value) })}
-              />
+              <Num min={-90} max={90} value={v.watermark.angle ?? 35} onChange={angle => set('watermark', { angle })} />
             </Fld>
             <Fld label="Strength" w={150}>
               <input

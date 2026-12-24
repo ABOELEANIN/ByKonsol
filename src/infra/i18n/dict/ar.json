@@ -5942,5 +5942,6 @@
  "Choose an answer": "اختر إجابة",
  "Choose the legal source of the answer": "اختر المصدر القانوني للإجابة",
  "This pair was not found": "لم يُعثر على هذا الزوج",
- "One export cannot use both: {a} ({b}) and {c} ({d})": "لا يمكن لتصدير واحد استخدام الاثنين: {a} ({b}) و{c} ({d})"
+ "One export cannot use both: {a} ({b}) and {c} ({d})": "لا يمكن لتصدير واحد استخدام الاثنين: {a} ({b}) و{c} ({d})",
+ "Pick the supplier from the list, or leave the field empty": "اختر المورّد من القائمة أو اترك الحقل فارغًا"
 }

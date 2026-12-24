@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Btn, C, Empty, Panel, exo } from '@/shared/ui/kit'
+import { Btn, C, Panel, exo } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useChat, type Chat } from '../../hooks/useWecom'
 import { hoursLeft, nameOf, textFits, type ChatMessage, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
@@ -181,8 +182,9 @@ export function ChatView({
           {chat.msgs?.map(m => (
             <Bubble key={m.id} m={m} onFile={chat.openFile} />
           ))}
-          {!chat.msgs && <Empty>LOADING…</Empty>}
+          {!chat.msgs && <Waiting why={chat.why} again={chat.again} />}
         </div>
+        {chat.msgs && <NoAnswer why={chat.why} again={chat.again} />}
         {c.can_answer ? (
           <Composer c={c} chat={chat} />
         ) : (

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { C, mono } from '@/shared/ui/kit'
 import { useItemLookup } from '../hooks/useItemLookup'
-import { useListKeys } from '../hooks/useListKeys'
+import { useListKeys } from '@/shared/ui/useListKeys'
 import {
   fromItem,
   markMissing,

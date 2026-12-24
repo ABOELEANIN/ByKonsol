@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { bomItemSearch } from '../data/items'
 import { mono, C, exo, Badge } from '@/shared/ui/kit'
+import { useListKeys } from '@/shared/ui/useListKeys'
 import { itemDisplayName } from '@/shared/lib/itemName'
 import { KIND_COLOR, lab } from './recipesShared'
 import type { Any } from './recipesShared'
@@ -45,6 +46,14 @@ export function ItemPick({
       clearTimeout(t)
     }
   }, [q, show, supabase, tenant, madeOnly])
+  const listed = show ? hits : []
+  const pick = (h: Any) => {
+    onPick(h)
+    setQ(h.item_code)
+    setShow(false)
+    keys.setOn(-1)
+  }
+  const keys = useListKeys(listed, pick, () => setShow(false))
   return (
     <div style={{ position: 'relative' }}>
       <input
@@ -53,10 +62,13 @@ export function ItemPick({
         onChange={e => {
           setQ(e.target.value)
           setShow(true)
+          keys.setOn(-1)
         }}
         onFocus={() => setShow(true)}
         onBlur={() => setTimeout(() => setShow(false), 200)}
         placeholder="Code or words…"
+        autoComplete="off"
+        {...keys.field}
         style={{
           fontFamily: mono,
           fontSize: 13,
@@ -70,8 +82,10 @@ export function ItemPick({
           outline: 'none',
         }}
       />
-      {show && hits.length > 0 && (
+      {listed.length > 0 && (
         <div
+          id={keys.id}
+          role="listbox"
           style={{
             position: 'absolute',
             zIndex: 30,
@@ -86,17 +100,18 @@ export function ItemPick({
             boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
           }}
         >
-          {hits.map(h => (
+          {listed.map((h, i) => (
             <div
               key={h.item_code}
-              onMouseDown={() => {
-                onPick(h)
-                setQ(h.item_code)
-                setShow(false)
-              }}
+              id={`${keys.id}-${i}`}
+              role="option"
+              aria-selected={i === keys.on}
+              ref={i === keys.on ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+              onMouseDown={() => pick(h)}
               style={{
                 padding: '6px 10px',
                 cursor: 'pointer',
+                background: i === keys.on ? `${C.blue}18` : undefined,
                 borderBottom: `1px solid ${C.border}`,
                 display: 'flex',
                 gap: 8,
