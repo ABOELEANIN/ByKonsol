@@ -183,6 +183,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/claims': 'custody-and-duty-recovery',
   '/customs/zones': 'custody-and-duty-recovery',
   '/customs/origin': 'custody-and-duty-recovery',
+  '/customs/landed-cost': 'custody-and-duty-recovery',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',

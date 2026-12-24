@@ -110,6 +110,24 @@ the saved check behind it (`goods_services.origin_determination`) and today, so 
 out says why. Materials of unknown origin are named: when a rule fails because of them, the answer is that evidence is missing. The same
 exported goods are named once per agreement.
 
+## Landed cost
+
+The landed cost of a lot is its value on the declaration, the costs that belong to the goods, and the duty that was paid less the duty that came
+back (`cst.fn_lot_cost`). While the value or the duty is unknown there is no total.
+
+| Treatment of a kind of cost       | In the landed cost | Example                           |
+| --------------------------------- | ------------------ | --------------------------------- |
+| Part of the cost of the goods     | Yes                | Freight, port, clearance          |
+| Cost of the period                | No, shown          | Demurrage                         |
+| Comes back                        | No, shown          | A tax credit                      |
+| Already in the value of the goods | No, shown          | Freight inside the declared value |
+
+Every kind of cost has one way to be divided. An actual cost takes the place of the estimate of its kind. A cost is never changed: it is taken back
+with an opposite line. The duty is never entered as a cost: it is read from the declaration, and suspended duty is an obligation, not a cost.
+
+Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
+container never ends the days of another.
+
 ## Amounts that are never added together
 
 | Amount                      | Kept in                                        | Never shown as       |

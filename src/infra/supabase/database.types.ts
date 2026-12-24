@@ -4779,6 +4779,53 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      fn_lcm_charge_reverse: {
+        Args: {
+          p_id: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_charge_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_lcm_file: {
+        Args: {
+          p_consignment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_lcm_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_lcm_recalculate: {
+        Args: {
+          p_consignment: string | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_type_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_unit_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_lcm_units: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_learn_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult

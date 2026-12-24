@@ -4,7 +4,7 @@
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**1.0 of 10** (before: 0.0). Measured 2026-12-24 on the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**1.0 of 10** (before: 0.0). Measured 2026-12-24 on the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`
 - Code: `src/features/claims/components/Sources.tsx`

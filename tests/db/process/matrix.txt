@@ -249,3 +249,27 @@ Confirm a proof of origin | again | again: confirm a proof twice
 Confirm a proof of origin | breaks off halfway | halfway: confirm a proof of origin: nothing of it stays
 Confirm a proof of origin | works afterwards | afterwards: confirm a proof of origin
 Confirm a proof of origin | history | who did it: confirm a proof of origin
+Save a landed cost | works | V5.0: 7: freight of 100,000 over goods of 60, 30 and 10 % is 60,000 and 30,000 and 10,000
+Save a landed cost | wrong input | wrong input: a cost of 0
+Save a landed cost | no right | no right: an internal user saves a cost
+Save a landed cost | two at once | two at once: the same invoice becomes a cost once
+Save a landed cost | again | again: the same invoice twice
+Save a landed cost | breaks off halfway | halfway: save a cost: nothing of it stays
+Save a landed cost | works afterwards | afterwards: save a cost
+Save a landed cost | history | who did it: save a cost
+Take a landed cost back | works | landed cost: after an actual cost was taken back the estimate counts again
+Take a landed cost back | wrong input | wrong input: take a cost back without a reason
+Take a landed cost back | no right | no right: an internal user takes a cost back
+Take a landed cost back | two at once | two at once: a cost is taken back once
+Take a landed cost back | again | again: take a cost back twice
+Take a landed cost back | breaks off halfway | halfway: take a cost back: nothing of it stays
+Take a landed cost back | works afterwards | afterwards: take a cost back
+Take a landed cost back | history | who did it: take a cost back
+Save a container | works | V5.0: 7: two containers, 5 free days, 100 a day, back on day 8 and day 12: 300 and 700, together 1,000
+Save a container | wrong input | wrong input: a container without a number
+Save a container | no right | no right: an internal user saves a container
+Save a container | two at once | two at once: a container is in its shipment once
+Save a container | again | again: the same container twice
+Save a container | breaks off halfway | halfway: save a container: nothing of it stays
+Save a container | works afterwards | afterwards: save a container
+Save a container | history | who did it: save a container

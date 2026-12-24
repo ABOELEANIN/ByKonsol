@@ -73,6 +73,18 @@ describe('prices of a contract', () => {
     expect(at17({ units: 1, free: 10 })).toMatchObject({ over: 2, cost: 80 }))
 })
 
+describe('containers with dates of their own', () => {
+  const at = (boxes: Port['boxes']) => demurrageOf(ship({ at: ago(12), back: ago(0), free: 5, day: 100, boxes }), NOW)
+  it('cost what the containers cost together, not the last return for all of them', () =>
+    expect(at({ over: 7, running: false, cost: 1000, cur: 'EGP' })).toMatchObject({
+      ...{ over: 7, cost: 1000, currency: 'EGP', running: false },
+    }))
+  it('have no price while one of them is unknown', () =>
+    expect(at({ over: null, running: true, cost: null, cur: null })).toMatchObject({
+      ...{ over: 0, cost: null, currency: '', running: true },
+    }))
+})
+
 it('the two counts of My MAP', () => {
   const free = (port: Partial<Port>) => inKpi(ship(port), 'FREE_DAYS', NOW)
   expect(free({ at: ago(11), free: 14 })).toBe(true)

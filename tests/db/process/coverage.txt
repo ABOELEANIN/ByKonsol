@@ -7,3 +7,4 @@ access | 80 | ^(public\.(fn_ctx|current_tenant_id|is_company_manager|is_platform
 claims | 95 | ^(public\.fn_(rcv_\w+|reg_source_save)|cst\.(fn_(drawback|line_value|claim_money|claims_hold|manager_tenant|day|guarantees|suspended)|trg_claims_hold)|goods_services\.guard_consumption_declaration)$
 zones | 95 | ^(public\.fn_zone_\w+|cst\.fn_(custody_moves|custody_ledger|lot_value|certificate_money|two_people)|goods_services\.(guard_closed_period|period_open))$
 origin | 95 | ^(public\.fn_coo_\w+|cst\.fn_(origin_word|origin_unknown|proof_state)|goods_services\.origin_(check|content|qualifies|leaves))$
+landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_divide|fn_treatment|lot_landed)|ops\.fn_unit_days)$

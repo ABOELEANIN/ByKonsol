@@ -28,6 +28,7 @@ const SCREENS: Record<string, string[]> = {
       '/customs/claims',
       '/customs/zones',
       '/customs/origin',
+      '/customs/landed-cost',
       '/my-map',
     ],
     ...[
@@ -5832,6 +5833,97 @@ test.describe('customs with a second person', () => {
     await tab('RECEIVED GOODS')
     await expect(main.locator('tr', { hasText: `${no}/1` })).toContainText('No proof')
   })
+})
+
+test('landed cost: a freight invoice is divided over the goods, and each container counts its own days', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+  const save = async () => {
+    await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(form).toHaveCount(0)
+  }
+  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+  const no = `L${Date.now() % 1000000}`
+  const line = { item_code: no, hs_code: '110100', quantity: 10, uom: 'KG', origin_country: 'EG' }
+  // three goods worth 60, 30 and 10 % of 50,000 EGP
+  const icd = {
+    ...{ decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789', country_code: 'EG' },
+    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
+    lines: [30000, 15000, 5000].map(customs_value => ({ ...line, customs_value })),
+  }
+  screenSql(`insert into public.modules (code, name, direction, scope, family)
+    select 'LCM', 'Landed cost', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'LCM');
+  select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+    from public.users where username = 'manager';
+  insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+    select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+  insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+    select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+  select public.fn_module_save('CST', true), public.fn_module_save('LCM', true),
+    public.fn_cmp_site_save(null, '{"site_code": "LC1", "name_en": "Landed store", "customs_regime": "DOMESTIC"}') is not null,
+    public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+  select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LC1') is not null;
+  insert into public.shipments (tenant_id, module_id, template_id, reference)
+    select s.tenant_id, s.module_id, s.template_id, 'SHIP-${no}' from public.shipments s join public.modules m on m.id = s.module_id
+      join public.users u on u.tenant_id = s.tenant_id and u.username = 'manager'
+      where m.direction::text = 'INBOUND' and m.scope::text <> 'LOCAL' limit 1`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/landed-cost')
+
+  // a kind of cost, and a cost that is divided by the value of the goods
+  await tab('KINDS OF COST')
+  await main.getByRole('button', { name: '+ NEW KIND' }).click()
+  await field('CODE').fill(`F${no}`)
+  await field('NAME').fill('Freight')
+  await save()
+  await tab('CONSIGNMENTS')
+  await main.locator('tr', { hasText: no }).getByRole('button', { name: 'OPEN' }).click()
+  await main.getByRole('button', { name: '+ ADD COST' }).click()
+  await field('KIND OF COST').selectOption(`F${no}`)
+  await field('AMOUNT').fill('100000')
+  await field('INVOICE').fill('INV-1')
+  await save()
+  for (const [lot, share] of [
+    ['/1', '60,000.00'],
+    ['/2', '30,000.00'],
+    ['/3', '10,000.00'],
+  ])
+    await expect(main.locator('tr', { hasText: no + lot })).toContainText(share)
+  // a file with the parts of every lot
+  const download = page.waitForEvent('download')
+  await main.getByRole('button', { name: 'DOWNLOAD CSV' }).click()
+  expect(await (await download).createReadStream().then(async s => (await s.toArray()).join(''))).toContain('60000')
+  // taken back, it counts no more and stays in the list
+  const entered = main.locator('tr', { hasText: 'INV-1' })
+  await entered.getByRole('button', { name: 'TAKE BACK' }).click()
+  await entered.getByLabel('Reason').fill('Wrong invoice')
+  await entered.getByRole('button', { name: 'TAKE BACK' }).click()
+  await expect(entered).toContainText('Taken back')
+  await expect(main.getByText('60,000.00')).toHaveCount(0)
+
+  // two containers: 5 free days, 100 a day, back on day 8 and on day 12
+  await tab('CONTAINER DAYS')
+  await main.getByLabel('SHIPMENT').selectOption({ label: `SHIP-${no}` })
+  for (const [box, back] of [
+    ['MSCU1001008', 8],
+    ['MSCU1002004', 12],
+  ] as const) {
+    await main.getByRole('button', { name: '+ CONTAINER' }).click()
+    await field('CONTAINER NUMBER').fill(box)
+    await field('ARRIVED ON').fill(day(-20))
+    await field('RETURNED ON').fill(day(-20 + back))
+    await field('FREE DAYS').fill('5')
+    await field('PRICE PER DAY').fill('100')
+    await field('CURRENCY').fill('EGP')
+    await save()
+  }
+  await expect(main.locator('tr', { hasText: 'MSCU1001008' })).toContainText('300.00 EGP')
+  await expect(main.locator('tr', { hasText: 'MSCU1002004' })).toContainText('700.00 EGP')
+  await expect(main.getByText('1,000.00 EGP')).toBeVisible()
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {

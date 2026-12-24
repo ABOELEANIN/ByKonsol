@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "the branch of releases 1 and 2 (guarantees and claims, zones), tested, not live",
+  "commit": "the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -59,7 +59,7 @@
       "weight": 10,
       "status": "partial",
       "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts",
-      "outstanding": "Programmes, licences and certificates of origin"
+      "outstanding": "Programmes and licences"
     },
     {
       "id": "F-3",
@@ -82,31 +82,31 @@
       "requirement": "Phase 5, COO, QIZ and EDF",
       "weight": 14,
       "status": "partial",
-      "evidence": "Scenario 4",
-      "outstanding": "Scenarios 3 and 8"
+      "evidence": "Scenarios 4 and 8",
+      "outstanding": "Scenario 3"
     },
     {
       "id": "F-6",
       "requirement": "Phase 6, landed cost",
       "weight": 8,
-      "status": "fail",
-      "evidence": "Not started",
-      "outstanding": "Scenario 7"
+      "status": "partial",
+      "evidence": "Scenario 7: 32_landed.sql and the browser test \"landed cost\"",
+      "outstanding": "Budgeted, quoted and committed cost; division by container and order; reports by supplier, weight and volume"
     },
     {
       "id": "F-7",
       "requirement": "Phase 7, joined-up view",
       "weight": 8,
       "status": "partial",
-      "evidence": "Overview with money and deadlines per organization",
-      "outstanding": "Scenario 9, net cost, export"
+      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back",
+      "outstanding": "Scenario 9, messages, print"
     },
     {
       "id": "F-8",
       "requirement": "Phase 8, checked as a whole",
       "weight": 8,
       "status": "partial",
-      "evidence": "Scenario 10; 232 of 232 cases of the operations matrix",
+      "evidence": "Scenarios 7, 8 and 10; 272 of 272 cases of the operations matrix",
       "outstanding": "The scenarios still open; acceptance by a user"
     }
   ],
@@ -715,12 +715,18 @@
     "LCM": {
       "name": "Landed cost",
       "purpose": "All cost of bringing goods in, divided over the goods.",
-      "files": ["supabase/migrations/"],
+      "files": [
+        "src/features/landed/",
+        "supabase/migrations/20261224023000_landed_cost.sql",
+        "tests/db/process/32_landed.sql"
+      ],
       "objects": [
         "goods_services.landed_charge",
         "goods_services.landed_run",
         "goods_services.landed_allocation",
-        "goods_services.charge_type"
+        "goods_services.charge_type",
+        "ops.consignment_unit",
+        "cst.declaration_tax"
       ],
       "criteria": [
         {
@@ -729,7 +735,7 @@
           "requirement": "Charges, runs and divided amounts are kept",
           "before": "pass",
           "status": "pass",
-          "evidence": "test:tenant 0 problems",
+          "evidence": "test:tenant 0 problems; a cost is taken back with an opposite line, both stay",
           "outstanding": ""
         },
         {
@@ -737,54 +743,90 @@
           "dimension": "logic",
           "requirement": "A cost of 100,000 divided 60, 30 and 10 % over the goods",
           "before": "unverified",
-          "status": "unverified",
-          "evidence": "goods_services.allocate_landed_cost exists; no test of its result",
-          "outstanding": "Scenario 7"
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: freight of 100,000\"; the cents of an uneven division go to one lot",
+          "outstanding": ""
         },
         {
           "id": "LCM-3",
           "dimension": "logic",
           "requirement": "Container days: 100 a day, 5 free days, back on day 8 and 12 makes 1,000",
           "before": "partial",
-          "status": "partial",
-          "evidence": "My MAP works out demurrage per shipment",
-          "outstanding": "Per container; scenario 7"
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: two containers\"; a container that is not back takes no day of another; MY MAP uses the same count",
+          "outstanding": ""
         },
         {
           "id": "LCM-4",
           "dimension": "regulatory",
           "requirement": "Duty is taken from the declaration and never counted twice with a refund",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Net cost after drawback"
+          "status": "partial",
+          "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty",
+          "outstanding": "No accountant has confirmed which costs belong to the goods"
         },
         {
           "id": "LCM-5",
           "dimension": "automation",
           "requirement": "A new charge divides itself",
           "before": "unverified",
-          "status": "unverified",
-          "evidence": "No screen",
-          "outstanding": "Screen of charges"
+          "status": "pass",
+          "evidence": "32_landed.sql \"save a cost\", \"the actual cost takes the place of the estimate\"; browser test \"landed cost\"",
+          "outstanding": ""
         },
         {
           "id": "LCM-6",
           "dimension": "reports",
           "requirement": "Landed cost per unit with its parts",
           "before": "fail",
-          "status": "fail",
-          "evidence": "No screen",
-          "outstanding": "Screen and export"
+          "status": "pass",
+          "evidence": "Page LANDED COST with a CSV file; browser test \"landed cost\"",
+          "outstanding": ""
         },
         {
           "id": "LCM-7",
           "dimension": "tests",
           "requirement": "Scenario 7",
           "before": "fail",
+          "status": "pass",
+          "evidence": "32_landed.sql; browser test \"landed cost\"; tests/unit/landed.test.ts",
+          "outstanding": ""
+        },
+        {
+          "id": "LCM-8",
+          "dimension": "logic",
+          "requirement": "Division by container, TEU, order or a mix, and one invoice over several consignments",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Seven ways to divide, and a cost of one lot",
+          "outstanding": "The other ways"
+        },
+        {
+          "id": "LCM-9",
+          "dimension": "db",
+          "requirement": "Budgeted, quoted, committed and accrued cost beside estimate and actual",
+          "before": "fail",
+          "status": "fail",
+          "evidence": "Two stages only",
+          "outstanding": "The other stages"
+        },
+        {
+          "id": "LCM-10",
+          "dimension": "automation",
+          "requirement": "Prices come from the contracts for freight, clearance and storage",
+          "before": "fail",
+          "status": "partial",
+          "evidence": "Free days and prices of demurrage come from the contract of the shipment",
+          "outstanding": "Freight, clearance, insurance and storage; the days of the containers become a cost by themselves"
+        },
+        {
+          "id": "LCM-11",
+          "dimension": "reports",
+          "requirement": "Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU",
+          "before": "fail",
           "status": "fail",
           "evidence": "Not built",
-          "outstanding": "Write it first"
+          "outstanding": "Reports"
         }
       ]
     },

@@ -186,3 +186,14 @@ q "select t.ok('two at once', 'the same exported goods get one proof of origin',
 confirming="do \$\$ begin execute t.proof_step('PR-RACE-1', 'CONFIRM'); end \$\$"
 together approver "$confirming" approver "$confirming"
 q "select t.ok('two at once', 'a proof of origin is confirmed once', (select status = 'CONFIRMED' from cst.origin_proof where proof_no = 'PR-RACE-1') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+
+# landed cost. An invoice counts once, a cost is taken back once, and a container is in its shipment once
+spending="do \$\$ begin execute t.cost('L-1', 'PORT', 77, '{\"invoice_ref\": \"INV-RACE\"}'); end \$\$"
+together manager "$spending" approver "$spending"
+q "select t.ok('two at once', 'the same invoice becomes a cost once', (select count(*) = 1 from goods_services.landed_charge where invoice_ref = 'INV-RACE') and $(says 'already entered'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+taking="do \$\$ begin execute t.back_sql(t.cost_id('L-1', 'PORT')); end \$\$"
+together manager "$taking" approver "$taking"
+q "select t.ok('two at once', 'a cost is taken back once', (select count(*) = 2 and sum(amount) = 0 from goods_services.landed_charge where invoice_ref = 'INV-RACE') and $(says 'already taken back'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+boxing="do \$\$ begin execute t.box('SHIP-L1', 'MSCU1004007', 6); end \$\$"
+together manager "$boxing" approver "$boxing"
+q "select t.ok('two at once', 'a container is in its shipment once', (select count(*) = 1 from ops.consignment_unit where container_no = 'MSCU1004007') and $(says 'already in the shipment'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null

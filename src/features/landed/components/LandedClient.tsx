@@ -1,0 +1,50 @@
+'use client'
+import { PageHeader, useToast } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { Hint, Tabs } from '@/shared/ui/register'
+import { useLanded, type Tab } from '../hooks/useLanded'
+import { Containers, ContainerWindow } from './Containers'
+import { ChargeWindow } from './ChargeWindow'
+import { Costs } from './Costs'
+import { Kinds, KindWindow } from './Kinds'
+
+const TABS: [Tab, string][] = [
+  ['COSTS', 'CONSIGNMENTS'],
+  ['CONTAINERS', 'CONTAINER DAYS'],
+  ['KINDS', 'KINDS OF COST'],
+]
+
+/** LANDED COST: what goods cost until they are in the store, and the days of each container */
+export function LandedClient() {
+  const { flash, node } = useToast()
+  const m = useLanded(flash)
+  return (
+    <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
+      <PageHeader
+        kicker="OPERATIONS"
+        title="LANDED COST"
+        sub="What goods cost until they are in the store: their value, freight and other costs, and the duty."
+      />
+      {!m.home ? (
+        <Waiting why={m.why} again={m.load} />
+      ) : (
+        <>
+          <NoAnswer why={m.why} again={m.load} />
+          {!m.home.on && (
+            <Hint>
+              This module is switched off for this organization. The Logistics Manager can switch it on in Settings.
+            </Hint>
+          )}
+          <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
+          {m.tab === 'COSTS' && <Costs m={m} home={m.home} />}
+          {m.tab === 'CONTAINERS' && <Containers m={m} home={m.home} />}
+          {m.tab === 'KINDS' && <Kinds m={m} home={m.home} />}
+          <ChargeWindow m={m} home={m.home} />
+          <ContainerWindow m={m} />
+          <KindWindow m={m} />
+        </>
+      )}
+      {node}
+    </div>
+  )
+}
