@@ -66,9 +66,12 @@ export type Home = {
 export type RuleResult = {
   rule_code: string
   group_code: string
-  measure: 'MIN_PCT' | 'MAX_PCT'
+  /** '*' always applies; of the other sets one whole set is enough */
+  rule_set: string
+  /** EQUALS: made under the customs regime that group_code names */
+  measure: 'MIN_PCT' | 'MAX_PCT' | 'EQUALS'
   actual_pct: number | null
-  threshold: number
+  threshold: number | null
   passed: boolean
   provisional: boolean
 }
@@ -118,6 +121,10 @@ export const outcomeName = (state: Outcome) => STATES[state]
 /** What the state of a proof is called. Behind a received paper or a non-preferential one there is no rule: it was verified, or not yet. */
 export const stateName = (p: Pick<Proof, 'direction' | 'scheme_code' | 'state'>) =>
   (p.direction === 'RECEIVED' || !p.scheme_code ? PAPER[p.state] : undefined) || STATES[p.state]
+
+/** An agreement with several sets of rules is met by one whole set */
+export const hasAlternatives = (rules: Pick<RuleResult, 'rule_set'>[]) =>
+  new Set(rules.map(r => r.rule_set).filter(set => set !== '*')).size > 1
 
 export type Step = {
   action: 'CONFIRM' | 'VERIFY' | 'SUSPEND' | 'RESUME' | 'REVOKE'

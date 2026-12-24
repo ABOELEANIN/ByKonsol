@@ -4,6 +4,7 @@ import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/regist
 import type { Origin } from '../hooks/useOrigin'
 import {
   choices,
+  hasAlternatives,
   outcomeName,
   qty,
   type AgreementResult,
@@ -13,15 +14,43 @@ import {
 } from '../lib/origin'
 import { State } from './parts'
 
+const GROUPS: Record<string, string> = { NON_ORIGINATING: 'Foreign materials', VALUE_ADDED: 'Added value' }
+
 /** Foreign materials 50 % · at most 20 % */
+function Share({ r }: { r: RuleResult }) {
+  const name = GROUPS[r.group_code]
+  return (
+    <>
+      {name ? <Word>{name}</Word> : <Value>{r.group_code}</Value>} <Value>{qty(r.actual_pct)} % · </Value>
+      <Word>{r.measure === 'MIN_PCT' ? 'at least' : 'at most'}</Word> <Value>{qty(r.threshold)} %</Value>
+    </>
+  )
+}
+
 function Rule({ r }: { r: RuleResult }) {
   return (
     <div>
-      {r.group_code === 'NON_ORIGINATING' ? <Word>Foreign materials</Word> : <Value>{r.group_code}</Value>}{' '}
-      <Value>{r.actual_pct === null ? '—' : `${qty(r.actual_pct)} %`} · </Value>
-      <Word>{r.measure === 'MIN_PCT' ? 'at least' : 'at most'}</Word> <Value>{qty(r.threshold)} %</Value>{' '}
+      <Value>{r.passed ? '✓' : '✗'} </Value>
+      {r.measure === 'EQUALS' ? (
+        <>
+          <Word>Made under the customs regime</Word> <Value>{r.group_code}</Value>
+        </>
+      ) : (
+        <Share r={r} />
+      )}{' '}
       {r.provisional && <Word>Rule not confirmed</Word>}
     </div>
+  )
+}
+
+function Rules({ rules }: { rules: RuleResult[] }) {
+  return (
+    <>
+      {hasAlternatives(rules) && <Hint>One of these rules is enough:</Hint>}
+      {rules.map(r => (
+        <Rule key={r.rule_set + r.rule_code} r={r} />
+      ))}
+    </>
   )
 }
 
@@ -37,7 +66,7 @@ function Agreement({ a }: { a: AgreementResult }) {
       <Td>
         <State code={a.state} name={outcomeName(a.state)} />
       </Td>
-      <Td>{a.why ? <Word>{a.why}</Word> : a.rules.map(r => <Rule key={r.rule_code + r.group_code} r={r} />)}</Td>
+      <Td>{a.why ? <Word>{a.why}</Word> : <Rules rules={a.rules} />}</Td>
     </tr>
   )
 }

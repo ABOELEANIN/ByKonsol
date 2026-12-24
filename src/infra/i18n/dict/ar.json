@@ -5747,5 +5747,8 @@
  "origin: the inputs ({a}) are worth more than the goods ({b})": "المنشأ: قيمة المدخلات ({a}) أعلى من قيمة البضائع ({b})",
  "value: {a} / {b} is produced but has no recorded inputs": "القيمة: {a} / {b} مُنتَج دون مدخلات مسجلة",
  "value: lot {a} / {b} has no invoice value; enter it before origin can be measured": "القيمة: الدفعة {a} / {b} بلا قيمة فاتورة؛ أدخلها قبل قياس المنشأ",
- "Foreign materials": "مواد أجنبية"
+ "Foreign materials": "مواد أجنبية",
+ "Added value": "القيمة المضافة",
+ "Made under the customs regime": "مصنوع ضمن النظام الجمركي",
+ "One of these rules is enough:": "تكفي إحدى هذه القواعد:"
 }

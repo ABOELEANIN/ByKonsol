@@ -5747,5 +5747,8 @@
  "origin: the inputs ({a}) are worth more than the goods ({b})": "原产地：投入料价值（{a}）高于货物价值（{b}）",
  "value: {a} / {b} is produced but has no recorded inputs": "价值：{a} / {b} 为自产，但没有记录投入料",
  "value: lot {a} / {b} has no invoice value; enter it before origin can be measured": "价值：批次 {a} / {b} 没有发票价值；计算原产地前请先输入",
- "Foreign materials": "外国材料"
+ "Foreign materials": "外国材料",
+ "Added value": "增值",
+ "Made under the customs regime": "在海关制度下生产",
+ "One of these rules is enough:": "满足其中一项规则即可："
 }

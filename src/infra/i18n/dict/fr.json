@@ -5747,5 +5747,8 @@
  "origin: the inputs ({a}) are worth more than the goods ({b})": "origine : les intrants ({a}) valent plus que les marchandises ({b})",
  "value: {a} / {b} is produced but has no recorded inputs": "valeur : {a} / {b} est produit mais n'a pas d'intrants enregistrés",
  "value: lot {a} / {b} has no invoice value; enter it before origin can be measured": "valeur : le lot {a} / {b} n'a pas de valeur facture ; saisissez-la avant de mesurer l'origine",
- "Foreign materials": "Matières étrangères"
+ "Foreign materials": "Matières étrangères",
+ "Added value": "Valeur ajoutée",
+ "Made under the customs regime": "Fabriqué sous le régime douanier",
+ "One of these rules is enough:": "Une de ces règles suffit :"
 }

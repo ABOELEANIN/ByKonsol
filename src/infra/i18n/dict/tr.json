@@ -5747,5 +5747,8 @@
  "origin: the inputs ({a}) are worth more than the goods ({b})": "menşe: girdilerin değeri ({a}) malların değerinden ({b}) fazla",
  "value: {a} / {b} is produced but has no recorded inputs": "değer: {a} / {b} üretilmiş ancak kayıtlı girdisi yok",
  "value: lot {a} / {b} has no invoice value; enter it before origin can be measured": "değer: {a} / {b} partisinin fatura değeri yok; menşe ölçülmeden önce girin",
- "Foreign materials": "Yabancı malzemeler"
+ "Foreign materials": "Yabancı malzemeler",
+ "Added value": "Katma değer",
+ "Made under the customs regime": "Gümrük rejimi altında üretildi",
+ "One of these rules is enough:": "Bu kurallardan biri yeterli:"
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   choices,
   endingSoon,
+  hasAlternatives,
   labelIn,
   KINDS,
   proofForm,
@@ -68,6 +69,10 @@ describe('a proof of origin', () => {
     expect(choices(home, 'ISSUED')).toEqual([{ value: '7', label: 'SHIRT · 1,000 PCS · 2026-12-01' }])
     expect(choices(home, 'RECEIVED')).toEqual([{ value: 'YARN|A|1', label: 'YARN · A|1 · 5' }])
     expect([labelIn(KINDS, 'NEW'), labelIn(KINDS, null), qty(null)]).toEqual(['NEW', '—', '—'])
+  })
+  it('says that one set of rules is enough only when there are several', () => {
+    expect(hasAlternatives([{ rule_set: 'A' }, { rule_set: 'B' }])).toBe(true)
+    expect(hasAlternatives([{ rule_set: '*' }, { rule_set: 'A' }, { rule_set: 'A' }])).toBe(false)
   })
   it('has one row per line of goods in its file', () => {
     const rows = registerFile([proof({ proof_no: 'P-1', lines: [line, { ...line, lot_no: 'B' }] })])
