@@ -23,15 +23,6 @@ const HULLS = [
   ['#5A1F1F', '#3A3F45'],
 ]
 
-/** Vessel type from AIS-style text: container, bulk / general cargo, tanker or ro-ro. */
-export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' | 'RORO' {
-  const x = (t || '').toLowerCase()
-  if (/tank|lng|lpg|oil|chemical/.test(x)) return 'TANKER'
-  if (/ro-?ro|vehicle|car carrier|pctc/.test(x)) return 'RORO'
-  if (/bulk|general|cargo ship|multi/.test(x) && !/container/.test(x)) return 'BULK'
-  return 'CONTAINER'
-}
-
 const TYPE_HULL: Record<string, string[]> = { TANKER: ['#1E2A36', '#8E2B22'], RORO: ['#E9ECEF', '#26425F'] }
 const DECK_COLOR: Record<string, string> = { TANKER: '#7C4A3A', BULK: '#6F7A6A' }
 

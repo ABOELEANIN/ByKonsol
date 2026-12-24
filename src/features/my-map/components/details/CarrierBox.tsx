@@ -1,5 +1,5 @@
 import { fmtDate, fmtNum, font, type Carrier } from '../../lib/mapLib'
-import { ICON } from '../../lib/map-helpers'
+import { vehiclePicture } from '../../lib/pins'
 import { carrierState } from '../../lib/shipCard'
 
 type Props = { c: Carrier; moving: boolean }
@@ -22,18 +22,14 @@ export function CarrierBox({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill={c.kind === 'FLIGHT' ? color : 'none'}
-          stroke={color}
-          strokeWidth={c.kind === 'FLIGHT' ? 0.6 : 2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={ICON[c.kind]} />
-        </svg>
+        <span
+          aria-hidden
+          style={{
+            width: 28,
+            height: 28,
+            background: `url(${vehiclePicture(c.kind, c.vessel_type)}) center/100% 100%`,
+          }}
+        />
         <button
           type="button"
           onClick={() => onCarrier(c.key)}

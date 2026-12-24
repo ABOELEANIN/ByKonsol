@@ -181,38 +181,6 @@ export function countryData(topo: Topo): {
   return { borders, labels, shapes }
 }
 /** A country's name in the page language, from the browser; the map's English name when the browser has none. */
-export const PORT_PIN: Record<string, { bg: string; tx: string; svg: string }> = {
-  S: {
-    bg: '#1D4ED8',
-    tx: '#1E40AF',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 12H3a9 9 0 0 0 18 0h-2M8 11h8"/></svg>',
-  },
-  A: {
-    bg: '#16A34A',
-    tx: '#166534',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
-  },
-  D: {
-    bg: '#FFFFFF',
-    tx: '#334155',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M8 7v11M13 7v11M18 7v11"/></svg>',
-  },
-  W: {
-    bg: '#0891B2',
-    tx: '#0E7490',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 16c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/></svg>',
-  },
-  B: {
-    bg: '#B91C1C',
-    tx: '#991B1B',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
-  },
-  M: {
-    bg: '#7C3AED',
-    tx: '#6D28D9',
-    svg: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',
-  },
-}
 export function countryName(code: string, en: string, lang: string) {
   try {
     const n = new Intl.DisplayNames([lang, 'en'], { type: 'region' }).of(code)

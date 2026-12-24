@@ -3,7 +3,7 @@
 // Pictures: NASA GIBS (free and open, attribution only): Blue Marble for the whole Earth, Landsat WELD (30 m) when close.
 // It shows the same shipments, sites, routes, country borders and port pins as the drawn map (World3D), which feeds it.
 import type { W3Carrier, W3Place, W3Port, W3Pick } from './w3-types'
-import { pinHtml, twinHtml } from './pins'
+import { pinHtml, pinPicture, twinHtml, vehiclePicture } from './pins'
 import { placeName } from './placeNames'
 import type {
   Cartesian2,
@@ -91,7 +91,6 @@ type SatInfo = {
   flows: boolean
   track: { lat: number; lon: number }[] | null
   sun: number | null
-  pins: Record<string, { bg: string; tx: string; svg: string }>
   cname: (code: string, en: string, lang: string) => string
   view: { lat: number; lon: number; dist: number } | null
   pick: (p: W3Pick) => void
@@ -115,14 +114,6 @@ type Room = {
 const WIDE_NAMES = { near: 70, far: 70, farFrom: Infinity, facing: 0, air: 0, out: Infinity }
 const PHONE_NAMES = { near: 70, far: 14, farFrom: 100, facing: 0.55, air: 7, out: 0 }
 type Mark = { el: HTMLDivElement; pos: Cartesian3 | null; on: boolean; w: number }
-
-const ICON: Record<string, string> = {
-  VESSEL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 6v9l-3 5-3-5V8z"/></svg>',
-  FLIGHT:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.8 0 1.3.7 1.3 1.6V9l8 5v2l-8-2.4V19l2.2 1.6V22L12 21l-3.5 1v-1.4L10.7 19v-5.4l-8 2.4v-2l8-5V3.6C10.7 2.7 11.2 2 12 2z"/></svg>',
-  TRUCK:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="14" rx="1"/><rect x="8.5" y="17" width="7" height="5" rx="1.2"/></svg>',
-}
 
 /** The shorter way round the earth */
 const shortWay = (dLon: number) => (dLon > 180 ? dLon - 360 : dLon < -180 ? dLon + 360 : dLon)
@@ -485,14 +476,11 @@ export class EarthGlobe {
       .slice()
       .sort((p, q) => (p.rank || 9) - (q.rank || 9))
       .forEach(p => {
-        const st = info.pins[p.kind] || info.pins.M
         const el = document.createElement('div')
         el.style.cssText =
           'position:absolute;left:0;top:0;display:none;align-items:center;gap:4px;pointer-events:auto;cursor:pointer;user-select:none;white-space:nowrap;will-change:transform;'
         el.innerHTML =
-          (p.nb
-            ? twinHtml(st, p.rank, '0 1px 3px rgba(0,0,0,.5)')
-            : pinHtml(st, p.kind, p.rank, '0 1px 3px rgba(0,0,0,.5)')) +
+          (p.nb ? twinHtml(p.rank, '0 1px 3px rgba(0,0,0,.5)') : pinHtml(p.kind, p.rank, '0 1px 3px rgba(0,0,0,.5)')) +
           `<span style="font:600 10.5px/1.1 'Poppins',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px rgba(0,0,0,.8)"></span>`
         let last = 0
         el.addEventListener('click', e => {
@@ -569,9 +557,9 @@ export class EarthGlobe {
         const el = document.createElement('div')
         el.dataset.k = 'site'
         el.style.cssText =
-          'position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;'
+          'position:absolute;left:0;top:0;display:none;align-items:center;gap:8px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;'
         el.innerHTML =
-          '<span style="width:13px;height:13px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6)"></span><span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000"></span>'
+          '<span style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background-size:100% 100%"></span><span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000"></span>'
         this.tap(el, { type: 'place', key: p.key })
         this.layer.appendChild(el)
         m = this.places[p.key] = { el, pos: null, on: false, w: 0, p }
@@ -579,8 +567,10 @@ export class EarthGlobe {
       m.p = p
       m.pos = this.cart(p.lat, p.lon)
       const gem = m.el.firstChild as HTMLElement
-      gem.style.background = p.color
+      gem.style.backgroundImage = `url(${pinPicture(p.kind)})`
+      gem.style.boxShadow = `0 0 0 3px ${p.color},0 1px 5px rgba(0,0,0,.6)`
       gem.style.outline = p.key === selKey ? '3px solid #22C55E' : ''
+      gem.style.outlineOffset = '3px'
       ;(m.el.lastChild as HTMLElement).textContent = p.name + (p.count > 1 ? ' · ' + p.count : '')
       m.el.style.opacity = p.active ? '1' : '0.6'
       m.w = 0
@@ -598,9 +588,9 @@ export class EarthGlobe {
       if (!m) {
         const el = document.createElement('div')
         el.style.cssText =
-          'position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;z-index:2'
+          'position:absolute;left:0;top:0;display:none;align-items:center;gap:10px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;z-index:2'
         el.innerHTML =
-          `<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6)"><span style="display:flex">${ICON[c.kind] || ICON.VESSEL}</span></span>` +
+          '<span style="position:relative;flex:0 0 auto;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid #fff"><span style="position:absolute;inset:-8px;background-size:100% 100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))"></span></span>' +
           '<span style="font:700 11px/1.1 \'Poppins\',sans-serif;color:#fff;background:rgba(15,23,42,.72);padding:2px 6px;border-radius:5px"></span>'
         this.tap(el, { type: 'carrier', key: c.key })
         this.layer.appendChild(el)
@@ -611,7 +601,9 @@ export class EarthGlobe {
       const dot = m.el.firstChild as HTMLElement
       dot.style.background = c.color
       dot.style.boxShadow = c.key === selKey ? '0 0 0 4px #22C55E,0 1px 5px rgba(0,0,0,.6)' : '0 1px 5px rgba(0,0,0,.6)'
-      ;(dot.firstChild as HTMLElement).style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
+      const vehicle = dot.firstChild as HTMLElement
+      vehicle.style.backgroundImage = `url(${vehiclePicture(c.kind, c.vtype)})`
+      vehicle.style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
       ;(m.el.lastChild as HTMLElement).textContent = c.name
       m.el.style.opacity = c.active ? '1' : '0.6'
       m.w = 0
@@ -836,7 +828,7 @@ export class EarthGlobe {
         return
       }
       measure(m)
-      taken.push([s.x - 14, s.y - 14, s.x - 14 + m.w, s.y + 14])
+      taken.push([s.x - 20, s.y - 20, s.x - 14 + m.w, s.y + 20])
       show(m, true, s.x - 14, s.y - 14)
     })
     Object.keys(this.places).forEach(k => {
@@ -848,8 +840,8 @@ export class EarthGlobe {
         return
       }
       measure(m)
-      taken.push([s.x - 9, s.y - 9, s.x - 9 + m.w, s.y + 9])
-      show(m, true, s.x - 9, s.y - 9)
+      taken.push([s.x - 16, s.y - 16, s.x - 13 + m.w, s.y + 16])
+      show(m, true, s.x - 13, s.y - 13)
     })
     this.placePorts({ at, hit, measure, show, taken, d, W })
     this.placeNames({ at, hit, measure, show, taken, d, W })

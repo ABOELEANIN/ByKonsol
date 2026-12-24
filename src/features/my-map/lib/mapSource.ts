@@ -1,7 +1,7 @@
 // My MAP data source: holds what the satellite globe (globe.ts) shows (shipments, sites, routes, the user's
 // country and its ports, country shapes and names) and passes every camera command on to the globe.
 // Country shapes and positions come from Natural Earth (world-atlas countries-110m, public domain).
-import { D2R, PORT_PIN, countryData, countryName, px, pz, type CountryLabel, type Topo } from './world3d-geo'
+import { D2R, countryData, countryName, px, pz, type CountryLabel, type Topo } from './world3d-geo'
 export { seedOf } from './world3d-geo'
 import type { EarthGlobe } from './globe'
 import type { W3Carrier, W3Pick, W3Place, W3Port } from './w3-types'
@@ -81,7 +81,6 @@ export class MapSource {
       flows: this.flowsOn,
       track: this.lastTrack,
       sun: this.sun,
-      pins: PORT_PIN,
       cname: countryName,
       view: this.last,
       pick: (p: W3Pick) => this.onPick(p),
