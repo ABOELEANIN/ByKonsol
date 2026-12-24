@@ -252,7 +252,9 @@ const MOD_COLORS: Record<string, string> = {
   EZN: '#10B981',
   TMP: '#F59E0B',
 }
-const moduleIcon = (code: string) => (COMPLIANCE_ICONS[code] ? [iconNode(COMPLIANCE_ICONS[code], 18)] : [])
+/** The module's picture, where the badges beside it have pictures too (Settings > SYSTEM shows letters only). */
+const moduleIcon = (code: string, beside: Element) =>
+  COMPLIANCE_ICONS[code] && beside.querySelector('.byk-icon') ? [iconNode(COMPLIANCE_ICONS[code], 18)] : []
 export function useModuleBadgeSplit() {
   useEffect(() => {
     let off = false
@@ -313,7 +315,7 @@ export function useModuleBadgeSplit() {
           b.dataset.bykMb = 'b'
           b.textContent = m.code
           b.title = m.name
-          b.prepend(...moduleIcon(m.code))
+          b.prepend(...moduleIcon(m.code, first))
           const col = MOD_COLORS[m.code] || '#64748B'
           const bg = getComputedStyle(first).backgroundColor
           const pm = /rgba?\(([^)]+)\)/.exec(bg || '')
