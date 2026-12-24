@@ -1,11 +1,12 @@
 'use client'
 // Sessions (2026-12-15): open sessions per user (phone / computer browser), forced sign-outs, and the Super Admin settings.
 import { Btn, C, Input, PageHeader, exo, mono, useToast } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import type { SessionLimits } from '../lib/sessions'
 import { SignOuts, UsersTable } from './sessions/SessionTables'
 import { useSessions } from './sessions/useSessions'
 
-function Tile({ label, value, color }: { label: string; value: number; color: string }) {
+function Tile({ label, value, color }: { label: string; value: number | '—'; color: string }) {
   return (
     <div
       style={{
@@ -58,15 +59,16 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
   const { flash, node } = useToast()
   const m = useSessions(flash)
   const out = m.events.length
+  const shown = (n: number) => (m.known ? n : '—')
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {node}
       <PageHeader kicker="PLATFORM" title="SESSIONS" sub="WHO IS SIGNED IN, ON WHICH DEVICE, AND WHO WAS SIGNED OUT" />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <Tile label="USERS SIGNED IN" value={m.totals.users} color={C.blue} />
-        <Tile label="PHONE SESSIONS" value={m.totals.mobile} color={C.green} />
-        <Tile label="BROWSER SESSIONS" value={m.totals.browser} color="#A855F7" />
-        <Tile label="FORCED SIGN-OUTS (7 DAYS)" value={out} color={out ? C.amber : C.faint} />
+        <Tile label="USERS SIGNED IN" value={shown(m.totals.users)} color={C.blue} />
+        <Tile label="PHONE SESSIONS" value={shown(m.totals.mobile)} color={C.green} />
+        <Tile label="BROWSER SESSIONS" value={shown(m.totals.browser)} color="#A855F7" />
+        <Tile label="FORCED SIGN-OUTS (7 DAYS)" value={shown(out)} color={out ? C.amber : C.faint} />
       </div>
       {m.limits && <Limits limits={m.limits} isSuperAdmin={isSuperAdmin} />}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '18px 0 10px' }}>
@@ -91,7 +93,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
           REFRESH
         </Btn>
       </div>
-      <UsersTable m={m} />
+      {m.known ? <UsersTable m={m} /> : <Waiting why={m.why} again={m.load} />}
       <div
         style={{
           fontFamily: exo,
@@ -104,7 +106,7 @@ export default function SessionsClient({ isSuperAdmin }: { isSuperAdmin: boolean
       >
         FORCED SIGN-OUTS · LAST 7 DAYS
       </div>
-      <SignOuts events={m.events} />
+      {m.known && <SignOuts events={m.events} />}
     </div>
   )
 }

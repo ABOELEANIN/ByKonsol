@@ -222,6 +222,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     folder,
     setFolder,
     loading: list.loading,
+    listWhy: list.why,
     q,
     setQ,
     open,

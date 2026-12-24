@@ -41,8 +41,9 @@ export async function POST(req: Request) {
   if (error) return refuse(error.message, 400)
   if (!pts?.on)
     return refuse('Truck routing is switched off. A Portal Admin can switch VALHALLA on in API INTEGRATIONS.', 409)
-  if (!pts?.from?.lat || !pts?.to?.lat)
-    return refuse('No coordinates for ' + (!pts?.from?.lat ? from : to) + '. Enter lat,lon instead.', 400)
+  // 0 is a place too: the equator
+  if (pts.from?.lat == null || pts.to?.lat == null)
+    return refuse('No coordinates for ' + (pts.from?.lat == null ? from : to) + '. Enter lat,lon instead.', 400)
   const truck = {
     weight: b.weight_t ?? 40,
     height: b.height_m ?? 4,

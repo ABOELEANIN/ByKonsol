@@ -32,6 +32,9 @@ import {
 } from '../lib/people'
 import { usePersonForms, type Flash } from './usePersonForms'
 
+type PeopleRead = { companyId: string; people: Person[]; invites: Invite[]; userDepts: Record<string, string[]> }
+const NOBODY: PeopleRead = { companyId: '', people: [], invites: [], userDepts: {} }
+
 export function usePeopleAdmin({
   supabase,
   companyId,
@@ -52,9 +55,10 @@ export function usePeopleAdmin({
   flash: Flash
   onChanged?: () => void
 }) {
-  const [people, setPeople] = useState<Person[]>([])
-  const [invites, setInvites] = useState<Invite[]>([])
-  const [userDepts, setUserDepts] = useState<Record<string, string[]>>({})
+  const [read, setRead] = useState(NOBODY)
+  // the people of the organization before never stand under the name of this one
+  const known = read.companyId === companyId
+  const { people, invites, userDepts } = known ? read : NOBODY
   const [loading, setLoading] = useState(true) // stays true while there is no answer; `why` says the reason
   const [why, setWhy] = useState('')
   const round = useRef(0)
@@ -70,9 +74,8 @@ export function usePeopleAdmin({
     if (mine !== round.current) return
     const failed = unread(u, i, places)
     if (failed) return setWhy(failed)
-    setPeople(found)
-    setUserDepts(departmentsByPerson(places.data || []))
-    setInvites((i.data || []) as Invite[])
+    const userDepts = departmentsByPerson(places.data || [])
+    setRead({ companyId, people: found, invites: (i.data || []) as Invite[], userDepts })
     setLoading(false)
   }, [supabase, companyId])
 
@@ -135,6 +138,8 @@ export function usePeopleAdmin({
     people,
     invites,
     userDepts,
+    /** the people of this organization were read */
+    known,
     loading,
     load,
     why,
