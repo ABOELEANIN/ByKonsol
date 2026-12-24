@@ -65,6 +65,7 @@ export default function NewTemplate({
   const [copyFrom, setCopyFrom] = useState('')
   const [module, setModule] = useState('')
   const [name, setName] = useState('')
+  const [suggested, setSuggested] = useState('')
   const [desc, setDesc] = useState('')
 
   // You can copy the standard templates, or any template of the company the new one belongs to
@@ -73,6 +74,13 @@ export default function NewTemplate({
     [templates, company, isPlatformAdmin],
   )
   const source = templates.find(t => t.id === copyFrom)
+
+  /** Proposes a name; a name that was typed stays. */
+  function suggest(proposal: string) {
+    if (name.trim() && name !== suggested) return
+    setName(proposal)
+    setSuggested(proposal)
+  }
 
   function reset() {
     setStart('blank')
@@ -193,7 +201,7 @@ export default function NewTemplate({
               onChange={v => {
                 setRecipe(v)
                 const r = RECIPES.find(x => x.id === v)
-                if (r && !name.trim()) setName(r.name)
+                if (r) suggest(r.name)
               }}
               options={RECIPES.map(r => ({ value: r.id, label: `${r.name}${r.ai ? ' (AI)' : ''}` }))}
             />
@@ -208,8 +216,9 @@ export default function NewTemplate({
               onChange={v => {
                 setCopyFrom(v)
                 const t = templates.find(x => x.id === v)
-                if (t && !name.trim()) setName(`${t.name} (copy)`)
-                if (t) setModule(modules.find(m => m.code === t.module_code)?.id || '')
+                if (!t) return
+                suggest(`${t.name} (copy)`)
+                setModule(modules.find(m => m.code === t.module_code)?.id || '')
               }}
               options={copyable.map(t => ({
                 value: t.id,

@@ -236,7 +236,9 @@ export default function AppearanceCard() {
     }
     const name = draft.name.trim().toUpperCase().slice(0, 40) || 'MY THEME'
     const { isNew: _n, ...t } = { ...draft, name }
-    const list = draft.isNew ? [...own, t] : own.map(o => (o.id === t.id ? t : o))
+    // a theme deleted while it was being edited is kept as a new one
+    const kept = own.some(o => o.id === t.id)
+    const list = kept ? own.map(o => (o.id === t.id ? t : o)) : [...own, t]
     if (list.length > MAX_OWN) {
       setMsg('You can keep up to 20 themes of your own. Delete one first.')
       return

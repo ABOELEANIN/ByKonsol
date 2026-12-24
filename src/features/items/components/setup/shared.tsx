@@ -395,9 +395,13 @@ export function Search({
       clearTimeout(t)
     }
   }, [q, show, supabase, tenant, rpc])
+  /** The keyboard or a click went elsewhere, not to one of the hits: words that were not picked give way to what is chosen. */
+  const leave = () => {
+    setShow(false)
+    setQ(value)
+  }
   return (
-    // closed when the keyboard or a click goes elsewhere, not on the way to one of the hits
-    <div style={{ position: 'relative' }} onBlur={e => e.currentTarget.contains(e.relatedTarget) || setShow(false)}>
+    <div style={{ position: 'relative' }} onBlur={e => e.currentTarget.contains(e.relatedTarget) || leave()}>
       <input
         value={q}
         disabled={disabled}
