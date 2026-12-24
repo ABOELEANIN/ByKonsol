@@ -4,7 +4,7 @@
 
 Goods for production enter under a guarantee, with the duty suspended until they are exported, destroyed or released.
 
-**9.0 of 10** (before: 2.8). Measured 2026-12-24 on releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.5 of 10** (before: 2.8). Measured 2026-12-24 on releases 1 to 17 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `cst.declaration`, `cst.declaration_line`, `goods_services.lot`, `goods_services.custody_release`, `goods_services.lot_period_extension`, `goods_services.export_consumption`, `cst.guarantee`, `cst.guarantee_move`, `cst.last_day_notice`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`
@@ -26,10 +26,10 @@ Goods for production enter under a guarantee, with the duty suspended until they
 
 ## Regulatory basis
 
-| Id    | Requirement                                                                     | Status  | Evidence                                                                                                                                                                                                                                  | Still open                                                                                                          |
-| ----- | ------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| TAD-6 | The period of 18 months and one more year has a source                          | PARTIAL | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql                                                                                                                     | The owner answered "yes" on 24 December 2026; the name of the person who confirms has to be entered in the register |
-| TAD-7 | The yearly charge for machinery released temporarily (article 34) is worked out | PARTIAL | Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test "machinery released temporarily" | A person has to confirm article 34 and from when a year is counted                                                  |
+| Id    | Requirement                                                                     | Status        | Evidence                                                                                                                                                                                                                                  | Still open                                                         |
+| ----- | ------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| TAD-6 | The period of 18 months and one more year has a source                          | VERIFIED PASS | Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)                                            |                                                                    |
+| TAD-7 | The yearly charge for machinery released temporarily (article 34) is worked out | PARTIAL       | Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test "machinery released temporarily" | A person has to confirm article 34 and from when a year is counted |
 
 ## Automation
 

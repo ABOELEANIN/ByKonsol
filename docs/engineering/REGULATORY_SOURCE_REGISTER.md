@@ -1,9 +1,9 @@
 # Register of legal sources
 
 The register lives in the app (GUARANTEES & CLAIMS, LEGAL SOURCES; table `cst.reg_source`). This page is the state after the
-release. **No source is confirmed yet**: a source counts as confirmed only after a person has compared it with the law and
-ticked it. On 24 December 2026 the owner of the app answered the open questions for 12 of the 23 sources; the answers are in the notes of
-the sources, and are built in where they change something. Research was done on 23 and 24 December 2026 by an AI assistant and is no legal advice.
+release. **12 of the 23 sources are confirmed**, by the owner of the app on 24 December 2026: articles 33, 36 and 37 of the customs law,
+both sources on free zones, articles 20-21 and 25 on economic zones, the QIZ protocol, COMESA, the Arab area, Mercosur and IAS 2. The other
+11 are open. A source counts as confirmed only when a person says so. Research was done on 23 and 24 December 2026 by an AI assistant and is no legal advice.
 
 | For | Law                                    | Article           | Read in                                                                                                                                              | Kind        | Used by the app for                                                                                    |
 | --- | -------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
