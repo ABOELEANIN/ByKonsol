@@ -162,58 +162,45 @@ async function signInOf(admin: AnyDb, b: Mail) {
   }
 }
 
-export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return refuse('Please sign in again', 401)
-  const b = await readBody(req, MAIL, { large: true })
-  if (!b.mailbox_id || !b.kind) return refuse('Choose a mailbox', 400)
-  const people = { to: clean(b.to), cc: clean(b.cc), bcc: clean(b.bcc) }
-  const wrong = addressProblem(people)
-  if (wrong) return refuse(wrong, 400)
-
-  // 1. may this person send from this mailbox? (shared = their function, personal = their own)
-  const { data: mine } = await emailMyMailboxes(supabase)
-  const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
-  if (!box) return refuse('You cannot send from this mailbox', 403)
-
-  // 2. reply / forward: the conversation it belongs to
-  const talk = b.thread_id ? await conversation(supabase, b) : NEW_CONVERSATION
-  if (!talk) return refuse('This conversation is not in that mailbox', 403)
-
-  const admin = createAdminClient()
-  const signIn = await signInOf(admin, b)
-  if (signIn instanceof Response) return signIn
-  const { cred, accessToken } = signIn
-
-  // 3. attachments: the sender's own uploads + (forward) attachments of the original message
-  const files: Attached[] = []
+/** The sender's own uploads, and the chosen files of the message that is forwarded; together up to 20 MB */
+async function allFiles(db: AnyDb, admin: AnyDb, outbox: string, b: Mail) {
   try {
-    files.push(...(await ownFiles(admin, `${cred.organization_id}/outbox/${user.id}/`, b.attachments)))
-    files.push(...(await forwardedFiles(supabase, admin, b.forward_files)))
+    const files = [
+      ...(await ownFiles(admin, outbox, b.attachments)),
+      ...(await forwardedFiles(db, admin, b.forward_files)),
+    ]
+    const size = files.reduce((s, f) => s + f.content.length, 0)
+    return size > MAX_BYTES ? refuse('Attachments are over 20 MB in total', 400) : files
   } catch (e) {
     return refuse(errorText(e), 400)
   }
-  if (files.reduce((s, f) => s + f.content.length, 0) > MAX_BYTES)
-    return refuse('Attachments are over 20 MB in total', 400)
+}
 
-  // 4. send it, then file the same copy in Sent
-  const messageId = `<${randomUUID()}@${String(cred.email).split('@')[1] || 'bykonsol.app'}>`
-  const mail = { subject: b.subject || '(no subject)', html: b.html, text: toText(b.html), messageId }
-  const raw = await sendOut(cred, accessToken, people, { ...mail, files, talk })
-  if (raw instanceof Response) return raw
-  const filed = await fileInSent(cred, accessToken, people.bcc, raw)
+/** May this person send from this mailbox (shared = their function, personal = their own), and which conversation is it? */
+async function allowedTalk(db: AnyDb, b: Mail) {
+  const { data: mine } = await emailMyMailboxes(db)
+  const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
+  if (!box) return refuse('You cannot send from this mailbox', 403)
+  const talk = b.thread_id ? await conversation(db, b) : NEW_CONVERSATION
+  return talk ?? refuse('This conversation is not in that mailbox', 403)
+}
 
-  // 5. record it in ByKonsol and move the attachments next to the conversation
-  const { data: rec, error: rErr } = await emailRecordSent(admin, {
+type Sent = {
+  cred: Creds
+  people: People
+  talk: Conversation
+  mail: { subject: string; html: string; text: string; messageId: string }
+  files: Attached[]
+}
+/** Writes the sent e-mail down in its conversation, or in a new one */
+const recorded = (admin: AnyDb, user: string, b: Mail, { cred, people, talk, mail, files }: Sent) =>
+  emailRecordSent(admin, {
     p_kind: b.kind,
     p_mailbox: b.mailbox_id,
     p_thread: talk.id,
-    p_user: user.id,
+    p_user: user,
     p_msg: {
-      message_id: messageId,
+      message_id: mail.messageId,
       in_reply_to: talk.inReplyTo,
       references: talk.references,
       from: String(cred.email).toLowerCase(),
@@ -225,6 +212,43 @@ export async function POST(req: NextRequest) {
       has_attachments: files.length > 0,
     },
   })
+
+/** The person, the mailbox and the addresses of a call, or why it cannot be sent */
+async function readMail(req: NextRequest) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return refuse('Please sign in again', 401)
+  const b = await readBody(req, MAIL, { large: true })
+  if (!b.mailbox_id || !b.kind) return refuse('Choose a mailbox', 400)
+  const people = { to: clean(b.to), cc: clean(b.cc), bcc: clean(b.bcc) }
+  const wrong = addressProblem(people)
+  return wrong ? refuse(wrong, 400) : { supabase, user: data.user, b, people }
+}
+
+export async function POST(req: NextRequest) {
+  const asked = await readMail(req)
+  if (asked instanceof Response) return asked
+  const { supabase, user, b, people } = asked
+  const talk = await allowedTalk(supabase, b)
+  if (talk instanceof Response) return talk
+
+  const admin = createAdminClient()
+  const signIn = await signInOf(admin, b)
+  if (signIn instanceof Response) return signIn
+  const { cred, accessToken } = signIn
+
+  const files = await allFiles(supabase, admin, `${cred.organization_id}/outbox/${user.id}/`, b)
+  if (files instanceof Response) return files
+
+  // send it, then file the same copy in Sent
+  const messageId = `<${randomUUID()}@${String(cred.email).split('@')[1] || 'bykonsol.app'}>`
+  const mail = { subject: b.subject || '(no subject)', html: b.html, text: toText(b.html), messageId }
+  const raw = await sendOut(cred, accessToken, people, { ...mail, files, talk })
+  if (raw instanceof Response) return raw
+  const filed = await fileInSent(cred, accessToken, people.bcc, raw)
+
+  // record it in ByKonsol and move the attachments next to the conversation
+  const { data: rec, error: rErr } = await recorded(admin, user.id, b, { cred, people, talk, mail, files })
   if (rErr) return NextResponse.json({ ok: true, warning: 'Sent, but ByKonsol could not file a copy: ' + rErr.message })
   if (files.length && rec?.message) await keepFiles(admin, rec, files)
   return NextResponse.json({ ok: true, thread_id: rec?.thread, message_id: rec?.message, filed_in_sent: filed })

@@ -172,18 +172,19 @@ const isoOf = (...given: (string | Date | undefined)[]) =>
   given.flatMap(d => (d && Number.isFinite(+new Date(d)) ? [new Date(d).toISOString()] : []))[0] ?? null
 
 type Envelope = FetchMessageObject['envelope']
+type Address = { address?: string; name?: string }
+const lower = (x?: Address) => (x?.address || '').toLowerCase()
+const named = (from?: Address, listed?: Address) => ({
+  from: lower(from) || lower(listed) || null,
+  from_name: from?.name || listed?.name || null,
+})
+const plain = (list: Address[] | undefined) => (list || []).map(lower)
 /** Who wrote and who got it. From the message itself, or from what the server lists when it was not read. */
 function peopleOf(env: Envelope, p: ParsedMail | null) {
-  const from = p?.from?.value?.[0]
-  const listed = env?.from?.[0]
-  const plain = (list: { address?: string }[] | undefined) => (list || []).map(x => (x.address || '').toLowerCase())
-  return {
-    from: (from?.address || listed?.address || '').toLowerCase() || null,
-    from_name: from?.name || listed?.name || null,
-    to: p ? addrs(p.to) : plain(env?.to),
-    cc: p ? addrs(p.cc) : plain(env?.cc),
-    bcc: p ? addrs(p.bcc) : [],
-  }
+  const got = p
+    ? { to: addrs(p.to), cc: addrs(p.cc), bcc: addrs(p.bcc) }
+    : { to: plain(env?.to), cc: plain(env?.cc), bcc: [] }
+  return { ...named(p?.from?.value?.[0], env?.from?.[0]), ...got }
 }
 /** What it says. A message that was not read says why. */
 function wordsOf(msg: FetchMessageObject, p: ParsedMail | null) {
@@ -202,19 +203,28 @@ const filesOf = (p: ParsedMail | null) =>
       content: a.content,
     }))
 
+const NOT_READ: Partial<ParsedMail> = {}
+const NOT_LISTED: NonNullable<Envelope> = {}
+/** What identifies the message, what it answers and what it is about */
+function headOf(env: NonNullable<Envelope>, p: Partial<ParsedMail>) {
+  return {
+    message_id: (p.messageId || env.messageId || '').trim() || null,
+    in_reply_to: (p.inReplyTo || env.inReplyTo || '').trim() || null,
+    references: ids(p.references),
+    subject: p.subject ?? env.subject ?? null,
+  }
+}
+
 function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject, p: ParsedMail | null): OutMessage {
-  const env = msg.envelope
-  const messageId = (p?.messageId || env?.messageId || '').trim() || null
+  const env = msg.envelope ?? NOT_LISTED
+  const head = headOf(env, p ?? NOT_READ)
   const files = filesOf(p)
   return {
-    key: messageId || `imap:${folder}:${uidValidity}:${msg.uid}`,
-    message_id: messageId,
-    in_reply_to: (p?.inReplyTo || env?.inReplyTo || '').trim() || null,
-    references: ids(p?.references),
+    key: head.message_id || `imap:${folder}:${uidValidity}:${msg.uid}`,
+    ...head,
     ...peopleOf(env, p),
-    subject: p?.subject ?? env?.subject ?? null,
     ...wordsOf(msg, p),
-    date: isoOf(p?.date, env?.date, msg.internalDate),
+    date: isoOf(p?.date, env.date, msg.internalDate),
     seen: !!msg.flags?.has('\\Seen'),
     folder,
     attachments: files.map(({ name, size, mime }) => ({ name, size, mime })),

@@ -127,6 +127,91 @@ export function Registry({ supabase, open }: { supabase: Db; open: (id: string) 
   )
 }
 
+type One = { i: LegalRow }
+const Titles = ({ i }: One) => (
+  <>
+    {i.title_ar && (
+      <div dir="rtl" lang="ar" style={{ fontSize: 17, textAlign: 'right' }}>
+        {i.title_ar}
+      </div>
+    )}
+    {i.title_en && <div>{i.title_en}</div>}
+    {i.title_fr && (
+      <div lang="fr" style={{ color: C.sec }}>
+        {i.title_fr}
+      </div>
+    )}
+  </>
+)
+const Badges = ({ i }: One) => (
+  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <Badge color={STATUS_COLOR[i.status]}>{i.status.replace(/_/g, ' ')}</Badge>
+    <Badge color={TIER_COLOR[i.source_tier]}>
+      TIER {i.source_tier} · {i.confidence}
+    </Badge>
+    <Badge>governing text: {i.authoritative_lang}</Badge>
+    {(i.domain_tags || []).map((t: string) => (
+      <Badge key={t} color={C.purple}>
+        {t} · {DOMAIN_NAMES[t]}
+      </Badge>
+    ))}
+  </div>
+)
+/** How an instrument is tied to others */
+const LINKS = [
+  ['amends', 'Amends'],
+  ['amended_by', 'Amended by'],
+  ['repeals', 'Repeals'],
+  ['repealed_by', 'Repealed by'],
+] as const
+const Issued = ({ i }: One) => (
+  <div style={{ color: C.sec, fontSize: 13, lineHeight: 1.7 }}>
+    Issued by {i.issuing_body || '—'} · Gazette {i.gazette_issue || '—'} of {day(i.gazette_date)} · In effect{' '}
+    {day(i.effective_date)}
+    {LINKS.map(
+      ([key, label]) =>
+        !!i[key]?.length && (
+          <div key={key}>
+            {label}: {i[key].join(', ')}
+          </div>
+        ),
+    )}
+  </div>
+)
+const Sources = ({ i }: One) => (
+  <div>
+    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>SOURCES</div>
+    {(i.source_urls || []).map((u: string) => (
+      <div key={u}>
+        <Link href={u} />
+      </div>
+    ))}
+  </div>
+)
+const FullText = ({ note }: { note: LegalRow['note'] }) => (
+  <div>
+    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>FULL-TEXT NOTE</div>
+    {note ? (
+      <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}>
+        {typeof note === 'string' ? note : note.body_md}
+      </div>
+    ) : (
+      <span style={{ color: C.faint, fontSize: 13 }}>Registry only so far.</span>
+    )}
+  </div>
+)
+const Changes = ({ rows }: { rows: LegalRow[] }) =>
+  rows.length > 0 && (
+    <div>
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>CHANGES</div>
+      {rows.map(c => (
+        <div key={c.id} style={{ fontSize: 13, marginBottom: 6 }}>
+          {day(c.at)} · {c.kind} · {c.summary} <Link href={c.url}>source</Link>
+        </div>
+      ))}
+    </div>
+  )
+
 export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string; onClose: () => void }) {
   const [d, setD] = useState<LegalRow | null>(null)
   const [failed, setFailed] = useState('')
@@ -148,65 +233,12 @@ export function Instrument({ supabase, id, onClose }: { supabase: Db; id: string
         <div
           style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: exo, fontSize: 14, color: C.text }}
         >
-          {i.title_ar && (
-            <div dir="rtl" lang="ar" style={{ fontSize: 17, textAlign: 'right' }}>
-              {i.title_ar}
-            </div>
-          )}
-          {i.title_en && <div>{i.title_en}</div>}
-          {i.title_fr && (
-            <div lang="fr" style={{ color: C.sec }}>
-              {i.title_fr}
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Badge color={STATUS_COLOR[i.status]}>{i.status.replace(/_/g, ' ')}</Badge>
-            <Badge color={TIER_COLOR[i.source_tier]}>
-              TIER {i.source_tier} · {i.confidence}
-            </Badge>
-            <Badge>governing text: {i.authoritative_lang}</Badge>
-            {(i.domain_tags || []).map((t: string) => (
-              <Badge key={t} color={C.purple}>
-                {t} · {DOMAIN_NAMES[t]}
-              </Badge>
-            ))}
-          </div>
-          <div style={{ color: C.sec, fontSize: 13, lineHeight: 1.7 }}>
-            Issued by {i.issuing_body || '—'} · Gazette {i.gazette_issue || '—'} of {day(i.gazette_date)} · In effect{' '}
-            {day(i.effective_date)}
-            {!!i.amends?.length && <div>Amends: {i.amends.join(', ')}</div>}
-            {!!i.amended_by?.length && <div>Amended by: {i.amended_by.join(', ')}</div>}
-            {!!i.repeals?.length && <div>Repeals: {i.repeals.join(', ')}</div>}
-            {!!i.repealed_by?.length && <div>Repealed by: {i.repealed_by.join(', ')}</div>}
-          </div>
-          <div>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>SOURCES</div>
-            {(i.source_urls || []).map((u: string) => (
-              <div key={u}>
-                <Link href={u} />
-              </div>
-            ))}
-          </div>
-          <div>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>FULL-TEXT NOTE</div>
-            {d.note ? (
-              <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: 13 }}>
-                {typeof d.note === 'string' ? d.note : d.note.body_md}
-              </div>
-            ) : (
-              <span style={{ color: C.faint, fontSize: 13 }}>Registry only so far.</span>
-            )}
-          </div>
-          {d.changes.length > 0 && (
-            <div>
-              <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 4 }}>CHANGES</div>
-              {d.changes.map((c: LegalRow) => (
-                <div key={c.id} style={{ fontSize: 13, marginBottom: 6 }}>
-                  {day(c.at)} · {c.kind} · {c.summary} <Link href={c.url}>source</Link>
-                </div>
-              ))}
-            </div>
-          )}
+          <Titles i={i} />
+          <Badges i={i} />
+          <Issued i={i} />
+          <Sources i={i} />
+          <FullText note={d.note} />
+          <Changes rows={d.changes} />
           <div style={{ fontSize: 12, color: C.faint }}>
             {d.history.length} registry line{d.history.length === 1 ? '' : 's'} · first seen {day(i.first_seen)} · last
             verified {when(i.last_verified)}

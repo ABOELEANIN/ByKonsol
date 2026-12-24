@@ -77,9 +77,63 @@ function LoginDrawer({ a }: Props) {
   )
 }
 
+type Person = NonNullable<PeopleAdmin['editing']>
+type PersonProps = Props & { editing: Person }
+function Role({ a: { viewer, form, set, roleLabel }, editing }: PersonProps) {
+  if (editing.portal_role === 'logistics_manager')
+    return (
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+        ROLE: LOGISTICS MANAGER. TO REPLACE THEM, USE MAKE LM ON ANOTHER PERSON OF THIS ORGANIZATION.
+      </div>
+    )
+  return (
+    <Field label="ROLE">
+      <Select
+        value={form.portal_role || ''}
+        onChange={v => set('portal_role', v)}
+        options={editableRoles(viewer, editing).map(r => ({ value: r, label: roleLabel(r) }))}
+      />
+    </Field>
+  )
+}
+/** The name to sign in with and the role: only a portal admin changes them, and never those of a protected person */
+function SignIn({ a, editing }: PersonProps) {
+  const { viewer, form, set } = a
+  if (!isPlatformRole(viewer.role) || editing.is_protected)
+    return (
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+        USERNAME {editing.username ? `(${editing.username}) ` : ''}AND ROLE STAY AS THEY ARE. ASK A PORTAL ADMIN TO
+        CHANGE THEM.
+      </div>
+    )
+  return (
+    <>
+      <Field label="USERNAME">
+        <Input value={form.username || ''} onChange={e => set('username', e.target.value)} placeholder="First.Last" />
+      </Field>
+      <Role a={a} editing={editing} />
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+        A NEW USERNAME TAKES EFFECT AT THEIR NEXT SIGN-IN. THEIR PASSWORD STAYS THE SAME.
+      </div>
+    </>
+  )
+}
+function Manager({ a: { viewer, form, set, managerOptions }, editing }: PersonProps) {
+  if (!isPlatformRole(viewer.role) && !canManage(viewer, editing)) return null
+  return (
+    <Field label="MANAGER">
+      <Select
+        value={form.manager_id || ''}
+        onChange={v => set('manager_id', v)}
+        placeholder="Top Management"
+        options={managerOptions(editing.id)}
+      />
+    </Field>
+  )
+}
+
 function EditDrawer({ a }: Props) {
-  const { viewer, editing, setEditing, form, set, busy, saveEdit, managerOptions, roleLabel } = a
-  const isPlatform = isPlatformRole(viewer.role)
+  const { editing, setEditing, form, set, busy, saveEdit } = a
   return (
     <Drawer
       open={!!editing}
@@ -105,47 +159,11 @@ function EditDrawer({ a }: Props) {
         <Input value={form.phone || ''} onChange={e => set('phone', e.target.value)} />
       </Field>
       <Places a={a} />
-      {editing && (isPlatform || canManage(viewer, editing)) && (
-        <Field label="MANAGER">
-          <Select
-            value={form.manager_id || ''}
-            onChange={v => set('manager_id', v)}
-            placeholder="Top Management"
-            options={managerOptions(editing.id)}
-          />
-        </Field>
-      )}
-      {isPlatform && editing && !editing.is_protected ? (
+      {editing && (
         <>
-          <Field label="USERNAME">
-            <Input
-              value={form.username || ''}
-              onChange={e => set('username', e.target.value)}
-              placeholder="First.Last"
-            />
-          </Field>
-          {editing.portal_role === 'logistics_manager' ? (
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-              ROLE: LOGISTICS MANAGER. TO REPLACE THEM, USE MAKE LM ON ANOTHER PERSON OF THIS ORGANIZATION.
-            </div>
-          ) : (
-            <Field label="ROLE">
-              <Select
-                value={form.portal_role || ''}
-                onChange={v => set('portal_role', v)}
-                options={editableRoles(viewer, editing).map(r => ({ value: r, label: roleLabel(r) }))}
-              />
-            </Field>
-          )}
-          <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-            A NEW USERNAME TAKES EFFECT AT THEIR NEXT SIGN-IN. THEIR PASSWORD STAYS THE SAME.
-          </div>
+          <Manager a={a} editing={editing} />
+          <SignIn a={a} editing={editing} />
         </>
-      ) : (
-        <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-          USERNAME {editing?.username ? `(${editing.username}) ` : ''}AND ROLE STAY AS THEY ARE. ASK A PORTAL ADMIN TO
-          CHANGE THEM.
-        </div>
       )}
     </Drawer>
   )
@@ -181,9 +199,24 @@ function RemoveDrawer({ a }: Props) {
   )
 }
 
+/** A new Logistics Manager takes the place of the one before */
+function Replaces({ a: { form, people } }: Props) {
+  const taken = people.some(p => p.portal_role === 'logistics_manager' && p.is_active)
+  if (form.portal_role !== 'logistics_manager' || !taken) return null
+  return (
+    <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, lineHeight: 1.6 }}>
+      THIS ORGANIZATION ALREADY HAS A LOGISTICS MANAGER. THE NEW ONE REPLACES THEM AND TAKES OVER ALL PROCESSES,
+      DEPARTMENTS AND EXTERNAL ORGANIZATION LINKS.
+    </div>
+  )
+}
+
+/** What a new login cannot do without */
+const NEEDED = ['full_name', 'username', 'password', 'portal_role'] as const
+
 /** Add a new person with a login */
 function AddDrawer({ a }: Props) {
-  const { people, adding, setAdding, form, set, busy, addPerson, grantable, managerOptions, roleLabel } = a
+  const { adding, setAdding, form, set, busy, addPerson, grantable, managerOptions, roleLabel } = a
   return (
     <Drawer
       open={adding}
@@ -195,10 +228,7 @@ function AddDrawer({ a }: Props) {
           <Btn variant="ghost" color={C.muted} onClick={() => setAdding(false)}>
             CANCEL
           </Btn>
-          <Btn
-            disabled={busy || !form.full_name || !form.username || !form.password || !form.portal_role}
-            onClick={addPerson}
-          >
+          <Btn disabled={busy || NEEDED.some(k => !form[k])} onClick={addPerson}>
             {busy ? 'CREATING…' : 'CREATE'}
           </Btn>
         </>
@@ -234,13 +264,7 @@ function AddDrawer({ a }: Props) {
           onChange={e => set('password', e.target.value)}
         />
       </Field>
-      {form.portal_role === 'logistics_manager' &&
-        people.some(p => p.portal_role === 'logistics_manager' && p.is_active) && (
-          <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, lineHeight: 1.6 }}>
-            THIS ORGANIZATION ALREADY HAS A LOGISTICS MANAGER. THE NEW ONE REPLACES THEM AND TAKES OVER ALL PROCESSES,
-            DEPARTMENTS AND EXTERNAL ORGANIZATION LINKS.
-          </div>
-        )}
+      <Replaces a={a} />
     </Drawer>
   )
 }

@@ -22,10 +22,20 @@ type Row = {
   party_named: boolean
 }
 
-/** Open steps of the partner being acted as, with START / COMPLETE / YES / NO (portal body). */
-export function ActAsTasks({ header = true }: { header?: boolean }) {
+const lab: CSSProperties = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' }
+const th: CSSProperties = { ...lab, textAlign: 'left', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
+const td: CSSProperties = {
+  fontFamily: exo,
+  fontSize: 13,
+  color: C.text,
+  padding: '8px 10px',
+  borderBottom: `1px solid ${C.border}`,
+  verticalAlign: 'middle',
+}
+
+/** The open steps of the external organization, and what is done with them on its behalf */
+function useTasks() {
   const [supabase] = useState(() => createClient())
-  const [st] = useActAs()
   const [rows, setRows] = useState<Row[] | null>(null)
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ t: string; ok: boolean; d?: string } | null>(null)
@@ -72,127 +82,141 @@ export function ActAsTasks({ header = true }: { header?: boolean }) {
     load()
   }
 
-  const lab: CSSProperties = { fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.04em' }
-  const th: CSSProperties = { ...lab, textAlign: 'left', padding: '8px 10px', borderBottom: `1px solid ${C.border}` }
-  const td: CSSProperties = {
-    fontFamily: exo,
-    fontSize: 13,
-    color: C.text,
-    padding: '8px 10px',
-    borderBottom: `1px solid ${C.border}`,
-    verticalAlign: 'middle',
-  }
+  return { rows, busy, msg, act }
+}
+type Tasks = ReturnType<typeof useTasks>
+type ActingAs = ReturnType<typeof useActAs>[0]
+
+const Who = ({ st }: { st: NonNullable<ActingAs> }) => (
+  <>
+    <span>Tasks of</span>{' '}
+    <span translate="no" style={{ color: ACT_COLOR }}>
+      {st.name}
+    </span>{' '}
+    <span style={{ fontSize: 14, color: C.sec }}>
+      ({ACT_TYPE[st.party_type || ''] || st.party_type}
+      {st.prt_code ? ` · ${st.prt_code}` : ''})
+    </span>
+  </>
+)
+function hintOf(st: ActingAs) {
+  if (st && !st.types.length) return 'Your role cannot act on behalf of external organizations.'
+  return st?.active
+    ? "Open steps this external organization must do on your organization's shipments. What you do here is recorded as done by you on their behalf."
+    : 'Choose an external organization with ACT AS… beside SIGN OUT.'
+}
+const Header = ({ st }: { st: ActingAs }) => (
+  <div>
+    <div style={lab}>ACT AS · ON BEHALF</div>
+    <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>
+      {st?.active ? <Who st={st} /> : 'Act on behalf of an external organization'}
+    </div>
+    <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>{hintOf(st)}</div>
+  </div>
+)
+
+type RowProps = { r: Row; busy: boolean; act: Tasks['act'] }
+const ANSWERS: Record<string, [string, string]> = { DECISION: ['YES', 'NO'], APPROVAL: ['APPROVE', 'REJECT'] }
+/** A decision or an approval is answered; any other step is completed */
+function Actions({ r, off: b, act }: { r: Row; off: boolean; act: Tasks['act'] }) {
+  const words = ANSWERS[r.kind || '']
   return (
-    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {header && (
-        <div>
-          <div style={lab}>ACT AS · ON BEHALF</div>
-          <div style={{ fontFamily: exo, fontSize: 22, fontWeight: 700, color: C.text, marginTop: 4 }}>
-            {st?.active ? (
-              <>
-                <span>Tasks of</span>{' '}
-                <span translate="no" style={{ color: ACT_COLOR }}>
-                  {st.name}
-                </span>{' '}
-                <span style={{ fontSize: 14, color: C.sec }}>
-                  ({ACT_TYPE[st.party_type || ''] || st.party_type}
-                  {st.prt_code ? ` · ${st.prt_code}` : ''})
-                </span>
-              </>
-            ) : (
-              'Act on behalf of an external organization'
-            )}
-          </div>
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
-            {st && !st.types.length
-              ? 'Your role cannot act on behalf of external organizations.'
-              : st?.active
-                ? "Open steps this external organization must do on your organization's shipments. What you do here is recorded as done by you on their behalf."
-                : 'Choose an external organization with ACT AS… beside SIGN OUT.'}
-          </div>
+    <>
+      {r.status === 'PENDING' && (
+        <Btn small variant="ghost" color={C.sec} disabled={b} onClick={() => act(r, 'IN_PROGRESS')}>
+          START
+        </Btn>
+      )}{' '}
+      {words ? (
+        <>
+          <Btn small color={C.green} disabled={b} onClick={() => act(r, 'COMPLETED', 'YES')}>
+            {words[0]}
+          </Btn>{' '}
+          <Btn small color={C.red} disabled={b} onClick={() => act(r, 'COMPLETED', 'NO')}>
+            {words[1]}
+          </Btn>
+        </>
+      ) : (
+        <Btn small color={ACT_COLOR} disabled={b} onClick={() => act(r, 'COMPLETED')}>
+          COMPLETE
+        </Btn>
+      )}
+    </>
+  )
+}
+const TaskRow = ({ r, busy, act }: RowProps) => (
+  <tr>
+    <td style={td}>
+      <span style={{ color: C.text, fontFamily: mono, fontSize: 12 }} title={r.description || ''}>
+        {r.reference}
+      </span>
+      {!r.party_named && (
+        <div
+          style={{ ...lab, color: C.muted }}
+          title="No external organization of this type is named on the shipment yet"
+        >
+          NO EXTERNAL ORGANIZATION NAMED YET
         </div>
       )}
+    </td>
+    <td style={td}>{r.phase_name || '—'}</td>
+    <td style={td}>{r.step_name}</td>
+    <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>{r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status}</td>
+    <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>
+      {r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'}
+    </td>
+    <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
+      <Actions r={r} off={busy} act={act} />
+    </td>
+  </tr>
+)
+
+function TaskList({ rows, busy, msg, act }: Tasks) {
+  if (rows === null) return msg ? null : <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
+  if (!rows.length)
+    return (
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+        No open steps for this external organization right now.
+      </div>
+    )
+  return (
+    <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 8 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          <tr>
+            <th style={th}>SHIPMENT</th>
+            <th style={th}>PHASE</th>
+            <th style={th}>STEP</th>
+            <th style={th}>STATUS</th>
+            <th style={th}>DUE</th>
+            <th style={th}></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <TaskRow key={r.ss_id} r={r} busy={busy === r.ss_id} act={act} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Open steps of the partner being acted as, with START / COMPLETE / YES / NO (portal body). */
+export function ActAsTasks({ header = true }: { header?: boolean }) {
+  const [st] = useActAs()
+  const tasks = useTasks()
+  const { msg } = tasks
+  return (
+    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {header && <Header st={st} />}
       {msg && (
         <div style={{ fontFamily: exo, fontSize: 13, color: msg.ok ? C.green : C.red }}>
           <span>{msg.t}</span>
           {msg.d ? <span translate="no"> {msg.d}</span> : null}
         </div>
       )}
-      {st?.active &&
-        (rows === null ? (
-          !msg && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>Loading…</div>
-        ) : rows.length === 0 ? (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
-            No open steps for this external organization right now.
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto', border: `1px solid ${C.border}`, borderRadius: 8 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  <th style={th}>SHIPMENT</th>
-                  <th style={th}>PHASE</th>
-                  <th style={th}>STEP</th>
-                  <th style={th}>STATUS</th>
-                  <th style={th}>DUE</th>
-                  <th style={th}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(r => {
-                  const yn = r.kind === 'DECISION' || r.kind === 'APPROVAL'
-                  const b = busy === r.ss_id
-                  return (
-                    <tr key={r.ss_id}>
-                      <td style={td}>
-                        <span style={{ color: C.text, fontFamily: mono, fontSize: 12 }} title={r.description || ''}>
-                          {r.reference}
-                        </span>
-                        {!r.party_named && (
-                          <div
-                            style={{ ...lab, color: C.muted }}
-                            title="No external organization of this type is named on the shipment yet"
-                          >
-                            NO EXTERNAL ORGANIZATION NAMED YET
-                          </div>
-                        )}
-                      </td>
-                      <td style={td}>{r.phase_name || '—'}</td>
-                      <td style={td}>{r.step_name}</td>
-                      <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>
-                        {r.status === 'IN_PROGRESS' ? 'IN PROGRESS' : r.status}
-                      </td>
-                      <td style={{ ...td, fontFamily: mono, fontSize: 11 }}>
-                        {r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'}
-                      </td>
-                      <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
-                        {r.status === 'PENDING' && (
-                          <Btn small variant="ghost" color={C.sec} disabled={b} onClick={() => act(r, 'IN_PROGRESS')}>
-                            START
-                          </Btn>
-                        )}{' '}
-                        {yn ? (
-                          <>
-                            <Btn small color={C.green} disabled={b} onClick={() => act(r, 'COMPLETED', 'YES')}>
-                              {r.kind === 'APPROVAL' ? 'APPROVE' : 'YES'}
-                            </Btn>{' '}
-                            <Btn small color={C.red} disabled={b} onClick={() => act(r, 'COMPLETED', 'NO')}>
-                              {r.kind === 'APPROVAL' ? 'REJECT' : 'NO'}
-                            </Btn>
-                          </>
-                        ) : (
-                          <Btn small color={ACT_COLOR} disabled={b} onClick={() => act(r, 'COMPLETED')}>
-                            COMPLETE
-                          </Btn>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        ))}
+      {st?.active && <TaskList {...tasks} />}
     </div>
   )
 }

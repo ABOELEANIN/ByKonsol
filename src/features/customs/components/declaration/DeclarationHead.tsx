@@ -5,94 +5,105 @@ import type { Dec } from '../../lib/customs'
 import { isExport, withType } from '../../lib/declaration'
 import type { Customs } from '../../hooks/useCustoms'
 
+type Part = { m: Customs; dec: Dec; set: (part: Partial<Dec>) => void }
+/** The number that ties the declaration to its shipment: UCR for an export, ACID for an import */
+const Ucr = ({ dec, set }: Part) => (
+  <Field label="UCR NO">
+    <Input
+      value={dec.ucr_no || ''}
+      placeholder="Unique Consignment Reference"
+      onChange={e => set({ ucr_no: e.target.value.toUpperCase() })}
+    />
+  </Field>
+)
+const Acid = ({ m, dec, set }: Part) => (
+  <Field label="ACID NO">
+    <Input
+      list="byk-cst-acid"
+      value={dec.acid_no || ''}
+      maxLength={19}
+      placeholder="19 digits"
+      onChange={e => {
+        set({ acid_no: e.target.value.replace(/\D/g, ''), acid_id: null })
+      }}
+    />
+    <datalist id="byk-cst-acid">
+      {(m.home?.acid || []).map(a => (
+        <option key={a.id} value={a.acid_no}>{`${a.acid_no} · ${a.shipment_ref || ''}`}</option>
+      ))}
+    </datalist>
+  </Field>
+)
+const Office = ({ m, dec, set }: Part) => (
+  <Field label="CUSTOMS OFFICE">
+    <Input
+      list="byk-cst-ports"
+      value={dec.customs_office || ''}
+      placeholder="EGALY"
+      onChange={e => {
+        set({ customs_office: e.target.value.toUpperCase().split(' ')[0] })
+        m.ports.find(e.target.value)
+      }}
+    />
+    <datalist id="byk-cst-ports">
+      {m.ports.options.map(p => (
+        <option key={p.value} value={p.value}>
+          {p.label}
+        </option>
+      ))}
+    </datalist>
+  </Field>
+)
+/** The columns, empty where nothing is filled in yet */
+const EMPTY = {
+  ...{ decl_type: '', declaration_no: '', regime: '', status: '', shipment_id: '' },
+  ...{ currency: '', channel: '', remark: '' },
+}
+const filled = (dec: Dec) => {
+  const texts = { ...EMPTY }
+  for (const k of Object.keys(EMPTY) as (keyof typeof EMPTY)[]) texts[k] = dec[k] || ''
+  return texts
+}
+
 /** The upper part of the form: everything except the lines */
 export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; change: (to: (d: Dec) => Dec) => void }) {
   const isEcd = isExport(dec)
   const set = (part: Partial<Dec>) => change(d => ({ ...d, ...part }))
+  const part = { m, dec, set }
+  const v = filled(dec)
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
         <Field label="TYPE" required>
-          <Select value={dec.decl_type || ''} onChange={t => change(d => withType(d, t))} options={TYPES} />
+          <Select value={v.decl_type} onChange={t => change(d => withType(d, t))} options={TYPES} />
         </Field>
-        {isEcd ? (
-          <Field label="UCR NO">
-            <Input
-              value={dec.ucr_no || ''}
-              placeholder="Unique Consignment Reference"
-              onChange={e => set({ ucr_no: e.target.value.toUpperCase() })}
-            />
-          </Field>
-        ) : (
-          <Field label="ACID NO">
-            <Input
-              list="byk-cst-acid"
-              value={dec.acid_no || ''}
-              maxLength={19}
-              placeholder="19 digits"
-              onChange={e => {
-                set({ acid_no: e.target.value.replace(/\D/g, ''), acid_id: null })
-              }}
-            />
-            <datalist id="byk-cst-acid">
-              {(m.home?.acid || []).map(a => (
-                <option key={a.id} value={a.acid_no}>{`${a.acid_no} · ${a.shipment_ref || ''}`}</option>
-              ))}
-            </datalist>
-          </Field>
-        )}
+        {isEcd ? <Ucr {...part} /> : <Acid {...part} />}
         <Field label="DECLARATION NO">
-          <Input value={dec.declaration_no || ''} onChange={e => set({ declaration_no: e.target.value })} />
+          <Input value={v.declaration_no} onChange={e => set({ declaration_no: e.target.value })} />
         </Field>
         <Field label="REGIME" required>
-          <Select value={dec.regime || ''} onChange={(v: string) => set({ regime: v })} options={REGIMES} />
+          <Select value={v.regime} onChange={(v: string) => set({ regime: v })} options={REGIMES} />
         </Field>
         <Field label="STATUS">
-          <Select value={dec.status || ''} onChange={(v: string) => set({ status: v })} options={D_STATUS} />
+          <Select value={v.status} onChange={(v: string) => set({ status: v })} options={D_STATUS} />
         </Field>
         <Field label="SHIPMENT">
           <Select
-            value={dec.shipment_id || ''}
+            value={v.shipment_id}
             onChange={(v: string) => set({ shipment_id: v })}
             placeholder="None"
             options={m.shipOpts}
           />
         </Field>
-        <Field label="CUSTOMS OFFICE">
-          <Input
-            list="byk-cst-ports"
-            value={dec.customs_office || ''}
-            placeholder="EGALY"
-            onChange={e => {
-              set({ customs_office: e.target.value.toUpperCase().split(' ')[0] })
-              m.ports.find(e.target.value)
-            }}
-          />
-          <datalist id="byk-cst-ports">
-            {m.ports.options.map(p => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </datalist>
-        </Field>
+        <Office {...part} />
         <Field label="CURRENCY">
-          <Input
-            value={dec.currency || ''}
-            maxLength={3}
-            onChange={e => set({ currency: e.target.value.toUpperCase() })}
-          />
+          <Input value={v.currency} maxLength={3} onChange={e => set({ currency: e.target.value.toUpperCase() })} />
         </Field>
         <Field label="EXCHANGE RATE">
           <Input value={dec.fx_rate ?? ''} onChange={e => set({ fx_rate: e.target.value })} />
         </Field>
         <Field label="CHANNEL">
-          <Select
-            value={dec.channel || ''}
-            onChange={(v: string) => set({ channel: v })}
-            placeholder="—"
-            options={CHANNELS}
-          />
+          <Select value={v.channel} onChange={(v: string) => set({ channel: v })} placeholder="—" options={CHANNELS} />
         </Field>
         <Field label="LODGED">
           <Input type="date" value={dt(dec.lodged_at)} onChange={e => set({ lodged_at: e.target.value })} />
@@ -102,7 +113,7 @@ export function DeclarationHead({ m, dec, change }: { m: Customs; dec: Dec; chan
         </Field>
       </div>
       <Field label="REMARK">
-        <Input value={dec.remark || ''} onChange={e => set({ remark: e.target.value })} />
+        <Input value={v.remark} onChange={e => set({ remark: e.target.value })} />
       </Field>
       <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, margin: '4px 0 0', lineHeight: 1.6 }}>
         {isEcd

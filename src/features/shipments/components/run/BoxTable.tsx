@@ -61,6 +61,34 @@ function BoxButtons({ f, kind, name, st, busy, act }: Doing & { f: RunBox; kind?
   )
 }
 
+/** What came out of a box: yes or no, in the words of an approval where it is one */
+function outcomeOf(outcome: string, kind?: string) {
+  if (kind !== 'APPROVAL') return outcome
+  return outcome === 'YES' ? 'APPROVED' : 'REJECTED'
+}
+const Outcome = ({ f, kind }: { f: RunBox; kind?: string }) =>
+  f.outcome && (
+    <span style={{ marginLeft: 6 }}>
+      <Badge color={f.outcome === 'YES' ? C.green : C.red}>{outcomeOf(f.outcome, kind)}</Badge>
+    </span>
+  )
+const Why = ({ f }: { f: RunBox }) => (
+  <>
+    {f.last_error && (
+      <div style={{ fontSize: 13, color: C.red, marginTop: 3 }}>
+        {f.last_error}
+        {f.attempts ? ` · attempt ${f.attempts}` : ''}
+      </div>
+    )}
+    {f.status === 'WAITING' && f.wait_until && (
+      <div style={{ fontSize: 13, color: '#14B8A6', marginTop: 3 }}>
+        Continues {new Date(f.wait_until).toLocaleString()}
+      </div>
+    )}
+  </>
+)
+const at = (t: string | null) => (t ? new Date(t).toLocaleString() : '—')
+
 function BoxRow({ f, view, slowest, busy, act }: Doing & { f: RunBox; view: RunView; slowest: number }) {
   const n = view.nodes.find(x => x.id === f.node_id)
   const name = boxName(view, f.node_id)
@@ -69,34 +97,14 @@ function BoxRow({ f, view, slowest, busy, act }: Doing & { f: RunBox; view: RunV
     <tr style={{ borderBottom: `1px solid ${C.border}` }}>
       <td style={{ padding: '8px 12px' }}>
         <Badge color={C.sec}>{n?.kind || '?'}</Badge> <span style={{ color: C.text, fontFamily: exo }}>{name}</span>
-        {f.outcome && (
-          <span style={{ marginLeft: 6 }}>
-            <Badge color={f.outcome === 'YES' ? C.green : C.red}>
-              {n?.kind === 'APPROVAL' ? (f.outcome === 'YES' ? 'APPROVED' : 'REJECTED') : f.outcome}
-            </Badge>
-          </span>
-        )}
-        {f.last_error && (
-          <div style={{ fontSize: 13, color: C.red, marginTop: 3 }}>
-            {f.last_error}
-            {f.attempts ? ` · attempt ${f.attempts}` : ''}
-          </div>
-        )}
-        {f.status === 'WAITING' && f.wait_until && (
-          <div style={{ fontSize: 13, color: '#14B8A6', marginTop: 3 }}>
-            Continues {new Date(f.wait_until).toLocaleString()}
-          </div>
-        )}
+        <Outcome f={f} kind={n?.kind} />
+        <Why f={f} />
       </td>
       <td style={{ padding: '8px 12px' }}>
         <Badge color={FLOW[f.status] || C.sec}>{f.status}</Badge>
       </td>
-      <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>
-        {new Date(f.entered_at).toLocaleString()}
-      </td>
-      <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>
-        {f.done_at ? new Date(f.done_at).toLocaleString() : '—'}
-      </td>
+      <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>{at(f.entered_at)}</td>
+      <td style={{ padding: '8px 12px', color: C.muted, whiteSpace: 'nowrap' }}>{at(f.done_at)}</td>
       <td
         style={{
           padding: '8px 12px',
