@@ -528,21 +528,22 @@ export abstract class CloseUpScene {
     const used = loadOf(st.spec.cargo, slots, kind)
     const pos = new T.Vector3()
     used.forEach((u, n) => {
-      const c = u.ref ? st.spec.cargo.find(x => x.ref === u.ref) : null
+      const c = st.spec.cargo.find(x => x.ref === u.ref) || null
       const type = kindOfUnit(u.slot.type, c?.mode)
       const mat = c ? this.cargoMat(st, c) : plain[n % plain.length]
       const g = new T.Group()
       g.position.set(u.slot.p[0], u.slot.p[1], u.slot.p[2])
-      if (type === 'BOX' && c) g.position.y += 0.002
       const unit = unitOf(T, u.slot, c?.mode) || shape(type)
       const mesh = solid(T, unit, mat)
-      mesh.userData.cargo = c ? c.ref : null
       g.add(mesh)
       if (type === 'PAL' || type === 'GPAL') g.add(solid(T, pallet, palMat))
-      const edge = c ? edgeOf(T, unit) : null
-      if (edge) g.add(edge)
       st.carry.add(g)
-      if (c) st.units.push({ ref: c.ref, mesh, edge })
+      if (!c) return
+      if (type === 'BOX') g.position.y += 0.002
+      mesh.userData.cargo = c.ref
+      const edge = edgeOf(T, unit)
+      g.add(edge)
+      st.units.push({ ref: c.ref, mesh, edge })
     })
     // a tag over each shipment's first unit
     st.spec.cargo.forEach(c => {

@@ -25,14 +25,12 @@ const Since = ({ s }: { s: Ship }) => (
 
 type StepProps = { k: string; s: Ship; onCarrier: (key: string) => void; done: boolean; cur: boolean; last: boolean }
 function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
-  const c = cur ? statusOf(s).color : done ? '#22C55E' : 'var(--byk-border)'
+  const line = done ? '#22C55E' : 'var(--byk-border)'
   return (
     <div style={{ display: 'flex', gap: 10, minHeight: 34 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16 }}>
-        <Dot color={c} {...{ done, cur }} />
-        {!last && (
-          <span style={{ flex: 1, width: 2, background: done ? '#22C55E' : 'var(--byk-border)', margin: '2px 0' }} />
-        )}
+        <Dot color={cur ? statusOf(s).color : line} {...{ done, cur }} />
+        {!last && <span style={{ flex: 1, width: 2, background: line, margin: '2px 0' }} />}
       </div>
       <div style={{ paddingBottom: 8, minWidth: 0 }}>
         <div

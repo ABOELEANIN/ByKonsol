@@ -97,6 +97,23 @@ function homeOf(answer: unknown): Home | null {
   }
 }
 
+/** A chosen carrier as the globe draws it */
+const onGlobe = (c: Carrier, routes: UseGlobeMapIn['routes']): W3Carrier => ({
+  key: c.key,
+  kind: c.kind,
+  name: c.name,
+  lat: c.lat,
+  lon: c.lon,
+  heading: c.heading,
+  state: c.state,
+  leg: c.leg,
+  progress: c.progress,
+  route: routes[c.key] || null,
+  count: 0,
+  color: KIND_COLOR[c.kind] || '#38BDF8',
+  active: true,
+})
+
 export function useGlobeMap(p: UseGlobeMapIn) {
   const {
     supabase,
@@ -145,18 +162,8 @@ export function useGlobeMap(p: UseGlobeMapIn) {
     const w = w3Ref.current
     if (!w3Ready || !w || !data) return
     const wc: W3Carrier[] = carriers.map(({ c, ships: cs }) => ({
-      key: c.key,
-      kind: c.kind,
-      name: c.name,
-      lat: c.lat,
-      lon: c.lon,
-      heading: c.heading,
-      state: c.state,
-      leg: c.leg,
-      progress: c.progress,
-      route: routes[c.key] || null,
+      ...onGlobe(c, routes),
       count: cs.length,
-      color: KIND_COLOR[c.kind] || '#38BDF8',
       active: c.key === selKey,
       flow: flowOf[c.key],
       flowColor: flowOf[c.key] ? FLOW_COLOR[flowOf[c.key]] : undefined,
@@ -166,24 +173,7 @@ export function useGlobeMap(p: UseGlobeMapIn) {
       eta: c.eta ? fmtDate(c.eta) : undefined,
       pri: priOf(cs),
     }))
-    if (selCarrier && !wc.some(x => x.key === selCarrier.key)) {
-      const c = selCarrier
-      wc.push({
-        key: c.key,
-        kind: c.kind,
-        name: c.name,
-        lat: c.lat,
-        lon: c.lon,
-        heading: c.heading,
-        state: c.state,
-        leg: c.leg,
-        progress: c.progress,
-        route: routes[c.key] || null,
-        count: 0,
-        color: KIND_COLOR[c.kind] || '#38BDF8',
-        active: true,
-      })
-    }
+    if (selCarrier && !wc.some(x => x.key === selCarrier.key)) wc.push(onGlobe(selCarrier, routes))
     const wp: W3Place[] = places.map(p => ({
       key: p.key,
       kind: placeKind(p.kind, p.name),
@@ -198,9 +188,7 @@ export function useGlobeMap(p: UseGlobeMapIn) {
     }))
     w.setData(wc, wp, selKey)
     if (!fittedRef.current && !homeOnRef.current) {
-      const pts: [number, number][] = []
-      wc.forEach(c => pts.push([c.lat, c.lon]))
-      wp.forEach(p => pts.push([p.lat, p.lon]))
+      const pts = [...wc, ...wp].map(p => [p.lat, p.lon] as [number, number])
       if (pts.length) {
         fittedRef.current = true
         w.fitPoints(pts, 260, 40)
@@ -244,21 +232,19 @@ export function useGlobeMap(p: UseGlobeMapIn) {
     return () => mo.disconnect()
   }, [w3Ready, setCountries, w3Ref])
   useEffect(() => {
-    const w = w3Ref.current
-    if (view === '3D') {
-      if (!w3Ready || !w) return
-      homeOnRef.current = !!home && w.focusCountry(home.cc, home.ports)
-      return
-    }
-    // 2D (only when the device cannot draw 3D): fit the country's ports
+    if (view !== '3D' || !w3Ready || !w3Ref.current) return
+    homeOnRef.current = !!home && w3Ref.current.focusCountry(home.cc, home.ports)
+  }, [w3Ready, view, home, homeOnRef, w3Ref])
+  // 2D (only when the device cannot draw 3D): fit the country's ports
+  useEffect(() => {
     const map = mapRef.current
-    if (!mapReady || !map || !home || !home.ports.length) return
+    if (view === '3D' || !mapReady || !map || !home?.ports.length) return
     homeOnRef.current = true
     map.fitBounds(
       home.ports.map(p => [p.lat, p.lon]),
       { padding: [30, 30], maxZoom: 7 },
     )
-  }, [w3Ready, mapReady, view, home, homeOnRef, mapRef, w3Ref])
+  }, [mapReady, view, home, homeOnRef, mapRef])
   useEffect(() => {
     if (w3Ready) w3Ref.current?.setTrack(track)
   }, [w3Ready, track, w3Ref])
@@ -266,26 +252,7 @@ export function useGlobeMap(p: UseGlobeMapIn) {
   useEffect(() => {
     const w = w3Ref.current
     if (!w3Ready || !w) return
-    const c = selCarrier
-    w.setRoute(
-      c
-        ? {
-            key: c.key,
-            kind: c.kind,
-            name: c.name,
-            lat: c.lat,
-            lon: c.lon,
-            heading: c.heading,
-            state: c.state,
-            leg: c.leg,
-            progress: c.progress,
-            route: routes[c.key] || null,
-            count: 0,
-            color: KIND_COLOR[c.kind] || '#38BDF8',
-            active: true,
-          }
-        : null,
-    )
+    w.setRoute(selCarrier && onGlobe(selCarrier, routes))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the carrier fields that change the drawn route
   }, [w3Ready, selCarrier?.key, selCarrier?.leg, selCarrier?.state, carrierTick, routes])
 

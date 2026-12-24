@@ -126,6 +126,7 @@ const ICON: Record<string, string> = {
 
 /** The shorter way round the earth */
 const shortWay = (dLon: number) => (dLon > 180 ? dLon - 360 : dLon < -180 ? dLon + 360 : dLon)
+const samePlace = (a: W3Carrier, b: W3Carrier) => a.lat === b.lat && a.lon === b.lon
 const wantsCalm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** A route in two parts: what is behind the carrier, and what is still to come */
@@ -627,7 +628,7 @@ export class EarthGlobe {
   /** A mark glides to its new place in the time that passed since it last moved, so it never jumps between two updates. */
   private moveTo(m: Mark & { c: W3Carrier; since: number; glide: Glide | null }, c: W3Carrier) {
     const now = performance.now()
-    if (m.pos && c.lat === m.c.lat && c.lon === m.c.lon) return
+    if (m.pos && samePlace(c, m.c)) return
     const ms = m.pos ? now - m.since : 0
     m.since = now
     const from = m.glide ? this.glideAt(m.glide, now) : m.c
@@ -859,7 +860,7 @@ export class EarthGlobe {
     this.pMarks.forEach(m => {
       const p = m.p,
         rank = p.rank || 9
-      const s = rank <= maxRank && (!this.kinds || this.kinds.has(p.kind)) ? at(m.pos) : null
+      const s = rank <= maxRank && this.kindShown(p) ? at(m.pos) : null
       if (!s) {
         show(m, false)
         return
@@ -881,6 +882,9 @@ export class EarthGlobe {
       taken.push(r)
       show(m, true, s.x - 11, s.y - 11)
     })
+  }
+  private kindShown(p: W3Port) {
+    return !this.kinds || this.kinds.has(p.kind)
   }
   private isMarked(p: W3Port) {
     return this.marked?.code === p.code && this.marked.kind === p.kind
