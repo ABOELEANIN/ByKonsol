@@ -5171,6 +5171,8 @@ test('the website editor: undo, nothing is published blindly, and a draft surviv
   const bar = page.getByRole('toolbar', { name: 'Website editor' })
   const style = bar.getByRole('button', { name: 'Style' })
   const mail = page.getByLabel('Email that receives demo requests')
+  // the bar is there before its buttons work
+  await page.waitForLoadState('networkidle')
   await style.click()
   const first = await mail.inputValue()
   await mail.fill('new@example.com')
@@ -5200,6 +5202,7 @@ test('the website editor: undo, nothing is published blindly, and a draft surviv
   silent = false
   await page.evaluate(() => localStorage.removeItem('byk-landing-draft'))
   await page.reload()
+  await page.waitForLoadState('networkidle')
   await style.click()
   await mail.fill('last@example.com')
   await bar.getByRole('button', { name: 'Publish' }).click()
