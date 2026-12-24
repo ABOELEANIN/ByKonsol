@@ -1,6 +1,7 @@
 'use client'
 
 import { AppIcon } from '@/shared/ui/PageIcon'
+import { GoogleLogo, LinkedInLogo } from '@/shared/ui/SocialLogos'
 import { MODULE_ICONS } from '@/shared/ui/iconMap'
 import { useState, useEffect, useId } from 'react'
 import { createClient } from '@/infra/supabase/client'
@@ -33,6 +34,9 @@ export function SocialLinks() {
       )
   }
   if (!have) return null
+  const logo = (p: string) => (
+    <span className="byk-foot-icon">{p === 'google' ? <GoogleLogo /> : <LinkedInLogo />}</span>
+  )
   const chip = (p: 'google' | 'linkedin_oidc', label: string, color: string) =>
     have.has(p) ? (
       <span
@@ -46,7 +50,8 @@ export function SocialLinks() {
           whiteSpace: 'nowrap',
         }}
       >
-        {label.slice(0, 1)} ✓
+        {logo(p)}
+        <span className="byk-foot-text">{label.slice(0, 1)} </span>✓
       </span>
     ) : (
       <button
@@ -67,11 +72,12 @@ export function SocialLinks() {
           whiteSpace: 'nowrap',
         }}
       >
-        +{label.toUpperCase()}
+        +{logo(p)}
+        <span className="byk-foot-text">{label.toUpperCase()}</span>
       </button>
     )
   return (
-    <span className="byk-foot-pair" style={{ display: 'flex', gap: 4, alignItems: 'center' }} title={msg}>
+    <span style={{ display: 'flex', gap: 4, alignItems: 'center' }} title={msg}>
       {chip('google', 'Google', '#4285F4')}
       {chip('linkedin_oidc', 'LinkedIn', '#0A66C2')}
     </span>

@@ -8081,6 +8081,14 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   // the open side menu lies over the buttons of the map
   await button('Open menu').click()
   await button('SIGN OUT').click({ trial: true })
+  // the foot of the menu is one row of icons
+  const foot = page.locator('.byk-foot')
+  await expect(foot.getByText('SIGN OUT')).toBeHidden()
+  const top = async (l: Locator) => Math.round((await l.boundingBox())!.y)
+  const row = await top(button('SIGN OUT'))
+  expect(await top(foot.getByRole('button', { name: /^Switch to/ }))).toBe(row)
+  expect(await top(foot.locator('.byk-foot-lang'))).toBe(row)
+  await expect(foot.getByRole('combobox', { name: 'Language' })).toBeEnabled()
 })
 
 test('My MAP: another organization never shows the shipments or the filters of the one before', async ({ page }) => {

@@ -53,7 +53,6 @@ function ProfileLink() {
 
 /** Who is signed in, and what they can do about it. */
 function Full({ me, role }: { me: Me; role: Role }) {
-  const t = useT()
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
@@ -87,6 +86,16 @@ function Full({ me, role }: { me: Me; role: Role }) {
       >
         {me.organization_name}
       </div>
+      <FootButtons role={role} />
+    </>
+  )
+}
+
+/** The role and the buttons: with words on a wide screen, one row of icons on a phone (.byk-foot in globals.css). */
+function FootButtons({ role }: { role: Role }) {
+  const t = useT()
+  return (
+    <div className="byk-foot">
       <div
         style={{
           display: 'flex',
@@ -98,6 +107,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
         }}
       >
         <span
+          className="byk-foot-role"
           style={{
             fontFamily: "'Poppins',sans-serif",
             fontSize: 11,
@@ -113,12 +123,16 @@ function Full({ me, role }: { me: Me; role: Role }) {
         </span>
         <SocialLinks />
       </div>
-      <div className="byk-foot-pair" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
         <ThemeToggle />
-        <LanguageSwitch compact />
+        <span className="byk-foot-lang">
+          <span className="byk-foot-icon">
+            <AppIcon name="globe" size={20} />
+          </span>
+          <LanguageSwitch compact />
+        </span>
       </div>
       <div
-        className="byk-foot-pair"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -136,6 +150,7 @@ function Full({ me, role }: { me: Me; role: Role }) {
         <form action="/auth/signout" method="post" style={{ marginLeft: 'auto' }}>
           <button
             type="submit"
+            aria-label={t('SIGN OUT')}
             style={{
               background: 'transparent',
               border: '1px solid var(--byk-dim2)',
@@ -149,11 +164,14 @@ function Full({ me, role }: { me: Me; role: Role }) {
               letterSpacing: '0.03em',
             }}
           >
-            {t('SIGN OUT')}
+            <span className="byk-foot-icon">
+              <AppIcon name="sign-out" size={20} />
+            </span>
+            <span className="byk-foot-text">{t('SIGN OUT')}</span>
           </button>
         </form>
       </div>
-    </>
+    </div>
   )
 }
 
