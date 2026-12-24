@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Badge, C, Empty, Input, Panel, exo } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { findConversations, nameOf, type Conversation } from '../../lib/wecomScreen'
 import { meta } from '../whatsapp/styles'
 
@@ -57,11 +58,16 @@ function Row({
 /** The conversations, newest first, with a search in them */
 export function ConversationList({
   list,
+  why,
+  again,
   openId,
   showOrganization,
   onOpen,
 }: {
   list: Conversation[] | null
+  /** Why the newest question got no answer; the list stays as it was */
+  why: string
+  again: () => void
   openId: string | null
   /** A portal administrator sees the conversations of every organization */
   showOrganization: boolean
@@ -82,6 +88,7 @@ export function ConversationList({
           />
         </div>
         <div style={{ maxHeight: 620, overflowY: 'auto' }}>
+          {list ? <NoAnswer why={why} again={again} /> : <Waiting why={why} again={again} />}
           {shown.map(c => (
             <Row
               key={c.id}
@@ -91,9 +98,7 @@ export function ConversationList({
               onOpen={() => onOpen(c.id)}
             />
           ))}
-          {!shown.length && (
-            <Empty>{list === null ? 'LOADING…' : list.length ? 'NOTHING MATCHES' : 'NO WECOM MESSAGES YET'}</Empty>
-          )}
+          {list && !shown.length && <Empty>{list.length ? 'NOTHING MATCHES' : 'NO WECOM MESSAGES YET'}</Empty>}
         </div>
       </div>
     </Panel>
