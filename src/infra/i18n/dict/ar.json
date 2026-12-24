@@ -6504,5 +6504,10 @@
   "Lot {a}: enter the number of the paper": "الدفعة {a}: أدخل رقم المستند",
   "Lot {a}: enter the share of loss in the report, up to 100 %": "الدفعة {a}: أدخل نسبة الفاقد في التقرير، حتى 100 %",
   "Lot {a}: more is accepted than is missing": "الدفعة {a}: المقبول أكثر من الناقص",
-  "Use at most {a} characters": "استخدم {a} حرف على الأكثر"
+  "Use at most {a} characters": "استخدم {a} حرف على الأكثر",
+  "CHANGE E-MAIL": "تغيير البريد الإلكتروني",
+  "You will sign in with the new address. We send a code to it first.": "ستسجّل الدخول بالعنوان الجديد. نرسل إليه رمزًا أولًا.",
+  "Your sign-in e-mail is changed. Use the new address next time": "تم تغيير بريد تسجيل الدخول. استخدم العنوان الجديد في المرة القادمة",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "تسجّل الدخول ببريدك الإلكتروني. يبقى دورك ومؤسستك ثابتين حتى تحتفظ البوابة دائمًا بالمسؤول الأعلى.",
+  "Only the Super Admin can change the own sign-in e-mail": "يمكن للمسؤول الأعلى فقط تغيير بريد تسجيل الدخول الخاص به"
 }

@@ -6504,5 +6504,10 @@
   "Lot {a}: enter the number of the paper": "批次 {a}：请输入文件编号",
   "Lot {a}: enter the share of loss in the report, up to 100 %": "批次 {a}：请输入报告中的损耗率，最高 100 %",
   "Lot {a}: more is accepted than is missing": "批次 {a}：认可数量超过短缺数量",
-  "Use at most {a} characters": "最多使用 {a} 个字符"
+  "Use at most {a} characters": "最多使用 {a} 个字符",
+  "CHANGE E-MAIL": "更改电子邮箱",
+  "You will sign in with the new address. We send a code to it first.": "您将使用新地址登录。我们会先向该地址发送验证码。",
+  "Your sign-in e-mail is changed. Use the new address next time": "您的登录邮箱已更改。下次请使用新地址",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "您使用电子邮箱登录。您的角色和组织保持不变，以确保门户始终有超级管理员。",
+  "Only the Super Admin can change the own sign-in e-mail": "只有超级管理员可以更改自己的登录邮箱"
 }
