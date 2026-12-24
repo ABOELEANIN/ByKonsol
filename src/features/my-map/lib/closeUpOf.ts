@@ -41,7 +41,7 @@ export const cargoColors = (ships: Ship[]): Record<string, string> =>
   Object.fromEntries(ships.map((s, i) => [s.reference, CARGO_COLORS[i % CARGO_COLORS.length]]))
 
 /** A UN/LOCODE starts with the code of its country */
-export const countryOf = (code: string | null | undefined) => /^[A-Z]{2}(?=[A-Z0-9]{3}$)/.exec(code || '')?.[0]
+const countryOf = (code: string | null | undefined) => /^[A-Z]{2}(?=[A-Z0-9]{3}$)/.exec(code || '')?.[0]
 
 /** The other side of a border, in one text: codes of both countries, then the name and code over there */
 const twinOf = (nb: W3Port['nb'], here: string | undefined, d2: PortDetail | null | undefined) =>
