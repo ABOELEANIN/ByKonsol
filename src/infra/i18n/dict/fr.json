@@ -6077,5 +6077,13 @@
  "This step is not possible now. Open the order again: it may have changed.": "Cette étape n'est pas possible maintenant. Rouvrez l'ordre : il a peut-être changé.",
  "You already have an order with this number": "Vous avez déjà un ordre portant ce numéro",
  "Movements in a zone": "Mouvements dans une zone",
- "Production orders in a zone": "Ordres de production dans une zone"
+ "Production orders in a zone": "Ordres de production dans une zone",
+ "SEND A MESSAGE THIS MANY DAYS BEFORE": "ENVOYER UN MESSAGE CE NOMBRE DE JOURS AVANT",
+ "Enter days from 0 to 365": "Saisissez des jours de 0 à 365",
+ "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up. Each day is told once for every number here, and once more when it has passed. Leave it empty for no messages.": "Chaque matin, le responsable logistique et le directeur logistique reçoivent un seul message dans Mon portail avec les échéances à venir. Chaque échéance est signalée une fois pour chaque nombre indiqué ici, et une fois de plus quand elle est passée. Laissez vide pour ne recevoir aucun message.",
+ "MESSAGE SENT": "MESSAGE ENVOYÉ",
+ "Proof of origin ends": "La preuve d'origine expire",
+ "Qualified zone period ends": "La période de la zone qualifiée se termine",
+ "Last days at customs": "Échéances en douane",
+ "Up to 5 messages for each last day": "Jusqu'à 5 messages par échéance"
 }

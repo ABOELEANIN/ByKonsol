@@ -90,7 +90,7 @@ export type Money = {
   received: number
   refused: number
 }
-export type Deadline = { kind: string; what: string; due: string; days_left: number }
+export type Deadline = { kind: string; what: string; due: string; days_left: number; told_on: string | null }
 export type Source = {
   id: string
   module: string
@@ -110,6 +110,8 @@ export type Source = {
 export type Home = {
   on: { CST: boolean; DRW: boolean; EDF: boolean }
   two_people: boolean
+  /** How many days before a last day the managers get a message; none = no messages */
+  notice_days: number[]
   me: string | null
   is_admin: boolean
   guarantees: Guarantee[]
@@ -234,6 +236,8 @@ export const DEADLINES: Opt[] = [
   { value: 'CLAIM', label: 'Claim' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },
   { value: 'LICENCE', label: 'Licence of a zone ends' },
+  { value: 'ORIGIN', label: 'Proof of origin ends' },
+  { value: 'QIZ', label: 'Qualified zone period ends' },
   { value: 'SOURCE', label: 'Check the legal source' },
 ]
 export const MODULES: Opt[] = [
@@ -398,6 +402,12 @@ export const support = (l: Pick<LineForm, 'basis' | 'rate_pct'>) =>
   Math.round(Number(l.basis) * Number(l.rate_pct)) / 100 || 0
 
 export const colorOf = (daysLeft: number) => (daysLeft < 0 ? 'red' : daysLeft <= 30 ? 'orange' : 'sec')
+
+/** "30, 7 and 1" as whole numbers; null when something else than numbers was typed */
+export function daysOf(typed: string): number[] | null {
+  const parts = typed.split(/[\s,;،]+/).filter(Boolean)
+  return parts.every(x => /^[0-9]{1,3}$/.test(x)) ? parts.map(Number) : null
+}
 
 /** Suspended duty that no guarantee in the same currency covers */
 export const uncovered = (m: Pick<Money, 'suspended' | 'guarantee_used' | 'guarantee_expired'>) =>

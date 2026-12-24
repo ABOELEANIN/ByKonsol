@@ -94,6 +94,7 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
       ),
     reverseStep: (id: number, of: string, note: string) =>
       change(() => data.saveClaimStep(db, { claim_id: of, action: 'REVERSE', reverses_id: id, note }), 'Reversed'),
+    setNoticeDays: (days: number[]) => change(() => data.saveNoticeDays(db, days)),
     setTwoPeople: (on: boolean) => change(() => data.saveTwoPeople(db, on)),
   }
 }

@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live",
+  "commit": "releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -127,7 +127,8 @@
         "goods_services.lot_period_extension",
         "goods_services.export_consumption",
         "cst.guarantee",
-        "cst.guarantee_move"
+        "cst.guarantee_move",
+        "cst.last_day_notice"
       ],
       "criteria": [
         {
@@ -198,9 +199,9 @@
           "dimension": "automation",
           "requirement": "Last days of goods and guarantees are listed with the days left",
           "before": "partial",
-          "status": "partial",
-          "evidence": "29_claims.sql \"deadlines\"; shown on the page",
-          "outstanding": "No e-mail or inbox message before the day"
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; DEADLINES with the days left and MESSAGE SENT; browser test \"last days\"",
+          "outstanding": ""
         },
         {
           "id": "TAD-9",
@@ -347,7 +348,8 @@
         "cst.qiz_facility",
         "cst.qiz_rule",
         "cst.qiz_period",
-        "cst.qiz_entry"
+        "cst.qiz_entry",
+        "cst.last_day_notice"
       ],
       "criteria": [
         {
@@ -382,9 +384,9 @@
           "dimension": "automation",
           "requirement": "Warning before a period fails",
           "before": "fail",
-          "status": "partial",
-          "evidence": "An open period that would fail shows how many days are left",
-          "outstanding": "A message before the last day"
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; an open period that would fail also shows how many days are left",
+          "outstanding": ""
         },
         {
           "id": "QIZ-5",
@@ -532,7 +534,8 @@
         "cst.zone_licence",
         "cst.zone_licence_goods",
         "cst.zone_order",
-        "cst.zone_move"
+        "cst.zone_move",
+        "cst.last_day_notice"
       ],
       "criteria": [
         {
@@ -585,9 +588,9 @@
           "dimension": "automation",
           "requirement": "Warning when goods stay too long",
           "before": "partial",
-          "status": "partial",
-          "evidence": "DEADLINES on the overview",
-          "outstanding": "No message by itself"
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; the last day of every lot in custody, and of the licence",
+          "outstanding": ""
         },
         {
           "id": "FZN-7",
@@ -651,7 +654,8 @@
         "cst.zone_licence",
         "cst.zone_licence_goods",
         "cst.zone_order",
-        "cst.zone_move"
+        "cst.zone_move",
+        "cst.last_day_notice"
       ],
       "criteria": [
         {
@@ -704,9 +708,9 @@
           "dimension": "automation",
           "requirement": "Warning when goods stay too long",
           "before": "partial",
-          "status": "partial",
-          "evidence": "DEADLINES on the overview",
-          "outstanding": "No message by itself"
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; the last day of every lot in custody, and of the licence",
+          "outstanding": ""
         },
         {
           "id": "EZN-7",
@@ -879,7 +883,8 @@
         "goods_services.lot_origin_history",
         "cst.origin_proof",
         "cst.origin_proof_line",
-        "cst.regime_pair"
+        "cst.regime_pair",
+        "cst.last_day_notice"
       ],
       "criteria": [
         {
@@ -932,9 +937,9 @@
           "dimension": "automation",
           "requirement": "Warning before a certificate ends",
           "before": "fail",
-          "status": "partial",
-          "evidence": "PROOF OF ORIGIN names the proofs that end within 30 days, tests/unit/origin.test.ts",
-          "outstanding": "No message is sent before the last day"
+          "status": "pass",
+          "evidence": "cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: \"the message names the paper, the day and what ends\", \"a day that moved is told again\", \"the messages of a day are sent once\"; PROOF OF ORIGIN also names the proofs that end within 30 days",
+          "outstanding": ""
         },
         {
           "id": "COO-7",

@@ -6077,5 +6077,13 @@
  "This step is not possible now. Open the order again: it may have changed.": "当前无法执行此步骤。请重新打开订单，内容可能已更改。",
  "You already have an order with this number": "您已有此编号的订单",
  "Movements in a zone": "区内移动",
- "Production orders in a zone": "区内生产订单"
+ "Production orders in a zone": "区内生产订单",
+ "SEND A MESSAGE THIS MANY DAYS BEFORE": "提前多少天发送消息",
+ "Enter days from 0 to 365": "请输入 0 到 365 之间的天数",
+ "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up. Each day is told once for every number here, and once more when it has passed. Leave it empty for no messages.": "每天早上，物流经理和物流总监会在“我的门户”收到一条消息，列出即将到来的截止日。每个截止日按此处的每个数字各提醒一次，过期后再提醒一次。留空则不发送消息。",
+ "MESSAGE SENT": "消息发送日期",
+ "Proof of origin ends": "原产地证明到期",
+ "Qualified zone period ends": "合格工业区期间结束",
+ "Last days at customs": "海关截止日",
+ "Up to 5 messages for each last day": "每个截止日最多 5 条消息"
 }

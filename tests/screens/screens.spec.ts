@@ -6217,6 +6217,37 @@ test('what goes together: a portal admin gives an answer in law only with its so
   await expect(pair).toContainText('Not confirmed')
 })
 
+test('last days: the manager chooses the days, gets one message and opens the page from it', async ({ page }) => {
+  const main = page.getByRole('main')
+  const no = `LAST-${Date.now() % 1000000}`
+  screenSql(`insert into cst.zone_licence (tenant_id, licence_no, regime, zone_name, activity, valid_from, valid_to)
+    select tenant_id, '${no}', 'FREE_ZONE', 'Zone ${no}', 'Milling', current_date - 5, current_date + 12 from public.users where username = 'manager'`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/claims')
+  const row = main.locator('tr', { hasText: no })
+  await expect(row).toContainText('Licence of a zone ends')
+  const days = main.getByLabel('SEND A MESSAGE THIS MANY DAYS BEFORE')
+  await days.fill('soon')
+  await expect(main.getByText('Enter days from 0 to 365')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'SAVE', exact: true })).toBeDisabled()
+  await days.fill('2 14')
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(days).toHaveValue('14, 2')
+
+  // what the daily job does, twice: the second time there is nothing new
+  const tell = `select cst.fn_last_days_tell(tenant_id) from public.users where username = 'manager'`
+  expect(Number(screenSql(tell))).toBeGreaterThan(0)
+  expect(Number(screenSql(tell))).toBe(0)
+  await page.goto('/portal')
+  await main.getByText(/^NOTIFICATIONS · /).click()
+  const note = main.getByText(`${no} · Zone ${no}`)
+  await expect(note).toHaveCount(1)
+  await expect(main.getByText('Last days at customs').first()).toBeVisible()
+  await main.locator('a[href="/customs/claims"]').first().click()
+  await expect(page).toHaveURL(/customs\/claims/)
+  await expect(row).toContainText(new Date().toISOString().slice(0, 10))
+})
+
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {
   await signIn(page, 'manager')
   let ok = false

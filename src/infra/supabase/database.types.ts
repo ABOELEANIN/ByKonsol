@@ -2831,6 +2831,7 @@ export type Database = {
           created_at: string
           user_ids: string[]
           link_ss: string | null
+          link_page: string | null
         }
         Insert: {
           id?: string
@@ -2844,6 +2845,7 @@ export type Database = {
           created_at?: string
           user_ids?: string[]
           link_ss?: string | null
+          link_page?: string | null
         }
         Update: {
           id?: string
@@ -2857,6 +2859,7 @@ export type Database = {
           created_at?: string
           user_ids?: string[]
           link_ss?: string | null
+          link_page?: string | null
         }
         Relationships: []
       }
@@ -4767,6 +4770,12 @@ export type Database = {
           p_acc: JsonInput | null
         }
         Returns: JsonResult
+      }
+      fn_last_day_setting_save: {
+        Args: {
+          p_days: number[] | null
+        }
+        Returns: undefined
       }
       fn_layout_set_default: {
         Args: {

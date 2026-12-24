@@ -6077,5 +6077,13 @@
  "This step is not possible now. Open the order again: it may have changed.": "Bu adım şu anda mümkün değil. Emri yeniden açın: değişmiş olabilir.",
  "You already have an order with this number": "Bu numarada bir emriniz zaten var",
  "Movements in a zone": "Bölge içi hareketler",
- "Production orders in a zone": "Bölgedeki üretim emirleri"
+ "Production orders in a zone": "Bölgedeki üretim emirleri",
+ "SEND A MESSAGE THIS MANY DAYS BEFORE": "ŞU KADAR GÜN ÖNCE MESAJ GÖNDER",
+ "Enter days from 0 to 365": "0 ile 365 arasında gün girin",
+ "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up. Each day is told once for every number here, and once more when it has passed. Leave it empty for no messages.": "Her sabah Lojistik Yöneticisi ve Lojistik Direktörü, Portalım'da yaklaşan son günleri içeren tek bir mesaj alır. Her gün buradaki her sayı için bir kez, geçtiğinde de bir kez daha bildirilir. Mesaj istemiyorsanız boş bırakın.",
+ "MESSAGE SENT": "MESAJ GÖNDERİLDİ",
+ "Proof of origin ends": "Menşe ispatı sona eriyor",
+ "Qualified zone period ends": "Nitelikli bölge dönemi sona eriyor",
+ "Last days at customs": "Gümrükte son günler",
+ "Up to 5 messages for each last day": "Her son gün için en fazla 5 mesaj"
 }

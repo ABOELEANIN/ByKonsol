@@ -165,6 +165,7 @@ Empty: nobody.
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
+| cst.last_day_notice                          | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |

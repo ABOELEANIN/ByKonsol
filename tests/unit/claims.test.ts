@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   claimForm,
   colorOf,
+  daysOf,
   dutyLeft,
   labelIn,
   lineName,
@@ -96,5 +97,16 @@ describe('claims for duty back and export support', () => {
   it('names a line by its declaration', () => {
     expect(lineName({ declaration_no: 'ECD-1', line_no: 2, item_code: 'A' })).toBe('ECD-1 / 2 · A')
     expect(lineName({ declaration_no: null, line_no: 1, item_code: null })).toBe('— / 1')
+  })
+})
+
+describe('days before a last day', () => {
+  it('reads what a person types, and says when it is no list of days', () => {
+    expect(daysOf('30, 7, 1')).toEqual([30, 7, 1])
+    expect(daysOf('30 7;1')).toEqual([30, 7, 1])
+    expect(daysOf('30، 7')).toEqual([30, 7])
+    expect(daysOf('  ')).toEqual([])
+    expect(daysOf('7, soon')).toBeNull()
+    expect(daysOf('-1')).toBeNull()
   })
 })

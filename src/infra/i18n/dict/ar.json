@@ -6077,5 +6077,13 @@
  "This step is not possible now. Open the order again: it may have changed.": "هذه الخطوة غير ممكنة الآن. افتح الأمر مرة أخرى: ربما تغيّر.",
  "You already have an order with this number": "لديك بالفعل أمر بهذا الرقم",
  "Movements in a zone": "الحركات داخل المنطقة",
- "Production orders in a zone": "أوامر الإنتاج في المنطقة"
+ "Production orders in a zone": "أوامر الإنتاج في المنطقة",
+ "SEND A MESSAGE THIS MANY DAYS BEFORE": "أرسل رسالة قبل هذا العدد من الأيام",
+ "Enter days from 0 to 365": "أدخل عدد أيام من 0 إلى 365",
+ "Every morning the Logistics Manager and the Logistics Director get one message on My Portal with the last days that come up. Each day is told once for every number here, and once more when it has passed. Leave it empty for no messages.": "كل صباح يصل إلى مسؤول اللوجستيات ومدير اللوجستيات رسالة واحدة في بوابتي بالمواعيد الأخيرة القادمة. يُذكر كل موعد مرة واحدة لكل رقم هنا، ومرة أخرى بعد انقضائه. اتركه فارغًا إذا كنت لا تريد رسائل.",
+ "MESSAGE SENT": "أُرسلت الرسالة",
+ "Proof of origin ends": "ينتهي إثبات المنشأ",
+ "Qualified zone period ends": "تنتهي فترة المنطقة المؤهلة",
+ "Last days at customs": "المواعيد الأخيرة في الجمارك",
+ "Up to 5 messages for each last day": "حتى 5 رسائل لكل موعد أخير"
 }

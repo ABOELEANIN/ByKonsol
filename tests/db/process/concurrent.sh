@@ -6,7 +6,7 @@ DB="$1"
 q() { psql -X -q -At -v ON_ERROR_STOP=1 -d "$DB" -c "$1"; }
 # together <person 1> <sql 1> <person 2> <sql 2>: prints nothing; errors of either are expected and end up in $ERR
 ERR=$(mktemp)
-trap 'rm -f "$ERR"' EXIT
+trap 'rm -f "$ERR" "$ERR.one" "$ERR.two"' EXIT
 as() { printf "select t.as_person('%s'); set role authenticated; begin; %s; select pg_sleep(%s); commit;" "$1" "$2" "$3"; }
 together() {
   : >"$ERR"
@@ -240,3 +240,10 @@ q "select t.ok('two at once', 'two people write the same zone licence: one is ke
 race_claim() { echo "do \$\$ begin execute t.edf('P-RACE-$1', '$2', 10000, 5, '{\"programme\": \"Race\"}'); end \$\$"; }
 together manager "$(race_claim 1 P-X1)" approver "$(race_claim 2 P-X2)"
 q "select t.ok('two at once', 'two claims never go above the limit of a programme', (select count(*) = 1 from cst.claim where claim_no like 'P-RACE-%') and $(says 'the limit of the programme is'), '$(err)')" >/dev/null
+
+# the messages of a day are sent once, also when two jobs run at the same moment
+q "select t.licence_ends('LD-2', 5)" >/dev/null
+q "select t.tell()" >"$ERR.one" & q "select t.tell()" >"$ERR.two" & wait
+q "select t.ok('two at once', 'the messages of a day are sent once', least($(cat "$ERR.one"), $(cat "$ERR.two")) = 0 and greatest($(cat "$ERR.one"), $(cat "$ERR.two")) > 0, '$(cat "$ERR.one" "$ERR.two" | tr '\n' ' ')')" >/dev/null
+twice manager approver "t.days_sql('{20,2}')"
+q "select t.ok('two at once', 'two managers choose the days: one row stays', (select count(*) = 1 and bool_and(notice_days = '{20,2}') from cst.compliance_setting where tenant_id = t.id('NILE')), '$(err)')" >/dev/null

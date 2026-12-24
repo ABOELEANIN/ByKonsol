@@ -369,3 +369,19 @@ Finish a production order | again | again: finish an order twice
 Finish a production order | breaks off halfway | halfway: finish a production order: nothing of it stays
 Finish a production order | works afterwards | afterwards: finish a production order
 Finish a production order | history | who did it: finish a production order
+Choose the days of the messages before a last day | works | works: the days of the messages are kept, the longest first
+Choose the days of the messages before a last day | wrong input | wrong input: days of a message after the day
+Choose the days of the messages before a last day | no right | no right: an internal user chooses the days of the messages
+Choose the days of the messages before a last day | two at once | two at once: two managers choose the days: one row stays
+Choose the days of the messages before a last day | again | again: the same days twice are the same days
+Choose the days of the messages before a last day | breaks off halfway | halfway: choose the days of the messages: nothing of it stays
+Choose the days of the messages before a last day | works afterwards | afterwards: choose the days of the messages
+Choose the days of the messages before a last day | history | who did it: choose the days of the messages
+Send the messages before a last day | works | works: the message names the paper, the day and what ends
+Send the messages before a last day | wrong input | wrong input: send the messages of an organization that does not exist
+Send the messages before a last day | no right | no right: nobody of the app starts the messages
+Send the messages before a last day | two at once | two at once: the messages of a day are sent once
+Send the messages before a last day | again | again: the same day does not send twice
+Send the messages before a last day | breaks off halfway | halfway: send the messages of a day: nothing of it stays
+Send the messages before a last day | works afterwards | afterwards: send the messages of a day
+Send the messages before a last day | history | who did it: send the messages of a day

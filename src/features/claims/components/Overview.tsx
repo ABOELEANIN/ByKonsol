@@ -1,7 +1,8 @@
-import { Badge, C, Empty, Switch, Td } from '@/shared/ui/kit'
+import { C, Empty, Switch } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
-import { colorOf, DEADLINES, labelIn, money, uncovered, type Home, type Money } from '../lib/claims'
-import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
+import { money, uncovered, type Home, type Money } from '../lib/claims'
+import { Card, grid, Hint, Value, Word } from '@/shared/ui/register'
+import { Deadlines } from './Deadlines'
 
 function Figure({
   label,
@@ -56,35 +57,6 @@ function MoneyOf({ m }: { m: Money }) {
   )
 }
 
-function Deadlines({ home }: { home: Home }) {
-  return (
-    <Card title="DEADLINES">
-      {home.deadlines.length === 0 ? (
-        <Empty>No deadlines.</Empty>
-      ) : (
-        <Table heads={['WHAT', 'FOR', 'DAY', 'DAYS LEFT']}>
-          {home.deadlines.map(d => (
-            <tr key={d.kind + d.what + d.due}>
-              <Td>
-                <Word>{labelIn(DEADLINES, d.kind)}</Word>
-              </Td>
-              <Td>
-                <Value>{d.what}</Value>
-              </Td>
-              <Td style={nowrap}>
-                <Value>{d.due}</Value>
-              </Td>
-              <Td>
-                <Badge color={C[colorOf(d.days_left)]}>{d.days_left < 0 ? 'OVERDUE' : String(d.days_left)}</Badge>
-              </Td>
-            </tr>
-          ))}
-        </Table>
-      )}
-    </Card>
-  )
-}
-
 export function Overview({ m, home }: { m: Claims; home: Home }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -92,7 +64,7 @@ export function Overview({ m, home }: { m: Claims; home: Home }) {
       {home.money.map(x => (
         <MoneyOf key={x.currency} m={x} />
       ))}
-      <Deadlines home={home} />
+      <Deadlines m={m} home={home} />
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: C.sec, fontSize: 13 }}>
         <Switch
           on={home.two_people}
