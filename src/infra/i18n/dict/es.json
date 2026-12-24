@@ -5942,5 +5942,6 @@
  "Choose an answer": "Elija una respuesta",
  "Choose the legal source of the answer": "Elija la fuente legal de la respuesta",
  "This pair was not found": "No se encontró este par",
- "One export cannot use both: {a} ({b}) and {c} ({d})": "Una exportación no puede usar ambos: {a} ({b}) y {c} ({d})"
+ "One export cannot use both: {a} ({b}) and {c} ({d})": "Una exportación no puede usar ambos: {a} ({b}) y {c} ({d})",
+ "Pick the supplier from the list, or leave the field empty": "Elija el proveedor de la lista o deje el campo vacío"
 }
