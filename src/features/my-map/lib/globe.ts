@@ -572,7 +572,7 @@ export class EarthGlobe {
       gem.style.outline = p.key === selKey ? '3px solid #22C55E' : ''
       gem.style.outlineOffset = '3px'
       ;(m.el.lastChild as HTMLElement).textContent = p.name + (p.count > 1 ? ' · ' + p.count : '')
-      m.el.style.opacity = p.active ? '1' : '0.6'
+      m.el.style.opacity = p.active || !selKey ? '1' : '0.6' // only beside a chosen one
       m.w = 0
     })
     Object.keys(this.places).forEach(k => {
@@ -605,7 +605,7 @@ export class EarthGlobe {
       vehicle.style.backgroundImage = `url(${vehiclePicture(c.kind, c.vtype)})`
       vehicle.style.transform = `rotate(${(c.heading || 0).toFixed(0)}deg)`
       ;(m.el.lastChild as HTMLElement).textContent = c.name
-      m.el.style.opacity = c.active ? '1' : '0.6'
+      m.el.style.opacity = c.active || !selKey ? '1' : '0.6'
       m.w = 0
     })
     Object.keys(this.carriers).forEach(k => {
