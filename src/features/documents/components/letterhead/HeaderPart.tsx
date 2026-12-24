@@ -1,5 +1,5 @@
 'use client'
-import { chk, inp, row, Fld, Sec, Pic } from '../DocSettingsClientParts'
+import { chk, inp, row, Fld, Num, Sec, Pic } from '../DocSettingsClientParts'
 import type { DsModel } from '../useDocSettings'
 
 /** Logos, names and contact lines at the top of a document. */
@@ -39,14 +39,7 @@ export function HeaderPart({ m }: { m: DsModel }) {
           </select>
         </Fld>
         <Fld label="Logo height (mm)" w={130}>
-          <input
-            type="number"
-            min={8}
-            max={40}
-            style={inp}
-            value={v.header.logoH ?? 18}
-            onChange={e => set('header', { logoH: Number(e.target.value) })}
-          />
+          <Num min={8} max={40} value={v.header.logoH ?? 18} onChange={logoH => set('header', { logoH })} />
         </Fld>
         <label style={{ ...chk, paddingBottom: 8 }}>
           <input type="checkbox" checked={!!v.header.line} onChange={e => set('header', { line: e.target.checked })} />
