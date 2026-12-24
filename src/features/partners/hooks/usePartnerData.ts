@@ -45,5 +45,7 @@ export function usePartnerData() {
     load()
   }, [load])
 
-  return { customers, tables, rows, cust, setCust, loading, failed, start, load }
+  // without a chosen customer the first reading failed, so everything is read again
+  const again = cust ? load : start
+  return { customers, tables, rows, cust, setCust, loading, failed, again, load }
 }
