@@ -39,8 +39,8 @@ select t.refused('access', 'also from deletion', format('select public.fn_pv2_de
 -- roles: ended with a date, not removed
 create function pg_temp.role() returns json language sql as $$ select public.fn_pv2_detail(t.id('contact_rel'))->'roles'->0 $$;
 insert into t.ids select 'own_role', (pg_temp.role()->>'id')::uuid;
-select public.fn_pv2_end_role(t.id('own_role'), '2026-12-23');
-select t.ok('access', 'a role is ended and kept', pg_temp.role()->>'is_active' = 'false' and pg_temp.role()->>'valid_to' = '2026-12-23', pg_temp.role()::text);
+select public.fn_pv2_end_role(t.id('own_role'), current_date);
+select t.ok('access', 'a role is ended and kept', pg_temp.role()->>'is_active' = 'false' and pg_temp.role()->>'valid_to' = current_date::text, pg_temp.role()::text);
 
 select t.as_person('purchaser');
 select t.refused('access', 'nobody without the right changes a site', 'select pg_temp.site(''{}'')', 'Not found|Not allowed');
