@@ -47,24 +47,26 @@ const uuid = k =>
     .update(k)
     .digest('hex')
     .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
-const person = name => ({
+const person = (name, demo = false) => ({
   id: uuid(name),
   aud: 'authenticated',
   role: 'authenticated',
   email: `${name}@portal.bykonsol.com`,
-  app_metadata: { provider: 'email' },
+  app_metadata: { provider: 'email', ...(demo && { demo }) },
   user_metadata: {},
   created_at: '2026-01-01T00:00:00Z',
-  // two-step sign-in is done, as managers need it
-  factors: [
-    {
-      id: uuid(`${name}-factor`),
-      factor_type: 'totp',
-      status: 'verified',
-      created_at: '2026-01-01T00:00:00Z',
-      updated_at: '2026-01-01T00:00:00Z',
-    },
-  ],
+  // two-step sign-in is done, as managers need it; a demo account cannot have it
+  factors: demo
+    ? []
+    : [
+        {
+          id: uuid(`${name}-factor`),
+          factor_type: 'totp',
+          status: 'verified',
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-01T00:00:00Z',
+        },
+      ],
 })
 const signed = claims => {
   const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(claims)}`
@@ -73,19 +75,22 @@ const signed = claims => {
 /** What the server of the app sends as its key (playwright.screens.config.ts) */
 const SERVER_KEY = 'screen-tests'
 const serverToken = signed({ role: 'service_role' })
-function session(name, aal = name.startsWith('code_') ? 'aal1' : 'aal2') {
+/** method: 'password', or 'otp' for a visitor who came in with TRY A DEMO */
+function session(name, aal = name?.startsWith('code_') ? 'aal1' : 'aal2', method = 'password') {
   if (!/^[a-z_]+$/.test(name || '')) return null
   const now = Math.floor(Date.now() / 1000)
   const id = randomUUID()
   // the app's session guard signs a person out whose session is not in this table
   psql(DB, '-c', `insert into auth.sessions (id, user_id) values ('${id}', '${uuid(name)}')`)
+  const who = person(name, method === 'otp')
   const token = signed({
     sub: uuid(name),
     role: 'authenticated',
     aud: 'authenticated',
     email: person(name).email,
     aal,
-    amr: [{ method: 'password', timestamp: now }],
+    amr: [{ method, timestamp: now }],
+    app_metadata: who.app_metadata,
     session_id: id,
     iat: now,
     exp: now + 7200,
@@ -96,13 +101,14 @@ function session(name, aal = name.startsWith('code_') ? 'aal1' : 'aal2') {
     expires_in: 7200,
     expires_at: now + 7200,
     refresh_token: name,
-    user: person(name),
+    user: who,
   }
 }
-const nameOf = req => {
+const claimsOf = req => {
   const t = (req.headers.authorization || '').split('.')[1]
-  return t ? JSON.parse(Buffer.from(t, 'base64url')).email?.split('@')[0] : null
+  return t ? JSON.parse(Buffer.from(t, 'base64url')) : {}
 }
+const nameOf = req => claimsOf(req).email?.split('@')[0] ?? null
 
 createServer(async (req, res) => {
   const cors = {
@@ -143,8 +149,16 @@ createServer(async (req, res) => {
     const s = session(name)
     return s ? send(200, s) : send(400, { msg: 'unknown person' })
   }
+  // TRY A DEMO: the server asks for a link without a mail and uses it at once; here the link is the name of the person
+  if (url.pathname === '/auth/v1/admin/generate_link' && req.headers.apikey === SERVER_KEY) {
+    const name = body.email.split('@')[0]
+    return send(200, { ...person(name), hashed_token: name, verification_type: 'magiclink' })
+  }
+  if (url.pathname === '/auth/v1/verify' && body.token_hash) return send(200, session(body.token_hash, 'aal1', 'otp'))
   if (url.pathname === '/auth/v1/user')
-    return nameOf(req) ? send(200, person(nameOf(req))) : send(401, { msg: 'no session' })
+    return nameOf(req)
+      ? send(200, person(nameOf(req), claimsOf(req).app_metadata?.demo))
+      : send(401, { msg: 'no session' })
   // the second step of a person whose name starts with code_: 123456 is right
   if (/^\/auth\/v1\/factors\/[^/]+\/challenge$/.test(url.pathname))
     return send(200, { id: 'c1', type: 'totp', expires_at: 4102444800 })
