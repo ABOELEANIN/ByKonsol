@@ -8,5 +8,6 @@ export const dynamic = 'force-dynamic'
 export default async function ProfilePage() {
   const me = await getMe()
   if (!me) redirect('/login')
-  return <ProfileClient />
+  // nobody stands above the Super Admin, so that person also changes the own e-mail and department
+  return <ProfileClient superAdminOf={me.isSuperAdmin ? me.tenant_id : undefined} />
 }

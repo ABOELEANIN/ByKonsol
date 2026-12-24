@@ -93,3 +93,18 @@ export async function portalMailbox(admin: Admin) {
   const { data: cred } = await admin.rpc('fn_email_smtp_creds', { p_kind: mb.kind, p_mailbox: mb.mailbox_id })
   return (cred as PortalMailCred | null) || null
 }
+
+/** public.account_recovery: the recovery e-mail as it is now, and the address that waits for its code */
+export const recoveryOf = (admin: Admin, user: string) =>
+  admin.from('account_recovery').select('email, verified_at, pending_email').eq('user_id', user).maybeSingle()
+
+/** public.account_recovery: puts the recovery e-mail back as it was */
+export const recoveryRestore = (
+  admin: Admin,
+  user: string,
+  was: { email: string | null; verified_at: string | null },
+) => admin.from('account_recovery').update(was).eq('user_id', user)
+
+/** public.users: the address that is shown and written to; the sign-in itself is in auth.users */
+export const setUserEmail = (admin: Admin, user: string, email: string) =>
+  admin.from('users').update({ email }).eq('id', user)

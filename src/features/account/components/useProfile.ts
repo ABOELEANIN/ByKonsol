@@ -2,14 +2,56 @@
 // The data behind MY PROFILE: the person's own details, and the change of the password.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { unread } from '@/shared/lib/answers'
 import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
 import { errMsg } from '@/shared/ui/kit'
-import { changeMyPassword, myProfile, myProfileSave } from '../data/account'
+import {
+  changeMyPassword,
+  departmentsOf,
+  departmentsOfPerson,
+  myProfile,
+  myProfileSave,
+  setPersonDepartments,
+} from '../data/account'
 import { passwordProblem, type Profile } from '../lib/profile'
 
 type Flash = (message: string, ok?: boolean) => void
 
-export function useProfile(flash: Flash) {
+/** The own department, for the Super Admin: nobody else sets it for that person. */
+function useOwnDepartment(organization: string | undefined, person: string | undefined, flash: Flash) {
+  const supabase = useMemo(() => createClient(), [])
+  const [all, setAll] = useState<{ id: string; name: string }[]>([])
+  const [saved, setSaved] = useState('')
+  const [chosen, setChosen] = useState('')
+  useEffect(() => {
+    if (!organization || !person) return
+    void (async () => {
+      const [list, mine] = await Promise.all([
+        departmentsOf(supabase, organization),
+        departmentsOfPerson(supabase, person),
+      ])
+      const why = unread(list, mine)
+      if (why) return flash(why, false)
+      // one list cannot show several departments: those stay with USERS & LOGINS
+      if ((mine.data || []).length > 1) return
+      const now = mine.data?.[0]?.department_id || ''
+      setAll(list.data || [])
+      setSaved(now)
+      setChosen(now)
+    })()
+  }, [organization, person, supabase, flash])
+  /** Why it was not saved, or ''. */
+  async function save() {
+    if (!person || chosen === saved) return ''
+    const { error } = await setPersonDepartments(supabase, { p_user: person, p_departments: [chosen] })
+    if (error) return errMsg(error)
+    setSaved(chosen)
+    return ''
+  }
+  return { all, chosen, choose: setChosen, dirty: chosen !== saved, undo: () => setChosen(saved), save }
+}
+
+export function useProfile(flash: Flash, superAdminOf?: string) {
   const supabase = useMemo(() => createClient(), [])
   const [p, setP] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -42,21 +84,26 @@ export function useProfile(flash: Flash) {
   useEffect(() => {
     void load()
   }, [load])
+  const department = useOwnDepartment(superAdminOf, p?.id, flash)
 
   async function save() {
     setBusy(true)
     const { data, error } = await myProfileSave(supabase, { p_full_name: name, p_phone: phone })
+    const wrong = error ? errMsg(error) : data?.ok ? await department.save() : data?.reason || 'Not saved'
     setBusy(false)
-    if (error) return flash(errMsg(error), false)
-    if (!data?.ok) return flash(data?.reason || 'Not saved', false)
+    if (wrong) return flash(wrong, false)
     flash('Your details are saved')
     await load()
   }
 
   return {
-    ...{ p, loading, why, load, name, setName, phone, setPhone, busy, read, save },
-    dirty: !!p && (name.trim() !== (p.full_name || '') || phone.trim() !== (p.phone || '')),
-    undo: () => fill(p),
+    ...{ p, loading, why, load, name, setName, phone, setPhone, busy, read, save, department },
+    dirty: !!p && (name.trim() !== (p.full_name || '') || phone.trim() !== (p.phone || '') || department.dirty),
+    undo: () => {
+      fill(p)
+      department.undo()
+    },
+    ownEmail: !!superAdminOf,
     /** While acting as somebody else the page only shows. */
     readOnly: !!p?.acting,
   }

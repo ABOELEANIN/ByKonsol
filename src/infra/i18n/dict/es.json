@@ -6504,5 +6504,10 @@
   "Lot {a}: enter the number of the paper": "Lote {a}: introduzca el número del documento",
   "Lot {a}: enter the share of loss in the report, up to 100 %": "Lote {a}: introduzca el porcentaje de merma del informe, hasta 100 %",
   "Lot {a}: more is accepted than is missing": "Lote {a}: se acepta más de lo que falta",
-  "Use at most {a} characters": "Use como máximo {a} caracteres"
+  "Use at most {a} characters": "Use como máximo {a} caracteres",
+  "CHANGE E-MAIL": "CAMBIAR CORREO",
+  "You will sign in with the new address. We send a code to it first.": "Iniciará sesión con la nueva dirección. Primero le enviamos un código.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Su correo de inicio de sesión ha cambiado. Use la nueva dirección la próxima vez",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "Inicia sesión con su correo. Su rol y su organización no cambian, para que el portal conserve siempre su Superadministrador.",
+  "Only the Super Admin can change the own sign-in e-mail": "Solo el Superadministrador puede cambiar su propio correo de inicio de sesión"
 }

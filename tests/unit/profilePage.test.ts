@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MY PROFILE: the own details, the own password, and what an account that acts for another may do.
-import { act } from 'react'
+import { act, createElement } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import ProfileClient from '@/features/account/components/ProfileClient'
 import { fakeDb } from './support/fakeDb'
@@ -8,7 +8,10 @@ import { partOf } from './support/part'
 
 const backend = vi.hoisted(() => ({ is: null as unknown, leaked: false }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
-vi.mock('@/features/signup', () => ({ RecoveryEmailPanel: () => null }))
+vi.mock('@/features/signup', () => ({
+  RecoveryEmailPanel: () => null,
+  EmailCodeForm: ({ onDone }: { onDone: () => void }) => createElement('button', { onClick: onDone }, 'NEW ADDRESS IN'),
+}))
 vi.mock('@/shared/lib/password', async original => ({
   ...(await original<object>()),
   leakedPassword: async () => backend.leaked,
@@ -22,11 +25,11 @@ const ME = {
   ...{ portal_role: 'logistics_manager', department: null, member_since: '2026-01-01', last_sign_in: null },
   ...{ two_step: true, open_sessions: 2, acting: false, must_change_password: false, password_changed: null },
 }
-const open = async (profile: unknown = ME) => {
+const open = async (profile: unknown = ME, props: { superAdminOf?: string } = {}, answers: object = {}) => {
   backend.leaked = false
-  server = fakeDb({ 'rpc.fn_my_profile': profile })
+  server = fakeDb({ 'rpc.fn_my_profile': profile, ...answers })
   backend.is = server.db
-  page = await partOf(ProfileClient, {})
+  page = await partOf(ProfileClient, props)
 }
 const field = (name: string) => {
   const label = [...page.at.querySelectorAll('label')].find(l => l.textContent?.startsWith(name))
@@ -109,4 +112,51 @@ it('who acts for somebody else only looks', async () => {
   expect(field('FULL NAME')?.disabled).toBe(true)
   await act(async () => page.button('CHANGE PASSWORD')?.click())
   expect(server.last('rpc.fn_change_my_password', 'call')).toBeUndefined()
+})
+
+const SUPER = { ...ME, id: 'me', portal_role: 'super_admin', username: null, department: 'Portal' }
+const PLACES = {
+  departments: [
+    { id: 'd1', name: 'Portal' },
+    { id: 'd2', name: 'Support' },
+  ],
+  user_departments: [{ department_id: 'd1' }],
+}
+
+it('the Super Admin changes the own department and e-mail, and is not sent to an admin', async () => {
+  await open(SUPER, { superAdminOf: 'home' }, PLACES)
+  expect(page.text()).not.toContain('managed by your admin')
+  expect(page.box('DEPARTMENT').value).toBe('d1')
+  await page.fill('DEPARTMENT', 'd2')
+  await page.press('CANCEL')
+  expect(page.box('DEPARTMENT').value).toBe('d1')
+  await page.fill('DEPARTMENT', 'd2')
+  server.answers['rpc.fn_my_profile_save'] = { ok: true }
+  server.answers['rpc.fn_set_user_departments'] = NO
+  await page.press('SAVE DETAILS')
+  expect(page.button('SAVE DETAILS')?.disabled).toBe(false)
+  server.answers['rpc.fn_set_user_departments'] = null
+  await page.press('SAVE DETAILS')
+  expect(server.last('rpc.fn_set_user_departments', 'call')).toEqual({ p_user: 'me', p_departments: ['d2'] })
+  expect(page.button('SAVE DETAILS')?.disabled).toBe(true)
+  await page.press('CHANGE E-MAIL')
+  server.answers['rpc.fn_my_profile'] = { ...SUPER, email: 'new@example.com' }
+  await page.press('NEW ADDRESS IN')
+  expect(page.text()).toContain('new@example.com')
+})
+
+it('several departments, or a list that cannot be read, are only shown', async () => {
+  await open(SUPER, { superAdminOf: 'home' }, { ...PLACES, user_departments: [{ department_id: 'd1' }, {}] })
+  expect(page.at.querySelector('select')).toBeNull()
+  await page.leave()
+  await open(SUPER, { superAdminOf: 'home' }, { ...PLACES, departments: NO })
+  expect(page.at.querySelector('select')).toBeNull()
+  expect(page.text()).toContain('Portal')
+})
+
+it('everybody else is sent to an admin for the e-mail and the department', async () => {
+  await open(ME, {}, PLACES)
+  expect(page.text()).toContain('managed by your admin')
+  expect(page.button('CHANGE E-MAIL')).toBeUndefined()
+  expect(page.at.querySelector('select')).toBeNull()
 })

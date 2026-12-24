@@ -6504,5 +6504,10 @@
   "Lot {a}: enter the number of the paper": "Lot {a} : saisissez le numéro du document",
   "Lot {a}: enter the share of loss in the report, up to 100 %": "Lot {a} : saisissez le taux de perte du rapport, 100 % au plus",
   "Lot {a}: more is accepted than is missing": "Lot {a} : la quantité acceptée dépasse le manquant",
-  "Use at most {a} characters": "Utilisez au plus {a} caractères"
+  "Use at most {a} characters": "Utilisez au plus {a} caractères",
+  "CHANGE E-MAIL": "CHANGER L'E-MAIL",
+  "You will sign in with the new address. We send a code to it first.": "Vous vous connecterez avec la nouvelle adresse. Nous y envoyons d'abord un code.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Votre e-mail de connexion est modifié. Utilisez la nouvelle adresse la prochaine fois",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "Vous vous connectez avec votre e-mail. Votre rôle et votre organisation restent fixes, afin que le portail garde toujours son Super Admin.",
+  "Only the Super Admin can change the own sign-in e-mail": "Seul le Super Admin peut changer son propre e-mail de connexion"
 }

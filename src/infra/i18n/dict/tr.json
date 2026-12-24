@@ -6504,5 +6504,10 @@
   "Lot {a}: enter the number of the paper": "Parti {a}: belgenin numarasını girin",
   "Lot {a}: enter the share of loss in the report, up to 100 %": "Parti {a}: rapordaki fire oranını girin, en fazla 100 %",
   "Lot {a}: more is accepted than is missing": "Parti {a}: eksikten fazlası kabul edilmiş",
-  "Use at most {a} characters": "En fazla {a} karakter kullanın"
+  "Use at most {a} characters": "En fazla {a} karakter kullanın",
+  "CHANGE E-MAIL": "E-POSTAYI DEĞİŞTİR",
+  "You will sign in with the new address. We send a code to it first.": "Yeni adresle giriş yapacaksınız. Önce ona bir kod göndeririz.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Giriş e-postanız değişti. Bir dahaki sefere yeni adresi kullanın",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "E-postanızla giriş yaparsınız. Rolünüz ve kuruluşunuz sabit kalır; böylece portalın her zaman bir Süper Yöneticisi olur.",
+  "Only the Super Admin can change the own sign-in e-mail": "Kendi giriş e-postasını yalnızca Süper Yönetici değiştirebilir"
 }
