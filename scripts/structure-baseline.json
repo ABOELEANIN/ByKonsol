@@ -105,7 +105,7 @@
     "src/features/flows/components/FlowDrawers.tsx": 35,
     "src/features/flows/components/FlowHeader.tsx": 22,
     "src/features/flows/components/FlowHistory.tsx": 4,
-    "src/features/flows/components/FlowNodes.tsx": 110,
+    "src/features/flows/components/FlowNodes.tsx": 43,
     "src/features/flows/components/FlowPanels.tsx": 11,
     "src/features/flows/components/FormBuilderSettings.tsx": 23,
     "src/features/flows/components/NewTemplate.tsx": 3,
