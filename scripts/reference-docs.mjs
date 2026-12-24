@@ -27,6 +27,8 @@ const CALLERS = [
   [/canBulkOrders/, 'Logistics Manager'],
   [/getMe\(\)|auth\.getUser\(\)/, 'Signed-in people; the database decides what they may see and change'],
 ]
+/** Work that several routes hand on to one file: who may call and what is accepted is written there. */
+const SHARED = [[/=> mailSignInReturned\(/, 'src/features/messaging/lib/signInReturn.ts']]
 /** Said by hand: the routes with a finer rule, and those open to everybody on purpose, with the reason. */
 const SAID = {
   '/api/admin/logins':
@@ -79,8 +81,9 @@ const about = text => {
 const route = file => {
   const address = `/api/${file.replaceAll('\\', '/').replace(/\/route\.ts$/, '')}`
   const text = read(join(API, file))
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
-  const who = SAID[address] ?? CALLERS.find(([asks]) => asks.test(text))?.[1]
+  const all = [text, ...SHARED.filter(([handsOn]) => handsOn.test(text)).map(([, shared]) => read(shared))].join('\n')
+  const source = ts.createSourceFile(file, all, ts.ScriptTarget.Latest, true)
+  const who = SAID[address] ?? CALLERS.find(([asks]) => asks.test(all))?.[1]
   if (!who) throw new Error(`${address} asks nobody who they are. Meant so? Write it in SAID with the reason.`)
   const answer = answers[address]
   if (!answer) throw new Error(`${address} has no answer in ${ANSWERS}. Run npm test first.`)

@@ -28,7 +28,7 @@ export type SearchHit = { type: string; id: string; title: string; sub?: string;
 
 type Found = { type: string; id: string | null; title: string | null; sub?: string; href: string }
 
-/** What was typed, with only the characters that are safe inside a PostgREST or() filter. */
+// What was typed, with only the characters that are safe inside a PostgREST or() filter.
 const wordsOf = (req: Request) =>
   readQuery(req, { q: text })
     .q.replace(/[,()*%\\"']/g, ' ')
