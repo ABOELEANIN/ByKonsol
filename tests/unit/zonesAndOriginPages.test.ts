@@ -4,6 +4,7 @@ import { act, createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OriginClient } from '@/features/origin/components/OriginClient'
 import type { ExportUse, Home as OriginHome, Proof } from '@/features/origin/lib/origin'
+import type { AgreementRule, RuleBook } from '@/features/origin/lib/rules'
 import { Qiz } from '@/features/qiz/components/Qiz'
 import type { Entry, Home as QizHome, Period as QizPeriod } from '@/features/qiz/lib/qiz'
 import { ZonesClient } from '@/features/zones/components/ZonesClient'
@@ -381,6 +382,92 @@ describe('proof of origin', () => {
     page = await partOf(OriginClient, { qiz: createElement('p', null, 'ZONES HERE') })
     if (tab) await page.press(tab)
   }
+
+  const agreed = {
+    ...{ scheme_code: 'TR', rule_code: 'CLOTH', hs_prefix: '62', effective_from: '2025-03-11', effective_to: null },
+    ...{ protocol_version: 'ORIGINAL', group_code: 'NON_ORIGINATING', measure: 'MAX_PCT', pct: 8, basis: 'VALUE' },
+    ...{ rule_set: 'A', requirement: 'Manufacture from yarn', excludes: 'Linings', condition: null },
+    ...{ source: 'Note 6.1', provisional: false },
+  } as AgreementRule
+  const later = {
+    ...{ ...agreed, rule_code: 'ADDED', protocol_version: null, hs_prefix: '', effective_from: '2027-01-01' },
+    ...{ measure: 'MIN_PCT', group_code: 'VALUE_ADDED', basis: 'QUANTITY', provisional: true, source: null },
+    ...{ requirement: null, excludes: null, scheme_code: 'GAFTA' },
+  } as AgreementRule
+  const book: RuleBook = {
+    is_admin: true,
+    agreements: [
+      {
+        ...{ scheme_code: 'TR', name: 'Turkey', law: 'Protocol III', url: 'https://example.com', confirmed_on: null },
+        countries: [
+          {
+            ...{ cumulation: 'BILATERAL', protocol_version: null, codes: 'EG TR' },
+            ...{ effective_from: '2007-03-01', effective_to: null },
+          },
+          {
+            ...{ cumulation: 'DIAGONAL', protocol_version: 'REVISED', codes: 'DE' },
+            ...{ effective_from: '2026-02-26', effective_to: '2027-12-31' },
+          },
+        ],
+      },
+      {
+        ...{ scheme_code: 'GAFTA', name: 'Arab area', law: null, url: null, confirmed_on: '2026-12-24' },
+        countries: [],
+      },
+      { scheme_code: 'NONE', name: 'No rules', law: null, url: null, confirmed_on: null, countries: [] },
+    ],
+    rules: [agreed, later],
+  }
+
+  it('the rules of an agreement: version, HS code, limit, days, and whose materials count', async () => {
+    server.answers['rpc.fn_coo_rules'] = NO
+    await origin({}, 'AGREEMENT RULES')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_coo_rules'] = book
+    await page.press('TRY AGAIN')
+    for (const says of ['Original rules (2012)', 'Diagonal cumulation', 'EG TR', 'Not in force today', 'All goods'])
+      expect(page.text()).toContain(says)
+    expect(page.text()).toContain('Work required: Manufacture from yarn')
+    expect(page.text()).not.toContain('NONE')
+    await page.fill('AGREEMENT', 'GAFTA')
+    expect(page.text()).not.toContain('EG TR')
+    expect(page.text()).toContain('Rule not confirmed')
+  })
+
+  it('a portal admin changes a rule or adds another version beside it', async () => {
+    server.answers['rpc.fn_coo_rules'] = book
+    await origin({}, 'AGREEMENT RULES')
+    await inRow('CLOTH', 'EDIT')
+    await page.fill('LIMIT IN %', '9')
+    server.answers['rpc.fn_coo_rule_save'] = NO
+    await page.press('SAVE')
+    expect([page.text().includes('Not allowed'), open()]).toEqual([true, true])
+    await page.press('CANCEL')
+    delete server.answers['rpc.fn_coo_rule_save']
+    await inRow('CLOTH', 'COPY')
+    expect([page.box('VALID FROM').value, page.box('WHERE IT WAS READ').value]).toEqual(['', ''])
+    await page.fill('CODE', 'cloth_2023')
+    await page.fill('VERSION OF THE RULES', 'REVISED')
+    await page.fill('LIMIT IN %', '15')
+    await page.fill('VALID FROM', '2026-02-26')
+    await page.fill('WHERE IT WAS READ', 'Letter 1')
+    await page.press('SAVE')
+    expect(open()).toBe(false)
+    expect(sent('fn_coo_rule_save').p).toMatchObject({
+      ...{ copy: true, provisional: true, rule_code: 'CLOTH_2023', pct: '15', protocol_version: 'REVISED' },
+      key: { scheme_code: 'TR', rule_code: 'CLOTH', hs_prefix: '62', effective_from: '2025-03-11' },
+    })
+  })
+
+  it('a manager reads the rules without buttons; an empty book says so', async () => {
+    server.answers['rpc.fn_coo_rules'] = { ...book, is_admin: false }
+    await origin({}, 'AGREEMENT RULES')
+    expect(page.button('EDIT')).toBeFalsy()
+    await page.press('PROOFS')
+    server.answers['rpc.fn_coo_rules'] = { is_admin: false, agreements: [], rules: [] }
+    await page.press('AGREEMENT RULES')
+    expect(page.text()).toContain('No rules yet.')
+  })
 
   it('says why nothing can be shown; without the module nothing is added', async () => {
     server.answers['rpc.fn_coo_home'] = NO

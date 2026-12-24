@@ -100,7 +100,7 @@ the saved check behind it (`goods_services.origin_determination`) and today, so 
 | -------------------- | ---------------------------------------------------------------------------------- |
 | Under review         | Nobody but the one who entered it has confirmed it                                 |
 | Rule met             | Issued under an agreement, confirmed, and every line has a saved check that is met |
-| Met with a condition | The rule of the agreement is marked provisional                                    |
+| Met with a condition | The rule is not confirmed, or its tolerance leaves materials out                   |
 | Not verified yet     | A received or non-preferential paper without an answer of the authority            |
 | Verified             | The answer of the authority is recorded                                            |
 | Rule not met         | A check fails, or the export behind it was reversed                                |
@@ -109,6 +109,21 @@ the saved check behind it (`goods_services.origin_determination`) and today, so 
 `public.fn_coo_compare` checks one export under every agreement, each by its own rules, and stores nothing. An agreement that cannot be worked
 out says why. Materials of unknown origin are named: when a rule fails because of them, the answer is that evidence is missing. The same
 exported goods are named once per agreement.
+
+### Which tolerance counts
+
+No tolerance is written into the code. `goods_services.origin_rule` keeps it by agreement, version of the protocol (ORIGINAL of 2012, REVISED of
+2023), HS code and days, with the work required, the materials left out and the condition; `goods_services.origin_group_country` keeps the
+countries whose materials count, as parties (BILATERAL) or besides them (DIAGONAL). The day of the export picks the rules. Two versions that
+hold at the same time are alternatives. A portal admin keeps the rules in the tab AGREEMENT RULES. For garments (HS 61 and 62):
+
+| Agreement | Version  | Foreign textile materials, value | Weight, mixed goods | Since            |
+| --------- | -------- | -------------------------------- | ------------------- | ---------------- |
+| EU        | Revised  | 15 %                             | 15 %                | 11 March 2025    |
+| Türkiye   | Original | 8 %                              | 10 %                | before           |
+| Türkiye   | Revised  | 15 %                             | 15 %                | 26 February 2026 |
+| EFTA      | Original | 8 %                              | 10 %                | before           |
+| Agadir    | Original | 8 % (not confirmed)              | 10 %                | before           |
 
 ## Landed cost
 

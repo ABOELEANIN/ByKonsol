@@ -70,11 +70,17 @@ export type RuleResult = {
   rule_set: string
   /** EQUALS: made under the customs regime that group_code names */
   measure: 'MIN_PCT' | 'MAX_PCT' | 'EQUALS'
+  basis?: 'VALUE' | 'QUANTITY' | null
   actual_pct: number | null
   threshold: number | null
   passed: boolean
   provisional: boolean
+  protocol_version?: Version | null
+  requirement?: string | null
+  excludes?: string | null
+  condition?: string | null
 }
+export type Version = 'ORIGINAL' | 'REVISED'
 export type AgreementResult = {
   scheme_code: string
   name: string
@@ -88,14 +94,21 @@ export type Comparison = {
   agreements: AgreementResult[]
 }
 
+const MET = new Map([
+  [true, 'YES'],
+  [false, 'NO'],
+])
+const ruleColumns = (r: Partial<RuleResult>) => ({
+  ...{ RULE: r.rule_code, VERSION: r.protocol_version, GROUP: r.group_code, MEASURE: r.measure },
+  ...{ ACTUAL: r.actual_pct, LIMIT: r.threshold, 'RULE MET': r.passed === undefined ? undefined : MET.get(r.passed) },
+  ...{ 'WORK REQUIRED': r.requirement, 'NOT IN THE TOLERANCE': r.excludes, CONDITION: r.condition },
+})
 /** One row per agreement and rule of a check, for a spreadsheet */
 export const checkFile = (about: Record<string, unknown>, r: Comparison) =>
   r.agreements.flatMap(a =>
-    (a.rules.length ? a.rules : [null]).map(rule => ({
+    (a.rules.length ? a.rules : [{}]).map(rule => ({
       ...about,
-      ...{ AGREEMENT: a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, RULE: rule?.rule_code },
-      ...{ GROUP: rule?.group_code, MEASURE: rule?.measure, ACTUAL: rule?.actual_pct, LIMIT: rule?.threshold },
-      ...{ 'RULE MET': rule && (rule.passed ? 'YES' : 'NO') },
+      ...{ AGREEMENT: a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, ...ruleColumns(rule) },
       ...{ 'LEGAL SOURCE': a.source?.law, 'CONFIRMED ON': a.source?.confirmed_on },
     })),
   )
