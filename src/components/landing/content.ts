@@ -1,11 +1,21 @@
 // Content of the public landing page. Everything the Super Admin can change lives here.
 
 import type { WEBSITE_ICONS } from '@/shared/ui/iconMap'
+import { DEFAULT_CONTENT } from './defaultContent'
+import { upgraded } from './upgrade'
+
+export { DEFAULT_CONTENT }
 export interface Link {
   label: string
   href: string
 }
 
+/** A shipment of this kind as an example: what happens, and its steps */
+interface ModuleExample {
+  label: string
+  scene: string
+  steps: { name: string; text: string }[]
+}
 export interface ModuleItem {
   id: string
   code: string
@@ -13,12 +23,14 @@ export interface ModuleItem {
   desc: string
   color: string
   features: string[]
+  example?: ModuleExample
 }
 interface ZoneItem {
   id: string
   code: string
   name: string
   color: string
+  example?: string
 }
 export interface FeatureItem {
   id: string
@@ -56,6 +68,14 @@ export const editable = (section: Section) =>
   // eslint-disable-next-line local/no-double-assertion -- the four section types share no common shape with the merged one
   section as unknown as EditableSection
 
+/** The parts between the sections: the sample workspace, the cost example, the questions and the demo topics */
+interface Extras {
+  studio: { label: string; title: string; intro: string; local: string }
+  cost: { label: string; title: string; intro: string }
+  faq: { title: string; items: { q: string; a: string }[] }
+  topics: string[]
+}
+
 export interface LandingContent {
   v: 1
   theme: { bg: string; a1: string; a2: string; a3: string }
@@ -67,6 +87,7 @@ export interface LandingContent {
   hero: { eyebrow: string; title1: string; title2: string; sub: string; primary: Link; secondary: Link }
   sections: Section[]
   footer: { note: string }
+  extras: Extras
 }
 
 export type IconName = keyof typeof WEBSITE_ICONS
@@ -88,167 +109,7 @@ export const SWATCHES = [
 let n = 0
 export const newId = (p = 'x') => `${p}${Date.now().toString(36)}${(n++).toString(36)}`
 
-const demo = 'mailto:ahmed@bykonsol.com?subject=ByKONSOL%20demo%20request'
-
-export const DEFAULT_CONTENT: LandingContent = {
-  v: 1,
-  theme: { bg: '#06080D', a1: '#38BDF8', a2: '#6366F1', a3: '#A855F7' },
-  brand: { name: 'KONSOL', tagline: 'Logistics Orchestration' },
-  tab: { title: 'ByKONSOL', icon: '' },
-  contact: { email: 'ahmed@bykonsol.com' },
-  nav: { login: { label: 'Log In', href: '/login' }, cta: { label: 'Request Demo', href: demo } },
-  hero: {
-    eyebrow: 'B2B SaaS · OMS/WMS · Supply Chain',
-    title1: 'LOGISTICS',
-    title2: 'ORCHESTRATION',
-    sub: 'End-to-end fulfilment console for logistics managers, fulfilment ops, and supply chain leads. FIN · FOU · LIN · LOU · CDZ — all in one platform.',
-    primary: { label: 'Get Started', href: '/login' },
-    secondary: { label: 'Explore Modules', href: '#modules' },
-  },
-  sections: [
-    {
-      id: 'modules',
-      type: 'modules',
-      show: true,
-      navLabel: 'Modules',
-      label: 'Core Modules',
-      title: 'Four Flows. One Console.',
-      items: [
-        {
-          id: 'm1',
-          code: 'FOU · FOREIGN OUTBOUND',
-          name: 'Foreign Outbound',
-          color: '#38BDF8',
-          desc: 'Manage and track all outbound shipments to international destinations — from customs clearance to last-mile delivery confirmation.',
-          features: [
-            'Export documentation & customs filing',
-            'LSP integration & booking',
-            'Real-time shipment tracking',
-            'Duty drawback management',
-          ],
-        },
-        {
-          id: 'm2',
-          code: 'FIN · FOREIGN INBOUND',
-          name: 'Foreign Inbound',
-          color: '#A855F7',
-          desc: 'Coordinate all incoming international shipments — purchase orders, supplier management, port clearance, and inland delivery to your FC.',
-          features: [
-            'PO & supplier portal',
-            'Import customs clearance',
-            'Demurrage & detention alerts',
-            'Goods receipt & GRN',
-          ],
-        },
-        {
-          id: 'm3',
-          code: 'LOU · LOCAL OUTBOUND',
-          name: 'Local Outbound',
-          color: '#22C55E',
-          desc: 'Streamline domestic order fulfilment — from warehouse pick-and-pack to local carrier handoff and proof of delivery.',
-          features: [
-            'Order management & prioritisation',
-            'Local LSP dispatch',
-            'Returns & RMA handling',
-            'POD capture & KPIs',
-          ],
-        },
-        {
-          id: 'm4',
-          code: 'LIN · LOCAL INBOUND',
-          name: 'Local Inbound',
-          color: '#F97316',
-          desc: 'Control local supplier inflows — domestic procurement, local transport coordination, and seamless warehouse receiving.',
-          features: [
-            'Local supplier management',
-            'Delivery scheduling',
-            'Quality inspection gates',
-            'Inventory posting & WMS sync',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'cdz',
-      type: 'zones',
-      show: true,
-      navLabel: 'CDZ',
-      label: 'Special Zones',
-      title: 'Customs & Free Zone Intelligence',
-      sub: 'Dedicated sub-modules for each customs and free zone regime — with the exact regulatory logic, declarations, and reporting each zone demands.',
-      items: [
-        { id: 'z1', code: 'TAD', name: 'Customs Direct', color: '#FBBF24' },
-        { id: 'z2', code: 'DRW', name: 'Duty Drawback', color: '#60A5FA' },
-        { id: 'z3', code: 'FZN', name: 'Free Zone', color: '#34D399' },
-        { id: 'z4', code: 'SCZ', name: 'Special Customs Zone', color: '#C084FC' },
-        { id: 'z5', code: 'EDF', name: 'Export Subsidy', color: '#FB7185' },
-      ],
-    },
-    {
-      id: 'platform',
-      type: 'features',
-      show: true,
-      navLabel: 'Platform',
-      label: 'Platform',
-      title: 'Built for Precision at Scale',
-      items: [
-        {
-          id: 'f1',
-          icon: 'layers',
-          color: '#38BDF8',
-          title: 'LSP Integration Hub',
-          text: 'Pre-built connectors for all approved Logistics Service Providers. Rate cards, booking, tracking, and invoice reconciliation — automated.',
-        },
-        {
-          id: 'f2',
-          icon: 'grid',
-          color: '#A855F7',
-          title: 'Unified Data Model',
-          text: 'One source of truth across Purchasing, Sales, Planning, and Logistics. Shipment IDs, cost codes, and statuses align across every department.',
-        },
-        {
-          id: 'f3',
-          icon: 'pulse',
-          color: '#22C55E',
-          title: 'Live Operations Dashboard',
-          text: 'Real-time visibility across all active shipments, exception alerts, cost-to-budget variance, and KPI tracking — module by module.',
-        },
-        {
-          id: 'f4',
-          icon: 'clock',
-          color: '#38BDF8',
-          title: 'Customs Compliance Engine',
-          text: 'Automated HS code lookup, duty calculation, and declaration generation. Stay compliant across TAD, DRW, FZN, SCZ, and EDF regimes.',
-        },
-        {
-          id: 'f5',
-          icon: 'users',
-          color: '#A855F7',
-          title: 'Role-Based Access',
-          text: 'Granular RBAC across all modules. Purchasing, Sales, Logistics, and Finance each see exactly what they need — nothing more.',
-        },
-        {
-          id: 'f6',
-          icon: 'database',
-          color: '#22C55E',
-          title: 'Master Data Registry',
-          text: 'Centralised database of external organizations — LSPs, suppliers, customers, ports, and customs authorities. One place to govern, one place to trust.',
-        },
-      ],
-    },
-    {
-      id: 'cta',
-      type: 'cta',
-      show: true,
-      navLabel: '',
-      title: 'Ready to Orchestrate?',
-      sub: 'Join logistics teams running FIN · FOU · LIN · LOU on a single console.',
-      primary: { label: 'Request a Demo', href: demo },
-      secondary: { label: 'Log In', href: '/login' },
-    },
-  ],
-  footer: { note: 'ByKONSOL · 2026 · Confidential' },
-}
+const demo = DEFAULT_CONTENT.nav.cta.href
 
 /** A fresh section of a given type, for "Add section" */
 export function blankSection(type: SectionType): Section {
@@ -320,22 +181,25 @@ export function blankSection(type: SectionType): Section {
 export function normalize(input: unknown): LandingContent {
   if (!input || typeof input !== 'object' || !Array.isArray((input as { sections?: unknown }).sections))
     return DEFAULT_CONTENT
-  const raw = input as Partial<LandingContent> & { sections: LandingContent['sections'] }
+  const saved = input as Partial<LandingContent> & { sections: LandingContent['sections'] }
+  // a page saved before the design of December 2026 has no extras
+  const raw = saved.extras ? saved : upgraded(saved)
   const d = DEFAULT_CONTENT
   return {
     v: 1,
-    theme: { ...d.theme, ...(raw.theme || {}) },
-    brand: { ...d.brand, ...(raw.brand || {}) },
-    tab: { ...d.tab, ...(raw.tab || {}) },
-    contact: { ...d.contact, ...(raw.contact || {}) },
-    nav: { login: { ...d.nav.login, ...(raw.nav?.login || {}) }, cta: { ...d.nav.cta, ...(raw.nav?.cta || {}) } },
+    theme: { ...d.theme, ...raw.theme },
+    brand: { ...d.brand, ...raw.brand },
+    tab: { ...d.tab, ...raw.tab },
+    contact: { ...d.contact, ...raw.contact },
+    nav: { login: { ...d.nav.login, ...raw.nav?.login }, cta: { ...d.nav.cta, ...raw.nav?.cta } },
     hero: {
       ...d.hero,
-      ...(raw.hero || {}),
-      primary: { ...d.hero.primary, ...(raw.hero?.primary || {}) },
-      secondary: { ...d.hero.secondary, ...(raw.hero?.secondary || {}) },
+      ...raw.hero,
+      primary: { ...d.hero.primary, ...raw.hero?.primary },
+      secondary: { ...d.hero.secondary, ...raw.hero?.secondary },
     },
     sections: raw.sections.filter(s => s && ['modules', 'zones', 'features', 'cta'].includes(s.type)),
-    footer: { ...d.footer, ...(raw.footer || {}) },
+    footer: { ...d.footer, ...raw.footer },
+    extras: { ...d.extras, ...raw.extras },
   }
 }

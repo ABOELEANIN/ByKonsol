@@ -1,6 +1,7 @@
 'use client'
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import LandingView, { type EditApi } from '@/components/landing/LandingView'
+import type { EditApi } from '@/components/landing/LandingView'
 import { useWebsiteEditor } from '../../hooks/useWebsiteEditor'
 import AssistantPanel from './AssistantPanel'
 import { AddPanel } from './editor/AddPanel'
@@ -8,6 +9,9 @@ import { EditorBar, type PanelKey, type View } from './editor/EditorBar'
 import { EDITOR_CSS } from './editor/editorCss'
 import { LinkEditor, type LinkEdit } from './editor/LinkEditor'
 import { StylePanel } from './editor/StylePanel'
+
+// The page itself comes after the bar: it is as heavy as the rest of the editor
+const LandingView = dynamic(() => import('@/components/landing/LandingView'), { ssr: false })
 
 type Props = { initial: unknown; publishedAt: string | null; publishedBy: string | null }
 

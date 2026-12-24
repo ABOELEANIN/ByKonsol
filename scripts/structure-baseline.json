@@ -40,7 +40,6 @@
     "src/app/api/whatsapp/webhook/route.ts": 9,
     "src/app/auth/callback/route.ts": 9,
     "src/app/page.tsx": 10,
-    "src/components/landing/content.ts": 8,
     "src/features/access/components/ActAs.tsx": 7,
     "src/features/access/components/ActAsExtras.tsx": 17,
     "src/features/access/components/MobilePreview.tsx": 5,
