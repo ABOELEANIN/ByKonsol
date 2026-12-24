@@ -1966,7 +1966,17 @@ test.describe('the shared inbox', () => {
     expect(sent!.to).toEqual(['ben@second.example'])
     expect.soft(sent!.html).toContain('<strong>Agreed</strong>')
     expect.soft(sent!.attachments.map(a => a.name)).toEqual(['one.pdf'])
-    if (await form.isVisible()) await form.getByRole('button', { name: 'DISCARD' }).click()
+    // a click beside the window asks first; without a yes nothing is thrown away
+    let question = ''
+    page.once('dialog', d => {
+      question = d.message()
+      void d.dismiss()
+    })
+    await page.mouse.click(20, 300)
+    await expect.poll(() => question).toBe('Close this window? Changes that were not saved are lost.')
+    await expect(form.locator('.byk-compose-body')).toContainText('Agreed')
+    expect(removed).toEqual([])
+    await form.getByRole('button', { name: 'DISCARD' }).click()
     await expect(form).toHaveCount(0)
     expect(removed.join()).toContain('one.pdf')
   })

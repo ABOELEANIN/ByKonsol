@@ -62,6 +62,7 @@ export function FilesSection({
     window.open(data.signedUrl, '_blank')
   }
   async function remove(x: Any) {
+    if (!window.confirm('Remove this file?')) return
     setBusy(true)
     const { error } = await itemxFileRemove(supabase, { p_tenant: tenant, p_id: x.id })
     // eslint-disable-next-line local/answer-read -- the file is gone from the list; a left-over in the storage harms nobody

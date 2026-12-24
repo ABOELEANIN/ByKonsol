@@ -1,8 +1,10 @@
 'use client'
 // Settings card EXCHANGE RATES: turns the daily update of the currency rates on or off. Only portal admins get an answer.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { errMsg, Switch, useToast } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { fxSchedule, fxScheduleSet } from '../data/fxSchedule'
 
 type Schedule = {
@@ -47,12 +49,24 @@ export default function FxSchedule() {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [s, setS] = useState<Schedule | null>(null)
+  const [why, setWhy] = useState('')
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    fxSchedule(supabase).then(({ data }) => setS(data as Schedule | null))
+  const load = useCallback(async () => {
+    const answer = await fxSchedule(supabase)
+    setWhy(unread(answer))
+    setS(answer.data as Schedule | null)
   }, [supabase])
-  if (!s) return null
+  useEffect(() => {
+    load()
+  }, [load])
+  if (!s)
+    return why ? (
+      <div style={card}>
+        <div style={header}>EXCHANGE RATES</div>
+        <NoAnswer why={why} again={load} />
+      </div>
+    ) : null // no portal admin: there is no such card
 
   async function flip(on: boolean) {
     setBusy(true)

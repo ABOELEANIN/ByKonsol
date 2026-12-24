@@ -17,8 +17,8 @@ type FlipEl = HTMLElement & { __bykFlip?: () => void }
 
 type EntryMode = 'MANUAL' | 'SOURCE' | 'BOTH'
 
-/** Orders screens: which ways of entering orders are allowed for this company. */
-export function useOrderEntryMode(company: string, kind: string) {
+/** Orders screens: which ways of entering orders are allowed for this company. Not read: both, and the person is told. */
+export function useOrderEntryMode(company: string, kind: string, flash: (message: string, ok?: boolean) => void) {
   const [mode, setMode] = useState<EntryMode>('BOTH')
   useEffect(() => {
     let off = false
@@ -26,15 +26,17 @@ export function useOrderEntryMode(company: string, kind: string) {
       setMode('BOTH')
       return
     }
-    getEntryMode(createClient(), company).then(({ data }) => {
-      if (off || !data) return
-      const m = (kind === 'SO' ? data.so_mode : data.po_mode) as EntryMode
+    getEntryMode(createClient(), company).then(answer => {
+      if (off) return
+      const failed = unread(answer)
+      if (failed) flash(failed, false)
+      const m = kind === 'SO' ? answer.data?.so_mode : answer.data?.po_mode
       setMode(m === 'MANUAL' || m === 'SOURCE' ? m : 'BOTH')
     })
     return () => {
       off = true
     }
-  }, [company, kind])
+  }, [company, flash, kind])
   return { mode, manual: mode !== 'SOURCE', source: mode !== 'MANUAL' }
 }
 

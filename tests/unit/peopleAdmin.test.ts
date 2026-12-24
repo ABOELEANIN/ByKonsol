@@ -5,7 +5,7 @@ import type { Db } from '@/infra/supabase/types'
 import { fakeDb } from './support/fakeDb'
 import { screenOf } from './support/hook'
 import { usePeopleAdmin } from '@/features/company/components/usePeopleAdmin'
-import { GONE } from '@/shared/ui/refusal'
+import { GONE } from '@/shared/lib/changed'
 
 const flash = vi.fn()
 const MONA = {
