@@ -1,7 +1,10 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { createItem, itemMeta } from '../../data/items'
 import type { Hit, NewItem } from '../../lib/itemRules'
 
@@ -13,6 +16,10 @@ const lab: React.CSSProperties = {
   letterSpacing: '0.03em',
   marginBottom: 4,
 }
+
+/** What is chosen is always among the choices: a list without it would show its first one, and another would be saved */
+const withChosen = <T extends { code: string; name?: string }>(list: T[], code: string) =>
+  !code || list.some(x => x.code === code) ? list : [{ code, name: code } as T, ...list]
 
 /** Makes a missing goods/service in the organization's list, without leaving the order */
 export function NewItemForm({
@@ -36,20 +43,21 @@ export function NewItemForm({
 }) {
   const [item, setItem] = useState(start)
   const [types, setTypes] = useState<{ code: string; name: string }[]>([])
+  const [why, setWhy] = useState('')
   const [err, setErr] = useState('')
+  const latest = useLatest()
   const [busy, setBusy] = useState(false)
   const set = (part: Partial<NewItem>) => setItem(i => ({ ...i, ...part }))
   const fld: React.CSSProperties = { ...style, width: '100%' }
 
-  useEffect(() => {
-    let live = true
-    itemMeta(supabase, company).then(({ data }) => {
-      if (live) setTypes((data?.types || []) as { code: string; name: string }[])
-    })
-    return () => {
-      live = false
-    }
-  }, [supabase, company])
+  const load = useCallback(async () => {
+    const newest = latest()
+    const answer = await itemMeta(supabase, company)
+    if (!newest()) return
+    setWhy(unread(answer))
+    setTypes((answer.data?.types || []) as { code: string; name: string }[])
+  }, [supabase, company, latest])
+  useEffect(() => void load(), [load])
 
   async function create() {
     if (!item.item_code.trim() || !item.description.trim()) {
@@ -117,12 +125,13 @@ export function NewItemForm({
               onChange={e => set({ type_code: e.target.value })}
               style={fld}
             >
-              {(types.length ? types : [{ code: item.type_code, name: item.type_code }]).map(t => (
+              {withChosen(types, item.type_code).map(t => (
                 <option key={t.code} value={t.code}>
                   {t.name}
                 </option>
               ))}
             </select>
+            <NoAnswer why={why} again={load} />
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
             <div style={lab}>DESCRIPTION *</div>
@@ -136,7 +145,7 @@ export function NewItemForm({
           <div>
             <div style={lab}>UOM</div>
             <select aria-label="UOM" value={item.uom} onChange={e => set({ uom: e.target.value })} style={fld}>
-              {uoms.map(u => (
+              {withChosen(uoms, item.uom).map(u => (
                 <option key={u.code} value={u.code}>
                   {u.code}
                 </option>
