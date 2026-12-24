@@ -1,5 +1,6 @@
 -- The texts of the new landing page in the six languages that come from the database (the other five are in src/infra/i18n/dict).
 -- A text that waits for its translation is filled; a finished one stays as it is.
+-- A text that is already there in capitals or small letters keeps its row: the table holds each text once.
 -- Undo: delete from public.name_translations where source = 'landing24'.
 set local lock_timeout = '3s';
 
@@ -175,6 +176,7 @@ select v.*, 'landing24', 'dict' from (values
 ('Questions title', 'عنوان الأسئلة', 'Sorular başlığı', 'Titre des questions', 'Título de las preguntas', '问题标题', 'Titel der Fragen', 'प्रश्नों का शीर्षक', 'Título das perguntas', '質問のタイトル', 'Заголовок вопросов', '질문 제목'),
 ('Step text', 'نص الخطوة', 'Adım metni', 'Texte de l''étape', 'Texto del paso', '步骤文字', 'Text des Schritts', 'चरण का पाठ', 'Texto da etapa', '手順の本文', 'Текст шага', '단계 내용')
 ) as v (en, ar, tr, fr, es, zh_cn, de, hi, pt, ja, ru, ko)
+where not exists (select 1 from public.name_translations o where lower(o.en) = lower(v.en) and o.en <> v.en)
 on conflict (en) do update set
   ar = excluded.ar, tr = excluded.tr, fr = excluded.fr, es = excluded.es, zh_cn = excluded.zh_cn, de = excluded.de,
   hi = excluded.hi, pt = excluded.pt, ja = excluded.ja, ru = excluded.ru, ko = excluded.ko, source = excluded.source, kind = excluded.kind
