@@ -290,6 +290,8 @@ fn_pv2_save_site(p jsonb)>json
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
 fn_rcv_claim_event_save(p jsonb)>void
 fn_rcv_claim_save(p jsonb)>uuid
+fn_rcv_file_remove(p_id bigint, p_note text)>void
+fn_rcv_file_save(p jsonb)>bigint
 fn_rcv_guarantee_move_save(p jsonb)>void
 fn_rcv_guarantee_save(p jsonb)>uuid
 fn_rcv_home()>jsonb

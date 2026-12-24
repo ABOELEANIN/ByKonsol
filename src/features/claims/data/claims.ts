@@ -24,6 +24,17 @@ export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
 export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
 export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
 
+// The files of the papers: storage bucket documents, <organization>/claims/<claim>/...
+const bucket = (db: Db) => db.storage.from('documents')
+export const sendPaper = (db: Db, path: string, file: File) =>
+  bucket(db).upload(path, file, { contentType: file.type || undefined })
+/** A link to the file that works for 5 minutes */
+export const paperUrl = (db: Db, path: string) => bucket(db).createSignedUrl(path, 300)
+export const deletePaperFile = (db: Db, path: string) => bucket(db).remove([path])
+export const savePaper = (db: Db, p: Json) => db.rpc('fn_rcv_file_save', { p })
+export const removePaper = (db: Db, id: number, note: string) =>
+  db.rpc('fn_rcv_file_remove', { p_id: id, p_note: note })
+
 /** public.fn_tad_report: temporary admission between two days, with its duty and guarantees */
 export const tadReport = (db: Db, from: string, to: string) => db.rpc('fn_tad_report', { p_from: from, p_to: to })
 

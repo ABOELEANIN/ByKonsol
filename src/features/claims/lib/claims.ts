@@ -1,4 +1,5 @@
 // Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
+import type { Paper } from './papers'
 import type { Programme } from './programmes'
 
 type Opt = { value: string; label: string }
@@ -73,6 +74,7 @@ export type Claim = {
   written_off: number
   lines: ClaimLine[]
   events: ClaimEvent[]
+  files: Paper[]
 }
 export type Money = {
   currency: string
@@ -113,6 +115,7 @@ export type Home = {
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
   me: string | null
+  organization: string
   is_admin: boolean
   guarantees: Guarantee[]
   claims: Claim[]

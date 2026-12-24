@@ -5563,6 +5563,26 @@ test.describe('customs with a second person', () => {
     await step('Send for approval')
     await expect(mine).toContainText('Waits for approval')
 
+    // a paper of the claim: the storage of the test keeps only the name of the file
+    await page.route('**/storage/v1/object/**', r => {
+      const path = decodeURIComponent(r.request().url().split('/object/documents/')[1] || '')
+      if (r.request().method() === 'POST' && path)
+        screenSql(
+          `insert into storage.objects (bucket_id, name, metadata) values ('documents', '${path}', '{"size": 2048, "mimetype": "application/pdf"}')`,
+        )
+      return r.fulfill({ json: { Key: path } })
+    })
+    await main.getByLabel('Kind of paper').selectOption('EXPORT')
+    await main
+      .getByLabel('Paper of the claim')
+      .setInputFiles({ name: 'export.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+    const paper = main.locator('tr', { hasText: 'export.pdf' }).last()
+    await expect(paper).toContainText('2 KB')
+    await paper.getByRole('button', { name: 'TAKE OUT' }).click()
+    await paper.getByLabel('Reason').fill('wrong page')
+    await paper.getByRole('button', { name: 'TAKE OUT' }).click()
+    await expect(paper).toContainText('Taken out: wrong page')
+
     // the one who prepared it cannot approve it, unless the manager switches the rule off
     await step('Approve', { REASON: 'agreed' })
     await expect(page.getByText('Another person than the one who prepared the claim has to approve it')).toBeVisible()

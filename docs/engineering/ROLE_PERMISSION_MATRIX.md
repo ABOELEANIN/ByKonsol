@@ -156,6 +156,7 @@ Empty: nobody.
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
+| cst.claim_file                               | SL      |      |        |        |
 | cst.claim_line                               | SL      |      |        |        |
 | cst.compliance_setting                       | SL      |      |        |        |
 | cst.component_certificate                    | SL      |      |        |        |

@@ -19,6 +19,7 @@ import {
 } from '../lib/claims'
 import { claimFile, claimsFile } from '../lib/files'
 import { downloadCsv } from '@/shared/lib/download'
+import { Papers } from './Papers'
 import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
@@ -188,6 +189,7 @@ function Row({ c, m, flash }: { c: Claim; m: Claims; flash: Flash }) {
             <div ref={area}>
               <Sheet c={c} />
               <Details c={c} m={m} />
+              <Papers c={c} m={m} />
             </div>
           </td>
         </tr>

@@ -433,3 +433,19 @@ Take goods exported again back | again | again: goods exported again are taken b
 Take goods exported again back | breaks off halfway | halfway: take goods exported again back: nothing of it stays
 Take goods exported again back | works afterwards | afterwards: take goods exported again back
 Take goods exported again back | history | who did it: take goods exported again back
+Add a paper to a claim | works | claim papers: the claim shows its paper with the size that the storage knows
+Add a paper to a claim | wrong input | wrong input: a paper whose file never arrived
+Add a paper to a claim | no right | no right: an internal user adds a paper to a claim
+Add a paper to a claim | two at once | two at once: one file becomes one paper of a claim
+Add a paper to a claim | again | again: the same file is added twice
+Add a paper to a claim | breaks off halfway | halfway: add a paper to a claim: nothing of it stays
+Add a paper to a claim | works afterwards | afterwards: add a paper to a claim
+Add a paper to a claim | history | who did it: add a paper to a claim
+Take a paper out of a claim | works | claim papers: taken out: the reason and the file stay
+Take a paper out of a claim | wrong input | wrong input: take a paper out without a reason
+Take a paper out of a claim | no right | no right: an internal user takes a paper out of a claim
+Take a paper out of a claim | two at once | two at once: a paper is taken out once
+Take a paper out of a claim | again | again: a paper is taken out twice
+Take a paper out of a claim | breaks off halfway | halfway: take a paper out of a claim: nothing of it stays
+Take a paper out of a claim | works afterwards | afterwards: take a paper out of a claim
+Take a paper out of a claim | history | who did it: take a paper out of a claim

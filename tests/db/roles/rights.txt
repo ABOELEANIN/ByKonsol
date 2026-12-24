@@ -406,6 +406,7 @@ read | core.tax_id_formats | SLDIXOU
 read | cst.acid | SLDIU
 read | cst.claim | SL
 read | cst.claim_event | SL
+read | cst.claim_file | SL
 read | cst.claim_line | SL
 read | cst.compliance_setting | SL
 read | cst.component_certificate | SL

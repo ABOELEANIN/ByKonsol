@@ -5577,6 +5577,19 @@ export type Database = {
         }
         Returns: string
       }
+      fn_rcv_file_remove: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_file_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_rcv_guarantee_move_save: {
         Args: {
           p: JsonInput | null

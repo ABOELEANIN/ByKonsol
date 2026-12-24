@@ -252,3 +252,11 @@ What never counts twice, whatever the list says:
 | The same material in two exports           | The balance of the lot                        |
 | The same export in two periods of a zone   | One entry per export line                     |
 | Duty and its refund in the landed cost     | The refund counts when the money was received |
+
+## Papers of a claim
+
+`cst.claim_file` lists the papers of a claim: application, declarations, receipts, proof of exit, letters and so on. The file itself is in the
+private storage bucket `documents`, under `<organization>/claims/<claim>/`. Policies on `storage.objects` let only managers read and send files
+there, and refuse to delete a file that is in the list. `public.fn_rcv_file_save` checks that the file is in the folder of this claim and did
+arrive, and takes its size from the storage. `public.fn_rcv_file_remove` takes a paper out with a reason; the paper, the reason and the file stay.
+A cancelled claim takes no more papers. The app does not read what is in a paper and does not say whether the papers of a claim are complete.

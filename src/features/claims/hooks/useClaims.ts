@@ -17,6 +17,7 @@ import type {
   Source,
   Step,
 } from '../lib/claims'
+import { fileProblem, paperPath, type Paper } from '../lib/papers'
 import type { ProgrammeForm } from '../lib/programmes'
 
 export type Tab =
@@ -95,6 +96,25 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
       ),
     reverseStep: (id: number, of: string, note: string) =>
       change(() => data.saveClaimStep(db, { claim_id: of, action: 'REVERSE', reverses_id: id, note }), 'Reversed'),
+    /** Sends the file, then puts it with the claim. A file that was not taken is deleted again. */
+    addPaper: (c: Claim, kind: string, file: File) => {
+      const problem = fileProblem(file)
+      if (problem) return void flash(problem, false)
+      return change(async () => {
+        const path = paperPath(home?.organization ?? '', c.id, file.name)
+        const sent = await data.sendPaper(db, path, file)
+        if (sent.error) return sent
+        const kept = await data.savePaper(db, { claim_id: c.id, kind, file_name: file.name, storage_path: path })
+        if (kept.error) await data.deletePaperFile(db, path)
+        return kept
+      })
+    },
+    removePaper: (id: number, note: string) => change(() => data.removePaper(db, id, note), 'Taken out'),
+    openPaper: async (p: Paper) => {
+      const { data: link, error } = await data.paperUrl(db, p.storage_path)
+      if (error) return flash(errMsg(error), false)
+      window.open(link.signedUrl, '_blank', 'noopener')
+    },
     setNoticeDays: (days: number[]) => change(() => data.saveNoticeDays(db, days)),
     setTwoPeople: (on: boolean) => change(() => data.saveTwoPeople(db, on)),
   }

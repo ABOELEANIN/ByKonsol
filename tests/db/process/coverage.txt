@@ -15,3 +15,4 @@ programmes and licences | 95 | ^(public\.fn_(programme|zone_licence)_save|cst\.(
 last days | 95 | ^(public\.fn_last_day_setting_save|cst\.fn_last_days(_tell|_job)?)$
 customs reports | 95 | ^(public\.fn_tad_report|cst\.fn_lot_taxes)$
 exported again | 95 | ^(public\.fn_rcv_return(s|_save|_undo)|cst\.fn_return(s|_rule))$
+claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$

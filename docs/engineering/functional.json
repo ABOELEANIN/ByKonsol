@@ -57,17 +57,17 @@
       "id": "F-2",
       "requirement": "Phase 2, shared records",
       "weight": 10,
-      "status": "partial",
-      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences",
-      "outstanding": "Documents of a claim"
+      "status": "pass",
+      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences; papers of a claim: 41_claim_papers.sql",
+      "outstanding": ""
     },
     {
       "id": "F-3",
       "requirement": "Phase 3, shared services",
       "weight": 18,
-      "status": "partial",
-      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day",
-      "outstanding": "Documents of a claim"
+      "status": "pass",
+      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day; papers of a claim: 41_claim_papers.sql, claimsPage.test.ts, browser test \"guarantees and claims\"",
+      "outstanding": ""
     },
     {
       "id": "F-4",

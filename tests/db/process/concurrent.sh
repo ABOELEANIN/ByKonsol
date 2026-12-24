@@ -264,3 +264,9 @@ twice manager approver "t.back('N-RACE', 'NX-2', 10)"
 q "select t.ok('two at once', 'the rest of a lot is exported again once', t.balance('N-RACE') = 0 and $(says 'can be taken'), '$(err)')" >/dev/null
 twice manager approver "t.unback(t.back_id('N-RACE'))"
 q "select t.ok('two at once', 'goods exported again are taken back once', t.balance('N-RACE') = 10 and $(says 'already taken back'), '$(err)')" >/dev/null
+
+# the papers of a claim
+twice manager approver "t.claim_paper('DB-1', 'race.pdf')"
+q "select t.ok('two at once', 'one file becomes one paper of a claim', (select count(*) = 1 from cst.claim_file where file_name = 'race.pdf') and $(says 'already with the claim'), '$(err)')" >/dev/null
+twice manager approver "t.unpaper('race.pdf')"
+q "select t.ok('two at once', 'a paper is taken out once', $(says 'not with the claim any more'), '$(err)')" >/dev/null
