@@ -95,6 +95,23 @@ set role authenticated;
 do $$ begin perform t.do('select public.fn_lcm_recalculate(''L-1'')'); end $$;
 select t.ok('landed cost', 'dividing again changes nothing when nothing is new', t.part('L-1', 'FREIGHT') = '60000.00 32500.00 10000.00' and public.fn_lcm_file('L-1') ->> 'recalculate' = 'false');
 
+-- kinds of cost and the services of Goods & Services
+create function pg_temp.kind_of(code text) returns jsonb language sql as $$ select k from jsonb_array_elements(public.fn_lcm_home() -> 'types') k where k ->> 'charge_code' = code $$;
+select t.refused('wrong input', 'a kind of cost with goods in place of a service', t.kind('INSURANCE', 'VALUE', 'STOCK', '{"service": "C-MAT"}'), 'Choose a service');
+do $$ begin perform t.do(t.kind('INSURANCE', 'VALUE', 'STOCK', '{"service": "+"}')); end $$;
+select t.ok('landed cost', 'a new kind of cost makes its service', pg_temp.kind_of('INSURANCE') ->> 'service' = 'SRV-INSURANCE' and pg_temp.kind_of('INSURANCE') ->> 'service_name' = 'INSURANCE'
+  and exists (select 1 from goods_services.goods_services g join goods_services.goods_services_service s using (organization_uid, item_code) where g.item_code = 'SRV-INSURANCE' and g.is_service and g.type_code = 'SERVICE' and g.status = 'ACTIVE' and g.is_purchasable), pg_temp.kind_of('INSURANCE')::text);
+select t.ok('landed cost', 'and the list of services has it', public.fn_lcm_home() -> 'services' @> '[{"code": "SRV-INSURANCE"}]');
+do $$ begin perform t.do(t.kind('INSURANCE', 'VALUE', 'STOCK', '{"name": "Cargo insurance"}')); end $$;
+select t.ok('landed cost', 'saved without a service, it keeps the one it has', pg_temp.kind_of('INSURANCE') ->> 'service' = 'SRV-INSURANCE' and pg_temp.kind_of('INSURANCE') ->> 'name' = 'Cargo insurance');
+do $$ begin perform t.do(t.kind('FREIGHT', 'VALUE', 'STOCK', '{"service": "+"}')); end $$;
+select t.ok('landed cost', 'a kind in use can get a service', pg_temp.kind_of('FREIGHT') ->> 'service' = 'SRV-FREIGHT' and (pg_temp.kind_of('FREIGHT') ->> 'used')::boolean);
+select t.refused('landed cost', 'but not another way to divide', t.kind('FREIGHT', 'QUANTITY', 'STOCK'), 'only its name and its service');
+select t.refused('landed cost', 'a service that is used by a kind of cost stays a service', $$select public.fn_itemx_save(null, 'SRV-FREIGHT', '{"item": {"is_service": false}}')$$, 'uses this service');
+do $$ begin perform t.do(t.kind('INSURANCE', 'VALUE', 'STOCK', '{"service": ""}')); end $$;
+select t.ok('landed cost', 'a kind of cost can do without a service', pg_temp.kind_of('INSURANCE') -> 'service' = 'null');
+select t.ok('landed cost', 'a service changes no divided cost', t.part('L-1', 'FREIGHT') = '60000.00 32500.00 10000.00');
+
 -- who may what
 select t.as_person('purchaser');
 select t.refused('no right', 'an internal user saves a cost', t.cost('L-1', 'FREIGHT', 1), 'Only a manager');

@@ -14,8 +14,12 @@ export type Kind = {
   mix: { basis: string; pct: number }[] | null
   effective_from: string
   effective_to: string | null
+  /** The service of Goods & Services that is bought with it; a tax has none */
+  service: string | null
+  service_name: string | null
   used: boolean
 }
+export type Service = { code: string; name: string }
 export type Consignment = {
   consignment: string
   received_on: string
@@ -44,6 +48,7 @@ export type Home = {
   on: boolean
   currency: string | null
   types: Kind[]
+  services: Service[]
   consignments: Consignment[]
   shipments: Shipment[]
   contracts: Contract[]
@@ -230,8 +235,15 @@ export const totalOf = (lots: Pick<LotCost, 'total'>[]) =>
 
 const text = (v: unknown) => (v === null || v === undefined ? '' : String(v))
 
+/** Instead of a code: the database makes a service with the name of the kind of cost */
+const NEW_SERVICE = '+'
+export const serviceChoices = (home: Pick<Home, 'services'>) => [
+  { value: '', label: 'No service' },
+  { value: NEW_SERVICE, label: 'New service with this name' },
+  ...home.services.map(s => ({ value: s.code, label: `${s.code} · ${s.name}` })),
+]
 export type KindForm = Record<
-  'charge_code' | 'name' | 'basis' | 'treatment' | 'volumetric' | 'effective_from',
+  'charge_code' | 'name' | 'basis' | 'treatment' | 'volumetric' | 'effective_from' | 'service',
   string
 > & {
   isNew: boolean
@@ -241,6 +253,7 @@ export type KindForm = Record<
 export const kindForm = (k: Partial<Kind>, today: string): KindForm => ({
   ...{ isNew: !k.charge_code, used: !!k.used, charge_code: text(k.charge_code), name: text(k.name) },
   ...{ basis: k.basis || 'VALUE', treatment: k.treatment || 'STOCK', volumetric: text(k.volumetric) },
+  service: k.charge_code ? text(k.service) : NEW_SERVICE,
   effective_from: k.effective_from || `${today.slice(0, 4)}-01-01`,
   mix: [0, 1, 2].map(i => ({ basis: k.mix?.[i]?.basis || '', pct: text(k.mix?.[i]?.pct) })),
 })

@@ -320,9 +320,16 @@ describe('landed cost', () => {
     types: [
       {
         ...{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', volumetric: null, mix: null },
-        ...{ effective_from: '2026-01-01', effective_to: null, used: true },
+        ...{
+          effective_from: '2026-01-01',
+          effective_to: null,
+          used: true,
+          service: 'SRV-1',
+          service_name: 'Sea freight',
+        },
       },
     ],
+    services: [{ code: 'SRV-1', name: 'Sea freight' }],
     contracts: [{ id: 'c1', name: 'SEA 2026', currency: 'USD', valid_to: null }],
     prices: [
       {
@@ -472,14 +479,18 @@ describe('landed cost', () => {
     expect(JSON.stringify(sent('fn_lcm_days_save'))).toContain('["BL-1"]')
   })
 
-  it('a kind of cost in use changes only its name; a new one by weight needs its factor', async () => {
+  it('a kind of cost in use changes only its name and its service; a new one by weight needs its factor', async () => {
     await open()
     await page.press('KINDS OF COST')
     await page.press('EDIT')
     expect(box('CODE').disabled).toBe(true)
     expect(box('DIVIDED BY').disabled).toBe(true)
-    expect(page.text()).toContain('only its name can be changed')
-    await page.press('CANCEL')
+    expect(page.text()).toContain('only its name and its service can be changed')
+    expect(box('SERVICE').disabled).toBe(false)
+    expect(box('SERVICE').value).toBe('SRV-1')
+    await fill('SERVICE', '')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_type_save')).toMatchObject({ p: { charge_code: 'FREIGHT', service: '' } })
     await page.press('+ NEW KIND')
     await fill('CODE', 'air')
     await fill('NAME', 'Air freight')
@@ -487,7 +498,9 @@ describe('landed cost', () => {
     await fill('DIVIDED BY', 'CHARGEABLE_WEIGHT')
     await fill('KG PER CUBIC METRE', '167')
     await page.press('SAVE')
-    expect(sent('fn_lcm_type_save')).toMatchObject({ p: { charge_code: 'AIR', volumetric: '167', treatment: 'STOCK' } })
+    expect(sent('fn_lcm_type_save')).toMatchObject({
+      p: { charge_code: 'AIR', volumetric: '167', treatment: 'STOCK', service: '+' },
+    })
   })
 
   it('takes a price of a contract as a planned cost, and says how a lot came', async () => {

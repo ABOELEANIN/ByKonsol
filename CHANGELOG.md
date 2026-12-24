@@ -7,6 +7,8 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- KINDS OF COST name the service of Goods & Services that is bought: a new kind can make its service by itself, and a kind in use can get one. A tax
+  has none. The calculation of the landed cost stays the same.
 - SHIPMENT DOCUMENTS, a card on the page of a shipment: the commercial invoice, packing list, transport document (bill of lading, air waybill or road
   consignment note), certificates of origin and customs declarations that are linked to it, to look at and to print on the paper of the organization
   with the paper, orientation and design that DOCUMENT SETTINGS gives each document type.
