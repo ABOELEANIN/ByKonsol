@@ -14,40 +14,12 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { effect, endsTransaction } from './sql-effect.mjs'
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '../../supabase/migrations')
 const stop = text => {
   console.log(`::error::${text}`)
   process.exit(1)
-}
-
-// What runs when the file is applied: without comments and without the bodies of functions, with or without DO blocks.
-function runsNow(sql, withDo) {
-  const parts = /'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\/|\$(\w*)\$[\s\S]*?\$\1\$/g
-  return sql.replace(parts, (part, _tag, at) => {
-    if (part[0] === "'") return withDo ? part : "''"
-    const block = part[0] === '$' && /\bdo(\s+language\s+\w+)?\s*$/i.test(sql.slice(0, at))
-    return withDo && block ? part.replace(/--[^\n]*/g, ' ') : ' '
-  })
-}
-// "drop" of these takes no data with it
-const NO_DATA =
-  'function|procedure|routine|aggregate|trigger|event\\s+trigger|policy|index|view|constraint|rule|operator|not\\s+null|default|expression|identity|statistics'
-const DELETES = [
-  new RegExp(`\\bdrop\\s+(?!(${NO_DATA})\\b)`, 'i'),
-  /\bdelete\s+from\b/i,
-  /\btruncate\b(?!\s*(,|on\b|or\b|to\b))/i,
-  /\bthen\s+delete\b/i,
-]
-const REWRITES = [
-  /\bupdate\s+(only\s+)?[\w."]+(\s+(as\s+)?\w+)?\s+set\b/i,
-  /\bmerge\s+into\b/i,
-  /\balter\s+(column\s+)?[\w"]+\s+(set\s+data\s+)?type\b/i,
-]
-function effect(sql) {
-  const now = runsNow(sql, true)
-  if (DELETES.some(r => r.test(now))) return 'deletes data'
-  return REWRITES.some(r => r.test(now)) ? 'rewrites data' : 'adds only'
 }
 
 function read(names) {
@@ -59,8 +31,7 @@ function read(names) {
     if (!existsSync(file)) stop(`${name} is not in supabase/migrations of main. Merge its pull request first`)
     const sql = readFileSync(file, 'utf8')
     // the transaction belongs to this script: a commit in the file would leave half a change behind after an error
-    if (/(^|;)\s*(begin|commit|rollback|abort|end|start\s+transaction)\b(?!\s+to\b)/i.test(runsNow(sql, false)))
-      stop(`${name} has its own begin, commit or rollback. Take it out`)
+    if (endsTransaction(sql)) stop(`${name} has its own begin, commit or rollback. Take it out`)
     return { name, version: name.slice(0, 14), title: name.slice(15), sql, effect: effect(sql) }
   })
 }

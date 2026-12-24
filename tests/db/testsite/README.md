@@ -14,7 +14,7 @@ each `@example.com`. The seed gives them no password; the owner of the project k
 `superadmin` and `portaladmin` have admin rights only after the code of an authenticator app, as in the live app
 (`/security` sets it up). A check in SQL puts `"aal": "aal2"` in `request.jwt.claims`.
 
-**Keep it up to date:** a migration goes to the test database first (Supabase `apply_migration` on `ByKONSOL-test`), then,
+**Keep it up to date:** a migration goes to the test database first (`npm run db:sql -- test <file> --migration`), then,
 after the go-live, to the live database. Compare both with `audit.fn_schema_fingerprint_take()`.
 
 **Nothing leaves it:** there are no keys for e-mail, WhatsApp or AI, and the jobs that send are not scheduled.

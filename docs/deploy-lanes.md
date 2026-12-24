@@ -89,9 +89,24 @@ The `db-change` workflow in the backup repository applies merged migrations. Nob
 The workflow stops by itself when a file is not on `main`, the thread does not hold the lane, or the backup or the owner's yes is
 missing. It recognises deleting by the words in the file, so a function that deletes when the file calls it is yours to notice.
 
-Rows that may not be public (client data) are never in a migration: change them with `execute_sql`, which can ask the owner to confirm. Put
-`select ops.fn_lane_keep('DB', '<thread>');` in the first line of that SQL: a confirmation that comes after the lane was lost then
-changes nothing.
+## Other SQL
+
+`npm run db:sql` runs a file of SQL on either database without anybody confirming it. Use it for everything on `ByKONSOL-test`, and on
+the live database for what cannot be a migration, such as rows that may not be public (client data). Keep those files out of the repository.
+
+```bash
+npm run db:sql -- test <file.sql>                       # anything, also deleting: the test database holds invented data only
+npm run db:sql -- test <migration.sql> --migration      # and records it under its own version
+npm run db:sql -- live <file.sql>                       # reading only
+npm run db:sql -- live <file.sql> --thread <thread> --owner-yes <owner message id>   # changing
+```
+
+A change of live data needs the `DB` lane, a fresh backup when it rewrites or deletes, and `--owner-yes` only when it deletes, with
+the owner's yes for exactly that. The script checks the lane and the backup in the same transaction as the change. Like the workflow,
+it goes by the words in the SQL. Do not call the API around the script. Migrations for the live database go through the workflow above.
+
+The key is a Supabase access token for these two projects, kept as a network secret for `api.supabase.com` in the cloud
+environment. No session can read it. The owner stops all of this by deleting the token.
 
 ## Release train
 
