@@ -21,14 +21,16 @@ async function ask<T>(path: string, body?: object): Promise<{ data?: T; error?: 
 /** Whether WeCom is connected; for administrators also what was set up */
 export function useWecomStatus() {
   const [status, setStatus] = useState<WecomStatus | null>(null)
+  const [why, setWhy] = useState('')
   const reload = useCallback(async () => {
-    const { data } = await ask<WecomStatus>('/api/wecom/status')
-    setStatus(old => data || old || { ready: false })
+    const { data, error } = await ask<WecomStatus>('/api/wecom/status')
+    setWhy(error || '')
+    if (data) setStatus(data)
   }, [])
   useEffect(() => {
     reload()
   }, [reload])
-  return { status, reload }
+  return { status, why, reload }
 }
 
 /** The form with the keys: the server tests them at WeCom and saves them only when they work */

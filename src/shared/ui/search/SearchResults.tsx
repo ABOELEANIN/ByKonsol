@@ -222,7 +222,13 @@ export function SearchResults({ m }: { m: Search }) {
     >
       <Scopes m={m} />
       {!m.needle && m.recent.length > 0 && <Recent m={m} />}
-      {m.hits.length === 0 && <Nothing m={m} />}
+      {m.failed ? (
+        <div role="alert" style={{ padding: '12px 14px', fontFamily: font, fontSize: 14, color: 'var(--byk-sub)' }}>
+          Something went wrong. Please try again.
+        </div>
+      ) : (
+        m.hits.length === 0 && <Nothing m={m} />
+      )}
       <div id="byk-search-list" role="listbox" aria-label="Search the portal">
         {m.groups.map(g => (
           <div key={g.type} role="group" aria-label={typeHeading(g.type)}>
