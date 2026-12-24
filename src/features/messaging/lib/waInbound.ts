@@ -154,20 +154,32 @@ async function fileMessage(i: Known, place: Place) {
   )
 }
 
+/** The row to save for a message */
+const rowOf = (m: WaMessage, from: string, text: string): WaRow => ({
+  direction: 'in',
+  phone: from,
+  kind: m.type,
+  body: text || null,
+  wa_id: m.id,
+  context_wa_id: m.context?.id || null,
+  status: 'received',
+})
+
+/** What was pressed, by its id: "ss:<step>:done" */
+const pressed = (m: WaMessage) => (m.button?.payload || m.interactive?.button_reply?.id || '').split(':')
+/** The step a button under an alert belongs to, and which button it was */
+async function tapped(i: Inbound) {
+  const [kind, stepId, act] = pressed(i.m)
+  const step = kind === 'ss' && stepId ? await stepShipment(i.db, stepId) : null
+  return { step, act: act === 'done' || act === 'help' ? act : null }
+}
+
 /** Handles one message. Throws only when it could not be saved: then Meta has to deliver it again. */
 export async function handleIncoming(db: AnyDb, m: WaMessage) {
   const from = String(m.from || '').replace(/[^0-9]/g, '')
   if (!from || !m.id || (await alreadySaved(db, m.id))) return
   const text = textOf(m)
-  const row: WaRow = {
-    direction: 'in',
-    phone: from,
-    kind: m.type,
-    body: text || null,
-    wa_id: m.id,
-    context_wa_id: m.context?.id || null,
-    status: 'received',
-  }
+  const row = rowOf(m, from, text)
   const i: Inbound = { db, m, from, text, row }
 
   const code = /^\s*LINK\s+(\d{6})\s*$/i.exec(m.text?.body || '')
@@ -178,8 +190,12 @@ export async function handleIncoming(db: AnyDb, m: WaMessage) {
   if (!who) return unknownSender(i)
   const known: Known = { ...i, who, row: { ...row, organization_id: who.organization_id, user_id: who.user_id } }
 
-  const [kind, stepId, act] = (m.button?.payload || m.interactive?.button_reply?.id || '').split(':')
-  const step = kind === 'ss' && stepId ? await stepShipment(db, stepId) : null
-  if (step && (act === 'done' || act === 'help')) return stepButton(known, act, step.id, step.shipment_id)
+  await fromKnown(known)
+}
+
+/** A message of a person of ByKonsol: a button under an alert, or something to file */
+async function fromKnown(known: Known) {
+  const { step, act } = await tapped(known)
+  if (step && act) return stepButton(known, act, step.id, step.shipment_id)
   await fileMessage(known, step?.shipment_id ? { shipment: step.shipment_id, step: step.id } : await findPlace(known))
 }

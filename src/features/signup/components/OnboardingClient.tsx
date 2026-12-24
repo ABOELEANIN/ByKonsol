@@ -26,7 +26,28 @@ function browserCountry(countries: FormCountry[]) {
   return code || ''
 }
 
-export default function OnboardingClient({ countries }: { countries: FormCountry[] }) {
+const FAILED = 'Something went wrong. Please try again'
+
+const personOf = (m: SignupMe, countries: FormCountry[]): PersonForm => {
+  const country = countries.find(c => c.code === m.phone_country)
+  return {
+    full_name: m.full_name || '',
+    phone_country: m.phone_country || browserCountry(countries),
+    phone: phoneLocal(country, m.phone || ''),
+    requested_role: m.requested_role || '',
+  }
+}
+
+/** What the tax IDs of the organizations, as they were stored, still need */
+function taxCheck(saved: SignupMe, odd: number[]) {
+  const problems = saved.tax_problems || []
+  const missing = problems.indexOf('MISSING')
+  const strange = problems.flatMap((p, i) => (p === 'FORMAT' ? [i] : []))
+  return { missing: missing < 0 ? undefined : missing, strange: strange.some(i => !odd.includes(i)) ? strange : null }
+}
+
+/** Everything a person fills in, step by step, and what is stored of it */
+function useOnboarding(countries: FormCountry[]) {
   const locale = useLocale()
   const [supabase] = useState(() => createClient())
   const [me, setMe] = useState<SignupMe | null>(null)
@@ -44,21 +65,9 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   const load = useCallback(async () => {
     const { data, error } = await signupMe(supabase)
     const m = recordOf<SignupMe>(data)
-    if (error || !m) {
-      setErr('Something went wrong. Please try again')
-      return
-    }
+    if (error || !m) return setErr(FAILED)
     setMe(m)
-    const dial = m.phone_country || browserCountry(countries)
-    setF({
-      full_name: m.full_name || '',
-      phone_country: dial,
-      phone: phoneLocal(
-        countries.find(c => c.code === m.phone_country),
-        m.phone || '',
-      ),
-      requested_role: m.requested_role || '',
-    })
+    setF(personOf(m, countries))
     setOrgs([orgOf(m), ...(m.extra_orgs || []).map(orgOf)])
     setModules(m.modules || [])
   }, [supabase, countries])
@@ -75,17 +84,12 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
     setOdd([])
   }
 
-  async function next() {
-    setErr('')
-    const problem = stepProblem(step, f, listed, countries)
-    setErrOrg(problem?.org)
-    if (problem) {
-      setErr(problem.text)
-      return
-    }
-    // The first organization is most often in the country of the phone number
-    if (step === 0 && !orgs[0].country_code)
-      setOrgs(([first, ...rest]) => [{ ...first, country_code: f.phone_country }, ...rest])
+  const fail = (text: string, org?: number) => {
+    setErr(text)
+    setErrOrg(org)
+  }
+  /** Stores what was typed so far; the answer says what the database makes of it */
+  async function store() {
     setBusy(true)
     const { data, error } = await signupSave(supabase, {
       ...f,
@@ -96,39 +100,41 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
     })
     setBusy(false)
     const saved = recordOf<SignupMe>(data)
-    if (error || !saved) {
-      setErr(error?.message || 'Something went wrong. Please try again')
-      return
-    }
+    if (!error && saved) return saved
+    setErr(error?.message || FAILED)
+    return null
+  }
+
+  async function next() {
+    const problem = stepProblem(step, f, listed, countries)
+    fail(problem?.text ?? '', problem?.org)
+    if (problem) return
+    // The first organization is most often in the country of the phone number
+    if (step === 0)
+      setOrgs(([first, ...rest]) => [{ ...first, country_code: first.country_code || f.phone_country }, ...rest])
+    const saved = await store()
+    if (!saved) return
     setMe(saved)
     if (step === 1) {
-      const problems = saved.tax_problems || []
-      const missing = problems.indexOf('MISSING')
-      if (missing >= 0) {
-        setErr('Enter the organization Tax ID')
-        setErrOrg(missing)
-        return
-      }
-      const strange = problems.flatMap((p, i) => (p === 'FORMAT' ? [i] : []))
-      if (strange.some(i => !odd.includes(i))) {
-        setOdd(strange)
-        return
-      }
+      const { missing, strange } = taxCheck(saved, odd)
+      if (missing !== undefined) return fail('Enter the organization Tax ID', missing)
+      if (strange) return setOdd(strange)
     }
     setStep(s => s + 1)
+  }
+  const back = () => {
+    setErr('')
+    setStep(s => s - 1)
   }
 
   async function finish() {
     setErr('')
-    if (!agree) {
-      setErr('Please confirm that you may register this organization')
-      return
-    }
+    if (!agree) return setErr('Please confirm that you may register this organization')
     setBusy(true)
     const r = (await post('/api/account/registration')) as PostAnswer & { me?: SignupMe | null }
     if (!r.ok) {
       setBusy(false)
-      setErr(r.error || 'Something went wrong. Please try again')
+      setErr(r.error || FAILED)
       return
     }
     if (r.me?.state === 'member') {
@@ -148,56 +154,78 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
       return
     }
     setBusy(false)
-    setErr(r.error || 'Something went wrong. Please try again')
+    setErr(r.error || FAILED)
   }
 
-  const signOut = (
-    <form action="/auth/signout" method="post" style={{ marginTop: 18 }}>
-      <button style={plainBtn}>Sign out</button>
-    </form>
-  )
+  return {
+    ...{ me, f, setF, listed, director, odd, changeOrgs, modules, setModules, agree, setAgree },
+    ...{ step, next, back, finish, haveAccount, busy, err, errOrg },
+  }
+}
+type Onboarding = ReturnType<typeof useOnboarding>
 
-  if (!me)
-    return (
-      <AuthShell title="Register your organization">
-        {err ? <Notice tone="bad">{err}</Notice> : null}
-        {err ? signOut : null}
-      </AuthShell>
-    )
+const SignOut = () => (
+  <form action="/auth/signout" method="post" style={{ marginTop: 18 }}>
+    <button style={plainBtn}>Sign out</button>
+  </form>
+)
 
-  if (me.state === 'member' || me.state === 'active' || me.state === 'done')
-    return (
-      <AuthShell title="Your account is ready">
-        <button type="button" style={primaryBtn} onClick={() => (window.location.href = '/home')}>
-          Open ByKonsol
-        </button>
-        {signOut}
-      </AuthShell>
-    )
+const Ready = () => (
+  <AuthShell title="Your account is ready">
+    <button type="button" style={primaryBtn} onClick={() => (window.location.href = '/home')}>
+      Open ByKonsol
+    </button>
+    <SignOut />
+  </AuthShell>
+)
+const Held = () => (
+  <AuthShell title="We are checking your registration">
+    <Notice tone="info">
+      ByKonsol checks a few details of your organization before opening it. We will email you as soon as it is ready.
+    </Notice>
+    <SignOut />
+  </AuthShell>
+)
+const Rejected = ({ reason }: { reason?: string | null }) => (
+  <AuthShell title="Your registration was not accepted">
+    {reason && (
+      <Notice tone="info">
+        <span translate="no">{reason}</span>
+      </Notice>
+    )}
+    <SignOut />
+  </AuthShell>
+)
+/** The states in which there is nothing to fill in */
+const SETTLED: Record<string, typeof Rejected> = {
+  ...{ member: Ready, active: Ready, done: Ready },
+  ...{ held: Held, rejected: Rejected },
+}
 
-  if (me.state === 'held')
-    return (
-      <AuthShell title="We are checking your registration">
-        <Notice tone="info">
-          ByKonsol checks a few details of your organization before opening it. We will email you as soon as it is
-          ready.
-        </Notice>
-        {signOut}
-      </AuthShell>
-    )
+const Steps = ({ step }: { step: number }) => (
+  <ol style={{ display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 22px', padding: 0 }}>
+    {STEPS.map((s, i) => (
+      <li
+        key={s}
+        aria-current={i === step ? 'step' : undefined}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          borderTop: `3px solid ${i <= step ? '#38BDF8' : 'var(--byk-border)'}`,
+          paddingTop: 8,
+          fontSize: 13,
+          fontWeight: i === step ? 600 : 400,
+          color: i === step ? 'var(--byk-text)' : 'var(--byk-sub)',
+        }}
+      >
+        {s}
+      </li>
+    ))}
+  </ol>
+)
 
-  if (me.state === 'rejected')
-    return (
-      <AuthShell title="Your registration was not accepted">
-        {me.reason && (
-          <Notice tone="info">
-            <span translate="no">{me.reason}</span>
-          </Notice>
-        )}
-        {signOut}
-      </AuthShell>
-    )
-
+function Review({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: FormCountry[] }) {
+  const { f, listed, director, agree, setAgree } = o
   const review: [string, string, boolean?][] = [
     ['Full name', f.full_name],
     ['Email', me.email || ''],
@@ -206,123 +234,139 @@ export default function OnboardingClient({ countries }: { countries: FormCountry
   ]
 
   return (
+    <>
+      <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 18px', fontSize: 14 }}>
+        {review
+          .filter(([, v]) => v)
+          .map(([k, v, text]) => (
+            <div key={k} style={{ display: 'contents' }}>
+              <dt style={{ color: 'var(--byk-sub)' }}>{k}</dt>
+              <dd
+                translate={text ? undefined : 'no'}
+                style={{ margin: 0, color: 'var(--byk-text)', overflowWrap: 'anywhere' }}
+              >
+                {v}
+              </dd>
+            </div>
+          ))}
+      </dl>
+      <ReviewOrganizations countries={countries} orgs={listed} />
+      <Notice tone="info">
+        {director && listed.length > 1
+          ? 'Your first organization opens right away and you can look around. The others open when ByKonsol makes you Logistics Director.'
+          : 'Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.'}
+      </Notice>
+      <label style={{ display: 'flex', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-text)' }}>
+        <input
+          type="checkbox"
+          checked={agree}
+          onChange={e => setAgree(e.target.checked)}
+          style={{ marginTop: 4, flexShrink: 0 }}
+        />
+        <span>I may register this organization, and ByKonsol may store these details to run the account.</span>
+      </label>
+    </>
+  )
+}
+
+/** The fields of the step that is open */
+function Fields({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: FormCountry[] }) {
+  if (o.step === 0) return <YouStep countries={countries} f={o.f} onChange={o.setF} />
+  if (o.step === 1)
+    return (
+      <OrganizationsStep
+        countries={countries}
+        orgs={o.listed}
+        director={o.director}
+        odd={o.odd}
+        onChange={o.changeOrgs}
+      />
+    )
+  if (o.step === 2) return <ModulesStep chosen={o.modules} onChange={o.setModules} />
+  return <Review o={o} me={me} countries={countries} />
+}
+
+/** What is wrong, and in which organization when there are several */
+const Problem = ({ err, errOrg, listed }: Onboarding) => (
+  <Notice tone="bad">
+    <span>{err}</span>
+    {errOrg !== undefined && listed.length > 1 && (
+      <span translate="no"> ({listed[errOrg]?.organization_name || errOrg + 1})</span>
+    )}
+  </Notice>
+)
+
+const Buttons = ({ step, busy, back }: Onboarding) => (
+  <div style={{ display: 'flex', gap: 10 }}>
+    {step > 0 && (
+      <button type="button" disabled={busy} style={{ ...plainBtn, flex: 1 }} onClick={back}>
+        Back
+      </button>
+    )}
+    <button type="submit" disabled={busy} style={{ ...primaryBtn, flex: 2, opacity: busy ? 0.6 : 1 }}>
+      {step < 3 ? 'Continue' : 'Create my organization'}
+    </button>
+  </div>
+)
+
+const HaveAccount = ({ busy, haveAccount }: Onboarding) => (
+  <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--byk-border)' }}>
+    <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>
+      Does your organization already use ByKonsol? Sign in with your username, then link Google or LinkedIn from the
+      bottom of the menu.
+    </p>
+    <button type="button" disabled={busy} style={plainBtn} onClick={haveAccount}>
+      I already have a ByKonsol account
+    </button>
+  </div>
+)
+
+const MoreNeeded = ({ reason }: { reason: string }) => (
+  <div style={{ marginBottom: 16 }}>
+    <Notice tone="info">
+      <div style={{ fontWeight: 600 }}>ByKonsol needs a little more information</div>
+      <div translate="no">{reason}</div>
+    </Notice>
+  </div>
+)
+
+const Form = ({ o, me, countries }: { o: Onboarding; me: SignupMe; countries: FormCountry[] }) => (
+  <form
+    onSubmit={e => {
+      e.preventDefault()
+      if (o.step < 3) o.next()
+      else o.finish()
+    }}
+    style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+  >
+    <Fields o={o} me={me} countries={countries} />
+    {o.err && <Problem {...o} />}
+    <Buttons {...o} />
+  </form>
+)
+
+export default function OnboardingClient({ countries }: { countries: FormCountry[] }) {
+  const o = useOnboarding(countries)
+  const { me, step, err } = o
+  if (!me)
+    return (
+      <AuthShell title="Register your organization">
+        {err && <Notice tone="bad">{err}</Notice>}
+        {err && <SignOut />}
+      </AuthShell>
+    )
+  const Settled = SETTLED[me.state]
+  if (Settled) return <Settled reason={me.reason} />
+
+  const first = step === 0
+  const askedMore = me.state === 'info'
+  return (
     <AuthShell title="Register your organization" width={880}>
-      <ol style={{ display: 'flex', gap: 8, listStyle: 'none', margin: '0 0 22px', padding: 0 }}>
-        {STEPS.map((s, i) => (
-          <li
-            key={s}
-            aria-current={i === step ? 'step' : undefined}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              borderTop: `3px solid ${i <= step ? '#38BDF8' : 'var(--byk-border)'}`,
-              paddingTop: 8,
-              fontSize: 13,
-              fontWeight: i === step ? 600 : 400,
-              color: i === step ? 'var(--byk-text)' : 'var(--byk-sub)',
-            }}
-          >
-            {s}
-          </li>
-        ))}
-      </ol>
-
-      {me.state === 'info' && me.reason && step === 0 && (
-        <div style={{ marginBottom: 16 }}>
-          <Notice tone="info">
-            <div style={{ fontWeight: 600 }}>ByKonsol needs a little more information</div>
-            <div translate="no">{me.reason}</div>
-          </Notice>
-        </div>
-      )}
-
-      <form
-        onSubmit={e => {
-          e.preventDefault()
-          if (step < 3) next()
-          else finish()
-        }}
-        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
-      >
-        {step === 0 && <YouStep countries={countries} f={f} onChange={setF} />}
-        {step === 1 && (
-          <OrganizationsStep countries={countries} orgs={listed} director={director} odd={odd} onChange={changeOrgs} />
-        )}
-        {step === 2 && <ModulesStep chosen={modules} onChange={setModules} />}
-        {step === 3 && (
-          <>
-            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 18px', fontSize: 14 }}>
-              {review
-                .filter(([, v]) => v)
-                .map(([k, v, text]) => (
-                  <div key={k} style={{ display: 'contents' }}>
-                    <dt style={{ color: 'var(--byk-sub)' }}>{k}</dt>
-                    <dd
-                      translate={text ? undefined : 'no'}
-                      style={{ margin: 0, color: 'var(--byk-text)', overflowWrap: 'anywhere' }}
-                    >
-                      {v}
-                    </dd>
-                  </div>
-                ))}
-            </dl>
-            <ReviewOrganizations countries={countries} orgs={listed} />
-            <Notice tone="info">
-              {director && listed.length > 1
-                ? 'Your first organization opens right away and you can look around. The others open when ByKonsol makes you Logistics Director.'
-                : 'Your organization opens right away and you can look around. ByKonsol then makes you its Logistics Manager or Logistics Director.'}
-            </Notice>
-            <label style={{ display: 'flex', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--byk-text)' }}>
-              <input
-                type="checkbox"
-                checked={agree}
-                onChange={e => setAgree(e.target.checked)}
-                style={{ marginTop: 4, flexShrink: 0 }}
-              />
-              <span>I may register this organization, and ByKonsol may store these details to run the account.</span>
-            </label>
-          </>
-        )}
-        {err && (
-          <Notice tone="bad">
-            <span>{err}</span>
-            {errOrg !== undefined && listed.length > 1 && (
-              <span translate="no"> ({listed[errOrg]?.organization_name || errOrg + 1})</span>
-            )}
-          </Notice>
-        )}
-        <div style={{ display: 'flex', gap: 10 }}>
-          {step > 0 && (
-            <button
-              type="button"
-              disabled={busy}
-              style={{ ...plainBtn, flex: 1 }}
-              onClick={() => {
-                setErr('')
-                setStep(s => s - 1)
-              }}
-            >
-              Back
-            </button>
-          )}
-          <button type="submit" disabled={busy} style={{ ...primaryBtn, flex: 2, opacity: busy ? 0.6 : 1 }}>
-            {step < 3 ? 'Continue' : 'Create my organization'}
-          </button>
-        </div>
-      </form>
-
-      {step === 0 && me.state !== 'info' && (
-        <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--byk-border)' }}>
-          <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: 'var(--byk-sub)' }}>
-            Does your organization already use ByKonsol? Sign in with your username, then link Google or LinkedIn from
-            the bottom of the menu.
-          </p>
-          <button type="button" disabled={busy} style={plainBtn} onClick={haveAccount}>
-            I already have a ByKonsol account
-          </button>
-        </div>
-      )}
-      {signOut}
+      <Steps step={step} />
+      {first && askedMore && me.reason && <MoreNeeded reason={me.reason} />}
+      <Form o={o} me={me} countries={countries} />
+      {first && !askedMore && <HaveAccount {...o} />}
+      <SignOut />
     </AuthShell>
   )
 }
