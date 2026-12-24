@@ -18,6 +18,7 @@ import {
 } from '../lib/claims'
 import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { FormWindow } from './parts'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
 const MOVE_NAMES = [...MOVES, { value: 'REVERSAL', label: 'Reversed' }]
@@ -198,6 +199,7 @@ function MoveForm({ m, g }: { m: Claims; g: Guarantee }) {
       save={() => m.saveMove({ ...f, guarantee_id: g.id, moved_on: day })}
     >
       <Hint>Duty stays guaranteed until customs releases it. An export alone does not free the guarantee.</Hint>
+      {!m.lines.PAY && <NoAnswer why={m.linesWhy} again={() => m.loadLines('PAY')} />}
       <div style={grid}>
         <Field label="WHAT">
           <Select value={f.kind} onChange={kind => set({ kind })} options={MOVES} />

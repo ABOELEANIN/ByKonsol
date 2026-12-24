@@ -1,0 +1,447 @@
+// @vitest-environment jsdom
+// Guarantees and claims, and the inbox of the legal registry, as a person uses them.
+import { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeDb } from './support/fakeDb'
+import { partOf } from './support/part'
+
+const { client } = vi.hoisted(() => ({ client: { db: {} as object } }))
+vi.mock('@/infra/supabase/client', () => ({ createClient: () => client.db }))
+import { ClaimsClient } from '@/features/claims/components/ClaimsClient'
+import type { Claim, Guarantee, Home, Money } from '@/features/claims/lib/claims'
+import { GiveLinks, Inbox } from '@/features/platform/components/legal/LegalInbox'
+
+let server: ReturnType<typeof fakeDb>
+let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
+const NO = { error: { message: 'Not allowed' } }
+beforeEach(() => void vi.restoreAllMocks())
+afterEach(() => page.leave())
+
+const sent = (fn: string) => (server.last(`rpc.${fn}`, 'call') as { p: Record<string, unknown> }).p
+const count = (on: string) => server.calls.filter(c => c.on === on).length
+/** Fills the box in the field with this heading. */
+const fill = async (heading: string, value: string) => {
+  const box = [...page.at.querySelectorAll('input,select,textarea')].find(b =>
+    document.getElementById(b.getAttribute('aria-labelledby') || '')?.textContent?.startsWith(heading),
+  )
+  if (!box) throw new Error(`No box "${heading}"`)
+  box.setAttribute('data-now', '')
+  await page.type(value, '[data-now]')
+  box.removeAttribute('data-now')
+}
+const labelled = (label: string, value: string) => page.type(value, `[aria-label="${label}"]`)
+const cells = () => [...page.at.querySelectorAll('td')].map(td => td.textContent)
+
+const MONEY: Money = {
+  ...{ currency: 'EGP', suspended: 900, suspended_unknown: 2, guaranteed: 1000, guarantee_used: 700 },
+  ...{ guarantee_expired: 100, duty_paid: 50, duty_back: 40, duty_claimed: 30, not_sent: 20, pending: 10 },
+  ...{ outstanding: 5, received: 3, refused: 0 },
+}
+const GUARANTEE: Guarantee = {
+  ...{ id: 'g1', guarantee_no: 'LG-1', kind: 'BANK', issuer: 'First Bank', scheme: 'TAD', currency: 'EGP' },
+  ...{ amount: 1000, issued_on: '2025-01-01', expires_on: '2025-12-31', last_day: '2025-12-31', note: null, used: 700 },
+  moves: [
+    {
+      ...{ id: 11, kind: 'USE', amount: 700, new_expiry: null, moved_on: '2025-02-01', reference: 'R1', note: 'first' },
+      ...{ declaration_id: 'd1', declaration_no: 'ICD-1', reversed: false },
+    },
+    {
+      ...{ id: 12, kind: 'EXTEND', amount: null, new_expiry: '2025-12-31', moved_on: '2025-03-01', reference: null },
+      ...{ note: null, declaration_id: null, declaration_no: null, reversed: true },
+    },
+  ],
+}
+const CLAIM: Claim = {
+  ...{ id: 'c1', module: 'DRW', claim_no: 'DRW-1', programme: null, authority: null, authority_ref: null },
+  ...{ currency: 'EGP', status: 'PART_APPROVED', submitted_on: null, due_on: '2027-01-05', source_id: 's1' },
+  ...{ note: null, prepared_by: null, claimed: 100, approved: 60, rejected: 10, received: 20, written_off: 5 },
+  lines: [
+    {
+      ...{ declaration_line_id: 'l1', basis: null, rate_pct: null, amount: 100, declaration_no: 'ICD-1' },
+      ...{ line_no: 1, item_code: 'YARN', description: null },
+    },
+  ],
+  events: [
+    {
+      ...{ id: 21, action: 'DECIDE', to_status: 'PART_APPROVED', amount: 60, rejected: 10, happened_on: '2026-12-01' },
+      ...{ reference: 'D-7', note: null, by: 'Mona', reversed: false },
+    },
+  ],
+}
+const HOME: Home = {
+  ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', is_admin: true },
+  ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
+  deadlines: [
+    { kind: 'GUARANTEE', what: 'LG-1', due: '2025-12-31', days_left: -3 },
+    { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-05', days_left: 12 },
+  ],
+  sources: [
+    {
+      ...{ id: 's1', module: 'DRW', jurisdiction: 'EG', authority: 'Customs', regulation: 'Law X', article: '9' },
+      ...{ says: 'Duty may come back', url: 'https://example.com/law', effective_from: null, effective_to: null },
+      ...{ evidence: 'OFFICIAL', verified_on: null, review_on: null, note: null },
+    },
+  ],
+}
+const DRW = [
+  {
+    ...{ line_id: 'l1', declaration_no: 'ICD-1', line_no: 1, item_code: 'YARN', description: null, currency: 'EGP' },
+    ...{ paid: 400, last_day: null, share_used: 0.5, share_proven: 0.5, entitled: 200, claimed: 150 },
+  },
+  {
+    ...{ line_id: 'l2', declaration_no: 'ICD-2', line_no: 1, item_code: null, description: null, currency: 'EGP' },
+    ...{ paid: 90, last_day: '2027-02-01', share_used: 0, share_proven: 0, entitled: 0, claimed: 0 },
+  },
+]
+const EXPORT = { line_no: 1, item_code: 'SHIRT', description: null, quantity: 5, uom: 'EA', currency: 'USD' }
+const EDF = [
+  { ...EXPORT, line_id: 'e1', declaration_no: 'ECD-1', status: 'RELEASED', value: 1000, claimed: { FAIRS: 400 } },
+  { ...EXPORT, line_id: 'e2', declaration_no: 'ECD-2', status: 'RELEASED', value: null, claimed: {} },
+  { ...EXPORT, line_id: 'e3', declaration_no: 'ECD-3', status: 'DRAFT', value: 7, claimed: {} },
+]
+const PAY = [
+  {
+    ...{ declaration_id: 'd1', declaration_no: 'ICD-1', regime: 'HOME_USE', status: 'RELEASED', paid_on: null },
+    ...{ payment_ref: null, currency: 'EGP', suspended: false },
+    lines: [
+      { line_id: 'l1', line_no: 1, item_code: 'YARN', description: 'Cotton', duty_estimate: 410, duty_paid: null },
+      { line_id: 'l3', line_no: 2, item_code: null, description: null, duty_estimate: null, duty_paid: null },
+    ],
+  },
+  {
+    ...{ declaration_id: 'd2', declaration_no: null, regime: 'TEMPORARY', status: 'RELEASED', paid_on: null },
+    ...{ payment_ref: null, currency: 'EGP', suspended: true, lines: [] },
+  },
+]
+const lines = (call: { value: unknown }) => ({ PAY, DRW, EDF })[(call.value as { p_kind: 'PAY' }).p_kind]
+
+async function open(tab?: string, home: Partial<Home> | typeof NO = {}, given: Record<string, unknown> = {}) {
+  server = fakeDb({
+    'rpc.fn_rcv_home': 'error' in home ? home : { ...HOME, ...home },
+    'rpc.fn_rcv_lines': lines,
+    ...given,
+  })
+  client.db = server.db
+  page = await partOf(ClaimsClient, {})
+  if (tab) await page.press(tab)
+}
+
+describe('guarantees and claims', () => {
+  it('says why nothing can be shown, and asks again', async () => {
+    await open(undefined, NO)
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_rcv_home'] = HOME
+    await page.press('TRY AGAIN')
+    expect(page.text()).not.toContain('Not allowed')
+    // 900 suspended, 700 guaranteed, of which 100 ended: 300 has no guarantee
+    expect(page.text()).toContain('SUSPENDED WITHOUT A GUARANTEE300.00')
+    expect(page.text()).toContain('Lots without a value: 2')
+    expect(cells()).toEqual(expect.arrayContaining(['Guarantee ends', 'OVERDUE', 'Claim', '12']))
+  })
+
+  it('keeps what is on the screen when a later answer is refused', async () => {
+    await open()
+    server.answers['rpc.fn_rcv_home'] = NO
+    await page.press('Two people for every claim')
+    expect(server.last('rpc.fn_rcv_setting_save', 'call')).toEqual({ p_two_people: false })
+    expect(page.text()).toContain('Not allowed')
+    expect(page.text()).toContain('DEADLINES')
+  })
+
+  it('says that there is nothing yet, and what to switch on first', async () => {
+    const none = { money: [], deadlines: [], claims: [], guarantees: [], sources: [], is_admin: false }
+    await open(undefined, { ...none, on: { CST: true, DRW: false, EDF: false } }, { 'rpc.fn_rcv_lines': [] })
+    expect(page.text()).toContain('No guarantees, claims or suspended duty yet.')
+    await page.press('GUARANTEES')
+    expect(page.text()).toContain('No guarantees yet.')
+    await page.press('CLAIMS')
+    expect(page.text()).toContain('Switch on Drawback or Export support in Settings')
+    await page.press('PAID DUTY')
+    expect(page.text()).toContain('No import declaration is lodged yet.')
+    await page.press('LEGAL SOURCES')
+    expect(page.text()).toContain('No legal sources yet.')
+    expect(page.button('+ NEW SOURCE')).toBeUndefined()
+  })
+
+  it('a guarantee is changed with what it has, and a refused save keeps the window', async () => {
+    await open('GUARANTEES', {}, { 'rpc.fn_rcv_guarantee_save': NO })
+    expect(page.text()).toContain('Expired')
+    expect(cells()).toContain('300.00')
+    await page.press('EDIT')
+    await fill('AMOUNT', '1500')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_guarantee_save')).toMatchObject({ id: 'g1', amount: '1500', kind: 'BANK', note: '' })
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_rcv_guarantee_save'] = 'g1'
+    await page.press('SAVE')
+    expect(page.text()).not.toContain('EDIT GUARANTEE')
+    await page.press('+ NEW GUARANTEE')
+    await fill('GUARANTEE NUMBER', 'LG-2')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_guarantee_save')).toMatchObject({ id: '', guarantee_no: 'LG-2', currency: 'EGP' })
+  })
+
+  it('a use names its declaration; an extension asks for the new last day instead', async () => {
+    await open('GUARANTEES')
+    await page.press('USE OR RELEASE')
+    await fill('AMOUNT', '20')
+    await fill('IMPORT DECLARATION', 'd1')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_guarantee_move_save')).toMatchObject({
+      ...{ guarantee_id: 'g1', kind: 'USE', amount: '20', declaration_id: 'd1' },
+    })
+    await page.press('USE OR RELEASE')
+    await fill('WHAT', 'EXTEND')
+    expect(page.text()).not.toContain('IMPORT DECLARATION')
+    await fill('NEW LAST DAY', '2027-12-31')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_guarantee_move_save')).toMatchObject({ kind: 'EXTEND', new_expiry: '2027-12-31', amount: '' })
+  })
+
+  it('declarations that cannot be read are not shown as an empty list', async () => {
+    await open('GUARANTEES', {}, { 'rpc.fn_rcv_lines': NO })
+    await page.press('USE OR RELEASE')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_rcv_lines'] = PAY
+    await page.press('TRY AGAIN')
+    expect(page.text()).not.toContain('Not allowed')
+    expect(page.text()).toContain('ICD-1 · HOME_USE')
+  })
+
+  it('a movement is taken back with a reason, never without one', async () => {
+    await open('GUARANTEES')
+    await page.press('HISTORY')
+    expect(cells()).toEqual(expect.arrayContaining(['New last day REVERSED', 'R1 · first', '2025-12-31']))
+    await page.press('REVERSE')
+    expect(page.button('REVERSE')?.disabled).toBe(true)
+    await labelled('Reason', 'Wrong day')
+    await page.press('REVERSE')
+    expect(sent('fn_rcv_guarantee_move_save')).toEqual({
+      ...{ guarantee_id: 'g1', kind: 'REVERSAL', reverses_id: 11, note: 'Wrong day' },
+    })
+  })
+
+  it('a claim shows what is still open, and a step starts with the usual amount', async () => {
+    await open('CLAIMS')
+    // 100 claimed, 60 approved and 10 refused; 20 received and 5 written off
+    expect(cells()).toEqual(expect.arrayContaining(['30.00', '35.00']))
+    await page.press('OPEN')
+    await page.press('Record money received')
+    await fill('REFERENCE', 'BANK-3')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_event_save')).toMatchObject({
+      ...{ claim_id: 'c1', action: 'RECEIVE', amount: '35', reference: 'BANK-3' },
+    })
+    expect(sent('fn_rcv_claim_event_save')).not.toHaveProperty('due_on')
+    await page.press('Appeal')
+    await fill('REASON', 'Papers were complete')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_event_save')).toMatchObject({ action: 'APPEAL', due_on: '2027-01-05', amount: '' })
+  })
+
+  it('an approval without a confirmed legal source asks why', async () => {
+    await open('CLAIMS', { claims: [{ ...CLAIM, status: 'REVIEW' }] })
+    await page.press('OPEN')
+    await page.press('Approve')
+    expect(page.text()).toContain('The legal source of this claim is not confirmed.')
+    server.answers['rpc.fn_rcv_claim_event_save'] = NO
+    await page.press('SAVE')
+    expect(page.text()).toContain('Not allowed')
+    expect(page.text()).toContain('DRW-1 · Approve')
+  })
+
+  it('duty back: what the claim itself holds is free, and only proven lines can be chosen', async () => {
+    await open('CLAIMS', { claims: [{ ...CLAIM, status: 'DRAFT', claimed: 100 }] })
+    await page.press('OPEN')
+    await page.press('EDIT')
+    // 200 proven, 150 claimed, 100 of them by this claim
+    expect(cells()).toContain('150.00')
+    expect(page.at.querySelector<HTMLInputElement>('[aria-label="Amount for ICD-2 / 1"]')?.disabled).toBe(true)
+    await page.press('ALL')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([
+      { declaration_line_id: 'l1', amount: '150', basis: '', rate_pct: '' },
+    ])
+  })
+
+  it('export support: the programme decides what is left, and value times rate is the amount', async () => {
+    await open('CLAIMS')
+    await page.press('+ CLAIM EXPORT SUPPORT')
+    expect(page.text()).toContain('Exchange rate missing')
+    expect(page.text()).not.toContain('ECD-3')
+    expect(cells()).toContain('1,000.00 USD')
+    await fill('SUPPORT PROGRAMME', 'fairs')
+    expect(cells()).toContain('600.00 USD')
+    await labelled('Value for ECD-1 / 1 · SHIRT', '200')
+    await labelled('Rate for ECD-1 / 1 · SHIRT', '8')
+    expect(cells()).toContain('16.00')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save')).toMatchObject({
+      module: 'EDF',
+      lines: [{ declaration_line_id: 'e1', basis: '200', rate_pct: '8' }],
+    })
+    await page.press('+ CLAIM EXPORT SUPPORT')
+    await labelled('Value for ECD-1 / 1 · SHIRT', '200')
+    await labelled('Value for ECD-1 / 1 · SHIRT', '')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_claim_save').lines).toEqual([])
+  })
+
+  it('lines to claim that cannot be read say why', async () => {
+    await open('CLAIMS', {}, { 'rpc.fn_rcv_lines': NO })
+    await page.press('+ CLAIM DUTY BACK')
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_rcv_lines'] = []
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('No import line with paid duty yet.')
+  })
+
+  it('an estimate is never shown as paid; each line gets what the receipt says', async () => {
+    await open('PAID DUTY')
+    expect(cells()).toEqual(expect.arrayContaining(['HOME USE', '410.00 EGP', '—', 'Suspended']))
+    await page.press('RECORD PAYMENT')
+    await fill('CUSTOMS RECEIPT', 'RC-5')
+    await labelled('Paid duty for line 1', '395.5')
+    await page.press('SAVE')
+    expect(sent('fn_rcv_payment_save')).toMatchObject({
+      ...{ declaration_id: 'd1', payment_ref: 'RC-5', currency: 'EGP' },
+      lines: [
+        { line_id: 'l1', tax_type: 'DUTY', amount: '395.5' },
+        { line_id: 'l3', tax_type: 'DUTY', amount: '' },
+      ],
+    })
+  })
+
+  it('a legal source counts as confirmed only when a person ticks it', async () => {
+    await open('LEGAL SOURCES')
+    expect(page.text()).toContain('Not confirmed')
+    await page.press('EDIT')
+    await page.press('SAVE')
+    expect(sent('fn_reg_source_save')).toMatchObject({ id: 's1', verified: false })
+    await page.press('EDIT')
+    await fill('WHERE FROM', 'SECONDARY')
+    await page.press('I have read the law itself')
+    await page.press('SAVE')
+    expect(sent('fn_reg_source_save')).toMatchObject({ evidence: 'SECONDARY', verified: true })
+    await page.press('+ NEW SOURCE')
+    await fill('LAW', 'Law Y')
+    await page.press('SAVE')
+    expect(sent('fn_reg_source_save')).toMatchObject({ module: 'CST', regulation: 'Law Y', verified: false })
+  })
+
+  it('which regimes go together: an answer is saved with its reason and source', async () => {
+    const pair = { module_a: 'DRW', module_b: 'EDF', answer: 'REVIEW' }
+    const PAIRS = {
+      is_admin: true,
+      pairs: [{ ...pair, id: 'p1', why: 'Not read yet', source_id: null, source: 'Law X', verified_on: null }],
+      exports: [
+        {
+          ...{ id: 'x1', declaration_no: 'ECD-1', item_code: null, pairs: [pair] },
+          uses: [{ module: 'DRW', refs: ['DRW-1', 'DRW-2'] }],
+        },
+      ],
+    }
+    await open('WHAT GOES TOGETHER', {}, { 'rpc.fn_pair_home': NO })
+    expect(page.text()).toContain('Not allowed')
+    server.answers['rpc.fn_pair_home'] = PAIRS
+    await page.press('TRY AGAIN')
+    expect(cells()).toEqual(expect.arrayContaining(['Duty back (drawback) DRW-1, DRW-2', 'Law XNot confirmed']))
+    await page.press('EDIT')
+    await fill('ANSWER', 'EXCLUSIVE')
+    await fill('LEGAL SOURCE', 's1')
+    await fill('REASON', 'The law says so')
+    server.answers['rpc.fn_pair_save'] = NO
+    await page.press('SAVE')
+    expect(page.at.querySelector('textarea')?.value).toBe('The law says so')
+    server.answers['rpc.fn_pair_save'] = null
+    await page.press('SAVE')
+    expect(sent('fn_pair_save')).toEqual({ id: 'p1', answer: 'EXCLUSIVE', why: 'The law says so', source_id: 's1' })
+    expect(page.at.querySelector('textarea')).toBeNull()
+  })
+})
+
+describe('the inbox of the legal registry', () => {
+  const flash = vi.fn()
+  const onDone = vi.fn()
+  const choose = (file: File) =>
+    act(async () => {
+      const box = page.at.querySelector<HTMLInputElement>('input[type=file]')
+      Object.defineProperty(box, 'files', { value: [file], configurable: true })
+      box?.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  const inbox = async (given: Record<string, unknown> = {}) => {
+    flash.mockClear()
+    onDone.mockClear()
+    server = fakeDb(given)
+    page = await partOf(Inbox, { supabase: server.db as never, flash, onDone })
+  }
+
+  it('a file is stored once, also when the rest is refused first, and its box is empty afterwards', async () => {
+    await inbox({ 'rpc.fn_lex_inbox_add': NO })
+    expect(page.button('ADD TO INBOX')?.disabled).toBe(true)
+    await choose(new File(['x'], 'decree 5/ل.pdf'))
+    const box = page.at.querySelector('input[type=file]')
+    await page.press('ADD TO INBOX')
+    expect(flash).toHaveBeenLastCalledWith('Not allowed', false)
+    expect(onDone).not.toHaveBeenCalled()
+    server.answers['rpc.fn_lex_inbox_add'] = 1
+    await page.press('ADD TO INBOX')
+    expect(count('storage')).toBe(1)
+    const [path] = server.last('storage', 'upload') as [string]
+    expect(path).toMatch(/^\d+-decree_5[\w.-]*\.pdf$/)
+    expect(server.last('rpc.fn_lex_inbox_add', 'call')).toMatchObject({ p_kind: 'document', p_file_path: path })
+    expect(onDone).toHaveBeenCalledTimes(1)
+    expect(page.at.querySelector('input[type=file]')).not.toBe(box)
+    expect(page.button('ADD TO INBOX')?.disabled).toBe(true)
+  })
+
+  it('a file that cannot be stored stops the message', async () => {
+    await inbox({ 'storage.upload': NO })
+    await choose(new File(['x'], 'a.pdf'))
+    await page.press('ADD TO INBOX')
+    expect(flash).toHaveBeenLastCalledWith('Not allowed', false)
+    expect(count('rpc.fn_lex_inbox_add')).toBe(0)
+  })
+
+  it('a pasted message is a signal, a chosen kind stays', async () => {
+    await inbox()
+    await page.type('New rule', 'textarea')
+    await page.press('ADD TO INBOX')
+    expect(server.last('rpc.fn_lex_inbox_add', 'call')).toMatchObject({ p_kind: 'signal', p_content: 'New rule' })
+    await page.type('bulk', 'select')
+    await page.type('Many laws', 'textarea')
+    await page.press('ADD TO INBOX')
+    expect(server.last('rpc.fn_lex_inbox_add', 'call')).toMatchObject({ p_kind: 'bulk', p_file_path: null })
+  })
+
+  it('links are counted, sent together, and told apart from links that wait already', async () => {
+    server = fakeDb({ 'rpc.fn_lex_links_add': 2 })
+    const link = (id: string, status: string, url: string) => ({ id, status, url, uploaded_at: '2026-12-01' })
+    page = await partOf(GiveLinks, {
+      ...{ supabase: server.db as never, flash, onDone },
+      items: [
+        link('1', 'pending', 'https://a.example'),
+        link('2', 'done', `https://b.example/${'x'.repeat(80)}`),
+        link('3', 'failed', 'https://c.example'),
+        link('4', 'done', ''),
+      ] as never,
+    })
+    expect(page.text()).toMatch(/WAITING.*READ.*…/)
+    expect(page.button('SEND LINK')?.disabled).toBe(true)
+    await page.type('https://x.example, https://y.example\n', 'textarea')
+    await page.press('SEND 2 LINKS')
+    expect(server.last('rpc.fn_lex_links_add', 'call')).toEqual({
+      ...{ p_urls: ['https://x.example', 'https://y.example'], p_note: '' },
+    })
+    expect(flash).toHaveBeenLastCalledWith('2 links sent — read on the next run')
+    server.answers['rpc.fn_lex_links_add'] = 0
+    await page.type('https://x.example', 'textarea')
+    await page.press('SEND LINK')
+    expect(flash).toHaveBeenLastCalledWith('Already waiting to be read')
+    server.answers['rpc.fn_lex_links_add'] = NO
+    await page.type('https://z.example', 'textarea')
+    await page.press('SEND LINK')
+    expect(flash).toHaveBeenLastCalledWith('Not allowed', false)
+    expect(page.at.querySelector('textarea')?.value).toBe('https://z.example')
+  })
+})
