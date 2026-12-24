@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
 import { Badge, Btn, C, Input, Panel, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { aiManagerSet, aiManagerStatus } from '../../../data/platform'
 import { planDone, type AiPlan } from '../../../lib/aiManager'
 import { Stat } from './parts'
@@ -68,18 +70,20 @@ function GrowthTable({ growth }: { growth: AiPlan['growth'] }) {
 /** The two years in which the AI only learns: how far, what it keeps, and what it may read */
 export function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: string, ok?: boolean) => void }) {
   const [a, setA] = useState<AiPlan | null>(null)
+  const [why, setWhy] = useState('')
   const [cap, setCap] = useState<string | null>(null)
   const load = useCallback(async () => {
-    const { data, error } = await aiManagerStatus(supabase)
-    if (error) return
-    const plan = data as AiPlan
+    const answer = await aiManagerStatus(supabase)
+    setWhy(unread(answer))
+    if (!answer.data) return
+    const plan = answer.data as AiPlan
     setA(plan)
     setCap(c => c ?? String(plan.email_cap)) // what is being typed stays
   }, [supabase])
   useEffect(() => {
     load()
   }, [load])
-  if (!a) return null
+  if (!a) return <NoAnswer why={why} again={load} />
   const save = async (all: boolean | null, c: number | null) => {
     const { error } = await aiManagerSet(supabase, { p_all_shared_email: all, p_email_cap: c })
     if (error) flash(errMsg(error), false)
@@ -129,7 +133,7 @@ export function SilentPlan({ supabase, flash }: { supabase: Db; flash: (m: strin
             onChange={e => setCap(e.target.value.replace(/[^0-9]/g, ''))}
             style={{ width: 80, padding: '4px 8px', fontSize: 13 }}
           />
-          <Btn small variant="ghost" onClick={() => save(null, Number(cap || 0))}>
+          <Btn small variant="ghost" disabled={!cap} onClick={() => save(null, Number(cap))}>
             SAVE
           </Btn>
           {!a.ai_key_saved && <Badge color={C.amber}>AI KEY NOT SAVED · EMAIL READING WAITS</Badge>}
