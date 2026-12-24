@@ -431,6 +431,47 @@ describe('landed cost', () => {
     })
   })
 
+  it('a shipment without containers says so, and the first one takes the currency of the shipment', async () => {
+    await open()
+    server.answers['rpc.fn_lcm_units'] = NO
+    await page.press('CONTAINER DAYS')
+    await fill('SHIPMENT', 's1')
+    expect(page.text()).toContain('Not allowed')
+    const none = { shipment: 's1', currency: null, units: [], unknown: 0, totals: [], booked: null }
+    server.answers['rpc.fn_lcm_units'] = none
+    await page.press('TRY AGAIN')
+    expect(page.text()).toContain('No containers yet.')
+    await page.press('+ CONTAINER')
+    await fill('CONTAINER NUMBER', 'MSCU2')
+    await fill('SIZE', '20GP')
+    await fill('ARRIVED ON', '2026-12-01')
+    await fill('LEFT THE PORT ON', '2026-12-09')
+    await fill('FREE DAYS', '7')
+    await fill('CURRENCY', 'usd')
+    const back = { ...BOX, size_type: null, arrived_on: null, running: false, ended_on: '2026-12-20', amount: 65 }
+    server.answers['rpc.fn_lcm_units'] = {
+      ...none,
+      currency: 'EGP',
+      units: [back, { ...back, unit_id: 'u2', ended_on: null }],
+    }
+    await page.press('SAVE')
+    expect(sent('fn_lcm_unit_save')).toMatchObject({
+      p: { shipment: 's1', id: '', container_no: 'MSCU2', left_on: '2026-12-09', free_days: '7', currency: 'USD' },
+    })
+    expect(page.text()).toContain('65.00 USD')
+    expect(page.text()).toContain('2026-12-20')
+    expect(page.text()).not.toContain('Not returned yet')
+    // nothing is booked yet, and all is in the currency of the organization
+    expect(() => box('EXCHANGE RATE')).toThrow()
+    expect(page.button('ADD AS COST')?.disabled).toBe(true)
+    await fill('KIND OF COST', 'FREIGHT')
+    await page.press('BL-2')
+    await page.press('BL-1')
+    await page.press('BL-2')
+    await page.press('ADD AS COST')
+    expect(JSON.stringify(sent('fn_lcm_days_save'))).toContain('["BL-1"]')
+  })
+
   it('a kind of cost in use changes only its name; a new one by weight needs its factor', async () => {
     await open()
     await page.press('KINDS OF COST')
