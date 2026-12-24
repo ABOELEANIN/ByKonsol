@@ -17,7 +17,8 @@ import { useOrgEdits } from '@/features/company/components/useOrgEdits'
 import { useTableDesign } from '@/features/master-data/hooks/useTableDesign'
 import { deleteContact, updateContact } from '@/features/partners/data/tables'
 import { usePartner } from '@/features/partners/components/usePartner'
-import { refusal, GONE } from '@/shared/ui/refusal'
+import { GONE } from '@/shared/lib/changed'
+import { refusal } from '@/shared/ui/refusal'
 
 beforeEach(() => {
   vi.clearAllMocks()

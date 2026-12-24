@@ -86,7 +86,7 @@ export function useOrders({
     T: theirLabel(kind),
     shownShared: theirOrders(shared, f),
     linksOf: (orderId: string) => links.filter(k => k.order_id === orderId),
-    entryMode: useOrderEntryMode(company, kind),
+    entryMode: useOrderEntryMode(company, kind, flash),
     pending: parties.filter(p => p.approval === 'pending'),
     temps: parties.filter(p => !p.verified && p.approval !== 'rejected'),
     approvedParties: parties.filter(p => p.approval !== 'rejected' && p.active),
