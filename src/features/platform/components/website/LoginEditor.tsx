@@ -175,7 +175,134 @@ const Told = ({ text, ok }: { text: string; ok: boolean }) => (
   </div>
 )
 
-export default function LoginEditor() {
+function Upload({ accept, pick }: { accept: string; pick: (f: File) => void }) {
+  return (
+    <input
+      type="file"
+      accept={accept}
+      onChange={e => {
+        const f = e.target.files?.[0]
+        e.target.value = ''
+        if (f) pick(f)
+      }}
+    />
+  )
+}
+
+type Draft = ReturnType<typeof useLoginDraft>
+/** The words and pictures of the page, one box each */
+function LoginForm({ c, put, flash }: Pick<Draft, 'c' | 'put' | 'flash'>) {
+  async function pickLogo(f: File) {
+    if (!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)) {
+      flash('Use a PNG, SVG, JPG or WebP picture for the logo.', false)
+      return
+    }
+    if (f.size > 150 * 1024) {
+      flash('The logo must be 150 KB or smaller.', false)
+      return
+    }
+    put('logo', await readFile(f))
+  }
+  async function pickPhoto(f: File) {
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) {
+      flash('Use a JPG, PNG or WebP picture for the background.', false)
+      return
+    }
+    if (f.size > 15 * 1024 * 1024) {
+      flash('The background picture must be 15 MB or smaller.', false)
+      return
+    }
+    try {
+      const v = await shrinkPhoto(f)
+      if (v.length > 900 * 1024) {
+        flash('This picture is still too large after resizing. Try a simpler or smaller picture.', false)
+        return
+      }
+      put('image', v)
+    } catch {
+      flash('Could not read this picture.', false)
+    }
+  }
+
+  const text = (
+    k: 'brand' | 'tagline' | 'userLabel' | 'userPlaceholder' | 'passLabel' | 'signIn' | 'footer',
+    label: string,
+    max = 80,
+  ) => (
+    <label className="le-field">
+      {label}
+      <input
+        type="text"
+        maxLength={max}
+        value={c[k]}
+        placeholder={DEFAULT_LOGIN[k]}
+        onChange={e => put(k, e.target.value)}
+      />
+    </label>
+  )
+
+  return (
+    <>
+      <h3>Logo</h3>
+      <div className="le-row">
+        <span className="le-logo">
+          <Logo src={c.logo} />
+        </span>
+        <label className="le-btn le-upload">
+          Upload logo
+          <Upload accept="image/png,image/svg+xml,image/jpeg,image/webp" pick={pickLogo} />
+        </label>
+        <button type="button" className="le-btn le-quiet" disabled={!c.logo} onClick={() => put('logo', '')}>
+          Use the ByK mark
+        </button>
+      </div>
+      <h3>Words</h3>
+      {text('brand', 'Name under the logo', 40)}
+      {text('tagline', 'Line under the name')}
+      <label className="le-field">
+        Message under the name (optional)
+        <textarea
+          rows={2}
+          maxLength={300}
+          value={c.note}
+          onChange={e => put('note', e.target.value)}
+          placeholder="For example: The portal will be offline on Friday from 22:00 to 23:00."
+        />
+      </label>
+      {text('userLabel', 'Username box title', 40)}
+      {text('userPlaceholder', 'Example shown in the username box')}
+      {text('passLabel', 'Password box title', 40)}
+      {text('signIn', 'Sign-in button', 30)}
+      {text('footer', 'Line at the bottom of the box')}
+      <h3>Background picture</h3>
+      <div className="le-row">
+        <label className="le-btn le-upload">
+          {c.image ? 'Change picture' : 'Upload picture'}
+          <Upload accept="image/jpeg,image/png,image/webp" pick={pickPhoto} />
+        </label>
+        <button type="button" className="le-btn le-quiet" disabled={!c.image} onClick={() => put('image', '')}>
+          Remove picture
+        </button>
+      </div>
+      {c.image && (
+        <label className="le-field">
+          Darken the picture: {c.dim}%
+          <input
+            type="range"
+            min={0}
+            max={90}
+            step={5}
+            value={c.dim}
+            onChange={e => put('dim', Number(e.target.value))}
+          />
+        </label>
+      )}
+    </>
+  )
+}
+
+/** What is published, and what was changed here and not published yet */
+function useLoginDraft() {
   const supabase = useMemo(() => createClient(), [])
   const [published, setPublished] = useState<LoginContent>(DEFAULT_LOGIN)
   const [hasRow, setHasRow] = useState(false)
@@ -247,6 +374,11 @@ export default function LoginEditor() {
       'Published. The sign-in page shows these changes now. New words are translated into every language within a few minutes.',
     )
   }
+  return { note, flash, published, publishedAt: hasRow ? at : null, c, setC, put, loaded, busy, dirty, publish }
+}
+
+export default function LoginEditor() {
+  const { note, flash, published, publishedAt, c, setC, put, loaded, busy, dirty, publish } = useLoginDraft()
   function discard() {
     if (!window.confirm('Throw away all changes since the last publish?')) return
     setC(published)
@@ -260,64 +392,13 @@ export default function LoginEditor() {
       return
     setC(DEFAULT_LOGIN)
   }
-  async function pickLogo(f?: File) {
-    if (!f) return
-    if (!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)) {
-      flash('Use a PNG, SVG, JPG or WebP picture for the logo.', false)
-      return
-    }
-    if (f.size > 150 * 1024) {
-      flash('The logo must be 150 KB or smaller.', false)
-      return
-    }
-    put('logo', await readFile(f))
-  }
-  async function pickPhoto(f?: File) {
-    if (!f) return
-    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) {
-      flash('Use a JPG, PNG or WebP picture for the background.', false)
-      return
-    }
-    if (f.size > 15 * 1024 * 1024) {
-      flash('The background picture must be 15 MB or smaller.', false)
-      return
-    }
-    try {
-      const v = await shrinkPhoto(f)
-      if (v.length > 900 * 1024) {
-        flash('This picture is still too large after resizing. Try a simpler or smaller picture.', false)
-        return
-      }
-      put('image', v)
-    } catch {
-      flash('Could not read this picture.', false)
-    }
-  }
-
-  const text = (
-    k: 'brand' | 'tagline' | 'userLabel' | 'userPlaceholder' | 'passLabel' | 'signIn' | 'footer',
-    label: string,
-    max = 80,
-  ) => (
-    <label className="le-field">
-      {label}
-      <input
-        type="text"
-        maxLength={max}
-        value={c[k]}
-        placeholder={DEFAULT_LOGIN[k]}
-        onChange={e => put(k, e.target.value)}
-      />
-    </label>
-  )
-
   return (
     <div className="le">
       <style dangerouslySetInnerHTML={{ __html: LE_CSS }} />
       <div className="le-bar" role="toolbar" aria-label="Sign-in page editor">
         <div className="le-title">
           <strong>Sign-in page</strong>
-          <span>{loaded ? stateOf(dirty, hasRow ? at : null) : !note && 'Loading…'}</span>
+          <span>{loaded ? stateOf(dirty, publishedAt) : !note && 'Loading…'}</span>
         </div>
         <div className="le-spacer" />
         <a className="le-btn" href="/login" target="_blank" rel="noopener noreferrer">
@@ -337,76 +418,7 @@ export default function LoginEditor() {
       </p>
       <div className="le-cols">
         <div className="le-form">
-          <h3>Logo</h3>
-          <div className="le-row">
-            <span className="le-logo">
-              <Logo src={c.logo} />
-            </span>
-            <label className="le-btn le-upload">
-              Upload logo
-              <input
-                type="file"
-                accept="image/png,image/svg+xml,image/jpeg,image/webp"
-                onChange={e => {
-                  const f = e.target.files?.[0]
-                  e.target.value = ''
-                  pickLogo(f)
-                }}
-              />
-            </label>
-            <button type="button" className="le-btn le-quiet" disabled={!c.logo} onClick={() => put('logo', '')}>
-              Use the ByK mark
-            </button>
-          </div>
-          <h3>Words</h3>
-          {text('brand', 'Name under the logo', 40)}
-          {text('tagline', 'Line under the name')}
-          <label className="le-field">
-            Message under the name (optional)
-            <textarea
-              rows={2}
-              maxLength={300}
-              value={c.note}
-              onChange={e => put('note', e.target.value)}
-              placeholder="For example: The portal will be offline on Friday from 22:00 to 23:00."
-            />
-          </label>
-          {text('userLabel', 'Username box title', 40)}
-          {text('userPlaceholder', 'Example shown in the username box')}
-          {text('passLabel', 'Password box title', 40)}
-          {text('signIn', 'Sign-in button', 30)}
-          {text('footer', 'Line at the bottom of the box')}
-          <h3>Background picture</h3>
-          <div className="le-row">
-            <label className="le-btn le-upload">
-              {c.image ? 'Change picture' : 'Upload picture'}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={e => {
-                  const f = e.target.files?.[0]
-                  e.target.value = ''
-                  pickPhoto(f)
-                }}
-              />
-            </label>
-            <button type="button" className="le-btn le-quiet" disabled={!c.image} onClick={() => put('image', '')}>
-              Remove picture
-            </button>
-          </div>
-          {c.image && (
-            <label className="le-field">
-              Darken the picture: {c.dim}%
-              <input
-                type="range"
-                min={0}
-                max={90}
-                step={5}
-                value={c.dim}
-                onChange={e => put('dim', Number(e.target.value))}
-              />
-            </label>
-          )}
+          <LoginForm {...{ c, put, flash }} />
           <h3>Start over</h3>
           <div>
             <button type="button" className="le-btn le-quiet" onClick={restore}>

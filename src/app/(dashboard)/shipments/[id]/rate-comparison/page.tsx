@@ -6,6 +6,194 @@ import { MODULE_COLORS } from '@/shared/lib/modules'
 import { shipmentQuotations, shipmentView } from '@/features/shipments/pages'
 import { found, needed } from '@/shared/lib/answers'
 
+type Quotes = NonNullable<Awaited<ReturnType<typeof shipmentQuotations>>['data']>
+function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
+  return (
+    <thead>
+      <tr style={{ borderBottom: '1px solid var(--byk-border)' }}>
+        <th
+          style={{
+            textAlign: 'left',
+            padding: '8px 12px',
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 12,
+            color: 'var(--byk-dim)',
+            letterSpacing: '0.03em',
+            fontWeight: 400,
+          }}
+        >
+          LINE ITEM
+        </th>
+        {quotes.map(q => (
+          <th
+            key={q.id}
+            style={{
+              textAlign: 'right',
+              padding: '8px 12px',
+              fontFamily: "'Poppins',sans-serif",
+              fontSize: 12,
+              letterSpacing: '0.03em',
+              fontWeight: 400,
+              color: q.status === 'SELECTED' ? accent : 'var(--byk-sub)',
+              minWidth: 140,
+            }}
+          >
+            {q.lsp_name}
+            <br />
+            <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{q.lsp_role}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+  )
+}
+
+function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null }) {
+  return (
+    <tr style={{ borderTop: '2px solid var(--byk-border)', background: 'var(--byk-bg)' }}>
+      <td
+        style={{
+          padding: '10px 12px',
+          fontFamily: "'Poppins',sans-serif",
+          fontWeight: 700,
+          fontSize: 12,
+          color: 'var(--byk-text)',
+          letterSpacing: '0.03em',
+        }}
+      >
+        TOTAL
+      </td>
+      {quotes.map(q => {
+        const total = parseFloat(String(q.total_rate || 0))
+        const isLowest = total === minTotal
+        return (
+          <td
+            key={q.id}
+            style={{
+              padding: '10px 12px',
+              textAlign: 'right',
+              fontFamily: "'Poppins',sans-serif",
+              fontWeight: 900,
+              fontSize: 16,
+              color: isLowest ? '#22C55E' : 'var(--byk-text)',
+            }}
+          >
+            {q.currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            {isLowest && (
+              <span
+                style={{
+                  display: 'block',
+                  fontFamily: "'Poppins',sans-serif",
+                  fontSize: 11,
+                  color: '#22C55E',
+                  letterSpacing: '0.03em',
+                  fontWeight: 400,
+                }}
+              >
+                LOWEST
+              </span>
+            )}
+          </td>
+        )
+      })}
+    </tr>
+  )
+}
+
+type ComparisonProps = { quotes: Quotes; accent: string; minTotal: number | null; shipmentId: string }
+/** One row for each kind of cost, one column for each offer */
+function Comparison({ quotes, accent, minTotal, shipmentId }: ComparisonProps) {
+  const rateTypes = Array.from(new Set(quotes.flatMap(q => (q.rate_lines || []).map(l => l.type)))) as string[]
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Poppins',sans-serif", fontSize: 13 }}>
+        <Offers {...{ quotes, accent }} />
+        <tbody>
+          {rateTypes.map(type => (
+            <tr key={type} style={{ borderBottom: '1px solid var(--byk-border)' }}>
+              <td
+                style={{
+                  padding: '8px 12px',
+                  color: 'var(--byk-sub)',
+                  fontFamily: "'Poppins',sans-serif",
+                  fontSize: 12,
+                  letterSpacing: '0.03em',
+                }}
+              >
+                {type}
+              </td>
+              {quotes.map(q => {
+                const line = (q.rate_lines || []).find(l => l.type === type)
+                return (
+                  <td
+                    key={q.id}
+                    style={{
+                      padding: '8px 12px',
+                      textAlign: 'right',
+                      color: line ? 'var(--byk-text)' : 'var(--byk-muted)',
+                      fontFamily: "'Poppins',sans-serif",
+                      fontSize: 13,
+                    }}
+                  >
+                    {line
+                      ? `${q.currency} ${parseFloat(String(line.amount || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                      : '—'}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+          <Totals {...{ quotes, minTotal }} />
+          <tr>
+            <td style={{ padding: '10px 12px' }}></td>
+            {quotes.map(q => (
+              <td key={q.id} style={{ padding: '10px 12px', textAlign: 'right' }}>
+                <RateComparisonActions
+                  quotationId={q.id}
+                  shipmentId={shipmentId}
+                  isSelected={q.status === 'SELECTED'}
+                />
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function NoQuotations({ accent, shipmentId }: { accent: string; shipmentId: string }) {
+  return (
+    <div
+      style={{
+        background: 'var(--byk-surface)',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 10,
+        padding: '40px 24px',
+        textAlign: 'center',
+      }}
+    >
+      <div
+        style={{
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 13,
+          color: 'var(--byk-dim)',
+          letterSpacing: '0.03em',
+          marginBottom: 8,
+        }}
+      >
+        NO QUOTATIONS YET
+      </div>
+      <Link
+        href={`/shipments/${shipmentId}/quotations`}
+        style={{ color: accent, fontFamily: "'Poppins',sans-serif", fontSize: 13, letterSpacing: '0.03em' }}
+      >
+        ADD QUOTATIONS →
+      </Link>
+    </div>
+  )
+}
+
 export default async function RateComparisonPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
   const supabase = await createClient()
@@ -19,8 +207,6 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
   // amounts in different currencies cannot be compared: then no quotation is called the lowest
   const oneCurrency = new Set(allQuotes.map(q => q.currency)).size === 1
   const minTotal = oneCurrency ? Math.min(...allQuotes.map(q => parseFloat(String(q.total_rate || 0)))) : null
-
-  const rateTypes = Array.from(new Set(allQuotes.flatMap(q => (q.rate_lines || []).map(l => l.type)))) as string[]
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -77,171 +263,9 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
       </div>
 
       {allQuotes.length === 0 ? (
-        <div
-          style={{
-            background: 'var(--byk-surface)',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 10,
-            padding: '40px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 13,
-              color: 'var(--byk-dim)',
-              letterSpacing: '0.03em',
-              marginBottom: 8,
-            }}
-          >
-            NO QUOTATIONS YET
-          </div>
-          <Link
-            href={`/shipments/${params.id}/quotations`}
-            style={{ color: accent, fontFamily: "'Poppins',sans-serif", fontSize: 13, letterSpacing: '0.03em' }}
-          >
-            ADD QUOTATIONS →
-          </Link>
-        </div>
+        <NoQuotations accent={accent} shipmentId={params.id} />
       ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table
-            style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Poppins',sans-serif", fontSize: 13 }}
-          >
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--byk-border)' }}>
-                <th
-                  style={{
-                    textAlign: 'left',
-                    padding: '8px 12px',
-                    fontFamily: "'Poppins',sans-serif",
-                    fontSize: 12,
-                    color: 'var(--byk-dim)',
-                    letterSpacing: '0.03em',
-                    fontWeight: 400,
-                  }}
-                >
-                  LINE ITEM
-                </th>
-                {allQuotes.map(q => (
-                  <th
-                    key={q.id}
-                    style={{
-                      textAlign: 'right',
-                      padding: '8px 12px',
-                      fontFamily: "'Poppins',sans-serif",
-                      fontSize: 12,
-                      letterSpacing: '0.03em',
-                      fontWeight: 400,
-                      color: q.status === 'SELECTED' ? accent : 'var(--byk-sub)',
-                      minWidth: 140,
-                    }}
-                  >
-                    {q.lsp_name}
-                    <br />
-                    <span style={{ fontSize: 11, color: 'var(--byk-dim)' }}>{q.lsp_role}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rateTypes.map(type => (
-                <tr key={type} style={{ borderBottom: '1px solid var(--byk-border)' }}>
-                  <td
-                    style={{
-                      padding: '8px 12px',
-                      color: 'var(--byk-sub)',
-                      fontFamily: "'Poppins',sans-serif",
-                      fontSize: 12,
-                      letterSpacing: '0.03em',
-                    }}
-                  >
-                    {type}
-                  </td>
-                  {allQuotes.map(q => {
-                    const line = (q.rate_lines || []).find(l => l.type === type)
-                    return (
-                      <td
-                        key={q.id}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'right',
-                          color: line ? 'var(--byk-text)' : 'var(--byk-muted)',
-                          fontFamily: "'Poppins',sans-serif",
-                          fontSize: 13,
-                        }}
-                      >
-                        {line
-                          ? `${q.currency} ${parseFloat(String(line.amount || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
-                          : '—'}
-                      </td>
-                    )
-                  })}
-                </tr>
-              ))}
-              <tr style={{ borderTop: '2px solid var(--byk-border)', background: 'var(--byk-bg)' }}>
-                <td
-                  style={{
-                    padding: '10px 12px',
-                    fontFamily: "'Poppins',sans-serif",
-                    fontWeight: 700,
-                    fontSize: 12,
-                    color: 'var(--byk-text)',
-                    letterSpacing: '0.03em',
-                  }}
-                >
-                  TOTAL
-                </td>
-                {allQuotes.map(q => {
-                  const total = parseFloat(String(q.total_rate || 0))
-                  const isLowest = total === minTotal
-                  return (
-                    <td
-                      key={q.id}
-                      style={{
-                        padding: '10px 12px',
-                        textAlign: 'right',
-                        fontFamily: "'Poppins',sans-serif",
-                        fontWeight: 900,
-                        fontSize: 16,
-                        color: isLowest ? '#22C55E' : 'var(--byk-text)',
-                      }}
-                    >
-                      {q.currency} {total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                      {isLowest && (
-                        <span
-                          style={{
-                            display: 'block',
-                            fontFamily: "'Poppins',sans-serif",
-                            fontSize: 11,
-                            color: '#22C55E',
-                            letterSpacing: '0.03em',
-                            fontWeight: 400,
-                          }}
-                        >
-                          LOWEST
-                        </span>
-                      )}
-                    </td>
-                  )
-                })}
-              </tr>
-              <tr>
-                <td style={{ padding: '10px 12px' }}></td>
-                {allQuotes.map(q => (
-                  <td key={q.id} style={{ padding: '10px 12px', textAlign: 'right' }}>
-                    <RateComparisonActions
-                      quotationId={q.id}
-                      shipmentId={params.id}
-                      isSelected={q.status === 'SELECTED'}
-                    />
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <Comparison {...{ accent, minTotal }} quotes={allQuotes} shipmentId={params.id} />
       )}
     </div>
   )
