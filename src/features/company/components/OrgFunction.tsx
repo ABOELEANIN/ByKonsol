@@ -150,7 +150,7 @@ export function OrgFunction({ m, g, f, fi }: FunctionProps & { fi: number }) {
         </span>
         <MailboxChip m={f.mailbox} />
         {!f.mailbox && (
-          <a href={`/email-setup#fn-${f.id}`} style={{ fontFamily: mono, fontSize: 12, color: C.blue }}>
+          <a href={`/settings?open=e-mail#fn-${f.id}`} style={{ fontFamily: mono, fontSize: 12, color: C.blue }}>
             CONNECT
           </a>
         )}

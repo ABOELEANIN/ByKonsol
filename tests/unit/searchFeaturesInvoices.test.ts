@@ -11,7 +11,11 @@ const now = vi.hoisted(() => ({ db: {} as object, me: null as object | null }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => now.db }))
 vi.mock('@/infra/supabase/admin', () => ({ createAdminClient: () => now.db }))
 vi.mock('@/infra/session/me', () => ({ getMe: async () => now.me }))
-vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useSearchParams: () => null,
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}))
 import { POST as aiBox } from '@/app/api/flow/ai/route'
 import { GET as search } from '@/app/api/search/route'
 import FeatureSettings, {
@@ -368,9 +372,7 @@ describe('what an organization has switched on', () => {
     ['/document-settings', 'DOC'],
     ['/inbox/personal/x', 'MAIL_P'],
     ['/inbox/shared?a=1', 'MAIL_S'],
-    ['/whatsapp-setup', 'MAIL_W'],
     ['/wecom', 'MAIL_C'],
-    ['/email-setup', 'MAIL'],
   ])('%s follows %s', (href, code) => {
     expect([featureAllows(href, { [code]: false }), featureAllows(href, {})]).toEqual([false, true])
     expect(featureAllows('', { [code]: false })).toBe(true)

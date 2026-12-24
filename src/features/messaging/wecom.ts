@@ -1,3 +1,2 @@
-// WeCom screens: conversations with people in WeChat, and the setup by the portal administrators.
+// WeCom conversations with people in WeChat. The setup is a card on ALL SETTINGS (settings.tsx).
 export { default as WecomClient } from './components/WecomClient'
-export { default as WecomSetupClient } from './components/WecomSetupClient'

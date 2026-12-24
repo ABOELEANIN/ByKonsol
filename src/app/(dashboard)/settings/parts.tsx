@@ -1,13 +1,14 @@
 // What the page with all settings (page.tsx) and the page of one setting ([section]/page.tsx) share.
+import { cache } from 'react'
+import Link from 'next/link'
 import { companyRows } from '@/infra/session/companies'
 import { getMe } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
 import { needed } from '@/shared/lib/answers'
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 
-/** The Portal Super Admin picks whose settings are shown: ByKonsol or a Portal Customer. Everybody else has only their own. */
-export async function pickedOrganization(asked: string | undefined) {
-  const me = await getMe()
-  if (!me?.isSuperAdmin) return null
+/** The organizations that use the portal; the others only stand in somebody's list. */
+export const portalOrganizations = cache(async () => {
   const { supabase } = await getSignedIn()
   const rows = needed(
     await companyRows(supabase)
@@ -16,28 +17,16 @@ export async function pickedOrganization(asked: string | undefined) {
       .order('name')
       .limit(1000),
   )
-  const organizations = (rows || []).flatMap(o => (o.id && o.name ? [{ id: o.id, name: o.name }] : []))
+  return (rows || []).flatMap(o => (o.id && o.name ? [{ id: o.id, name: o.name }] : []))
+})
+
+/** The Portal Super Admin picks whose settings are shown: ByKonsol or a Portal Customer. Everybody else has only their own. */
+export async function pickedOrganization(asked: string | undefined) {
+  const me = await getMe()
+  if (!me?.isSuperAdmin) return null
+  const organizations = await portalOrganizations()
   const company = organizations.find(o => o.id === asked)?.id ?? me.tenant_id
   return { organizations, company }
-}
-
-const section = {
-  marginBottom: 24,
-  background: 'var(--byk-surface)',
-  border: '1px solid var(--byk-border)',
-  borderRadius: 10,
-  overflow: 'hidden' as const,
-}
-
-const sectionHeader = {
-  padding: '12px 20px',
-  background: 'var(--byk-bg)',
-  borderBottom: '1px solid var(--byk-border)',
-  fontFamily: "'Poppins',sans-serif",
-  fontWeight: 700,
-  fontSize: 13,
-  color: 'var(--byk-sub)',
-  letterSpacing: '0.03em',
 }
 
 const row = {
@@ -55,6 +44,8 @@ const label = {
   letterSpacing: '0.03em',
 }
 
+const link = { fontFamily: "'Poppins',sans-serif", fontSize: 13, color: '#38BDF8' }
+
 const value = {
   fontFamily: "'Poppins',sans-serif",
   fontSize: 14,
@@ -63,8 +54,7 @@ const value = {
 
 export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>>['user'] }) {
   return (
-    <div style={section}>
-      <div style={sectionHeader}>ACCOUNT</div>
+    <SettingsCard id="account" icon="my-profile" title="ACCOUNT SETTINGS">
       <div style={row}>
         <span style={label}>EMAIL</span>
         <span style={value}>{user?.email}</span>
@@ -75,20 +65,27 @@ export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>
           {user?.id?.slice(0, 8)}...
         </span>
       </div>
-      <div style={{ ...row, borderBottom: 'none' }}>
+      <div style={row}>
         <span style={label}>LAST SIGN IN</span>
         <span style={{ ...value, fontFamily: "'Poppins',sans-serif", fontSize: 13, color: 'var(--byk-sub)' }}>
           {user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : '—'}
         </span>
       </div>
-    </div>
+      <div style={{ ...row, borderBottom: 'none', justifyContent: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
+        <Link href="/profile" style={link}>
+          MY PROFILE
+        </Link>
+        <Link href="/security" style={link}>
+          TWO-STEP SIGN-IN
+        </Link>
+      </div>
+    </SettingsCard>
   )
 }
 
 export function System() {
   return (
-    <div style={section}>
-      <div style={sectionHeader}>SYSTEM</div>
+    <SettingsCard id="system" icon="admin-panel" title="SYSTEM SETTINGS">
       <div style={row}>
         <span style={label}>PLATFORM</span>
         <span style={{ ...value, color: '#38BDF8' }}>ByKONSOL LOGISTICS ORCHESTRATION</span>
@@ -129,6 +126,6 @@ export function System() {
           ● CONNECTED
         </span>
       </div>
-    </div>
+    </SettingsCard>
   )
 }

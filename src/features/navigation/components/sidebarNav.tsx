@@ -116,15 +116,8 @@ export const navItems: NavItem[] = [
     icon: '▤',
     roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
   },
-  { href: '/email-setup', label: 'E-MAIL SETTINGS', icon: '⚙', roles: ALL },
-  { href: '/whatsapp-setup', label: 'WHATSAPP SETTINGS', icon: '⚙', roles: ALL },
-  { href: '/wecom-setup', label: 'WECOM SETTINGS', icon: '⚙', roles: ['super_admin', 'portal_admin'] },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
-  { href: '/settings', label: 'ALL SETTINGS', icon: '⚙', roles: MANAGERS },
-  { href: '/settings/account', label: 'ACCOUNT SETTINGS', icon: '⚙', roles: MANAGERS },
-  { href: '/settings/appearance', label: 'APPEARANCE SETTINGS', icon: '⚙', roles: MANAGERS },
-  { href: '/settings/my-map', label: 'MY MAP SETTINGS', icon: '⚙', roles: ALL },
-  { href: '/settings/mail-documents', label: 'MAIL & DOCUMENTS ON / OFF', icon: '⚙', roles: ORGANIZATION_CARDS },
+  { href: '/settings', label: 'ALL SETTINGS', icon: '⚙', roles: ALL },
   { href: '/settings/order-entry', label: 'ORDER ENTRY SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
   { href: '/settings/compliance', label: 'COMPLIANCE SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
   { href: '/settings/exchange-rates', label: 'EXCHANGE RATE SETTINGS', icon: '⚙', roles: ADMINS },
@@ -224,22 +217,9 @@ export const GROUPS: Group[] = [
     color: '#F97316',
     items: byHref(platformItems, '/platform/learning', '/platform/learning/legal'),
   },
-  // Every setting of the app is in SETTINGS, in groups of its own (owner, 24 Dec 2026).
+  // Every setting of the app is in SETTINGS (owner, 24 Dec 2026). Account, appearance, My MAP, e-mail, WhatsApp, WeCom, and mail
+  // and documents on or off are cards on ALL SETTINGS, not pages of their own.
   { key: 'settings', label: 'SETTINGS', color: SETTINGS_COLOR, items: byHref(navItems, '/settings') },
-  {
-    key: 'settings-account',
-    parent: 'settings',
-    label: 'MY ACCOUNT',
-    color: SETTINGS_COLOR,
-    items: byHref(navItems, '/settings/account', '/settings/appearance', '/settings/my-map'),
-  },
-  {
-    key: 'settings-messages',
-    parent: 'settings',
-    label: 'MESSAGES',
-    color: SETTINGS_COLOR,
-    items: byHref(navItems, '/email-setup', '/whatsapp-setup', '/wecom-setup', '/settings/mail-documents'),
-  },
   {
     key: 'settings-entry',
     parent: 'settings',

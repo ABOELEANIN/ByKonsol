@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { errMsg, Switch, useToast } from '@/shared/ui/kit'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { fxSchedule, fxScheduleSet } from '../data/fxSchedule'
 
 type Schedule = {
@@ -17,23 +18,6 @@ type Schedule = {
 
 const pop = "'Poppins',sans-serif"
 const line = '1px solid var(--byk-border)'
-const card: CSSProperties = {
-  marginBottom: 24,
-  background: 'var(--byk-surface)',
-  border: line,
-  borderRadius: 10,
-  overflow: 'hidden',
-}
-const header: CSSProperties = {
-  padding: '12px 20px',
-  background: 'var(--byk-bg)',
-  borderBottom: line,
-  fontFamily: pop,
-  fontWeight: 700,
-  fontSize: 13,
-  color: 'var(--byk-sub)',
-  letterSpacing: '0.03em',
-}
 const small: CSSProperties = { fontFamily: pop, fontSize: 12, color: 'var(--byk-dim)' }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -62,10 +46,9 @@ export default function FxSchedule() {
   }, [load])
   if (!s)
     return why ? (
-      <div style={card}>
-        <div style={header}>EXCHANGE RATES</div>
+      <SettingsCard id="exchange-rates" icon="currency" title="EXCHANGE RATE SETTINGS">
         <NoAnswer why={why} again={load} />
-      </div>
+      </SettingsCard>
     ) : null // no portal admin: there is no such card
 
   async function flip(on: boolean) {
@@ -81,27 +64,24 @@ export default function FxSchedule() {
   }
 
   return (
-    <div style={{ display: 'contents' }}>
-      <div style={card}>
-        <div style={header}>EXCHANGE RATES</div>
-        <div style={{ ...small, padding: '12px 20px', borderBottom: line }}>
-          Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.
-        </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 20px' }}>
-          <Switch on={s.enabled} onClick={() => flip(!s.enabled)} label="DAILY UPDATE" disabled={busy} />
-          <span>
-            <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)' }}>DAILY UPDATE</span>
-            <span style={{ ...small, display: 'block' }}>
-              Every day at 04:30 UTC. When it is off, rates change only by hand in Master Data.
-            </span>
-          </span>
-        </div>
-        <Fact label="DATE OF THE RATES">{s.rate_date || '—'}</Fact>
-        <Fact label="LAST UPDATE">{s.last_ok_at ? new Date(s.last_ok_at).toLocaleString() : '—'}</Fact>
-        {!!s.kept?.length && <Fact label="NOT CHANGED, PLEASE CHECK">{s.kept.join(', ')}</Fact>}
-        {s.error && <Fact label="LAST PROBLEM">{s.error}</Fact>}
-        {node}
+    <SettingsCard id="exchange-rates" icon="currency" title="EXCHANGE RATE SETTINGS">
+      <div style={{ ...small, padding: '12px 20px', borderBottom: line }}>
+        Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.
       </div>
-    </div>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 20px' }}>
+        <Switch on={s.enabled} onClick={() => flip(!s.enabled)} label="DAILY UPDATE" disabled={busy} />
+        <span>
+          <span style={{ fontFamily: pop, fontSize: 13, color: 'var(--byk-text)' }}>DAILY UPDATE</span>
+          <span style={{ ...small, display: 'block' }}>
+            Every day at 04:30 UTC. When it is off, rates change only by hand in Master Data.
+          </span>
+        </span>
+      </div>
+      <Fact label="DATE OF THE RATES">{s.rate_date || '—'}</Fact>
+      <Fact label="LAST UPDATE">{s.last_ok_at ? new Date(s.last_ok_at).toLocaleString() : '—'}</Fact>
+      {!!s.kept?.length && <Fact label="NOT CHANGED, PLEASE CHECK">{s.kept.join(', ')}</Fact>}
+      {s.error && <Fact label="LAST PROBLEM">{s.error}</Fact>}
+      {node}
+    </SettingsCard>
   )
 }

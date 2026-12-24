@@ -10,6 +10,7 @@ import { C, mono, useToast, Switch } from '@/shared/ui/kit'
 import { COMPLIANCE_ICONS } from '@/shared/ui/iconMap'
 import { iconNode } from '@/shared/ui/iconNode'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { unread } from '@/shared/lib/answers'
 import { featureSave, featuresGet, modulesGet } from '../data/features'
 
@@ -57,9 +58,9 @@ function featureForHref(href: string): string | null {
   if (has('/document-settings')) return 'DOC'
   if (has('/inbox/personal')) return 'MAIL_P'
   if (has('/inbox/shared')) return 'MAIL_S'
-  if (has('/whatsapp') || has('/whatsapp-setup')) return 'MAIL_W'
+  if (has('/whatsapp')) return 'MAIL_W'
   if (has('/wecom')) return 'MAIL_C'
-  if (has('/inbox') || has('/email-setup')) return 'MAIL'
+  if (has('/inbox')) return 'MAIL'
   return null
 }
 
@@ -126,23 +127,6 @@ export default function FeatureSettings({ company }: { company?: string }) {
     flash('Saved')
   }
   const pop = "'Poppins',sans-serif"
-  const card: React.CSSProperties = {
-    marginBottom: 24,
-    background: 'var(--byk-surface)',
-    border: '1px solid var(--byk-border)',
-    borderRadius: 10,
-    overflow: 'hidden',
-  }
-  const cardHeader: React.CSSProperties = {
-    padding: '12px 20px',
-    background: 'var(--byk-bg)',
-    borderBottom: '1px solid var(--byk-border)',
-    fontFamily: pop,
-    fontWeight: 700,
-    fontSize: 13,
-    color: 'var(--byk-sub)',
-    letterSpacing: '0.03em',
-  }
   const note: React.CSSProperties = {
     padding: '12px 20px',
     borderBottom: '1px solid var(--byk-border)',
@@ -181,8 +165,7 @@ export default function FeatureSettings({ company }: { company?: string }) {
   const doc = get('DOC')
   return (
     <div style={{ display: 'contents' }}>
-      <div style={card}>
-        <div style={cardHeader}>DOCUMENT SETTINGS</div>
+      <SettingsCard id="documents" icon="document-settings" title="DOCUMENT SETTINGS">
         <div style={note}>
           Header, footer, stamp, signature and watermark for printed documents. When off, the DOCUMENT SETTINGS page is
           hidden for every user of the organization; saved settings are kept.
@@ -204,9 +187,8 @@ export default function FeatureSettings({ company }: { company?: string }) {
             </Link>
           )}
         </div>
-      </div>
-      <div style={card}>
-        <div style={cardHeader}>MAIL</div>
+      </SettingsCard>
+      <SettingsCard id="mail" icon="mail-box" title="MAIL">
         <div style={note}>
           Mail for the whole organization. When off, e-mail setup, the inboxes and WhatsApp are hidden for every user of
           the organization. Each channel below can also be switched off on its own.
@@ -224,7 +206,7 @@ export default function FeatureSettings({ company }: { company?: string }) {
         >
           {row(get('MAIL'))}
           {opens(get('MAIL')) && (
-            <Link href="/email-setup" style={{ ...btn, marginBottom: 10 }}>
+            <Link href="/settings?open=e-mail" style={{ ...btn, marginBottom: 10 }}>
               OPEN E-MAIL SETTINGS
             </Link>
           )}
@@ -233,7 +215,7 @@ export default function FeatureSettings({ company }: { company?: string }) {
           {['MAIL_P', 'MAIL_S', 'MAIL_W', 'MAIL_C'].map(c => row(get(c)))}
         </div>
         {node}
-      </div>
+      </SettingsCard>
     </div>
   )
 }

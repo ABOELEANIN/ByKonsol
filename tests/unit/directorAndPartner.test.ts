@@ -12,7 +12,7 @@ import { partOf } from './support/part'
 
 const backend = vi.hoisted(() => ({ is: null as unknown }))
 vi.mock('@/infra/supabase/client', () => ({ createClient: () => backend.is }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: () => '/x' }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: () => '/x', useSearchParams: () => null }))
 
 let server: ReturnType<typeof fakeDb>
 beforeEach(() => {
@@ -201,12 +201,14 @@ it('switches for documents and mail: the channels wait for mail, a refusal chang
   expect(part.text()).toContain('Not allowed')
   server.answers['rpc.fn_features_get'] = features(false)
   await part.press('TRY AGAIN')
+  // the heading of the card has the same name as its first switch
+  const mail = () => act(async () => part.at.querySelector<HTMLElement>('[role=switch][aria-label=MAIL]')?.click())
   expect(part.button('WhatsApp')?.disabled).toBe(true)
   server.answers['rpc.fn_feature_save'] = refused
-  await part.press('MAIL')
+  await mail()
   expect(part.button('WhatsApp')?.disabled).toBe(true)
   server.answers['rpc.fn_feature_save'] = features(true)
-  await part.press('MAIL')
+  await mail()
   expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL', p_on: true })
   expect(part.button('WhatsApp')?.disabled).toBe(false)
   expect(part.text()).toContain('OPEN E-MAIL SETTINGS')
@@ -232,7 +234,7 @@ it('a page whose switch is off says so, and its link leaves the menu', async () 
     '/inbox/personal?x=1',
     '/orders',
     '/inbox/shared',
-    '/whatsapp-setup',
+    '/whatsapp',
     '/wecom',
     '/inbox',
     '/document-settings',

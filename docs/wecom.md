@@ -27,12 +27,12 @@ service account, so a message always has one owner.
 
 ## Set it up
 
-1. Register the organization at WeCom, create a self-built app, and enter the **corp id** on `/wecom-setup`. Save.
-2. In the app at WeCom, open _Receive messages_ and paste the callback address, token and AES key shown on `/wecom-setup`. Saving there makes
-   WeCom call ByKonsol; `/wecom-setup` then shows when it was reached.
+1. Register the organization at WeCom, create a self-built app, and enter the **corp id** on ALL SETTINGS > WECOM SETTINGS. Save.
+2. In the app at WeCom, open _Receive messages_ and paste the callback address, token and AES key shown on ALL SETTINGS > WECOM SETTINGS. Saving there makes
+   WeCom call ByKonsol; ALL SETTINGS > WECOM SETTINGS then shows when it was reached.
 3. Set up the relay server (below) and add its IP address to the _trusted IPs_ of the app.
 4. Under _WeChat Customer Service_, create an account for each organization and allow the app to manage them (API).
-5. Enter the **secret** of the app and the relay server on `/wecom-setup`, test and save, and choose the organization of each account.
+5. Enter the **secret** of the app and the relay server on ALL SETTINGS > WECOM SETTINGS, test and save, and choose the organization of each account.
 
 ## The relay server
 
@@ -57,4 +57,4 @@ relay.example.com {
 ```
 
 `RELAY_KEY` is a long random word (for example from `openssl rand -hex 32`) in the environment of the service. Enter the same word on
-`/wecom-setup`. The access tokens are part of the addresses that pass through, so keep access logs off (Caddy writes none unless told to).
+ALL SETTINGS > WECOM SETTINGS. The access tokens are part of the addresses that pass through, so keep access logs off (Caddy writes none unless told to).

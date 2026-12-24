@@ -39,20 +39,15 @@ const SCREENS: Record<string, string[]> = {
       '/whatsapp',
       '/wecom',
       '/settings',
-      '/settings/account',
-      '/settings/my-map',
       '/settings/order-entry',
-      '/settings/mail-documents',
       '/document-settings',
     ],
-    ...['/email-setup', '/whatsapp-setup', '/profile', '/security'],
+    ...['/profile', '/security'],
   ],
   platform: [
     ...[
       '/platform/organizations',
       '/platform/menu',
-      '/whatsapp-setup',
-      '/wecom-setup',
       '/platform/icons',
       '/tenants',
       '/templates',
@@ -75,6 +70,16 @@ const SCREENS: Record<string, string[]> = {
     ],
   ],
   purchaser: ['/inbox', '/orders/purchase', '/shipments'],
+}
+
+/** Opens cards of ALL SETTINGS; one that is open stays so. */
+async function openCards(page: Page, ...names: string[]) {
+  for (const name of names) {
+    const heading = page.getByRole('main').getByRole('button', { name, exact: true })
+    await expect(heading).toBeVisible()
+    if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click()
+    await expect(heading).toHaveAttribute('aria-expanded', 'true')
+  }
 }
 
 /** Counts the requests of the page from now on; the answer waits until none was open for half a second (at most 8 s).
@@ -160,7 +165,9 @@ for (const theme of ['void', 'daylight']) {
           expect.soft(errors, `${path}: errors`).toEqual([])
           // cards start closed: open them, so that what is inside is checked too
           const closed = page.locator('main button[aria-expanded="false"]')
-          for (let n = await closed.count(), i = 0; i < Math.min(n, 12); i++) {
+          // (the cards of ALL SETTINGS have closed parts of their own)
+          const most = path === '/settings' ? 30 : Math.min(await closed.count(), 12)
+          for (let i = 0; i < most && (await closed.count()); i++) {
             await closed
               .first()
               .click({ timeout: 2000 })
@@ -7063,7 +7070,7 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
   await page.goto('/settings')
   await policy
   await page.waitForTimeout(1700)
-  const heading = page.getByText('APPEARANCE', { exact: true }).last()
+  const heading = page.getByText('APPEARANCE SETTINGS', { exact: true }).last()
   await heading.evaluate((el: HTMLElement) => {
     el.click()
     el.click()
@@ -7074,7 +7081,7 @@ test('a session that was ended elsewhere says why on the sign-in page, and a scr
 test('settings: a ready theme, a theme of my own, and a colour that is none', async ({ page }) => {
   addPerson('painter', 'stakeholder_user', 'manager')
   await signIn(page, 'painter')
-  await page.goto('/settings')
+  await page.goto('/settings?open=appearance')
   const card = page.locator('[data-byk-ap]')
   const html = page.locator('html')
   const press = (name: string) => card.getByRole('button', { name, exact: true }).click()
@@ -7866,7 +7873,7 @@ test('Google and Microsoft for mailboxes: not known is not "not set up", and a r
   await expect(page.getByText('Google sign-in saved').first()).toBeVisible()
   await expect(title('GOOGLE', 'ON')).toBeVisible()
   expect(saved[1]).toEqual({ p_client_id: 'app-1', p_client_secret: 'hush' })
-  await main.getByRole('button', { name: 'CHANGE' }).click()
+  await main.getByRole('button', { name: 'CHANGE', exact: true }).click()
   await expect(main.getByLabel(/LEAVE EMPTY TO KEEP/)).toHaveValue('')
   await main.getByRole('button', { name: 'HIDE' }).click()
   await title('MICROSOFT', 'NOT SET UP').click()
@@ -9130,6 +9137,7 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   await expect(main.getByRole('button', { name: 'TRY AGAIN' }).last()).toBeVisible()
   await page.unroute('**/rpc/fn_features_get*')
   await main.getByRole('button', { name: 'TRY AGAIN' }).last().click()
+  await openCards(page, 'MAIL')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
 
   await page.route('**/rpc/fn_feature_save*', r => r.fulfill({ status: 400, json: { message: 'Not now' } }))
@@ -9540,7 +9548,7 @@ test("the browser's own yes/no question is asked in the language of the person",
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
 })
 
-test('SETTINGS in the side menu holds every setting, each on its own page', async ({ page }) => {
+test('SETTINGS: cards that open and close on one page, and the other settings in the side menu', async ({ page }) => {
   addPerson('menu_super', 'super_admin', 'platform')
   await signIn(page, 'menu_super')
   await page.goto('/settings/order-entry')
@@ -9552,12 +9560,31 @@ test('SETTINGS in the side menu holds every setting, each on its own page', asyn
   const own = await pick.inputValue()
   await pick.selectOption({ index: (await pick.locator('option').count()) - 1 })
   if ((await pick.inputValue()) !== own) await page.waitForURL('**/settings/order-entry?company=*')
-  for (const group of ['MY ACCOUNT', 'MESSAGES', 'PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
+  for (const group of ['PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
     await menu.getByRole('button', { name: group }).click()
-  for (const name of ['ACCOUNT', 'E-MAIL', 'WECOM', 'ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG'])
+  for (const name of ['ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG', 'SYSTEM'])
     await expect(menu.getByRole('link', { name: `${name} SETTINGS`, exact: true })).toBeVisible()
-  await menu.getByRole('link', { name: 'MY MAP SETTINGS' }).click()
+  for (const name of [/ACCOUNT/, /APPEARANCE/, /MY MAP SET/, /E-MAIL/, /WHATSAPP SET/, /WECOM SET/, /ON \/ OFF/])
+    await expect(menu.getByRole('link', { name })).toHaveCount(0)
+
+  // every card is closed at first and opens from its heading; the three mail screens come with it
+  await menu.getByRole('link', { name: 'ALL SETTINGS' }).click()
+  await page.waitForURL('**/settings')
+  await openCards(page, 'ACCOUNT SETTINGS', 'APPEARANCE SETTINGS', 'MY MAP SETTINGS')
   await expect(main.getByRole('switch', { name: 'ROUTES' })).toHaveAttribute('aria-checked', 'true')
+  await openCards(page, 'E-MAIL SETTINGS', 'WHATSAPP SETTINGS', 'WECOM SETTINGS')
+  for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
+    await expect(main.getByText(part)).toBeVisible()
+  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
+  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS')
+  await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
+
+  // an old address opens the page at its card, with what came along
+  await page.evaluate(() => localStorage.removeItem('byk_settings_open'))
+  await page.goto('/email-setup?oauth_error=Refused#fn-1')
+  await expect(page.getByText('Refused').first()).toBeVisible()
+  await expect(main.getByText(/^MY EMAIL/)).toBeVisible()
+  await expect(main.getByRole('button', { name: 'ACCOUNT SETTINGS' })).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('settings of every organization: the Portal Super Admin sees each card and picks whose they are', async ({
@@ -9569,8 +9596,9 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   const main = page.getByRole('main')
   const pick = main.getByLabel('Organization', { exact: true })
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
-  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATES', 'ORDER ENTRY', 'COMPLIANCE', 'MAIL'])
-    await expect(main.getByRole('button', { name: new RegExp('^' + card) }).first()).toBeVisible()
+  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATE', 'ORDER ENTRY', 'COMPLIANCE'])
+    await expect(main.getByRole('button', { name: `${card} SETTINGS`, exact: true })).toBeVisible()
+  await openCards(page, 'DOCUMENT SETTINGS', 'MAIL')
   await expect(flip('DOCUMENT SETTINGS')).toBeVisible()
 
   const names = await pick.locator('option').allTextContents()
@@ -9599,6 +9627,7 @@ test('order entry, compliance modules: a refusal is told, one way of entering st
 }) => {
   await signIn(page, 'other_manager')
   await page.goto('/settings')
+  await openCards(page, 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
   const main = page.getByRole('main')
   const flip = (name: string) => main.getByRole('switch', { name, exact: true })
   const save = main.getByRole('button', { name: 'SAVE', exact: true })

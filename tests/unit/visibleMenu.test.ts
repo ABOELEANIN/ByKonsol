@@ -31,20 +31,20 @@ describe('visible menu', () => {
     expect(openPage('/shipments/42', pages)?.href).toBe('/shipments')
     expect(openPage('/shipmentsx', pages)).toBeUndefined()
   })
-  it('a group inside SETTINGS shows there, also for a person without a page of SETTINGS itself', () => {
+  it('SETTINGS is there for everybody, with its groups inside', () => {
     for (const role of ['super_admin', 'stakeholder_user'] as const) {
       const { top, groups } = menu(role)
       const tree = buildTree([], top, groups)
       const settings = tree.filter(n => n.type === 'group' && n.key.startsWith('settings'))
       expect(settings.length).toBe(1)
-      expect(JSON.stringify(settings)).toContain('/email-setup')
+      expect(JSON.stringify(settings)).toContain('"/settings"')
       expect(tree.some(n => n.type === 'group' && n.key === 'platform')).toBe(false)
     }
   })
   it('of a page and the page below it only the open one is marked', () => {
     const { pages } = menu('logistics_manager')
     const marked = (path: string) => pages.filter(i => isOpenPage(path, i.href, openPage(path, pages))).map(i => i.href)
-    expect(marked('/settings/account')).toEqual(['/settings/account'])
+    expect(marked('/settings/system')).toEqual(['/settings/system'])
     expect(marked('/settings')).toEqual(['/settings'])
     expect(marked('/shipments/42')).toEqual(['/shipments'])
   })

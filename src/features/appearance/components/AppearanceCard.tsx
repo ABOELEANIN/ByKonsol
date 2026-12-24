@@ -1,6 +1,7 @@
 'use client'
 // Settings > APPEARANCE (21 Dec 2026): pick one of the ready-made themes, or build, save, edit and delete
 // your own; plus text size and font. Saved to the user's account (see data/store.ts), so it follows them.
+import { SettingsCard } from '@/shared/ui/SettingsCard'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { apGet, apSave, type Ap } from '../data/store'
 import { applyAndReload, AP_FONTS, AP_SIZES, previewTheme, resolveTheme } from '../lib/useAppearance'
@@ -19,23 +20,6 @@ import {
 const pop = "'Poppins',sans-serif"
 const MAX_OWN = 20
 
-const card: CSSProperties = {
-  marginBottom: 24,
-  background: 'var(--byk-surface)',
-  border: '1px solid var(--byk-border)',
-  borderRadius: 10,
-  overflow: 'hidden',
-}
-const cardHeader: CSSProperties = {
-  padding: '12px 20px',
-  background: 'var(--byk-bg)',
-  borderBottom: '1px solid var(--byk-border)',
-  fontFamily: pop,
-  fontWeight: 700,
-  fontSize: 13,
-  color: 'var(--byk-sub)',
-  letterSpacing: '0.03em',
-}
 const block: CSSProperties = { padding: '12px 20px', borderBottom: '1px solid var(--byk-border)' }
 const label: CSSProperties = { fontFamily: pop, fontSize: 12, color: 'var(--byk-sub)', letterSpacing: '0.03em' }
 const hint: CSSProperties = { fontFamily: pop, fontSize: 11, color: 'var(--byk-dim)' }
@@ -367,81 +351,82 @@ export default function AppearanceCard() {
   } = useThemes()
 
   return (
-    <div style={card} data-byk-ap="">
-      <div style={cardHeader}>APPEARANCE</div>
-      <div style={{ ...block, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={label}>THEME</span>
-        <span
-          translate={current.id.startsWith('own-') ? 'no' : undefined}
-          style={{ fontFamily: pop, fontSize: 14, color: 'var(--byk-sky)' }}
-        >
-          {ready ? chosenName(ap, current) : 'VOID DARK'}
-        </span>
-      </div>
-
-      <ReadyThemes {...{ ready, chosen, choose }} />
-      <div style={block}>
-        <div style={label}>MY THEMES</div>
-        <div style={hint}>Build your own theme: start from any theme and change its colours.</div>
-        <div style={grid}>
-          {own.map(o => (
-            <Tile key={o.id} t={o} on={chosen === o.id} onPick={() => choose({ theme: o.id })} name={o.name} own>
-              <span style={{ display: 'flex', gap: 4, marginTop: 6 }}>
-                <Pill onClick={() => startDraft(o, false)}>EDIT</Pill>
-                <Pill onClick={() => remove(o)} style={{ color: '#ef4444' }}>
-                  {sure === o.id ? 'SURE?' : 'DELETE'}
-                </Pill>
-              </span>
-            </Tile>
-          ))}
-          {!draft && <BuildOwn onClick={() => startDraft(current, true)} />}
-        </div>
-        {draft && (
-          <Editor
-            draft={draft}
-            all={[...PRESETS, ...own]}
-            edit={editDraft}
-            onSave={saveDraft}
-            onCancel={cancelDraft}
-            msg={msg}
-          />
-        )}
-      </div>
-
-      <Choice name="TEXT SIZE">
-        {AP_SIZES.map(([v, t]) => (
-          <Pill key={v} on={(ap.size || 100) === v} onClick={() => choose({ size: v })}>
-            {t}
-          </Pill>
-        ))}
-      </Choice>
-      <Choice name="FONT">
-        {Object.entries(AP_FONTS).map(([k, [t, fam]]) => (
-          <Pill
-            key={k}
-            on={(ap.font || 'poppins') === k}
-            onClick={() => choose({ font: k })}
-            style={{ fontFamily: fam }}
+    <SettingsCard id="appearance" icon="dark-mode" title="APPEARANCE SETTINGS">
+      <div data-byk-ap="">
+        <div style={{ ...block, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={label}>THEME</span>
+          <span
+            translate={current.id.startsWith('own-') ? 'no' : undefined}
+            style={{ fontFamily: pop, fontSize: 14, color: 'var(--byk-sky)' }}
           >
-            {t}
-          </Pill>
-        ))}
-      </Choice>
-      <div
-        style={{
-          ...block,
-          borderBottom: 'none',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={hint}>SAVED TO YOUR ACCOUNT</span>
-        <Pill onClick={() => choose({ theme: DEFAULT_DARK, size: 100, font: 'poppins' })}>RESET TO DEFAULT</Pill>
+            {ready ? chosenName(ap, current) : 'VOID DARK'}
+          </span>
+        </div>
+
+        <ReadyThemes {...{ ready, chosen, choose }} />
+        <div style={block}>
+          <div style={label}>MY THEMES</div>
+          <div style={hint}>Build your own theme: start from any theme and change its colours.</div>
+          <div style={grid}>
+            {own.map(o => (
+              <Tile key={o.id} t={o} on={chosen === o.id} onPick={() => choose({ theme: o.id })} name={o.name} own>
+                <span style={{ display: 'flex', gap: 4, marginTop: 6 }}>
+                  <Pill onClick={() => startDraft(o, false)}>EDIT</Pill>
+                  <Pill onClick={() => remove(o)} style={{ color: '#ef4444' }}>
+                    {sure === o.id ? 'SURE?' : 'DELETE'}
+                  </Pill>
+                </span>
+              </Tile>
+            ))}
+            {!draft && <BuildOwn onClick={() => startDraft(current, true)} />}
+          </div>
+          {draft && (
+            <Editor
+              draft={draft}
+              all={[...PRESETS, ...own]}
+              edit={editDraft}
+              onSave={saveDraft}
+              onCancel={cancelDraft}
+              msg={msg}
+            />
+          )}
+        </div>
+
+        <Choice name="TEXT SIZE">
+          {AP_SIZES.map(([v, t]) => (
+            <Pill key={v} on={(ap.size || 100) === v} onClick={() => choose({ size: v })}>
+              {t}
+            </Pill>
+          ))}
+        </Choice>
+        <Choice name="FONT">
+          {Object.entries(AP_FONTS).map(([k, [t, fam]]) => (
+            <Pill
+              key={k}
+              on={(ap.font || 'poppins') === k}
+              onClick={() => choose({ font: k })}
+              style={{ fontFamily: fam }}
+            >
+              {t}
+            </Pill>
+          ))}
+        </Choice>
+        <div
+          style={{
+            ...block,
+            borderBottom: 'none',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={hint}>SAVED TO YOUR ACCOUNT</span>
+          <Pill onClick={() => choose({ theme: DEFAULT_DARK, size: 100, font: 'poppins' })}>RESET TO DEFAULT</Pill>
+        </div>
       </div>
-    </div>
+    </SettingsCard>
   )
 }
 
