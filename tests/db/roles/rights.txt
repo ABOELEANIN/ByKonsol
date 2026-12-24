@@ -418,6 +418,7 @@ read | cst.declaration_line_invoice | SLDIU
 read | cst.declaration_tax | SLDIU
 read | cst.guarantee | SL
 read | cst.guarantee_move | SL
+read | cst.last_day_notice | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
 read | cst.qiz_entry | SL
@@ -430,6 +431,8 @@ read | cst.support_programme | SLX
 read | cst.support_rate | SLX
 read | cst.valuation_rule | SLX
 read | cst.zone_licence | SL
+read | cst.zone_move | SL
+read | cst.zone_order | SL
 read | cst.zone_licence_goods | SL
 read | data_quality_score | S
 read | departments | SLDIU

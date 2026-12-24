@@ -4,9 +4,9 @@
 
 Goods that enter the United States free of duty when enough of their value comes from the zone, Israel and the United States.
 
-**8.3 of 10** (before: 0.0). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`
+- Tables: `goods_services.origin_rule`, `goods_services.origin_scheme`, `cst.reg_source`, `cst.qiz_facility`, `cst.qiz_rule`, `cst.qiz_period`, `cst.qiz_entry`, `cst.last_day_notice`
 - Code: `src/features/claims/components/Sources.tsx`, `src/features/qiz/`, `supabase/migrations/20261224033000_qiz_periods.sql`
 
 ## Database
@@ -29,9 +29,9 @@ Goods that enter the United States free of duty when enough of their value comes
 
 ## Automation
 
-| Id    | Requirement                   | Status  | Evidence                                                    | Still open                    |
-| ----- | ----------------------------- | ------- | ----------------------------------------------------------- | ----------------------------- |
-| QIZ-4 | Warning before a period fails | PARTIAL | An open period that would fail shows how many days are left | A message before the last day |
+| Id    | Requirement                   | Status        | Evidence                                                                                                                                                                                                                                                                | Still open |
+| ----- | ----------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| QIZ-4 | Warning before a period fails | VERIFIED PASS | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; an open period that would fail also shows how many days are left |            |
 
 ## Reports
 
