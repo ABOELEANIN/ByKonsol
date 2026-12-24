@@ -5725,6 +5725,113 @@ test.describe('customs with a second person', () => {
     await expect(main.getByText('Not confirmed').first()).toBeVisible()
     await expect(main.getByRole('button', { name: '+ NEW RULE' })).toHaveCount(0)
   })
+
+  test('proof of origin: the same goods meet one agreement and fail another, and a proof is confirmed by a second person', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+    const no = `O${Date.now() % 1000000}`
+    // 100 kg for 5,000 EGP from Germany go into goods worth 10,000 EGP. The two agreements and their limits are invented.
+    const icd = {
+      ...{
+        decl_type: 'ICD',
+        regime: 'HOME_USE',
+        declaration_no: no,
+        acid_no: '1234567890123456789',
+        country_code: 'EG',
+      },
+      ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
+      lines: [
+        { item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 5000, origin_country: 'DE' },
+      ],
+    }
+    const recipe = {
+      ...{ item_code: `${no}-OUT`, effective_from: day(-400) },
+      lines: [{ component_code: no, qty: 1 }],
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'COO', 'Origin', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'COO');
+    insert into md.cnt (row_key, tenant_id, cnt_code, cnt_name, active)
+      select 'DE', c.tenant_id, 'DE', 'Germany', true from md.cnt c where c.cnt_code = 'EG' and not exists (select 1 from md.cnt x where x.cnt_code = 'DE');
+    insert into goods_services.origin_scheme (scheme_code, name_ar, name_en, value_basis, input_valuation)
+      values ('${no}-WIDE', 'Wide', 'Wide', 'EX_WORKS', 'CUSTOMS_VALUE'), ('${no}-TIGHT', 'Tight', 'Tight', 'EX_WORKS', 'CUSTOMS_VALUE');
+    insert into goods_services.origin_group_country (scheme_code, group_code, country_code, effective_from)
+      values ('${no}-WIDE', 'PARTIES', 'EG', '2020-01-01'), ('${no}-TIGHT', 'PARTIES', 'EG', '2020-01-01');
+    insert into goods_services.origin_rule (scheme_code, rule_code, group_code, measure, pct, provisional, effective_from)
+      values ('${no}-WIDE', 'FOREIGN', 'NON_ORIGINATING', 'MAX_PCT', 60, false, '2020-01-01'),
+        ('${no}-TIGHT', 'FOREIGN', 'NON_ORIGINATING', 'MAX_PCT', 20, false, '2020-01-01')`)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';
+    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, is_manufacturable)
+      select core.tenant_org(tenant_id), c, c, 'UNSORTED', 'KG', 'DRAFT', c like '%-OUT' from public.users, unnest(array['${no}', '${no}-OUT']) c where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_module_save('COO', true),
+      public.fn_cmp_site_save(null, '{"site_code": "OR1", "name_en": "Origin store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'OR1') is not null;
+    select public.fn_recipe_save(tenant_id, '${JSON.stringify(recipe)}') from public.users where username = 'manager';
+    select public.fn_recipe_status(u.tenant_id, r.recipe_id, 'APPROVE') is not null from public.users u, goods_services.recipe r
+      where u.username = 'manager' and r.item_code = '${no}-OUT';
+    select public.fn_export_consumption_build(null, '${no}-OUT', 100, '{}', current_date, '{}', null, null, null, true, '{"${no}": ["${no}/1"]}') is not null`)
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/origin')
+
+    // one product, two agreements
+    await tab('COMPARE AGREEMENTS')
+    const exported = await main
+      .getByLabel('EXPORT')
+      .locator('option', { hasText: `${no}-OUT` })
+      .getAttribute('value')
+    await main.getByLabel('EXPORT').selectOption(exported)
+    await main.getByLabel('EX-WORKS VALUE').fill('10000')
+    await main.getByRole('button', { name: 'COMPARE', exact: true }).click()
+    await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toContainText('Rule met')
+    await expect(main.locator('tr', { hasText: `${no}-TIGHT` })).toContainText(/Rule not met.*50 %.*at most.*20 %/)
+    // another value takes the old answer away
+    await main.getByLabel('EX-WORKS VALUE').fill('6000')
+    await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toHaveCount(0)
+
+    // a proof for the export, which another person confirms
+    await tab('PROOFS')
+    await main.getByRole('button', { name: '+ NEW PROOF' }).click()
+    await field('PROOF NUMBER').fill(`EUR-${no}`)
+    await field('TRADE AGREEMENT').selectOption(`${no}-WIDE`)
+    await field('COUNTRY OF ORIGIN').fill('eg')
+    await field('LAST DAY').fill(day(20))
+    await save()
+    await expect(page.getByText('Add at least one line of goods')).toBeVisible()
+    await form.getByRole('button', { name: '+ LINE OF GOODS' }).click()
+    await form.locator('tbody select').selectOption(exported)
+    await field('Quantity on the proof').fill('100')
+    await field('Ex-works value').fill('10000')
+    await save()
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: `EUR-${no}` })
+    await expect(row).toContainText('Under review')
+    await row.getByRole('button', { name: 'CONFIRM' }).click()
+    await save()
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    screenSql(`update cst.origin_proof set prepared_by = null where proof_no = 'EUR-${no}'`)
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(row).toContainText('Rule met')
+    await expect(main.locator('div', { hasText: /^These proofs end within 30 days/ })).toContainText(`EUR-${no}`)
+
+    // what was suspended says so, and the received goods show that nobody has proven them yet
+    await row.getByRole('button', { name: 'SUSPEND' }).click()
+    await field('REASON').fill('Asked by customs')
+    await save()
+    await expect(row).toContainText('Suspended')
+    await tab('RECEIVED GOODS')
+    await expect(main.locator('tr', { hasText: `${no}/1` })).toContainText('No proof')
+  })
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {
@@ -8980,102 +9087,4 @@ test('an invoice of a sale with every field, and the lines are counted', async (
   expect(
     kept(`concat_ws(' ', i.direction, i.currency, i.incoterm, l.origin_country, l.uom, l.quantity * l.unit_price)`),
   ).toMatch(/^SALE USD CIF EG KGM 25/)
-})
-
-test('proof of origin: the same goods meet one agreement and fail another, and a proof is confirmed by a second person', async ({
-  page,
-}) => {
-  const main = page.getByRole('main')
-  const form = page.getByRole('dialog')
-  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
-  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
-  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
-  const no = `O${Date.now() % 1000000}`
-  // 100 kg for 5,000 EGP from Germany go into goods worth 10,000 EGP. The two agreements and their limits are invented.
-  const icd = {
-    ...{ decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789', country_code: 'EG' },
-    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10), lodged_at: day(-11) },
-    lines: [{ item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 5000, origin_country: 'DE' }],
-  }
-  const recipe = {
-    ...{ item_code: `${no}-OUT`, effective_from: day(-400) },
-    lines: [{ component_code: no, qty: 1 }],
-  }
-  screenSql(`insert into public.modules (code, name, direction, scope, family)
-      select 'COO', 'Origin', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'COO');
-    insert into md.cnt (row_key, tenant_id, cnt_code, cnt_name, active)
-      select 'DE', c.tenant_id, 'DE', 'Germany', true from md.cnt c where c.cnt_code = 'EG' and not exists (select 1 from md.cnt x where x.cnt_code = 'DE');
-    insert into goods_services.origin_scheme (scheme_code, name_ar, name_en, value_basis, input_valuation)
-      values ('${no}-WIDE', 'Wide', 'Wide', 'EX_WORKS', 'CUSTOMS_VALUE'), ('${no}-TIGHT', 'Tight', 'Tight', 'EX_WORKS', 'CUSTOMS_VALUE');
-    insert into goods_services.origin_group_country (scheme_code, group_code, country_code, effective_from)
-      values ('${no}-WIDE', 'PARTIES', 'EG', '2020-01-01'), ('${no}-TIGHT', 'PARTIES', 'EG', '2020-01-01');
-    insert into goods_services.origin_rule (scheme_code, rule_code, group_code, measure, pct, provisional, effective_from)
-      values ('${no}-WIDE', 'FOREIGN', 'NON_ORIGINATING', 'MAX_PCT', 60, false, '2020-01-01'),
-        ('${no}-TIGHT', 'FOREIGN', 'NON_ORIGINATING', 'MAX_PCT', 20, false, '2020-01-01')`)
-  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
-      from public.users where username = 'manager';
-    insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
-      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
-    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status, is_manufacturable)
-      select core.tenant_org(tenant_id), c, c, 'UNSORTED', 'KG', 'DRAFT', c like '%-OUT' from public.users, unnest(array['${no}', '${no}-OUT']) c where username = 'manager';
-    select public.fn_module_save('CST', true), public.fn_module_save('COO', true),
-      public.fn_cmp_site_save(null, '{"site_code": "OR1", "name_en": "Origin store", "customs_regime": "DOMESTIC"}') is not null,
-      public.fn_cst_declaration_save('${JSON.stringify(icd)}');
-    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'OR1') is not null;
-    select public.fn_recipe_save(tenant_id, '${JSON.stringify(recipe)}') from public.users where username = 'manager';
-    select public.fn_recipe_status(u.tenant_id, r.recipe_id, 'APPROVE') is not null from public.users u, goods_services.recipe r
-      where u.username = 'manager' and r.item_code = '${no}-OUT';
-    select public.fn_export_consumption_build(null, '${no}-OUT', 100, '{}', current_date, '{}', null, null, null, true, '{"${no}": ["${no}/1"]}') is not null`)
-  await signIn(page, 'manager')
-  await page.goto('/customs/origin')
-
-  // one product, two agreements
-  await tab('COMPARE AGREEMENTS')
-  const exported = await main
-    .getByLabel('EXPORT')
-    .locator('option', { hasText: `${no}-OUT` })
-    .getAttribute('value')
-  await main.getByLabel('EXPORT').selectOption(exported)
-  await main.getByLabel('EX-WORKS VALUE').fill('10000')
-  await main.getByRole('button', { name: 'COMPARE', exact: true }).click()
-  await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toContainText('Rule met')
-  await expect(main.locator('tr', { hasText: `${no}-TIGHT` })).toContainText(/Rule not met.*50 %.*at most.*20 %/)
-  // another value takes the old answer away
-  await main.getByLabel('EX-WORKS VALUE').fill('6000')
-  await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toHaveCount(0)
-
-  // a proof for the export, which another person confirms
-  await tab('PROOFS')
-  await main.getByRole('button', { name: '+ NEW PROOF' }).click()
-  await field('PROOF NUMBER').fill(`EUR-${no}`)
-  await field('TRADE AGREEMENT').selectOption(`${no}-WIDE`)
-  await field('COUNTRY OF ORIGIN').fill('eg')
-  await field('LAST DAY').fill(day(20))
-  await save()
-  await expect(page.getByText('Add at least one line of goods')).toBeVisible()
-  await form.getByRole('button', { name: '+ LINE OF GOODS' }).click()
-  await form.locator('tbody select').selectOption(exported)
-  await field('Quantity on the proof').fill('100')
-  await field('Ex-works value').fill('10000')
-  await save()
-  await expect(form).toHaveCount(0)
-  const row = main.locator('tr', { hasText: `EUR-${no}` })
-  await expect(row).toContainText('Under review')
-  await row.getByRole('button', { name: 'CONFIRM' }).click()
-  await save()
-  await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
-  screenSql(`update cst.origin_proof set prepared_by = null where proof_no = 'EUR-${no}'`)
-  await save()
-  await expect(form).toHaveCount(0)
-  await expect(row).toContainText('Rule met')
-  await expect(main.locator('div', { hasText: /^These proofs end within 30 days/ })).toContainText(`EUR-${no}`)
-
-  // what was suspended says so, and the received goods show that nobody has proven them yet
-  await row.getByRole('button', { name: 'SUSPEND' }).click()
-  await field('REASON').fill('Asked by customs')
-  await save()
-  await expect(row).toContainText('Suspended')
-  await tab('RECEIVED GOODS')
-  await expect(main.locator('tr', { hasText: `${no}/1` })).toContainText('No proof')
 })
