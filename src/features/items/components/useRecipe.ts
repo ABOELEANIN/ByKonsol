@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { recipeGet, recipeSave, recipeStatus, recipeNewVersion, bomExplode } from '../data/items'
 import { errMsg } from '@/shared/ui/kit'
 import { todayIso } from '@/shared/lib/format'
@@ -42,19 +42,16 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
   const [ex, setEx] = useState<Any | null>(null)
   const [exQty, setExQty] = useState('1')
   const [exDate, setExDate] = useState(todayIso())
+  const [why, setWhy] = useState('') // it could not be read
   const [turn, setTurn] = useState(0) // read again when it is approved or retired: its number stays the same
-  const flashRef = useRef(flash)
-  flashRef.current = flash
 
   useEffect(() => {
     if (id === null) return
     let on = true
     recipeGet(supabase, { p_tenant: tenant, p_recipe_id: id }).then(({ data, error }) => {
       if (!on) return
-      if (error) {
-        flashRef.current(errMsg(error), false)
-        return
-      }
+      setWhy(error ? errMsg(error) : '')
+      if (error) return
       const r = data as Any
       setH({
         item_code: r.item_code,
@@ -163,6 +160,8 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     setLine,
     busy,
     loaded,
+    why,
+    again: () => setTurn(n => n + 1),
     edit,
     save,
     act,

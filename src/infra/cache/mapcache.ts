@@ -290,7 +290,7 @@ export async function mapRpc<T = unknown>(
     : ''
   let fresh = false
   const net = Promise.resolve(sb.rpc(fn, args)).then(r => {
-    fresh = true
+    fresh = !r.error // a refusal that comes before the kept copy is read does not replace it
     return r as RpcRes<T>
   })
   if (key && early && typeof indexedDB !== 'undefined') {

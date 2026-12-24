@@ -6012,5 +6012,6 @@
  "Licence not found": "Licence introuvable",
  "The goods {a} are not in your list": "La marchandise {a} n'est pas dans votre liste",
  "You already have a licence with this number": "Vous avez déjà une licence portant ce numéro",
- "Write the key of each field with the letters a to z and numbers": "Écrivez la clé de chaque champ avec les lettres a à z et des chiffres"
+ "Write the key of each field with the letters a to z and numbers": "Écrivez la clé de chaque champ avec les lettres a à z et des chiffres",
+ "Pick the goods of every line that has a quantity": "Choisissez le bien de chaque ligne qui a une quantité"
 }

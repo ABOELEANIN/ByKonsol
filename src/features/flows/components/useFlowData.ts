@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Db } from '@/infra/supabase/types'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import {
   assignedSteps,
   builderPhases,
@@ -45,6 +45,8 @@ export function useFlowData(supabase: Db, templateId: string) {
   const [tplList, setTplList] = useState<Named[]>([])
   const [kb, setKb] = useState<{ id: string; title: string }[]>([])
 
+  const [why, setWhy] = useState('')
+
   const round = useRef(0)
   const load = useCallback(async () => {
     const mine = ++round.current // only the newest reading is shown
@@ -56,12 +58,16 @@ export function useFlowData(supabase: Db, templateId: string) {
       listAnnotations(supabase, templateId),
     ])
     if (mine !== round.current) return
+    // a draft that could not be read is not an empty one: what was on the canvas stays
+    const failed = unread(n, e, ph, t, an)
+    setWhy(failed)
+    if (failed) return setLoading(false)
     const phs = rowsOf<Phase & { steps?: Step[] }>(ph.data)
     const st = phs.flatMap(p => p.steps || [])
     const ids = st.map(s => s.id)
-    setNodes((n.data || []) as WNode[])
-    setEdges((e.data || []) as WEdge[])
-    setNotes((an.data || []) as Ann[])
+    setNodes(rowsOf(n.data))
+    setEdges(rowsOf(e.data))
+    setNotes(rowsOf(an.data))
     setPhases(phs.map(p => ({ id: p.id, name: p.name, position: p.position })))
     setSteps(st)
     setTpl(t.data)
@@ -93,6 +99,6 @@ export function useFlowData(supabase: Db, templateId: string) {
 
   return {
     ...{ loading, nodes, setNodes, edges, notes, setNotes, steps, phases, fields, depts, fns, assigned, tpl },
-    ...{ issues, setIssues, ai, tplList, kb, load },
+    ...{ issues, setIssues, ai, tplList, kb, load, why },
   }
 }
