@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { PrintButton } from '@/features/documents/print'
+import { downloadCsv } from '@/shared/lib/download'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
 import type { Origin } from '../hooks/useOrigin'
 import {
+  checkFile,
   choices,
   hasAlternatives,
   outcomeName,
   qty,
   type AgreementResult,
   type Comparison,
+  type ExportUse,
   type Home,
   type RuleResult,
 } from '../lib/origin'
@@ -89,6 +93,31 @@ function Result({ r }: { r: Comparison }) {
   )
 }
 
+const aboutFile = (e: ExportUse, value: string) => ({
+  ...{ DECLARATION: e.declaration_no, CODE: e.item_code, QUANTITY: e.quantity, UNIT: e.uom, DAY: e.as_of },
+  'EX-WORKS VALUE': Number(value),
+})
+
+/** Which goods were checked: a printed page has to say it by itself */
+function About({ use, value }: { use: ExportUse; value: string }) {
+  return (
+    <>
+      <Table heads={['EXPORT', 'GOODS', 'QUANTITY', 'DAY', 'EX-WORKS VALUE']}>
+        <tr>
+          {[use.declaration_no || '—', use.item_code, `${qty(use.quantity)} ${use.uom}`, use.as_of, value].map(
+            (x, i) => (
+              <Td key={i} style={nowrap}>
+                <Value>{x}</Value>
+              </Td>
+            ),
+          )}
+        </tr>
+      </Table>
+      <Hint>Each agreement is checked by its own rules. A result is no approval of an authority.</Hint>
+    </>
+  )
+}
+
 /** One export under every agreement. Each has its own rule, so the same goods can meet one and fail another. */
 export function Compare({ m, home }: { m: Origin; home: Home }) {
   const [f, setF] = useState({ key: '', value: '' })
@@ -96,8 +125,29 @@ export function Compare({ m, home }: { m: Origin; home: Home }) {
     m.forget()
     setF({ ...f, ...part })
   }
+  const area = useRef<HTMLDivElement>(null)
+  const use = home.exports.find(e => String(e.consumption_id) === f.key)
   return (
-    <Card title="COMPARE AGREEMENTS">
+    <Card
+      title="COMPARE AGREEMENTS"
+      right={
+        m.result &&
+        use && (
+          <div style={{ display: 'flex', gap: 6 }}>
+            <PrintButton area={area} title="Check of origin under every agreement" flash={m.flash} />
+            <Btn
+              small
+              variant="ghost"
+              onClick={() =>
+                m.result && downloadCsv(`origin-${use.item_code}`, checkFile(aboutFile(use, f.value), m.result))
+              }
+            >
+              DOWNLOAD
+            </Btn>
+          </div>
+        )
+      }
+    >
       <div style={{ padding: 16 }}>
         <div style={{ ...grid, alignItems: 'end' }}>
           <Field label="EXPORT" required>
@@ -122,7 +172,12 @@ export function Compare({ m, home }: { m: Origin; home: Home }) {
         </Hint>
       </div>
       {home.exports.length === 0 && <Empty>No exports have been written off yet.</Empty>}
-      {m.result && <Result r={m.result} />}
+      {m.result && use && (
+        <div ref={area}>
+          <About use={use} value={f.value} />
+          <Result r={m.result} />
+        </div>
+      )}
     </Card>
   )
 }

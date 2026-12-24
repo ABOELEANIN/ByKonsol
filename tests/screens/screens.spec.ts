@@ -6061,6 +6061,17 @@ test.describe('customs with a second person', () => {
     await main.getByRole('button', { name: 'COMPARE', exact: true }).click()
     await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toContainText('Rule met')
     await expect(main.locator('tr', { hasText: `${no}-TIGHT` })).toContainText(/Rule not met.*50 %.*at most.*20 %/)
+    // the check on paper: which goods, every agreement with its reasons, and no buttons
+    await page.context().addInitScript(() => void (window.print = () => {}))
+    const [paper] = await Promise.all([
+      page.waitForEvent('popup'),
+      main.getByRole('button', { name: 'PRINT', exact: true }).click(),
+    ])
+    await expect(paper.getByRole('heading', { name: 'Check of origin under every agreement' })).toBeVisible()
+    await expect(paper.locator('tr', { hasText: `${no}-TIGHT` }).last()).toContainText(/Rule not met.*50 %/)
+    await expect(paper.locator('tr', { hasText: `${no}-OUT` }).last()).toContainText('10000')
+    await expect(paper.locator('.doc button')).toHaveCount(0)
+    await paper.close()
     // another value takes the old answer away
     await main.getByLabel('EX-WORKS VALUE').fill('6000')
     await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toHaveCount(0)
@@ -6215,6 +6226,45 @@ test('what goes together: a portal admin gives an answer in law only with its so
   await expect(form).toHaveCount(0)
   await expect(pair).toContainText(law)
   await expect(pair).toContainText('Not confirmed')
+})
+
+test('reports: temporary admission between two days, on the screen, as a file and on paper', async ({ page }) => {
+  const main = page.getByRole('main')
+  const no = `TAD-${Date.now() % 1000000}`
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+  const icd = {
+    ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10) },
+    ...{ decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
+    lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
+  }
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', 'Flour', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+    insert into goods_services.site (organization_uid, site_code, name_ar, customs_regime)
+      select core.tenant_org(tenant_id), '${no}', 'Factory', 'TEMPORARY_ADMISSION' from public.users where username = 'manager';
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), '${no}') is not null`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/claims')
+  await main.getByRole('button', { name: 'REPORTS', exact: true }).click()
+  await main.getByLabel('FROM').fill(day(-100))
+  await main.getByRole('button', { name: 'SHOW', exact: true }).click()
+  const row = main.locator('tr', { hasText: `${no}/1` })
+  await expect(row).toContainText('1,000.00')
+  await expect(row).toContainText('40')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByRole('button', { name: 'DOWNLOAD', exact: true }).first().click(),
+  ])
+  expect(file.suggestedFilename()).toMatch(/^temporary-admission-.*csv$/)
+  await page.context().addInitScript(() => void (window.print = () => {}))
+  const [paper] = await Promise.all([
+    page.waitForEvent('popup'),
+    main.getByRole('button', { name: 'PRINT', exact: true }).first().click(),
+  ])
+  await expect(paper.getByRole('heading', { name: 'Temporary admission: goods, duty and guarantees' })).toBeVisible()
+  await expect(paper.locator('tr', { hasText: `${no}/1` }).last()).toContainText('1,000.00')
 })
 
 test('last days: the manager chooses the days, gets one message and opens the page from it', async ({ page }) => {

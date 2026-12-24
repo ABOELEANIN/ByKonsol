@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live",
+  "commit": "releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -208,9 +208,9 @@
           "dimension": "reports",
           "requirement": "Suspended duty, used guarantees and what no guarantee covers, per currency",
           "before": "fail",
-          "status": "partial",
-          "evidence": "29_claims.sql \"money\"; the overview of GUARANTEES & CLAIMS",
-          "outstanding": "No reconciliation report to print or export"
+          "status": "pass",
+          "evidence": "public.fn_tad_report, 38_reports.sql: \"the report and the overview suspend the same\", \"before its use it covered nothing\"; tab REPORTS with PRINT and DOWNLOAD, browser test \"reports: temporary admission\"",
+          "outstanding": ""
         },
         {
           "id": "TAD-10",
@@ -318,9 +318,9 @@
           "dimension": "reports",
           "requirement": "Claimed, approved, refused, received and open amounts per currency",
           "before": "fail",
-          "status": "partial",
-          "evidence": "29_claims.sql \"money\"; the overview",
-          "outstanding": "No list to print or export"
+          "status": "pass",
+          "evidence": "tab REPORTS: totals per currency and every claim, with PRINT and DOWNLOAD; tests/unit/reports.test.ts \"adds up per kind and currency\"",
+          "outstanding": ""
         },
         {
           "id": "DRW-10",
@@ -946,9 +946,9 @@
           "dimension": "reports",
           "requirement": "Page of one check with its reasons",
           "before": "partial",
-          "status": "partial",
-          "evidence": "COMPARE AGREEMENTS on PROOF OF ORIGIN shows every rule with its result or why it cannot be worked out; register as a file",
-          "outstanding": "No page to print"
+          "status": "pass",
+          "evidence": "COMPARE AGREEMENTS with PRINT and DOWNLOAD: the goods, every agreement, each rule with its result or why it cannot be worked out; browser test of PROOF OF ORIGIN",
+          "outstanding": ""
         },
         {
           "id": "COO-8",

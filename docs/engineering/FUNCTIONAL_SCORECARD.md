@@ -4,7 +4,7 @@
 
 **TARGET NOT YET ACHIEVED**: the target is 100 of 100 for engineering and for the functions, and 10 of 10 for every module.
 
-Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - **Functions: 52 of 100**
 - Engineering: 76.5 of 100, see [ENGINEERING_SCORECARD.md](ENGINEERING_SCORECARD.md)

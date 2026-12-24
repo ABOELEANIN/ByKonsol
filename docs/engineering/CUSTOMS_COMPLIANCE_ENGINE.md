@@ -180,6 +180,15 @@ what was told, so a day is told once for each step and once after it has passed;
 until the organization chooses others (`cst.compliance_setting.notice_days`). They are a choice, not a rule of law. An organization without a manager
 is told through the portal admins. One organization that fails leaves a warning in the log of the database and is tried again the next day.
 
+## Reports on paper
+
+`public.fn_tad_report` gives temporary admission between two days: opening, received, used, released, destroyed and what is left of each lot, the duty
+and taxes that are suspended on it, and the guarantees as they stood on the last day. `cst.fn_lot_taxes` is the one place that says what a unit of a
+lot costs, for the report and for the overview. A guarantee of another regime counts only with what was used for a temporary admission.
+
+PRINT (`src/features/documents/print.ts`) puts what a card shows on the paper of the organization: tables and texts in the language of the person, with
+the header, footer and stamp of DOCUMENT SETTINGS, and without buttons.
+
 ## Production in a zone
 
 `cst.zone_order` is one batch and `cst.zone_move` its movements: taken into work, back to the store, scrap, loss and by-product; without an order, local

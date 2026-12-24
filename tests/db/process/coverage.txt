@@ -13,3 +13,4 @@ regimes together | 95 | ^(public\.fn_pair_(home|save)|cst\.(fn_export_uses|fn_pa
 production in a zone | 95 | ^(public\.fn_zone_(making|order_save|move_save|move_undo|order_step)|cst\.fn_zone_(work|places|goods|left|recipe))$
 programmes and licences | 95 | ^(public\.fn_(programme|zone_licence)_save|cst\.(fn_(programme_line|programmes_hold|programmes|zone_unlicensed|paper_days)|trg_(programmes_hold|claim_in_time)))$
 last days | 95 | ^(public\.fn_last_day_setting_save|cst\.fn_last_days(_tell|_job)?)$
+customs reports | 95 | ^(public\.fn_tad_report|cst\.fn_lot_taxes)$

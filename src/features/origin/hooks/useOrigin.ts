@@ -57,7 +57,7 @@ export function useOrigin(flash: (msg: string, ok?: boolean) => void) {
   }
   return {
     ...{ home, why, load, tab, setTab, busy, proof, step, result, compare },
-    forget,
+    ...{ flash, forget },
     saveProof: (f: ProofForm) => proof.save(() => change(() => data.saveProof(db, proofPayload(f)))),
     saveStep: (p: Json) => step.save(() => change(() => data.proofStep(db, p))),
   }

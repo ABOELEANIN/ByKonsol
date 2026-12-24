@@ -6062,6 +6062,13 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_tad_report: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
+      }
       fn_template_create: {
         Args: {
           p_company: string | null
