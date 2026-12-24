@@ -17,6 +17,39 @@ import { press, pressRow } from '@/shared/ui/press'
 import { useLatest } from '@/shared/lib/useLatest'
 import { listShown } from '../../lib/setupRules'
 
+type CardsProps = { lists: Any[]; list: string; w: boolean; onPick: (code: string) => void; onEdit: (l: Any) => void }
+function ListCards({ lists, list, w, onPick, onEdit }: CardsProps) {
+  if (!lists.length) return <Empty>NO PRICE LISTS YET</Empty>
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {lists.map(l => (
+        <div
+          key={l.code}
+          style={{
+            padding: '8px 12px',
+            borderRadius: 6,
+            border: `1px solid ${l.code === list ? '#38BDF8' : C.border}`,
+          }}
+        >
+          <span {...press(() => onPick(l.code))} style={{ cursor: 'pointer' }}>
+            <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{l.code}</span>{' '}
+            <span style={lab}>
+              {l.currency} · {fmt(l.prices)} PRICES{l.is_default ? ' · DEFAULT' : ''}
+              {l.incl_tax ? ' · INCL. TAX' : ''}
+              {!l.active ? ' · INACTIVE' : ''}
+            </span>
+          </span>
+          {w && (
+            <span {...press(() => onEdit(l))} style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}>
+              EDIT
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const lists = useMemo(() => (meta.price_lists || []) as Any[], [meta.price_lists])
@@ -56,39 +89,7 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <Section title="PRICE LISTS" right={w && <Btn onClick={() => setEditList({} as Any)}>+ NEW PRICE LIST</Btn>}>
-        {lists.length === 0 ? (
-          <Empty>NO PRICE LISTS YET</Empty>
-        ) : (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {lists.map(l => (
-              <div
-                key={l.code}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: 6,
-                  border: `1px solid ${l.code === list ? '#38BDF8' : C.border}`,
-                }}
-              >
-                <span {...press(() => setList(l.code))} style={{ cursor: 'pointer' }}>
-                  <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{l.code}</span>{' '}
-                  <span style={lab}>
-                    {l.currency} · {fmt(l.prices)} PRICES{l.is_default ? ' · DEFAULT' : ''}
-                    {l.incl_tax ? ' · INCL. TAX' : ''}
-                    {!l.active ? ' · INACTIVE' : ''}
-                  </span>
-                </span>
-                {w && (
-                  <span
-                    {...press(() => setEditList(l))}
-                    style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}
-                  >
-                    EDIT
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        <ListCards lists={lists} list={list} w={w} onPick={setList} onEdit={setEditList} />
       </Section>
       {cur && (
         <Section
@@ -278,6 +279,77 @@ function PriceListDrawer({
   )
 }
 
+type PickProps = { f: Any; up: (x: Partial<Any>) => void; supabase: Db; tenant: string | null }
+function PriceItem({ isNew, f, up, supabase, tenant }: PickProps & { isNew: boolean }) {
+  return (
+    <Field label="GOODS/SERVICE" required>
+      {isNew ? (
+        <Search
+          rpc="fn_itemx_item_search"
+          supabase={supabase}
+          tenant={tenant}
+          value={f.item_code}
+          onPick={h => up({ item_code: h.code, item_name: h.name })}
+          keyOf={h => h.code}
+          render={h => (
+            <>
+              <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.code}</span>
+              <span style={{ fontFamily: exo, color: C.sec, fontSize: 12, flex: 1 }}>{h.name}</span>
+            </>
+          )}
+        />
+      ) : (
+        <Input value={`${f.item_code} · ${f.item_name}`} disabled />
+      )}
+    </Field>
+  )
+}
+function PriceCustomer({ f, up, supabase, tenant }: PickProps) {
+  return (
+    <Field label="CUSTOMER (EMPTY = ALL CUSTOMERS)">
+      <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ flex: 1 }}>
+          <Search
+            rpc="fn_itemx_partner_search"
+            supabase={supabase}
+            tenant={tenant}
+            value={f.partner_name || f.partner_uid}
+            onPick={h => up({ partner_uid: h.uid, partner_name: h.name })}
+            placeholder="All customers"
+            keyOf={h => h.uid}
+            render={h => (
+              <>
+                <span style={{ fontFamily: exo, color: C.text, fontSize: 12, flex: 1 }}>{h.name}</span>
+                <span style={lab}>{h.uid}</span>
+              </>
+            )}
+          />
+        </div>
+        {f.partner_uid && (
+          <Btn small variant="ghost" onClick={() => up({ partner_uid: '', partner_name: '' })}>
+            CLEAR
+          </Btn>
+        )}
+      </div>
+    </Field>
+  )
+}
+
+const priceOf = (row: Any) =>
+  ({
+    id: row.id || null,
+    list: row.list,
+    item_code: s(row.item_code),
+    item_name: s(row.item_name),
+    partner_uid: s(row.partner_uid),
+    partner_name: s(row.partner_name),
+    min_qty: s(row.min_qty),
+    price: s(row.price),
+    per_qty: s(row.per_qty) || '1',
+    from: s(row.from) || todayIso(),
+    to: s(row.to),
+  }) as Any
+
 function PriceDrawer({
   row,
   cur,
@@ -296,19 +368,7 @@ function PriceDrawer({
   onSaved: () => void
 }) {
   const isNew = !row.id
-  const [f, setF] = useState<Any>({
-    id: row.id || null,
-    list: row.list,
-    item_code: s(row.item_code),
-    item_name: s(row.item_name),
-    partner_uid: s(row.partner_uid),
-    partner_name: s(row.partner_name),
-    min_qty: s(row.min_qty),
-    price: s(row.price),
-    per_qty: s(row.per_qty) || '1',
-    from: s(row.from) || todayIso(),
-    to: s(row.to),
-  } as Any)
+  const [f, setF] = useState<Any>(() => priceOf(row))
   const { busy, run } = useSaving(flash)
   const up = (x: Partial<Any>) => setF(v => ({ ...v, ...x }))
   const save = () => run(itemxPriceSave(supabase, { p_tenant: tenant, p_price: f }), 'Price saved', onSaved)
@@ -330,52 +390,8 @@ function PriceDrawer({
         />
       }
     >
-      <Field label="GOODS/SERVICE" required>
-        {isNew ? (
-          <Search
-            rpc="fn_itemx_item_search"
-            supabase={supabase}
-            tenant={tenant}
-            value={f.item_code}
-            onPick={h => up({ item_code: h.code, item_name: h.name })}
-            keyOf={h => h.code}
-            render={h => (
-              <>
-                <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{h.code}</span>
-                <span style={{ fontFamily: exo, color: C.sec, fontSize: 12, flex: 1 }}>{h.name}</span>
-              </>
-            )}
-          />
-        ) : (
-          <Input value={`${f.item_code} · ${f.item_name}`} disabled />
-        )}
-      </Field>
-      <Field label="CUSTOMER (EMPTY = ALL CUSTOMERS)">
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1 }}>
-            <Search
-              rpc="fn_itemx_partner_search"
-              supabase={supabase}
-              tenant={tenant}
-              value={f.partner_name || f.partner_uid}
-              onPick={h => up({ partner_uid: h.uid, partner_name: h.name })}
-              placeholder="All customers"
-              keyOf={h => h.uid}
-              render={h => (
-                <>
-                  <span style={{ fontFamily: exo, color: C.text, fontSize: 12, flex: 1 }}>{h.name}</span>
-                  <span style={lab}>{h.uid}</span>
-                </>
-              )}
-            />
-          </div>
-          {f.partner_uid && (
-            <Btn small variant="ghost" onClick={() => up({ partner_uid: '', partner_name: '' })}>
-              CLEAR
-            </Btn>
-          )}
-        </div>
-      </Field>
+      <PriceItem isNew={isNew} {...{ f, up, supabase, tenant }} />
+      <PriceCustomer {...{ f, up, supabase, tenant }} />
       <div style={grid(3)}>
         <Field label={`PRICE (${cur?.currency || ''})`} required>
           <Input type="number" value={f.price} onChange={e => up({ price: e.target.value })} />

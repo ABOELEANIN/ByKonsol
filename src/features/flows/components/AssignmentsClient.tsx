@@ -108,14 +108,15 @@ function StepRow({
 type Part = { m: ReturnType<typeof useAssignments> }
 type Tpl = NonNullable<Part['m']['tpl']>
 
+const ModuleBadge = ({ code }: { code: string }) => <Badge color={MOD[code] || C.blue}>{code || 'PROCESS'}</Badge>
+
 const Totals = ({ tpl, routing }: { tpl: Tpl; routing: Part['m']['routing'] }) => {
   const totalSteps = routing?.phases.reduce((n, p) => n + p.steps.length, 0) ?? 0
   const routed = new Set(routing?.assigns.map(a => a.step_id)).size
   const linked = routing?.linked.length ?? 0
-  const code = tpl.modules?.code || ''
   return (
     <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-      <Badge color={MOD[code] || C.blue}>{code || 'PROCESS'}</Badge>
+      <ModuleBadge code={tpl.modules?.code || ''} />
       <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
         {routed} OF {totalSteps} STEPS ROUTED · {linked} LINKED EXTERNAL ORGANIZATION
         {linked !== 1 ? 'S' : ''}

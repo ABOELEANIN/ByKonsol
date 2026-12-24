@@ -54,6 +54,32 @@ export function ProviderDrawer({ m }: { m: Integrations }) {
   )
 }
 
+function Endpoints({ list }: { list: ProviderDetail['endpoints'] }) {
+  return (
+    <div>
+      <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 4 }}>ENDPOINTS ({list.length})</div>
+      {list.length === 0 ? (
+        <span style={{ color: C.faint }}>None recorded yet</span>
+      ) : (
+        list.map(e => (
+          <div key={e.id} style={{ borderTop: `1px solid ${C.border}`, padding: '6px 0' }}>
+            <div>
+              <b>{e.endpoint_name}</b>{' '}
+              <Badge color={e.endpoint_status === 'OK' ? C.green : e.endpoint_status === 'FAILING' ? C.red : C.faint}>
+                {e.endpoint_status}
+              </Badge>
+            </div>
+            <code style={{ fontFamily: mono, fontSize: 11, color: C.sec, wordBreak: 'break-all' }}>
+              {e.http_method} {e.endpoint_url}
+            </code>
+            {e.description && <div style={{ fontSize: 12, color: C.sec }}>{e.description}</div>}
+          </div>
+        ))
+      )}
+    </div>
+  )
+}
+
 function ProviderDetails({ m, open }: { m: Integrations; open: ProviderDetail }) {
   const { busy, syncNow } = m
   return (
@@ -83,29 +109,7 @@ function ProviderDetails({ m, open }: { m: Integrations; open: ProviderDetail })
           ))}
         </div>
       )}
-      <div>
-        <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 4 }}>
-          ENDPOINTS ({(open.endpoints || []).length})
-        </div>
-        {(open.endpoints || []).length === 0 ? (
-          <span style={{ color: C.faint }}>None recorded yet</span>
-        ) : (
-          open.endpoints.map(e => (
-            <div key={e.id} style={{ borderTop: `1px solid ${C.border}`, padding: '6px 0' }}>
-              <div>
-                <b>{e.endpoint_name}</b>{' '}
-                <Badge color={e.endpoint_status === 'OK' ? C.green : e.endpoint_status === 'FAILING' ? C.red : C.faint}>
-                  {e.endpoint_status}
-                </Badge>
-              </div>
-              <code style={{ fontFamily: mono, fontSize: 11, color: C.sec, wordBreak: 'break-all' }}>
-                {e.http_method} {e.endpoint_url}
-              </code>
-              {e.description && <div style={{ fontSize: 12, color: C.sec }}>{e.description}</div>}
-            </div>
-          ))
-        )}
-      </div>
+      <Endpoints list={open.endpoints || []} />
       {(open.jobs || []).length > 0 && (
         <div>
           <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginBottom: 4 }}>SYNC JOBS</div>

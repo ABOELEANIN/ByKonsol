@@ -286,11 +286,12 @@ const areaStyle = (font: string) => ({
 })
 
 export function ruleText(rules: Rule[], match: string | undefined, fields: FField[]) {
+  const joint = match === 'ANY' ? 'or ' : 'and '
   return rules
     .map((r, i) => {
       const f = fields.find(x => x.step_id === r.step_id && x.field_key === r.field_key)
       const op = OPS.find(o => o.v === r.op)
-      return `${i ? (match === 'ANY' ? 'or ' : 'and ') : 'if '}${f?.label || r.field_key || '?'} ${op?.l || r.op}${op?.needs ? ` ${r.value || '…'}` : ''}`
+      return `${i ? joint : 'if '}${f?.label || r.field_key || '?'} ${op?.l || r.op}${op?.needs ? ` ${r.value || '…'}` : ''}`
     })
     .join(' ')
 }

@@ -31,6 +31,11 @@ function dbLogger(db: Db): Logger {
   }
 }
 
+const saved = (data: Awaited<ReturnType<typeof intelUpsert>>['data']) => ({
+  inserted: Number(data?.inserted ?? 0),
+  updated: Number(data?.updated ?? data?.changed ?? 0),
+})
+
 async function save(db: Db, provider: string, r: SyncResult) {
   let inserted = 0,
     updated = 0
@@ -38,8 +43,9 @@ async function save(db: Db, provider: string, r: SyncResult) {
     for (let i = 0; rows && i < rows.length; i += CHUNK) {
       const { data, error } = await intelUpsert(db, fn, provider, rows.slice(i, i + CHUNK))
       if (error) throw new Error(`${fn}: ${error.message || error}`)
-      inserted += Number(data?.inserted ?? 0)
-      updated += Number(data?.updated ?? data?.changed ?? 0)
+      const n = saved(data)
+      inserted += n.inserted
+      updated += n.updated
     }
   }
   await put('fn_intel_upsert_aviation', r.aviation)

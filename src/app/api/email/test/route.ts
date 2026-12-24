@@ -24,6 +24,13 @@ const SERVERS = {
   smtp_ssl: flag,
 }
 
+type Typed = Record<'password' | 'imap_host' | 'smtp_host', string>
+// What has still to be typed, or nothing.
+function missing(b: Typed, user: string) {
+  if (!user || !b.password) return 'Enter the username and password'
+  return b.imap_host && b.smtp_host ? '' : 'Enter both servers'
+}
+
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const {
@@ -34,8 +41,8 @@ export async function POST(req: NextRequest) {
   const b = await readBody(req, SERVERS)
   const user_ = b.username || b.email
   const { password } = b
-  if (!user_ || !password) return refuse('Enter the username and password', 400)
-  if (!b.imap_host || !b.smtp_host) return refuse('Enter both servers', 400)
+  const ask = missing(b, user_)
+  if (ask) return refuse(ask, 400)
 
   if (!(await rateOk(createAdminClient(), rateKey('mail-test', user.id), 20, 60)))
     return refuse('Too many tries. Please wait an hour and try again', 429)

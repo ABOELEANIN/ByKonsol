@@ -8,6 +8,19 @@ import { Badge, Btn, C, PasswordInput, Panel, errMsg, exo } from '@/shared/ui/ki
 
 type St = { connected: boolean; model: string | null; can_set: boolean }
 
+function KeyState({ st }: { st: St }) {
+  return (
+    <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'KEY SAVED' : 'NO KEY'}</Badge>
+      <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
+        {st.connected
+          ? `Email learning and the workflow AI use this key${st.model ? ` (model ${st.model})` : ''}. Paste a new key to replace it.`
+          : 'Without a key, emails wait in the queue and are not learned from. Paste the Anthropic API key to start.'}
+      </span>
+    </div>
+  )
+}
+
 // The key goes straight to the encrypted vault through fn_set_ai_key; it is never read back or shown.
 export function AiKeyPanel({ supabase, flash }: { supabase: Db; flash: (m: string, ok?: boolean) => void }) {
   const [st, setSt] = useState<St | null>(null)
@@ -35,14 +48,7 @@ export function AiKeyPanel({ supabase, flash }: { supabase: Db; flash: (m: strin
   return (
     <Panel id="ai-key" title={`AI KEY · ${st.connected ? 'SAVED' : 'NOT SAVED'}`}>
       <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Badge color={st.connected ? C.green : C.amber}>{st.connected ? 'KEY SAVED' : 'NO KEY'}</Badge>
-          <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>
-            {st.connected
-              ? `Email learning and the workflow AI use this key${st.model ? ` (model ${st.model})` : ''}. Paste a new key to replace it.`
-              : 'Without a key, emails wait in the queue and are not learned from. Paste the Anthropic API key to start.'}
-          </span>
-        </div>
+        <KeyState st={st} />
         {st.can_set && (
           <form
             onSubmit={e => {

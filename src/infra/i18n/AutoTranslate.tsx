@@ -42,6 +42,38 @@ function translateQuestions(show: (text: string) => string) {
   return () => void (window.confirm = native)
 }
 
+async function versionHeld(headers: Record<string, string>): Promise<number | null> {
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', { method: 'POST', body: '{}', headers })
+    const n = r.ok ? Number(await r.json()) : NaN
+    return Number.isFinite(n) ? n : null
+  } catch {
+    return null
+  }
+}
+
+type Names = Record<string, string | null>[]
+/** The names this browser holds in the language of the column */
+function cachedNames(col: string): { version: number | null; own: boolean; rows: Names } | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null')
+    if (c?.col !== col || !Array.isArray(c.rows)) return null
+    return { version: typeof c.v === 'number' ? c.v : null, own: c.own === true, rows: c.rows }
+  } catch {
+    return null
+  }
+}
+
+/** Keeps the names in this browser, in place of the older kind of copy. */
+function keepNames(names: object) {
+  try {
+    localStorage.setItem(NAMES_KEY, JSON.stringify(names))
+  } catch {}
+  try {
+    sessionStorage.removeItem('byk_names3')
+  } catch {}
+}
+
 export default function AutoTranslate({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -180,16 +212,8 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
           }
           if (added) refresh()
         }
-        let cachedVersion: number | null = null
-        let cachedOwn = false
-        try {
-          const c = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null')
-          if (c && c.col === col && Array.isArray(c.rows)) {
-            cachedVersion = typeof c.v === 'number' ? c.v : null
-            cachedOwn = c.own === true
-            addNames(c.rows)
-          }
-        } catch {}
+        const cached = cachedNames(col)
+        if (cached) addNames(cached.rows)
         if (SB_URL && SB_KEY) {
           const publicKey = SB_KEY
           ;(async () => {
@@ -200,19 +224,8 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
               'Content-Type': 'application/json',
             }
             // the database says which version of the translations it holds: fetch them again only when that changed
-            let v: number | null = null
-            try {
-              const r = await fetch(SB_URL + '/rest/v1/rpc/fn_name_translations_ver', {
-                method: 'POST',
-                body: '{}',
-                headers: rpcHeaders,
-              })
-              if (r.ok) {
-                const n = Number(await r.json())
-                if (Number.isFinite(n)) v = n
-              }
-            } catch {}
-            if (v !== null && v === cachedVersion && cachedOwn === !!token) return
+            const v = await versionHeld(rpcHeaders)
+            if (v !== null && cached?.version === v && cached.own === !!token) return
             const page = async (sel: string) => {
               let all: Record<string, string | null>[] = []
               for (let off = 0; off < 50000; off += 1000) {
@@ -231,12 +244,7 @@ export default function AutoTranslate({ locale }: { locale: Locale }) {
             const rows = (await page('select=en,' + col + '&')) || (await page(''))
             if (!rows) return
             const mine = rows.filter(r => r && r.en && r[col]).map(r => ({ en: r.en, [col]: r[col] }))
-            try {
-              localStorage.setItem(NAMES_KEY, JSON.stringify({ v, col, own: !!token, rows: mine }))
-            } catch {}
-            try {
-              sessionStorage.removeItem('byk_names3')
-            } catch {}
+            keepNames({ v, col, own: !!token, rows: mine })
             if (alive) addNames(mine)
           })().catch(() => {})
         }

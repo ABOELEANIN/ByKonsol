@@ -16,7 +16,166 @@ import { COSTED, moveReady, moveToPost } from '../../lib/setupRules'
 /** An empty list; nothing when it is not known whether it is empty */
 const NothingYet = ({ why, text }: { why: string; text: string }) => (why ? null : <Empty>{text}</Empty>)
 
+type ChipProps = { x: Any; on: boolean; onPick: () => void; onEdit: false | (() => void) }
+const SiteChip = ({ x, on, onPick, onEdit }: ChipProps) => (
+  <div
+    style={{
+      padding: '8px 12px',
+      borderRadius: 6,
+      border: `1px solid ${on ? '#38BDF8' : C.border}`,
+    }}
+  >
+    <span {...press(onPick)} style={{ cursor: 'pointer' }}>
+      <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{x.code}</span>{' '}
+      <span style={lab}>
+        {x.name} · {x.regime}
+      </span>
+    </span>
+    {onEdit && (
+      <span {...press(onEdit)} style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}>
+        EDIT
+      </span>
+    )}
+  </div>
+)
+const BelowReorder = ({ rows }: { rows: Any[] }) => (
+  <Section title="BELOW REORDER POINT" sub="FROM GOODS_SERVICES.GOODS_SERVICES_TRADE">
+    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead>
+        <tr>
+          <Th>GOODS/SERVICE</Th>
+          <Th>DESCRIPTION</Th>
+          <Th>ON HAND</Th>
+          <Th>REORDER POINT</Th>
+          <Th>REORDER QTY</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.item_code}>
+            <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
+            <Td style={{ fontFamily: exo }}>{r.item_name}</Td>
+            <Td style={{ fontFamily: mono, color: '#FB7185' }}>{fmt(r.on_hand)}</Td>
+            <Td style={{ fontFamily: mono }}>{fmt(r.reorder_point)}</Td>
+            <Td style={{ fontFamily: mono }}>{fmt(r.reorder_qty)}</Td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Section>
+)
+const Balances = ({ rows }: { rows: Any[] }) => (
+  <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+    <thead>
+      <tr>
+        <Th>GOODS/SERVICE</Th>
+        <Th>DESCRIPTION</Th>
+        <Th>SITE</Th>
+        <Th>BIN</Th>
+        <Th>LOT</Th>
+        <Th>EXPIRY</Th>
+        <Th>ON HAND</Th>
+        <Th>LAST MOVE</Th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r, k) => (
+        <tr key={k}>
+          <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
+          <Td
+            style={{
+              fontFamily: exo,
+              maxWidth: 300,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {r.item_name}
+          </Td>
+          <Td style={{ fontFamily: mono }}>{r.site}</Td>
+          <Td style={{ fontFamily: mono }}>{r.bin || '—'}</Td>
+          <Td style={{ fontFamily: mono }}>{r.lot || '—'}</Td>
+          <Td style={{ fontFamily: mono, color: r.expiry && r.expiry < todayIso() ? '#FB7185' : undefined }}>
+            {r.expiry || '—'}
+          </Td>
+          <Td style={{ fontFamily: mono, color: Number(r.qty) < 0 ? '#FB7185' : C.text }}>
+            {fmt(r.qty)} {r.uom}
+          </Td>
+          <Td style={{ fontFamily: mono }}>{r.last ? new Date(r.last).toLocaleDateString() : ''}</Td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)
+const Moves = ({ rows }: { rows: Any[] }) => (
+  <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+    <thead>
+      <tr>
+        <Th>#</Th>
+        <Th>WHEN</Th>
+        <Th>GOODS/SERVICE</Th>
+        <Th>SITE</Th>
+        <Th>LOT</Th>
+        <Th>TYPE</Th>
+        <Th>QTY</Th>
+        <Th>DOCUMENT</Th>
+        <Th>BY</Th>
+        <Th>NOTE</Th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(r => (
+        <tr key={r.id}>
+          <Td style={{ fontFamily: mono }}>{r.id}</Td>
+          <Td style={{ fontFamily: mono }}>{new Date(r.moved_at).toLocaleString()}</Td>
+          <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
+          <Td style={{ fontFamily: mono }}>{r.site_code}</Td>
+          <Td style={{ fontFamily: mono }}>{r.lot_no || '—'}</Td>
+          <Td>
+            <Badge color={Number(r.qty) > 0 ? '#22C55E' : '#FB7185'}>{r.move_type}</Badge>
+          </Td>
+          <Td style={{ fontFamily: mono, color: C.text }}>{fmt(r.qty)}</Td>
+          <Td style={{ fontFamily: mono }}>{[r.source_doc_type, r.source_doc_ref].filter(Boolean).join(' ')}</Td>
+          <Td style={{ fontFamily: mono }}>{r.created_by}</Td>
+          <Td style={{ fontFamily: exo }}>{r.note}</Td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)
+
 // ================================================================ STOCK
+const some = (rows?: Any[] | null) => !!rows?.length
+type SitesProps = {
+  sites: Any[]
+  site: string
+  canWrite: boolean
+  setSite: (code: string) => void
+  setSiteEdit: (site: Any) => void
+}
+function Sites({ sites, site, canWrite: w, setSite, setSiteEdit }: SitesProps) {
+  return (
+    <Section title="SITES & WAREHOUSES" right={w && <Btn onClick={() => setSiteEdit({} as Any)}>+ NEW SITE</Btn>}>
+      {sites.length === 0 ? (
+        <Empty>ADD A SITE FIRST · STOCK IS KEPT PER SITE</Empty>
+      ) : (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {sites.map(x => (
+            <SiteChip
+              key={x.code}
+              x={x}
+              on={site === x.code}
+              onPick={() => setSite(site === x.code ? '' : x.code)}
+              onEdit={w && (() => setSiteEdit(x))}
+            />
+          ))}
+        </div>
+      )}
+    </Section>
+  )
+}
+
 export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const sites = (meta.sites || []) as Any[]
   const [site, setSite] = useState('')
@@ -46,66 +205,9 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   }, [load])
   return (
     <div style={{ display: 'grid', gap: 14 }}>
-      <Section title="SITES & WAREHOUSES" right={w && <Btn onClick={() => setSiteEdit({} as Any)}>+ NEW SITE</Btn>}>
-        {sites.length === 0 ? (
-          <Empty>ADD A SITE FIRST · STOCK IS KEPT PER SITE</Empty>
-        ) : (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {sites.map(x => (
-              <div
-                key={x.code}
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: 6,
-                  border: `1px solid ${site === x.code ? '#38BDF8' : C.border}`,
-                }}
-              >
-                <span {...press(() => setSite(site === x.code ? '' : x.code))} style={{ cursor: 'pointer' }}>
-                  <span style={{ fontFamily: mono, color: C.text, fontSize: 12 }}>{x.code}</span>{' '}
-                  <span style={lab}>
-                    {x.name} · {x.regime}
-                  </span>
-                </span>
-                {w && (
-                  <span
-                    {...press(() => setSiteEdit(x))}
-                    style={{ ...lab, color: '#38BDF8', marginLeft: 8, cursor: 'pointer' }}
-                  >
-                    EDIT
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </Section>
+      <Sites {...{ sites, site, setSite, setSiteEdit }} canWrite={w} />
       <NoAnswer why={why} again={load} />
-      {(data.below_reorder || []).length > 0 && (
-        <Section title="BELOW REORDER POINT" sub="FROM GOODS_SERVICES.GOODS_SERVICES_TRADE">
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead>
-              <tr>
-                <Th>GOODS/SERVICE</Th>
-                <Th>DESCRIPTION</Th>
-                <Th>ON HAND</Th>
-                <Th>REORDER POINT</Th>
-                <Th>REORDER QTY</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {(data.below_reorder as Any[]).map(r => (
-                <tr key={r.item_code}>
-                  <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
-                  <Td style={{ fontFamily: exo }}>{r.item_name}</Td>
-                  <Td style={{ fontFamily: mono, color: '#FB7185' }}>{fmt(r.on_hand)}</Td>
-                  <Td style={{ fontFamily: mono }}>{fmt(r.reorder_point)}</Td>
-                  <Td style={{ fontFamily: mono }}>{fmt(r.reorder_qty)}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-      )}
+      {some(data.below_reorder) && <BelowReorder rows={data.below_reorder} />}
       <Section
         title="STOCK ON HAND"
         sub="GOODS_SERVICES.STOCK_BALANCE"
@@ -125,94 +227,10 @@ export function StockTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           </>
         }
       >
-        {(data.balances || []).length === 0 ? (
-          <NothingYet why={why} text="NO STOCK YET" />
-        ) : (
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead>
-              <tr>
-                <Th>GOODS/SERVICE</Th>
-                <Th>DESCRIPTION</Th>
-                <Th>SITE</Th>
-                <Th>BIN</Th>
-                <Th>LOT</Th>
-                <Th>EXPIRY</Th>
-                <Th>ON HAND</Th>
-                <Th>LAST MOVE</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {(data.balances as Any[]).map((r, k) => (
-                <tr key={k}>
-                  <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
-                  <Td
-                    style={{
-                      fontFamily: exo,
-                      maxWidth: 300,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {r.item_name}
-                  </Td>
-                  <Td style={{ fontFamily: mono }}>{r.site}</Td>
-                  <Td style={{ fontFamily: mono }}>{r.bin || '—'}</Td>
-                  <Td style={{ fontFamily: mono }}>{r.lot || '—'}</Td>
-                  <Td style={{ fontFamily: mono, color: r.expiry && r.expiry < todayIso() ? '#FB7185' : undefined }}>
-                    {r.expiry || '—'}
-                  </Td>
-                  <Td style={{ fontFamily: mono, color: Number(r.qty) < 0 ? '#FB7185' : C.text }}>
-                    {fmt(r.qty)} {r.uom}
-                  </Td>
-                  <Td style={{ fontFamily: mono }}>{r.last ? new Date(r.last).toLocaleDateString() : ''}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {!some(data.balances) ? <NothingYet why={why} text="NO STOCK YET" /> : <Balances rows={data.balances} />}
       </Section>
       <Section title="LATEST STOCK MOVES" sub="GOODS_SERVICES.STOCK_MOVE · NEVER EDITED, CORRECT WITH A NEW MOVE">
-        {(data.moves || []).length === 0 ? (
-          <NothingYet why={why} text="NO MOVES YET" />
-        ) : (
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead>
-              <tr>
-                <Th>#</Th>
-                <Th>WHEN</Th>
-                <Th>GOODS/SERVICE</Th>
-                <Th>SITE</Th>
-                <Th>LOT</Th>
-                <Th>TYPE</Th>
-                <Th>QTY</Th>
-                <Th>DOCUMENT</Th>
-                <Th>BY</Th>
-                <Th>NOTE</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {(data.moves as Any[]).map(r => (
-                <tr key={r.id}>
-                  <Td style={{ fontFamily: mono }}>{r.id}</Td>
-                  <Td style={{ fontFamily: mono }}>{new Date(r.moved_at).toLocaleString()}</Td>
-                  <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
-                  <Td style={{ fontFamily: mono }}>{r.site_code}</Td>
-                  <Td style={{ fontFamily: mono }}>{r.lot_no || '—'}</Td>
-                  <Td>
-                    <Badge color={Number(r.qty) > 0 ? '#22C55E' : '#FB7185'}>{r.move_type}</Badge>
-                  </Td>
-                  <Td style={{ fontFamily: mono, color: C.text }}>{fmt(r.qty)}</Td>
-                  <Td style={{ fontFamily: mono }}>
-                    {[r.source_doc_type, r.source_doc_ref].filter(Boolean).join(' ')}
-                  </Td>
-                  <Td style={{ fontFamily: mono }}>{r.created_by}</Td>
-                  <Td style={{ fontFamily: exo }}>{r.note}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {!some(data.moves) ? <NothingYet why={why} text="NO MOVES YET" /> : <Moves rows={data.moves} />}
       </Section>
       {move && (
         <MoveDrawer

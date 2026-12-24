@@ -60,7 +60,7 @@ export default function DirectorHome() {
         }
         setPicked()
       }
-      if (home && !data?.manager_customer_id) router.replace('/director')
+      if (home && !data.manager_customer_id) router.replace('/director')
     })
     return () => {
       live = false

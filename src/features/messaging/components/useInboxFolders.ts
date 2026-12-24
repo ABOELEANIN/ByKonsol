@@ -8,6 +8,8 @@ import { emailFolders } from '../data/reads'
 import { boxKey, boxName, ownerKey, type Box, type Folder, type Thread, type UFolder } from '../lib/inbox'
 import type { InboxThreads, Toast } from './useInboxThreads'
 
+const folderOf = (t: { folder_id?: string | null }) => t.folder_id || null
+
 export function useInboxFolders({
   supabase,
   toast,
@@ -112,14 +114,14 @@ export function useInboxFolders({
   /** Moves a conversation into a folder, or back to the Inbox when target is null. */
   const moveThread = async (threadId: string, target: string | null) => {
     const t = threads.find(x => x.id === threadId)
-    if (!t) return
-    if ((t.folder_id || null) === target) return
-    if (target) {
-      const f = folders.find(x => x.id === target)
-      if (f && ownerKey(f) !== ownerKey(t)) {
-        toast(`That folder belongs to ${boxLabel(ownerKey(f))}. Emails can only move within their own mailbox`, 'error')
-        return
-      }
+    if (!t || folderOf(t) === target) return
+    const place = folders.find(x => x.id === target)
+    if (place && ownerKey(place) !== ownerKey(t)) {
+      toast(
+        `That folder belongs to ${boxLabel(ownerKey(place))}. Emails can only move within their own mailbox`,
+        'error',
+      )
+      return
     }
     const j = await folderApi({ action: 'move', thread_id: threadId, folder_id: target })
     if (!j.ok) return
@@ -127,7 +129,7 @@ export function useInboxFolders({
     else setThreads(ts => ts.map(x => (x.id === threadId ? { ...x, folder_id: target } : x)))
     // another conversation opened meanwhile stays open
     setOpen(now => (now?.id !== threadId ? now : folder === 'sent' ? { ...now, folder_id: target } : null))
-    if (!j.warning) toast(target ? `Moved to ${folders.find(f => f.id === target)?.name}` : 'Moved to Inbox')
+    if (!j.warning) toast(`Moved to ${target ? place?.name : 'Inbox'}`)
   }
   const dropProps = (target: string | null) => ({
     onDragOver: (e: DragEvent) => {

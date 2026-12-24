@@ -29,9 +29,12 @@ export function resolveTheme(ap: Ap): ThemeDef {
   return findTheme(id, ap.custom || []) || PRESETS[0]
 }
 
+/** The chosen font; Poppins is there already and needs no rule. */
+const fontOf = (name: Ap['font']) => (name && name !== 'poppins' && AP_FONTS[name] ? AP_FONTS[name][1] : '')
+
 /** Full CSS for an appearance: theme colours + font + text size. */
 export function appearanceCss(ap: Ap, theme = resolveTheme(ap)): string {
-  const font = ap.font && AP_FONTS[ap.font] && ap.font !== 'poppins' ? AP_FONTS[ap.font][1] : ''
+  const font = fontOf(ap.font)
   const size = ap.size && ap.size !== 100 ? ap.size / 100 : 0
   return (
     themeCss(theme) +

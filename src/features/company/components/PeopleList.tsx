@@ -34,6 +34,11 @@ function SortTh({ k, label, sort, onSort }: { k: SortKey; label: string; sort: S
   )
 }
 
+function StateBadge({ p }: { p: { removed_at?: string | null; is_active?: boolean | null } }) {
+  if (p.removed_at) return <Badge color={C.red}>REMOVED</Badge>
+  return p.is_active ? <Badge color={C.green}>ACTIVE</Badge> : <Badge color={C.faint}>INACTIVE</Badge>
+}
+
 export default function PeopleList({ m }: { m: PeopleM }) {
   const {
     companyId,
@@ -142,9 +147,7 @@ export default function PeopleList({ m }: { m: PeopleM }) {
                     )}
                   </Td>
                   <Td>
-                    <Badge color={p.removed_at ? C.red : p.is_active ? C.green : C.faint}>
-                      {p.removed_at ? 'REMOVED' : p.is_active ? 'ACTIVE' : 'INACTIVE'}
-                    </Badge>
+                    <StateBadge p={p} />
                   </Td>
                   <Td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

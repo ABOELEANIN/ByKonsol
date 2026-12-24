@@ -4,6 +4,16 @@ import { withFollowers } from '../../lib/canvas'
 import { CLIP, type Pt, type Slot, type WNode } from '../flowShared'
 import type { CanvasIn } from './canvasIn'
 
+type Clip = { ids: string[]; x: number; y: number }
+/** What was copied last, also in another tab */
+function copied(): Clip | null {
+  try {
+    return JSON.parse(localStorage.getItem(CLIP) || 'null')
+  } catch {
+    return null
+  }
+}
+
 /** Copy, paste, duplicate and delete the chosen boxes */
 export function useCanvasSelection(p: CanvasIn, centreSlot: () => Slot) {
   const { templateId, supabase, flash, sel, setSel, setBusy, edges, ro, load, nodeById, checkpoint, run, onChanged } = p
@@ -26,14 +36,8 @@ export function useCanvasSelection(p: CanvasIn, centreSlot: () => Slot) {
     flash(`Copied ${ns.length} box${ns.length > 1 ? 'es' : ''}. Paste with Ctrl+V, here or in another template.`)
     return clip
   }
-  async function paste(clip?: { ids: string[]; x: number; y: number } | null, offset?: Pt) {
-    if (!clip) {
-      try {
-        clip = JSON.parse(localStorage.getItem(CLIP) || 'null')
-      } catch {
-        clip = null
-      }
-    }
+  async function paste(clip?: Clip | null, offset?: Pt) {
+    clip = clip || copied()
     if (!clip?.ids?.length) {
       flash('Nothing copied yet: select boxes and press Ctrl+C', false)
       return

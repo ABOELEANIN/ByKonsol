@@ -193,6 +193,11 @@ const grid: CSSProperties = {
 
 type Draft = ThemeDef & { isNew: boolean }
 
+function chosenName(ap: Ap, current: ThemeDef) {
+  if (ap.theme === 'system') return 'FOLLOW DEVICE'
+  return `${current.name}${current.id === DEFAULT_DARK ? ' (DEFAULT)' : ''}`
+}
+
 export default function AppearanceCard() {
   const [ap, setAp] = useState<Ap>({})
   const [ready, setReady] = useState(false)
@@ -271,8 +276,7 @@ export default function AppearanceCard() {
           translate={current.id.startsWith('own-') ? 'no' : undefined}
           style={{ fontFamily: pop, fontSize: 14, color: 'var(--byk-sky)' }}
         >
-          {ready ? (ap.theme === 'system' ? 'FOLLOW DEVICE' : current.name) : 'VOID DARK'}
-          {ready && current.id === DEFAULT_DARK && ap.theme !== 'system' ? ' (DEFAULT)' : ''}
+          {ready ? chosenName(ap, current) : 'VOID DARK'}
         </span>
       </div>
 

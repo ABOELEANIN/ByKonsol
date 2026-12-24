@@ -12,6 +12,17 @@ import type { Access } from './masterTablesShared'
 import { plansOf, type Plan } from '../lib/workbookPlan'
 
 // ─── Import from the MyLogistics Master Data Excel (or any workbook) ────────
+const defOf = (p: Plan) => ({
+  code: p.code,
+  title: p.title,
+  grp: p.grp,
+  kind: p.kind,
+  cols: p.cols,
+  key_cols: p.key,
+  position: p.position,
+  source: 'mdm',
+})
+
 export function ImportDrawer({
   supabase,
   flash,
@@ -76,23 +87,11 @@ export function ImportDrawer({
     const totalRows = todo.reduce((s, p) => s + p.rows.length, 0)
     try {
       for (const p of todo) {
-        const def = {
-          code: p.code,
-          title: p.title,
-          grp: p.grp,
-          kind: p.kind,
-          cols: p.cols,
-          key_cols: p.key,
-          position: p.position,
-          source: 'mdm',
-        }
+        const def = defOf(p)
         const recs = p.rows
         const p_tenant = perCo(p) ? owner : null
-        if (!recs.length) {
-          const { error } = await mdxImport(supabase, { p_def: def, p_rows: [], p_tenant })
-          if (error) throw error
-        }
-        for (let i = 0; i < recs.length; i += 500) {
+        // a list without rows is made too
+        for (let i = 0; i < Math.max(1, recs.length); i += 500) {
           const { error } = await mdxImport(supabase, { p_def: def, p_rows: recs.slice(i, i + 500), p_tenant })
           if (error) throw new Error(`${p.code}: ${error.message}`)
           done += Math.min(500, recs.length - i)
@@ -106,8 +105,9 @@ export function ImportDrawer({
       flash(`Imported ${tablesDone} tables`)
       onDone()
     } catch (e) {
-      setProg(errorText(e) || 'Import failed')
-      flash(errorText(e) || 'Import failed', false)
+      const why = errorText(e) || 'Import failed'
+      setProg(why)
+      flash(why, false)
     }
     setBusy(false)
   }

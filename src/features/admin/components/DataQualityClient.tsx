@@ -50,6 +50,48 @@ const RULE: Record<string, string> = {
 
 const colour = (s: number | null) => (s == null ? C.faint : s >= 95 ? C.green : s >= 70 ? C.amber : C.red)
 
+const Score = ({ score }: { score: number | null }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+    <span
+      style={{ width: 80, height: 6, borderRadius: 3, background: C.border, overflow: 'hidden' }}
+      aria-hidden="true"
+    >
+      <span
+        style={{
+          display: 'block',
+          height: '100%',
+          width: `${Math.max(0, Math.min(100, score ?? 0))}%`,
+          background: colour(score),
+        }}
+      />
+    </span>
+    <span style={{ color: colour(score), fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+      {score == null ? '—' : `${score}%`}
+    </span>
+  </span>
+)
+/** What changed since the night before; "—" also when one of the two was not measured */
+function Change({ now, was }: { now: number | null; was: number | null }) {
+  const diff = now == null || was == null ? 0 : +(now - was).toFixed(1)
+  if (!diff) return <Td style={{ color: C.faint }}>—</Td>
+  return <Td style={{ color: diff > 0 ? C.green : C.red }}>{`${diff > 0 ? '+' : ''}${diff}`}</Td>
+}
+function RuleRow({ r }: { r: Row }) {
+  const t = useT()
+  return (
+    <tr>
+      <Td>{t(AREA[r.area] ?? r.area)}</Td>
+      <Td>{t(RULE[r.rule] ?? r.rule)}</Td>
+      <Td style={{ fontVariantNumeric: 'tabular-nums' }}>{Number(r.total).toLocaleString()}</Td>
+      <Td style={{ fontVariantNumeric: 'tabular-nums' }}>{Number(r.passing).toLocaleString()}</Td>
+      <Td>
+        <Score score={r.score} />
+      </Td>
+      <Change now={r.score} was={r.prev_score} />
+    </tr>
+  )
+}
+
 export default function DataQualityClient() {
   const t = useT()
   const [rows, setRows] = useState<Row[] | null>(null)
@@ -89,40 +131,9 @@ export default function DataQualityClient() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(r => {
-                  const diff = r.score != null && r.prev_score != null ? +(r.score - r.prev_score).toFixed(1) : null
-                  return (
-                    <tr key={r.area + r.rule}>
-                      <Td>{t(AREA[r.area] ?? r.area)}</Td>
-                      <Td>{t(RULE[r.rule] ?? r.rule)}</Td>
-                      <Td style={{ fontVariantNumeric: 'tabular-nums' }}>{Number(r.total).toLocaleString()}</Td>
-                      <Td style={{ fontVariantNumeric: 'tabular-nums' }}>{Number(r.passing).toLocaleString()}</Td>
-                      <Td>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                          <span
-                            style={{ width: 80, height: 6, borderRadius: 3, background: C.border, overflow: 'hidden' }}
-                            aria-hidden="true"
-                          >
-                            <span
-                              style={{
-                                display: 'block',
-                                height: '100%',
-                                width: `${Math.max(0, Math.min(100, r.score ?? 0))}%`,
-                                background: colour(r.score),
-                              }}
-                            />
-                          </span>
-                          <span style={{ color: colour(r.score), fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                            {r.score == null ? '—' : `${r.score}%`}
-                          </span>
-                        </span>
-                      </Td>
-                      <Td style={{ color: diff == null || diff === 0 ? C.faint : diff > 0 ? C.green : C.red }}>
-                        {diff == null || diff === 0 ? '—' : `${diff > 0 ? '+' : ''}${diff}`}
-                      </Td>
-                    </tr>
-                  )
-                })}
+                {rows.map(r => (
+                  <RuleRow key={r.area + r.rule} r={r} />
+                ))}
               </tbody>
             </table>
           </div>

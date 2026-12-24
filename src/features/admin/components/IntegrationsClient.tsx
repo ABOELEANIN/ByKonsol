@@ -9,9 +9,39 @@ import { RegistryFilters, RegistryTab } from './integrations/RegistryTab'
 import type { Tab } from './integrations/types'
 import { useIntegrations } from './integrations/useIntegrations'
 
+/** The one switch over every provider. */
+function AllApis({ m }: { m: ReturnType<typeof useIntegrations> }) {
+  const { allOn, setAll, busy } = m
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        flexWrap: 'wrap',
+        padding: '12px 16px',
+        marginBottom: 16,
+        borderRadius: 8,
+        border: `1px solid ${allOn === false ? C.red : C.border}`,
+        background: C.bg,
+      }}
+    >
+      <span style={{ fontFamily: mono, fontSize: 13, fontWeight: 700, letterSpacing: '0.04em', color: C.text }}>
+        ALL APIS
+      </span>
+      <ApiSwitch big on={!!allOn} disabled={allOn === null || busy === 'all'} onClick={() => setAll(!allOn)} />
+      <span style={{ fontFamily: exo, fontSize: 13, color: allOn === false ? C.red : C.sec }}>
+        {allOn === false
+          ? 'All APIs are switched off. No provider is called, even if its own switch is on.'
+          : 'Each API also has its own on/off switch in the list below.'}
+      </span>
+    </div>
+  )
+}
+
 export default function IntegrationsClient() {
   const m = useIntegrations()
-  const { tab, setTab, busy, kind, allOn, setAll, checkCreds, exportUrl, node } = m
+  const { tab, setTab, busy, kind, checkCreds, exportUrl, node } = m
   const tabBtn = (k: Tab) => (
     <button
       key={k}
@@ -57,29 +87,7 @@ export default function IntegrationsClient() {
         }
       />
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          flexWrap: 'wrap',
-          padding: '12px 16px',
-          marginBottom: 16,
-          borderRadius: 8,
-          border: `1px solid ${allOn === false ? C.red : C.border}`,
-          background: C.bg,
-        }}
-      >
-        <span style={{ fontFamily: mono, fontSize: 13, fontWeight: 700, letterSpacing: '0.04em', color: C.text }}>
-          ALL APIS
-        </span>
-        <ApiSwitch big on={!!allOn} disabled={allOn === null || busy === 'all'} onClick={() => setAll(!allOn)} />
-        <span style={{ fontFamily: exo, fontSize: 13, color: allOn === false ? C.red : C.sec }}>
-          {allOn === false
-            ? 'All APIs are switched off. No provider is called, even if its own switch is on.'
-            : 'Each API also has its own on/off switch in the list below.'}
-        </span>
-      </div>
+      <AllApis m={m} />
 
       <Panel>
         <div

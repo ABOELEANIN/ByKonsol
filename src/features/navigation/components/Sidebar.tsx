@@ -1,4 +1,5 @@
 'use client'
+import type { CSSProperties } from 'react'
 
 import { useT } from '@/infra/i18n/client'
 import { useSideMenu } from '../hooks/useSideMenu'
@@ -37,11 +38,28 @@ const Badges = () => (
   </div>
 )
 
+const asideStyle = (open: boolean, floats: boolean): CSSProperties => ({
+  position: 'sticky',
+  top: 0,
+  height: '100vh',
+  width: open ? WIDE : RAIL,
+  background: 'var(--byk-surface)',
+  borderRight: '1px solid var(--byk-border)',
+  display: 'flex',
+  flexDirection: 'column',
+  overflowX: 'hidden',
+  overflowY: 'hidden',
+  transition: 'width .18s ease',
+  boxShadow: floats ? '8px 0 24px rgba(0,0,0,0.25)' : 'none',
+})
+
 export default function Sidebar({ me }: { me: SidebarMe }) {
   const t = useT()
   const role: Role = me.portal_role || 'stakeholder_user'
   const m = useSideMenu(role, me.canBuildProcesses)
   const { pinned, hover, setHover, menu, mobile, open } = m
+  const floats = !pinned && hover
+  const shown = menu ? ' is-open' : ''
 
   return (
     <div
@@ -51,34 +69,21 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
         flexShrink: 0,
         transition: 'width .18s ease',
         position: 'relative',
-        zIndex: (!pinned && hover) || menu ? 60 : 40,
+        zIndex: floats || menu ? 60 : 40,
       }}
     >
       <PhoneBar title={m.page ? t(m.page.label) : 'KONSOL'} open={menu} onOpen={m.openMenu} opener={m.opener} />
-      <div className={`byk-scrim${menu ? ' is-open' : ''}`} onClick={m.closeMenu} aria-hidden="true" />
+      <div className={`byk-scrim${shown}`} onClick={m.closeMenu} aria-hidden="true" />
       <aside
         id="byk-side"
-        className={`byk-side${menu ? ' is-open' : ''}`}
+        className={`byk-side${shown}`}
         aria-label="Main menu"
         inert={mobile && !menu} // out of sight on a phone: the keyboard and a screen reader pass it by
         onMouseEnter={() => {
           if (!pinned) setHover(true)
         }}
         onMouseLeave={() => setHover(false)}
-        style={{
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          width: open ? WIDE : RAIL,
-          background: 'var(--byk-surface)',
-          borderRight: '1px solid var(--byk-border)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflowX: 'hidden',
-          overflowY: 'hidden',
-          transition: 'width .18s ease',
-          boxShadow: !pinned && hover ? '8px 0 24px rgba(0,0,0,0.25)' : 'none',
-        }}
+        style={asideStyle(open, floats)}
       >
         <Brand m={m} />
         <div style={{ height: 2, background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)', flexShrink: 0 }} />

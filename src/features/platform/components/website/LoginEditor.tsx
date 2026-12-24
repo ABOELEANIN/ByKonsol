@@ -168,6 +168,13 @@ function keptDraft(base: string | null) {
   return null
 }
 
+const Logo = ({ src }: { src: string }) => (src ? <img src={src} alt="" /> : <Mark />)
+const Told = ({ text, ok }: { text: string; ok: boolean }) => (
+  <div className={`le-note ${ok ? '' : 'bad'}`} role="status">
+    {text}
+  </div>
+)
+
 export default function LoginEditor() {
   const supabase = useMemo(() => createClient(), [])
   const [published, setPublished] = useState<LoginContent>(DEFAULT_LOGIN)
@@ -193,12 +200,13 @@ export default function LoginEditor() {
         setNote({ text: `Could not load the sign-in page: ${error.message}`, ok: false })
         return
       }
-      const live = normalizeLogin(data?.content ?? null)
+      const { content = null, updated_at = null } = data || {}
+      const live = normalizeLogin(content)
       setPublished(live)
       setHasRow(!!data)
-      setAt(data?.updated_at ?? null)
+      setAt(updated_at)
       setC(live)
-      const mine = keptDraft(data?.updated_at ?? null)
+      const mine = keptDraft(updated_at)
       if (mine && !same(mine, live)) {
         setC(mine)
         flash('Your unpublished changes from last time are back. Publish them or discard them.')
@@ -322,11 +330,7 @@ export default function LoginEditor() {
           {busy ? 'Publishing…' : 'Publish'}
         </button>
       </div>
-      {note && (
-        <div className={`le-note ${note.ok ? '' : 'bad'}`} role="status">
-          {note.text}
-        </div>
-      )}
+      {note && <Told {...note} />}
       <p className="le-help">
         Change the words and pictures of the sign-in page. Empty boxes are left out of the page. Nothing changes on the
         website until you press Publish.
@@ -335,7 +339,9 @@ export default function LoginEditor() {
         <div className="le-form">
           <h3>Logo</h3>
           <div className="le-row">
-            <span className="le-logo">{c.logo ? <img src={c.logo} alt="" /> : <Mark />}</span>
+            <span className="le-logo">
+              <Logo src={c.logo} />
+            </span>
             <label className="le-btn le-upload">
               Upload logo
               <input

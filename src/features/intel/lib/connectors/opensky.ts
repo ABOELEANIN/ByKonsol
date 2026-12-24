@@ -56,12 +56,14 @@ const iso = (sec: unknown) => (typeof sec === 'number' && sec > 0 ? new Date(sec
 const kmh = (metresPerSecond: number | null) =>
   metresPerSecond == null ? null : Math.round(metresPerSecond * 3.6 * 10) / 10
 
+const offTheGlobe = (lat: number | null, lon: number | null) => Math.abs(lat ?? 0) > 90 || Math.abs(lon ?? 0) > 180
+
 /** Map one documented state vector (array by index) to a normalized row. Invalid rows return null. */
 function mapState(v: unknown[]): AviationRow | null {
   if (!Array.isArray(v) || typeof v[0] !== 'string' || !/^[0-9a-f]{6}$/i.test(v[0])) return null
   const lat = n(v[6]),
     lon = n(v[5])
-  if (Math.abs(lat ?? 0) > 90 || Math.abs(lon ?? 0) > 180) return null
+  if (offTheGlobe(lat, lon)) return null
   const icao24 = (v[0] as string).toLowerCase()
   return {
     record_key: `AC:${icao24}`,

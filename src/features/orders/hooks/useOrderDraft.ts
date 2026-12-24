@@ -23,6 +23,18 @@ import type { Flash } from './useOrderList'
 
 type Cols = Parameters<typeof draftProblems>[2]
 
+type Lock = Pick<ReturnType<typeof useOrderLock>, 'open' | 'close'>
+/** Holds the order for this person. The list can be older than the last change, so it is read again. */
+async function openedOrder(supabase: Db, kind: OrderKind, id: string, lock: Lock) {
+  const { error, heldBy } = await lock.open(id)
+  if (error) return { wrong: error }
+  if (heldBy !== undefined) return { wrong: `${heldBy} · Editing this order right now, try again later` }
+  const fresh = await getOrder(supabase, kind, id)
+  const now = recordOf<Order>(fresh.data)
+  if (!now) lock.close()
+  return { now, wrong: fresh.error?.message }
+}
+
 export function useOrderDraft({
   supabase,
   kind,
@@ -68,17 +80,9 @@ export function useOrderDraft({
   }
   const startEdit = async (row: Order) => {
     setBusy(true)
-    const r = await lock.open(row.id)
-    // the list can be older than the last change, so the editor starts from the order as it is now
-    const held = r.heldBy !== undefined ? `${r.heldBy} · Editing this order right now, try again later` : ''
-    const closed = r.error || held
-    const fresh = closed ? null : await getOrder(supabase, kind, row.id)
+    const { now, wrong } = await openedOrder(supabase, kind, row.id, lock)
     setBusy(false)
-    const now = recordOf<Order>(fresh?.data)
-    if (!now) {
-      if (fresh) lock.close()
-      return flash(closed || fresh?.error?.message || 'You cannot change this order', false)
-    }
+    if (!now) return flash(wrong || 'You cannot change this order', false)
     const o: Order = { ...row, ...now, lines: [...now.lines].sort((a, b) => a.line_no - b.line_no) }
     const sp = parties.find(x => x.id === o.stakeholder_id)
     open(draftOf(o), sp ? partyLabel(sp) : o.stakeholders?.name || '')

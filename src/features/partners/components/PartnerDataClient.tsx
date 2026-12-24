@@ -74,12 +74,8 @@ const Department = ({ data, put, rows }: FieldProps) => (
   </Field>
 )
 const isAuto = ({ n }: Col, tab: Code) => AUTO.has(n) && !(n === 'BRN_NAME' && tab === 'PRB')
-/** One column of the row; nothing for what the portal fills in itself */
-function RowField(p: FieldProps) {
-  const { c, tab, data, put, country } = p
-  if (c.n === 'BRN_CODE' && tab !== 'PRB') return <Branch {...p} />
-  if (c.n === 'PDP_CODE' && tab === 'PUS') return <Department {...p} />
-  if (isAuto(c, tab)) return null
+/** A column that is typed or chosen as it is */
+function OwnField({ c, data, put, country }: FieldProps) {
   const v = data[c.n] ?? ''
   const [standard, empty] = c.n === 'ACTIVE' ? ['Y', undefined] : ['', '—']
   return (
@@ -95,6 +91,14 @@ function RowField(p: FieldProps) {
       )}
     </Field>
   )
+}
+
+/** One column of the row; nothing for what the portal fills in itself */
+function RowField(p: FieldProps) {
+  const { c, tab } = p
+  if (c.n === 'BRN_CODE' && tab !== 'PRB') return <Branch {...p} />
+  if (c.n === 'PDP_CODE' && tab === 'PUS') return <Department {...p} />
+  return isAuto(c, tab) ? null : <OwnField {...p} />
 }
 
 type Edit = { key: string | null; data: Values }

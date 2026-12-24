@@ -40,6 +40,31 @@ function ListBody({ m, names, onOpen }: { m: PartnerList; names: Names; onOpen: 
   )
 }
 
+/** A Portal Admin chooses whose external organizations are shown. */
+function PickTenant({ m, onPicked }: { m: ReturnType<typeof usePartnerList>; onPicked: () => void }) {
+  const t = useT()
+  if (!m.tenants.length) return null
+  return (
+    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+      <select
+        aria-label={t('Tenant')}
+        value={m.filter.tenant}
+        onChange={e => {
+          m.setTenant(e.target.value)
+          onPicked()
+        }}
+        style={select}
+      >
+        {m.tenants.map(x => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 export default function PartnersClient({
   companyName,
   tenantId,
@@ -104,25 +129,7 @@ export default function PartnersClient({
         }
       />
 
-      {isPlatformAdmin && m.tenants.length > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-          <select
-            aria-label={t('Tenant')}
-            value={m.filter.tenant}
-            onChange={e => {
-              m.setTenant(e.target.value)
-              setOpenId(null)
-            }}
-            style={select}
-          >
-            {m.tenants.map(x => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      {isPlatformAdmin && <PickTenant m={m} onPicked={() => setOpenId(null)} />}
 
       <RoleChips m={m} roleLabel={roleLabel} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>

@@ -40,6 +40,42 @@ async function buildReadyMade(supabase: Db, template: string, recipe: string) {
   return error ? errMsg(error) : ''
 }
 
+const chip = (on: boolean, label: string, hint: string, click: () => void) => (
+  <button
+    type="button"
+    aria-pressed={on}
+    onClick={click}
+    style={{
+      flex: 1,
+      textAlign: 'left',
+      cursor: 'pointer',
+      padding: '10px 12px',
+      borderRadius: 6,
+      border: `1px solid ${on ? C.blue : C.border}`,
+      background: on ? `${C.blue}18` : 'transparent',
+    }}
+  >
+    <div style={{ fontSize: 14, color: on ? C.text : C.sec, fontWeight: 600 }}>{label}</div>
+    <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>{hint}</div>
+  </button>
+)
+
+type RecipeProps = { recipe: string; setRecipe: (id: string) => void; suggest: (name: string) => void }
+const RecipeField = ({ recipe, setRecipe, suggest }: RecipeProps) => (
+  <Field label="READY-MADE WORKFLOW" required>
+    <Select
+      value={recipe}
+      onChange={v => {
+        setRecipe(v)
+        const r = RECIPES.find(x => x.id === v)
+        if (r) suggest(r.name)
+      }}
+      options={RECIPES.map(r => ({ value: r.id, label: `${r.name}${r.ai ? ' (AI)' : ''}` }))}
+    />
+    <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{RECIPES.find(r => r.id === recipe)?.hint}</div>
+  </Field>
+)
+
 /** "+ NEW TEMPLATE": start a process map from scratch, or as a copy of an existing template. */
 export default function NewTemplate({
   companies,
@@ -73,7 +109,8 @@ export default function NewTemplate({
     () => templates.filter(t => isPlatformAdmin || t.is_default || t.tenant_id === company),
     [templates, company, isPlatformAdmin],
   )
-  const source = templates.find(t => t.id === copyFrom)
+  const source = templates.find(t => start === 'copy' && t.id === copyFrom)
+  const moduleHint = source ? `Same as copied template (${source.module_code})` : 'Choose a module…'
 
   /** Proposes a name; a name that was typed stays. */
   function suggest(proposal: string) {
@@ -95,10 +132,10 @@ export default function NewTemplate({
     setBusy(true)
     const { data, error } = await templateCreate(supabase, {
       p_company: company,
-      p_module: start === 'copy' && !module ? null : module || null,
+      p_module: module || null,
       p_name: name.trim(),
       p_description: desc.trim() || null,
-      p_copy_from: start === 'copy' ? copyFrom || null : null,
+      p_copy_from: (start === 'copy' && copyFrom) || null,
     })
     const notBuilt = !error && start === 'recipe' ? await buildReadyMade(supabase, data, recipe) : ''
     setBusy(false)
@@ -116,26 +153,6 @@ export default function NewTemplate({
   }
 
   const ready = name.trim() && company && (start === 'copy' ? !!copyFrom : !!module)
-  const chip = (on: boolean, label: string, hint: string, click: () => void) => (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={click}
-      style={{
-        flex: 1,
-        textAlign: 'left',
-        cursor: 'pointer',
-        padding: '10px 12px',
-        borderRadius: 6,
-        border: `1px solid ${on ? C.blue : C.border}`,
-        background: on ? `${C.blue}18` : 'transparent',
-      }}
-    >
-      <div style={{ fontSize: 14, color: on ? C.text : C.sec, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>{hint}</div>
-    </button>
-  )
-
   return (
     <>
       {node}
@@ -194,20 +211,7 @@ export default function NewTemplate({
             )}
           </div>
         </Field>
-        {start === 'recipe' && (
-          <Field label="READY-MADE WORKFLOW" required>
-            <Select
-              value={recipe}
-              onChange={v => {
-                setRecipe(v)
-                const r = RECIPES.find(x => x.id === v)
-                if (r) suggest(r.name)
-              }}
-              options={RECIPES.map(r => ({ value: r.id, label: `${r.name}${r.ai ? ' (AI)' : ''}` }))}
-            />
-            <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{RECIPES.find(r => r.id === recipe)?.hint}</div>
-          </Field>
-        )}
+        {start === 'recipe' && <RecipeField {...{ recipe, setRecipe, suggest }} />}
         {start === 'copy' && (
           <Field label="TEMPLATE TO COPY" required>
             <Select
@@ -231,9 +235,7 @@ export default function NewTemplate({
         <Field label="MODULE" required={start !== 'copy'}>
           <Select
             value={module}
-            placeholder={
-              start === 'copy' && source ? `Same as copied template (${source.module_code})` : 'Choose a module…'
-            }
+            placeholder={moduleHint}
             onChange={setModule}
             options={modules.map(m => ({ value: m.id, label: `${m.code} · ${m.name}` }))}
           />

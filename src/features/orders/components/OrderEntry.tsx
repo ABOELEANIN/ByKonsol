@@ -181,6 +181,9 @@ export default function OrderEntrySettings() {
   )
 }
 
+/** The title of a card is short and in capitals. */
+const isCardTitle = (t: string) => t.length <= 48 && t === t.toUpperCase() && /[A-Z]/.test(t)
+
 /** Settings page: every card (ACCOUNT, SYSTEM, APPEARANCE, ORDER ENTRY…) opens and closes from its header. */
 export function SettingsCollapse() {
   useEffect(() => {
@@ -202,8 +205,7 @@ export function SettingsCollapse() {
         if (el.children.length < 2) return false
         const h = el.firstElementChild as HTMLElement | null
         if (!h || h.tagName !== 'DIV' || h.querySelector('input,select,textarea,button')) return false
-        const t = (h.textContent || '').trim()
-        if (!t || t.length > 48 || t !== t.toUpperCase() || !/[A-Z]/.test(t)) return false
+        if (!isCardTitle((h.textContent || '').trim())) return false
         const cs = getComputedStyle(el)
         return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderTopLeftRadius) > 0
       }) as HTMLElement[]

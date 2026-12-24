@@ -64,6 +64,12 @@ class TryLater extends ApiError {
   }
 }
 
+const headersOf = (o: RequestOpts) => ({
+  'User-Agent': UA,
+  Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json',
+  ...o.init?.headers,
+})
+
 /** Asks once, and writes down how it went. */
 async function askOnce<T>(o: RequestOpts): Promise<Answer<T>> {
   const started = Date.now()
@@ -76,11 +82,7 @@ async function askOnce<T>(o: RequestOpts): Promise<Answer<T>> {
   try {
     const res = await (o.fetchImpl || fetch)(o.url, {
       ...o.init,
-      headers: {
-        'User-Agent': UA,
-        Accept: o.expect === 'text' ? 'text/plain,*/*' : 'application/json',
-        ...o.init?.headers,
-      },
+      headers: headersOf(o),
       signal: ctrl.signal,
       cache: 'no-store',
     })
@@ -124,6 +126,10 @@ function noAnswer(e: unknown, at: string) {
   return new TryLater(msg, 0, null)
 }
 
+/** How long to wait: as long as the service said, or longer after each try. */
+const waitAfter = (e: TryLater, attempt: number, o: RequestOpts, longest: number) =>
+  e.waitMs ?? backoffMs(attempt, o.baseDelayMs ?? 1000, longest)
+
 /** Asks an outside service, and asks again after a while when it is busy or does not answer. */
 export async function request<T = unknown>(o: RequestOpts): Promise<Answer<T>> {
   const sleep = o.sleep || defaultSleep
@@ -134,7 +140,7 @@ export async function request<T = unknown>(o: RequestOpts): Promise<Answer<T>> {
       return await askOnce<T>(o)
     } catch (e) {
       if (!(e instanceof TryLater) || attempt >= retries) throw e
-      const wait = e.waitMs ?? backoffMs(attempt, o.baseDelayMs ?? 1000, longest)
+      const wait = waitAfter(e, attempt, o, longest)
       if (wait > longest) throw new ApiError(`${e.message} (retry after ${Math.round(wait / 1000)} s)`, e.status, false) // stop; the job backs off
       await sleep(wait)
     }

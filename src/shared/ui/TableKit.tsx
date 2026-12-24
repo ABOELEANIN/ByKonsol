@@ -39,6 +39,8 @@ function ColumnsButton({ labels, hidden, byDefault, open, onClick }: ButtonProps
   )
 }
 
+const hiddenIn = (pref?: { hidden?: string[] }) => pref?.hidden?.length || 0
+
 export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
   const path = usePathname() || ''
   const layouts = useLayouts()
@@ -48,7 +50,6 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
   const { active, open, setOpen } = useTableUnderPointer(path)
   const css = useMemo(() => layoutCss(metas, prefs), [metas, prefs])
   const meta = active ? metas.find(m => m.h === active.h) : undefined
-  const hidden = (meta && prefs[meta.h]?.hidden?.length) || 0
 
   return (
     <>
@@ -65,7 +66,7 @@ export default function TableKit({ isSuperAdmin = false }: { isSuperAdmin?: bool
         >
           <ColumnsButton
             labels={meta.labels.length}
-            hidden={hidden}
+            hidden={hiddenIn(prefs[meta.h])}
             byDefault={!own[meta.h] && !!defaults[meta.h]}
             open={open}
             onClick={() => setOpen(o => !o)}

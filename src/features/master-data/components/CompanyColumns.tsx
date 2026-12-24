@@ -269,6 +269,101 @@ function OwnColumn({
   )
 }
 
+const lab: CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
+type ColForm = { id?: string; label: string; type: CCol['col_type']; options: string; required: boolean }
+const choicesOf = (typed: string) =>
+  typed
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+
+type FormProps = { f: ColForm; setF: (f: ColForm | null) => void; busy: boolean; save: () => void }
+function ColumnForm({ f, setF, busy, save }: FormProps) {
+  return (
+    <div
+      style={{
+        border: `1px dashed ${CO}`,
+        borderRadius: 8,
+        padding: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={lab}>{f.id ? 'EDIT COLUMN' : 'NEW COLUMN'}</div>
+      <Input
+        value={f.label}
+        placeholder="Column name, e.g. Supplier grade"
+        onChange={e => setF({ ...f, label: e.target.value })}
+      />
+      <select
+        aria-label="Type"
+        value={f.type}
+        onChange={e => setF({ ...f, type: e.target.value as CCol['col_type'] })}
+        style={inStyle}
+      >
+        {TYPES.map(t => (
+          <option key={t.v} value={t.v}>
+            {t.l}
+          </option>
+        ))}
+      </select>
+      {f.type === 'list' && (
+        <Input
+          value={f.options}
+          placeholder="Choices, separated by commas"
+          onChange={e => setF({ ...f, options: e.target.value })}
+        />
+      )}
+      <label
+        style={{
+          display: 'flex',
+          gap: 8,
+          alignItems: 'center',
+          fontFamily: exo,
+          fontSize: 13,
+          color: C.sec,
+          cursor: 'pointer',
+        }}
+      >
+        <input type="checkbox" checked={f.required} onChange={e => setF({ ...f, required: e.target.checked })} />{' '}
+        Required
+      </label>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <Btn small variant="ghost" color={C.muted} onClick={() => setF(null)}>
+          CANCEL
+        </Btn>
+        <Btn small disabled={busy} onClick={save}>
+          {busy ? 'SAVING…' : 'SAVE COLUMN'}
+        </Btn>
+      </div>
+    </div>
+  )
+}
+const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
+  <>
+    <div style={{ ...lab, marginTop: 8 }}>{`BYKONSOL COLUMNS · LOCKED (${columns.length})`}</div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {columns.map(m => (
+        <span
+          key={m.key}
+          title="ByKonsol column: cannot be removed"
+          style={{
+            fontFamily: mono,
+            fontSize: 11,
+            color: C.sec,
+            border: `1px solid ${C.border}`,
+            borderRadius: 4,
+            padding: '3px 6px',
+          }}
+        >
+          🔒 {m.key}
+        </span>
+      ))}
+    </div>
+  </>
+)
+
 /** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
 export default function CompanyColumnsButton({
   code,
@@ -282,13 +377,7 @@ export default function CompanyColumnsButton({
   const [supabase] = useState(() => createClient())
   const [info, setInfo] = useState<ColInfo | null>(null)
   const [open, setOpen] = useState(false)
-  const [f, setF] = useState<{
-    id?: string
-    label: string
-    type: CCol['col_type']
-    options: string
-    required: boolean
-  } | null>(null)
+  const [f, setF] = useState<ColForm | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null)
   const target = code.toUpperCase()
@@ -320,13 +409,7 @@ export default function CompanyColumnsButton({
       setMsg({ t: 'Give the column a name', ok: false })
       return
     }
-    const options =
-      f.type === 'list'
-        ? f.options
-            .split(',')
-            .map(s => s.trim())
-            .filter(Boolean)
-        : []
+    const options = f.type === 'list' ? choicesOf(f.options) : []
     if (f.type === 'list' && !options.length) {
       setMsg({ t: 'Type the list choices, separated by commas', ok: false })
       return
@@ -371,7 +454,6 @@ export default function CompanyColumnsButton({
     onChanged?.()
   }
 
-  const lab: CSSProperties = { fontFamily: mono, fontSize: 12, color: C.faint, letterSpacing: '0.03em' }
   return (
     <>
       <Btn
@@ -445,68 +527,7 @@ export default function CompanyColumnsButton({
                 />
               ))}
               {f ? (
-                <div
-                  style={{
-                    border: `1px dashed ${CO}`,
-                    borderRadius: 8,
-                    padding: 12,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 10,
-                  }}
-                >
-                  <div style={lab}>{f.id ? 'EDIT COLUMN' : 'NEW COLUMN'}</div>
-                  <Input
-                    value={f.label}
-                    placeholder="Column name, e.g. Supplier grade"
-                    onChange={e => setF({ ...f, label: e.target.value })}
-                  />
-                  <select
-                    aria-label="Type"
-                    value={f.type}
-                    onChange={e => setF({ ...f, type: e.target.value as CCol['col_type'] })}
-                    style={inStyle}
-                  >
-                    {TYPES.map(t => (
-                      <option key={t.v} value={t.v}>
-                        {t.l}
-                      </option>
-                    ))}
-                  </select>
-                  {f.type === 'list' && (
-                    <Input
-                      value={f.options}
-                      placeholder="Choices, separated by commas"
-                      onChange={e => setF({ ...f, options: e.target.value })}
-                    />
-                  )}
-                  <label
-                    style={{
-                      display: 'flex',
-                      gap: 8,
-                      alignItems: 'center',
-                      fontFamily: exo,
-                      fontSize: 13,
-                      color: C.sec,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={f.required}
-                      onChange={e => setF({ ...f, required: e.target.checked })}
-                    />{' '}
-                    Required
-                  </label>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <Btn small variant="ghost" color={C.muted} onClick={() => setF(null)}>
-                      CANCEL
-                    </Btn>
-                    <Btn small disabled={busy} onClick={save}>
-                      {busy ? 'SAVING…' : 'SAVE COLUMN'}
-                    </Btn>
-                  </div>
-                </div>
+                <ColumnForm {...{ f, setF, busy, save }} />
               ) : (
                 <div>
                   <Btn
@@ -521,25 +542,7 @@ export default function CompanyColumnsButton({
                   </Btn>
                 </div>
               )}
-              <div style={{ ...lab, marginTop: 8 }}>{`BYKONSOL COLUMNS · LOCKED (${info.mandatory.length})`}</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {info.mandatory.map(m => (
-                  <span
-                    key={m.key}
-                    title="ByKonsol column: cannot be removed"
-                    style={{
-                      fontFamily: mono,
-                      fontSize: 11,
-                      color: C.sec,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 4,
-                      padding: '3px 6px',
-                    }}
-                  >
-                    🔒 {m.key}
-                  </span>
-                ))}
-              </div>
+              <LockedColumns columns={info.mandatory} />
             </div>
             <div
               style={{

@@ -289,9 +289,20 @@ export const shownLots = (lots: Row[], openOnly: boolean, q: string) =>
         .includes(q.toLowerCase()),
   )
 
-export function nameOf(row: Row | null | undefined) {
-  if (typeof document === 'undefined') return row?.description || ''
+/** The language of the page as a record may write it: "pt-br", "pt" */
+function pageLanguages(): string[] {
+  if (typeof document === 'undefined') return []
   const lang = (document.documentElement.lang || 'en').toLowerCase()
+  return [lang, lang.split('-')[0], ...(lang.startsWith('zh') ? ['zh-CN'] : [])]
+}
+
+export function nameOf(row: Row | null | undefined) {
   const n: Record<string, string> = row?.names || {}
-  return n[lang] || n[lang.split('-')[0]] || (lang.startsWith('zh') ? n['zh-CN'] : '') || row?.description || ''
+  return (
+    pageLanguages()
+      .map(lang => n[lang])
+      .find(Boolean) ||
+    row?.description ||
+    ''
+  )
 }

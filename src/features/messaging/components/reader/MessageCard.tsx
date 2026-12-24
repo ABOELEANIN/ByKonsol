@@ -6,6 +6,23 @@ import { Body } from '../InboxClientParts'
 import { chip } from '../inboxStyles'
 import type { InboxM } from '../useInbox'
 
+function Attached({ m, files }: { m: InboxM; files: NonNullable<Msg['attachments']> }) {
+  if (!files.length) return null
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+      {files.map((a, i) => (
+        <button
+          key={i}
+          onClick={() => m.download(a)}
+          style={{ ...chip(false), fontFamily: exo, fontSize: 13, letterSpacing: 0 }}
+        >
+          📎 {a.name} · {formatSize(a.size)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** One e-mail of the open conversation with its files. */
 export function MessageCard({ m, msg }: { m: InboxM; msg: Msg }) {
   return (
@@ -45,19 +62,7 @@ export function MessageCard({ m, msg }: { m: InboxM; msg: Msg }) {
         </div>
       )}
       <Body m={msg} />
-      {!!msg.attachments?.length && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-          {msg.attachments.map((a, i) => (
-            <button
-              key={i}
-              onClick={() => m.download(a)}
-              style={{ ...chip(false), fontFamily: exo, fontSize: 13, letterSpacing: 0 }}
-            >
-              📎 {a.name} · {formatSize(a.size)}
-            </button>
-          ))}
-        </div>
-      )}
+      <Attached m={m} files={msg.attachments || []} />
     </div>
   )
 }

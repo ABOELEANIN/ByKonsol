@@ -50,6 +50,14 @@ const MAX_BYTES = 20 * 1024 * 1024
 const clean = (list: string[]) => Array.from(new Set(list.map(s => s.toLowerCase()).filter(Boolean)))
 type Attached = { name: string; mime: string; content: Buffer; from?: string }
 
+type Stored = { storage_path?: string; name?: string; mime?: string }
+async function fileOf(admin: AnyDb, path: string, att: Stored): Promise<Attached> {
+  const name = att.name || 'attachment'
+  const { data, error } = await downloadAttachment(admin, path)
+  if (error || !data) throw new Error(`Could not read ${name}`)
+  return { name, mime: att.mime || 'application/octet-stream', content: Buffer.from(await data.arrayBuffer()) }
+}
+
 /** The chosen attachments of the emails that are forwarded. One that cannot be read stops it: never sent without it in silence. */
 async function forwardedFiles(db: AnyDb, admin: AnyDb, chosen: { message_id: string; index: number | null }[]) {
   const files: Attached[] = []
@@ -57,16 +65,8 @@ async function forwardedFiles(db: AnyDb, admin: AnyDb, chosen: { message_id: str
     if (f.index === null) continue
     const { data: m, error: hidden } = await messageAttachments(db, f.message_id) // RLS: must see it
     if (hidden) throw new Error('Could not read the file')
-    const att = (m?.attachments as { storage_path?: string; name?: string; mime?: string }[] | null)?.[f.index]
-    if (!att?.storage_path) continue
-    const name = att.name || 'attachment'
-    const { data, error } = await downloadAttachment(admin, att.storage_path)
-    if (error || !data) throw new Error(`Could not read ${name}`)
-    files.push({
-      name,
-      mime: att.mime || 'application/octet-stream',
-      content: Buffer.from(await data.arrayBuffer()),
-    })
+    const att = (m?.attachments as Stored[] | null)?.[f.index]
+    if (att?.storage_path) files.push(await fileOf(admin, att.storage_path, att))
   }
   return files
 }
@@ -238,6 +238,8 @@ async function readyMail(req: NextRequest, admin: ReturnType<typeof createAdminC
   return files instanceof Response ? files : { ...asked, ...signIn, talk, files }
 }
 
+const newMessageId = (from: string) => `<${randomUUID()}@${from.split('@')[1] || 'bykonsol.app'}>`
+
 export async function POST(req: NextRequest) {
   const admin = createAdminClient()
   const ready = await readyMail(req, admin)
@@ -245,7 +247,7 @@ export async function POST(req: NextRequest) {
   const { user, b, people, talk, cred, accessToken, files } = ready
 
   // send it, then file the same copy in Sent
-  const messageId = `<${randomUUID()}@${String(cred.email).split('@')[1] || 'bykonsol.app'}>`
+  const messageId = newMessageId(String(cred.email))
   const mail = { subject: b.subject || '(no subject)', html: b.html, text: toText(b.html), messageId }
   const raw = await sendOut(cred, accessToken, people, { ...mail, files, talk })
   if (raw instanceof Response) return raw

@@ -10,22 +10,25 @@ const moduleConfig = [
   { code: 'LIN', label: 'Local Inbound', color: '#F97316' },
 ]
 
+const numbersOf = (sum: Awaited<ReturnType<typeof getDashboardSummary>> | null) => ({
+  total: sum?.total ?? 0,
+  active: sum?.active ?? 0,
+  completed: sum?.completed ?? 0,
+  recent: sum?.recent ?? [],
+})
+
 export default async function DashboardPage() {
   const supabase = await createClient()
   const me = await getMe()
   const TENANT = me?.tenant_id || ''
   const sum = TENANT ? await getDashboardSummary(supabase, TENANT) : null
 
-  const total = sum?.total ?? 0
-  const active = sum?.active ?? 0
-  const completed = sum?.completed ?? 0
+  const { total, active, completed, recent } = numbersOf(sum)
 
   const byModule = moduleConfig.map(m => ({
     ...m,
     count: sum?.by_module?.[m.code] ?? 0,
   }))
-
-  const recent = sum?.recent ?? []
 
   const card: React.CSSProperties = {
     background: 'var(--byk-surface)',

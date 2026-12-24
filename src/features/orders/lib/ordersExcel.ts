@@ -110,6 +110,31 @@ interface OrderOut extends OrderIn {
   stakeholder_country: string
 }
 
+function addOrder(h: Worksheet, d: Worksheet, o: OrderOut) {
+  h.addRow([
+    o.order_no,
+    o.order_date ? new Date(`${o.order_date}T00:00:00Z`) : '',
+    o.stakeholder_tax,
+    o.stakeholder_name,
+    o.stakeholder_country,
+    o.incoterm,
+    o.currency || '',
+  ])
+  for (const l of o.lines)
+    d.addRow([
+      o.order_no,
+      l.line_no,
+      l.item_code,
+      l.description_ar,
+      l.description_en,
+      l.uom,
+      l.qty,
+      l.hs_code,
+      l.unit_price,
+      null,
+    ])
+}
+
 /** Builds the form. With orders it is an export the same shape as the form. */
 export async function buildOrderWorkbook(
   kind: OrderKind,
@@ -127,30 +152,7 @@ export async function buildOrderWorkbook(
   styleHead(h, hc, 'FF1E3A8A')
   styleHead(d, dc, 'FF0F766E')
 
-  for (const o of orders) {
-    h.addRow([
-      o.order_no,
-      o.order_date ? new Date(`${o.order_date}T00:00:00Z`) : '',
-      o.stakeholder_tax,
-      o.stakeholder_name,
-      o.stakeholder_country,
-      o.incoterm,
-      o.currency || '',
-    ])
-    for (const l of o.lines)
-      d.addRow([
-        o.order_no,
-        l.line_no,
-        l.item_code,
-        l.description_ar,
-        l.description_en,
-        l.uom,
-        l.qty,
-        l.hs_code,
-        l.unit_price,
-        null,
-      ])
-  }
+  for (const o of orders) addOrder(h, d, o)
   const hRows = Math.max(200, h.rowCount + 50),
     dRows = Math.max(1000, d.rowCount + 200)
   const list = (items: string[]) => `"${items.join(',')}"`

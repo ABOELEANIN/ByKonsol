@@ -7,6 +7,11 @@ import { orgTypeSet } from '../data/orgTypes'
 import { NEW_COMPANY } from '../lib/companies'
 import { OrgTypeSelect, useOrgTypes } from './OrgTypes'
 
+function whyNot(error: { code?: string; message: string }) {
+  const known = error.code === '23505' || error.message.includes('already exists')
+  return known ? 'An organization with this Tax ID already exists' : errMsg(error)
+}
+
 /** The form of a new organization. */
 export function CompanyNew({
   open,
@@ -34,10 +39,7 @@ export function CompanyNew({
       p_type: form.company_type === 'customer' ? 'customer' : 'partner',
     })
     setBusy(false)
-    if (error) {
-      const known = error.code === '23505' || error.message.includes('already exists')
-      return flash(known ? 'An organization with this Tax ID already exists' : errMsg(error), false)
-    }
+    if (error) return flash(whyNot(error), false)
     const typed = form.org_type ? await orgTypeSet(supabase, { p_company: newId, p_type: form.org_type }) : null
     flash(typed?.error ? errMsg(typed.error) : 'Organization created', !typed?.error)
     setForm(NEW_COMPANY)

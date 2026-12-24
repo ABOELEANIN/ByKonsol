@@ -32,6 +32,9 @@ import { found, needed, rowsOf } from '@/shared/lib/answers'
 /** With somebody else on it, or here with the one who may add others. */
 const isShared = (s: Shared, isManager: boolean) => s.parties.length > 1 || (s.owner_id === s.my_company && isManager)
 
+const manages = (me: Awaited<ReturnType<typeof getMe>>) =>
+  !!me && (me.portal_role === 'logistics_manager' || !!me.isPlatformAdmin)
+
 export default async function ShipmentDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params
   const supabase = await createClient()
@@ -43,7 +46,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
   ])
   const shipment = found(view)
   const shared = found(sharedView) as Shared | null
-  const isManager = me?.portal_role === 'logistics_manager' || !!me?.isPlatformAdmin
+  const isManager = manages(me)
 
   if (!shipment) {
     if (!shared) notFound()

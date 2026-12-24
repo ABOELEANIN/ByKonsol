@@ -3,6 +3,22 @@ import type { DsModel } from './useDocSettings'
 import { C, mono } from '@/shared/ui/kit'
 import { inp, row, Fld, Num, Sec, Pic } from './DocSettingsClientParts'
 
+const WatermarkWords = ({ v, set }: Pick<DsModel, 'v' | 'set'>) => (
+  <>
+    <Fld label="Text">
+      <input style={inp} value={v.watermark.text || ''} onChange={e => set('watermark', { text: e.target.value })} />
+    </Fld>
+    <Fld label="Color" w={90}>
+      <input
+        type="color"
+        style={{ ...inp, padding: 2, height: 32 }}
+        value={v.watermark.color || '#000000'}
+        onChange={e => set('watermark', { color: e.target.value })}
+      />
+    </Fld>
+  </>
+)
+
 export default function DsWatermark({ m }: { m: DsModel }) {
   const { got, v, canEdit, own, set, sameBox, err } = m
   if (!got) return null
@@ -17,25 +33,7 @@ export default function DsWatermark({ m }: { m: DsModel }) {
               <option value="image">Picture</option>
             </select>
           </Fld>
-          {v.watermark.kind === 'text' && (
-            <Fld label="Text">
-              <input
-                style={inp}
-                value={v.watermark.text || ''}
-                onChange={e => set('watermark', { text: e.target.value })}
-              />
-            </Fld>
-          )}
-          {v.watermark.kind === 'text' && (
-            <Fld label="Color" w={90}>
-              <input
-                type="color"
-                style={{ ...inp, padding: 2, height: 32 }}
-                value={v.watermark.color || '#000000'}
-                onChange={e => set('watermark', { color: e.target.value })}
-              />
-            </Fld>
-          )}
+          {v.watermark.kind === 'text' && <WatermarkWords v={v} set={set} />}
           {v.watermark.kind === 'image' && (
             <Pic
               label="Watermark picture"

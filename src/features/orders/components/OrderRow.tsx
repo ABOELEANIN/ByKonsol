@@ -191,6 +191,8 @@ function OrderDetail({ m, o }: RowProps) {
 export function OrderRow({ m, o }: RowProps) {
   const { company, openRow, setOpenRow, companyLabel } = m
   const open = openRow === o.id
+  const tax = o.stakeholders?.tax_id
+  const temporary = tax?.startsWith('TMP-')
   return (
     <>
       <tr
@@ -205,11 +207,11 @@ export function OrderRow({ m, o }: RowProps) {
             ...td,
             fontFamily: mono,
             fontSize: 13,
-            color: o.stakeholders?.tax_id?.startsWith('TMP-') ? C.purple : undefined,
+            color: temporary ? C.purple : undefined,
           }}
         >
-          {o.stakeholders?.tax_id}
-          {o.stakeholders?.tax_id?.startsWith('TMP-') && <span style={{ fontSize: 11, marginLeft: 6 }}>TEMP</span>}
+          {tax}
+          {temporary && <span style={{ fontSize: 11, marginLeft: 6 }}>TEMP</span>}
         </td>
         {!company && <td style={td}>{companyLabel(o.tenant_id)}</td>}
         <td style={{ ...td, fontFamily: mono }}>{o.incoterm}</td>

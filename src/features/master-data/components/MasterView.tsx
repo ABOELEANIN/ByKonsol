@@ -2,6 +2,14 @@ import Link from 'next/link'
 import { getMe } from '@/infra/session/me'
 import MasterTables from './MasterTables'
 
+const viewerOf = (me: Awaited<ReturnType<typeof getMe>>) => ({
+  tenant_id: me?.tenant_id || '',
+  organization_name: me?.organization_name || '',
+  role: me?.portal_role || null,
+  isSuperAdmin: !!me?.isSuperAdmin,
+  isPlatformAdmin: !!me?.isPlatformAdmin,
+})
+
 /** A page that shows a chosen set of Master Data tables (Items, Locations, Parties, or all of Master Data). */
 export default async function MasterView({
   title,
@@ -48,18 +56,7 @@ export default async function MasterView({
           </span>
         )}
       </div>
-      <MasterTables
-        only={only}
-        initial={searchParams?.t}
-        initialQ={searchParams?.q}
-        me={{
-          tenant_id: me?.tenant_id || '',
-          organization_name: me?.organization_name || '',
-          role: me?.portal_role || null,
-          isSuperAdmin: !!me?.isSuperAdmin,
-          isPlatformAdmin: !!me?.isPlatformAdmin,
-        }}
-      />
+      <MasterTables only={only} initial={searchParams?.t} initialQ={searchParams?.q} me={viewerOf(me)} />
     </div>
   )
 }

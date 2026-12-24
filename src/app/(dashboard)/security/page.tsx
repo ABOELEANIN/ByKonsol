@@ -29,12 +29,97 @@ const txt: CSSProperties = { fontSize: 13, color: 'var(--byk-sub)', lineHeight: 
 const SecurityUnknown = ({ why, again }: { why: string; again: () => void }) =>
   why ? <NoAnswer why={why} again={again} /> : <div style={txt}>…</div>
 
+type Enroll = { id: string; qr: string; secret: string }
+type EnrollProps = {
+  enroll: Enroll
+  code: string
+  setCode: (code: string) => void
+  busy: boolean
+  confirm: (e: React.FormEvent) => void
+  cancel: () => void
+}
+const EnrollForm = ({ enroll, code, setCode, busy, confirm, cancel }: EnrollProps) => (
+  <form onSubmit={confirm} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={txt}>Scan this QR code with your authenticator app, then enter the 6-digit code it shows.</div>
+    <div style={{ background: '#fff', borderRadius: 8, padding: 10, alignSelf: 'flex-start' }}>
+      <img src={enroll.qr} alt="QR" width={180} height={180} />
+    </div>
+    <div style={txt}>
+      <span>Can't scan? Type this key into the app:</span>{' '}
+      <code style={{ color: 'var(--byk-text)', wordBreak: 'break-all' }}>{enroll.secret}</code>
+    </div>
+    <input
+      value={code}
+      onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={7}
+      required
+      style={{
+        width: 180,
+        background: 'var(--byk-bg)',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 6,
+        color: 'var(--byk-text)',
+        padding: '10px 14px',
+        fontFamily: F,
+        fontSize: 18,
+        letterSpacing: '0.3em',
+        textAlign: 'center',
+      }}
+    />
+    <div style={{ display: 'flex', gap: 10 }}>
+      <button type="submit" disabled={busy} style={btn(true)}>
+        VERIFY
+      </button>
+      <button type="button" disabled={busy} style={btn(false)} onClick={cancel}>
+        CANCEL
+      </button>
+    </div>
+  </form>
+)
+
+type OffProps = {
+  required: boolean
+  confirmOff: boolean
+  setConfirmOff: (sure: boolean) => void
+  busy: boolean
+  off: () => void
+}
+function TurnOff({ required, confirmOff, setConfirmOff, busy, off }: OffProps) {
+  return (
+    <>
+      {required ? (
+        <div style={txt}>Your role requires two-step sign-in, so it cannot be turned off.</div>
+      ) : !confirmOff ? (
+        <div>
+          <button type="button" style={btn(false)} onClick={() => setConfirmOff(true)}>
+            TURN OFF
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={txt}>Turn off two-step sign-in? Your account will be protected by your password only.</div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" disabled={busy} style={{ ...btn(true), background: '#F87171' }} onClick={off}>
+              YES, TURN OFF
+            </button>
+            <button type="button" style={btn(false)} onClick={() => setConfirmOff(false)}>
+              CANCEL
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function SecurityPage() {
   const [supabase] = useState(() => createClient())
   const router = useRouter()
   const [loaded, setLoaded] = useState(false)
   const [factor, setFactor] = useState<string | null>(null)
-  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null)
+  const [enroll, setEnroll] = useState<Enroll | null>(null)
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
@@ -145,70 +230,13 @@ export default function SecurityPage() {
         {!loaded ? (
           <SecurityUnknown why={why} again={load} />
         ) : enroll ? (
-          <form onSubmit={confirm} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={txt}>Scan this QR code with your authenticator app, then enter the 6-digit code it shows.</div>
-            <div style={{ background: '#fff', borderRadius: 8, padding: 10, alignSelf: 'flex-start' }}>
-              <img src={enroll.qr} alt="QR" width={180} height={180} />
-            </div>
-            <div style={txt}>
-              <span>Can't scan? Type this key into the app:</span>{' '}
-              <code style={{ color: 'var(--byk-text)', wordBreak: 'break-all' }}>{enroll.secret}</code>
-            </div>
-            <input
-              value={code}
-              onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ''))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              required
-              style={{
-                width: 180,
-                background: 'var(--byk-bg)',
-                border: '1px solid var(--byk-border)',
-                borderRadius: 6,
-                color: 'var(--byk-text)',
-                padding: '10px 14px',
-                fontFamily: F,
-                fontSize: 18,
-                letterSpacing: '0.3em',
-                textAlign: 'center',
-              }}
-            />
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="submit" disabled={busy} style={btn(true)}>
-                VERIFY
-              </button>
-              <button type="button" disabled={busy} style={btn(false)} onClick={cancel}>
-                CANCEL
-              </button>
-            </div>
-          </form>
+          <EnrollForm {...{ enroll, code, setCode, busy, confirm, cancel }} />
         ) : factor ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 14, color: '#34D399', fontWeight: 600 }}>
               Two-step sign-in is on for your account.
             </div>
-            {required ? (
-              <div style={txt}>Your role requires two-step sign-in, so it cannot be turned off.</div>
-            ) : !confirmOff ? (
-              <div>
-                <button type="button" style={btn(false)} onClick={() => setConfirmOff(true)}>
-                  TURN OFF
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={txt}>Turn off two-step sign-in? Your account will be protected by your password only.</div>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button type="button" disabled={busy} style={{ ...btn(true), background: '#F87171' }} onClick={off}>
-                    YES, TURN OFF
-                  </button>
-                  <button type="button" style={btn(false)} onClick={() => setConfirmOff(false)}>
-                    CANCEL
-                  </button>
-                </div>
-              </div>
-            )}
+            <TurnOff {...{ required, confirmOff, setConfirmOff, busy, off }} />
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
