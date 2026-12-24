@@ -1,13 +1,23 @@
 // The close-up of one carrier or place with every shipment of the organization on it.
 import type { W3CloseUp } from './closeup'
-import { CARGO_COLORS, cargoUnits, placeKey, placeKind } from './map-helpers'
+import { CARGO_COLORS, cargoUnits, placeKey, placeKind, type PortDetail } from './map-helpers'
+import { closeUpKind } from './portWords'
+import type { W3Port } from './w3-types'
 import { seedOf } from './mapSource'
 import { fmtNum } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 
 export type CloseUpTarget = { type: 'carrier' | 'place'; key: string }
 /** A port that was clicked, also when no shipment is there */
-export type PortPin = { code: string; unl: string; kind: string; name: string; twin?: string; pin?: string }
+export type PortPin = {
+  code: string
+  unl: string
+  kind: string
+  name: string
+  twin?: string
+  pin?: string
+  country?: string
+}
 
 export function closeUpShips(closeUp: CloseUpTarget | null, data: MapData | null, portCu: PortPin | null): Ship[] {
   if (!closeUp || !data) return []
@@ -30,10 +40,27 @@ export function closeUpShips(closeUp: CloseUpTarget | null, data: MapData | null
 export const cargoColors = (ships: Ship[]): Record<string, string> =>
   Object.fromEntries(ships.map((s, i) => [s.reference, CARGO_COLORS[i % CARGO_COLORS.length]]))
 
+/** A UN/LOCODE starts with the code of its country */
+export const countryOf = (code: string | null | undefined) => /^[A-Z]{2}(?=[A-Z0-9]{3}$)/.exec(code || '')?.[0]
+
+/** The other side of a border, in one text: codes of both countries, then the name and code over there */
+const twinOf = (nb: W3Port['nb'], here: string | undefined, d2: PortDetail | null | undefined) =>
+  nb && ['TWIN', here || '', nb.cc, d2?.name || nb.name || nb.cc, nb.code || ''].join('|')
+
+/** What the close-up needs to know of a port that was clicked */
+export function pinOf(p: W3Port, d: PortDetail | null | undefined, d2: PortDetail | null | undefined): PortPin {
+  const unl = d?.unl || p.code
+  const country = d?.cc || countryOf(unl)
+  const name = d?.name || p.name
+  return { code: p.code, unl, kind: closeUpKind(p.kind), name, twin: twinOf(p.nb, country, d2), pin: p.kind, country }
+}
+
 export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null, portCu: PortPin | null) {
   if (closeUp?.type !== 'place' || !data) return null
   if (closeUp.key.startsWith('pin:'))
-    return portCu && { name: portCu.name, kind: portCu.kind, sub: portCu.twin, pin: portCu.pin }
+    return (
+      portCu && { name: portCu.name, kind: portCu.kind, sub: portCu.twin, pin: portCu.pin, country: portCu.country }
+    )
   const s = data.shipments.find(x => x.lat != null && placeKey(x) === closeUp.key)
   if (!s) return null
   return {
@@ -41,6 +68,7 @@ export function closeUpPlace(closeUp: CloseUpTarget | null, data: MapData | null
     kind: placeKind(s.place_kind || 'SITE', s.place || ''),
     sub: undefined,
     pin: undefined,
+    country: countryOf(s.place_code),
   }
 }
 
@@ -76,5 +104,5 @@ export function closeUpSpec(
       cargo,
       seed: seedOf(carrier.key),
     }
-  return place && { type: 'place', key, kind: place.kind, name: place.name, sub: place.sub, pin: place.pin, cargo }
+  return place && { type: 'place', key, ...place, cargo }
 }

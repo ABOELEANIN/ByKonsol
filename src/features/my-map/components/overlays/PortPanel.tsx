@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { usePlaceNames } from '../../lib/placeNames'
 import { font } from '../../lib/mapLib'
 import type { PortDetail } from '../../lib/map-helpers'
+import { pinOf } from '../../lib/closeUpOf'
 import { kindOf } from '../../lib/portKinds'
-import { closeUpKind, coordinates, countryName, functionsOf, servicesOf, sizeOf } from '../../lib/portWords'
+import { coordinates, countryName, functionsOf, servicesOf, sizeOf } from '../../lib/portWords'
 import type { W3Port } from '../../lib/w3-types'
 import type { MyMap } from '../useMyMap'
 
@@ -19,15 +20,7 @@ export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['port
     w3Ref.current?.markPort(null)
   }
   const zoomIn = () => {
-    const twin = p.nb && ['TWIN', d?.cc || '', p.nb.cc, d2?.name || p.nb.name || p.nb.cc, p.nb.code || ''].join('|')
-    setPortCu({
-      code: p.code,
-      unl: d?.unl || p.code,
-      kind: closeUpKind(p.kind),
-      name: d?.name || p.name,
-      twin,
-      pin: p.kind,
-    })
+    setPortCu(pinOf(p, d, d2))
     setCargoSel(null)
     setCloseUp({ type: 'place', key: 'pin:' + p.code })
   }
