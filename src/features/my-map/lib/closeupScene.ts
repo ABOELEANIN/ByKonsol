@@ -1,10 +1,21 @@
 // My MAP close-up scenery: sea, sky, road, decals and cargo placement for CloseUpStage (closeup.ts).
 import { rnd } from './world3d-geo'
 import type { Camera, Geo, Group, LineSegments, Mesh, Obj3D, Scene, StdMat, Tex, Three, Vec3 } from './three-types'
+import { fitInto, loadName, skinOf, stackOf, type Room, type Skin } from './cargoModels'
+import type { RealModel } from './realModels'
 import { M, merge, part, type MK } from './world3d-models'
 
 /** One shipment's cargo in the close-up: its colour, tag text and how many units (containers, ULDs, pallets) to draw. */
-export type W3CargoItem = { ref: string; color: string; label: string; units: number; mode?: string }
+export type W3CargoItem = {
+  ref: string
+  color: string
+  label: string
+  units: number
+  mode?: string
+  goods?: string | null
+  hs?: string | null
+  pack?: 'CONTAINER' | 'BULK'
+}
 /** What the close-up shows: one carrier or place and the cargo on it. Places use PORT, AIRPORT, CUSTOMS, FACTORY, OFFICE or WAREHOUSE. */
 export type W3CloseUp = {
   type: 'carrier' | 'place'
@@ -42,13 +53,16 @@ export type Stage = {
   tags: { ref: string; el: HTMLDivElement; pos: Vec3 }[]
   units: { ref: string; mesh: Mesh; edge: LineSegments | null }[]
   mats: Record<string, StdMat>
+  /** Cargo models by name, and their colours for each shipment */
+  loads: Record<string, RealModel>
+  skins: Skin[]
   focus: string | null
   home: number
   anim: ((t: number, dt: number) => void)[]
   out: number
 }
 /** A place for one unit of cargo. Real models give its measures (`sea`: when it is a container) and whether other cargo may stand there. */
-export type Slot = { p: number[]; type: string; box?: number[]; sea?: number[]; other?: boolean }
+export type Slot = { p: number[]; type: string; box?: number[]; sea?: number[]; other?: boolean; room?: Room }
 
 /** How many of the places each shipment gets. When they do not all fit, the largest gives way: nobody on board is left out. */
 export function shareSlots(units: number[], places: number) {
@@ -80,9 +94,11 @@ const OTHERS: Record<string, number> = { FLIGHT: 0.55, TRUCK: 0.55, VESSEL: 0.7 
 /** In a yard, cargo that travels by sea is a container */
 const kindOfUnit = (type: string, mode?: string) => (type === 'GPAL' && mode === 'SEA' ? 'GBOX' : type)
 
-/** A unit of cargo with the measures of a real model, standing on its place */
-function unitOf(T: Three, slot: Slot, mode?: string) {
-  const box = mode === 'SEA' && slot.sea ? slot.sea : slot.box
+/** The measures of a real model's place for this cargo */
+const boxOf = (slot: Slot, mode?: string) => (mode === 'SEA' && slot.sea ? slot.sea : slot.box)
+
+/** A unit of cargo with these measures, standing on its place */
+function unitOf(T: Three, box: number[] | undefined) {
   if (!box) return null
   const [w, h, l] = box
   const g = new T.BoxGeometry(w, h, l)
@@ -126,7 +142,8 @@ function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
     if (s) used.push({ slot: s, ref })
   })
   // the rest of the hold or yard is partly full with other cargo (ships already carry their own stacks)
-  if (kind !== 'VESSEL' || slots[0]?.other) {
+  const marks = slots[0]?.type === 'REAL' && !slots[0].room // only the shipments are marked on a tank
+  if (!marks && (kind !== 'VESSEL' || slots[0]?.other)) {
     const r = rnd(units.length + 3)
     free.forEach(s => {
       if (r() < (OTHERS[kind] ?? 0.35)) used.push({ slot: s, ref: null })
@@ -197,6 +214,9 @@ function shapes(T: Three) {
     return (geo[type] = g)
   }
 }
+
+/** How other people's cargo looks on one place */
+type Look = { shape: (type: string) => Geo; mat: StdMat; color: string }
 
 export abstract class CloseUpScene {
   protected T!: Three
@@ -508,14 +528,21 @@ export abstract class CloseUpScene {
       envMapIntensity: 0.6,
     }))
   }
+  /** The owner's cargo model on a place of a real model; null when there is none for it */
+  private realLoad(st: Stage, slot: Slot, c: W3CargoItem | null, plain: string) {
+    const load = slot.room && st.loads[loadName(slot.room, c)]
+    const box = boxOf(slot, c?.mode)
+    if (!load || !box) return null
+    const fit = fitInto(load.size, box)
+    const skin = c ? skinOf(st.skins, load, c.ref, c.color) : skinOf(st.skins, load, null, plain)
+    return { size: fit.size, model: stackOf(this.T, load, fit, skin) }
+  }
   /** Cargo units: the shipments' own units in their colours, the rest of the load in plain colours. */
   protected placeCargo(st: Stage, slots: Slot[], kind: string) {
     const T = this.T
     const shape = shapes(T)
-    const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
-    pallet.translate(0, 0.02, 0)
-    const palMat = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
-    const plain: StdMat[] = (PLAIN[kind] || PLAIN.PLACE).map(
+    const colors = PLAIN[kind] || PLAIN.PLACE
+    const plain = colors.map(
       c =>
         new T.MeshStandardMaterial({
           color: c,
@@ -525,26 +552,44 @@ export abstract class CloseUpScene {
           envMapIntensity: 0.5,
         }),
     )
-    const used = loadOf(st.spec.cargo, slots, kind)
-    const pos = new T.Vector3()
-    used.forEach((u, n) => {
-      const c = st.spec.cargo.find(x => x.ref === u.ref) || null
-      const type = kindOfUnit(u.slot.type, c?.mode)
-      const mat = c ? this.cargoMat(st, c) : plain[n % plain.length]
+    const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
+    pallet.translate(0, 0.02, 0)
+    const wood = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
+    loadOf(st.spec.cargo, slots, kind).forEach(({ slot, ref }, n) => {
+      const c = st.spec.cargo.find(x => x.ref === ref) || null
       const g = new T.Group()
-      g.position.set(u.slot.p[0], u.slot.p[1], u.slot.p[2])
-      const unit = unitOf(T, u.slot, c?.mode) || shape(type)
-      const mesh = solid(T, unit, mat)
-      g.add(mesh)
-      if (type === 'PAL' || type === 'GPAL') g.add(solid(T, pallet, palMat))
+      g.position.set(slot.p[0], slot.p[1], slot.p[2])
       st.carry.add(g)
-      if (!c) return
-      if (type === 'BOX') g.position.y += 0.002
-      mesh.userData.cargo = c.ref
-      const edge = edgeOf(T, unit)
-      g.add(edge)
-      st.units.push({ ref: c.ref, mesh, edge })
+      const look = { shape, mat: plain[n % plain.length], color: colors[n % colors.length] }
+      this.unitAt(st, g, slot, c, look)
+      if (/PAL$/.test(slot.type) && kindOfUnit(slot.type, c?.mode) === slot.type) g.add(solid(T, pallet, wood))
     })
+    this.tagCargo(st)
+  }
+  /** What stands on one place: the owner's cargo model, or a drawn box where there is none */
+  private unitAt(st: Stage, g: Group, slot: Slot, c: W3CargoItem | null, look: Look) {
+    const mode = c?.mode
+    const type = kindOfUnit(slot.type, mode)
+    const real = this.realLoad(st, slot, c, look.color)
+    if (real) g.add(real.model)
+    if (real && !c) return
+    const unit = unitOf(this.T, real ? real.size : boxOf(slot, mode)) || look.shape(type)
+    if (!c) return g.add(solid(this.T, unit, look.mat))
+    this.ownUnit(st, g, c, unit, !real)
+    if (type === 'BOX') g.position.y += 0.002
+  }
+  /** A unit of a shipment: it can be clicked and lit. Where a real model is seen, the box is only what a click finds. */
+  private ownUnit(st: Stage, g: Group, c: W3CargoItem, unit: Geo, seen: boolean) {
+    const mesh = solid(this.T, unit, this.cargoMat(st, c))
+    mesh.visible = seen
+    mesh.userData.cargo = c.ref
+    const edge = edgeOf(this.T, unit)
+    g.add(mesh, edge)
+    st.units.push({ ref: c.ref, mesh, edge })
+  }
+  private tagCargo(st: Stage) {
+    const T = this.T
+    const pos = new T.Vector3()
     // a tag over each shipment's first unit
     st.spec.cargo.forEach(c => {
       const u = st.units.find(x => x.ref === c.ref)

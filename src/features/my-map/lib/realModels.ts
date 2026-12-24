@@ -1,6 +1,7 @@
 // My MAP close-up: the real-looking models of the owner (public/models/v1, metres, front towards +z).
 // Which model shows a carrier or place, and loading it once.
-import type { W3CloseUp } from './closeupScene'
+import { loadNames, natureOf } from './cargoModels'
+import type { W3CargoItem, W3CloseUp } from './closeupScene'
 import type { Obj3D, Three } from './three-types'
 
 /** A loaded model: the picture itself, the places for cargo and the places for names, all in metres. */
@@ -22,7 +23,46 @@ const SHIPS: [RegExp, string[]][] = [
 const CARRIERS: Record<string, string[]> = {
   VESSEL: ['ship-container-feeder', 'ship-container-large'],
   FLIGHT: ['plane-freighter-twin', 'plane-freighter-large', 'plane-passenger-wide'],
-  TRUCK: ['truck-curtain', 'truck-box', 'truck-reefer'],
+  TRUCK: ['truck-curtain', 'truck-box'],
+}
+
+const unitsIn = (cargo: W3CargoItem[]) => cargo.reduce((n, c) => n + Math.max(1, c.units), 0)
+
+type Load = { only: string | null; pack?: string | null; units: number; alone: boolean }
+/** The truck that fits what it carries; the first one that suits */
+const TRUCKS: [string, (l: Load) => boolean][] = [
+  ['truck-container', l => l.alone && l.pack === 'CONTAINER'],
+  ['truck-low-loader', l => l.alone && l.only === 'HEAVY'],
+  ['truck-reefer', l => l.only === 'COLD'],
+  ['truck-tanker', l => l.only === 'LIQUID' && l.pack === 'BULK'],
+  ['truck-flatbed', l => l.only === 'METAL' && l.units <= 6],
+  ['van-delivery', l => l.units === 1],
+  ['truck-rigid', l => l.units > 0 && l.units <= 4],
+]
+/** What all of them have in common */
+const shared = <V>(all: V[]) => (new Set(all).size === 1 ? all[0] : null)
+
+function truckFor(cargo: W3CargoItem[], seed: number) {
+  const load: Load = {
+    only: shared(cargo.map(natureOf)),
+    pack: shared(cargo.map(c => c.pack)),
+    units: unitsIn(cargo),
+    alone: cargo.length === 1,
+  }
+  return TRUCKS.find(([, suits]) => suits(load))?.[0] ?? pick(CARRIERS.TRUCK, seed)
+}
+/** Small planes only where everything fits */
+function planeFor(cargo: W3CargoItem[], seed: number) {
+  const units = unitsIn(cargo)
+  const small = [units <= 10 && 'plane-freighter-narrow', units <= 5 && 'plane-turboprop'].filter(n => n !== false)
+  return pick([...CARRIERS.FLIGHT, ...small], seed)
+}
+function carrierModel(spec: W3CloseUp) {
+  const seed = spec.seed || 0
+  if (spec.kind === 'FLIGHT') return planeFor(spec.cargo, seed)
+  if (spec.kind !== 'VESSEL') return truckFor(spec.cargo, seed)
+  const type = (spec.vtype || '').toLowerCase()
+  return pick(SHIPS.find(([words]) => words.test(type))?.[1] || CARRIERS.VESSEL, seed)
 }
 
 /** Kind of the pin on the map (sea port, dry port, ...) */
@@ -56,10 +96,18 @@ const PLACES: Record<string, string> = {
 const BESIDE: Record<string, string[]> = {
   'place-sea-port': ['equip-ship-to-shore-crane', 'ship-container-feeder', 'equip-yard-crane'],
   'place-airport': ['plane-freighter-twin'],
-  'place-air-cargo': ['plane-freighter-twin'],
+  'place-air-cargo': ['plane-freighter-twin', 'equip-aircraft-dollies'],
+  'place-dry-port': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
+  'place-multimodal': ['equip-reach-stacker', 'train-locomotive', 'train-container-wagon'],
+  'place-customs-inspection': ['truck-container'],
+  'place-waterway': ['ship-river-barge', 'equip-tugboat'],
+  'place-oil-terminal': ['ship-tanker-oil'],
+  'place-roro-terminal': ['ship-roro'],
+  'place-bulk-terminal': ['ship-bulk'],
   'place-border': ['truck-container', 'truck-curtain'],
   'place-customs': ['truck-container', 'truck-box'],
-  'place-warehouse': ['truck-curtain'],
+  'place-warehouse': ['truck-curtain', 'equip-forklift'],
+  'place-warehouse-cold': ['truck-reefer', 'equip-forklift'],
 }
 
 function placeModel(spec: W3CloseUp) {
@@ -69,15 +117,10 @@ function placeModel(spec: W3CloseUp) {
   return PINS[spec.pin || ''] || named?.[2] || PLACES[spec.kind] || PLACES.WAREHOUSE
 }
 
-/** The model of a carrier or place first, then what stands beside it */
+/** The model of a carrier or place first, then what stands beside it, then the cargo */
 export function modelNames(spec: W3CloseUp): string[] {
-  if (spec.type === 'place') {
-    const place = placeModel(spec)
-    return [place, ...(BESIDE[place] || [])]
-  }
-  const type = (spec.vtype || '').toLowerCase()
-  const ship = spec.kind === 'VESSEL' && SHIPS.find(([words]) => words.test(type))
-  return [pick(ship ? ship[1] : CARRIERS[spec.kind] || CARRIERS.TRUCK, spec.seed || 0)]
+  const main = spec.type === 'place' ? placeModel(spec) : carrierModel(spec)
+  return [main, ...(BESIDE[main] || []), ...loadNames(main, spec.cargo)]
 }
 
 /** Loaded models stay for the next close-up; a model that did not come is asked again next time */

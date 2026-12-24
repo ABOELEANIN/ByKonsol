@@ -251,12 +251,36 @@ describe('the real models', () => {
     modelNames(spec({ type: 'place', kind, name, ...more }))[0]
 
   it('a carrier gets the model of its type', () => {
-    expect(modelNames(spec({ vtype: 'LNG Tanker' }))).toEqual(['ship-tanker-gas'])
-    expect(modelNames(spec({ vtype: 'Crude Oil Tanker' }))).toEqual(['ship-tanker-oil'])
-    expect(modelNames(spec({ vtype: 'Ro-Ro Cargo' }))).toEqual(['ship-roro'])
-    expect(modelNames(spec({ vtype: null, seed: 1 }))).toEqual(['ship-container-large'])
-    expect(modelNames(spec({ kind: 'FLIGHT', seed: 3 }))).toEqual(['plane-freighter-twin'])
-    expect(modelNames(spec({ kind: 'TRUCK', seed: 1 }))).toEqual(['truck-box'])
+    const main = (more: Partial<W3CloseUp>) => modelNames(spec(more))[0]
+    expect(main({ vtype: 'LNG Tanker' })).toBe('ship-tanker-gas')
+    expect(main({ vtype: 'Crude Oil Tanker' })).toBe('ship-tanker-oil')
+    expect(main({ vtype: 'Ro-Ro Cargo' })).toBe('ship-roro')
+    expect(main({ vtype: null, seed: 1 })).toBe('ship-container-large')
+    expect(main({ kind: 'FLIGHT', seed: 5 })).toBe('plane-freighter-twin')
+  })
+
+  it('a truck fits its load, and a small plane flies only what fits in it', () => {
+    const load = (units: number, goods: string, pack?: 'CONTAINER' | 'BULK') => ({
+      ...cargo('A', units, 'LAND'),
+      goods,
+      pack,
+    })
+    const truck = (...list: ReturnType<typeof load>[]) => modelNames(spec({ kind: 'TRUCK', seed: 1, cargo: list }))[0]
+    expect(truck(load(2, 'Shirts', 'CONTAINER'))).toBe('truck-container')
+    expect(truck(load(1, 'Diesel', 'BULK'))).toBe('truck-tanker')
+    expect(truck(load(3, 'Frozen fish'))).toBe('truck-reefer')
+    expect(truck(load(3, 'Steel coils'))).toBe('truck-flatbed')
+    expect(truck(load(1, 'Generator'))).toBe('truck-low-loader')
+    expect(truck(load(1, 'Shirts'))).toBe('van-delivery')
+    expect(truck(load(3, 'Shirts'))).toBe('truck-rigid')
+    expect(truck(load(6, 'Shirts'), load(2, 'Paint'))).toBe('truck-box')
+    expect(truck()).toBe('truck-box')
+    const planes = (units: number) =>
+      [0, 1, 2, 3, 4].map(seed => modelNames(spec({ kind: 'FLIGHT', seed, cargo: [cargo('A', units, 'AIR')] }))[0])
+    expect(planes(2)).toContain('plane-turboprop')
+    expect(planes(8)).toContain('plane-freighter-narrow')
+    expect(planes(8)).not.toContain('plane-turboprop')
+    expect(planes(20)).not.toContain('plane-freighter-narrow')
   })
 
   it('a place gets the model of its pin, its name or its kind', () => {
@@ -269,14 +293,23 @@ describe('the real models', () => {
   })
 
   it('every model that can be asked for is there', () => {
-    const text = readFileSync('src/features/my-map/lib/realModels.ts', 'utf8')
-    const names = [...text.matchAll(/'((?:ship|plane|truck|place|equip)-[a-z-]+)'/g)].map(m => m[1])
-    expect(names.length).toBeGreaterThan(30)
+    const text = ['realModels', 'cargoModels'].map(f => readFileSync(`src/features/my-map/lib/${f}.ts`, 'utf8')).join()
+    const names = [...text.matchAll(/'((?:ship|plane|truck|van|train|place|equip|cargo)-[a-z0-9-]+)'/g)].map(m => m[1])
+    expect(names.length).toBeGreaterThan(60)
     expect(names.filter(n => !existsSync(`public/models/v1/${n}.glb`))).toEqual([])
   })
 
   const model = (name: string): RealModel => {
     const scene = new THREE.Group()
+    if (name.startsWith('cargo-')) {
+      for (const part of ['paint', 'fixed']) {
+        const mat = new THREE.MeshStandardMaterial({ name: part })
+        mat.addEventListener('dispose', () => gone.push(name))
+        scene.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), mat))
+      }
+      scene.children.forEach(o => (o.userData.shared = true))
+      return { name, scene, slots: [], size: [1.2, 1.2, 1.2] }
+    }
     const body = new THREE.Mesh(new THREE.BoxGeometry(20, 5, 100), new THREE.MeshStandardMaterial())
     body.userData.shared = true
     body.geometry.addEventListener('dispose', () => gone.push(name))
@@ -359,6 +392,45 @@ describe('the real models', () => {
     expect(drawn.length).toBeGreaterThan(0)
     view.closeCloseUp()
     expect(gone.filter(n => /^(ship|plane|truck|place)/.test(n))).toEqual([]) // the next close-up uses them again
+  })
+
+  it('the cargo is a real model in the colour of its shipment, and is lit and dimmed like the boxes', () => {
+    const view = openReal(spec({ cargo: [cargo('A', 2), cargo('B', 1)], vtype: 'General cargo' }), here)
+    const st = stageOf(view)
+    const [a, b] = ['A', 'B'].map(ref => st.skins.find(s => s.ref === ref)!)
+    expect([a.load, a.paint!.color.getHexString()]).toEqual(['cargo-container-20', '22c55e'])
+    expect(st.units.map(u => u.mesh.visible)).toEqual([false, false, false]) // the box is only there for a click
+    view.focusCargo('B')
+    frames(1)
+    expect([...a.mats.values()].map(m => m.opacity)).toEqual([0.28, 0.28])
+    expect([...b.mats.values()].map(m => m.opacity)).toEqual([1, 1])
+    expect(b.paint!.emissiveIntensity).toBeGreaterThan(a.paint!.emissiveIntensity)
+    let own = 0
+    for (const s of st.skins) s.mats.forEach(m => m.addEventListener('dispose', () => own++))
+    view.closeCloseUp()
+    expect(own).toBe(st.skins.length * 2) // the copies go, the loaded model stays
+    expect(gone).toEqual([])
+  })
+
+  it('trains stand at a dry port, ships lie at a quay, a forklift works in a warehouse', () => {
+    const names = (more: Partial<W3CloseUp>) => modelNames(spec({ type: 'place', name: '', ...more }))
+    expect(names({ kind: 'PORT', pin: 'D' })).toContain('train-locomotive')
+    expect(names({ kind: 'PORT', pin: 'W' })).toContain('equip-tugboat')
+    expect(names({ kind: 'WAREHOUSE' })).toContain('equip-forklift')
+  })
+
+  it.each([
+    { type: 'place' as const, kind: 'PORT', pin: 'M' },
+    { type: 'place' as const, kind: 'PORT', pin: 'W' },
+    { type: 'place' as const, kind: 'AIRPORT', name: 'Cargo' },
+    { type: 'place' as const, kind: 'WAREHOUSE' },
+    { type: 'place' as const, kind: 'OFFICE' },
+  ])('everything beside the cargo has a place: %j', more => {
+    const view = openReal(spec(more), here)
+    expect(unitsOf(stageOf(view), 'A')).toBe(2)
+    stageOf(view).scene.updateMatrixWorld(true)
+    stageOf(view).scene.traverse(o => expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true))
+    view.closeCloseUp()
   })
 
   it('comes when it is loaded, with the cargo marked meanwhile; the drawn one stands in when it does not come', async () => {
