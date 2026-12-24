@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import type { Db } from '@/infra/supabase/types'
 import { useToast, errMsg } from '@/shared/ui/kit'
 import { refusal } from '@/shared/ui/refusal'
 import { attachmentUrl } from '../data/files'
@@ -25,7 +26,7 @@ import { agentState } from './InboxClientParts'
 import { useInboxAgents } from './useInboxAgents'
 import { useInboxFolders } from './useInboxFolders'
 import { useInboxShipments } from './useInboxShipments'
-import { useInboxThreads } from './useInboxThreads'
+import { useInboxThreads, type Toast } from './useInboxThreads'
 import { unread, whyNot } from '@/shared/lib/answers'
 
 const TAB = 'byk.inbox.tab'
@@ -43,10 +44,8 @@ const asCompose = (b: Box): ComposeMailbox => ({
   label: b.kind === 'personal' ? 'My email' : b.function_name || 'Shared',
 })
 
-export function useInbox({ companyId, kind }: { companyId: string; kind?: 'personal' | 'shared' }) {
-  const supabase = useMemo(() => createClient(), [])
-  const { flash, node: toastNode } = useToast()
-  const toast = useCallback((m: string, k: 'success' | 'error' = 'success') => flash(m, k === 'success'), [flash])
+/** The mailboxes of this person, and the tab that is open: personal, a shared mailbox, or all */
+function useMailboxes(supabase: Db, kind?: 'personal' | 'shared') {
   const [boxes, setBoxes] = useState<Box[]>([])
   const [boxesAre, setBoxesAre] = useState({ known: false, why: '' })
   const [scope, setScopeRaw] = useState<string>('') // personal | <shared mailbox id>; '' until mailboxes load
@@ -56,27 +55,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
       localStorage.setItem(TAB, v)
     } catch {}
   }
-  const [filter, setFilter] = useState<ThreadFilter>('all')
-  const [folder, setFolder] = useState<Folder>('inbox')
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState<Thread | null>(null)
-  const [msgs, setMsgs] = useState<Msg[]>([])
-  const [msgsFailed, setMsgsFailed] = useState('')
-  const [compose, setCompose] = useState<{
-    box: ComposeMailbox
-    source?: ComposeSource | null
-    mode: 'new' | 'reply' | 'reply_all' | 'forward'
-  } | null>(null)
-  const [syncing, setSyncing] = useState(false)
-  const deepLinked = useRef(false)
-  const reading = useRef('') // the e-mail that was opened last
-
-  const list = useInboxThreads({ supabase, toast, boxes, scope, folder })
-  const { threads, setThreads, setLoading, agents, setAgents, pending, load } = list
-  const folderPart = useInboxFolders({ supabase, toast, boxes, scope, folder, setFolder, setOpen, list })
-  const shipmentPart = useInboxShipments({ supabase, toast, open, setLinked: list.setLinked })
-  const agentPart = useInboxAgents({ supabase, toast, list })
-
+  const [read, setRead] = useState(false)
   const loadBoxes = useCallback(() => {
     emailMyMailboxes(supabase).then(answer => {
       setBoxesAre({ known: !answer.error, why: unread(answer) })
@@ -85,10 +64,101 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
       const active = ((data || []) as Box[]).filter(b => b.is_active)
       setBoxes(active)
       setScopeRaw(landingTab(active, kind, savedTab()))
-      setLoading(false)
+      setRead(true)
     })
-  }, [supabase, kind, setLoading])
+  }, [supabase, kind])
   useEffect(loadBoxes, [loadBoxes])
+
+  return { boxes, boxesAre, loadBoxes, read, scope, setScope, openTab: setScopeRaw }
+}
+
+const answerTo = (open: Thread, l: Msg): ComposeSource => ({
+  thread_id: open.id,
+  subject: open.subject || l.subject || '',
+  last: {
+    from: l.from_address,
+    from_name: l.from_name,
+    to: l.to_addresses || [],
+    cc: l.cc_addresses || [],
+    sent_at: l.sent_at,
+    html: l.body_html,
+    text: l.body_text,
+    message_id: l.message_id_header || '',
+    attachments: (l.attachments || []).map(a => ({ name: a.name, size: a.size })),
+  },
+})
+type ComposeIn = { boxes: Box[]; open: Thread | null; msgs: Msg[]; toast: Toast }
+/** The window to write in: a new e-mail, or an answer to the last message of the open one */
+function useCompose({ boxes, open, msgs, toast }: ComposeIn) {
+  const [compose, setCompose] = useState<{
+    box: ComposeMailbox
+    source?: ComposeSource | null
+    mode: 'new' | 'reply' | 'reply_all' | 'forward'
+  } | null>(null)
+  const startReply = (mode: 'reply' | 'reply_all' | 'forward') => {
+    if (!open || !msgs.length) return
+    const b = boxOfThread(boxes, open)
+    if (!b) {
+      toast('This mailbox is no longer connected', 'error')
+      return
+    }
+    setCompose({
+      box: asCompose(b),
+      mode,
+      source: answerTo(open, msgs[msgs.length - 1]),
+    })
+  }
+
+  return { compose, setCompose, startReply }
+}
+
+type SyncIn = { supabase: Db; toast: Toast; boxes: Box[]; scope: string; load: () => void }
+/** CHECK FOR NEW MAIL */
+function useSync({ supabase, toast, boxes, scope, load }: SyncIn) {
+  const [syncing, setSyncing] = useState(false)
+  const syncNow = async () => {
+    setSyncing(true)
+    for (const b of boxesOfTab(boxes, scope)) {
+      const refused = whyNot(await emailSyncNow(supabase, { p_kind: b.kind, p_mailbox: b.mailbox_id }))
+      if (refused) {
+        setSyncing(false)
+        return toast(refused, 'error')
+      }
+    }
+    toast('Checking for new mail — it appears within a minute', 'success')
+    setTimeout(() => {
+      load() // the tab and folder that are open by then
+      setSyncing(false)
+    }, 20000)
+  }
+  return { syncing, syncNow }
+}
+
+export function useInbox({ companyId, kind }: { companyId: string; kind?: 'personal' | 'shared' }) {
+  const supabase = useMemo(() => createClient(), [])
+  const { flash, node: toastNode } = useToast()
+  const toast = useCallback((m: string, k: 'success' | 'error' = 'success') => flash(m, k === 'success'), [flash])
+  const mailboxes = useMailboxes(supabase, kind)
+  const { boxes, scope, setScope, openTab } = mailboxes
+  const [filter, setFilter] = useState<ThreadFilter>('all')
+  const [folder, setFolder] = useState<Folder>('inbox')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<Thread | null>(null)
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [msgsFailed, setMsgsFailed] = useState('')
+  const deepLinked = useRef(false)
+  const reading = useRef('') // the e-mail that was opened last
+
+  const { compose, setCompose, startReply } = useCompose({ boxes, open, msgs, toast })
+  const list = useInboxThreads({ supabase, toast, boxes, scope, folder })
+  const { threads, setThreads, setLoading, agents, setAgents, pending, load } = list
+  useEffect(() => {
+    if (mailboxes.read) setLoading(false)
+  }, [mailboxes.read, setLoading])
+  const { syncing, syncNow } = useSync({ supabase, toast, boxes, scope, load })
+  const folderPart = useInboxFolders({ supabase, toast, boxes, scope, folder, setFolder, setOpen, list })
+  const shipmentPart = useInboxShipments({ supabase, toast, open, setLinked: list.setLinked })
+  const agentPart = useInboxAgents({ supabase, toast, list })
 
   // /inbox?thread=<id> (from a shipment's Emails section) opens that email straight away.
   useEffect(() => {
@@ -102,7 +172,7 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
         return
       }
       const t = data as Thread
-      setScopeRaw(t.user_mailbox_id ? 'personal' : t.mailbox_id || '')
+      openTab(t.user_mailbox_id ? 'personal' : t.mailbox_id || '')
       const agent = await agentThreadOf(supabase, t.id)
       if (agent.error) toast(errMsg(agent.error), 'error')
       if (agent.data) setAgents(m => new Map(m).set(t.id, agent.data as Agent))
@@ -144,50 +214,6 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     window.open(data.signedUrl, '_blank')
   }
 
-  const startReply = (mode: 'reply' | 'reply_all' | 'forward') => {
-    if (!open || !msgs.length) return
-    const b = boxOfThread(boxes, open)
-    if (!b) {
-      toast('This mailbox is no longer connected', 'error')
-      return
-    }
-    const l = msgs[msgs.length - 1]
-    setCompose({
-      box: asCompose(b),
-      mode,
-      source: {
-        thread_id: open.id,
-        subject: open.subject || l.subject || '',
-        last: {
-          from: l.from_address,
-          from_name: l.from_name,
-          to: l.to_addresses || [],
-          cc: l.cc_addresses || [],
-          sent_at: l.sent_at,
-          html: l.body_html,
-          text: l.body_text,
-          message_id: l.message_id_header || '',
-          attachments: (l.attachments || []).map(a => ({ name: a.name, size: a.size })),
-        },
-      },
-    })
-  }
-
-  const syncNow = async () => {
-    setSyncing(true)
-    for (const b of boxesOfTab(boxes, scope)) {
-      const refused = whyNot(await emailSyncNow(supabase, { p_kind: b.kind, p_mailbox: b.mailbox_id }))
-      if (refused) {
-        setSyncing(false)
-        return toast(refused, 'error')
-      }
-    }
-    toast('Checking for new mail — it appears within a minute', 'success')
-    setTimeout(() => {
-      load() // the tab and folder that are open by then
-      setSyncing(false)
-    }, 20000)
-  }
   const archive = async (t: Thread) => {
     const refused = refusal(await archiveThread(supabase, t.id))
     if (refused) return toast(refused, 'error')
@@ -210,8 +236,8 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
     toastNode,
     toast,
     boxes,
-    boxesAre,
-    loadBoxes,
+    boxesAre: mailboxes.boxesAre,
+    loadBoxes: mailboxes.loadBoxes,
     scope,
     setScope,
     filter,

@@ -11,6 +11,31 @@ import { unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { groupDocs } from '../lib/groupDocs'
 
+/** Links between documents open inside this page. */
+function useInnerLinks(full: Full | null, setCode: (code: string) => void) {
+  const body = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = body.current
+    if (!el) return
+    const on = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a') as HTMLAnchorElement | null
+      if (!a) return
+      const m = /[?&]doc=([a-z0-9_]+)/.exec(a.getAttribute('href') || '')
+      if (m && (a.getAttribute('href') || '').startsWith('/documentation')) {
+        e.preventDefault()
+        setCode(m[1])
+        window.scrollTo(0, 0)
+      } else if (/^https?:/.test(a.getAttribute('href') || '')) {
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+      }
+    }
+    el.addEventListener('click', on)
+    return () => el.removeEventListener('click', on)
+  }, [full, setCode])
+  return body
+}
+
 /** The documentation library: the list, the open document, publishing and the automatic update. */
 export function useDocsLibrary() {
   const t = useT()
@@ -33,7 +58,6 @@ export function useDocsLibrary() {
     added: number
     open: number
   } | null>(null)
-  const body = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     const newest = latestList()
@@ -79,26 +103,7 @@ export function useDocsLibrary() {
     }
   }, [code, locale, round])
 
-  // Links between documents open inside this page.
-  useEffect(() => {
-    const el = body.current
-    if (!el) return
-    const on = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a') as HTMLAnchorElement | null
-      if (!a) return
-      const m = /[?&]doc=([a-z0-9_]+)/.exec(a.getAttribute('href') || '')
-      if (m && (a.getAttribute('href') || '').startsWith('/documentation')) {
-        e.preventDefault()
-        setCode(m[1])
-        window.scrollTo(0, 0)
-      } else if (/^https?:/.test(a.getAttribute('href') || '')) {
-        a.target = '_blank'
-        a.rel = 'noopener noreferrer'
-      }
-    }
-    el.addEventListener('click', on)
-    return () => el.removeEventListener('click', on)
-  }, [full])
+  const body = useInnerLinks(full, setCode)
 
   /** Tick or untick one audience on some sections; the list and the open document follow. */
   const publish = async (ids: string[], aud: Aud, on: boolean) => {

@@ -295,10 +295,10 @@
       "weight": 2,
       "requirement": "Functions stay readable",
       "threshold": "0 over 300 lines; over 100 only with a reason",
-      "method": "npm run structure:check, ESLint",
-      "result": "0 over 300 (75 at the start). Functions of 100 to 300 lines do not yet carry a reason",
-      "status": "partial",
-      "action": "Take parts out when they are touched"
+      "method": "npm run structure:check",
+      "result": "0 over 150 (75 over 300 at the start). 95 of 101 to 150 lines (262 over 100 at the start), each with its own reason in scripts/long-functions.json; the check refuses one without a reason",
+      "status": "pass",
+      "action": ""
     },
     {
       "id": "COD-6",

@@ -154,6 +154,109 @@ function CheckLine({ label, on, onTick }: { label: string; on: boolean; onTick: 
   )
 }
 
+function Remarks({ remarks, setRemarks }: { remarks: string; setRemarks: (text: string) => void }) {
+  return (
+    <div
+      style={{
+        background: 'var(--byk-surface)',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 10,
+        padding: '16px 20px',
+        marginBottom: 20,
+      }}
+    >
+      <label
+        htmlFor="bl-remarks"
+        style={{
+          display: 'block',
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 12,
+          color: 'var(--byk-dim)',
+          letterSpacing: '0.03em',
+          marginBottom: 8,
+        }}
+      >
+        REMARKS / DISCREPANCIES
+      </label>
+      <textarea
+        id="bl-remarks"
+        value={remarks}
+        onChange={e => setRemarks(e.target.value)}
+        placeholder="Note any discrepancies or issues found..."
+        style={{
+          width: '100%',
+          height: 80,
+          background: 'var(--byk-bg)',
+          border: '1px solid var(--byk-border)',
+          borderRadius: 6,
+          color: 'var(--byk-text)',
+          padding: '10px 12px',
+          resize: 'vertical',
+          fontFamily: "'Poppins',sans-serif",
+          fontSize: 14,
+          outline: 'none',
+        }}
+      />
+    </div>
+  )
+}
+
+function Score({ all }: { all: boolean[] }) {
+  const passed = all.filter(Boolean).length
+  const pct = all.length ? Math.round((passed / all.length) * 100) : 0
+  return (
+    <div
+      style={{
+        background: 'var(--byk-surface)',
+        border: '1px solid var(--byk-border)',
+        borderRadius: 10,
+        padding: '20px 24px',
+        marginBottom: 20,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 20,
+      }}
+    >
+      <div>
+        <div
+          style={{
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 12,
+            color: 'var(--byk-dim)',
+            letterSpacing: '0.03em',
+            marginBottom: 6,
+          }}
+        >
+          COMPLIANCE SCORE
+        </div>
+        <div
+          style={{
+            fontFamily: "'Poppins',sans-serif",
+            fontWeight: 900,
+            fontSize: 36,
+            color: pct === 100 ? '#22C55E' : pct >= 80 ? '#38BDF8' : '#FB7185',
+          }}
+        >
+          {pct}%
+        </div>
+        <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-sub)', marginTop: 4 }}>
+          {passed}/{all.length} CHECKS PASSED
+        </div>
+      </div>
+      <div style={{ flex: 1, height: 6, background: 'var(--byk-bg)', borderRadius: 3, overflow: 'hidden' }}>
+        <div
+          style={{
+            width: `${pct}%`,
+            height: '100%',
+            background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#38BDF8,#6366F1)',
+            transition: 'width 0.3s',
+          }}
+        />
+      </div>
+    </div>
+  )
+}
+
 export default function BLCheckForm({
   shipmentId,
   tenantId,
@@ -201,62 +304,10 @@ export default function BLCheckForm({
   }
 
   const all = Object.values(values)
-  const passed = all.filter(Boolean).length
-  const pct = all.length ? Math.round((passed / all.length) * 100) : 0
 
   return (
     <div>
-      {/* Score bar */}
-      <div
-        style={{
-          background: 'var(--byk-surface)',
-          border: '1px solid var(--byk-border)',
-          borderRadius: 10,
-          padding: '20px 24px',
-          marginBottom: 20,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 20,
-        }}
-      >
-        <div>
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontSize: 12,
-              color: 'var(--byk-dim)',
-              letterSpacing: '0.03em',
-              marginBottom: 6,
-            }}
-          >
-            COMPLIANCE SCORE
-          </div>
-          <div
-            style={{
-              fontFamily: "'Poppins',sans-serif",
-              fontWeight: 900,
-              fontSize: 36,
-              color: pct === 100 ? '#22C55E' : pct >= 80 ? '#38BDF8' : '#FB7185',
-            }}
-          >
-            {pct}%
-          </div>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: 'var(--byk-sub)', marginTop: 4 }}>
-            {passed}/{all.length} CHECKS PASSED
-          </div>
-        </div>
-        <div style={{ flex: 1, height: 6, background: 'var(--byk-bg)', borderRadius: 3, overflow: 'hidden' }}>
-          <div
-            style={{
-              width: `${pct}%`,
-              height: '100%',
-              background: pct === 100 ? '#22C55E' : 'linear-gradient(90deg,#38BDF8,#6366F1)',
-              transition: 'width 0.3s',
-            }}
-          />
-        </div>
-      </div>
-
+      <Score {...{ all }} />
       {/* Sections */}
       {BL_SECTIONS.map(section => (
         <div
@@ -292,50 +343,7 @@ export default function BLCheckForm({
         </div>
       ))}
 
-      {/* Remarks */}
-      <div
-        style={{
-          background: 'var(--byk-surface)',
-          border: '1px solid var(--byk-border)',
-          borderRadius: 10,
-          padding: '16px 20px',
-          marginBottom: 20,
-        }}
-      >
-        <label
-          htmlFor="bl-remarks"
-          style={{
-            display: 'block',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 12,
-            color: 'var(--byk-dim)',
-            letterSpacing: '0.03em',
-            marginBottom: 8,
-          }}
-        >
-          REMARKS / DISCREPANCIES
-        </label>
-        <textarea
-          id="bl-remarks"
-          value={remarks}
-          onChange={e => setRemarks(e.target.value)}
-          placeholder="Note any discrepancies or issues found..."
-          style={{
-            width: '100%',
-            height: 80,
-            background: 'var(--byk-bg)',
-            border: '1px solid var(--byk-border)',
-            borderRadius: 6,
-            color: 'var(--byk-text)',
-            padding: '10px 12px',
-            resize: 'vertical',
-            fontFamily: "'Poppins',sans-serif",
-            fontSize: 14,
-            outline: 'none',
-          }}
-        />
-      </div>
-
+      <Remarks {...{ remarks, setRemarks }} />
       {failed && (
         <div
           role="alert"

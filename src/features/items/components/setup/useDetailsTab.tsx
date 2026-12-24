@@ -8,6 +8,115 @@ import { type Any, asRow, s, type P } from './shared'
 const unfinished = (rows: Any[], ...fields: string[]) =>
   rows.some(r => fields.some(f => !r[f]) && Object.values(r).some(v => typeof v === 'string' && v.trim()))
 
+/** The good or service as the fields of the screen hold it */
+const itemOf = (i: Any, x: Any) =>
+  ({
+    is_service: !!i.is_service,
+    category_code: s(i.category_code),
+    brand: s(i.brand),
+    manufacturer_partner_uid: s(i.manufacturer_partner_uid),
+    manufacturer_name: s(x.manufacturer_name),
+    manufacturer_part_no: s(i.manufacturer_part_no),
+    tax_code: s(i.tax_code),
+    purchase_tax_code: s(i.purchase_tax_code),
+    einvoice_code: s(i.einvoice_code),
+    einvoice_code_type: s(i.einvoice_code_type),
+    is_hazardous: !!i.is_hazardous,
+    un_number: s(i.un_number),
+    dg_class: s(i.dg_class),
+    packing_group: s(i.packing_group),
+    length_m: s(i.length_m),
+    width_m: s(i.width_m),
+    height_m: s(i.height_m),
+    stackable: i.stackable !== false,
+    max_stack: s(i.max_stack),
+    default_origin_country: s(i.default_origin_country),
+    export_control_class: s(i.export_control_class),
+    is_dual_use: !!i.is_dual_use,
+    export_licence_required: !!i.export_licence_required,
+  }) as Any
+/** Every value as text, so that a field can show it */
+const textOf = (o?: Any | null) =>
+  o ? asRow(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]))) : null
+const customerOf = (c: Any) =>
+  ({
+    partner_uid: c.partner_uid,
+    name: s(c.name),
+    code: s(c.code),
+    description: s(c.description),
+  }) as Any
+const substituteOf = (c: Any) =>
+  ({
+    code: c.code,
+    name: s(c.name),
+    priority: s(c.priority),
+    ratio: s(c.ratio),
+    from: s(c.from),
+    to: s(c.to),
+    note: s(c.note),
+  }) as Any
+const packOf = (k: Any) =>
+  ({
+    pack_code: s(k.pack_code),
+    qty_in_base: s(k.qty_in_base),
+    is_purchase: !!k.is_purchase,
+    barcode: s(k.barcode),
+    length_m: s(k.length_m),
+    width_m: s(k.width_m),
+    height_m: s(k.height_m),
+    gross_weight_kg: s(k.gross_weight_kg),
+    stackable: k.stackable !== false,
+    max_stack: s(k.max_stack),
+  }) as Any
+
+/** The lines that say something, as the database takes them */
+const finished = (cust: Any[], subs: Any[], packs: Any[]) => ({
+  customers: cust
+    .filter(c => c.partner_uid)
+    .map(c => ({ partner_uid: c.partner_uid, code: c.code, description: c.description })),
+  substitutes: subs
+    .filter(c => c.code)
+    .map(c => ({ code: c.code, priority: c.priority, ratio: c.ratio, from: c.from, to: c.to, note: c.note })),
+  packs: packs.filter(k => k.pack_code && k.qty_in_base),
+})
+
+const NONE = { value: '', label: '—' }
+/** What can be picked in the lists of this tab */
+function optionsOf(meta: P['meta']) {
+  const taxOpts = [
+    NONE,
+    ...((meta.tax_codes || []) as Any[])
+      .filter(t => t.active)
+      .map(t => ({ value: t.tax_code, label: `${t.tax_code} · ${t.name_en}` })),
+  ]
+  const catOpts = [
+    NONE,
+    ...((meta.categories || []) as Any[])
+      .filter(c => c.active)
+      .map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  const plOpts = [
+    NONE,
+    ...((meta.price_lists || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.currency}` })),
+  ]
+  const ctyOpts = [
+    NONE,
+    ...((meta.countries || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  const svcOpts = [
+    NONE,
+    ...((meta.services || []) as Any[]).map(c => ({
+      value: `${c.tenant_id}|${c.row_key}`,
+      label: `${c.code} · ${c.name}${c.unit ? ' · ' + c.unit : ''}`,
+    })),
+  ]
+  const rtOpts = [
+    NONE,
+    ...((meta.routings || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
+  ]
+  return { taxOpts, catOpts, plOpts, ctyOpts, svcOpts, rtOpts }
+}
+
 export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P & { initialItem?: string }) {
   const [code, setCode] = useState(s(initialItem).toUpperCase())
   const [d, setD] = useState<Any | null>(null)
@@ -27,78 +136,13 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
   const apply = (x: Any) => {
     setD(x)
     const i = x.item || ({} as Any)
-    setIt({
-      is_service: !!i.is_service,
-      category_code: s(i.category_code),
-      brand: s(i.brand),
-      manufacturer_partner_uid: s(i.manufacturer_partner_uid),
-      manufacturer_name: s(x.manufacturer_name),
-      manufacturer_part_no: s(i.manufacturer_part_no),
-      tax_code: s(i.tax_code),
-      purchase_tax_code: s(i.purchase_tax_code),
-      einvoice_code: s(i.einvoice_code),
-      einvoice_code_type: s(i.einvoice_code_type),
-      is_hazardous: !!i.is_hazardous,
-      un_number: s(i.un_number),
-      dg_class: s(i.dg_class),
-      packing_group: s(i.packing_group),
-      length_m: s(i.length_m),
-      width_m: s(i.width_m),
-      height_m: s(i.height_m),
-      stackable: i.stackable !== false,
-      max_stack: s(i.max_stack),
-      default_origin_country: s(i.default_origin_country),
-      export_control_class: s(i.export_control_class),
-      is_dual_use: !!i.is_dual_use,
-      export_licence_required: !!i.export_licence_required,
-    } as Any)
-    const sx = (o?: Any | null) =>
-      o ? asRow(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? v : s(v)]))) : null
-    setMf(sx(x.manfacture))
-    setTr(sx(x.trade))
-    setSv(sx(x.service))
-    setCust(
-      ((x.customers || []) as Any[]).map(
-        c =>
-          ({
-            partner_uid: c.partner_uid,
-            name: s(c.name),
-            code: s(c.code),
-            description: s(c.description),
-          }) as Any,
-      ),
-    )
-    setSubs(
-      ((x.substitutes || []) as Any[]).map(
-        c =>
-          ({
-            code: c.code,
-            name: s(c.name),
-            priority: s(c.priority),
-            ratio: s(c.ratio),
-            from: s(c.from),
-            to: s(c.to),
-            note: s(c.note),
-          }) as Any,
-      ),
-    )
-    setPacks(
-      ((x.packs || []) as Any[]).map(
-        k =>
-          ({
-            pack_code: s(k.pack_code),
-            qty_in_base: s(k.qty_in_base),
-            is_purchase: !!k.is_purchase,
-            barcode: s(k.barcode),
-            length_m: s(k.length_m),
-            width_m: s(k.width_m),
-            height_m: s(k.height_m),
-            gross_weight_kg: s(k.gross_weight_kg),
-            stackable: k.stackable !== false,
-            max_stack: s(k.max_stack),
-          }) as Any,
-      ),
-    )
+    setIt(itemOf(i, x))
+    setMf(textOf(x.manfacture))
+    setTr(textOf(x.trade))
+    setSv(textOf(x.service))
+    setCust(((x.customers || []) as Any[]).map(customerOf))
+    setSubs(((x.substitutes || []) as Any[]).map(substituteOf))
+    setPacks(((x.packs || []) as Any[]).map(packOf))
   }
   // the good or service that is open: a late answer for another one is not shown under its name
   const opened = useRef('')
@@ -141,13 +185,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
         manfacture: mf,
         trade: tr,
         service: sv,
-        customers: cust
-          .filter(c => c.partner_uid)
-          .map(c => ({ partner_uid: c.partner_uid, code: c.code, description: c.description })),
-        substitutes: subs
-          .filter(c => c.code)
-          .map(c => ({ code: c.code, priority: c.priority, ratio: c.ratio, from: c.from, to: c.to, note: c.note })),
-        packs: packs.filter(k => k.pack_code && k.qty_in_base),
+        ...finished(cust, subs, packs),
       },
     })
     setBusy(false)
@@ -161,38 +199,7 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
 
   const i = d?.item || ({} as Any)
   const kind = s(d?.type_kind)
-  const taxOpts = [
-    { value: '', label: '—' },
-    ...((meta.tax_codes || []) as Any[])
-      .filter(t => t.active)
-      .map(t => ({ value: t.tax_code, label: `${t.tax_code} · ${t.name_en}` })),
-  ]
-  const catOpts = [
-    { value: '', label: '—' },
-    ...((meta.categories || []) as Any[])
-      .filter(c => c.active)
-      .map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
-  ]
-  const plOpts = [
-    { value: '', label: '—' },
-    ...((meta.price_lists || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.currency}` })),
-  ]
-  const ctyOpts = [
-    { value: '', label: '—' },
-    ...((meta.countries || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
-  ]
-  const svcOpts = [
-    { value: '', label: '—' },
-    ...((meta.services || []) as Any[]).map(c => ({
-      value: `${c.tenant_id}|${c.row_key}`,
-      label: `${c.code} · ${c.name}${c.unit ? ' · ' + c.unit : ''}`,
-    })),
-  ]
   const upPack = (n: number, x: Partial<Any>) => setPacks(v => v.map((k, j) => (j === n ? { ...k, ...x } : k)))
-  const rtOpts = [
-    { value: '', label: '—' },
-    ...((meta.routings || []) as Any[]).map(c => ({ value: c.code, label: `${c.code} · ${c.name}` })),
-  ]
   const num = (label: string, o: Any | null, set: Dispatch<SetStateAction<Any | null>>, k: string, dis?: boolean) => (
     <Field label={label}>
       <Input
@@ -234,13 +241,8 @@ export function useDetailsTab({ meta, supabase, tenant, flash, initialItem }: P 
     save,
     i,
     kind,
-    taxOpts,
-    catOpts,
-    plOpts,
-    ctyOpts,
-    svcOpts,
+    ...optionsOf(meta),
     upPack,
-    rtOpts,
     num,
   }
 }

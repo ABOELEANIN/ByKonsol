@@ -40,6 +40,37 @@ function rightsOn(sel: Tbl | null, me: Me, levels: Record<string, Level>) {
 
 const sharedWith = (edit: EditRow) => ({ assigned_tenants: edit.at || [], assigned_departments: edit.ad || [] })
 
+/** Saves the open row; gives back what went wrong, or null */
+async function store(
+  supabase: ReturnType<typeof createClient>,
+  t: Tbl,
+  edit: EditRow,
+  now: { data: EditRow['data']; key: string },
+) {
+  const old = edit.row
+  const share = sharedWith(edit)
+  if (old?.row_key !== now.key) {
+    const { data: exists, error } = await findMdxRow(supabase, t.id, edit.tenant, now.key)
+    if (error) return errMsg(error)
+    if (exists) return `${now.key} already exists`
+  }
+  if (old && old.row_key !== now.key) {
+    const from = { table: t.id, tenant: old.tenant_id, key: old.row_key }
+    return refusal(await moveMdxRow(supabase, from, { row_key: now.key, data: now.data, ...share })) || null
+  }
+  const { error } = await mdxUpsertRow(supabase, {
+    p_row: {
+      table_id: t.id,
+      tenant_id: edit.tenant,
+      row_key: now.key,
+      data: now.data,
+      updated_at: new Date().toISOString(),
+      ...share,
+    },
+  })
+  return error ? errMsg(error) : null
+}
+
 export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
   const supabase = useMemo(() => createClient(), [])
   const [tables, setTables] = useState<Tbl[]>([])
@@ -99,32 +130,6 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     loadTables()
   }
 
-  /** Saves the open row; gives back what went wrong, or null */
-  async function store(t: Tbl, edit: EditRow, now: { data: EditRow['data']; key: string }) {
-    const old = edit.row
-    const share = sharedWith(edit)
-    if (old?.row_key !== now.key) {
-      const { data: exists, error } = await findMdxRow(supabase, t.id, edit.tenant, now.key)
-      if (error) return errMsg(error)
-      if (exists) return `${now.key} already exists`
-    }
-    if (old && old.row_key !== now.key) {
-      const from = { table: t.id, tenant: old.tenant_id, key: old.row_key }
-      return refusal(await moveMdxRow(supabase, from, { row_key: now.key, data: now.data, ...share })) || null
-    }
-    const { error } = await mdxUpsertRow(supabase, {
-      p_row: {
-        table_id: t.id,
-        tenant_id: edit.tenant,
-        row_key: now.key,
-        data: now.data,
-        updated_at: new Date().toISOString(),
-        ...share,
-      },
-    })
-    return error ? errMsg(error) : null
-  }
-
   async function saveRow() {
     const edit = form.row
     if (!sel || !edit || busy) return
@@ -132,7 +137,7 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
     if ('wrong' in now) return flash(now.wrong, false)
     await form.save(async () => {
       setBusy(true)
-      const wrong = await store(sel, edit, now)
+      const wrong = await store(supabase, sel, edit, now)
       setBusy(false)
       if (wrong) flash(wrong, false)
       else {

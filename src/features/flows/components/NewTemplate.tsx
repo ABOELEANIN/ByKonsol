@@ -76,6 +76,72 @@ const RecipeField = ({ recipe, setRecipe, suggest }: RecipeProps) => (
   </Field>
 )
 
+type Start = 'blank' | 'copy' | 'recipe'
+function StartChoice({ start, setStart }: { start: Start; setStart: (s: Start) => void }) {
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      {chip(start === 'blank', 'Blank', 'Empty map; add phases and steps yourself', () => setStart('blank'))}
+      {chip(start === 'copy', 'Copy a template', 'Phases, steps, forms and links are copied', () => setStart('copy'))}
+      {chip(start === 'recipe', 'Ready-made workflow', 'Invoice approval, import clearance, RFQ, triage…', () =>
+        setStart('recipe'),
+      )}
+    </div>
+  )
+}
+
+function OwnerField({
+  company,
+  companies,
+  choose,
+}: {
+  company: string
+  companies: Company[]
+  choose: (id: string) => void
+}) {
+  return (
+    <Field label="ORGANIZATION" required>
+      <Select
+        value={company}
+        onChange={choose}
+        options={companies.map(c => ({
+          value: c.id,
+          label: c.name,
+          group: c.is_platform
+            ? 'PLATFORM'
+            : c.company_type === 'customer'
+              ? 'PORTAL CUSTOMERS'
+              : 'EXTERNAL ORGANIZATIONS',
+        }))}
+      />
+    </Field>
+  )
+}
+
+function CopyField({
+  copyFrom,
+  copyable,
+  choose,
+}: {
+  copyFrom: string
+  copyable: Tpl[]
+  choose: (id: string) => void
+}) {
+  return (
+    <Field label="TEMPLATE TO COPY" required>
+      <Select
+        value={copyFrom}
+        placeholder="Choose a template…"
+        onChange={choose}
+        options={copyable.map(t => ({
+          value: t.id,
+          label: `${t.module_code} · ${t.name}`,
+          group: t.is_default ? 'STANDARD' : t.company.toUpperCase(),
+        }))}
+      />
+    </Field>
+  )
+}
+
 /** "+ NEW TEMPLATE": start a process map from scratch, or as a copy of an existing template. */
 export default function NewTemplate({
   companies,
@@ -96,7 +162,7 @@ export default function NewTemplate({
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [company, setCompany] = useState(myCompany)
-  const [start, setStart] = useState<'blank' | 'copy' | 'recipe'>('blank')
+  const [start, setStart] = useState<Start>('blank')
   const [recipe, setRecipe] = useState(RECIPES[0].id)
   const [copyFrom, setCopyFrom] = useState('')
   const [module, setModule] = useState('')
@@ -152,6 +218,14 @@ export default function NewTemplate({
     } else router.push(`/templates/${data}`)
   }
 
+  function copy(v: string) {
+    setCopyFrom(v)
+    const t = templates.find(x => x.id === v)
+    if (!t) return
+    suggest(`${t.name} (copy)`)
+    setModule(modules.find(m => m.code === t.module_code)?.id || '')
+  }
+
   const ready = name.trim() && company && (start === 'copy' ? !!copyFrom : !!module)
   return (
     <>
@@ -181,57 +255,19 @@ export default function NewTemplate({
         }
       >
         {isPlatformAdmin && (
-          <Field label="ORGANIZATION" required>
-            <Select
-              value={company}
-              onChange={v => {
-                setCompany(v)
-                setCopyFrom('')
-              }}
-              options={companies.map(c => ({
-                value: c.id,
-                label: c.name,
-                group: c.is_platform
-                  ? 'PLATFORM'
-                  : c.company_type === 'customer'
-                    ? 'PORTAL CUSTOMERS'
-                    : 'EXTERNAL ORGANIZATIONS',
-              }))}
-            />
-          </Field>
+          <OwnerField
+            {...{ company, companies }}
+            choose={v => {
+              setCompany(v)
+              setCopyFrom('')
+            }}
+          />
         )}
         <Field label="START FROM">
-          <div style={{ display: 'flex', gap: 8 }}>
-            {chip(start === 'blank', 'Blank', 'Empty map; add phases and steps yourself', () => setStart('blank'))}
-            {chip(start === 'copy', 'Copy a template', 'Phases, steps, forms and links are copied', () =>
-              setStart('copy'),
-            )}
-            {chip(start === 'recipe', 'Ready-made workflow', 'Invoice approval, import clearance, RFQ, triage…', () =>
-              setStart('recipe'),
-            )}
-          </div>
+          <StartChoice {...{ start, setStart }} />
         </Field>
         {start === 'recipe' && <RecipeField {...{ recipe, setRecipe, suggest }} />}
-        {start === 'copy' && (
-          <Field label="TEMPLATE TO COPY" required>
-            <Select
-              value={copyFrom}
-              placeholder="Choose a template…"
-              onChange={v => {
-                setCopyFrom(v)
-                const t = templates.find(x => x.id === v)
-                if (!t) return
-                suggest(`${t.name} (copy)`)
-                setModule(modules.find(m => m.code === t.module_code)?.id || '')
-              }}
-              options={copyable.map(t => ({
-                value: t.id,
-                label: `${t.module_code} · ${t.name}`,
-                group: t.is_default ? 'STANDARD' : t.company.toUpperCase(),
-              }))}
-            />
-          </Field>
-        )}
+        {start === 'copy' && <CopyField {...{ copyFrom, copyable }} choose={copy} />}
         <Field label="MODULE" required={start !== 'copy'}>
           <Select
             value={module}

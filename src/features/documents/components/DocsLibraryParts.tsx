@@ -75,6 +75,76 @@ type LiveRel = {
   columns: LiveCol[]
 }
 
+/** One table or view; opened, its columns */
+function RelCard({ r, on, flip }: { r: LiveRel; on: boolean; flip: () => void }) {
+  const t = useT()
+  return (
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, marginBottom: 6 }}>
+      <div
+        {...press(flip)}
+        aria-expanded={on}
+        style={{
+          display: 'flex',
+          gap: 10,
+          alignItems: 'baseline',
+          padding: '7px 10px',
+          cursor: 'pointer',
+          fontFamily: exo,
+          fontSize: 13,
+        }}
+      >
+        <span style={{ fontFamily: mono, color: C.text, fontWeight: 600 }}>{r.name}</span>
+        <span style={{ fontSize: 11, color: r.type === 'view' ? '#A78BFA' : C.faint }}>{t(r.type)}</span>
+        <span style={{ fontSize: 11, color: C.faint }}>
+          {r.columns.length} {t('columns')}
+          {r.type !== 'view' ? ` · ~${r.rows.toLocaleString()} ${t('rows')}` : ''}
+        </span>
+        <span
+          style={{
+            flex: 1,
+            color: C.muted,
+            fontSize: 12,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {r.comment || ''}
+        </span>
+        <span style={{ color: C.faint }}>{on ? '▾' : '▸'}</span>
+      </div>
+      {on && (
+        <div className="byk-doc" style={{ padding: '0 10px 8px' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>{t('Column')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Required')}</th>
+                <th>{t('Description')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.columns.map(c => (
+                <tr key={c.name}>
+                  <td>
+                    <code>{c.name}</code>
+                  </td>
+                  <td>
+                    <code>{c.type}</code>
+                  </td>
+                  <td>{c.null ? '' : '✓'}</td>
+                  <td>{c.comment || ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Live map of every table and column, read from the database when opened. */
 export function LiveMap() {
   const t = useT()
@@ -152,71 +222,7 @@ export function LiveMap() {
             {list.map(r => {
               const k = r.schema + '.' + r.name
               const on = !!open[k] || (!!needle && r.columns.some(c => c.name.toLowerCase().includes(needle)))
-              return (
-                <div key={k} style={{ border: `1px solid ${C.border}`, borderRadius: 6, marginBottom: 6 }}>
-                  <div
-                    {...press(() => setOpen(o => ({ ...o, [k]: !o[k] })))}
-                    aria-expanded={on}
-                    style={{
-                      display: 'flex',
-                      gap: 10,
-                      alignItems: 'baseline',
-                      padding: '7px 10px',
-                      cursor: 'pointer',
-                      fontFamily: exo,
-                      fontSize: 13,
-                    }}
-                  >
-                    <span style={{ fontFamily: mono, color: C.text, fontWeight: 600 }}>{r.name}</span>
-                    <span style={{ fontSize: 11, color: r.type === 'view' ? '#A78BFA' : C.faint }}>{t(r.type)}</span>
-                    <span style={{ fontSize: 11, color: C.faint }}>
-                      {r.columns.length} {t('columns')}
-                      {r.type !== 'view' ? ` · ~${r.rows.toLocaleString()} ${t('rows')}` : ''}
-                    </span>
-                    <span
-                      style={{
-                        flex: 1,
-                        color: C.muted,
-                        fontSize: 12,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {r.comment || ''}
-                    </span>
-                    <span style={{ color: C.faint }}>{on ? '▾' : '▸'}</span>
-                  </div>
-                  {on && (
-                    <div className="byk-doc" style={{ padding: '0 10px 8px' }}>
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>{t('Column')}</th>
-                            <th>{t('Type')}</th>
-                            <th>{t('Required')}</th>
-                            <th>{t('Description')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {r.columns.map(c => (
-                            <tr key={c.name}>
-                              <td>
-                                <code>{c.name}</code>
-                              </td>
-                              <td>
-                                <code>{c.type}</code>
-                              </td>
-                              <td>{c.null ? '' : '✓'}</td>
-                              <td>{c.comment || ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              )
+              return <RelCard key={k} r={r} on={on} flip={() => setOpen(o => ({ ...o, [k]: !o[k] }))} />
             })}
           </div>
         )

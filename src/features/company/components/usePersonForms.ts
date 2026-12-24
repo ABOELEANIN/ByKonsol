@@ -28,24 +28,8 @@ async function sendLogin(method: 'POST' | 'PATCH', body: Record<string, unknown>
   return j
 }
 
-export function usePersonForms({
-  supabase,
-  companyId,
-  viewer,
-  userDepts,
-  flash,
-  done,
-  reload,
-}: {
-  supabase: Db
-  companyId: string
-  viewer: Viewer
-  userDepts: Record<string, string[]>
-  flash: Flash
-  /** says what was done, and loads the lists again */
-  done: (message: string) => void
-  reload: () => void
-}) {
+/** Which window is open, and what is typed in it */
+function usePersonWindows(viewer: Viewer, userDepts: Record<string, string[]>) {
   const [loginFor, setLoginFor] = useState<Invite | null>(null)
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Person | null>(null)
@@ -55,7 +39,6 @@ export function usePersonForms({
   const [form, setForm] = useState<Record<string, string>>({})
   const [formDepts, setFormDepts] = useState<string[]>([])
   const [formFns, setFormFns] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
   const set = (field: string, value: string) => setForm(f => ({ ...f, [field]: value }))
 
   const openLogin = (i: Invite) => {
@@ -75,6 +58,52 @@ export function usePersonForms({
     setEditing(p)
   }
 
+  return {
+    loginFor,
+    setLoginFor,
+    adding,
+    setAdding,
+    editing,
+    setEditing,
+    removing,
+    setRemoving,
+    resetting,
+    setResetting,
+    form,
+    set,
+    formDepts,
+    setFormDepts,
+    formFns,
+    setFormFns,
+    setForm,
+    openLogin,
+    openAdd,
+    openEdit,
+  }
+}
+
+export function usePersonForms({
+  supabase,
+  companyId,
+  viewer,
+  userDepts,
+  flash,
+  done,
+  reload,
+}: {
+  supabase: Db
+  companyId: string
+  viewer: Viewer
+  userDepts: Record<string, string[]>
+  flash: Flash
+  /** says what was done, and loads the lists again */
+  done: (message: string) => void
+  reload: () => void
+}) {
+  const windows = usePersonWindows(viewer, userDepts)
+  const { loginFor, setLoginFor, setAdding, editing, setEditing, removing, setRemoving } = windows
+  const { form, setForm, formDepts, formFns } = windows
+  const [busy, setBusy] = useState(false)
   async function createLogin(payload: Record<string, unknown>) {
     setBusy(true)
     try {
@@ -162,26 +191,8 @@ export function usePersonForms({
   }
 
   return {
-    loginFor,
-    setLoginFor,
-    adding,
-    setAdding,
-    editing,
-    setEditing,
-    removing,
-    setRemoving,
-    resetting,
-    setResetting,
-    form,
-    set,
-    formDepts,
-    setFormDepts,
-    formFns,
-    setFormFns,
+    ...windows,
     busy,
-    openLogin,
-    openAdd,
-    openEdit,
     createInvitedLogin,
     addPerson,
     saveEdit,

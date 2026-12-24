@@ -96,6 +96,78 @@ function HistoryRow({ r, readOnly, busy, compare, restore }: RowProps) {
   )
 }
 
+type Shown = 'ALL' | 'VERSIONS'
+function Which({ filter, setFilter }: { filter: Shown; setFilter: (f: Shown) => void }) {
+  return (
+    <div style={{ display: 'flex', gap: 6 }}>
+      {(['ALL', 'VERSIONS'] as const).map(f => (
+        <button
+          key={f}
+          type="button"
+          aria-pressed={filter === f}
+          onClick={() => setFilter(f)}
+          style={{
+            cursor: 'pointer',
+            fontFamily: mono,
+            fontSize: 12,
+            letterSpacing: '0.03em',
+            padding: '4px 10px',
+            borderRadius: 999,
+            border: `1px solid ${filter === f ? C.blue : C.border}`,
+            background: filter === f ? `${C.blue}18` : 'transparent',
+            color: filter === f ? C.text : C.muted,
+          }}
+        >
+          {f === 'ALL' ? 'EVERYTHING' : 'VERSIONS ONLY'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+type NameProps = {
+  supabase: ReturnType<typeof createClient>
+  templateId: string
+  flash: ReturnType<typeof useToast>['flash']
+  busy: boolean
+  setBusy: (b: boolean) => void
+  load: () => void
+}
+/** Keeps the draft of now under a name */
+function NameVersion({ supabase, templateId, flash, busy, setBusy, load }: NameProps) {
+  const [name, setName] = useState('')
+  async function savePoint() {
+    if (!name.trim() || busy) return
+    setBusy(true)
+    const { error } = await flowSavePoint(supabase, { p_template: templateId, p_label: name.trim() })
+    setBusy(false)
+    if (error) {
+      flash(errMsg(error), false)
+      return
+    }
+    setName('')
+    flash('Version saved')
+    load()
+  }
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ flex: 1 }}>
+        <Input
+          value={name}
+          onChange={e => setName(e.target.value)}
+          placeholder="Name this version, e.g. Before adding customs checks"
+          onKeyDown={e => {
+            if (e.key === 'Enter') savePoint()
+          }}
+        />
+      </div>
+      <Btn onClick={savePoint} disabled={busy || !name.trim()}>
+        SAVE THIS VERSION
+      </Btn>
+    </div>
+  )
+}
+
 export default function FlowHistory({
   templateId,
   readOnly,
@@ -113,9 +185,8 @@ export default function FlowHistory({
   const { flash, node: toast } = useToast()
   const [rows, setRows] = useState<HRow[] | null>(null)
   const [failed, setFailed] = useState('')
-  const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
-  const [filter, setFilter] = useState<'ALL' | 'VERSIONS'>('ALL')
+  const [filter, setFilter] = useState<Shown>('ALL')
 
   const load = useCallback(async () => {
     const answer = await flowHistory(supabase, { p_template: templateId })
@@ -126,19 +197,6 @@ export default function FlowHistory({
     load()
   }, [load, templateId])
 
-  async function savePoint() {
-    if (!name.trim() || busy) return
-    setBusy(true)
-    const { error } = await flowSavePoint(supabase, { p_template: templateId, p_label: name.trim() })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    setName('')
-    flash('Version saved')
-    load()
-  }
   async function restore(r: HRow) {
     const what = r.kind === 'PUBLISH' ? `published version ${r.ref}` : `“${r.label}”`
     if (
@@ -199,46 +257,8 @@ export default function FlowHistory({
       }
     >
       {toast}
-      {!readOnly && (
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1 }}>
-            <Input
-              value={name}
-              onChange={e => setName(e.target.value)}
-              placeholder="Name this version, e.g. Before adding customs checks"
-              onKeyDown={e => {
-                if (e.key === 'Enter') savePoint()
-              }}
-            />
-          </div>
-          <Btn onClick={savePoint} disabled={busy || !name.trim()}>
-            SAVE THIS VERSION
-          </Btn>
-        </div>
-      )}
-      <div style={{ display: 'flex', gap: 6 }}>
-        {(['ALL', 'VERSIONS'] as const).map(f => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            style={{
-              cursor: 'pointer',
-              fontFamily: mono,
-              fontSize: 12,
-              letterSpacing: '0.03em',
-              padding: '4px 10px',
-              borderRadius: 999,
-              border: `1px solid ${filter === f ? C.blue : C.border}`,
-              background: filter === f ? `${C.blue}18` : 'transparent',
-              color: filter === f ? C.text : C.muted,
-            }}
-          >
-            {f === 'ALL' ? 'EVERYTHING' : 'VERSIONS ONLY'}
-          </button>
-        ))}
-      </div>
+      {!readOnly && <NameVersion {...{ supabase, templateId, flash, busy, setBusy, load }} />}
+      <Which filter={filter} setFilter={setFilter} />
       {failed || rows === null ? (
         <Waiting why={failed} again={load} />
       ) : !shown.length ? (

@@ -23,6 +23,12 @@ Since 23 December 2026 the same check counts, for each file, how far its functio
 branches), and `npm run duplicates:check` fails when more than 2% of the lines in `src/` are copies (`.jscpd.json`; 2.99% at the
 start of the programme).
 
+Since 24 December 2026 the limit is 150 lines, because no function is longer any more. A function of more than 100 lines
+needs its own reason in `scripts/long-functions.json`: why it reads better whole. The check fails when a reason is missing and when
+a reason is left behind. Good reasons are one form with one save, a screen that only puts components together, or steps that share
+one state. "It was always so" is not a reason: then a row, a table or a set of actions can be taken out.
+
 ## Consequences
 
-The numbers only go down. The target is no function over 300 lines with more than ten state variables, and no query outside `data/`.
+The numbers only go down. The first target (no function over 300 lines, no query outside `data/`) was reached on
+23 December 2026.

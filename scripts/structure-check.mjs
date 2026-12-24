@@ -1,5 +1,6 @@
 // Three weaknesses that a file move does not solve, measured so that they can only shrink (docs/adr/0011-structure-limits.md):
-//   functions   functions and components of more than 300 lines
+//   functions   functions and components of more than 150 lines. One of more than 100 lines needs its own reason in
+//               scripts/long-functions.json: why it reads better whole. A reason without its function fails too
 //   rawAccess   places outside a data/ folder that build their own database query on a table handle (xxxTable(db).select()...)
 //               or name a database function in a text (callRpc(db, 'fn_x'))
 //   complexity  per file, how far its functions together go over a complexity of 10 (ESLint counts the branches of each);
@@ -13,7 +14,9 @@ import { ESLint } from 'eslint'
 import ts from 'typescript'
 
 const BASE = 'scripts/structure-baseline.json'
-const MAX_LINES = 300
+const MAX_LINES = 150
+const REASONS = 'scripts/long-functions.json'
+const LINES_WITHOUT_REASON = 100
 const MAX_COMPLEXITY = 10
 const MAX_DEPTH = 3
 const files = execSync("git ls-files -co --exclude-standard 'src/*.ts' 'src/*.tsx'", { encoding: 'utf8' })
@@ -21,6 +24,7 @@ const files = execSync("git ls-files -co --exclude-standard 'src/*.ts' 'src/*.ts
   .filter(f => f && !f.endsWith('database.types.ts'))
 
 const functions = {}
+const long = {}
 const rawAccess = {}
 for (const file of files) {
   const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
@@ -37,7 +41,9 @@ for (const file of files) {
     if (ts.isFunctionLike(node) && node.body) {
       const name = node.name?.getText() ?? (ts.isVariableDeclaration(node.parent) ? node.parent.name.getText() : '')
       const lines = line(node.end) - line(node.getStart()) + 1
-      if (name && lines > MAX_LINES) functions[`${file} ${name}`] = lines
+      const key = `${file} ${name || '(without a name)'}`
+      if (lines > MAX_LINES) functions[key] = lines
+      if (lines > LINES_WITHOUT_REASON) long[key] = lines
     }
     if (ts.isCallExpression(node) && /^(\w+(Table|Bucket)|callRpc)$/.test(node.expression.getText())) {
       if (!file.includes('/data/') && handles.has(node.expression.getText()))
@@ -96,6 +102,23 @@ if (worse.length) {
   console.log(
     'Split the function, give its rules a name in lib/, or move the query to data/ (docs/adr/0011-structure-limits.md).',
   )
+  process.exit(1)
+}
+const reasons = JSON.parse(readFileSync(REASONS, 'utf8'))
+const wrong = [
+  ...Object.keys(long)
+    .filter(key => !reasons[key]?.trim())
+    .map(
+      key =>
+        `  ${key}: ${long[key]} lines and no reason. Take a part out, or say in ${REASONS} why it reads better whole.`,
+    ),
+  ...Object.keys(reasons)
+    .filter(key => !long[key])
+    .map(key => `  ${key}: no longer over ${LINES_WITHOUT_REASON} lines, take its reason out of ${REASONS}.`),
+]
+console.log(`Functions over ${LINES_WITHOUT_REASON} lines: ${Object.keys(long).length}, each needs a reason.`)
+if (wrong.length) {
+  console.log(wrong.join('\n'))
   process.exit(1)
 }
 const better = k => Object.entries(base[k]).some(([key, n]) => (now[k][key] || 0) < n)

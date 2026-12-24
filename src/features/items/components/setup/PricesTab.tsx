@@ -50,6 +50,58 @@ function ListCards({ lists, list, w, onPick, onEdit }: CardsProps) {
   )
 }
 
+type TableProps = { rows: Any[]; currency: string; canEdit: boolean; onEdit: (r: Any) => void }
+function PriceTable({ rows, currency, canEdit, onEdit }: TableProps) {
+  return (
+    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead>
+        <tr>
+          <Th>GOODS/SERVICE</Th>
+          <Th>DESCRIPTION</Th>
+          <Th>CUSTOMER</Th>
+          <Th>FROM QTY</Th>
+          <Th>PRICE</Th>
+          <Th>PER</Th>
+          <Th>FROM</Th>
+          <Th>TO</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr
+            key={r.id}
+            {...pressRow(canEdit && (() => onEdit(r)))}
+            style={{ cursor: canEdit ? 'pointer' : 'default' }}
+          >
+            <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
+            <Td
+              style={{
+                fontFamily: exo,
+                maxWidth: 320,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {r.item_name}
+            </Td>
+            <Td style={{ fontFamily: exo }}>{r.partner_uid ? r.partner_name : 'All customers'}</Td>
+            <Td style={{ fontFamily: mono }}>{fmt(r.min_qty)}</Td>
+            <Td style={{ fontFamily: mono, color: C.text }}>
+              {fmt(r.price)} {currency}
+            </Td>
+            <Td style={{ fontFamily: mono }}>
+              {fmt(r.per_qty)} {r.uom}
+            </Td>
+            <Td style={{ fontFamily: mono }}>{r.from}</Td>
+            <Td style={{ fontFamily: mono }}>{r.to || '—'}</Td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 // ================================================================ SALES PRICES
 export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
   const lists = useMemo(() => (meta.price_lists || []) as Any[], [meta.price_lists])
@@ -116,52 +168,12 @@ export function PricesTab({ meta, supabase, tenant, flash, reloadMeta }: P) {
           {rows.length === 0 ? (
             <Empty>NO PRICES</Empty>
           ) : (
-            <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-              <thead>
-                <tr>
-                  <Th>GOODS/SERVICE</Th>
-                  <Th>DESCRIPTION</Th>
-                  <Th>CUSTOMER</Th>
-                  <Th>FROM QTY</Th>
-                  <Th>PRICE</Th>
-                  <Th>PER</Th>
-                  <Th>FROM</Th>
-                  <Th>TO</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(r => (
-                  <tr
-                    key={r.id}
-                    {...pressRow(w && (() => setEditPrice({ ...r, list: cur.code })))}
-                    style={{ cursor: w ? 'pointer' : 'default' }}
-                  >
-                    <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
-                    <Td
-                      style={{
-                        fontFamily: exo,
-                        maxWidth: 320,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {r.item_name}
-                    </Td>
-                    <Td style={{ fontFamily: exo }}>{r.partner_uid ? r.partner_name : 'All customers'}</Td>
-                    <Td style={{ fontFamily: mono }}>{fmt(r.min_qty)}</Td>
-                    <Td style={{ fontFamily: mono, color: C.text }}>
-                      {fmt(r.price)} {cur.currency}
-                    </Td>
-                    <Td style={{ fontFamily: mono }}>
-                      {fmt(r.per_qty)} {r.uom}
-                    </Td>
-                    <Td style={{ fontFamily: mono }}>{r.from}</Td>
-                    <Td style={{ fontFamily: mono }}>{r.to || '—'}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <PriceTable
+              rows={rows}
+              currency={s(cur.currency)}
+              canEdit={w}
+              onEdit={r => setEditPrice({ ...r, list: cur.code })}
+            />
           )}
         </Section>
       )}
