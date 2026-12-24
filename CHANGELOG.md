@@ -14,9 +14,6 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
   difference with its reason) by a second person, after which nothing can be dated in the period; a component certificate for a product that
   is sold in the country keeps foreign parts, local parts, costs, price, margin and value in the books apart, and a valuation rule with its
   legal source decides which value customs uses.
-- PRODUCTION, a tab of FREE & ECONOMIC ZONES: production orders with the material that was taken into work, returned, lost or became scrap, beside
-  what the bill of material says. The book of customs is split over store, work, products and scrap, and local material, products and by-products
-  have a balance of their own. A finished order starts a component certificate with its parts. CSV files.
 - PROOF OF ORIGIN: a register of certificates and declarations of origin, issued and received, with confirmation by a second person, the answer
   of the authority, suspension, replacement and a warning before the last day; one export is compared under every trade agreement, with each rule
   and its result. Goods received with an import declaration can now be checked under an agreement; before, the check stopped with an error.

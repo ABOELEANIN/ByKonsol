@@ -218,20 +218,6 @@ q "select t.ok('two at once', 'a period of a factory is closed once', (select st
 together platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'EXCLUSIVE'); end \$\$" platform "do \$\$ begin execute t.pair('EDF', 'QIZ', 'REVIEW'); end \$\$"
 q "select t.ok('two at once', 'two admins answer a pair: the last answer stays', (select count(*) = 1 and bool_and(answer = 'REVIEW') from cst.regime_pair where module_a = 'EDF' and module_b = 'QIZ'), '$(err)')" >/dev/null
 
-# production in a zone. An order is kept, finished and taken back once, and two orders never take more than the store has
-twice manager approver "t.order_sql('O-RACE')"
-q "select t.ok('two at once', 'two people write the same production order: one is kept', (select count(*) = 1 from cst.zone_order where order_no = 'O-RACE') and $(says 'already have an order'), '$(err)')" >/dev/null
-taking="do \$\$ begin execute t.move('O-RACE', 'ISSUE', 500, jsonb_build_object('moved_on', current_date)); end \$\$"
-together manager "$taking" approver "$taking"
-q "select t.ok('two at once', 'two orders never take more than the store has', (select sum(qty) = 500 from cst.zone_move where order_id = t.order_id('O-RACE')) and $(says 'Only 380 of M-1/1'), '$(err)')" >/dev/null
-back="do \$\$ begin perform public.fn_zone_move_undo((select id from cst.zone_move where order_id = t.order_id('O-RACE') and reverses_id is null), 'race'); end \$\$"
-together manager "$back" approver "$back"
-q "select t.ok('two at once', 'a movement is taken back once', (select count(*) = 1 from cst.zone_move where order_id = t.order_id('O-RACE') and reverses_id is not null) and $(says 'already taken back'), '$(err)')" >/dev/null
-q "select t.as_person('manager'); do \$\$ begin perform t.do(t.move('O-RACE', 'ISSUE', 10, jsonb_build_object('moved_on', current_date))); end \$\$" >/dev/null
-ready="do \$\$ begin execute t.order_step('O-RACE', 'FINISH', '{\"produced\": 9}'); end \$\$"
-together manager "$ready" approver "$ready"
-q "select t.ok('two at once', 'an order is finished once', (select status = 'FINISHED' and produced = 9 from cst.zone_order where order_no = 'O-RACE') and $(says 'not possible now'), '$(err)')" >/dev/null
-
 # a programme and a licence of a zone are kept once under one name, and two claims never go above a limit together
 twice platform platform "t.programme('Race')"
 q "select t.ok('two at once', 'two admins write the same programme: one is kept', (select count(*) = 1 from cst.support_programme where name = 'Race') and $(says 'already a programme'), '$(err)')" >/dev/null

@@ -29,19 +29,13 @@ export type PeriodLine = {
   book: number
   counted: number | null
   reason: string | null
-  /** Only for a zone: the four places the book is split over */
-  in_store?: number | null
-  in_work?: number | null
-  in_products?: number | null
-  waste?: number | null
 }
 export type Part = {
   kind: 'FOREIGN' | 'LOCAL'
   item_code: string
   lot_no: string | null
   quantity: number
-  /** Empty only while a certificate starts from an order */
-  value: number | null
+  value: number
   duty_rate_pct: number | null
   declaration_no: string | null
   line_no: number | null
@@ -250,9 +244,6 @@ const written = (n: number | string | null | undefined, digits: number) =>
 export const amount = (n?: number | string | null) => written(n, 2)
 export const qty = (n?: number | string | null) => written(n, 6)
 
-/** Is some of the book not in the store? Then whoever counts has to look at more than one place. */
-export const spread = (l: PeriodLine) => !!(l.in_work || l.in_products || l.waste)
-
 /** The rows of the file of a period, for the zone, for customs or for a spreadsheet */
 export const periodFile = (p: Period, lines: PeriodLine[]) =>
   lines.map(l => ({
@@ -269,10 +260,6 @@ export const periodFile = (p: Period, lines: PeriodLine[]) =>
     RELEASED: l.released,
     DESTROYED: l.destroyed,
     BOOK: l.book,
-    'IN STORE': l.in_store,
-    'IN WORK': l.in_work,
-    'IN PRODUCTS': l.in_products,
-    'SCRAP AND LOSS': l.waste,
     COUNTED: l.counted,
     DIFFERENCE: difference(l.book, text(l.counted)),
     REASON: l.reason,

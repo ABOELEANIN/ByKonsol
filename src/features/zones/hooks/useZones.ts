@@ -8,7 +8,7 @@ import * as data from '../data/zones'
 import type { LicenceForm } from '../lib/licences'
 import type { Certificate, CertificateForm, Home, Period, PeriodLine, RuleForm, Step } from '../lib/zones'
 
-export type Tab = 'PERIODS' | 'PRODUCTION' | 'CERTIFICATES' | 'LICENCES' | 'RULES'
+export type Tab = 'PERIODS' | 'CERTIFICATES' | 'LICENCES' | 'RULES'
 export type NewPeriod = { regime: string; first_day: string; last_day: string; note: string }
 
 /** The page FREE & ECONOMIC ZONES: what is read, and every change that can be made */
@@ -66,7 +66,7 @@ export function useZones(flash: (msg: string, ok?: boolean) => void) {
     ...{ home, why, load, tab, setTab, busy, newPeriod, period, certificate, step, licence, rule },
     // the lines of the period that is open, never those of the one before
     lines: lines && lines.of === open ? lines.rows : null,
-    ...{ linesWhy, loadLines, change },
+    ...{ linesWhy, loadLines },
     addPeriod: (p: NewPeriod) => newPeriod.save(() => change(() => data.savePeriod(db, p))),
     saveCounts: (p: Json) => period.save(() => change(() => data.savePeriod(db, p))),
     closePeriod: (id: string, reference: string) =>

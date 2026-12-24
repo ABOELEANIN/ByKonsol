@@ -8,12 +8,10 @@ import { CertificateWindow } from './CertificateWindow'
 import { Licences, LicenceWindow } from './Licences'
 import { NewPeriodWindow, Periods } from './Periods'
 import { PeriodWindow } from './PeriodWindow'
-import { Production } from './Production'
 import { Rules, RuleWindow } from './Rules'
 
 const TABS: [Tab, string][] = [
   ['PERIODS', 'PERIODS'],
-  ['PRODUCTION', 'PRODUCTION'],
   ['CERTIFICATES', 'COMPONENT CERTIFICATES'],
   ['LICENCES', 'LICENCES'],
   ['RULES', 'VALUATION RULES'],
@@ -37,7 +35,6 @@ export function ZonesClient() {
           <NoAnswer why={m.why} again={m.load} />
           <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
           {m.tab === 'PERIODS' && <Periods m={m} home={m.home} />}
-          {m.tab === 'PRODUCTION' && <Production m={m} />}
           {m.tab === 'CERTIFICATES' && <Certificates m={m} home={m.home} />}
           {m.tab === 'LICENCES' && <Licences m={m} home={m.home} />}
           {m.tab === 'RULES' && <Rules m={m} home={m.home} />}

@@ -171,23 +171,6 @@ claim uses it, the rates and the limit stay: new rates are a new programme. A cl
 `cst.zone_licence` is the licence of an organization in a zone: approved activity, goods, customs office and days. Goods in a zone that no licence
 of today covers are named on the tab LICENCES. Nothing is refused, because the zone decides about it. Both last days stand in DEADLINES.
 
-## Production in a zone
-
-`cst.zone_order` is one batch and `cst.zone_move` its movements: taken into work, back to the store, scrap, loss and by-product; without an order, local
-material that came in and goods that left, each with its paper. A movement is never changed: a second row takes it back with a reason.
-
-None of this lets goods out of custody. The balance of a lot in the book of customs stays the same, and `cst.fn_zone_places` only says where it is:
-
-| Place          | What is in it                                                                         |
-| -------------- | ------------------------------------------------------------------------------------- |
-| In work        | material of open orders                                                               |
-| In products    | material of finished orders, less what left with an export or a component certificate |
-| Scrap and loss | less what was destroyed with its paper                                                |
-| In store       | the rest, so the four always add up to the book; below 0 means a movement is missing  |
-
-Local material, products and by-products have no import line, so `cst.fn_zone_goods` keeps a balance of their own. A product of one order can be the
-material of the next. The order shows what was taken beside what the bill of material of its first day says. Nothing can be dated in a closed period.
-
 ## Which regimes go together
 
 One export may support several assessments. `cst.regime_pair` has one answer for each two of the eight modules, the same for every organization:
