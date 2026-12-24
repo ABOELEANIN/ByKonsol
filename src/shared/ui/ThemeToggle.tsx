@@ -46,7 +46,7 @@ export default function ThemeToggle({ floating = false }: { floating?: boolean }
       }}
     >
       <AppIcon name={isDark ? 'light-mode' : 'dark-mode'} size={18} />
-      {isDark ? 'LIGHT' : 'DARK'}
+      <span className="byk-foot-text">{isDark ? 'LIGHT' : 'DARK'}</span>
     </button>
   )
 }

@@ -408,9 +408,8 @@ ${watermarkHtml(s.watermark)}${strip.html}<div class="hdr">${headerHtml(s.header
 </body></html>`
 }
 
-/** Opens the document in a new tab and starts the browser's print dialog (choose "Save as PDF" for a PDF). */
-export function printHtml(html: string): boolean {
-  const w = window.open('', '_blank')
+/** Opens the document in a new tab (or in a window that is already open) and starts the browser's print dialog (choose "Save as PDF" for a PDF). */
+export function printHtml(html: string, w: Window | null = window.open('', '_blank')): boolean {
   if (!w) return false
   w.document.open()
   w.document.write(html)

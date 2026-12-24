@@ -810,33 +810,74 @@ html[data-theme='light'] .byk-icon {
   }
 }
 
-/* The foot of the side menu on a phone: two equal buttons in every row */
+/* The foot of the side menu: words on a wide screen, one row of icons on a phone */
+.byk-foot-icon {
+  display: none;
+}
 @media (max-width: 768px) {
-  .byk-foot-pair {
-    width: 100%;
-    gap: 8px !important;
-  }
-  .byk-foot-pair > span,
-  .byk-foot-pair > form {
+  .byk-foot {
     display: flex;
-    flex: 1 1 0;
-    justify-content: center;
-    margin: 0 !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
   }
-  .byk-foot-pair button,
-  .byk-foot-pair select {
+  .byk-foot > div,
+  .byk-foot > div > span:not(.byk-foot-role, .byk-foot-lang),
+  .byk-foot form {
+    display: contents !important;
+  }
+  /* the role has its own line: the icons start on the next one */
+  .byk-foot-role {
+    order: -2;
+  }
+  .byk-foot::before {
+    content: '';
+    order: -1;
+    flex-basis: 100%;
+  }
+  .byk-foot .byk-foot-text {
+    display: none;
+  }
+  .byk-foot .byk-foot-icon {
     display: inline-flex;
+  }
+  .byk-foot button,
+  .byk-foot-lang {
+    position: relative;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: none !important;
-    min-height: 40px;
-    padding: 0 8px !important;
+    gap: 2px !important;
+    box-sizing: border-box;
+    flex: 1 1 36px;
+    max-width: 52px;
+    height: 40px;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border: 1px solid var(--byk-muted) !important;
     border-radius: 8px !important;
-    font-size: 13px !important;
+    background: transparent !important;
   }
-  .byk-foot-pair select {
+  .byk-foot .byk-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .byk-foot-lang:focus-within {
+    outline: 2px solid #38bdf8;
+  }
+  /* the list of languages lies unseen over its icon */
+  .byk-foot-lang select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none !important;
     font-size: 16px !important;
+    opacity: 0;
+  }
+  .byk-foot .byk-foot-wide {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: none;
   }
 }

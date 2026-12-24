@@ -1,5 +1,5 @@
 import { Field, Input, Select } from '@/shared/ui/kit'
-import { grid, Hint, RecordWindow } from '@/shared/ui/register'
+import { grid, Hint, RecordWindow, Tick } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
 import { lotKey, STAGES, type ChargeForm, type Home } from '../lib/landed'
 
@@ -15,6 +15,8 @@ export function ChargeWindow({ m, home }: { m: Landed; home: Home }) {
   const number = (key: 'amount' | 'fx_rate') => (
     <Input type="number" step="any" value={f[key]} onChange={e => set({ [key]: e.target.value })} />
   )
+  // the newest ones: an invoice for several consignments is an invoice of these weeks
+  const others = home.consignments.filter(c => c.consignment !== file.consignment).slice(0, 12)
   const foreign = !!f.currency && f.currency !== file.currency
   return (
     <RecordWindow kicker="LANDED COST" title="ADD COST" busy={m.busy} close={close} save={() => m.saveCharge(f)}>
@@ -49,7 +51,7 @@ export function ChargeWindow({ m, home }: { m: Landed; home: Home }) {
         <Field label="GOODS">
           <Select
             value={f.lot}
-            onChange={lot => set({ lot })}
+            onChange={lot => set({ lot, also: [] })}
             options={[
               { value: '', label: 'All goods of the consignment' },
               ...file.lots.map(l => ({ value: lotKey(l), label: `${l.item_code} · ${l.lot_no}` })),
@@ -58,9 +60,25 @@ export function ChargeWindow({ m, home }: { m: Landed; home: Home }) {
         </Field>
         <Field label="NOTE">{box('note', 2000)}</Field>
       </div>
+      {!f.lot && others.length > 0 && (
+        <div>
+          <Hint>One invoice for more consignments? Tick the others: it is divided over all of them the same way.</Hint>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            {others.map(({ consignment: c }) => (
+              <Tick
+                key={c}
+                on={f.also.includes(c)}
+                set={on => set({ also: on ? [...f.also, c] : f.also.filter(x => x !== c) })}
+              >
+                {c}
+              </Tick>
+            ))}
+          </div>
+        </div>
+      )}
       <Hint>
-        An actual cost takes the place of the estimate of the same kind. Do not enter freight again when it is already
-        in the value on the declaration: choose a kind that is already in the value of the goods.
+        Of each kind the most certain stage counts: a budget first, an actual cost last. Do not enter freight again when
+        it is already in the value on the declaration: choose a kind that is already in the value of the goods.
       </Hint>
     </RecordWindow>
   )

@@ -122,11 +122,26 @@ back (`cst.fn_lot_cost`). While the value or the duty is unknown there is no tot
 | Comes back                        | No, shown          | A tax credit                      |
 | Already in the value of the goods | No, shown          | Freight inside the declared value |
 
-Every kind of cost has one way to be divided. An actual cost takes the place of the estimate of its kind. A cost is never changed: it is taken back
+Every kind of cost has one way to be divided: value, quantity, gross or net weight, volume, chargeable weight, pallets, packages, containers, TEU,
+purchase orders, or a mix of up to three of them. How a lot came is kept in `goods_services.lot_packing` and `goods_services.lot_container`; goods in
+one container share it by their value. While one of the lots does not say what the division needs, the cost is refused and nothing is guessed.
+
+A cost has a stage. Of each kind the most certain one counts, so nothing is added twice:
+
+budget → quote → estimate → ordered → owed without an invoice → actual
+
+One invoice can be divided over several consignments; its parts are saved and taken back together. A cost is never changed: it is taken back
 with an opposite line. The duty is never entered as a cost: it is read from the declaration, and suspended duty is an obligation, not a cost.
 
 Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
-container never ends the days of another.
+container never ends the days of another. The amount can be booked as a cost of the consignments (`public.fn_lcm_days_save`): owed while a container is
+out, actual when the last one is back. A container that is saved again corrects it by itself; the days that only pass are counted with UPDATE COST.
+
+Prices of contracts (`ops.contract_price`) are worked out for the consignments that came while the contract was valid (`cst.fn_price_offers`): for a
+consignment, container, TEU, kg, cubic metre, percent of the value, or container and day. They are planned costs, never an invoice.
+
+The report (`public.fn_lcm_report`) shows logistics cost and landed cost by supplier, origin, destination, Incoterm, shipment, consignment or goods, and
+per kg, cubic metre, container and TEU. A figure stays empty while one of the lots does not have the weight, volume or containers it needs.
 
 ## A period of a qualified industrial zone
 
@@ -179,6 +194,15 @@ Logistics Director of each organization one message on My Portal with every day 
 what was told, so a day is told once for each step and once after it has passed; a day that moves is told again. The steps are 30, 7 and 1 days before
 until the organization chooses others (`cst.compliance_setting.notice_days`). They are a choice, not a rule of law. An organization without a manager
 is told through the portal admins. One organization that fails leaves a warning in the log of the database and is tried again the next day.
+
+## Reports on paper
+
+`public.fn_tad_report` gives temporary admission between two days: opening, received, used, released, destroyed and what is left of each lot, the duty
+and taxes that are suspended on it, and the guarantees as they stood on the last day. `cst.fn_lot_taxes` is the one place that says what a unit of a
+lot costs, for the report and for the overview. A guarantee of another regime counts only with what was used for a temporary admission.
+
+PRINT (`src/features/documents/print.ts`) puts what a card shows on the paper of the organization: tables and texts in the language of the person, with
+the header, footer and stamp of DOCUMENT SETTINGS, and without buttons.
 
 ## Production in a zone
 

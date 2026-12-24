@@ -264,6 +264,13 @@ it('how orders are entered: one way stays on, and only the Logistics Manager see
   const other = await partOf(OrderEntrySettings, {})
   expect(other.text()).toBe('')
   await other.leave()
+  server.answers['rpc.fn_order_entry_get'] = { po_mode: 'BOTH', so_mode: 'BOTH', can_edit: true }
+  const picked = await partOf<{ company?: string }>(OrderEntrySettings, { company: 'o2' })
+  expect(server.last('rpc.fn_order_entry_get', 'call')).toEqual({ p_company: 'o2' })
+  await click(picked.at.querySelector<HTMLElement>('[role=switch]')!)
+  await picked.press('SAVE')
+  expect(server.last('rpc.fn_order_entry_save', 'call')).toEqual({ p_po: 'SOURCE', p_so: 'BOTH', p_company: 'o2' })
+  await picked.leave()
   server.answers['rpc.fn_order_entry_get'] = refused
   const unread = await partOf(OrderEntrySettings, {})
   expect(unread.text()).toContain('Not allowed')

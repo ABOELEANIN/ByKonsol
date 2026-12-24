@@ -247,7 +247,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
       }}
     >
       <AppIcon name="act-as" size={compact ? 22 : 18} style={{ display: 'block' }} />
-      {!compact && 'ACT AS'}
+      {!compact && <span className="byk-foot-text">ACT AS</span>}
     </button>
   )
 }
@@ -363,6 +363,7 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
     <>
       <button
         type="button"
+        className="byk-foot-wide"
         style={btn}
         onClick={() => {
           if (!pending) setOpen(true)

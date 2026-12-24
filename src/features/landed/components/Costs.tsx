@@ -6,6 +6,7 @@ import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Card, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
+import { Offers } from './Offers'
 import {
   chargeForm,
   costRows,
@@ -13,6 +14,7 @@ import {
   kindsIn,
   labelIn,
   money,
+  packingForm,
   qty,
   STAGES,
   totalOf,
@@ -41,7 +43,7 @@ function PartCell({ part }: { part?: Part }) {
       )}
       {part.actual === null ? (
         <Small>
-          <Word>Estimate</Word>
+          <Word>{labelIn(STAGES, part.stage)}</Word>
         </Small>
       ) : (
         !!part.estimate && (
@@ -49,6 +51,11 @@ function PartCell({ part }: { part?: Part }) {
             <Word>Difference to the estimate</Word> <Value>{money(part.variance)}</Value>
           </Small>
         )
+      )}
+      {part.budget !== null && part.stage !== 'BUDGET' && (
+        <Small>
+          <Word>Budget</Word> <Value>{money(part.budget)}</Value>
+        </Small>
       )}
     </Td>
   )
@@ -76,7 +83,7 @@ function DutyCell({ duty }: { duty: Duty | null }) {
   )
 }
 
-function Lot({ l, kinds }: { l: LotCost; kinds: string[] }) {
+function Lot({ m, on, l, kinds }: { m: Landed; on: boolean; l: LotCost; kinds: string[] }) {
   return (
     <tr>
       <Td style={{ ...nowrap, color: C.text }}>
@@ -105,6 +112,11 @@ function Lot({ l, kinds }: { l: LotCost; kinds: string[] }) {
         <Small>
           <Word>{l.final ? 'Final' : 'With estimates'}</Word>
         </Small>
+      </Td>
+      <Td>
+        <Btn small variant="ghost" disabled={!on} onClick={() => m.packing.open(packingForm(l))}>
+          PACKING
+        </Btn>
       </Td>
     </tr>
   )
@@ -135,6 +147,12 @@ function Entered({ m, c }: { m: Landed; c: Charge }) {
       <Td>
         <Value>{c.invoice_ref || '—'}</Value>
         {c.note && <Small>{c.note}</Small>}
+        {c.source && (
+          <Small>
+            <Word>{c.source === 'DAYS' ? 'Container days' : 'Price of a contract'}</Word>
+          </Small>
+        )}
+        {c.also > 0 && <Small>{`Shared with other consignments: ${c.also}`}</Small>}
       </Td>
       <Td>
         {c.reversed ? (
@@ -185,9 +203,9 @@ function File({ m, home, file }: { m: Landed; home: Home; file: CostFile }) {
             </Btn>
           </div>
         )}
-        <Table heads={['GOODS', 'QUANTITY', 'VALUE OF THE GOODS', ...kinds, 'DUTY', 'LANDED COST', 'PER UNIT']}>
+        <Table heads={['GOODS', 'QUANTITY', 'VALUE OF THE GOODS', ...kinds, 'DUTY', 'LANDED COST', 'PER UNIT', '']}>
           {file.lots.map(l => (
-            <Lot key={`${l.item_code}|${l.lot_no}`} l={l} kinds={kinds} />
+            <Lot key={`${l.item_code}|${l.lot_no}`} m={m} on={home.on} l={l} kinds={kinds} />
           ))}
         </Table>
         <div style={{ padding: '10px 16px', textAlign: 'end', color: C.text, fontWeight: 700 }}>
@@ -197,6 +215,7 @@ function File({ m, home, file }: { m: Landed; home: Home; file: CostFile }) {
           </Value>
         </div>
       </Card>
+      <Offers m={m} on={home.on} offers={file.offers} />
       <Card title="ENTERED COSTS">
         {file.charges.length === 0 ? (
           <Empty>No costs yet.</Empty>

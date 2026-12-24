@@ -2,6 +2,7 @@ import { Badge, Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { Card, grid, Hint, num, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
+import { DaysCost } from './DaysCost'
 import { boxForm, money, qty, type Box, type Boxes, type BoxForm, type Home } from '../lib/landed'
 
 function Row({ m, on, b, currency }: { m: Landed; on: boolean; b: Box; currency: string | null }) {
@@ -95,6 +96,9 @@ export function Containers({ m, home }: { m: Landed; home: Home }) {
       </div>
       {record && <NoAnswer why={why} again={again} />}
       {record ? <List m={m} on={home.on} at={record} /> : key && <Waiting why={why} again={again} />}
+      {!!record?.units.length && home.types.length > 0 && home.consignments.length > 0 && (
+        <DaysCost key={record.shipment} m={m} home={home} at={record} />
+      )}
     </Card>
   )
 }

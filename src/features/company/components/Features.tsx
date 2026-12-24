@@ -85,8 +85,9 @@ export function FeatureGate({ code, children }: { code: string; children: React.
   return <>{children}</>
 }
 
-/** Settings page: DOCUMENT SETTINGS card + MAIL card. Only the company's Logistics Manager sees them. */
-export default function FeatureSettings() {
+/** Settings page: DOCUMENT SETTINGS card + MAIL card. Only the organization's Logistics Manager sees them, and the Portal Super
+ *  Admin for the `company` they picked: without the links, because those pages open for the person's own organization. */
+export default function FeatureSettings({ company }: { company?: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
   const [feats, setFeats] = useState<Feat[] | null>(null)
@@ -94,12 +95,12 @@ export default function FeatureSettings() {
   const [busy, setBusy] = useState('')
   const [why, setWhy] = useState('')
   const load = useCallback(async () => {
-    const answer = await featuresGet(supabase)
+    const answer = await featuresGet(supabase, { p_company: company ?? null })
     setWhy(unread(answer))
     if (!answer.data) return
     setFeats(answer.data.features || [])
     setCanEdit(!!answer.data.can_edit)
-  }, [supabase])
+  }, [company, supabase])
   useEffect(() => {
     void load()
   }, [load])
@@ -107,13 +108,14 @@ export default function FeatureSettings() {
   if (!canEdit || !feats) return null
   const get = (c: string) => feats.find(f => f.code === c)
   const mailOn = !!get('MAIL')?.saved
+  const opens = (f?: Feat) => !!f?.saved && !company
   async function flip(f: Feat) {
     if (f.parent === 'MAIL' && !mailOn) {
       flash('Switch on Mail first: personal, shared and WhatsApp are part of it', false)
       return
     }
     setBusy(f.code)
-    const { data, error } = await featureSave(supabase, { p_code: f.code, p_on: !f.saved })
+    const { data, error } = await featureSave(supabase, { p_code: f.code, p_on: !f.saved, p_company: company })
     setBusy('')
     if (error) {
       flash(error.message, false)
@@ -196,7 +198,7 @@ export default function FeatureSettings() {
           }}
         >
           {row(doc)}
-          {doc?.saved && (
+          {opens(doc) && (
             <Link href="/document-settings" style={{ ...btn, marginBottom: 10 }}>
               OPEN DOCUMENT SETTINGS
             </Link>
@@ -221,7 +223,7 @@ export default function FeatureSettings() {
           }}
         >
           {row(get('MAIL'))}
-          {mailOn && (
+          {opens(get('MAIL')) && (
             <Link href="/email-setup" style={{ ...btn, marginBottom: 10 }}>
               OPEN EMAIL SETUP
             </Link>

@@ -19,6 +19,9 @@ export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_se
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 
+/** public.fn_tad_report: temporary admission between two days, with its duty and guarantees */
+export const tadReport = (db: Db, from: string, to: string) => db.rpc('fn_tad_report', { p_from: from, p_to: to })
+
 /** public.fn_pair_home: which regimes and claims go together, and every export that is used more than once. */
 export const pairHome = (db: Db) => db.rpc('fn_pair_home')
 export const savePair = (db: Db, p: Json) => db.rpc('fn_pair_save', { p })

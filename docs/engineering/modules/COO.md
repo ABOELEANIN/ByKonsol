@@ -4,7 +4,7 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**7.5 of 10** (before: 1.5). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**8.0 of 10** (before: 1.5). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
 - Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`
@@ -37,9 +37,9 @@ Whether goods have the origin a trade agreement asks for, and the paper that say
 
 ## Reports
 
-| Id    | Requirement                        | Status  | Evidence                                                                                                                  | Still open       |
-| ----- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| COO-7 | Page of one check with its reasons | PARTIAL | COMPARE AGREEMENTS on PROOF OF ORIGIN shows every rule with its result or why it cannot be worked out; register as a file | No page to print |
+| Id    | Requirement                        | Status        | Evidence                                                                                                                                                          | Still open |
+| ----- | ---------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| COO-7 | Page of one check with its reasons | VERIFIED PASS | COMPARE AGREEMENTS with PRINT and DOWNLOAD: the goods, every agreement, each rule with its result or why it cannot be worked out; browser test of PROOF OF ORIGIN |            |
 
 ## Tests
 
