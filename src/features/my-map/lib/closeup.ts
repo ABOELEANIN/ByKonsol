@@ -261,6 +261,8 @@ export class CloseUpStage extends CloseUpReal {
       tags: [],
       units: [],
       mats: {},
+      loads: {},
+      skins: [],
       focus: null,
       home: 4.4,
       anim: [],
@@ -486,6 +488,7 @@ export class CloseUpStage extends CloseUpReal {
         o.material.dispose()
       }
     })
+    st.skins.forEach(s => s.mats.forEach(m => m.dispose()))
     const bg = st.scene.background
     if (bg && 'dispose' in bg) bg.dispose()
   }
@@ -496,9 +499,9 @@ export class CloseUpStage extends CloseUpReal {
     const st = this.stage
     if (!st) return
     st.focus = ref
-    Object.keys(st.mats).forEach(k => {
-      const m = st.mats[k],
-        dim = !!ref && k !== ref
+    const skins = st.skins.flatMap(s => [...s.mats.values()].map(m => [s.ref ?? ref, m] as const))
+    ;[...Object.entries(st.mats), ...skins].forEach(([k, m]) => {
+      const dim = !!ref && k !== ref
       m.transparent = dim
       m.opacity = dim ? 0.28 : 1
       m.depthWrite = !dim
@@ -629,8 +632,9 @@ export class CloseUpStage extends CloseUpReal {
       }
     })
     if (st.focus) {
-      const m = st.mats[st.focus]
-      if (m) m.emissiveIntensity = 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 4))
+      const glow = 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 4))
+      const lit = st.skins.filter(s => s.ref === st.focus).map(s => s.paint)
+      ;[st.mats[st.focus], ...lit].forEach(m => m && (m.emissiveIntensity = glow))
     }
     // tags follow their cargo, pushed up when they would overlap
     const v = new T.Vector3()

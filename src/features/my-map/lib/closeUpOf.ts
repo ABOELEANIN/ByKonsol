@@ -77,6 +77,12 @@ function weight(s: Ship) {
   return s.packages != null ? `${fmtNum(s.packages)} pkg` : ''
 }
 
+/** By road: in a container, or poured in without any packages */
+function packOf(s: Ship): 'CONTAINER' | 'BULK' | undefined {
+  if (s.containers?.length) return 'CONTAINER'
+  return s.packages ? undefined : 'BULK'
+}
+
 /** What the close-up draws; null when there is nothing to draw */
 export function closeUpSpec(
   key: string,
@@ -91,6 +97,9 @@ export function closeUpSpec(
     units: cargoUnits(s),
     mode: s.mode,
     label: weight(s),
+    goods: s.goods,
+    hs: s.hs_code,
+    pack: packOf(s),
   }))
   if (carrier)
     return {

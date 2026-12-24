@@ -2,6 +2,7 @@
 import { CloseUpScene, PLAIN, type Slot, type Stage } from './closeupScene'
 import type { Group, Obj3D } from './three-types'
 import type { RealModel } from './realModels'
+import { roomsOf } from './cargoModels'
 
 const LENGTH: Record<string, number> = { VESSEL: 2.9, FLIGHT: 2.6, TRUCK: 2.3 }
 /** Width, height and length in metres of one unit of cargo */
@@ -17,14 +18,27 @@ const CARGO: Record<string, number[]> = {
   'ship-roro': [8, 2.5, 14],
 }
 const PALLET = [1.05, 1.5, 1.6]
-const AIR_PALLET = [2.2, 2.1, 3]
-const AIR_BOX = [1.5, 1.5, 1.45]
+/** Trucks that are not loaded with pallets side by side */
+const TRUCK_LOADS: Record<string, number[]> = {
+  'truck-container': BOX_40,
+  'truck-flatbed': [2.2, 2, 2],
+  'truck-low-loader': [2.6, 1.5, 5],
+  'truck-tanker': [0.6, 0.08, 1],
+}
+const MAIN_DECK = { box: [2.2, 2.1, 3], room: 'DECK' as const }
+const LOWER_DECK = { box: [1.5, 1.5, 1.45], room: 'BELLY' as const }
 /** Ships that leave with an empty deck in the model: other people's containers are drawn on it */
 const OPEN_DECK = ['ship-container-feeder', 'ship-river-barge', 'ship-general-cargo']
 /** Distance, turn, tilt and height of the first look at places that are larger or higher than the others */
 const LOOK: Record<string, number[]> = {
   'place-sea-port': [11.5, 0.3, 0.56, 0.1],
   'place-airport': [8.5, 0.5, 0.5, 0.2],
+  'place-oil-terminal': [10, 0.3, 0.56, 0.1],
+  'place-roro-terminal': [10, 0.3, 0.62, 0.1],
+  'place-bulk-terminal': [10, 0.3, 0.56, 0.1],
+  'place-waterway': [8, 0.3, 0.52, 0.1],
+  'place-dry-port': [8, 0.4, 0.52, 0.1],
+  'place-multimodal': [7.8, 0.3, 0.92, 0],
   'place-office': [7, 0.5, 0.35, 0.65],
 }
 const AIR = /airport|air-cargo/
@@ -36,6 +50,9 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
   FLIGHT: { w: 0.16, h: 0.022, color: '#1D4E89' },
   TRUCK: { w: 0.5, h: 0.05, color: '#1D4E89' },
 }
+
+/** The track a train stands on, in front of the yard */
+const TRACK: Record<string, number> = { 'place-dry-port': 50.1, 'place-multimodal': 48.3 }
 
 /** Flags in the models are painted as the Egyptian one: left edge, height of the middle and depth of each, in metres */
 const FLAGS: Record<string, { x: number[]; y: number; z: number }> = {
@@ -55,7 +72,9 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.scene.environment = this.env
     st.scene.environmentIntensity = 0.95
     st.minD = 0.6
-    return st.spec.type === 'place' ? this.realPlace(st, models) : this.realCarrier(st, models[0])
+    const [main, ...more] = models.filter(m => !m.name.startsWith('cargo-'))
+    for (const m of models) if (m.name.startsWith('cargo-')) st.loads[m.name] = m
+    return st.spec.type === 'place' ? this.realPlace(st, [main, ...more]) : this.realCarrier(st, main)
   }
 
   /** Metres to the measures of the scene; the front of carriers looks to -z, where they go */
@@ -140,17 +159,21 @@ export abstract class CloseUpReal extends CloseUpScene {
   }
 
   private carrierSlots(kind: string, model: RealModel, scene: Obj3D): Slot[] {
-    if (kind === 'TRUCK') return model.slots.map(p => ({ p, type: 'REAL', box: PALLET }))
+    const [room] = roomsOf(model.name)
+    const spots = model.slots.length ? model.slots.slice() : this.deckSpots(model, scene)
+    if (kind === 'TRUCK') {
+      const box = TRUCK_LOADS[model.name] || PALLET
+      return spots.map(p => ({ p, type: 'REAL', box, room }))
+    }
     if (kind === 'FLIGHT') {
-      const main = Math.max(...model.slots.map(p => p[1]))
+      const main = Math.max(...spots.map(p => p[1]))
       const upper = (p: number[]) => p[1] > main - 1 && model.name !== 'plane-passenger-wide'
-      return model.slots.map(p => ({ p, type: 'REAL', box: upper(p) ? AIR_PALLET : AIR_BOX }))
+      return spots.map(p => ({ p, type: 'REAL', ...(upper(p) ? MAIN_DECK : LOWER_DECK) }))
     }
     const box = CARGO[model.name] || BOX_40
-    const spots = model.slots.length ? model.slots : this.deckSpots(model, scene)
     // the middle of the ship first
     spots.sort((a, b) => Math.abs(a[2]) - Math.abs(b[2]))
-    return spots.map(p => ({ p, type: 'REAL', box, other: OPEN_DECK.includes(model.name) }))
+    return spots.map(p => ({ p, type: 'REAL', box, room, other: OPEN_DECK.includes(model.name) }))
   }
 
   /** Tankers and car carriers have no places for boxes: the marks lie on top of the deck */
@@ -177,20 +200,21 @@ export abstract class CloseUpReal extends CloseUpScene {
     const scale = 4.6 / Math.min(w, 110)
     const { inner, scene } = this.stand(st, model, scale, 0)
     st.carry = inner
-    const sea = BY_THE_SEA.test(model.name)
-    if (sea) this.shore(st, (d / 2) * scale)
+    const byTheSea = BY_THE_SEA.test(model.name)
+    if (byTheSea) this.shore(st, (d / 2) * scale)
     else this.ground(st.scene, '#C9C2AE', -0.02)
     // the sun reaches the whole place
     const sun = st.scene.children.find(o => o instanceof this.T.DirectionalLight && o.castShadow)
     if (sun instanceof this.T.DirectionalLight)
       Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5 })
-    this.beside(inner, scene, model.name, beside)
+    this.beside(inner, scene, model, beside)
     this.signs(st, model.slots)
     this.flags(inner, model.name, st.spec)
     const [dist, yaw, pitch, up] = LOOK[model.name] || [5.6, 0.5, 0.42, 0.25]
     Object.assign(st, { dist, yaw, pitch, maxD: 18 })
     st.want.set(0, up, 0)
-    return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: [BOX_20[2], BOX_20[1], BOX_20[0]] }))
+    const sea20 = [BOX_20[2], BOX_20[1], BOX_20[0]]
+    return model.slots.map(p => ({ p, type: 'REAL', box: [2.4, 1.9, 2.4], sea: sea20, room: 'YARD' }))
   }
 
   /** The quay at the front, land behind it */
@@ -207,8 +231,8 @@ export abstract class CloseUpReal extends CloseUpScene {
     st.scene.add(land)
   }
 
-  /** Cranes, planes and trucks on the marked spots, and a ship at the quay */
-  private beside(inner: Obj3D, scene: Obj3D, place: string, models: RealModel[]) {
+  /** Cranes, planes, trucks and trains around the yard, and a ship at the quay */
+  private beside(inner: Obj3D, scene: Obj3D, place: RealModel, models: RealModel[]) {
     const put: Put = (m, x, z, turn) => {
       const o = m.scene.clone()
       o.position.set(x, 0, z)
@@ -217,10 +241,32 @@ export abstract class CloseUpReal extends CloseUpScene {
     }
     const spots: Obj3D[] = []
     scene.traverse(o => /^spot_\d+$/.test(o.name) && spots.push(o))
-    if (place === 'place-sea-port') return this.quay(put, spots, models)
-    if (AIR.test(place)) return this.planes(put, spots, models[0])
-    if (!models.length) return // nothing is known to stand here
-    spots.slice(0, 4).forEach((s, i) => i % 3 !== 2 && put(models[i % models.length], s.position.x, s.position.z, 0))
+    if (place.name === 'place-sea-port') return this.quay(put, spots, models)
+    if (BY_THE_SEA.test(place.name)) return this.moored(put, place, models)
+    const [first, second, third] = models
+    // the small ones stand by the cargo
+    const small = models.find(m => /forklift|dollies/.test(m.name))
+    if (small) put(small, 21, Math.max(...place.slots.map(p => p[2])), -Math.PI / 2)
+    if (AIR.test(place.name)) return this.planes(put, spots, first)
+    if (third) return this.trainYard(put, spots, TRACK[place.name], models)
+    const large = [first, second].filter(m => m && m !== small)
+    if (!large.length) return // nothing is known to stand here
+    spots.slice(0, 4).forEach((s, i) => i % 3 !== 2 && put(large[i % large.length], s.position.x, s.position.z, 0))
+  }
+  /** Ships alongside, the largest first */
+  private moored(put: Put, place: RealModel, ships: RealModel[]) {
+    let z = place.size[2] / 2 + 1
+    ships.forEach((ship, i) => {
+      put(ship, i * -20, z + ship.size[0] / 2, Math.PI / 2)
+      z += ship.size[0] + 4
+    })
+  }
+  /** Reach stackers on the marked spots, and a train with containers on its track */
+  private trainYard(put: Put, spots: Obj3D[], track: number, [stacker, engine, wagon]: RealModel[]) {
+    spots.forEach(s => put(stacker, s.position.x, s.position.z, Math.PI / 2))
+    const loaded = { ...wagon, scene: this.withContainers(wagon, BOX_20, 1) }
+    put(engine, 50, track, Math.PI / 2)
+    for (let i = 1; i < 6; i++) put(loaded, 50 - i * 20.4, track, Math.PI / 2)
   }
   private quay(put: Put, spots: Obj3D[], [crane, ship, yard]: RealModel[]) {
     spots.forEach((s, i) => {
@@ -229,17 +275,16 @@ export abstract class CloseUpReal extends CloseUpScene {
       if (i < 3) put(crane, x, z - 8, 0)
       else put(yard, x, z, 0)
     })
-    put({ ...ship, scene: this.withContainers(ship) }, 0, 88, Math.PI / 2)
+    put({ ...ship, scene: this.withContainers(ship, BOX_40, 3) }, 0, 88, Math.PI / 2)
   }
 
-  /** A ship whose deck is empty in the model, with containers stacked on it, two or three high */
-  private withContainers(ship: RealModel) {
-    const [w, h, l] = BOX_40
+  /** A ship or wagon that is empty in the model, with containers stacked on it, some one lower than the others */
+  private withContainers(ship: RealModel, [w, h, l]: number[], high: number) {
     const all = ship.scene.clone()
     const mats = PLAIN.VESSEL.map(color => new this.T.MeshStandardMaterial({ color, roughness: 0.7 }))
     const box = new this.T.BoxGeometry(w, h, l)
     ship.slots.forEach(([x, y, z], i) => {
-      for (let n = 0; n < (i % 4 === 1 ? 2 : 3); n++) {
+      for (let n = 0; n < Math.max(1, i % 4 === 1 ? high - 1 : high); n++) {
         const o = new this.T.Mesh(box, mats[(i * 7 + (i >> 2) + n * 5) % mats.length])
         o.position.set(x, y + h * (n + 0.5), z)
         o.castShadow = o.receiveShadow = true
