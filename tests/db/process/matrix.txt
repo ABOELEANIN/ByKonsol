@@ -273,3 +273,43 @@ Save a container | again | again: the same container twice
 Save a container | breaks off halfway | halfway: save a container: nothing of it stays
 Save a container | works afterwards | afterwards: save a container
 Save a container | history | who did it: save a container
+Save a rule of the zones | works | works: a rule of the zones follows another one
+Save a rule of the zones | wrong input | wrong input: a rule without its legal source
+Save a rule of the zones | no right | no right: a manager changes a rule of the zones
+Save a rule of the zones | two at once | two at once: two rules of the zones with one code: one is kept
+Save a rule of the zones | again | again: two rules with one code on the same days
+Save a rule of the zones | breaks off halfway | halfway: save a rule of the zones: nothing of it stays
+Save a rule of the zones | works afterwards | afterwards: save a rule of the zones
+Save a rule of the zones | history | who did it: save a rule of the zones
+Save a factory | works | V5.0: 3: an export after the qualification of the factory ended does not qualify
+Save a factory | wrong input | wrong input: a factory without a name
+Save a factory | no right | no right: an internal user saves a factory
+Save a factory | two at once | two at once: a factory exists once
+Save a factory | again | again: the same factory twice
+Save a factory | breaks off halfway | halfway: save a factory: nothing of it stays
+Save a factory | works afterwards | afterwards: save a factory
+Save a factory | history | who did it: save a factory
+Open a period of a factory | works | qiz: a period without exports is not judged
+Open a period of a factory | wrong input | wrong input: a period that ends before it starts
+Open a period of a factory | no right | no right: an internal user opens a period
+Open a period of a factory | two at once | two at once: a factory has one period on a day
+Open a period of a factory | again | again: two periods of one factory on the same days
+Open a period of a factory | breaks off halfway | halfway: open a period of a factory: nothing of it stays
+Open a period of a factory | works afterwards | afterwards: open a period of a factory
+Open a period of a factory | history | who did it: open a period of a factory
+Enter an export or content | works | V5.0: 3: exactly at the limit the rule is met
+Enter an export or content | wrong input | wrong input: an entry on a day outside the period
+Enter an export or content | no right | no right: an internal user enters an export
+Enter an export or content | two at once | two at once: the same invoice counts once in a period
+Enter an export or content | again | again: the same invoice twice
+Enter an export or content | breaks off halfway | halfway: enter an export of a period: nothing of it stays
+Enter an export or content | works afterwards | afterwards: enter an export of a period
+Enter an export or content | history | who did it: enter an export of a period
+Close a period of a factory | works | qiz: a closed period keeps the result it was closed with
+Close a period of a factory | wrong input | wrong input: close a period that fails without saying what is done
+Close a period of a factory | no right | no right: an internal user closes a period
+Close a period of a factory | two at once | two at once: a period of a factory is closed once
+Close a period of a factory | again | again: close a period of a factory twice
+Close a period of a factory | breaks off halfway | halfway: close a period of a factory: nothing of it stays
+Close a period of a factory | works afterwards | afterwards: close a period of a factory
+Close a period of a factory | history | who did it: close a period of a factory

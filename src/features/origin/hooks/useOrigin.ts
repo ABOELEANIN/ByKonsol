@@ -7,7 +7,7 @@ import { useWindow } from '@/shared/ui/useWindow'
 import * as data from '../data/origin'
 import { proofPayload, type Comparison, type Home, type Proof, type ProofForm, type Step } from '../lib/origin'
 
-export type Tab = 'PROOFS' | 'COMPARE' | 'LOTS'
+export type Tab = 'PROOFS' | 'COMPARE' | 'LOTS' | 'QIZ'
 
 /** The page PROOF OF ORIGIN: what is read, and every change that can be made */
 export function useOrigin(flash: (msg: string, ok?: boolean) => void) {

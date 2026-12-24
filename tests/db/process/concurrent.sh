@@ -197,3 +197,19 @@ q "select t.ok('two at once', 'a cost is taken back once', (select count(*) = 2 
 boxing="do \$\$ begin execute t.box('SHIP-L1', 'MSCU1004007', 6); end \$\$"
 together manager "$boxing" approver "$boxing"
 q "select t.ok('two at once', 'a container is in its shipment once', (select count(*) = 1 from ops.consignment_unit where container_no = 'MSCU1004007') and $(says 'already in the shipment'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+
+# qualified zones. A factory, a period and an invoice are kept once, a rule holds once on a day, and a period is closed once
+err() { tr -d "'" <"$ERR" | head -c 200; }
+twice() { # twice <person 1> <person 2> <sql that gives the statement>
+  together "$1" "do \$\$ begin execute $3; end \$\$" "$2" "do \$\$ begin execute $3; end \$\$"
+}
+twice manager approver "t.factory('Race mill')"
+q "select t.ok('two at once', 'a factory exists once', (select count(*) = 1 from cst.qiz_facility where name = 'Race mill') and $(says 'already have a factory\|already'), '$(err)')" >/dev/null
+twice manager approver "t.qperiod('Race mill', -50, -40)"
+q "select t.ok('two at once', 'a factory has one period on a day', (select count(*) = 1 from cst.qiz_period where facility_id = t.factory_id('Race mill')) and $(says 'already has a period'), '$(err)')" >/dev/null
+twice manager approver "t.qentry(-100, 'INPUT', 'RACE-9', 5)"
+q "select t.ok('two at once', 'the same invoice counts once in a period', (select count(*) = 1 from cst.qiz_entry where document_ref = 'RACE-9') and $(says 'already counted'), '$(err)')" >/dev/null
+twice platform platform "t.qrule('T_RACE', '{US}', 1, -5)"
+q "select t.ok('two at once', 'two rules of the zones with one code: one is kept', (select count(*) = 1 from cst.qiz_rule where rule_code = 'T_RACE') and $(says 'holds on some of these days'), '$(err)')" >/dev/null
+twice approver approver "format('select public.fn_qiz_period_close(%L, null)', t.qpid(-200))"
+q "select t.ok('two at once', 'a period of a factory is closed once', (select status = 'CLOSED' from cst.qiz_period where id = t.qpid(-200)) and $(says 'is closed'), '$(err)')" >/dev/null

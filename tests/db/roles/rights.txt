@@ -420,6 +420,10 @@ read | cst.guarantee | SL
 read | cst.guarantee_move | SL
 read | cst.origin_proof | SL
 read | cst.origin_proof_line | SL
+read | cst.qiz_entry | SL
+read | cst.qiz_facility | SL
+read | cst.qiz_period | SL
+read | cst.qiz_rule | SLX
 read | cst.reg_source | SLX
 read | cst.valuation_rule | SLX
 read | data_quality_score | S
