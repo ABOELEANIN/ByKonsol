@@ -265,6 +265,12 @@ q "select t.ok('two at once', 'the rest of a lot is exported again once', t.bala
 twice manager approver "t.unback(t.back_id('N-RACE'))"
 q "select t.ok('two at once', 'goods exported again are taken back once', t.balance('N-RACE') = 10 and $(says 'already taken back'), '$(err)')" >/dev/null
 
+# extra months for a lot: never more than the law allows, and taken back once
+twice manager approver "t.longer('GL-2', 9)"
+q "select t.ok('two at once', 'the months that are left are given once', (select sum(months) = 12 from goods_services.lot_period_extension where lot_no = 'GL-2/1') and $(says 'allows 0 more months'), '$(err)')" >/dev/null
+twice manager approver "t.shorter('GL-2')"
+q "select t.ok('two at once', 'extra months are taken back once', (select sum(months) = 3 from goods_services.lot_period_extension where lot_no = 'GL-2/1') and $(says 'already taken back'), '$(err)')" >/dev/null
+
 # the papers of a claim
 twice manager approver "t.claim_paper('DB-1', 'race.pdf')"
 q "select t.ok('two at once', 'one file becomes one paper of a claim', (select count(*) = 1 from cst.claim_file where file_name = 'race.pdf') and $(says 'already with the claim'), '$(err)')" >/dev/null

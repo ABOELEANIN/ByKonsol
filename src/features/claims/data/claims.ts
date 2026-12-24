@@ -24,6 +24,12 @@ export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
 export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
 export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
 
+/** public.fn_rcv_extensions: extra months that were approved for a lot, and the lots whose period can be longer */
+export const extensionsHome = (db: Db) => db.rpc('fn_rcv_extensions')
+export const saveExtension = (db: Db, p: Json) => db.rpc('fn_rcv_extension_save', { p })
+export const undoExtension = (db: Db, id: number, note: string) =>
+  db.rpc('fn_rcv_extension_undo', { p_id: id, p_note: note })
+
 /** public.fn_tad_machines: machinery released temporarily, its charge, its payments, and the import lines to choose from */
 export const machinesHome = (db: Db) => db.rpc('fn_tad_machines')
 export const saveMachine = (db: Db, p: Json) => db.rpc('fn_tad_machine_save', { p })

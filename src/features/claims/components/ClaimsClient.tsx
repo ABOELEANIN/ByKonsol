@@ -6,6 +6,7 @@ import { useClaims, type Claims, type Tab } from '../hooks/useClaims'
 import type { Home } from '../lib/claims'
 import { ClaimsList } from './ClaimsList'
 import { ClaimWindow } from './ClaimWindow'
+import { Extensions } from './Extensions'
 import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
 import { Machinery } from './Machinery'
 import { Overview } from './Overview'
@@ -23,6 +24,7 @@ const TABS: [Tab, string][] = [
   ['CLAIMS', 'CLAIMS'],
   ['PAID', 'PAID DUTY'],
   ['RETURNS', 'EXPORTED AGAIN'],
+  ['EXTENSIONS', 'EXTRA MONTHS'],
   ['MACHINERY', 'MACHINERY'],
   ['PROGRAMMES', 'SUPPORT PROGRAMMES'],
   ['PAIRS', 'WHAT GOES TOGETHER'],
@@ -35,6 +37,7 @@ type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void 
 /** The tabs that read their own list when they are opened */
 function OwnList({ m, home, flash }: Part) {
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />
+  if (m.tab === 'EXTENSIONS') return <Extensions flash={flash} after={() => void m.load()} />
   if (m.tab === 'MACHINERY') return <Machinery flash={flash} />
   return m.tab === 'PAIRS' && <Pairs sources={home.sources} flash={flash} />
 }

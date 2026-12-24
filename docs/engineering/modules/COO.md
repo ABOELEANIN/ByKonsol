@@ -4,7 +4,7 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**9.0 of 10** (before: 1.5). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 1.5). Measured 2026-12-24 on releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
 - Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`

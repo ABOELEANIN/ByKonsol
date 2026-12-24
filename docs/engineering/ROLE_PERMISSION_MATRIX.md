@@ -231,7 +231,7 @@ Empty: nobody.
 | goods_services.lot_container                 | SL      |      |        |        |
 | goods_services.lot_origin_history            | SLDIU   | SL   | SL     |        |
 | goods_services.lot_packing                   | SL      |      |        |        |
-| goods_services.lot_period_extension          | SLDIU   | SL   | SL     |        |
+| goods_services.lot_period_extension          | SLDIU   |      |        |        |
 | goods_services.organization_duty_override    | SLDIU   | SL   | SL     | SL     |
 | goods_services.organization_settings         | SLDIU   | SL   | SL     | SL     |
 | goods_services.origin_determination          | SL      | SL   | SL     |        |

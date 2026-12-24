@@ -113,7 +113,7 @@ function Boxes({ f, h, set, pick }: { f: ReturnForm; h: ReturnsHome; set: Set; p
       <Field label="CHECKED BY CUSTOMS ON" required>
         {text('checked_on', { type: 'date' })}
       </Field>
-      <Field label="PAPER OF CUSTOMS" required>
+      <Field label="REPORT OF THE CUSTOMS COMMITTEE" required>
         {text('check_ref', { maxLength: 200 })}
       </Field>
       <Field label="LEFT ON">{text('released_on', { type: 'date' })}</Field>
@@ -128,8 +128,8 @@ function ReturnWindow({ m, h }: { m: Returns; h: ReturnsHome }) {
   return (
     <FormWindow title="GOODS EXPORTED AGAIN" busy={m.busy} close={close} save={() => m.save(f, h)}>
       <Hint>
-        For imported goods that leave the country as they came in. Customs checks before that they are the same goods.
-        An empty day means today.
+        For imported goods that leave the country as they came in. A committee of customs checks before that they are
+        the same goods. An empty day means today.
       </Hint>
       <div style={{ height: 12 }} />
       <Boxes f={f} h={h} set={part => change(x => ({ ...x, ...part }))} pick={lot => change(x => withLot(x, h, lot))} />

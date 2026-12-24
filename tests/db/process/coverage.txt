@@ -15,6 +15,7 @@ programmes and licences | 95 | ^(public\.fn_(programme|zone_licence)_save|cst\.(
 last days | 95 | ^(public\.fn_last_day_setting_save|cst\.fn_last_days(_tell|_job)?)$
 customs reports | 95 | ^(public\.fn_tad_report|cst\.fn_lot_taxes)$
 exported again | 95 | ^(public\.fn_rcv_return(s|_save|_undo)|cst\.fn_return(s|_rule))$
+extra months | 95 | ^(public\.fn_rcv_extension(s|_save|_undo)|cst\.fn_(extendable|shortage_save))$
 claim papers | 95 | ^public\.fn_rcv_file_(save|remove)$
 zone taxes | 95 | ^cst\.fn_certificate_taxes(_put)?$
 machinery | 95 | ^(public\.fn_tad_(machine\w*|payment_\w+)|cst\.fn_machine(s|_share))$

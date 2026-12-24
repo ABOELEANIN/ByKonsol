@@ -5731,7 +5731,8 @@ test.describe('customs with a second person', () => {
     screenSql(`insert into public.modules (code, name, direction, scope, family)
       select 'DRW', 'Drawback', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'DRW')`)
     screenSql(`insert into goods_services.entitlement_scheme (scheme_code, kind, name_ar, refund_pct, period_months, return_months, effective_from)
-      select 'EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, 12, '2020-01-01' where not exists (select 1 from goods_services.entitlement_scheme where scheme_code = 'EG-DRW')`)
+      select 'EG-DRW', 'DRAWBACK', 'رد الرسوم', 100, 18, 12, '2020-01-01' where not exists (select 1 from goods_services.entitlement_scheme where scheme_code = 'EG-DRW');
+      update goods_services.entitlement_scheme set max_extension_months = 12 where scheme_code = 'EG-DRW'`)
     screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
@@ -5754,7 +5755,7 @@ test.describe('customs with a second person', () => {
     await field('EXPORT LINE').selectOption({ label: `X${no} / 1 · 40 KG` })
     await field('WHY THE DUTY COMES BACK').selectOption({ label: 'No local equivalent' })
     await field('CHECKED BY CUSTOMS ON').fill(daysAgo(3))
-    await field('PAPER OF CUSTOMS').fill('CHECK-1')
+    await field('REPORT OF THE CUSTOMS COMMITTEE').fill('CHECK-1')
     await save()
     await expect(page.getByText(/carries 40, but 100/)).toBeVisible()
     await field('QUANTITY').fill('40')
@@ -5789,6 +5790,19 @@ test.describe('customs with a second person', () => {
     await row.getByRole('button', { name: 'TAKE BACK' }).click()
     await expect(page.getByText(/would ask for/)).toBeVisible()
     await expect(row).toContainText('Duty can be claimed')
+
+    // the period of the lot gets longer only with the decree
+    await tab('EXTRA MONTHS')
+    await main.getByRole('button', { name: '+ EXTRA MONTHS' }).click()
+    await field('LOT').selectOption(JSON.stringify([no, `${no}/1`]))
+    await field('MONTHS').fill('3')
+    await save()
+    await expect(page.getByText(/decree of the Minister of Finance/).last()).toBeVisible()
+    await field('DECREE OF THE MINISTER OF FINANCE').fill('Decree 9')
+    await field('DAY OF THE PAPER').fill(daysAgo(2))
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(main.locator('tr', { hasText: `${no}/1` })).toContainText('Decree 9')
   })
 
   test('support programmes: a portal admin enters the rates, and a claim takes only those', async ({ page }) => {

@@ -150,10 +150,15 @@ describe('free and economic zones', () => {
     expect(page.text()).toContain('-0.5')
     expect(page.button('CLOSE PERIOD')?.disabled).toBe(true)
     await named('Reason for lot L1', 'Wet')
+    await named('Shortage of lot L1', 'LOSS_REPORT')
+    await named('Accepted quantity of lot L1', '0.2')
+    await named('Share of loss for lot L1', '3')
+    await named('Paper for lot L1', 'ICA-7')
     await page.press('SAVE')
+    const paper = { accepted_as: 'LOSS_REPORT', accepted_qty: '0.2', accepted_pct: '3', accepted_ref: 'ICA-7' }
     expect(sent('fn_zone_period_save').p).toEqual({
       ...{ id: 'p1', note: 'October' },
-      lines: [{ item_code: 'YARN', lot_no: 'L1', counted: '7.5', reason: 'Wet' }],
+      lines: [{ item_code: 'YARN', lot_no: 'L1', counted: '7.5', reason: 'Wet', ...paper }],
     })
     await page.press('COUNT')
     await page.fill('REFERENCE', 'Letter 6')

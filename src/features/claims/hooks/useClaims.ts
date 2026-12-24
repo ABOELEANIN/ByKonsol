@@ -26,6 +26,7 @@ export type Tab =
   | 'CLAIMS'
   | 'PAID'
   | 'RETURNS'
+  | 'EXTENSIONS'
   | 'MACHINERY'
   | 'PROGRAMMES'
   | 'PAIRS'

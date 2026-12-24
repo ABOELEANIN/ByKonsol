@@ -5,6 +5,7 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
+import { acceptedToSave } from '../lib/shortage'
 import {
   countsOf,
   difference,
@@ -14,11 +15,13 @@ import {
   qty,
   REGIMES,
   spread,
+  type Count,
   type Counts,
   type Period,
   type PeriodLine,
 } from '../lib/zones'
 import { FormWindow } from './parts'
+import { Shortage } from './Shortage'
 
 /** Where the book of a lot is, when it is not all in the store */
 const Spread = ({ l }: { l: PeriodLine }) =>
@@ -39,10 +42,9 @@ const Spread = ({ l }: { l: PeriodLine }) =>
     </div>
   )
 
-type Typed = { counted: string; reason: string }
-
 /** One lot: its book, what was counted, and why the two differ */
-function Lot({ l, at, set }: { l: PeriodLine; at: Typed; set?: (part: Partial<Typed>) => void }) {
+type LotPart = { l: PeriodLine; at: Count; free: boolean; set?: (part: Partial<Count>) => void }
+function Lot({ l, at, free, set }: LotPart) {
   const gap = difference(l.book, at.counted)
   return (
     <tr>
@@ -89,6 +91,7 @@ function Lot({ l, at, set }: { l: PeriodLine; at: Typed; set?: (part: Partial<Ty
         ) : (
           <Value>{at.reason || '—'}</Value>
         )}
+        {free && <Shortage l={l} at={at} set={set} />}
       </Td>
     </tr>
   )
@@ -114,14 +117,17 @@ function Sheet({ m, p, lines }: { m: Zones; p: Period; lines: PeriodLine[] }) {
   const [counts, setCounts] = useState<Counts>(() => countsOf(lines))
   const [changed, setChanged] = useState(false)
   const open = p.status === 'OPEN'
-  const set = (key: string, part: Partial<Typed>) => {
+  const set = (key: string, part: Partial<Count>) => {
     setChanged(true)
     setCounts(now => ({ ...now, [key]: { ...now[key], ...part } }))
   }
   const save = () =>
     m.saveCounts({
       ...{ id: p.id, note: p.note },
-      lines: lines.map(l => ({ item_code: l.item_code, lot_no: l.lot_no, ...counts[lineKey(l)] })),
+      lines: lines.map(l => {
+        const at = counts[lineKey(l)]
+        return { item_code: l.item_code, lot_no: l.lot_no, ...at, ...acceptedToSave(l.book, at) }
+      }),
     })
   const file = () => downloadCsv(`custody-${p.regime.toLowerCase()}-${p.last_day}`, periodFile(p, lines))
   return (
@@ -150,7 +156,8 @@ function Sheet({ m, p, lines }: { m: Zones; p: Period; lines: PeriodLine[] }) {
         >
           {lines.map(l => {
             const key = lineKey(l)
-            return <Lot key={key} l={l} at={counts[key]} set={open ? part => set(key, part) : undefined} />
+            const free = p.regime === 'FREE_ZONE'
+            return <Lot key={key} l={l} at={counts[key]} free={free} set={open ? part => set(key, part) : undefined} />
           })}
         </Table>
       )}

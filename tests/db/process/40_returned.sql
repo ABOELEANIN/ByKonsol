@@ -19,7 +19,7 @@ do $$ begin
   perform t.leave('NX-1', 300, '{"status": "LODGED"}'); perform t.leave('NX-2', 1000); perform t.export('NX-3', 600, 9000);
 end $$;
 
-select t.refused('wrong input', 'goods return without the paper of customs', t.back('N-1', 'NX-1', 300, '{"check_ref": " "}'), 'with which customs checked the goods');
+select t.refused('wrong input', 'goods return without the paper of customs', t.back('N-1', 'NX-1', 300, '{"check_ref": " "}'), 'customs committee that checked the goods');
 select t.refused('exported again', 'customs checks before the goods leave, not after', t.back('N-1', 'NX-1', 300, jsonb_build_object('checked_on', current_date - 3)), 'before they leave');
 select t.refused('exported again', 'a reason of the law is needed', t.back('N-1', 'NX-1', 300, '{"reason": "OTHER"}'), 'why the duty comes back');
 select t.refused('exported again', 'a lot whose duty was not paid', t.back('N-3', 'NX-1', 10), 'whose duty was paid');

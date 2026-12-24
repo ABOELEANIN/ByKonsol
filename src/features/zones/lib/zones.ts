@@ -1,7 +1,9 @@
 // Periods of customs custody, component certificates and valuation rules as the database gives them, with the words of their codes.
 import type { Licence, Unlicensed } from './licences'
+import { acceptedOf, difference, type Accepted, type AcceptedRow } from './shortage'
 import { taxForms, type Tax, type TaxForm } from './taxes'
 
+export { difference }
 type Opt = { value: string; label: string }
 
 export type Period = {
@@ -17,7 +19,7 @@ export type Period = {
   closed_at: string | null
   last: boolean
 }
-export type PeriodLine = {
+export type PeriodLine = AcceptedRow & {
   item_code: string
   lot_no: string
   description: string | null
@@ -147,14 +149,13 @@ const STEPS: Step[] = [
 export const stepsFor = (c: Pick<Certificate, 'status'>) => STEPS.filter(s => s.from.includes(c.status))
 
 /** The counts of a period while they are typed, by goods and lot */
-export type Counts = Record<string, { counted: string; reason: string }>
+export type Count = Accepted & { counted: string; reason: string }
+export type Counts = Record<string, Count>
 export const lineKey = (l: Pick<PeriodLine, 'item_code' | 'lot_no'>) => `${l.item_code}|${l.lot_no}`
 export const countsOf = (lines: PeriodLine[]): Counts =>
-  Object.fromEntries(lines.map(l => [lineKey(l), { counted: l.counted?.toString() ?? '', reason: l.reason || '' }]))
-
-/** Counted less what the book says; null while nothing was counted. Rounded, because 0.3 - 0.1 is not 0.2 in a computer. */
-export const difference = (book: number, counted: string) =>
-  counted.trim() === '' || !Number.isFinite(Number(counted)) ? null : Math.round((Number(counted) - book) * 1e6) / 1e6
+  Object.fromEntries(
+    lines.map(l => [lineKey(l), { counted: l.counted?.toString() ?? '', reason: l.reason || '', ...acceptedOf(l) }]),
+  )
 
 /** The day after the last period of this regime: the next one starts there */
 export function nextStart(periods: Period[], regime: string) {
@@ -280,4 +281,7 @@ export const periodFile = (p: Period, lines: PeriodLine[]) =>
     COUNTED: l.counted,
     DIFFERENCE: difference(l.book, text(l.counted)),
     REASON: l.reason,
+    ACCEPTED: l.accepted_qty,
+    'SHARE OF LOSS %': l.accepted_pct,
+    PAPER: l.accepted_ref,
   }))
