@@ -426,7 +426,11 @@ read | cst.qiz_period | SL
 read | cst.qiz_rule | SLX
 read | cst.reg_source | SLX
 read | cst.regime_pair | SLX
+read | cst.support_programme | SLX
+read | cst.support_rate | SLX
 read | cst.valuation_rule | SLX
+read | cst.zone_licence | SL
+read | cst.zone_licence_goods | SL
 read | data_quality_score | S
 read | departments | SLDIU
 read | director_organizations | S

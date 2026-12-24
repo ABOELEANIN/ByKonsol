@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live",
+  "commit": "the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -58,32 +58,32 @@
       "requirement": "Phase 2, shared records",
       "weight": 10,
       "status": "partial",
-      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts",
-      "outstanding": "Programmes and licences"
+      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences",
+      "outstanding": "Documents of a claim"
     },
     {
       "id": "F-3",
       "requirement": "Phase 3, shared services",
       "weight": 18,
       "status": "partial",
-      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency",
-      "outstanding": "Compatibility rules, messages before a last day, documents of a claim"
+      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together",
+      "outstanding": "Messages before a last day, documents of a claim"
     },
     {
       "id": "F-4",
       "requirement": "Phase 4, TAD, DRW, FZN and EZN",
       "weight": 18,
       "status": "partial",
-      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed",
-      "outstanding": "Licences, production in a zone, taxes beside the duty at a sale from a zone"
+      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences",
+      "outstanding": "Production in a zone, taxes beside the duty at a sale from a zone"
     },
     {
       "id": "F-5",
       "requirement": "Phase 5, COO, QIZ and EDF",
       "weight": 14,
       "status": "partial",
-      "evidence": "Scenarios 4 and 8",
-      "outstanding": "Scenario 3"
+      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes",
+      "outstanding": "Confirmed sources of the agreements and the rates"
     },
     {
       "id": "F-6",
@@ -98,16 +98,16 @@
       "requirement": "Phase 7, joined-up view",
       "weight": 8,
       "status": "partial",
-      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back",
-      "outstanding": "Scenario 9, messages, print"
+      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; lists to download",
+      "outstanding": "Messages, print"
     },
     {
       "id": "F-8",
       "requirement": "Phase 8, checked as a whole",
       "weight": 8,
       "status": "partial",
-      "evidence": "Scenarios 7, 8 and 10; 272 of 272 cases of the operations matrix",
-      "outstanding": "The scenarios still open; acceptance by a user"
+      "evidence": "All ten scenarios with invented data; 336 of 336 cases of the operations matrix",
+      "outstanding": "Acceptance by a user"
     }
   ],
   "modules": {
@@ -412,9 +412,18 @@
       "files": [
         "src/features/claims/",
         "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224063000_programmes_and_licences.sql"
       ],
-      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line", "cst.regime_pair"],
+      "objects": [
+        "cst.claim",
+        "cst.claim_line",
+        "cst.claim_event",
+        "cst.declaration_line",
+        "cst.regime_pair",
+        "cst.support_programme",
+        "cst.support_rate"
+      ],
       "criteria": [
         {
           "id": "EDF-1",
@@ -430,9 +439,9 @@
           "dimension": "db",
           "requirement": "Programmes with rates, ceilings and last days",
           "before": "fail",
-          "status": "fail",
-          "evidence": "The rate is typed in the claim",
-          "outstanding": "Table of programmes, filled from papers of the Fund"
+          "status": "pass",
+          "evidence": "cst.support_programme and support_rate, 35_papers.sql; a claim takes only the rate of its HS code, exports of its days, and never more than the limit. The list starts empty",
+          "outstanding": ""
         },
         {
           "id": "EDF-3",
@@ -457,9 +466,9 @@
           "dimension": "logic",
           "requirement": "Exports of free zones are left out",
           "before": "fail",
-          "status": "partial",
-          "evidence": "34_pairs.sql: as soon as the list says that EDF and a free zone exclude each other, the second one is refused",
-          "outstanding": "The legal source of that answer"
+          "status": "pass",
+          "evidence": "35_papers.sql: a programme that leaves out zones refuses the export, whichever comes first; browser test \"support programmes\"",
+          "outstanding": ""
         },
         {
           "id": "EDF-6",
@@ -484,9 +493,9 @@
           "dimension": "reports",
           "requirement": "Claimed, approved, refused, received and open amounts per currency",
           "before": "fail",
-          "status": "partial",
-          "evidence": "29_claims.sql \"money\"; the overview",
-          "outstanding": "No list to print or export"
+          "status": "pass",
+          "evidence": "29_claims.sql \"money\"; the overview; DOWNLOAD of all claims, of one claim and of the guarantees, tests/unit/papers.test.ts",
+          "outstanding": ""
         },
         {
           "id": "EDF-9",
@@ -507,7 +516,8 @@
         "src/features/claims/",
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
-        "supabase/migrations/20261224003000_zone_custody.sql"
+        "supabase/migrations/20261224003000_zone_custody.sql",
+        "supabase/migrations/20261224063000_programmes_and_licences.sql"
       ],
       "objects": [
         "goods_services.lot",
@@ -517,7 +527,9 @@
         "cst.custody_count",
         "cst.component_certificate",
         "cst.component_line",
-        "cst.valuation_rule"
+        "cst.valuation_rule",
+        "cst.zone_licence",
+        "cst.zone_licence_goods"
       ],
       "criteria": [
         {
@@ -597,9 +609,9 @@
           "dimension": "db",
           "requirement": "Licence, approved activity, goods and supervising office of the zone",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built. Added on 24 December: it was missing in the first list",
-          "outstanding": "A register of licences with their last day"
+          "status": "pass",
+          "evidence": "cst.zone_licence and zone_licence_goods, 35_papers.sql; tab LICENCES names goods that no licence covers, its last day is in DEADLINES; browser test \"free and economic zones\"",
+          "outstanding": ""
         },
         {
           "id": "FZN-10",
@@ -620,7 +632,8 @@
         "src/features/claims/",
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
-        "supabase/migrations/20261224003000_zone_custody.sql"
+        "supabase/migrations/20261224003000_zone_custody.sql",
+        "supabase/migrations/20261224063000_programmes_and_licences.sql"
       ],
       "objects": [
         "goods_services.lot",
@@ -630,7 +643,9 @@
         "cst.custody_count",
         "cst.component_certificate",
         "cst.component_line",
-        "cst.valuation_rule"
+        "cst.valuation_rule",
+        "cst.zone_licence",
+        "cst.zone_licence_goods"
       ],
       "criteria": [
         {
@@ -710,9 +725,9 @@
           "dimension": "db",
           "requirement": "Licence, approved activity, goods and supervising office of the zone",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built. Added on 24 December: it was missing in the first list",
-          "outstanding": "A register of licences with their last day"
+          "status": "pass",
+          "evidence": "Same register as the free zone",
+          "outstanding": ""
         },
         {
           "id": "EZN-10",

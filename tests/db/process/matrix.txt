@@ -321,3 +321,19 @@ Say which regimes go together | again | again: the same answer twice changes not
 Say which regimes go together | breaks off halfway | halfway: say which regimes go together: nothing of it stays
 Say which regimes go together | works afterwards | afterwards: say which regimes go together
 Say which regimes go together | history | who did it: say which regimes go together
+Write a support programme | works | works: a manager sees the support programme and its rates
+Write a support programme | wrong input | wrong input: a support programme without a source
+Write a support programme | no right | no right: a manager writes a support programme
+Write a support programme | two at once | two at once: two admins write the same programme: one is kept
+Write a support programme | again | again: saving a support programme twice keeps one
+Write a support programme | breaks off halfway | halfway: save a support programme: nothing of it stays
+Write a support programme | works afterwards | afterwards: save a support programme
+Write a support programme | history | who did it: save a support programme
+Keep a licence of a zone | works | works: the zone licence covers the goods it names
+Keep a licence of a zone | wrong input | wrong input: a zone licence without its number
+Keep a licence of a zone | no right | no right: an internal user writes a zone licence
+Keep a licence of a zone | two at once | two at once: two people write the same zone licence: one is kept
+Keep a licence of a zone | again | again: the same zone licence twice
+Keep a licence of a zone | breaks off halfway | halfway: save a zone licence: nothing of it stays
+Keep a licence of a zone | works afterwards | afterwards: save a zone licence
+Keep a licence of a zone | history | who did it: save a zone licence

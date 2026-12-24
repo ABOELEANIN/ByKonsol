@@ -173,7 +173,11 @@ Empty: nobody.
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
+| cst.support_programme                        | SLX     |      |        |        |
+| cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
+| cst.zone_licence                             | SL      |      |        |        |
+| cst.zone_licence_goods                       | SL      |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |
 | director_organizations                       | S       |      |        |        |

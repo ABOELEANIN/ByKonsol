@@ -5595,6 +5595,77 @@ test.describe('customs with a second person', () => {
     await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
   })
 
+  test('support programmes: a portal admin enters the rates, and a claim takes only those', async ({ page }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const no = `P${Date.now() % 1000000}`
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
+      select 'EDF', 'Export support', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'EDF')`)
+    screenSql(`insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
+      values ('EDF', 'EG', 'Fund', 'Paper ${no}', 'Only for the test')`)
+    const ecd = {
+      ...{ decl_type: 'ECD', regime: 'EXPORT', declaration_no: no, ucr_no: `UCR-${no}`, country_code: 'EG' },
+      ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: '2026-12-10' },
+      lines: [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }],
+    }
+    const asManager = `select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+      from public.users where username = 'manager';`
+    screenSql(`${asManager} select public.fn_module_save('CST', true), public.fn_module_save('EDF', true),
+      public.fn_cst_declaration_save('${JSON.stringify(ecd)}')`)
+    await signIn(page, 'platform')
+    await page.goto('/customs/claims')
+    await tab('SUPPORT PROGRAMMES')
+    await main.getByRole('button', { name: '+ NEW PROGRAMME' }).click()
+    await field('SUPPORT PROGRAMME').fill(no)
+    await field('LEGAL SOURCE').selectOption({ label: `Paper ${no}` })
+    await field('EXPORTS RELEASED FROM').fill('2026-12-01')
+    await field('LIMIT PER ORGANIZATION').fill('40')
+    await field('Sector').fill('Flour')
+    await field('HS code starts with').fill('11')
+    await save()
+    await expect(page.getByText('Rate 1: enter a rate above 0 and up to 100')).toBeVisible()
+    await field('Rate %').fill('5')
+    await form.getByRole('button', { name: '+ RATE' }).click()
+    await field('Sector').last().fill('Steel')
+    await field('HS code starts with').last().fill('72')
+    await field('Rate %').last().fill('8')
+    await save()
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no })
+    await expect(row).toContainText('Flour (HS 11): 5 %')
+    await expect(row).toContainText('Not confirmed')
+
+    // the manager finds the rate of flour, not the one of steel, and the limit holds
+    await page.context().clearCookies()
+    await signIn(page, 'manager')
+    await page.goto('/customs/claims')
+    await tab('SUPPORT PROGRAMMES')
+    await expect(row).toContainText('40.00 EGP')
+    await expect(row.getByRole('button', { name: 'EDIT' })).toHaveCount(0)
+    await tab('CLAIMS')
+    await main.getByRole('button', { name: '+ CLAIM EXPORT SUPPORT' }).click()
+    await field('CLAIM NUMBER').fill(no)
+    await field('SUPPORT PROGRAMME').fill(no.toLowerCase())
+    await field(`Value for ${no} / 1`).fill('900')
+    await expect(field(`Rate for ${no} / 1`).locator('option')).toHaveText(['Choose', '5 % · Flour'])
+    await expect(form).toContainText('45.00')
+    await save()
+    await expect(
+      page.getByText(`Claims ${no} would ask for 45.00, but the limit of the programme is 40.00`),
+    ).toBeVisible()
+    await field(`Value for ${no} / 1`).fill('800')
+    await save()
+    await expect(form).toHaveCount(0)
+    const file = page.waitForEvent('download')
+    await main.getByRole('button', { name: 'DOWNLOAD' }).first().click()
+    const lines = readFileSync(await (await file).path(), 'utf8').split('\r\n')
+    expect(lines.find(l => l.startsWith(no))).toContain(`,${no},`)
+    expect(lines.find(l => l.startsWith(no))).toContain(',40,')
+  })
+
   test('qualified zones: a period is met only with evidence, each rule by itself, and closed by a second person', async ({
     page,
   }) => {
@@ -5771,6 +5842,27 @@ test.describe('customs with a second person', () => {
     await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
     await expect(form).toHaveCount(0)
     await expect(period).toContainText('OPEN')
+
+    // the goods wait for a licence; one that names other goods is not enough
+    await tab('LICENCES')
+    const goods = main.locator('tr', { hasText: `${no}/1` })
+    await expect(goods).toContainText('No licence holds today')
+    await main.getByRole('button', { name: '+ NEW LICENCE' }).click()
+    await field('LICENCE NUMBER').fill(`L-${no}`)
+    await field('ZONE').selectOption({ label: 'Economic zone' })
+    await field('NAME OF THE ZONE').fill('Test zone')
+    await field('APPROVED ACTIVITY').fill('Milling')
+    await save()
+    await expect(page.getByText('Enter from which day the licence holds')).toBeVisible()
+    await field('VALID FROM').fill(daysAgo(300))
+    await field('VALID TO').fill(daysAgo(-20))
+    await field('ADD GOODS').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await expect(form.getByRole('button', { name: `${no} ×` })).toBeVisible()
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(goods).toHaveCount(0)
+    await expect(main.locator('tr', { hasText: `L-${no}` })).toContainText('Ends soon')
 
     // the certificate: 20 kg of the import are worth 200; costs and price stay outside the value for customs
     await tab('COMPONENT CERTIFICATES')

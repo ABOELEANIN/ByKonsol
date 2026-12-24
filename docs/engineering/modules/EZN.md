@@ -4,18 +4,18 @@
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**6.6 of 10** (before: 1.4). Measured 2026-12-24 on the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**7.3 of 10** (before: 1.4). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`
-- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`
+- Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`
+- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`
 
 ## Database
 
-| Id    | Requirement                                                          | Status        | Evidence                                                                                                                       | Still open                                 |
-| ----- | -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| EZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | Same tables as the free zone                                                                                                   |                                            |
-| EZN-2 | Certificate of the foreign parts of a product                        | VERIFIED PASS | cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql |                                            |
-| EZN-9 | Licence, approved activity, goods and supervising office of the zone | FAILED        | Not built. Added on 24 December: it was missing in the first list                                                              | A register of licences with their last day |
+| Id    | Requirement                                                          | Status        | Evidence                                                                                                                       | Still open |
+| ----- | -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| EZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | Same tables as the free zone                                                                                                   |            |
+| EZN-2 | Certificate of the foreign parts of a product                        | VERIFIED PASS | cst.component_certificate and component_line; the value and the rate of a foreign part come from its import line, 30_zones.sql |            |
+| EZN-9 | Licence, approved activity, goods and supervising office of the zone | VERIFIED PASS | Same register as the free zone                                                                                                 |            |
 
 ## Logic
 
