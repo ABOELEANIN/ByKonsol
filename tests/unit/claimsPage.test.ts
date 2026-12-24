@@ -70,11 +70,12 @@ const CLAIM: Claim = {
 }
 const HOME: Home = {
   ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', is_admin: true },
+  notice_days: [30, 7, 1],
   ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
   programmes: [],
   deadlines: [
-    { kind: 'GUARANTEE', what: 'LG-1', due: '2025-12-31', days_left: -3 },
-    { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-05', days_left: 12 },
+    { kind: 'GUARANTEE', what: 'LG-1', due: '2025-12-31', days_left: -3, told_on: '2025-12-24' },
+    { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-05', days_left: 12, told_on: null },
   ],
   sources: [
     {
@@ -162,6 +163,22 @@ describe('guarantees and claims', () => {
     await page.press('LEGAL SOURCES')
     expect(page.text()).toContain('No legal sources yet.')
     expect(page.button('+ NEW SOURCE')).toBeUndefined()
+  })
+
+  it('says when a last day was told, and keeps on which days a message is wanted', async () => {
+    await open()
+    expect(cells()).toContain('2025-12-24')
+    expect(page.button('SAVE')?.disabled).toBe(true)
+    await fill('SEND A MESSAGE', '7, soon')
+    expect(page.text()).toContain('Enter days from 0 to 365')
+    expect(page.button('SAVE')?.disabled).toBe(true)
+    await fill('SEND A MESSAGE', '14 2')
+    await page.press('SAVE')
+    expect(server.last('rpc.fn_last_day_setting_save', 'call')).toEqual({ p_days: [14, 2] })
+    // an empty box is a choice: no messages
+    await fill('SEND A MESSAGE', '')
+    await page.press('SAVE')
+    expect(server.last('rpc.fn_last_day_setting_save', 'call')).toEqual({ p_days: [] })
   })
 
   it('a guarantee is changed with what it has, and a refused save keeps the window', async () => {
