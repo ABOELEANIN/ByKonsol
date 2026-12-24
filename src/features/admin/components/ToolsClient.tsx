@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Btn, C, Empty, Input, PageHeader, Select, useToast } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { TOOL_STATUS } from '@/lib/tools'
 import { blankTool, type ToolDraft } from '../lib/toolSpec'
 import { AiDraft } from './tools/AiDraft'
@@ -27,7 +28,7 @@ function Filters({ m }: { m: Tools }) {
 }
 
 function List({ m, onEdit }: { m: Tools; onEdit: (t: ToolDraft) => void }) {
-  if (m.loading) return <Empty>LOADING…</Empty>
+  if (m.loading) return <Waiting why={m.why} again={m.load} />
   if (!m.shown.length)
     return <Empty>{m.tools.length ? 'NO TOOL MATCHES' : 'NO TOOLS YET. CREATE THE FIRST ONE.'}</Empty>
   return (
@@ -68,6 +69,7 @@ export default function ToolsClient() {
         }
       />
       <Filters m={m} />
+      {!m.loading && <NoAnswer why={m.why} again={m.load} />}
       <List m={m} onEdit={setEdit} />
       {edit && (
         <ToolDrawer

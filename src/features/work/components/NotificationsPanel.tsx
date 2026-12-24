@@ -1,9 +1,12 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/infra/supabase/client'
 import { recentNotifications } from '../data/reads'
+import { unread } from '@/shared/lib/answers'
+import { useLatest } from '@/shared/lib/useLatest'
 import { Badge, C, Panel, exo, mono } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 interface Note {
   id: string
@@ -30,25 +33,27 @@ function NoteLink({ note: { link_ss, shipment_id } }: { note: Note }) {
 
 /** Messages sent by workflows: approvals waiting for me, Notify boxes, emails delivered in-app. */
 export default function NotificationsPanel() {
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
   const [notes, setNotes] = useState<Note[]>([])
   const [me, setMe] = useState<string | null>(null)
   const [open, setOpen] = useState(true)
+  const [why, setWhy] = useState('')
+  const ask = useLatest()
 
+  const load = useCallback(async () => {
+    const latest = ask()
+    const [{ data: u }, answer] = await Promise.all([supabase.auth.getUser(), recentNotifications(supabase)])
+    if (!latest()) return
+    setWhy(unread(answer)) // an approval that waits for this person must not be missed
+    if (answer.error) return
+    setMe(u.user?.id || null)
+    setNotes((answer.data || []) as Note[])
+  }, [ask, supabase])
   useEffect(() => {
-    let alive = true
-    ;(async () => {
-      const { data: u } = await supabase.auth.getUser()
-      const { data } = await recentNotifications(supabase)
-      if (!alive) return
-      setMe(u.user?.id || null)
-      setNotes((data || []) as Note[])
-    })()
-    return () => {
-      alive = false
-    }
-  }, [supabase])
+    load()
+  }, [load])
 
+  if (why) return <NoAnswer why={why} again={load} />
   if (!notes.length) return null
   return (
     <Panel
