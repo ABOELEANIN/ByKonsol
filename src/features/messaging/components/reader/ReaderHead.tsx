@@ -57,7 +57,7 @@ export function ReaderHead({ m, open }: Props) {
           Forward
         </Btn>
         <FolderChoice m={m} open={open} />
-        <Btn small variant="ghost" onClick={() => m.setShipPick(p => (p ? null : { q: '', found: [] }))}>
+        <Btn small variant="ghost" onClick={() => m.setShipPick(p => (p ? null : { q: '', found: null }))}>
           Link to shipment
         </Btn>
         <Btn small variant="ghost" onClick={() => m.archive(open)}>

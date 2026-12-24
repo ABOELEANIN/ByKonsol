@@ -12,7 +12,7 @@ export default async function TemplatesPage() {
   const supabase = await createClient()
   const me = await getMe()
   if (!me?.canBuildProcesses) redirect('/home')
-  const [list, { data: companies }, { data: modules }] = await Promise.all([
+  const [list, organizations, moduleRows] = await Promise.all([
     templateList(supabase),
     companyRows(supabase)
       .select('id, name, company_type, is_platform')
@@ -21,7 +21,10 @@ export default async function TemplatesPage() {
       .order('name'),
     moduleList(supabase),
   ])
+  // a new template needs its organization and module: a list that was not read must not look empty
   const templates = needed(list)
+  const companies = needed(organizations)
+  const modules = needed(moduleRows)
 
   // Company name of each template (companies live in core.organizations)
   const coName = new Map((companies || []).map(c => [c.id, c.name]))

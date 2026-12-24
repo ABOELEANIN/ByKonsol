@@ -19,6 +19,13 @@ const localNow = () => {
   const d = new Date()
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+/** What is asked: the code of a place that was chosen or typed with its name, or coordinates without spaces */
+const placeOf = (typed: string) =>
+  /^[A-Z]{2}[A-Z0-9]{3} · /.test(typed)
+    ? typed.slice(0, 5)
+    : /^-?\d/.test(typed)
+      ? typed.replace(/\s/g, '')
+      : typed.trim()
 const hm = (min: number) => `${Math.floor(min / 60)} h ${pad(min % 60)} min`
 
 type TruckShip = {
@@ -58,6 +65,12 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
 
   const [why, setWhy] = useState('')
   const newest = useLatest()
+  const newestRoute = useLatest()
+  // a distance belongs to the places and the truck it was calculated for
+  useEffect(() => {
+    newestRoute()
+    setRes(null)
+  }, [newestRoute, from, to, weight, height, length, hazmat])
 
   const load = useCallback(async () => {
     const answer = await truckShipments(supabase)
@@ -90,19 +103,20 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     setTo(s.to_code || '')
   }
   async function run() {
-    if (!from || !to) {
+    if (!from.trim() || !to.trim()) {
       flash('Pick a FROM and a TO place', false)
       return
     }
     setBusy(true)
     setRes(null)
+    const counts = newestRoute()
     try {
       const r = await fetch('/api/route/truck', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from,
-          to,
+          from: placeOf(from),
+          to: placeOf(to),
           weight_t: weight,
           height_m: height,
           length_m: length,
@@ -110,8 +124,8 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
         }),
       })
       const j = await r.json().catch(() => ({}))
-      if (!r.ok) flash(j?.error || 'Route failed', false)
-      else setRes(j)
+      if (!r.ok || typeof j?.km !== 'number') flash(j?.error || 'Route failed', false)
+      else if (counts()) setRes(j)
     } catch (e) {
       flash(errMsg(e), false)
     }
@@ -143,7 +157,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
               value={from}
               placeholder="EGALY or 30.04,31.23"
               onChange={e => {
-                setFrom(e.target.value.toUpperCase().split(' ')[0])
+                setFrom(e.target.value.toUpperCase())
                 findPort(e.target.value)
               }}
             />
@@ -154,7 +168,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
               value={to}
               placeholder="EGCAI or 31.20,29.91"
               onChange={e => {
-                setTo(e.target.value.toUpperCase().split(' ')[0])
+                setTo(e.target.value.toUpperCase())
                 findPort(e.target.value)
               }}
             />

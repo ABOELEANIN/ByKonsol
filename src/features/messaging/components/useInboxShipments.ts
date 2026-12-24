@@ -10,10 +10,9 @@ import { recentShipments, shipmentRefs, threadShipmentLinks } from '../data/read
 import { shipmentName, type ShipLink, type Thread } from '../lib/inbox'
 import type { Toast } from './useInboxThreads'
 
-type ShipPick = {
-  q: string
-  found: { id: string; reference: string | null; module_code: string | null; counterparty_name: string | null }[]
-}
+type Found = { id: string; reference: string | null; module_code: string | null; counterparty_name: string | null }
+/** found: null as long as there is no answer; `why` says that it could not be read */
+type ShipPick = { q: string; found: Found[] | null; why?: string }
 
 export function useInboxShipments({
   supabase,
@@ -71,8 +70,8 @@ export function useInboxShipments({
       if (v) qq = qq.or(`reference.ilike.%${v}%,counterparty_name.ilike.%${v}%`)
       const answer = await qq
       if (!newest()) return
-      if (answer.error) return toast(unread(answer), 'error')
-      setShipPick(p => (p ? { ...p, found: (answer.data || []) as ShipPick['found'] } : p))
+      const found = answer.error ? null : ((answer.data || []) as Found[])
+      setShipPick(p => p && { ...p, found, why: unread(answer) })
     }, 250)
     return () => clearTimeout(h)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- searches only when the typed text changes, not when the answer arrives

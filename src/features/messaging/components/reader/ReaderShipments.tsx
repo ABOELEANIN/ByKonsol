@@ -63,6 +63,7 @@ export function LinkedShipments({ m }: { m: InboxM }) {
 export function ShipmentPicker({ m }: { m: InboxM }) {
   const { shipLinks, shipPick, setShipPick, linkShipment } = m
   if (!shipPick) return null
+  const { found, why } = shipPick
   return (
     <div
       style={{
@@ -93,7 +94,7 @@ export function ShipmentPicker({ m }: { m: InboxM }) {
           fontSize: 14,
         }}
       />
-      {shipPick.found
+      {(found || [])
         .filter(f => !shipLinks.some(l => l.shipment_id === f.id))
         .map(f => (
           <button
@@ -117,8 +118,10 @@ export function ShipmentPicker({ m }: { m: InboxM }) {
             {f.counterparty_name && <span style={{ color: C.faint }}> · {f.counterparty_name}</span>}
           </button>
         ))}
-      {!shipPick.found.length && (
-        <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>No shipments match.</div>
+      {!found?.length && (
+        <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>
+          {why || (found ? 'No shipments match.' : 'Loading…')}
+        </div>
       )}
       <div style={{ fontFamily: exo, fontSize: 12, color: C.faint }}>
         The whole conversation is linked: earlier and later emails follow automatically. You can link it to several

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/infra/supabase/client'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { unread } from '@/shared/lib/answers'
+import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
 import { MFA_ROLES } from '@/features/access'
 import { myRole } from '@/infra/session/auth'
 
@@ -68,7 +69,7 @@ export default function SecurityPage() {
     })
     setBusy(false)
     if (error || !data) {
-      setErr(error?.message || 'Error')
+      setErr(TRY_AGAIN)
       return
     }
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
@@ -81,8 +82,9 @@ export default function SecurityPage() {
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: enroll.id, code: code.replace(/\s/g, '') })
     setBusy(false)
     if (error) {
-      setErr('That code did not work. Try again with the newest code.')
-      setCode('')
+      const refused = codeRefusal(error)
+      setErr(refused.why)
+      if (!refused.again) setCode('')
       return
     }
     setEnroll(null)
@@ -105,11 +107,12 @@ export default function SecurityPage() {
     if (!factor) return
     setBusy(true)
     setErr('')
+    setMsg('')
     const { error } = await supabase.auth.mfa.unenroll({ factorId: factor })
     setBusy(false)
     setConfirmOff(false)
     if (error) {
-      setErr(error.message)
+      setErr(TRY_AGAIN)
       return
     }
     setMsg('Two-step sign-in is now off.')

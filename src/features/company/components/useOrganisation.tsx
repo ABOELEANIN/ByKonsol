@@ -18,9 +18,9 @@ import { Dept, Fn, AssignedStep, Counts, NO_DEPT, NO_FN } from './OrganisationCl
 import { useOrgEdits } from './useOrgEdits'
 
 /** Nothing to show yet, or not known: `why` says the reason */
-const unanswered = (loading: boolean, depts: Dept[], ...reasons: string[]) => {
+const unanswered = (peopleKnown: boolean, loading: boolean, depts: Dept[], ...reasons: string[]) => {
   const why = reasons.find(Boolean) || ''
-  return { why, waiting: !!why || (loading && depts.length === 0) }
+  return { why, waiting: !!why || !peopleKnown || (loading && depts.length === 0) }
 }
 
 /** The departments, functions and steps of an organization, or why they are not known: a department whose steps are not known must not look free to delete */
@@ -189,7 +189,7 @@ export function useOrganisation({
     fns,
     counts,
     assigned,
-    ...unanswered(loading, depts, why, pa.why),
+    ...unanswered(pa.known, loading, depts, why, pa.why),
     reload,
     setOpen,
     view,

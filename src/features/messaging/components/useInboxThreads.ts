@@ -3,24 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { lastGet, lastPut } from '@/infra/cache/lastSeen'
 import type { Db } from '@/infra/supabase/types'
-import { errMsg } from '@/shared/ui/kit'
-import {
-  agentThreadsOf,
-  linkedThreads,
-  openThreads,
-  pendingAgentMail,
-  recentMessageThreads,
-  shipmentRefs,
-} from '../data/reads'
-import {
-  receivedFilter,
-  shipmentName,
-  type Agent,
-  type Box,
-  type Folder,
-  type Pending,
-  type Thread,
-} from '../lib/inbox'
+import { inboxList, inboxMarks } from '../data/inboxList'
+import type { Agent, Box, Folder, Pending, Thread } from '../lib/inbox'
 
 export type Toast = (text: string, kind?: 'success' | 'error') => void
 
@@ -39,6 +23,7 @@ export function useInboxThreads({
 }) {
   const [threads, setThreads] = useState<Thread[]>([])
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const [linked, setLinked] = useState<Set<string>>(new Set())
   const [agents, setAgents] = useState<Map<string, Agent>>(new Map())
   const [pending, setPending] = useState<Map<string, Pending>>(new Map())
@@ -47,6 +32,7 @@ export function useInboxThreads({
 
   const load = useCallback(async () => {
     if (!scope) return
+    setWhy('')
     // show the list seen last time at once, then reload it
     const mine = ++round.current // a slower answer for a tab or folder that was left must not replace this list
     const late = () => mine !== round.current
@@ -57,71 +43,23 @@ export function useInboxThreads({
       setThreads(seen)
       setLoading(false)
     } else setLoading(true)
-    let tq = openThreads(supabase)
-    if (folder === 'inbox' || folder === 'sent') {
-      // A thread is in Sent when one of its messages was sent from the mailbox; Inbox when one was received.
-      // Threads moved to a folder leave the Inbox.
-      let mq = recentMessageThreads(supabase)
-      if (folder === 'sent') mq = mq.eq('is_sent', true)
-      else mq = mq.or(receivedFilter(boxes))
-      const { data: m, error: me } = await mq
-      if (late()) return
-      if (me) {
-        toast(errMsg(me), 'error')
-        setLoading(false)
-        return
-      }
-      const ids = Array.from(new Set((m || []).map(r => r.thread_id)))
-      if (!ids.length) {
-        setThreads([])
-        setLoading(false)
-        lastPut(supabase, lk, [])
-        return
-      }
-      tq = tq.in('id', ids.slice(0, 300))
-      if (folder === 'inbox') tq = tq.is('folder_id', null)
-    } else {
-      tq = tq.eq('folder_id', folder)
-    }
-    if (scope === 'personal') tq = tq.not('user_mailbox_id', 'is', null)
-    else if (scope !== 'all') tq = tq.eq('mailbox_id', scope)
-    const { data, error } = await tq
+    const list = await inboxList(supabase, { scope, folder, boxes })
     if (late()) return
-    if (error) toast(errMsg(error), 'error')
-    const list = (data || []) as Thread[]
-    setThreads(list)
+    setWhy(list.why)
     setLoading(false)
-    if (!error) lastPut(supabase, lk, list)
-    if (list.length) {
-      const ids = list.map(t => t.id)
-      const [{ data: l }, { data: ag }] = await Promise.all([
-        linkedThreads(supabase, ids),
-        agentThreadsOf(supabase, ids),
-      ])
-      if (late()) return
-      setLinked(new Set((l || []).map(r => r.thread_id)))
-      const am = new Map<string, Agent>(((ag || []) as Agent[]).map(a => [a.thread_id, a]))
-      setAgents(am)
-      const aids = Array.from(am.values()).map(a => a.id)
-      const sids = Array.from(
-        new Set(
-          Array.from(am.values())
-            .map(a => a.shipment_id)
-            .filter(Boolean),
-        ),
-      ) as string[]
-      const [{ data: pd }, { data: sh }] = await Promise.all([
-        aids.length ? pendingAgentMail(supabase, aids) : Promise.resolve({ data: [] }),
-        sids.length ? shipmentRefs(supabase, sids) : Promise.resolve({ data: [] }),
-      ])
-      if (late()) return
-      setPending(new Map(((pd || []) as Pending[]).map(p => [p.agent_thread_id, p])))
-      setRefs(new Map((sh || []).map(r => [r.id, shipmentName(r)])))
-    } else {
-      setLinked(new Set())
-      setAgents(new Map())
-      setPending(new Map())
+    if (list.why) {
+      if (!seen) setThreads([]) // never the e-mails of the folder before
+      return
     }
+    setThreads(list.threads)
+    lastPut(supabase, lk, list.threads)
+    const marks = await inboxMarks(supabase, list.threads)
+    if (late()) return
+    if (marks.why) toast(marks.why, 'error')
+    setLinked(marks.linked)
+    setAgents(marks.agents)
+    setPending(marks.pending)
+    setRefs(marks.refs)
   }, [supabase, folder, scope, boxes, toast])
   useEffect(() => {
     load()
@@ -136,6 +74,7 @@ export function useInboxThreads({
     setThreads,
     loading,
     setLoading,
+    why,
     linked,
     setLinked,
     agents,

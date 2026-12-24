@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { openStart } from '@/infra/session/openStart'
 import { createClient } from '@/infra/supabase/client'
-import { isAuthRetryableFetchError } from '@supabase/supabase-js'
+import { codeRefusal, TRY_AGAIN } from '@/shared/lib/signInCode'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 const F = "'Poppins',sans-serif"
@@ -36,7 +36,7 @@ export default function MfaPage() {
       }
       supabase.auth.mfa.listFactors().then(({ data: f, error }) => {
         // the start page would send the person back here, again and again
-        if (error) return setWhy('Something went wrong. Please try again')
+        if (error) return setWhy(TRY_AGAIN)
         setWhy('')
         const v = f.totp.find(x => x.status === 'verified')
         if (v) setFactorId(v.id)
@@ -53,9 +53,9 @@ export default function MfaPage() {
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, '') })
     setBusy(false)
     if (error) {
-      if (isAuthRetryableFetchError(error)) return setErr('Something went wrong. Please try again')
-      setErr('That code did not work. Try again with the newest code.')
-      setCode('')
+      const refused = codeRefusal(error)
+      setErr(refused.why)
+      if (!refused.again) setCode('')
       return
     }
     await openStart(supabase, router)

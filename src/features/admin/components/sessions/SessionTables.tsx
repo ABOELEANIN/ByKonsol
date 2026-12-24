@@ -115,10 +115,10 @@ function UserSessions({ u }: { u: SessionUser }) {
 }
 
 export function UsersTable({ m }: { m: Sessions }) {
-  if (m.loading || !m.rows.length)
+  if (!m.rows.length)
     return (
       <Panel>
-        <Empty>{m.loading ? 'Loading…' : m.onlyOpen ? 'Nobody is signed in right now.' : 'No users found.'}</Empty>
+        <Empty>{m.onlyOpen && !m.q.trim() ? 'Nobody is signed in right now.' : 'No users found.'}</Empty>
       </Panel>
     )
   return (
