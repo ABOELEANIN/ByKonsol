@@ -5576,6 +5576,17 @@ test.describe('customs with a second person', () => {
       'PART_APPROVED60/12/45',
     )
 
+    // the same export in a period of a qualified zone: nobody has said yet whether the two go together
+    screenSql(`with t as (select tenant_id as id from public.users where username = 'manager'),
+      f as (insert into cst.qiz_facility (tenant_id, name) select id, 'Pair ${no}' from t returning id, tenant_id),
+      p as (insert into cst.qiz_period (tenant_id, facility_id, first_day, last_day, currency) select tenant_id, id, '2026-01-01', '2026-12-31', 'EGP' from f returning id, tenant_id)
+    insert into cst.qiz_entry (period_id, tenant_id, kind, day, partner, document_ref, amount, currency, declaration_line_id)
+      select p.id, p.tenant_id, 'EXPORT', '2026-06-01', 'Buyer', 'PAIR-${no}', 1, 'EGP', l.id from p, cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = 'ECD-${no}' limit 1`)
+    await tab('WHAT GOES TOGETHER')
+    const twice = main.locator('tr', { hasText: `ECD-${no}` })
+    await expect(twice).toContainText(`PAIR-${no}`)
+    await expect(twice).toContainText('Has to be checked')
+
     // the money of the organization, and the sources nobody confirmed
     await tab('OVERVIEW')
     await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
@@ -6010,6 +6021,31 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   await expect(main.locator('tr', { hasText: 'MSCU1001008' })).toContainText('300.00 EGP')
   await expect(main.locator('tr', { hasText: 'MSCU1002004' })).toContainText('700.00 EGP')
   await expect(main.getByText('1,000.00 EGP')).toBeVisible()
+})
+
+test('what goes together: a portal admin gives an answer in law only with its source', async ({ page }) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+  const law = `Pair ${Date.now() % 1000000}`
+  screenSql(
+    `insert into cst.reg_source (module, jurisdiction, authority, regulation, says) values ('EZN', 'EG', 'Zone', '${law}', 'Only for the test')`,
+  )
+  await signIn(page, 'platform')
+  await page.goto('/customs/claims')
+  await main.getByRole('button', { name: 'WHAT GOES TOGETHER', exact: true }).click()
+  const pair = main.locator('tr', { hasText: 'Economic zone + Free zone' })
+  await expect(pair).toContainText('Has to be checked')
+  await pair.getByRole('button', { name: 'EDIT' }).click()
+  await field('ANSWER').selectOption({ label: 'Go together' })
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Choose the legal source of the answer')).toBeVisible()
+  await field('LEGAL SOURCE').selectOption({ label: law })
+  await field('REASON').fill('Read for the test')
+  await form.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(form).toHaveCount(0)
+  await expect(pair).toContainText(law)
+  await expect(pair).toContainText('Not confirmed')
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {

@@ -425,6 +425,7 @@ read | cst.qiz_facility | SL
 read | cst.qiz_period | SL
 read | cst.qiz_rule | SLX
 read | cst.reg_source | SLX
+read | cst.regime_pair | SLX
 read | cst.valuation_rule | SLX
 read | data_quality_score | S
 read | departments | SLDIU

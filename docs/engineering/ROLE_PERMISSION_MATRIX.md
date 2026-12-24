@@ -172,6 +172,7 @@ Empty: nobody.
 | cst.qiz_period                               | SL      |      |        |        |
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
+| cst.regime_pair                              | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |

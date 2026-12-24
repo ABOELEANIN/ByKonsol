@@ -236,7 +236,8 @@
         "cst.claim_line",
         "cst.claim_event",
         "goods_services.export_consumption_alloc",
-        "goods_services.entitlement_scheme"
+        "goods_services.entitlement_scheme",
+        "cst.regime_pair"
       ],
       "criteria": [
         {
@@ -413,7 +414,7 @@
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql"
       ],
-      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line"],
+      "objects": ["cst.claim", "cst.claim_line", "cst.claim_event", "cst.declaration_line", "cst.regime_pair"],
       "criteria": [
         {
           "id": "EDF-1",
@@ -456,9 +457,9 @@
           "dimension": "logic",
           "requirement": "Exports of free zones are left out",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not enforced",
-          "outstanding": "Rule in the programme table"
+          "status": "partial",
+          "evidence": "34_pairs.sql: as soon as the list says that EDF and a free zone exclude each other, the second one is refused",
+          "outstanding": "The legal source of that answer"
         },
         {
           "id": "EDF-6",
@@ -845,14 +846,19 @@
     "COO": {
       "name": "Certificate of origin",
       "purpose": "Whether goods have the origin a trade agreement asks for, and the paper that says so.",
-      "files": ["src/features/customs/components/custody/", "src/features/origin/"],
+      "files": [
+        "src/features/customs/components/custody/",
+        "src/features/origin/",
+        "src/features/claims/components/Pairs.tsx"
+      ],
       "objects": [
         "goods_services.origin_scheme",
         "goods_services.origin_rule",
         "goods_services.origin_determination",
         "goods_services.lot_origin_history",
         "cst.origin_proof",
-        "cst.origin_proof_line"
+        "cst.origin_proof_line",
+        "cst.regime_pair"
       ],
       "criteria": [
         {

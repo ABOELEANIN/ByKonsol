@@ -5262,6 +5262,16 @@ export type Database = {
         }
         Returns: { code: string | null; name: string | null }[]
       }
+      fn_pair_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_pair_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_partner_delete_row: {
         Args: {
           p_tenant: string | null
