@@ -1,5 +1,11 @@
+import { AppIcon } from '@/shared/ui/PageIcon'
+import type { IconName } from '@/shared/ui/iconMap'
 import { font } from '../../lib/mapLib'
 import type { MyMap } from '../useMyMap'
+
+const Sign = ({ name }: { name: IconName }) => (
+  <AppIcon name={name} size={16} style={{ verticalAlign: 'text-bottom' }} />
+)
 
 /** For a director: every organization at a glance */
 export function OrganizationChips({ m }: { m: MyMap }) {
@@ -47,17 +53,17 @@ export function OrganizationChips({ m }: { m: MyMap }) {
           </span>
           {r.transit > 0 && (
             <span style={{ color: '#38BDF8' }}>
-              ✈ <span translate="no">{r.transit}</span>
+              <Sign name="map-status-in-transit" /> <span translate="no">{r.transit}</span>
             </span>
           )}
           {r.customs > 0 && (
             <span style={{ color: '#F59E0B' }}>
-              🛡 <span translate="no">{r.customs}</span>
+              <Sign name="map-status-at-customs" /> <span translate="no">{r.customs}</span>
             </span>
           )}
           {r.delayed > 0 && (
             <span style={{ color: '#EF4444' }}>
-              ⚠ <span translate="no">{r.delayed}</span>
+              <Sign name="map-status-delayed" /> <span translate="no">{r.delayed}</span>
             </span>
           )}
         </button>
