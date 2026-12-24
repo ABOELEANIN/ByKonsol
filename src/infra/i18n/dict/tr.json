@@ -6350,5 +6350,10 @@
   "This price cannot be worked out yet: the weight, volume, value or containers of the goods are not known": "Bu fiyat henüz hesaplanamıyor: malların ağırlığı, hacmi, değeri veya konteynerleri bilinmiyor",
   "This price costs nothing here": "Bu fiyatın burada bir maliyeti yok",
   "Choose the first and the last day": "İlk ve son günü seçin",
-  "More than 2,000 lots were received in this time. Choose fewer days.": "Bu sürede 2.000'den fazla parti alındı. Daha az gün seçin."
+  "More than 2,000 lots were received in this time. Choose fewer days.": "Bu sürede 2.000'den fazla parti alındı. Daha az gün seçin.",
+  "SHIPMENT DOCUMENTS": "SEVKİYAT BELGELERİ",
+  "SEAL": "MÜHÜR",
+  "ORIGINALS": "ORİJİNAL SAYISI",
+  "Copy for your files. Only the original of the one who issues this paper counts.": "Dosyanız için kopya. Yalnızca bu belgeyi düzenleyenin verdiği asıl nüsha geçerlidir.",
+  "No invoice, certificate or customs declaration is linked to this shipment yet.": "Bu sevkiyata henüz fatura, sertifika veya gümrük beyannamesi bağlanmadı."
 }

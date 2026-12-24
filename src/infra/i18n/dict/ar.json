@@ -6350,5 +6350,10 @@
   "This price cannot be worked out yet: the weight, volume, value or containers of the goods are not known": "لا يمكن حساب هذا السعر بعد: وزن البضاعة أو حجمها أو قيمتها أو حاوياتها غير معروفة",
   "This price costs nothing here": "لا يكلف هذا السعر شيئًا هنا",
   "Choose the first and the last day": "اختر اليوم الأول واليوم الأخير",
-  "More than 2,000 lots were received in this time. Choose fewer days.": "استُلمت أكثر من 2,000 دفعة في هذه الفترة. اختر أيامًا أقل."
+  "More than 2,000 lots were received in this time. Choose fewer days.": "استُلمت أكثر من 2,000 دفعة في هذه الفترة. اختر أيامًا أقل.",
+  "SHIPMENT DOCUMENTS": "مستندات الشحنة",
+  "SEAL": "الختم الجمركي للحاوية",
+  "ORIGINALS": "عدد النسخ الأصلية",
+  "Copy for your files. Only the original of the one who issues this paper counts.": "نسخة لملفاتك. المعتمد هو الأصل الصادر من جهة إصدار هذا المستند فقط.",
+  "No invoice, certificate or customs declaration is linked to this shipment yet.": "لا توجد بعد فاتورة أو شهادة أو إقرار جمركي مرتبط بهذه الشحنة."
 }

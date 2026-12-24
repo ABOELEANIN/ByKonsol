@@ -6350,5 +6350,10 @@
   "This price cannot be worked out yet: the weight, volume, value or containers of the goods are not known": "Ce prix ne peut pas encore être calculé : le poids, le volume, la valeur ou les conteneurs des marchandises ne sont pas connus",
   "This price costs nothing here": "Ce prix ne coûte rien ici",
   "Choose the first and the last day": "Choisissez le premier et le dernier jour",
-  "More than 2,000 lots were received in this time. Choose fewer days.": "Plus de 2 000 lots ont été reçus pendant cette période. Choisissez moins de jours."
+  "More than 2,000 lots were received in this time. Choose fewer days.": "Plus de 2 000 lots ont été reçus pendant cette période. Choisissez moins de jours.",
+  "SHIPMENT DOCUMENTS": "DOCUMENTS DE L'EXPÉDITION",
+  "SEAL": "SCELLÉ",
+  "ORIGINALS": "ORIGINAUX",
+  "Copy for your files. Only the original of the one who issues this paper counts.": "Copie pour vos dossiers. Seul l'original de celui qui émet ce document fait foi.",
+  "No invoice, certificate or customs declaration is linked to this shipment yet.": "Aucune facture, aucun certificat ni aucune déclaration en douane n'est encore lié à cette expédition."
 }

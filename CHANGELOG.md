@@ -7,6 +7,10 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- SHIPMENT DOCUMENTS, a card on the page of a shipment: the commercial invoice, packing list, transport document (bill of lading, air waybill or road
+  consignment note), certificates of origin and customs declarations that are linked to it, to look at and to print on the paper of the organization
+  with the paper, orientation and design that DOCUMENT SETTINGS gives each document type.
+- ECONOMIC ZONE is a regime of a customs declaration, treated like a free zone: goods in custody, duty suspended. A new site can have it too.
 - GUARANTEES & CLAIMS (new menu group CUSTOMS & COMPLIANCE): customs guarantees with every use and release, the duty that was really paid
   beside its estimate, claims for duty back (drawback) and export support from draft to money received with approval by a second person,
   deadlines, amounts per currency, and a register of the legal sources with what nobody has confirmed yet.

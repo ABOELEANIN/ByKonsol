@@ -5,6 +5,8 @@ import {
   colorOf,
   type ContractChoice,
   JourneyCard,
+  type Papers,
+  PapersCard,
   PhaseList,
   type PortDays,
   PortDaysCard,
@@ -20,6 +22,7 @@ import {
   getShared,
   shipmentDetail,
   shipmentJourney,
+  shipmentPapers,
   shipmentPortDays,
   shipmentSteps,
   shipmentView,
@@ -53,7 +56,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
     return <SharedOnly id={id} shared={shared} isManager={isManager} />
   }
 
-  const [{ data: toolRows }, details, stepList, { data: journey }, { data: days }, { data: contracts }] =
+  const [{ data: toolRows }, details, stepList, { data: journey }, { data: days }, { data: contracts }, paperList] =
     await Promise.all([
       systemTools(supabase),
       shipmentDetail(supabase, id),
@@ -61,6 +64,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       shipmentJourney(supabase, id),
       shipmentPortDays(supabase, id),
       contractChoices(supabase),
+      shipmentPapers(supabase, id),
     ])
   const [detail, steps] = [found(details), needed(stepList)]
   const tools = rowsOf<SystemTool>(toolRows)
@@ -77,6 +81,7 @@ export default async function ShipmentDetailPage(props: { params: Promise<{ id: 
       <ShipmentFacts shipment={shipment} detail={detail} />
       <JourneyCard shipmentId={id} journey={journey as Journey | null} />
       <PortDaysCard shipmentId={id} days={days as PortDays | null} contracts={rowsOf<ContractChoice>(contracts)} />
+      <PapersCard papers={needed(paperList) as Papers | null} />
       {detail?.tenant_id && <ShipmentEmails shipmentId={id} />}
       <PhaseList
         steps={steps}

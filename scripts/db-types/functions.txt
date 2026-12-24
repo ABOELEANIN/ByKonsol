@@ -337,6 +337,7 @@ fn_shipment_journey(p_shipment uuid)>jsonb
 fn_shipment_journey_save(p_shipment uuid, p_data jsonb)>jsonb
 fn_shipment_port_days(p_shipment uuid)>jsonb
 fn_shipment_port_days_save(p_shipment uuid, p_data jsonb)>jsonb
+fn_shipment_papers(p_shipment uuid)>jsonb
 fn_shipment_party_candidates(p_shipment uuid)>TABLE(organization_id uuid, name text)
 fn_shipment_shared(p_shipment uuid)>jsonb
 fn_shipment_start(p_shipment uuid)>void
