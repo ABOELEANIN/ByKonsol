@@ -7,6 +7,7 @@ import {
   kindForm,
   labelIn,
   MIXABLE,
+  serviceChoices,
   TREATMENTS,
   type Home,
   type Kind,
@@ -70,13 +71,14 @@ export function Kinds({ m, home }: { m: Landed; home: Home }) {
       {home.types.length === 0 ? (
         <Empty>No kinds of cost yet.</Empty>
       ) : (
-        <Table heads={['CODE', 'NAME', 'DIVIDED BY', 'TREATMENT', 'FIRST DAY', '']}>
+        <Table heads={['CODE', 'NAME', 'SERVICE', 'DIVIDED BY', 'TREATMENT', 'FIRST DAY', '']}>
           {home.types.map(k => (
             <tr key={k.charge_code + k.effective_from}>
               <Td style={{ color: C.text }}>
                 <Value>{k.charge_code}</Value>
               </Td>
               <Td>{k.name}</Td>
+              <Td>{k.service ? `${k.service} · ${k.service_name}` : '—'}</Td>
               <Td>
                 <Word>{labelIn(BASES, k.basis)}</Word>
                 <Mix of={k.mix} />
@@ -100,7 +102,7 @@ export function Kinds({ m, home }: { m: Landed; home: Home }) {
   )
 }
 
-export function KindWindow({ m }: { m: Landed }) {
+export function KindWindow({ m, home }: { m: Landed; home: Home }) {
   const { row: f, change, close } = m.kind
   if (!f) return null
   const set = (part: Partial<KindForm>) => change(x => ({ ...x, ...part }))
@@ -124,6 +126,9 @@ export function KindWindow({ m }: { m: Landed }) {
         </Field>
         <Field label="NAME" required>
           <Input value={f.name} maxLength={200} onChange={e => set({ name: e.target.value })} />
+        </Field>
+        <Field label="SERVICE">
+          <Select value={f.service} onChange={service => set({ service })} options={serviceChoices(home)} />
         </Field>
         <Field label="DIVIDED BY">
           <Select value={f.basis} disabled={f.used} onChange={basis => set({ basis })} options={BASES} />
@@ -157,8 +162,12 @@ export function KindWindow({ m }: { m: Landed }) {
           />
         </Field>
       </div>
+      <Hint>
+        A service is something you buy, and it is listed in Goods &amp; Services. A tax, such as import VAT, has no
+        service.
+      </Hint>
       {f.basis === 'MIX' && <MixFields f={f} set={set} />}
-      {f.used && <Hint>This kind of cost is in use: only its name can be changed.</Hint>}
+      {f.used && <Hint>This kind of cost is in use: only its name and its service can be changed.</Hint>}
     </RecordWindow>
   )
 }

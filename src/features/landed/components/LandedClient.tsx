@@ -48,7 +48,7 @@ export function LandedClient() {
           {m.tab === 'REPORTS' && <CostReports flash={flash} />}
           <ChargeWindow m={m} home={m.home} />
           <ContainerWindow m={m} />
-          <KindWindow m={m} />
+          <KindWindow m={m} home={m.home} />
           <PackingWindow m={m} />
           <PriceWindow m={m} home={m.home} />
         </>

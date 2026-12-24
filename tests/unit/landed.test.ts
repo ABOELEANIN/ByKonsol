@@ -47,9 +47,14 @@ describe('the windows', () => {
     expect(one).not.toHaveProperty('lot')
   })
   it('a new kind begins with this year, an old one keeps its day', () => {
-    expect(kindForm({}, '2026-12-24')).toMatchObject({ isNew: true, basis: 'VALUE', effective_from: '2026-01-01' })
+    expect(kindForm({}, '2026-12-24')).toMatchObject({
+      isNew: true,
+      service: '+',
+      basis: 'VALUE',
+      effective_from: '2026-01-01',
+    })
     expect(kindForm({ charge_code: 'PORT', used: true, effective_from: '2025-05-05' }, '2026-12-24')).toMatchObject({
-      ...{ isNew: false, used: true, effective_from: '2025-05-05' },
+      ...{ isNew: false, used: true, service: '', effective_from: '2025-05-05' },
     })
   })
   it('a container shows only what was entered for itself', () => {
