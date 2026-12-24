@@ -1,62 +1,63 @@
-// Map pin markup shared by the flat map (globe.ts) and the 3D globe (world3d.ts).
+// My MAP: the owner's small pictures for ports, places and vehicles (public/icons/v1/map), on the globe and the flat map.
+// Browsers keep them for a year: a picture that is drawn again gets a file name of its own.
 
-function pinPx(k: string, r?: number) {
-  return k === 'S'
-    ? r === 1
-      ? 30
-      : r === 2
-        ? 25
-        : r === 3
-          ? 21
-          : r === 4
-            ? 18
-            : 16
-    : k === 'A'
-      ? r === 1
-        ? 26
-        : 18
-      : k === 'D'
-        ? 20
-        : k === 'B'
-          ? 17
-          : 15
+/** Vessel type from AIS-style text: container, bulk / general cargo, tanker or ro-ro. */
+export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' | 'RORO' {
+  const x = (t || '').toLowerCase()
+  if (/tank|lng|lpg|oil|chemical/.test(x)) return 'TANKER'
+  if (/ro-?ro|vehicle|car carrier|pctc/.test(x)) return 'RORO'
+  if (/bulk|general|cargo ship|multi/.test(x) && !/container/.test(x)) return 'BULK'
+  return 'CONTAINER'
 }
 
-export function pinHtml(st: { bg: string; svg: string }, k: string, r: number | undefined, shadow: string) {
-  const s = pinPx(k, r),
-    m = (18 - s) / 2,
-    ic = Math.round(s * 0.56)
-  return (
-    '<span style="display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:' +
-    s +
-    'px;height:' +
-    s +
-    'px;margin:' +
-    m +
-    'px 0 ' +
-    m +
-    'px ' +
-    m +
-    'px;border-radius:50%;background:' +
-    st.bg +
-    ';border:2px solid #fff;box-shadow:' +
-    shadow +
-    '">' +
-    st.svg.replace('width="10" height="10"', 'width="' + ic + '" height="' + ic + '"') +
-    '</span>'
-  )
+const FOLDER = '/icons/v1/map/'
+/** Port kinds of W3Port, and the kinds of places a shipment stands at */
+const PIN: Record<string, string> = {
+  S: 'sea-port',
+  A: 'airport',
+  D: 'dry-port',
+  W: 'waterway',
+  M: 'multimodal',
+  B: 'border',
+  PORT: 'sea-port',
+  AIRPORT: 'airport',
+  CUSTOMS: 'customs',
+  FACTORY: 'factory',
+  OFFICE: 'office',
+}
+/** The round sign of a port or place */
+export const pinPicture = (kind: string) => `${FOLDER}pin-${PIN[kind] || 'warehouse'}.webp`
+
+const SHIP = { CONTAINER: 'container', BULK: 'bulk', TANKER: 'tanker', RORO: 'roro' }
+/** A plane, a truck or the right kind of ship, seen from above with the front up */
+export function vehiclePicture(kind: string, type?: string | null) {
+  if (kind === 'FLIGHT') return `${FOLDER}plane.webp`
+  return kind === 'TRUCK' ? `${FOLDER}truck.webp` : `${FOLDER}ship-${SHIP[vesselType(type)]}.webp`
 }
 
-export function twinHtml(st: { bg: string; svg: string }, r: number | undefined, shadow: string) {
-  const one = pinHtml(st, 'B', r, shadow),
-    s = pinPx('B', r),
-    m = (18 - s) / 2,
-    mg = 'margin:' + m + 'px 0 ' + m + 'px ' + m + 'px'
+/** How large a sign is, by the rank of the port (1 = the largest ports) */
+const SIZES: Record<string, number[]> = { S: [34, 29, 25, 22, 20], A: [30, 22], D: [24], B: [21] }
+function pinPx(kind: string, rank = 9) {
+  const sizes = SIZES[kind] || [19]
+  return sizes[Math.min(rank, sizes.length) - 1]
+}
+
+/** Every sign takes 22 points in its line, whatever its size, so the names stay in one line with the ports */
+export function pinHtml(kind: string, rank: number | undefined, shadow: string) {
+  const px = pinPx(kind, rank),
+    room = (22 - px) / 2
+  return `<span style="flex:0 0 auto;width:${px}px;height:${px}px;margin:${room}px 0 ${room}px ${room}px;border-radius:50%;background:url(${pinPicture(kind)}) center/100% 100%;box-shadow:${shadow}"></span>`
+}
+
+/** A border has two sides: two signs, the one of the neighbour darker and half behind the first */
+export function twinHtml(rank: number | undefined, shadow: string) {
+  const one = pinHtml('B', rank, shadow),
+    px = pinPx('B', rank),
+    behind = `margin-left:${9 - px}px;`
   return (
-    one.replace(mg, 'margin:' + m + 'px 0 ' + m + 'px ' + (5 - s) + 'px') +
+    one.replace('border-radius', `${behind}border-radius`) +
     one
-      .replace(mg, 'margin:' + m + 'px 0 ' + m + 'px 0')
-      .replace('background:' + st.bg, 'background:#7F1D1D')
-      .replace('<span style=', '<span data-nb="1" style=')
+      .replace('border-radius', 'margin-left:0;filter:brightness(.72);border-radius')
+      .replace('<span ', '<span data-nb="1" ')
   )
 }

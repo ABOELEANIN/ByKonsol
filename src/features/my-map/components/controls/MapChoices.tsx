@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { font } from '../../lib/mapLib'
+import { pinPicture } from '../../lib/pins'
 import { kindsOf, switched } from '../../lib/portKinds'
 import type { MyMap } from '../useMyMap'
 
@@ -171,17 +172,14 @@ export function PortTypes({ m }: { m: MyMap }) {
           <span>All</span>
         </label>
         <div style={{ height: 1, background: '#E2E8F0', margin: '3px 0' }} />
-        {kinds.map(({ kind: k, color: col, name }) => (
+        {kinds.map(({ kind: k, name }) => (
           <label key={k} style={rowStyle}>
             <input type="checkbox" checked={on.includes(k)} onChange={() => put(switched(all, portKinds, k))} />
             <span
               style={{
-                width: 11,
-                height: 11,
-                borderRadius: '50%',
-                background: col,
-                border: '1.5px solid #fff',
-                boxShadow: '0 0 0 1px ' + (col === '#FFFFFF' ? '#64748B' : col),
+                width: 20,
+                height: 20,
+                background: `url(${pinPicture(k)}) center/100% 100%`,
                 flex: '0 0 auto',
               }}
             />

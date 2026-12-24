@@ -40,7 +40,7 @@ const info = {
     },
     labels: [{ code: 'EG', en: 'Egypt', lon: 20, lat: 27, size: 9 }],
   },
-  ...{ route: null, flows: false, track: null, sun: null, pins: { M: { bg: '#000', tx: '#fff', svg: '' } } },
+  ...{ route: null, flows: false, track: null, sun: null },
   ...{ view: { lat: 27, lon: 30, dist: 60 }, pick, cname: (_: string, en: string) => en, compass: () => null },
 } as unknown as ReturnType<ConstructorParameters<typeof EarthGlobe>[2]['satInfo']>
 const mark = (text: string) =>

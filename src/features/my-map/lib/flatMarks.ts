@@ -1,7 +1,8 @@
 // My MAP on a device without 3D: the marks of the flat map, how they are grouped, and the lines between them.
 import type { Ship, Carrier } from './mapLib'
 import { KIND_COLOR, CAT, font } from './mapLib'
-import { type LLayers, type LMap, type Sel, PLACE_COLOR, ICON, esc, leaflet, splitRoute } from './map-helpers'
+import { type LLayers, type LMap, type Sel, esc, leaflet, placeKind, splitRoute } from './map-helpers'
+import { pinPicture, vehiclePicture } from './pins'
 import { isMoving } from './shipCard'
 
 type L = NonNullable<ReturnType<typeof leaflet>>
@@ -42,8 +43,7 @@ const badge = (n: number, color: string) =>
 const priority = (active: boolean, pri: number, count: number) => (active ? 1e7 : 0) + pri * 1e3 + count
 
 export function placeMark(p: Place, { sel, byCompany, ringOf, priOf }: Look): Mark {
-  const color = PLACE_COLOR[p.kind] || '#818CF8',
-    ring = ringOf(p.ships)
+  const ring = ringOf(p.ships)
   const active = sel?.type === 'place' && sel.key === p.key
   const late = ring === CAT.DELAYED.color && !byCompany
   return {
@@ -64,25 +64,15 @@ export function placeMark(p: Place, { sel, byCompany, ringOf, priOf }: Look): Ma
         .slice(0, 3)
         .join(', '),
     )}${p.ships.length > 3 ? '…' : ''}`,
-    html: `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:${color}${active ? '' : 'CC'};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 7 : 5}px ${ring}44,0 2px 8px rgba(0,0,0,.45)">
+    html: `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:url(${pinPicture(placeKind(p.kind, p.name))}) center/100% 100%;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 7 : 5}px ${ring}44,0 2px 8px rgba(0,0,0,.45)">
         ${late ? `<span style="position:absolute;inset:-4px;border-radius:50%;border:2px solid ${ring};animation:bykPulse 1.6s ease-out infinite"></span>` : ''}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06080D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[p.kind] || ICON.SITE}"/></svg>${badge(p.ships.length, '#F8FAFC')}</div>`,
+        ${badge(p.ships.length, '#F8FAFC')}</div>`,
   }
 }
 
-/** The picture of a carrier: a plane is filled and turned, a ship shows its course as a line behind it */
-function carrierPicture(c: Carrier, color: string) {
-  const plane = c.kind === 'FLIGHT'
-  const look = plane
-    ? `style="transform:rotate(${c.heading ?? 0}deg)" fill="${color}" stroke="${color}" stroke-width="0.6"`
-    : `style="transform:rotate(0deg)" fill="none" stroke="${color}" stroke-width="2"`
-  const course =
-    c.kind === 'VESSEL' && c.heading != null
-      ? `<span style="position:absolute;left:50%;top:50%;width:2px;height:24px;margin-left:-1px;transform-origin:50% 0;transform:rotate(${c.heading + 180}deg);background:linear-gradient(${color},transparent)"></span>`
-      : ''
-  return `<svg width="20" height="20" viewBox="0 0 24 24" ${look} stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[c.kind]}"/></svg>
-        ${course}`
-}
+/** The picture of a carrier from above, turned the way it goes */
+const carrierPicture = (c: Carrier) =>
+  `<span style="position:absolute;inset:-5px;background:url(${vehiclePicture(c.kind, c.vessel_type)}) center/100% 100%;transform:rotate(${c.heading ?? 0}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))"></span>`
 
 export function carrierMark(
   { c, ships }: { c: Carrier; ships: Ship[] },
@@ -109,7 +99,7 @@ export function carrierMark(
     tip: `<b>${esc(c.name)}</b> · ${esc(c.from_code || '')} → ${esc(c.to_code || '')}<br>${ships.length}`,
     html: `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:rgba(6,8,13,.82);border:2px solid ${color};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${ring},0 0 0 ${active ? 8 : 0}px ${ring}55,0 2px 10px rgba(0,0,0,.5)">
         ${pulse}
-        ${carrierPicture(c, color)}
+        ${carrierPicture(c)}
         ${badge(ships.length, color)}</div>`,
   }
 }
@@ -190,7 +180,8 @@ export function openGroup(map: LMap, g: Group, spread: (s: Spider) => void) {
   )
 }
 
-const SIGN: Record<string, string> = { VESSEL: '⛴', FLIGHT: '✈', TRUCK: '🚚', PORT: '⚓', AIRPORT: '🛫', CUSTOMS: '🛡' }
+const signOf = (x: Mark) =>
+  `<span style="width:20px;height:20px;background:url(${x.type === 'carrier' ? vehiclePicture(x.kind) : pinPicture(x.kind)}) center/100% 100%"></span>`
 type Here = { L: L; map: LMap; g: Group; ll: [number, number] }
 /** A short list of everything in a group, ready to pick from */
 export function listHere({ L, map, g, ll }: Here, pick: (it: Mark) => void) {
@@ -200,7 +191,7 @@ export function listHere({ L, map, g, ll }: Here, pick: (it: Mark) => void) {
     g.mem
       .map(
         (x, i) =>
-          `<div data-i="${i}" class="byk-mm-hl" style="display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:5px;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:${x.ring}"></span><span>${SIGN[x.kind] || '⌂'}</span><b translate="no" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${esc(x.name)}</b>${x.count ? `<span translate="no">${x.count}</span>` : ''}</div>`,
+          `<div data-i="${i}" class="byk-mm-hl" style="display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:5px;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:${x.ring}"></span>${signOf(x)}<b translate="no" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${esc(x.name)}</b>${x.count ? `<span translate="no">${x.count}</span>` : ''}</div>`,
       )
       .join('') +
     '</div>'

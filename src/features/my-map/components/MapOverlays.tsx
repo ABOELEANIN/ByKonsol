@@ -3,7 +3,6 @@ import type { MyMap } from './useMyMap'
 import { CloseUpBar, FullSearch, MapNote, MoveHint } from './overlays/Hints'
 import { Legend, LegendButton } from './overlays/Legend'
 import { ReplayControls, SidePanel } from './overlays/Panels'
-import { PortLegend } from './overlays/PortLegend'
 import { PortPanel } from './overlays/PortPanel'
 
 /** Everything that lies over the map: legends, hints, search and panels */
@@ -12,7 +11,7 @@ export default function MapOverlays({ m }: { m: MyMap }) {
   return (
     <>
       <PortWindow m={m} />
-      {!narrow && <GlobeHints m={m} />}
+      {!narrow && <GlobeHint m={m} />}
       {inCloseUp && cuSpec && <CloseUpBar name={cuSpec.name} narrow={narrow} onBack={m.exitCloseUp} />}
       {full && <FullSearch m={m} />}
       {note && <MapNote m={m} />}
@@ -26,18 +25,8 @@ export default function MapOverlays({ m }: { m: MyMap }) {
 /** Nothing is chosen, or something that stands on the globe */
 const hasPlace = ({ sel, inCloseUp, selCarrier, selPlace }: MyMap) => !sel || inCloseUp || !!selCarrier || !!selPlace
 
-/** On a wide screen: the kinds of ports, and how the globe is moved */
-function GlobeHints({ m }: { m: MyMap }) {
-  const { view, w3Ready, inCloseUp, home, sel, replayOn, listOpen } = m
-  if (view !== '3D' || !w3Ready) return null
-  const free = !inCloseUp && !sel && !replayOn
-  return (
-    <>
-      {home && free && <PortLegend ports={home.ports} listOpen={listOpen} />}
-      {hasPlace(m) && <MoveHint m={m} />}
-    </>
-  )
-}
+/** On a wide screen: how the globe is moved */
+const GlobeHint = ({ m }: { m: MyMap }) => (m.view === '3D' && m.w3Ready && hasPlace(m) ? <MoveHint m={m} /> : null)
 
 /** What the colours mean; on a phone behind a button, and only while nothing is chosen */
 function Legends({ m }: { m: MyMap }) {

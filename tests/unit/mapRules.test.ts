@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // Small rules of My MAP: the state of a shipment, what comes next, pins, loads, and the place on the way.
+import { existsSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { along, endsOf, wayKey, withEstimates } from '@/features/my-map/lib/estimate'
 import { catOf, fmtNum, fmtSpan, journeySteps, nextStep, worstCat } from '@/features/my-map/lib/mapLib'
 import type { MapData, Ship } from '@/features/my-map/lib/mapLib'
 import { cargoUnits, esc, loadLeaflet, placeKey, placeKind } from '@/features/my-map/lib/map-helpers'
-import { pinHtml, twinHtml } from '@/features/my-map/lib/pins'
+import { pinHtml, pinPicture, twinHtml, vehiclePicture } from '@/features/my-map/lib/pins'
 
 const HOUR = 3600e3
 const NOW = Date.parse('2026-12-24T12:00:00Z')
@@ -79,11 +80,17 @@ describe('what is drawn', () => {
     expect([esc(null), esc(0)]).toEqual(['', '0'])
   })
   it('larger ports have larger pins', () => {
-    const st = { bg: '#111', svg: '<svg width="10" height="10"></svg>' }
-    const px = (k: string, r?: number) => Number(/;width:(\d+)px/.exec(pinHtml(st, k, r, 'none'))?.[1])
-    expect([1, 2, 3, 4, 5].map(r => px('S', r))).toEqual([30, 25, 21, 18, 16])
-    expect([px('A', 1), px('A', 2), px('D'), px('B'), px('?')]).toEqual([26, 18, 20, 17, 15])
-    expect(twinHtml(st, 1, 'none')).toMatch(/#111.*data-nb="1".*#7F1D1D/)
+    const px = (k: string, r?: number) => Number(/;width:(\d+)px/.exec(pinHtml(k, r, 'none'))?.[1])
+    expect([1, 2, 3, 4, 5, 9].map(r => px('S', r))).toEqual([34, 29, 25, 22, 20, 20])
+    expect([px('A', 1), px('A', 2), px('D'), px('B'), px('?')]).toEqual([30, 22, 24, 21, 19])
+    expect(twinHtml(1, 'none')).toMatch(/margin-left:-12px.*data-nb="1".*margin-left:0;filter:brightness/)
+  })
+  it('every port, place and vehicle has its picture', () => {
+    const shown = ['S', 'A', 'D', 'W', 'M', 'B', 'PORT', 'AIRPORT', 'CUSTOMS', 'FACTORY', 'OFFICE', 'WAREHOUSE']
+    const ships = ['LNG tanker', 'Ro-ro', 'Bulk carrier', 'Container ship', null].map(t => vehiclePicture('VESSEL', t))
+    expect(ships.map(s => /ship-(\w+)/.exec(s)?.[1])).toEqual(['tanker', 'roro', 'bulk', 'container', 'container'])
+    const all = [...shown.map(pinPicture), ...ships, vehiclePicture('FLIGHT'), vehiclePicture('TRUCK')]
+    expect(all.filter(f => !existsSync(`public${f}`))).toEqual([])
   })
   describe('the flat map', () => {
     const w = window as unknown as { L?: object; __bykLeaflet?: unknown }

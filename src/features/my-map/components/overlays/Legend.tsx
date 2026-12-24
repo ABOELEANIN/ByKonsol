@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { CAT, CAT_ORDER, font, KIND_COLOR } from '../../lib/mapLib'
-import { FLOW_COLOR, PLACE_COLOR } from '../../lib/map-helpers'
+import { CAT, CAT_ORDER, font } from '../../lib/mapLib'
+import { FLOW_COLOR } from '../../lib/map-helpers'
+import { pinPicture, vehiclePicture } from '../../lib/pins'
 import type { MyMap } from '../useMyMap'
-import { PortKinds } from './PortLegend'
+import { PortKinds } from './PortKinds'
 
 const FLOWS = [
   ['IMPORT', FLOW_COLOR.IMPORT, 'Import (inbound)'],
@@ -11,12 +12,12 @@ const FLOWS = [
   ['MIXED', FLOW_COLOR.MIXED, 'Import + export'],
 ]
 const THINGS = [
-  ['VESSEL', KIND_COLOR.VESSEL, 'Vessel'],
-  ['FLIGHT', KIND_COLOR.FLIGHT, 'Flight'],
-  ['TRUCK', KIND_COLOR.TRUCK, 'Truck'],
-  ['PORT', PLACE_COLOR.PORT, 'Port / airport'],
-  ['CUSTOMS', PLACE_COLOR.CUSTOMS, 'Customs'],
-  ['SITE', PLACE_COLOR.SITE, 'Site'],
+  [vehiclePicture('VESSEL'), 'Vessel'],
+  [vehiclePicture('FLIGHT'), 'Flight'],
+  [vehiclePicture('TRUCK'), 'Truck'],
+  [pinPicture('PORT'), 'Port / airport'],
+  [pinPicture('CUSTOMS'), 'Customs'],
+  [pinPicture('SITE'), 'Site'],
 ]
 
 /** On a phone the legend is opened with a button */
@@ -87,9 +88,20 @@ function Rings({ m }: { m: MyMap }) {
   ))
 }
 
+/** The kinds of ports of the country, while nothing is chosen on the globe */
+function Ports({ m: { view, home, sel, replayOn } }: { m: MyMap }) {
+  if (view !== '3D' || !home || sel || replayOn) return null
+  return (
+    <>
+      <NewLine />
+      <PortKinds ports={home.ports} />
+    </>
+  )
+}
+
 /** What the lines and colours on the map mean */
 export function Legend({ m }: { m: MyMap }) {
-  const { narrow, listOpen, replayOn, flows, view, home } = m
+  const { narrow, listOpen, replayOn, flows } = m
   return (
     <div
       style={{
@@ -126,16 +138,11 @@ export function Legend({ m }: { m: MyMap }) {
           </span>
         </>
       )}
-      {narrow && view === '3D' && home && (
-        <>
-          <NewLine />
-          <PortKinds ports={home.ports} />
-        </>
-      )}
+      <Ports m={m} />
       <NewLine />
-      {THINGS.map(([k, c, l]) => (
-        <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 9, height: 9, borderRadius: '50%', background: c }} />
+      {THINGS.map(([picture, l]) => (
+        <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ width: 18, height: 18, background: `url(${picture}) center/100% 100%` }} />
           {l}
         </span>
       ))}

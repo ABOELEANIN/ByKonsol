@@ -6,7 +6,8 @@ import { BOX_COLORS } from './world3d-vehicles'
 export { part, merge, M, MKS } from './world3d-parts'
 export type { MK } from './world3d-parts'
 
-export { vesselType, shipKit, planeKit, truckKit } from './world3d-vehicles'
+export { vesselType } from './pins'
+export { shipKit, planeKit, truckKit } from './world3d-vehicles'
 
 function customsHouse(T: Three, k: Kit) {
   // government building: podium, stone block, colonnade, pediment, flag

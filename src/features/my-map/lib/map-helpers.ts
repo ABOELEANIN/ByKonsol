@@ -79,18 +79,6 @@ export const cargoUnits = (s: Ship) =>
       : Math.max(1, Math.min(6, Math.ceil((s.packages || 10) / 10)))
 export const placeKey = (s: Ship) => s.place_code || `${s.lat},${s.lon}`
 
-export const ICON: Record<string, string> = {
-  VESSEL: 'M12 2v6M7 8h10l2 6H5zM3 18c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0',
-  FLIGHT:
-    'M12 2c.8 0 1.4.7 1.4 1.6v5.2l7.6 4.4v2l-7.6-2.3v4.6l2.4 1.8V21L12 20l-3.8 1v-1.7l2.4-1.8v-4.6L3 15.2v-2l7.6-4.4V3.6C10.6 2.7 11.2 2 12 2z',
-  TRUCK:
-    'M2 6h11v9H2zM13 9h4l3 3v3h-7zM6 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
-  CUSTOMS: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4',
-  PORT: 'M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 5v17M5 12H2a10 10 0 0 0 20 0h-3',
-  AIRPORT: 'M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 5v17M5 12H2a10 10 0 0 0 20 0h-3',
-  SITE: 'M3 21V9l9-6 9 6v12zM9 21v-6h6v6',
-}
-
 /** The Leaflet library (loaded from its CDN by loadLeaflet, then window.L). */
 type LeafletNS = typeof Leaflet
 export type LMap = Leaflet.Map & { __mo?: MutationObserver }
