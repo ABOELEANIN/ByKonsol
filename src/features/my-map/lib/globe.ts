@@ -286,15 +286,27 @@ export class EarthGlobe {
     const cam = this.scene.camera
     this.look(lat, lon, dist == null ? this.range(this.center()) : Math.max(3, dist) * K, cam.heading, cam.pitch)
   }
+  /** half of the narrower side of the picture, as an angle */
+  private halfView() {
+    const fr = this.scene.camera.frustum
+    const cv = this.scene.canvas
+    const asp = cv.clientWidth / Math.max(1, cv.clientHeight)
+    return Math.min(fr.fovy || fr.fov, 2 * Math.atan(Math.tan((fr.fovy || fr.fov) / 2) * asp)) / 2
+  }
+  /** the whole earth in the picture, turned to the country that was chosen */
+  showHome() {
+    const f = this.src.satInfo().homeFit
+    if (!f?.length) return
+    const Cz = this.Cz
+    const { center } = Cz.BoundingSphere.fromPoints(f.map(p => this.cart(p[0], p[1])))
+    const ground = Cz.Ellipsoid.WGS84.scaleToGeodeticSurface(center, new Cz.Cartesian3()) || center
+    this.lookAt(ground, 0, -Math.PI / 2, (EARTH_M * 1.12) / Math.sin(this.halfView()) - EARTH_M, 1.1)
+  }
   fitPoints(pts: [number, number][], maxDist = 320, minDist = 22, pad = 1.2, north = false) {
     if (!pts.length) return
     const Cz = this.Cz
     const bs = Cz.BoundingSphere.fromPoints(pts.map(p => this.cart(p[0], p[1])))
-    const fr = this.scene.camera.frustum
-    const cv = this.scene.canvas
-    const asp = cv.clientWidth / Math.max(1, cv.clientHeight)
-    const half = Math.min(fr.fovy || fr.fov, 2 * Math.atan(Math.tan((fr.fovy || fr.fov) / 2) * asp)) / 2
-    const r = Math.max(minDist * K, Math.min(maxDist * K, (bs.radius * pad) / Math.sin(half)))
+    const r = Math.max(minDist * K, Math.min(maxDist * K, (bs.radius * pad) / Math.sin(this.halfView())))
     const surf = Cz.Ellipsoid.WGS84.scaleToGeodeticSurface(bs.center, new Cz.Cartesian3()) || bs.center
     const cam = this.scene.camera
     this.lookAt(surf, north ? 0 : cam.heading, north ? -Math.PI / 2 : cam.pitch, r, 1.1)

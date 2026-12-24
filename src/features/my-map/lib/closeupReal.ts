@@ -1,5 +1,5 @@
 // My MAP close-up with the real-looking models (realModels.ts): how they stand in the scene, their names and their cargo.
-import { CloseUpScene, type Slot, type Stage } from './closeupScene'
+import { CloseUpScene, PLAIN, type Slot, type Stage } from './closeupScene'
 import type { Group, Obj3D } from './three-types'
 import type { RealModel } from './realModels'
 
@@ -23,7 +23,7 @@ const AIR_BOX = [1.5, 1.5, 1.45]
 const OPEN_DECK = ['ship-container-feeder', 'ship-river-barge', 'ship-general-cargo']
 /** Distance, turn, tilt and height of the first look at places that are larger or higher than the others */
 const LOOK: Record<string, number[]> = {
-  'place-sea-port': [9.5, 0.3, 0.6, 0.2],
+  'place-sea-port': [11.5, 0.3, 0.56, 0.1],
   'place-airport': [8.5, 0.5, 0.5, 0.2],
   'place-office': [7, 0.5, 0.35, 0.65],
 }
@@ -36,6 +36,16 @@ const NAMES: Record<string, { w: number; h: number; color: string }> = {
   FLIGHT: { w: 0.16, h: 0.022, color: '#1D4E89' },
   TRUCK: { w: 0.5, h: 0.05, color: '#1D4E89' },
 }
+
+/** Flags in the models are painted as the Egyptian one: left edge, height of the middle and depth of each, in metres */
+const FLAGS: Record<string, { x: number[]; y: number; z: number }> = {
+  'place-border': { x: [-22.51, -11.25, 0.02, 11.28, 22.55], y: 8.57, z: -3.07 },
+  'place-dry-port': { x: [-72.98, -66.98, -60.98], y: 12.88, z: 25.06 },
+  'place-sea-port': { x: [-81.98, -65.97], y: 11.87, z: 31.06 },
+}
+
+/** Width, height and thickness of a flag: large enough to hide the painted one */
+const FLAG = [3.1, 2.5, 0.14]
 
 type Put = (m: RealModel, x: number, z: number, turn: number) => void
 
@@ -176,6 +186,7 @@ export abstract class CloseUpReal extends CloseUpScene {
       Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5 })
     this.beside(inner, scene, model.name, beside)
     this.signs(st, model.slots)
+    this.flags(inner, model.name, st.spec)
     const [dist, yaw, pitch, up] = LOOK[model.name] || [5.6, 0.5, 0.42, 0.25]
     Object.assign(st, { dist, yaw, pitch, maxD: 18 })
     st.want.set(0, up, 0)
@@ -208,6 +219,7 @@ export abstract class CloseUpReal extends CloseUpScene {
     scene.traverse(o => /^spot_\d+$/.test(o.name) && spots.push(o))
     if (place === 'place-sea-port') return this.quay(put, spots, models)
     if (AIR.test(place)) return this.planes(put, spots, models[0])
+    if (!models.length) return // nothing is known to stand here
     spots.slice(0, 4).forEach((s, i) => i % 3 !== 2 && put(models[i % models.length], s.position.x, s.position.z, 0))
   }
   private quay(put: Put, spots: Obj3D[], [crane, ship, yard]: RealModel[]) {
@@ -217,11 +229,58 @@ export abstract class CloseUpReal extends CloseUpScene {
       if (i < 3) put(crane, x, z - 8, 0)
       else put(yard, x, z, 0)
     })
-    put(ship, 0, 88, Math.PI / 2)
+    put({ ...ship, scene: this.withContainers(ship) }, 0, 88, Math.PI / 2)
+  }
+
+  /** A ship whose deck is empty in the model, with containers stacked on it, two or three high */
+  private withContainers(ship: RealModel) {
+    const [w, h, l] = BOX_40
+    const all = ship.scene.clone()
+    const mats = PLAIN.VESSEL.map(color => new this.T.MeshStandardMaterial({ color, roughness: 0.7 }))
+    const box = new this.T.BoxGeometry(w, h, l)
+    ship.slots.forEach(([x, y, z], i) => {
+      for (let n = 0; n < (i % 4 === 1 ? 2 : 3); n++) {
+        const o = new this.T.Mesh(box, mats[(i * 7 + (i >> 2) + n * 5) % mats.length])
+        o.position.set(x, y + h * (n + 0.5), z)
+        o.castShadow = o.receiveShadow = true
+        all.add(o)
+      }
+    })
+    return all
   }
   private planes(put: Put, spots: Obj3D[], plane: RealModel) {
     if (spots.length < 5) return spots.forEach(s => put(plane, s.position.x, s.position.z, Math.PI))
     ;[spots[0], spots[spots.length - 1]].forEach(s => put(plane, s.position.x, s.position.z + 30, Math.PI))
+  }
+
+  /** The real flags over the painted ones: at a border one country on the left and the other on the right */
+  private flags(inner: Obj3D, place: string, spec: Stage['spec']) {
+    const at = FLAGS[place]
+    if (!at) return
+    const [, here, there] = spec.sub?.startsWith('TWIN|') ? spec.sub.split('|') : ['', spec.country]
+    at.x.forEach(x => {
+      if (!there || x < -1) return this.flag(inner, here, x, at)
+      // the pole in the middle carries both
+      if (x < 1) this.flag(inner, here, x - FLAG[0], at)
+      this.flag(inner, there, x, at)
+    })
+  }
+  private flag(inner: Obj3D, country: string | undefined, x: number, { y, z }: { y: number; z: number }) {
+    const [w, h, d] = FLAG
+    const mat = new this.T.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.8 })
+    const o = new this.T.Mesh(new this.T.BoxGeometry(w, h, d), mat)
+    o.name = `flag_${country || ''}`
+    o.position.set(x + w / 2, y, z)
+    o.castShadow = true
+    inner.add(o)
+    // white until the picture is there, and when the country is not known
+    if (!country || !/^[A-Z]{2}$/.test(country)) return
+    new this.T.TextureLoader().load(`/flags/256/${country.toLowerCase()}.png`, picture => {
+      picture.colorSpace = this.T.SRGBColorSpace
+      picture.anisotropy = 4
+      mat.map = picture
+      mat.needsUpdate = true
+    })
   }
 
   /** The name of the place behind the cargo; at a border also the name of the other side */

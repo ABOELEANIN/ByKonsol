@@ -73,7 +73,7 @@ beforeEach(() => {
     }
   }
   vi.stubGlobal('window', { devicePixelRatio: 2, ResizeObserver: watcher })
-  vi.stubGlobal('document', { createElement: () => new El(), hidden: false })
+  vi.stubGlobal('document', { createElement: () => new El(), createElementNS: () => new El(), hidden: false })
   vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => ((next = f), 1))
   vi.stubGlobal('cancelAnimationFrame', () => (next = null))
 })
@@ -313,6 +313,35 @@ describe('the real models', () => {
   }
   const here: ModelSource = (_, names) => names.map(model)
 
+  it('the flags are those of the country, and of both countries at a border', () => {
+    const flags = (more: Partial<W3CloseUp>) => {
+      const view = openReal(spec({ type: 'place', ...more }), here)
+      const names: string[] = []
+      stageOf(view).scene.traverse((o: THREE.Object3D) => o.name.startsWith('flag_') && names.push(o.name))
+      view.closeCloseUp()
+      return names.join(' ')
+    }
+    expect(flags({ kind: 'CUSTOMS', sub: 'TWIN|EG|LY|Libya|LYMSD' })).toBe(
+      'flag_EG flag_EG flag_EG flag_LY flag_LY flag_LY',
+    )
+    expect(flags({ kind: 'PORT', name: 'Shanghai port', country: 'CN' })).toBe('flag_CN flag_CN')
+    expect(flags({ kind: 'WAREHOUSE', pin: 'D' })).toBe('flag_ flag_ flag_')
+    expect(flags({ kind: 'OFFICE', country: 'CN' })).toBe('')
+  })
+
+  it('the ship at the quay of a sea port has containers on its deck', () => {
+    const view = openReal(spec({ type: 'place', kind: 'PORT', name: 'Alexandria port' }), here)
+    let boxes = 0
+    stageOf(view).scene.traverse((o: THREE.Object3D) => {
+      const size = o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry && o.geometry.parameters
+      if (size && size.depth === 12.2) boxes++
+    })
+    // three places: three, two and three high
+    expect(boxes).toBe(8)
+    view.closeCloseUp()
+    expect(gone).not.toContain('ship-container-feeder')
+  })
+
   it.each([
     { vtype: 'Container' },
     { vtype: 'Ro-Ro' },
@@ -321,6 +350,7 @@ describe('the real models', () => {
     { kind: 'TRUCK', state: 'UNDERWAY' },
     { type: 'place' as const, kind: 'PORT' },
     { type: 'place' as const, kind: 'AIRPORT' },
+    { type: 'place' as const, kind: 'WAREHOUSE', pin: 'D' },
     { type: 'place' as const, kind: 'CUSTOMS', sub: 'TWIN|EG|LY|Libya|Musaid' },
   ])('stands with its cargo: %j', more => {
     const view = openReal(spec(more), here)
