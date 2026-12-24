@@ -24,6 +24,7 @@ export default function MapStage({ m }: { m: MyMap }) {
             }
           : {
               position: 'relative',
+              isolation: 'isolate', // its buttons stay below the open side menu
               flexShrink: 0,
               height: full === 'api' ? '100%' : wrapH || 'calc(100vh - 250px)',
               borderRadius: full ? 0 : 10,
