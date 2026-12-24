@@ -254,6 +254,17 @@ export interface ParsedOrder extends OrderIn {
   row: number
 }
 
+/** What is missing or wrong in a line. */
+const wrongIn = (l: OrderLineIn) =>
+  [
+    (!Number.isInteger(l.line_no) || l.line_no < 1) && 'line number',
+    !l.item_code && 'goods/service code',
+    !l.description_ar && !l.description_en && 'description',
+    !l.uom && 'UOM',
+    !(l.qty > 0) && 'QTY above 0',
+    !(l.unit_price >= 0) && 'unit price',
+  ].filter(Boolean)
+
 /** Reads a filled form. Columns are matched by their titles, so their order can change. */
 export async function parseOrderWorkbook(
   file: File,
@@ -356,13 +367,7 @@ export async function parseOrderWorkbook(
       hs_code: text(g('hs_code')),
       unit_price: num(g('unit_price')),
     }
-    const bad: string[] = []
-    if (!Number.isInteger(l.line_no) || l.line_no < 1) bad.push('line number')
-    if (!l.item_code) bad.push('goods/service code')
-    if (!l.description_ar && !l.description_en) bad.push('description')
-    if (!l.uom) bad.push('UOM')
-    if (!(l.qty > 0)) bad.push('QTY above 0')
-    if (!(l.unit_price >= 0)) bad.push('unit price')
+    const bad = wrongIn(l)
     if (bad.length) o.problems.push(`Detail row ${r}: check ${bad.join(', ')}`)
     if (o.lines.some(x => x.line_no === l.line_no)) o.problems.push(`Line No ${l.line_no} is used twice`)
     o.lines.push(l)

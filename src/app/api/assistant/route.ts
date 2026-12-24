@@ -215,6 +215,14 @@ async function answerTo(admin: Db, token: string, own: string, history: Turn[], 
   return a.verdict === 'off_topic' || !a.reply ? { ...a, verdict: 'off_topic', reply: OFF_TOPIC } : a
 }
 
+// who asks, as a code. Per IP only: keying on the user-agent too let a caller reset the limit by rotating it
+function visitorOf({ headers }: NextRequest) {
+  const first = (headers.get('x-forwarded-for') || '').split(',')[0].trim()
+  return hash(first || headers.get('x-real-ip') || 'unknown')
+}
+
+type Settings = { enabled?: boolean; knowledge?: string; alert_email?: string }
+
 export async function POST(req: NextRequest) {
   const b = await readBody(req, QUESTION, { max: 64_000 })
   const { q } = b
@@ -223,13 +231,10 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
 
   const { data: s } = await siteContent(admin, 'assistant')
-  const cfg = (s?.content || {}) as { enabled?: boolean; knowledge?: string; alert_email?: string }
+  const cfg = (s?.content || {}) as Settings
   if (cfg.enabled === false) return refuse('The assistant is switched off', 403)
 
-  const ip =
-    (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
-  // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
-  const visitor = hash(ip)
+  const visitor = visitorOf(req)
   const stop = await overLimit(admin, visitor)
   if (stop) return says(stop)
 

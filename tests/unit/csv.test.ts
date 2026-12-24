@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { csvBlob, csvCell, csvOf } from '@/shared/lib/csv'
+import { csvBlob, csvCell, csvOf, readCsv } from '@/shared/lib/csv'
 
 describe('CSV files', () => {
   it.each([
@@ -28,5 +28,32 @@ describe('CSV files', () => {
   it('starts with the mark that makes Excel read Arabic', async () => {
     const bytes = new Uint8Array(await csvBlob('a').arrayBuffer())
     expect([...bytes]).toEqual([0xef, 0xbb, 0xbf, 0x61])
+  })
+})
+
+describe('reading a CSV text', () => {
+  it.each([
+    ['', ',', []],
+    [
+      'a,b\r\nc,',
+      ',',
+      [
+        ['a', 'b'],
+        ['c', ''],
+      ],
+    ],
+    [
+      '"x, y";"say ""yes"" now"\n"";z\n',
+      ';',
+      [
+        ['x, y', 'say "yes" now'],
+        ['', 'z'],
+      ],
+    ],
+    ['"one\ntwo"\t3', '\t', [['one\ntwo', '3']]],
+    ['a\n\nb', ',', [['a'], [''], ['b']]],
+    ['"never closed, x\ny', ',', [['never closed, x\ny']]],
+  ])('%j', (text, sep, rows) => {
+    expect(readCsv(text, sep)).toEqual(rows)
   })
 })

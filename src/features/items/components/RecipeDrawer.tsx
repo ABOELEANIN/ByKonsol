@@ -7,12 +7,26 @@ import { RecipeLevels } from './RecipeLevels'
 import { RecipeLines } from './RecipeLines'
 import { useRecipe, type RecipeModel, type RecipeProps } from './useRecipe'
 
-/** What can be done with it now: a draft is saved, approved or deleted; an approved one gets a new version or is retired. */
-function RecipeButtons({ m, onClose }: { m: RecipeModel; onClose: () => void }) {
-  const { id, meta, h, busy, loaded, edit, save, act, newVersion } = m
+function SaveButtons({ m: { busy, loaded, save } }: { m: RecipeModel }) {
+  const wait = busy || !loaded
   return (
     <>
-      {meta.can_write && id !== null && h.status === 'DRAFT' && (
+      <Btn variant="ghost" disabled={wait} onClick={() => save()}>
+        {busy ? 'SAVING…' : 'SAVE DRAFT'}
+      </Btn>
+      <Btn disabled={wait} onClick={() => save('APPROVE')}>
+        APPROVE
+      </Btn>
+    </>
+  )
+}
+/** What can be done with it now: a draft is saved, approved or deleted; an approved one gets a new version or is retired. */
+function RecipeButtons({ m, onClose }: { m: RecipeModel; onClose: () => void }) {
+  const { id, meta, h, busy, edit, act, newVersion } = m
+  const saved = meta.can_write && id !== null
+  return (
+    <>
+      {saved && h.status === 'DRAFT' && (
         <Btn variant="ghost" color="#FB7185" disabled={busy} onClick={() => act('DELETE')}>
           DELETE DRAFT
         </Btn>
@@ -25,21 +39,12 @@ function RecipeButtons({ m, onClose }: { m: RecipeModel; onClose: () => void }) 
       <Btn variant="ghost" color={C.sec} onClick={onClose} disabled={busy}>
         CLOSE
       </Btn>
-      {meta.can_write && id !== null && h.status !== 'DRAFT' && (
+      {saved && h.status !== 'DRAFT' && (
         <Btn disabled={busy} onClick={newVersion}>
           NEW VERSION
         </Btn>
       )}
-      {edit && (
-        <Btn variant="ghost" disabled={busy || !loaded} onClick={() => save()}>
-          {busy ? 'SAVING…' : 'SAVE DRAFT'}
-        </Btn>
-      )}
-      {edit && (
-        <Btn disabled={busy || !loaded} onClick={() => save('APPROVE')}>
-          APPROVE
-        </Btn>
-      )}
+      {edit && <SaveButtons m={m} />}
     </>
   )
 }

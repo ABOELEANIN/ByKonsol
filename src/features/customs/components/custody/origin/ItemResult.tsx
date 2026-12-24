@@ -16,6 +16,52 @@ const Agreement = ({ x }: { x: Row }) => (
   </>
 )
 
+function Verdict({ yes }: { yes?: boolean | null }) {
+  if (yes === null || yes === undefined) return <Badge color={C.muted}>CANNOT CHECK</Badge>
+  return <Badge color={yes ? '#22C55E' : '#EF4444'}>{yes ? 'QUALIFIES' : 'DOES NOT QUALIFY'}</Badge>
+}
+function AgreementRow({ x, open, onPick }: { x: Row; open: boolean; onPick: (code: string) => void }) {
+  return (
+    <tr
+      {...pressRow(() => onPick(x.scheme_code ?? ''))}
+      style={{
+        cursor: 'pointer',
+        background: open ? 'rgba(249,115,22,0.08)' : undefined,
+      }}
+    >
+      <Td style={monoTd}>{x.scheme_code}</Td>
+      <Td>
+        <Verdict yes={x.qualifies} />
+      </Td>
+      <Td style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{x.error || ''}</Td>
+    </tr>
+  )
+}
+function NotInCustody({ list }: { list: Row[] }) {
+  if (!list.length) return null
+  return (
+    <>
+      <Heading>NOT IN CUSTODY (COUNTS AS NON-ORIGINATING)</Heading>
+      {note(list.map(n => `${n.item_code}: ${qty(n.qty_not_in_custody)}`).join(' · '))}
+    </>
+  )
+}
+
+function WhatWasChecked({ res }: { res: Row }) {
+  return (
+    <>
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 6 }}>
+        {res.item_code}
+        {res.hs_code ? ` · HS ${res.hs_code}` : ''} · {qty(res.qty)} {res.uom || ''} · {dt(res.as_of)}
+      </div>
+      {!res.hs_code &&
+        note(
+          'These goods have no HS code: agreements with rules by HS chapter (PEM) cannot be checked until they have one.',
+        )}
+    </>
+  )
+}
+
 /** Which agreements the goods qualify for, and why: the rules of the one that is clicked. */
 export function ItemResult({ res }: { res: Row }) {
   const all = res.schemes || []
@@ -25,14 +71,7 @@ export function ItemResult({ res }: { res: Row }) {
   const sel = shown?.scheme_code
   return (
     <div style={{ marginTop: 16 }}>
-      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginBottom: 6 }}>
-        {res.item_code}
-        {res.hs_code ? ` · HS ${res.hs_code}` : ''} · {qty(res.qty)} {res.uom || ''} · {dt(res.as_of)}
-      </div>
-      {!res.hs_code &&
-        note(
-          'These goods have no HS code: agreements with rules by HS chapter (PEM) cannot be checked until they have one.',
-        )}
+      <WhatWasChecked res={res} />
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
@@ -43,27 +82,8 @@ export function ItemResult({ res }: { res: Row }) {
             </tr>
           </thead>
           <tbody>
-            {(res.schemes || []).map((x: Row) => (
-              <tr
-                key={x.scheme_code}
-                {...pressRow(() => setPicked(x.scheme_code ?? ''))}
-                style={{
-                  cursor: 'pointer',
-                  background: sel === x.scheme_code ? 'rgba(249,115,22,0.08)' : undefined,
-                }}
-              >
-                <Td style={monoTd}>{x.scheme_code}</Td>
-                <Td>
-                  {x.qualifies === null || x.qualifies === undefined ? (
-                    <Badge color={C.muted}>CANNOT CHECK</Badge>
-                  ) : (
-                    <Badge color={x.qualifies ? '#22C55E' : '#EF4444'}>
-                      {x.qualifies ? 'QUALIFIES' : 'DOES NOT QUALIFY'}
-                    </Badge>
-                  )}
-                </Td>
-                <Td style={{ fontFamily: exo, fontSize: 11, color: C.faint }}>{x.error || ''}</Td>
-              </tr>
+            {all.map((x: Row) => (
+              <AgreementRow key={x.scheme_code} x={x} open={sel === x.scheme_code} onPick={setPicked} />
             ))}
           </tbody>
         </table>
@@ -71,12 +91,7 @@ export function ItemResult({ res }: { res: Row }) {
       {shown && !shown.error && <Agreement x={shown} />}
       <Heading>ICDS THAT WOULD BE DEDUCTED</Heading>
       {allocTable(res.allocations || [])}
-      {(res.not_in_custody || []).length > 0 && (
-        <>
-          <Heading>NOT IN CUSTODY (COUNTS AS NON-ORIGINATING)</Heading>
-          {note((res.not_in_custody || []).map((n: Row) => `${n.item_code}: ${qty(n.qty_not_in_custody)}`).join(' · '))}
-        </>
-      )}
+      <NotInCustody list={res.not_in_custody || []} />
     </div>
   )
 }

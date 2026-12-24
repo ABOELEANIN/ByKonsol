@@ -448,14 +448,17 @@ function WhatHappened({ runId, nodeId, status }: { runId: string; nodeId?: strin
 }
 
 // ── Inspect one box of a run ─────────────────────────────────────────────────
+const StateBadge = ({ status }: { status?: string }) => (
+  <Badge color={status ? RUN_COLOR[status] || C.sec : C.muted}>
+    {status ? RUN_WORD[status] || status : 'NOT REACHED'}
+  </Badge>
+)
+
 /** The state of the box, how it was answered and how long it took. */
 function StateLine({ node, row }: { node: WNode; row?: FlowRow }) {
-  const status = row?.status
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-      <Badge color={status ? RUN_COLOR[status] || C.sec : C.muted}>
-        {status ? RUN_WORD[status] || status : 'NOT REACHED'}
-      </Badge>
+      <StateBadge status={row?.status} />
       {row?.outcome && (
         <Badge color={row.outcome === 'YES' ? C.green : C.red}>{branchLabel(node, row.outcome as 'YES' | 'NO')}</Badge>
       )}
@@ -649,17 +652,7 @@ function PinButton({
   )
 }
 
-export function InspectDrawer({
-  run,
-  node,
-  row,
-  runNodeId,
-  fields,
-  title,
-  canPin,
-  onClose,
-  onChanged,
-}: {
+type InspectProps = {
   run: RunRow
   node: WNode
   row?: FlowRow
@@ -669,7 +662,11 @@ export function InspectDrawer({
   canPin: boolean
   onClose: () => void
   onChanged: () => void
-}) {
+}
+type Inspected = Pick<InspectProps, 'run' | 'node' | 'row' | 'runNodeId' | 'onChanged'>
+
+/** Answering for a person, deciding for the AI and pinning, each saved at once */
+function useInspect({ run, node, row, runNodeId, onChanged }: Inspected) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()
   const [busy, setBusy] = useState(false)
@@ -702,8 +699,35 @@ export function InspectDrawer({
       flowPin(supabase, { p_node: node.id, ...(off ? { p_data: null, p_outcome: null } : outputToPin(node, row)) }),
       off ? 'Unpinned' : 'Pinned · test runs reuse this output from now on',
     )
+  return { toast, busy, answer, decide, pin }
+}
+
+const PERSON = ['TASK', 'DECISION', 'APPROVAL']
+/** What is known when the run is not simply done with the box */
+function BoxNote({ run, row }: Pick<InspectProps, 'run' | 'row'>) {
+  return (
+    <>
+      {row?.last_error && (
+        <div style={{ fontSize: 13, color: C.red, border: `1px solid ${C.red}55`, borderRadius: 6, padding: 8 }}>
+          Last error: {row.last_error}
+        </div>
+      )}
+      {!row && (
+        <div style={{ fontSize: 13, color: C.faint }}>
+          The run has not reached this box{run.flow_status === 'RUNNING' ? ' yet' : ''}.
+        </div>
+      )}
+    </>
+  )
+}
+
+const waitsForTester = ({ run, node, row }: InspectProps) =>
+  run.is_test && row?.status === 'ACTIVE' && PERSON.includes(node.kind)
+
+export function InspectDrawer(p: InspectProps) {
+  const { run, node, row, runNodeId, fields, title, canPin, onClose } = p
+  const { toast, busy, answer, decide, pin } = useInspect(p)
   const status = row?.status
-  const waitingForPerson = run.is_test && status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)
   const pending = status === 'WAITING' ? row?.data?.pending : undefined
   return (
     <Drawer
@@ -724,17 +748,8 @@ export function InspectDrawer({
     >
       {toast}
       <StateLine node={node} row={row} />
-      {row?.last_error && (
-        <div style={{ fontSize: 13, color: C.red, border: `1px solid ${C.red}55`, borderRadius: 6, padding: 8 }}>
-          Last error: {row.last_error}
-        </div>
-      )}
-      {!row && (
-        <div style={{ fontSize: 13, color: C.faint }}>
-          The run has not reached this box{run.flow_status === 'RUNNING' ? ' yet' : ''}.
-        </div>
-      )}
-      {waitingForPerson && <TestAnswer node={node} fields={fields} busy={busy} onAnswer={answer} />}
+      <BoxNote run={run} row={row} />
+      {waitsForTester(p) && <TestAnswer node={node} fields={fields} busy={busy} onAnswer={answer} />}
       {pending && <Permission pending={pending} busy={busy} onDecide={decide} />}
       <BoxData node={node} data={row?.data} />
       <WhatHappened runId={run.id} nodeId={runNodeId} status={status} />

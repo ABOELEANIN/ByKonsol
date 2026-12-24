@@ -11,11 +11,60 @@ const COLS = ['ORDER NO', 'DATE', 'EXTERNAL ORGANIZATION', 'TAX ID', 'INCOTERM',
 const SHOWN = 200
 type Patch = Parameters<OrdersM['editPreview']>[1]
 
-function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
-  const { parties, incoterms, isManager } = m
-  const p = parties.find(
-    x => (o.partner_key && x.key === o.partner_key) || (!!o.stakeholder_id && x.id === o.stakeholder_id),
+type Edit = (patch: Patch) => void
+const isPartyOf = (o: ParsedOrder) => (x: OrdersM['parties'][number]) =>
+  (!!o.partner_key && x.key === o.partner_key) || (!!o.stakeholder_id && x.id === o.stakeholder_id)
+
+/** The organization as it is known, or what is typed for a new one */
+function PartyCells({ m, o, edit }: { m: OrdersM; o: ParsedOrder; edit: Edit }) {
+  const p = m.parties.find(isPartyOf(o))
+  if (p)
+    return (
+      <>
+        <td style={td}>
+          <span style={{ color: C.text }}>{p.name}</span>
+        </td>
+        <td style={td}>
+          <span style={{ fontFamily: mono, fontSize: 13 }}>{p.tax_id}</span>
+        </td>
+      </>
+    )
+  const { name = '', tax_id = '' } = o.stakeholder || {}
+  return (
+    <>
+      <td style={td}>
+        <input
+          aria-label="External organization name"
+          value={name}
+          onChange={({ target: { value } }) =>
+            edit(x => ({ stakeholder: { ...(x.stakeholder || { tax_id: '', country: 'EG' }), name: value } }))
+          }
+          style={{ ...cellIn, minWidth: 160 }}
+        />
+        <div style={{ fontFamily: mono, fontSize: 11, color: C.amber, marginTop: 3 }}>
+          NEW{m.isManager ? '' : ' · NEEDS APPROVAL'}
+        </div>
+      </td>
+      <td style={td}>
+        <input
+          aria-label="External organization tax ID"
+          placeholder="Empty = temporary ID"
+          value={tax_id}
+          onChange={({ target: { value } }) =>
+            edit(x => ({ stakeholder: { ...(x.stakeholder || { name: '', country: 'EG' }), tax_id: value } }))
+          }
+          style={{ ...cellIn, minWidth: 140 }}
+        />
+        {!tax_id && (
+          <div style={{ fontFamily: mono, fontSize: 11, color: C.purple, marginTop: 3 }}>TEMP ID UNTIL VERIFIED</div>
+        )}
+      </td>
+    </>
   )
+}
+
+function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
+  const { incoterms } = m
   const ok = isReady(o)
   const edit = (patch: Patch) => m.editPreview(o.row, patch)
   return (
@@ -37,43 +86,7 @@ function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
           style={{ ...cellIn, minWidth: 130 }}
         />
       </td>
-      <td style={td}>
-        {p ? (
-          <span style={{ color: C.text }}>{p.name}</span>
-        ) : (
-          <input
-            aria-label="External organization name"
-            value={o.stakeholder?.name || ''}
-            onChange={({ target: { value: name } }) =>
-              edit(x => ({ stakeholder: { ...(x.stakeholder || { tax_id: '', country: 'EG' }), name } }))
-            }
-            style={{ ...cellIn, minWidth: 160 }}
-          />
-        )}
-        {!p && (
-          <div style={{ fontFamily: mono, fontSize: 11, color: C.amber, marginTop: 3 }}>
-            NEW{isManager ? '' : ' · NEEDS APPROVAL'}
-          </div>
-        )}
-      </td>
-      <td style={td}>
-        {p ? (
-          <span style={{ fontFamily: mono, fontSize: 13 }}>{p.tax_id}</span>
-        ) : (
-          <input
-            aria-label="External organization tax ID"
-            placeholder="Empty = temporary ID"
-            value={o.stakeholder?.tax_id || ''}
-            onChange={({ target: { value: tax_id } }) =>
-              edit(x => ({ stakeholder: { ...(x.stakeholder || { name: '', country: 'EG' }), tax_id } }))
-            }
-            style={{ ...cellIn, minWidth: 140 }}
-          />
-        )}
-        {!p && !o.stakeholder?.tax_id && (
-          <div style={{ fontFamily: mono, fontSize: 11, color: C.purple, marginTop: 3 }}>TEMP ID UNTIL VERIFIED</div>
-        )}
-      </td>
+      <PartyCells m={m} o={o} edit={edit} />
       <td style={td}>
         <select
           aria-label="Incoterm"

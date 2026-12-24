@@ -158,6 +158,16 @@ function stateOf(dirty: boolean, publishedAt: string | null) {
   return `Published ${new Date(publishedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
 }
 
+/** What was changed here before and not published, when the published page is still the same one. */
+function keptDraft(base: string | null) {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT) || 'null')
+    if (d?.c && d.base === base) return normalizeLogin(d.c)
+    localStorage.removeItem(DRAFT)
+  } catch {}
+  return null
+}
+
 export default function LoginEditor() {
   const supabase = useMemo(() => createClient(), [])
   const [published, setPublished] = useState<LoginContent>(DEFAULT_LOGIN)
@@ -188,16 +198,11 @@ export default function LoginEditor() {
       setHasRow(!!data)
       setAt(data?.updated_at ?? null)
       setC(live)
-      try {
-        const d = JSON.parse(localStorage.getItem(DRAFT) || 'null')
-        if (d && d.base === (data?.updated_at ?? null) && d.c) {
-          const dc = normalizeLogin(d.c)
-          if (!same(dc, live)) {
-            setC(dc)
-            flash('Your unpublished changes from last time are back. Publish them or discard them.')
-          }
-        } else localStorage.removeItem(DRAFT)
-      } catch {}
+      const mine = keptDraft(data?.updated_at ?? null)
+      if (mine && !same(mine, live)) {
+        setC(mine)
+        flash('Your unpublished changes from last time are back. Publish them or discard them.')
+      }
       setLoaded(true)
     })()
     return () => {

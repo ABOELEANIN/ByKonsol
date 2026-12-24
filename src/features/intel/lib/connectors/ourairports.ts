@@ -3,44 +3,11 @@
  * Keeps only airport types the job lists (default large + medium) that have an IATA code.
  * Columns are read by header name, so new columns do not break the import.
  */
+import { readCsv } from '@/shared/lib/csv'
 import { request } from '../http'
 import type { AirportRow, Connector } from '../types'
 
 const URL_AIRPORTS = 'https://davidmegginson.github.io/ourairports-data/airports.csv'
-
-/** RFC 4180 CSV parser (quoted fields, doubled quotes, newlines inside quotes). */
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = [],
-    field = '',
-    q = false
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (q) {
-      if (c === '"') {
-        if (text[i + 1] === '"') {
-          field += '"'
-          i++
-        } else q = false
-      } else field += c
-    } else if (c === '"') q = true
-    else if (c === ',') {
-      row.push(field)
-      field = ''
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++
-      row.push(field)
-      field = ''
-      if (row.length > 1 || row[0] !== '') rows.push(row)
-      row = []
-    } else field += c
-  }
-  if (field !== '' || row.length) {
-    row.push(field)
-    rows.push(row)
-  }
-  return rows
-}
 
 const codeIn = (v: string) => v.trim().toUpperCase()
 /** An empty field is no place, and not the place 0 */
@@ -65,7 +32,7 @@ function airportOf(at: (name: string) => string): AirportRow {
 }
 
 function mapAirports(csv: string, types: string[] = ['large_airport', 'medium_airport']): AirportRow[] {
-  const [head, ...rows] = parseCsv(csv)
+  const [head, ...rows] = readCsv(csv)
   if (!head) return []
   const ix = (name: string) => head.indexOf(name)
   const need = ['ident', 'type', 'name', 'latitude_deg', 'longitude_deg', 'iso_country', 'municipality', 'iata_code']

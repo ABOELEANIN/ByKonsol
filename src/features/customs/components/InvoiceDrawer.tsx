@@ -86,12 +86,87 @@ function InvoiceLines({ lines, setInv, findHs }: { lines: ILine[]; setInv: SetIn
   )
 }
 
+/** Who sold to whom, when, and for which shipment */
+function InvoiceHead({ m, inv, setInv }: { m: Customs; inv: Inv; setInv: SetInv }) {
+  const { supabase, shipOpts } = m
+  const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
+      <Field label="TYPE" required>
+        <Select
+          value={inv.direction || ''}
+          onChange={(v: string) => setInv(d => d && withOther({ ...d, direction: v }, invOther(d), d.other_name))}
+          options={INV_DIRS}
+        />
+      </Field>
+      <Field label={inv.direction === 'SALE' ? 'BUYER' : 'SELLER'} required>
+        <Search
+          key={inv.id || 'new'}
+          rpc="fn_cmp_partner_search"
+          supabase={supabase}
+          value={inv.other_name || ''}
+          placeholder="Type 2 letters of the name"
+          keyOf={h => h.name}
+          render={h => `${h.name} · ${h.country_code || ''}`}
+          onPick={h => setInv(d => d && withOther(d, h.partner_uid ?? null, h.name))}
+          onType={() => setInv(d => d && withOther(d, null, d.other_name))}
+        />
+      </Field>
+      <Field label="INVOICE NO" required>
+        <Input value={inv.invoice_no || ''} onChange={e => setI('invoice_no', e.target.value)} />
+      </Field>
+      <Field label="INVOICE DATE">
+        <Input type="date" value={dt(inv.invoice_date)} onChange={e => setI('invoice_date', e.target.value)} />
+      </Field>
+      <Field label="CURRENCY">
+        <Input
+          value={inv.currency || ''}
+          maxLength={3}
+          onChange={e => setI('currency', e.target.value.toUpperCase())}
+        />
+      </Field>
+      <Field label="INCOTERM">
+        <Input
+          value={inv.incoterm || ''}
+          maxLength={3}
+          placeholder="FOB"
+          onChange={e => setI('incoterm', e.target.value.toUpperCase())}
+        />
+      </Field>
+      <Field label="SHIPMENT">
+        <Select
+          value={inv.shipment_id || ''}
+          onChange={(v: string) => setI('shipment_id', v)}
+          placeholder="None"
+          options={shipOpts}
+        />
+      </Field>
+    </div>
+  )
+}
+function InvoiceTotal({ inv, setInv }: { inv: Inv; setInv: SetInv }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', marginTop: 10 }}>
+      <Btn
+        small
+        variant="ghost"
+        color={C.blue}
+        onClick={() => setInv(d => d && { ...d, lines: [...d.lines, { quantity: '' }] })}
+      >
+        + ADD LINE
+      </Btn>
+      <span style={{ flex: 1 }} />
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.text }}>
+        TOTAL {inv.currency || ''} {money(inv.lines.reduce((s: number, l: ILine) => s + lineVal(l), 0))}
+      </span>
+    </div>
+  )
+}
+
 /** The form of one commercial invoice */
 export default function InvoiceDrawer({ m }: { m: Customs }) {
   const { record: inv, setRecord: setInv, busy, show } = m.invoice
-  const { supabase, shipOpts } = m
   const close = () => show(null)
-  const setI = (k: keyof Inv, v: Inv[keyof Inv]) => setInv(d => d && { ...d, [k]: v })
 
   return (
     <Drawer
@@ -114,76 +189,13 @@ export default function InvoiceDrawer({ m }: { m: Customs }) {
     >
       {inv && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
-            <Field label="TYPE" required>
-              <Select
-                value={inv.direction || ''}
-                onChange={(v: string) => setInv(d => d && withOther({ ...d, direction: v }, invOther(d), d.other_name))}
-                options={INV_DIRS}
-              />
-            </Field>
-            <Field label={inv.direction === 'SALE' ? 'BUYER' : 'SELLER'} required>
-              <Search
-                key={inv.id || 'new'}
-                rpc="fn_cmp_partner_search"
-                supabase={supabase}
-                value={inv.other_name || ''}
-                placeholder="Type 2 letters of the name"
-                keyOf={h => h.name}
-                render={h => `${h.name} · ${h.country_code || ''}`}
-                onPick={h => setInv(d => d && withOther(d, h.partner_uid ?? null, h.name))}
-                onType={() => setInv(d => d && withOther(d, null, d.other_name))}
-              />
-            </Field>
-            <Field label="INVOICE NO" required>
-              <Input value={inv.invoice_no || ''} onChange={e => setI('invoice_no', e.target.value)} />
-            </Field>
-            <Field label="INVOICE DATE">
-              <Input type="date" value={dt(inv.invoice_date)} onChange={e => setI('invoice_date', e.target.value)} />
-            </Field>
-            <Field label="CURRENCY">
-              <Input
-                value={inv.currency || ''}
-                maxLength={3}
-                onChange={e => setI('currency', e.target.value.toUpperCase())}
-              />
-            </Field>
-            <Field label="INCOTERM">
-              <Input
-                value={inv.incoterm || ''}
-                maxLength={3}
-                placeholder="FOB"
-                onChange={e => setI('incoterm', e.target.value.toUpperCase())}
-              />
-            </Field>
-            <Field label="SHIPMENT">
-              <Select
-                value={inv.shipment_id || ''}
-                onChange={(v: string) => setI('shipment_id', v)}
-                placeholder="None"
-                options={shipOpts}
-              />
-            </Field>
-          </div>
+          <InvoiceHead m={m} inv={inv} setInv={setInv} />
           <Field label="REMARK">
-            <Input value={inv.remark || ''} onChange={e => setI('remark', e.target.value)} />
+            <Input value={inv.remark || ''} onChange={e => setInv(d => d && { ...d, remark: e.target.value })} />
           </Field>
           <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, margin: '16px 0 8px' }}>LINES</div>
           <InvoiceLines lines={inv.lines} setInv={setInv} findHs={m.hs.find} />
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: 10 }}>
-            <Btn
-              small
-              variant="ghost"
-              color={C.blue}
-              onClick={() => setInv(d => d && { ...d, lines: [...d.lines, { quantity: '' }] })}
-            >
-              + ADD LINE
-            </Btn>
-            <span style={{ flex: 1 }} />
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.text }}>
-              TOTAL {inv.currency || ''} {money(inv.lines.reduce((s: number, l: ILine) => s + lineVal(l), 0))}
-            </span>
-          </div>
+          <InvoiceTotal inv={inv} setInv={setInv} />
           <div style={{ fontFamily: exo, fontSize: 12, color: C.faint, marginTop: 12, lineHeight: 1.6 }}>
             Purchase invoice lines link to import declarations (ICD); sales invoice lines link to export declarations
             (ECD). A line that a declaration links to cannot be removed.

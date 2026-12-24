@@ -11,22 +11,39 @@ import { FileList, FilePicker, type FileRef } from './FormFiles'
 import { withPicked } from '../lib/pickRow'
 import { LookupInput, LookupRow } from './Lookup'
 
+type Shown = (v: unknown, f: FormFieldDef, currency: unknown) => React.ReactNode
+/** The kinds of field whose value is not shown as plain text */
+const SHOWN = new Map<string, Shown>([
+  [
+    'CURRENCY',
+    (v, f, currency) => {
+      const digits = Number(fieldOpts(f).decimals ?? 2)
+      const amount = Number(v).toLocaleString(undefined, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      })
+      return `${amount} ${currency || ''}`
+    },
+  ],
+  [
+    'HYPERLINK',
+    v => (
+      <a href={webAddress(String(v))} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
+        {String(v)}
+      </a>
+    ),
+  ],
+  ['DATETIME', v => (v ? new Date(v as string).toLocaleString() : String(v))],
+])
+const areFiles = (v: unknown): v is FileRef[] => Array.isArray(v) && typeof v[0] === 'object' && 'path' in v[0]
+
 /** Readable text for a stored value (submission history) */
 export function displayValue(f: FormFieldDef | undefined, data: Record<string, unknown>, key: string): React.ReactNode {
   const v = data[key]
   if (typeof v === 'boolean') return v ? 'Yes' : 'No'
-  if (f?.field_type === 'CURRENCY')
-    return `${Number(v).toLocaleString(undefined, { minimumFractionDigits: Number(fieldOpts(f).decimals ?? 2), maximumFractionDigits: Number(fieldOpts(f).decimals ?? 2) })} ${data[`${key}__cur`] || ''}`
-  if (f?.field_type === 'HYPERLINK')
-    return (
-      <a href={webAddress(String(v))} target="_blank" rel="noopener noreferrer" style={{ color: C.blue }}>
-        {String(v)}
-      </a>
-    )
-  if (f?.field_type === 'DATETIME' && v) return new Date(v as string).toLocaleString()
-  if (Array.isArray(v) && v.length && typeof v[0] === 'object' && 'path' in v[0])
-    return <FileList files={v as FileRef[]} />
-  return String(v)
+  const shown = f && SHOWN.get(f.field_type)
+  if (shown) return shown(v, f, data[`${key}__cur`])
+  return areFiles(v) ? <FileList files={v} /> : String(v)
 }
 
 /* ---------------- The input for one field ---------------- */

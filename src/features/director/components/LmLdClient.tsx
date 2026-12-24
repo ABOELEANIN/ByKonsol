@@ -49,13 +49,126 @@ const selS: CSSProperties = {
   fontSize: 13,
 }
 
+const who = (p: P) => (
+  <div key={p.id} style={{ display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>
+    <span>{p.full_name}</span>
+    {p.username && <span style={{ fontFamily: mono, fontSize: 11, color: C.sec }}>{p.username}</span>}
+    {p.director && <span style={{ ...lab, fontSize: 10, color: GOLD }}>LD</span>}
+  </div>
+)
+
+type Seat = { co: string; mode: 'assign' | 'me'; people: Person[]; user: string }
+type Setter = (pick: Seat | null) => void
+type RowProps = {
+  r: Row
+  view: string
+  pick: Seat | null
+  setPick: Setter
+  busy: boolean
+  confirm: () => void
+  openAssign: (co: string) => void
+  takeSeat: (co: string) => void
+}
+/** Choosing the new Logistics Manager of one organization */
+function Picking({
+  pick,
+  setPick,
+  busy,
+  confirm,
+}: {
+  pick: Seat
+  setPick: Setter
+  busy: boolean
+  confirm: () => void
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {pick.mode === 'assign' && (
+        <select
+          aria-label="Choose a person"
+          value={pick.user}
+          onChange={e => setPick({ ...pick, user: e.target.value })}
+          style={selS}
+        >
+          <option value="">Choose a person</option>
+          {pick.people.map(p => (
+            <option key={p.id} value={p.id}>
+              {p.full_name}
+              {p.username ? ` (${p.username})` : ''}
+            </option>
+          ))}
+        </select>
+      )}
+      {pick.mode === 'assign' && pick.people.length === 0 && (
+        <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
+          This organization has no other active people yet. Add them in Users &amp; Logins.
+        </span>
+      )}
+      <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
+        The current Logistics Manager becomes an internal user, and what they own moves to the new one.
+      </span>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Btn small color={GREEN} disabled={busy || (pick.mode === 'assign' && !pick.user)} onClick={confirm}>
+          CONFIRM
+        </Btn>
+        <Btn small variant="ghost" color={C.sec} onClick={() => setPick(null)}>
+          CANCEL
+        </Btn>
+      </div>
+    </div>
+  )
+}
+const Change = ({ r, view, busy, openAssign, takeSeat, label }: RowProps & { label: string }) => (
+  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <Btn small variant="ghost" color={GREEN} disabled={busy} onClick={() => openAssign(r.id)}>
+      {label}
+    </Btn>
+    {view === 'director' && !r.i_am_lm && (
+      <Btn small variant="ghost" color={GOLD} disabled={busy} onClick={() => takeSeat(r.id)}>
+        MAKE ME ITS LOGISTICS MANAGER
+      </Btn>
+    )}
+  </div>
+)
+function CompanyRow(p: RowProps) {
+  const { r, pick, setPick, busy, confirm } = p
+  const lms = [...(r.managers || []), ...(r.director_lm || [])]
+  return (
+    <tr>
+      <td className="byk-st-title" style={{ ...td, fontWeight: 700 }}>
+        {r.name}
+      </td>
+      <td style={td}>
+        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
+          LOGISTICS MANAGER
+        </div>
+        {lms.length ? lms.map(who) : <span style={{ color: C.red }}>No Logistics Manager</span>}
+        {r.i_am_lm && <div style={{ ...lab, color: GOLD, marginTop: 4 }}>YOU ARE ITS LOGISTICS MANAGER</div>}
+      </td>
+      <td style={td}>
+        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
+          LOGISTICS DIRECTORS
+        </div>
+        {(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}
+      </td>
+      <td className="byk-st-actions" style={{ ...td, minWidth: 280 }}>
+        {pick?.co === r.id ? (
+          <Picking pick={pick} setPick={setPick} busy={busy} confirm={confirm} />
+        ) : (
+          <Change {...p} label={lms.length ? 'CHANGE LM' : 'SET LM'} />
+        )}
+      </td>
+    </tr>
+  )
+}
+
 export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'director' }) {
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Row[] | null>(null)
   const [msg, setMsg] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
-  const [pick, setPick] = useState<{ co: string; mode: 'assign' | 'me'; people: Person[]; user: string } | null>(null)
+  const [pick, setPick] = useState<Seat | null>(null)
   const [why, setWhy] = useState('')
   const latest = useLatest()
   const load = useCallback(() => {
@@ -103,13 +216,12 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
     setOk('Logistics Manager set')
     load()
   }
-  const who = (p: P) => (
-    <div key={p.id} style={{ display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' }}>
-      <span>{p.full_name}</span>
-      {p.username && <span style={{ fontFamily: mono, fontSize: 11, color: C.sec }}>{p.username}</span>}
-      {p.director && <span style={{ ...lab, fontSize: 10, color: GOLD }}>LD</span>}
-    </div>
-  )
+  const takeSeat = (co: string) => {
+    setMsg('')
+    setOk('')
+    latest()
+    setPick({ co, mode: 'me', people: [], user: '' })
+  }
 
   return (
     <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1200 }}>
@@ -154,97 +266,9 @@ export default function LmLdClient({ view }: { view: 'super' | 'admin' | 'direct
                 </tr>
               </thead>
               <tbody>
-                {rows.map(r => {
-                  const lms = [...(r.managers || []), ...(r.director_lm || [])]
-                  return (
-                    <tr key={r.id}>
-                      <td className="byk-st-title" style={{ ...td, fontWeight: 700 }}>
-                        {r.name}
-                      </td>
-                      <td style={td}>
-                        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
-                          LOGISTICS MANAGER
-                        </div>
-                        {lms.length ? lms.map(who) : <span style={{ color: C.red }}>No Logistics Manager</span>}
-                        {r.i_am_lm && (
-                          <div style={{ ...lab, color: GOLD, marginTop: 4 }}>YOU ARE ITS LOGISTICS MANAGER</div>
-                        )}
-                      </td>
-                      <td style={td}>
-                        <div className="byk-st-lab" style={{ ...lab, display: 'none' }}>
-                          LOGISTICS DIRECTORS
-                        </div>
-                        {(r.directors || []).length ? r.directors.map(who) : <span style={{ color: C.faint }}>—</span>}
-                      </td>
-                      <td className="byk-st-actions" style={{ ...td, minWidth: 280 }}>
-                        {pick && pick.co === r.id ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            {pick.mode === 'assign' && (
-                              <select
-                                aria-label="Choose a person"
-                                value={pick.user}
-                                onChange={e => setPick({ ...pick, user: e.target.value })}
-                                style={selS}
-                              >
-                                <option value="">Choose a person</option>
-                                {pick.people.map(p => (
-                                  <option key={p.id} value={p.id}>
-                                    {p.full_name}
-                                    {p.username ? ` (${p.username})` : ''}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                            {pick.mode === 'assign' && pick.people.length === 0 && (
-                              <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                                This organization has no other active people yet. Add them in Users &amp; Logins.
-                              </span>
-                            )}
-                            <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
-                              The current Logistics Manager becomes an internal user, and what they own moves to the new
-                              one.
-                            </span>
-                            <div style={{ display: 'flex', gap: 8 }}>
-                              <Btn
-                                small
-                                color={GREEN}
-                                disabled={busy || (pick.mode === 'assign' && !pick.user)}
-                                onClick={confirm}
-                              >
-                                CONFIRM
-                              </Btn>
-                              <Btn small variant="ghost" color={C.sec} onClick={() => setPick(null)}>
-                                CANCEL
-                              </Btn>
-                            </div>
-                          </div>
-                        ) : (
-                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <Btn small variant="ghost" color={GREEN} disabled={busy} onClick={() => openAssign(r.id)}>
-                              {lms.length ? 'CHANGE LM' : 'SET LM'}
-                            </Btn>
-                            {view === 'director' && !r.i_am_lm && (
-                              <Btn
-                                small
-                                variant="ghost"
-                                color={GOLD}
-                                disabled={busy}
-                                onClick={() => {
-                                  setMsg('')
-                                  setOk('')
-                                  latest()
-                                  setPick({ co: r.id, mode: 'me', people: [], user: '' })
-                                }}
-                              >
-                                MAKE ME ITS LOGISTICS MANAGER
-                              </Btn>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
+                {rows.map(r => (
+                  <CompanyRow key={r.id} {...{ r, view, pick, setPick, busy, confirm, openAssign, takeSeat }} />
+                ))}
               </tbody>
             </table>
           </div>

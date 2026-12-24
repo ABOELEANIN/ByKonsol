@@ -261,13 +261,87 @@ type UpStatus = {
   decision_note?: string | null
 }
 
+const GREEN = '#10B981'
+/** The window that asks ByKonsol, with why the last request was refused */
+function UpgradeWindow({ st, close, sent }: { st: UpStatus; close: () => void; sent: () => void }) {
+  const supabase = createClient()
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  async function send() {
+    setBusy(true)
+    setErr('')
+    const { error } = await upgradeRequest(supabase, { p_note: note || null })
+    setBusy(false)
+    if (error) setErr(errMsg(error))
+    else sent()
+  }
+  return (
+    <div
+      role="presentation"
+      onClick={close}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.45)',
+        zIndex: 200,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="UPGRADE TO PORTAL CUSTOMER"
+        onKeyDown={e => e.key === 'Escape' && close()}
+        onClick={e => e.stopPropagation()}
+        style={{
+          background: C.surface,
+          border: `1px solid ${C.border}`,
+          borderRadius: 10,
+          padding: 22,
+          width: 'min(440px, 92vw)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
+        <div style={{ fontFamily: mono, fontSize: 12, color: GREEN, letterSpacing: '0.05em' }}>
+          UPGRADE TO PORTAL CUSTOMER
+        </div>
+        <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.organization_name}</div>
+          <div>
+            Ask ByKonsol to make this organization a Portal Customer. As a Portal Customer you get a Logistics Manager,
+            your own processes and your own external organizations.
+          </div>
+        </div>
+        {st.status === 'rejected' && (
+          <div style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>
+            <div>Your last request was not approved</div>
+            {st.decision_note && <div>{st.decision_note}</div>}
+          </div>
+        )}
+        <Input value={note} onChange={e => setNote(e.target.value)} placeholder="Message to ByKonsol (optional)" />
+        {err && <div style={{ fontFamily: mono, fontSize: 12, color: C.red }}>{err}</div>}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <Btn variant="ghost" color={C.muted} onClick={close}>
+            CANCEL
+          </Btn>
+          <Btn color={GREEN} disabled={busy} onClick={send}>
+            {busy ? 'SENDING…' : 'SEND REQUEST'}
+          </Btn>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function UpgradeButton({ compact }: { compact?: boolean }) {
   const supabase = createClient()
   const [st, setSt] = useState<UpStatus | null>(null)
   const [open, setOpen] = useState(false)
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
   const load = useCallback(async () => {
     const { data } = await upgradeStatus(supabase)
     setSt((data as UpStatus) || null)
@@ -277,31 +351,13 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
   }, [load])
   if (!st?.can_request) return null
   const pending = st.status === 'pending'
-  const GREEN = '#10B981'
-  async function send() {
-    setBusy(true)
-    setErr('')
-    const { error } = await upgradeRequest(supabase, { p_note: note || null })
-    setBusy(false)
-    if (error) {
-      setErr(errMsg(error))
-      return
-    }
-    setOpen(false)
-    setNote('')
-    load()
-  }
+  const words = pending ? 'UPGRADE REQUESTED' : 'UPGRADE TO PORTAL CUSTOMER'
   const btn: CSSProperties = {
-    background: 'transparent',
-    border: `1px solid ${pending ? 'var(--byk-dim2)' : GREEN}`,
-    color: pending ? C.muted : GREEN,
-    borderRadius: 6,
-    padding: compact ? '2px 6px' : '4px 10px',
-    fontFamily: "'Poppins',sans-serif",
-    fontSize: compact ? 13 : 12,
-    letterSpacing: '0.03em',
-    cursor: pending ? 'default' : 'pointer',
-    whiteSpace: 'nowrap',
+    ...upgradeStyle,
+    ...(pending
+      ? { border: '1px solid var(--byk-dim2)', color: C.muted, cursor: 'default' }
+      : { border: `1px solid ${GREEN}`, color: GREEN, cursor: 'pointer' }),
+    ...(compact ? { padding: '2px 6px', fontSize: 13 } : { padding: '4px 10px', fontSize: 12 }),
   }
   return (
     <>
@@ -317,70 +373,27 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
             : 'Ask ByKonsol to make your organization a Portal Customer'
         }
       >
-        {compact ? '⇧' : pending ? 'UPGRADE REQUESTED' : 'UPGRADE TO PORTAL CUSTOMER'}
+        {compact ? '⇧' : words}
       </button>
       {open && (
-        <div
-          role="presentation"
-          onClick={() => setOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.45)',
-            zIndex: 200,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+        <UpgradeWindow
+          st={st}
+          close={() => setOpen(false)}
+          sent={() => {
+            setOpen(false)
+            load()
           }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="UPGRADE TO PORTAL CUSTOMER"
-            onKeyDown={e => e.key === 'Escape' && setOpen(false)}
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: C.surface,
-              border: `1px solid ${C.border}`,
-              borderRadius: 10,
-              padding: 22,
-              width: 'min(440px, 92vw)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-            }}
-          >
-            <div style={{ fontFamily: mono, fontSize: 12, color: GREEN, letterSpacing: '0.05em' }}>
-              UPGRADE TO PORTAL CUSTOMER
-            </div>
-            <div style={{ fontFamily: exo, fontSize: 14, color: C.text, lineHeight: 1.5 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4 }}>{st.organization_name}</div>
-              <div>
-                Ask ByKonsol to make this organization a Portal Customer. As a Portal Customer you get a Logistics
-                Manager, your own processes and your own external organizations.
-              </div>
-            </div>
-            {st.status === 'rejected' && (
-              <div style={{ fontFamily: mono, fontSize: 12, color: C.amber }}>
-                <div>Your last request was not approved</div>
-                {st.decision_note && <div>{st.decision_note}</div>}
-              </div>
-            )}
-            <Input value={note} onChange={e => setNote(e.target.value)} placeholder="Message to ByKonsol (optional)" />
-            {err && <div style={{ fontFamily: mono, fontSize: 12, color: C.red }}>{err}</div>}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <Btn variant="ghost" color={C.muted} onClick={() => setOpen(false)}>
-                CANCEL
-              </Btn>
-              <Btn color={GREEN} disabled={busy} onClick={send}>
-                {busy ? 'SENDING…' : 'SEND REQUEST'}
-              </Btn>
-            </div>
-          </div>
-        </div>
+        />
       )}
     </>
   )
+}
+const upgradeStyle: CSSProperties = {
+  background: 'transparent',
+  borderRadius: 6,
+  fontFamily: "'Poppins',sans-serif",
+  letterSpacing: '0.03em',
+  whiteSpace: 'nowrap',
 }
 
 // Platform > Organizations: open upgrade requests for Portal Admins / Super Admin to approve or reject.

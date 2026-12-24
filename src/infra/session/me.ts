@@ -50,25 +50,40 @@ async function loadMe(): Promise<Me | null> {
       .maybeSingle(),
   )
   if (!data) return null
-  const role = data.portal_role as PortalRole | null
-  const isAdmin = role === 'super_admin' || role === 'portal_admin'
-  const isDirector = (role as string) === 'logistics_director'
-  const [org, aal, internal, external, manager] = await askRoles(supabase, user.id, data.tenant_id, {
-    isAdmin,
-    isDirector,
-    mayActAs: isAdmin || isDirector || role === 'logistics_manager',
-  })
+  const is = rolesOf(data.portal_role)
+  const [org, aal, internal, external, manager] = await askRoles(supabase, user.id, data.tenant_id, is)
   allNeeded(aal, internal, external, manager)
   // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
   // authenticator app is not treated as an admin by the server.
-  const confirmedAdmin = isAdmin && aal?.data !== false
+  const confirmedAdmin = is.isAdmin && aal?.data !== false
   const me = meOf(data, org.data, confirmedAdmin)
-  const person = (internal?.data ?? null) as InternalPerson | null
+  const mayManage = confirmedAdmin || is.isDirector
+  return actingAs(
+    supabase,
+    me,
+    internal?.data as InternalPerson | null,
+    external?.data,
+    mayManage ? manager?.data : null,
+  )
+}
+
+function rolesOf(role: string | null) {
+  const isAdmin = role === 'super_admin' || role === 'portal_admin'
+  const isDirector = role === 'logistics_director'
+  return { isAdmin, isDirector, mayActAs: isAdmin || isDirector || role === 'logistics_manager' }
+}
+
+/** The person themselves, or the one as whom they act now. */
+async function actingAs(
+  supabase: Db,
+  me: Me,
+  person?: InternalPerson | null,
+  external?: { party_organization_id: string | null } | null,
+  manager?: { customer_id: string } | null,
+): Promise<Me | null> {
   if (person?.id) return asInternal(me, person)
-  const party = external?.data?.party_organization_id as string | undefined
-  if (party) return asExternal(supabase, me, party)
-  const customer = manager?.data?.customer_id as string | undefined
-  if (customer && (confirmedAdmin || isDirector)) return asManager(supabase, me, customer)
+  if (external?.party_organization_id) return asExternal(supabase, me, external.party_organization_id)
+  if (manager?.customer_id) return asManager(supabase, me, manager.customer_id)
   return me
 }
 
