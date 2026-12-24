@@ -46,6 +46,9 @@ export const shipmentJourney = (db: Db, id: string) => db.rpc('fn_shipment_journ
 /** public.fn_shipment_port_days: free days and storage at the port of arrival; nothing for other than an import. */
 export const shipmentPortDays = (db: Db, id: string) => db.rpc('fn_shipment_port_days', { p_shipment: id })
 
+/** public.fn_shipment_papers: what the invoice, packing list, transport document, certificates and declarations of one shipment say. */
+export const shipmentPapers = (db: Db, id: string) => db.rpc('fn_shipment_papers', { p_shipment: id })
+
 /** public.fn_contracts: the contracts and published tariffs a shipment can travel under. */
 export const contractChoices = (db: Db) => db.rpc('fn_contracts')
 

@@ -4320,6 +4320,29 @@ test('a shipment is shared: an organization is added, starts its own process, an
   await expect(page.getByText(/404|not found/i).first()).toBeVisible()
 })
 
+test('the documents of a shipment: shown on its page and printed one by one', async ({ page }) => {
+  const id = screenSql(`select id from public.shipments where reference = 'SHIP-3'`)
+  screenSql(`insert into ops.commercial_invoice (id, tenant_id, direction, invoice_no, invoice_date, currency, shipment_id)
+      select 'c0000000-0000-4000-8000-000000000391', tenant_id, 'SALE', 'PRINT-1', '2026-12-11', 'USD', id from public.shipments where id = '${id}';
+    insert into ops.commercial_invoice_line (invoice_id, tenant_id, line_no, description, quantity, uom, unit_price, line_value)
+      select id, tenant_id, 1, 'Fig jam', 10, 'KG', 2.5, 25 from ops.commercial_invoice where invoice_no = 'PRINT-1'`)
+  const main = page.getByRole('main')
+  await page.context().addInitScript(() => void (window.print = () => {}))
+  await signIn(page, 'manager')
+  await page.goto(`/shipments/${id}`)
+  await page.waitForLoadState('networkidle')
+  await main.getByText('SHIPMENT DOCUMENTS').click()
+  await main.getByRole('button', { name: 'SHOW', exact: true }).first().click()
+  await expect(main.locator('tr', { hasText: 'Fig jam' }).first()).toContainText('25.00')
+  const [paper] = await Promise.all([
+    page.waitForEvent('popup'),
+    main.getByRole('button', { name: 'PRINT', exact: true }).first().click(),
+  ])
+  await expect(paper.getByRole('heading', { name: 'Commercial Invoice' })).toBeVisible()
+  await expect(paper.locator('tr', { hasText: 'Fig jam' }).last()).toContainText('25.00')
+  await expect(paper.locator('.doc button')).toHaveCount(0)
+})
+
 test('the e-mails of a shipment: no answer is not the same as no e-mails, and the newest search counts', async ({
   page,
 }) => {

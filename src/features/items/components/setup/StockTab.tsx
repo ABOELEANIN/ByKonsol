@@ -326,7 +326,15 @@ function SiteDrawer({
           <Select
             value={f.regime}
             onChange={(v: string) => up({ regime: v })}
-            options={opt(['DOMESTIC', 'FREE_ZONE', 'BONDED', 'TEMPORARY_ADMISSION', 'DRAWBACK', 'QIZ'])}
+            options={opt([
+              'DOMESTIC',
+              'FREE_ZONE',
+              'ECONOMIC_ZONE',
+              'BONDED',
+              'TEMPORARY_ADMISSION',
+              'DRAWBACK',
+              'QIZ',
+            ])}
           />
         ) : (
           <Input value={f.regime} disabled />

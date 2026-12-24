@@ -5991,6 +5991,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_shipment_papers: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_shipment_party_candidates: {
         Args: {
           p_shipment: string | null

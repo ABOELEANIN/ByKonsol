@@ -156,6 +156,16 @@ export function resolveDocSettings(s: DocSettings | null | undefined, docType?: 
   return out
 }
 
+/** The frame of a printed part of a page: the paper of its document type turned as that type says, else as the page asks. */
+export function frameFor(
+  s: DocSettings | null | undefined,
+  { docType, orient, rtl }: { docType?: string; orient: Orient; rtl: boolean },
+): DocSettings {
+  const base = resolveDocSettings(s, docType)
+  const own = docType && s?.types?.[docType]?.orient
+  return { ...base, orient: own || orient, dir: rtl ? 'rtl' : base.dir }
+}
+
 export const DOC_DEFAULTS: Required<
   Pick<DocSettings, 'paper' | 'orient' | 'dir' | 'accent' | 'pageNo' | 'printDate' | 'printedBy'>
 > & { header: DocHeader; footer: DocFooter; stamp: DocStamp; watermark: DocWatermark } = {

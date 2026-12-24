@@ -3,7 +3,14 @@ import { useRef, useState, type RefObject } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, errMsg } from '@/shared/ui/kit'
 import { docSettingsGet } from '../data/documents'
-import { currentUserName, printHtml, renderDocument, type DocSettings } from '../lib/doc-letterhead'
+import {
+  currentUserName,
+  printHtml,
+  renderDocument,
+  frameFor,
+  type DocSettings,
+  type Orient,
+} from '../lib/doc-letterhead'
 import { paperHtml } from '../lib/paper'
 
 const WORDS = ['Page', 'of', 'Printed', 'Printed by']
@@ -12,10 +19,18 @@ const WORDS = ['Page', 'of', 'Printed', 'Printed by']
 export function PrintButton({
   area,
   title,
+  docType,
+  organization,
+  orient = 'landscape',
   flash,
 }: {
   area: RefObject<HTMLElement | null>
   title: string
+  /** One of the document types of DOCUMENT SETTINGS: its own paper, orientation and design win */
+  docType?: string
+  /** Whose paper; the organization the person works in now when left out */
+  organization?: string
+  orient?: Orient
   flash: (msg: string, ok?: boolean) => void
 }) {
   const words = useRef<HTMLSpanElement>(null)
@@ -27,7 +42,10 @@ export function PrintButton({
     if (!paper) return flash('Allow pop-ups for this site to print', false)
     setBusy(true)
     const db = createClient()
-    const [{ data, error }, printedBy] = await Promise.all([docSettingsGet(db, {}), currentUserName(db)])
+    const [{ data, error }, printedBy] = await Promise.all([
+      docSettingsGet(db, organization ? { p_company: organization } : {}),
+      currentUserName(db),
+    ])
     setBusy(false)
     if (error || !area.current) {
       paper.close()
@@ -36,11 +54,18 @@ export function PrintButton({
     // the words as the page shows them, in the language of the person
     const [name, page, of, printed, by] = [...(words.current?.children ?? [])].map(w => w.textContent || '')
     const { lang, dir } = document.documentElement
-    const settings = (data as { settings?: DocSettings } | null)?.settings
-    const html = renderDocument(
-      { ...settings, orient: 'landscape', dir: dir === 'rtl' ? 'rtl' : settings?.dir },
-      { title: name, bodyHtml: paperHtml(area.current), lang, printedBy, labels: { page, of, printed, by } },
-    )
+    const settings = frameFor((data as { settings?: DocSettings } | null)?.settings, {
+      docType,
+      orient,
+      rtl: dir === 'rtl',
+    })
+    const html = renderDocument(settings, {
+      title: name,
+      bodyHtml: paperHtml(area.current),
+      lang,
+      printedBy,
+      labels: { page, of, printed, by },
+    })
     printHtml(html, paper)
   }
   return (
