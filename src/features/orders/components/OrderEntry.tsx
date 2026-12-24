@@ -56,8 +56,8 @@ export function OrderEntryNote({ mode, kind }: { mode: EntryMode; kind: string }
 const toMode = (manual: boolean, source: boolean): EntryMode =>
   manual && source ? 'BOTH' : manual ? 'MANUAL' : 'SOURCE'
 
-/** Settings page section. Only the company's Logistics Manager sees it. */
-export default function OrderEntrySettings() {
+/** Settings page section. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
+export default function OrderEntrySettings({ company }: { company?: string }) {
   const supabase = createClient()
   const { flash, node } = useToast()
   const [po, setPo] = useState<EntryMode>('BOTH')
@@ -67,7 +67,7 @@ export default function OrderEntrySettings() {
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
   const load = useCallback(async () => {
-    const answer = await getEntryMode(supabase, null)
+    const answer = await getEntryMode(supabase, company ?? null)
     setWhy(unread(answer))
     const data = answer.data
     if (!data) return
@@ -75,7 +75,7 @@ export default function OrderEntrySettings() {
     setSo(data.so_mode)
     setSaved({ po: data.po_mode, so: data.so_mode })
     setCanEdit(!!data.can_edit)
-  }, [supabase])
+  }, [company, supabase])
   useEffect(() => {
     void load()
   }, [load])
@@ -83,7 +83,7 @@ export default function OrderEntrySettings() {
   if (!canEdit || !saved) return null
   async function save() {
     setBusy(true)
-    const { data, error } = await saveEntryMode(supabase, { p_po: po, p_so: so })
+    const { data, error } = await saveEntryMode(supabase, { p_po: po, p_so: so, p_company: company })
     setBusy(false)
     if (error) {
       flash(error.message, false)

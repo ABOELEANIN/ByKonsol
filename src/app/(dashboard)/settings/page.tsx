@@ -1,8 +1,12 @@
 import { FeatureSettings } from '@/features/company/features'
+import { SettingsOrganization } from '@/features/company/settings'
 import { ComplianceSettings } from '@/features/customs/settings'
 import { OrderEntrySettings, SettingsCollapse } from '@/features/orders/settings'
 import { FxScheduleSettings } from '@/features/master-data/settings'
+import { companyRows } from '@/infra/session/companies'
+import { getMe } from '@/infra/session/me'
 import { getSignedIn } from '@/infra/session/user'
+import { needed } from '@/shared/lib/answers'
 import { AppearanceCard } from '@/features/appearance'
 
 // Two-column card grid. The first <div> holds the built-in cards and is flattened into the grid
@@ -10,8 +14,27 @@ import { AppearanceCard } from '@/features/appearance'
 const GRID_CSS =
   '.byk-set2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start;padding:24px 32px;max-width:1280px}.byk-set2>div:first-of-type{display:contents}.byk-set2>div:first-of-type>*{margin-bottom:24px}.byk-set2>div:first-of-type>*:first-child{grid-column:1/-1}@media (max-width:900px){.byk-set2{grid-template-columns:minmax(0,1fr);padding:16px}}'
 
-export default async function SettingsPage() {
+/** The Portal Super Admin picks whose settings are shown: ByKonsol or a Portal Customer. Everybody else has only their own. */
+async function pickedOrganization(asked: string | undefined) {
+  const me = await getMe()
+  if (!me?.isSuperAdmin) return null
+  const { supabase } = await getSignedIn()
+  const rows = needed(
+    await companyRows(supabase)
+      .select('id, name, account_type')
+      .in('account_type', ['customer', 'platform'])
+      .order('name')
+      .limit(1000),
+  )
+  const organizations = (rows || []).flatMap(o => (o.id && o.name ? [{ id: o.id, name: o.name }] : []))
+  const company = organizations.find(o => o.id === asked)?.id ?? me.tenant_id
+  return { organizations, company }
+}
+
+export default async function SettingsPage(props: { searchParams: Promise<{ company?: string }> }) {
   const { user } = await getSignedIn()
+  const picked = await pickedOrganization((await props.searchParams).company)
+  const company = picked?.company
 
   const section = (_title: string) => ({
     marginBottom: 24,
@@ -82,6 +105,8 @@ export default async function SettingsPage() {
           </div>
         </div>
 
+        {picked && <SettingsOrganization {...picked} />}
+
         {/* Account section */}
         <div style={section('Account')}>
           <div style={sectionHeader}>ACCOUNT</div>
@@ -149,10 +174,10 @@ export default async function SettingsPage() {
         </div>
       </div>
       <AppearanceCard />
-      <OrderEntrySettings />
+      <OrderEntrySettings key={`orders-${company}`} company={company} />
       <FxScheduleSettings />
-      <ComplianceSettings />
-      <FeatureSettings />
+      <ComplianceSettings key={`compliance-${company}`} company={company} />
+      <FeatureSettings key={`features-${company}`} company={company} />
       <SettingsCollapse />
     </div>
   )

@@ -7,7 +7,8 @@ insert into t.duty (area, what, may, sql) values
   ('orders', 'save a sales order (work of Sales)', 'yynnnnn', pg_temp.save('SO')),
   ('orders', 'cancel a purchase order', 'yyyynnn', format('select public.fn_set_order_cancelled(''PO'', %L, true)::text', t.id('po'))),
   ('orders', 'write in the order table past the functions', 'nnnnnnn', format('update public.purchase_orders set order_no = ''X'' where id = %L', t.id('po'))),
-  ('orders', 'choose how orders come in, in their own organization', 'nynnynn', 'select public.fn_order_entry_save(''MANUAL'', ''BOTH'')::text'),
+  ('orders', 'choose how orders come in, in their own organization', 'yynnynn', 'select public.fn_order_entry_save(''MANUAL'', ''BOTH'')::text'),
+  ('orders', 'choose how orders come in, in another organization', 'ynnnynn', format('select public.fn_order_entry_save(''MANUAL'', ''BOTH'', %L)::text', t.id('DELTA'))),
   -- Shipments
   ('shipments', 'see a shipment', 'yyyynny', format('select count(*) from public.shipments where id = %L', t.id('DUTY'))),
   ('shipments', 'make a shipment', 'yyyynnn', format('insert into public.shipments (tenant_id, template_id, module_id, reference) values (%L, %L, %L, ''N'')', t.id('NILE'), t.id('template'), t.id('module'))),
@@ -57,7 +58,9 @@ insert into t.duty (area, what, may, sql) values
   ('customs', 'save a declaration', 'nyyynnn', format('select public.fn_cst_declaration_save(%L)->>''id''', jsonb_build_object('id', t.id('d_decl'), 'decl_type', 'ICD'))),
   ('customs', 'delete a declaration', 'yynnnnn', format('delete from cst.declaration where id = %L', t.id('d_decl'))),
   ('customs', 'delete an invoice', 'yynnnnn', format('delete from ops.commercial_invoice where id = %L', t.id('d_invoice'))),
-  ('customs', 'switch the customs module off, in their own organization', 'nynnynn', 'select public.fn_module_save(''CST'', false)::text'),
+  ('customs', 'switch the customs module off, in their own organization', 'yynnynn', 'select public.fn_module_save(''CST'', false)::text'),
+  ('customs', 'switch the customs module on, in another organization', 'ynnnynn', format('select public.fn_module_save(''CST'', true, %L)::text', t.id('DELTA'))),
+  ('organization', 'switch mail off, in another organization', 'ynnnynn', format('select public.fn_feature_save(''MAIL'', false, %L)::text', t.id('DELTA'))),
   -- The organization itself
   ('organization', 'change its tax and register numbers', 'yynnnnn', format('update core.org_identifiers set org_uid = org_uid where org_uid = %L', (select org_uid from core.org_tenant_link where tenant_id = t.id('NILE')))),
   ('organization', 'change its telephone number', 'yynnnnn', format('select public.fn_company_update(%L, ''{"contact_phone":"+20 2 1234567"}'')::text', t.id('NILE'))),
