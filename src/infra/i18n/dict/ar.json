@@ -6350,5 +6350,6 @@
   "This price cannot be worked out yet: the weight, volume, value or containers of the goods are not known": "لا يمكن حساب هذا السعر بعد: وزن البضاعة أو حجمها أو قيمتها أو حاوياتها غير معروفة",
   "This price costs nothing here": "لا يكلف هذا السعر شيئًا هنا",
   "Choose the first and the last day": "اختر اليوم الأول واليوم الأخير",
-  "More than 2,000 lots were received in this time. Choose fewer days.": "استُلمت أكثر من 2,000 دفعة في هذه الفترة. اختر أيامًا أقل."
+  "More than 2,000 lots were received in this time. Choose fewer days.": "استُلمت أكثر من 2,000 دفعة في هذه الفترة. اختر أيامًا أقل.",
+  "Remove your menu layout and show the built-in menu to every user?": "هل تريد إزالة تخطيط قائمتك وإظهار القائمة المدمجة لكل المستخدمين؟"
 }

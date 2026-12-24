@@ -29,14 +29,14 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
   }, [db])
   useEffect(() => void load(), [load])
 
-  /** Runs one change, tells how it ended, and reads the list again */
-  async function change(run: () => PromiseLike<{ error: unknown }>, done: string) {
+  /** Runs one change, tells how it ended, and reads the list again. `close` ends the open form with it. */
+  async function change(run: () => PromiseLike<{ error: unknown }>, done: string, close = false) {
     setBusy(true)
     const { error } = await run()
     setBusy(false)
     if (error) return flash(errMsg(error), false)
     flash(done)
-    setForm(null)
+    if (close) setForm(null)
     await load()
   }
   const save = () => {
@@ -44,9 +44,9 @@ export function useContracts(flash: (msg: string, ok?: boolean) => void) {
     const { data, problem } = toSave(form)
     if (!data) return flash(problem || '', false)
     // a new contract has no id: the database then adds it
-    return change(() => saveContract(db, { p_id: form.id as string, p_data: data }), 'Contract saved')
+    return change(() => saveContract(db, { p_id: form.id as string, p_data: data }), 'Contract saved', true)
   }
-  const remove = (id: string) => change(() => deleteContract(db, id), 'Contract deleted')
+  const remove = (id: string) => change(() => deleteContract(db, id), 'Contract deleted', true)
   const upload = (c: Contract, file: File) =>
     change(async () => {
       const path = `${c.tenant_id}/contracts/${c.id}/${Date.now()}_${safeName(file.name)}`

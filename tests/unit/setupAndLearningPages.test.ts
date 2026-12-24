@@ -237,7 +237,11 @@ describe('contracts and tariffs', () => {
     await send()
     expect([page.text().includes('Not allowed'), sent('fn_contract_document')]).toEqual([true, undefined])
     delete server.answers['storage.upload']
+    // a form that is open meanwhile stays open
+    await page.press('+ NEW CONTRACT')
     await send()
+    expect(page.text()).toContain('NEW CONTRACT')
+    expect(page.button('SAVE')).toBeDefined()
     expect(sent('fn_contract_document')).toMatchObject({ p_id: 'k1', p_name: 'new one.pdf' })
     expect((sent('fn_contract_document') as { p_path: string }).p_path).toMatch(/^t1\/contracts\/k1\/\d+_new_one\.pdf$/)
   })

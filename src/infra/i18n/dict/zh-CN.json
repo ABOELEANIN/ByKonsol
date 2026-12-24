@@ -6350,5 +6350,6 @@
   "This price cannot be worked out yet: the weight, volume, value or containers of the goods are not known": "暂时无法计算此价格：货物的重量、体积、价值或集装箱未知",
   "This price costs nothing here": "此价格在此处不产生费用",
   "Choose the first and the last day": "请选择开始日和结束日",
-  "More than 2,000 lots were received in this time. Choose fewer days.": "这段时间收到的批次超过 2,000 个。请选择更少的天数。"
+  "More than 2,000 lots were received in this time. Choose fewer days.": "这段时间收到的批次超过 2,000 个。请选择更少的天数。",
+  "Remove your menu layout and show the built-in menu to every user?": "移除您的菜单布局，并向所有用户显示内置菜单？"
 }

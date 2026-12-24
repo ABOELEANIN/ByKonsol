@@ -175,7 +175,14 @@ function useToolRun({ tool, shipmentId, existing }: Props) {
   }
   const change = (i: number, part: Partial<CheckResult>) =>
     setChecks(cs => cs.map((x, j) => (j === i ? { ...x, ...part } : x)))
-  const put = (key: string, x: ToolVal) => setData(d => ({ ...d, [key]: x }))
+  const put = (key: string, x: ToolVal) => {
+    setData(d => ({ ...d, [key]: x }))
+    if (!byAi) return
+    // the AI judged the answers as they were: with another answer it has to look again
+    setChecks(startOf(tool, null))
+    setSummary('')
+    setVerdict('')
+  }
   return { toast, data, put, checks, change, summary, byAi, verdict, busy, aiBusy, save, runAi }
 }
 type Run = ReturnType<typeof useToolRun>

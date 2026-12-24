@@ -178,7 +178,8 @@ async function allFiles(db: AnyDb, admin: AnyDb, outbox: string, b: Mail) {
 
 /** May this person send from this mailbox (shared = their function, personal = their own), and which conversation is it? */
 async function allowedTalk(db: AnyDb, b: Mail) {
-  const { data: mine } = await emailMyMailboxes(db)
+  const { data: mine, error } = await emailMyMailboxes(db)
+  if (error) return refuse('Something went wrong. Please try again.', 503)
   const box = (mine || []).find(m => m.mailbox_id === b.mailbox_id && m.kind === b.kind && m.is_active)
   if (!box) return refuse('You cannot send from this mailbox', 403)
   const talk = b.thread_id ? await conversation(db, b) : NEW_CONVERSATION

@@ -333,6 +333,14 @@ describe('sending an e-mail', () => {
     ['too many people', mail({ to: Array.from({ length: 51 }, (_, i) => `p${i}@a.example`) }), {}, {}, 400, /Up to 50/],
     ['a mailbox of others', mail(), { 'rpc.fn_email_my_mailboxes': [] }, {}, 403, /cannot send from/],
     [
+      'a list of mailboxes that is not read',
+      mail(),
+      { 'rpc.fn_email_my_mailboxes': { error: { message: 'no' } } },
+      {},
+      503,
+      /try again/,
+    ],
+    [
       'a conversation of another mailbox',
       mail({ thread_id: THREAD }),
       { email_threads: { id: THREAD, mailbox_id: uuid(77) } },
