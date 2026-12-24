@@ -110,6 +110,7 @@ export const APP_ROUTES = [
   '/reset',
   '/security',
   '/settings',
+  '/settings/[section]',
   '/shipments',
   '/shipments/[id]',
   '/shipments/[id]/bl-check',

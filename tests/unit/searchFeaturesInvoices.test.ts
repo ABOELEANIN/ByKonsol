@@ -393,7 +393,7 @@ describe('what an organization has switched on', () => {
       'rpc.fn_feature_save': { features: [feat('MAIL', false), feat('MAIL_P', true, 'MAIL')] },
     })
     const p = await draw(FeatureSettings)
-    expect(p.text()).toMatch(/OPEN DOCUMENT SETTINGS.*OPEN EMAIL SETUP/)
+    expect(p.text()).toMatch(/OPEN DOCUMENT SETTINGS.*OPEN E-MAIL SETTINGS/)
     const flip = (name: string) => click(p.at.querySelector(`[aria-label="${name}"]`))
     await flip('Personal mailbox')
     expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL_P', p_on: true })

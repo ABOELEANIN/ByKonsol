@@ -38,7 +38,6 @@ export const FLOW_COLOR: Record<string, string> = {
   LOCAL: '#DB2777',
   MIXED: '#0D9488',
 }
-export const FLOW_KEY = 'byk-mymap-flows'
 export const PLACE_LABEL: Record<string, string> = {
   CUSTOMS: 'Customs',
   PORT: 'Port',

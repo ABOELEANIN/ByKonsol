@@ -57,6 +57,16 @@ describe('the menu layout editor', () => {
     expect(d.find(n => n.href === EDITOR)?.parent).toBe(settings?.cid)
   })
 
+  it('puts a group with a parent inside it, in the built-in menu and next to a stored layout', () => {
+    const inside = { key: 'mail', label: 'MESSAGES', color: '#333333', items: [page('/mail')], parent: 'set' }
+    const nested = catalogOf({ top: [], groups: [...cat.groups, inside] })
+    const rows = [{ id: '1', parent_id: null, kind: 'link', href: '/map', sort_order: 0 }] as unknown as LayoutRow[]
+    for (const d of [builtInDraft(nested), savedDraft(rows, nested)]) {
+      const mail = d.find(n => n.href === '/mail')
+      expect(pathTo(d, mail?.cid ?? '').slice(0, 2)).toEqual(['SETTINGS', 'MESSAGES'])
+    }
+  })
+
   it('moves a node, but never a group into itself', () => {
     expect([...withInside(menu, 'g')]).toEqual(['g', 'a', 'h', 'b'])
     expect(order(moved(menu, 'c', 'g'))).toBe('/g g/a g/h g/c h/b')

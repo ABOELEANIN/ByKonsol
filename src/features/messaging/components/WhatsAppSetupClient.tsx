@@ -18,7 +18,7 @@ export default function WhatsAppSetupClient({ myId }: { myId: string }) {
       {node}
       <PageHeader
         kicker="WHATSAPP"
-        title="WHATSAPP SETUP"
+        title="WHATSAPP SETTINGS"
         sub="Link your WhatsApp to get alerts, mark steps done and send photos or documents to a shipment from your phone."
       />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

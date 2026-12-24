@@ -15,6 +15,9 @@ export const PROCESS_BUILDER = ['/templates', '/assignments', '/admin/process-ma
 
 const MANAGERS: Role[] = ['super_admin', 'portal_admin', 'logistics_manager']
 
+/** The cards of one organization: its Logistics Manager, and the Portal Super Admin for the organization they pick. */
+const ORGANIZATION_CARDS: Role[] = ['super_admin', 'logistics_manager']
+
 export const platformItems: NavItem[] = [
   { href: '/platform/menu', label: 'MENU LAYOUT', icon: '☰', roles: ['super_admin'] },
   { href: '/platform/organizations', label: 'ORGANIZATIONS', icon: '⬢', roles: ADMINS },
@@ -22,10 +25,10 @@ export const platformItems: NavItem[] = [
   { href: '/admin/sessions', label: 'SESSIONS', icon: '◷', roles: ADMINS },
   { href: '/admin/settings', label: 'SUPER ADMIN SETTINGS', icon: '⚙', roles: ['super_admin'] },
   { href: '/lm-ld', label: 'LD/LM MANAGEMENT', icon: '◆', roles: ADMINS },
-  { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
-  { href: '/platform/website', label: 'WEBSITE', icon: '◩', roles: ['super_admin'] },
-  { href: '/platform/icons', label: 'ICON LIBRARY', icon: '◪', roles: ['super_admin'] },
-  { href: '/admin/translations', label: 'TRANSLATION AUDIT', icon: '文', roles: ['super_admin'] },
+  { href: '/admin/integrations', label: 'API & INTEGRATION SETTINGS', icon: '⇌', roles: ADMINS },
+  { href: '/platform/website', label: 'WEBSITE SETTINGS', icon: '◩', roles: ['super_admin'] },
+  { href: '/platform/icons', label: 'APP ICON SETTINGS', icon: '◪', roles: ['super_admin'] },
+  { href: '/admin/translations', label: 'TRANSLATION SETTINGS', icon: '文', roles: ['super_admin'] },
   { href: '/platform/learning', label: 'AI LOGISTICS MANAGER', icon: '◬', roles: ['super_admin'] },
   { href: '/platform/learning/legal', label: 'AI · LEGAL & REGULATORY', icon: '⚖', roles: ['super_admin'] },
 ]
@@ -113,11 +116,19 @@ export const navItems: NavItem[] = [
     icon: '▤',
     roles: ['super_admin', 'portal_admin', 'logistics_manager', 'stakeholder_admin'],
   },
-  { href: '/email-setup', label: 'EMAIL SETUP', icon: '⚙', roles: ALL },
-  { href: '/whatsapp-setup', label: 'WHATSAPP SETUP', icon: '⚙', roles: ALL },
-  { href: '/wecom-setup', label: 'WECOM SETUP', icon: '⚙', roles: ['super_admin', 'portal_admin'] },
+  { href: '/email-setup', label: 'E-MAIL SETTINGS', icon: '⚙', roles: ALL },
+  { href: '/whatsapp-setup', label: 'WHATSAPP SETTINGS', icon: '⚙', roles: ALL },
+  { href: '/wecom-setup', label: 'WECOM SETTINGS', icon: '⚙', roles: ['super_admin', 'portal_admin'] },
   { href: '/profile', label: 'MY PROFILE', icon: '◐', roles: ALL },
-  { href: '/settings', label: 'SETTINGS', icon: '◎', roles: MANAGERS },
+  { href: '/settings', label: 'ALL SETTINGS', icon: '⚙', roles: MANAGERS },
+  { href: '/settings/account', label: 'ACCOUNT SETTINGS', icon: '⚙', roles: MANAGERS },
+  { href: '/settings/appearance', label: 'APPEARANCE SETTINGS', icon: '⚙', roles: MANAGERS },
+  { href: '/settings/my-map', label: 'MY MAP SETTINGS', icon: '⚙', roles: ALL },
+  { href: '/settings/mail-documents', label: 'MAIL & DOCUMENTS ON / OFF', icon: '⚙', roles: ORGANIZATION_CARDS },
+  { href: '/settings/order-entry', label: 'ORDER ENTRY SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
+  { href: '/settings/compliance', label: 'COMPLIANCE SETTINGS', icon: '⚙', roles: ORGANIZATION_CARDS },
+  { href: '/settings/exchange-rates', label: 'EXCHANGE RATE SETTINGS', icon: '⚙', roles: ADMINS },
+  { href: '/settings/system', label: 'SYSTEM SETTINGS', icon: '⚙', roles: MANAGERS },
   { href: '/document-settings', label: 'DOCUMENT SETTINGS', icon: '▤', roles: ['logistics_manager'] },
 ]
 
@@ -136,17 +147,22 @@ export const adminItems: NavItem[] = [
   { href: '/admin/master-data', label: 'MASTER DATA', icon: '⬤', roles: ['super_admin'] },
   { href: '/admin/locations', label: 'LOCATIONS', icon: '◫', roles: MANAGERS },
   { href: '/admin/goods&services', label: 'GOODS & SERVICES', icon: '◧', roles: MANAGERS },
-  { href: '/admin/change-log', label: 'CHANGE LOG', icon: '◉', roles: ['super_admin'] },
+  { href: '/admin/goods&services/setup', label: 'ITEM ENTRY SETTINGS', icon: '⚙', roles: MANAGERS },
+  { href: '/admin/goods&services/recipes', label: 'BOM ENTRY SETTINGS', icon: '⚙', roles: MANAGERS },
+  { href: '/admin/change-log', label: 'CHANGE LOG SETTINGS', icon: '◉', roles: ['super_admin'] },
   { href: '/admin/tools', label: 'TOOLS', icon: '◎', roles: ['super_admin'] },
-  { href: '/admin/integrations', label: 'API INTEGRATIONS', icon: '⇌', roles: ADMINS },
+  { href: '/admin/integrations', label: 'API & INTEGRATION SETTINGS', icon: '⇌', roles: ADMINS },
 ]
 
-/** The menu, grouped. Top items stay loose; every group opens and closes with a + / − box. */
-type Group = { key: string; label: string; color: string; items: NavItem[] }
+/** The menu, grouped. Top items stay loose; every group opens and closes with a + / − box. A group with a `parent` is
+ *  inside that group. */
+type Group = { key: string; label: string; color: string; items: NavItem[]; parent?: string }
 
 const byHref = (list: NavItem[], ...hrefs: string[]) => hrefs.flatMap(h => list.filter(i => i.href === h))
 
 export const TOP: NavItem[] = byHref(navItems, '/my-map', '/dashboard', '/portal', '/documentation')
+
+const SETTINGS_COLOR = '#6366F1'
 
 /** Daily work first, setup and administration last (owner, 23 Dec 2026). */
 export const GROUPS: Group[] = [
@@ -154,10 +170,7 @@ export const GROUPS: Group[] = [
     key: 'mail',
     label: 'MAIL BOX',
     color: '#EF4444',
-    items: byHref(
-      navItems,
-      ...['/inbox/personal', '/inbox/shared', '/whatsapp', '/wecom', '/email-setup', '/whatsapp-setup'],
-    ),
+    items: byHref(navItems, '/inbox/personal', '/inbox/shared', '/whatsapp', '/wecom'),
   },
   {
     key: 'director',
@@ -200,12 +213,6 @@ export const GROUPS: Group[] = [
     ],
   },
   {
-    key: 'processes',
-    label: 'PROCESS SETUP',
-    color: '#38BDF8',
-    items: [...byHref(navItems, '/templates', '/assignments'), ...byHref(adminItems, '/admin/process-map')],
-  },
-  {
     key: 'users',
     label: 'ORGANIZATIONS & USERS',
     color: '#A855F7',
@@ -217,24 +224,63 @@ export const GROUPS: Group[] = [
     color: '#F97316',
     items: byHref(platformItems, '/platform/learning', '/platform/learning/legal'),
   },
+  // Every setting of the app is in SETTINGS, in groups of its own (owner, 24 Dec 2026).
+  { key: 'settings', label: 'SETTINGS', color: SETTINGS_COLOR, items: byHref(navItems, '/settings') },
   {
-    key: 'platform',
-    label: 'PLATFORM',
-    color: '#A855F7',
+    key: 'settings-account',
+    parent: 'settings',
+    label: 'MY ACCOUNT',
+    color: SETTINGS_COLOR,
+    items: byHref(navItems, '/settings/account', '/settings/appearance', '/settings/my-map'),
+  },
+  {
+    key: 'settings-messages',
+    parent: 'settings',
+    label: 'MESSAGES',
+    color: SETTINGS_COLOR,
+    items: byHref(navItems, '/email-setup', '/whatsapp-setup', '/wecom-setup', '/settings/mail-documents'),
+  },
+  {
+    key: 'settings-entry',
+    parent: 'settings',
+    label: 'DATA ENTRY',
+    color: SETTINGS_COLOR,
     items: [
-      ...byHref(platformItems, '/platform/website', '/platform/icons', '/admin/translations'),
-      ...byHref(adminItems, '/admin/change-log', '/admin/tools'),
-      ...byHref(navItems, '/wecom-setup'),
+      ...byHref(navItems, '/settings/order-entry'),
+      ...byHref(adminItems, '/admin/goods&services/setup', '/admin/goods&services/recipes'),
+      ...byHref(navItems, '/document-settings', '/settings/compliance', '/settings/exchange-rates'),
     ],
   },
   {
-    key: 'settings',
-    label: 'SETTINGS',
-    color: '#6366F1',
+    key: 'processes',
+    parent: 'settings',
+    label: 'PROCESS SETTINGS',
+    color: SETTINGS_COLOR,
+    items: [...byHref(navItems, '/templates', '/assignments'), ...byHref(adminItems, '/admin/process-map')],
+  },
+  {
+    key: 'platform',
+    parent: 'settings',
+    label: 'PLATFORM',
+    color: SETTINGS_COLOR,
+    items: byHref(
+      platformItems,
+      '/platform/website',
+      '/platform/icons',
+      '/admin/translations',
+      '/platform/menu',
+      '/admin/integrations',
+    ),
+  },
+  {
+    key: 'settings-system',
+    parent: 'settings',
+    label: 'SYSTEM',
+    color: SETTINGS_COLOR,
     items: [
-      ...byHref(navItems, '/settings', '/document-settings'),
-      ...byHref(platformItems, '/admin/settings', '/platform/menu', '/admin/integrations'),
-      ...byHref(adminItems, '/admin'),
+      ...byHref(navItems, '/settings/system'),
+      ...byHref(platformItems, '/admin/settings'),
+      ...byHref(adminItems, '/admin/change-log', '/admin/tools', '/admin'),
     ],
   },
 ]

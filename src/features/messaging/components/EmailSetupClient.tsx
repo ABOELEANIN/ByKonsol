@@ -46,7 +46,7 @@ export default function EmailSetupClient({
     <div style={{ padding: '24px 32px', maxWidth: 980 }}>
       <PageHeader
         kicker="EMAIL"
-        title="EMAIL SETUP"
+        title="E-MAIL SETTINGS"
         sub={`${companyName.toUpperCase()} · CONNECT THE MAILBOXES BYKONSOL READS AND SENDS FROM`}
       />
       {box.loading ? (

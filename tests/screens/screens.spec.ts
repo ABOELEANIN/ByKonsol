@@ -39,6 +39,10 @@ const SCREENS: Record<string, string[]> = {
       '/whatsapp',
       '/wecom',
       '/settings',
+      '/settings/account',
+      '/settings/my-map',
+      '/settings/order-entry',
+      '/settings/mail-documents',
       '/document-settings',
     ],
     ...['/email-setup', '/whatsapp-setup', '/profile', '/security'],
@@ -65,6 +69,9 @@ const SCREENS: Record<string, string[]> = {
       '/admin/integrations',
       '/admin/process-map',
       '/settings',
+      '/settings/compliance',
+      '/settings/exchange-rates',
+      '/settings/system',
     ],
   ],
   purchaser: ['/inbox', '/orders/purchase', '/shipments'],
@@ -9100,7 +9107,7 @@ test('mail and document switches: unreadable is told, a refusal changes nothing,
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
   await flip('MAIL').click()
   await expect(flip('Shared mailbox')).toBeDisabled()
-  await expect(main.getByRole('link', { name: 'OPEN EMAIL SETUP' })).toHaveCount(0)
+  await expect(main.getByRole('link', { name: 'OPEN E-MAIL SETTINGS' })).toHaveCount(0)
   await page.goto('/inbox/shared')
   await expect(page.getByText(/switched off for your organization/)).toBeVisible()
 
@@ -9497,6 +9504,26 @@ test("the browser's own yes/no question is asked in the language of the person",
       return asked.at(-1)
     })
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
+})
+
+test('SETTINGS in the side menu holds every setting, each on its own page', async ({ page }) => {
+  addPerson('menu_super', 'super_admin', 'platform')
+  await signIn(page, 'menu_super')
+  await page.goto('/settings/order-entry')
+  const menu = page.locator('#byk-side nav')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'ORDER ENTRY SETTINGS' })).toBeVisible()
+  await expect(main.getByText('MANUAL ENTRY').first()).toBeVisible()
+  const pick = main.getByLabel('Organization', { exact: true })
+  const own = await pick.inputValue()
+  await pick.selectOption({ index: (await pick.locator('option').count()) - 1 })
+  if ((await pick.inputValue()) !== own) await page.waitForURL('**/settings/order-entry?company=*')
+  for (const group of ['MY ACCOUNT', 'MESSAGES', 'PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
+    await menu.getByRole('button', { name: group }).click()
+  for (const name of ['ACCOUNT', 'E-MAIL', 'WECOM', 'ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG'])
+    await expect(menu.getByRole('link', { name: `${name} SETTINGS`, exact: true })).toBeVisible()
+  await menu.getByRole('link', { name: 'MY MAP SETTINGS' }).click()
+  await expect(main.getByRole('switch', { name: 'ROUTES' })).toHaveAttribute('aria-checked', 'true')
 })
 
 test('settings of every organization: the Portal Super Admin sees each card and picks whose they are', async ({

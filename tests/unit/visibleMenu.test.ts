@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { openPage, visibleMenu } from '@/features/navigation/lib/visibleMenu'
+import { buildTree } from '@/features/navigation/components/NavLayout'
+import { isOpenPage, openPage, visibleMenu } from '@/features/navigation/lib/visibleMenu'
 import type { Role } from '@/features/navigation/components/sidebarNav'
 
 const menu = (role: Role, more: Partial<Parameters<typeof visibleMenu>[0]> = {}) =>
@@ -29,5 +30,22 @@ describe('visible menu', () => {
     expect(openPage('/customs/custody', pages)?.href).toBe('/customs/custody')
     expect(openPage('/shipments/42', pages)?.href).toBe('/shipments')
     expect(openPage('/shipmentsx', pages)).toBeUndefined()
+  })
+  it('a group inside SETTINGS shows there, also for a person without a page of SETTINGS itself', () => {
+    for (const role of ['super_admin', 'stakeholder_user'] as const) {
+      const { top, groups } = menu(role)
+      const tree = buildTree([], top, groups)
+      const settings = tree.filter(n => n.type === 'group' && n.key.startsWith('settings'))
+      expect(settings.length).toBe(1)
+      expect(JSON.stringify(settings)).toContain('/email-setup')
+      expect(tree.some(n => n.type === 'group' && n.key === 'platform')).toBe(false)
+    }
+  })
+  it('of a page and the page below it only the open one is marked', () => {
+    const { pages } = menu('logistics_manager')
+    const marked = (path: string) => pages.filter(i => isOpenPage(path, i.href, openPage(path, pages))).map(i => i.href)
+    expect(marked('/settings/account')).toEqual(['/settings/account'])
+    expect(marked('/settings')).toEqual(['/settings'])
+    expect(marked('/shipments/42')).toEqual(['/shipments'])
   })
 })

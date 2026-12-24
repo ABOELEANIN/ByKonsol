@@ -159,7 +159,18 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [
+  { name: 'account-settings', label: 'ACCOUNT SETTINGS', place: 'Side menu', standIn: 'my-profile' },
+  { name: 'appearance-settings', label: 'APPEARANCE SETTINGS', place: 'Side menu', standIn: 'dark-mode' },
+  { name: 'my-map-settings', label: 'MY MAP SETTINGS', place: 'Side menu', standIn: 'my-map' },
+  { name: 'mail-documents-switch', label: 'MAIL & DOCUMENTS ON / OFF', place: 'Side menu', standIn: 'mail-box' },
+  { name: 'order-entry-settings', label: 'ORDER ENTRY SETTINGS', place: 'Side menu', standIn: 'purchase-orders' },
+  { name: 'item-entry-settings', label: 'ITEM ENTRY SETTINGS', place: 'Side menu', standIn: 'goods-and-services' },
+  { name: 'bom-entry-settings', label: 'BOM ENTRY SETTINGS', place: 'Side menu', standIn: 'data-lookup' },
+  { name: 'compliance-settings', label: 'COMPLIANCE SETTINGS', place: 'Side menu', standIn: 'customs' },
+  { name: 'exchange-rate-settings', label: 'EXCHANGE RATE SETTINGS', place: 'Side menu', standIn: 'currency' },
+  { name: 'system-settings', label: 'SYSTEM SETTINGS', place: 'Side menu', standIn: 'admin-panel' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
@@ -220,6 +231,16 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/profile': 'my-profile',
   '/settings': 'settings',
   '/document-settings': 'document-settings',
+  '/settings/account': 'account-settings',
+  '/settings/appearance': 'appearance-settings',
+  '/settings/my-map': 'my-map-settings',
+  '/settings/mail-documents': 'mail-documents-switch',
+  '/settings/order-entry': 'order-entry-settings',
+  '/settings/compliance': 'compliance-settings',
+  '/settings/exchange-rates': 'exchange-rate-settings',
+  '/settings/system': 'system-settings',
+  '/admin/goods&services/setup': 'item-entry-settings',
+  '/admin/goods&services/recipes': 'bom-entry-settings',
   '/reports/overview': 'overview',
   '/reports/shipments': 'shipment-register',
   '/reports/steps': 'step-performance',
@@ -253,6 +274,10 @@ export const GROUP_ICONS: Record<string, IconName> = {
   ai: 'artificial-intelligence',
   platform: 'platform',
   settings: 'settings',
+  'settings-account': 'my-profile',
+  'settings-messages': 'mail-box',
+  'settings-entry': 'edit',
+  'settings-system': 'admin-panel',
 }
 
 export const MODULE_ICONS: Record<string, IconName> = {
