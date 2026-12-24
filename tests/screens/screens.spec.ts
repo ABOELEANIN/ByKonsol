@@ -5668,6 +5668,8 @@ test.describe('customs with a second person', () => {
     await field(`Value for ${no} / 1`).fill('800')
     await save()
     await expect(form).toHaveCount(0)
+    // the list is read again after the window closes
+    await expect(main.getByText(no).first()).toBeVisible()
     const file = page.waitForEvent('download')
     await main.getByRole('button', { name: 'DOWNLOAD' }).first().click()
     const lines = readFileSync(await (await file).path(), 'utf8').split('\r\n')
