@@ -3,11 +3,14 @@
 create function public.fn_shipment_papers(p_shipment uuid) returns jsonb language sql stable set search_path to '' as $$
   with s as (select * from public.shipments where id = p_shipment),
   i as ( -- the screen leaves our own side of an invoice empty
-    select v.*, coalesce(ops.fn_invoice_org_name(v.tenant_id, v.seller_org_uid), a.legal_name_en, v.seller_org_uid) as seller, a.tax_id as seller_tax,
-      coalesce(ops.fn_invoice_org_name(v.tenant_id, v.buyer_org_uid), b.legal_name_en, v.buyer_org_uid) as buyer, b.tax_id as buyer_tax
+    select v.*, coalesce(ops.fn_invoice_org_name(v.tenant_id, v.seller_org_uid), a.legal_name_en, v.seller_org_uid) as seller, m.no as seller_tax,
+      coalesce(ops.fn_invoice_org_name(v.tenant_id, v.buyer_org_uid), b.legal_name_en, v.buyer_org_uid) as buyer, n.no as buyer_tax
     from ops.commercial_invoice v join s on s.id = v.shipment_id left join core.organizations w on w.organization_id = v.tenant_id
     left join core.organizations a on a.org_uid = coalesce(v.seller_org_uid, case v.direction when 'SALE' then w.org_uid end)
-    left join core.organizations b on b.org_uid = coalesce(v.buyer_org_uid, case v.direction when 'PURCHASE' then w.org_uid end))
+    left join core.organizations b on b.org_uid = coalesce(v.buyer_org_uid, case v.direction when 'PURCHASE' then w.org_uid end)
+    -- a tax number that does not fit the form of its country stands in core.org_identifiers; X and 8 digits is only our own number
+    left join lateral (select coalesce((select min(t.id_value) from core.org_identifiers t where t.org_uid = a.org_uid and t.id_scheme = 'TAX'), case when a.tax_id !~ '^X[0-9]{8}$' then a.tax_id end) as no) m on true
+    left join lateral (select coalesce((select min(t.id_value) from core.org_identifiers t where t.org_uid = b.org_uid and t.id_scheme = 'TAX'), case when b.tax_id !~ '^X[0-9]{8}$' then b.tax_id end) as no) n on true)
   select jsonb_build_object('organization_id', s.tenant_id, 'reference', s.reference, 'incoterm', s.incoterm, 'from', s.port_of_loading, 'to', s.port_of_discharge, 'originals', s.bl_originals,
     'mode', l.mode, 'vessel', l.vessel_or_flight, 'voyage', l.voyage, 'carrier', coalesce(l.carrier_name, k.ref_value), 'transport_no', r.ref_value,
     'departure', (select coalesce(m.actual_at, m.planned_at) from ops.milestone m where m.shipment_id = s.id and m.event_code = 'DEPARTURE'),

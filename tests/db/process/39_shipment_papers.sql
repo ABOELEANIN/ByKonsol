@@ -24,7 +24,7 @@ do $$ begin
   perform t.do(t.paper('PAPER-COO', 'EZD-1/1', '{"shipment_ref": "PAPERS-1"}')); perform t.do(t.paper('PAPER-EUR', 'EZD-1/1', '{"invoice_ref": "PAPER-INV"}')); perform t.do(t.paper('PAPER-NOT', 'EZD-1/1', '{"shipment_ref": "PAPERS-2"}'));
 end $$;
 create function pg_temp.papers() returns jsonb language sql as $$ select public.fn_shipment_papers(t.id('PAPERS')) $$;
-select t.ok('papers', 'the invoice with its seller, buyer and lines', (select v ->> 'invoice_no' = 'PAPER-INV' and v ->> 'seller' = 'Delta Mills' and v ->> 'buyer' <> '' and (v -> 'lines' -> 0 ->> 'value')::numeric = 10
+select t.ok('papers', 'the invoice with its seller, buyer and lines', (select v ->> 'invoice_no' = 'PAPER-INV' and v ->> 'seller' = 'Delta Mills' and v ->> 'buyer' <> '' and v ->> 'buyer_tax' = '100000001' and v -> 'seller_tax' = 'null' and (v -> 'lines' -> 0 ->> 'value')::numeric = 10
   from jsonb_array_elements(pg_temp.papers() -> 'invoices') v), (pg_temp.papers() -> 'invoices')::text);
 select t.ok('papers', 'what was packed and the number of the transport document', pg_temp.papers() ->> 'transport_no' = 'BL-77' and (pg_temp.papers() -> 'cargo' ->> 'packages')::int = 7 and pg_temp.papers() -> 'units' = '[]');
 select t.ok('papers', 'the certificates that name the shipment or its invoice, no other', (select string_agg(p ->> 'proof_no', ' ' order by p ->> 'proof_no') = 'PAPER-COO PAPER-EUR' from jsonb_array_elements(pg_temp.papers() -> 'proofs') p));
