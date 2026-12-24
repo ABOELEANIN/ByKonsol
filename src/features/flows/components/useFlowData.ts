@@ -25,7 +25,11 @@ type Template = {
   flow_published_at: string | null
   name: string
 }
-const none = Promise.resolve({ data: [] })
+const none = Promise.resolve({ data: [], error: null })
+/** What is on the screen stays when there is no answer */
+const put = <T>(set: (rows: T[]) => void, { data, error }: { data: unknown; error: unknown }) => {
+  if (!error) set(rowsOf<T>(data))
+}
 
 /** Everything the workflow editor reads: the draft, its steps with their forms, and the lists of the organization. */
 export function useFlowData(supabase: Db, templateId: string) {
@@ -59,17 +63,16 @@ export function useFlowData(supabase: Db, templateId: string) {
     ])
     if (mine !== round.current) return
     // a draft that could not be read is not an empty one: what was on the canvas stays
-    const failed = unread(n, e, ph, t, an)
-    setWhy(failed)
-    if (failed) return setLoading(false)
+    setWhy(unread(n, e, ph, t, an))
+    if (unread(n, e, t)) return setLoading(false)
     const phs = rowsOf<Phase & { steps?: Step[] }>(ph.data)
     const st = phs.flatMap(p => p.steps || [])
     const ids = st.map(s => s.id)
-    setNodes(rowsOf(n.data))
-    setEdges(rowsOf(e.data))
-    setNotes(rowsOf(an.data))
-    setPhases(phs.map(p => ({ id: p.id, name: p.name, position: p.position })))
-    setSteps(st)
+    put(setNodes, n)
+    put(setEdges, e)
+    put(setNotes, an)
+    put(setPhases, { data: phs.map(p => ({ id: p.id, name: p.name, position: p.position })), error: ph.error })
+    put(setSteps, { data: st, error: ph.error })
     setTpl(t.data)
     const company = t.data?.tenant_id
     const [ff, dd, fx, sa, iv, tl, kn, as] = await Promise.all([
@@ -83,14 +86,14 @@ export function useFlowData(supabase: Db, templateId: string) {
       flowAiStatus(supabase),
     ])
     if (mine !== round.current) return
-    setTplList(tl.data || [])
-    setKb(kn.data || [])
+    put(setTplList, tl)
+    put(setKb, kn)
     setAi(as.data || null)
-    setFields((ff.data || []) as FField[])
-    setDepts(dd.data || [])
-    setFns(fx.data || [])
-    setAssigned(new Set((sa.data || []).map((r: { step_id: string }) => r.step_id)))
-    setIssues((iv.data || []) as Issue[])
+    put(setFields, ph.error ? ph : ff)
+    put(setDepts, dd)
+    put(setFns, fx)
+    put<{ step_id: string }>(rows => setAssigned(new Set(rows.map(r => r.step_id))), ph.error ? ph : sa)
+    put(setIssues, iv)
     setLoading(false)
   }, [supabase, templateId])
   useEffect(() => {

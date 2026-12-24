@@ -21,9 +21,10 @@ export function useMapData(supabase: Db, company: string) {
       const md = d as MapData
       if (gone || !Array.isArray(md?.carriers)) return
       if (withRoutes) setRoutes(Object.fromEntries(md.carriers.map(c => [c.key, c.route])))
-      setErr('')
       setAnswer(md)
-      if (!kept) setUpdated(new Date())
+      if (kept) return // an older copy: why there is no new answer stays on the screen
+      setErr('')
+      setUpdated(new Date())
     }
     const load = async (withRoutes: boolean) => {
       const { data, error } = await mapRpc(
@@ -36,6 +37,7 @@ export function useMapData(supabase: Db, company: string) {
       if (error) setErr(error.message)
       else show(data, withRoutes, false)
     }
+    setErr('')
     load(true)
     const t = setInterval(() => {
       if (!document.hidden) load(false)
