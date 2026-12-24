@@ -249,6 +249,14 @@ Confirm a proof of origin | again | again: confirm a proof twice
 Confirm a proof of origin | breaks off halfway | halfway: confirm a proof of origin: nothing of it stays
 Confirm a proof of origin | works afterwards | afterwards: confirm a proof of origin
 Confirm a proof of origin | history | who did it: confirm a proof of origin
+Change a rule of an agreement | works | versions: a new version beside the old one is an alternative to it
+Change a rule of an agreement | wrong input | wrong input: a rule of an agreement without where it was read
+Change a rule of an agreement | no right | no right: a manager changes a rule of an agreement
+Change a rule of an agreement | two at once | two at once: a rule of an agreement is added once
+Change a rule of an agreement | again | again: the same rule of an agreement twice
+Change a rule of an agreement | breaks off halfway | halfway: change a rule of an agreement: nothing of it stays
+Change a rule of an agreement | works afterwards | afterwards: change a rule of an agreement
+Change a rule of an agreement | history | who did it: change a rule of an agreement
 Save a landed cost | works | V5.0: 7: freight of 100,000 over goods of 60, 30 and 10 % is 60,000 and 30,000 and 10,000
 Save a landed cost | wrong input | wrong input: a cost of 0
 Save a landed cost | no right | no right: an internal user saves a cost

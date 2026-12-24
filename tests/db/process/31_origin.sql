@@ -96,6 +96,52 @@ select t.ok('origin', 'after its last day it has expired', t.state('SD-1') = 'EX
 do $$ begin perform t.do(t.proof_step('BAD-1', 'REVOKE', '{"note": "Wrong agreement"}')); end $$;
 select t.ok('origin', 'a revoked proof stays in the register', t.state('BAD-1') = 'REVOKED');
 
+-- 4. one agreement, two versions of its rules: the shirt of 20 USD with foreign fabric of 2.80 USD, which is 14 %
+reset role;
+insert into goods_services.origin_scheme (scheme_code, name_ar, name_en, value_basis, input_valuation) select c, c, c, 'EX_WORKS', 'CUSTOMS_VALUE' from unnest(array['T-OLD', 'T-BOTH', 'T-NEAR', 'T-CLOTH']) c;
+insert into goods_services.origin_group_country (scheme_code, group_code, country_code, effective_from, cumulation, protocol_version) values ('T-OLD', 'PARTIES', 'EG', '2020-01-01', 'BILATERAL', null),
+  ('T-BOTH', 'PARTIES', 'EG', '2020-01-01', 'BILATERAL', null), ('T-NEAR', 'PARTIES', 'EG', '2020-01-01', 'BILATERAL', null), ('T-NEAR', 'PARTIES', 'DE', '2020-01-01', 'DIAGONAL', 'REVISED'), ('T-CLOTH', 'PARTIES', 'EG', '2020-01-01', 'BILATERAL', null);
+insert into goods_services.origin_rule (scheme_code, rule_code, group_code, measure, pct, basis, qty_uom, rule_set, provisional, effective_from, protocol_version, excludes, input_hs_prefixes, base_hs_prefixes, share_of)
+select s, r, 'NON_ORIGINATING', 'MAX_PCT', x, b, case b when 'QUANTITY' then 'KG' end, k, false, '2020-01-01', v, case b when 'VALUE' then 'Linings' end, '{1101}', h, case b when 'VALUE' then 'PRODUCT' end from (values
+  ('T-OLD', 'CLOTH', 8, 'VALUE', 'A', 'ORIGINAL', null::text[]), ('T-BOTH', 'CLOTH', 8, 'VALUE', 'A', 'ORIGINAL', null), ('T-BOTH', 'CLOTH_2023', 15, 'VALUE', 'C', 'REVISED', null),
+  ('T-NEAR', 'CLOTH', 8, 'VALUE', 'A', 'ORIGINAL', null), ('T-NEAR', 'CLOTH_2023', 15, 'VALUE', 'C', 'REVISED', null),
+  ('T-CLOTH', 'WEIGHT', 10, 'QUANTITY', 'A', 'ORIGINAL', '{11}'), ('T-CLOTH', 'NO_CLOTH', 10, 'QUANTITY', 'B', 'REVISED', '{50}')) v (s, r, x, b, k, v, h);
+update goods_services.goods_services set hs_code = '110100' where item_code = 'C-MAT' and hs_code is null;
+create function t.shirt() returns numeric language sql immutable as $$ select round(5000 * 20 / 2.80, 2) $$;
+create function t.met(scheme text, exw numeric) returns text language sql as $$ select string_agg((r ->> 'protocol_version') || ' ' || round((r ->> 'actual_pct')::numeric, 2) || ' ' || (r ->> 'passed'), ', ' order by r ->> 'rule_set') from jsonb_array_elements(t.under('O-X1', scheme, exw) -> 'rules') r $$;
+create function t.rules_of(scheme text) returns setof jsonb language sql stable as $$ select r from jsonb_array_elements(public.fn_coo_rules() -> 'rules') r where r ->> 'scheme_code' = scheme $$;
+create function t.origin_rule(scheme text, code text, change jsonb default '{}') returns text language sql stable security definer as $$
+  select format('select public.fn_coo_rule_save(%L)', to_jsonb(r) || '{"source": "Letter 1"}' || jsonb_build_object('key', to_jsonb(r)) || change) from goods_services.origin_rule r where r.scheme_code = scheme and r.rule_code = code order by r.effective_from limit 1 $$;
+set role authenticated;
+select t.ok('versions', '14 % foreign fabric fails under the original rules, 8 %', t.met('T-OLD', t.shirt()) = 'ORIGINAL 14.00 false' and t.under('O-X1', 'T-OLD', t.shirt()) ->> 'state' = 'NOT_QUALIFIED', t.met('T-OLD', t.shirt()));
+select t.ok('versions', 'where both versions hold, the revised one, 15 %, is enough', t.met('T-BOTH', t.shirt()) = 'ORIGINAL 14.00 false, REVISED 14.00 true' and t.under('O-X1', 'T-BOTH', t.shirt()) ->> 'state' = 'CONDITIONAL', t.met('T-BOTH', t.shirt()));
+select t.ok('versions', 'a tolerance that leaves materials out is only met with a condition, and says which', t.under('O-X1', 'T-OLD', 62500) ->> 'state' = 'CONDITIONAL' and t.under('O-X1', 'T-OLD', 62500) -> 'rules' -> 0 ->> 'excludes' = 'Linings', t.under('O-X1', 'T-OLD', 62500)::text);
+select t.ok('versions', 'a country counts only under the version it follows', t.met('T-NEAR', t.shirt()) = 'ORIGINAL 14.00 false, REVISED 0.00 true' and t.under('O-X1', 'T-NEAR', t.shirt()) ->> 'state' = 'QUALIFIED', t.met('T-NEAR', t.shirt()));
+select t.ok('versions', 'a share of weight counts within the textile materials only', t.met('T-CLOTH', 10000) = 'ORIGINAL 100.00 false, REVISED 0.00 true', t.met('T-CLOTH', 10000));
+
+-- the rules are kept by a portal admin, and the day of the export chooses among them
+select t.refused('no right', 'a manager changes a rule of an agreement', t.origin_rule('T-OLD', 'CLOTH'), 'Only a portal admin');
+select t.ok('versions', 'a manager reads the rules, and is not offered to change them', public.fn_coo_rules() ->> 'is_admin' = 'false' and (select count(*) = 1 from t.rules_of('T-OLD')));
+select t.as_person('platform');
+select t.refused('wrong input', 'a rule of an agreement without where it was read', t.origin_rule('T-OLD', 'CLOTH', '{"source": " "}'), 'where the rule was read');
+select t.refused('versions', 'a rule that is not there', t.origin_rule('T-OLD', 'CLOTH', '{"key": {}}'), 'Rule not found');
+select t.refused('versions', 'a code with a space', t.origin_rule('T-OLD', 'CLOTH', '{"rule_code": "A B"}'), '2 to 30 letters');
+select t.refused('versions', 'an HS code with letters', t.origin_rule('T-OLD', 'CLOTH', '{"hs_prefix": "62A"}'), 'digits only');
+select t.refused('versions', 'a share above 100', t.origin_rule('T-OLD', 'CLOTH', '{"pct": "101"}'), 'between 0 and 100');
+select t.refused('versions', 'a rule without its first day', t.origin_rule('T-OLD', 'CLOTH', '{"effective_from": ""}'), 'from which day');
+select t.refused('versions', 'a last day before the first day', t.origin_rule('T-OLD', 'CLOTH', '{"effective_to": "2019-01-01"}'), 'before the first day');
+select t.refused('again', 'the same rule of an agreement twice', t.origin_rule('T-OLD', 'CLOTH', '{"copy": true}'), 'holds on some of these days');
+reset role;
+select t.breaks('change a rule of an agreement', 'platform', t.origin_rule('T-OLD', 'CLOTH', jsonb_build_object('effective_to', current_date)), 'goods_services.origin_rule', '{goods_services.origin_rule}'::text[]);
+set role authenticated;
+do $$ begin perform t.do(t.origin_rule('T-OLD', 'CLOTH', jsonb_build_object('copy', true, 'pct', 15, 'effective_from', current_date + 1, 'effective_to', null))); perform t.as_person('manager'); end $$;
+select t.ok('versions', 'a rule that begins tomorrow does not help the export of today', t.met('T-OLD', t.shirt()) = 'ORIGINAL 14.00 false' and (select count(*) = 2 from t.rules_of('T-OLD')), t.met('T-OLD', t.shirt()));
+do $$ begin perform t.as_person('platform'); perform t.do(t.origin_rule('T-OLD', 'CLOTH', '{"copy": true, "pct": 15, "rule_code": "CLOTH_2023", "protocol_version": "REVISED"}')); perform t.as_person('manager'); end $$;
+select t.ok('versions', 'a new version beside the old one is an alternative to it', t.met('T-OLD', t.shirt()) = 'ORIGINAL 14.00 false, REVISED 14.00 true' and t.under('O-X1', 'T-OLD', t.shirt()) ->> 'state' = 'CONDITIONAL', t.met('T-OLD', t.shirt()));
+select t.as_person('purchaser');
+select t.refused('versions', 'an internal user does not read the rules', 'select public.fn_coo_rules()', 'for the Logistics Manager');
+select t.as_person('manager');
+
 -- who may what
 select t.as_person('purchaser');
 select t.refused('no right', 'an internal user saves a proof', t.proof('EUR-9'), 'Only a manager');

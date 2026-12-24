@@ -6329,6 +6329,12 @@ test.describe('customs with a second person', () => {
     await main.getByLabel('EX-WORKS VALUE').fill('6000')
     await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toHaveCount(0)
 
+    // the rules behind it: a manager reads them, a portal admin keeps them
+    await tab('AGREEMENT RULES')
+    await main.getByLabel('AGREEMENT').selectOption(`${no}-TIGHT`)
+    await expect(main.locator('tr', { hasText: 'FOREIGN' })).toContainText(/All goods.*at most.*20 %/)
+    await expect(main.getByRole('button', { name: 'EDIT' })).toHaveCount(0)
+
     // a proof for the export, which another person confirms
     await tab('PROOFS')
     await main.getByRole('button', { name: '+ NEW PROOF' }).click()
