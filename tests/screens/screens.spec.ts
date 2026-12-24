@@ -2733,7 +2733,9 @@ test('sessions: who is signed in, the devices, and signing somebody out everywhe
   await row.getByRole('button', { name: 'END ALL SESSIONS' }).click()
   await row.getByRole('button', { name: 'CONFIRM' }).click()
   await expect(page.getByText(/All sessions ended/)).toBeVisible()
-  await expect(main.getByText('Nobody is signed in right now.')).toBeVisible()
+  // the search found nobody; that does not mean that nobody is signed in: the reader is
+  await expect(main.getByText('No users found.')).toBeVisible()
+  await expect(main.getByText('Nobody is signed in right now.')).toHaveCount(0)
   await expect(main.getByText('ENDED BY AN ADMIN')).toBeVisible()
   // everybody again: the person is there, without an empty list of devices
   await main.getByLabel('Only users signed in now').uncheck()
