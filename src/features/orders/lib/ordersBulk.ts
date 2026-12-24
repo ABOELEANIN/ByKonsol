@@ -109,78 +109,71 @@ export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: C
   throw new Error('This file type is not supported. Use Excel (.xlsx), CSV, text, Word (.docx), PDF or a picture.')
 }
 
+const words = (v: unknown) => String(v || '').trim()
+const code = (v: unknown, letters?: number) => words(v).toUpperCase().slice(0, letters)
+const day = (v: unknown) => String(v || '').slice(0, 10)
+
+/** The order a row belongs to, without its lines. */
+const orderOf = (r: AiRow, row: number): ParsedOrder => ({
+  row,
+  problems: [],
+  order_no: words(r.order_no),
+  order_date: day(r.order_date),
+  incoterm: code(r.incoterm),
+  currency: code(r.currency, 3),
+  stakeholder: {
+    tax_id: words(r.stakeholder_tax_id),
+    name: words(r.stakeholder_name),
+    country: code(r.stakeholder_country, 2) || 'EG',
+  },
+  lines: [],
+})
+const lineOf = (r: AiRow): OrderLineIn => ({
+  line_no: Number(r.line_no) || 0,
+  item_code: words(r.item_code),
+  description_ar: words(r.description_ar),
+  description_en: words(r.description_en),
+  uom: code(r.uom),
+  qty: Number(r.qty),
+  hs_code: words(r.hs_code),
+  unit_price: Number(r.unit_price),
+})
+/** The same line seen twice, as in parts of a file that overlap. */
+const isSame = (a: OrderLineIn, b: OrderLineIn) =>
+  a.item_code === b.item_code &&
+  a.qty === b.qty &&
+  a.unit_price === b.unit_price &&
+  (a.line_no === b.line_no || !b.line_no)
+
+/** Numbers the items 1, 2, 3 when the source had no numbers or repeated them. */
+export function numberLines(o: ParsedOrder) {
+  const nums = o.lines.map(l => l.line_no)
+  if (nums.some(x => !x) || new Set(nums).size !== nums.length)
+    o.lines.forEach((l, i) => {
+      l.line_no = i + 1
+    })
+  o.lines.sort((a, b) => a.line_no - b.line_no)
+}
+
 /** Groups AI rows into orders. The same order number for the same external organization becomes one order. */
 export function rowsToOrders(rows: AiRow[]): ParsedOrder[] {
   const map = new Map<string, ParsedOrder>()
-  let n = 0
   for (const r of rows) {
-    const no = String(r.order_no || '').trim()
-    const tax = String(r.stakeholder_tax_id || '').trim()
-    const party = String(r.stakeholder_name || '').trim()
-    const key = `${no.toUpperCase()}|${(tax || party).toUpperCase()}`
-    let o = map.get(key)
-    if (!o) {
-      o = {
-        row: ++n,
-        problems: [],
-        order_no: no,
-        order_date: String(r.order_date || '').slice(0, 10),
-        incoterm: String(r.incoterm || '')
-          .toUpperCase()
-          .trim(),
-        currency: String(r.currency || '')
-          .toUpperCase()
-          .trim()
-          .slice(0, 3),
-        stakeholder: {
-          tax_id: tax,
-          name: party,
-          country:
-            String(r.stakeholder_country || 'EG')
-              .toUpperCase()
-              .slice(0, 2) || 'EG',
-        },
-        lines: [],
-      }
-      map.set(key, o)
-    }
-    if (!o.order_date && r.order_date) o.order_date = String(r.order_date).slice(0, 10)
-    if (!o.incoterm && r.incoterm) o.incoterm = String(r.incoterm).toUpperCase()
-    if (!o.currency && r.currency) o.currency = String(r.currency).toUpperCase().slice(0, 3)
-    const line: OrderLineIn = {
-      line_no: Number(r.line_no) || 0,
-      item_code: String(r.item_code || '').trim(),
-      description_ar: String(r.description_ar || '').trim(),
-      description_en: String(r.description_en || '').trim(),
-      uom: String(r.uom || '')
-        .toUpperCase()
-        .trim(),
-      qty: Number(r.qty),
-      hs_code: String(r.hs_code || '').trim(),
-      unit_price: Number(r.unit_price),
-    }
-    // The same line seen twice (overlapping parts) is kept once
-    if (
-      !o.lines.some(
-        l =>
-          l.item_code === line.item_code &&
-          l.qty === line.qty &&
-          l.unit_price === line.unit_price &&
-          (l.line_no === line.line_no || !line.line_no),
-      )
-    )
-      o.lines.push(line)
+    const seen = orderOf(r, map.size + 1)
+    const party = words(r.stakeholder_tax_id) || words(r.stakeholder_name)
+    const key = `${seen.order_no}|${party}`.toUpperCase()
+    const o = map.get(key) ?? seen
+    map.set(key, o)
+    // a later row may say what the first one left out
+    o.order_date ||= seen.order_date
+    o.incoterm ||= seen.incoterm
+    o.currency ||= seen.currency
+    const line = lineOf(r)
+    if (!o.lines.some(l => isSame(l, line))) o.lines.push(line)
   }
-  for (const o of Array.from(map.values())) {
-    // Number the items 1, 2, 3 when the source had no numbers or repeated them
-    const nums = o.lines.map(l => l.line_no)
-    if (nums.some(x => !x) || new Set(nums).size !== nums.length)
-      o.lines.forEach((l, i) => {
-        l.line_no = i + 1
-      })
-    o.lines.sort((a, b) => a.line_no - b.line_no)
-  }
-  return Array.from(map.values())
+  const orders = Array.from(map.values())
+  orders.forEach(numberLines)
+  return orders
 }
 
 /** Flat CSV: one row per item with its order's header values. Opens in Excel. */

@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import type { Db } from '@/infra/supabase/types'
 import { getSignedIn } from '@/infra/session/user'
 import { companyRows } from '@/infra/session/companies'
 import { allNeeded, needed } from '@/shared/lib/answers'
@@ -50,141 +51,157 @@ async function loadMe(): Promise<Me | null> {
   )
   if (!data) return null
   const role = data.portal_role as PortalRole | null
-  const out: Me = {
-    id: data.id as string,
-    email: String(data.email || ''),
-    full_name: data.full_name as string,
-    username: (data.username as string) || null,
-    tenant_id: data.tenant_id as string,
-    organization_name: '',
-    company_type: 'customer',
-    portal_role: role,
-    department_id: (data.department_id as string) || null,
-    must_change_password: !!data.must_change_password,
-    isPlatformAdmin: role === 'super_admin' || role === 'portal_admin',
-    isSuperAdmin: role === 'super_admin',
-    isDirector: (role as string) === 'logistics_director',
-    canBuildProcesses: role === 'super_admin' || role === 'portal_admin',
+  const isAdmin = role === 'super_admin' || role === 'portal_admin'
+  const isDirector = (role as string) === 'logistics_director'
+  const [org, aal, internal, external, manager] = await askRoles(supabase, user.id, data.tenant_id, {
+    isAdmin,
+    isDirector,
+    mayActAs: isAdmin || isDirector || role === 'logistics_manager',
+  })
+  allNeeded(aal, internal, external, manager)
+  // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
+  // authenticator app is not treated as an admin by the server.
+  const confirmedAdmin = isAdmin && aal?.data !== false
+  const me = meOf(data, org.data, confirmedAdmin)
+  const person = (internal?.data ?? null) as InternalPerson | null
+  if (person?.id) return asInternal(me, person)
+  const party = external?.data?.party_organization_id as string | undefined
+  if (party) return asExternal(supabase, me, party)
+  const customer = manager?.data?.customer_id as string | undefined
+  if (customer && (confirmedAdmin || isDirector)) return asManager(supabase, me, customer)
+  return me
+}
+
+type Row = {
+  id: string
+  email: string | null
+  full_name: string
+  username: string | null
+  tenant_id: string
+  portal_role: string | null
+  department_id: string | null
+  must_change_password: boolean | null
+}
+/** The person as they signed in, before acting as somebody else. */
+function meOf(row: Row, org: { name: string | null; company_type: string | null } | null, admin: boolean): Me {
+  return {
+    id: row.id,
+    email: row.email || '',
+    full_name: row.full_name,
+    username: row.username || null,
+    tenant_id: row.tenant_id,
+    organization_name: org?.name || '',
+    company_type: org?.company_type === 'stakeholder' ? 'stakeholder' : 'customer',
+    portal_role: row.portal_role as PortalRole | null,
+    department_id: row.department_id || null,
+    must_change_password: !!row.must_change_password,
+    isPlatformAdmin: admin,
+    isSuperAdmin: admin && row.portal_role === 'super_admin',
+    isDirector: row.portal_role === 'logistics_director',
+    canBuildProcesses: admin,
   }
-  // Only these roles can act as somebody else. The questions below do not depend on each other, so they are
-  // asked at the same moment: asking one after the other made every page wait for five trips to the database.
-  const mayActAs = ['super_admin', 'portal_admin', 'logistics_manager', 'logistics_director'].includes(role as string)
-  const [org, aal, internal, external, manager] = await Promise.all([
-    companyRows(supabase, [data.tenant_id]).select('name, company_type').maybeSingle(),
-    out.isPlatformAdmin ? supabase.rpc('fn_aal2_ok') : null,
-    mayActAs ? supabase.rpc('fn_act_as_internal_me') : null,
-    mayActAs
+}
+
+/** The organization of the person, whether the second step of the sign-in was done, and as whom they act now.
+ *  Only some roles can act as somebody else. The questions do not depend on each other, so they are asked at the
+ *  same moment: asking one after the other made every page wait for five trips to the database. */
+function askRoles(
+  supabase: Db,
+  userId: string,
+  tenantId: string,
+  is: { isAdmin: boolean; isDirector: boolean; mayActAs: boolean },
+) {
+  return Promise.all([
+    companyRows(supabase, [tenantId]).select('name, company_type').maybeSingle(),
+    is.isAdmin ? supabase.rpc('fn_aal2_ok') : null,
+    is.mayActAs ? supabase.rpc('fn_act_as_internal_me') : null,
+    is.mayActAs
       ? supabase
           .from('act_as_sessions')
           .select('party_organization_id')
-          .eq('user_id', user.id)
+          .eq('user_id', userId)
           .eq('as_admin', true)
           .is('ended_at', null)
           .gt('started_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
           .maybeSingle()
       : null,
-    out.isPlatformAdmin || out.isDirector
+    is.isAdmin || is.isDirector
       ? supabase
           .from('act_as_manager_sessions')
           .select('customer_id')
-          .eq('user_id', user.id)
+          .eq('user_id', userId)
           .is('ended_at', null)
           .maybeSingle()
       : null,
   ])
-  allNeeded(aal, internal, external, manager)
-  out.organization_name = org.data?.name || ''
-  out.company_type = (org.data?.company_type || 'customer') as 'customer' | 'stakeholder'
-  // 2FA gate (public.fn_aal2_ok): an admin whose sign-in was not confirmed with the code of an
-  // authenticator app is not treated as an admin by the server.
-  if (out.isPlatformAdmin) {
-    if (aal?.data === false) {
-      out.isPlatformAdmin = false
-      out.isSuperAdmin = false
-      out.canBuildProcesses = false
-    }
+}
+
+/** What nobody keeps while they act as somebody else. */
+const NO_ADMIN = { isPlatformAdmin: false, isSuperAdmin: false, isDirector: false, canBuildProcesses: false }
+
+type InternalPerson = {
+  id?: string
+  full_name?: string
+  username?: string | null
+  tenant_id: string
+  organization_name?: string
+  portal_role: PortalRole | null
+  department_id?: string | null
+}
+const asInternal = (me: Me, person: InternalPerson): Me => ({
+  ...me,
+  ...NO_ADMIN,
+  full_name: person.full_name || me.full_name,
+  username: person.username ?? me.username,
+  tenant_id: person.tenant_id,
+  organization_name: person.organization_name || '',
+  company_type: 'customer',
+  portal_role: person.portal_role,
+  department_id: person.department_id || null,
+  actingAsInternal: true,
+})
+
+async function asExternal(supabase: Db, me: Me, party: string): Promise<Me> {
+  const { data: company } = await companyRows(supabase, [party]).select('name').maybeSingle()
+  return {
+    ...me,
+    ...NO_ADMIN,
+    department_id: null,
+    tenant_id: party,
+    organization_name: company?.name || '',
+    company_type: 'stakeholder',
+    portal_role: 'stakeholder_admin',
+    actingAsExternal: true,
   }
-  if (mayActAs) {
-    const x = (internal?.data ?? null) as {
-      id?: string
-      full_name?: string
-      username?: string | null
-      tenant_id: string
-      organization_name?: string
-      portal_role: PortalRole | null
-      department_id?: string | null
-    } | null
-    if (x && x.id) {
-      return {
-        ...out,
-        full_name: x.full_name || out.full_name,
-        username: x.username ?? out.username,
-        tenant_id: x.tenant_id,
-        organization_name: x.organization_name || '',
-        company_type: 'customer',
-        portal_role: x.portal_role,
-        department_id: x.department_id || null,
-        isPlatformAdmin: false,
-        isSuperAdmin: false,
-        isDirector: false,
-        canBuildProcesses: false,
-        actingAsInternal: true,
-      } as Me
-    }
+}
+
+async function asManager(supabase: Db, me: Me, customer: string): Promise<Me> {
+  const [{ data: company }, { data: manager }] = await Promise.all([
+    companyRows(supabase, [customer]).select('name').maybeSingle(),
+    supabase
+      .from('users')
+      .select('full_name, username')
+      .eq('tenant_id', customer)
+      .eq('portal_role', 'logistics_manager')
+      .eq('is_active', true)
+      .order('full_name')
+      .limit(1)
+      .maybeSingle(),
+  ])
+  return {
+    ...me,
+    ...NO_ADMIN,
+    full_name: manager?.full_name || me.full_name,
+    username: manager?.username ?? me.username,
+    department_id: null,
+    tenant_id: customer,
+    organization_name: company?.name || '',
+    company_type: 'customer',
+    portal_role: 'logistics_manager',
+    actingAsManager: true,
+    // a real Portal Super Admin / Portal Admin keeps the builder; a Logistics Director does not
+    canBuildProcesses: me.canBuildProcesses,
   }
-  if (mayActAs) {
-    const pid = external?.data?.party_organization_id as string | undefined
-    if (pid) {
-      const { data: pc } = await companyRows(supabase, [pid]).select('name').maybeSingle()
-      return {
-        ...out,
-        department_id: null,
-        tenant_id: pid,
-        organization_name: pc?.name || '',
-        company_type: 'stakeholder',
-        portal_role: 'stakeholder_admin',
-        isPlatformAdmin: false,
-        isSuperAdmin: false,
-        actingAsExternal: true,
-        isDirector: false,
-        canBuildProcesses: false,
-      }
-    }
-  }
-  if (out.isPlatformAdmin || (role as string) === 'logistics_director') {
-    const cid = manager?.data?.customer_id as string | undefined
-    if (cid) {
-      const [{ data: co }, { data: lm }] = await Promise.all([
-        companyRows(supabase, [cid]).select('name').maybeSingle(),
-        supabase
-          .from('users')
-          .select('full_name, username')
-          .eq('tenant_id', cid)
-          .eq('portal_role', 'logistics_manager')
-          .eq('is_active', true)
-          .order('full_name')
-          .limit(1)
-          .maybeSingle(),
-      ])
-      return {
-        ...out,
-        full_name: lm?.full_name || out.full_name,
-        username: lm?.username ?? out.username,
-        department_id: null,
-        tenant_id: cid,
-        organization_name: co?.name || '',
-        company_type: 'customer',
-        portal_role: 'logistics_manager',
-        isPlatformAdmin: false,
-        isSuperAdmin: false,
-        actingAsManager: true,
-        isDirector: false,
-        // a real Portal Super Admin / Portal Admin keeps the builder; a Logistics Director does not
-        canBuildProcesses: out.canBuildProcesses,
-      }
-    }
-  }
-  return out
 }
 
 export { usernameToEmail } from '@/infra/session/login'

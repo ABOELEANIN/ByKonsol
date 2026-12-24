@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { Json } from '@/infra/supabase/database.types'
 import { createClient } from '@/infra/supabase/client'
 import { nodeEvents } from '../data/reads'
@@ -448,6 +448,207 @@ function WhatHappened({ runId, nodeId, status }: { runId: string; nodeId?: strin
 }
 
 // ── Inspect one box of a run ─────────────────────────────────────────────────
+/** The state of the box, how it was answered and how long it took. */
+function StateLine({ node, row }: { node: WNode; row?: FlowRow }) {
+  const status = row?.status
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+      <Badge color={status ? RUN_COLOR[status] || C.sec : C.muted}>
+        {status ? RUN_WORD[status] || status : 'NOT REACHED'}
+      </Badge>
+      {row?.outcome && (
+        <Badge color={row.outcome === 'YES' ? C.green : C.red}>{branchLabel(node, row.outcome as 'YES' | 'NO')}</Badge>
+      )}
+      {row?.entered_at && (
+        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
+          STARTED {new Date(row.entered_at).toLocaleTimeString()} · TOOK {dur(row.entered_at, row.done_at)}
+          {row.attempts > 1 ? ` · ${row.attempts} TRIES` : ''}
+        </span>
+      )}
+      {node.config?.pin && <Badge color={C.amber}>📌 PINNED</Badge>}
+    </div>
+  )
+}
+
+const ASK_TEST = { color: C.blue, border: `1px solid ${C.blue}55`, background: `${C.blue}0c`, gap: 10 }
+const ASK_AI = { color: C.amber, border: `1px solid ${C.amber}66`, background: `${C.amber}10`, gap: 8 }
+/** A box in a colour with a question to the person who looks at the run. */
+function Ask({ look, title, children }: { look: typeof ASK_TEST; title: string; children: ReactNode }) {
+  return (
+    <div
+      style={{
+        border: look.border,
+        background: look.background,
+        borderRadius: 8,
+        padding: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: look.gap,
+      }}
+    >
+      <div style={{ fontFamily: mono, fontSize: 12, color: look.color, letterSpacing: '0.03em' }}>{title}</div>
+      {children}
+    </div>
+  )
+}
+
+/** A test that waits for a person: whoever tests answers here. */
+function TestAnswer({
+  node,
+  fields,
+  busy,
+  onAnswer,
+}: {
+  node: WNode
+  fields: FField[]
+  busy: boolean
+  onAnswer: (outcome: string | null, form: string | null) => void
+}) {
+  const task = node.kind === 'TASK'
+  const formKeys = fields.filter(
+    f => f.step_id === node.step_id && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD'].includes(f.field_type),
+  )
+  const [formJson, setFormJson] = useState(
+    JSON.stringify(Object.fromEntries(formKeys.map(f => [f.field_key, ''])), null, 2),
+  )
+  const asksForm = task && formKeys.length > 0
+  return (
+    <Ask look={ASK_TEST} title="THIS TEST IS WAITING FOR YOUR ANSWER">
+      {asksForm && (
+        <Field label="FORM DATA (JSON)">
+          <TextArea rows={5} value={formJson} onChange={e => setFormJson(e.target.value)} style={area} />
+        </Field>
+      )}
+      <div style={{ display: 'flex', gap: 8 }}>
+        {task ? (
+          <Btn color={C.green} disabled={busy} onClick={() => onAnswer(null, asksForm ? formJson : null)}>
+            MARK DONE
+          </Btn>
+        ) : (
+          (['YES', 'NO'] as const).map(b => (
+            <Btn key={b} color={b === 'YES' ? C.green : C.red} disabled={busy} onClick={() => onAnswer(b, null)}>
+              {branchLabel(node, b)}
+            </Btn>
+          ))
+        )}
+      </div>
+    </Ask>
+  )
+}
+
+function Permission({
+  pending,
+  busy,
+  onDecide,
+}: {
+  pending: NonNullable<FlowRowData['pending']>
+  busy: boolean
+  onDecide: (approve: boolean) => void
+}) {
+  return (
+    <Ask look={ASK_AI} title="THE AI ASKS PERMISSION BEFORE ACTING">
+      <div style={{ fontSize: 14, color: C.text }}>{pending.summary}</div>
+      <JsonView v={pending.input} />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Btn color={C.green} disabled={busy} onClick={() => onDecide(true)}>
+          ALLOW
+        </Btn>
+        <Btn variant="ghost" color={C.red} disabled={busy} onClick={() => onDecide(false)}>
+          REFUSE
+        </Btn>
+      </div>
+    </Ask>
+  )
+}
+
+const AiStepLine = ({ st }: { st: AiStep }) => (
+  <li style={{ fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
+    {st.thought && <div style={{ color: C.text }}>{st.thought}</div>}
+    {st.tool && (
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.purple }}>
+        → {st.tool} {st.input ? JSON.stringify(st.input).slice(0, 200) : ''}
+      </div>
+    )}
+    {st.result !== undefined && (
+      <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>← {JSON.stringify(st.result).slice(0, 240)}</div>
+    )}
+    {st.note && <div style={{ fontSize: 13, color: C.amber }}>{st.note}</div>}
+  </li>
+)
+
+function AiWork({ ai }: { ai: NonNullable<FlowRowData['ai']> }) {
+  const steps = ai.steps || []
+  const model = ai.model ? ` · ${String(ai.model).toUpperCase()}` : ''
+  const cost = ai.cost_usd != null ? ` · ABOUT $${Number(ai.cost_usd).toFixed(4)}` : ''
+  return (
+    <Field label={`HOW THE AI WORKED${model}${cost}`}>
+      <ol style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+        {steps.map((st, i) => (
+          <AiStepLine key={i} st={st} />
+        ))}
+        {!steps.length && <li style={{ fontSize: 13, color: C.faint }}>No steps recorded</li>}
+      </ol>
+    </Field>
+  )
+}
+
+/** What went into the box and came out of it, and what a test uses instead. */
+function BoxData({ node, data }: { node: WNode; data?: FlowRowData | null }) {
+  const pinned = node.config?.pin
+  return (
+    <>
+      {data?.ai && <AiWork ai={data.ai} />}
+      {pinned && (
+        <Field label="PINNED OUTPUT (USED BY TEST RUNS INSTEAD OF RUNNING THE BOX)">
+          <JsonView v={{ outcome: pinned.outcome, data: pinned.data }} />
+        </Field>
+      )}
+      <Field label="DATA GOING IN">
+        <JsonView v={data?.input} />
+      </Field>
+      <Field label="DATA COMING OUT">
+        <JsonView v={data?.output} />
+      </Field>
+      {data?.last_response && (
+        <Field label="LAST ANSWER FROM THE OUTSIDE TOOL">
+          <JsonView v={data.last_response} />
+        </Field>
+      )}
+    </>
+  )
+}
+
+const KEEPS_OUTPUT = ['WEBHOOK', 'AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'AI_GUARD', 'SUBFLOW']
+/** What a test run reuses instead of running the box: its form, or what an outside tool or the AI gave. */
+function outputToPin(node: WNode, row?: FlowRow) {
+  const out = row?.data?.output || {}
+  const given = Object.fromEntries(Object.entries(out).filter(([x]) => x !== 'dry_run' && x !== 'pinned'))
+  return {
+    p_data: out.form || (KEEPS_OUTPUT.includes(node.kind) ? given : null),
+    p_outcome: out.outcome || row?.outcome || null,
+  }
+}
+
+function PinButton({
+  node,
+  done,
+  busy,
+  onPin,
+}: {
+  node: WNode
+  done: boolean
+  busy: boolean
+  onPin: (off: boolean) => void
+}) {
+  const pinned = !!node.config?.pin
+  if (!pinned && (!done || ['START', 'END', 'CONDITION', 'NOTIFY', 'EMAIL'].includes(node.kind))) return null
+  return (
+    <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => onPin(pinned)}>
+      {pinned ? 'UNPIN' : '📌 PIN THIS OUTPUT'}
+    </Btn>
+  )
+}
+
 export function InspectDrawer({
   run,
   node,
@@ -471,99 +672,49 @@ export function InspectDrawer({
 }) {
   const supabase = createClient()
   const { flash, node: toast } = useToast()
-  const formKeys = fields.filter(
-    f => f.step_id === node.step_id && !['TABLE', 'ATTACHMENT', 'OLE_OBJECT', 'FILE_UPLOAD'].includes(f.field_type),
-  )
-  const [formJson, setFormJson] = useState(
-    JSON.stringify(Object.fromEntries(formKeys.map(f => [f.field_key, ''])), null, 2),
-  )
   const [busy, setBusy] = useState(false)
-  const k = KIND[node.kind]
-  const waitingForPerson =
-    run.is_test && row?.status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)
-  const pinned = node.config?.pin
-  const out = row?.data?.output || {}
-  async function answer(outcome: string | null) {
+  const at = { p_ship: run.id, p_node: runNodeId ?? null }
+  /** Saves something, says what came of it and reads the run again. */
+  async function save(question: PromiseLike<{ error: { message: string } | null }>, saved: string) {
+    setBusy(true)
+    const { error } = await question
+    setBusy(false)
+    if (error) return flash(errMsg(error), false)
+    flash(saved)
+    onChanged()
+  }
+  function answer(outcome: string | null, form: string | null) {
     let data: Json = null
-    if (node.kind === 'TASK' && formKeys.length) {
-      try {
-        data = JSON.parse(formJson)
-      } catch {
-        flash('Form data must be valid JSON', false)
-        return
-      }
+    try {
+      if (form !== null) data = JSON.parse(form)
+    } catch {
+      return flash('Form data must be valid JSON', false)
     }
-    setBusy(true)
-    const { error } = await flowTestAnswer(supabase, {
-      p_ship: run.id,
-      p_node: runNodeId ?? null,
-      p_outcome: outcome,
-      p_data: data,
-    })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    flash('Answered · the run carries on')
-    onChanged()
+    save(flowTestAnswer(supabase, { ...at, p_outcome: outcome, p_data: data }), 'Answered · the run carries on')
   }
-  async function decide(approve: boolean) {
-    setBusy(true)
-    const { error } = await flowAiDecide(supabase, {
-      p_ship: run.id,
-      p_node: runNodeId ?? null,
-      p_approve: approve,
-    })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    flash(approve ? 'Allowed · the AI carries on' : 'Refused · the AI was told')
-    onChanged()
-  }
-  async function pin(off = false) {
-    setBusy(true)
-    const data = off
-      ? null
-      : out.form ||
-        (['WEBHOOK', 'AI_AGENT', 'AI_ROUTER', 'AI_EXTRACT', 'AI_WRITE', 'AI_GUARD', 'SUBFLOW'].includes(node.kind)
-          ? Object.fromEntries(Object.entries(out).filter(([x]) => x !== 'dry_run' && x !== 'pinned'))
-          : null)
-    const outcome = off ? null : out.outcome || row?.outcome || null
-    const { error } = await flowPin(supabase, { p_node: node.id, p_data: data, p_outcome: outcome })
-    setBusy(false)
-    if (error) {
-      flash(errMsg(error), false)
-      return
-    }
-    flash(off ? 'Unpinned' : 'Pinned · test runs reuse this output from now on')
-    onChanged()
-  }
+  const decide = (approve: boolean) =>
+    save(
+      flowAiDecide(supabase, { ...at, p_approve: approve }),
+      approve ? 'Allowed · the AI carries on' : 'Refused · the AI was told',
+    )
+  const pin = (off: boolean) =>
+    save(
+      flowPin(supabase, { p_node: node.id, ...(off ? { p_data: null, p_outcome: null } : outputToPin(node, row)) }),
+      off ? 'Unpinned' : 'Pinned · test runs reuse this output from now on',
+    )
   const status = row?.status
+  const waitingForPerson = run.is_test && status === 'ACTIVE' && ['TASK', 'DECISION', 'APPROVAL'].includes(node.kind)
+  const pending = status === 'WAITING' ? row?.data?.pending : undefined
   return (
     <Drawer
       open
       onClose={onClose}
-      kicker={`${k.label} · ${run.reference}`}
+      kicker={`${KIND[node.kind].label} · ${run.reference}`}
       title={title.toUpperCase()}
       width={560}
       footer={
         <>
-          {canPin &&
-            (pinned ? (
-              <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => pin(true)}>
-                UNPIN
-              </Btn>
-            ) : (
-              row?.status === 'DONE' &&
-              !['START', 'END', 'CONDITION', 'NOTIFY', 'EMAIL'].includes(node.kind) && (
-                <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => pin()}>
-                  📌 PIN THIS OUTPUT
-                </Btn>
-              )
-            ))}
+          {canPin && <PinButton node={node} done={status === 'DONE'} busy={busy} onPin={pin} />}
           <span style={{ flex: 1 }} />
           <Btn variant="ghost" color={C.muted} onClick={onClose}>
             CLOSE
@@ -572,23 +723,7 @@ export function InspectDrawer({
       }
     >
       {toast}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        <Badge color={status ? RUN_COLOR[status] || C.sec : C.muted}>
-          {status ? RUN_WORD[status] || status : 'NOT REACHED'}
-        </Badge>
-        {row?.outcome && (
-          <Badge color={row.outcome === 'YES' ? C.green : C.red}>
-            {branchLabel(node, row.outcome as 'YES' | 'NO')}
-          </Badge>
-        )}
-        {row?.entered_at && (
-          <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-            STARTED {new Date(row.entered_at).toLocaleTimeString()} · TOOK {dur(row.entered_at, row.done_at)}
-            {row.attempts > 1 ? ` · ${row.attempts} TRIES` : ''}
-          </span>
-        )}
-        {pinned && <Badge color={C.amber}>📌 PINNED</Badge>}
-      </div>
+      <StateLine node={node} row={row} />
       {row?.last_error && (
         <div style={{ fontSize: 13, color: C.red, border: `1px solid ${C.red}55`, borderRadius: 6, padding: 8 }}>
           Last error: {row.last_error}
@@ -599,115 +734,10 @@ export function InspectDrawer({
           The run has not reached this box{run.flow_status === 'RUNNING' ? ' yet' : ''}.
         </div>
       )}
-
-      {waitingForPerson && (
-        <div
-          style={{
-            border: `1px solid ${C.blue}55`,
-            background: `${C.blue}0c`,
-            borderRadius: 8,
-            padding: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-          }}
-        >
-          <div style={{ fontFamily: mono, fontSize: 12, color: C.blue, letterSpacing: '0.03em' }}>
-            THIS TEST IS WAITING FOR YOUR ANSWER
-          </div>
-          {node.kind === 'TASK' && formKeys.length > 0 && (
-            <Field label="FORM DATA (JSON)">
-              <TextArea rows={5} value={formJson} onChange={e => setFormJson(e.target.value)} style={area} />
-            </Field>
-          )}
-          <div style={{ display: 'flex', gap: 8 }}>
-            {node.kind === 'TASK' ? (
-              <Btn color={C.green} disabled={busy} onClick={() => answer(null)}>
-                MARK DONE
-              </Btn>
-            ) : (
-              <>
-                <Btn color={C.green} disabled={busy} onClick={() => answer('YES')}>
-                  {branchLabel(node, 'YES')}
-                </Btn>
-                <Btn color={C.red} disabled={busy} onClick={() => answer('NO')}>
-                  {branchLabel(node, 'NO')}
-                </Btn>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {row?.status === 'WAITING' && row.data?.pending && (
-        <div
-          style={{
-            border: `1px solid ${C.amber}66`,
-            background: `${C.amber}10`,
-            borderRadius: 8,
-            padding: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, letterSpacing: '0.03em' }}>
-            THE AI ASKS PERMISSION BEFORE ACTING
-          </div>
-          <div style={{ fontSize: 14, color: C.text }}>{row.data.pending.summary}</div>
-          <JsonView v={row.data.pending.input} />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Btn color={C.green} disabled={busy} onClick={() => decide(true)}>
-              ALLOW
-            </Btn>
-            <Btn variant="ghost" color={C.red} disabled={busy} onClick={() => decide(false)}>
-              REFUSE
-            </Btn>
-          </div>
-        </div>
-      )}
-      {row?.data?.ai && (
-        <Field
-          label={`HOW THE AI WORKED${row.data.ai.model ? ` · ${String(row.data.ai.model).toUpperCase()}` : ''}${row.data.ai.cost_usd != null ? ` · ABOUT $${Number(row.data.ai.cost_usd).toFixed(4)}` : ''}`}
-        >
-          <ol style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
-            {(row.data.ai.steps || []).map((st, i) => (
-              <li key={i} style={{ fontSize: 13, color: C.sec, lineHeight: 1.5 }}>
-                {st.thought && <div style={{ color: C.text }}>{st.thought}</div>}
-                {st.tool && (
-                  <div style={{ fontFamily: mono, fontSize: 12, color: C.purple }}>
-                    → {st.tool} {st.input ? JSON.stringify(st.input).slice(0, 200) : ''}
-                  </div>
-                )}
-                {st.result !== undefined && (
-                  <div style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>
-                    ← {JSON.stringify(st.result).slice(0, 240)}
-                  </div>
-                )}
-                {st.note && <div style={{ fontSize: 13, color: C.amber }}>{st.note}</div>}
-              </li>
-            ))}
-            {!(row.data.ai.steps || []).length && <li style={{ fontSize: 13, color: C.faint }}>No steps recorded</li>}
-          </ol>
-        </Field>
-      )}
-      {pinned && (
-        <Field label="PINNED OUTPUT (USED BY TEST RUNS INSTEAD OF RUNNING THE BOX)">
-          <JsonView v={{ outcome: pinned.outcome, data: pinned.data }} />
-        </Field>
-      )}
-      <Field label="DATA GOING IN">
-        <JsonView v={row?.data?.input} />
-      </Field>
-      <Field label="DATA COMING OUT">
-        <JsonView v={row?.data?.output} />
-      </Field>
-      {row?.data?.last_response && (
-        <Field label="LAST ANSWER FROM THE OUTSIDE TOOL">
-          <JsonView v={row.data.last_response} />
-        </Field>
-      )}
-      <WhatHappened runId={run.id} nodeId={runNodeId} status={row?.status} />
+      {waitingForPerson && <TestAnswer node={node} fields={fields} busy={busy} onAnswer={answer} />}
+      {pending && <Permission pending={pending} busy={busy} onDecide={decide} />}
+      <BoxData node={node} data={row?.data} />
+      <WhatHappened runId={run.id} nodeId={runNodeId} status={status} />
     </Drawer>
   )
 }

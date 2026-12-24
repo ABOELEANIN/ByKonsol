@@ -59,15 +59,7 @@ const area: React.CSSProperties = {
   fontSize: 14,
 }
 
-export function FieldInput({
-  f,
-  fields,
-  vals,
-  setVals,
-  ssId,
-  disabled,
-  accent = C.blue,
-}: {
+type FieldProps = {
   f: FormFieldDef
   fields: FormFieldDef[]
   vals: Record<string, string>
@@ -75,212 +67,244 @@ export function FieldInput({
   ssId?: string
   disabled?: boolean
   accent?: string
-}) {
-  const v = vals[f.field_key] ?? ''
-  const set = (x: string) => setVals(s => ({ ...s, [f.field_key]: x }))
-  const pr = fieldOpts(f)
+}
+/** What every kind of input gets: the field, what is filled in now, and how to change it. */
+type PartProps = FieldProps & { v: string; set: (x: string) => void; pr: ReturnType<typeof fieldOpts>; accent: string }
+
+const LongText = ({ f, v, set, disabled }: PartProps) => (
+  <textarea
+    aria-label={f.label}
+    rows={4}
+    value={v}
+    disabled={disabled}
+    onChange={e => set(e.target.value)}
+    style={area}
+  />
+)
+
+/** The size of one step of a number with this many decimals. */
+const stepOf = (decimals: unknown) => String(Math.pow(10, -Number(decimals)))
+
+const NumberInput = ({ f, v, set, pr, disabled }: PartProps) => (
+  <Input
+    aria-label={f.label}
+    type="number"
+    step={pr.decimals !== undefined && pr.decimals !== '' ? stepOf(pr.decimals) : 'any'}
+    value={v}
+    disabled={disabled}
+    onChange={e => set(e.target.value)}
+  />
+)
+
+const LargeNumber = ({ f, v, set, disabled }: PartProps) => (
+  <Input
+    aria-label={f.label}
+    inputMode="numeric"
+    value={v}
+    disabled={disabled}
+    placeholder="Whole number"
+    onChange={e => set(e.target.value.replace(/[^0-9-]/g, '').replace(/(?!^)-/g, ''))}
+    style={{ fontFamily: mono }}
+  />
+)
+
+function Money({ f, v, set, pr, vals, setVals, disabled }: PartProps) {
   const currencies = useCurrencies()
-  switch (f.field_type) {
-    case 'LONG_TEXT':
-    case 'TABLE':
-      return (
-        <textarea
-          aria-label={f.label}
-          rows={4}
-          value={v}
-          disabled={disabled}
-          onChange={e => set(e.target.value)}
-          style={area}
-        />
-      )
-    case 'NUMBER':
-      return (
-        <Input
-          aria-label={f.label}
-          type="number"
-          step={pr.decimals !== undefined && pr.decimals !== '' ? String(Math.pow(10, -Number(pr.decimals))) : 'any'}
-          value={v}
-          disabled={disabled}
-          onChange={e => set(e.target.value)}
-        />
-      )
-    case 'LARGE_NUMBER':
-      return (
-        <Input
-          aria-label={f.label}
-          inputMode="numeric"
-          value={v}
-          disabled={disabled}
-          placeholder="Whole number"
-          onChange={e => set(e.target.value.replace(/[^0-9-]/g, '').replace(/(?!^)-/g, ''))}
-          style={{ fontFamily: mono }}
-        />
-      )
-    case 'CURRENCY': {
-      const cur = vals[`${f.field_key}__cur`] || pr.currency || 'EGP'
-      return (
-        <div className="byk-keepgrid" style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 6 }}>
-          <Input
-            aria-label={`${f.label} amount`}
-            type="number"
-            step={String(Math.pow(10, -(pr.decimals ?? 2)))}
-            value={v}
-            disabled={disabled}
-            onChange={e => set(e.target.value)}
-            placeholder="0.00"
-          />
-          {pr.lockCurrency ? (
-            <div style={{ ...area, fontFamily: mono, display: 'flex', alignItems: 'center' }}>{cur}</div>
-          ) : (
-            <Select
-              value={cur}
-              disabled={disabled}
-              onChange={c => setVals(s => ({ ...s, [`${f.field_key}__cur`]: c }))}
-              options={currencies.some(c => c.value === cur) ? currencies : [{ value: cur, label: cur }, ...currencies]}
-            />
-          )}
-        </div>
-      )
-    }
-    case 'AUTO_NUMBER':
-      return (
-        <div style={{ ...area, fontFamily: mono, color: C.muted }}>
-          {v || `${pr.prefix || ''}${'0'.repeat(Math.max(0, Number(pr.digits || 1) - 1))}#  ·  assigned when submitted`}
-        </div>
-      )
-    case 'DATE':
-      return (
-        <Input aria-label={f.label} type="date" value={v} disabled={disabled} onChange={e => set(e.target.value)} />
-      )
-    case 'DATETIME':
-      return (
-        <Input
-          aria-label={f.label}
-          type="datetime-local"
-          value={v}
-          disabled={disabled}
-          onChange={e => set(e.target.value)}
-        />
-      )
-    case 'TIME':
-      return (
-        <Input aria-label={f.label} type="time" value={v} disabled={disabled} onChange={e => set(e.target.value)} />
-      )
-    case 'YES_NO':
-      return (
+  const key = `${f.field_key}__cur`
+  const cur = vals[key] || pr.currency || 'EGP'
+  return (
+    <div className="byk-keepgrid" style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 6 }}>
+      <Input
+        aria-label={`${f.label} amount`}
+        type="number"
+        step={stepOf(pr.decimals ?? 2)}
+        value={v}
+        disabled={disabled}
+        onChange={e => set(e.target.value)}
+        placeholder="0.00"
+      />
+      {pr.lockCurrency ? (
+        <div style={{ ...area, fontFamily: mono, display: 'flex', alignItems: 'center' }}>{cur}</div>
+      ) : (
         <Select
-          value={v}
-          onChange={set}
+          value={cur}
           disabled={disabled}
-          placeholder="—"
-          options={[
-            { value: 'YES', label: 'Yes' },
-            { value: 'NO', label: 'No' },
-          ]}
+          onChange={c => setVals(s => ({ ...s, [key]: c }))}
+          options={currencies.some(c => c.value === cur) ? currencies : [{ value: cur, label: cur }, ...currencies]}
         />
-      )
-    case 'CHECKBOX':
-      return (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: exo, fontSize: 14, color: C.sec }}>
-          <input
-            type="checkbox"
-            checked={v === 'YES'}
-            disabled={disabled}
-            onChange={e => set(e.target.checked ? 'YES' : '')}
-          />{' '}
-          Yes
-        </label>
-      )
-    case 'HYPERLINK':
-      return (
-        <div style={{ display: 'flex', gap: 6 }}>
-          <Input
-            aria-label={f.label}
-            type="url"
-            value={v}
-            disabled={disabled}
-            placeholder="https://…"
-            onChange={e => set(e.target.value)}
-          />
-          {v && (
-            <a
-              href={webAddress(v)}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ alignSelf: 'center', fontFamily: mono, fontSize: 12, color: accent, whiteSpace: 'nowrap' }}
-            >
-              OPEN ↗
-            </a>
-          )}
-        </div>
-      )
-    case 'ATTACHMENT':
-      return <FilePicker f={f} value={v} set={set} ssId={ssId} disabled={disabled} />
-    case 'OLE_OBJECT':
-      return <FilePicker f={f} value={v} set={set} ssId={ssId} disabled={disabled} single />
-    case 'CALCULATED': {
-      let shown: string
-      try {
-        if (pr.expr) checkFormula(pr.expr)
-        const r = computeValues(fields, vals)[f.field_key]
-        shown = r === '' || r === undefined ? '—' : typeof r === 'boolean' ? (r ? 'Yes' : 'No') : String(r)
-      } catch {
-        shown = 'Formula error'
-      }
-      return (
-        <div
-          style={{
-            ...area,
-            fontFamily: mono,
-            color: shown === 'Formula error' ? C.red : C.text,
-            display: 'flex',
-            justifyContent: 'space-between',
-          }}
-        >
-          <span>{shown}</span>
-          <span style={{ color: C.faint, fontSize: 12 }}>ƒ</span>
-        </div>
-      )
-    }
-    case 'MASTER_DATA': {
-      const lk = lookupCfg(f.options, f.master_data_table)
-      if (!lk) return <div style={{ fontFamily: exo, fontSize: 13, color: C.muted }}>No source table chosen</div>
-      const pick = (x: string, row: LookupRow | null) =>
-        setVals(s => withPicked(fields, s, f.field_key, lk, x, row?.data))
-      return (
-        <LookupInput
-          cfg={lk}
-          value={v}
-          onChange={pick}
-          disabled={disabled}
-          accent={accent}
-          filterVal={filterValue(lk, vals)}
-        />
-      )
-    }
-    case 'DROPDOWN': {
-      const opts = listOptions(f.options)
-      return (
-        <Select
-          value={v}
-          onChange={set}
-          disabled={disabled}
-          placeholder="—"
-          options={opts.map(o => ({ value: o, label: o }))}
-        />
-      )
-    }
-    case 'FILE_UPLOAD':
-    default:
-      return (
-        <Input
-          aria-label={f.label}
-          value={v}
-          disabled={disabled}
-          maxLength={f.field_type === 'TEXT' ? 255 : undefined}
-          placeholder={f.field_type === 'FILE_UPLOAD' ? 'Document reference or link' : undefined}
-          onChange={e => set(e.target.value)}
-        />
-      )
+      )}
+    </div>
+  )
+}
+
+const AutoNumber = ({ v, pr }: PartProps) => (
+  <div style={{ ...area, fontFamily: mono, color: C.muted }}>
+    {v || `${pr.prefix || ''}${'0'.repeat(Math.max(0, Number(pr.digits || 1) - 1))}#  ·  assigned when submitted`}
+  </div>
+)
+
+/** A day, a time, or both. */
+const moment = (type: 'date' | 'datetime-local' | 'time') =>
+  function Moment({ f, v, set, disabled }: PartProps) {
+    return <Input aria-label={f.label} type={type} value={v} disabled={disabled} onChange={e => set(e.target.value)} />
   }
+
+const YES_NO = [
+  { value: 'YES', label: 'Yes' },
+  { value: 'NO', label: 'No' },
+]
+const YesNo = ({ v, set, disabled }: PartProps) => (
+  <Select value={v} onChange={set} disabled={disabled} placeholder="—" options={YES_NO} />
+)
+
+const Tick = ({ v, set, disabled }: PartProps) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: exo, fontSize: 14, color: C.sec }}>
+    <input
+      type="checkbox"
+      checked={v === 'YES'}
+      disabled={disabled}
+      onChange={e => set(e.target.checked ? 'YES' : '')}
+    />{' '}
+    Yes
+  </label>
+)
+
+const WebLink = ({ f, v, set, disabled, accent }: PartProps) => (
+  <div style={{ display: 'flex', gap: 6 }}>
+    <Input
+      aria-label={f.label}
+      type="url"
+      value={v}
+      disabled={disabled}
+      placeholder="https://…"
+      onChange={e => set(e.target.value)}
+    />
+    {v && (
+      <a
+        href={webAddress(v)}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ alignSelf: 'center', fontFamily: mono, fontSize: 12, color: accent, whiteSpace: 'nowrap' }}
+      >
+        OPEN ↗
+      </a>
+    )}
+  </div>
+)
+
+const Files = ({ f, v, set, ssId, disabled }: PartProps) => (
+  <FilePicker f={f} value={v} set={set} ssId={ssId} disabled={disabled} />
+)
+const OneFile = ({ f, v, set, ssId, disabled }: PartProps) => (
+  <FilePicker f={f} value={v} set={set} ssId={ssId} disabled={disabled} single />
+)
+
+const FORMULA_ERROR = 'Formula error'
+/** The result of a calculated field, as it is shown. */
+function resultOf({ f, fields, vals, pr }: PartProps) {
+  try {
+    if (pr.expr) checkFormula(pr.expr)
+    const r = computeValues(fields, vals)[f.field_key]
+    if (typeof r === 'boolean') return r ? 'Yes' : 'No'
+    return r === '' || r === undefined ? '—' : String(r)
+  } catch {
+    return FORMULA_ERROR
+  }
+}
+function Calculated(p: PartProps) {
+  const shown = resultOf(p)
+  return (
+    <div
+      style={{
+        ...area,
+        fontFamily: mono,
+        color: shown === FORMULA_ERROR ? C.red : C.text,
+        display: 'flex',
+        justifyContent: 'space-between',
+      }}
+    >
+      <span>{shown}</span>
+      <span style={{ color: C.faint, fontSize: 12 }}>ƒ</span>
+    </div>
+  )
+}
+
+function MasterData({ f, fields, vals, setVals, v, disabled, accent }: PartProps) {
+  const lk = lookupCfg(f.options, f.master_data_table)
+  if (!lk) return <div style={{ fontFamily: exo, fontSize: 13, color: C.muted }}>No source table chosen</div>
+  const pick = (x: string, row: LookupRow | null) => setVals(s => withPicked(fields, s, f.field_key, lk, x, row?.data))
+  return (
+    <LookupInput
+      cfg={lk}
+      value={v}
+      onChange={pick}
+      disabled={disabled}
+      accent={accent}
+      filterVal={filterValue(lk, vals)}
+    />
+  )
+}
+
+const OneOfList = ({ f, v, set, disabled }: PartProps) => (
+  <Select
+    value={v}
+    onChange={set}
+    disabled={disabled}
+    placeholder="—"
+    options={listOptions(f.options).map(o => ({ value: o, label: o }))}
+  />
+)
+
+const Reference = ({ f, v, set, disabled }: PartProps) => (
+  <Input
+    aria-label={f.label}
+    value={v}
+    disabled={disabled}
+    placeholder="Document reference or link"
+    onChange={e => set(e.target.value)}
+  />
+)
+const Text = ({ f, v, set, disabled }: PartProps) => (
+  <Input
+    aria-label={f.label}
+    value={v}
+    disabled={disabled}
+    maxLength={f.field_type === 'TEXT' ? 255 : undefined}
+    onChange={e => set(e.target.value)}
+  />
+)
+
+const INPUTS: Partial<Record<FormFieldDef['field_type'], React.ComponentType<PartProps>>> = {
+  LONG_TEXT: LongText,
+  TABLE: LongText,
+  NUMBER: NumberInput,
+  LARGE_NUMBER: LargeNumber,
+  CURRENCY: Money,
+  AUTO_NUMBER: AutoNumber,
+  DATE: moment('date'),
+  DATETIME: moment('datetime-local'),
+  TIME: moment('time'),
+  YES_NO: YesNo,
+  CHECKBOX: Tick,
+  HYPERLINK: WebLink,
+  ATTACHMENT: Files,
+  OLE_OBJECT: OneFile,
+  CALCULATED: Calculated,
+  MASTER_DATA: MasterData,
+  DROPDOWN: OneOfList,
+  FILE_UPLOAD: Reference,
+}
+
+export function FieldInput({ accent = C.blue, ...given }: FieldProps) {
+  const { f, vals, setVals } = given
+  const Part = INPUTS[f.field_type] ?? Text
+  return (
+    <Part
+      {...given}
+      accent={accent}
+      v={vals[f.field_key] ?? ''}
+      set={x => setVals(s => ({ ...s, [f.field_key]: x }))}
+      pr={fieldOpts(f)}
+    />
+  )
 }

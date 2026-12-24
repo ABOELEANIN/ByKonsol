@@ -80,30 +80,35 @@ export function canManage(v: Viewer, p: Person): boolean {
   )
 }
 
+/** Who can be made a manager or director: an active person of a customer, whose account is not protected. */
+const canRise = (v: Viewer, p: Person) =>
+  v.companyType === 'customer' && !p.is_protected && p.is_active && !p.removed_at
+
+/** Portal admins reset Logistics Managers; a Logistics Manager resets Internal Users of their own organization. */
+function canReset(v: Viewer, p: Person) {
+  if (p.removed_at || p.is_protected || p.id === v.id || !p.username) return false
+  if (p.portal_role === 'logistics_manager') return isPlatformRole(v.role)
+  return p.portal_role === 'stakeholder_user' && v.role === 'logistics_manager' && v.ownCompany
+}
+
 /** What the viewer may do with one person. */
 export function personRights(v: Viewer, p: Person) {
   const platform = isPlatformRole(v.role)
-  const manage = canManage(v, p)
   const here = !p.removed_at
-  const promote = v.companyType === 'customer' && !p.is_protected && p.is_active && here
+  const manage = here && canManage(v, p)
+  const open = here && !p.is_protected
+  const rise = canRise(v, p)
   return {
     /** departments, functions and manager */
-    change: here && (manage || (platform && !p.is_protected)),
-    edit: here && (manage || (p.id === v.id && !p.is_protected)),
-    switchOff: here && manage,
-    remove: here && manage,
+    change: manage || (platform && open),
+    edit: manage || (p.id === v.id && open),
+    switchOff: manage,
+    remove: manage,
     restore: platform && !here,
-    makeManager: platform && promote && p.portal_role !== 'logistics_manager',
+    makeManager: platform && rise && p.portal_role !== 'logistics_manager',
     makeDirector:
-      v.role === 'super_admin' && promote && p.portal_role !== 'logistics_director' && p.portal_role !== 'portal_admin',
-    /** Portal admins reset Logistics Managers; a Logistics Manager resets Internal Users of their own organization. */
-    resetPassword:
-      here &&
-      !p.is_protected &&
-      p.id !== v.id &&
-      !!p.username &&
-      ((platform && p.portal_role === 'logistics_manager') ||
-        (v.role === 'logistics_manager' && v.ownCompany && p.portal_role === 'stakeholder_user')),
+      v.role === 'super_admin' && rise && !['logistics_director', 'portal_admin'].includes(p.portal_role || ''),
+    resetPassword: canReset(v, p),
   }
 }
 
