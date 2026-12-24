@@ -199,11 +199,7 @@ describe('the choice of a language', () => {
   it('is kept for this browser and on the profile, then the page opens again in it', async () => {
     const p = await kept(partOf(LanguageGate, { suggested: 'fr' as const }))
     const german = [...p.at.querySelectorAll('button')].find(b => b.lang === 'de')
-    // the page also opens again when the answer takes too long: that clock is run here, not after the test
-    vi.useFakeTimers({ toFake: ['setTimeout'] })
     await act(async () => german?.click())
-    vi.runAllTimers()
-    vi.useRealTimers()
     expect(document.cookie).toContain('byk_lang=de')
     expect(localStorage.getItem('byk_lang_chosen')).toBe('de')
     expect(server.calls.some(c => c.on.startsWith('rpc.') && JSON.stringify(c.value).includes('de'))).toBe(true)
