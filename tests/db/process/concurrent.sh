@@ -140,3 +140,60 @@ q "select t.as_person('platform'); select public.fn_ai_limit_set(t.id('NILE'), 5
 for _ in $(seq 10); do psql -X -q -At -d "$DB" -c "select public.fn_ai_start(t.id('NILE'), 'race', 'm', 1)" >/dev/null & done
 wait
 q "select t.ok('two at once', 'ten AI questions never pass the limit together', (select count(*) = 5 from public.ai_usage where feature = 'race') and (select count(*) = 1 from public.workflow_notifications where title ~ '^AI stopped' and tenant_id = t.id('NILE') and message ~ 'of .5.00'))" >/dev/null
+# guarantees and claims: what is left goes to one of two
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.rcv('guarantee', jsonb_build_object('guarantee_no', 'G-RACE', 'kind', 'BANK', 'currency', 'EGP', 'amount', 100, 'issued_on', current_date))); end \$\$" >/dev/null
+use="do \$\$ begin execute t.gmove('G-RACE', 'USE', '{\"amount\": 70}'); end \$\$"
+together manager "$use" approver "$use"
+q "select t.ok('two at once', 'a guarantee is not used above its amount', (select sum(amount) = 70 from cst.guarantee_move where guarantee_id = t.gid('G-RACE')) and $(says 'Only 30.00 of this guarantee'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+together manager "do \$\$ begin execute t.drw('RACE-A', 'P-1', 50000); end \$\$" approver "do \$\$ begin execute t.drw('RACE-B', 'P-1', 50000); end \$\$"
+q "select t.ok('two at once', 'the last of the paid duty is claimed once', (select count(*) = 1 from cst.claim where claim_no like 'RACE-%') and $(says 'would ask for'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.edf('RACE-C', 'X-2', 1000000, 10)); perform t.do(t.step('RACE-C', 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step('RACE-C', 'APPROVE', '{\"note\": \"x\"}')); perform t.do(t.step('RACE-C', 'SUBMIT', '{\"reference\": \"x\"}')); perform t.do(t.step('RACE-C', 'DECIDE', '{\"amount\": 100000, \"reference\": \"x\"}')); end \$\$" >/dev/null
+money="do \$\$ begin execute t.step('RACE-C', 'RECEIVE', '{\"amount\": 60000, \"reference\": \"x\"}'); end \$\$"
+together manager "$money" approver "$money"
+q "select t.ok('two at once', 'the money of a claim is received once', (select sum(amount) = 60000 from cst.claim_event where claim_id = t.claim_id('RACE-C') and action = 'RECEIVE') and $(says 'is still to be received'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); select t.import('P-RACE', 10, 100, '{\"status\": \"LODGED\"}')" >/dev/null
+together manager "do \$\$ begin execute t.paid_sql('P-RACE', 100); end \$\$" approver "do \$\$ begin execute t.paid_sql('P-RACE', 200); end \$\$"
+q "select t.ok('two at once', 'two people record the duty paid: the last answer stays', (select paid_amount = 200 from cst.declaration_tax where line_id = t.dline('P-RACE') and tax_type = 'DUTY') and (select status = 'PAID' from cst.declaration where id = t.decl('P-RACE')) and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+# free zone and economic zone. A period is closed, opened and counted by one of two; a product leaves the zone once
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.zone('period_save', jsonb_build_object('id', t.period('FREE_ZONE', current_date - 30), 'lines', (select jsonb_agg(x || jsonb_build_object('counted', x -> 'book')) from jsonb_array_elements(public.fn_zone_period_lines(t.period('FREE_ZONE', current_date - 30))) x)))); end \$\$" >/dev/null
+count() { echo "do \$\$ begin execute t.count_sql(current_date - 30, 'FZ-1/1', $1, 'race'); end \$\$"; }
+together manager "$(count 699)" manager "$(count 698)"
+q "select t.ok('two at once', 'two people count a lot: the last answer stays', (select counted = 698 from cst.custody_count where period_id = t.period('FREE_ZONE', current_date - 30) and lot_no = 'FZ-1/1') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+closing="do \$\$ begin execute t.close_sql(current_date - 30); end \$\$"
+together approver "$closing" approver "$closing"
+q "select t.ok('two at once', 'a period is closed once', (select status = 'CLOSED' from cst.custody_period where id = t.period('FREE_ZONE', current_date - 30)) and $(says 'is closed'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+opening="do \$\$ begin perform public.fn_zone_period_reopen(t.period('FREE_ZONE', current_date - 30), 'race'); end \$\$"
+together manager "$opening" approver "$opening"
+q "select t.ok('two at once', 'a period is opened again once', (select status = 'OPEN' from cst.custody_period where id = t.period('FREE_ZONE', current_date - 30)) and $(says 'is open'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+certificate="do \$\$ begin execute t.cert('CC-RACE'); end \$\$"
+together manager "$certificate" approver "$certificate"
+q "select t.ok('two at once', 'the same certificate number is saved once', (select count(*) = 1 from cst.component_certificate where certificate_no = 'CC-RACE') and $(says 'already have a certificate'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.cert('CC-RACE', jsonb_build_object('id', t.cert_id('CC-RACE')))); perform t.as_person('approver'); perform t.do(t.cert_step('CC-RACE', 'APPROVE', '{\"note\": \"x\"}')); end \$\$" >/dev/null
+letgo="do \$\$ begin execute t.cert_step('CC-RACE', 'RELEASE', '{\"reference\": \"x\"}'); end \$\$"
+together manager "$letgo" approver "$letgo"
+q "select t.ok('two at once', 'a certificate is released once', (select sum(qty) = 100 from goods_services.custody_release where note = 'CC-RACE') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+rule="do \$\$ begin execute t.rule('{\"effective_from\": \"2019-01-01\"}'); end \$\$"
+together platform "$rule" platform "$rule"
+q "select t.ok('two at once', 'two valuation rules never start on the same day', (select count(*) = 1 from cst.valuation_rule where effective_from = '2019-01-01') and $(says 'already a rule'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+ending() { echo "do \$\$ begin perform public.fn_zone_rule_end((select id from cst.valuation_rule where effective_from = '2019-01-01'), current_date + $1); end \$\$"; }
+together platform "$(ending 1)" platform "$(ending 2)"
+q "select t.ok('two at once', 'two people end a rule: the last answer stays', (select effective_to = current_date + 2 from cst.valuation_rule where effective_from = '2019-01-01') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
+
+# proofs of origin. The same exported goods are named once per agreement, and a proof is confirmed once
+proof() { echo "do \$\$ begin execute t.proof('$1', jsonb_build_object('scheme_code', '', 'lines', jsonb_build_array(jsonb_build_object('consumption_id', t.used_by('O-X2'), 'quantity', 60)))); end \$\$"; }
+together manager "$(proof PR-RACE-1)" approver "$(proof PR-RACE-2)"
+q "select t.ok('two at once', 'the same exported goods get one proof of origin', (select count(*) = 1 from cst.origin_proof where proof_no like 'PR-RACE-%') and $(says 'only 40 of this export'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+confirming="do \$\$ begin execute t.proof_step('PR-RACE-1', 'CONFIRM'); end \$\$"
+together approver "$confirming" approver "$confirming"
+q "select t.ok('two at once', 'a proof of origin is confirmed once', (select status = 'CONFIRMED' from cst.origin_proof where proof_no = 'PR-RACE-1') and $(says 'not possible now'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+
+# landed cost. An invoice counts once, a cost is taken back once, and a container is in its shipment once
+spending="do \$\$ begin execute t.cost('L-1', 'PORT', 77, '{\"invoice_ref\": \"INV-RACE\"}'); end \$\$"
+together manager "$spending" approver "$spending"
+q "select t.ok('two at once', 'the same invoice becomes a cost once', (select count(*) = 1 from goods_services.landed_charge where invoice_ref = 'INV-RACE') and $(says 'already entered'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+taking="do \$\$ begin execute t.back_sql(t.cost_id('L-1', 'PORT')); end \$\$"
+together manager "$taking" approver "$taking"
+q "select t.ok('two at once', 'a cost is taken back once', (select count(*) = 2 and sum(amount) = 0 from goods_services.landed_charge where invoice_ref = 'INV-RACE') and $(says 'already taken back'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+boxing="do \$\$ begin execute t.box('SHIP-L1', 'MSCU1004007', 6); end \$\$"
+together manager "$boxing" approver "$boxing"
+q "select t.ok('two at once', 'a container is in its shipment once', (select count(*) = 1 from ops.consignment_unit where container_no = 'MSCU1004007') and $(says 'already in the shipment'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null

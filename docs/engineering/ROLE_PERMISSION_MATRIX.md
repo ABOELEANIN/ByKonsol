@@ -151,10 +151,24 @@ Empty: nobody.
 | core.sync_issue                              | S       |      |        |        |
 | core.tax_id_formats                          | SLDIXOU | S    | S      | S      |
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
+| cst.claim                                    | SL      |      |        |        |
+| cst.claim_event                              | SL      |      |        |        |
+| cst.claim_line                               | SL      |      |        |        |
+| cst.compliance_setting                       | SL      |      |        |        |
+| cst.component_certificate                    | SL      |      |        |        |
+| cst.component_line                           | SL      |      |        |        |
+| cst.custody_count                            | SL      |      |        |        |
+| cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
 | cst.declaration_line                         | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_line_invoice                 | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
+| cst.guarantee                                | SL      |      |        |        |
+| cst.guarantee_move                           | SL      |      |        |        |
+| cst.origin_proof                             | SL      |      |        |        |
+| cst.origin_proof_line                        | SL      |      |        |        |
+| cst.reg_source                               | SLX     |      |        |        |
+| cst.valuation_rule                           | SLX     |      |        |        |
 | data_quality_score                           | S       |      |        |        |
 | departments                                  | SLDIU   | SL   | SL     |        |
 | director_organizations                       | S       |      |        |        |
@@ -329,7 +343,7 @@ Empty: nobody.
 
 ## Database functions that change records
 
-60 functions changed a record of the organization for these people.
+61 functions changed a record of the organization for these people.
 
 | Function                                                               | For    |
 | ---------------------------------------------------------------------- | ------ |
@@ -392,4 +406,5 @@ Empty: nobody.
 | fn_upgrade_decide(uuid,boolean,text)                                   | S      |
 | fn_upgrade_request(text)                                               | X      |
 | fn_wecom_contact_save(uuid,text,uuid)                                  | SL     |
+| fn_zone_rule_end(uuid,date)                                            | S      |
 | goods_services.ensure_item_types(text)                                 | SL     |

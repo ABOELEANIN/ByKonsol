@@ -1,0 +1,50 @@
+<!-- Made by `npm run scorecard` from functional.json. Do not edit by hand. -->
+
+# FZN: Free zone
+
+Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
+
+**5.6 of 10** (before: 2.5). Measured 2026-12-24 on the branch of releases 1 to 4 (guarantees and claims, zones, proof of origin, landed cost), tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+
+- Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`
+- Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`
+
+## Database
+
+| Id    | Requirement                                                          | Status        | Evidence                                                                                                  | Still open                                 |
+| ----- | -------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| FZN-1 | Receipts, use and balances are kept with their import line           | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                    |                                            |
+| FZN-2 | Stock counts and approved differences per period                     | VERIFIED PASS | cst.custody_period and cst.custody_count, 30_zones.sql: "close a period", "a difference needs its reason" |                                            |
+| FZN-9 | Licence, approved activity, goods and supervising office of the zone | FAILED        | Not built. Added on 24 December: it was missing in the first list                                         | A register of licences with their last day |
+
+## Logic
+
+| Id     | Requirement                                                                            | Status        | Evidence                                                                                                  | Still open                                      |
+| ------ | -------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| FZN-3  | 1,000 and 500 received less 800 used leaves 700                                        | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                    |                                                 |
+| FZN-4  | Duty on foreign parts when the product is sold in Egypt                                | PARTIAL       | Component certificate with a valuation rule; without a rule nothing is worked out and nothing is approved | No rule for the free zone: the law was not read |
+| FZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | FAILED        | Only goods that came in with an import line are counted. Added on 24 December                             | Production in the zone                          |
+
+## Regulatory basis
+
+| Id    | Requirement                                          | Status | Evidence                               | Still open   |
+| ----- | ---------------------------------------------------- | ------ | -------------------------------------- | ------------ |
+| FZN-5 | The rules of Investment Law 72 of 2017 have a source | FAILED | The page of the authority did not open | Read the law |
+
+## Automation
+
+| Id    | Requirement                      | Status  | Evidence                  | Still open           |
+| ----- | -------------------------------- | ------- | ------------------------- | -------------------- |
+| FZN-6 | Warning when goods stay too long | PARTIAL | DEADLINES on the overview | No message by itself |
+
+## Reports
+
+| Id    | Requirement                | Status        | Evidence                                                                                                                 | Still open |
+| ----- | -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| FZN-7 | Reconciliation of a period | VERIFIED PASS | PERIODS on /customs/zones with DOWNLOAD: opening, received, used, released, destroyed, book, counted, difference, reason |            |
+
+## Tests
+
+| Id    | Requirement        | Status        | Evidence                                                            | Still open |
+| ----- | ------------------ | ------------- | ------------------------------------------------------------------- | ---------- |
+| FZN-8 | Balance and rights | VERIFIED PASS | 29_claims.sql, 30_zones.sql, browser test "free and economic zones" |            |

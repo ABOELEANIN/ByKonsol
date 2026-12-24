@@ -29,6 +29,8 @@ export type Port = {
   store_steps?: Step[]
   store_units?: number | null
   store_src?: string
+  /** the containers that have dates of their own, added up; the return of one never ends the days of another */
+  boxes?: { over: number | null; running: boolean; cost: number | null; cur: string | null }
 }
 /** `cost` is null when nobody entered a price: then only days are shown */
 type Cost = { cost: number | null; currency: string; source: string }
@@ -62,13 +64,21 @@ function span(p: Port, end: string | null, now: number) {
   return isNaN(from) || from > now ? null : { from, to: isNaN(to) ? now : to, running: isNaN(to) }
 }
 
+/** Counted per container by the database: the most days over the free ones, and the price of all of them together */
+const ofBoxes = (b: NonNullable<Port['boxes']>, free: number | null, left: number): Demurrage => ({
+  ...{ free, over: Number(b.over), left: b.over ? -b.over * DAY : left, running: b.running },
+  ...{ cost: b.cost, currency: b.cur || '', source: '' },
+})
+
 export function demurrageOf(s: Ship, now: number): Demurrage | null {
   const at = s.port && s.mode === 'SEA' ? span(s.port, s.port.back, now) : null
   if (!at || !s.port) return null
   const free = s.port.free ?? null
   const left = free == null ? 0 : at.from + free * DAY - at.to
   const over = free == null ? 0 : begun(-left)
-  return { free, left, over, running: at.running, ...costOf(free, over, s.port) }
+  return s.port.boxes
+    ? ofBoxes(s.port.boxes, free, left)
+    : { free, left, over, running: at.running, ...costOf(free, over, s.port) }
 }
 
 export function storageOf(s: Ship, now: number): Storage | null {

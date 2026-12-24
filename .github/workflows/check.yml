@@ -47,7 +47,7 @@ jobs:
       - name: At most 2% duplicated code (.jscpd.json)
         run: npm run duplicates:check
       - name: The scorecard matches its criteria
-        run: node scripts/scorecard.mjs --check
+        run: node scripts/scorecard.mjs --check && node scripts/functional-scorecard.mjs --check
       - name: The lists of server routes and rights match the source
         run: node scripts/reference-docs.mjs --check
       - name: No unused code or package (knip.json)

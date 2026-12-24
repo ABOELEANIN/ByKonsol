@@ -145,3 +145,131 @@ Share a shipment | again | again: a shipment shared twice is shared once
 Share a shipment | breaks off halfway | halfway: share a shipment: nothing of it stays
 Share a shipment | works afterwards | afterwards: share a shipment
 Share a shipment | history | who did it: share a shipment
+Use a guarantee | works | guarantees: 700 of 1,000 are in use
+Use a guarantee | wrong input | wrong input: a guarantee is used for more than it is
+Use a guarantee | no right | no right: an internal user records a guarantee movement
+Use a guarantee | two at once | two at once: a guarantee is not used above its amount
+Use a guarantee | again | again: a release reversed twice
+Use a guarantee | breaks off halfway | halfway: use a guarantee: nothing of it stays
+Use a guarantee | works afterwards | afterwards: use a guarantee
+Use a guarantee | history | who did it: use a guarantee
+Save a claim | works | V5.0: 2: 100,000 paid less claims of 40,000 and 35,000 leaves 25,000
+Save a claim | wrong input | wrong input: a claim without lines
+Save a claim | no right | no right: an internal user saves a claim
+Save a claim | two at once | two at once: the last of the paid duty is claimed once
+Save a claim | again | again: the same claim number twice
+Save a claim | breaks off halfway | halfway: save a claim: nothing of it stays
+Save a claim | works afterwards | afterwards: save a claim
+Save a claim | history | who did it: save a claim
+Record money received | works | V5.0: 4: 450,000 approved less 300,000 received leaves 150,000 to come
+Record money received | wrong input | claims: not more than was approved is received
+Record money received | no right | no right: an internal user moves a claim on
+Record money received | two at once | two at once: the money of a claim is received once
+Record money received | again | again: a receipt reversed twice
+Record money received | breaks off halfway | halfway: record money received: nothing of it stays
+Record money received | works afterwards | afterwards: record money received
+Record money received | history | who did it: record money received
+Record the duty paid | works | duty paid: is kept beside the estimate, in the currency of the taxes
+Record the duty paid | wrong input | duty paid: nor below 0
+Record the duty paid | no right | no right: an internal user records the duty paid
+Record the duty paid | two at once | two at once: two people record the duty paid: the last answer stays
+Record the duty paid | again | duty paid: stays when the declaration is saved again
+Record the duty paid | breaks off halfway | halfway: record the duty paid: nothing of it stays
+Record the duty paid | works afterwards | afterwards: record the duty paid
+Record the duty paid | history | who did it: record the duty paid
+Count a period | works | zones: the book of a period: opening, in, out and what should be there
+Count a period | wrong input | wrong input: count a lot that is not in the period
+Count a period | no right | no right: an internal user counts a period
+Count a period | two at once | two at once: two people count a lot: the last answer stays
+Count a period | again | zones: the counts of a closed period stay
+Count a period | breaks off halfway | halfway: save the counts of a period: nothing of it stays
+Count a period | works afterwards | afterwards: save the counts of a period
+Count a period | history | who did it: save the counts of a period
+Close a period | works | zones: a difference changes no balance
+Close a period | wrong input | zones: a difference needs its reason
+Close a period | no right | no right: an internal user closes a period
+Close a period | two at once | two at once: a period is closed once
+Close a period | again | again: close a closed period
+Close a period | breaks off halfway | halfway: close a period: nothing of it stays
+Close a period | works afterwards | afterwards: close a period
+Close a period | history | who did it: close a period
+Open a period again | works | zones: and movements are possible again
+Open a period again | wrong input | wrong input: open a period again without a reason
+Open a period again | no right | no right: an internal user opens a period
+Open a period again | two at once | two at once: a period is opened again once
+Open a period again | again | again: open an open period
+Open a period again | breaks off halfway | halfway: open a period again: nothing of it stays
+Open a period again | works afterwards | afterwards: open a period again
+Open a period again | history | who did it: open a period again
+Save a component certificate | works | V5.0: 6: each value stands alone: foreign parts 1,000, local parts 7,000, costs 3,000 and 2,000, price 40,000, margin 27,000, books 21,000
+Save a component certificate | wrong input | wrong input: a certificate without parts
+Save a component certificate | no right | no right: an internal user saves a certificate
+Save a component certificate | two at once | two at once: the same certificate number is saved once
+Save a component certificate | again | again: the same certificate number twice
+Save a component certificate | breaks off halfway | halfway: save a certificate: nothing of it stays
+Save a component certificate | works afterwards | afterwards: save a certificate
+Save a component certificate | history | who did it: save a certificate
+Release a component certificate | works | zones: only the foreign parts leave custody
+Release a component certificate | wrong input | wrong input: release without the paper of customs
+Release a component certificate | no right | no right: an internal user releases a certificate
+Release a component certificate | two at once | two at once: a certificate is released once
+Release a component certificate | again | again: release a certificate twice
+Release a component certificate | breaks off halfway | halfway: release a certificate: nothing of it stays
+Release a component certificate | works afterwards | afterwards: release a certificate
+Release a component certificate | history | who did it: release a certificate
+Save a valuation rule | works | V5.0: 6: rule on foreign parts: 10 % of 1,000
+Save a valuation rule | wrong input | wrong input: a valuation rule without a legal source
+Save a valuation rule | no right | no right: a manager changes no valuation rule
+Save a valuation rule | two at once | two at once: two valuation rules never start on the same day
+Save a valuation rule | again | again: two rules from the same day
+Save a valuation rule | breaks off halfway | halfway: save a valuation rule: nothing of it stays
+Save a valuation rule | works afterwards | afterwards: save a valuation rule
+Save a valuation rule | history | who did it: save a valuation rule
+End a valuation rule | works | afterwards: end a valuation rule
+End a valuation rule | wrong input | zones: and is not ended before the certificate
+End a valuation rule | no right | no right: nor ends one
+End a valuation rule | two at once | two at once: two people end a rule: the last answer stays
+End a valuation rule | again | zones: a rule that was used stays as it is
+End a valuation rule | breaks off halfway | halfway: end a valuation rule: nothing of it stays
+End a valuation rule | works afterwards | afterwards: end a valuation rule
+End a valuation rule | history | who did it: end a valuation rule
+Save a proof of origin | works | V5.0: 8: a certificate record alone is no conclusive proof
+Save a proof of origin | wrong input | wrong input: a proof without goods
+Save a proof of origin | no right | no right: an internal user saves a proof
+Save a proof of origin | two at once | two at once: the same exported goods get one proof of origin
+Save a proof of origin | again | again: the same proof number twice
+Save a proof of origin | breaks off halfway | halfway: save a proof of origin: nothing of it stays
+Save a proof of origin | works afterwards | afterwards: save a proof of origin
+Save a proof of origin | history | who did it: save a proof of origin
+Confirm a proof of origin | works | origin: confirmed, with goods that meet the rule
+Confirm a proof of origin | wrong input | wrong input: confirm a paper whose goods do not meet the rule
+Confirm a proof of origin | no right | no right: an internal user confirms a proof
+Confirm a proof of origin | two at once | two at once: a proof of origin is confirmed once
+Confirm a proof of origin | again | again: confirm a proof twice
+Confirm a proof of origin | breaks off halfway | halfway: confirm a proof of origin: nothing of it stays
+Confirm a proof of origin | works afterwards | afterwards: confirm a proof of origin
+Confirm a proof of origin | history | who did it: confirm a proof of origin
+Save a landed cost | works | V5.0: 7: freight of 100,000 over goods of 60, 30 and 10 % is 60,000 and 30,000 and 10,000
+Save a landed cost | wrong input | wrong input: a cost of 0
+Save a landed cost | no right | no right: an internal user saves a cost
+Save a landed cost | two at once | two at once: the same invoice becomes a cost once
+Save a landed cost | again | again: the same invoice twice
+Save a landed cost | breaks off halfway | halfway: save a cost: nothing of it stays
+Save a landed cost | works afterwards | afterwards: save a cost
+Save a landed cost | history | who did it: save a cost
+Take a landed cost back | works | landed cost: after an actual cost was taken back the estimate counts again
+Take a landed cost back | wrong input | wrong input: take a cost back without a reason
+Take a landed cost back | no right | no right: an internal user takes a cost back
+Take a landed cost back | two at once | two at once: a cost is taken back once
+Take a landed cost back | again | again: take a cost back twice
+Take a landed cost back | breaks off halfway | halfway: take a cost back: nothing of it stays
+Take a landed cost back | works afterwards | afterwards: take a cost back
+Take a landed cost back | history | who did it: take a cost back
+Save a container | works | V5.0: 7: two containers, 5 free days, 100 a day, back on day 8 and day 12: 300 and 700, together 1,000
+Save a container | wrong input | wrong input: a container without a number
+Save a container | no right | no right: an internal user saves a container
+Save a container | two at once | two at once: a container is in its shipment once
+Save a container | again | again: the same container twice
+Save a container | breaks off halfway | halfway: save a container: nothing of it stays
+Save a container | works afterwards | afterwards: save a container
+Save a container | history | who did it: save a container

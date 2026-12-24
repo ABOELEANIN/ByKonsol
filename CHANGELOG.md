@@ -7,6 +7,21 @@ sections are made with `node scripts/changelog.mjs` (see CONTRIBUTING.md).
 
 ### Features
 
+- GUARANTEES & CLAIMS (new menu group CUSTOMS & COMPLIANCE): customs guarantees with every use and release, the duty that was really paid
+  beside its estimate, claims for duty back (drawback) and export support from draft to money received with approval by a second person,
+  deadlines, amounts per currency, and a register of the legal sources with what nobody has confirmed yet.
+- FREE & ECONOMIC ZONES: goods in customs custody are counted and closed per period (opening, received, used, released, destroyed, book, counted,
+  difference with its reason) by a second person, after which nothing can be dated in the period; a component certificate for a product that
+  is sold in the country keeps foreign parts, local parts, costs, price, margin and value in the books apart, and a valuation rule with its
+  legal source decides which value customs uses.
+- PROOF OF ORIGIN: a register of certificates and declarations of origin, issued and received, with confirmation by a second person, the answer
+  of the authority, suspension, replacement and a warning before the last day; one export is compared under every trade agreement, with each rule
+  and its result. Goods received with an import declaration can now be checked under an agreement; before, the check stopped with an error.
+- LANDED COST: freight and other costs are divided over the goods of a consignment by value, quantity, weight, volume or pallets; the page shows
+  the cost of every lot and unit with its parts, the duty that was paid and what came back of it, as a CSV file too. Each container of a shipment
+  counts its own free and charged days, also on My MAP; before, one return day ended the days of all of them.
+- CUSTODY & DUTY RECOVERY: an import declaration can be taken into custody from the screen, a declaration that is in custody can be saved
+  again, and an export consumption names the line of its export declaration.
 - Master Data: EQUIPMENT is part of TRANSPORT MODES AND EQUIPMENT, each equipment under the modes that use it (FCL-20G). Mode fields of a form
   offer only modes, container and truck fields each equipment once. A lookup field can be limited to rows with a fixed value.
 - My MAP shows the real shipments. A sea route between the two ports is worked out without crossing land, and the ship is placed on it from its

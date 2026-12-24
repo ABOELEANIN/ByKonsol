@@ -48,6 +48,9 @@ export const exportConsumptionBuild = (db: Db, args: RpcArgs<'fn_export_consumpt
 export const exportConsumptionReverse = (db: Db, args: RpcArgs<'fn_export_consumption_reverse'>) =>
   db.rpc('fn_export_consumption_reverse', args)
 
+/** public.fn_rcv_lines: the lines of the export declarations of the organization */
+export const exportProofs = (db: Db) => db.rpc('fn_rcv_lines', { p_kind: 'EDF' })
+
 /** public.fn_hs_search */
 export const hsSearch = (db: Db, args: RpcArgs<'fn_hs_search'>) => db.rpc('fn_hs_search', args)
 

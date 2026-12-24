@@ -3679,6 +3679,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_coo_compare: {
+        Args: {
+          p_consumption: number | null
+          p_ex_works: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_coo_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_coo_proof_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_coo_proof_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_cst_declaration_get: {
         Args: {
           p_id: string | null
@@ -4756,6 +4779,53 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      fn_lcm_charge_reverse: {
+        Args: {
+          p_id: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_charge_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_lcm_file: {
+        Args: {
+          p_consignment: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_lcm_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_lcm_recalculate: {
+        Args: {
+          p_consignment: string | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_type_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_unit_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_lcm_units: {
+        Args: {
+          p_shipment: string | null
+        }
+        Returns: JsonResult
+      }
       fn_learn_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
@@ -5376,6 +5446,52 @@ export type Database = {
           function_name: string | null
         }[]
       }
+      fn_rcv_claim_event_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_claim_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rcv_guarantee_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_guarantee_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_rcv_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_rcv_lines: {
+        Args: {
+          p_kind: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_rcv_payment_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_rcv_setting_save: {
+        Args: {
+          p_two_people: boolean | null
+        }
+        Returns: undefined
+      }
       fn_real_speed: {
         Args: {
           p_days?: number | null
@@ -5468,6 +5584,12 @@ export type Database = {
           p_code_hash: string | null
         }
         Returns: JsonResult
+      }
+      fn_reg_source_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_reorder_phases: {
         Args: {
@@ -6158,6 +6280,61 @@ export type Database = {
       fn_whatsapp_status: {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
+      }
+      fn_zone_certificate_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_certificate_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_zone_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_zone_period_close: {
+        Args: {
+          p_period: string | null
+          p_reference: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_period_lines: {
+        Args: {
+          p_period: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_zone_period_reopen: {
+        Args: {
+          p_period: string | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_period_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_rule_end: {
+        Args: {
+          p_rule: string | null
+          p_last_day: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_rule_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       is_platform_admin: {
         Args: Record<PropertyKey, never>

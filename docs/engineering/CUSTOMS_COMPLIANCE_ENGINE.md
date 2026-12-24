@@ -1,0 +1,160 @@
+# Customs compliance engine
+
+How imports, custody, exports, guarantees and claims hang together. Page: GUARANTEES & CLAIMS (`/customs/claims`), beside CUSTODY &
+DUTY RECOVERY (`/customs/custody`). Migration: `20261223233000_guarantees_and_claims.sql`.
+
+## From the import to the money
+
+```mermaid
+flowchart LR
+  ICD[Import declaration line] --> LOT[Lot in custody]
+  ICD --> TAX[Duty: estimate and paid]
+  LOT --> USE[Export consumption]
+  LOT --> OUT[Release: waste, sale, export]
+  USE --> ECD[Export declaration line]
+  TAX --> DRW[Claim for duty back]
+  USE --> DRW
+  ECD --> DRW
+  ECD --> EDF[Claim for export support]
+  ICD --> GUA[Use of a guarantee]
+  DRW --> CASH[Money received]
+  EDF --> CASH
+```
+
+Each arrow is a foreign key, so an amount can be followed back to its import line, its lot and its export line.
+
+## A claim
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> REVIEW
+  REVIEW --> READY: approved by a second person
+  REVIEW --> DRAFT: sent back
+  READY --> SUBMITTED
+  SUBMITTED --> UNDER_REVIEW
+  UNDER_REVIEW --> INFO_REQUESTED
+  INFO_REQUESTED --> UNDER_REVIEW
+  SUBMITTED --> PART_APPROVED
+  UNDER_REVIEW --> PART_APPROVED
+  UNDER_REVIEW --> APPROVED
+  UNDER_REVIEW --> REJECTED
+  PART_APPROVED --> APPEALED
+  REJECTED --> APPEALED
+  APPEALED --> APPROVED
+  APPROVED --> CLOSED
+  PART_APPROVED --> CLOSED
+  REJECTED --> CLOSED
+```
+
+READY is the approval of the organization. Only a decision of the authority (step DECIDE, with its reference) makes an amount
+approved. A decision, a receipt or a write-off is taken back by a new line in `cst.claim_event`, never by a change or a delete.
+
+## Calculations
+
+| Amount              | Formula                                                                                            | Function             |
+| ------------------- | -------------------------------------------------------------------------------------------------- | -------------------- |
+| Duty back, proven   | duty paid × share of the import used in released exports within the last day × share of the scheme | `cst.fn_drawback`    |
+| Left to claim       | proven, less what every claim that is not cancelled asks for or holds                              | `cst.fn_claims_hold` |
+| Export support      | value claimed × rate of the programme                                                              | `fn_rcv_claim_save`  |
+| Undecided           | claimed − approved − refused                                                                       | `cst.fn_claim_money` |
+| To receive          | approved − received − written off                                                                  | `cst.fn_claim_money` |
+| Suspended           | estimate of duty and taxes × part of the import still in custody                                   | `cst.fn_suspended`   |
+| Without a guarantee | suspended − (guarantees in use − guarantees in use after their last day)                           | `lib/claims.ts`      |
+
+## A period of customs custody
+
+`cst.fn_custody_moves` gives every movement of a lot with its day: received, used, released, destroyed. The opening of a period is the sum
+before its first day, the book is the sum up to its last day, so the opening of the next period is always the closing of the one before.
+
+1. The manager opens a period that is over. The next one follows without a gap, and only when the one before is closed.
+2. Every lot with a book other than 0 is counted. A difference needs its reason. It changes no balance: goods leave custody only with their paper.
+3. Another person closes the period. The quantities are then stored with the counts.
+4. From then on the database refuses a receipt, a use, a release or a reversal with a day in the period. Only the last period can be opened
+   again, with a reason that stays in its note.
+
+## A product made in a zone and sold in the country
+
+| Value              | Where it comes from                                           |
+| ------------------ | ------------------------------------------------------------- |
+| Foreign parts      | The import line of each lot, never typed                      |
+| Local parts        | Typed for each part                                           |
+| Manufacturing cost | Typed                                                         |
+| Operating cost     | Typed                                                         |
+| Selling price      | Typed                                                         |
+| Margin             | Selling price less all parts and costs                        |
+| Value in the books | Typed, used in no calculation                                 |
+| Value for customs  | Chosen by the valuation rule of the zone on the day of making |
+| Duty               | Rate of each foreign part, or of the product, by the rule     |
+
+A valuation rule names its legal source and the days on which it holds. Without a rule, or when a value that the rule needs is unknown, there is
+no value for customs and no approval. An approval stores the figures. The foreign parts leave custody only with the number of the customs
+declaration, and come back when the certificate is sent back.
+
+## Proof of origin
+
+A proof (`cst.origin_proof`) is a paper: issued for an export, or received with an import. Its state is worked out each time from the paper,
+the saved check behind it (`goods_services.origin_determination`) and today, so a paper alone never says that a rule is met.
+
+| State                | When                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Under review         | Nobody but the one who entered it has confirmed it                                 |
+| Rule met             | Issued under an agreement, confirmed, and every line has a saved check that is met |
+| Met with a condition | The rule of the agreement is marked provisional                                    |
+| Not verified yet     | A received or non-preferential paper without an answer of the authority            |
+| Verified             | The answer of the authority is recorded                                            |
+| Rule not met         | A check fails, or the export behind it was reversed                                |
+| Expired, suspended   | The last day has passed, or the proof was suspended; also revoked and replaced     |
+
+`public.fn_coo_compare` checks one export under every agreement, each by its own rules, and stores nothing. An agreement that cannot be worked
+out says why. Materials of unknown origin are named: when a rule fails because of them, the answer is that evidence is missing. The same
+exported goods are named once per agreement.
+
+## Landed cost
+
+The landed cost of a lot is its value on the declaration, the costs that belong to the goods, and the duty that was paid less the duty that came
+back (`cst.fn_lot_cost`). While the value or the duty is unknown there is no total.
+
+| Treatment of a kind of cost       | In the landed cost | Example                           |
+| --------------------------------- | ------------------ | --------------------------------- |
+| Part of the cost of the goods     | Yes                | Freight, port, clearance          |
+| Cost of the period                | No, shown          | Demurrage                         |
+| Comes back                        | No, shown          | A tax credit                      |
+| Already in the value of the goods | No, shown          | Freight inside the declared value |
+
+Every kind of cost has one way to be divided. An actual cost takes the place of the estimate of its kind. A cost is never changed: it is taken back
+with an opposite line. The duty is never entered as a cost: it is read from the declaration, and suspended duty is an obligation, not a cost.
+
+Container days (`ops.fn_unit_days`): the day after the arrival is day 1; a container that is not returned counts until today; the return of one
+container never ends the days of another.
+
+## Amounts that are never added together
+
+| Amount                      | Kept in                                        | Never shown as       |
+| --------------------------- | ---------------------------------------------- | -------------------- |
+| Estimate of duty            | `cst.declaration_tax.amount`                   | Paid                 |
+| Duty paid, from the receipt | `cst.declaration_tax.paid_amount`              | A refund that is due |
+| Suspended duty              | Worked out from custody                        | Paid, or a cost      |
+| Guarantee in use            | `cst.guarantee_move`                           | Money spent          |
+| Claimed, approved, received | `cst.claim_line`, `cst.claim_event`            | One another          |
+| Another currency            | `cst.claim.currency`, `cst.guarantee.currency` | Part of a total      |
+
+## Rules that hold in the database
+
+- A release of a guarantee needs the reference of customs. Production or export alone frees nothing.
+- Duty cannot be recorded as paid on goods under a regime that suspends it.
+- A change of a declaration, its taxes or an export consumption is refused when a claim would then ask for more than is proven.
+- The value of an export line is claimed once in a programme.
+- A claim without a confirmed legal source needs a reason at its approval.
+- Two people at the same time: each change of an organization waits for the one before it, so what is left goes to one of them.
+
+## Which regimes go together
+
+| Two uses of the same goods                  | Enforced now                                              |
+| ------------------------------------------- | --------------------------------------------------------- |
+| Suspended duty and duty back                | Yes: suspended duty cannot be recorded as paid            |
+| The same duty in two claims                 | Yes                                                       |
+| The same export value twice in a programme  | Yes                                                       |
+| The same material in two exports            | Yes: the balance of the lot                               |
+| Export support for goods from a free zone   | No, open                                                  |
+| Duty back and export support for one export | Allowed; no source read says that they exclude each other |

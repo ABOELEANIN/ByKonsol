@@ -1,0 +1,64 @@
+'use client'
+import { PageHeader, useToast } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { Tabs } from '@/shared/ui/register'
+import { useClaims, type Claims, type Tab } from '../hooks/useClaims'
+import type { Home } from '../lib/claims'
+import { ClaimsList } from './ClaimsList'
+import { ClaimWindow } from './ClaimWindow'
+import { Guarantees, GuaranteeWindow, MoveWindow } from './Guarantees'
+import { Overview } from './Overview'
+import { PaidDuty, PaymentWindow } from './PaidDuty'
+import { Sources, SourceWindow } from './Sources'
+import { StepWindow } from './StepWindow'
+
+const TABS: [Tab, string][] = [
+  ['OVERVIEW', 'OVERVIEW'],
+  ['GUARANTEES', 'GUARANTEES'],
+  ['CLAIMS', 'CLAIMS'],
+  ['PAID', 'PAID DUTY'],
+  ['SOURCES', 'LEGAL SOURCES'],
+]
+
+function Content({ m, home }: { m: Claims; home: Home }) {
+  return (
+    <>
+      {m.tab === 'OVERVIEW' && <Overview m={m} home={home} />}
+      {m.tab === 'GUARANTEES' && <Guarantees m={m} list={home.guarantees} />}
+      {m.tab === 'CLAIMS' && <ClaimsList m={m} home={home} />}
+      {m.tab === 'PAID' && <PaidDuty m={m} />}
+      {m.tab === 'SOURCES' && <Sources m={m} home={home} />}
+      <GuaranteeWindow m={m} />
+      <MoveWindow m={m} />
+      <ClaimWindow m={m} home={home} />
+      <StepWindow m={m} />
+      <PaymentWindow m={m} />
+      <SourceWindow m={m} />
+    </>
+  )
+}
+
+/** GUARANTEES & CLAIMS: what customs holds, what customs owes, and by when something has to be done */
+export function ClaimsClient() {
+  const { flash, node } = useToast()
+  const m = useClaims(flash)
+  return (
+    <div style={{ padding: '28px 32px', maxWidth: '100%' }}>
+      <PageHeader
+        kicker="OPERATIONS"
+        title="GUARANTEES & CLAIMS"
+        sub="Customs guarantees, duty that was paid, claims for duty back and export support, and the days that count."
+      />
+      {!m.home ? (
+        <Waiting why={m.why} again={m.load} />
+      ) : (
+        <>
+          <NoAnswer why={m.why} again={m.load} />
+          <Tabs tabs={TABS} at={m.tab} go={m.setTab} />
+          <Content m={m} home={m.home} />
+        </>
+      )}
+      {node}
+    </div>
+  )
+}

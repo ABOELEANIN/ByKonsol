@@ -4,7 +4,7 @@ import { needed } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
 import { errMsg } from '@/shared/ui/kit'
 import { getReport, REGISTER_PAGE, REGISTER_MOST, type Rep, type ReportArgs } from '../data/reports'
-import { downloadCsv } from '../lib/download'
+import { downloadCsv } from '@/shared/lib/download'
 
 const totalOf = (r: Rep) => r.shipments_total ?? r.shipments.length
 

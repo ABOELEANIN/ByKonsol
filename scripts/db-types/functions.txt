@@ -288,6 +288,15 @@ fn_pv2_request_connection(p_rel uuid)>void
 fn_pv2_save_partner(p jsonb)>uuid
 fn_pv2_save_site(p jsonb)>json
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
+fn_rcv_claim_event_save(p jsonb)>void
+fn_rcv_claim_save(p jsonb)>uuid
+fn_rcv_guarantee_move_save(p jsonb)>void
+fn_rcv_guarantee_save(p jsonb)>uuid
+fn_rcv_home()>jsonb
+fn_rcv_lines(p_kind text)>jsonb
+fn_rcv_payment_save(p jsonb)>void
+fn_rcv_setting_save(p_two_people boolean)>void
+fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
 fn_recipe_list(p_tenant uuid DEFAULT NULL::uuid, p_q text DEFAULT NULL::text)>jsonb
 fn_recipe_new_version(p_tenant uuid, p_recipe_id bigint)>jsonb
@@ -415,3 +424,24 @@ fn_ai_start(p_tenant uuid, p_feature text, p_model text, p_usd numeric)>jsonb
 fn_ai_done(p_id uuid, p_in integer, p_out integer, p_usd numeric)>void
 fn_ai_spending(p_tenant uuid)>jsonb
 fn_ai_limit_set(p_tenant uuid, p_usd numeric)>void
+fn_zone_certificate_save(p jsonb)>uuid
+fn_zone_certificate_step(p jsonb)>void
+fn_zone_home()>jsonb
+fn_zone_period_close(p_period uuid, p_reference text)>void
+fn_zone_period_lines(p_period uuid)>jsonb
+fn_zone_period_reopen(p_period uuid, p_reason text)>void
+fn_zone_period_save(p jsonb)>uuid
+fn_zone_rule_end(p_rule uuid, p_last_day date)>void
+fn_zone_rule_save(p jsonb)>uuid
+fn_coo_compare(p_consumption bigint, p_ex_works numeric)>jsonb
+fn_coo_home()>jsonb
+fn_coo_proof_save(p jsonb)>uuid
+fn_coo_proof_step(p jsonb)>void
+fn_lcm_charge_reverse(p_id bigint, p_reason text)>void
+fn_lcm_charge_save(p jsonb)>bigint
+fn_lcm_file(p_consignment text)>jsonb
+fn_lcm_home()>jsonb
+fn_lcm_recalculate(p_consignment text)>void
+fn_lcm_type_save(p jsonb)>void
+fn_lcm_unit_save(p jsonb)>uuid
+fn_lcm_units(p_shipment uuid)>jsonb

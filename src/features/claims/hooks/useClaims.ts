@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createClient } from '@/infra/supabase/client'
+import type { Json } from '@/infra/supabase/database.types'
+import { recordOf, rowsOf } from '@/shared/lib/answers'
+import { errMsg } from '@/shared/ui/kit'
+import { useWindow } from '@/shared/ui/useWindow'
+import * as data from '../data/claims'
+import type {
+  Claim,
+  ClaimForm,
+  DutyLine,
+  ExportLine,
+  Guarantee,
+  GuaranteeForm,
+  Home,
+  Payment,
+  Source,
+  Step,
+} from '../lib/claims'
+
+export type Tab = 'OVERVIEW' | 'GUARANTEES' | 'CLAIMS' | 'PAID' | 'SOURCES'
+type Lines = { PAY: Payment[] | null; DRW: DutyLine[] | null; EDF: ExportLine[] | null }
+
+/** The page GUARANTEES & CLAIMS: what is read, and every change that can be made */
+export function useClaims(flash: (msg: string, ok?: boolean) => void) {
+  const db = useMemo(() => createClient(), [])
+  const [home, setHome] = useState<Home | null>(null)
+  const [why, setWhy] = useState('')
+  const [lines, setLines] = useState<Lines>({ PAY: null, DRW: null, EDF: null })
+  const [linesWhy, setLinesWhy] = useState('')
+  const [tab, setTab] = useState<Tab>('OVERVIEW')
+  const [busy, setBusy] = useState(false)
+  const guarantee = useWindow<GuaranteeForm>()
+  const move = useWindow<Guarantee>()
+  const claim = useWindow<ClaimForm>()
+  const step = useWindow<{ claim: Claim; step: Step }>()
+  const payment = useWindow<Payment>()
+  const source = useWindow<Partial<Source>>()
+
+  const load = useCallback(async () => {
+    const { data: answer, error } = await data.claimsHome(db)
+    setWhy(error ? errMsg(error) : '')
+    if (!error) setHome(recordOf<Home>(answer))
+  }, [db])
+  useEffect(() => void load(), [load])
+
+  const loadLines = useCallback(
+    async (kind: keyof Lines) => {
+      const { data: answer, error } = await data.claimLines(db, kind)
+      setLinesWhy(error ? errMsg(error) : '')
+      if (!error) setLines(now => ({ ...now, [kind]: rowsOf(answer) }))
+    },
+    [db],
+  )
+  // asked again after every change: a claim takes from what is left of a line
+  useEffect(() => {
+    if (tab === 'PAID' || tab === 'GUARANTEES') void loadLines('PAY')
+  }, [tab, home, loadLines])
+  const claimed = claim.row?.module
+  useEffect(() => {
+    if (claimed) void loadLines(claimed)
+  }, [claimed, loadLines])
+
+  /** Runs one change and tells how it ended; true when it is stored */
+  async function change(run: () => PromiseLike<{ error: unknown }>, done = 'Saved') {
+    setBusy(true)
+    const { error } = await run()
+    setBusy(false)
+    if (error) {
+      flash(errMsg(error), false)
+      return false
+    }
+    flash(done)
+    void load()
+    return true
+  }
+  return {
+    ...{ home, why, load, lines, linesWhy, loadLines, tab, setTab, busy },
+    ...{ guarantee, move, claim, step, payment, source },
+    saveGuarantee: (p: Json) => guarantee.save(() => change(() => data.saveGuarantee(db, p))),
+    saveMove: (p: Json) => move.save(() => change(() => data.saveGuaranteeMove(db, p))),
+    saveClaim: (p: ClaimForm) => claim.save(() => change(() => data.saveClaim(db, p))),
+    saveStep: (p: Json) => step.save(() => change(() => data.saveClaimStep(db, p))),
+    savePayment: (p: Json) => payment.save(() => change(() => data.savePayment(db, p))),
+    saveSource: (p: Json) => source.save(() => change(() => data.saveSource(db, p))),
+    /** Takes a movement or a step of a claim back; the reason is kept with it */
+    reverseMove: (id: number, of: string, note: string) =>
+      change(
+        () => data.saveGuaranteeMove(db, { guarantee_id: of, kind: 'REVERSAL', reverses_id: id, note }),
+        'Reversed',
+      ),
+    reverseStep: (id: number, of: string, note: string) =>
+      change(() => data.saveClaimStep(db, { claim_id: of, action: 'REVERSE', reverses_id: id, note }), 'Reversed'),
+    setTwoPeople: (on: boolean) => change(() => data.saveTwoPeople(db, on)),
+  }
+}
+export type Claims = ReturnType<typeof useClaims>
