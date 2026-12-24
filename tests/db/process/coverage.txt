@@ -7,7 +7,7 @@ access | 80 | ^(public\.(fn_ctx|current_tenant_id|is_company_manager|is_platform
 claims | 95 | ^(public\.fn_(rcv_\w+|reg_source_save)|cst\.(fn_(drawback|line_value|claim_money|claims_hold|manager_tenant|day|guarantees|suspended)|trg_claims_hold)|goods_services\.guard_consumption_declaration)$
 zones | 95 | ^(public\.fn_zone_(home|period_\w+|certificate_\w+|rule_\w+)|cst\.fn_(custody_moves|custody_ledger|lot_value|certificate_money|two_people)|goods_services\.(guard_closed_period|period_open))$
 origin | 95 | ^(public\.fn_coo_\w+|cst\.fn_(origin_word|origin_unknown|proof_state)|goods_services\.origin_(check|content|qualifies|leaves))$
-landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_divide|fn_treatment|lot_landed)|ops\.fn_unit_days)$
+landed cost | 95 | ^(public\.fn_lcm_\w+|cst\.fn_(lcm_tenant|lot_duty|lot_cost|base_currency)|goods_services\.(fn_lcm_\w+|fn_treatment|fn_measure|fn_lot_stages|fn_feet|fn_box_no|fn_stage_rank|lot_landed)|cst\.fn_(days_now|price_offers)|ops\.fn_unit_days)$
 qualified zones | 95 | ^(public|cst)\.fn_qiz_\w+$
 regimes together | 95 | ^(public\.fn_pair_(home|save)|cst\.(fn_export_uses|fn_pairs_hold|trg_pairs_hold))$
 production in a zone | 95 | ^(public\.fn_zone_(making|order_save|move_save|move_undo|order_step)|cst\.fn_zone_(work|places|goods|left|recipe))$

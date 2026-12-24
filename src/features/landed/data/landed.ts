@@ -16,3 +16,14 @@ export const reverseCharge = (db: Db, id: number, reason: string) =>
   db.rpc('fn_lcm_charge_reverse', { p_id: id, p_reason: reason })
 export const divideAgain = (db: Db, consignment: string) => db.rpc('fn_lcm_recalculate', { p_consignment: consignment })
 export const saveContainer = (db: Db, p: Json) => db.rpc('fn_lcm_unit_save', { p })
+
+/** public.fn_lcm_packing_save: packages, order and containers of a lot; its costs are divided again. */
+export const savePacking = (db: Db, p: Json) => db.rpc('fn_lcm_packing_save', { p })
+/** public.fn_lcm_days_save: the container days of a shipment become a cost of its consignments. */
+export const saveDays = (db: Db, p: Json) => db.rpc('fn_lcm_days_save', { p })
+export const savePrice = (db: Db, p: Json) => db.rpc('fn_lcm_price_save', { p })
+export const deletePrice = (db: Db, id: string) => db.rpc('fn_lcm_price_delete', { p_id: id })
+/** public.fn_lcm_price_use: works out a price of a contract for a consignment and adds it as a cost. */
+export const takePrice = (db: Db, p: Json) => db.rpc('fn_lcm_price_use', { p })
+/** public.fn_lcm_report: every lot received between two days, with what it cost. */
+export const costReport = (db: Db, from: string, to: string) => db.rpc('fn_lcm_report', { p_from: from, p_to: to })

@@ -13,9 +13,11 @@ import {
   type CostFile,
   type Home,
   type KindForm,
+  type PackingForm,
+  type PriceForm,
 } from '../lib/landed'
 
-export type Tab = 'COSTS' | 'CONTAINERS' | 'KINDS'
+export type Tab = 'COSTS' | 'CONTAINERS' | 'KINDS' | 'PRICES' | 'REPORTS'
 type Flash = (msg: string, ok?: boolean) => void
 
 /** One record that is chosen in a list. An answer to an earlier choice is dropped. */
@@ -57,6 +59,8 @@ export function useLanded(flash: Flash) {
   const kind = useWindow<KindForm>()
   const charge = useWindow<ChargeForm>()
   const box = useWindow<BoxForm>()
+  const packing = useWindow<PackingForm>()
+  const price = useWindow<PriceForm>()
 
   const load = useCallback(async () => {
     const { data: answer, error } = await data.landedHome(db)
@@ -80,11 +84,20 @@ export function useLanded(flash: Flash) {
     return true
   }
   return {
-    ...{ home, why, load, tab, setTab, busy, file, boxes, kind, charge, box },
+    ...{ home, why, load, tab, setTab, busy, file, boxes, kind, charge, box, packing, price },
+    flash,
     saveKind: (f: KindForm) => kind.save(() => change(() => data.saveKind(db, f))),
     saveCharge: (f: ChargeForm) => charge.save(() => change(() => data.saveCharge(db, chargePayload(file.key, f)))),
     saveBox: (f: BoxForm) => box.save(() => change(() => data.saveContainer(db, { ...f, shipment: boxes.key }))),
     takeBack: (id: number, reason: string) => change(() => data.reverseCharge(db, id, reason)),
+    savePacking: ({ uom: _u, quantity: _q, ...f }: PackingForm) =>
+      packing.save(() => change(() => data.savePacking(db, f))),
+    savePrice: (f: PriceForm) => price.save(() => change(() => data.savePrice(db, f))),
+    deletePrice: (id: string) => change(() => data.deletePrice(db, id)),
+    takePrice: (price_id: string, stage: string) =>
+      change(() => data.takePrice(db, { price_id, stage, consignment: file.key })),
+    saveDays: (charge_code: string, consignments: string[], fx_rate: string) =>
+      change(() => data.saveDays(db, { shipment: boxes.key, charge_code, consignments, fx_rate })),
     divideAgain: () => change(() => data.divideAgain(db, file.key)),
   }
 }

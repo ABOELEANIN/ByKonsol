@@ -440,9 +440,15 @@ fn_coo_proof_step(p jsonb)>void
 fn_lcm_charge_reverse(p_id bigint, p_reason text)>void
 fn_lcm_charge_save(p jsonb)>bigint
 fn_last_day_setting_save(p_days integer[])>void
+fn_lcm_days_save(p jsonb)>bigint
 fn_lcm_file(p_consignment text)>jsonb
 fn_lcm_home()>jsonb
+fn_lcm_packing_save(p jsonb)>void
+fn_lcm_price_delete(p_id uuid)>void
+fn_lcm_price_save(p jsonb)>uuid
+fn_lcm_price_use(p jsonb)>bigint
 fn_lcm_recalculate(p_consignment text)>void
+fn_lcm_report(p_from date, p_to date)>jsonb
 fn_lcm_type_save(p jsonb)>void
 fn_lcm_unit_save(p jsonb)>uuid
 fn_lcm_units(p_shipment uuid)>jsonb

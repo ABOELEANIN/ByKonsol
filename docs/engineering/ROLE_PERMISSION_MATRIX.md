@@ -219,7 +219,9 @@ Empty: nobody.
 | goods_services.landed_run                    | SLDIU   | SL   | SL     |        |
 | goods_services.lot                           | SLDIU   | SL   | SL     |        |
 | goods_services.lot_consumption               | SLDIU   | SL   | SL     |        |
+| goods_services.lot_container                 | SL      |      |        |        |
 | goods_services.lot_origin_history            | SLDIU   | SL   | SL     |        |
+| goods_services.lot_packing                   | SL      |      |        |        |
 | goods_services.lot_period_extension          | SLDIU   | SL   | SL     |        |
 | goods_services.organization_duty_override    | SLDIU   | SL   | SL     | SL     |
 | goods_services.organization_settings         | SLDIU   | SL   | SL     | SL     |
@@ -278,6 +280,7 @@ Empty: nobody.
 | ops.commercial_invoice_line                  | SLDIU   | SLDI | SLDI   | SLDI   |
 | ops.consignment_unit                         | SLDIU   | SLDI | SLDI   | SL     |
 | ops.contract                                 | SLDI    | SL   | SL     | SL     |
+| ops.contract_price                           | SL      |      |        |        |
 | ops.field_alias                              | SLDIXOU |      |        |        |
 | ops.field_dictionary                         | SLDIXOU |      |        |        |
 | ops.leg                                      | SLDIU   | SLDI | SLDI   | SL     |

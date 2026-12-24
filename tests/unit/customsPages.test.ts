@@ -11,7 +11,7 @@ vi.mock('@/shared/lib/download', () => ({ downloadCsv }))
 import CustodyClient from '@/features/customs/components/custody/CustodyClient'
 import type { Home as Custody } from '@/features/customs/lib/custody'
 import { LandedClient } from '@/features/landed/components/LandedClient'
-import type { CostFile, Home, LotCost } from '@/features/landed/lib/landed'
+import type { CostFile, Home, LotCost, Offer } from '@/features/landed/lib/landed'
 
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
@@ -243,16 +243,56 @@ describe('custody', () => {
 describe('landed cost', () => {
   const lot = (more: Partial<LotCost> = {}): LotCost => ({
     ...{ item_code: 'YARN', lot_no: 'L1', quantity: 5, uom: 'KGM', received_on: '2026-12-01', origin_country: 'CN' },
-    ...{ net_kg: 5, goods: 100, charges: [], duty: null, final: true, total: 100, per_unit: 20, ...more },
+    ...{
+      net_kg: 5,
+      goods: 100,
+      charges: [],
+      packing: null,
+      containers: [],
+      duty: null,
+      final: true,
+      total: 100,
+      per_unit: 20,
+      ...more,
+    },
   })
-  const charge = { fx_rate: null, invoice_ref: null, item_code: null, note: null, reason: null, reversed: false }
+  const charge = {
+    fx_rate: null,
+    invoice_ref: null,
+    item_code: null,
+    note: null,
+    reason: null,
+    ...{ source: null, also: 0, reversed: false },
+  }
+  const OFFER: Offer = {
+    ...{ price_id: 'p1', charge_code: 'FREIGHT', contract: 'SEA 2026', basis: 'TEU', price: 600, units: 2 },
+    ...{ amount: 1200, currency: 'USD', running: false, booked: null, booked_stage: null },
+  }
   const FILE: CostFile = {
-    ...{ consignment: 'BL-1', currency: 'EGP', recalculate: true, shipments: [] },
+    ...{ consignment: 'BL-1', currency: 'EGP', recalculate: true, shipments: [], offers: [OFFER] },
     lots: [
       lot({
         charges: [
-          { charge_code: 'FREIGHT', estimate: 9, actual: 10, amount: 10, variance: 1, treatment: 'STOCK' },
-          { charge_code: 'VAT', estimate: 5, actual: null, amount: 5, variance: null, treatment: 'RECOVERABLE' },
+          {
+            charge_code: 'FREIGHT',
+            estimate: 9,
+            actual: 10,
+            amount: 10,
+            variance: 1,
+            treatment: 'STOCK',
+            budget: 8,
+            stage: 'ACTUAL',
+          },
+          {
+            charge_code: 'VAT',
+            estimate: 5,
+            actual: null,
+            amount: 5,
+            variance: null,
+            treatment: 'RECOVERABLE',
+            budget: null,
+            stage: 'ESTIMATE',
+          },
         ],
         duty: { state: 'PAID', amount: 7, refunded: 2, refund_due: 1, currency: 'EGP' },
       }),
@@ -279,8 +319,15 @@ describe('landed cost', () => {
     ...{ on: true, currency: 'EGP', shipments: [{ id: 's1', reference: 'FOU-1', units: 1 }] },
     types: [
       {
-        ...{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', volumetric: null },
+        ...{ charge_code: 'FREIGHT', name: 'Freight', basis: 'VALUE', treatment: 'STOCK', volumetric: null, mix: null },
         ...{ effective_from: '2026-01-01', effective_to: null, used: true },
+      },
+    ],
+    contracts: [{ id: 'c1', name: 'SEA 2026', currency: 'USD', valid_to: null }],
+    prices: [
+      {
+        ...{ id: 'p1', contract_id: 'c1', contract: 'SEA 2026', charge_code: 'FREIGHT', basis: 'TEU', price: 600 },
+        ...{ minimum: null, port_code: null, feet: null, free_days: null, currency: 'USD' },
       },
     ],
     consignments: [
@@ -292,11 +339,19 @@ describe('landed cost', () => {
     ...{ unit_id: 'u1', container_no: 'MSCU1', size_type: '40HC', arrived_on: '2026-12-01', running: true, days: 23 },
     ...{ free_days: 10, charged_days: 13, amount: null, currency: 'USD' },
   }
+  const DAYS = { charge_code: 'FREIGHT', stage: 'ACCRUED', amount: 60, consignments: ['BL-1'], current: false }
   async function open(home: Home | typeof NO = HOME) {
     server = fakeDb({
       'rpc.fn_lcm_home': home,
       'rpc.fn_lcm_file': FILE,
-      'rpc.fn_lcm_units': { currency: 'USD', units: [BOX], unknown: 1, totals: [] },
+      'rpc.fn_lcm_units': {
+        shipment: 's1',
+        currency: 'USD',
+        units: [BOX],
+        unknown: 1,
+        totals: [{ currency: 'USD', amount: 90 }],
+        booked: DAYS,
+      },
     })
     client.db = server.db
     page = await partOf(LandedClient, {})
@@ -392,6 +447,77 @@ describe('landed cost', () => {
     await fill('KG PER CUBIC METRE', '167')
     await page.press('SAVE')
     expect(sent('fn_lcm_type_save')).toMatchObject({ p: { charge_code: 'AIR', volumetric: '167', treatment: 'STOCK' } })
+  })
+
+  it('takes a price of a contract as a planned cost, and says how a lot came', async () => {
+    await open()
+    await page.press('OPEN')
+    expect(page.text()).toContain('1,200.00 USD')
+    expect(page.text()).toContain('Budget 8.00')
+    await page.press('ADD AS COST')
+    expect(sent('fn_lcm_price_use')).toMatchObject({ p: { price_id: 'p1', stage: 'ESTIMATE' } })
+    await page.press('PACKING')
+    await page.press('+ CONTAINER')
+    expect(box('QUANTITY IN IT').value).toBe('5')
+    await fill('CONTAINER NUMBER', 'CSQU3054383')
+    await fill('SIZE', '40')
+    await fill('QUANTITY IN IT', '3')
+    expect(page.text()).toContain('Not in a container yet: 2 KGM')
+    await page.press('REMOVE')
+    await fill('PALLETS', '2')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_packing_save')).toMatchObject({ p: { lot_no: 'L1', pallets: '2', containers: [] } })
+  })
+
+  it('one invoice goes to several consignments, but not when it is for one lot', async () => {
+    await open()
+    await page.press('OPEN')
+    await page.press('+ ADD COST')
+    await page.press('BL-2')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_charge_save')).toMatchObject({ p: { also: ['BL-2'] } })
+  })
+
+  it('container days become a cost, and say when it is no longer right', async () => {
+    await open()
+    await page.press('CONTAINER DAYS')
+    await fill('SHIPMENT', 's1')
+    expect(page.text()).toContain('The days have changed since')
+    await fill('EXCHANGE RATE', '50')
+    await page.press('UPDATE COST')
+    expect(JSON.stringify(sent('fn_lcm_days_save'))).toContain('"BL-1"')
+  })
+
+  it('a price per container day asks for its free days, and can be deleted', async () => {
+    await open()
+    await page.press('PRICES OF CONTRACTS')
+    await page.press('+ NEW PRICE')
+    expect(() => box('FREE DAYS')).toThrow()
+    await fill('CONTRACT', 'c1')
+    await fill('KIND OF COST', 'FREIGHT')
+    await fill('PRICE FOR', 'CONTAINER_DAY')
+    await fill('PRICE*', '75')
+    await fill('FREE DAYS', '10')
+    await fill('PORT', 'egaly')
+    await page.press('SAVE')
+    expect(sent('fn_lcm_price_save')).toMatchObject({
+      p: { basis: 'CONTAINER_DAY', free_days: '10', port_code: 'EGALY' },
+    })
+    await page.press('DELETE')
+    expect(JSON.stringify(sent('fn_lcm_price_delete'))).toContain('p1')
+  })
+
+  it('a kind of cost can mix ways', async () => {
+    await open()
+    await page.press('KINDS OF COST')
+    await page.press('+ NEW KIND')
+    await fill('CODE', 'HAND')
+    await fill('DIVIDED BY', 'MIX')
+    await fill('WAY 1', 'VALUE')
+    await fill('SHARE 1 IN PERCENT', '60')
+    await page.press('SAVE')
+    const kind = JSON.stringify(sent('fn_lcm_type_save'))
+    expect(kind).toContain('60')
   })
 
   it('a module that is off can be read but not changed', async () => {

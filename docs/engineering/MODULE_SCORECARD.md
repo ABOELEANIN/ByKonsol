@@ -16,5 +16,5 @@ Each dimension has 0 to 10 points. The requirements behind a number, with their 
 | [EDF](modules/EDF.md) Export support              | 10.0            | 10.0         | 0.0                     | 10.0              | 10.0           | 10.0         | 0.0    | **8.0** |
 | [FZN](modules/FZN.md) Free zone                   | 10.0            | 8.3          | 0.0                     | 10.0              | 10.0           | 10.0         | 2.5    | **7.7** |
 | [EZN](modules/EZN.md) Economic zone               | 10.0            | 10.0         | 5.0                     | 10.0              | 10.0           | 10.0         | 1.4    | **9.0** |
-| [LCM](modules/LCM.md) Landed cost                 | 5.0             | 6.7          | 5.0                     | 7.5               | 5.0            | 10.0         | 1.3    | **6.5** |
+| [LCM](modules/LCM.md) Landed cost                 | 10.0            | 10.0         | 5.0                     | 10.0              | 10.0           | 10.0         | 1.3    | **9.0** |
 | [COO](modules/COO.md) Certificate of origin       | 10.0            | 10.0         | 0.0                     | 10.0              | 10.0           | 10.0         | 1.5    | **8.0** |

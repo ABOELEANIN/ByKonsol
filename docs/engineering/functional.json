@@ -835,36 +835,36 @@
           "dimension": "logic",
           "requirement": "Division by container, TEU, order or a mix, and one invoice over several consignments",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Seven ways to divide, and a cost of one lot",
-          "outstanding": "The other ways"
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: containers, TEU, orders and a mix of 60 and 40 %; one invoice over two consignments, taken back as a whole; tests/unit/customsPages.test.ts",
+          "outstanding": ""
         },
         {
           "id": "LCM-9",
           "dimension": "db",
           "requirement": "Budgeted, quoted, committed and accrued cost beside estimate and actual",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Two stages only",
-          "outstanding": "The other stages"
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: budget, quote, estimate, ordered, owed and actual; only the most certain one counts, and the budget stays visible",
+          "outstanding": ""
         },
         {
           "id": "LCM-10",
           "dimension": "automation",
           "requirement": "Prices come from the contracts for freight, clearance and storage",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Free days and prices of demurrage come from the contract of the shipment",
-          "outstanding": "Freight, clearance, insurance and storage; the days of the containers become a cost by themselves"
+          "status": "pass",
+          "evidence": "39_landed_ways.sql: prices of a contract per consignment, container, TEU, kg, cubic metre, percent and container day; container days become a cost that corrects itself when a container is saved; browser test \"landed cost\"",
+          "outstanding": ""
         },
         {
           "id": "LCM-11",
           "dimension": "reports",
           "requirement": "Landed cost by supplier, origin, destination, Incoterm, kg, cubic metre, container and TEU",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Reports"
+          "status": "pass",
+          "evidence": "public.fn_lcm_report, tab REPORTS with print and file; tests/unit/landedReport.test.ts; browser test \"landed cost\"",
+          "outstanding": ""
         }
       ]
     },

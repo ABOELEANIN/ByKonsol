@@ -5,13 +5,18 @@ import { Hint, Tabs } from '@/shared/ui/register'
 import { useLanded, type Tab } from '../hooks/useLanded'
 import { Containers, ContainerWindow } from './Containers'
 import { ChargeWindow } from './ChargeWindow'
+import { CostReports } from './CostReports'
 import { Costs } from './Costs'
 import { Kinds, KindWindow } from './Kinds'
+import { PackingWindow } from './PackingWindow'
+import { Prices, PriceWindow } from './Prices'
 
 const TABS: [Tab, string][] = [
   ['COSTS', 'CONSIGNMENTS'],
   ['CONTAINERS', 'CONTAINER DAYS'],
   ['KINDS', 'KINDS OF COST'],
+  ['PRICES', 'PRICES OF CONTRACTS'],
+  ['REPORTS', 'REPORTS'],
 ]
 
 /** LANDED COST: what goods cost until they are in the store, and the days of each container */
@@ -39,9 +44,13 @@ export function LandedClient() {
           {m.tab === 'COSTS' && <Costs m={m} home={m.home} />}
           {m.tab === 'CONTAINERS' && <Containers m={m} home={m.home} />}
           {m.tab === 'KINDS' && <Kinds m={m} home={m.home} />}
+          {m.tab === 'PRICES' && <Prices m={m} home={m.home} />}
+          {m.tab === 'REPORTS' && <CostReports flash={flash} />}
           <ChargeWindow m={m} home={m.home} />
           <ContainerWindow m={m} />
           <KindWindow m={m} />
+          <PackingWindow m={m} />
+          <PriceWindow m={m} home={m.home} />
         </>
       )}
       {node}
