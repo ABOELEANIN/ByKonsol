@@ -133,10 +133,11 @@ export function inviteRights(v: Viewer, i: Pick<Invite, 'portal_role'>) {
 export const managerOptions = (people: Person[], selfId?: string) =>
   people.filter(x => x.id !== selfId && x.is_active && !x.removed_at).map(x => ({ value: x.id, label: x.full_name }))
 
-/** The name of a manager. No manager means that the person is at the top of the chain. */
+/** The name of a manager. No manager means that the person is at the top of the chain; one that is not in the list does not. */
 export function managerName(people: Person[], id: string | null) {
-  const m = id ? people.find(x => x.id === id) : undefined
-  return m ? `${m.full_name}${m.removed_at ? ' (removed)' : ''}` : 'Top Management'
+  if (!id) return 'Top Management'
+  const m = people.find(x => x.id === id)
+  return m ? `${m.full_name}${m.removed_at ? ' (removed)' : ''}` : 'Not known'
 }
 
 /** The form of a person as it opens. */

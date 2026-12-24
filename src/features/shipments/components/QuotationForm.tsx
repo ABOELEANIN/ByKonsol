@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { whyNot } from '@/shared/lib/answers'
+import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { useToast } from '@/shared/ui/kit'
 import { addQuotation } from '../data/quotations'
 import { useRouter } from 'next/navigation'
@@ -169,6 +170,8 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
   const total = lines.reduce((sum, l) => sum + (parseFloat(l.amount) || 0), 0)
 
   async function save() {
+    // a quotation of nothing would be the cheapest one of the comparison
+    if (!(total > 0)) return flash('Enter an amount above 0', false)
     setSaving(true)
     const supabase = createClient()
     const answer = await addQuotation(supabase, {
@@ -232,11 +235,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
         </div>
         <div>
           <label style={fieldTitle}>CURRENCY</label>
-          <select style={{ ...inp, width: '100%' }} value={currency} onChange={e => setCurrency(e.target.value)}>
-            {['USD', 'EUR', 'EGP', 'GBP'].map(c => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <CurrencySelect style={{ ...inp, width: '100%' }} value={currency} onChange={setCurrency} />
         </div>
       </div>
 
@@ -244,7 +243,7 @@ export default function QuotationForm({ shipmentId, tenantId }: { shipmentId: st
       <Total {...{ currency, total }} />
       <button
         onClick={save}
-        disabled={saving || !lspName.trim()}
+        disabled={saving || !lspName.trim() || !currency}
         style={{
           background: saving || !lspName ? 'var(--byk-muted)' : '#6366F1',
           color: saving || !lspName ? 'var(--byk-sub)' : '#FFFFFF',

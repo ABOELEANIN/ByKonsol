@@ -146,7 +146,7 @@ describe('managers', () => {
     expect(['ann', 'gone', 'unknown', null].map(id => managerName(people, id))).toEqual([
       'ann',
       'gone (removed)',
-      'Top Management',
+      'Not known',
       'Top Management',
     ])
   })

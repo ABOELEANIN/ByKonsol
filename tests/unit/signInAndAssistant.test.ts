@@ -174,10 +174,17 @@ it('the sign-in rules are read, changed, taken back and saved', async () => {
 })
 
 it('a quotation adds up its lines, and stays typed when it is refused', async () => {
+  server.answers.currencies = [
+    { code: 'CNY', name: 'Yuan' },
+    { code: 'USD', name: 'US dollar' },
+  ]
   page = await partOf(QuotationForm, { shipmentId: 's1', tenantId: 'c1' })
   await page.type('  ')
   expect(page.button('SUBMIT QUOTATION')?.disabled).toBe(true)
   await page.type('Fast Freight')
+  await page.press('SUBMIT QUOTATION')
+  expect(page.text()).toContain('Enter an amount above 0')
+  expect(server.last('quotations', 'insert')).toBeUndefined()
   await page.type('100.5', 'input[type=number]')
   await page.press('+ ADD LINE')
   await page.press('+ ADD LINE')
@@ -187,6 +194,8 @@ it('a quotation adds up its lines, and stays typed when it is refused', async ()
   await page.press('×')
   expect(amounts()).toHaveLength(2)
   expect(page.text()).toContain('USD 20.00')
+  await page.type('CNY', '[aria-label=Currency]')
+  expect(page.text()).toContain('CNY 20.00')
   server.answers['quotations.insert'] = NO
   await page.press('SUBMIT QUOTATION')
   expect(page.at.querySelector<HTMLInputElement>('input')?.value).toBe('Fast Freight')
@@ -195,7 +204,7 @@ it('a quotation adds up its lines, and stays typed when it is refused', async ()
   expect(server.last('quotations', 'insert')).toMatchObject({
     lsp_name: 'Fast Freight',
     total_rate: 20,
-    currency: 'USD',
+    currency: 'CNY',
   })
   expect(router.refresh).toHaveBeenCalled()
   expect(page.at.querySelector<HTMLInputElement>('input')?.value).toBe('')
