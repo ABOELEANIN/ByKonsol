@@ -22,5 +22,6 @@ supersedes it.
 | [0014](0014-one-refusal.md)                  | One answer when a server route says no                 | Accepted |
 | [0015](0015-modular-monolith.md)             | One application made of modules (modular monolith)     | Accepted |
 | [0016](0016-database-changes-by-workflow.md) | A workflow applies merged database changes             | Accepted |
+| [0017](0017-sql-without-confirmation.md)     | Threads run SQL through a script with its own key      | Accepted |
 
 Template: copy [`template.md`](template.md).

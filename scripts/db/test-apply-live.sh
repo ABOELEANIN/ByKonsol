@@ -15,7 +15,7 @@ psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "drop database if exists \"$COPY\""
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK:?}"' EXIT
 mkdir -p "$WORK/scripts/db" "$WORK/supabase/migrations"
-cp scripts/db/apply-live.mjs "$WORK/scripts/db/"
+cp scripts/db/apply-live.mjs scripts/db/sql-effect.mjs scripts/db/run-sql.mjs "$WORK/scripts/db/"
 file() { cat > "$WORK/supabase/migrations/$1.sql"; }
 file 29990101000001_add <<< "create table ops.apply_test (id int primary key, note text); insert into ops.apply_test values (1, 'secret-row'); select note from ops.apply_test;"
 printf 'insert into ops.apply_test values (2, null);\n\ninsert into ops.apply_test\nvalues (1, null);\n' | file 29990101000002_fails
@@ -71,4 +71,25 @@ run 'with the owner and a backup data is deleted' pass '29990101000004_delete is
 check 'and it is gone' "$(sql 'select count(*) from ops.apply_test')" 0
 out=$(DB_URL='postgresql://me:secret-word@localhost:1/x' FILES=29990101000001_add THREAD=me node "$WORK/scripts/db/apply-live.mjs" 2>&1) || true
 check 'a wrong address is not shown' "$out" '::error::Reading the list of live migrations failed (no connection)'
+
+# run-sql.mjs: the SQL it would send, run here
+send() { node "$WORK/scripts/db/run-sql.mjs" "$@" --show 2>&1; }
+refuses() { if out=$(send "${@:3}"); then echo "FAIL $1: not refused"; bad=1; else check "$1" "$(grep -cF -- "$2" <<< "$out")" 1; fi; }
+echo "delete from ops.apply_test2" > "$WORK/delete.sql"
+echo "update ops.apply_test2 set note = 'b' returning note" > "$WORK/rewrite.sql"
+echo "select 1; commit; delete from ops.apply_test2" > "$WORK/commits.sql"
+sql "create table ops.apply_test2 as select 1 as id, 'a'::text as note"
+check 'live without a thread is read only' "$(send live "$WORK/delete.sql" | jq -r .body.read_only)" true
+refuses 'live: deleting needs the owner' "owner's message" live "$WORK/delete.sql" --thread me
+refuses 'live: no commit inside' 'begin, commit or rollback' live "$WORK/commits.sql" --thread me
+refuses 'live: a migration goes through the workflow' 'db-change workflow' live "$WORK/supabase/migrations/29990101000001_add.sql" --migration
+refuses 'only test and live are known' 'test or live' other "$WORK/delete.sql"
+changes() { sql "$(send live "$WORK/$1.sql" --thread "$2" --owner-yes cmsg_1 | jq -r .body.query)" 2>&1 || true; }
+check 'live: not without the lane' "$(changes rewrite you | grep -c ERROR)/$(sql 'select note from ops.apply_test2')" 1/a
+check 'live: with lane and backup it changes' "$(changes rewrite me | tail -1)" b
+sql "delete from ops.deploy_backup" > /dev/null
+check 'live: deleting needs a backup' "$(changes delete me | grep -c 'no fresh backup')/$(sql 'select count(*) from ops.apply_test2')" 1/1
+check 'test: anything goes' "$(send test "$WORK/delete.sql" | jq -r '.body.query')" "$(cat "$WORK/delete.sql")"
+sql "$(send test "$WORK/supabase/migrations/29990101000007_function.sql" --migration | jq -r .body.query | sed 's/create function/create or replace function/')" > /dev/null
+check 'test: a migration is recorded' "$(sql "select count(*) from supabase_migrations.schema_migrations where version = '29990101000007'")" 1
 exit "$bad"
