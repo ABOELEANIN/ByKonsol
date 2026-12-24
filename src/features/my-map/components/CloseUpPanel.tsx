@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import type { Ship, Carrier } from '../lib/mapLib'
 import { DIR_LABEL, KIND_LABEL, KIND_COLOR, font, mono, fmtDate, fmtNum } from '../lib/mapLib'
-import { Grip, panelBox } from './details/frame'
+import { Grip, panelBody, panelBox } from './details/frame'
 import ShipCard from './ShipCard'
 import { PLACE_COLOR, PLACE_LABEL } from '../lib/map-helpers'
 import { statusOf } from '../lib/shipCard'
@@ -229,6 +229,17 @@ function CargoRow({ s, on, col, selRef, carrier, isAdmin, now, onSel }: RowProps
   )
 }
 
+function Hint({ empty, chosen }: { empty: boolean; chosen: boolean }) {
+  if (empty)
+    return (
+      <div style={{ fontSize: 13, color: 'var(--byk-sub)', padding: '8px 0' }}>No cargo of yours here right now.</div>
+    )
+  if (chosen) return null
+  return (
+    <div style={{ fontSize: 11, color: 'var(--byk-sub)', marginBottom: 6 }}>Click a shipment to light up its cargo</div>
+  )
+}
+
 export function CloseUpPanel({
   carrier,
   place,
@@ -266,9 +277,7 @@ export function CloseUpPanel({
     <div style={panelBox(narrow, min)}>
       {narrow && <Grip min={min} onMin={onMin} color={color} />}
       <Head carrier={c} place={place} color={color} narrow={narrow} onBack={onBack} />
-      <div
-        style={{ overflowY: 'auto', padding: '10px 14px 14px', flex: 1, display: narrow && min ? 'none' : undefined }}
-      >
+      <div style={panelBody(narrow, min)}>
         <Totals ships={ships} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '2px 0 6px' }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--byk-text)' }}>
@@ -294,16 +303,7 @@ export function CloseUpPanel({
             </button>
           )}
         </div>
-        {!ships.length && (
-          <div style={{ fontSize: 13, color: 'var(--byk-sub)', padding: '8px 0' }}>
-            No cargo of yours here right now.
-          </div>
-        )}
-        {ships.length > 0 && !cargoSel && (
-          <div style={{ fontSize: 11, color: 'var(--byk-sub)', marginBottom: 6 }}>
-            Click a shipment to light up its cargo
-          </div>
-        )}
+        <Hint empty={!ships.length} chosen={!!cargoSel} />
         {ships.map(s => (
           <CargoRow
             key={s.id}

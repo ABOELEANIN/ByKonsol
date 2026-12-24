@@ -5,7 +5,7 @@ import { isMoving } from '../../lib/shipCard'
 import ShipCard from '../ShipCard'
 import { CarrierBox } from './CarrierBox'
 import { DetailsHead } from './DetailsHead'
-import { Grip, panelBox } from './frame'
+import { Grip, panelBody, panelBox } from './frame'
 import { ShipList } from './ShipList'
 
 type Place = { name: string; kind: string } | null
@@ -36,14 +36,11 @@ export function Details(p: {
   const { sel, ships, carrier: c, place, isAdmin, now, narrow, min } = p
   const one = oneOf(sel, ships)
   const color = colorOf(c, place)
-  const closeUp = sel?.type !== 'ship' || one?.lat != null ? p.onCloseUp : undefined
   return (
     <div style={panelBox(narrow, min)}>
       {narrow && <Grip min={min} onMin={p.onMin} color={color} />}
-      <DetailsHead {...{ sel, one, carrier: c, place, color, narrow }} onClose={p.onClose} onCloseUp={closeUp} />
-      <div
-        style={{ overflowY: 'auto', padding: '10px 14px 14px', flex: 1, display: narrow && min ? 'none' : undefined }}
-      >
+      <DetailsHead {...{ sel, one, carrier: c, place, color, narrow }} onClose={p.onClose} onCloseUp={p.onCloseUp} />
+      <div style={panelBody(narrow, min)}>
         {c && <CarrierBox c={c} moving={isMoving(c)} color={color} onCarrier={p.onCarrier} />}
         {!one && ships.length > 0 && <ShipList {...{ ships, now, isAdmin }} onShip={p.onShip} />}
         {one && (

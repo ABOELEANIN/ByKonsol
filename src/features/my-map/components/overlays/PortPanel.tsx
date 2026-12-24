@@ -13,6 +13,9 @@ type Neighbour = NonNullable<W3Port['nb']>
 /** Where it is: as the details say, or as the map knows it */
 const placeOf = (p: W3Port, d: PortDetail | null) => ({ lat: d?.lat ?? p.lat, lon: d?.lon ?? p.lon })
 
+const whereText = (lat: number | null | undefined, lon: number | null | undefined) =>
+  lat != null && lon != null && coordinates(Number(lat), Number(lon))
+
 /** The codes: before the details are there, the code on the map */
 function codesOf(p: W3Port, d: PortDetail | null) {
   if (d) return { unl: d.unl, iata: d.iata, icao: d.icao }
@@ -146,7 +149,7 @@ function PortFacts({
         <Fact k="Functions" v={functionsOf(d).join(' · ')} />
         <Fact k="Size" v={sizeOf(d)} />
         <Fact k="Handles" v={servicesOf(d).join(' · ')} />
-        <Fact k="Coordinates" v={lat != null && lon != null && coordinates(lat, lon)} plain />
+        <Fact k="Coordinates" v={whereText(lat, lon)} plain />
         {!d && <div style={{ padding: '6px 0', color: '#64748B', fontSize: 12 }}>Loading…</div>}
       </div>
     </>
@@ -173,7 +176,7 @@ function OtherSide({ q, e, kind }: { q: Neighbour; e: PortDetail | null; kind: s
       <Fact k="UN/LOCODE" v={q.code && (e?.unl || q.code)} plain />
       <Where cc={cc} d={e} />
       <Fact k="Functions" v={functionsOf(e).join(' · ')} />
-      <Fact k="Coordinates" v={e?.lat != null && e.lon != null && coordinates(Number(e.lat), Number(e.lon))} plain />
+      <Fact k="Coordinates" v={e && whereText(e.lat, e.lon)} plain />
       {q.code && !e && <Fact k="" v="Loading…" />}
     </div>
   )

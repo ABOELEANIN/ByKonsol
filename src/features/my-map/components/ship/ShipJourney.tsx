@@ -16,6 +16,13 @@ const Dot = ({ color, done, cur }: { color: string; done: boolean; cur: boolean 
   />
 )
 
+const Since = ({ s }: { s: Ship }) => (
+  <div style={{ fontSize: 11, color: 'var(--byk-sub)' }}>
+    <span>Since</span> <span translate="no">{fmtDate(s.status_at)}</span>
+    {s.place ? <span> · {s.place}</span> : null}
+  </div>
+)
+
 type StepProps = { k: string; s: Ship; onCarrier: (key: string) => void; done: boolean; cur: boolean; last: boolean }
 function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
   const c = cur ? statusOf(s).color : done ? '#22C55E' : 'var(--byk-border)'
@@ -37,12 +44,7 @@ function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
         >
           {STATUS[k].label}
         </div>
-        {cur && (
-          <div style={{ fontSize: 11, color: 'var(--byk-sub)' }}>
-            <span>Since</span> <span translate="no">{fmtDate(s.status_at)}</span>
-            {s.place ? <span> · {s.place}</span> : null}
-          </div>
-        )}
+        {cur && <Since s={s} />}
         {k === 'IN_TRANSIT' && s.carrier_name && (
           <CarrierLink s={s} size={11} onCarrier={onCarrier}>
             <span>{carrierWord(s)}</span>{' '}

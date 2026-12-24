@@ -267,6 +267,12 @@ const TrackKey = () => (
   </div>
 )
 
+/** Between the panels; on a phone over the whole width */
+const barPlace = (narrow: boolean, pad = { start: 0, end: 0 }) =>
+  narrow
+    ? { insetInlineStart: 8, insetInlineEnd: 8, bottom: 8 }
+    : { insetInlineStart: pad.start + 12, insetInlineEnd: pad.end + 12, bottom: 14, maxWidth: 760 }
+
 export function ReplayBar({
   rp,
   t,
@@ -302,15 +308,12 @@ export function ReplayBar({
     t1 = rp ? Date.parse(rp.to) : 0
   const when = rp ? timeText(t) : ''
   const ticks = rp ? dayTicks(t0, t1) : []
-  const place = narrow
-    ? { insetInlineStart: 8, insetInlineEnd: 8, bottom: 8 }
-    : { insetInlineStart: (pad?.start || 0) + 12, insetInlineEnd: (pad?.end || 0) + 12, bottom: 14, maxWidth: 760 }
   return (
     <div
       style={{
         position: 'absolute',
         zIndex: 1002,
-        ...place,
+        ...barPlace(narrow, pad),
         marginInline: 'auto',
         background: 'rgba(15,23,42,.94)',
         color: '#E2E8F0',

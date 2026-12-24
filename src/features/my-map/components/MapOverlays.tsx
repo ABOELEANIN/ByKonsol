@@ -23,15 +23,18 @@ export default function MapOverlays({ m }: { m: MyMap }) {
   )
 }
 
+/** Nothing is chosen, or something that stands on the globe */
+const hasPlace = ({ sel, inCloseUp, selCarrier, selPlace }: MyMap) => !sel || inCloseUp || !!selCarrier || !!selPlace
+
 /** On a wide screen: the kinds of ports, and how the globe is moved */
 function GlobeHints({ m }: { m: MyMap }) {
-  const { view, w3Ready, inCloseUp, home, sel, replayOn, listOpen, selCarrier, selPlace } = m
+  const { view, w3Ready, inCloseUp, home, sel, replayOn, listOpen } = m
   if (view !== '3D' || !w3Ready) return null
   const free = !inCloseUp && !sel && !replayOn
   return (
     <>
       {home && free && <PortLegend ports={home.ports} listOpen={listOpen} />}
-      {(!sel || inCloseUp || selCarrier || selPlace) && <MoveHint m={m} />}
+      {hasPlace(m) && <MoveHint m={m} />}
     </>
   )
 }

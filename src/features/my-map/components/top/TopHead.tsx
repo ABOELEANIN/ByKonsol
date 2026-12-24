@@ -19,7 +19,7 @@ function About({ m }: { m: MyMap }) {
 
 /** Name of the page, how fresh the map is, and the organization */
 export function TopHead({ m }: { m: MyMap }) {
-  const { companyName, liveData, narrow, admin, director, anySample } = m
+  const { companyName, liveData, narrow, admin } = m
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', ...(narrow ? NARROW : WIDE) }}>
       <div style={{ flex: narrow ? '1 1 200px' : '1 1 320px', minWidth: 0 }}>
@@ -36,15 +36,7 @@ export function TopHead({ m }: { m: MyMap }) {
           >
             MY MAP
           </h1>
-          {director && <Mark color="#A855F7">DIRECTOR VIEW</Mark>}
-          {anySample && (
-            <Mark
-              color="#F59E0B"
-              title="Sample data from the simulator. It is replaced by real shipments when you switch to real data."
-            >
-              SAMPLE DATA
-            </Mark>
-          )}
+          <Marks m={m} />
           <Live m={m} />
         </div>
         <div style={{ fontSize: 13, color: 'var(--byk-sub)', marginTop: 2, display: narrow ? 'none' : undefined }}>
@@ -56,6 +48,20 @@ export function TopHead({ m }: { m: MyMap }) {
     </div>
   )
 }
+
+const Marks = ({ m }: { m: MyMap }) => (
+  <>
+    {m.director && <Mark color="#A855F7">DIRECTOR VIEW</Mark>}
+    {m.anySample && (
+      <Mark
+        color="#F59E0B"
+        title="Sample data from the simulator. It is replaced by real shipments when you switch to real data."
+      >
+        SAMPLE DATA
+      </Mark>
+    )}
+  </>
+)
 
 const Mark = ({ color, title, children }: { color: string; title?: string; children: ReactNode }) => (
   <span
