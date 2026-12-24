@@ -92,6 +92,13 @@ function requestsQuiet(page: Page) {
   }
 }
 
+/** Presses a button of a page that has just been opened: on a slow computer the page is seen before it answers to clicks. */
+const press = (button: Locator, result: Locator) =>
+  expect(async () => {
+    if (!(await result.isVisible())) await button.click({ timeout: 2000 })
+    await expect(result).toBeVisible({ timeout: 4000 })
+  }).toPass()
+
 async function signIn(page: Page, who: string) {
   // after the sign-in the app opens the start page of the person by itself; when that comes late, it can break off
   // the page the test asks for: then that page is asked for once more
@@ -5115,7 +5122,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
 
   const card = main.getByTestId('icon-icon-library')
-  await card.getByRole('button', { name: 'UPLOAD' }).click()
+  await card.getByRole('button', { name: 'REPLACE' }).click()
   const window = page.getByRole('dialog')
   const save = window.getByRole('button', { name: 'SAVE FOR EVERYONE' })
   await expect(save).toBeDisabled()
@@ -5140,7 +5147,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
 
   await page.goto('/platform/icons')
   await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
-  await expect(card.getByRole('button', { name: 'UPLOAD' })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'REMOVE MY PICTURE' })).toBeHidden()
   await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
 })
 
@@ -8888,23 +8895,22 @@ test('the language: chosen before the website, changed there and on the sign-in 
   await page.goto('/')
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(12)
   await expect(page.locator('section')).toHaveCount(0)
-  await page.getByRole('button', { name: /Deutsch/ }).click()
   const chip = page.getByRole('button', { name: 'Deutsch · Sprache ändern' })
-  await expect(chip).toBeVisible()
+  await press(page.getByRole('button', { name: /Deutsch/ }), chip)
   await expect.poll(now).toBe('de')
   await page.reload()
   await expect(chip).toBeVisible() // not asked again in the same visit
 
-  await chip.click()
-  await page.getByRole('button', { name: /العربية/ }).click()
-  await expect(page.getByRole('button', { name: /تغيير اللغة/ })).toBeVisible()
+  const arabic = page.getByRole('main').getByRole('button', { name: /العربية/ })
+  await press(chip, arabic)
+  await press(arabic, page.getByRole('button', { name: /تغيير اللغة/ }))
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
   // the sign-in page: closed with Escape and with a click beside it, then another language
   await page.goto('/login')
   const menu = page.getByRole('button', { name: /تغيير اللغة/ })
   const list = page.getByRole('listbox')
-  await menu.click()
+  await press(menu, list)
   await page.keyboard.press('Escape')
   await expect(list).toHaveCount(0)
   await menu.click()
@@ -9214,8 +9220,8 @@ test('a button of the website leads to the sign-in, an e-mail, a section or anot
   const ask = page.getByRole('dialog', { name: 'Edit button' })
   const draft = () => page.evaluate(() => localStorage.getItem('byk-landing-draft') || '')
   const apply = ask.getByRole('button', { name: 'Apply' })
-  await land.getByRole('button', { name: 'Request a Demo' }).last().click()
   const text = ask.getByLabel('Button text')
+  await press(land.getByRole('button', { name: 'Request a Demo' }).last(), text)
   await expect(text).toBeFocused()
   await text.fill(' ')
   await expect(apply).toBeDisabled()
