@@ -4,32 +4,12 @@ import { WORKFLOW_ICONS } from '@/shared/ui/iconMap'
 import type { FlowB } from './useFlowBuilder'
 import { Badge, C, exo, mono } from '@/shared/ui/kit'
 import { RUN_COLOR, RUN_WORD, dur } from './FlowDebug'
+import { boxText } from '../lib/boxText'
 import { speedKey } from '../lib/flowGraph'
-import { BRANCHING, H, KIND, W, branchLabel, ruleText } from './flowShared'
+import { BRANCHING, H, KIND, W, branchLabel } from './flowShared'
 
 export default function FlowNodes({ m }: { m: FlowB }) {
-  const {
-    accent,
-    phases,
-    fields,
-    depts,
-    fns,
-    assigned,
-    speed,
-    hover,
-    sel,
-    ro,
-    diff,
-    replay,
-    rmap,
-    tplList,
-    stepOf,
-    issueFor,
-    title,
-    visible,
-    onDown,
-    slowest,
-  } = m
+  const { accent, speed, hover, sel, ro, diff, replay, rmap, stepOf, issueFor, title, visible, onDown, slowest } = m
   return (
     <>
       {visible.map(n => {
@@ -62,59 +42,7 @@ export default function FlowNodes({ m }: { m: FlowB }) {
                         : slowest === n.id
                           ? C.red
                           : `${k.color}66`
-        const sub =
-          n.kind === 'TASK' || n.kind === 'DECISION'
-            ? [
-                st ? phases.find(p => p.id === st.phase_id)?.name : '',
-                st?.sla_hours ? `SLA ${st.sla_hours}h` : '',
-                st && !assigned.has(st.id) ? 'NOT ASSIGNED' : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : n.kind === 'APPROVAL'
-              ? n.config?.approver === 'ASSIGNMENTS'
-                ? 'Approver: assigned departments'
-                : "Approver: starter's manager"
-              : n.kind === 'WAIT'
-                ? `Wait ${n.config?.amount || '?'} ${n.config?.unit || 'days'}`
-                : n.kind === 'CONDITION'
-                  ? n.config?.rules?.length
-                    ? ruleText(n.config.rules, n.config.match, fields)
-                    : 'No rule yet'
-                  : n.kind === 'EMAIL'
-                    ? `To: ${[...(Array.isArray(n.config?.to) ? n.config.to : []), ...(n.config?.department_ids || []).map((d: string) => depts.find(x => x.id === d)?.name)].filter(Boolean).join(', ') || 'nobody yet'}`
-                    : n.kind === 'WEBHOOK'
-                      ? n.config?.url
-                        ? `${n.config?.method || 'POST'} ${n.config.url}`
-                        : 'No web address yet'
-                      : n.kind === 'NOTIFY'
-                        ? `To: ${[...(n.config?.department_ids || []).map((d: string) => depts.find(x => x.id === d)?.name), ...(n.config?.function_ids || []).map((f: string) => fns.find(x => x.id === f)?.name)].filter(Boolean).join(', ') || 'everyone'}`
-                        : n.kind === 'AI_AGENT'
-                          ? (n.config?.goal ? `Goal: ${n.config.goal}` : 'No goal yet') +
-                            ((n.config?.tools || []).length ? ` · ${(n.config.tools || []).length} tools` : '')
-                          : n.kind === 'AI_ROUTER'
-                            ? (n.config?.categories || []).length
-                              ? (n.config.categories || []).map(c => c.name).join(' / ')
-                              : 'No categories yet'
-                            : n.kind === 'AI_EXTRACT'
-                              ? (n.config?.fields || []).length
-                                ? `Finds: ${(n.config.fields || []).map(f => f.label || f.key).join(', ')}`
-                                : 'No fields yet'
-                              : n.kind === 'AI_WRITE'
-                                ? n.config?.instruction
-                                  ? `${n.config.style || 'free'}: ${n.config.instruction}`
-                                  : 'No instruction yet'
-                                : n.kind === 'AI_GUARD'
-                                  ? n.config?.text
-                                    ? `Checks ${n.config.text}`
-                                    : 'No text to check yet'
-                                  : n.kind === 'SUBFLOW'
-                                    ? n.config?.template_id
-                                      ? `Runs “${tplList.find(t => t.id === n.config.template_id)?.name || 'another workflow'}”`
-                                      : 'No workflow chosen yet'
-                                    : n.kind === 'START'
-                                      ? 'Trigger'
-                                      : ''
+        const sub = boxText(n, st, m)
         const warnSub = /NOT ASSIGNED|nobody|No rule|No web|yet$/.test(sub)
         return (
           <div
