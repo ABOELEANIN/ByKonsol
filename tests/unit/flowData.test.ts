@@ -105,3 +105,15 @@ it('a template without one gets it empty, from a ready-made one, or from words',
   expect(m.setShowGallery).toHaveBeenLastCalledWith(false)
   await page.leave()
 })
+
+it('phases that could not be read do not hide a new box, and the steps read before stay', async () => {
+  const { now, does, leave } = await screenOf(() => useFlowData(db(), 't1'))
+  server.answers.phases = NO
+  server.answers.workflow_nodes = [{ id: 'n1' }, { id: 'n2' }]
+  await does(d => d.load())
+  expect(now.is.why).toBe('Not allowed')
+  expect(now.is.nodes).toHaveLength(2)
+  expect(now.is.steps.map(s => s.id)).toEqual(['s1'])
+  expect([...now.is.assigned]).toEqual(['s1'])
+  await leave()
+})

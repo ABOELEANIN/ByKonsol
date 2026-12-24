@@ -119,7 +119,7 @@
     "src/features/flows/components/canvas/useCanvasPointer.ts": 12,
     "src/features/flows/components/canvas/useCanvasSelection.ts": 2,
     "src/features/flows/components/flowShared.tsx": 1,
-    "src/features/flows/components/useFlowData.ts": 11,
+    "src/features/flows/components/useFlowData.ts": 6,
     "src/features/flows/components/useFlowKeys.ts": 18,
     "src/features/flows/components/useFlowReplay.ts": 1,
     "src/features/flows/components/useNodeEditor.tsx": 21,

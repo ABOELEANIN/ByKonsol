@@ -7407,6 +7407,7 @@ test('Google and Microsoft for mailboxes: not known is not "not set up", and a r
   const title = (name: string, on: string) => main.getByText(`${name} SIGN-IN · PORTAL SUPER ADMIN · ${on}`)
   await title('GOOGLE', 'NOT SET UP').click()
   await main.getByRole('button', { name: 'SET UP' }).first().click()
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await main.getByRole('button', { name: 'COPY' }).click()
   await expect(main.getByRole('button', { name: 'COPIED' })).toBeVisible()
   const save = main.getByRole('button', { name: 'SAVE', exact: true })
