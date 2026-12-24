@@ -9,7 +9,7 @@ function PackRow({ m, k, n }: { m: DetailsM; k: Any; n: number }) {
   const size = (field: string, width: number) => (
     <Input
       type="number"
-      value={k[field]}
+      value={s(k[field])}
       disabled={!w}
       style={{ width }}
       onChange={e => upPack(n, { [field]: e.target.value })}

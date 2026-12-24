@@ -6,36 +6,9 @@ import Link from 'next/link'
 // opened by a click: loaded at that moment, so the page itself stays light
 const FormBuilder = dynamic(() => import('./FormBuilder'))
 
-export default function TplTop({ m }: { m: TplEditor }) {
-  const {
-    template,
-    phases,
-    accent,
-    moduleCode,
-    saving,
-    tab,
-    setTab,
-    msg,
-    editingTemplate,
-    setEditingTemplate,
-    tName,
-    setTName,
-    tDesc,
-    setTDesc,
-    flash,
-    loadCounts,
-    formFor,
-    setFormFor,
-    saveTemplate,
-    deleteTemplate,
-    inputStyle,
-    btnPrimary,
-    btnGhost,
-    btnDanger,
-  } = m
+function Flash({ msg }: { msg: TplEditor['msg'] }) {
   return (
     <>
-      {/* Flash message */}
       {msg && (
         <div
           role={msg.ok ? 'status' : 'alert'}
@@ -56,7 +29,171 @@ export default function TplTop({ m }: { m: TplEditor }) {
           {msg.text}
         </div>
       )}
+    </>
+  )
+}
 
+function EditHead({ m }: { m: TplEditor }) {
+  const {
+    template,
+    saving,
+    setEditingTemplate,
+    tName,
+    setTName,
+    tDesc,
+    setTDesc,
+    saveTemplate,
+    deleteTemplate,
+    inputStyle,
+    btnPrimary,
+    btnGhost,
+    btnDanger,
+  } = m
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <input style={inputStyle} value={tName} onChange={e => setTName(e.target.value)} placeholder="Template name" />
+      <input
+        style={inputStyle}
+        value={tDesc}
+        onChange={e => setTDesc(e.target.value)}
+        placeholder="Description (optional)"
+      />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button style={btnPrimary} onClick={saveTemplate} disabled={saving || !tName.trim()}>
+          SAVE
+        </button>
+        <button
+          style={btnGhost}
+          onClick={() => {
+            setEditingTemplate(false)
+            setTName(template.name)
+            setTDesc(template.description || '')
+          }}
+        >
+          CANCEL
+        </button>
+        {!template.is_default && (
+          <button style={{ ...btnDanger, marginLeft: 'auto' }} onClick={deleteTemplate} disabled={saving}>
+            DELETE TEMPLATE
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Head({ m }: { m: TplEditor }) {
+  const { template, phases, accent, moduleCode, setEditingTemplate, btnGhost } = m
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <span
+            style={{
+              background: accent,
+              color: 'var(--byk-bg)',
+              borderRadius: 4,
+              padding: '2px 8px',
+              fontFamily: "'Poppins',sans-serif",
+              fontWeight: 900,
+              fontSize: 12,
+            }}
+          >
+            {moduleCode}
+          </span>
+          {template.is_default && (
+            <span
+              style={{
+                background: 'var(--byk-muted)',
+                color: '#6366F1',
+                borderRadius: 3,
+                padding: '2px 7px',
+                fontFamily: "'Poppins',sans-serif",
+                fontSize: 12,
+                letterSpacing: '0.03em',
+              }}
+            >
+              DEFAULT
+            </span>
+          )}
+        </div>
+        <h1
+          style={{
+            margin: '0 0 6px',
+            fontFamily: "'Poppins',sans-serif",
+            fontWeight: 700,
+            fontSize: 20,
+            color: 'var(--byk-text)',
+            letterSpacing: '0.01em',
+          }}
+        >
+          {template.name}
+        </h1>
+        {template.description && (
+          <p
+            style={{
+              margin: '0 0 8px',
+              fontFamily: "'Poppins',sans-serif",
+              fontSize: 14,
+              color: 'var(--byk-sub)',
+            }}
+          >
+            {template.description}
+          </p>
+        )}
+        <div
+          style={{
+            fontFamily: "'Poppins',sans-serif",
+            fontSize: 12,
+            color: 'var(--byk-dim)',
+            letterSpacing: '0.03em',
+          }}
+        >
+          {phases.length} PHASES · {phases.reduce((s, p) => s + p.steps.length, 0)} STEPS
+        </div>
+      </div>
+      <button style={btnGhost} onClick={() => setEditingTemplate(true)}>
+        ✏ EDIT
+      </button>
+    </div>
+  )
+}
+
+function Tabs({ m }: { m: TplEditor }) {
+  const { accent, tab, setTab, btnGhost } = m
+  return (
+    <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
+      {(
+        [
+          ['FLOW', 'WORKFLOW'],
+          ['STEPS', 'PHASES & STEPS'],
+        ] as const
+      ).map(([k, l]) => (
+        <button
+          key={k}
+          role="tab"
+          aria-selected={tab === k}
+          onClick={() => setTab(k)}
+          style={{
+            ...btnGhost,
+            padding: '8px 16px',
+            color: tab === k ? 'var(--byk-text)' : 'var(--byk-dim)',
+            borderColor: tab === k ? accent : 'var(--byk-border)',
+            background: tab === k ? `${accent}14` : 'transparent',
+          }}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default function TplTop({ m }: { m: TplEditor }) {
+  const { template, accent, msg, editingTemplate, flash, loadCounts, formFor, setFormFor } = m
+  return (
+    <>
+      <Flash {...{ msg }} />
       {/* Breadcrumb */}
       <div
         style={{
@@ -87,114 +224,7 @@ export default function TplTop({ m }: { m: TplEditor }) {
           marginBottom: 20,
         }}
       >
-        {editingTemplate ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input
-              style={inputStyle}
-              value={tName}
-              onChange={e => setTName(e.target.value)}
-              placeholder="Template name"
-            />
-            <input
-              style={inputStyle}
-              value={tDesc}
-              onChange={e => setTDesc(e.target.value)}
-              placeholder="Description (optional)"
-            />
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button style={btnPrimary} onClick={saveTemplate} disabled={saving || !tName.trim()}>
-                SAVE
-              </button>
-              <button
-                style={btnGhost}
-                onClick={() => {
-                  setEditingTemplate(false)
-                  setTName(template.name)
-                  setTDesc(template.description || '')
-                }}
-              >
-                CANCEL
-              </button>
-              {!template.is_default && (
-                <button style={{ ...btnDanger, marginLeft: 'auto' }} onClick={deleteTemplate} disabled={saving}>
-                  DELETE TEMPLATE
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <span
-                  style={{
-                    background: accent,
-                    color: 'var(--byk-bg)',
-                    borderRadius: 4,
-                    padding: '2px 8px',
-                    fontFamily: "'Poppins',sans-serif",
-                    fontWeight: 900,
-                    fontSize: 12,
-                  }}
-                >
-                  {moduleCode}
-                </span>
-                {template.is_default && (
-                  <span
-                    style={{
-                      background: 'var(--byk-muted)',
-                      color: '#6366F1',
-                      borderRadius: 3,
-                      padding: '2px 7px',
-                      fontFamily: "'Poppins',sans-serif",
-                      fontSize: 12,
-                      letterSpacing: '0.03em',
-                    }}
-                  >
-                    DEFAULT
-                  </span>
-                )}
-              </div>
-              <h1
-                style={{
-                  margin: '0 0 6px',
-                  fontFamily: "'Poppins',sans-serif",
-                  fontWeight: 700,
-                  fontSize: 20,
-                  color: 'var(--byk-text)',
-                  letterSpacing: '0.01em',
-                }}
-              >
-                {template.name}
-              </h1>
-              {template.description && (
-                <p
-                  style={{
-                    margin: '0 0 8px',
-                    fontFamily: "'Poppins',sans-serif",
-                    fontSize: 14,
-                    color: 'var(--byk-sub)',
-                  }}
-                >
-                  {template.description}
-                </p>
-              )}
-              <div
-                style={{
-                  fontFamily: "'Poppins',sans-serif",
-                  fontSize: 12,
-                  color: 'var(--byk-dim)',
-                  letterSpacing: '0.03em',
-                }}
-              >
-                {phases.length} PHASES · {phases.reduce((s, p) => s + p.steps.length, 0)} STEPS
-              </div>
-            </div>
-            <button style={btnGhost} onClick={() => setEditingTemplate(true)}>
-              ✏ EDIT
-            </button>
-          </div>
-        )}
+        {editingTemplate ? <EditHead m={m} /> : <Head m={m} />}
       </div>
 
       {formFor && (
@@ -211,30 +241,7 @@ export default function TplTop({ m }: { m: TplEditor }) {
         />
       )}
 
-      <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
-        {(
-          [
-            ['FLOW', 'WORKFLOW'],
-            ['STEPS', 'PHASES & STEPS'],
-          ] as const
-        ).map(([k, l]) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            style={{
-              ...btnGhost,
-              padding: '8px 16px',
-              color: tab === k ? 'var(--byk-text)' : 'var(--byk-dim)',
-              borderColor: tab === k ? accent : 'var(--byk-border)',
-              background: tab === k ? `${accent}14` : 'transparent',
-            }}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <Tabs m={m} />
     </>
   )
 }

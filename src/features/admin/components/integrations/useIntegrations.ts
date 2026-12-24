@@ -6,6 +6,73 @@ import { errMsg, useToast } from '@/shared/ui/kit'
 import { intelAllGet, intelMonitor, intelProvider, intelProviders, intelSearch } from '../../data/admin'
 import type { ApiAnswer, DataRow, Kind, Monitor, Provider, ProviderDetail, Tab } from './types'
 
+type Db = ReturnType<typeof createClient>
+type Flash = ReturnType<typeof useToast>['flash']
+
+/** Sends one order to the server; `busy` names the button that waits for the answer */
+function usePost(flash: Flash) {
+  const [busy, setBusy] = useState('')
+  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
+    setBusy(label)
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const j: ApiAnswer = await r.json().catch(() => ({}))
+      if (!r.ok || j.error) {
+        flash(j.error || j.detail || `Failed (${r.status})`, false)
+        return j
+      }
+      return j
+    } catch (e) {
+      flash(errMsg(e), false)
+      return {}
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return { busy, post }
+}
+
+/** The search in the data that was fetched */
+function useDataSearch(supabase: Db, flash: Flash, shown: boolean) {
+  const [kind, setKind] = useState<Kind>('WEATHER')
+  const [dq, setDq] = useState('')
+  const [box, setBox] = useState('')
+  const [since, setSince] = useState('')
+  const [rows, setRows] = useState<DataRow[]>([])
+  const [dataLoading, setDataLoading] = useState(false)
+  const latestData = useLatest()
+  const loadData = useCallback(async () => {
+    const newest = latestData()
+    setDataLoading(true)
+    const b = box
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter(n => Number.isFinite(n))
+    const args: Parameters<typeof intelSearch>[1] = {
+      p_kind: kind,
+      p_q: dq || null,
+      p_since: since ? new Date(since).toISOString() : null,
+      p_limit: 500,
+    }
+    if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
+    const { data, error } = await intelSearch(supabase, args)
+    if (!newest()) return
+    if (error) flash(errMsg(error), false)
+    setRows(rowsOf<DataRow>(data)) // never the rows of the kind that was shown before
+    setDataLoading(false)
+  }, [supabase, kind, dq, box, since, flash, latestData])
+
+  useEffect(() => {
+    if (shown) loadData()
+  }, [shown, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
+  return { kind, setKind, dq, setDq, box, setBox, since, setSince, rows, dataLoading, loadData }
+}
+
 /** The data and the actions of the API INTEGRATIONS screen. */
 export function useIntegrations() {
   const supabase = useMemo(() => createClient(), [])
@@ -19,17 +86,11 @@ export function useIntegrations() {
   const [category, setCategory] = useState('')
   const [free, setFree] = useState('')
   const [open, setOpen] = useState<ProviderDetail | null>(null)
-  const [busy, setBusy] = useState('')
+  const { busy, post } = usePost(flash)
   const [monitor, setMonitor] = useState<Monitor | null>(null)
-  const [kind, setKind] = useState<Kind>('WEATHER')
-  const [dq, setDq] = useState('')
-  const [box, setBox] = useState('')
-  const [since, setSince] = useState('')
-  const [rows, setRows] = useState<DataRow[]>([])
-  const [dataLoading, setDataLoading] = useState(false)
   const [allOn, setAllOn] = useState<boolean | null>(null)
   const latestList = useLatest()
-  const latestData = useLatest()
+  const search = useDataSearch(supabase, flash, tab === 'DATA')
 
   // A read that fails leaves what was shown; the answer to the newest question counts.
   const loadProviders = useCallback(async () => {
@@ -67,27 +128,6 @@ export function useIntegrations() {
     [supabase, flash],
   )
 
-  const loadData = useCallback(async () => {
-    const newest = latestData()
-    setDataLoading(true)
-    const b = box
-      .split(/[\s,]+/)
-      .map(Number)
-      .filter(n => Number.isFinite(n))
-    const args: Parameters<typeof intelSearch>[1] = {
-      p_kind: kind,
-      p_q: dq || null,
-      p_since: since ? new Date(since).toISOString() : null,
-      p_limit: 500,
-    }
-    if (b.length === 4) Object.assign(args, { p_min_lat: b[0], p_min_lon: b[1], p_max_lat: b[2], p_max_lon: b[3] })
-    const { data, error } = await intelSearch(supabase, args)
-    if (!newest()) return
-    if (error) flash(errMsg(error), false)
-    setRows(rowsOf<DataRow>(data)) // never the rows of the kind that was shown before
-    setDataLoading(false)
-  }, [supabase, kind, dq, box, since, flash, latestData])
-
   const loadAll = useCallback(async () => {
     const { data, error } = await intelAllGet(supabase)
     if (error) flash(errMsg(error), false)
@@ -102,37 +142,12 @@ export function useIntegrations() {
   useEffect(() => {
     if (tab === 'MONITORING' || tab === 'CONNECTIONS') loadMonitor()
   }, [tab, loadMonitor])
-  useEffect(() => {
-    if (tab === 'DATA') loadData()
-  }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
 
   // The provider that is on the screen when an answer comes, which may not be the one that was asked about
   const shown = useRef(open)
   shown.current = open
   const readAgain = (code = shown.current?.code) => {
     if (code && shown.current?.code === code) openProvider(code)
-  }
-
-  const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
-    setBusy(label)
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const j: ApiAnswer = await r.json().catch(() => ({}))
-      if (!r.ok || j.error) {
-        flash(j.error || j.detail || `Failed (${r.status})`, false)
-        return j
-      }
-      return j
-    } catch (e) {
-      flash(errMsg(e), false)
-      return {}
-    } finally {
-      setBusy('')
-    }
   }
 
   const testConn = async (code: string) => {
@@ -193,7 +208,7 @@ export function useIntegrations() {
 
   const categories = useMemo(() => Array.from(new Set(providers.map(p => p.category))).sort(), [providers])
   const exportUrl = (what: string, format: 'csv' | 'json') =>
-    `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && dq ? '&q=' + encodeURIComponent(dq) : ''}`
+    `/api/intel/export?what=${what}&format=${format}${tab === 'DATA' && search.dq ? '&q=' + encodeURIComponent(search.dq) : ''}`
 
   return {
     tab,
@@ -215,18 +230,8 @@ export function useIntegrations() {
     setOpen,
     busy,
     monitor,
-    kind,
-    setKind,
-    dq,
-    setDq,
-    box,
-    setBox,
-    since,
-    setSince,
-    rows,
-    dataLoading,
+    ...search,
     allOn,
-    loadData,
     testConn,
     setEnabled,
     setAll,
