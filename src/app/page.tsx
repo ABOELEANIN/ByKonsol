@@ -3,6 +3,7 @@ import { createClient } from '@/infra/supabase/server'
 import LandingView from '@/components/landing/LandingView'
 import { normalize } from '@/components/landing/content'
 import AssistantWidget from '@/components/landing/AssistantWidget'
+import { inLanguage, menuWords } from '@/components/landing/inLanguage'
 import LanguageGate, { LanguageChip } from '@/components/landing/LanguageGate'
 import { cookies, headers } from 'next/headers'
 import { getLocale } from '@/infra/i18n/server'
@@ -72,7 +73,7 @@ export default async function Landing() {
       <style>
         {'html { scroll-behavior: smooth } body { margin: 0 } .byk-land section[id] { scroll-margin-top: 72px }'}
       </style>
-      <LandingView c={c} />
+      <LandingView c={inLanguage(c, chosen)} locale={chosen} words={menuWords(chosen)} />
       <LanguageChip locale={chosen} theme={c.theme} nonce={nonce} />
       <Assistant saved={assistant} theme={c.theme} />
     </>
