@@ -50,6 +50,7 @@ it('port window: what is known, the other side of a border, zooming in and closi
     code: 'CAI',
     unl: 'EGCAI',
     kind: 'AIRPORT',
+    pin: 'A',
     name: 'Cairo',
     twin: undefined,
   })
