@@ -6011,5 +6011,6 @@
  "Enter from which day the licence holds": "Indique desde qué día vale la licencia",
  "Licence not found": "Licencia no encontrada",
  "The goods {a} are not in your list": "La mercancía {a} no está en su lista",
- "You already have a licence with this number": "Ya tiene una licencia con este número"
+ "You already have a licence with this number": "Ya tiene una licencia con este número",
+ "Write the key of each field with the letters a to z and numbers": "Escriba la clave de cada campo con las letras de la a a la z y números"
 }

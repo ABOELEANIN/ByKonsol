@@ -6011,5 +6011,6 @@
  "Enter from which day the licence holds": "أدخل اليوم الذي يسري منه الترخيص",
  "Licence not found": "لم يُعثر على الترخيص",
  "The goods {a} are not in your list": "البضاعة {a} غير موجودة في قائمتك",
- "You already have a licence with this number": "لديك بالفعل ترخيص بهذا الرقم"
+ "You already have a licence with this number": "لديك بالفعل ترخيص بهذا الرقم",
+ "Write the key of each field with the letters a to z and numbers": "اكتب مفتاح كل حقل بالأحرف من a إلى z وبالأرقام"
 }

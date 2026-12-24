@@ -71,6 +71,9 @@ export function useMailboxes({
   const [depts, setDepts] = useState<Dept[]>([])
   const [funcs, setFuncs] = useState<Func[]>([])
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
+  /** Read at least once: before that nobody knows whether a mailbox is connected. */
+  const [known, setKnown] = useState(false)
   const round = useRef(0)
 
   const load = useCallback(async () => {
@@ -87,14 +90,15 @@ export function useMailboxes({
     ])
     if (mine !== round.current) return
     setLoading(false)
-    const error = p.error || m?.error || d?.error || f?.error
-    // without an answer nothing is known: a connected mailbox must not be shown as not connected
-    if (error) return flash(errMsg(error), false)
+    const failed = unread(...[p, m, d, f].filter(a => a !== null))
+    setWhy(failed)
+    if (failed) return
+    setKnown(true)
     setPersonal(recordOf<Mailbox>(p.data))
     setShared(rowsOf<Mailbox>(m?.data))
     setDepts(d?.data || [])
     setFuncs(f?.data || [])
-  }, [supabase, companyId, isCompanyAdmin, flash])
+  }, [supabase, companyId, isCompanyAdmin])
   useEffect(() => {
     load()
   }, [load])
@@ -107,7 +111,7 @@ export function useMailboxes({
   }, [personal, shared, load])
 
   return {
-    ...{ personal, shared, depts, funcs, loading, load },
+    ...{ personal, shared, depts, funcs, loading, why, known, load },
     syncNow: async (kind: Kind, id: string) => {
       const { error } = await emailSyncNow(supabase, { p_kind: kind, p_mailbox: id })
       if (error) return flash(errMsg(error), false)

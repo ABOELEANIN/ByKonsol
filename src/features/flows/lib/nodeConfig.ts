@@ -1,4 +1,20 @@
-import type { NodeConfig, Rule, WNode } from '../components/flowShared'
+import type { ListRow, NodeConfig, Rule, WNode } from '../components/flowShared'
+
+/** What is typed between commas, or a list, without its empty parts. */
+const listOf = (typed?: string | string[]) =>
+  (typeof typed === 'string' ? typed.split(',') : typed || []).map(x => x.trim()).filter(Boolean)
+
+/** The fields that have a key, with the key in one form. */
+const keyedFields = (fields: ListRow[]) =>
+  fields
+    .filter(f => String(f.key || '').trim())
+    .map(f => ({
+      ...f,
+      key: String(f.key)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, '_'),
+    }))
 
 /**
  * The settings of a box as they are saved: names in one form, empty lines left out, JSON read.
@@ -11,10 +27,7 @@ export function savedConfig(
 ): { conf: NodeConfig; problem?: undefined } | { conf?: undefined; problem: string } {
   const conf = { ...cfg }
   if (kind === 'DECISION') conf.question = question.trim()
-  if (kind === 'EMAIL')
-    conf.to = (typeof conf.to === 'string' ? conf.to.split(',') : conf.to || [])
-      .map((x: string) => x.trim())
-      .filter(Boolean)
+  if (kind === 'EMAIL') conf.to = listOf(conf.to)
   if (kind === 'WEBHOOK') {
     try {
       conf.headers = String(conf.headers || '').trim() ? JSON.parse(String(conf.headers)) : {}
@@ -40,23 +53,13 @@ export function savedConfig(
     conf.categories = (conf.categories || [])
       .filter(c => String(c.name || '').trim())
       .map(c => ({ ...c, name: String(c.name).trim() }))
-  if (kind === 'AI_EXTRACT')
-    conf.fields = (conf.fields || [])
-      .filter(f => String(f.key || '').trim())
-      .map(f => ({
-        ...f,
-        key: String(f.key)
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9_]+/g, '_'),
-      }))
+  if (kind === 'AI_EXTRACT') {
+    conf.fields = keyedFields(conf.fields || [])
+    // keys in Arabic letters would all become "_", and the fields would overwrite each other
+    if (conf.fields.some(f => !/[a-z0-9]/.test(String(f.key))))
+      return { problem: 'Write the key of each field with the letters a to z and numbers' }
+  }
   if (kind === 'AI_GUARD' && typeof conf.checks?.words === 'string')
-    conf.checks = {
-      ...conf.checks,
-      words: conf.checks.words
-        .split(',')
-        .map((w: string) => w.trim())
-        .filter(Boolean),
-    }
+    conf.checks = { ...conf.checks, words: listOf(conf.checks.words) }
   return { conf }
 }

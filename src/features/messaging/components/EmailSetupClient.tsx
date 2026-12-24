@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useToast, C, exo, PageHeader, Empty, Panel } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { useMailboxes, useSignIns } from '../hooks/useMailboxes'
 import type { Func, Kind, Mailbox } from '../lib/emailSetup'
 import type { ComposeMailbox } from '../lib/compose'
@@ -74,20 +75,25 @@ export default function EmailSetupClient({
               onError={m => flash(m, false)}
             />
           )}
-          <Panel title="MY EMAIL · PERSONAL INBOX">
-            <div style={{ padding: '10px 16px 0', fontFamily: exo, fontSize: 13, color: C.sec }}>
-              This inbox is private — only you can see it. Not even your organization admin can open it.
-            </div>
-            <MailboxRow
-              kind="personal"
-              m={box.personal}
-              title="My mailbox"
-              sub="No personal mailbox connected yet"
-              act={act}
-            />
-          </Panel>
+          <NoAnswer why={box.why} again={box.load} />
+          {box.known && (
+            <Panel title="MY EMAIL · PERSONAL INBOX">
+              <div style={{ padding: '10px 16px 0', fontFamily: exo, fontSize: 13, color: C.sec }}>
+                This inbox is private — only you can see it. Not even your organization admin can open it.
+              </div>
+              <MailboxRow
+                kind="personal"
+                m={box.personal}
+                title="My mailbox"
+                sub="No personal mailbox connected yet"
+                act={act}
+              />
+            </Panel>
+          )}
 
-          {isCompanyAdmin && <SharedMailboxes shared={box.shared} depts={box.depts} funcs={box.funcs} act={act} />}
+          {box.known && isCompanyAdmin && (
+            <SharedMailboxes shared={box.shared} depts={box.depts} funcs={box.funcs} act={act} />
+          )}
         </div>
       )}
       {editing && (

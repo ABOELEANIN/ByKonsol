@@ -6011,5 +6011,6 @@
  "Enter from which day the licence holds": "请输入许可证生效日",
  "Licence not found": "未找到许可证",
  "The goods {a} are not in your list": "货物 {a} 不在您的列表中",
- "You already have a licence with this number": "您已有此编号的许可证"
+ "You already have a licence with this number": "您已有此编号的许可证",
+ "Write the key of each field with the letters a to z and numbers": "请用字母 a 到 z 和数字填写每个字段的键"
 }
