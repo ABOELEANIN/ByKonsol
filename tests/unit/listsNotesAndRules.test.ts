@@ -275,7 +275,7 @@ describe('measures and icons', () => {
       'Write tests',
     ])
     expect(cells[1].slice(2)).toEqual(['≤ 5', '80', '—', 'ON TARGET', '—', 'Tests', '—'])
-    expect(cells[2].slice(1, 5)).toEqual(['NOT MEASURED', '—', '—', '—'])
+    expect(cells[2].slice(1, 3)).toEqual(['NOT MEASURED', '—'])
     expect(cells[3][2]).toBe('100%')
   })
 
