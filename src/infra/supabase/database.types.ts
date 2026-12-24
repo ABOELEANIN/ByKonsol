@@ -4028,6 +4028,7 @@ export type Database = {
         Args: {
           p_code: string | null
           p_on: boolean | null
+          p_company?: string | null
         }
         Returns: JsonResult
       }
@@ -5031,6 +5032,7 @@ export type Database = {
         Args: {
           p_code: string | null
           p_on: boolean | null
+          p_company?: string | null
         }
         Returns: JsonResult
       }
@@ -5140,6 +5142,7 @@ export type Database = {
         Args: {
           p_po: string | null
           p_so: string | null
+          p_company?: string | null
         }
         Returns: JsonResult
       }

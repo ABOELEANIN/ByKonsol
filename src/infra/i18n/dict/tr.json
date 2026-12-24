@@ -6013,5 +6013,6 @@
  "The goods {a} are not in your list": "{a} malı listenizde yok",
  "You already have a licence with this number": "Bu numarada bir ruhsatınız zaten var",
  "Write the key of each field with the letters a to z and numbers": "Her alanın anahtarını a-z harfleri ve rakamlarla yazın",
- "Pick the goods of every line that has a quantity": "Miktarı olan her satır için malı seçin"
+ "Pick the goods of every line that has a quantity": "Miktarı olan her satır için malı seçin",
+ "Order entry, compliance, document settings and mail are shown and changed for this organization.": "Sipariş girişi, uyumluluk, belge ayarları ve posta bu kuruluş için gösterilir ve değiştirilir."
 }

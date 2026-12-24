@@ -6013,5 +6013,6 @@
  "The goods {a} are not in your list": "البضاعة {a} غير موجودة في قائمتك",
  "You already have a licence with this number": "لديك بالفعل ترخيص بهذا الرقم",
  "Write the key of each field with the letters a to z and numbers": "اكتب مفتاح كل حقل بالأحرف من a إلى z وبالأرقام",
- "Pick the goods of every line that has a quantity": "اختر السلعة لكل سطر له كمية"
+ "Pick the goods of every line that has a quantity": "اختر السلعة لكل سطر له كمية",
+ "Order entry, compliance, document settings and mail are shown and changed for this organization.": "يُعرض إدخال الطلبات والامتثال وإعدادات المستندات والبريد ويُغيَّر لهذه المؤسسة."
 }

@@ -6013,5 +6013,6 @@
  "The goods {a} are not in your list": "La mercancía {a} no está en su lista",
  "You already have a licence with this number": "Ya tiene una licencia con este número",
  "Write the key of each field with the letters a to z and numbers": "Escriba la clave de cada campo con las letras de la a a la z y números",
- "Pick the goods of every line that has a quantity": "Elija el bien de cada línea que tenga cantidad"
+ "Pick the goods of every line that has a quantity": "Elija el bien de cada línea que tenga cantidad",
+ "Order entry, compliance, document settings and mail are shown and changed for this organization.": "La entrada de pedidos, el cumplimiento, la configuración de documentos y el correo se muestran y se cambian para esta organización."
 }

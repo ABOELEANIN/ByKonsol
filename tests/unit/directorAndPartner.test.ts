@@ -211,6 +211,12 @@ it('switches for documents and mail: the channels wait for mail, a refusal chang
   expect(part.button('WhatsApp')?.disabled).toBe(false)
   expect(part.text()).toContain('OPEN EMAIL SETUP')
   await part.leave()
+  server.answers['rpc.fn_features_get'] = features(true)
+  const picked = await partOf<{ company?: string }>(FeatureSettings, { company: 'o2' })
+  await picked.press('WhatsApp')
+  expect(server.last('rpc.fn_feature_save', 'call')).toEqual({ p_code: 'MAIL_W', p_on: false, p_company: 'o2' })
+  expect(picked.text()).not.toContain('OPEN')
+  await picked.leave()
   server.answers['rpc.fn_features_get'] = { ...features(true), can_edit: false }
   expect((await partOf(FeatureSettings, {})).at.innerHTML).toBe('')
 })

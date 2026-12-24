@@ -6013,5 +6013,6 @@
  "The goods {a} are not in your list": "货物 {a} 不在您的列表中",
  "You already have a licence with this number": "您已有此编号的许可证",
  "Write the key of each field with the letters a to z and numbers": "请用字母 a 到 z 和数字填写每个字段的键",
- "Pick the goods of every line that has a quantity": "请为每个有数量的行选择货物"
+ "Pick the goods of every line that has a quantity": "请为每个有数量的行选择货物",
+ "Order entry, compliance, document settings and mail are shown and changed for this organization.": "订单录入、合规、单据设置和邮件均按此组织显示和更改。"
 }
