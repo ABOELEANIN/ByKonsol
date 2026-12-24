@@ -124,6 +124,11 @@ function lookPattern(m: Dict, core: string, depth: number): string | undefined {
   })
 }
 
+/** "e.g. Flour": the sign for an example as the language writes it, then the example */
+function lookExample(m: Dict, core: string, depth: number): string | undefined {
+  const eg = /^e\.g\.\s+/i.exec(core)
+  if (eg && m.example) return m.example + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
+}
 function look(m: Dict, core: string, depth: number): string | undefined {
   const hit = m.exact.get(key(core))
   if (hit !== undefined) return hit
@@ -145,9 +150,7 @@ function look(m: Dict, core: string, depth: number): string | undefined {
   const count = /^(\d+(?:[.,]\d+)*) (.+)$/.exec(core)
   const counted = count && m.exact.get(key(count[2]))
   if (counted) return `${count[1]} ${counted}`
-  const eg = /^e\.g\.\s+/i.exec(core)
-  if (eg && depth < 2 && m.example) return m.example + ' ' + translateText(m, core.slice(eg[0].length), depth + 1)
-  const byPattern = depth < 2 ? lookPattern(m, core, depth) : undefined
+  const byPattern = depth < 2 ? (lookExample(m, core, depth) ?? lookPattern(m, core, depth)) : undefined
   if (byPattern !== undefined) return byPattern
   if (depth < 2)
     for (const sep of [' · ', ' — ', ' – ', ' / ', ' | ']) {

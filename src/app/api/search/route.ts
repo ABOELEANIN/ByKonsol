@@ -49,34 +49,24 @@ export async function GET(req: Request) {
   const md = (code: string, cols: string[]) =>
     findListRows(db, tid(code), [`row_key.ilike.${like}`, ...cols.map(c => `data->>${c}.ilike.${like}`)].join(','), N)
 
-  const [companies, users, invites, ships, stake, partners, locs, items, tpls, depts, mails, pos, sos] =
-    await Promise.all([
-      companyRows(db)
-        .select('id,name,tax_id,company_type,is_platform')
-        .neq('account_type', 'none')
-        .or(or(['name', 'tax_id']))
-        .limit(N),
-      findPeople(db, or(['full_name', 'username', 'email']), N),
-      findInvites(db, like, N),
-      findShipments(db, or(['reference', 'description']), N),
-      Promise.resolve({
-        data: [] as {
-          id: string
-          name: string
-          category: string | null
-          country_code: string | null
-          tax_id: string | null
-        }[],
-      }),
-      md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
-      md('LOC', ['LOC_NAME', 'CITY']),
-      md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
-      findTemplates(db, or(['name', 'description']), N),
-      findDepartments(db, like, N),
-      findEmails(db, or(['subject', 'from_address']), N),
-      findPurchaseOrders(db, like, N),
-      findSalesOrders(db, like, N),
-    ])
+  const [companies, users, invites, ships, partners, locs, items, tpls, depts, mails, pos, sos] = await Promise.all([
+    companyRows(db)
+      .select('id,name,tax_id,company_type,is_platform')
+      .neq('account_type', 'none')
+      .or(or(['name', 'tax_id']))
+      .limit(N),
+    findPeople(db, or(['full_name', 'username', 'email']), N),
+    findInvites(db, like, N),
+    findShipments(db, or(['reference', 'description']), N),
+    md('PRT', ['PRT_NAME', 'NAME_AR', 'SHORT_CODE', 'TAX_ID']),
+    md('LOC', ['LOC_NAME', 'CITY']),
+    md('ITM', ['ITM_DESC', 'BARCODE', 'HSC_CODE']),
+    findTemplates(db, or(['name', 'description']), N),
+    findDepartments(db, like, N),
+    findEmails(db, or(['subject', 'from_address']), N),
+    findPurchaseOrders(db, like, N),
+    findSalesOrders(db, like, N),
+  ])
 
   /** one text value of a Master Data row (md.mdx_rows data jsonb) */
   const val = (d: Json | null, k: string) => {
@@ -150,13 +140,6 @@ export async function GET(req: Request) {
       sub: join(co(o.party_organization_id), co(o.tenant_id), o.order_date),
       href: `/orders/sales?q=${encodeURIComponent(o.order_no)}`,
     })),
-    ...(stake.data || []).map(s => ({
-      type: 'External organization',
-      id: s.id,
-      title: s.name,
-      sub: join(s.category, s.country_code, s.tax_id),
-      href: `/external-organizations/${s.id}`,
-    })),
     ...(partners.data || []).map(p => ({
       type: 'External organization',
       id: `prt-${p.tenant_id}-${p.row_key}`,
@@ -201,8 +184,9 @@ export async function GET(req: Request) {
     })),
   ]
   const hits: SearchHit[] = found.map(h => ({ ...h, id: h.id ?? '', title: h.title ?? '' }))
-  // nothing found is only said when every list could be read
-  const why = unread(companies, users, invites, ships, partners, locs, items, tpls, depts, mails, pos, sos)
-  if (why && !hits.length) return refuse(why, 503)
-  return NextResponse.json({ hits })
+  return answered(hits, unread(companies, users, invites, ships, partners, locs, items, tpls, depts, mails, pos, sos))
 }
+
+/** Nothing found is only said when every list could be read. */
+const answered = (hits: SearchHit[], why: string) =>
+  why && !hits.length ? refuse(why, 503) : NextResponse.json({ hits })
