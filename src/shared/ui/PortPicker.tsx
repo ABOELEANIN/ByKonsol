@@ -90,7 +90,9 @@ export default function PortPicker({
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false)
+      if (!wrap.current || wrap.current.contains(e.target as Node)) return
+      setOpen(false)
+      setQ('') // words that were typed but not picked are no port, so they do not stay in the box
     }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)

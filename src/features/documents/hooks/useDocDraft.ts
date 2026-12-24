@@ -9,8 +9,13 @@ export function useDocDraft(say: (problem: string) => void) {
   const [s, setS] = useState<DocSettings>({})
   const newest = useRef<DocSettings>(s)
   const [dirty, setDirty] = useState(false)
-  const [cur, setCur] = useState('') // '' = organization default, else the key of a document type
+  const [cur, choose] = useState('') // '' = organization default, else the key of a document type
   const [tEdit, setTEdit] = useState<{ mode: 'add' | 'rename'; text: string } | null>(null)
+  // a new name that is being typed belongs to the document type that was open
+  const setCur = (key: string) => {
+    choose(key)
+    setTEdit(null)
+  }
 
   const put = useCallback((next: DocSettings, changed: boolean) => {
     newest.current = next

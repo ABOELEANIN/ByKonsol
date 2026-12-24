@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 import { Btn, Field, Input, Select } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { wecomPeople } from '../../data/wecom'
 import type { Chat } from '../../hooks/useWecom'
 import type { Conversation } from '../../lib/wecomScreen'
@@ -15,12 +16,18 @@ export function ContactBar({ c, chat }: { c: Conversation; chat: Chat }) {
   const supabase = useMemo(() => createClient(), [])
   const [open, setOpen] = useState(false)
   const [people, setPeople] = useState<Person[]>([])
+  const [why, setWhy] = useState('')
   const [name, setName] = useState(c.name || '')
   const [person, setPerson] = useState(c.partner_contact_id || '')
   const [reference, setReference] = useState(c.shipment || '')
+  const load = useCallback(async () => {
+    const answer = await wecomPeople(supabase, c.organization_id)
+    setWhy(unread(answer))
+    setPeople(rowsOf<Person>(answer.data))
+  }, [supabase, c.organization_id])
   useEffect(() => {
-    if (open) wecomPeople(supabase, c.organization_id).then(({ data }) => setPeople(rowsOf<Person>(data)))
-  }, [open, supabase, c.organization_id])
+    if (open) load()
+  }, [open, load])
   const choose = (id: string) => {
     setPerson(id)
     const p = people.find(x => x.id === id)
@@ -37,6 +44,7 @@ export function ContactBar({ c, chat }: { c: Conversation; chat: Chat }) {
   const row = { display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 10 } as const
   return (
     <div>
+      <NoAnswer why={why} again={load} />
       <div style={row}>
         <Field label="NAME">
           <Input value={name} maxLength={120} onChange={e => setName(e.target.value)} />

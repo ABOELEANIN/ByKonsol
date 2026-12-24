@@ -1,5 +1,6 @@
 import type { Integrations } from './useIntegrations'
 import { Badge, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { ApiSwitch } from './ApiSwitch'
 import { FREE_LABEL, ctl, freeColor } from './shared'
 import { pressRow } from '@/shared/ui/press'
@@ -7,6 +8,7 @@ import { pressRow } from '@/shared/ui/press'
 /** Every known data source, with its licence and its switch. */
 export function RegistryTab({ m }: { m: Integrations }) {
   const { providers, loading, busy, allOn, setEnabled, openProvider } = m
+  if (!loading && !providers.length && m.why.list) return <Waiting why={m.why.list} again={m.loadProviders} />
   return (
     <>
       {loading ? (

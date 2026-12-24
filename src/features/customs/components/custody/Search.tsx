@@ -2,8 +2,9 @@
 import { searchCustodyList } from '../../data/customs'
 import { useEffect, useRef, useState } from 'react'
 import { C, Input, exo } from '@/shared/ui/kit'
+import { useListKeys } from '@/shared/ui/useListKeys'
 import type { Db } from '@/infra/supabase/types'
-import { rowsOf } from '@/shared/lib/answers'
+import { rowsOf, unread } from '@/shared/lib/answers'
 
 /** One search hit: an item or a partner. */
 type Hit = {
@@ -31,7 +32,7 @@ export function Search({
   value: string
   onPick: (h: Hit) => void
   /** Called when the text no longer is what was picked */
-  onType?: () => void
+  onType?: (text: string) => void
   placeholder?: string
   render: (h: Hit) => string
   keyOf: (h: Hit) => string
@@ -39,6 +40,7 @@ export function Search({
 }) {
   const [q, setQ] = useState(value || '')
   const [hits, setHits] = useState<Hit[]>([])
+  const [why, setWhy] = useState('')
   const [show, setShow] = useState(false)
   const typed = useRef(false) // the text was typed, not picked: an emptied choice does not wipe it
   useEffect(() => {
@@ -51,14 +53,25 @@ export function Search({
     }
     let late = false
     const t = setTimeout(async () => {
-      const { data } = await searchCustodyList(supabase, rpc, q.trim())
-      if (!late) setHits(rowsOf<Hit>(data))
+      const answer = await searchCustodyList(supabase, rpc, q.trim())
+      if (late) return
+      setWhy(unread(answer))
+      setHits(rowsOf<Hit>(answer.data))
     }, 250)
     return () => {
       late = true
       clearTimeout(t)
     }
   }, [q, show, supabase, rpc])
+  const listed = show ? hits : []
+  const pick = (h: Hit) => {
+    typed.current = false
+    onPick(h)
+    setQ(keyOf(h))
+    setShow(false)
+    keys.setOn(-1)
+  }
+  const keys = useListKeys(listed, pick, () => setShow(false))
   return (
     <div style={{ position: 'relative' }}>
       <Input
@@ -68,14 +81,24 @@ export function Search({
           typed.current = true
           setQ(e.target.value)
           setShow(true)
-          onType?.()
+          keys.setOn(-1)
+          onType?.(e.target.value)
         }}
         onFocus={() => setShow(true)}
         onBlur={() => setTimeout(() => setShow(false), 200)}
         disabled={disabled}
+        autoComplete="off"
+        {...keys.field}
       />
-      {show && hits.length > 0 && (
+      {show && why && (
+        <div role="alert" style={{ fontFamily: exo, fontSize: 12, color: C.red }}>
+          {why}
+        </div>
+      )}
+      {listed.length > 0 && (
         <div
+          id={keys.id}
+          role="listbox"
           style={{
             position: 'absolute',
             zIndex: 30,
@@ -90,18 +113,18 @@ export function Search({
             overflowY: 'auto',
           }}
         >
-          {hits.map(h => (
+          {listed.map((h, i) => (
             <div
               key={keyOf(h)}
-              onMouseDown={() => {
-                typed.current = false
-                onPick(h)
-                setQ(keyOf(h))
-                setShow(false)
-              }}
+              id={`${keys.id}-${i}`}
+              role="option"
+              aria-selected={i === keys.on}
+              ref={i === keys.on ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+              onMouseDown={() => pick(h)}
               style={{
                 padding: '6px 10px',
                 cursor: 'pointer',
+                background: i === keys.on ? `${C.blue}18` : undefined,
                 fontFamily: exo,
                 fontSize: 12,
                 color: C.text,

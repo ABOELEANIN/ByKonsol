@@ -49,7 +49,7 @@ export function ReceiveWindow({ m }: { m: CustodyM }) {
               keyOf={h => h.name}
               render={h => `${h.name} · ${h.country_code || ''}`}
               onPick={h => change(r => ({ ...r, partner_uid: h.partner_uid, partner_name: h.name }))}
-              onType={() => change(r => ({ ...r, partner_uid: null, partner_name: '' }))}
+              onType={text => change(r => ({ ...r, partner_uid: null, partner_name: text }))}
             />
           </Field>
         </div>

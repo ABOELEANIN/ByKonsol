@@ -302,17 +302,17 @@ describe('WeCom', () => {
     expect(said()).toEqual(['no connection', false])
   })
 
-  it('opens a file, and says once that the conversations cannot be read', async () => {
+  it('opens a file, and says that the conversations cannot be read', async () => {
     const { does, answers } = await chat({ 'storage.createSignedUrl': { signedUrl: 'https://files/x' } })
     await does(h => h.openFile('x'))
     expect(opened).toHaveBeenCalledTimes(1)
     answers['storage.createSignedUrl'] = NO
     await does(h => h.openFile('x'))
     expect(said()).toEqual(['This file cannot be opened', false])
-    flash.mockClear()
-    const list = await screen(() => useConversations(flash), { 'rpc.fn_wecom_conversations': NO })
+    const list = await screen(() => useConversations(), { 'rpc.fn_wecom_conversations': NO })
+    expect(list.now.is).toMatchObject({ list: null, why: 'The conversations cannot be read now' })
+    list.answers['rpc.fn_wecom_conversations'] = []
     await list.does(h => h.reload())
-    expect(flash.mock.calls).toEqual([['The conversations cannot be read now', false]])
-    expect(list.now.is.list).toBeNull()
+    expect(list.now.is).toMatchObject({ list: [], why: '' })
   })
 })

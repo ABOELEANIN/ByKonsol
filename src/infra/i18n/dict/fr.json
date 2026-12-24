@@ -5943,6 +5943,7 @@
  "Choose the legal source of the answer": "Choisissez la source légale de la réponse",
  "This pair was not found": "Cette paire est introuvable",
  "One export cannot use both: {a} ({b}) and {c} ({d})": "Une exportation ne peut pas utiliser les deux : {a} ({b}) et {c} ({d})",
+ "Pick the supplier from the list, or leave the field empty": "Choisissez le fournisseur dans la liste ou laissez le champ vide",
  "SUPPORT PROGRAMMES": "PROGRAMMES DE SOUTIEN",
  "NEW PROGRAMME": "NOUVEAU PROGRAMME",
  "EDIT PROGRAMME": "MODIFIER LE PROGRAMME",

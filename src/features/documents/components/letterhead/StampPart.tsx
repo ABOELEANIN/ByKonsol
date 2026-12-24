@@ -1,6 +1,6 @@
 'use client'
 import { C, exo } from '@/shared/ui/kit'
-import { inp, row, Fld, Sec, Pic } from '../DocSettingsClientParts'
+import { inp, row, Fld, Num, Sec, Pic } from '../DocSettingsClientParts'
 import type { DsModel } from '../useDocSettings'
 import { Signature } from './Signature'
 
@@ -39,24 +39,10 @@ export function StampPart({ m }: { m: DsModel }) {
       </div>
       <div style={row}>
         <Fld label="Size (mm)" w={100}>
-          <input
-            type="number"
-            min={15}
-            max={90}
-            style={inp}
-            value={v.stamp.size ?? 38}
-            onChange={e => set('stamp', { size: Number(e.target.value) })}
-          />
+          <Num min={15} max={90} value={v.stamp.size ?? 38} onChange={size => set('stamp', { size })} />
         </Fld>
         <Fld label="Turn (degrees)" w={110}>
-          <input
-            type="number"
-            min={-45}
-            max={45}
-            style={inp}
-            value={v.stamp.rotate ?? -8}
-            onChange={e => set('stamp', { rotate: Number(e.target.value) })}
-          />
+          <Num min={-45} max={45} value={v.stamp.rotate ?? -8} onChange={rotate => set('stamp', { rotate })} />
         </Fld>
         <Fld label="Stamp strength" w={150}>
           <input

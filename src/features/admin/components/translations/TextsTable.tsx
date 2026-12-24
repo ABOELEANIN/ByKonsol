@@ -1,6 +1,7 @@
 'use client'
 // The table of the TRANSLATION AUDIT: one row for each text, with the fields to correct it.
 import { Badge, Btn, C, Empty, Td, Th, exo, mono } from '@/shared/ui/kit'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { LANGS, type TrRow } from '../../lib/translations'
 import type { Translations } from './useTranslations'
 
@@ -113,7 +114,7 @@ function TextRow({ m, r }: { m: Translations; r: TrRow }) {
 }
 
 export function TextsTable({ m }: { m: Translations }) {
-  if (m.loading && !m.all.length) return <Empty>LOADING…</Empty>
+  if (!m.all.length && (m.loading || m.why)) return <Waiting why={m.why} again={m.load} />
   if (!m.rows.length) return <Empty>NO TRANSLATIONS MATCH</Empty>
   return (
     <div style={{ overflowX: 'auto' }}>

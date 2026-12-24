@@ -13,6 +13,7 @@ export function useIntegrations() {
   const [tab, setTab] = useState<Tab>('REGISTRY')
   const [providers, setProviders] = useState<Provider[]>([])
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState({ list: '', monitor: '' })
   const [q, setQ] = useState('')
   const [industry, setIndustry] = useState('')
   const [category, setCategory] = useState('')
@@ -41,6 +42,7 @@ export function useIntegrations() {
       p_free: free || null,
     })
     if (!newest()) return
+    setWhy(w => ({ ...w, list: error ? errMsg(error) : '' }))
     if (error) flash(errMsg(error), false)
     else setProviders(rowsOf<Provider>(data))
     setLoading(false)
@@ -48,6 +50,7 @@ export function useIntegrations() {
 
   const loadMonitor = useCallback(async () => {
     const { data, error } = await intelMonitor(supabase)
+    setWhy(w => ({ ...w, monitor: error ? errMsg(error) : '' }))
     if (error) return flash(errMsg(error), false)
     setMonitor(recordOf<Monitor>(data))
   }, [supabase, flash])
@@ -87,8 +90,9 @@ export function useIntegrations() {
 
   const loadAll = useCallback(async () => {
     const { data, error } = await intelAllGet(supabase)
-    if (!error) setAllOn(data !== false)
-  }, [supabase])
+    if (error) flash(errMsg(error), false)
+    else setAllOn(data !== false)
+  }, [supabase, flash])
   useEffect(() => {
     loadAll()
   }, [loadAll])
@@ -189,6 +193,9 @@ export function useIntegrations() {
     setTab,
     providers,
     loading,
+    why,
+    loadProviders,
+    loadMonitor,
     q,
     setQ,
     industry,

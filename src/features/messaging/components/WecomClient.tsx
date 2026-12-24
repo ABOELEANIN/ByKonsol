@@ -9,7 +9,7 @@ import { MyLink } from './wecom/MyLink'
 
 export default function WecomClient({ isPlatformAdmin, isManager }: { isPlatformAdmin: boolean; isManager: boolean }) {
   const { flash, node } = useToast()
-  const { list, reload } = useConversations(flash)
+  const { list, why, reload } = useConversations()
   const [openId, setOpenId] = useState<string | null>(null)
   const open = list?.find(c => c.id === openId)
   return (
@@ -18,7 +18,14 @@ export default function WecomClient({ isPlatformAdmin, isManager }: { isPlatform
       <PageHeader title="WeCom" sub="Messages with people in WeChat." />
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 20 }}>
         <div style={{ flex: '1 1 280px', maxWidth: 420 }}>
-          <ConversationList list={list} openId={openId} showOrganization={isPlatformAdmin} onOpen={setOpenId} />
+          <ConversationList
+            list={list}
+            why={why}
+            again={reload}
+            openId={openId}
+            showOrganization={isPlatformAdmin}
+            onOpen={setOpenId}
+          />
         </div>
         <div style={{ flex: '3 1 320px', minWidth: 0 }}>
           {open ? (

@@ -7,7 +7,7 @@ import { note } from '../custody-tables'
 
 /** A new imported lot. */
 export function LotWindow({ m }: { m: CustodyM }) {
-  const { supabase, busy, call, custodySites } = m
+  const { supabase, busy, custodySites } = m
   const { row: lot, change } = m.lot
   return (
     <Drawer
@@ -22,7 +22,7 @@ export function LotWindow({ m }: { m: CustodyM }) {
           <Btn variant="ghost" color={C.muted} onClick={() => m.lot.close()}>
             CANCEL
           </Btn>
-          <Btn disabled={busy} onClick={() => m.lot.save(() => call('fn_cmp_lot_save', { p: lot }, 'Saved'))}>
+          <Btn disabled={busy} onClick={() => m.lot.save(() => m.saveLot(lot))}>
             {busy ? 'SAVING…' : 'SAVE'}
           </Btn>
         </>
@@ -77,7 +77,7 @@ export function LotWindow({ m }: { m: CustodyM }) {
                   origin_country: l?.origin_country || h.country_code,
                 }))
               }
-              onType={() => change(l => ({ ...l, partner_uid: null, partner_name: '' }))}
+              onType={text => change(l => ({ ...l, partner_uid: null, partner_name: text }))}
             />
           </Field>
           <Field label="IMPORT DECLARATION">
