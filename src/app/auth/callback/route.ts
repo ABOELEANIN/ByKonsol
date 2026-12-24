@@ -46,6 +46,13 @@ async function openSession(supabase: Awaited<ReturnType<typeof createClient>>, a
   return opened.error ? `Organization sign-in could not be completed: ${opened.error.message}` : ''
 }
 
+// A profile that cannot be read is not "nobody yet": this person would be asked to register again
+const shutOut = ({ data, error }: Awaited<ReturnType<typeof profileById>>) => {
+  if (error) return AGAIN
+  return data?.is_active === false ? SWITCHED_OFF : ''
+}
+const isSso = (u: User) => u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')
+
 /**
  * Return point for "Sign in with Google / LinkedIn / company SSO" (and for linking either to an existing login).
  * A Google or LinkedIn sign-in that matches no ByKonsol user goes to /onboarding, where the person registers their
@@ -76,22 +83,18 @@ export async function GET(req: NextRequest) {
 
   const admin = createAdminClient()
 
-  if (u.is_sso_user || String(u.app_metadata?.provider || '').startsWith('sso')) {
+  if (isSso(u)) {
     const problem = await handOver(supabase, admin, u)
     return problem ? toLogin(problem) : NextResponse.redirect(`${origin}/start`)
   }
 
-  const { data: profile, error: unread } = await profileById(admin, u.id)
-  // a profile that cannot be read is not "nobody yet": this person would be asked to register again
-  if (unread) {
+  const profile = await profileById(admin, u.id)
+  const refused = shutOut(profile)
+  if (refused) {
     await supabase.auth.signOut()
-    return toLogin(AGAIN)
+    return toLogin(refused)
   }
-  if (!profile) return NextResponse.redirect(`${origin}/onboarding`)
-  if (profile.is_active === false) {
-    await supabase.auth.signOut()
-    return toLogin(SWITCHED_OFF)
-  }
+  if (!profile.data) return NextResponse.redirect(`${origin}/onboarding`)
   return NextResponse.redirect(
     `${origin}${linking ? `/inbox?linked=${encodeURIComponent(p.provider || 'account')}` : '/start'}`,
   )

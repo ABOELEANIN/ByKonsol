@@ -21,6 +21,32 @@ const MAILS: Record<string, MailKind | undefined> = {
   LD: 'ld',
 }
 
+type Decided = {
+  user_id?: string | null
+  email?: string | null
+  language?: string | null
+  full_name?: string
+  company?: string
+  reason?: string
+  status?: string | null
+  skipped?: string[]
+}
+type Admin = ReturnType<typeof createAdminClient>
+// Rejected after exploring: the database switched the account off, this ends the sign-in too. Answers what went wrong.
+async function closeSignIn(admin: Admin, user?: string | null) {
+  if (!user || !(await hasProfile(admin, user))) return ''
+  const { error } = await admin.auth.admin.updateUserById(user, { ban_duration: '876000h' })
+  return error ? 'Rejected, but the sign-in could not be closed. Switch the user off in Users & Logins' : ''
+}
+// Mails the result; null when this decision has no mail
+async function tell(admin: Admin, kind: MailKind | undefined, r: Decided, origin: string) {
+  if (!kind) return null
+  if (!mailReady()) return false
+  const link = `${origin}${kind === 'info' ? '/onboarding' : '/login'}`
+  const { full_name: name, company, reason } = r
+  return sendMail(admin, String(r.email), buildMail(kind, r.language, { name, company, reason, link }))
+}
+
 /**
  * Portal Super Admin's decision on a registration. The database function public.fn_signup_decide checks the
  * role itself; this route adds what only the server can do: end a rejected person's sign-in and mail the result.
@@ -40,36 +66,9 @@ export async function POST(req: NextRequest) {
     p_reason: b.reason || null,
   })
   if (error) return refuse(error.message, 400)
-  const r = (data || {}) as {
-    user_id?: string | null
-    email?: string | null
-    language?: string | null
-    full_name?: string
-    company?: string
-    reason?: string
-    status?: string | null
-    skipped?: string[]
-  }
+  const r = (data || {}) as Decided
   const admin = createAdminClient()
-  let warning = ''
-  // Rejected after exploring: the database switched the account off, this ends the sign-in too
-  if (action === 'REJECT' && r.user_id && (await hasProfile(admin, r.user_id))) {
-    const { error: e } = await admin.auth.admin.updateUserById(r.user_id, { ban_duration: '876000h' })
-    if (e) warning = 'Rejected, but the sign-in could not be closed. Switch the user off in Users & Logins'
-  }
-  const kind = MAILS[action]
-  const mailed = kind
-    ? mailReady() &&
-      (await sendMail(
-        admin,
-        String(r.email),
-        buildMail(kind, r.language, {
-          name: r.full_name,
-          company: r.company,
-          reason: r.reason,
-          link: `${linkOrigin(req.nextUrl.origin)}${kind === 'info' ? '/onboarding' : '/login'}`,
-        }),
-      ))
-    : null
+  const warning = action === 'REJECT' ? await closeSignIn(admin, r.user_id) : ''
+  const mailed = await tell(admin, MAILS[action], r, linkOrigin(req.nextUrl.origin))
   return NextResponse.json({ ok: true, status: r.status, mailed, warning, skipped: r.skipped || [] })
 }

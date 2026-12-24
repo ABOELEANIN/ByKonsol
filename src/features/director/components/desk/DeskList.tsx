@@ -5,7 +5,8 @@ import { LISTS, type ListTab } from '../../lib/directorLists'
 import { NewOrder, NewShared } from '../DirectorForms'
 import { GOLD, card, lab, td, th, type Co } from '../directorShared'
 
-function ListTable({ m, tab, cos }: { m: DirectorDeskState; tab: ListTab; cos: Co[] }) {
+type Part = { m: DirectorDeskState; tab: ListTab; cos: Co[] }
+function ListTable({ m, tab, cos }: Part) {
   const { columns, key, page } = LISTS[tab]
   const name = new Map(cos.map(c => [c.id, c.name]))
   return (
@@ -42,8 +43,22 @@ function ListTable({ m, tab, cos }: { m: DirectorDeskState; tab: ListTab; cos: C
   )
 }
 
+/** The form for a new record of the open list */
+function Adding({ m, tab, cos }: Part) {
+  if (tab === 'SHIPMENTS') return null
+  if (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS')
+    return (
+      <NewOrder cos={cos} start={m.co} sales={tab === 'SALES ORDERS'} busy={m.busy} go={(id, to) => m.actAs(id, to)} />
+    )
+  return <NewShared kind={tab} cos={cos} start={m.co} onDone={() => m.list.load()} />
+}
+function countOf({ busy, list: { total } }: DirectorDeskState) {
+  if (busy) return 'LOADING…'
+  return total === null ? '' : `${total.toLocaleString()} ROWS`
+}
+
 /** One list over the organizations: search, a new record, and the rows. */
-export function DeskList({ m, tab, cos }: { m: DirectorDeskState; tab: ListTab; cos: Co[] }) {
+export function DeskList({ m, tab, cos }: Part) {
   const { rows, total } = m.list
   return (
     <div style={card}>
@@ -51,7 +66,7 @@ export function DeskList({ m, tab, cos }: { m: DirectorDeskState; tab: ListTab; 
         <div style={{ minWidth: 280 }}>
           <Input value={m.q} placeholder="Search" onChange={e => m.setQ(e.target.value)} />
         </div>
-        <span style={{ ...lab }}>{m.busy ? 'LOADING…' : total === null ? '' : `${total.toLocaleString()} ROWS`}</span>
+        <span style={{ ...lab }}>{countOf(m)}</span>
         {total !== null && total > rows.length && (
           <span
             style={{ fontFamily: exo, fontSize: 12, color: C.faint }}
@@ -65,18 +80,7 @@ export function DeskList({ m, tab, cos }: { m: DirectorDeskState; tab: ListTab; 
           </div>
         )}
       </div>
-      {m.adding && (tab === 'EXTERNAL ORGANIZATIONS' || tab === 'GOODS & SERVICES' || tab === 'LOCATIONS') && (
-        <NewShared kind={tab} cos={cos} start={m.co} onDone={() => m.list.load()} />
-      )}
-      {m.adding && (tab === 'PURCHASE ORDERS' || tab === 'SALES ORDERS') && (
-        <NewOrder
-          cos={cos}
-          start={m.co}
-          sales={tab === 'SALES ORDERS'}
-          busy={m.busy}
-          go={(id, to) => m.actAs(id, to)}
-        />
-      )}
+      {m.adding && <Adding m={m} tab={tab} cos={cos} />}
       <div style={{ overflowX: 'auto' }}>
         <ListTable m={m} tab={tab} cos={cos} />
         {!m.busy && !m.list.failed && rows.length === 0 && (
