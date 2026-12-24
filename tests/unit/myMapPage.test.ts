@@ -121,6 +121,10 @@ const REPLAY = {
 let server: ReturnType<typeof fakeDb>
 let page: Omit<Awaited<ReturnType<typeof partOf>>, 'show'>
 const settle = (ms = 0) => act(() => new Promise(done => setTimeout(done, ms)))
+/** Waits for something that takes as long as the machine needs. */
+async function until(holds: () => boolean) {
+  for (let i = 0; i < 100 && !holds(); i++) await settle(20)
+}
 const globe = () => fake.globes.at(-1)!
 const stage = () => fake.stages.at(-1)!
 const last = (name: string) => globe().did[name]?.at(-1)
@@ -227,6 +231,7 @@ describe('the ports', () => {
     const info = { name: 'Salloum Gate', cc: 'EG' }
     await open({ 'rpc.fn_map_port_info': info }, true)
     await act(async () => globe().source.onPortInfo?.(crossing()))
+    await until(() => page.text().includes('Salloum Gate'))
     await settle(20)
     await page.leave()
 
@@ -239,9 +244,10 @@ describe('the ports', () => {
     fake.db = { ...fake.db, rpc: slow }
     page = await partOf(MyMapClient, { isAdmin: true, companyName: 'Nile' })
     await settle(100)
+    await until(() => globe().source.satInfo().ports?.length === 2)
     expect(globe().source.satInfo().ports).toHaveLength(2)
     await act(async () => globe().source.onPortInfo?.(crossing()))
-    await settle(100)
+    await until(() => page.text().includes('Salloum Gate'))
     expect(page.text()).toContain('Salloum Gate')
   })
 })

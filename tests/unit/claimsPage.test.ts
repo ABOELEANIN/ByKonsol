@@ -71,6 +71,7 @@ const CLAIM: Claim = {
 const HOME: Home = {
   ...{ on: { CST: true, DRW: true, EDF: true }, two_people: true, me: 'u1', is_admin: true },
   ...{ guarantees: [GUARANTEE], claims: [CLAIM], money: [MONEY] },
+  programmes: [],
   deadlines: [
     { kind: 'GUARANTEE', what: 'LG-1', due: '2025-12-31', days_left: -3 },
     { kind: 'CLAIM', what: 'DRW-1', due: '2027-01-05', days_left: 12 },
