@@ -5,7 +5,7 @@ import { answer, fakeDb, sent, type Call } from './support/fakeDb'
 const now = vi.hoisted(() => ({ admin: {}, own: {}, imap: null as object | null, smtp: vi.fn() }))
 vi.mock('@/infra/supabase/server', () => ({ createClient: async () => now.own }))
 vi.mock('@/infra/supabase/admin', () => ({ createAdminClient: () => now.admin }))
-vi.mock('@/features/messaging/mailServer', async original => ({
+vi.mock('@/features/messaging/lib/imap', async original => ({
   ...(await original<object>()),
   imapClient: async () => {
     if (!now.imap) throw new Error('connect ECONNREFUSED')

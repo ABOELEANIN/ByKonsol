@@ -117,9 +117,9 @@
       "file": "src/app/api/flow/ai/route.ts",
       "rule": "security/detect-unsafe-regex",
       "count": 1,
-      "reason": "Lengths bounded ({1,2000}); the worst 90 KB input took 54 ms on 2026-12-23. It only finds a PDF link, then fetchPublic() limits the fetch.",
-      "date": "2026-12-23",
-      "code": ["86d595e19248"]
+      "reason": "Lengths bounded ({1,2000}); the worst 90 KB input took 54 ms on 2026-12-23. It only finds a PDF link, then fetchPublic() limits the fetch. Same expression, only the code around it changed; timed again: 52 ms.",
+      "date": "2026-12-24",
+      "code": ["3e6e89acda2a"]
     },
     {
       "file": "src/features/orders/lib/ordersMapping.ts",

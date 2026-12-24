@@ -524,41 +524,24 @@ const ownItems = (a: Args) =>
   !!me?.item_company && (a?.p_tenant == null || (a.p_tenant === me.tenant && me.tenant_org === me.item_company))
 const emptyArgs = (a: Args) => !a || Object.keys(a).every(k => a[k] == null)
 
-function answer(fn: string, a: Args): unknown {
-  if (!me) return undefined
-  switch (fn) {
-    case 'mdx_lookup': {
-      const c = String(a?.p_code || '').toUpperCase()
-      if (a?.p_once) return undefined // each value once: only the database can say which row stands for it
-      return MDX.includes(c) || c === 'PRT' ? mdxLookup(c, a) : undefined
-    }
-    case 'fn_master_uoms':
-      return emptyArgs(a) ? mem.get('master:uoms')?.data : undefined
-    case 'fn_master_incoterms':
-      return emptyArgs(a) ? mem.get('master:incoterms')?.data : undefined
-    case 'fn_partner_list_v2':
-      return emptyArgs(a) || (!me.all && a?.p_company === me.tenant) ? mem.get('partners')?.data : undefined
-    case 'fn_order_item_search':
-      return ownItems(a) ? itemSearch(a, 30, 'order') : undefined
-    case 'fn_bom_item_search':
-      return ownItems(a) ? itemSearch(a, 30, 'bom') : undefined
-    case 'fn_unlocode_search':
-      return portSearch(a)
-    case 'fn_hs_search':
-      return hsSearch(a)
-  }
-  return undefined
+const kept = (key: string) => mem.get(key)?.data
+/** The database functions that are answered here, when the list they need is kept. */
+const LOCAL: Record<string, (a: Args, who: Me) => unknown> = {
+  mdx_lookup: a => {
+    if (a?.p_once) return undefined // each value once: only the database can say which row stands for it
+    const c = str(a?.p_code).toUpperCase()
+    return MDX.includes(c) || c === 'PRT' ? mdxLookup(c, a) : undefined
+  },
+  fn_master_uoms: a => (emptyArgs(a) ? kept('master:uoms') : undefined),
+  fn_master_incoterms: a => (emptyArgs(a) ? kept('master:incoterms') : undefined),
+  fn_partner_list_v2: (a, who) =>
+    emptyArgs(a) || (!who.all && a?.p_company === who.tenant) ? kept('partners') : undefined,
+  fn_order_item_search: a => (ownItems(a) ? itemSearch(a, 30, 'order') : undefined),
+  fn_bom_item_search: a => (ownItems(a) ? itemSearch(a, 30, 'bom') : undefined),
+  fn_unlocode_search: portSearch,
+  fn_hs_search: hsSearch,
 }
-const LOCAL = new Set([
-  'mdx_lookup',
-  'fn_master_uoms',
-  'fn_master_incoterms',
-  'fn_partner_list_v2',
-  'fn_order_item_search',
-  'fn_bom_item_search',
-  'fn_unlocode_search',
-  'fn_hs_search',
-])
+const answer = (fn: string, a: Args) => (me ? LOCAL[fn](a, me) : undefined)
 
 /* ---------- shared identity answers (20 Dec 2026, owner "go for 1") ----------
  * Many parts of one page ask the database the same "who am I" questions at the same moment
@@ -701,7 +684,7 @@ export function wrapClient<C extends object>(client: C): C {
         })(),
       )
     }
-    if (!LOCAL.has(fn) || opts) {
+    if (!Object.hasOwn(LOCAL, fn) || opts) {
       if (isWrite(fn) && !fn.startsWith('fn_cache_')) {
         dirty = true
         shared.clear()

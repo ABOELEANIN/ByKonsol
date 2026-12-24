@@ -261,90 +261,104 @@ function printStamp(lang?: string, d: Date = new Date()): string {
   return `${when} (${tz && tz !== 'UTC' && tz !== 'Etc/UTC' ? tz + ', ' : ''}${utc})`
 }
 
-/** Full printable HTML page (one document, any number of pages). Header, footer and watermark repeat on every page. */
-export function renderDocument(
-  raw: DocSettings | null | undefined,
-  opt: {
-    title?: string
-    bodyHtml: string
-    lang?: string
-    printedOn?: string
-    printedBy?: string
-    labels?: { page?: string; of?: string; printed?: string; by?: string }
-    pages?: number
-  },
-): string {
-  const s = withDefaults(raw),
-    h = s.header,
-    f = s.footer,
-    st = s.stamp,
-    w = s.watermark
-  const acc = /^#[0-9a-fA-F]{3,8}$/.test(s.accent) ? s.accent : DOC_DEFAULTS.accent
-  const hasH = h.show !== false && !!(img(h.logo) || img(h.logo2) || h.name || h.name2 || h.lines)
-  const hasF = f.show !== false && !!(f.left || f.center || f.right || img(f.logo))
-  const logoH = num(h.logoH, 18, 8, 40)
-  const H = hasH ? Math.max(30, logoH + 16) : 12,
-    F = hasF ? 24 : 12
+type Settled = ReturnType<typeof withDefaults>
+const COLOR = /^#[0-9a-fA-F]{3,8}$/
+const picture = (src: string | undefined, cls: string) =>
+  img(src) ? `<img class="${cls}" src="${img(src)}" alt="">` : ''
+const when = (yes: unknown, html: string) => (yes ? html : '')
+
+const hasHeader = (h: DocHeader) =>
+  h.show !== false && [img(h.logo), img(h.logo2), h.name, h.name2, h.lines].some(Boolean)
+const hasFooter = (f: DocFooter) => f.show !== false && [f.left, f.center, f.right, img(f.logo)].some(Boolean)
+
+function headerHtml(h: DocHeader) {
+  if (!hasHeader(h)) return ''
+  const names = `${when(h.name, `<div class="n1">${esc(h.name)}</div>`)}${when(h.name2, `<div class="n2">${esc(h.name2)}</div>`)}`
+  const nameBlock = `<div class="nm">${names}<div class="ln">${lines(h.lines)}</div></div>`
   const lay = h.layout || 'split'
-  const nameBlock = `<div class="nm">${h.name ? `<div class="n1">${esc(h.name)}</div>` : ''}${h.name2 ? `<div class="n2">${esc(h.name2)}</div>` : ''}<div class="ln">${lines(h.lines)}</div></div>`
-  const logo = img(h.logo) ? `<img class="lg" src="${img(h.logo)}" alt="">` : ''
-  const logo2 = img(h.logo2) ? `<img class="lg" src="${img(h.logo2)}" alt="">` : ''
-  const header = !hasH
-    ? ''
-    : lay === 'split'
-      ? `<div class="hrow">${logo}<div class="sp"></div>${nameBlock}${logo2}</div>`
-      : `<div class="hrow ${lay}">${logo}${nameBlock}${logo2}</div>`
+  const row = lay === 'split' ? ['hrow', '<div class="sp"></div>'] : [`hrow ${lay}`, '']
+  return `<div class="${row[0]}">${picture(h.logo, 'lg')}${row[1]}${nameBlock}${picture(h.logo2, 'lg')}</div>`
+}
+const footerHtml = (f: DocFooter) =>
+  when(
+    hasFooter(f),
+    `<div class="frow"><div class="fc l">${lines(f.left)}</div><div class="fc c">${picture(f.logo, 'fl')}${lines(f.center)}</div><div class="fc r">${lines(f.right)}</div></div>`,
+  )
+
+/** The words or picture behind the text of every page. */
+function watermarkHtml(w: DocWatermark) {
+  const opacity = num(w.opacity, 0.08, 0.02, 0.6),
+    turn = `rotate(${-num(w.angle, 35, -90, 90)}deg)`,
+    size = num(w.size, 72, 16, 200)
+  if (w.kind === 'text' && w.text)
+    return `<div class="wm"><div style="transform:${turn};font-size:${size}pt;color:${COLOR.test(w.color || '') ? w.color : '#000'};opacity:${opacity};font-weight:800;white-space:nowrap;letter-spacing:.06em">${esc(w.text)}</div></div>`
+  if (w.kind === 'image' && img(w.image))
+    return `<div class="wm"><img src="${img(w.image)}" alt="" style="width:${size * 1.6}mm;max-width:90%;opacity:${opacity};transform:${turn}"></div>`
+  return ''
+}
+
+const SIDE: Record<string, string> = { left: 'flex-start', center: 'center' }
+/** The stamp with its signature: at the end of the text, or at the bottom of every page. `bottom` is in mm. */
+function stampHtml(st: DocStamp, bottom: number) {
+  if (!st.show || !img(st.image)) return { end: '', every: '' }
+  const signature = when(
+    st.caption,
+    `<div class="stc" style="opacity:${num(st.sigOpacity, 1, 0.1, 1)}">${esc(st.caption)}</div>`,
+  )
+  const stamp = `<div class="stp"><img src="${img(st.image)}" alt="" style="width:${num(st.size, 38, 15, 90)}mm;opacity:${num(st.opacity, 0.9, 0.1, 1)};transform:rotate(${num(st.rotate, -8, -45, 45)}deg)">${signature}</div>`
+  const side = `justify-content:${SIDE[st.pos || ''] || 'flex-end'}`
+  return st.where === 'every'
+    ? { end: '', every: `<div class="stev" style="${side};bottom:${bottom}mm">${stamp}</div>` }
+    : { end: `<div class="stend" style="${side}">${stamp}</div>`, every: '' }
+}
+
+type Printed = {
+  lang?: string
+  printedOn?: string
+  printedBy?: string
+  labels?: { page?: string; of?: string; printed?: string; by?: string }
+  pages?: number
+}
+/** A text inside the style sheet of the page. */
+const cssText = (t: string) =>
+  '"' +
+  t
+    .replace(/[\\"]/g, '\\$&')
+    .replace(/</g, '\\3C ')
+    .replace(/[\r\n]+/g, ' ') +
+  '"'
+/** The strip below the pages: who printed it (owner 17 Dec 2026, bottom left), the page number and the print date. */
+function bottomStrip(s: Settled, opt: Printed) {
   const L = { page: 'Page', of: 'of', printed: 'Printed', by: 'Printed by', ...(opt.labels || {}) }
-  const byTxt = s.printedBy && opt.printedBy ? `${L.by}: ${opt.printedBy}` : '' // who printed (owner 17 Dec 2026), bottom left
-  const printed = s.printDate ? `${L.printed}: ${opt.printedOn || printStamp(opt.lang)}` : ''
-  const MB = s.pageNo || s.printDate || byTxt ? 7 : 0 // bottom page margin that holds page number and print date
-  const cs = (t: string) =>
-    '"' +
-    t
-      .replace(/[\\"]/g, '\\$&')
-      .replace(/</g, '\\3C ')
-      .replace(/[\r\n]+/g, ' ') +
-    '"'
-  const mbox = 'font-family:Arial,sans-serif;font-size:7.5pt;color:#555;vertical-align:top;padding-top:1mm'
-  const marginCss = !MB
-    ? ''
-    : `@page{margin:0 0 ${MB}mm 0;${s.pageNo ? `@bottom-center{content:${cs(L.page + ' ')} counter(page) ${cs(' ' + L.of + ' ')} counter(pages);${mbox}}` : ''}${byTxt ? `@bottom-left{content:${cs(byTxt)};${mbox};text-align:left;padding-left:14mm}` : ''}${printed ? `@bottom-right{content:${cs(printed)};${mbox};text-align:right;padding-right:14mm}` : ''}}`
-  const screenStrip = !MB
-    ? ''
-    : `<div class="mbs"><span>${esc(byTxt)}</span><span>${s.pageNo ? esc(`${L.page} 1 ${L.of} ${opt.pages || 1}`) : ''}</span><span>${esc(printed)}</span></div>`
-  const sig = st.show && st.caption ? `<link rel="stylesheet" href="${esc(sigFontsUrl([sigFont(st.font)]))}">` : ''
-  const footer = !hasF
-    ? ''
-    : `<div class="frow"><div class="fc l">${lines(f.left)}</div><div class="fc c">${img(f.logo) ? `<img class="fl" src="${img(f.logo)}" alt="">` : ''}${lines(f.center)}</div><div class="fc r">${lines(f.right)}</div></div>`
-  const wmOp = num(w.opacity, 0.08, 0.02, 0.6),
-    wmAng = num(w.angle, 35, -90, 90),
-    wmSize = num(w.size, 72, 16, 200)
-  const wm =
-    w.kind === 'text' && w.text
-      ? `<div class="wm"><div style="transform:rotate(${-wmAng}deg);font-size:${wmSize}pt;color:${/^#[0-9a-fA-F]{3,8}$/.test(w.color || '') ? w.color : '#000'};opacity:${wmOp};font-weight:800;white-space:nowrap;letter-spacing:.06em">${esc(w.text)}</div></div>`
-      : w.kind === 'image' && img(w.image)
-        ? `<div class="wm"><img src="${img(w.image)}" alt="" style="width:${wmSize * 1.6}mm;max-width:90%;opacity:${wmOp};transform:rotate(${-wmAng}deg)"></div>`
-        : ''
-  const sSize = num(st.size, 38, 15, 90),
-    sOp = num(st.opacity, 0.9, 0.1, 1),
-    sRot = num(st.rotate, -8, -45, 45),
-    sigOp = num(st.sigOpacity, 1, 0.1, 1)
-  const stampImg =
-    st.show && img(st.image)
-      ? `<div class="stp"><img src="${img(st.image)}" alt="" style="width:${sSize}mm;opacity:${sOp};transform:rotate(${sRot}deg)">${st.caption ? `<div class="stc" style="opacity:${sigOp}">${esc(st.caption)}</div>` : ''}</div>`
-      : ''
-  const sPos = st.pos === 'left' ? 'flex-start' : st.pos === 'center' ? 'center' : 'flex-end'
-  const stampEnd =
-    stampImg && st.where !== 'every' ? `<div class="stend" style="justify-content:${sPos}">${stampImg}</div>` : ''
-  const stampEvery =
-    stampImg && st.where === 'every'
-      ? `<div class="stev" style="justify-content:${sPos};bottom:${F + 2}mm">${stampImg}</div>`
-      : ''
-  const paper = `${s.paper === 'Letter' ? 'letter' : s.paper === 'Legal' ? 'legal' : s.paper} ${s.orient === 'landscape' ? 'landscape' : 'portrait'}`
-  return `<!DOCTYPE html><html lang="${esc(opt.lang || 'en')}" dir="${s.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(opt.title || 'Document')}</title>${sig}
-<style>
-@page{size:${paper};margin:0}
-${marginCss}
+  const by = when(s.printedBy && opt.printedBy, `${L.by}: ${opt.printedBy}`)
+  const printed = when(s.printDate, `${L.printed}: ${opt.printedOn || printStamp(opt.lang)}`)
+  if (!s.pageNo && !s.printDate && !by) return { height: 0, css: '', html: '' }
+  const height = 7 // the bottom page margin in mm
+  const box = 'font-family:Arial,sans-serif;font-size:7.5pt;color:#555;vertical-align:top;padding-top:1mm'
+  const number = `@bottom-center{content:${cssText(L.page + ' ')} counter(page) ${cssText(' ' + L.of + ' ')} counter(pages);${box}}`
+  const left = `@bottom-left{content:${cssText(by)};${box};text-align:left;padding-left:14mm}`
+  const right = `@bottom-right{content:${cssText(printed)};${box};text-align:right;padding-right:14mm}`
+  return {
+    height,
+    css: `@page{margin:0 0 ${height}mm 0;${when(s.pageNo, number)}${when(by, left)}${when(printed, right)}}`,
+    html: `<div class="mbs"><span>${esc(by)}</span><span>${when(s.pageNo, esc(`${L.page} 1 ${L.of} ${opt.pages || 1}`))}</span><span>${esc(printed)}</span></div>`,
+  }
+}
+/** On the screen the strip is drawn; a printer puts it in the margin of the page. */
+const stripOnScreen = (mm: number) =>
+  when(
+    mm,
+    `.ftr{bottom:${mm}mm}.stev{margin-bottom:${mm}mm}.mbs{position:fixed;left:0;right:0;bottom:0;height:${mm}mm;padding:1mm 14mm 0;box-sizing:border-box;display:flex;font:7.5pt Arial,sans-serif;color:#555;z-index:2}.mbs span{flex:1}.mbs span:nth-child(2){text-align:center}.mbs span:nth-child(3){text-align:right}`,
+  )
+
+/** The style sheet of a document. H and F are the heights of its header and footer in mm. */
+function documentCss(s: Settled, H: number, F: number, strip: { height: number; css: string }) {
+  const { header: h, footer: f, stamp: st } = s
+  const acc = COLOR.test(s.accent) ? s.accent : DOC_DEFAULTS.accent
+  const logoH = num(h.logoH, 18, 8, 40)
+  const paper = `${/^L/.test(s.paper) ? s.paper.toLowerCase() : s.paper} ${s.orient}`
+  return `@page{size:${paper};margin:0}
+${strip.css}
 html,body{margin:0;padding:0;background:#fff}
 body{font-family:Arial,'Segoe UI','Noto Sans','Noto Sans Arabic','Noto Sans SC',sans-serif;color:#111;font-size:10.5pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hdr{position:fixed;top:0;left:0;right:0;height:${H}mm;padding:8mm 14mm 0;box-sizing:border-box;z-index:2;background:transparent}
@@ -367,11 +381,30 @@ table.pg>tbody>tr>td{padding:0 14mm}
 .stp{text-align:center}.stc{font-family:${sigFontCss(st.font)};font-size:17pt;line-height:1.1;color:#1b2a4a;margin-top:1mm;white-space:nowrap}
 h1.doc-title{font-size:15pt;margin:0 0 4mm;color:${acc};letter-spacing:.04em}
 .doc table{border-collapse:collapse;width:100%}.doc th,.doc td{border:0.3mm solid #bbb;padding:1.6mm 2.2mm;text-align:start;font-size:9.5pt}.doc th{background:#f1f3f7}
-@media screen{body{min-height:100vh}${MB ? `.ftr{bottom:${MB}mm}.stev{margin-bottom:${MB}mm}.mbs{position:fixed;left:0;right:0;bottom:0;height:${MB}mm;padding:1mm 14mm 0;box-sizing:border-box;display:flex;font:7.5pt Arial,sans-serif;color:#555;z-index:2}.mbs span{flex:1}.mbs span:nth-child(2){text-align:center}.mbs span:nth-child(3){text-align:right}` : ''}}
+@media screen{body{min-height:100vh}${stripOnScreen(strip.height)}}
 @media print{.mbs{display:none}}
-</style></head><body>
-${wm}${screenStrip}<div class="hdr">${header}</div><div class="ftr">${footer}</div>${stampEvery}
-<table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="doc">${opt.title ? `<h1 class="doc-title">${esc(opt.title)}</h1>` : ''}${opt.bodyHtml}</div>${stampEnd}</td></tr></tbody></table>
+`
+}
+
+/** Full printable HTML page (one document, any number of pages). Header, footer and watermark repeat on every page. */
+export function renderDocument(
+  raw: DocSettings | null | undefined,
+  opt: Printed & { title?: string; bodyHtml: string },
+): string {
+  const s = withDefaults(raw)
+  const H = hasHeader(s.header) ? Math.max(30, num(s.header.logoH, 18, 8, 40) + 16) : 12,
+    F = hasFooter(s.footer) ? 24 : 12
+  const strip = bottomStrip(s, opt)
+  const stamp = stampHtml(s.stamp, F + 2)
+  const signs = when(
+    s.stamp.show && s.stamp.caption,
+    `<link rel="stylesheet" href="${esc(sigFontsUrl([sigFont(s.stamp.font)]))}">`,
+  )
+  return `<!DOCTYPE html><html lang="${esc(opt.lang || 'en')}" dir="${s.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(opt.title || 'Document')}</title>${signs}
+<style>
+${documentCss(s, H, F, strip)}</style></head><body>
+${watermarkHtml(s.watermark)}${strip.html}<div class="hdr">${headerHtml(s.header)}</div><div class="ftr">${footerHtml(s.footer)}</div>${stamp.every}
+<table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="doc">${when(opt.title, `<h1 class="doc-title">${esc(opt.title)}</h1>`)}${opt.bodyHtml}</div>${stamp.end}</td></tr></tbody></table>
 </body></html>`
 }
 

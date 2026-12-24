@@ -73,56 +73,36 @@ const UPLOAD = {
   parts: numberIn(1, 10_000),
 }
 
-export async function POST(req: NextRequest) {
-  const {
-    kind,
-    company,
-    text: data,
-    file,
-    mediaType,
-    fileName,
-    part,
-    parts,
-  } = await readBody(req, UPLOAD, { large: true })
-  if (!kind && !company) return refuse('Nothing was sent', 400)
-  if (!kind) return refuse('Unknown order type', 400)
+type Upload = Awaited<ReturnType<typeof readBody<typeof UPLOAD>>>
+type Party = { name: string | null; tax_id: string | null; country: string | null; tax_id_verified: boolean | null }
+const partyLine = (p: Party) =>
+  `${p.name} | ${p.tax_id_verified === false ? '(temporary, no tax ID yet)' : p.tax_id} | ${p.country}`
 
-  const supabase = await createClient()
-  const { data: allowed, error: permErr } = await canBulkOrders(supabase, { p_company: company })
-  if (permErr || !allowed)
-    return refuse('Only the Logistics Manager can upload files in any format. Others can use the order form.', 403)
-
-  const admin = createAdminClient()
-  // one file is read in several parts, so the limit is per organization and generous
-  if (!(await rateOk(admin, rateKey('ai-import', String(company)), 200, 60)))
-    return refuse('Too many tries. Please wait an hour and try again', 429)
-  const [{ data: key }, { data: st }, inc, uom, parties] = await Promise.all([
-    flowAiKey(admin),
-    flowAiStatus(supabase),
+const WHAT: Record<'PO' | 'SO', string> = {
+  PO: 'purchase orders (the external organization is the SUPPLIER)',
+  SO: 'sales orders (the external organization is the CUSTOMER)',
+}
+/** The rules for reading an order, with the codes and external organizations it may name. */
+async function rulesFor(
+  admin: ReturnType<typeof createAdminClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  kind: 'PO' | 'SO',
+  company: string,
+) {
+  const [inc, uom, parties] = await Promise.all([
     masterIncoterms(admin),
     masterUoms(admin),
     myPartnerCompaniesJ(supabase, { p_company: company, p_types: kind === 'PO' ? ['VND'] : ['CUS'] }),
   ])
-  if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
-
   const incoterms = (inc.data || []).map(x => x.code)
   const uoms = (uom.data || [])
     .filter(x => (x.use || '').trim().toLowerCase() !== 'charge')
     .map(x => `${x.code} (${x.name})`)
-  type Party = { name: string | null; tax_id: string | null; country: string | null; tax_id_verified: boolean | null }
   const known = ((parties.data || []) as Party[])
-    .map(p => ({ name: p.name, tax_id: p.tax_id, country_code: p.country, tax_id_verified: p.tax_id_verified }))
-    .filter(s => s.name)
-    .map(
-      s => `${s.name} | ${s.tax_id_verified === false ? '(temporary, no tax ID yet)' : s.tax_id} | ${s.country_code}`,
-    )
+    .filter(p => p.name)
+    .map(partyLine)
     .slice(0, 400)
-
-  const what =
-    kind === 'PO'
-      ? 'purchase orders (the external organization is the SUPPLIER)'
-      : 'sales orders (the external organization is the CUSTOMER)'
-  const system = `You turn messy business data into ${what} for a logistics portal. Return one row per order line through the "rows" tool.
+  return `You turn messy business data into ${WHAT[kind]} for a logistics portal. Return one row per order line through the "rows" tool.
 Rules:
 - Copy values exactly; do not invent order numbers, tax IDs, prices or quantities. Leave a field empty when it is not in the data.
 - Header values (order number, date, external organization, Incoterm, currency) usually appear once per order; repeat them on every line of that order.
@@ -133,48 +113,75 @@ Rules:
 - Put anything you assumed or could not read in "notes", in short plain sentences.
 Known external organizations of this organization (name | tax ID | country):
 ${known.join('\n') || '(none yet)'}`
+}
 
-  const content: Record<string, unknown>[] = []
-  if (file && mediaType === 'application/pdf')
-    content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file } })
-  else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType))
-    content.push({ type: 'image', source: { type: 'base64', media_type: mediaType, data: file } })
-  content.push({
-    type: 'text',
-    text: `File: ${fileName || 'upload'}${parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''}\n\n${data ? `Data:\n"""\n${data.slice(0, 120000)}\n"""` : 'The data is in the attached file.'}`,
-  })
+/** The file itself where the AI can look at it, and what is known about it in words. */
+function contentOf({ file, mediaType, fileName, part, parts, text: data }: Upload) {
+  const source = { type: 'base64', media_type: mediaType, data: file }
+  const looked: Record<string, unknown>[] = []
+  if (file && mediaType === 'application/pdf') looked.push({ type: 'document', source })
+  else if (file && /^image\/(png|jpeg|gif|webp)$/.test(mediaType)) looked.push({ type: 'image', source })
+  const which = parts && parts > 1 ? ` (part ${part} of ${parts}; the same orders may continue in other parts)` : ''
+  const words = data ? `Data:\n"""\n${data.slice(0, 120000)}\n"""` : 'The data is in the attached file.'
+  return [...looked, { type: 'text', text: `File: ${fileName || 'upload'}${which}\n\n${words}` }]
+}
 
-  const question = {
-    model: st?.model || 'claude-sonnet-5-5',
-    max_tokens: 16000,
-    system,
-    messages: [{ role: 'user', content }],
-    tools: [
-      {
-        name: 'rows',
-        description: 'The order lines found in the data',
-        input_schema: {
-          type: 'object',
-          properties: { rows: { type: 'array', items: ROW }, notes: { type: 'array', items: { type: 'string' } } },
-          required: ['rows'],
-        },
-      },
-    ],
-    tool_choice: { type: 'tool', name: 'rows' },
-  }
-  let j: ClaudeAnswer
-  try {
-    j = await askClaude(String(key), question, 52_000, aiMeter(admin, company, 'order-import'))
-  } catch (e) {
-    return refuse(errorText(e), 502)
-  }
+const ROWS_TOOL = {
+  name: 'rows',
+  description: 'The order lines found in the data',
+  input_schema: {
+    type: 'object',
+    properties: { rows: { type: 'array', items: ROW }, notes: { type: 'array', items: { type: 'string' } } },
+    required: ['rows'],
+  },
+}
+/** The rows the AI found, with its remarks. */
+function found(j: ClaudeAnswer) {
   const out = toolUseInput<{ rows?: unknown[]; notes?: string[] }>(j) || {}
   const cut = j.stop_reason === 'max_tokens'
-  return NextResponse.json({
+  return {
     rows: Array.isArray(out.rows) ? out.rows : [],
     notes: [
       ...(out.notes || []),
       ...(cut ? ['This part was too long to read completely; split the file into smaller files.'] : []),
     ],
-  })
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const upload = await readBody(req, UPLOAD, { large: true })
+  const { kind, company } = upload
+  if (!kind) return refuse(company ? 'Unknown order type' : 'Nothing was sent', 400)
+
+  const supabase = await createClient()
+  const { data: allowed, error: permErr } = await canBulkOrders(supabase, { p_company: company })
+  if (permErr || !allowed)
+    return refuse('Only the Logistics Manager can upload files in any format. Others can use the order form.', 403)
+
+  const admin = createAdminClient()
+  // one file is read in several parts, so the limit is per organization and generous
+  if (!(await rateOk(admin, rateKey('ai-import', String(company)), 200, 60)))
+    return refuse('Too many tries. Please wait an hour and try again', 429)
+  const [{ data: key }, { data: st }, system] = await Promise.all([
+    flowAiKey(admin),
+    flowAiStatus(supabase),
+    rulesFor(admin, supabase, kind, company),
+  ])
+  if (!key) return refuse('No AI service key is saved yet. The Portal Super Admin can add it under AI SETTINGS.', 400)
+
+  const question = {
+    model: st?.model || 'claude-sonnet-5-5',
+    max_tokens: 16000,
+    system,
+    messages: [{ role: 'user', content: contentOf(upload) }],
+    tools: [ROWS_TOOL],
+    tool_choice: { type: 'tool', name: 'rows' },
+  }
+  try {
+    return NextResponse.json(
+      found(await askClaude(String(key), question, 52_000, aiMeter(admin, company, 'order-import'))),
+    )
+  } catch (e) {
+    return refuse(errorText(e), 502)
+  }
 }

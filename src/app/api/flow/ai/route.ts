@@ -129,6 +129,9 @@ const textOf = (res: ClaudeAnswer, sep: string) =>
     .join(sep)
     .trim()
 
+/** Is the AI less sure than the box asks for? */
+const isUnsure = (job: Job, confidence: unknown) => Number(confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
+
 async function runRouter(job: Job, run: Run) {
   const cats: { name: string; description?: string }[] = job.config.categories || []
   const res = await claude(
@@ -154,7 +157,7 @@ async function runRouter(job: Job, run: Run) {
     run,
   )
   const a = toolInput<{ category: string; confidence: number; reason: string }>(res, 'choose')
-  const unsure = Number(a.confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
+  const unsure = isUnsure(job, a.confidence)
   return {
     outcome: unsure ? 'FALLBACK' : a.category,
     output: a,
@@ -164,27 +167,25 @@ async function runRouter(job: Job, run: Run) {
   }
 }
 
+type Field = NonNullable<BoxConfig['fields']>[number]
+const fieldSchema = (f: Field) => ({
+  type: f.type === 'number' || f.type === 'boolean' ? f.type : 'string',
+  description: [f.label, f.description, f.type === 'date' ? 'YYYY-MM-DD' : ''].filter(Boolean).join(' · '),
+})
+/** A PDF link in the step text is read as the document: public https hosts only, 10 MB at most. */
+async function linkedPdf(url: string, run: Run): Promise<Block[]> {
+  const pdf = await fetchPublic(url, { maxBytes: 10_000_000, timeoutMs: run.time.upTo(12_000) })
+  if (!pdf) return [] // the text alone is read then
+  const data = Buffer.from(pdf).toString('base64')
+  return [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } }]
+}
+
 async function runExtract(job: Job, run: Run) {
-  const fields: { key: string; label?: string; type?: string; description?: string }[] = job.config.fields || []
-  const props: Record<string, { type: string; description: string }> = {}
-  for (const f of fields)
-    props[f.key] = {
-      type: f.type === 'number' ? 'number' : f.type === 'boolean' ? 'boolean' : 'string',
-      description: [f.label, f.description, f.type === 'date' ? 'YYYY-MM-DD' : ''].filter(Boolean).join(' · '),
-    }
+  const fields = job.config.fields || []
+  const props = Object.fromEntries(fields.map(f => [f.key, fieldSchema(f)]))
   props.confidence = { type: 'number', description: '0 to 1: how sure you are that the values are right' }
-  const content: Block[] = []
-  // A PDF link in the step text is read as the document: public https hosts only, 10 MB at most.
-  const url = (job.text.match(/https:\/\/[^\s?#]{1,2000}?\.pdf(\?[^\s]{0,2000})?/i) || [])[0]
-  if (url) {
-    const pdf = await fetchPublic(url, { maxBytes: 10_000_000, timeoutMs: run.time.upTo(12_000) })
-    if (pdf)
-      content.push({
-        type: 'document',
-        source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(pdf).toString('base64') },
-      })
-    /* otherwise fall back to the text */
-  }
+  const url = job.text.match(/https:\/\/[^\s?#]{1,2000}?\.pdf(\?[^\s]{0,2000})?/i)?.[0]
+  const content = url ? await linkedPdf(url, run) : []
   content.push({
     type: 'text',
     text: `Pull these fields out of the ${url ? 'attached document and the' : ''} text below. Leave a field empty if it is not there; never guess.\n\nText:\n"""${job.text.slice(0, 20000)}"""`,
@@ -200,7 +201,7 @@ async function runExtract(job: Job, run: Run) {
   )
   const a = toolInput<Record<string, unknown>>(res, 'fields')
   const { confidence, ...vals } = a
-  const unsure = Number(confidence ?? 0) < Number(job.config.min_confidence ?? 0.6)
+  const unsure = isUnsure(job, confidence)
   return {
     outcome: unsure ? 'FALLBACK' : null,
     output: a,
@@ -212,20 +213,20 @@ async function runExtract(job: Job, run: Run) {
   }
 }
 
+const HOW: Record<string, (language: string) => string> = {
+  summary: () => 'Write a short, clear summary.',
+  translate: language => `Translate into ${language}. Keep names, numbers and references unchanged.`,
+  reply: () => 'Draft a polite, professional reply that can be sent as it is.',
+}
+
 async function runWrite(job: Job, run: Run) {
   const style = job.config.style || 'free'
-  const how =
-    style === 'summary'
-      ? 'Write a short, clear summary.'
-      : style === 'translate'
-        ? `Translate into ${job.config.language || 'English'}. Keep names, numbers and references unchanged.`
-        : style === 'reply'
-          ? 'Draft a polite, professional reply that can be sent as it is.'
-          : ''
+  const language = job.config.language
+  const how = HOW[style]?.(language || 'English') ?? ''
   const res = await claude(
     job,
     {
-      system: SYS(job) + (job.config.language && style !== 'translate' ? `\n\nWrite in ${job.config.language}.` : ''),
+      system: SYS(job) + (language && style !== 'translate' ? `\n\nWrite in ${language}.` : ''),
       messages: [
         {
           role: 'user',
@@ -278,62 +279,58 @@ async function runGuard(job: Job, run: Run) {
   )
   const a = toolInput<{ safe: boolean; problems: string[]; confidence: number }>(res, 'verdict')
   const safe = !!a.safe && Number(a.confidence ?? 1) >= 0.5
+  const problems = (a.problems || []).join('; ')
   return {
     outcome: safe ? 'YES' : 'NO',
     output: a,
     vars: { safe, problems: a.problems },
-    note: safe ? 'Passed the checks' : `Blocked: ${(a.problems || []).join('; ')}`,
-    steps: [{ note: (a.problems || []).join('; ') || 'no problems found' }],
+    note: safe ? 'Passed the checks' : `Blocked: ${problems}`,
+    steps: [{ note: problems || 'no problems found' }],
   }
 }
 
 // ── The autonomous agent ─────────────────────────────────────────────────────
+type ToolDef = { name: string; description: string; input_schema: Obj }
+const words = (names: string[], required = names) => ({
+  type: 'object',
+  properties: Object.fromEntries(names.map(n => [n, { type: 'string' }])),
+  required,
+})
+const TOOL_DEF: Record<string, (t: ToolCfg) => ToolDef> = {
+  webhook: t => ({
+    name: `call_${(t.name || 'tool')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .slice(0, 40)}`,
+    description: t.description || `Call ${t.name}`,
+    input_schema: { type: 'object', properties: { payload: { type: 'object', description: 'JSON to send' } } },
+  }),
+  email: () => ({
+    name: 'send_email',
+    description: 'Send an email',
+    input_schema: words(['to', 'subject', 'body']),
+  }),
+  notify: () => ({
+    name: 'notify_team',
+    description: 'Send an in-app message to a team',
+    input_schema: words(['title', 'message'], ['message']),
+  }),
+  lookup: () => ({
+    name: 'lookup_shipment',
+    description: 'Look up a shipment by its reference: status, steps, data',
+    input_schema: words(['reference']),
+  }),
+  knowledge: () => ({
+    name: 'search_knowledge',
+    description: 'Search the organization documents',
+    input_schema: words(['query']),
+  }),
+}
 function agentTools(job: Job) {
-  const tools: { name: string; description: string; input_schema: Obj }[] = []
+  const tools: ToolDef[] = []
   const map: Record<string, ToolCfg> = {}
   for (const t of job.config.tools || []) {
-    let def: (typeof tools)[number] | undefined
-    if (t.type === 'webhook')
-      def = {
-        name: `call_${(t.name || 'tool')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '_')
-          .slice(0, 40)}`,
-        description: t.description || `Call ${t.name}`,
-        input_schema: { type: 'object', properties: { payload: { type: 'object', description: 'JSON to send' } } },
-      }
-    else if (t.type === 'email')
-      def = {
-        name: 'send_email',
-        description: 'Send an email',
-        input_schema: {
-          type: 'object',
-          properties: { to: { type: 'string' }, subject: { type: 'string' }, body: { type: 'string' } },
-          required: ['to', 'subject', 'body'],
-        },
-      }
-    else if (t.type === 'notify')
-      def = {
-        name: 'notify_team',
-        description: 'Send an in-app message to a team',
-        input_schema: {
-          type: 'object',
-          properties: { title: { type: 'string' }, message: { type: 'string' } },
-          required: ['message'],
-        },
-      }
-    else if (t.type === 'lookup')
-      def = {
-        name: 'lookup_shipment',
-        description: 'Look up a shipment by its reference: status, steps, data',
-        input_schema: { type: 'object', properties: { reference: { type: 'string' } }, required: ['reference'] },
-      }
-    else if (t.type === 'knowledge')
-      def = {
-        name: 'search_knowledge',
-        description: 'Search the organization documents',
-        input_schema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
-      }
+    const def = Object.hasOwn(TOOL_DEF, t.type) ? TOOL_DEF[t.type](t) : undefined
     if (def && !map[def.name]) {
       tools.push(def)
       map[def.name] = t
@@ -401,149 +398,174 @@ const askFor = (u: Block, def: ToolCfg): Pending => ({
   summary: `The AI wants to ${def.type === 'email' ? `email ${u.input?.to}` : `use “${def.name || u.name}”`}`,
 })
 
-async function runAgent(job: Job, at: Place, run: Run) {
-  const { tools, map } = agentTools(job)
+/** The answer to one tool, as the AI reads it. */
+const toolResult = (id: unknown, content: string, failed?: boolean): Block => ({
+  type: 'tool_result',
+  tool_use_id: id as string,
+  content,
+  ...(failed ? { is_error: true } : {}),
+})
+const shortJson = (x: unknown) => JSON.stringify(x).slice(0, 8000)
+
+/** One run of the agent: what it may use, what was said, and how much it did. */
+type Agent = {
+  job: Job
+  at: Place
+  run: Run
+  tools: ToolDef[]
+  map: Record<string, ToolCfg>
+  mem: Msg[]
+  messages: Msg[]
+  actions: number
+}
+/** The agent as it starts, or as it was when it stopped to ask a person. */
+function openAgent(job: Job, at: Place, run: Run): Agent {
   const st: AgentState = job.state || {}
-  const { usage, steps } = run
-  steps.push(...(st.steps || []))
+  run.steps.push(...(st.steps || []))
   run.id = st.run || run.id
-  const maxSteps = Math.max(1, Math.min(20, Number(job.config.max_steps ?? 5)))
-  const maxCost = Number(job.config.max_cost ?? 0.5)
-  if (st.usage) {
-    usage.input = st.usage.input || 0
-    usage.output = st.usage.output || 0
-  }
+  run.usage.input = st.usage?.input || run.usage.input
+  run.usage.output = st.usage?.output || run.usage.output
   const mem = (job.memory || []).slice(-10)
-  const messages: Msg[] = st.messages || [
-    ...mem,
-    {
-      role: 'user',
-      content: `Goal: ${job.goal}\n\nWork step by step with the tools. Explain your thinking briefly before each tool. When done, call finish.`,
-    },
+  const goal = `Goal: ${job.goal}\n\nWork step by step with the tools. Explain your thinking briefly before each tool. When done, call finish.`
+  const messages = st.messages || [...mem, { role: 'user' as const, content: goal }]
+  return { job, at, run, ...agentTools(job), mem, messages, actions: st.actions || 0 }
+}
+
+/** Goes on after a person answered: does what was allowed, or tells the AI that it was refused. */
+async function resume(a: Agent, p: Pending, decision: NonNullable<Job['decision']>) {
+  const { job, at, run } = a
+  const result = decision.approve
+    ? await useTool(job, at, run, p.name, a.map[p.name], p.input)
+    : {
+        refused: true,
+        note: `${decision.by || 'The manager'} refused this action. Do not try it again; finish or choose another way.`,
+      }
+  const note = `${decision.approve ? 'allowed' : 'refused'} by ${decision.by || 'a manager'}`
+  run.steps.push({ tool: p.name, input: p.input, result, note })
+  a.messages.push({ role: 'user', content: [...(job.state?.partial || []), toolResult(p.id, shortJson(result))] })
+  a.actions++
+}
+
+function agentDone(a: Agent, outcome: string | null, answer: string, confidence: number | null, note: string) {
+  const said: Msg[] = [
+    { role: 'user', content: a.job.goal },
+    { role: 'assistant', content: answer },
   ]
-  let actions = st.actions || 0
-
-  // Resuming after a person answered a permission request
-  if (st.pending && job.decision) {
-    const p = st.pending
-    const result = job.decision.approve
-      ? await useTool(job, at, run, p.name, map[p.name], p.input)
-      : {
-          refused: true,
-          note: `${job.decision.by || 'The manager'} refused this action. Do not try it again; finish or choose another way.`,
-        }
-    steps.push({
-      tool: p.name,
-      input: p.input,
-      result,
-      note: job.decision.approve
-        ? `allowed by ${job.decision.by || 'a manager'}`
-        : `refused by ${job.decision.by || 'a manager'}`,
-    })
-    messages.push({
-      role: 'user',
-      content: [
-        ...(st.partial || []),
-        { type: 'tool_result', tool_use_id: p.id, content: JSON.stringify(result).slice(0, 8000) },
-      ],
-    })
-    actions++
-  }
-
-  const done = (outcome: string | null, answer: string, confidence: number | null, note: string) => ({
+  return {
     outcome,
     output: { answer, confidence },
     vars: { answer, confidence },
     note,
-    steps,
-    memory: job.memory_key
-      ? [...mem, { role: 'user' as const, content: job.goal }, { role: 'assistant' as const, content: answer }].slice(
-          -20,
-        )
-      : undefined,
-  })
+    steps: a.run.steps,
+    memory: a.job.memory_key ? [...a.mem, ...said].slice(-20) : undefined,
+  }
+}
 
+const OUT_OF_TIME = 'Stopped: out of time'
+/** Why the agent may not go on, or null. */
+function limitReached({ job, run, actions }: Agent) {
+  const maxSteps = Math.max(1, Math.min(20, Number(job.config.max_steps ?? 5)))
+  const maxCost = Number(job.config.max_cost ?? 0.5)
+  if (actions >= maxSteps) return `Stopped: reached the limit of ${maxSteps} actions`
+  if (aiCost(job.model, run.usage) > maxCost) return `Stopped: the AI cost went over $${maxCost}`
+  return run.time.left() < 2_000 ? OUT_OF_TIME : null
+}
+
+/** The AI says it is done: its answer, or the fallback path when it is not sure enough. */
+function finished(a: Agent, input: Obj | undefined) {
+  const sure = Number(input?.confidence ?? 0)
+  const unsure = isUnsure(a.job, sure)
+  return agentDone(
+    a,
+    unsure ? 'FALLBACK' : null,
+    String(input?.answer || ''),
+    sure,
+    unsure ? `Unsure (${sure}); sent to the fallback path` : 'Goal done',
+  )
+}
+
+/** Stops here until a person has answered. What was done and what is still open is kept. */
+function pauseFor(a: Agent, u: Block, def: ToolCfg, results: Block[], after: Block[]) {
+  const pending = askFor(u, def)
+  const { job, run, messages, actions } = a
+  const partial = [
+    ...results,
+    ...after.map(x =>
+      toolResult(x.id, 'Not run: an earlier action is waiting for permission. Ask again if it is still needed.'),
+    ),
+  ]
+  const ai = {
+    run: run.id,
+    steps: run.steps,
+    usage: run.usage,
+    cost_usd: aiCost(job.model, run.usage),
+    model: job.model,
+    messages,
+    actions,
+    pending,
+    partial,
+  }
+  return { pause: { pending, ai } }
+}
+
+/** Does one action the AI asks for. Returns its answer, or 'ask' when a person must allow it first. */
+async function act(a: Agent, u: Block, thought: string): Promise<Block | 'ask'> {
+  const { job, at, run } = a
+  const def = a.map[String(u.name)]
+  if (!def) return toolResult(u.id, 'Unknown tool', true)
+  const step: Step = { thought, tool: u.name, input: u.input }
+  // an address that is not allowed is told to the AI at once: nobody is asked for an e-mail that cannot go out
+  const refused = def.type === 'email' ? refusal(await dbTool(at, run, 'check_email', u.input)) : null
+  if (refused) {
+    run.steps.push({ ...step, result: refused })
+    a.actions++
+    return toolResult(u.id, JSON.stringify(refused), true)
+  }
+  if (asksFirst(def) && !(job.is_test && job.test_opts?.auto !== false)) {
+    run.steps.push({ ...step, note: 'waiting for permission' })
+    return 'ask'
+  }
+  const result = await useTool(job, at, run, String(u.name), def, u.input)
+  run.steps.push({ ...step, result, note: asksFirst(def) ? 'test run: allowed automatically' : undefined })
+  a.actions++
+  return toolResult(u.id, shortJson(result))
+}
+
+/** Asks the AI once and does what it wants. Returns the end of the run, or null when the AI has to be asked again. */
+async function oneRound(a: Agent): Promise<AgentResult | null> {
+  const { job, run, tools, messages } = a
+  const res = await claude(job, { system: SYS(job), tools, messages }, run, ONE_CALL_MS)
+  const said = res.content || []
+  messages.push({ role: 'assistant', content: said })
+  const thought = textOf(res, ' ')
+  const uses = said.filter(c => c.type === 'tool_use')
+  if (!uses.length) {
+    run.steps.push({ thought })
+    return agentDone(a, 'FALLBACK', thought, null, 'The AI stopped without finishing')
+  }
+  const results: Block[] = []
+  for (const [i, u] of uses.entries()) {
+    if (u.name === 'finish') {
+      run.steps.push({ thought, note: 'finished' })
+      return finished(a, u.input)
+    }
+    if (run.time.left() < 2_000) return agentDone(a, 'FALLBACK', '', null, OUT_OF_TIME)
+    const answer = await act(a, u, thought)
+    if (answer === 'ask') return pauseFor(a, u, a.map[String(u.name)], results, uses.slice(i + 1))
+    results.push(answer)
+  }
+  messages.push({ role: 'user', content: results })
+  return null
+}
+
+async function runAgent(job: Job, at: Place, run: Run): Promise<AgentResult> {
+  const agent = openAgent(job, at, run)
+  if (job.state?.pending && job.decision) await resume(agent, job.state.pending, job.decision)
   while (true) {
-    if (actions >= maxSteps) return done('FALLBACK', '', null, `Stopped: reached the limit of ${maxSteps} actions`)
-    if (aiCost(job.model, usage) > maxCost)
-      return done('FALLBACK', '', null, `Stopped: the AI cost went over $${maxCost}`)
-    if (run.time.left() < 2_000) return done('FALLBACK', '', null, 'Stopped: out of time')
-    const res = await claude(job, { system: SYS(job), tools, messages }, run, ONE_CALL_MS)
-    messages.push({ role: 'assistant', content: res.content || [] })
-    const thought = textOf(res, ' ')
-    const uses = (res.content || []).filter(c => c.type === 'tool_use')
-    if (!uses.length) {
-      steps.push({ thought })
-      return done('FALLBACK', thought, null, 'The AI stopped without finishing')
-    }
-    const results: Block[] = []
-    for (let i = 0; i < uses.length; i++) {
-      const u = uses[i]
-      if (u.name === 'finish') {
-        steps.push({ thought, note: 'finished' })
-        const conf = Number(u.input?.confidence ?? 0)
-        const unsure = conf < Number(job.config.min_confidence ?? 0.6)
-        return done(
-          unsure ? 'FALLBACK' : null,
-          String(u.input?.answer || ''),
-          conf,
-          unsure ? `Unsure (${conf}); sent to the fallback path` : 'Goal done',
-        )
-      }
-      if (run.time.left() < 2_000) return done('FALLBACK', '', null, 'Stopped: out of time')
-      const def = map[String(u.name)]
-      if (!def) {
-        results.push({ type: 'tool_result', tool_use_id: u.id, content: 'Unknown tool', is_error: true })
-        continue
-      }
-      // an address that is not allowed is told to the AI at once: nobody is asked for an e-mail that cannot go out
-      const refused = def.type === 'email' ? refusal(await dbTool(at, run, 'check_email', u.input)) : null
-      if (refused) {
-        steps.push({ thought, tool: u.name, input: u.input, result: refused })
-        results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(refused), is_error: true })
-        actions++
-        continue
-      }
-      if (asksFirst(def) && !(job.is_test && job.test_opts?.auto !== false)) {
-        const pending = askFor(u, def)
-        steps.push({ thought, tool: u.name, input: u.input, note: 'waiting for permission' })
-        const partial = [
-          ...results,
-          ...uses.slice(i + 1).map(x => ({
-            type: 'tool_result',
-            tool_use_id: x.id,
-            content: 'Not run: an earlier action is waiting for permission. Ask again if it is still needed.',
-          })),
-        ]
-        return {
-          pause: {
-            pending,
-            ai: {
-              run: run.id,
-              steps,
-              usage,
-              cost_usd: aiCost(job.model, usage),
-              model: job.model,
-              messages,
-              actions,
-              pending,
-              partial,
-            },
-          },
-        }
-      }
-      const result = await useTool(job, at, run, String(u.name), def, u.input)
-      steps.push({
-        thought,
-        tool: u.name,
-        input: u.input,
-        result,
-        note: asksFirst(def) ? 'test run: allowed automatically' : undefined,
-      })
-      results.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(result).slice(0, 8000) })
-      actions++
-    }
-    messages.push({ role: 'user', content: results })
+    const stop = limitReached(agent)
+    if (stop) return agentDone(agent, 'FALLBACK', '', null, stop)
+    const end = await oneRound(agent)
+    if (end) return end
   }
 }
 
@@ -556,6 +578,18 @@ type AgentResult = {
   note?: string
   memory?: Msg[]
   steps?: Step[]
+}
+
+const BOXES: Record<string, (job: Job, run: Run) => Promise<AgentResult>> = {
+  AI_ROUTER: runRouter,
+  AI_EXTRACT: runExtract,
+  AI_WRITE: runWrite,
+  AI_GUARD: runGuard,
+}
+function runBox(job: Job, at: Place, run: Run) {
+  if (!job.api_key) throw new Error('No AI service key is saved')
+  const box = Object.hasOwn(BOXES, job.kind) ? BOXES[job.kind] : undefined
+  return box ? box(job, run) : runAgent(job, at, run)
 }
 
 export async function POST(req: NextRequest) {
@@ -577,17 +611,7 @@ export async function POST(req: NextRequest) {
   const ai = (steps: Step[]) => ({ steps, usage: run.usage, cost_usd: aiCost(j.model, run.usage), model: j.model })
   let result: Obj
   try {
-    if (!j.api_key) throw new Error('No AI service key is saved')
-    const r: AgentResult =
-      j.kind === 'AI_ROUTER'
-        ? await runRouter(j, run)
-        : j.kind === 'AI_EXTRACT'
-          ? await runExtract(j, run)
-          : j.kind === 'AI_WRITE'
-            ? await runWrite(j, run)
-            : j.kind === 'AI_GUARD'
-              ? await runGuard(j, run)
-              : await runAgent(j, { admin, secret, ship, node }, run)
+    const r = await runBox(j, { admin, secret, ship, node }, run)
     if (r.pause) {
       await flowAiPause(admin, {
         p_secret: secret,
