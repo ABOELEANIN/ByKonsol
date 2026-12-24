@@ -91,6 +91,24 @@ function unitOf(T: Three, slot: Slot, mode?: string) {
   return g
 }
 
+/** A body that gives and takes shadow */
+function solid(T: Three, shape: Geo, mat: StdMat) {
+  const mesh = new T.Mesh(shape, mat)
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  return mesh
+}
+
+/** The white edges of a unit that belongs to a shipment */
+function edgeOf(T: Three, unit: Geo) {
+  const edge: LineSegments = new T.LineSegments(
+    new T.EdgesGeometry(unit),
+    new T.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9 }),
+  )
+  edge.userData.own = true
+  return edge
+}
+
 /** Which place each shipment gets, and where other cargo stands */
 function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
   const units: string[] = []
@@ -510,35 +528,22 @@ export abstract class CloseUpScene {
     const used = loadOf(st.spec.cargo, slots, kind)
     const pos = new T.Vector3()
     used.forEach((u, n) => {
-      const c = u.ref ? st.spec.cargo.find(x => x.ref === u.ref) : null
+      const c = st.spec.cargo.find(x => x.ref === u.ref) || null
       const type = kindOfUnit(u.slot.type, c?.mode)
       const mat = c ? this.cargoMat(st, c) : plain[n % plain.length]
       const g = new T.Group()
       g.position.set(u.slot.p[0], u.slot.p[1], u.slot.p[2])
-      if (type === 'BOX' && c) g.position.y += 0.002
       const unit = unitOf(T, u.slot, c?.mode) || shape(type)
-      const mesh = new T.Mesh(unit, mat)
-      mesh.castShadow = true
-      mesh.receiveShadow = true
-      mesh.userData.cargo = c ? c.ref : null
+      const mesh = solid(T, unit, mat)
       g.add(mesh)
-      if (type === 'PAL' || type === 'GPAL') {
-        const p = new T.Mesh(pallet, palMat)
-        p.castShadow = true
-        p.receiveShadow = true
-        g.add(p)
-      }
-      let edge: LineSegments | null = null
-      if (c) {
-        edge = new T.LineSegments(
-          new T.EdgesGeometry(unit),
-          new T.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9 }),
-        )
-        edge.userData.own = true
-        g.add(edge)
-      }
+      if (type === 'PAL' || type === 'GPAL') g.add(solid(T, pallet, palMat))
       st.carry.add(g)
-      if (c) st.units.push({ ref: c.ref, mesh, edge })
+      if (!c) return
+      if (type === 'BOX') g.position.y += 0.002
+      mesh.userData.cargo = c.ref
+      const edge = edgeOf(T, unit)
+      g.add(edge)
+      st.units.push({ ref: c.ref, mesh, edge })
     })
     // a tag over each shipment's first unit
     st.spec.cargo.forEach(c => {

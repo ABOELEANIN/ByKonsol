@@ -32,10 +32,11 @@ export function vesselType(t?: string | null): 'CONTAINER' | 'BULK' | 'TANKER' |
   return 'CONTAINER'
 }
 
-export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
-  const k = new Kit(T),
-    r = rnd(seed)
-  const hull = HULLS[seed % HULLS.length]
+const TYPE_HULL: Record<string, string[]> = { TANKER: ['#1E2A36', '#8E2B22'], RORO: ['#E9ECEF', '#26425F'] }
+const DECK_COLOR: Record<string, string> = { TANKER: '#7C4A3A', BULK: '#6F7A6A' }
+
+/** Hull, deck, bow and anchors */
+function hullOf(T: Three, k: Kit, seed: number, type: string) {
   // hull outline: flat transom aft (+z), parallel midbody, fine bow (-z)
   const w = 0.42
   const outline = (sc: number): [number, number][] => {
@@ -56,15 +57,11 @@ export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
     o.push([-w * sc, 0.45], [-w * sc, -1.0])
     return o
   }
-  const tankerHull = type === 'TANKER' ? ['#1E2A36', '#8E2B22'] : type === 'RORO' ? ['#E9ECEF', '#26425F'] : hull
-  k.add(slab(T, outline(0.9), 0.13, 0.02), tankerHull[1], M(T, 0, -0.07, 0))
+  const [side, under] = TYPE_HULL[type] || HULLS[seed % HULLS.length]
+  k.add(slab(T, outline(0.9), 0.13, 0.02), under, M(T, 0, -0.07, 0))
   k.add(slab(T, outline(0.985), 0.015), '#F1F1EE', M(T, 0, 0.075, 0))
-  k.add(slab(T, outline(1), 0.25, 0.015), tankerHull[0], M(T, 0, 0.09, 0))
-  k.add(
-    slab(T, outline(0.95), 0.012),
-    type === 'TANKER' ? '#7C4A3A' : type === 'BULK' ? '#6F7A6A' : '#8E9499',
-    M(T, 0, 0.35, 0),
-  )
+  k.add(slab(T, outline(1), 0.25, 0.015), side, M(T, 0, 0.09, 0))
+  k.add(slab(T, outline(0.95), 0.012), DECK_COLOR[type] || '#8E9499', M(T, 0, 0.35, 0))
   // forecastle and bulwark at the bow
   k.add(
     slab(
@@ -78,7 +75,7 @@ export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
       ],
       0.06,
     ),
-    tankerHull[0],
+    side,
     M(T, 0, 0.35, 0),
   )
   k.add(new T.CylinderGeometry(0.01, 0.012, 0.26, 6), '#E8E8E8', M(T, 0, 0.54, -1.1), 'metal')
@@ -86,113 +83,118 @@ export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
   ;[-1, 1].forEach(sd =>
     k.add(new T.BoxGeometry(0.01, 0.05, 0.04), '#2A2E33', M(T, sd * 0.31, 0.26, -1.08, 0, sd * 0.35, 0), 'metal'),
   )
+}
+
+function bulkDeck(T: Three, k: Kit, seed: number) {
   const slots: number[][] = []
-  if (type === 'BULK') {
-    // five big hatch covers with coamings, deck cranes between them
-    const hc = seed % 2 ? '#2E6B4F' : '#7A2A22'
-    for (let i = 0; i < 5; i++) {
-      const z = -0.86 + i * 0.36
-      k.add(new T.BoxGeometry(0.64, 0.07, 0.28), '#5F676E', M(T, 0, 0.395, z))
-      k.add(new T.BoxGeometry(0.6, 0.06, 0.26), hc, M(T, 0, 0.455, z))
-      k.add(new T.BoxGeometry(0.006, 0.06, 0.26), shade(hc, 0.7), M(T, 0, 0.456, z))
-      ;[-0.2, 0, 0.2].forEach((x, j) => slots.push([x, 0.54, z, i, j]))
-      if (i < 4) {
-        const cz = z + 0.18
-        k.add(new T.CylinderGeometry(0.035, 0.04, 0.22, 12), '#E3C04A', M(T, 0.24, 0.47, cz), 'metal')
-        k.add(new T.BoxGeometry(0.06, 0.06, 0.07), '#E3C04A', M(T, 0.24, 0.6, cz), 'metal')
-        k.add(new T.BoxGeometry(0.025, 0.025, 0.46), '#E3C04A', M(T, 0.22, 0.7, cz - 0.17, -0.45, 0, 0), 'metal')
-        k.add(new T.CylinderGeometry(0.004, 0.004, 0.2, 4), '#2A2E33', M(T, 0.22, 0.7, cz - 0.38), 'metal')
-      }
-    }
-  } else if (type === 'TANKER') {
-    // flat deck with a pipe rack along the centre line, catwalk, manifold and hose crane midships
-    k.add(new T.BoxGeometry(0.06, 0.02, 2.0), '#C9CDD1', M(T, 0, 0.42, -0.08), 'metal')
-    for (let i = 0; i < 4; i++)
-      k.add(
-        new T.CylinderGeometry(0.012, 0.012, 2.0, 8),
-        i % 2 ? '#B7BCC2' : '#D7DADD',
-        M(T, -0.09 + i * 0.06, 0.39, -0.08, Math.PI / 2),
-        'metal',
-      )
-    for (let i = 0; i < 9; i++)
-      k.add(new T.BoxGeometry(0.24, 0.05, 0.01), '#9AA3AB', M(T, 0, 0.385, -1.0 + i * 0.23), 'metal')
-    k.add(new T.BoxGeometry(0.7, 0.05, 0.08), '#C9CDD1', M(T, 0, 0.395, -0.05), 'metal')
-    ;[-1, 1].forEach(sd => {
-      for (let i = 0; i < 3; i++)
-        k.add(
-          new T.CylinderGeometry(0.014, 0.014, 0.1, 8),
-          '#E07A1F',
-          M(T, sd * (0.18 + i * 0.05), 0.43, -0.05),
-          'metal',
-        )
-      // tank domes and vents on both sides of the rack
-      for (let i = 0; i < 6; i++) {
-        k.add(
-          new T.CylinderGeometry(0.03, 0.03, 0.03, 10),
-          '#B7BCC2',
-          M(T, sd * 0.22, 0.375, -0.92 + i * 0.32),
-          'metal',
-        )
-        slots.push([sd * 0.24, 0.43, -0.82 + i * 0.3, i, sd < 0 ? 0 : 1])
-      }
-    })
-    k.add(new T.CylinderGeometry(0.02, 0.025, 0.3, 8), '#E3C04A', M(T, 0.3, 0.52, 0.12), 'metal')
-    k.add(new T.BoxGeometry(0.02, 0.02, 0.36), '#E3C04A', M(T, 0.18, 0.66, 0.05, 0.3, 0.6, 0), 'metal')
-  } else if (type === 'RORO') {
-    // tall box hull for vehicle decks, rounded bow, stern ramp; bridge forward
-    k.add(new T.BoxGeometry(0.8, 0.5, 1.9), '#F2F4F5', M(T, 0, 0.6, 0.22))
-    k.add(
-      new T.CylinderGeometry(0.4, 0.4, 0.5, 20, 1, false, Math.PI / 2, Math.PI),
-      '#F2F4F5',
-      M(T, 0, 0.6, -0.73, 0, 0, 0, 1, 1, 0.6),
-    )
-    k.add(new T.BoxGeometry(0.805, 0.04, 1.905), '#26425F', M(T, 0, 0.4, 0.22))
-    for (let d = 0; d < 3; d++)
-      [-1, 1].forEach(sd =>
-        k.add(new T.BoxGeometry(0.004, 0.025, 1.6), '#1C2733', M(T, sd * 0.402, 0.52 + d * 0.12, 0.25), 'glass'),
-      )
-    k.add(new T.BoxGeometry(0.62, 0.025, 0.02), '#5F676E', M(T, 0, 0.62, 1.18), 'metal')
-    k.add(new T.BoxGeometry(0.6, 0.012, 0.3), '#5F676E', M(T, 0, 0.5, 1.3, 0.9, 0, 0), 'metal')
-    k.add(new T.BoxGeometry(0.66, 0.12, 0.26), '#F2F4F5', M(T, 0, 0.91, -0.55))
-    k.add(new T.BoxGeometry(0.64, 0.05, 0.005), '#16212C', M(T, 0, 0.93, -0.683), 'glass')
-    k.add(new T.BoxGeometry(0.86, 0.015, 0.22), '#D9DCDD', M(T, 0, 0.975, -0.55))
-    k.add(new T.CylinderGeometry(0.008, 0.01, 0.2, 6), '#D0D3D6', M(T, 0, 1.08, -0.5), 'metal')
-    ;[-0.12, 0.12].forEach(x => {
-      k.add(new T.BoxGeometry(0.08, 0.22, 0.14), '#F2F4F5', M(T, x, 0.96, 0.85))
-      k.add(new T.BoxGeometry(0.082, 0.05, 0.142), seed % 2 ? '#1F5FA8' : '#C0392B', M(T, x, 1.03, 0.85))
-    })
-    for (let i = 0; i < 6; i++) [-0.18, 0, 0.18].forEach((x, j) => slots.push([x, 0.89, -0.25 + i * 0.2, i, j]))
-    ;[-1, 1].forEach(sd =>
-      k.add(new T.CapsuleGeometry(0.035, 0.12, 4, 10), '#F26B1D', M(T, sd * 0.42, 0.78, 0.6, Math.PI / 2)),
-    )
-    k.add(new T.BoxGeometry(0.7, 0.04, 0.1), '#5F676E', M(T, 0, 0.37, 1.2))
-    const ro = k.build()
-    ro.slots = slots.map(s => [s[0], s[1], s[2]])
-    return ro
-  } else {
-    // hatch covers and containers
-    const bays = 6,
-      cols = 6
-    for (let i = 0; i < bays; i++) {
-      const z = -0.82 + i * 0.27
-      k.add(new T.BoxGeometry(0.8, 0.035, 0.25), '#5F676E', M(T, 0, 0.375, z))
-      const maxT = i === 0 ? 2 : 2 + Math.floor(r() * 3)
-      for (let j = 0; j < cols; j++) {
-        const x = -0.335 + j * 0.134
-        const tiers = Math.max(1, maxT - (j === 0 || j === cols - 1 ? Math.floor(r() * 2) : 0))
-        slots.push([x, 0.445 + (tiers - 1) * 0.104, z, i, j])
-        for (let t = 0; t < tiers; t++) {
-          const base = BOX_COLORS[Math.floor(r() * BOX_COLORS.length)]
-          const c = shade(base, 0.88 + r() * 0.2)
-          k.add(new T.BoxGeometry(0.126, 0.1, 0.244), c, M(T, x, 0.445 + t * 0.104, z))
-          // corrugated doors / end frames give each box an edge
-          k.add(new T.BoxGeometry(0.128, 0.102, 0.012), shade(c, 0.72), M(T, x, 0.445 + t * 0.104, z + 0.118))
-        }
-      }
-      // lashing bridge between bays
-      if (i > 0) k.add(new T.BoxGeometry(0.82, 0.16, 0.02), '#C9CDD1', M(T, 0, 0.47, z - 0.135), 'metal')
+  // five big hatch covers with coamings, deck cranes between them
+  const hc = seed % 2 ? '#2E6B4F' : '#7A2A22'
+  for (let i = 0; i < 5; i++) {
+    const z = -0.86 + i * 0.36
+    k.add(new T.BoxGeometry(0.64, 0.07, 0.28), '#5F676E', M(T, 0, 0.395, z))
+    k.add(new T.BoxGeometry(0.6, 0.06, 0.26), hc, M(T, 0, 0.455, z))
+    k.add(new T.BoxGeometry(0.006, 0.06, 0.26), shade(hc, 0.7), M(T, 0, 0.456, z))
+    ;[-0.2, 0, 0.2].forEach((x, j) => slots.push([x, 0.54, z, i, j]))
+    if (i < 4) {
+      const cz = z + 0.18
+      k.add(new T.CylinderGeometry(0.035, 0.04, 0.22, 12), '#E3C04A', M(T, 0.24, 0.47, cz), 'metal')
+      k.add(new T.BoxGeometry(0.06, 0.06, 0.07), '#E3C04A', M(T, 0.24, 0.6, cz), 'metal')
+      k.add(new T.BoxGeometry(0.025, 0.025, 0.46), '#E3C04A', M(T, 0.22, 0.7, cz - 0.17, -0.45, 0, 0), 'metal')
+      k.add(new T.CylinderGeometry(0.004, 0.004, 0.2, 4), '#2A2E33', M(T, 0.22, 0.7, cz - 0.38), 'metal')
     }
   }
+  return slots
+}
+
+function tankerDeck(T: Three, k: Kit) {
+  const slots: number[][] = []
+  // flat deck with a pipe rack along the centre line, catwalk, manifold and hose crane midships
+  k.add(new T.BoxGeometry(0.06, 0.02, 2.0), '#C9CDD1', M(T, 0, 0.42, -0.08), 'metal')
+  for (let i = 0; i < 4; i++)
+    k.add(
+      new T.CylinderGeometry(0.012, 0.012, 2.0, 8),
+      i % 2 ? '#B7BCC2' : '#D7DADD',
+      M(T, -0.09 + i * 0.06, 0.39, -0.08, Math.PI / 2),
+      'metal',
+    )
+  for (let i = 0; i < 9; i++)
+    k.add(new T.BoxGeometry(0.24, 0.05, 0.01), '#9AA3AB', M(T, 0, 0.385, -1.0 + i * 0.23), 'metal')
+  k.add(new T.BoxGeometry(0.7, 0.05, 0.08), '#C9CDD1', M(T, 0, 0.395, -0.05), 'metal')
+  ;[-1, 1].forEach(sd => {
+    for (let i = 0; i < 3; i++)
+      k.add(new T.CylinderGeometry(0.014, 0.014, 0.1, 8), '#E07A1F', M(T, sd * (0.18 + i * 0.05), 0.43, -0.05), 'metal')
+    // tank domes and vents on both sides of the rack
+    for (let i = 0; i < 6; i++) {
+      k.add(new T.CylinderGeometry(0.03, 0.03, 0.03, 10), '#B7BCC2', M(T, sd * 0.22, 0.375, -0.92 + i * 0.32), 'metal')
+      slots.push([sd * 0.24, 0.43, -0.82 + i * 0.3, i, sd < 0 ? 0 : 1])
+    }
+  })
+  k.add(new T.CylinderGeometry(0.02, 0.025, 0.3, 8), '#E3C04A', M(T, 0.3, 0.52, 0.12), 'metal')
+  k.add(new T.BoxGeometry(0.02, 0.02, 0.36), '#E3C04A', M(T, 0.18, 0.66, 0.05, 0.3, 0.6, 0), 'metal')
+  return slots
+}
+
+function vehicleDecks(T: Three, k: Kit, seed: number) {
+  const slots: number[][] = []
+  // tall box hull for vehicle decks, rounded bow, stern ramp; bridge forward
+  k.add(new T.BoxGeometry(0.8, 0.5, 1.9), '#F2F4F5', M(T, 0, 0.6, 0.22))
+  k.add(
+    new T.CylinderGeometry(0.4, 0.4, 0.5, 20, 1, false, Math.PI / 2, Math.PI),
+    '#F2F4F5',
+    M(T, 0, 0.6, -0.73, 0, 0, 0, 1, 1, 0.6),
+  )
+  k.add(new T.BoxGeometry(0.805, 0.04, 1.905), '#26425F', M(T, 0, 0.4, 0.22))
+  for (let d = 0; d < 3; d++)
+    [-1, 1].forEach(sd =>
+      k.add(new T.BoxGeometry(0.004, 0.025, 1.6), '#1C2733', M(T, sd * 0.402, 0.52 + d * 0.12, 0.25), 'glass'),
+    )
+  k.add(new T.BoxGeometry(0.62, 0.025, 0.02), '#5F676E', M(T, 0, 0.62, 1.18), 'metal')
+  k.add(new T.BoxGeometry(0.6, 0.012, 0.3), '#5F676E', M(T, 0, 0.5, 1.3, 0.9, 0, 0), 'metal')
+  k.add(new T.BoxGeometry(0.66, 0.12, 0.26), '#F2F4F5', M(T, 0, 0.91, -0.55))
+  k.add(new T.BoxGeometry(0.64, 0.05, 0.005), '#16212C', M(T, 0, 0.93, -0.683), 'glass')
+  k.add(new T.BoxGeometry(0.86, 0.015, 0.22), '#D9DCDD', M(T, 0, 0.975, -0.55))
+  k.add(new T.CylinderGeometry(0.008, 0.01, 0.2, 6), '#D0D3D6', M(T, 0, 1.08, -0.5), 'metal')
+  ;[-0.12, 0.12].forEach(x => {
+    k.add(new T.BoxGeometry(0.08, 0.22, 0.14), '#F2F4F5', M(T, x, 0.96, 0.85))
+    k.add(new T.BoxGeometry(0.082, 0.05, 0.142), seed % 2 ? '#1F5FA8' : '#C0392B', M(T, x, 1.03, 0.85))
+  })
+  for (let i = 0; i < 6; i++) [-0.18, 0, 0.18].forEach((x, j) => slots.push([x, 0.89, -0.25 + i * 0.2, i, j]))
+  ;[-1, 1].forEach(sd =>
+    k.add(new T.CapsuleGeometry(0.035, 0.12, 4, 10), '#F26B1D', M(T, sd * 0.42, 0.78, 0.6, Math.PI / 2)),
+  )
+  k.add(new T.BoxGeometry(0.7, 0.04, 0.1), '#5F676E', M(T, 0, 0.37, 1.2))
+  return slots
+}
+
+function containerDeck(T: Three, k: Kit, _seed: number, r: () => number) {
+  const slots: number[][] = []
+  // hatch covers and containers
+  const bays = 6,
+    cols = 6
+  for (let i = 0; i < bays; i++) {
+    const z = -0.82 + i * 0.27
+    k.add(new T.BoxGeometry(0.8, 0.035, 0.25), '#5F676E', M(T, 0, 0.375, z))
+    const maxT = i === 0 ? 2 : 2 + Math.floor(r() * 3)
+    for (let j = 0; j < cols; j++) {
+      const x = -0.335 + j * 0.134
+      const tiers = Math.max(1, maxT - (j === 0 || j === cols - 1 ? Math.floor(r() * 2) : 0))
+      slots.push([x, 0.445 + (tiers - 1) * 0.104, z, i, j])
+      for (let t = 0; t < tiers; t++) {
+        const base = BOX_COLORS[Math.floor(r() * BOX_COLORS.length)]
+        const c = shade(base, 0.88 + r() * 0.2)
+        k.add(new T.BoxGeometry(0.126, 0.1, 0.244), c, M(T, x, 0.445 + t * 0.104, z))
+        // corrugated doors / end frames give each box an edge
+        k.add(new T.BoxGeometry(0.128, 0.102, 0.012), shade(c, 0.72), M(T, x, 0.445 + t * 0.104, z + 0.118))
+      }
+    }
+    // lashing bridge between bays
+    if (i > 0) k.add(new T.BoxGeometry(0.82, 0.16, 0.02), '#C9CDD1', M(T, 0, 0.47, z - 0.135), 'metal')
+  }
+  return slots
+}
+
+/** Accommodation, bridge, funnel and lifeboats at the stern */
+function sternHouse(T: Three, k: Kit, seed: number) {
   // accommodation block aft with stacked decks and window bands
   const az = 0.98
   const decks = 5
@@ -227,12 +229,26 @@ export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
   })
   // mooring deck aft
   k.add(new T.BoxGeometry(0.7, 0.04, 0.1), '#5F676E', M(T, 0, 0.37, 1.2))
+}
+
+const DECKS: Record<string, (T: Three, k: Kit, seed: number, r: () => number) => number[][]> = {
+  BULK: bulkDeck,
+  TANKER: tankerDeck,
+  RORO: vehicleDecks,
+}
+
+export function shipKit(T: Three, seed: number, type: string = 'CONTAINER') {
+  const k = new Kit(T)
+  hullOf(T, k, seed, type)
+  const slots = (DECKS[type] || containerDeck)(T, k, seed, rnd(seed))
+  if (type !== 'RORO') {
+    sternHouse(T, k, seed)
+    // top container of each row, middle bays first, so cargo can be marked in the close-up
+    const order = type === 'CONTAINER' ? [2, 3, 1, 4, 0, 5] : [2, 1, 3, 0, 4, 5]
+    slots.sort((a, b) => order.indexOf(a[3]) - order.indexOf(b[3]) || a[4] - b[4])
+  }
   const out = k.build()
-  // top container of each row, middle bays first, so cargo can be marked in the close-up
-  const order = type === 'CONTAINER' ? [2, 3, 1, 4, 0, 5] : [2, 1, 3, 0, 4, 5]
-  out.slots = slots
-    .sort((a, b) => order.indexOf(a[3]) - order.indexOf(b[3]) || a[4] - b[4])
-    .map(s => [s[0], s[1], s[2]])
+  out.slots = slots.map(s => [s[0], s[1], s[2]])
   return out
 }
 

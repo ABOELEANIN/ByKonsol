@@ -5,19 +5,18 @@ import type { CloseUpStage } from '../lib/closeup'
 import type { CloseUpTarget } from '../lib/closeUpOf'
 import type { Ways } from '../lib/estimate'
 import type { EarthGlobe } from '../lib/globe'
-import { shipsOf } from '../lib/mapFilter'
 import { MapSource, webglOk } from '../lib/mapSource'
 import type { W3Port } from '../lib/w3-types'
-import type { Ship } from '../lib/mapLib'
-import { CAT, CAT_ORDER, COMPANY_COLORS, worstCat } from '../lib/mapLib'
+import type { MapData } from '../lib/mapLib'
 import { VIEW_KEY, type LLayers, type LMap, type LTiles, type PortDetail, type Sel } from '../lib/map-helpers'
-import { trackUntil } from './Replay'
 import type { ReplayData } from './Replay'
+import { keyOf, tickOf, useChosen, useTrack } from './state/useChosen'
 import { useCloseUp, useCloseUpTarget } from './state/useCloseUp'
 import { useMapData } from './state/useMapData'
 import { useMapFilters } from './state/useMapFilters'
 import { useMapMoves } from './state/useMapMoves'
 import { useMapWindow } from './state/useMapWindow'
+import { rolesOf, useRingColors } from './state/useRingColors'
 import { useRoutesSwitch } from './state/useRoutesSwitch'
 import { useDayNight } from './useDayNight'
 import { useEstimates } from './useEstimates'
@@ -60,11 +59,25 @@ function useReplayState() {
   const [rt, setRt] = useState(0)
   const [rLoading, setRLoading] = useState(false)
   const [rErr, setRErr] = useState('')
+  const rtRef = useRef(0)
+  const replayT = (t: number) => {
+    rtRef.current = t
+    setRt(t)
+  }
+  const replayPlay = (p: boolean) => {
+    if (p && rp && rtRef.current >= Date.parse(rp.to)) replayT(Date.parse(rp.from)) // at its end: from the start again
+    setRPlaying(p)
+  }
   return {
     ...{ replayOn, setReplayOn, rp, setRp, rHours, setRHours, rSpeed, setRSpeed, rPlaying, setRPlaying },
-    ...{ rt, setRt, rLoading, setRLoading, rErr, setRErr, rtRef: useRef(0) },
+    ...{ rt, setRt, rLoading, setRLoading, rErr, setRErr, rtRef, replayT, replayPlay },
   }
 }
+
+const countsOf = (data: MapData | null) => ({
+  anySample: !!data?.shipments.some(s => s.is_sample),
+  total: data?.shipments.length || 0,
+})
 
 export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const supabase = useMemo(() => createClient(), [])
@@ -94,7 +107,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   const parts = useMapParts()
   const { w3Ref, stageRef, w3El, mapRef, pickRef, zoomInRef, fittedRef } = parts
   const replay = useReplayState()
-  const { replayOn, rp, rt, rtRef } = replay
+  const { replayOn, rp, rt } = replay
   const { liveData, routes: liveRoutes, err, setErr, updated } = useMapData(supabase, company)
   const target = useCloseUpTarget()
   const { closeUp, exitCloseUp } = target
@@ -107,30 +120,9 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
 
   const { data, routes } = useEstimates(liveData, liveRoutes as Ways, replayOn ? rp : null, rt)
   const nowMs = data ? Date.parse(data.now) : Date.now()
-  const admin = isAdmin || !!liveData?.is_admin
-  const director = !!liveData?.is_director
-  const multi = admin && !company && (liveData?.companies?.length || 0) > 1
+  const { admin, director, multi } = rolesOf(liveData, isAdmin, company)
   const byCompany = multi && colorBy === 'company'
-  const compColor = useMemo(() => {
-    const m: Record<string, string> = {}
-    ;(liveData?.companies || []).forEach((c, i) => {
-      m[c.id] = COMPANY_COLORS[i % COMPANY_COLORS.length]
-    })
-    return m
-  }, [liveData])
-  /** Halo colour of a group of shipments: their most urgent state, or their company in the director view. */
-  const ringOf = (list: Ship[]) => {
-    if (byCompany && list.length) {
-      const n: Record<string, number> = {}
-      list.forEach(s => {
-        n[s.organization_id] = (n[s.organization_id] || 0) + 1
-      })
-      const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0]
-      return Object.keys(n).length > 1 ? '#64748B' : compColor[top] || '#64748B'
-    }
-    return CAT[worstCat(list, nowMs)].color
-  }
-  const priOf = (list: Ship[]) => 3 - CAT_ORDER.indexOf(worstCat(list, nowMs))
+  const { compColor, ringOf, priOf } = useRingColors(liveData, byCompany, nowMs)
   const filters = useMapFilters(data, liveData, nowMs, multi)
   const { ships, carriers, places, flowOf } = filters
   const setCompany = (id: string) => {
@@ -139,14 +131,6 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   }
 
   useReplay({ supabase, company, view, ...replay })
-  const replayT = (t: number) => {
-    rtRef.current = t
-    replay.setRt(t)
-  }
-  const replayPlay = (p: boolean) => {
-    if (p && rp && rtRef.current >= Date.parse(rp.to)) replayT(Date.parse(rp.from))
-    replay.setRPlaying(p)
-  }
   const toggleReplay = () => {
     replay.setReplayOn(r => !r)
     exitCloseUp()
@@ -170,22 +154,8 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     ...{ setPortInfo, setZ2, setSpider, ...parts },
   })
 
-  const selShips = useMemo(() => (sel && data ? shipsOf(sel, data, ships) : []), [sel, data, ships])
-  const selCarrier = useMemo(() => {
-    if (!sel || !data) return null
-    const key =
-      sel.type === 'carrier'
-        ? sel.key
-        : sel.type === 'ship'
-          ? data.shipments.find(s => s.id === sel.id)?.carrier_key
-          : null
-    return key ? data.carriers.find(c => c.key === key) || null : null
-  }, [sel, data])
-  const selPlace = sel?.type === 'place' ? places.find(p => p.key === sel.key) || null : null
-  // replay: the track actually travelled by the selected carrier, next to its planned route
-  const rIdx = rp ? Math.floor((rt - Date.parse(rp.from)) / (rp.step_min * 60000)) : -1
-  const trackKey = replayOn && rp && selCarrier ? selCarrier.key : ''
-  const track = useMemo(() => (trackKey && rp ? trackUntil(rp, trackKey, rt) : null), [trackKey, rp, rIdx]) // eslint-disable-line react-hooks/exhaustive-deps -- rIdx is the step of the replay; rt changes many times within one step
+  const { selShips, selCarrier, selPlace } = useChosen(sel, data, ships, places)
+  const track = useTrack(replay, selCarrier)
 
   const { flows, toggleFlows } = useRoutesSwitch(w3Ready, w3Ref)
   const sky = useDayNight(w3Ref, w3Ready, nowMs)
@@ -195,23 +165,16 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
   })
 
   // 3D: models, labels and the selected route
-  const selKey = sel?.type === 'carrier' || sel?.type === 'place' ? sel.key : selCarrier?.key || ''
-  // while replaying, redraw the carrier route only every 0.5% of progress
-  const carrierTick = replayOn ? Math.round((selCarrier?.progress || 0) * 200) : selCarrier?.progress
+  const selKey = keyOf(sel, selCarrier)
+  const carrierTick = tickOf(selCarrier, replayOn)
 
   const { flyTo, focusShip, resetView } = useMapMoves({
     ...{ view, w3Ready, mapReady, w3Ref, mapRef, q: filters.q, ships, setSel },
   })
   pickRef.current = p => {
-    if (p.type === 'carrier') {
-      const c = data?.carriers.find(x => x.key === p.key)
-      setSel({ type: 'carrier', key: p.key })
-      if (c) flyTo(c.lat, c.lon, 8)
-    } else {
-      const pl = places.find(x => x.key === p.key)
-      setSel({ type: 'place', key: p.key })
-      if (pl) flyTo(pl.lat, pl.lon, 8)
-    }
+    const at = (p.type === 'carrier' ? data?.carriers : places)?.find(x => x.key === p.key)
+    setSel({ type: p.type, key: p.key })
+    if (at) flyTo(at.lat, at.lon, 8)
   }
 
   const close = useCloseUp({ target, data, globe: view === '3D', w3Ready, w3El, stageRef, setSel })
@@ -228,7 +191,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     ...{ companyName, liveData, data, err, updated, company, setCompany, nowMs, admin, director, multi, byCompany },
     ...{ compColor, colorBy, setColorBy, sel, setSel, selShips, selCarrier, selPlace, view, w3Ready, note },
     ...{ sat, satBusy, portInfo, setPortInfo, home, pickCc, setPickCc, portKinds, setPortKinds, countries },
-    ...{ flows, toggleFlows, sky, replayT, replayPlay, toggleReplay, flyTo, focusShip, resetView },
+    ...{ flows, toggleFlows, sky, toggleReplay, flyTo, focusShip, resetView },
     ...filters,
     ...win,
     ...target,
@@ -238,8 +201,7 @@ export function useMyMap({ isAdmin, companyName, startFull }: Args) {
     w3El,
     mapEl: parts.mapEl,
     satEl: parts.satEl,
-    anySample: (data?.shipments || []).some(s => s.is_sample),
-    total: data?.shipments.length || 0,
+    ...countsOf(data),
   }
 }
 export type MyMap = ReturnType<typeof useMyMap>

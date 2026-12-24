@@ -5,7 +5,7 @@ import { CloseUpReal } from './closeupReal'
 import { modelNames, type ModelSource, type RealModel } from './realModels'
 export type { W3CloseUp } from './closeupScene'
 import type { W3CloseUp } from './closeupScene'
-import type { Geo, Mat, Obj3D, Renderer, StdMat, Tex, Three } from './three-types'
+import type { Camera, Geo, Group, Mat, Obj3D, Renderer, Scene, StdMat, Tex, Three } from './three-types'
 import type { Model } from './world3d-parts'
 import { MKS, placeKit, planeKit, shipKit, truckKit, vesselType, type MK } from './world3d-models'
 
@@ -14,6 +14,26 @@ export function loadThree(): Promise<Three> {
   const w = window as Window & { THREE?: Three }
   if (w.THREE) return Promise.resolve(w.THREE)
   return import(/* webpackChunkName: "three" */ 'three').then(m => (w.THREE = m))
+}
+
+/** The two sides of a border crossing: "TWIN|EG|LY|name|code" */
+const twinOf = ({ kind, type, sub }: W3CloseUp) =>
+  kind === 'CUSTOMS' && type === 'place' && sub?.startsWith('TWIN|') ? sub.split('|') : null
+
+type Yard = { x: number; z: number; cols: number; rows: number; dx: number; dz: number }
+const YARD: Yard = { x: -0.6, z: 0.95, cols: 6, rows: 3, dx: 0.3, dz: 0.34 }
+/** Where a place has its yard and its name board, and from how far it is looked at */
+const LOOKS: Record<string, { yard: Yard; board: [number, number]; x: number; dist: number }> = {
+  PORT: { yard: { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }, board: [-1.15, 0.2], x: 0.4, dist: 4.8 },
+  AIRPORT: { yard: { x: 1.35, z: -0.7, cols: 4, rows: 5, dx: 0.3, dz: 0.32 }, board: [-1.15, 0.95], x: 0.4, dist: 4.8 },
+  OFFICE: { yard: YARD, board: [-1.3, 0.8], x: 0, dist: 5.2 },
+  SITE: { yard: YARD, board: [-1.3, 0.8], x: 0, dist: 4.8 },
+}
+function yardSlots(yard: Yard, type: string) {
+  const slots: Slot[] = []
+  for (let r = 0; r < yard.rows; r++)
+    for (let c = 0; c < yard.cols; c++) slots.push({ p: [yard.x + c * yard.dx, 0.02, yard.z + r * yard.dz], type })
+  return slots
 }
 
 export class CloseUpStage extends CloseUpReal {
@@ -192,18 +212,14 @@ export class CloseUpStage extends CloseUpReal {
   private show(spec: W3CloseUp, real: RealModel[] | null) {
     const T = this.T
     const prev = this.stage
-    const keep =
-      prev && prev.spec.key === spec.key && prev.spec.kind === spec.kind
-        ? { yaw: prev.yaw, pitch: prev.pitch, dist: prev.dist, auto: prev.auto }
-        : null
+    const keep = prev && prev.spec.key === spec.key && prev.spec.kind === spec.kind ? prev : null
     const focus = this.marked
     this.clear()
     const kind = spec.kind
     const underway = spec.state === 'UNDERWAY'
     const air = kind === 'FLIGHT' && underway
     const sc = new T.Scene()
-    const top = air ? '#2F7FD0' : '#6FA8DC',
-      hor = air ? '#D6ECFA' : '#EAF3F8'
+    const [top, hor] = air ? ['#2F7FD0', '#D6ECFA'] : ['#6FA8DC', '#EAF3F8']
     sc.background = this.gradientTex(top, hor)
     sc.fog = new T.Fog(hor, 12, 34)
     sc.add(new T.HemisphereLight('#FFFFFF', kind === 'VESSEL' ? '#2D6A8F' : '#8C8270', 1.05))
@@ -257,12 +273,7 @@ export class CloseUpStage extends CloseUpReal {
     this.placeCargo(st, slots, kind)
     st.home = st.dist
     st.start.copy(st.want)
-    if (keep) {
-      st.yaw = keep.yaw
-      st.pitch = keep.pitch
-      st.dist = keep.dist
-      st.auto = keep.auto
-    }
+    if (keep) Object.assign(st, { yaw: keep.yaw, pitch: keep.pitch, dist: keep.dist, auto: keep.auto })
     st.tgt.copy(st.want)
     this.stage = st
     this.resize()
@@ -271,186 +282,182 @@ export class CloseUpStage extends CloseUpReal {
 
   /** The model from simple shapes, with its surroundings */
   private drawnStage(st: Stage): Slot[] {
-    const T = this.T
-    const { spec, root, scene: sc } = st
-    const kind = spec.kind
-    const underway = spec.state === 'UNDERWAY'
-    const air = kind === 'FLIGHT' && underway
-    // the model itself
-    const twin =
-      kind === 'CUSTOMS' && spec.type === 'place' && spec.sub && spec.sub.indexOf('TWIN|') === 0
-        ? spec.sub.split('|')
-        : null
-    const model = this.stageModel(twin ? 'CUSTOMS_X' : kind, spec.seed || 0, spec.vtype)
+    const { spec, root } = st
+    const twin = twinOf(spec)
+    const model = this.stageModel(twin ? 'CUSTOMS_X' : spec.kind, spec.seed || 0, spec.vtype)
     root.add(model)
     // cargo and names move with ships and planes
-    if (kind === 'VESSEL' || kind === 'FLIGHT') st.carry = model
-    const carry = st.carry
+    if (spec.kind === 'VESSEL' || spec.kind === 'FLIGHT') st.carry = model
+    if (spec.kind === 'VESSEL') return this.drawnShip(st, model)
+    if (spec.kind === 'FLIGHT') return this.drawnPlane(st, model)
+    if (spec.kind === 'TRUCK') return this.drawnTruck(st)
+    return this.drawnPlace(st, model, twin)
+  }
+  private drawnShip(st: Stage, model: Group): Slot[] {
+    const { spec, carry } = st
+    this.stageSea(st, spec.state === 'UNDERWAY', 0.05)
+    model.userData.bob = true
+    const s: number[][] = this.kitFor('VESSEL', spec.seed || 0, spec.vtype).slots || []
+    this.decal(carry, spec.name.toUpperCase(), 0.9, 0.1, '#FFFFFF', null, [0.437, 0.23, -0.1], Math.PI / 2)
+    this.decal(carry, spec.name.toUpperCase(), 0.9, 0.1, '#FFFFFF', null, [-0.437, 0.23, -0.1], -Math.PI / 2)
+    this.decal(carry, spec.name.toUpperCase(), 0.56, 0.075, '#FFFFFF', null, [0, 0.25, 1.257], 0)
+    st.yaw = 2.3
+    st.dist = 4.6
+    st.want.set(0, 0.45, 0)
+    return s.map(p => ({ p: [p[0], p[1], p[2]], type: 'BOX' }))
+  }
+  private drawnPlane(st: Stage, model: Group): Slot[] {
+    const T = this.T
+    const { spec, carry, root, scene: sc } = st
     const slots: Slot[] = []
-    if (kind === 'VESSEL') {
-      this.stageSea(st, underway, 0.05)
-      model.userData.bob = true
-      const s: number[][] = this.kitFor('VESSEL', spec.seed || 0, spec.vtype).slots || []
-      s.forEach(p => slots.push({ p: [p[0], p[1], p[2]], type: 'BOX' }))
-      this.decal(carry, spec.name.toUpperCase(), 0.9, 0.1, '#FFFFFF', null, [0.437, 0.23, -0.1], Math.PI / 2)
-      this.decal(carry, spec.name.toUpperCase(), 0.9, 0.1, '#FFFFFF', null, [-0.437, 0.23, -0.1], -Math.PI / 2)
-      this.decal(carry, spec.name.toUpperCase(), 0.56, 0.075, '#FFFFFF', null, [0, 0.25, 1.257], 0)
-      st.yaw = 2.3
-      st.dist = 4.6
-      st.want.set(0, 0.45, 0)
-    } else if (kind === 'FLIGHT') {
-      // floor of the cargo deck, seen through the fuselage
-      const floor = new T.Mesh(
-        new T.BoxGeometry(0.34, 0.012, 1.52),
-        new T.MeshStandardMaterial({ color: '#59616A', roughness: 0.7, metalness: 0.3 }),
-      )
-      floor.position.set(0, -0.036, -0.2)
-      carry.add(floor)
-      const lfloor = floor.clone()
-      lfloor.scale.set(0.8, 1, 0.9)
-      lfloor.position.set(0, -0.142, -0.17)
-      carry.add(lfloor)
-      for (let i = 0; i < 7; i++) slots.push({ p: [0, -0.03, -0.85 + i * 0.215], type: 'PMC' })
-      for (let i = 0; i < 10; i++)
-        [-1, 1].forEach(sd => slots.push({ p: [sd * 0.066, -0.136, -0.78 + i * 0.13], type: sd < 0 ? 'AKEL' : 'AKER' }))
-      this.decal(carry, spec.name.toUpperCase(), 0.3, 0.055, '#1D4E89', null, [0.2145, -0.035, -0.95], Math.PI / 2)
-      this.decal(carry, spec.name.toUpperCase(), 0.3, 0.055, '#1D4E89', null, [-0.2145, -0.035, -0.95], -Math.PI / 2)
-      if (air) {
-        this.stageClouds(st)
-        model.userData.fly = true
-      } else {
-        root.position.y = 0.55
-        this.gear(root)
-        this.ground(sc, '#9CA3AB')
-        this.apronLines(sc)
-      }
-      st.yaw = 2.0
-      st.pitch = 0.32
-      st.dist = 4.0
-      st.want.set(0, root.position.y, -0.1)
-    } else if (kind === 'TRUCK') {
-      for (let i = 0; i < 7; i++)
-        [-1, 1].forEach(sd => slots.push({ p: [sd * 0.15, 0.29, -0.42 + i * 0.205], type: 'PAL' }))
-      const txt = (spec.sub || spec.name).toUpperCase()
-      this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [0.343, 0.72, 0.24], Math.PI / 2)
-      this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [-0.343, 0.72, 0.24], -Math.PI / 2)
-      this.ground(sc, '#D8C9A6')
-      this.stageRoad(st, underway)
-      st.yaw = 2.2
-      st.dist = 3.4
-      st.want.set(0, 0.45, 0)
+    // floor of the cargo deck, seen through the fuselage
+    const floor = new T.Mesh(
+      new T.BoxGeometry(0.34, 0.012, 1.52),
+      new T.MeshStandardMaterial({ color: '#59616A', roughness: 0.7, metalness: 0.3 }),
+    )
+    floor.position.set(0, -0.036, -0.2)
+    carry.add(floor)
+    const lfloor = floor.clone()
+    lfloor.scale.set(0.8, 1, 0.9)
+    lfloor.position.set(0, -0.142, -0.17)
+    carry.add(lfloor)
+    for (let i = 0; i < 7; i++) slots.push({ p: [0, -0.03, -0.85 + i * 0.215], type: 'PMC' })
+    for (let i = 0; i < 10; i++)
+      [-1, 1].forEach(sd => slots.push({ p: [sd * 0.066, -0.136, -0.78 + i * 0.13], type: sd < 0 ? 'AKEL' : 'AKER' }))
+    this.decal(carry, spec.name.toUpperCase(), 0.3, 0.055, '#1D4E89', null, [0.2145, -0.035, -0.95], Math.PI / 2)
+    this.decal(carry, spec.name.toUpperCase(), 0.3, 0.055, '#1D4E89', null, [-0.2145, -0.035, -0.95], -Math.PI / 2)
+    if (spec.state === 'UNDERWAY') {
+      this.stageClouds(st)
+      model.userData.fly = true
     } else {
-      // a place: the building, a yard with the cargo, and a name board
-      let yard = { x: -0.6, z: 0.95, cols: 6, rows: 3, dx: 0.3, dz: 0.34 }
-      if (kind === 'PORT') {
-        const land = new T.Mesh(
-          new T.PlaneGeometry(80, 40),
-          new T.MeshStandardMaterial({ color: '#B9B4A6', roughness: 0.95 }),
-        )
-        land.rotation.x = -Math.PI / 2
-        land.position.set(0, 0, 0.56 - 20)
-        land.receiveShadow = true
-        sc.add(land)
-        this.stageSea(st, false, -0.08, 0.56)
-        const ship = this.stageModel('VESSEL', 1)
-        ship.rotation.y = Math.PI / 2
-        ship.position.set(0.1, -0.06, 1.06)
-        ship.scale.setScalar(0.92)
-        ship.userData.bob = true
-        root.add(ship)
-        yard = { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }
-      } else if (kind === 'AIRPORT') {
-        this.ground(sc, '#C9C2AE')
-        yard = { x: 1.35, z: -0.7, cols: 4, rows: 5, dx: 0.3, dz: 0.32 }
-      } else {
-        this.ground(sc, kind === 'CUSTOMS' ? '#D9CDAE' : '#CFC8B4')
-        const yp = new T.Mesh(
-          new T.BoxGeometry(1.9, 0.02, 1.15),
-          new T.MeshStandardMaterial({ color: '#8E949A', roughness: 0.9 }),
-        )
-        yp.position.set(0.15, 0.01, 1.3)
-        yp.receiveShadow = true
-        sc.add(yp)
-      }
-      const mode = spec.cargo.length && spec.cargo.every(c => c.mode === 'SEA') ? 'BOX' : 'MIX'
-      for (let r = 0; r < yard.rows; r++)
-        for (let c = 0; c < yard.cols; c++) {
-          const p = [yard.x + c * yard.dx, 0.02, yard.z + r * yard.dz]
-          slots.push({ p, type: mode === 'BOX' ? 'GBOX' : 'GPAL' })
-        }
-      if (twin) {
-        model.scale.setScalar(0.72)
-        model.position.set(-0.95, 0, -0.15)
-        const m2 = this.stageModel('CUSTOMS_X', 0)
-        m2.scale.setScalar(0.72)
-        m2.position.set(0.95, 0, -0.15)
-        root.add(m2)
-        const box = (w: number, h: number, d: number, c: string, x: number, y: number, z: number) => {
-          const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: c, roughness: 0.8 }))
-          m.position.set(x, y, z)
-          m.castShadow = h > 0.02
-          m.receiveShadow = true
-          sc.add(m)
-          return m
-        }
-        box(7, 0.01, 0.3, '#4A4F55', 0, 0.006, 0.6)
-        for (let i = 0; i < 14; i++) box(0.012, 0.004, 0.12, '#F4F4F4', -3.25 + i * 0.5, 0.013, 0.6)
-        // the border itself: a red and white line across the land, with a pillar on each side of the road
-        for (let i = 0; i < 28; i++) box(0.05, 0.006, 0.25, i % 2 ? '#FFFFFF' : '#B91C1C', 0, 0.016, -3.5 + i * 0.25)
-        ;[0.36, 0.84].forEach(z => box(0.07, 0.22, 0.07, '#E5E7EB', 0, 0.11, z))
-        // a barrier on each side, closed towards the line
-        ;[-1, 1].forEach(sd => {
-          box(0.05, 0.2, 0.05, '#374151', sd * 0.38, 0.1, 0.4)
-          box(0.025, 0.025, 0.15, '#DC2626', sd * 0.38, 0.17, 0.5)
-          box(0.025, 0.025, 0.15, '#FFFFFF', sd * 0.38, 0.17, 0.65)
-          box(0.025, 0.025, 0.1, '#DC2626', sd * 0.38, 0.17, 0.77)
-        })
-        // flag board of each country on a pole
-        ;[
-          [-1, twin[1], '#B91C1C'],
-          [1, twin[2], '#7F1D1D'],
-        ].forEach(([sd, cc, bg]) => {
-          const x = (sd as number) * 1.75
-          box(0.02, 1.3, 0.02, '#D8DCE0', x, 0.65, -0.55)
-          if (cc)
-            this.decal(sc, String(cc), 0.3, 0.19, '#FFFFFF', String(bg), [x + (sd as number) * -0.16, 1.18, -0.55], 0)
-        })
-        // the other side's name board
-        const pm = new T.MeshStandardMaterial({ color: '#9AA3AB', metalness: 0.6, roughness: 0.35, envMap: this.env })
-        ;[-0.42, 0.42].forEach(dx => {
-          const m = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.36, 8), pm)
-          m.position.set(1.3 + dx, 0.18, 0.8)
-          m.castShadow = true
-          sc.add(m)
-        })
-        this.decal(
-          sc,
-          (twin[3] || twin[2] || '') + (twin[4] ? ' · ' + twin[4] : ''),
-          1.0,
-          0.16,
-          '#FFFFFF',
-          '#7F1D1D',
-          [1.3, 0.38, 0.804],
-          0,
-        )
-      }
-      // name board on two posts
-      const bx = kind === 'PORT' || kind === 'AIRPORT' ? -1.15 : -1.3,
-        bz = kind === 'PORT' ? 0.2 : kind === 'AIRPORT' ? 0.95 : 0.8
-      const post = new T.MeshStandardMaterial({ color: '#9AA3AB', metalness: 0.6, roughness: 0.35, envMap: this.env })
-      ;[-0.42, 0.42].forEach(dx => {
-        const m = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.36, 8), post)
-        m.position.set(bx + dx, 0.18, bz)
-        m.castShadow = true
-        sc.add(m)
-      })
-      this.decal(sc, spec.name, 1.0, 0.16, '#FFFFFF', '#0F3B57', [bx, 0.38, bz + 0.004], 0)
-      st.yaw = twin ? 0.2 : 0.55
-      st.pitch = 0.5
-      st.dist = twin ? 6.2 : kind === 'OFFICE' ? 5.2 : 4.8
-      st.want.set(kind === 'PORT' || kind === 'AIRPORT' ? 0.4 : 0, 0.35, 0.35)
+      root.position.y = 0.55
+      this.gear(root)
+      this.ground(sc, '#9CA3AB')
+      this.apronLines(sc)
     }
+    st.yaw = 2.0
+    st.pitch = 0.32
+    st.dist = 4.0
+    st.want.set(0, root.position.y, -0.1)
     return slots
+  }
+  private drawnTruck(st: Stage): Slot[] {
+    const { spec, root, scene: sc } = st
+    const slots: Slot[] = []
+    for (let i = 0; i < 7; i++)
+      [-1, 1].forEach(sd => slots.push({ p: [sd * 0.15, 0.29, -0.42 + i * 0.205], type: 'PAL' }))
+    const txt = (spec.sub || spec.name).toUpperCase()
+    this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [0.343, 0.72, 0.24], Math.PI / 2)
+    this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [-0.343, 0.72, 0.24], -Math.PI / 2)
+    this.ground(sc, '#D8C9A6')
+    this.stageRoad(st, spec.state === 'UNDERWAY')
+    st.yaw = 2.2
+    st.dist = 3.4
+    st.want.set(0, 0.45, 0)
+    return slots
+  }
+
+  /** A place: the building, a yard with the cargo, and a name board */
+  private drawnPlace(st: Stage, model: Group, twin: string[] | null): Slot[] {
+    const { spec, root, scene: sc } = st
+    const { kind, cargo } = spec
+    if (kind === 'PORT') this.quayside(st)
+    else if (kind === 'AIRPORT') this.ground(sc, '#C9C2AE')
+    else this.yardGround(sc, kind)
+    if (twin) {
+      model.scale.setScalar(0.72)
+      model.position.set(-0.95, 0, -0.15)
+      const m2 = this.stageModel('CUSTOMS_X', 0)
+      m2.scale.setScalar(0.72)
+      m2.position.set(0.95, 0, -0.15)
+      root.add(m2)
+      this.borderLine(sc, twin)
+    }
+    const look = LOOKS[kind] || LOOKS.SITE
+    this.nameBoard(sc, spec.name, '#0F3B57', look.board[0], look.board[1])
+    st.yaw = twin ? 0.2 : 0.55
+    st.pitch = 0.5
+    st.dist = twin ? 6.2 : look.dist
+    st.want.set(look.x, 0.35, 0.35)
+    const type = cargo.length && cargo.every(c => c.mode === 'SEA') ? 'GBOX' : 'GPAL'
+    return yardSlots(look.yard, type)
+  }
+  /** Land, sea and a ship at the quay */
+  private quayside(st: Stage) {
+    const T = this.T
+    const { root, scene: sc } = st
+    const land = new T.Mesh(
+      new T.PlaneGeometry(80, 40),
+      new T.MeshStandardMaterial({ color: '#B9B4A6', roughness: 0.95 }),
+    )
+    land.rotation.x = -Math.PI / 2
+    land.position.set(0, 0, 0.56 - 20)
+    land.receiveShadow = true
+    sc.add(land)
+    this.stageSea(st, false, -0.08, 0.56)
+    const ship = this.stageModel('VESSEL', 1)
+    ship.rotation.y = Math.PI / 2
+    ship.position.set(0.1, -0.06, 1.06)
+    ship.scale.setScalar(0.92)
+    ship.userData.bob = true
+    root.add(ship)
+  }
+  private yardGround(sc: Scene, kind: string) {
+    const T = this.T
+    this.ground(sc, kind === 'CUSTOMS' ? '#D9CDAE' : '#CFC8B4')
+    const yp = new T.Mesh(
+      new T.BoxGeometry(1.9, 0.02, 1.15),
+      new T.MeshStandardMaterial({ color: '#8E949A', roughness: 0.9 }),
+    )
+    yp.position.set(0.15, 0.01, 1.3)
+    yp.receiveShadow = true
+    sc.add(yp)
+  }
+  /** Two border posts with the line between their countries */
+  private borderLine(sc: Scene, twin: string[]) {
+    const T = this.T
+    const box = (w: number, h: number, d: number, c: string, x: number, y: number, z: number) => {
+      const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: c, roughness: 0.8 }))
+      m.position.set(x, y, z)
+      m.castShadow = h > 0.02
+      m.receiveShadow = true
+      sc.add(m)
+      return m
+    }
+    box(7, 0.01, 0.3, '#4A4F55', 0, 0.006, 0.6)
+    for (let i = 0; i < 14; i++) box(0.012, 0.004, 0.12, '#F4F4F4', -3.25 + i * 0.5, 0.013, 0.6)
+    // the border itself: a red and white line across the land, with a pillar on each side of the road
+    for (let i = 0; i < 28; i++) box(0.05, 0.006, 0.25, i % 2 ? '#FFFFFF' : '#B91C1C', 0, 0.016, -3.5 + i * 0.25)
+    ;[0.36, 0.84].forEach(z => box(0.07, 0.22, 0.07, '#E5E7EB', 0, 0.11, z))
+    // a barrier on each side, closed towards the line
+    ;[-1, 1].forEach(sd => {
+      box(0.05, 0.2, 0.05, '#374151', sd * 0.38, 0.1, 0.4)
+      box(0.025, 0.025, 0.15, '#DC2626', sd * 0.38, 0.17, 0.5)
+      box(0.025, 0.025, 0.15, '#FFFFFF', sd * 0.38, 0.17, 0.65)
+      box(0.025, 0.025, 0.1, '#DC2626', sd * 0.38, 0.17, 0.77)
+    })
+    // flag board of each country on a pole
+    ;[
+      [-1, twin[1], '#B91C1C'],
+      [1, twin[2], '#7F1D1D'],
+    ].forEach(([sd, cc, bg]) => {
+      const x = (sd as number) * 1.75
+      box(0.02, 1.3, 0.02, '#D8DCE0', x, 0.65, -0.55)
+      if (cc) this.decal(sc, String(cc), 0.3, 0.19, '#FFFFFF', String(bg), [x + (sd as number) * -0.16, 1.18, -0.55], 0)
+    })
+    this.nameBoard(sc, (twin[3] || twin[2] || '') + (twin[4] ? ' · ' + twin[4] : ''), '#7F1D1D', 1.3, 0.8)
+  }
+  /** A name board on two posts */
+  private nameBoard(sc: Scene, text: string, color: string, x: number, z: number) {
+    const T = this.T
+    const post = new T.MeshStandardMaterial({ color: '#9AA3AB', metalness: 0.6, roughness: 0.35, envMap: this.env })
+    ;[-0.42, 0.42].forEach(dx => {
+      const m = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.36, 8), post)
+      m.position.set(x + dx, 0.18, z)
+      m.castShadow = true
+      sc.add(m)
+    })
+    this.decal(sc, text, 1.0, 0.16, '#FFFFFF', color, [x, 0.38, z + 0.004], 0)
   }
 
   closeCloseUp() {
@@ -585,6 +592,13 @@ export class CloseUpStage extends CloseUpReal {
     this.focusCargo(ref && st.focus !== ref ? ref : null)
     if (this.onCargo) this.onCargo(st.focus)
   }
+  /** Moves the picture aside for a panel that lies over it */
+  private aside(cam: Camera, w: number, h: number) {
+    const ox = this.stagePad && w > 700 ? this.stagePad / 2 : 0,
+      oy = this.stagePadY ? Math.min(this.stagePadY, h * 0.6) / 2 : 0
+    if (ox || oy) cam.setViewOffset(w, h, ox, oy, w, h)
+    else if (cam.view) cam.clearViewOffset()
+  }
   private stageFrame(t: number, dt: number) {
     const st = this.stage!
     const T = this.T
@@ -593,10 +607,7 @@ export class CloseUpStage extends CloseUpReal {
     const cam = st.cam
     const w = this.el.clientWidth,
       h = this.el.clientHeight
-    const ox = this.stagePad && w > 700 ? this.stagePad / 2 : 0,
-      oy = this.stagePadY ? Math.min(this.stagePadY, h * 0.6) / 2 : 0
-    if (ox || oy) cam.setViewOffset(w, h, ox, oy, w, h)
-    else if (cam.view) cam.clearViewOffset()
+    this.aside(cam, w, h)
     const cp = Math.cos(st.pitch),
       sp = Math.sin(st.pitch)
     // tall, narrow screens (phones): step back so the whole model fits across

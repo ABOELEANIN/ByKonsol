@@ -10,11 +10,42 @@ import type { MyMap } from '../useMyMap'
 
 type Neighbour = NonNullable<W3Port['nb']>
 
+/** Where it is: as the details say, or as the map knows it */
+const placeOf = (p: W3Port, d: PortDetail | null) => ({ lat: d?.lat ?? p.lat, lon: d?.lon ?? p.lon })
+
+const whereText = (lat: number | null | undefined, lon: number | null | undefined) =>
+  lat != null && lon != null && coordinates(Number(lat), Number(lon))
+
+/** The codes: before the details are there, the code on the map */
+function codesOf(p: W3Port, d: PortDetail | null) {
+  if (d) return { unl: d.unl, iata: d.iata, icao: d.icao }
+  return p.kind === 'A' ? { iata: p.code } : { unl: p.code }
+}
+
+const Codes = ({ codes }: { codes: { unl?: string | null; iata?: string | null; icao?: string | null } }) => (
+  <>
+    <Fact k="UN/LOCODE" v={codes.unl} plain />
+    <Fact k="IATA code" v={codes.iata} plain />
+    <Fact k="ICAO code" v={codes.icao} plain />
+  </>
+)
+
+/** The country and the city */
+function Where({ cc, d }: { cc: string; d: PortDetail | null }) {
+  const tp = usePlaceNames()
+  return (
+    <>
+      <Country cc={cc} stored={d?.country} />
+      <Fact k="City" v={d?.city && tp(cc, d.city)} plain />
+    </>
+  )
+}
+
 /** What is known about the port, airport or border crossing that was clicked */
 export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['portInfo']> }) {
   const { narrow, w3Ref, setPortInfo, setPortCu, setCargoSel, setCloseUp, home } = m
   const { p, d, d2 } = info
-  const placed = (d?.lat ?? p.lat) != null && (d?.lon ?? p.lon) != null
+  const { lat, lon } = placeOf(p, d)
   const close = () => {
     setPortInfo(null)
     w3Ref.current?.markPort(null)
@@ -41,7 +72,7 @@ export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['port
     >
       <PortFacts p={p} d={d} country={home?.cc || ''} onClose={close} />
       {p.nb && <OtherSide q={p.nb} e={d2 || null} kind={kindOf(p.kind).name} />}
-      {placed && (
+      {lat != null && lon != null && (
         <button
           type="button"
           onClick={zoomIn}
@@ -80,7 +111,7 @@ function PortFacts({
   const tp = usePlaceNames()
   const kind = kindOf(p.kind)
   const cc = d?.cc || country
-  const [lat, lon] = [d?.lat ?? p.lat, d?.lon ?? p.lon]
+  const { lat, lon } = placeOf(p, d)
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -113,36 +144,39 @@ function PortFacts({
         </button>
       </div>
       <div style={{ marginTop: 8 }}>
-        <Fact k="UN/LOCODE" v={d ? d.unl : p.kind !== 'A' && p.code} plain />
-        <Fact k="IATA code" v={d ? d.iata : p.kind === 'A' && p.code} plain />
-        <Fact k="ICAO code" v={d?.icao} plain />
-        <Country cc={cc} stored={d?.country} />
-        <Fact k="City" v={d?.city && tp(cc, d.city)} plain />
+        <Codes codes={codesOf(p, d)} />
+        <Where cc={cc} d={d} />
         <Fact k="Functions" v={functionsOf(d).join(' · ')} />
         <Fact k="Size" v={sizeOf(d)} />
         <Fact k="Handles" v={servicesOf(d).join(' · ')} />
-        <Fact k="Coordinates" v={lat != null && lon != null && coordinates(lat, lon)} plain />
+        <Fact k="Coordinates" v={whereText(lat, lon)} plain />
         {!d && <div style={{ padding: '6px 0', color: '#64748B', fontSize: 12 }}>Loading…</div>}
       </div>
     </>
   )
 }
 
+/** The name of the crossing; without a crossing of its own, the name of the country */
+function useSideName(q: Neighbour, e: PortDetail | null) {
+  const tp = usePlaceNames()
+  const known = q.name || q.cc
+  if (q.code) return tp(q.cc, e?.name || known)
+  return countryName(e?.cc || q.cc, e?.country) || known
+}
+
 /** The crossing on the other side of the border */
 function OtherSide({ q, e, kind }: { q: Neighbour; e: PortDetail | null; kind: string }) {
-  const tp = usePlaceNames()
   const cc = e?.cc || q.cc
-  const name = q.code ? tp(q.cc, e?.name || q.name || q.cc) : countryName(cc, e?.country) || q.name || q.cc
+  const name = useSideName(q, e)
   return (
     <div style={{ marginTop: 10, paddingTop: 8, borderTop: '2px solid #FCA5A5' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 4 }}>
         <Heading kind={kind} color="#7F1D1D" name={name} small />
       </div>
       <Fact k="UN/LOCODE" v={q.code && (e?.unl || q.code)} plain />
-      <Country cc={cc} stored={e?.country} />
-      <Fact k="City" v={e?.city && tp(cc, e.city)} plain />
+      <Where cc={cc} d={e} />
       <Fact k="Functions" v={functionsOf(e).join(' · ')} />
-      <Fact k="Coordinates" v={e?.lat != null && e.lon != null && coordinates(Number(e.lat), Number(e.lon))} plain />
+      <Fact k="Coordinates" v={e && whereText(e.lat, e.lon)} plain />
       {q.code && !e && <Fact k="" v="Loading…" />}
     </div>
   )

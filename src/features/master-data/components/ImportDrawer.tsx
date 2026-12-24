@@ -77,6 +77,18 @@ export function ImportDrawer({
   }
 
   const perCo = (p: Plan) => !!matrix?.[p.code] && isCompanyAccess(matrix[p.code])
+  /** One table, 500 rows at a time; `took` hears how many rows went in */
+  async function importTable(p: Plan, took: (rows: number) => void) {
+    const p_def = defOf(p)
+    const p_tenant = perCo(p) ? owner : null
+    // a list without rows is made too
+    for (let i = 0; i < Math.max(1, p.rows.length); i += 500) {
+      const { error } = await mdxImport(supabase, { p_def, p_rows: p.rows.slice(i, i + 500), p_tenant })
+      if (error) throw new Error(`${p.code}: ${error.message}`)
+      took(Math.min(500, p.rows.length - i))
+    }
+  }
+
   async function run() {
     const todo = plans.filter(p => p.pick)
     if (!todo.length) return
@@ -87,18 +99,12 @@ export function ImportDrawer({
     const totalRows = todo.reduce((s, p) => s + p.rows.length, 0)
     try {
       for (const p of todo) {
-        const def = defOf(p)
-        const recs = p.rows
-        const p_tenant = perCo(p) ? owner : null
-        // a list without rows is made too
-        for (let i = 0; i < Math.max(1, recs.length); i += 500) {
-          const { error } = await mdxImport(supabase, { p_def: def, p_rows: recs.slice(i, i + 500), p_tenant })
-          if (error) throw new Error(`${p.code}: ${error.message}`)
-          done += Math.min(500, recs.length - i)
+        await importTable(p, rows => {
+          done += rows
           setProg(
             `Importing ${p.code} (${tablesDone + 1} of ${todo.length}) · ${done.toLocaleString()} of ${totalRows.toLocaleString()} rows…`,
           )
-        }
+        })
         tablesDone++
       }
       setProg(`Done: ${tablesDone} tables, ${done.toLocaleString()} rows imported.`)

@@ -2,63 +2,66 @@ import { fmtDate, journeySteps, STATUS, type Ship } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
 import { CarrierLink, carrierWord } from './parts'
 
+const Dot = ({ color, done, cur }: { color: string; done: boolean; cur: boolean }) => (
+  <span
+    style={{
+      ...(cur
+        ? { width: 14, height: 14, marginTop: 1, boxShadow: `0 0 0 4px ${color}33` }
+        : { width: 10, height: 10, marginTop: 3, boxShadow: 'none' }),
+      borderRadius: '50%',
+      background: done || cur ? color : 'transparent',
+      border: `2px solid ${color}`,
+      flexShrink: 0,
+    }}
+  />
+)
+
+const Since = ({ s }: { s: Ship }) => (
+  <div style={{ fontSize: 11, color: 'var(--byk-sub)' }}>
+    <span>Since</span> <span translate="no">{fmtDate(s.status_at)}</span>
+    {s.place ? <span> · {s.place}</span> : null}
+  </div>
+)
+
+type StepProps = { k: string; s: Ship; onCarrier: (key: string) => void; done: boolean; cur: boolean; last: boolean }
+function Step({ k, s, onCarrier, done, cur, last }: StepProps) {
+  const line = done ? '#22C55E' : 'var(--byk-border)'
+  return (
+    <div style={{ display: 'flex', gap: 10, minHeight: 34 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16 }}>
+        <Dot color={cur ? statusOf(s).color : line} {...{ done, cur }} />
+        {!last && <span style={{ flex: 1, width: 2, background: line, margin: '2px 0' }} />}
+      </div>
+      <div style={{ paddingBottom: 8, minWidth: 0 }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: cur ? 800 : 600,
+            color: done || cur ? 'var(--byk-text)' : 'var(--byk-sub)',
+          }}
+        >
+          {STATUS[k].label}
+        </div>
+        {cur && <Since s={s} />}
+        {k === 'IN_TRANSIT' && s.carrier_name && (
+          <CarrierLink s={s} size={11} onCarrier={onCarrier}>
+            <span>{carrierWord(s)}</span>{' '}
+          </CarrierLink>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** The steps of the journey: done, current and still to come */
 export function ShipJourney({ s, onCarrier }: { s: Ship; onCarrier: (key: string) => void }) {
-  const st = statusOf(s)
   const steps = journeySteps(s)
   const at = steps.indexOf(s.status)
   return (
     <div>
-      {steps.map((k, i) => {
-        const done = at >= 0 && i < at,
-          cur = i === at
-        const c = cur ? st.color : done ? '#22C55E' : 'var(--byk-border)'
-        return (
-          <div key={k} style={{ display: 'flex', gap: 10, minHeight: 34 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16 }}>
-              <span
-                style={{
-                  width: cur ? 14 : 10,
-                  height: cur ? 14 : 10,
-                  marginTop: cur ? 1 : 3,
-                  borderRadius: '50%',
-                  background: done || cur ? c : 'transparent',
-                  border: `2px solid ${c}`,
-                  boxShadow: cur ? `0 0 0 4px ${st.color}33` : 'none',
-                  flexShrink: 0,
-                }}
-              />
-              {i < steps.length - 1 && (
-                <span
-                  style={{ flex: 1, width: 2, background: done ? '#22C55E' : 'var(--byk-border)', margin: '2px 0' }}
-                />
-              )}
-            </div>
-            <div style={{ paddingBottom: 8, minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: 12,
-                  fontWeight: cur ? 800 : 600,
-                  color: done || cur ? 'var(--byk-text)' : 'var(--byk-sub)',
-                }}
-              >
-                {STATUS[k].label}
-              </div>
-              {cur && (
-                <div style={{ fontSize: 11, color: 'var(--byk-sub)' }}>
-                  <span>Since</span> <span translate="no">{fmtDate(s.status_at)}</span>
-                  {s.place ? <span> · {s.place}</span> : null}
-                </div>
-              )}
-              {k === 'IN_TRANSIT' && s.carrier_name && (
-                <CarrierLink s={s} size={11} onCarrier={onCarrier}>
-                  <span>{carrierWord(s)}</span>{' '}
-                </CarrierLink>
-              )}
-            </div>
-          </div>
-        )
-      })}
+      {steps.map((k, i) => (
+        <Step key={k} {...{ k, s, onCarrier }} done={i < at} cur={i === at} last={i === steps.length - 1} />
+      ))}
     </div>
   )
 }
