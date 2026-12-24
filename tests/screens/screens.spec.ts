@@ -737,10 +737,17 @@ test.describe('the workflow of one template', () => {
       if (slow) await page.waitForTimeout(700)
       await r.continue()
     })
+    // the row says closed until the slow save is in, so both saves are waited for before the page is left
+    let written = 0
+    const bothSaved = page.waitForResponse(
+      r => r.url().includes('/workflow_annotations?') && r.request().method() === 'PATCH' && ++written === 2,
+      { timeout: 15_000 },
+    )
     if (await box('At the bank').count()) await box('At the bank').click()
     await expect(box('First move')).toHaveCount(1)
     await page.getByRole('button', { name: 'CLOSE', exact: true }).click()
     await expect(box('At the bank')).toHaveCount(1)
+    await bothSaved
     await expect
       .poll(() => screenSql(`select collapsed from public.workflow_annotations where text = 'At the bank'`))
       .toMatch(/^t/)
