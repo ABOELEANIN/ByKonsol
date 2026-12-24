@@ -24,6 +24,16 @@ describe('title and icon of the browser tab', () => {
       version: String(Date.parse(TAB.updated_at)),
     })
   })
+  it('are asked for once more, with a time limit of its own, when the connection stays silent', async () => {
+    const silent: typeof fetch = (_, init) =>
+      new Promise((_done, fail) => init!.signal!.addEventListener('abort', () => fail(init!.signal!.reason)))
+    asked.mockImplementationOnce(silent).mockImplementationOnce((_, init) => {
+      expect(init!.signal!.aborted).toBe(false)
+      return rows(TAB)
+    })
+    expect((await readSiteTab()).title).toBe('Our portal')
+    expect(asked).toHaveBeenCalledTimes(2)
+  })
   it('are the built-in ones when there is no answer, after two attempts', async () => {
     asked.mockImplementation(closed)
     expect(await readSiteTab()).toEqual({ title: DEFAULT_TAB_TITLE, icon: '', version: '0' })
