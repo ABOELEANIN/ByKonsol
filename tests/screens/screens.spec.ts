@@ -6350,6 +6350,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
     from public.users where username = 'manager';
   insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
     select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+  insert into md.uom (row_key, uom_code, tenant_id, active) values ('LMS', 'LMS', 'a1000000-0000-0000-0000-000000000001', true) on conflict do nothing;
   insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
     select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
   select public.fn_module_save('CST', true), public.fn_module_save('LCM', true),
@@ -6370,6 +6371,8 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   await field('CODE').fill(`F${no}`)
   await field('NAME').fill('Freight')
   await save()
+  // its service is made with it and stands in Goods & Services
+  await expect(main.locator('tr', { hasText: `F${no}` })).toContainText(`SRV-F${no} · Freight`)
   await tab('CONSIGNMENTS')
   await main.locator('tr', { hasText: no }).getByRole('button', { name: 'OPEN' }).click()
   await main.getByRole('button', { name: '+ ADD COST' }).click()
