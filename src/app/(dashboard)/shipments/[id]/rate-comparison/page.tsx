@@ -16,7 +16,9 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
 
   const accent = MODULE_COLORS[shipment.module_code ?? ''] || '#38BDF8'
   const allQuotes = quotations || []
-  const minTotal = allQuotes.length ? Math.min(...allQuotes.map(q => parseFloat(String(q.total_rate || 0)))) : 0
+  // amounts in different currencies cannot be compared: then no quotation is called the lowest
+  const oneCurrency = new Set(allQuotes.map(q => q.currency)).size === 1
+  const minTotal = oneCurrency ? Math.min(...allQuotes.map(q => parseFloat(String(q.total_rate || 0)))) : null
 
   const rateTypes = Array.from(new Set(allQuotes.flatMap(q => (q.rate_lines || []).map(l => l.type)))) as string[]
 

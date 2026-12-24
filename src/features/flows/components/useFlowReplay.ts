@@ -8,6 +8,18 @@ import type { WEdge, WNode } from './flowShared'
 
 const EMPTY: RunMap = { flow: {}, fired: {}, runNode: {} }
 
+/** The run as it is now: its state, and how many of its boxes are finished. */
+function runNow(r: RunRow, shipment: { flow_status: string | null; reference: string } | null, map: RunMap): RunRow {
+  const rows = Object.values(map.flow)
+  return {
+    ...r,
+    flow_status: shipment?.flow_status || r.flow_status,
+    reference: shipment?.reference || r.reference,
+    done: rows.filter(x => x.status === 'DONE' || x.status === 'SKIPPED').length,
+    total: rows.length,
+  }
+}
+
 /** Shows a run on the canvas, and follows it every 2.5 seconds while it is running. */
 export function useFlowReplay(p: {
   supabase: Db
@@ -41,15 +53,8 @@ export function useFlowReplay(p: {
     }
     if (why || wanted.current !== r.id) return why
     const map = runOnDraft((fl.data || []) as FlowRow[], re.data || [], match)
-    const rows = Object.values(map.flow)
     setRmap(map)
-    setReplay({
-      ...r,
-      flow_status: sh.data?.flow_status || r.flow_status,
-      reference: sh.data?.reference || r.reference,
-      done: rows.filter(x => x.status === 'DONE' || x.status === 'SKIPPED').length,
-      total: rows.length,
-    })
+    setReplay(runNow(r, sh.data, map))
     return ''
   }
   useEffect(() => {
