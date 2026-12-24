@@ -197,9 +197,9 @@ describe('the AI of the workflows', () => {
     const given = { templateId: 't', hasBoxes: true, connected: true, onClose: vi.fn(), onBuilt }
     const s = await kept(partOf(DescribeDrawer, given))
     await s.type('Ask the manager first', 'textarea')
-    await s.press('✨ DRAFT IT')
+    await s.press('DRAFT IT')
     expect(s.text()).toContain('Could not draft the workflow')
-    await s.press('✨ DRAFT IT')
+    await s.press('DRAFT IT')
     expect(s.text()).toContain('2 BOXES')
     server.answers['rpc.fn_flow_save_point'] = NO
     await s.press('REPLACE MY BOXES')
@@ -429,10 +429,10 @@ it('messages of a shipment stand in a card for each app, with who wrote them', a
   for (const said of ['WHATSAPP · 2', 'WECOM · 2', 'NEEDS HELP', 'Mona ·', '+2010 ·', 'Li ·', 'WeChat ·'])
     expect(s.text()).toContain(said)
   server.answers['storage.createSignedUrl'] = NO
-  await s.press('📎 a.jpg')
+  await s.press('a.jpg')
   expect(opened).not.toHaveBeenCalled()
   server.answers['storage.createSignedUrl'] = { signedUrl: 'https://files/a' }
-  await s.press('📎 a.jpg')
+  await s.press('a.jpg')
   expect(opened).toHaveBeenCalledWith('https://files/a', '_blank', 'noopener')
 })
 

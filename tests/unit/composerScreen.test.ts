@@ -90,7 +90,7 @@ it('an answer to all goes to the others and not to the mailbox itself, with the 
 it('a forwarded e-mail takes along only the files that stay ticked', async () => {
   await write('forward')
   await page.type('boss@x.com', 'input[aria-label=TO]')
-  await page.press('📎 bl.pdf')
+  await page.press('bl.pdf')
   await page.press('SEND')
   expect(mail().subject).toBe('Fwd: Bill of lading')
   expect(mail().forward_files).toEqual([{ message_id: 'm1', index: 1 }])

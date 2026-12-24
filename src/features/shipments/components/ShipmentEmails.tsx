@@ -6,6 +6,7 @@ import { useShipmentEmails } from '../hooks/useShipmentEmails'
 import { needsPerson } from '../lib/shipmentEmails'
 import { EmailRowView } from './emails/EmailRowView'
 import { LinkEmail } from './emails/LinkEmail'
+import { Sign } from '@/shared/ui/PageIcon'
 
 /** Every email linked to one shipment, with the AI's status for emails it started. */
 export default function ShipmentEmails({ shipmentId }: { shipmentId: string }) {
@@ -45,7 +46,7 @@ export default function ShipmentEmails({ shipmentId }: { shipmentId: string }) {
                 padding: '1px 6px',
               }}
             >
-              ⚠️ {attention} NEED A PERSON
+              <Sign name="warning" /> {attention} NEED A PERSON
             </span>
           )}
         </div>

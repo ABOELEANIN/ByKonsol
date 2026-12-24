@@ -8,6 +8,7 @@ import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { Badge, C, mono, useToast } from '@/shared/ui/kit'
 import { rowsOf, unread } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
+import { Sign } from '@/shared/ui/PageIcon'
 
 type Channel = 'whatsapp' | 'wecom'
 const CARDS: { channel: Channel; title: string }[] = [
@@ -127,7 +128,7 @@ function MessageCard({
                     fontSize: 13,
                   }}
                 >
-                  📎 {m.media_name}
+                  <Sign name="attachment" /> {m.media_name}
                 </button>
               )}
             </div>

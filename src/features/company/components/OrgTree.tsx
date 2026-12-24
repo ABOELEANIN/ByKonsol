@@ -6,6 +6,7 @@ import { Waiting } from '@/shared/ui/NoAnswer'
 import { OrgFunction } from './OrgFunction'
 import { OrgPerson } from './OrgPerson'
 import { NO_FN, LOCK_TIP, meta, plural, Toggle } from './OrganisationClientParts'
+import { Sign } from '@/shared/ui/PageIcon'
 
 type Group = OrgM['groups'][number]
 type Dept = NonNullable<Group['dept']>
@@ -15,7 +16,9 @@ const DeptBadges = ({ d }: { d: Dept }) => (
   <>
     {d.is_mandatory ? (
       <span title={LOCK_TIP}>
-        <Badge color={C.blue}>🔒 MANDATORY</Badge>
+        <Badge color={C.blue}>
+          <Sign name="lock" /> MANDATORY
+        </Badge>
       </span>
     ) : (
       d.is_default && <Badge color={C.orange}>DEFAULT</Badge>
@@ -29,7 +32,7 @@ function ChangeDept({ m, d, inUse }: { m: OrgM; d: Dept; inUse: number }) {
   if (d.is_mandatory)
     return (
       <span title={LOCK_TIP} style={{ ...meta, color: C.faint }}>
-        🔒 Cannot be renamed, switched off or deleted
+        <Sign name="lock" /> Cannot be renamed, switched off or deleted
       </span>
     )
   return (

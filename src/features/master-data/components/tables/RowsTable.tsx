@@ -3,6 +3,7 @@ import { C, Td, Th, exo, mono } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import { Picture, blank, type Row, type Tbl } from '../masterTablesShared'
 import { pressRow } from '@/shared/ui/press'
+import { Sign } from '@/shared/ui/PageIcon'
 
 /** The rows of the chosen list; a click opens one. */
 export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: Row[] }) {
@@ -21,7 +22,11 @@ export function RowsTable({ m, sel, rows }: { m: MasterTablesM; sel: Tbl; rows: 
               ) : (
                 c.n
               )}
-              {sel.key_cols.includes(c.n) ? ' 🔑' : ''}
+              {sel.key_cols.includes(c.n) && (
+                <span title="Key column" style={{ marginLeft: 4 }}>
+                  <Sign name="key" />
+                </span>
+              )}
             </Th>
           ))}
         </tr>

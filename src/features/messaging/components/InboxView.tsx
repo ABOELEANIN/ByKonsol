@@ -8,15 +8,17 @@ import Composer from './Composer'
 import InboxFolders from './InboxFolders'
 import InboxList from './InboxList'
 import InboxReader from './InboxReader'
+import { Sign } from '@/shared/ui/PageIcon'
 
 type Kind = InboxM['kind']
 function titleOf(kind: Kind) {
   if (kind === 'personal') return 'Corporate Personal Inbox'
   return kind === 'shared' ? 'Corporate Shared Inbox' : 'Inbox'
 }
-const FILTERS = { all: 'ALL', unread: 'UNREAD', linked: '🔗 SHIPMENT' }
+const FILTERS = { all: 'ALL', unread: 'UNREAD', linked: 'SHIPMENT' }
 const filterName = (f: keyof typeof FILTERS | 'agent', needYou: number) =>
-  f === 'agent' ? `🤖 AGENT${needYou ? ` · ${needYou} NEED YOU` : ''}` : FILTERS[f]
+  f === 'agent' ? `AGENT${needYou ? ` · ${needYou} NEED YOU` : ''}` : FILTERS[f]
+const FILTER_SIGNS = { agent: 'ai-agent', linked: 'hyperlink' } as const
 
 function NoBoxes({ kind }: { kind: Kind }) {
   return (
@@ -60,7 +62,7 @@ function BoxChips({ m }: { m: InboxM }) {
               }}
               title={b.email_address}
             >
-              📬 {b.function_name || b.email_address}
+              <Sign name="mail-box" /> {b.function_name || b.email_address}
             </button>
           ))}
       {kind === 'shared' ? null : personal ? (
@@ -72,11 +74,11 @@ function BoxChips({ m }: { m: InboxM }) {
           }}
           title={personal.email_address}
         >
-          👤 My Inbox
+          <Sign name="my-profile" /> My Inbox
         </button>
       ) : (
         <a href="/email-setup" style={{ ...chip(false), textDecoration: 'none' }}>
-          👤 Connect my inbox
+          <Sign name="my-profile" /> Connect my inbox
         </a>
       )}
     </>
@@ -140,6 +142,7 @@ export default function InboxView({ m }: { m: InboxM }) {
             <span style={{ width: 10 }} />
             {(['all', 'unread', 'agent', 'linked'] as const).map(f => (
               <button key={f} onClick={() => setFilter(f)} style={{ ...chip(filter === f), fontSize: 12 }}>
+                {f in FILTER_SIGNS && <Sign name={FILTER_SIGNS[f as keyof typeof FILTER_SIGNS]} />}{' '}
                 {filterName(f, needYou)}
               </button>
             ))}

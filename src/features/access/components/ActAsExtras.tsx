@@ -1,6 +1,6 @@
 'use client'
 
-import { AppIcon } from '@/shared/ui/PageIcon'
+import { AppIcon, Sign } from '@/shared/ui/PageIcon'
 import { useState, useCallback, useEffect, type CSSProperties } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { actAsSteps, actAsSetStep, upgradeStatus, upgradeRequest, upgradeRequests, upgradeDecide } from '../data/access'
@@ -374,7 +374,8 @@ export function UpgradeButton({ compact }: { compact?: boolean }) {
             : 'Ask ByKonsol to make your organization a Portal Customer'
         }
       >
-        {compact ? '⇧' : words}
+        <Sign name="upgrade" />
+        {!compact && ` ${words}`}
       </button>
       {open && (
         <UpgradeWindow

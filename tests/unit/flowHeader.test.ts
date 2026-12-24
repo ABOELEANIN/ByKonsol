@@ -51,7 +51,7 @@ it('tells who is editing; a manager can take over, others only look', async () =
   const since = new Date(Date.now() - 5 * 60_000).toISOString()
   const other = await bar({ ro: true, lock: { mine: false, can_edit: true, by: 'Mona', since } })
   expect(other.page.text()).toContain('Mona is editing this workflow (since')
-  for (const name of ['✨ DESCRIBE IT', 'READY-MADE', 'TIDY UP', 'TURN ON · PUBLISH'])
+  for (const name of ['DESCRIBE IT', 'READY-MADE', 'TIDY UP', 'TURN ON · PUBLISH'])
     expect(off(other.page, name)).toBe(true)
   await other.page.press('TAKE OVER')
   expect(other.did.takeOver).toHaveBeenCalled()
@@ -68,7 +68,7 @@ it('tells who is editing; a manager can take over, others only look', async () =
 
 it('opens its windows and tidies up, then shows all of it', async () => {
   const { page, did, server } = await bar({ ai: { connected: true } })
-  const opens = { '✨ DESCRIBE IT': 'setShowDescribe', 'READY-MADE': 'setShowGallery', 'AI SETTINGS': 'setShowAi' }
+  const opens = { 'DESCRIBE IT': 'setShowDescribe', 'READY-MADE': 'setShowGallery', 'AI SETTINGS': 'setShowAi' }
   for (const [name, call] of Object.entries({ ...opens, '▶ TEST RUN': 'setTesting', HISTORY: 'setShowHistory' })) {
     await page.press(name)
     expect(did[call]).toHaveBeenCalledWith(true)

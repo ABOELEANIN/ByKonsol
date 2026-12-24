@@ -16,6 +16,7 @@ import {
 import type { Customs } from '../../hooks/useCustoms'
 import { hsCell, numTd, selStyle, textCell } from '../customsCells'
 import { LinkedInvoiceLines } from './LinkedInvoiceLines'
+import { Sign } from '@/shared/ui/PageIcon'
 
 function LineRow({
   l,
@@ -53,7 +54,7 @@ function LineRow({
       </Td>
       <Td>
         <Btn small variant="ghost" color={links ? C.green : C.blue} onClick={() => onOpen()}>
-          {links ? `🔗 ${links}` : '+ LINK'}
+          {links > 0 && <Sign name="hyperlink" />} {links > 0 ? links : '+ LINK'}
         </Btn>
       </Td>
       <Td style={numTd}>{taxOf(l, 'DUTY') != null ? money(taxOf(l, 'DUTY')) : ''}</Td>

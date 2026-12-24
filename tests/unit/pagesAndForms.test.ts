@@ -412,7 +412,7 @@ describe('a process template', () => {
     const p = await kept(partOf(TplTop, { m: m({ msg: { ok: false, text: 'Not saved' } }) }))
     expect(p.at.querySelector('[role=alert]')?.textContent).toBe('Not saved')
     expect(p.text()).toContain('1 PHASES · 2 STEPS')
-    await p.press('✏ EDIT')
+    await p.press('EDIT')
     await p.press('PHASES & STEPS')
     expect([calls.setEditingTemplate.mock.calls, calls.setTab.mock.calls]).toEqual([[[true]], [['STEPS']]])
     await p.show({ m: m({ editingTemplate: true, tName: ' ' }) })

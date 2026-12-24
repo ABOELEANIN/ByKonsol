@@ -150,11 +150,11 @@ it('a described workflow is drafted first and drawn when asked', async () => {
   const part = await partOf(DescribeDrawer, {
     ...{ templateId: 't', hasBoxes: false, connected: true, onClose: vi.fn(), onBuilt },
   })
-  expect(part.button('✨ DRAFT IT')?.disabled).toBe(true)
+  expect(part.button('DRAFT IT')?.disabled).toBe(true)
   await part.type('Pay the supplier')
-  await part.press('✨ DRAFT IT')
+  await part.press('DRAFT IT')
   expect(part.text()).toContain('The AI is busy')
-  await part.press('✨ DRAFT IT')
+  await part.press('DRAFT IT')
   expect(part.text()).toContain('DRAFT · PAY')
   expect(part.text()).toContain('2 BOXES · 1 ARROWS')
   await part.press('DRAW IT')

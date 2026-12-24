@@ -2,6 +2,7 @@
 import { C, exo, mono } from '@/shared/ui/kit'
 import { iconBtn } from '../inboxStyles'
 import type { InboxM } from '../useInbox'
+import { Sign } from '@/shared/ui/PageIcon'
 
 /** The shipments the open conversation is linked to. */
 export function LinkedShipments({ m }: { m: InboxM }) {
@@ -38,7 +39,7 @@ export function LinkedShipments({ m }: { m: InboxM }) {
           }}
         >
           <a href={`/shipments/${l.shipment_id}`} style={{ color: C.blue, fontFamily: mono, fontSize: 13 }}>
-            🔗 {l.reference}
+            <Sign name="hyperlink" /> {l.reference}
           </a>
           {l.via_link_id && (
             <span

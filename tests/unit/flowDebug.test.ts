@@ -136,10 +136,10 @@ it.each([
   const onChanged = vi.fn()
   const part = await inspect({ node: box(kind), row: row('DONE', { output }), onChanged })
   server.answers['rpc.fn_flow_pin'] = refused
-  await part.press('📌 PIN THIS OUTPUT')
+  await part.press('PIN THIS OUTPUT')
   expect(part.text()).toContain('Only an administrator can do this')
   delete server.answers['rpc.fn_flow_pin']
-  await part.press('📌 PIN THIS OUTPUT')
+  await part.press('PIN THIS OUTPUT')
   expect(server.last('rpc.fn_flow_pin', 'call')).toEqual({ p_node: 'n1', ...kept })
   expect(onChanged).toHaveBeenCalledTimes(1)
   await part.leave()

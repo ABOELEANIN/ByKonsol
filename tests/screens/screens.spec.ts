@@ -405,7 +405,7 @@ test.describe('the workflow of one template', () => {
     await expect(step.first()).toContainText('File the papers')
     await expect(step.first().getByRole('button', { name: '↑' })).toBeDisabled()
 
-    await step.first().getByRole('button', { name: '✏' }).click()
+    await step.first().getByRole('button', { name: 'Edit', exact: true }).click()
     await page.getByPlaceholder('e.g. 24').fill('48')
     await page.getByLabel('OPTIONAL').uncheck()
     await page.getByLabel('MILESTONE').check()
@@ -414,12 +414,12 @@ test.describe('the workflow of one template', () => {
 
     await step.last().locator('[draggable]').dragTo(step.first())
     await expect(step.first()).toContainText('Pay the invoice')
-    await step.first().getByRole('button', { name: '✏' }).click()
+    await step.first().getByRole('button', { name: 'Edit', exact: true }).click()
     await page.getByRole('button', { name: 'DELETE', exact: true }).click()
     await expect(step).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'SAVE', exact: true })).toHaveCount(0) // its editor closes a moment after the step is gone
 
-    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT' }).last().click()
     await page.getByPlaceholder('Phase name').fill('End of the file')
     await page.getByRole('button', { name: 'SAVE', exact: true }).click()
     await expect(page.getByText('End of the file')).toBeVisible()
@@ -429,7 +429,7 @@ test.describe('the workflow of one template', () => {
     await page.getByRole('button', { name: 'Expand phase' }).last().click()
     await expect(step).toHaveCount(1)
     await expect(step).toContainText('File the papers◆ MILESTONESLA 48H')
-    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT' }).last().click()
     await page.getByRole('button', { name: 'DELETE PHASE' }).click()
     await expect(page.getByText('Phase deleted')).toBeVisible()
     await expect(page.getByText('End of the file')).toHaveCount(0)
@@ -455,7 +455,7 @@ test.describe('the workflow of one template', () => {
     await expect.soft(line.first()).toHaveText(/Kept step 1↑/) // no "0" for a step without hours
 
     // a name is needed, and a step moved while its form is open keeps its new place
-    await line.first().getByRole('button', { name: '✏' }).click()
+    await line.first().getByRole('button', { name: 'Edit', exact: true }).click()
     const name = page.locator('input[value="Kept step 1"]')
     await name.fill(' ')
     const save = page.getByRole('button', { name: 'SAVE', exact: true })
@@ -464,7 +464,7 @@ test.describe('the workflow of one template', () => {
 
     const down = (r: import('@playwright/test').Route) => r.fulfill({ status: 500, json: { message: 'down' } })
     await page.route('**/rest/v1/phases*', r => (r.request().method() === 'DELETE' ? down(r) : r.continue()))
-    await page.getByRole('button', { name: '✏ EDIT' }).last().click()
+    await page.getByRole('button', { name: 'EDIT' }).last().click()
     await page.getByRole('button', { name: 'DELETE PHASE' }).click()
     await expect.soft(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible()
     await page.waitForTimeout(500)
@@ -1883,9 +1883,9 @@ test.describe('the shared inbox', () => {
     await page.waitForTimeout(200)
     await expect(page.getByRole('button', { name: /OLD-ANSWER/ })).toHaveCount(0)
     await page.getByRole('button', { name: /MAIL-1/ }).click()
-    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'MAIL-1' })).toBeVisible()
     await page.getByTitle('Unlink from the whole conversation').click()
-    await expect(page.getByRole('link', { name: '🔗 MAIL-1' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'MAIL-1' })).toHaveCount(0)
 
     await page.getByRole('button', { name: '+ New' }).click()
     await page.getByPlaceholder('Folder name').fill('Hamburg')
@@ -2995,17 +2995,17 @@ test('customs: a declaration from an invoice, its links, late answers and a wind
   await addInvoice()
   await expect(lines).toHaveCount(2)
   await expect(cell(0, 3)).toHaveValue('7')
-  await expect(lines.nth(1)).toContainText('🔗 1')
+  await expect(lines.nth(1).getByRole('button', { name: '1', exact: true })).toBeVisible()
   await cell(0, 0).fill(hs)
   await cell(1, 0).fill(hs)
 
   // a link is opened, taken away and made again
-  await lines.nth(1).getByRole('button', { name: '🔗 1' }).click()
+  await lines.nth(1).getByRole('button', { name: '1', exact: true }).click()
   await expect(form.getByText('LINKED PURCHASE INVOICE LINES')).toBeVisible()
   await lines.nth(2).getByRole('button', { name: '✕' }).click()
   await expect(form.getByText('No invoice lines linked yet.')).toBeVisible()
   await lines.nth(2).locator('select').selectOption({ index: 1 })
-  await expect(lines.nth(1)).toContainText('🔗 1')
+  await expect(lines.nth(1).getByRole('button', { name: '1', exact: true })).toBeVisible()
 
   // what is typed while a save runs stays, and the next save changes the same declaration
   let answer: (() => void) | null = null // set when the database has saved and the browser still waits
@@ -4813,7 +4813,7 @@ test('the table designer: the key stays on its column, and choices can be typed 
   expect.soft(stored()).toBe('CODE ["Red", "Dark blue"]')
 
   page.on('dialog', d => d.accept())
-  await main.getByRole('button', { name: '✎ TABLE' }).click()
+  await main.getByRole('button', { name: 'TABLE' }).click()
   await expect(drawer.getByText('TSTDSN · TABLE DESIGN')).toBeVisible()
   await drawer.getByRole('button', { name: 'DELETE TABLE' }).click()
   await expect(drawer).toHaveCount(0)

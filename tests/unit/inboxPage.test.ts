@@ -73,7 +73,7 @@ it('inbox: the mailbox and the folder are part of the question for the newest ma
   const filters = () => asked('email_messages').at(-1)!.filters
   expect(filters()).toContainEqual(['eq', 'email_threads.mailbox_id', 'imp'])
   expect(filters()).toContainEqual(['is', 'email_threads.folder_id', null])
-  await part.press('👤 My Inbox')
+  await part.press('My Inbox')
   expect(filters()).toContainEqual(['not', 'email_threads.user_mailbox_id', 'is', null])
   await part.press('Sent')
   expect(filters()).toContainEqual(['eq', 'is_sent', true])
@@ -106,8 +106,9 @@ it('inbox: an empty list says whether it is the search, the filter or the folder
 
 it('inbox: what the AI started stands on the list, and a person takes it over or decides about a follow-up', async () => {
   const part = await inbox()
-  for (const words of ['1 NEED YOU', 'REPLY NOW', 'FOLLOW-UP NEEDS OK', '🔗 IMP-1', '(no subject)', '(3)', '📎'])
+  for (const words of ['1 NEED YOU', 'REPLY NOW', 'FOLLOW-UP NEEDS OK', 'IMP-1', '(no subject)', '(3)'])
     expect(part.text()).toContain(words)
+  expect(part.at.querySelector('[data-icon=attachment]')).not.toBeNull()
   await part.type('nothing like this')
   expect(part.text()).toContain('Nothing matches that search.')
   await part.type('')
@@ -136,7 +137,7 @@ it('inbox: what the AI started stands on the list, and a person takes it over or
 
 it('inbox: folders are made, renamed and deleted; a refusal keeps the typed name', async () => {
   const part = await inbox()
-  expect(part.text()).toContain('📁 Customs')
+  expect(part.text()).toContain('Customs')
   expect(part.text()).not.toContain('Private')
   let sent = folderAnswers({ ok: false, error: 'Name taken' })
   await part.press('+ New')
@@ -148,7 +149,7 @@ it('inbox: folders are made, renamed and deleted; a refusal keeps the typed name
   sent = folderAnswers({ ok: true, id: 'f1' })
   await part.press('Create')
   expect(asked('email_threads').at(-1)?.filters).toContainEqual(['eq', 'folder_id', 'f1'])
-  await part.press('✎')
+  await part.press('Rename')
   await part.type('Duties', 'nav input')
   const name = part.at.querySelector('nav input')!
   await act(async () => name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
@@ -176,8 +177,8 @@ it('inbox: an e-mail is moved from its list, only within its own mailbox, and by
     act(async () => el.dispatchEvent(Object.assign(new Event(name, { bubbles: true }), { dataTransfer: data })))
   await drag(row(part, '(no subject)'), 'dragstart')
   expect(data.setData).toHaveBeenCalledWith('text/x-byk-thread', 't2')
-  await drag(row(part, '📁 Customs'), 'dragover')
-  await drag(row(part, '📁 Customs'), 'drop')
+  await drag(row(part, 'Customs'), 'dragover')
+  await drag(row(part, 'Customs'), 'drop')
   expect(sent).toHaveBeenLastCalledWith({ action: 'move', thread_id: 't2', folder_id: 'f1' })
   expect(part.text()).toContain('No emails in the last 30 days.')
   await part.leave()
@@ -200,7 +201,7 @@ it('inbox: finding a shipment says that it is searching, not that nothing matche
   server.answers.shipment_email_links = [{ id: 'l1', shipment_id: 's1', linked_by_agent_id: null, via_link_id: 'v' }]
   await click(row(part, 'EXP-2'))
   expect(server.last('rpc.fn_email_link_shipments', 'call')).toEqual({ p_thread: 't1', p_shipments: ['s2'] })
-  expect(part.text()).toContain('Linked to🔗 IMP-1AUTO')
+  expect(part.text()).toContain('Linked to IMP-1AUTO')
   server.answers.v_shipments = []
   await part.type('nothing', 'input[placeholder^="Find a shipment"]')
   await wait()

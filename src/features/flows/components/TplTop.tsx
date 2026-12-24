@@ -2,6 +2,7 @@
 import { Crumbs } from '@/shared/ui/PageParts'
 import dynamic from 'next/dynamic'
 import type { TplEditor } from '../hooks/useTemplateEditor'
+import { Sign } from '@/shared/ui/PageIcon'
 
 // opened by a click: loaded at that moment, so the page itself stays light
 const FormBuilder = dynamic(() => import('./FormBuilder'))
@@ -153,7 +154,7 @@ function Head({ m }: { m: TplEditor }) {
         </div>
       </div>
       <button style={btnGhost} onClick={() => setEditingTemplate(true)}>
-        ✏ EDIT
+        <Sign name="edit" /> EDIT
       </button>
     </div>
   )

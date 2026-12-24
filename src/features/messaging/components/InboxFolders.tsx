@@ -3,6 +3,7 @@ import type { InboxM } from './useInbox'
 import { boxKey, ownerKey } from '../lib/inbox'
 import { iconBtn, navItem } from './inboxStyles'
 import { Btn, C, exo, mono } from '@/shared/ui/kit'
+import { Sign } from '@/shared/ui/PageIcon'
 
 type FolderProps = { m: InboxM; f: InboxM['visibleFolders'][number] }
 function RenameFolder({ m, f }: FolderProps) {
@@ -75,11 +76,18 @@ function OpenFolder({ m, f }: FolderProps) {
           opacity: dragging && dragging !== ownerKey(f) ? 0.4 : 1,
         }}
       >
-        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>📁 {f.name}</span>
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <Sign name="folder" /> {f.name}
+        </span>
       </button>
       <span className="byk-folder-actions" style={{ position: 'absolute', right: 4, top: 5, display: 'flex', gap: 2 }}>
-        <button title="Rename" onClick={() => setEditing({ id: f.id, name: f.name })} style={iconBtn}>
-          ✎
+        <button
+          title="Rename"
+          aria-label="Rename"
+          onClick={() => setEditing({ id: f.id, name: f.name })}
+          style={iconBtn}
+        >
+          <Sign name="edit" />
         </button>
         <button title="Delete folder" onClick={() => setConfirmDel(f.id)} style={iconBtn}>
           ✕

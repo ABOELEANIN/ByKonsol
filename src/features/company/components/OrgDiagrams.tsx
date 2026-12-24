@@ -7,6 +7,7 @@ import { meta, plural } from './OrganisationClientParts'
 import type { Person } from '../lib/people'
 import { RoleBadge } from './PeopleParts'
 import type { OrgM } from './useOrganisation'
+import { Sign } from '@/shared/ui/PageIcon'
 
 function NodeName({ children }: { children: ReactNode }) {
   return <div style={{ fontFamily: exo, fontWeight: 700, fontSize: 13, color: C.text }}>{children}</div>
@@ -24,7 +25,9 @@ function DeptNode({ g, members }: { g: Group; members: number }) {
         opacity: d && !d.is_active ? 0.5 : 1,
       }}
     >
-      <NodeName>{d ? `${d.is_mandatory ? '🔒 ' : ''}${d.name}` : 'Not in a department'}</NodeName>
+      <NodeName>
+        {d?.is_mandatory && <Sign name="lock" />} {d ? d.name : 'Not in a department'}
+      </NodeName>
       <div style={meta}>
         {plural(g.items.length, 'FUNCTION')} · {plural(members, 'MEMBER')}
       </div>

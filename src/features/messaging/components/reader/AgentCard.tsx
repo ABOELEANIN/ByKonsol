@@ -3,6 +3,7 @@ import { Btn, C, exo, mono } from '@/shared/ui/kit'
 import type { Agent, Thread } from '../../lib/inbox'
 import { agentState, Body, intentText } from '../InboxClientParts'
 import type { InboxM } from '../useInbox'
+import { Sign } from '@/shared/ui/PageIcon'
 
 type Pending = NonNullable<ReturnType<InboxM['pending']['get']>>
 
@@ -150,7 +151,7 @@ export function AgentCard({ m, open }: { m: InboxM; open: Thread }) {
     >
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: '0.03em', color: st.color }}>
-          {st.icon} {st.label}
+          <Sign name={st.icon} /> {st.label}
         </span>
         <WhatFor m={m} a={a} />
         <CardButtons m={m} a={a} />

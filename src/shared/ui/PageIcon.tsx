@@ -38,6 +38,11 @@ export function AppIcon({
   )
 }
 
+/** A small picture in a line of text or before a button's words. */
+export function Sign({ name, size = 16 }: { name: IconName; size?: number }) {
+  return <AppIcon name={name} size={size} style={{ verticalAlign: '-3px' }} />
+}
+
 /** The icon of a page, by its address. `glyph` stands in for a page without a picture. */
 export function PageIcon({ href, glyph = '•', size = 24 }: { href: string; glyph?: string; size?: number }) {
   const name = PAGE_ICONS[href]

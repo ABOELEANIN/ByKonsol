@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { PageIcon } from '@/shared/ui/PageIcon'
+import { PageIcon, Sign } from '@/shared/ui/PageIcon'
 import { getMe } from '@/infra/session/me'
 
 const ADMIN_ONLY = ['/admin/master-data', '/admin/change-log', '/admin/tools', '/admin/engineering-health']
@@ -105,7 +105,7 @@ export default async function AdminPage() {
           gap: 10,
         }}
       >
-        <span style={{ color: '#FBBF24', fontSize: 16 }}>⚠</span>
+        <Sign name="warning" size={20} />
         <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12, color: '#FBBF24', letterSpacing: '0.03em' }}>
           ADMIN ACCESS ONLY — CHANGES AFFECT ALL USERS AND TENANTS
         </span>

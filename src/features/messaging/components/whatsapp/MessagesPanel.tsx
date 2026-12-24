@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Badge, C, Empty, Input, Panel, Td, Th, mono } from '@/shared/ui/kit'
 import { EVENT_LABEL, fmtPhone, matching, type WaMessage } from '../../lib/waScreen'
 import { meta } from './styles'
+import { Sign } from '@/shared/ui/PageIcon'
 
 const STATUS_COLOR: Record<string, string> = {
   sent: C.blue,
@@ -52,7 +53,7 @@ function MessageRow({ m, onFile }: { m: WaMessage; onFile: (path: string) => voi
               fontSize: 13,
             }}
           >
-            📎 {m.media_name}
+            <Sign name="attachment" /> {m.media_name}
           </button>
         )}
       </Td>
