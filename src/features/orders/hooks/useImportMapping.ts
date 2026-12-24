@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { errMsg } from '@/shared/ui/kit'
 import { findImportProfile, saveImportProfile } from '../data/imports'
 import { dataRows, EMPTY_MAPPING, profileName, samples, stillNeeded, withSource } from '../lib/mappingRules'
 import type { OrderKind } from '../lib/ordersExcel'
@@ -37,6 +38,8 @@ export function useImportMapping({
   flash: Flash
 }) {
   const supabase = useMemo(() => createClient(), [])
+  const flashRef = useRef(flash)
+  flashRef.current = flash
   const [map, setMap] = useState<Mapping>(EMPTY_MAPPING)
   const [profile, setProfile] = useState<{ id?: string; name: string } | null>(null)
   const ncols = useMemo(() => Math.max(0, ...rows.slice(0, 50).map(r => r.length)), [rows])
@@ -48,8 +51,9 @@ export function useImportMapping({
     const sig = layoutOf(rows)
     let alive = true
     ;(async () => {
-      const { data } = await findImportProfile(supabase, company, kind, sig)
+      const { data, error } = await findImportProfile(supabase, company, kind, sig)
       if (!alive) return
+      if (error) flashRef.current(errMsg(error), false) // the saved mapping is there and not used
       if (data) {
         setMap(data.mapping as Mapping)
         setProfile({ id: data.id, name: data.name })

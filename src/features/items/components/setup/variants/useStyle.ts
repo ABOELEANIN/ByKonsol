@@ -27,7 +27,9 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
         recipeList(supabase, { p_tenant: tenant, p_q: c }),
       ])
       if (mine !== round.current) return
-      if (g.error) return flashRef.current(errMsg(g.error), false)
+      // without its recipes the style would look as if it had none
+      const missing = g.error || pk.error || rl.error
+      if (missing) return flashRef.current(errMsg(missing), false)
       const d = g.data as Any
       const packs = pk.data as Any | null
       setNow({

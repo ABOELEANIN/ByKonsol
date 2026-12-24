@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useReducer, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import { rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { makePortalCompany, portalCompanyCandidates } from '../data/structure'
 import { asCandidate, becameText, type Candidate, type Company } from '../lib/companies'
@@ -16,9 +17,12 @@ export function useMakePortal({ flash, onMade }: { flash: Flash; onMade: (id: st
   const [found, setFound] = useState<Candidate[]>([])
   const [pick, setPick] = useState<Candidate | null>(null)
   const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState('')
+  const [round, again] = useReducer((n: number) => n + 1, 0)
 
   useEffect(() => {
     if (!open || fixed) return
+    setWhy('')
     const term = search.trim()
     if (term.length < 2) {
       setFound([])
@@ -26,14 +30,16 @@ export function useMakePortal({ flash, onMade }: { flash: Flash; onMade: (id: st
     }
     let gone = false // a later letter was typed: this answer is not wanted any more
     const t = setTimeout(async () => {
-      const { data } = await portalCompanyCandidates(supabase, { p_q: term })
-      if (!gone) setFound((data || []) as Candidate[])
+      const { data, error } = await portalCompanyCandidates(supabase, { p_q: term })
+      if (gone) return
+      setWhy(error ? errMsg(error) : '') // no answer is not "no such organization"
+      setFound(rowsOf(data))
     }, 250)
     return () => {
       gone = true
       clearTimeout(t)
     }
-  }, [search, open, fixed, supabase])
+  }, [search, open, fixed, round, supabase])
 
   function start(c?: Company) {
     const one = c ? asCandidate(c) : null
@@ -58,7 +64,7 @@ export function useMakePortal({ flash, onMade }: { flash: Flash; onMade: (id: st
     onMade(pick.id)
   }
   return {
-    ...{ open, fixed, search, find, found, pick, setPick, busy, start, make },
+    ...{ open, fixed, search, find, found, why, again, pick, setPick, busy, start, make },
     close: () => setOpen(false),
   }
 }

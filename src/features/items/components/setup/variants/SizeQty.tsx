@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { Waiting } from '@/shared/ui/NoAnswer'
 import { Btn, C, Select, Td, Th, errMsg, exo, mono } from '@/shared/ui/kit'
 import { itemxSizeQtyGet, itemxSizeQtySave } from '../../../data/items'
 import { sizeQuantities } from '../../../lib/variants'
@@ -73,16 +74,17 @@ export function SizeQtySection({
   const [d, setD] = useState<Any | null>(null)
   const [lines, setLines] = useState<Any[]>([])
   const [busy, setBusy] = useState(false)
-  const flashRef = useRef(flash)
-  flashRef.current = flash
   const shown = useRef<number | null>(null)
+  const [why, setWhy] = useState('')
+  const [round, again] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
     if (recipeId !== shown.current) setD(null)
     if (!recipeId) return
     let live = true
     itemxSizeQtyGet(supabase, { p_tenant: tenant, p_recipe_id: recipeId }).then(({ data, error }) => {
       if (!live) return
-      if (error) return flashRef.current(errMsg(error), false)
+      setWhy(error ? errMsg(error) : '')
+      if (error) return
       setD(data)
       // the same recipe again: quantities typed and not saved yet stay
       if (shown.current !== recipeId) setLines(linesOf(data))
@@ -91,7 +93,7 @@ export function SizeQtySection({
     return () => {
       live = false
     }
-  }, [recipeId, version, supabase, tenant])
+  }, [recipeId, version, round, supabase, tenant])
   const w = !!meta.can_write && d?.status === 'DRAFT'
   async function save() {
     setBusy(true)
@@ -126,7 +128,7 @@ export function SizeQtySection({
           </Link>
         </div>
       ) : !d ? (
-        <div style={lab}>LOADING…</div>
+        <Waiting why={why} again={again} />
       ) : (
         <>
           {d.status !== 'DRAFT' && (

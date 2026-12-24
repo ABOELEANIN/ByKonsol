@@ -78,7 +78,8 @@ export function useFlowUndo(p: {
     return (data ?? true) as T
   }
   return {
-    ...{ busy, setBusy, checkpoint, run },
+    ...{ busy, setBusy, run },
+    checkpoint: async () => void (await checkpoint()),
     undo: () => swap(undoS, redoS, 'Undone'),
     redo: () => swap(redoS, undoS, 'Redone'),
     undoCount: undoS.current.length,

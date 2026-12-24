@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { useToast, Panel, Empty, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
+import { useToast, Panel, C, mono, PageHeader, Btn } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
 import { useCustoms } from '../hooks/useCustoms'
 import { DeclarationList, InvoiceList } from './CustomsLists'
 import { DeclarationDrawer } from './declaration/DeclarationDrawer'
@@ -38,7 +39,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
     return (
       <div style={{ padding: '24px 32px' }}>
         <Panel>
-          <Empty>LOADING…</Empty>
+          <Waiting why={m.why} again={m.load} />
         </Panel>
         {node}
       </div>
@@ -77,6 +78,7 @@ export default function CustomsClient({ companyName }: { companyName: string }) 
           )
         }
       />
+      <NoAnswer why={m.why} again={m.load} />
       <Panel>
         <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4 }}>
           <TabButton

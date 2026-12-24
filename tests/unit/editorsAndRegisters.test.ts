@@ -149,7 +149,7 @@ const ship = (id: string) => ({ id, reference: id })
 const rep = (total: number, ...ids: string[]) =>
   ({ shipments_total: total, shipments: ids.map(ship) }) as unknown as Rep
 const register = () => {
-  const [report, args] = [rep(3, 'a', 'b'), { p_section: 'shipments' } as ReportArgs]
+  const [report, args] = [rep(3, 'a', 'b'), { p_from: '2026-01-01', p_to: '2026-12-31' } as ReportArgs]
   return kept(screenOf(() => useRegister(report, args)))
 }
 const ids = (rows: { id: string }[]) => rows.map(r => r.id).join('')
