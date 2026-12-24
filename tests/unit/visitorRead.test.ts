@@ -1,7 +1,8 @@
 // What every page shows (tab title, uploaded icons) survives a connection that the database's side has closed.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readOwnIcon, readOwnIconsCss } from '@/lib/siteIcons'
-import { DEFAULT_TAB_TITLE, readSiteTab } from '@/lib/siteTab'
+import { readSiteTab } from '@/lib/siteTab.server'
+import { DEFAULT_TAB_TITLE } from '@/lib/siteTab'
 
 vi.mock('next/cache', () => ({ unstable_cache: (read: () => unknown) => read }))
 const asked = vi.fn<typeof fetch>()
