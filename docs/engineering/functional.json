@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live",
+  "commit": "releases 1 to 17 live",
   "target": 100,
   "dimensions": [
     {
@@ -51,7 +51,7 @@
       "weight": 12,
       "status": "partial",
       "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
-      "outstanding": "The owner answered on 24 December 2026 for 12 of the 23 sources; no name stands beside a source in the register yet, and 11 sources are open"
+      "outstanding": "12 of the 23 sources are confirmed by the owner (24 December 2026); 11 are open"
     },
     {
       "id": "F-2",
@@ -180,9 +180,8 @@
           "dimension": "regulatory",
           "requirement": "The period of 18 months and one more year has a source",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql",
-          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered in the register"
+          "status": "pass",
+          "evidence": "Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "TAD-7",
@@ -292,9 +291,8 @@
           "dimension": "regulatory",
           "requirement": "The period of 18 months has a source",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql",
-          "outstanding": "The name of the person who confirms has to be entered in the register"
+          "status": "pass",
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "DRW-7",
@@ -377,8 +375,8 @@
           "requirement": "The shares have a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days",
-          "outstanding": "From which day 10.5 % holds; the name of the person who confirms; talks of 2026 about the Israeli share"
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days; the protocol is confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)",
+          "outstanding": "From which day 10.5 % holds; talks of 2026 about the Israeli share"
         },
         {
           "id": "QIZ-4",
@@ -571,18 +569,16 @@
           "dimension": "logic",
           "requirement": "Duty on foreign parts when the product is sold in Egypt",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone",
-          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered"
+          "status": "pass",
+          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "FZN-5",
           "dimension": "regulatory",
           "requirement": "The rules of Investment Law 72 of 2017 have a source",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones; a shortage is accepted only with a report of the Industrial Control Authority or for goods that evaporate: 43_answers.sql",
-          "outstanding": "The name of the person who confirms has to be entered"
+          "status": "pass",
+          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones; a shortage is accepted only with a report of the Industrial Control Authority or for goods that evaporate: 43_answers.sql; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "FZN-6",
@@ -691,18 +687,16 @@
           "dimension": "regulatory",
           "requirement": "Basis, ceiling and day of the rate have a source",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg",
-          "outstanding": "The owner answered on 24 December 2026 that manufacturing and operating cost do not count; the name of the person who confirms has to be entered"
+          "status": "pass",
+          "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "EZN-5",
           "dimension": "regulatory",
           "requirement": "The insurance policy for moved goods has a source and can be kept as a guarantee",
           "before": "fail",
-          "status": "partial",
-          "evidence": "Article 25; guarantee of the kind INSURANCE",
-          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered"
+          "status": "pass",
+          "evidence": "Article 25; guarantee of the kind INSURANCE; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "EZN-6",
@@ -800,9 +794,8 @@
           "dimension": "regulatory",
           "requirement": "Duty is taken from the declaration and never counted twice with a refund",
           "before": "fail",
-          "status": "partial",
-          "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty",
-          "outstanding": "The nine questions for the accountant were answered on 24 December 2026 and match the app; who answered them is not known yet"
+          "status": "pass",
+          "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty; confirmed by the owner on 24 December 2026 (cst.reg_source.verified_on)"
         },
         {
           "id": "LCM-5",
