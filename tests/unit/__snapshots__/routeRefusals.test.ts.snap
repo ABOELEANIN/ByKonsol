@@ -61,6 +61,13 @@ exports[`a visitor who is not signed in > assistant/route.ts 1`] = `
 ]
 `;
 
+exports[`a visitor who is not signed in > demo/route.ts 1`] = `
+[
+  "GET 200",
+  "POST 429",
+]
+`;
+
 exports[`a visitor who is not signed in > email/agent-reply/route.ts 1`] = `
 [
   "POST 401",

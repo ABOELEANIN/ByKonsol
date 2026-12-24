@@ -35,6 +35,7 @@ export const PAGES: Hit[] = [
   ['WhatsApp', '/whatsapp', 'whatsapp messages alerts'],
   ['WeCom', '/wecom', 'wecom wechat weixin messages chat china'],
   ['WeCom Settings', '/settings?open=wecom', 'wecom wechat connect corp id secret callback relay account'],
+  ['Demo Organizations', '/settings?open=demo', 'reset demo visitors try'],
   ['WhatsApp Settings', '/settings?open=whatsapp', 'whatsapp link phone mobile alerts number meta token connect'],
   ['Website', '/platform/website', 'public site content'],
   ['AI Logistics Manager', '/platform/learning', 'ai logistics manager learning engine knowledge training silent'],

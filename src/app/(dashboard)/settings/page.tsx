@@ -1,7 +1,7 @@
 // ALL SETTINGS: every setting of a person and of the organization is a card here that opens and closes.
 import { redirect } from 'next/navigation'
 import { AppearanceCard } from '@/features/appearance'
-import { SuperAdminSettings } from '@/features/admin/settings'
+import { DemoSettings, SuperAdminSettings } from '@/features/admin/settings'
 import { FeatureSettings } from '@/features/company/features'
 import { SettingsOrganization } from '@/features/company/settings'
 import { ComplianceSettings } from '@/features/customs/settings'
@@ -47,6 +47,7 @@ export default async function SettingsPage(props: { searchParams: Promise<{ comp
         <ComplianceSettings key={`compliance-${company}`} company={company} />
         <FxScheduleSettings />
         <System />
+        {me.isPlatformAdmin && <DemoSettings />}
         {me.isSuperAdmin && <SuperAdminSettings />}
       </div>
     </div>

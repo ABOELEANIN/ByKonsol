@@ -50,3 +50,9 @@ export const realSpeed = (db: Db) => db.rpc('fn_real_speed', { p_days: 7 })
 
 /** public.fn_engineering_health: the measures of ENGINEERING HEALTH, now, before and over 30 days (Portal Super Admin). */
 export const engineeringHealth = (db: Db) => db.rpc('fn_engineering_health')
+
+/** public.fn_demo_state: how many changes of demo visitors wait for a reset (Portal Super Admin / Portal Admins). */
+export const demoState = (db: Db) => db.rpc('fn_demo_state')
+
+/** public.fn_demo_reset: puts back what demo visitors changed (Portal Super Admin / Portal Admins). */
+export const demoReset = (db: Db) => db.rpc('fn_demo_reset')

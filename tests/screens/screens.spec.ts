@@ -9587,7 +9587,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
-  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS', 'SUPER ADMIN SETTINGS')
+  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS', 'DEMO ORGANIZATIONS', 'SUPER ADMIN SETTINGS')
   await expect(main.getByText(/^PLATFORM-WIDE SETTINGS/)).toBeVisible()
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
 
@@ -9632,6 +9632,46 @@ test('settings of every organization: the Portal Super Admin sees each card and 
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
   await flip('WhatsApp').click()
   await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
+})
+
+test('TRY A DEMO: a visitor comes in as the Logistics Manager and edits, a portal admin puts it back', async ({
+  page,
+  browser,
+}) => {
+  const entry = () =>
+    screenSql(`select coalesce(jsonb_agg(to_jsonb(s)), '[]') from public.organization_order_settings s
+      where s.organization_id = (select tenant_id from public.users where username = 'delta_manager')`)
+  const before = entry()
+  screenSql(`select core.fn_demo_offer((select id from public.users where username = 'delta_manager'))`)
+  const name = screenSql(`select name from public.fn_demo_list()`)
+  await page.goto('/login')
+  const choice = page.getByRole('button', { name, exact: true })
+  await press(page.getByRole('button', { name: 'Try a demo' }), choice)
+  await choice.click()
+  await page.waitForURL(u => !/^\/(login|start)/.test(u.pathname))
+  // two-step sign-in is not asked of a visitor
+  expect(new URL(page.url()).pathname).not.toBe('/security')
+  await page.goto('/settings')
+  await openCards(page, 'ORDER ENTRY SETTINGS')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button', { name: 'DEMO ORGANIZATIONS' })).toHaveCount(0)
+  await main.getByRole('switch', { name: 'MANUAL ENTRY', exact: true }).first().click()
+  await main.getByRole('button', { name: 'SAVE', exact: true }).click()
+  await expect(page.getByText('Order entry settings saved')).toBeVisible()
+  expect(entry()).not.toBe(before)
+  const refused = await page.evaluate(() => fetch('/api/email/send', { method: 'POST' }).then(r => r.status))
+  expect(refused).toBe(403)
+
+  const admin = await browser.newPage()
+  await signIn(admin, 'platform')
+  await admin.goto('/settings')
+  await openCards(admin, 'DEMO ORGANIZATIONS')
+  await admin.getByRole('button', { name: 'RESET DEMO', exact: true }).click()
+  await admin.getByRole('button', { name: 'YES, RESET THE DEMO' }).click()
+  await expect(admin.getByText('The demo is as it was before the visitors.')).toBeVisible()
+  expect(entry()).toBe(before)
+  await admin.close()
+  screenSql(`select core.fn_demo_offer((select id from public.users where username = 'delta_manager'), false)`)
 })
 
 test('order entry, compliance modules: a refusal is told, one way of entering stays on, and the orders page follows', async ({

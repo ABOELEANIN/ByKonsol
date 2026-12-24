@@ -110,6 +110,13 @@ create table auth.sessions (
   ip inet,
   tag text
 );
+create table auth.mfa_amr_claims (
+  session_id uuid not null references auth.sessions on delete cascade,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  authentication_method text not null,
+  id uuid primary key default gen_random_uuid()
+);
 create table auth.mfa_factors (
   id uuid primary key,
   user_id uuid not null references auth.users on delete cascade,

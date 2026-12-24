@@ -3781,6 +3781,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      fn_demo_list: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string | null; name: string | null }[]
+      }
+      fn_demo_open: {
+        Args: {
+          p_organization: string | null
+        }
+        Returns: string
+      }
+      fn_demo_reset: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      fn_demo_state: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_department_assignments: {
         Args: {
           p_department: string | null

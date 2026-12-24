@@ -6541,5 +6541,22 @@
   "You will sign in with the new address. We send a code to it first.": "Vous vous connecterez avec la nouvelle adresse. Nous y envoyons d'abord un code.",
   "Your sign-in e-mail is changed. Use the new address next time": "Votre e-mail de connexion est modifié. Utilisez la nouvelle adresse la prochaine fois",
   "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "Vous vous connectez avec votre e-mail. Votre rôle et votre organisation restent fixes, afin que le portail garde toujours son Super Admin.",
-  "Only the Super Admin can change the own sign-in e-mail": "Seul le Super Admin peut changer son propre e-mail de connexion"
+  "Only the Super Admin can change the own sign-in e-mail": "Seul le Super Admin peut changer son propre e-mail de connexion",
+  "Try a demo": "Essayer une démo",
+  "Opening the demo…": "Ouverture de la démo…",
+  "No demo is open now.": "Aucune démo n'est ouverte pour le moment.",
+  "The demo could not be opened. Please try again.": "La démo n'a pas pu être ouverte. Veuillez réessayer.",
+  "This demo is not open any more.": "Cette démo n'est plus ouverte.",
+  "Choose a demo organization. You come in as its Logistics Manager and can look at everything and edit.": "Choisissez une organisation de démonstration. Vous entrez comme son responsable logistique et pouvez tout voir et modifier.",
+  "This is switched off in the demo.": "Ceci est désactivé dans la démonstration.",
+  "The demo is full of changes. A Portal Admin can reset it in the settings.": "La démonstration est pleine de modifications. Un administrateur du portail peut la réinitialiser dans les paramètres.",
+  "Only a Portal Admin can reset the demo.": "Seul un administrateur du portail peut réinitialiser la démonstration.",
+  "DEMO ORGANIZATIONS": "ORGANISATIONS DE DÉMONSTRATION",
+  "Visitors who come in with Try a demo can edit the demo organizations. RESET DEMO puts back everything they changed. Changes made by people who signed in with a password stay.": "Les visiteurs qui entrent par la démonstration peuvent modifier les organisations de démonstration. RÉINITIALISER LA DÉMO annule tout ce qu’ils ont changé. Les modifications des personnes connectées avec un mot de passe restent.",
+  "Changes of visitors since the last reset": "Modifications des visiteurs depuis la dernière réinitialisation",
+  "Last reset": "Dernière réinitialisation",
+  "RESET DEMO": "RÉINITIALISER LA DÉMO",
+  "YES, RESET THE DEMO": "OUI, RÉINITIALISER LA DÉMO",
+  "RESETTING THE DEMO…": "RÉINITIALISATION DE LA DÉMO…",
+  "The demo is as it was before the visitors.": "La démonstration est comme avant les visiteurs."
 }

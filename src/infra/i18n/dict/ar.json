@@ -6541,5 +6541,22 @@
   "You will sign in with the new address. We send a code to it first.": "ستسجّل الدخول بالعنوان الجديد. نرسل إليه رمزًا أولًا.",
   "Your sign-in e-mail is changed. Use the new address next time": "تم تغيير بريد تسجيل الدخول. استخدم العنوان الجديد في المرة القادمة",
   "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "تسجّل الدخول ببريدك الإلكتروني. يبقى دورك ومؤسستك ثابتين حتى تحتفظ البوابة دائمًا بالمسؤول الأعلى.",
-  "Only the Super Admin can change the own sign-in e-mail": "يمكن للمسؤول الأعلى فقط تغيير بريد تسجيل الدخول الخاص به"
+  "Only the Super Admin can change the own sign-in e-mail": "يمكن للمسؤول الأعلى فقط تغيير بريد تسجيل الدخول الخاص به",
+  "Try a demo": "جرّب عرضًا توضيحيًا",
+  "Opening the demo…": "جارٍ فتح العرض التوضيحي…",
+  "No demo is open now.": "لا يوجد عرض توضيحي متاح الآن.",
+  "The demo could not be opened. Please try again.": "تعذّر فتح العرض التوضيحي. يُرجى المحاولة مرة أخرى.",
+  "This demo is not open any more.": "لم يعد هذا العرض التوضيحي متاحًا.",
+  "Choose a demo organization. You come in as its Logistics Manager and can look at everything and edit.": "اختر مؤسسة تجريبية. ستدخل بصفتك مدير الخدمات اللوجستية فيها، ويمكنك الاطلاع على كل شيء والتعديل.",
+  "This is switched off in the demo.": "هذا متوقف في النسخة التجريبية.",
+  "The demo is full of changes. A Portal Admin can reset it in the settings.": "امتلأت النسخة التجريبية بالتغييرات. يمكن لمسؤول البوابة إعادة ضبطها من الإعدادات.",
+  "Only a Portal Admin can reset the demo.": "يمكن لمسؤول البوابة فقط إعادة ضبط النسخة التجريبية.",
+  "DEMO ORGANIZATIONS": "المؤسسات التجريبية",
+  "Visitors who come in with Try a demo can edit the demo organizations. RESET DEMO puts back everything they changed. Changes made by people who signed in with a password stay.": "يمكن للزوار الذين يدخلون عبر «جرّب النسخة التجريبية» تعديل المؤسسات التجريبية. يعيد زر إعادة ضبط النسخة التجريبية كل ما غيّروه. أما تغييرات من سجّلوا الدخول بكلمة مرور فتبقى.",
+  "Changes of visitors since the last reset": "تغييرات الزوار منذ آخر إعادة ضبط",
+  "Last reset": "آخر إعادة ضبط",
+  "RESET DEMO": "إعادة ضبط النسخة التجريبية",
+  "YES, RESET THE DEMO": "نعم، أعد ضبط النسخة التجريبية",
+  "RESETTING THE DEMO…": "جارٍ إعادة ضبط النسخة التجريبية…",
+  "The demo is as it was before the visitors.": "عادت النسخة التجريبية كما كانت قبل الزوار."
 }
