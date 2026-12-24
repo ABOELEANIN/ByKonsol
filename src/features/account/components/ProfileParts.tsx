@@ -1,7 +1,8 @@
 'use client'
 // The small pieces of MY PROFILE: captions, fields, and the first card with the person's own details.
-import type { CSSProperties, ReactNode } from 'react'
-import { Badge, Btn, C, Panel, exo, mono } from '@/shared/ui/kit'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { EmailCodeForm } from '@/features/signup'
+import { Badge, Btn, C, Field, Panel, Select, exo, mono } from '@/shared/ui/kit'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { initialsOf, roleBadge, type Profile } from '../lib/profile'
 import type { ProfileData } from './useProfile'
@@ -160,6 +161,32 @@ function Who({ p }: { p: Profile }) {
   )
 }
 
+/** The Super Admin changes the own sign-in e-mail: a code goes to the new address first. */
+function ChangeEmail({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false)
+  if (!open)
+    return (
+      <div style={{ marginTop: 12 }}>
+        <Btn small variant="ghost" onClick={() => setOpen(true)}>
+          CHANGE E-MAIL
+        </Btn>
+      </div>
+    )
+  return (
+    <div style={{ marginTop: 16 }}>
+      <Caption>CHANGE E-MAIL</Caption>
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginBottom: 12 }}>
+        You will sign in with the new address. We send a code to it first.
+      </div>
+      <EmailCodeForm
+        confirmAt="/api/account/email"
+        confirmed="Your sign-in e-mail is changed. Use the new address next time"
+        onDone={onDone}
+      />
+    </div>
+  )
+}
+
 export function DetailsCard({ m, p }: { m: ProfileData; p: Profile }) {
   return (
     <Panel>
@@ -176,18 +203,31 @@ export function DetailsCard({ m, p }: { m: ProfileData; p: Profile }) {
             maxLength={40}
             placeholder="+20 …"
           />
+          {m.department.all.length > 0 && (
+            <Field label="DEPARTMENT">
+              <Select
+                value={m.department.chosen}
+                onChange={m.department.choose}
+                placeholder={m.department.chosen ? undefined : '—'}
+                options={m.department.all.map(d => ({ value: d.id, label: d.name }))}
+              />
+            </Field>
+          )}
         </div>
         <div style={{ ...grid, marginTop: 16 }}>
           <Fact name="USERNAME">{p.username && <span style={{ fontFamily: mono }}>{p.username}</span>}</Fact>
           <Fact name="E-MAIL">{p.email}</Fact>
           <Fact name="ORGANIZATION">{p.company}</Fact>
-          <Fact name="DEPARTMENT">{p.department}</Fact>
+          {!m.department.all.length && <Fact name="DEPARTMENT">{p.department}</Fact>}
           <Fact name="MEMBER SINCE">{when(p.member_since)}</Fact>
           <Fact name="LAST SIGN-IN">{when(p.last_sign_in)}</Fact>
         </div>
         <div style={{ fontFamily: exo, fontSize: 12, color: C.muted, marginTop: 12 }}>
-          Your username, e-mail, role and organization are managed by your admin.
+          {p.portal_role === 'super_admin'
+            ? 'You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.'
+            : 'Your username, e-mail, role and organization are managed by your admin.'}
         </div>
+        {m.ownEmail && <ChangeEmail onDone={m.read} />}
         <div
           style={{
             display: 'flex',

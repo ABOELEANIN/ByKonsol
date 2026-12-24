@@ -2705,6 +2705,30 @@ test('my profile: details, and a new password that keeps what is typed and refus
   await expect(phone).toHaveValue('+20 111 111 1111')
 })
 
+test('my profile of the Super Admin: the own department is saved, and the own e-mail asks for a code', async ({
+  page,
+}) => {
+  addPerson('owner_of_all', 'super_admin', 'platform')
+  screenSql(`insert into public.departments (organization_id, name)
+    select u.tenant_id, d from public.users u, unnest(array['Portal desk', 'Portal support']) d where u.username = 'owner_of_all'`)
+  await signIn(page, 'owner_of_all')
+  await page.goto('/profile')
+  const main = page.getByRole('main')
+  await expect(main.getByText(/managed by your admin/)).toHaveCount(0)
+  const save = main.getByRole('button', { name: 'SAVE DETAILS' })
+  for (const place of ['Portal desk', 'Portal support']) {
+    await main.getByLabel('DEPARTMENT').selectOption({ label: place })
+    await save.click()
+    await expect(save).toBeDisabled()
+    await page.reload()
+    await expect(main.getByLabel('DEPARTMENT').locator('option:checked')).toHaveText(place)
+  }
+  await main.getByRole('button', { name: 'CHANGE E-MAIL' }).click()
+  await expect(main.getByText('You will sign in with the new address. We send a code to it first.')).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+  expect(violations.map(v => v.id)).toEqual([])
+})
+
 test('sessions: who is signed in, the devices, and signing somebody out everywhere', async ({ page }) => {
   addPerson('phone_person', 'stakeholder_user', 'manager')
   screenSql(`insert into public.session_limits (id, enabled, bot_check, idle_minutes) values (1, false, false, 1440) on conflict do nothing;

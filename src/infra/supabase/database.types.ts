@@ -10,6 +10,39 @@ export type JsonInput = Json | object
 export type Database = {
   public: {
     Tables: {
+      account_recovery: {
+        Row: {
+          user_id: string
+          email: string | null
+          verified_at: string | null
+          pending_email: string | null
+          code_hash: string | null
+          code_expires: string | null
+          tries: number
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          email?: string | null
+          verified_at?: string | null
+          pending_email?: string | null
+          code_hash?: string | null
+          code_expires?: string | null
+          tries?: number
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          email?: string | null
+          verified_at?: string | null
+          pending_email?: string | null
+          code_hash?: string | null
+          code_expires?: string | null
+          tries?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       act_as_manager_sessions: {
         Row: {
           user_id: string
@@ -5937,6 +5970,13 @@ export type Database = {
           p_kind: string | null
           p_id: string | null
           p_cancel: boolean | null
+        }
+        Returns: undefined
+      }
+      fn_set_user_departments: {
+        Args: {
+          p_user: string | null
+          p_departments: string[] | null
         }
         Returns: undefined
       }

@@ -6509,5 +6509,10 @@
   "This kind of cost is in use: only its name and its service can be changed.": "نوع التكلفة هذا مستخدم: يمكن تغيير اسمه وخدمته فقط.",
   "This kind of cost is in use: only its name and its service can be changed. Add a new kind for another way to divide or to treat it.": "نوع التكلفة هذا مستخدم: يمكن تغيير اسمه وخدمته فقط. أضف نوعًا جديدًا لطريقة أخرى في التوزيع أو المعالجة.",
   "Choose a service of your organization": "اختر خدمة من خدمات مؤسستك",
-  "A kind of cost uses this service. Take it off the kind of cost first.": "يستخدم أحد أنواع التكلفة هذه الخدمة. أزلها من نوع التكلفة أولًا."
+  "A kind of cost uses this service. Take it off the kind of cost first.": "يستخدم أحد أنواع التكلفة هذه الخدمة. أزلها من نوع التكلفة أولًا.",
+  "CHANGE E-MAIL": "تغيير البريد الإلكتروني",
+  "You will sign in with the new address. We send a code to it first.": "ستسجّل الدخول بالعنوان الجديد. نرسل إليه رمزًا أولًا.",
+  "Your sign-in e-mail is changed. Use the new address next time": "تم تغيير بريد تسجيل الدخول. استخدم العنوان الجديد في المرة القادمة",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "تسجّل الدخول ببريدك الإلكتروني. يبقى دورك ومؤسستك ثابتين حتى تحتفظ البوابة دائمًا بالمسؤول الأعلى.",
+  "Only the Super Admin can change the own sign-in e-mail": "يمكن للمسؤول الأعلى فقط تغيير بريد تسجيل الدخول الخاص به"
 }

@@ -6509,5 +6509,10 @@
   "This kind of cost is in use: only its name and its service can be changed.": "Bu maliyet türü kullanımda: yalnızca adı ve hizmeti değiştirilebilir.",
   "This kind of cost is in use: only its name and its service can be changed. Add a new kind for another way to divide or to treat it.": "Bu maliyet türü kullanımda: yalnızca adı ve hizmeti değiştirilebilir. Başka bir dağıtım veya işlem şekli için yeni bir tür ekleyin.",
   "Choose a service of your organization": "Kuruluşunuzun bir hizmetini seçin",
-  "A kind of cost uses this service. Take it off the kind of cost first.": "Bir maliyet türü bu hizmeti kullanıyor. Önce onu maliyet türünden kaldırın."
+  "A kind of cost uses this service. Take it off the kind of cost first.": "Bir maliyet türü bu hizmeti kullanıyor. Önce onu maliyet türünden kaldırın.",
+  "CHANGE E-MAIL": "E-POSTAYI DEĞİŞTİR",
+  "You will sign in with the new address. We send a code to it first.": "Yeni adresle giriş yapacaksınız. Önce ona bir kod göndeririz.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Giriş e-postanız değişti. Bir dahaki sefere yeni adresi kullanın",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "E-postanızla giriş yaparsınız. Rolünüz ve kuruluşunuz sabit kalır; böylece portalın her zaman bir Süper Yöneticisi olur.",
+  "Only the Super Admin can change the own sign-in e-mail": "Kendi giriş e-postasını yalnızca Süper Yönetici değiştirebilir"
 }

@@ -6509,5 +6509,10 @@
   "This kind of cost is in use: only its name and its service can be changed.": "此费用类型正在使用：只能更改名称和服务。",
   "This kind of cost is in use: only its name and its service can be changed. Add a new kind for another way to divide or to treat it.": "此费用类型正在使用：只能更改名称和服务。如需其他分摊或处理方式，请添加新类型。",
   "Choose a service of your organization": "请选择贵组织的一项服务",
-  "A kind of cost uses this service. Take it off the kind of cost first.": "有费用类型正在使用此服务。请先从该费用类型中移除。"
+  "A kind of cost uses this service. Take it off the kind of cost first.": "有费用类型正在使用此服务。请先从该费用类型中移除。",
+  "CHANGE E-MAIL": "更改电子邮箱",
+  "You will sign in with the new address. We send a code to it first.": "您将使用新地址登录。我们会先向该地址发送验证码。",
+  "Your sign-in e-mail is changed. Use the new address next time": "您的登录邮箱已更改。下次请使用新地址",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "您使用电子邮箱登录。您的角色和组织保持不变，以确保门户始终有超级管理员。",
+  "Only the Super Admin can change the own sign-in e-mail": "只有超级管理员可以更改自己的登录邮箱"
 }
