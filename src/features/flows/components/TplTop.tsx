@@ -1,7 +1,7 @@
 'use client'
+import { Crumbs } from '@/shared/ui/PageParts'
 import dynamic from 'next/dynamic'
 import type { TplEditor } from '../hooks/useTemplateEditor'
-import Link from 'next/link'
 
 // opened by a click: loaded at that moment, so the page itself stays light
 const FormBuilder = dynamic(() => import('./FormBuilder'))
@@ -195,24 +195,7 @@ export default function TplTop({ m }: { m: TplEditor }) {
     <>
       <Flash {...{ msg }} />
       {/* Breadcrumb */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          marginBottom: 20,
-          fontFamily: "'Poppins',sans-serif",
-          fontSize: 12,
-          color: 'var(--byk-dim)',
-          letterSpacing: '0.03em',
-        }}
-      >
-        <Link href="/templates" style={{ color: 'var(--byk-dim)', textDecoration: 'none' }}>
-          PROCESSES
-        </Link>
-        <span>/</span>
-        <span style={{ color: accent }}>{template.name}</span>
-      </div>
+      <Crumbs above={[['/templates', 'PROCESSES']]} here={template.name} color={accent} />
 
       {/* Template Header */}
       <div

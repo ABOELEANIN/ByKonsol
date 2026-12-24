@@ -1,6 +1,6 @@
 'use client'
 // Company-specific columns (Portal Customer columns beside ByKonsol's locked columns)
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { Btn, C, Input, mono, exo, errMsg } from '@/shared/ui/kit'
 import type { Db } from '@/infra/supabase/types'
@@ -364,45 +364,20 @@ const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
   </>
 )
 
-/** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
-export default function CompanyColumnsButton({
-  code,
-  onChanged,
-  small,
-}: {
-  code: string
-  onChanged?: () => void
-  small?: boolean
-}) {
-  const [supabase] = useState(() => createClient())
-  const [info, setInfo] = useState<ColInfo | null>(null)
-  const [open, setOpen] = useState(false)
-  const [f, setF] = useState<ColForm | null>(null)
+type Msg = { t: string; ok: boolean }
+type PanelProps = {
+  supabase: Db
+  target: string
+  info: ColInfo
+  f: ColForm | null
+  setF: Dispatch<SetStateAction<ColForm | null>>
+  msg: Msg | null
+  setMsg: (m: Msg | null) => void
+  reload: () => Promise<void>
+}
+/** The columns of the organization, to add, change and remove, above the locked ones */
+function OwnColumns({ supabase, target, info, f, setF, msg, setMsg, reload }: PanelProps) {
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null)
-  const target = code.toUpperCase()
-  const latest = useLatest()
-  const load = useCallback(async () => {
-    const current = latest()
-    if (!CC_TARGETS.includes(target)) return
-    const { data, error } = await tableColumns(supabase, { p_target: target })
-    if (current() && !error && data) setInfo(recordOf<ColInfo>(data))
-  }, [supabase, target, latest])
-  useEffect(() => {
-    // the columns of another table are not shown under this one
-    setInfo(null)
-    setF(null)
-    void load()
-  }, [load])
-  useEffect(() => {
-    if (!open) return
-    // on the whole page: the button that had the focus goes away when a column is saved
-    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
-  }, [open])
-  if (!CC_TARGETS.includes(target) || !info?.can_edit) return null
-
   async function save() {
     if (!f) return
     if (!f.label.trim()) {
@@ -431,8 +406,7 @@ export default function CompanyColumnsButton({
     }
     setMsg({ t: `${f.label.trim()} saved`, ok: true })
     setF(null)
-    await load()
-    onChanged?.()
+    await reload()
   }
   async function remove(c: CustomCol) {
     if (
@@ -450,10 +424,94 @@ export default function CompanyColumnsButton({
     }
     setMsg({ t: `${c.label} removed`, ok: true })
     setF(now => (now?.id === c.id ? null : now)) // it was open to be changed
+    await reload()
+  }
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {msg && <div style={{ fontFamily: exo, fontSize: 13, color: msg.ok ? C.green : C.red }}>{msg.t}</div>}
+      <div style={lab}>{`YOUR COLUMNS (${info.custom.length})`}</div>
+      {info.custom.length === 0 && <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>None yet.</div>}
+      {info.custom.map(c => (
+        <OwnColumn
+          key={c.id}
+          c={c}
+          busy={busy}
+          onRemove={() => remove(c)}
+          onEdit={() =>
+            setF({
+              id: c.id,
+              label: c.label,
+              type: c.type,
+              options: (c.options || []).join(', '),
+              required: !!c.required,
+            })
+          }
+        />
+      ))}
+      {f ? (
+        <ColumnForm {...{ f, setF, busy, save }} />
+      ) : (
+        <div>
+          <Btn
+            small
+            color={CO}
+            onClick={() => {
+              setF({ label: '', type: 'text', options: '', required: false })
+              setMsg(null)
+            }}
+          >
+            + ADD COLUMN
+          </Btn>
+        </div>
+      )}
+      <LockedColumns columns={info.mandatory} />
+    </div>
+  )
+}
+
+/** "+ COLUMNS" button and panel: ByKonsol columns are locked; the company adds, edits and removes its own. */
+export default function CompanyColumnsButton({
+  code,
+  onChanged,
+  small,
+}: {
+  code: string
+  onChanged?: () => void
+  small?: boolean
+}) {
+  const [supabase] = useState(() => createClient())
+  const [info, setInfo] = useState<ColInfo | null>(null)
+  const [open, setOpen] = useState(false)
+  const [f, setF] = useState<ColForm | null>(null)
+  const [msg, setMsg] = useState<Msg | null>(null)
+  const target = code.toUpperCase()
+  const latest = useLatest()
+  const load = useCallback(async () => {
+    const current = latest()
+    if (!CC_TARGETS.includes(target)) return
+    const { data, error } = await tableColumns(supabase, { p_target: target })
+    if (current() && !error && data) setInfo(recordOf<ColInfo>(data))
+  }, [supabase, target, latest])
+  useEffect(() => {
+    // the columns of another table are not shown under this one
+    setInfo(null)
+    setF(null)
+    void load()
+  }, [load])
+  useEffect(() => {
+    if (!open) return
+    // on the whole page: the button that had the focus goes away when a column is saved
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [open])
+  if (!CC_TARGETS.includes(target) || !info?.can_edit) return null
+
+  const reload = async () => {
     await load()
     onChanged?.()
   }
-
   return (
     <>
       <Btn
@@ -503,47 +561,7 @@ export default function CompanyColumnsButton({
                 organization.
               </div>
             </div>
-            <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {msg && <div style={{ fontFamily: exo, fontSize: 13, color: msg.ok ? C.green : C.red }}>{msg.t}</div>}
-              <div style={lab}>{`YOUR COLUMNS (${info.custom.length})`}</div>
-              {info.custom.length === 0 && (
-                <div style={{ fontFamily: exo, fontSize: 13, color: C.faint }}>None yet.</div>
-              )}
-              {info.custom.map(c => (
-                <OwnColumn
-                  key={c.id}
-                  c={c}
-                  busy={busy}
-                  onRemove={() => remove(c)}
-                  onEdit={() =>
-                    setF({
-                      id: c.id,
-                      label: c.label,
-                      type: c.type,
-                      options: (c.options || []).join(', '),
-                      required: !!c.required,
-                    })
-                  }
-                />
-              ))}
-              {f ? (
-                <ColumnForm {...{ f, setF, busy, save }} />
-              ) : (
-                <div>
-                  <Btn
-                    small
-                    color={CO}
-                    onClick={() => {
-                      setF({ label: '', type: 'text', options: '', required: false })
-                      setMsg(null)
-                    }}
-                  >
-                    + ADD COLUMN
-                  </Btn>
-                </div>
-              )}
-              <LockedColumns columns={info.mandatory} />
-            </div>
+            <OwnColumns {...{ supabase, target, info, f, setF, msg, setMsg }} reload={reload} />
             <div
               style={{
                 padding: '12px 20px',

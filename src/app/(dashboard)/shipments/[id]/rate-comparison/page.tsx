@@ -1,3 +1,4 @@
+import { Crumbs } from '@/shared/ui/PageParts'
 import { createClient } from '@/infra/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -210,28 +211,14 @@ export default async function RateComparisonPage(props: { params: Promise<{ id: 
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          marginBottom: 20,
-          fontFamily: "'Poppins',sans-serif",
-          fontSize: 12,
-          color: 'var(--byk-dim)',
-          letterSpacing: '0.03em',
-        }}
-      >
-        <Link href="/shipments" style={{ color: 'var(--byk-dim)', textDecoration: 'none' }}>
-          SHIPMENTS
-        </Link>
-        <span>/</span>
-        <Link href={`/shipments/${params.id}`} style={{ color: 'var(--byk-sub)', textDecoration: 'none' }}>
-          {shipment.reference || params.id.slice(0, 8).toUpperCase()}
-        </Link>
-        <span>/</span>
-        <span style={{ color: accent }}>RATE COMPARISON</span>
-      </div>
+      <Crumbs
+        above={[
+          ['/shipments', 'SHIPMENTS'],
+          [`/shipments/${params.id}`, shipment.reference || params.id.slice(0, 8).toUpperCase()],
+        ]}
+        here="RATE COMPARISON"
+        color={accent}
+      />
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
         <span

@@ -3,6 +3,7 @@
 // RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
+import type { Db } from '@/infra/supabase/types'
 import { truckShipments, unlocodeSearch } from '../data/map'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { rowsOf, unread } from '@/shared/lib/answers'
@@ -47,6 +48,65 @@ type TruckRoute = {
   to: RoutePlace | null
 }
 
+const place = (p: RoutePlace | null | undefined) => (p ? `${p.code || ''} ${p.name ? '· ' + p.name : ''}`.trim() : '')
+
+/** Distance, driving time and arrival, with what the road has on it */
+function Answer({ res, depart }: { res: TruckRoute; depart: string }) {
+  const eta = depart ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
+  return (
+    <div style={{ padding: 16 }}>
+      <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
+        {place(res.from)} → {place(res.to)}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 11, color: C.muted }}>DISTANCE</div>
+          <div style={{ fontFamily: mono, fontSize: 22 }}>{res.km.toLocaleString()} km</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: C.muted }}>DRIVING TIME</div>
+          <div style={{ fontFamily: mono, fontSize: 22 }}>{hm(res.minutes)}</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: C.muted }}>ESTIMATED ARRIVAL</div>
+          <div style={{ fontFamily: mono, fontSize: 22 }}>{eta ? eta.toLocaleString() : ''}</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+        {res.has_toll && <Badge color={'#FBBF24'}>TOLL ROAD</Badge>}
+        {res.has_highway && <Badge color={C.green}>HIGHWAY</Badge>}
+        {res.has_ferry && <Badge color={C.red}>FERRY</Badge>}
+      </div>
+      <div style={{ fontSize: 12, color: C.muted, marginTop: 12, lineHeight: 1.6 }}>
+        Driving time only. Add rest breaks, loading and border or customs waiting time.
+      </div>
+      <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+        Routing: Valhalla · Map data © OpenStreetMap contributors
+      </div>
+    </div>
+  )
+}
+
+/** The places that fit what is typed */
+function usePlaces(supabase: Db, flash: ReturnType<typeof useToast>['flash']) {
+  const [ports, setPorts] = useState<Opt[]>([])
+  const newest = useLatest()
+  async function findPort(q: string) {
+    if (q.length < 2 || /^-?\d/.test(q)) return
+    const counts = newest()
+    const { data, error } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
+    if (!counts()) return
+    if (error) return flash(errMsg(error), false)
+    setPorts(
+      ((data || []) as { code?: string; unl_code?: string; name?: string; unl_name?: string }[]).map(p => ({
+        value: p.code || p.unl_code || '',
+        label: `${p.code || p.unl_code} · ${p.name || p.unl_name || ''}`,
+      })),
+    )
+  }
+  return { ports, findPort }
+}
+
 export default function TruckRouteClient({ companyName }: { companyName: string }) {
   const supabase = useMemo(() => createClient(), [])
   const { flash, node } = useToast()
@@ -57,14 +117,13 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
   const [length, setLength] = useState('16.5')
   const [hazmat, setHazmat] = useState('NO')
   const [depart, setDepart] = useState(localNow())
-  const [ports, setPorts] = useState<Opt[]>([])
+  const { ports, findPort } = usePlaces(supabase, flash)
   const [ships, setShips] = useState<TruckShip[]>([])
   const [ship, setShip] = useState('')
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<TruckRoute | null>(null)
 
   const [why, setWhy] = useState('')
-  const newest = useLatest()
   const newestRoute = useLatest()
   // a distance belongs to the places and the truck it was calculated for
   useEffect(() => {
@@ -81,19 +140,6 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     load()
   }, [load])
 
-  async function findPort(q: string) {
-    if (q.length < 2 || /^-?\d/.test(q)) return
-    const counts = newest()
-    const { data, error } = await unlocodeSearch(supabase, { p_q: q, p_limit: 20 })
-    if (!counts()) return
-    if (error) return flash(errMsg(error), false)
-    setPorts(
-      ((data || []) as { code?: string; unl_code?: string; name?: string; unl_name?: string }[]).map(p => ({
-        value: p.code || p.unl_code || '',
-        label: `${p.code || p.unl_code} · ${p.name || p.unl_name || ''}`,
-      })),
-    )
-  }
   function pickShip(id: string) {
     setShip(id)
     const s = ships.find(x => x.id === id)
@@ -131,12 +177,10 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
     }
     setBusy(false)
   }
-  const eta = res && depart ? new Date(new Date(depart).getTime() + res.minutes * 60000) : null
   const shipOpts: Opt[] = ships.map(s => ({
     value: s.id,
     label: `${s.reference} · ${s.module_code} · ${s.from_code || '?'} → ${s.to_code || '?'}`,
   }))
-  const place = (p: RoutePlace | null | undefined) => (p ? `${p.code || ''} ${p.name ? '· ' + p.name : ''}`.trim() : '')
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
@@ -204,40 +248,7 @@ export default function TruckRouteClient({ companyName }: { companyName: string 
       </Panel>
       <div style={{ height: 16 }} />
       <Panel>
-        {!res ? (
-          <Empty>PICK TWO PLACES AND PRESS CALCULATE ROUTE</Empty>
-        ) : (
-          <div style={{ padding: 16 }}>
-            <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
-              {place(res.from)} → {place(res.to)}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
-              <div>
-                <div style={{ fontSize: 11, color: C.muted }}>DISTANCE</div>
-                <div style={{ fontFamily: mono, fontSize: 22 }}>{res.km.toLocaleString()} km</div>
-              </div>
-              <div>
-                <div style={{ fontSize: 11, color: C.muted }}>DRIVING TIME</div>
-                <div style={{ fontFamily: mono, fontSize: 22 }}>{hm(res.minutes)}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: 11, color: C.muted }}>ESTIMATED ARRIVAL</div>
-                <div style={{ fontFamily: mono, fontSize: 22 }}>{eta ? eta.toLocaleString() : ''}</div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-              {res.has_toll && <Badge color={'#FBBF24'}>TOLL ROAD</Badge>}
-              {res.has_highway && <Badge color={C.green}>HIGHWAY</Badge>}
-              {res.has_ferry && <Badge color={C.red}>FERRY</Badge>}
-            </div>
-            <div style={{ fontSize: 12, color: C.muted, marginTop: 12, lineHeight: 1.6 }}>
-              Driving time only. Add rest breaks, loading and border or customs waiting time.
-            </div>
-            <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-              Routing: Valhalla · Map data © OpenStreetMap contributors
-            </div>
-          </div>
-        )}
+        {!res ? <Empty>PICK TWO PLACES AND PRESS CALCULATE ROUTE</Empty> : <Answer res={res} depart={depart} />}
       </Panel>
       {node}
     </div>
