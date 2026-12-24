@@ -15,6 +15,7 @@ export const saveClaim = (db: Db, p: Json) => db.rpc('fn_rcv_claim_save', { p })
 export const saveClaimStep = (db: Db, p: Json) => db.rpc('fn_rcv_claim_event_save', { p })
 export const savePayment = (db: Db, p: Json) => db.rpc('fn_rcv_payment_save', { p })
 export const saveTwoPeople = (db: Db, on: boolean) => db.rpc('fn_rcv_setting_save', { p_two_people: on })
+export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_setting_save', { p_days: days })
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 

@@ -13,7 +13,7 @@ export const lookupAppTables = (db: Db) => db.rpc('fn_app_tables', {})
 export const recentNotifications = (db: Db) =>
   db
     .from('workflow_notifications')
-    .select('id,title,message,created_at,shipment_id,link_ss,user_ids')
+    .select('id,title,message,created_at,shipment_id,link_ss,link_page,user_ids')
     .gte('created_at', new Date(Date.now() - 14 * 86400000).toISOString())
     .order('created_at', { ascending: false })
     .limit(15)

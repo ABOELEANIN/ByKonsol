@@ -60,7 +60,7 @@ T workflow_events id:bigint=,shipment_id:uuid,node_id:uuid?,kind:text,actor:uuid
 T workflow_ai_recipients id:uuid=,tenant_id:uuid,pattern:text,created_by:uuid?=,created_at:timestamp_with_time_zone=
 T workflow_knowledge id:uuid=,tenant_id:uuid,title:text,content:text=,created_by:uuid?=,created_at:timestamp_with_time_zone=,updated_at:timestamp_with_time_zone=
 T workflow_nodes id:uuid=,template_id:uuid,tenant_id:uuid,kind:text,label:text?,step_id:uuid?,config:jsonb=,created_at:timestamp_with_time_zone=,pos_x:integer=,pos_y:integer=,version:integer=
-T workflow_notifications id:uuid=,tenant_id:uuid,shipment_id:uuid?,node_id:uuid?,title:text,message:text?,department_ids:uuid[]=,function_ids:uuid[]=,created_at:timestamp_with_time_zone=,user_ids:uuid[]=,link_ss:uuid?
+T workflow_notifications id:uuid=,tenant_id:uuid,shipment_id:uuid?,node_id:uuid?,title:text,message:text?,department_ids:uuid[]=,function_ids:uuid[]=,created_at:timestamp_with_time_zone=,user_ids:uuid[]=,link_ss:uuid?,link_page:text?
 T workflow_run_edges shipment_id:uuid,edge_id:uuid,fired:boolean,at:timestamp_with_time_zone=
 T workflow_snapshots id:uuid=,template_id:uuid,label:text,snapshot:jsonb,created_by:uuid?=,created_at:timestamp_with_time_zone=
 V countries code:character?,iso3:character?,name:text?,region:text?,is_active:boolean?

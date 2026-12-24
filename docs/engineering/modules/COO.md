@@ -4,9 +4,9 @@
 
 Whether goods have the origin a trade agreement asks for, and the paper that says so.
 
-**6.8 of 10** (before: 1.5). Measured 2026-12-24 on the branch of releases 1 to 7 (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences), 1 to 6 live, 7 tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**7.5 of 10** (before: 1.5). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones) and 9 (messages before a last day) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
-- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`
+- Tables: `goods_services.origin_scheme`, `goods_services.origin_rule`, `goods_services.origin_determination`, `goods_services.lot_origin_history`, `cst.origin_proof`, `cst.origin_proof_line`, `cst.regime_pair`, `cst.last_day_notice`
 - Code: `src/features/customs/components/custody/`, `src/features/origin/`, `src/features/claims/components/Pairs.tsx`
 
 ## Database
@@ -31,9 +31,9 @@ Whether goods have the origin a trade agreement asks for, and the paper that say
 
 ## Automation
 
-| Id    | Requirement                       | Status  | Evidence                                                                            | Still open                             |
-| ----- | --------------------------------- | ------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
-| COO-6 | Warning before a certificate ends | PARTIAL | PROOF OF ORIGIN names the proofs that end within 30 days, tests/unit/origin.test.ts | No message is sent before the last day |
+| Id    | Requirement                       | Status        | Evidence                                                                                                                                                                                                                                                             | Still open |
+| ----- | --------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| COO-6 | Warning before a certificate ends | VERIFIED PASS | cst.fn_last_days and the daily job customs-last-days, 37_last_days.sql: "the message names the paper, the day and what ends", "a day that moved is told again", "the messages of a day are sent once"; PROOF OF ORIGIN also names the proofs that end within 30 days |            |
 
 ## Reports
 
