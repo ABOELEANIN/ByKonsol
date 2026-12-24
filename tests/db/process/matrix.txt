@@ -385,3 +385,35 @@ Send the messages before a last day | again | again: the same day does not send 
 Send the messages before a last day | breaks off halfway | halfway: send the messages of a day: nothing of it stays
 Send the messages before a last day | works afterwards | afterwards: send the messages of a day
 Send the messages before a last day | history | who did it: send the messages of a day
+Save the packing of goods | works | landed cost: by packages
+Save the packing of goods | wrong input | wrong input: a container that does not hold the whole lot
+Save the packing of goods | no right | no right: an internal user saves the packing
+Save the packing of goods | two at once | two at once: two people save the packing: one of them stays
+Save the packing of goods | again | again: the same container twice for one lot
+Save the packing of goods | breaks off halfway | halfway: save the packing: nothing of it stays
+Save the packing of goods | works afterwards | afterwards: save the packing
+Save the packing of goods | history | who did it: save the packing
+Take over container days as a cost | works | landed cost: the days so far are an accrued cost while a container is out: 300 and 1,500
+Take over container days as a cost | wrong input | wrong input: container days without a consignment
+Take over container days as a cost | no right | no right: an internal user takes over container days
+Take over container days as a cost | two at once | two at once: two people take over the same container days: one cost
+Take over container days as a cost | again | again: the same container days are one cost
+Take over container days as a cost | breaks off halfway | halfway: take over the container days: nothing of it stays
+Take over container days as a cost | works afterwards | afterwards: take over the container days
+Take over container days as a cost | history | who did it: take over the container days
+Save a price of a contract | works | landed cost: a price per 40 feet counts the one container of this size, a price per TEU counts three
+Save a price of a contract | wrong input | wrong input: a price of 0
+Save a price of a contract | no right | no right: an internal user saves a price of a contract
+Save a price of a contract | two at once | two at once: two people change one price: one row stays
+Save a price of a contract | again | again: a price is deleted twice
+Save a price of a contract | breaks off halfway | halfway: save a price of a contract: nothing of it stays
+Save a price of a contract | works afterwards | afterwards: save a price of a contract
+Save a price of a contract | history | who did it: save a price of a contract
+Use a price of a contract | works | landed cost: half a percent of 50,000 is 250, the lowest amount of the contract is 400
+Use a price of a contract | wrong input | wrong input: a price of a contract as an invoice
+Use a price of a contract | no right | no right: an internal user uses a price
+Use a price of a contract | two at once | two at once: two people use the same price: one cost
+Use a price of a contract | again | again: the same price is used once
+Use a price of a contract | breaks off halfway | halfway: use a price of a contract: nothing of it stays
+Use a price of a contract | works afterwards | afterwards: use a price of a contract
+Use a price of a contract | history | who did it: use a price of a contract

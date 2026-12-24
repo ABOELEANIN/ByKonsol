@@ -472,7 +472,9 @@ read | goods_services.landed_charge | SLDIU
 read | goods_services.landed_run | SLDIU
 read | goods_services.lot | SLDIU
 read | goods_services.lot_consumption | SLDIU
+read | goods_services.lot_container | SL
 read | goods_services.lot_origin_history | SLDIU
+read | goods_services.lot_packing | SL
 read | goods_services.lot_period_extension | SLDIU
 read | goods_services.organization_duty_override | SLDIU
 read | goods_services.organization_settings | SLDIU
@@ -531,6 +533,7 @@ read | ops.commercial_invoice | SLDIU
 read | ops.commercial_invoice_line | SLDIU
 read | ops.consignment_unit | SLDIU
 read | ops.contract | SLDI
+read | ops.contract_price | SL
 read | ops.field_alias | SLDIXOU
 read | ops.field_dictionary | SLDIXOU
 read | ops.leg | SLDIU

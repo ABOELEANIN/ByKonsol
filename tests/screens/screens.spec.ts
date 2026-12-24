@@ -6063,6 +6063,17 @@ test.describe('customs with a second person', () => {
     await main.getByRole('button', { name: 'COMPARE', exact: true }).click()
     await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toContainText('Rule met')
     await expect(main.locator('tr', { hasText: `${no}-TIGHT` })).toContainText(/Rule not met.*50 %.*at most.*20 %/)
+    // the check on paper: which goods, every agreement with its reasons, and no buttons
+    await page.context().addInitScript(() => void (window.print = () => {}))
+    const [paper] = await Promise.all([
+      page.waitForEvent('popup'),
+      main.getByRole('button', { name: 'PRINT', exact: true }).click(),
+    ])
+    await expect(paper.getByRole('heading', { name: 'Check of origin under every agreement' })).toBeVisible()
+    await expect(paper.locator('tr', { hasText: `${no}-TIGHT` }).last()).toContainText(/Rule not met.*50 %/)
+    await expect(paper.locator('tr', { hasText: `${no}-OUT` }).last()).toContainText('10000')
+    await expect(paper.locator('.doc button')).toHaveCount(0)
+    await paper.close()
     // another value takes the old answer away
     await main.getByLabel('EX-WORKS VALUE').fill('6000')
     await expect(main.locator('tr', { hasText: `${no}-WIDE` })).toHaveCount(0)
@@ -6135,6 +6146,7 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
     public.fn_cmp_site_save(null, '{"site_code": "LC1", "name_en": "Landed store", "customs_regime": "DOMESTIC"}') is not null,
     public.fn_cst_declaration_save('${JSON.stringify(icd)}');
   select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'LC1') is not null;
+  select public.fn_contract_save(null, '{"party_kind": "FORWARDER", "party_name": "Carrier", "contract_no": "C-${no}", "valid_from": "2026-01-01", "currency": "EGP"}');
   insert into public.shipments (tenant_id, module_id, template_id, reference)
     select s.tenant_id, s.module_id, s.template_id, 'SHIP-${no}' from public.shipments s join public.modules m on m.id = s.module_id
       join public.users u on u.tenant_id = s.tenant_id and u.username = 'manager'
@@ -6192,6 +6204,47 @@ test('landed cost: a freight invoice is divided over the goods, and each contain
   await expect(main.locator('tr', { hasText: 'MSCU1001008' })).toContainText('300.00 EGP')
   await expect(main.locator('tr', { hasText: 'MSCU1002004' })).toContainText('700.00 EGP')
   await expect(main.getByText('1,000.00 EGP')).toBeVisible()
+
+  // the days become a cost of the consignment
+  await main.getByLabel(/^KIND OF COST/).selectOption(`F${no}`)
+  await main.getByLabel(no, { exact: true }).check()
+  await main.getByRole('button', { name: 'ADD AS COST' }).click()
+  await expect(main.getByText('In the landed cost:')).toBeVisible()
+
+  // a price of a contract for each container, for goods that say in which container they came
+  await tab('PRICES OF CONTRACTS')
+  await main.getByRole('button', { name: '+ NEW PRICE' }).click()
+  await field('CONTRACT').selectOption({ label: `Carrier C-${no} · EGP` })
+  await field('KIND OF COST').selectOption(`F${no}`)
+  await field('PRICE FOR').selectOption('CONTAINER')
+  await field('PRICE').fill('700')
+  await save()
+  await tab('CONSIGNMENTS')
+  if (await main.getByRole('button', { name: 'ALL CONSIGNMENTS' }).count())
+    await main.getByRole('button', { name: 'ALL CONSIGNMENTS' }).click()
+  await main.locator('tr', { hasText: no }).getByRole('button', { name: 'OPEN' }).click()
+  const offer = main.locator('tr', { hasText: `C-${no}` })
+  await expect(offer).toContainText('A part is missing')
+  for (const lot of ['/1', '/2', '/3']) {
+    await main
+      .locator('tr', { hasText: no + lot })
+      .getByRole('button', { name: 'PACKING' })
+      .click()
+    await field('PALLETS').fill('2')
+    await form.getByRole('button', { name: '+ CONTAINER' }).click()
+    await field('CONTAINER NUMBER').fill('MSCU1001008')
+    await field('SIZE').selectOption('40')
+    await save()
+  }
+  await expect(offer).toContainText('700.00 EGP')
+
+  // the report: 1,000 of the container days on 50,000 of goods
+  await tab('REPORTS')
+  await main.getByLabel('GROUP BY').selectOption('consignment')
+  await main.getByRole('button', { name: 'SHOW', exact: true }).click()
+  const row = main.locator('tr', { hasText: no }).first()
+  await expect(row).toContainText('1,000.00')
+  await expect(row).toContainText('2.00')
 })
 
 test('what goes together: a portal admin gives an answer in law only with its source', async ({ page }) => {
@@ -6217,6 +6270,45 @@ test('what goes together: a portal admin gives an answer in law only with its so
   await expect(form).toHaveCount(0)
   await expect(pair).toContainText(law)
   await expect(pair).toContainText('Not confirmed')
+})
+
+test('reports: temporary admission between two days, on the screen, as a file and on paper', async ({ page }) => {
+  const main = page.getByRole('main')
+  const no = `TAD-${Date.now() % 1000000}`
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+  const icd = {
+    ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: day(-10) },
+    ...{ decl_type: 'ICD', regime: 'TEMP_ADMISSION', declaration_no: no, acid_no: '1234567890123456789' },
+    lines: [{ item_code: no, hs_code: '110100', description: 'Flour', quantity: 40, uom: 'KG', customs_value: 1000 }],
+  }
+  screenSql(`select goods_services.ensure_item_types(core.tenant_org(tenant_id)) from public.users where username = 'manager';
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', 'Flour', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+    insert into goods_services.site (organization_uid, site_code, name_ar, customs_regime)
+      select core.tenant_org(tenant_id), '${no}', 'Factory', 'TEMPORARY_ADMISSION' from public.users where username = 'manager';
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true), public.fn_cst_declaration_save('${JSON.stringify(icd)}');
+    select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), '${no}') is not null`)
+  await signIn(page, 'manager')
+  await page.goto('/customs/claims')
+  await main.getByRole('button', { name: 'REPORTS', exact: true }).click()
+  await main.getByLabel('FROM').fill(day(-100))
+  await main.getByRole('button', { name: 'SHOW', exact: true }).click()
+  const row = main.locator('tr', { hasText: `${no}/1` })
+  await expect(row).toContainText('1,000.00')
+  await expect(row).toContainText('40')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByRole('button', { name: 'DOWNLOAD', exact: true }).first().click(),
+  ])
+  expect(file.suggestedFilename()).toMatch(/^temporary-admission-.*csv$/)
+  await page.context().addInitScript(() => void (window.print = () => {}))
+  const [paper] = await Promise.all([
+    page.waitForEvent('popup'),
+    main.getByRole('button', { name: 'PRINT', exact: true }).first().click(),
+  ])
+  await expect(paper.getByRole('heading', { name: 'Temporary admission: goods, duty and guarantees' })).toBeVisible()
+  await expect(paper.locator('tr', { hasText: `${no}/1` }).last()).toContainText('1,000.00')
 })
 
 test('last days: the manager chooses the days, gets one message and opens the page from it', async ({ page }) => {
@@ -7450,6 +7542,7 @@ test('back from Google: a person of the app goes in, a new one registers, the ot
   await page.route('**/auth/v1/authorize?*', r => r.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' }))
   /** Presses the button, so that this browser holds the secret of the exchange, and comes back as this person */
   const back = async (who: string, more = '') => {
+    await page.goto('about:blank') // a page of the app that is still loading would start again without its cookies
     await page.context().clearCookies()
     await page.goto('/login')
     await page.getByRole('button', { name: 'Sign in with Google' }).click()

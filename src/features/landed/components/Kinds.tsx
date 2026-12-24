@@ -2,7 +2,53 @@ import { todayIso } from '@/shared/lib/format'
 import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
 import { Card, grid, Hint, RecordWindow, Table, Value, Word } from '@/shared/ui/register'
 import type { Landed } from '../hooks/useLanded'
-import { BASES, kindForm, labelIn, TREATMENTS, type Home, type KindForm } from '../lib/landed'
+import {
+  BASES,
+  kindForm,
+  labelIn,
+  MIXABLE,
+  TREATMENTS,
+  type Home,
+  type Kind,
+  type KindForm,
+  type MixPart,
+} from '../lib/landed'
+
+const Mix = ({ of }: { of: Kind['mix'] }) =>
+  of?.map(p => (
+    <div key={p.basis} style={{ color: C.faint, fontSize: 12 }}>
+      <Value>{p.pct}%</Value> <Word>{labelIn(BASES, p.basis)}</Word>
+    </div>
+  ))
+
+/** Up to three ways, each with its share of the cost */
+function MixFields({ f, set }: { f: KindForm; set: (part: Partial<KindForm>) => void }) {
+  const part = (i: number, p: Partial<MixPart>) => set({ mix: f.mix.map((x, n) => (n === i ? { ...x, ...p } : x)) })
+  return f.mix.map((x, i) => (
+    <div key={i} style={grid}>
+      <Field label={`WAY ${i + 1}`}>
+        <Select
+          value={x.basis}
+          disabled={f.used}
+          placeholder="Choose a way"
+          onChange={basis => part(i, { basis })}
+          options={MIXABLE}
+        />
+      </Field>
+      <Field label={`SHARE ${i + 1} IN PERCENT`}>
+        <Input
+          type="number"
+          min={0}
+          max={100}
+          step="any"
+          disabled={f.used}
+          value={x.pct}
+          onChange={e => part(i, { pct: e.target.value })}
+        />
+      </Field>
+    </div>
+  ))
+}
 
 /** The kinds of cost of this organization: how each is divided, and whether it belongs to the goods */
 export function Kinds({ m, home }: { m: Landed; home: Home }) {
@@ -33,6 +79,7 @@ export function Kinds({ m, home }: { m: Landed; home: Home }) {
               <Td>{k.name}</Td>
               <Td>
                 <Word>{labelIn(BASES, k.basis)}</Word>
+                <Mix of={k.mix} />
               </Td>
               <Td>
                 <Word>{labelIn(TREATMENTS, k.treatment)}</Word>
@@ -110,6 +157,7 @@ export function KindWindow({ m }: { m: Landed }) {
           />
         </Field>
       </div>
+      {f.basis === 'MIX' && <MixFields f={f} set={set} />}
       {f.used && <Hint>This kind of cost is in use: only its name can be changed.</Hint>}
     </RecordWindow>
   )

@@ -87,6 +87,17 @@ export type Comparison = {
   agreements: AgreementResult[]
 }
 
+/** One row per agreement and rule of a check, for a spreadsheet */
+export const checkFile = (about: Record<string, unknown>, r: Comparison) =>
+  r.agreements.flatMap(a =>
+    (a.rules.length ? a.rules : [null]).map(rule => ({
+      ...about,
+      ...{ AGREEMENT: a.scheme_code, RESULT: outcomeName(a.state), WHY: a.why, RULE: rule?.rule_code },
+      ...{ GROUP: rule?.group_code, MEASURE: rule?.measure, ACTUAL: rule?.actual_pct, LIMIT: rule?.threshold },
+      ...{ 'RULE MET': rule && (rule.passed ? 'YES' : 'NO') },
+    })),
+  )
+
 export const DIRECTIONS: Opt[] = [
   { value: 'ISSUED', label: 'Issued for an export' },
   { value: 'RECEIVED', label: 'Received with an import' },

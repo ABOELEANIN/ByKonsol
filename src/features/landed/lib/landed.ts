@@ -2,13 +2,16 @@
 type Opt = { value: string; label: string }
 
 export type Treatment = 'STOCK' | 'EXPENSE' | 'RECOVERABLE' | 'INCLUDED'
-export type Stage = 'ESTIMATE' | 'ACTUAL'
+/** From the least to the most certain; of each kind of cost the most certain one counts */
+export type Stage = 'BUDGET' | 'QUOTE' | 'ESTIMATE' | 'COMMITTED' | 'ACCRUED' | 'ACTUAL'
+export type MixPart = { basis: string; pct: string }
 export type Kind = {
   charge_code: string
   name: string
   basis: string
   treatment: Treatment
   volumetric: number | null
+  mix: { basis: string; pct: number }[] | null
   effective_from: string
   effective_to: string | null
   used: boolean
@@ -22,12 +25,29 @@ export type Consignment = {
   charges: number
 }
 export type Shipment = { id: string; reference: string; units: number }
+export type Contract = { id: string; name: string; currency: string; valid_to: string | null }
+/** What a contract charges, and which kind of cost it is */
+export type Price = {
+  id: string
+  contract_id: string
+  contract: string
+  charge_code: string
+  basis: string
+  price: number
+  minimum: number | null
+  port_code: string | null
+  feet: number | null
+  free_days: number | null
+  currency: string | null
+}
 export type Home = {
   on: boolean
   currency: string | null
   types: Kind[]
   consignments: Consignment[]
   shipments: Shipment[]
+  contracts: Contract[]
+  prices: Price[]
 }
 export type Part = {
   charge_code: string
@@ -35,6 +55,8 @@ export type Part = {
   actual: number | null
   amount: number
   variance: number | null
+  budget: number | null
+  stage: Stage
   treatment: Treatment | null
 }
 export type Duty = {
@@ -54,6 +76,8 @@ export type LotCost = {
   net_kg: number | null
   goods: number | null
   charges: Part[]
+  packing: { packages: number | null; pallets: number | null; order_ref: string | null } | null
+  containers: { container_no: string; feet: number; qty: number }[]
   duty: Duty | null
   /** every cost is an actual one */
   final: boolean
@@ -73,8 +97,26 @@ export type Charge = {
   item_code: string | null
   lot_no: string | null
   note: string | null
+  /** who worked it out: container days or a price of a contract */
+  source: 'DAYS' | 'PRICE' | null
+  /** how many other consignments carry a part of the same invoice */
+  also: number
   reversed: boolean
   reason: string | null
+}
+/** What a price of a contract comes to for this consignment; no amount while something is not known */
+export type Offer = {
+  price_id: string
+  charge_code: string
+  contract: string
+  basis: string
+  price: number
+  units: number | null
+  amount: number | null
+  currency: string | null
+  running: boolean
+  booked: number | null
+  booked_stage: Stage | null
 }
 export type CostFile = {
   consignment: string
@@ -82,6 +124,7 @@ export type CostFile = {
   lots: LotCost[]
   charges: Charge[]
   recalculate: boolean
+  offers: Offer[]
   shipments: string[]
 }
 export type Box = {
@@ -107,8 +150,16 @@ export type Boxes = {
   currency: string | null
   units: Box[]
   unknown: number
+  /** the cost that was made of these days, and whether it still is the right one */
+  booked: { charge_code: string; stage: Stage; amount: number; consignments: string[]; current: boolean } | null
   totals: { currency: string; amount: number }[]
 }
+
+/** The kind of cost and the consignments of these days, as they were booked last */
+export const bookedAs = ({ booked }: Pick<Boxes, 'booked'>) => ({
+  code: booked?.charge_code || '',
+  refs: booked?.consignments || [],
+})
 
 export const BASES: Opt[] = [
   { value: 'VALUE', label: 'Value of the goods' },
@@ -118,6 +169,27 @@ export const BASES: Opt[] = [
   { value: 'VOLUME', label: 'Volume' },
   { value: 'CHARGEABLE_WEIGHT', label: 'Chargeable weight' },
   { value: 'PALLETS', label: 'Pallets' },
+  { value: 'PACKAGES', label: 'Packages' },
+  { value: 'CONTAINER', label: 'Containers' },
+  { value: 'TEU', label: 'TEU' },
+  { value: 'ORDER', label: 'Purchase orders' },
+  { value: 'MIX', label: 'A mix of ways' },
+]
+/** The ways that can be part of a mix */
+export const MIXABLE = BASES.filter(b => b.value !== 'MIX' && b.value !== 'CHARGEABLE_WEIGHT')
+export const PRICE_BASES: Opt[] = [
+  { value: 'CONSIGNMENT', label: 'Consignment' },
+  { value: 'CONTAINER', label: 'Container' },
+  { value: 'TEU', label: 'TEU' },
+  { value: 'KG', label: 'Kg gross' },
+  { value: 'M3', label: 'Cubic metre' },
+  { value: 'VALUE_PCT', label: 'Percent of the value' },
+  { value: 'CONTAINER_DAY', label: 'Container and day in the port' },
+]
+export const FEET: Opt[] = [
+  { value: '20', label: '20 ft' },
+  { value: '40', label: '40 ft' },
+  { value: '45', label: '45 ft' },
 ]
 export const TREATMENTS: Opt[] = [
   { value: 'STOCK', label: 'Part of the cost of the goods' },
@@ -126,7 +198,11 @@ export const TREATMENTS: Opt[] = [
   { value: 'INCLUDED', label: 'Already in the value of the goods' },
 ]
 export const STAGES: Opt[] = [
+  { value: 'BUDGET', label: 'Budget' },
+  { value: 'QUOTE', label: 'Quote' },
   { value: 'ESTIMATE', label: 'Estimate' },
+  { value: 'COMMITTED', label: 'Ordered' },
+  { value: 'ACCRUED', label: 'Owed, no invoice yet' },
   { value: 'ACTUAL', label: 'Actual cost' },
 ]
 export const DUTY: Record<Duty['state'], string> = {
@@ -160,20 +236,22 @@ export type KindForm = Record<
 > & {
   isNew: boolean
   used: boolean
+  mix: MixPart[]
 }
 export const kindForm = (k: Partial<Kind>, today: string): KindForm => ({
   ...{ isNew: !k.charge_code, used: !!k.used, charge_code: text(k.charge_code), name: text(k.name) },
   ...{ basis: k.basis || 'VALUE', treatment: k.treatment || 'STOCK', volumetric: text(k.volumetric) },
   effective_from: k.effective_from || `${today.slice(0, 4)}-01-01`,
+  mix: [0, 1, 2].map(i => ({ basis: k.mix?.[i]?.basis || '', pct: text(k.mix?.[i]?.pct) })),
 })
 
 export type ChargeForm = Record<
   'charge_code' | 'stage' | 'amount' | 'currency' | 'fx_rate' | 'charge_date' | 'invoice_ref' | 'lot' | 'note',
   string
->
+> & { also: string[] }
 export const chargeForm = (file: CostFile, today: string): ChargeForm => ({
   ...{ charge_code: '', stage: 'ESTIMATE', amount: '', currency: file.currency || '', fx_rate: '' },
-  ...{ charge_date: today, invoice_ref: '', lot: '', note: '' },
+  ...{ charge_date: today, invoice_ref: '', lot: '', note: '', also: [] },
 })
 const SEP = '|'
 export const lotKey = (l: Pick<LotCost, 'item_code' | 'lot_no'>) => l.item_code + SEP + l.lot_no
@@ -206,3 +284,33 @@ export const costRows = (file: CostFile) => {
     ...{ 'LANDED COST': l.total, 'PER UNIT': l.per_unit, FINAL: l.final ? 'YES' : 'NO' },
   }))
 }
+
+export type PackingForm = {
+  item_code: string
+  lot_no: string
+  uom: string
+  quantity: number
+  packages: string
+  pallets: string
+  order_ref: string
+  containers: { container_no: string; feet: string; qty: string }[]
+}
+export const packingForm = (l: LotCost): PackingForm => ({
+  ...{ item_code: l.item_code, lot_no: l.lot_no, uom: l.uom, quantity: l.quantity },
+  ...{ packages: text(l.packing?.packages), pallets: text(l.packing?.pallets) },
+  order_ref: text(l.packing?.order_ref),
+  containers: l.containers.map(c => ({ container_no: c.container_no, feet: text(c.feet), qty: text(c.qty) })),
+})
+/** What is still to be put into a container: the next row begins with it */
+export const notInside = (f: PackingForm) =>
+  Math.max(0, Number((f.quantity - f.containers.reduce((sum, c) => sum + Number(c.qty || 0), 0)).toFixed(6)))
+
+export type PriceForm = Record<
+  ('id' | 'contract_id' | 'charge_code' | 'basis' | 'price') | ('minimum' | 'port_code' | 'feet' | 'free_days'),
+  string
+>
+export const priceForm = (p: Partial<Price>): PriceForm => ({
+  ...{ id: text(p.id), contract_id: text(p.contract_id), charge_code: text(p.charge_code) },
+  ...{ basis: p.basis || 'CONSIGNMENT', price: text(p.price), minimum: text(p.minimum) },
+  ...{ port_code: text(p.port_code), feet: text(p.feet), free_days: text(p.free_days) },
+})

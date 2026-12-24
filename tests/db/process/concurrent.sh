@@ -247,3 +247,14 @@ q "select t.tell()" >"$ERR.one" & q "select t.tell()" >"$ERR.two" & wait
 q "select t.ok('two at once', 'the messages of a day are sent once', least($(cat "$ERR.one"), $(cat "$ERR.two")) = 0 and greatest($(cat "$ERR.one"), $(cat "$ERR.two")) > 0, '$(cat "$ERR.one" "$ERR.two" | tr '\n' ' ')')" >/dev/null
 twice manager approver "t.days_sql('{20,2}')"
 q "select t.ok('two at once', 'two managers choose the days: one row stays', (select count(*) = 1 and bool_and(notice_days = '{20,2}') from cst.compliance_setting where tenant_id = t.id('NILE')), '$(err)')" >/dev/null
+
+# landed cost: packing, container days and prices of a contract are kept once, whoever is first
+twice manager approver "t.pack('W-1/2', '{\"packages\": 7, \"order_ref\": \"PO-1\", \"containers\": [{\"container_no\": \"MSCU1001008\", \"feet\": 40, \"qty\": 10}]}')"
+q "select t.ok('two at once', 'two people save the packing: one of them stays', (select count(*) = 1 and max(packages) = 7 from goods_services.lot_packing where lot_no = 'W-1/2') and (select count(*) = 1 from goods_services.lot_container where lot_no = 'W-1/2'), '$(err)')" >/dev/null
+q "select t.as_person('manager'); do \$\$ begin perform t.do(t.back_sql(t.cost_id('W-1', 'BOXDAYS'))); perform t.do(t.back_sql(t.cost_id('W-1', 'QUOTED'))); end \$\$" >/dev/null
+twice manager approver "t.days_cost('SHIP-W')"
+q "select t.ok('two at once', 'two people take over the same container days: one cost', t.live('DAYS') = 'ACTUAL 1000', '$(err)')" >/dev/null
+twice manager approver "t.use_price('P-BOX')"
+q "select t.ok('two at once', 'two people use the same price: one cost', t.live('PRICE') = 'ESTIMATE 800', '$(err)')" >/dev/null
+twice manager approver "t.price('CONTAINER', 900, jsonb_build_object('feet', 40, 'id', t.id('P-BOX')))"
+q "select t.ok('two at once', 'two people change one price: one row stays', (select count(*) = 1 and max(price) = 900 from ops.contract_price where basis = 'CONTAINER'), '$(err)')" >/dev/null

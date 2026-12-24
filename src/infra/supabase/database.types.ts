@@ -4802,6 +4802,12 @@ export type Database = {
         }
         Returns: number
       }
+      fn_lcm_days_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_lcm_file: {
         Args: {
           p_consignment: string | null
@@ -4812,11 +4818,42 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_lcm_packing_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_price_delete: {
+        Args: {
+          p_id: string | null
+        }
+        Returns: undefined
+      }
+      fn_lcm_price_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_lcm_price_use: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_lcm_recalculate: {
         Args: {
           p_consignment: string | null
         }
         Returns: undefined
+      }
+      fn_lcm_report: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
       }
       fn_lcm_type_save: {
         Args: {
@@ -6062,6 +6099,13 @@ export type Database = {
         Args: {
           p_target: string | null
           p_company?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_tad_report: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
         }
         Returns: JsonResult
       }
