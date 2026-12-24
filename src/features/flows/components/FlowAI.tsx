@@ -753,6 +753,7 @@ export function AiSettingsDrawer({
       return
     }
     const text = await f.text()
+    if (text.length > 200000) flash('The file is too long: only the first 200,000 characters were taken.', false)
     setEdit({ title: f.name.replace(/\.[^.]+$/, ''), content: text.slice(0, 200000) })
   }
   return (
