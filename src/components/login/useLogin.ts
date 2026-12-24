@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { fullNameById } from '@/infra/session/auth'
+import { signOutScope } from '@/infra/session/demo'
 import { loginToEmail } from '@/infra/session/login'
 import { takeLoginNote } from '@/infra/session/loginNote'
 import { openStart } from '@/infra/session/openStart'
@@ -96,7 +97,8 @@ export function useLogin() {
   async function useAnotherAccount() {
     setSwitching(true)
     try {
-      await supabase.auth.signOut()
+      const { data } = await supabase.auth.getUser()
+      await supabase.auth.signOut({ scope: signOutScope(data.user) })
     } catch {}
     setCurrent(null)
     setSwitching(false)

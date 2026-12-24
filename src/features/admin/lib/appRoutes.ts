@@ -32,6 +32,7 @@ export const APP_ROUTES = [
   '/api/admin/logins/reset',
   '/api/admin/signups',
   '/api/assistant',
+  '/api/demo',
   '/api/email/agent-reply',
   '/api/email/agent-send',
   '/api/email/folders',

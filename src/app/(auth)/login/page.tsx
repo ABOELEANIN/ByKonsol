@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { BykMark } from '@/components/login/BykMark'
+import { DemoSignIn } from '@/components/login/DemoSignIn'
 import { loginBackground, useLoginContent } from '@/components/login/loginContent'
 import { LoginForm, SignedIn } from '@/components/login/LoginForm'
 import LoginLanguageMenu from '@/components/login/LoginLanguageMenu'
@@ -99,6 +100,7 @@ export default function LoginPage() {
         <SignedIn m={m} />
         <LoginForm m={m} c={c} />
         <LoginOthers m={m} />
+        <DemoSignIn />
 
         <div
           style={{

@@ -6541,5 +6541,22 @@
   "You will sign in with the new address. We send a code to it first.": "您将使用新地址登录。我们会先向该地址发送验证码。",
   "Your sign-in e-mail is changed. Use the new address next time": "您的登录邮箱已更改。下次请使用新地址",
   "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "您使用电子邮箱登录。您的角色和组织保持不变，以确保门户始终有超级管理员。",
-  "Only the Super Admin can change the own sign-in e-mail": "只有超级管理员可以更改自己的登录邮箱"
+  "Only the Super Admin can change the own sign-in e-mail": "只有超级管理员可以更改自己的登录邮箱",
+  "Try a demo": "试用演示",
+  "Opening the demo…": "正在打开演示…",
+  "No demo is open now.": "目前没有开放的演示。",
+  "The demo could not be opened. Please try again.": "无法打开演示。请重试。",
+  "This demo is not open any more.": "此演示已不再开放。",
+  "Choose a demo organization. You come in as its Logistics Manager and can look at everything and edit.": "选择一个演示组织。您将以其物流经理身份进入，可以查看所有内容并进行编辑。",
+  "This is switched off in the demo.": "此功能在演示中已关闭。",
+  "The demo is full of changes. A Portal Admin can reset it in the settings.": "演示中的更改已满。门户管理员可以在设置中重置。",
+  "Only a Portal Admin can reset the demo.": "只有门户管理员可以重置演示。",
+  "DEMO ORGANIZATIONS": "演示组织",
+  "Visitors who come in with Try a demo can edit the demo organizations. RESET DEMO puts back everything they changed. Changes made by people who signed in with a password stay.": "通过“试用演示”进入的访客可以编辑演示组织。“重置演示”会撤销他们的所有更改。使用密码登录的人所做的更改会保留。",
+  "Changes of visitors since the last reset": "自上次重置以来访客的更改",
+  "Last reset": "上次重置",
+  "RESET DEMO": "重置演示",
+  "YES, RESET THE DEMO": "是，重置演示",
+  "RESETTING THE DEMO…": "正在重置演示…",
+  "The demo is as it was before the visitors.": "演示已恢复到访客更改之前的状态。"
 }

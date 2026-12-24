@@ -38,6 +38,7 @@ const SAID = {
   '/api/account/forgot': 'Everybody; always the same answer, limited per address',
   '/api/account/signup': 'Everybody; always the same answer, limited per address',
   '/api/assistant': 'Everybody, on the website; limited',
+  '/api/demo': 'Everybody; opens only the demo organizations of the sign-in page, limited per address',
   '/api/flow/trigger/[token]': 'Whoever has the secret link of the workflow',
   '/api/site-icon': 'Everybody; a picture',
   '/api/wecom/callback': 'WeCom only; each call is signed and sealed with our keys',

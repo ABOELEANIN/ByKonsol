@@ -108,3 +108,10 @@ export const recoveryRestore = (
 /** public.users: the address that is shown and written to; the sign-in itself is in auth.users */
 export const setUserEmail = (admin: Admin, user: string, email: string) =>
   admin.from('users').update({ email }).eq('id', user)
+
+/** public.fn_demo_list: the demo organizations of the sign-in page */
+export const demoList = (admin: Admin) => admin.rpc('fn_demo_list')
+
+/** public.fn_demo_open: the sign-in e-mail of the Logistics Manager of a demo organization, null when it is not offered */
+export const demoOpen = (admin: Admin, organization: string) =>
+  admin.rpc('fn_demo_open', { p_organization: organization })

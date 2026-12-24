@@ -2,11 +2,20 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { DEMO_OFF, demoMayNot, isDemoVisitor } from '@/infra/session/demo'
 
 /** Pages a signed-out visitor may open, besides /login */
 const PUBLIC_PAGES = new Set(['/', '/auth/callback', '/signup', '/forgot', '/reset'])
 
+/** A call to a server route goes straight on, unless it is one that a demo visitor may not make and somebody is signed in. */
+const goesOn = (request: NextRequest, path: string) =>
+  path.startsWith('/api/') &&
+  (!demoMayNot(request.method, path) || !request.cookies.getAll().some(c => c.name.startsWith('sb-')))
+
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname
+  if (goesOn(request, path)) return NextResponse.next()
+
   // Per-request nonce for a strict script-src. 'strict-dynamic' trusts scripts loaded by a
   // nonced script (so Next.js's own chunks load), and ignores 'self'/https:/'unsafe-inline' in
   // modern browsers while keeping them as a fallback for older ones. Any injected (XSS) inline
@@ -48,7 +57,11 @@ export async function middleware(request: NextRequest) {
   if (isAuthRetryableFetchError(claims.error)) claims = await supabase.auth.getClaims()
   const signedIn = claims.data
 
-  const path = request.nextUrl.pathname
+  if (path.startsWith('/api/'))
+    return isDemoVisitor(signedIn?.claims)
+      ? NextResponse.json({ ok: false, error: DEMO_OFF }, { status: 403 })
+      : supabaseResponse
+
   const isPublicPage = path.startsWith('/login') || PUBLIC_PAGES.has(path)
 
   if (!signedIn && !isPublicPage) {
@@ -66,5 +79,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|pwa/|flags/|icons/|api).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|pwa/|flags/|icons/|api).*)', '/api/:path*'],
 }

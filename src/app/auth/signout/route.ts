@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
+import { signOutScope } from '@/infra/session/demo'
 import { createClient } from '@/infra/supabase/server'
 
 export async function POST(req: Request) {
   const supabase = await createClient()
-  await supabase.auth.signOut()
+  const { data } = await supabase.auth.getUser()
+  await supabase.auth.signOut({ scope: signOutScope(data.user) })
   return NextResponse.redirect(new URL('/login', req.url), { status: 303 })
 }

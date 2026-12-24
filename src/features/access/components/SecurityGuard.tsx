@@ -4,6 +4,7 @@
 // Logistics Manager: without a verified authenticator app they are sent to /security until they set one up.
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
+import { isDemoAccount } from '@/infra/session/demo'
 import { createClient } from '@/infra/supabase/client'
 
 export const MFA_ROLES = ['super_admin', 'portal_admin', 'logistics_director', 'logistics_manager']
@@ -16,9 +17,11 @@ export default function SecurityGuard({ role }: { role?: string | null; k?: stri
   // two-step sign-in is required for these roles: send them to the set-up page until it is on
   useEffect(() => {
     if (!role || !MFA_ROLES.includes(role) || pathname === '/security') return
-    supabase.auth.mfa.listFactors().then(({ data, error }) => {
-      if (error) return
-      if (!(data?.totp || []).some(f => f.status === 'verified')) router.replace('/security?required=1')
+    supabase.auth.mfa.listFactors().then(async ({ data, error }) => {
+      if (error || (data?.totp || []).some(f => f.status === 'verified')) return
+      // nobody can add a second step to a demo account: it would shut the other visitors out
+      const { data: kept } = await supabase.auth.getSession()
+      if (!isDemoAccount(kept.session?.user)) router.replace('/security?required=1')
     })
   }, [supabase, router, role, pathname])
 

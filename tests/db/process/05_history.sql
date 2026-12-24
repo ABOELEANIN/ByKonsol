@@ -5,7 +5,7 @@ insert into t.not_logged values
   ('audit.%', 'the histories themselves'),
   ('retired.%', 'copies kept for undo'),
   ('t.%', 'this test'),
-  ('core.sync_issue', 'written by a job'),
+  ('core.sync_issue', 'written by a job'), ('core.demo_change', 'what demo visitors changed, kept for the reset: a history itself'),
   ('intel.air%', 'public reference and flight data, from outside'), ('intel.aviation%', 'flight and weather data, from outside'),
   ('intel.maritime_data', 'vessel data, from outside'), ('intel.track_points', 'positions, from outside'),
   ('intel.api_sync_jobs', 'run state of jobs'), ('intel.api_usage%', 'counters'),
