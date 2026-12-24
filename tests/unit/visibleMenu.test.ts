@@ -44,7 +44,7 @@ describe('visible menu', () => {
   it('of a page and the page below it only the open one is marked', () => {
     const { pages } = menu('logistics_manager')
     const marked = (path: string) => pages.filter(i => isOpenPage(path, i.href, openPage(path, pages))).map(i => i.href)
-    expect(marked('/settings/system')).toEqual(['/settings/system'])
+    expect(marked('/admin/goods&services/setup')).toEqual(['/admin/goods&services/setup'])
     expect(marked('/settings')).toEqual(['/settings'])
     expect(marked('/shipments/42')).toEqual(['/shipments'])
   })

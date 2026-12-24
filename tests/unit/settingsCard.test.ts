@@ -58,12 +58,12 @@ it('the address opens one card, and its other parts stay for the screen in it', 
   await other.leave()
 })
 
-it('on the page of one setting the card is open, and a broken memory does no harm', async () => {
+it('on another page the card is open, and a broken memory does no harm', async () => {
   localStorage.setItem('byk_settings_open', '{')
   const listed = await card()
   expect(state(listed)).toBe('false')
   await listed.leave()
-  path = '/settings/system'
+  path = '/profile'
   const alone = await card()
   expect(state(alone)).toBe('true')
   await alone.leave()
