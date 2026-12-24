@@ -6461,5 +6461,9 @@
   "This import line is already in the list": "此进口行已在列表中",
   "This payment was already taken back": "此付款已撤回",
   "This receipt is already recorded for the machine": "此收据已为该机器登记",
-  "Amount must be more than 0": "金额必须大于 0"
+  "Amount must be more than 0": "金额必须大于 0",
+  "All sources": "所有来源",
+  "Legal sources to confirm": "待确认的法律来源",
+  "The protocol counts per organization and per calendar quarter. The evidence is due 15 days after its end.": "议定书按公司和日历季度计算。证明文件须在季度结束后15天内提交。",
+  "RIGHT OR WRONG": "对或错"
 }

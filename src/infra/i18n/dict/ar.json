@@ -6461,5 +6461,9 @@
   "This import line is already in the list": "بند الاستيراد هذا موجود بالفعل في القائمة",
   "This payment was already taken back": "تم استرجاع هذه الدفعة بالفعل",
   "This receipt is already recorded for the machine": "هذا الإيصال مسجل بالفعل للآلة",
-  "Amount must be more than 0": "يجب أن يكون المبلغ أكبر من 0"
+  "Amount must be more than 0": "يجب أن يكون المبلغ أكبر من 0",
+  "All sources": "كل المصادر",
+  "Legal sources to confirm": "مصادر قانونية تحتاج إلى تأكيد",
+  "The protocol counts per organization and per calendar quarter. The evidence is due 15 days after its end.": "يحسب البروتوكول لكل شركة ولكل ربع سنة ميلادية. تُقدَّم المستندات خلال 15 يومًا من نهايته.",
+  "RIGHT OR WRONG": "صحيح أم خطأ"
 }

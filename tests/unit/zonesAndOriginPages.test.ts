@@ -491,7 +491,14 @@ describe('proof of origin', () => {
             { ...rule, rule_set: '*', rule_code: 'R3', group_code: 'FREE_ZONE', measure: 'EQUALS', passed: true },
           ],
         },
-        { scheme_code: 'AFR', name: 'Africa', state: 'NOT_ASSESSED', why: 'No rule for these goods', rules: [] },
+        {
+          scheme_code: 'AFR',
+          name: 'Africa',
+          state: 'NOT_ASSESSED',
+          why: 'No rule for these goods',
+          rules: [],
+          source: { law: 'Annex 2 · 6', url: 'https://example.com/a', confirmed_on: null },
+        },
       ],
     }
     await origin({}, 'COMPARE AGREEMENTS')
@@ -510,6 +517,9 @@ describe('proof of origin', () => {
       'One of these rules is enough',
       'No rule for these goods',
       'DYE · L2',
+      'Annex 2 · 6',
+      'Not confirmed',
+      'No source found',
     ])
       expect(page.text()).toContain(said)
     await page.fill('EX-WORKS VALUE', '800')

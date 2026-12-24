@@ -23,9 +23,9 @@ Goods that enter the United States free of duty when enough of their value comes
 
 ## Regulatory basis
 
-| Id    | Requirement              | Status  | Evidence                                                                                                                                      | Still open                                                                                 |
-| ----- | ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| QIZ-3 | The shares have a source | PARTIAL | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %, kept in cst.qiz_rule with their source; a met rule stays conditional until a person confirms it | How periods are counted, since when the shares hold; talks of 2026 about the Israeli share |
+| Id    | Requirement              | Status  | Evidence                                                                                                                                | Still open                                                                                   |
+| ----- | ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| QIZ-3 | The shares have a source | PARTIAL | trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days | Confirmation by a person; from which day 10.5 % holds; talks of 2026 about the Israeli share |
 
 ## Automation
 

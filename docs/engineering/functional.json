@@ -51,7 +51,7 @@
       "weight": 12,
       "status": "partial",
       "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
-      "outstanding": "No source is confirmed by a person"
+      "outstanding": "Every rule has a source, but no person has confirmed one"
     },
     {
       "id": "F-2",
@@ -82,8 +82,8 @@
       "requirement": "Phase 5, COO, QIZ and EDF",
       "weight": 14,
       "status": "partial",
-      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes",
-      "outstanding": "Confirmed sources of the agreements and the rates"
+      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes; one source per agreement, shown beside its result",
+      "outstanding": "A person has to confirm the sources; the decision of the Export Development Fund, the changed protocol with Türkiye and the Agadir rules were not found"
     },
     {
       "id": "F-6",
@@ -294,8 +294,8 @@
           "requirement": "The period of 18 months has a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 36, in a translation",
-          "outstanding": "Confirmation; the extra year is not in the scheme EG-DRW"
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more",
+          "outstanding": "Confirmation by a person"
         },
         {
           "id": "DRW-7",
@@ -378,8 +378,8 @@
           "requirement": "The shares have a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %, kept in cst.qiz_rule with their source; a met rule stays conditional until a person confirms it",
-          "outstanding": "How periods are counted, since when the shares hold; talks of 2026 about the Israeli share"
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days",
+          "outstanding": "Confirmation by a person; from which day 10.5 % holds; talks of 2026 about the Israeli share"
         },
         {
           "id": "QIZ-4",
@@ -480,8 +480,8 @@
           "requirement": "Rates, ceilings and conditions have a source",
           "before": "fail",
           "status": "fail",
-          "evidence": "State Information Service: no rate on the page. No source for 40 % local content",
-          "outstanding": "Papers of the Export Development Fund"
+          "evidence": "Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme",
+          "outstanding": "Decision of the Export Development Fund with rates, limits and last days"
         },
         {
           "id": "EDF-7",
@@ -573,17 +573,17 @@
           "requirement": "Duty on foreign parts when the product is sold in Egypt",
           "before": "fail",
           "status": "partial",
-          "evidence": "Component certificate with a valuation rule; without a rule nothing is worked out and nothing is approved",
-          "outstanding": "No rule for the free zone: the law was not read"
+          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone",
+          "outstanding": "Confirmation by a person"
         },
         {
           "id": "FZN-5",
           "dimension": "regulatory",
           "requirement": "The rules of Investment Law 72 of 2017 have a source",
           "before": "fail",
-          "status": "fail",
-          "evidence": "The page of the authority did not open",
-          "outstanding": "Read the law"
+          "status": "partial",
+          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones",
+          "outstanding": "Confirmation by a person; which shortage is accepted (article 44)"
         },
         {
           "id": "FZN-6",
@@ -803,7 +803,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty",
-          "outstanding": "No accountant has confirmed which costs belong to the goods"
+          "outstanding": "An accountant has to confirm which costs belong to the goods; IAS 2, paragraphs 10 to 17, is in the register, the Egyptian standard was not read"
         },
         {
           "id": "LCM-5",
@@ -930,9 +930,9 @@
           "dimension": "regulatory",
           "requirement": "Every rule of an agreement has a source",
           "before": "fail",
-          "status": "fail",
-          "evidence": "The nine agreements have no entry in the register",
-          "outstanding": "One source per agreement"
+          "status": "partial",
+          "evidence": "Nine agreements with one source each in cst.reg_source (goods_services.origin_scheme.source_id), shown in COMPARE AGREEMENTS; 31_origin.sql \"a rule from a source that nobody confirmed gives a condition\"",
+          "outstanding": "Confirmation by a person; the rules of Agadir and the changed protocol with Türkiye were not read"
         },
         {
           "id": "COO-6",

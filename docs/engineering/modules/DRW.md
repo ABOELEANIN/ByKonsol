@@ -26,9 +26,9 @@ Duty that was paid on materials is claimed back after the products are exported.
 
 ## Regulatory basis
 
-| Id    | Requirement                          | Status  | Evidence                                              | Still open                                               |
-| ----- | ------------------------------------ | ------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation | Confirmation; the extra year is not in the scheme EG-DRW |
+| Id    | Requirement                          | Status  | Evidence                                                                                      | Still open               |
+| ----- | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more | Confirmation by a person |
 
 ## Automation
 

@@ -26,9 +26,9 @@ A share of the export value that a support programme pays back.
 
 ## Regulatory basis
 
-| Id    | Requirement                                  | Status | Evidence                                                                         | Still open                            |
-| ----- | -------------------------------------------- | ------ | -------------------------------------------------------------------------------- | ------------------------------------- |
-| EDF-6 | Rates, ceilings and conditions have a source | FAILED | State Information Service: no rate on the page. No source for 40 % local content | Papers of the Export Development Fund |
+| Id    | Requirement                                  | Status | Evidence                                                                                                           | Still open                                                               |
+| ----- | -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| EDF-6 | Rates, ceilings and conditions have a source | FAILED | Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme | Decision of the Export Development Fund with rates, limits and last days |
 
 ## Automation
 

@@ -49,7 +49,7 @@ function Content({ m, home, flash }: Part) {
       {m.tab === 'PROGRAMMES' && <Programmes m={m} home={home} />}
       <OwnList m={m} home={home} flash={flash} />
       {m.tab === 'REPORTS' && <Reports home={home} flash={flash} />}
-      {m.tab === 'SOURCES' && <Sources m={m} home={home} />}
+      {m.tab === 'SOURCES' && <Sources m={m} home={home} flash={flash} />}
       <GuaranteeWindow m={m} />
       <MoveWindow m={m} />
       <ClaimWindow m={m} home={home} />

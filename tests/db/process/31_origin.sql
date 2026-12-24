@@ -70,6 +70,19 @@ do $$ begin perform t.do(t.proof_step('EUR-1', 'RESUME', '{"note": "Answered"}')
 select t.ok('origin', 'a new proof replaces the old one, for the same goods', t.state('EUR-1') = 'REPLACED' and t.state('EUR-3') = 'QUALIFIED');
 select t.as_person('manager');
 
+-- the rules of an agreement count without a condition only after a person has compared their source with the law
+reset role;
+with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, article, says, url, evidence) values ('COO', 'EG', 'T', 'Agreement T', '5', 'At most 60 % foreign materials', 'https://example.com/t', 'OFFICIAL') returning id)
+  update goods_services.origin_scheme set source_id = (select id from s) where scheme_code = 'T-WIDE';
+set role authenticated;
+select t.ok('origin', 'a rule from a source that nobody confirmed gives a condition', t.under('O-X1', 'T-WIDE') ->> 'state' = 'CONDITIONAL' and t.state('EUR-3') = 'CONDITIONAL', t.under('O-X1', 'T-WIDE')::text);
+select t.ok('origin', 'the check names where the rule was read', t.under('O-X1', 'T-WIDE') -> 'source' ->> 'law' = 'Agreement T · 5' and jsonb_typeof(t.under('O-X1', 'T-TIGHT') -> 'source') = 'null', t.under('O-X1', 'T-WIDE')::text);
+select t.ok('origin', 'goods that fail the rule still fail it', t.under('O-X1', 'T-WIDE', 6000) ->> 'state' = 'NOT_QUALIFIED', t.under('O-X1', 'T-WIDE', 6000)::text);
+reset role;
+update cst.reg_source set verified_on = current_date, verified_by = (select id from public.users where username = 'platform' or username = 'manager' order by username desc limit 1) where regulation = 'Agreement T';
+set role authenticated;
+select t.ok('origin', 'and without a condition once it is confirmed', t.under('O-X1', 'T-WIDE') ->> 'state' = 'QUALIFIED' and t.state('EUR-3') = 'QUALIFIED', t.under('O-X1', 'T-WIDE')::text);
+
 -- 3. a paper that came with an import is not proof by itself
 select t.refused('origin', 'a paper names a lot of the organization', t.paper('SD-1', 'NO-LOT'), 'choose a lot');
 select t.refused('origin', 'and not more than the lot has', t.paper('SD-1', 'O-1/1', '{"lines": [{"item_code": "C-MAT", "lot_no": "O-1/1", "quantity": 101}]}'), 'has only 100');

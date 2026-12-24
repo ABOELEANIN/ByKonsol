@@ -6461,5 +6461,9 @@
   "This import line is already in the list": "Cette ligne d'importation est déjà dans la liste",
   "This payment was already taken back": "Ce paiement a déjà été annulé",
   "This receipt is already recorded for the machine": "Ce reçu est déjà enregistré pour la machine",
-  "Amount must be more than 0": "Le montant doit être supérieur à 0"
+  "Amount must be more than 0": "Le montant doit être supérieur à 0",
+  "All sources": "Toutes les sources",
+  "Legal sources to confirm": "Sources légales à confirmer",
+  "The protocol counts per organization and per calendar quarter. The evidence is due 15 days after its end.": "Le protocole compte par entreprise et par trimestre civil. Les justificatifs sont dus dans les 15 jours après sa fin.",
+  "RIGHT OR WRONG": "JUSTE OU FAUX"
 }

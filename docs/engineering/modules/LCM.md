@@ -26,9 +26,9 @@ All cost of bringing goods in, divided over the goods.
 
 ## Regulatory basis
 
-| Id    | Requirement                                                              | Status  | Evidence                                                                                             | Still open                                                  |
-| ----- | ------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | PARTIAL | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty | No accountant has confirmed which costs belong to the goods |
+| Id    | Requirement                                                              | Status  | Evidence                                                                                             | Still open                                                                                                                                       |
+| ----- | ------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | PARTIAL | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty | An accountant has to confirm which costs belong to the goods; IAS 2, paragraphs 10 to 17, is in the register, the Egyptian standard was not read |
 
 ## Automation
 

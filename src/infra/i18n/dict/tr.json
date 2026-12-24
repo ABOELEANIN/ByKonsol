@@ -6461,5 +6461,9 @@
   "This import line is already in the list": "Bu ithalat satırı zaten listede",
   "This payment was already taken back": "Bu ödeme zaten geri alındı",
   "This receipt is already recorded for the machine": "Bu makbuz bu makine için zaten kayıtlı",
-  "Amount must be more than 0": "Tutar 0'dan büyük olmalı"
+  "Amount must be more than 0": "Tutar 0'dan büyük olmalı",
+  "All sources": "Tüm kaynaklar",
+  "Legal sources to confirm": "Onaylanacak yasal kaynaklar",
+  "The protocol counts per organization and per calendar quarter. The evidence is due 15 days after its end.": "Protokol, şirket ve takvim çeyreği bazında hesaplar. Belgeler çeyrek bitiminden sonra 15 gün içinde verilir.",
+  "RIGHT OR WRONG": "DOĞRU MU YANLIŞ MI"
 }
