@@ -7540,6 +7540,7 @@ test('back from Google: a person of the app goes in, a new one registers, the ot
   await page.route('**/auth/v1/authorize?*', r => r.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' }))
   /** Presses the button, so that this browser holds the secret of the exchange, and comes back as this person */
   const back = async (who: string, more = '') => {
+    await page.goto('about:blank') // a page of the app that is still loading would start again without its cookies
     await page.context().clearCookies()
     await page.goto('/login')
     await page.getByRole('button', { name: 'Sign in with Google' }).click()
