@@ -25,6 +25,8 @@ export const ICON_NAMES = [
   'currency',
   'custody-and-duty-recovery',
   'customs',
+  'customs-claims',
+  'customs-zones',
   'dark-mode',
   'dashboard',
   'data-lookup',
@@ -50,6 +52,7 @@ export const ICON_NAMES = [
   'goods-and-services',
   'hyperlink',
   'icon-library',
+  'landed-cost',
   'large-number',
   'ld-lm-management',
   'light-mode',
@@ -58,12 +61,16 @@ export const ICON_NAMES = [
   'locations',
   'long-text',
   'mail-box',
+  'map-close-up',
   'map-compass',
   'map-from-above',
   'map-full-screen',
   'map-home',
   'map-replay',
   'map-routes',
+  'map-status-at-customs',
+  'map-status-delayed',
+  'map-status-in-transit',
   'map-tilt',
   'map-turn-left',
   'map-turn-right',
@@ -100,6 +107,7 @@ export const ICON_NAMES = [
   'process-map',
   'process-setup',
   'processes',
+  'proof-of-origin',
   'pulse',
   'purchase-orders',
   'refresh',
@@ -143,20 +151,23 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
-export const NEEDED_ICONS = [
-  { name: 'customs-claims', label: 'GUARANTEES & CLAIMS', place: 'Side menu', standIn: 'module-edf' },
-  { name: 'customs-zones', label: 'FREE & ECONOMIC ZONES', place: 'Side menu', standIn: 'module-fzn' },
-  { name: 'proof-of-origin', label: 'PROOF OF ORIGIN', place: 'Side menu', standIn: 'module-coo' },
-  { name: 'landed-cost', label: 'LANDED COST', place: 'Side menu', standIn: 'module-lcm' },
-] as const satisfies readonly NeededIcon[]
+export const NEEDED_ICONS = [] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
-const STAND_IN = new Map<string, string | null>(
-  (NEEDED_ICONS as readonly NeededIcon[]).map(n => [n.name, n.standIn ?? null]),
-)
+export const neededIcons: readonly (NeededIcon & { name: IconName })[] = NEEDED_ICONS
+
+const STAND_IN = new Map<string, string | null>(neededIcons.map(n => [n.name, n.standIn ?? null]))
+
+/** Pictures drawn again. Browsers keep a picture for a year, so a new one gets a file name of its own. */
+const REDRAWN: Partial<Record<IconName, string>> = {
+  'map-full-screen': 'map-full-screen-2',
+  'map-tilt': 'map-tilt-2',
+  'map-zoom-out': 'map-zoom-out-2',
+}
 /** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
-export const pictureOf = (name: IconName): string | null => (STAND_IN.has(name) ? STAND_IN.get(name)! : name)
+export const pictureOf = (name: IconName): string | null =>
+  STAND_IN.has(name) ? STAND_IN.get(name)! : (REDRAWN[name] ?? name)
 
 export const PAGE_ICONS: Record<string, IconName> = {
   '/platform/menu': 'menu-layout',
