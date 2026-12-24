@@ -231,8 +231,8 @@ describe('the ports', () => {
     const info = { name: 'Salloum Gate', cc: 'EG' }
     await open({ 'rpc.fn_map_port_info': info }, true)
     await act(async () => globe().source.onPortInfo?.(crossing()))
-    await until(() => page.text().includes('Salloum Gate'))
-    await settle(20)
+    const kept = (what: string) => [...(disk.get('byk-map')?.keys() ?? [])].filter(k => k.includes(what)).length
+    await until(() => kept('fn_map_country_geo') > 0 && kept('fn_map_port_info') === 2)
     await page.leave()
 
     const down = () => new Promise(done => setTimeout(done, 40)).then(() => ({ error: { message: 'Down' } }))

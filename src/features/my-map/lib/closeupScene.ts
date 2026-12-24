@@ -15,6 +15,8 @@ export type W3CloseUp = {
   state?: string | null
   cargo: W3CargoItem[]
   seed?: number
+  /** Kind of the pin on the map: D dry port, W waterway, M multimodal */
+  pin?: string
   vtype?: string | null
 }
 
@@ -31,6 +33,8 @@ export type Stage = {
   maxD: number
   tgt: Vec3
   want: Vec3
+  /** Where it looks when nothing is marked */
+  start: Vec3
   auto: boolean
   ov: HTMLDivElement
   tags: { ref: string; el: HTMLDivElement; pos: Vec3 }[]
@@ -41,6 +45,9 @@ export type Stage = {
   anim: ((t: number, dt: number) => void)[]
   out: number
 }
+/** A place for one unit of cargo. Real models give its measures (`sea`: when it is a container) and whether other cargo may stand there. */
+export type Slot = { p: number[]; type: string; box?: number[]; sea?: number[]; other?: boolean }
+
 /** How many of the places each shipment gets. When they do not all fit, the largest gives way: nobody on board is left out. */
 export function shareSlots(units: number[], places: number) {
   const share = units.map(n => Math.min(places, Math.max(1, n)))
@@ -63,6 +70,112 @@ function prism(T: Three, pts: [number, number][], d: number) {
   const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false })
   g.translate(0, 0, -d / 2)
   return g
+}
+
+/** How much of the free room is filled with other cargo */
+const OTHERS: Record<string, number> = { FLIGHT: 0.55, TRUCK: 0.55, VESSEL: 0.7 }
+
+/** In a yard, cargo that travels by sea is a container */
+const kindOfUnit = (type: string, mode?: string) => (type === 'GPAL' && mode === 'SEA' ? 'GBOX' : type)
+
+/** A unit of cargo with the measures of a real model, standing on its place */
+function unitOf(T: Three, slot: Slot, mode?: string) {
+  const box = mode === 'SEA' && slot.sea ? slot.sea : slot.box
+  if (!box) return null
+  const [w, h, l] = box
+  const g = new T.BoxGeometry(w, h, l)
+  g.translate(0, h / 2, 0)
+  g.userData = { own: true }
+  return g
+}
+
+/** Which place each shipment gets, and where other cargo stands */
+function loadOf(cargo: W3CargoItem[], slots: Slot[], kind: string) {
+  const units: string[] = []
+  const share = shareSlots(
+    cargo.map(c => c.units),
+    slots.length,
+  )
+  cargo.forEach((c, n) => {
+    for (let i = 0; i < share[n]; i++) units.push(c.ref)
+  })
+  const free = slots.slice()
+  const used: { slot: Slot; ref: string | null }[] = []
+  units.forEach(ref => {
+    const s = free.shift()
+    if (s) used.push({ slot: s, ref })
+  })
+  // the rest of the hold or yard is partly full with other cargo (ships already carry their own stacks)
+  if (kind !== 'VESSEL' || slots[0]?.other) {
+    const r = rnd(units.length + 3)
+    free.forEach(s => {
+      if (r() < (OTHERS[kind] ?? 0.35)) used.push({ slot: s, ref: null })
+    })
+  }
+  return used
+}
+
+/** Colours of other people's cargo */
+const PLAIN: Record<string, string[]> = {
+  FLIGHT: ['#AEB6BF', '#C3CAD1', '#9AA3AD'],
+  VESSEL: ['#2F5F8A', '#A63A2B', '#2E6B4F', '#C29A2E', '#7D848C', '#D8D3C4'],
+  PLACE: ['#C8A46E', '#BF9960', '#D2B07A', '#B8C0C8'],
+}
+
+/** The drawn units of cargo, each kind made once */
+function shapes(T: Three) {
+  const geo: Record<string, Geo> = {}
+  return (type: string): Geo => {
+    if (geo[type]) return geo[type]
+    let g: Geo
+    if (type === 'BOX') g = new T.BoxGeometry(0.131, 0.106, 0.249)
+    else if (type === 'GBOX') {
+      g = new T.BoxGeometry(0.15, 0.13, 0.3)
+      g.translate(0, 0.065, 0)
+    } else if (type === 'PMC')
+      g = prism(
+        T,
+        [
+          [-0.12, 0],
+          [0.12, 0],
+          [0.12, 0.1],
+          [0.08, 0.15],
+          [-0.08, 0.15],
+          [-0.12, 0.1],
+        ],
+        0.19,
+      )
+    else if (type === 'AKER')
+      g = prism(
+        T,
+        [
+          [-0.05, 0],
+          [0.035, 0],
+          [0.058, 0.035],
+          [0.058, 0.1],
+          [-0.05, 0.1],
+        ],
+        0.115,
+      )
+    else if (type === 'AKEL')
+      g = prism(
+        T,
+        [
+          [-0.035, 0],
+          [0.05, 0],
+          [0.05, 0.1],
+          [-0.058, 0.1],
+          [-0.058, 0.035],
+        ],
+        0.115,
+      )
+    else {
+      g = new T.BoxGeometry(0.24, 0.24, 0.17)
+      g.translate(0, 0.16, 0)
+    } // PAL / GPAL: load on a pallet
+    g.userData = { own: true }
+    return (geo[type] = g)
+  }
 }
 
 export abstract class CloseUpScene {
@@ -314,6 +427,17 @@ export abstract class CloseUpScene {
       posts.instanceMatrix.needsUpdate = true
     })
   }
+  protected ground(sc: Obj3D, color: string, y = 0) {
+    const T = this.T
+    const g = new T.Mesh(
+      new T.CircleGeometry(40, 64),
+      new T.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }),
+    )
+    g.rotation.x = -Math.PI / 2
+    g.position.y = y
+    g.receiveShadow = true
+    sc.add(g)
+  }
   protected apronLines(sc: Obj3D) {
     const T = this.T
     const mat = new T.MeshBasicMaterial({ color: '#F2C230' })
@@ -352,67 +476,26 @@ export abstract class CloseUpScene {
     add(-0.22, 0.05, 0.24, 2)
     add(0.22, 0.05, 0.24, 2)
   }
+  /** The colour of one shipment, the same for all its units */
+  private cargoMat(st: Stage, c: W3CargoItem) {
+    return (st.mats[c.ref] ||= new this.T.MeshStandardMaterial({
+      color: c.color,
+      emissive: c.color,
+      emissiveIntensity: 0.22,
+      roughness: 0.45,
+      metalness: 0.1,
+      envMap: this.env,
+      envMapIntensity: 0.6,
+    }))
+  }
   /** Cargo units: the shipments' own units in their colours, the rest of the load in plain colours. */
-  protected placeCargo(st: Stage, slots: { p: number[]; type: string }[], kind: string) {
+  protected placeCargo(st: Stage, slots: Slot[], kind: string) {
     const T = this.T
-    const geo: Record<string, Geo> = {}
-    const shape = (type: string): Geo => {
-      if (geo[type]) return geo[type]
-      let g: Geo
-      if (type === 'BOX') g = new T.BoxGeometry(0.131, 0.106, 0.249)
-      else if (type === 'GBOX') {
-        g = new T.BoxGeometry(0.15, 0.13, 0.3)
-        g.translate(0, 0.065, 0)
-      } else if (type === 'PMC')
-        g = prism(
-          T,
-          [
-            [-0.12, 0],
-            [0.12, 0],
-            [0.12, 0.1],
-            [0.08, 0.15],
-            [-0.08, 0.15],
-            [-0.12, 0.1],
-          ],
-          0.19,
-        )
-      else if (type === 'AKER')
-        g = prism(
-          T,
-          [
-            [-0.05, 0],
-            [0.035, 0],
-            [0.058, 0.035],
-            [0.058, 0.1],
-            [-0.05, 0.1],
-          ],
-          0.115,
-        )
-      else if (type === 'AKEL')
-        g = prism(
-          T,
-          [
-            [-0.035, 0],
-            [0.05, 0],
-            [0.05, 0.1],
-            [-0.058, 0.1],
-            [-0.058, 0.035],
-          ],
-          0.115,
-        )
-      else {
-        g = new T.BoxGeometry(0.24, 0.24, 0.17)
-        g.translate(0, 0.16, 0)
-      } // PAL / GPAL: load on a pallet
-      g.userData = { own: true }
-      return (geo[type] = g)
-    }
+    const shape = shapes(T)
     const pallet = new T.BoxGeometry(0.26, 0.04, 0.19)
     pallet.translate(0, 0.02, 0)
     const palMat = new T.MeshStandardMaterial({ color: '#A57A4B', roughness: 0.9 })
-    const plainCols =
-      kind === 'FLIGHT' ? ['#AEB6BF', '#C3CAD1', '#9AA3AD'] : ['#C8A46E', '#BF9960', '#D2B07A', '#B8C0C8']
-    const plain: StdMat[] = plainCols.map(
+    const plain: StdMat[] = (PLAIN[kind] || PLAIN.PLACE).map(
       c =>
         new T.MeshStandardMaterial({
           color: c,
@@ -422,50 +505,17 @@ export abstract class CloseUpScene {
           envMapIntensity: 0.5,
         }),
     )
-    const units: string[] = []
-    const share = shareSlots(
-      st.spec.cargo.map(c => c.units),
-      slots.length,
-    )
-    st.spec.cargo.forEach((c, n) => {
-      for (let i = 0; i < share[n]; i++) units.push(c.ref)
-    })
-    const free = slots.slice()
-    const used: { slot: { p: number[]; type: string }; ref: string | null }[] = []
-    units.forEach(ref => {
-      const s = free.shift()
-      if (s) used.push({ slot: s, ref })
-    })
-    // the rest of the hold or yard is partly full with other cargo (ships already carry their own stacks)
-    if (kind !== 'VESSEL') {
-      const r = rnd(units.length + 3)
-      free.forEach(s => {
-        if (r() < (kind === 'FLIGHT' || kind === 'TRUCK' ? 0.55 : 0.35)) used.push({ slot: s, ref: null })
-      })
-    }
+    const used = loadOf(st.spec.cargo, slots, kind)
     const pos = new T.Vector3()
     used.forEach((u, n) => {
       const c = u.ref ? st.spec.cargo.find(x => x.ref === u.ref) : null
-      let type = u.slot.type
-      if (type === 'GPAL' && c && c.mode === 'SEA') type = 'GBOX'
-      let mat: StdMat
-      if (c) {
-        if (!st.mats[c.ref])
-          st.mats[c.ref] = new T.MeshStandardMaterial({
-            color: c.color,
-            emissive: c.color,
-            emissiveIntensity: 0.22,
-            roughness: 0.45,
-            metalness: 0.1,
-            envMap: this.env,
-            envMapIntensity: 0.6,
-          })
-        mat = st.mats[c.ref]
-      } else mat = plain[n % plain.length]
+      const type = kindOfUnit(u.slot.type, c?.mode)
+      const mat = c ? this.cargoMat(st, c) : plain[n % plain.length]
       const g = new T.Group()
       g.position.set(u.slot.p[0], u.slot.p[1], u.slot.p[2])
       if (type === 'BOX' && c) g.position.y += 0.002
-      const mesh = new T.Mesh(shape(type), mat)
+      const unit = unitOf(T, u.slot, c?.mode) || shape(type)
+      const mesh = new T.Mesh(unit, mat)
       mesh.castShadow = true
       mesh.receiveShadow = true
       mesh.userData.cargo = c ? c.ref : null
@@ -479,7 +529,7 @@ export abstract class CloseUpScene {
       let edge: LineSegments | null = null
       if (c) {
         edge = new T.LineSegments(
-          new T.EdgesGeometry(shape(type)),
+          new T.EdgesGeometry(unit),
           new T.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9 }),
         )
         edge.userData.own = true

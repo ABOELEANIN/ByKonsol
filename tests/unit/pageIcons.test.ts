@@ -13,6 +13,7 @@ import {
   MODULE_ICONS,
   NEEDED_ICONS,
   PAGE_ICONS,
+  pictureOf,
 } from '@/shared/ui/iconMap'
 
 // A new page without a picture: add it to NEEDED_ICONS and PAGE_ICONS (iconMap.ts), then the Portal Super Admin sees it
@@ -38,7 +39,7 @@ it('every menu page, group and module, and every field type has a picture', () =
 })
 
 it('every picture exists in dark and light', () => {
-  const missing = ICON_NAMES.flatMap(n => ['dark', 'light'].map(t => `public/icons/v1/${t}/${n}.webp`))
+  const missing = ICON_NAMES.flatMap(n => ['dark', 'light'].map(t => `public/icons/v1/${t}/${pictureOf(n)}.webp`))
   expect(missing.filter(f => !existsSync(f))).toEqual([])
 })
 

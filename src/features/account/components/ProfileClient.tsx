@@ -3,6 +3,7 @@
 // Always the real signed-in person (public.fn_my_profile uses auth.uid()), never the person being acted as.
 import { RecoveryEmailPanel } from '@/features/signup'
 import { C, PageHeader, exo, useToast } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { PasswordCard } from './PasswordCard'
 import { DetailsCard, Notice, SecurityCard } from './ProfileParts'
 import { useProfile } from './useProfile'
@@ -10,13 +11,14 @@ import { useProfile } from './useProfile'
 export default function ProfileClient() {
   const { flash, node } = useToast()
   const m = useProfile(flash)
-  const { p, loading } = m
+  const { p, loading, why } = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: 980 }}>
       {node}
       <PageHeader kicker="MY ACCOUNT" title="MY PROFILE" sub="YOUR DETAILS, YOUR PASSWORD AND YOUR SIGN-IN SECURITY" />
       {loading && <div style={{ fontFamily: exo, color: C.sec, fontSize: 14 }}>Loading…</div>}
-      {!loading && !p && (
+      {!p && <NoAnswer why={why} again={m.load} />}
+      {!loading && !p && !why && (
         <div style={{ fontFamily: exo, color: C.sec, fontSize: 14 }}>
           Your profile could not be found. Ask your Portal Admin.
         </div>

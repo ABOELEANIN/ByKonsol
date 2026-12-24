@@ -52,6 +52,7 @@ export function recipeProblem(h: Pick<Header, 'item_code'>, lines: Line[]): stri
   if (!h.item_code.trim()) return 'Pick the goods this bill of material makes'
   const ls = filled(lines)
   if (!ls.length) return 'Add at least one line'
+  if (lines.some(l => !l.component_code.trim() && num(l.qty))) return 'Pick the goods of every line that has a quantity'
   for (const l of ls) {
     if (num(l.qty) <= 0) return `${l.component_code}: qty must be above 0`
     if (totalLoss(l) >= 100) return `${l.component_code}: the losses must add up to less than 100 %`

@@ -13,6 +13,7 @@ export function useProfile(flash: Flash) {
   const supabase = useMemo(() => createClient(), [])
   const [p, setP] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [why, setWhy] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,6 +26,7 @@ export function useProfile(flash: Flash) {
   const read = useCallback(async () => {
     const { data, error } = await myProfile(supabase)
     setLoading(false)
+    setWhy(error ? errMsg(error) : '')
     if (error) {
       flash(errMsg(error), false)
       return null
@@ -33,9 +35,13 @@ export function useProfile(flash: Flash) {
     setP(d)
     return d
   }, [flash, supabase])
-  useEffect(() => {
-    read().then(d => d && fill(d))
+  const load = useCallback(async () => {
+    const d = await read()
+    if (d) fill(d)
   }, [read, fill])
+  useEffect(() => {
+    void load()
+  }, [load])
 
   async function save() {
     setBusy(true)
@@ -44,12 +50,11 @@ export function useProfile(flash: Flash) {
     if (error) return flash(errMsg(error), false)
     if (!data?.ok) return flash(data?.reason || 'Not saved', false)
     flash('Your details are saved')
-    const d = await read()
-    if (d) fill(d)
+    await load()
   }
 
   return {
-    ...{ p, loading, name, setName, phone, setPhone, busy, read, save },
+    ...{ p, loading, why, load, name, setName, phone, setPhone, busy, read, save },
     dirty: !!p && (name.trim() !== (p.full_name || '') || phone.trim() !== (p.phone || '')),
     undo: () => fill(p),
     /** While acting as somebody else the page only shows. */

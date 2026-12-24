@@ -2,10 +2,12 @@
 // COMPLIANCE settings card (19 Dec 2026): Customs is the base module, switched ON/OFF per company by its
 // Logistics Manager. The other compliance modules can only be switched on while Customs is ON.
 // Data: public.organization_module_settings via fn_modules_get / fn_module_save.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { moduleSave, modulesGet } from '../data/customs'
 import { C, mono, useToast, Switch } from '@/shared/ui/kit'
+import { unread } from '@/shared/lib/answers'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 
 type Mod = { code: string; name: string; enabled: boolean; base: boolean; group: number | null }
 
@@ -36,13 +38,18 @@ export default function ComplianceSettings() {
   const [mods, setMods] = useState<Mod[] | null>(null)
   const [canEdit, setCanEdit] = useState(false)
   const [busy, setBusy] = useState('')
-  useEffect(() => {
-    modulesGet(supabase, { p_company: null }).then(({ data }) => {
-      if (!data) return
-      setMods(data.modules || [])
-      setCanEdit(!!data.can_edit)
-    })
+  const [why, setWhy] = useState('')
+  const load = useCallback(async () => {
+    const answer = await modulesGet(supabase, { p_company: null })
+    setWhy(unread(answer))
+    if (!answer.data) return
+    setMods(answer.data.modules || [])
+    setCanEdit(!!answer.data.can_edit)
   }, [supabase])
+  useEffect(() => {
+    void load()
+  }, [load])
+  if (why && !mods) return <NoAnswer why={why} again={() => void load()} />
   if (!canEdit || !mods) return null
   const cst = mods.find(m => m.base)
   const cstOn = !!cst?.enabled

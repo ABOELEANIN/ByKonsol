@@ -141,8 +141,12 @@ export function OAuthSetup({
                 <Btn
                   small
                   variant="ghost"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(redirect)
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(redirect)
+                    } catch {
+                      return // not copied: the address stays there to be copied by hand
+                    }
                     setCopied(true)
                     setTimeout(() => setCopied(false), 1500)
                   }}
