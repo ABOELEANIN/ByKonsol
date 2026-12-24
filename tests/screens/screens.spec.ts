@@ -5668,6 +5668,8 @@ test.describe('customs with a second person', () => {
     await field(`Value for ${no} / 1`).fill('800')
     await save()
     await expect(form).toHaveCount(0)
+    // the list is read again after the window closes
+    await expect(main.getByText(no).first()).toBeVisible()
     const file = page.waitForEvent('download')
     await main.getByRole('button', { name: 'DOWNLOAD' }).first().click()
     const lines = readFileSync(await (await file).path(), 'utf8').split('\r\n')
@@ -9277,6 +9279,40 @@ test("the browser's own yes/no question is asked in the language of the person",
       return asked.at(-1)
     })
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
+})
+
+test('settings of every organization: the Portal Super Admin sees each card and picks whose they are', async ({
+  page,
+}) => {
+  addPerson('settings_super', 'super_admin', 'platform')
+  await signIn(page, 'settings_super')
+  await page.goto('/settings')
+  const main = page.getByRole('main')
+  const pick = main.getByLabel('Organization', { exact: true })
+  const flip = (name: string) => main.getByRole('switch', { name, exact: true })
+  for (const card of ['ACCOUNT', 'SYSTEM', 'APPEARANCE', 'EXCHANGE RATES', 'ORDER ENTRY', 'COMPLIANCE', 'MAIL'])
+    await expect(main.getByRole('button', { name: new RegExp('^' + card) }).first()).toBeVisible()
+  await expect(flip('DOCUMENT SETTINGS')).toBeVisible()
+
+  const names = await pick.locator('option').allTextContents()
+  const own = await pick.inputValue()
+  const other =
+    names[
+      await pick.locator('option').evaluateAll((o, v) => o.findIndex(x => (x as HTMLOptionElement).value !== v), own)
+    ]
+  await pick.selectOption({ label: other })
+  await page.waitForURL('**/settings?company=*')
+  await flip('WhatsApp').click()
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
+  await page.reload()
+  await expect(pick.locator('option:checked')).toHaveText(other)
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
+  await pick.selectOption(own)
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
+  await pick.selectOption({ label: other })
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'false')
+  await flip('WhatsApp').click()
+  await expect(flip('WhatsApp')).toHaveAttribute('aria-checked', 'true')
 })
 
 test('order entry, compliance modules: a refusal is told, one way of entering stays on, and the orders page follows', async ({

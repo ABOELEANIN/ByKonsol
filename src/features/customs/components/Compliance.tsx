@@ -31,8 +31,8 @@ export function useCustomsOn() {
   return on
 }
 
-/** Settings page card. Only the company's Logistics Manager sees it. */
-export default function ComplianceSettings() {
+/** Settings page card. Only the organization's Logistics Manager sees it, and the Portal Super Admin for the `company` they picked. */
+export default function ComplianceSettings({ company }: { company?: string }) {
   const supabase = createClient()
   const { flash, node } = useToast()
   const [mods, setMods] = useState<Mod[] | null>(null)
@@ -40,12 +40,12 @@ export default function ComplianceSettings() {
   const [busy, setBusy] = useState('')
   const [why, setWhy] = useState('')
   const load = useCallback(async () => {
-    const answer = await modulesGet(supabase, { p_company: null })
+    const answer = await modulesGet(supabase, { p_company: company ?? null })
     setWhy(unread(answer))
     if (!answer.data) return
     setMods(answer.data.modules || [])
     setCanEdit(!!answer.data.can_edit)
-  }, [supabase])
+  }, [company, supabase])
   useEffect(() => {
     void load()
   }, [load])
@@ -59,7 +59,7 @@ export default function ComplianceSettings() {
       return
     }
     setBusy(m.code)
-    const { data, error } = await moduleSave(supabase, { p_code: m.code, p_on: !m.enabled })
+    const { data, error } = await moduleSave(supabase, { p_code: m.code, p_on: !m.enabled, p_company: company })
     setBusy('')
     if (error) {
       flash(error.message, false)

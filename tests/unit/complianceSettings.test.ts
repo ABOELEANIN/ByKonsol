@@ -41,6 +41,15 @@ it('nobody else sees the card', async () => {
   expect(page.text()).toBe('')
 })
 
+it('the Portal Super Admin reads and changes the organization that was picked', async () => {
+  server = fakeDb({ 'rpc.fn_modules_get': list(false), 'rpc.fn_module_save': list(true) })
+  client.db = server.db
+  page = await partOf<{ company?: string }>(ComplianceSettings, { company: 'o2' })
+  expect(server.last('rpc.fn_modules_get', 'call')).toEqual({ p_company: 'o2' })
+  await page.press('Customs')
+  expect(server.last('rpc.fn_module_save', 'call')).toEqual({ p_code: 'CST', p_on: true, p_company: 'o2' })
+})
+
 it('the other modules wait for Customs, and a refused change leaves the switch as it was', async () => {
   const changed = vi.fn()
   window.addEventListener('byk-modules-changed', changed)

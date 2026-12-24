@@ -108,7 +108,7 @@ fn_email_unlink_shipment(p_thread uuid, p_shipment uuid)>integer
 fn_engineering_health()>TABLE(key text, value numeric, n bigint, measured_at timestamp with time zone, previous numeric, previous_on date, trend numeric[])
 fn_export_consumption_build(p_tenant uuid, p_item text, p_qty numeric, p_choices jsonb DEFAULT '{}'::jsonb, p_as_of date DEFAULT CURRENT_DATE, p_schemes text[] DEFAULT '{}'::text[], p_batch_qty numeric DEFAULT NULL::numeric, p_declaration_line_id uuid DEFAULT NULL::uuid, p_output_lot text DEFAULT NULL::text, p_commit boolean DEFAULT false, p_lot_first jsonb DEFAULT NULL::jsonb)>jsonb
 fn_export_consumption_reverse(p_tenant uuid, p_consumption_id bigint)>bigint
-fn_feature_save(p_code text, p_on boolean)>jsonb
+fn_feature_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_features_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_flow_add(p_template uuid, p_kind text, p_label text, p_phase uuid, p_x integer, p_y integer, p_after uuid DEFAULT NULL::uuid, p_branch text DEFAULT NULL::text, p_before uuid DEFAULT NULL::uuid)>uuid
 fn_flow_ai_decide(p_ship uuid, p_node uuid, p_approve boolean)>void
@@ -236,7 +236,7 @@ fn_master_incoterms()>TABLE(code text, name text)
 fn_master_uoms()>TABLE(code text, name text, uom_class text, use text, kg_per_unit numeric)
 fn_microsoft_oauth_client()>jsonb
 fn_microsoft_oauth_status()>jsonb
-fn_module_save(p_code text, p_on boolean)>jsonb
+fn_module_save(p_code text, p_on boolean, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_modules_get(p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_my_map(p_company uuid DEFAULT NULL::uuid, p_routes boolean DEFAULT true)>jsonb
 fn_my_map_replay(p_company uuid DEFAULT NULL::uuid, p_hours integer DEFAULT 72, p_step_min integer DEFAULT 30)>jsonb
@@ -250,7 +250,7 @@ fn_nav_start_get()>jsonb
 fn_nav_start_page()>text
 fn_nav_start_save(p_rows jsonb)>integer
 fn_order_entry_get(p_company uuid DEFAULT NULL::uuid)>jsonb
-fn_order_entry_save(p_po text, p_so text)>jsonb
+fn_order_entry_save(p_po text, p_so text, p_company uuid DEFAULT NULL::uuid)>jsonb
 fn_order_item_create(p_kind text, p_tenant uuid, p_item jsonb)>jsonb
 fn_order_item_search(p_tenant uuid, p_q text, p_limit integer DEFAULT 8)>jsonb
 fn_order_link(p_other_kind text, p_other_order uuid, p_my_order uuid)>uuid
