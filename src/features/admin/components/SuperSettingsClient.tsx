@@ -7,7 +7,7 @@ import { sessionLimits } from '../data/tables'
 import { sessionLimitsSave } from '../data/admin'
 import { unread } from '@/shared/lib/answers'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
-import { Btn, C, PageHeader, Panel, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
+import { Btn, C, errMsg, exo, mono, useToast } from '@/shared/ui/kit'
 
 type Lim = {
   enabled: boolean
@@ -186,54 +186,50 @@ export default function SuperSettingsClient() {
 
   const dirty = !!d && !!lim && KEYS.some(k => d[k] !== lim[k])
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 980 }}>
+    <div style={{ padding: '16px 20px' }}>
       {node}
-      <PageHeader
-        kicker="PLATFORM"
-        title="SUPER ADMIN SETTINGS"
-        sub="PLATFORM-WIDE SETTINGS. ONLY THE PORTAL SUPER ADMIN CAN CHANGE THEM"
-      />
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginBottom: 16 }}>
+        PLATFORM-WIDE SETTINGS. ONLY THE PORTAL SUPER ADMIN CAN CHANGE THEM
+      </div>
       <NoAnswer why={why} again={load} />
       {d && (
-        <Panel>
-          <div style={{ padding: '16px 18px' }}>
-            <div
-              style={{
-                fontFamily: exo,
-                fontWeight: 700,
-                fontSize: 15,
-                color: C.text,
-                letterSpacing: '0.03em',
-                marginBottom: 10,
-              }}
-            >
-              SIGN-IN SECURITY
-            </div>
-            <SignInRules {...{ d, setD }} />
-            <div
-              style={{
-                display: 'flex',
-                gap: 10,
-                justifyContent: 'flex-end',
-                paddingTop: 12,
-                borderTop: `1px solid ${C.border}`,
-              }}
-            >
-              <a
-                href="/admin/sessions"
-                style={{ alignSelf: 'center', marginRight: 'auto', color: C.blue, fontFamily: exo, fontSize: 13 }}
-              >
-                SEE OPEN SESSIONS
-              </a>
-              <Btn small variant="ghost" color={C.muted} disabled={!dirty || busy} onClick={() => setD(lim)}>
-                CANCEL
-              </Btn>
-              <Btn small color={C.green} disabled={!dirty || busy} onClick={save}>
-                SAVE SETTINGS
-              </Btn>
-            </div>
+        <>
+          <div
+            style={{
+              fontFamily: exo,
+              fontWeight: 700,
+              fontSize: 15,
+              color: C.text,
+              letterSpacing: '0.03em',
+              marginBottom: 10,
+            }}
+          >
+            SIGN-IN SECURITY
           </div>
-        </Panel>
+          <SignInRules {...{ d, setD }} />
+          <div
+            style={{
+              display: 'flex',
+              gap: 10,
+              justifyContent: 'flex-end',
+              paddingTop: 12,
+              borderTop: `1px solid ${C.border}`,
+            }}
+          >
+            <a
+              href="/admin/sessions"
+              style={{ alignSelf: 'center', marginRight: 'auto', color: C.blue, fontFamily: exo, fontSize: 13 }}
+            >
+              SEE OPEN SESSIONS
+            </a>
+            <Btn small variant="ghost" color={C.muted} disabled={!dirty || busy} onClick={() => setD(lim)}>
+              CANCEL
+            </Btn>
+            <Btn small color={C.green} disabled={!dirty || busy} onClick={save}>
+              SAVE SETTINGS
+            </Btn>
+          </div>
+        </>
       )}
     </div>
   )

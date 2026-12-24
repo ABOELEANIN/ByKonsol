@@ -160,12 +160,8 @@ type PictureName = (typeof ICON_NAMES)[number]
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
 type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
 export const NEEDED_ICONS = [
-  { name: 'order-entry-settings', label: 'ORDER ENTRY SETTINGS', place: 'Side menu', standIn: 'purchase-orders' },
   { name: 'item-entry-settings', label: 'ITEM ENTRY SETTINGS', place: 'Side menu', standIn: 'goods-and-services' },
   { name: 'bom-entry-settings', label: 'BOM ENTRY SETTINGS', place: 'Side menu', standIn: 'data-lookup' },
-  { name: 'compliance-settings', label: 'COMPLIANCE SETTINGS', place: 'Side menu', standIn: 'customs' },
-  { name: 'exchange-rate-settings', label: 'EXCHANGE RATE SETTINGS', place: 'Side menu', standIn: 'currency' },
-  { name: 'system-settings', label: 'SYSTEM SETTINGS', place: 'Side menu', standIn: 'admin-panel' },
 ] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
@@ -189,7 +185,6 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/platform/organizations': 'organizations',
   '/admin/access': 'users-and-logins',
   '/admin/sessions': 'sessions',
-  '/admin/settings': 'super-admin-settings',
   '/lm-ld': 'ld-lm-management',
   '/admin/integrations': 'api-integrations',
   '/platform/website': 'website',
@@ -224,10 +219,6 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/profile': 'my-profile',
   '/settings': 'settings',
   '/document-settings': 'document-settings',
-  '/settings/order-entry': 'order-entry-settings',
-  '/settings/compliance': 'compliance-settings',
-  '/settings/exchange-rates': 'exchange-rate-settings',
-  '/settings/system': 'system-settings',
   '/admin/goods&services/setup': 'item-entry-settings',
   '/admin/goods&services/recipes': 'bom-entry-settings',
   '/reports/overview': 'overview',

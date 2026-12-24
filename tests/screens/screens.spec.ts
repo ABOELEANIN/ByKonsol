@@ -39,7 +39,6 @@ const SCREENS: Record<string, string[]> = {
       '/whatsapp',
       '/wecom',
       '/settings',
-      '/settings/order-entry',
       '/document-settings',
     ],
     ...['/profile', '/security'],
@@ -64,9 +63,6 @@ const SCREENS: Record<string, string[]> = {
       '/admin/integrations',
       '/admin/process-map',
       '/settings',
-      '/settings/compliance',
-      '/settings/exchange-rates',
-      '/settings/system',
     ],
   ],
   purchaser: ['/inbox', '/orders/purchase', '/shipments'],
@@ -9308,6 +9304,7 @@ test('sign-in security: unread settings say so, a refused save stays to be corre
   await signIn(page, 'gatekeeper')
   await page.route('**/rest/v1/session_limits*', refuse)
   await page.goto('/admin/settings')
+  await page.waitForURL('**/settings')
   await expect(main.getByText('Down')).toBeVisible()
   await expect(main.getByText('SIGN-IN SECURITY')).toHaveCount(0)
   await page.unroute('**/rest/v1/session_limits*')
@@ -9548,23 +9545,37 @@ test("the browser's own yes/no question is asked in the language of the person",
     .toMatch(/^Quitter sans enregistrer ?\?\nHarbour 7$/)
 })
 
-test('SETTINGS: cards that open and close on one page, and the other settings in the side menu', async ({ page }) => {
+test('SETTINGS: cards that open and close on one page, and the big screens in the side menu', async ({ page }) => {
   addPerson('menu_super', 'super_admin', 'platform')
   await signIn(page, 'menu_super')
   await page.goto('/settings/order-entry')
+  await page.waitForURL('**/settings')
   const menu = page.locator('#byk-side nav')
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { name: 'ORDER ENTRY SETTINGS' })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'ORDER ENTRY SETTINGS' })).toBeVisible()
   await expect(main.getByText('MANUAL ENTRY').first()).toBeVisible()
   const pick = main.getByLabel('Organization', { exact: true })
   const own = await pick.inputValue()
   await pick.selectOption({ index: (await pick.locator('option').count()) - 1 })
-  if ((await pick.inputValue()) !== own) await page.waitForURL('**/settings/order-entry?company=*')
-  for (const group of ['PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
+  if ((await pick.inputValue()) !== own) await page.waitForURL('**/settings?company=*')
+  for (const group of ['DATA ENTRY', 'PROCESS SETTINGS', 'PLATFORM', 'SYSTEM'])
     await menu.getByRole('button', { name: group }).click()
-  for (const name of ['ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG', 'SYSTEM'])
+  for (const name of ['ITEM ENTRY', 'BOM ENTRY', 'WEBSITE', 'APP ICON', 'CHANGE LOG'])
     await expect(menu.getByRole('link', { name: `${name} SETTINGS`, exact: true })).toBeVisible()
-  for (const name of [/ACCOUNT/, /APPEARANCE/, /MY MAP SET/, /E-MAIL/, /WHATSAPP SET/, /WECOM SET/, /ON \/ OFF/])
+  for (const name of [
+    /ACCOUNT/,
+    /APPEARANCE/,
+    /MY MAP SET/,
+    /E-MAIL/,
+    /WHATSAPP SET/,
+    /WECOM SET/,
+    /ON \/ OFF/,
+    /^ORDER/,
+    /^COMPL/,
+  ])
+    await expect(menu.getByRole('link', { name })).toHaveCount(0)
+
+  for (const name of [/EXCHANGE RATE/, /SYSTEM SETTINGS/, /SUPER ADMIN/])
     await expect(menu.getByRole('link', { name })).toHaveCount(0)
 
   // every card is closed at first and opens from its heading; the three mail screens come with it
@@ -9576,7 +9587,8 @@ test('SETTINGS: cards that open and close on one page, and the other settings in
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
-  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS')
+  await openCards(page, 'EXCHANGE RATE SETTINGS', 'SYSTEM SETTINGS', 'SUPER ADMIN SETTINGS')
+  await expect(main.getByText(/^PLATFORM-WIDE SETTINGS/)).toBeVisible()
   await expect(main.locator('button[aria-controls][aria-expanded="false"]')).toHaveCount(0)
 
   // an old address opens the page at its card, with what came along
