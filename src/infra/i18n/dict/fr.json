@@ -6531,5 +6531,10 @@
   "OPEN E-MAIL SETTINGS": "OUVRIR LES PARAMÈTRES E-MAIL",
   "OPEN WHATSAPP SETTINGS": "OUVRIR LES PARAMÈTRES WHATSAPP",
   "Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETTINGS.": "Votre organisation n’a pas encore de compte WeCom. Le super administrateur du portail en connecte un dans PARAMÈTRES WECOM.",
-  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "Le calcul d'itinéraire camion est désactivé. Un administrateur du portail peut activer VALHALLA dans PARAMÈTRES D'API ET D'INTÉGRATION."
+  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "Le calcul d'itinéraire camion est désactivé. Un administrateur du portail peut activer VALHALLA dans PARAMÈTRES D'API ET D'INTÉGRATION.",
+  "CHANGE E-MAIL": "CHANGER L'E-MAIL",
+  "You will sign in with the new address. We send a code to it first.": "Vous vous connecterez avec la nouvelle adresse. Nous y envoyons d'abord un code.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Votre e-mail de connexion est modifié. Utilisez la nouvelle adresse la prochaine fois",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "Vous vous connectez avec votre e-mail. Votre rôle et votre organisation restent fixes, afin que le portail garde toujours son Super Admin.",
+  "Only the Super Admin can change the own sign-in e-mail": "Seul le Super Admin peut changer son propre e-mail de connexion"
 }

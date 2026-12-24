@@ -1,5 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`a visitor who is not signed in > account/email/route.ts 1`] = `
+[
+  "POST 401",
+]
+`;
+
 exports[`a visitor who is not signed in > account/forgot/route.ts 1`] = `
 [
   "POST 400",

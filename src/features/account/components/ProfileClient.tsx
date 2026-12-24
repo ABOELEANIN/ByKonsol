@@ -8,9 +8,13 @@ import { PasswordCard } from './PasswordCard'
 import { DetailsCard, Notice, SecurityCard } from './ProfileParts'
 import { useProfile } from './useProfile'
 
-export default function ProfileClient() {
+export default function ProfileClient({
+  superAdminOf,
+}: {
+  /** The organization of the Super Admin; empty for others */ superAdminOf?: string
+}) {
   const { flash, node } = useToast()
-  const m = useProfile(flash)
+  const m = useProfile(flash, superAdminOf)
   const { p, loading, why } = m
   return (
     <div style={{ padding: '24px 32px', maxWidth: 980 }}>

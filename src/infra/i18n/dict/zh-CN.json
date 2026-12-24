@@ -6531,5 +6531,10 @@
   "OPEN E-MAIL SETTINGS": "打开邮件设置",
   "OPEN WHATSAPP SETTINGS": "打开 WHATSAPP 设置",
   "Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETTINGS.": "您的组织尚无企业微信账号。门户超级管理员可在“企业微信设置”中连接。",
-  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "卡车路线功能已关闭。门户管理员可在“API 与集成设置”中开启 VALHALLA。"
+  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "卡车路线功能已关闭。门户管理员可在“API 与集成设置”中开启 VALHALLA。",
+  "CHANGE E-MAIL": "更改电子邮箱",
+  "You will sign in with the new address. We send a code to it first.": "您将使用新地址登录。我们会先向该地址发送验证码。",
+  "Your sign-in e-mail is changed. Use the new address next time": "您的登录邮箱已更改。下次请使用新地址",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "您使用电子邮箱登录。您的角色和组织保持不变，以确保门户始终有超级管理员。",
+  "Only the Super Admin can change the own sign-in e-mail": "只有超级管理员可以更改自己的登录邮箱"
 }

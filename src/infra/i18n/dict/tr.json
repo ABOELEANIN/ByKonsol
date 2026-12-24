@@ -6531,5 +6531,10 @@
   "OPEN E-MAIL SETTINGS": "E-POSTA AYARLARINI AÇ",
   "OPEN WHATSAPP SETTINGS": "WHATSAPP AYARLARINI AÇ",
   "Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETTINGS.": "Kuruluşunuzun henüz bir WeCom hesabı yok. Portal Süper Yöneticisi WECOM AYARLARI sayfasında bir hesap bağlar.",
-  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "Tır rotalama kapalı. Bir Portal Yöneticisi API VE ENTEGRASYON AYARLARI sayfasında VALHALLA'yı açabilir."
+  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "Tır rotalama kapalı. Bir Portal Yöneticisi API VE ENTEGRASYON AYARLARI sayfasında VALHALLA'yı açabilir.",
+  "CHANGE E-MAIL": "E-POSTAYI DEĞİŞTİR",
+  "You will sign in with the new address. We send a code to it first.": "Yeni adresle giriş yapacaksınız. Önce ona bir kod göndeririz.",
+  "Your sign-in e-mail is changed. Use the new address next time": "Giriş e-postanız değişti. Bir dahaki sefere yeni adresi kullanın",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "E-postanızla giriş yaparsınız. Rolünüz ve kuruluşunuz sabit kalır; böylece portalın her zaman bir Süper Yöneticisi olur.",
+  "Only the Super Admin can change the own sign-in e-mail": "Kendi giriş e-postasını yalnızca Süper Yönetici değiştirebilir"
 }

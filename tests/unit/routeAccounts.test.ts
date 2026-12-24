@@ -20,6 +20,7 @@ vi.mock('@/features/signup/lib/mailer.server', () => ({ sendMail: now.mail, mail
 const { POST: SIGNUP } = await import('@/app/api/account/signup/route')
 const { POST: FORGOT } = await import('@/app/api/account/forgot/route')
 const { POST: RECOVERY } = await import('@/app/api/account/recovery/route')
+const { POST: EMAIL } = await import('@/app/api/account/email/route')
 const { POST: NOT_MINE } = await import('@/app/api/account/not-mine/route')
 const { POST: REGISTRATION } = await import('@/app/api/account/registration/route')
 const { POST: DECIDE } = await import('@/app/api/admin/signups/route')
@@ -194,6 +195,53 @@ describe('the recovery e-mail', () => {
     world({ 'rpc.fn_recovery_start': { ok: true } })
     now.mail.mockResolvedValue(false)
     expect((await ask({ email: 'a@b.example' })).status).toBe(502)
+  })
+})
+
+describe('the sign-in e-mail of the Super Admin', () => {
+  const ask = async (body: object) => answer(await EMAIL(post(body)))
+  const WAS = { email: 'spare@home.example', verified_at: '2026-01-01', pending_email: 'new@home.example' }
+  const RIGHT = { account_recovery: WAS, 'rpc.fn_recovery_verify': { ok: true } }
+  const DOWN = { error: { message: 'secret detail' } }
+  beforeEach(() => {
+    now.me = { id: ID, email: 'old@home.example', isSuperAdmin: true }
+  })
+  it('moves to the confirmed address and leaves the recovery e-mail as it was', async () => {
+    const db = world(RIGHT)
+    expect(await ask({ code: '123 456' })).toEqual({ status: 200, ok: true })
+    expect(db.admin.last('rpc.fn_recovery_verify', 'call')).toEqual({ p_user: ID, p_code_hash: codeHash(ID, '123456') })
+    expect(db.admin.writes()).toEqual(['account_recovery.update', 'auth.updateUserById', 'users.update'])
+    expect(db.admin.last('account_recovery', 'update')).toEqual({ email: WAS.email, verified_at: WAS.verified_at })
+    expect(db.admin.last('auth', 'updateUserById')).toEqual([ID, { email: 'new@home.example', email_confirm: true }])
+    expect(db.admin.last('users', 'update')).toEqual({ email: 'new@home.example' })
+  })
+  it('puts the old address back when the profile refuses the new one', async () => {
+    const db = world({ ...RIGHT, 'users.update': DOWN })
+    expect((await ask({ code: '123456' })).status).toBe(500)
+    expect(db.admin.last('auth', 'updateUserById')).toEqual([ID, { email: 'old@home.example', email_confirm: true }])
+  })
+  it.each([
+    [null, RIGHT, 401],
+    [{ id: ID, isPlatformAdmin: true, isSuperAdmin: false }, RIGHT, 403],
+  ])('%o may not', async (me, admin, status) => {
+    now.me = me
+    const db = world(admin)
+    expect((await ask({ code: '123456' })).status).toBe(status)
+    expect(db.admin.writes()).toEqual([])
+  })
+  it.each([
+    ['12', RIGHT, 400, /not correct/],
+    ['123456', {}, 400, /expired/],
+    ['123456', { account_recovery: DOWN }, 500, /^Something went wrong/],
+    ['123456', { account_recovery: WAS }, 400, /not correct/],
+    ['123456', { ...RIGHT, 'rpc.fn_recovery_verify': { ok: false, reason: 'Too late' } }, 400, /^Too late$/],
+    ['123456', { ...RIGHT, 'rpc.fn_recovery_verify': DOWN }, 500, /^Something went wrong/],
+    ['123456', { ...RIGHT, 'account_recovery.update': DOWN }, 500, /^Something went wrong/],
+    ['123456', { ...RIGHT, 'auth.updateUserById': DOWN }, 500, /^Something went wrong/],
+  ])('%s is refused (%#)', async (code, admin, status, error) => {
+    const db = world(admin)
+    expect(await ask({ code })).toEqual({ status, ok: false, error: expect.stringMatching(error) })
+    expect(db.admin.writes()).not.toContain('users.update')
   })
 })
 

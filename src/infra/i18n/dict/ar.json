@@ -6531,5 +6531,10 @@
   "OPEN E-MAIL SETTINGS": "فتح إعدادات البريد الإلكتروني",
   "OPEN WHATSAPP SETTINGS": "فتح إعدادات واتساب",
   "Your organization has no WeCom account yet. The Portal Super Admin connects one in WECOM SETTINGS.": "ليس لدى مؤسستك حساب WeCom بعد. يقوم المشرف العام للبوابة بربط حساب في صفحة إعدادات WeCom.",
-  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "توجيه الشاحنات متوقف. يمكن لمسؤول البوابة تشغيل VALHALLA من صفحة إعدادات API والتكامل."
+  "Truck routing is switched off. A Portal Admin can switch VALHALLA on in API & INTEGRATION SETTINGS.": "توجيه الشاحنات متوقف. يمكن لمسؤول البوابة تشغيل VALHALLA من صفحة إعدادات API والتكامل.",
+  "CHANGE E-MAIL": "تغيير البريد الإلكتروني",
+  "You will sign in with the new address. We send a code to it first.": "ستسجّل الدخول بالعنوان الجديد. نرسل إليه رمزًا أولًا.",
+  "Your sign-in e-mail is changed. Use the new address next time": "تم تغيير بريد تسجيل الدخول. استخدم العنوان الجديد في المرة القادمة",
+  "You sign in with your e-mail. Your role and organization stay fixed, so the portal always keeps its Super Admin.": "تسجّل الدخول ببريدك الإلكتروني. يبقى دورك ومؤسستك ثابتين حتى تحتفظ البوابة دائمًا بالمسؤول الأعلى.",
+  "Only the Super Admin can change the own sign-in e-mail": "يمكن للمسؤول الأعلى فقط تغيير بريد تسجيل الدخول الخاص به"
 }

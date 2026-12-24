@@ -22,6 +22,7 @@ export const APP_ROUTES = [
   '/admin/speed',
   '/admin/tools',
   '/admin/translations',
+  '/api/account/email',
   '/api/account/forgot',
   '/api/account/not-mine',
   '/api/account/recovery',
