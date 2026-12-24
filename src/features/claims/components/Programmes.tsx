@@ -1,5 +1,5 @@
 import CurrencySelect from '@/shared/ui/CurrencySelect'
-import { Badge, Btn, C, Empty, Field, Input, Select, Td, TextArea } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
 import { Card, grid, Hint, nowrap, num, Table, Tick, Value } from '@/shared/ui/register'
 import type { Claims } from '../hooks/useClaims'
 import { money, type Home } from '../lib/claims'
@@ -164,7 +164,7 @@ export function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
           <Input type="number" min={0} step="any" value={f.ceiling} onChange={e => set({ ceiling: e.target.value })} />
         </Field>
         <Field label="CURRENCY">
-          <CurrencySelect value={f.currency} onChange={currency => set({ currency })} />
+          <CurrencySelect style={inputStyle} value={f.currency} onChange={currency => set({ currency })} />
         </Field>
       </div>
       <Tick on={f.without_zones} set={without_zones => set({ without_zones })}>
@@ -173,7 +173,13 @@ export function ProgrammeWindow({ m, home }: { m: Claims; home: Home }) {
       <div style={{ height: 12 }} />
       <Rates f={f} set={set} />
       <Field label="CONDITIONS">
-        <TextArea value={f.conditions} maxLength={2000} rows={3} onChange={e => set({ conditions: e.target.value })} />
+        <TextArea
+          style={inputStyle}
+          value={f.conditions}
+          maxLength={2000}
+          rows={3}
+          onChange={e => set({ conditions: e.target.value })}
+        />
       </Field>
     </FormWindow>
   )

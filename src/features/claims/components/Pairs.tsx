@@ -1,4 +1,4 @@
-import { Badge, Btn, C, Empty, Field, Select, Td, TextArea } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { Card, Hint, nowrap, Table, Value } from '@/shared/ui/register'
 import { usePairs } from '../hooks/usePairs'
@@ -80,7 +80,13 @@ function PairWindow({ m, sources }: { m: ReturnType<typeof usePairs>; sources: S
         />
       </Field>
       <Field label="REASON" required>
-        <TextArea value={p.why} maxLength={2000} rows={4} onChange={e => set({ why: e.target.value })} />
+        <TextArea
+          style={inputStyle}
+          value={p.why}
+          maxLength={2000}
+          rows={4}
+          onChange={e => set({ why: e.target.value })}
+        />
       </Field>
       <Hint>When two exclude each other, the app refuses the second one for the same export.</Hint>
     </FormWindow>

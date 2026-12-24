@@ -1,4 +1,4 @@
-import { Badge, Btn, C, Empty, Field, Input, Select, Td, TextArea } from '@/shared/ui/kit'
+import { Badge, Btn, C, Empty, Field, Input, inputStyle, Select, Td, TextArea } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import { EVIDENCE, labelIn, MODULES, type Home, type Source } from '../lib/claims'
 import { Card, grid, Hint, nowrap, Table, Value, Word } from '@/shared/ui/register'
@@ -113,7 +113,13 @@ export function SourceWindow({ m }: { m: Claims }) {
         <Field label="CHECK AGAIN ON">{box('review_on', 0, 'date')}</Field>
       </div>
       <Field label="WHAT IT SAYS" required>
-        <TextArea value={s.says || ''} maxLength={2000} rows={4} onChange={e => set({ says: e.target.value })} />
+        <TextArea
+          style={inputStyle}
+          value={s.says || ''}
+          maxLength={2000}
+          rows={4}
+          onChange={e => set({ says: e.target.value })}
+        />
       </Field>
       <Field label="NOTE">{box('note', 2000)}</Field>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: C.sec, fontSize: 13 }}>
