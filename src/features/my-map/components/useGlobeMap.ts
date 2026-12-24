@@ -120,50 +120,26 @@ const onGlobe = (c: Carrier, routes: UseGlobeMapIn['routes']): W3Carrier => ({
   active: true,
 })
 
-export function useGlobeMap(p: UseGlobeMapIn) {
-  const {
-    supabase,
-    routes,
-    company,
-    mapReady,
-    view,
-    setView,
-    w3Ready,
-    setNote,
-    wrapH,
-    narrow,
-    sheetMin,
-    data,
-    byCompany,
-    compColor,
-    ringOf,
-    priOf,
-    wrapRef,
-    w3Ref,
-    stageRef,
-    mapRef,
-    fittedRef,
-    sat,
-    setSat,
-    setSatBusy,
-    satEl,
-    satRef,
-    setPortInfo,
-    home,
-    setHome,
-    pickCc,
-    setCountries,
-    homeOnRef,
-    carriers,
-    places,
-    selCarrier,
-    track,
-    flowOf,
-    selKey,
-    carrierTick,
-    stageReady,
-    inCloseUp,
-  } = p
+/** The carriers, the places and the chosen route on the globe */
+function useWhatIsOnIt({
+  routes,
+  w3Ready,
+  data,
+  byCompany,
+  compColor,
+  ringOf,
+  priOf,
+  w3Ref,
+  fittedRef,
+  homeOnRef,
+  carriers,
+  places,
+  selCarrier,
+  track,
+  flowOf,
+  selKey,
+  carrierTick,
+}: UseGlobeMapIn) {
   useEffect(() => {
     const w = w3Ref.current
     if (!w3Ready || !w || !data) return
@@ -201,6 +177,34 @@ export function useGlobeMap(p: UseGlobeMapIn) {
       }
     }
   }, [w3Ready, data, places, carriers, selKey, selCarrier, routes, flowOf, byCompany, compColor]) // eslint-disable-line react-hooks/exhaustive-deps -- refs never change; ringOf and priOf are read again with every new answer
+  useEffect(() => {
+    if (w3Ready) w3Ref.current?.setTrack(track)
+  }, [w3Ready, track, w3Ref])
+
+  useEffect(() => {
+    const w = w3Ref.current
+    if (!w3Ready || !w) return
+    w.setRoute(selCarrier && onGlobe(selCarrier, routes))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the carrier fields that change the drawn route
+  }, [w3Ready, selCarrier?.key, selCarrier?.leg, selCarrier?.state, carrierTick, routes])
+}
+
+/** The country that is looked at, with its ports and the list to pick another */
+function useCountry({
+  supabase,
+  company,
+  mapReady,
+  view,
+  w3Ready,
+  w3Ref,
+  mapRef,
+  setPortInfo,
+  home,
+  setHome,
+  pickCc,
+  setCountries,
+  homeOnRef,
+}: UseGlobeMapIn) {
   useEffect(() => {
     let off = false
     let shown = ''
@@ -251,17 +255,10 @@ export function useGlobeMap(p: UseGlobeMapIn) {
       { padding: [30, 30], maxZoom: 7 },
     )
   }, [mapReady, view, home, homeOnRef, mapRef])
-  useEffect(() => {
-    if (w3Ready) w3Ref.current?.setTrack(track)
-  }, [w3Ready, track, w3Ref])
+}
 
-  useEffect(() => {
-    const w = w3Ref.current
-    if (!w3Ready || !w) return
-    w.setRoute(selCarrier && onGlobe(selCarrier, routes))
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the carrier fields that change the drawn route
-  }, [w3Ready, selCarrier?.key, selCarrier?.leg, selCarrier?.state, carrierTick, routes])
-
+/** Starts the satellite globe; where it cannot start, the flat map is shown and a note says so */
+function useSatellite({ setView, w3Ready, setNote, w3Ref, sat, setSat, setSatBusy, satEl, satRef }: UseGlobeMapIn) {
   // satellite globe: the only world view (owner 21 Dec: drawn 3D view removed). It reads its data from
   // MapSource; the pin close-up has its own three.js stage (lib/closeup.ts). If the globe cannot start on
   // this device, the flat 2D map is shown instead (owner 22 Dec: old hidden 3D engine removed).
@@ -276,6 +273,11 @@ export function useGlobeMap(p: UseGlobeMapIn) {
     const w = w3Ref.current
     if (!sat || !w3Ready || !w || !satEl.current) return
     let gone = false
+    const flatInstead = () => {
+      setSat(false)
+      setView('2D')
+      setNote('The 3D map could not start on this device, so the 2D map is shown.')
+    }
     setSatBusy(true)
     loadCesium()
       .then(Cz => {
@@ -284,19 +286,14 @@ export function useGlobeMap(p: UseGlobeMapIn) {
           const g = (satRef.current = new EarthGlobe(satEl.current, Cz, w))
           w.sat = g
         } catch {
-          setSat(false)
-          setView('2D')
-          setNote('The 3D map could not start on this device, so the 2D map is shown.')
+          flatInstead()
         }
         setSatBusy(false)
       })
       .catch(() => {
-        if (!gone) {
-          setSat(false)
-          setSatBusy(false)
-          setView('2D')
-          setNote('The 3D map could not start on this device, so the 2D map is shown.')
-        }
+        if (gone) return
+        flatInstead()
+        setSatBusy(false)
       })
     return () => {
       gone = true
@@ -309,9 +306,20 @@ export function useGlobeMap(p: UseGlobeMapIn) {
       } else w.satDone(null)
     }
   }, [sat, w3Ready, satEl, satRef, setNote, setSat, setSatBusy, setView, w3Ref])
+}
+
+/** Moves the close-up beside the details card */
+function useRoomForCard({ wrapH, narrow, sheetMin, wrapRef, stageRef, stageReady, inCloseUp }: UseGlobeMapIn) {
   useEffect(() => {
     if (!stageReady) return
     const pad: [number, number?] = inCloseUp ? padOf(narrow, sheetMin, wrapRef.current?.clientHeight || 600) : [0, 0]
     stageRef.current?.setStagePad(...pad)
   }, [stageReady, inCloseUp, narrow, sheetMin, wrapH, stageRef, wrapRef])
+}
+
+export function useGlobeMap(p: UseGlobeMapIn) {
+  useWhatIsOnIt(p)
+  useCountry(p)
+  useSatellite(p)
+  useRoomForCard(p)
 }
