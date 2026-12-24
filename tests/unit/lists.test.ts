@@ -133,11 +133,20 @@ describe('external organizations', () => {
       { code: 'PORTAL', portal_only: true },
     ],
   }
-  const partners = (given = {}) =>
-    screen(() => usePartnerList({ tenantId: 'org-1', isPlatformAdmin: false, initialQ: '', flash }), {
+  const partners = (given = {}, isPlatformAdmin = false) =>
+    screen(() => usePartnerList({ tenantId: 'org-1', isPlatformAdmin, initialQ: '', flash }), {
       ...HOME,
       ...given,
     })
+
+  it.each([
+    ['role_types', false],
+    ['tenants', true],
+    ['rpc.fn_companies', true],
+  ])('says so when the choices of %s cannot be read', async (on, admin) => {
+    await partners({ tenants: [{ id: 'org-1' }], [on]: NO }, admin)
+    expect(flash).toHaveBeenCalledWith('Not allowed', false)
+  })
 
   it('more are added below; a new choice starts again', async () => {
     const { now, does, answers } = await partners()

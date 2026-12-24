@@ -72,6 +72,7 @@ export default function NewTemplate({
 
   async function create() {
     setBusy(true)
+    let notBuilt = ''
     const { data, error } = await templateCreate(supabase, {
       p_company: company,
       p_module: start === 'copy' && !module ? null : module || null,
@@ -87,7 +88,7 @@ export default function NewTemplate({
         p_replace: true,
         p_summary: `started from the ready-made “${r.name}” workflow`,
       })
-      if (b.error) flash(errMsg(b.error), false)
+      if (b.error) notBuilt = errMsg(b.error)
     }
     setBusy(false)
     if (error) {
@@ -96,7 +97,11 @@ export default function NewTemplate({
     }
     setOpen(false)
     reset()
-    router.push(`/templates/${data}`)
+    if (notBuilt) {
+      // the new template stands in the list without its workflow; opening it would take the reason off the screen
+      flash(notBuilt, false)
+      router.refresh()
+    } else router.push(`/templates/${data}`)
   }
 
   const ready = name.trim() && company && (start === 'copy' ? !!copyFrom : !!module)

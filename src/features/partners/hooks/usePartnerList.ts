@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { companyMap } from '@/infra/session/companies'
 import { errMsg } from '@/shared/ui/kit'
-import { recordOf, rowsOf } from '@/shared/lib/answers'
+import { recordOf, rowsOf, unread } from '@/shared/lib/answers'
 import { listRoleTypes, tenantIds } from '../data/reads'
 import { pv2Counts, pv2List } from '../data/partners'
 import { PAGE, type Counts, type ListRow, type RoleType } from '../components/partnersShared'
@@ -12,19 +12,24 @@ import { BIG_PAGE, countryStillThere, listArgs, morePendingToFind, shownRows } f
 type Flash = (m: string, ok?: boolean) => void
 
 /** The organizations a Portal Admin can look into, and the roles an external organization can have. */
-function useChoices(isPlatformAdmin: boolean) {
+function useChoices(isPlatformAdmin: boolean, flash: Flash) {
   const supabase = useMemo(() => createClient(), [])
   const [tenants, setTenants] = useState<{ id: string; name: string }[]>([])
   const [roleTypes, setRoleTypes] = useState<RoleType[]>([])
   useEffect(() => {
-    listRoleTypes(supabase).then(({ data }) => setRoleTypes(rowsOf<RoleType>(data)))
+    const tell = (why: string) => why && flash(why, false)
+    listRoleTypes(supabase).then(types => {
+      tell(unread(types))
+      setRoleTypes(rowsOf<RoleType>(types.data))
+    })
     if (!isPlatformAdmin) return
-    tenantIds(supabase).then(async ({ data }) => {
-      const ids = (data || []).map(r => r.id)
-      const names = await companyMap(supabase, ids)
+    tenantIds(supabase).then(async answer => {
+      const ids = (answer.data || []).map(r => r.id)
+      const { names, why } = await companyMap(supabase, ids)
+      tell(unread(answer) || why)
       setTenants(ids.map(id => ({ id, name: names.get(id)?.name || id })).sort((a, b) => a.name.localeCompare(b.name)))
     })
-  }, [supabase, isPlatformAdmin])
+  }, [supabase, isPlatformAdmin, flash])
   return { tenants, assignable: roleTypes.filter(r => isPlatformAdmin || !r.portal_only) }
 }
 
@@ -76,7 +81,7 @@ export function usePartnerList({
   flash: Flash
 }) {
   const supabase = useMemo(() => createClient(), [])
-  const choices = useChoices(isPlatformAdmin)
+  const choices = useChoices(isPlatformAdmin, flash)
   const f = useFilter(tenantId, initialQ)
   const { filter, pendingOnly, setCountry } = f
   const { counts, loadCounts } = useCounts(filter.tenant, filter.role, filter.orgType, setCountry)

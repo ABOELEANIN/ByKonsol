@@ -9,7 +9,7 @@ import { PasswordBox } from '@/shared/ui/PasswordBox'
 import { passwordChanged } from '../data/signup'
 import AuthShell, { fieldStyle, Labelled, LINK, Notice, primaryBtn } from './AuthShell'
 import { newPasswordProblem } from '../lib/rules'
-import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
+import { LEAKED_PASSWORD, leakedPassword, passwordRefusal } from '@/shared/lib/password'
 
 type Stage = 'loading' | 'form' | 'code' | 'dead'
 
@@ -34,13 +34,7 @@ export default function ResetClient() {
   async function save() {
     const { error } = await supabase.auth.updateUser({ password: pw })
     if (error) {
-      setErr(
-        /different from the old/i.test(error.message)
-          ? 'Choose a password you have not used before'
-          : /weak|characters/i.test(error.message)
-            ? 'Use at least 8 characters, with letters and numbers'
-            : 'Something went wrong. Please try again',
-      )
+      setErr(passwordRefusal(error.message))
       return
     }
     // eslint-disable-next-line local/answer-read -- the password is changed; at worst the app asks for a new one again

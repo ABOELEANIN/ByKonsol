@@ -6354,6 +6354,18 @@ test('a new process: a copy, and a ready-made one that opens its map', async ({ 
   await create.click()
   await page.waitForURL('**/templates/*-*')
   expect(steps('Ready-made process')).toBeGreaterThan(0)
+
+  // the template is there, its workflow is not: the list stays, with the reason
+  await page.goto('/templates')
+  await open()
+  await drawer.getByRole('button', { name: /^Ready-made workflow/ }).click()
+  await drawer.getByLabel('MODULE*').selectOption({ index: 1 })
+  await drawer.getByLabel('NAME*').fill('Process without its map')
+  await page.route('**/rpc/fn_flow_build*', r => r.fulfill({ status: 500, json: { message: 'No map now' } }))
+  await create.click()
+  await expect(page.getByText('✗ No map now')).toBeVisible()
+  await expect(page.getByText('Process without its map')).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe('/templates')
 })
 
 test('a new shipment: the ports are searched, and what is refused is told', async ({ page }) => {

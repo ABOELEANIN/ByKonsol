@@ -5,7 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { PasswordBox } from '@/shared/ui/PasswordBox'
 import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { passwordChanged } from '@/infra/session/auth'
-import { LEAKED_PASSWORD, leakedPassword } from '@/shared/lib/password'
+import { LEAKED_PASSWORD, leakedPassword, passwordRefusal } from '@/shared/lib/password'
 import { whyNot } from '@/shared/lib/answers'
 
 export default function ChangePasswordPage() {
@@ -35,7 +35,7 @@ export default function ChangePasswordPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.updateUser({ password: pw })
     if (error) {
-      setErr(error.message)
+      setErr(passwordRefusal(error.message))
       setBusy(false)
       return
     }

@@ -114,3 +114,13 @@ it('a slow answer for one person does not replace the steps of the person chosen
   await on.does(() => answerFirst())
   expect(on.now.is.rows.map(r => r.shipment_step_id)).toEqual(['p2'])
 })
+
+it.each(['users', 'rpc.fn_companies'])('says so when the people to act as cannot be read (%s)', async on => {
+  const people = [{ id: 'p1', full_name: 'Mona', portal_role: 'logistics_manager', tenant_id: 'org-1' }]
+  const users = (c: Call) => (c.filters.some(f => f[0] === 'eq' && f[1] === 'id') ? HOME.users : people)
+  const refused = { error: { message: 'Not allowed' } }
+  const given =
+    on === 'users' ? { users: (c: Call) => (users(c) === people ? refused : HOME.users) } : { users, [on]: refused }
+  await screen(given, { isPlatformAdmin: true, portal_role: 'super_admin' })
+  expect(flash).toHaveBeenCalledWith('Not allowed', false)
+})

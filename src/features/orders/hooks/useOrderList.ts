@@ -27,7 +27,7 @@ async function readOrders({ supabase, kind, company }: Scope) {
     company ? listPartners(supabase, company) : Promise.resolve({ data: [], error: null }),
   ])
   const rows = rowsOf<Omit<Order, 'stakeholders'> & { party_organization_id: string | null }>(o.data)
-  const names = await companyMap(
+  const { names, why } = await companyMap(
     supabase,
     rows.map(x => x.party_organization_id),
   )
@@ -40,7 +40,7 @@ async function readOrders({ supabase, kind, company }: Scope) {
   return {
     orders: o.error ? null : orders,
     parties: p.error ? null : rowsOf<PartnerRow>(p.data).map(partyOf),
-    why: unread(o, p),
+    why: unread(o, p) || why,
   }
 }
 
