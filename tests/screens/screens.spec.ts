@@ -5445,157 +5445,170 @@ test('details of a good: every part is saved, shown again, and an unfinished lin
   expect(stored('goods_services_manufacture', 'count(*)')).toBe('1')
 })
 
-test('guarantees and claims: a guarantee, the duty paid, and a claim from draft to money received', async ({
-  page,
-}) => {
-  const main = page.getByRole('main')
-  const form = page.getByRole('dialog')
-  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)) // required boxes have a star
-  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
-  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-  const no = `Q${Date.now() % 1000000}`
-  const claims = (q: string) =>
-    screenSql(`select ${q} from cst.claim c, lateral (select sum(amount) as claimed from cst.claim_line l where l.claim_id = c.id) l,
+// These use the same organization, and the first one switches its rule of two people off: one after another.
+test.describe('customs with a second person', () => {
+  test.describe.configure({ mode: 'default' })
+
+  test('guarantees and claims: a guarantee, the duty paid, and a claim from draft to money received', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`)) // required boxes have a star
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const no = `Q${Date.now() % 1000000}`
+    const claims = (q: string) =>
+      screenSql(`select ${q} from cst.claim c, lateral (select sum(amount) as claimed from cst.claim_line l where l.claim_id = c.id) l,
       lateral (select sum(amount) filter (where action = 'DECIDE') as approved, sum(rejected) as rejected,
         sum(amount) filter (where action = 'RECEIVE') as received from cst.claim_event e where e.claim_id = c.id) e where claim_no = '${no}'`)
-  // an import with an estimate of the duty and an export, both released by customs
-  screenSql(`insert into public.modules (code, name, direction, scope, family)
+    // an import with an estimate of the duty and an export, both released by customs
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
       select 'EDF', 'Export support', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'EDF')`)
-  const lines = [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }]
-  const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: '2026-12-10', lines }
-  const icd = {
-    ...both,
-    decl_type: 'ICD',
-    regime: 'HOME_USE',
-    declaration_no: `ICD-${no}`,
-    acid_no: '1234567890123456789',
-  }
-  const ecd = { ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `ECD-${no}`, ucr_no: `UCR-${no}` }
-  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+    const lines = [{ hs_code: '110100', description: 'Flour', quantity: 10, uom: 'KG', customs_value: 1000 }]
+    const both = {
+      country_code: 'EG',
+      currency: 'EGP',
+      fx_rate: 1,
+      status: 'RELEASED',
+      released_at: '2026-12-10',
+      lines,
+    }
+    const icd = {
+      ...both,
+      decl_type: 'ICD',
+      regime: 'HOME_USE',
+      declaration_no: `ICD-${no}`,
+      acid_no: '1234567890123456789',
+    }
+    const ecd = { ...both, decl_type: 'ECD', regime: 'EXPORT', declaration_no: `ECD-${no}`, ucr_no: `UCR-${no}` }
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     select public.fn_module_save('CST', true), public.fn_module_save('EDF', true),
       public.fn_cst_declaration_save('${JSON.stringify(icd)}'), public.fn_cst_declaration_save('${JSON.stringify(ecd)}')`)
-  screenSql(`
+    screenSql(`
     insert into cst.reg_source (module, jurisdiction, authority, regulation, says, evidence)
     select 'EDF', 'EG', 'Fund', 'Rule ${no}', 'Only for the test', 'NONE'`)
-  await signIn(page, 'manager')
-  await page.goto('/customs/claims')
+    await signIn(page, 'manager')
+    await page.goto('/customs/claims')
 
-  // a guarantee: more than is free cannot be used, and a use is taken back with a reason
-  await tab('GUARANTEES')
-  await main.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
-  await field('GUARANTEE NUMBER').fill(no)
-  await field('AMOUNT').fill('1000')
-  await field('FIRST DAY').fill('2026-01-01')
-  await save()
-  await expect(form).toHaveCount(0)
-  const row = main.locator('tr', { hasText: no }).first()
-  await expect(row).toContainText('1,000.00 EGP')
-  await row.getByRole('button', { name: 'USE OR RELEASE' }).click()
-  await field('AMOUNT').fill('1500')
-  await save()
-  await expect(page.getByText('Only 1000.00 of this guarantee is free')).toBeVisible()
-  await field('AMOUNT').fill('400')
-  await save()
-  await expect(form).toHaveCount(0)
-  await expect(row).toContainText('600.00')
-  await row.getByRole('button', { name: 'HISTORY' }).click()
-  await main.getByRole('button', { name: 'REVERSE' }).click()
-  await main.getByLabel('Reason').fill('typed twice')
-  await main.getByRole('button', { name: 'REVERSE' }).click()
-  await expect(main.getByText('REVERSED', { exact: true })).toBeVisible()
-  await expect(row).toContainText('1,000.00')
-
-  // the duty really paid stands beside the estimate
-  await tab('PAID DUTY')
-  const paid = main.locator('tr', { hasText: `ICD-${no}` })
-  await paid.getByRole('button', { name: 'RECORD PAYMENT' }).click()
-  await field('CUSTOMS RECEIPT').fill('R-77')
-  await field('Paid duty for line 1').fill('48.50')
-  await save()
-  await expect(form).toHaveCount(0)
-  await expect(paid).toContainText('48.50 EGP')
-  await expect(paid).toContainText('R-77')
-
-  // a claim: 8% of 900 of the 1,000 exported
-  await tab('CLAIMS')
-  await main.getByRole('button', { name: '+ CLAIM EXPORT SUPPORT' }).click()
-  await field('CLAIM NUMBER').fill(no)
-  await field('SUPPORT PROGRAMME').fill('Programme ' + no)
-  await field(`Value for ECD-${no} / 1`).fill('900')
-  await field(`Rate for ECD-${no} / 1`).fill('8')
-  await expect(form).toContainText('72.00')
-  await save()
-  await expect(form).toHaveCount(0)
-  expect(claims('trim_scale(claimed) || status')).toBe('72DRAFT')
-  const mine = main.locator('tr', { hasText: no }).first()
-  await mine.getByRole('button', { name: 'OPEN' }).click()
-  const step = async (name: string, fill: Record<string, string> = {}) => {
-    await main.getByRole('button', { name, exact: true }).click()
-    for (const [label, value] of Object.entries(fill)) await field(label).fill(value)
+    // a guarantee: more than is free cannot be used, and a use is taken back with a reason
+    await tab('GUARANTEES')
+    await main.getByRole('button', { name: '+ NEW GUARANTEE' }).click()
+    await field('GUARANTEE NUMBER').fill(no)
+    await field('AMOUNT').fill('1000')
+    await field('FIRST DAY').fill('2026-01-01')
     await save()
-  }
-  await step('Send for approval')
-  await expect(mine).toContainText('Waits for approval')
+    await expect(form).toHaveCount(0)
+    const row = main.locator('tr', { hasText: no }).first()
+    await expect(row).toContainText('1,000.00 EGP')
+    await row.getByRole('button', { name: 'USE OR RELEASE' }).click()
+    await field('AMOUNT').fill('1500')
+    await save()
+    await expect(page.getByText('Only 1000.00 of this guarantee is free')).toBeVisible()
+    await field('AMOUNT').fill('400')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(row).toContainText('600.00')
+    await row.getByRole('button', { name: 'HISTORY' }).click()
+    await main.getByRole('button', { name: 'REVERSE' }).click()
+    await main.getByLabel('Reason').fill('typed twice')
+    await main.getByRole('button', { name: 'REVERSE' }).click()
+    await expect(main.getByText('REVERSED', { exact: true })).toBeVisible()
+    await expect(row).toContainText('1,000.00')
 
-  // the one who prepared it cannot approve it, unless the manager switches the rule off
-  await step('Approve', { REASON: 'agreed' })
-  await expect(page.getByText('Another person than the one who prepared the claim has to approve it')).toBeVisible()
-  await form.getByRole('button', { name: 'CANCEL' }).click()
-  await tab('OVERVIEW')
-  const two = main.getByRole('switch', { name: 'Two people for every claim' })
-  await two.click()
-  await expect(two).not.toBeChecked()
-  await tab('CLAIMS')
-  await mine.getByRole('button', { name: 'OPEN' }).click()
-  await step('Approve', { REASON: 'agreed' })
-  await expect(mine).toContainText('Approved by us')
-  await step('Record that it was sent', { REFERENCE: 'S-1' })
-  await expect(mine).toContainText('Sent')
-  await step('Record the decision', { 'APPROVED AMOUNT': '60', 'REFUSED AMOUNT': '12', REFERENCE: 'L-1' })
-  await expect(mine).toContainText('60.00')
-  await step('Record money received', { AMOUNT: '61', REFERENCE: 'B-1' })
-  await expect(page.getByText('Only 60.00 is still to be received')).toBeVisible()
-  await field('AMOUNT').fill('45')
-  await save()
-  await expect(form).toHaveCount(0)
-  expect(claims("status || trim_scale(approved) || '/' || trim_scale(rejected) || '/' || trim_scale(received)")).toBe(
-    'PART_APPROVED60/12/45',
-  )
+    // the duty really paid stands beside the estimate
+    await tab('PAID DUTY')
+    const paid = main.locator('tr', { hasText: `ICD-${no}` })
+    await paid.getByRole('button', { name: 'RECORD PAYMENT' }).click()
+    await field('CUSTOMS RECEIPT').fill('R-77')
+    await field('Paid duty for line 1').fill('48.50')
+    await save()
+    await expect(form).toHaveCount(0)
+    await expect(paid).toContainText('48.50 EGP')
+    await expect(paid).toContainText('R-77')
 
-  // the money of the organization, and the sources nobody confirmed
-  await tab('OVERVIEW')
-  await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
-  await tab('LEGAL SOURCES')
-  await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
-  await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
-})
+    // a claim: 8% of 900 of the 1,000 exported
+    await tab('CLAIMS')
+    await main.getByRole('button', { name: '+ CLAIM EXPORT SUPPORT' }).click()
+    await field('CLAIM NUMBER').fill(no)
+    await field('SUPPORT PROGRAMME').fill('Programme ' + no)
+    await field(`Value for ECD-${no} / 1`).fill('900')
+    await field(`Rate for ECD-${no} / 1`).fill('8')
+    await expect(form).toContainText('72.00')
+    await save()
+    await expect(form).toHaveCount(0)
+    expect(claims('trim_scale(claimed) || status')).toBe('72DRAFT')
+    const mine = main.locator('tr', { hasText: no }).first()
+    await mine.getByRole('button', { name: 'OPEN' }).click()
+    const step = async (name: string, fill: Record<string, string> = {}) => {
+      await main.getByRole('button', { name, exact: true }).click()
+      for (const [label, value] of Object.entries(fill)) await field(label).fill(value)
+      await save()
+    }
+    await step('Send for approval')
+    await expect(mine).toContainText('Waits for approval')
 
-test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
-  page,
-}) => {
-  const main = page.getByRole('main')
-  const form = page.getByRole('dialog')
-  const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
-  const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
-  const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
-  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
-  const no = `Z${Date.now() % 1000000}`
-  // 100 kg for 1,000 EGP came into the economic zone 40 days ago, with a duty of 10 %. Only this test uses the zone.
-  const icd = {
-    ...{
-      decl_type: 'ICD',
-      regime: 'FREE_ZONE',
-      declaration_no: no,
-      acid_no: '1234567890123456789',
-      country_code: 'EG',
-    },
-    ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: daysAgo(40), lodged_at: daysAgo(41) },
-    lines: [{ item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 1000, origin_country: 'EG' }],
-  }
-  screenSql(`insert into public.modules (code, name, direction, scope, family)
+    // the one who prepared it cannot approve it, unless the manager switches the rule off
+    await step('Approve', { REASON: 'agreed' })
+    await expect(page.getByText('Another person than the one who prepared the claim has to approve it')).toBeVisible()
+    await form.getByRole('button', { name: 'CANCEL' }).click()
+    await tab('OVERVIEW')
+    const two = main.getByRole('switch', { name: 'Two people for every claim' })
+    await two.click()
+    await expect(two).not.toBeChecked()
+    await tab('CLAIMS')
+    await mine.getByRole('button', { name: 'OPEN' }).click()
+    await step('Approve', { REASON: 'agreed' })
+    await expect(mine).toContainText('Approved by us')
+    await step('Record that it was sent', { REFERENCE: 'S-1' })
+    await expect(mine).toContainText('Sent')
+    await step('Record the decision', { 'APPROVED AMOUNT': '60', 'REFUSED AMOUNT': '12', REFERENCE: 'L-1' })
+    await expect(mine).toContainText('60.00')
+    await step('Record money received', { AMOUNT: '61', REFERENCE: 'B-1' })
+    await expect(page.getByText('Only 60.00 is still to be received')).toBeVisible()
+    await field('AMOUNT').fill('45')
+    await save()
+    await expect(form).toHaveCount(0)
+    expect(claims("status || trim_scale(approved) || '/' || trim_scale(rejected) || '/' || trim_scale(received)")).toBe(
+      'PART_APPROVED60/12/45',
+    )
+
+    // the money of the organization, and the sources nobody confirmed
+    await tab('OVERVIEW')
+    await expect(main.getByText('APPROVED, NOT RECEIVED')).toBeVisible()
+    await tab('LEGAL SOURCES')
+    await expect(main.locator('tr', { hasText: `Rule ${no}` })).toContainText('Not confirmed')
+    await expect(main.getByRole('button', { name: '+ NEW SOURCE' })).toHaveCount(0)
+  })
+
+  test('free and economic zones: a period is counted and closed, and a certificate keeps its values apart', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const field = (name: string) => form.getByLabel(new RegExp(`^${name}\\s*\\*?$`))
+    const save = () => form.getByRole('button', { name: 'SAVE', exact: true }).click()
+    const tab = (name: string) => main.getByRole('button', { name, exact: true }).first().click()
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `Z${Date.now() % 1000000}`
+    // 100 kg for 1,000 EGP came into the economic zone 40 days ago, with a duty of 10 %. Only this test uses the zone.
+    const icd = {
+      ...{
+        decl_type: 'ICD',
+        regime: 'FREE_ZONE',
+        declaration_no: no,
+        acid_no: '1234567890123456789',
+        country_code: 'EG',
+      },
+      ...{ currency: 'EGP', fx_rate: 1, status: 'RELEASED', released_at: daysAgo(40), lodged_at: daysAgo(41) },
+      lines: [
+        { item_code: no, hs_code: '110100', quantity: 100, uom: 'KG', customs_value: 1000, origin_country: 'EG' },
+      ],
+    }
+    screenSql(`insert into public.modules (code, name, direction, scope, family)
       select 'EZN', 'Economic zone', 'INBOUND', 'FOREIGN', 'COMPLIANCE' where not exists (select 1 from public.modules where code::text = 'EZN')`)
-  screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
+    screenSql(`select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false)
       from public.users where username = 'manager';
     insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
       select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
@@ -5605,110 +5618,112 @@ test('free and economic zones: a period is counted and closed, and a certificate
       public.fn_cmp_site_save(null, '{"site_code": "EZ1", "name_en": "Zone factory", "customs_regime": "ECONOMIC_ZONE"}') is not null,
       public.fn_cst_declaration_save('${JSON.stringify(icd)}');
     select public.fn_cmp_icd_receive(null, (select id from cst.declaration where declaration_no = '${no}'), 'EZ1') is not null`)
-  screenSql(`update cst.declaration_tax set rate_pct = 10 where tax_type = 'DUTY' and line_id in
+    screenSql(`update cst.declaration_tax set rate_pct = 10 where tax_type = 'DUTY' and line_id in
       (select l.id from cst.declaration_line l join cst.declaration d on d.id = l.declaration_id where d.declaration_no = '${no}');
     with s as (insert into cst.reg_source (module, jurisdiction, authority, regulation, says)
       values ('EZN', 'EG', 'Zone', 'Law ${no}', 'Only for the test') returning id)
     insert into cst.valuation_rule (regime, jurisdiction, basis, source_id, effective_from)
       select 'ECONOMIC_ZONE', 'EG', 'FOREIGN_PARTS', id, '2020-01-01' from s on conflict do nothing`)
-  await signIn(page, 'manager')
-  await page.goto('/customs/zones')
+    screenSql(`update cst.compliance_setting set two_people = true where true`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/zones')
 
-  // the period: 98 of 100 are found, which needs a reason, and another person closes it
-  await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
-  await field('REGIME').selectOption({ label: 'Economic zone' })
-  await field('FIRST DAY').fill(daysAgo(60))
-  await field('LAST DAY').fill(daysAgo(30))
-  await save()
-  await expect(form).toHaveCount(0)
-  const period = main.locator('tr', { hasText: daysAgo(60) })
-  await expect(period).toContainText('OPEN')
-  await period.getByRole('button', { name: 'COUNT' }).click()
-  const lot = form.locator('tr', { hasText: `${no}/1` })
-  await expect(lot).toContainText('100')
-  await field(`Counted in lot ${no}/1`).fill('98')
-  await expect(lot).toContainText('-2')
-  await expect(form.getByRole('button', { name: 'CLOSE PERIOD' })).toBeDisabled()
-  await save()
-  await expect(form).toHaveCount(0)
-  await period.getByRole('button', { name: 'COUNT' }).click()
-  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
-  await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
-  screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
-  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
-  await expect(page.getByText(`Lot ${no}/1: enter the reason of the difference`)).toBeVisible()
-  await field(`Reason for lot ${no}/1`).fill('Weighing')
-  await save()
-  await expect(form).toHaveCount(0)
-  screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
-  await period.getByRole('button', { name: 'COUNT' }).click()
-  await field('REFERENCE').fill('L-9')
-  await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
-  await expect(form).toHaveCount(0)
-  await expect(period).toContainText('CLOSED')
-  await expect(period).toContainText('L-9')
-  // the closed period can be read and taken along, and opened again only with a reason
-  await period.getByRole('button', { name: 'SHOW' }).click()
-  await expect(lot).toContainText('Weighing')
-  const file = page.waitForEvent('download')
-  await form.getByRole('button', { name: 'DOWNLOAD' }).click()
-  expect((await file).suggestedFilename()).toContain('custody-economic_zone')
-  await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
-  await form.getByLabel('Reason', { exact: true }).fill('A paper came late')
-  await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
-  await expect(form).toHaveCount(0)
-  await expect(period).toContainText('OPEN')
+    // the period: 98 of 100 are found, which needs a reason, and another person closes it
+    await main.getByRole('button', { name: '+ NEW PERIOD' }).click()
+    await field('REGIME').selectOption({ label: 'Economic zone' })
+    await field('FIRST DAY').fill(daysAgo(60))
+    await field('LAST DAY').fill(daysAgo(30))
+    await save()
+    await expect(form).toHaveCount(0)
+    const period = main.locator('tr', { hasText: daysAgo(60) })
+    await expect(period).toContainText('OPEN')
+    await period.getByRole('button', { name: 'COUNT' }).click()
+    const lot = form.locator('tr', { hasText: `${no}/1` })
+    await expect(lot).toContainText('100')
+    await field(`Counted in lot ${no}/1`).fill('98')
+    await expect(lot).toContainText('-2')
+    await expect(form.getByRole('button', { name: 'CLOSE PERIOD' })).toBeDisabled()
+    await save()
+    await expect(form).toHaveCount(0)
+    await period.getByRole('button', { name: 'COUNT' }).click()
+    await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+    await expect(page.getByText('Another person than the one who prepared it has to approve it')).toBeVisible()
+    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+    await expect(page.getByText(`Lot ${no}/1: enter the reason of the difference`)).toBeVisible()
+    await field(`Reason for lot ${no}/1`).fill('Weighing')
+    await save()
+    await expect(form).toHaveCount(0)
+    screenSql(`update cst.custody_period set prepared_by = null where last_day = '${daysAgo(30)}'`)
+    await period.getByRole('button', { name: 'COUNT' }).click()
+    await field('REFERENCE').fill('L-9')
+    await form.getByRole('button', { name: 'CLOSE PERIOD' }).click()
+    await expect(form).toHaveCount(0)
+    await expect(period).toContainText('CLOSED')
+    await expect(period).toContainText('L-9')
+    // the closed period can be read and taken along, and opened again only with a reason
+    await period.getByRole('button', { name: 'SHOW' }).click()
+    await expect(lot).toContainText('Weighing')
+    const file = page.waitForEvent('download')
+    await form.getByRole('button', { name: 'DOWNLOAD' }).click()
+    expect((await file).suggestedFilename()).toContain('custody-economic_zone')
+    await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
+    await form.getByLabel('Reason', { exact: true }).fill('A paper came late')
+    await form.getByRole('button', { name: 'OPEN AGAIN' }).click()
+    await expect(form).toHaveCount(0)
+    await expect(period).toContainText('OPEN')
 
-  // the certificate: 20 kg of the import are worth 200; costs and price stay outside the value for customs
-  await tab('COMPONENT CERTIFICATES')
-  await main.getByRole('button', { name: '+ NEW CERTIFICATE' }).click()
-  await field('CERTIFICATE NUMBER').fill(no)
-  await field('PRODUCT').fill(no)
-  await form.getByText(`${no} · Zone material`).click()
-  await field('QUANTITY').fill('10')
-  await field('MANUFACTURING COST').fill('50')
-  await field('OPERATING COST').fill('30')
-  await field('SELLING PRICE').fill('900')
-  await form.getByRole('button', { name: '+ FOREIGN PART' }).click()
-  await form.locator('tr', { hasText: 'Foreign' }).getByRole('combobox').selectOption(`${no}|${no}/1`)
-  await form.locator('tr', { hasText: 'Foreign' }).getByLabel('Quantity of the part').fill('20')
-  await expect(form.locator('tr', { hasText: 'Foreign' })).toContainText('200')
-  await form.getByRole('button', { name: '+ LOCAL PART' }).click()
-  await form.getByLabel('Local part', { exact: true }).fill('Box')
-  await form.getByLabel('Quantity of the part').last().fill('10')
-  await form.getByLabel('Value of the part').fill('40')
-  await save()
-  await expect(form).toHaveCount(0)
-  const mine = main.locator('tr', { hasText: no })
-  await expect(mine).toContainText('580') // margin: 900 less 200, 40, 50 and 30
-  await expect(mine).toContainText('20 EGP')
+    // the certificate: 20 kg of the import are worth 200; costs and price stay outside the value for customs
+    await tab('COMPONENT CERTIFICATES')
+    await main.getByRole('button', { name: '+ NEW CERTIFICATE' }).click()
+    await field('CERTIFICATE NUMBER').fill(no)
+    await field('PRODUCT').fill(no)
+    await form.getByText(`${no} · Zone material`).click()
+    await field('QUANTITY').fill('10')
+    await field('MANUFACTURING COST').fill('50')
+    await field('OPERATING COST').fill('30')
+    await field('SELLING PRICE').fill('900')
+    await form.getByRole('button', { name: '+ FOREIGN PART' }).click()
+    await form.locator('tr', { hasText: 'Foreign' }).getByRole('combobox').selectOption(`${no}|${no}/1`)
+    await form.locator('tr', { hasText: 'Foreign' }).getByLabel('Quantity of the part').fill('20')
+    await expect(form.locator('tr', { hasText: 'Foreign' })).toContainText('200')
+    await form.getByRole('button', { name: '+ LOCAL PART' }).click()
+    await form.getByLabel('Local part', { exact: true }).fill('Box')
+    await form.getByLabel('Quantity of the part').last().fill('10')
+    await form.getByLabel('Value of the part').fill('40')
+    await save()
+    await expect(form).toHaveCount(0)
+    const mine = main.locator('tr', { hasText: no })
+    await expect(mine).toContainText('580') // margin: 900 less 200, 40, 50 and 30
+    await expect(mine).toContainText('20 EGP')
 
-  // the approval shows the rule, asks why a law that nobody confirmed is enough, and customs lets the parts go
-  screenSql(`update cst.component_certificate set prepared_by = null where certificate_no = '${no}'`)
-  await mine.getByRole('button', { name: 'APPROVE' }).click()
-  await expect(form).toContainText('Value of the foreign parts')
-  await save()
-  await expect(page.getByText('The legal source of the valuation rule is not confirmed')).toBeVisible()
-  await field('REASON').fill('Letter of the zone')
-  await save()
-  await expect(mine).toContainText('APPROVED')
-  await mine.getByRole('button', { name: 'RELEASE FROM CUSTODY' }).click()
-  await field('CUSTOMS DECLARATION').fill('46-7')
-  await save()
-  await expect(mine).toContainText('46-7')
-  const left = () =>
-    screenSql(`select trim_scale(balance_qty) from goods_services.custody_balance where lot_no = '${no}/1'`)
-  expect(left()).toBe('80')
-  await mine.getByRole('button', { name: 'SEND BACK' }).click()
-  await field('REASON').fill('Wrong product')
-  await save()
-  await expect(mine).toContainText('DRAFT')
-  expect(left()).toBe('100')
+    // the approval shows the rule, asks why a law that nobody confirmed is enough, and customs lets the parts go
+    screenSql(`update cst.component_certificate set prepared_by = null where certificate_no = '${no}'`)
+    await mine.getByRole('button', { name: 'APPROVE' }).click()
+    await expect(form).toContainText('Value of the foreign parts')
+    await save()
+    await expect(page.getByText('The legal source of the valuation rule is not confirmed')).toBeVisible()
+    await field('REASON').fill('Letter of the zone')
+    await save()
+    await expect(mine).toContainText('APPROVED')
+    await mine.getByRole('button', { name: 'RELEASE FROM CUSTODY' }).click()
+    await field('CUSTOMS DECLARATION').fill('46-7')
+    await save()
+    await expect(mine).toContainText('46-7')
+    const left = () =>
+      screenSql(`select trim_scale(balance_qty) from goods_services.custody_balance where lot_no = '${no}/1'`)
+    expect(left()).toBe('80')
+    await mine.getByRole('button', { name: 'SEND BACK' }).click()
+    await field('REASON').fill('Wrong product')
+    await save()
+    await expect(mine).toContainText('DRAFT')
+    expect(left()).toBe('100')
 
-  // the rules are read by a manager and changed by a portal admin
-  await tab('VALUATION RULES')
-  await expect(main.getByText('Not confirmed').first()).toBeVisible()
-  await expect(main.getByRole('button', { name: '+ NEW RULE' })).toHaveCount(0)
+    // the rules are read by a manager and changed by a portal admin
+    await tab('VALUATION RULES')
+    await expect(main.getByText('Not confirmed').first()).toBeVisible()
+    await expect(main.getByRole('button', { name: '+ NEW RULE' })).toHaveCount(0)
+  })
 })
 
 test('guarantees and claims: an answer that fails is told and can be asked again', async ({ page }) => {
