@@ -1,5 +1,6 @@
 'use client'
 import { Btn, C, PageHeader, Panel, exo, mono, useToast } from '@/shared/ui/kit'
+import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { STATUSES } from '../lib/translations'
 import { TextsTable, ctl } from './translations/TextsTable'
 import { useTranslations, type Translations } from './translations/useTranslations'
@@ -102,6 +103,7 @@ export default function TranslationsClient() {
       </div>
       <Panel>
         <Filters m={m} />
+        {!!m.all.length && <NoAnswer why={m.why} again={m.load} />}
         <TextsTable m={m} />
         <div style={{ padding: 12, fontFamily: exo, fontSize: 12, color: C.sec, lineHeight: 1.6 }}>
           A saved correction shows in the app for every user within a minute (after a page reload). Names typed by users

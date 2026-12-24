@@ -15,23 +15,27 @@ function useTexts(flash: Flash) {
   const [all, setAll] = useState<TrRow[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
+  const [why, setWhy] = useState('')
   const load = useCallback(async () => {
     setLoading(true)
     const db: TrRow[] = []
     for (let off = 0; off < 50000; off += 500) {
       const { data, error } = await trAuditList12(supabase, { p_limit: 500, p_offset: off })
+      // a part of the corrections looks like texts nobody reviewed, and a save would put those over them
       if (error) {
-        flash(errMsg(error), false)
-        break
+        setWhy(errMsg(error))
+        setLoading(false)
+        return
       }
       const d = (data || {}) as { rows?: TrRow[] }
       db.push(...(d.rows || []))
       if (!d.rows || d.rows.length < 500) break
     }
     const builtin = await loadAllBuiltinRows().catch(() => ({}))
+    setWhy('')
     setAll(mergeRows(db, builtin))
     setLoading(false)
-  }, [supabase, flash])
+  }, [supabase])
   useEffect(() => {
     load()
   }, [load])
@@ -53,7 +57,7 @@ function useTexts(flash: Flash) {
     load()
     return true
   }
-  return { all, loading, busy, save }
+  return { all, loading, busy, save, why, load }
 }
 
 /** The filters. The words count a moment after the last key; every other filter starts at the first page. */
@@ -79,7 +83,7 @@ function useFilters() {
 }
 
 export function useTranslations(flash: Flash) {
-  const { all, loading, busy, save } = useTexts(flash)
+  const { all, loading, busy, save, why, load } = useTexts(flash)
   const f = useFilters()
   const { words, kind, status } = f
   const [edit, setEdit] = useState<string | null>(null)
@@ -98,7 +102,7 @@ export function useTranslations(flash: Flash) {
     save(r.en, wordsOf(r), !r.reviewed, r.reviewed ? 'Review removed' : 'Marked as reviewed')
 
   return {
-    ...{ all, loading, busy, edit, draft, setDraft, startEdit, saveEdit, toggleReviewed },
+    ...{ all, loading, why, load, busy, edit, draft, setDraft, startEdit, saveEdit, toggleReviewed },
     ...f,
     ...pageOf(found, f.page),
     total: found.length,
