@@ -53,7 +53,6 @@ add | goods_services.landed_run | SL
 add | goods_services.lot | SL
 add | goods_services.lot_consumption | SL
 add | goods_services.lot_origin_history | SL
-add | goods_services.lot_period_extension | SL
 add | goods_services.organization_duty_override | SL
 add | goods_services.organization_settings | SL
 add | goods_services.origin_determination | SL
@@ -183,7 +182,6 @@ change | goods_services.landed_run | SL
 change | goods_services.lot | SL
 change | goods_services.lot_consumption | SL
 change | goods_services.lot_origin_history | SL
-change | goods_services.lot_period_extension | SL
 change | goods_services.organization_duty_override | SL
 change | goods_services.organization_settings | SL
 change | goods_services.origin_determination | SL

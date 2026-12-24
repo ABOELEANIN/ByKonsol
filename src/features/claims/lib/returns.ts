@@ -97,5 +97,10 @@ export const returnsFile = (list: ReturnedGoods[]) =>
     .map(r => ({
       ...{ CODE: r.item_code, LOT: r.lot_no, QUANTITY: r.qty, UNIT: r.uom, IMPORT: r.import_no, EXPORT: r.export_no },
       ...{ LINE: r.export_line, DAY: r.released_on, REASON: RETURN_REASONS.find(x => x.value === r.reason)?.label },
-      ...{ 'CHECKED ON': r.checked_on, 'PAPER OF CUSTOMS': r.check_ref, 'LAST DAY': r.last_day, NOTE: r.note },
+      ...{
+        'CHECKED ON': r.checked_on,
+        'REPORT OF THE CUSTOMS COMMITTEE': r.check_ref,
+        'LAST DAY': r.last_day,
+        NOTE: r.note,
+      },
     }))

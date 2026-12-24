@@ -5577,6 +5577,23 @@ export type Database = {
         }
         Returns: string
       }
+      fn_rcv_extension_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_rcv_extension_undo: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: number
+      }
+      fn_rcv_extensions: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_rcv_file_remove: {
         Args: {
           p_id: number | null

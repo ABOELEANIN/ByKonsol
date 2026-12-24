@@ -4,7 +4,7 @@
 
 Duty that was paid on materials is claimed back after the products are exported.
 
-**9.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 0.0). Measured 2026-12-24 on releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `cst.declaration_tax`, `cst.claim`, `cst.claim_line`, `cst.claim_event`, `goods_services.export_consumption_alloc`, `goods_services.entitlement_scheme`, `cst.regime_pair`, `cst.return_export`
 - Code: `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224143000_goods_returned_abroad.sql`
@@ -26,9 +26,9 @@ Duty that was paid on materials is claimed back after the products are exported.
 
 ## Regulatory basis
 
-| Id    | Requirement                          | Status  | Evidence                                                                                      | Still open               |
-| ----- | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------- | ------------------------ |
-| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more | Confirmation by a person |
+| Id    | Requirement                          | Status  | Evidence                                                                                                                                                                    | Still open                                                            |
+| ----- | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| DRW-6 | The period of 18 months has a source | PARTIAL | Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql | The name of the person who confirms has to be entered in the register |
 
 ## Automation
 

@@ -481,3 +481,19 @@ Take back a charge for a machine | again | again: a charge is taken back twice
 Take back a charge for a machine | breaks off halfway | halfway: take back a charge: nothing of it stays
 Take back a charge for a machine | works afterwards | afterwards: take back a charge
 Take back a charge for a machine | history | who did it: take back a charge
+Add extra months | works | extra months: with 6 months more the export is in time: 500 of 1,000
+Add extra months | wrong input | wrong input: drawback without the decree
+Add extra months | no right | no right: an internal user adds extra months
+Add extra months | two at once | two at once: the months that are left are given once
+Add extra months | again | extra months: all together never more than 12
+Add extra months | breaks off halfway | halfway: add extra months: nothing of it stays
+Add extra months | works afterwards | afterwards: add extra months
+Add extra months | history | who did it: add extra months
+Take extra months back | works | extra months: taken back, the export is late again and 12 months are left
+Take extra months back | wrong input | wrong input: take extra months back without a reason
+Take extra months back | no right | no right: an internal user takes extra months back
+Take extra months back | two at once | two at once: extra months are taken back once
+Take extra months back | again | again: take the same months back twice
+Take extra months back | breaks off halfway | halfway: take extra months back: nothing of it stays
+Take extra months back | works afterwards | afterwards: take extra months back
+Take extra months back | history | who did it: take extra months back

@@ -4,7 +4,7 @@
 
 Goods in a special economic zone; a sale to Egypt is an import.
 
-**9.0 of 10** (before: 1.4). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 1.4). Measured 2026-12-24 on releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.lot`, `cst.guarantee`, `cst.reg_source`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
@@ -26,10 +26,10 @@ Goods in a special economic zone; a sale to Egypt is an import.
 
 ## Regulatory basis
 
-| Id    | Requirement                                                                      | Status  | Evidence                                                               | Still open                                                                        |
-| ----- | -------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| EZN-4 | Basis, ceiling and day of the rate have a source                                 | PARTIAL | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg | Confirmation by a person; nothing was read about manufacturing and operating cost |
-| EZN-5 | The insurance policy for moved goods has a source and can be kept as a guarantee | PARTIAL | Article 25; guarantee of the kind INSURANCE                            | Confirmation by a person                                                          |
+| Id    | Requirement                                                                      | Status  | Evidence                                                               | Still open                                                                                                                                       |
+| ----- | -------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| EZN-4 | Basis, ceiling and day of the rate have a source                                 | PARTIAL | Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg | The owner answered on 24 December 2026 that manufacturing and operating cost do not count; the name of the person who confirms has to be entered |
+| EZN-5 | The insurance policy for moved goods has a source and can be kept as a guarantee | PARTIAL | Article 25; guarantee of the kind INSURANCE                            | The owner answered "yes" on 24 December 2026; the name of the person who confirms has to be entered                                              |
 
 ## Automation
 

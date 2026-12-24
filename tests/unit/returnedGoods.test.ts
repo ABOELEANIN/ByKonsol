@@ -76,7 +76,7 @@ describe('goods exported again', () => {
     await fill('EXPORT LINE', 'x1')
     await fill('WHY', 'NO_LOCAL_EQUIVALENT')
     await fill('CHECKED BY CUSTOMS ON', '2026-12-20')
-    await fill('PAPER', 'CHECK-9')
+    await fill('REPORT', 'CHECK-9')
     server.answers['rpc.fn_rcv_return_save'] = { error: { message: 'Only 1 of ICD-1/1 can be taken' } }
     await p.press('SAVE')
     expect(flash).toHaveBeenLastCalledWith('Only 1 of ICD-1/1 can be taken', false)
@@ -90,7 +90,7 @@ describe('goods exported again', () => {
       },
     })
     expect(after).toHaveBeenCalledOnce()
-    expect(p.text()).not.toContain('PAPER OF CUSTOMS')
+    expect(p.text()).not.toContain('REPORT OF THE CUSTOMS COMMITTEE')
   })
 
   it('takes goods back with a reason', async () => {
@@ -126,6 +126,10 @@ describe('goods exported again', () => {
   it('the file leaves out what was taken back', () => {
     const rows = returnsFile(HOME.returns)
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toMatchObject({ CODE: 'YARN', REASON: 'Rejected for good', 'PAPER OF CUSTOMS': 'CHECK-1' })
+    expect(rows[0]).toMatchObject({
+      CODE: 'YARN',
+      REASON: 'Rejected for good',
+      'REPORT OF THE CUSTOMS COMMITTEE': 'CHECK-1',
+    })
   })
 })

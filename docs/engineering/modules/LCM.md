@@ -4,7 +4,7 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**9.0 of 10** (before: 1.3). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**9.0 of 10** (before: 1.3). Measured 2026-12-24 on releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`
@@ -26,9 +26,9 @@ All cost of bringing goods in, divided over the goods.
 
 ## Regulatory basis
 
-| Id    | Requirement                                                              | Status  | Evidence                                                                                             | Still open                                                                                                                                       |
-| ----- | ------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | PARTIAL | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty | An accountant has to confirm which costs belong to the goods; IAS 2, paragraphs 10 to 17, is in the register, the Egyptian standard was not read |
+| Id    | Requirement                                                              | Status  | Evidence                                                                                             | Still open                                                                                                                    |
+| ----- | ------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| LCM-4 | Duty is taken from the declaration and never counted twice with a refund | PARTIAL | 32_landed.sql "7: a duty that came back", "7: suspended duty"; a missing duty leaves the total empty | The nine questions for the accountant were answered on 24 December 2026 and match the app; who answered them is not known yet |
 
 ## Automation
 

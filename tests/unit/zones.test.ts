@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { acceptedOf, acceptedToSave, dutyOnRest, missing, NONE } from '@/features/zones/lib/shortage'
 import {
   certificateForm,
   countsOf,
@@ -39,13 +40,38 @@ describe('a period of customs custody', () => {
   })
   it('keeps a count of 0 apart from no count', () => {
     expect(countsOf([line, { ...line, lot_no: 'D-2/1', counted: 0, reason: 'Fire' }])).toEqual({
-      [lineKey(line)]: { counted: '', reason: '' },
-      'YARN|D-2/1': { counted: '0', reason: 'Fire' },
+      [lineKey(line)]: { counted: '', reason: '', ...NONE },
+      'YARN|D-2/1': { counted: '0', reason: 'Fire', ...NONE },
     })
   })
   it('writes the period to a file with its differences', () => {
     const [row] = periodFile(period('FREE_ZONE', '2026-01-01', '2026-01-31'), [{ ...line, book: 10, counted: 8 }])
     expect(row).toMatchObject({ CODE: 'YARN', 'LAST DAY': '2026-01-31', BOOK: 10, COUNTED: 8, DIFFERENCE: -2 })
+  })
+})
+
+describe('a shortage in a free zone', () => {
+  const report = { accepted_as: 'LOSS_REPORT', accepted_qty: '4', accepted_pct: '4', accepted_ref: 'ICA-7' }
+  const at = (counted: string, more: object = {}) => ({ ...NONE, counted, ...more })
+  it('is only what is less than the book', () => {
+    expect([missing(100, '90'), missing(100, '110'), missing(100, '')]).toEqual([10, 0, 0])
+  })
+  it('bears duty on the part that no paper covers', () => {
+    const lot = { book: 100, duty_each: 2.5 }
+    expect(dutyOnRest(lot, at('90'))).toBe(25)
+    expect(dutyOnRest(lot, at('90', report))).toBe(15)
+    expect(dutyOnRest(lot, at('90', { ...report, accepted_qty: '12' }))).toBe(0)
+    expect(dutyOnRest(lot, at('90', { accepted_as: 'EVAPORATION' }))).toBe(25)
+  })
+  it('has no duty when the import does not say it', () => {
+    expect(dutyOnRest({ book: 100 }, at('90'))).toBeNull()
+  })
+  it('keeps no paper once nothing is missing', () => {
+    expect(acceptedToSave(100, at('100', report))).toEqual(NONE)
+    expect(acceptedToSave(100, at('90', report))).toMatchObject(report)
+    expect(acceptedOf({ accepted_as: 'EVAPORATION', accepted_qty: 3, accepted_ref: 'N-1' })).toEqual({
+      ...{ accepted_as: 'EVAPORATION', accepted_qty: '3', accepted_pct: '', accepted_ref: 'N-1' },
+    })
   })
 })
 

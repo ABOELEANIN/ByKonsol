@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live",
+  "commit": "releases 1 to 16 live; 17 (extra months with their paper, accepted shortages in a free zone, report of the customs committee) tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -51,7 +51,7 @@
       "weight": 12,
       "status": "partial",
       "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
-      "outstanding": "Every rule has a source, but no person has confirmed one"
+      "outstanding": "The owner answered on 24 December 2026 for 12 of the 23 sources; no name stands beside a source in the register yet, and 11 sources are open"
     },
     {
       "id": "F-2",
@@ -105,9 +105,8 @@
       "id": "F-8",
       "requirement": "Phase 8, checked as a whole",
       "weight": 8,
-      "status": "partial",
-      "evidence": "All ten scenarios with invented data; 336 of 336 cases of the operations matrix",
-      "outstanding": "Acceptance by a user"
+      "status": "pass",
+      "evidence": "All ten scenarios with invented data; 496 of 496 cases of the operations matrix; the owner of the app answered \"yes\" to all ten tasks of the page user on 24 December 2026"
     }
   ],
   "modules": {
@@ -182,8 +181,8 @@
           "requirement": "The period of 18 months and one more year has a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 33, in a translation",
-          "outstanding": "A person has to compare it with the Official Gazette"
+          "evidence": "Customs Law 207 of 2020, article 33, in a translation; extra months only with the approval of customs: 43_answers.sql",
+          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered in the register"
         },
         {
           "id": "TAD-7",
@@ -294,8 +293,8 @@
           "requirement": "The period of 18 months has a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more",
-          "outstanding": "Confirmation by a person"
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more; extra months only with the decree of the Minister of Finance: 43_answers.sql",
+          "outstanding": "The name of the person who confirms has to be entered in the register"
         },
         {
           "id": "DRW-7",
@@ -379,7 +378,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days",
-          "outstanding": "Confirmation by a person; from which day 10.5 % holds; talks of 2026 about the Israeli share"
+          "outstanding": "From which day 10.5 % holds; the name of the person who confirms; talks of 2026 about the Israeli share"
         },
         {
           "id": "QIZ-4",
@@ -574,7 +573,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone",
-          "outstanding": "Confirmation by a person"
+          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered"
         },
         {
           "id": "FZN-5",
@@ -582,8 +581,8 @@
           "requirement": "The rules of Investment Law 72 of 2017 have a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones",
-          "outstanding": "Confirmation by a person; which shortage is accepted (article 44)"
+          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones; a shortage is accepted only with a report of the Industrial Control Authority or for goods that evaporate: 43_answers.sql",
+          "outstanding": "The name of the person who confirms has to be entered"
         },
         {
           "id": "FZN-6",
@@ -694,7 +693,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "Law 83 of 2002, executive regulation, articles 20 and 21, on sczone.eg",
-          "outstanding": "Confirmation by a person; nothing was read about manufacturing and operating cost"
+          "outstanding": "The owner answered on 24 December 2026 that manufacturing and operating cost do not count; the name of the person who confirms has to be entered"
         },
         {
           "id": "EZN-5",
@@ -703,7 +702,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "Article 25; guarantee of the kind INSURANCE",
-          "outstanding": "Confirmation by a person"
+          "outstanding": "The owner answered \"yes\" on 24 December 2026; the name of the person who confirms has to be entered"
         },
         {
           "id": "EZN-6",
@@ -803,7 +802,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty",
-          "outstanding": "An accountant has to confirm which costs belong to the goods; IAS 2, paragraphs 10 to 17, is in the register, the Egyptian standard was not read"
+          "outstanding": "The nine questions for the accountant were answered on 24 December 2026 and match the app; who answered them is not known yet"
         },
         {
           "id": "LCM-5",
