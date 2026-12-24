@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import { unread } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
 import { changeVariants, itemxGet, itemxPacks, recipeList } from '../../../data/items'
@@ -19,6 +19,9 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
   const flashRef = useRef(flash)
   flashRef.current = flash
   const round = useRef(0)
+  // changes typed on the screen, and how many of them are saved: an answer never takes away one that is not saved yet
+  const typed = useRef(0)
+  const kept = useRef(0)
 
   const load = useCallback(
     async (c: string) => {
@@ -40,12 +43,13 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
         recipeId: recipeOf((rl.data as Any | null)?.recipes || [], c),
         version: mine,
       })
-      setAxes(axesOf(d.axes || []))
+      if (typed.current === kept.current) setAxes(axesOf(d.axes || []))
     },
     [supabase, tenant],
   )
   // another style: what belongs to the one before must not stay, or it could be saved into this one
   useEffect(() => {
+    kept.current = typed.current
     setNow(null)
     setAxes([])
   }, [style])
@@ -62,16 +66,22 @@ export function useStyle({ supabase, tenant, flash }: Pick<P, 'supabase' | 'tena
   }
   const saveAxes = () => change('fn_itemx_axes_save', { p_axes: namedAxes(axes) })
   async function run(work: () => Promise<string | null>) {
+    const before = typed.current
     setBusy(true)
     const done = await work()
     setBusy(false)
     if (!done) return
+    kept.current = before
     flash(done)
     reload()
   }
 
   return {
-    ...{ style, setStyle, now, axes, setAxes, busy, reload },
+    ...{ style, setStyle, now, axes, busy, reload },
+    setAxes: (next: SetStateAction<Axis[]>) => {
+      typed.current++
+      setAxes(next)
+    },
     makeStyle: () =>
       run(async () => ((await change('fn_itemx_template_set', { p_on: true })) ? 'This is now a style' : null)),
     save: () => run(async () => ((await saveAxes()) ? 'Sizes and colours saved' : null)),

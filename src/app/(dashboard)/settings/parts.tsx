@@ -85,7 +85,7 @@ export function Account({ user }: { user: Awaited<ReturnType<typeof getSignedIn>
 
 export function System() {
   return (
-    <SettingsCard id="system" icon="admin-panel" title="SYSTEM SETTINGS">
+    <SettingsCard id="system" icon="system-settings" title="SYSTEM SETTINGS">
       <div style={row}>
         <span style={label}>PLATFORM</span>
         <span style={{ ...value, color: '#38BDF8' }}>ByKONSOL LOGISTICS ORCHESTRATION</span>

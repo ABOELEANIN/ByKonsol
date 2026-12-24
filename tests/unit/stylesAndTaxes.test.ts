@@ -58,6 +58,16 @@ it('recipes that cannot be read do not look like a style without a recipe', asyn
   expect(flash).toHaveBeenCalledWith('Not allowed', false)
 })
 
+it('a size ticked while the style is read again stays, until it is saved', async () => {
+  const s = await style()
+  const sizes = () => s.now.is.axes.map(a => a.values)
+  await s.does(h => h.setAxes(list => list.map(a => ({ ...a, values: ['40', '41', '42'] }))))
+  await s.does(h => h.reload())
+  expect(sizes()).toEqual([['40', '41', '42']])
+  await s.does(h => h.save())
+  expect(sizes()).toEqual([['40', '41']]) // what the server answers after the saving
+})
+
 it('variants are made of the sizes on the screen: a change is saved first, and only then', async () => {
   const s = await style()
   await s.does(h => h.createVariants())

@@ -87,7 +87,7 @@ export default function ComplianceSettings({ company }: { company?: string }) {
   }
   const g = (n: number) => mods.filter(m => !m.base && m.group === n)
   return (
-    <SettingsCard id="compliance" icon="customs" title="COMPLIANCE SETTINGS">
+    <SettingsCard id="compliance" icon="compliance-settings" title="COMPLIANCE SETTINGS">
       <div
         style={{
           padding: '12px 20px',

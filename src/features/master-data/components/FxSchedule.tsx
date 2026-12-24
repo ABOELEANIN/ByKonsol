@@ -46,7 +46,7 @@ export default function FxSchedule() {
   }, [load])
   if (!s)
     return why ? (
-      <SettingsCard id="exchange-rates" icon="currency" title="EXCHANGE RATE SETTINGS">
+      <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE SETTINGS">
         <NoAnswer why={why} again={load} />
       </SettingsCard>
     ) : null // no portal admin: there is no such card
@@ -64,7 +64,7 @@ export default function FxSchedule() {
   }
 
   return (
-    <SettingsCard id="exchange-rates" icon="currency" title="EXCHANGE RATE SETTINGS">
+    <SettingsCard id="exchange-rates" icon="exchange-rate-settings" title="EXCHANGE RATE SETTINGS">
       <div style={{ ...small, padding: '12px 20px', borderBottom: line }}>
         Currency rates to EGP in Master Data, the same for every organization. Source: a free public daily rate.
       </div>
