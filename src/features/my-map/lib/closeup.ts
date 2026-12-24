@@ -1,6 +1,8 @@
 // My MAP close-up: one ship, plane, truck or site with its cargo, drawn with three.js (loaded on first use).
 // All models are built from simple shapes in world3d-models.ts.
-import { CloseUpScene, type Stage } from './closeupScene'
+import type { Slot, Stage } from './closeupScene'
+import { CloseUpReal } from './closeupReal'
+import { modelNames, type ModelSource, type RealModel } from './realModels'
 export type { W3CloseUp } from './closeupScene'
 import type { W3CloseUp } from './closeupScene'
 import type { Geo, Mat, Obj3D, Renderer, StdMat, Tex, Three } from './three-types'
@@ -14,7 +16,7 @@ export function loadThree(): Promise<Three> {
   return import(/* webpackChunkName: "three" */ 'three').then(m => (w.THREE = m))
 }
 
-export class CloseUpStage extends CloseUpScene {
+export class CloseUpStage extends CloseUpReal {
   private el: HTMLElement
   private renderer: Renderer
   private geos: Record<string, Model> = {}
@@ -26,7 +28,12 @@ export class CloseUpStage extends CloseUpScene {
   private ro: ResizeObserver
   onZoomOut: (() => void) | null = null
 
-  constructor(el: HTMLElement, THREE: Three) {
+  /** Without `models` everything is drawn from simple shapes */
+  constructor(
+    el: HTMLElement,
+    THREE: Three,
+    private models: ModelSource | null = null,
+  ) {
     super()
     const T = (this.T = THREE)
     this.el = el
@@ -153,15 +160,44 @@ export class CloseUpStage extends CloseUpScene {
     this.stagePadY = py
   }
 
+  /** Counts what is opened and closed: a model that comes too late is not shown any more */
+  private turn = 0
+  private marked: string | null = null
   openCloseUp(spec: W3CloseUp) {
+    const turn = ++this.turn
+    if (this.stage?.spec.key !== spec.key) {
+      this.marked = null
+      this.clear()
+    }
+    const got = this.models?.(this.T, modelNames(spec)) ?? null
+    if (!(got instanceof Promise)) return this.show(spec, got)
+    const wait = this.stage ? null : this.waiting()
+    const late = (m: RealModel[] | null) => {
+      wait?.remove()
+      if (this.alive && turn === this.turn) this.show(spec, m)
+    }
+    got.then(late).catch(() => late(null))
+  }
+
+  /** A turning ring while a model is on its way */
+  private waiting() {
+    const ring = document.createElement('div')
+    ring.style.cssText =
+      'position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#38BDF8'
+    ring.animate?.({ rotate: ['0deg', '360deg'] }, { duration: 900, iterations: Infinity })
+    this.el.appendChild(ring)
+    return ring
+  }
+
+  private show(spec: W3CloseUp, real: RealModel[] | null) {
     const T = this.T
     const prev = this.stage
     const keep =
       prev && prev.spec.key === spec.key && prev.spec.kind === spec.kind
         ? { yaw: prev.yaw, pitch: prev.pitch, dist: prev.dist, auto: prev.auto }
         : null
-    const focus = prev && keep ? prev.focus : null
-    this.closeCloseUp()
+    const focus = this.marked
+    this.clear()
     const kind = spec.kind
     const underway = spec.state === 'UNDERWAY'
     const air = kind === 'FLIGHT' && underway
@@ -202,6 +238,7 @@ export class CloseUpStage extends CloseUpScene {
       maxD: 12,
       tgt: new T.Vector3(0, 0.4, 0),
       want: new T.Vector3(0, 0.4, 0),
+      start: new T.Vector3(),
       auto: true,
       carry: root,
       ov: document.createElement('div'),
@@ -216,6 +253,29 @@ export class CloseUpStage extends CloseUpScene {
     st.ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden'
     this.el.appendChild(st.ov)
 
+    const slots = real ? this.realStage(st, real) : this.drawnStage(st)
+    this.placeCargo(st, slots, kind)
+    st.home = st.dist
+    st.start.copy(st.want)
+    if (keep) {
+      st.yaw = keep.yaw
+      st.pitch = keep.pitch
+      st.dist = keep.dist
+      st.auto = keep.auto
+    }
+    st.tgt.copy(st.want)
+    this.stage = st
+    this.resize()
+    if (focus) this.focusCargo(focus)
+  }
+
+  /** The model from simple shapes, with its surroundings */
+  private drawnStage(st: Stage): Slot[] {
+    const T = this.T
+    const { spec, root, scene: sc } = st
+    const kind = spec.kind
+    const underway = spec.state === 'UNDERWAY'
+    const air = kind === 'FLIGHT' && underway
     // the model itself
     const twin =
       kind === 'CUSTOMS' && spec.type === 'place' && spec.sub && spec.sub.indexOf('TWIN|') === 0
@@ -226,18 +286,7 @@ export class CloseUpStage extends CloseUpScene {
     // cargo and names move with ships and planes
     if (kind === 'VESSEL' || kind === 'FLIGHT') st.carry = model
     const carry = st.carry
-    const slots: { p: number[]; type: string }[] = []
-    const ground = (color: string, y = 0) => {
-      const g = new T.Mesh(
-        new T.CircleGeometry(40, 64),
-        new T.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }),
-      )
-      g.rotation.x = -Math.PI / 2
-      g.position.y = y
-      g.receiveShadow = true
-      sc.add(g)
-      return g
-    }
+    const slots: Slot[] = []
     if (kind === 'VESSEL') {
       this.stageSea(st, underway, 0.05)
       model.userData.bob = true
@@ -272,7 +321,7 @@ export class CloseUpStage extends CloseUpScene {
       } else {
         root.position.y = 0.55
         this.gear(root)
-        ground('#9CA3AB')
+        this.ground(sc, '#9CA3AB')
         this.apronLines(sc)
       }
       st.yaw = 2.0
@@ -285,7 +334,7 @@ export class CloseUpStage extends CloseUpScene {
       const txt = (spec.sub || spec.name).toUpperCase()
       this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [0.343, 0.72, 0.24], Math.PI / 2)
       this.decal(root, txt, 1.2, 0.12, '#1D4E89', null, [-0.343, 0.72, 0.24], -Math.PI / 2)
-      ground('#D8C9A6')
+      this.ground(sc, '#D8C9A6')
       this.stageRoad(st, underway)
       st.yaw = 2.2
       st.dist = 3.4
@@ -311,10 +360,10 @@ export class CloseUpStage extends CloseUpScene {
         root.add(ship)
         yard = { x: 1.2, z: -0.95, cols: 4, rows: 5, dx: 0.3, dz: 0.34 }
       } else if (kind === 'AIRPORT') {
-        ground('#C9C2AE')
+        this.ground(sc, '#C9C2AE')
         yard = { x: 1.35, z: -0.7, cols: 4, rows: 5, dx: 0.3, dz: 0.32 }
       } else {
-        ground(kind === 'CUSTOMS' ? '#D9CDAE' : '#CFC8B4')
+        this.ground(sc, kind === 'CUSTOMS' ? '#D9CDAE' : '#CFC8B4')
         const yp = new T.Mesh(
           new T.BoxGeometry(1.9, 0.02, 1.15),
           new T.MeshStandardMaterial({ color: '#8E949A', roughness: 0.9 }),
@@ -401,21 +450,14 @@ export class CloseUpStage extends CloseUpScene {
       st.dist = twin ? 6.2 : kind === 'OFFICE' ? 5.2 : 4.8
       st.want.set(kind === 'PORT' || kind === 'AIRPORT' ? 0.4 : 0, 0.35, 0.35)
     }
-    this.placeCargo(st, slots, kind)
-    st.home = st.dist
-    if (keep) {
-      st.yaw = keep.yaw
-      st.pitch = keep.pitch
-      st.dist = keep.dist
-      st.auto = keep.auto
-    }
-    st.tgt.copy(st.want)
-    this.stage = st
-    this.resize()
-    if (focus) this.focusCargo(focus)
+    return slots
   }
 
   closeCloseUp() {
+    this.turn++
+    this.clear()
+  }
+  private clear() {
     const st = this.stage
     if (!st) return
     this.stage = null
@@ -429,6 +471,7 @@ export class CloseUpStage extends CloseUpScene {
     })
     Object.keys(this.mats).forEach(k => keepM.add(this.mats[k]))
     st.scene.traverse(obj => {
+      if (obj.userData.shared) return
       const o = obj as Obj3D & { geometry?: Geo; material?: Mat & { map?: Tex | null } }
       if (o.geometry && !keepG.has(o.geometry)) o.geometry.dispose()
       if (o.material && !keepM.has(o.material)) {
@@ -442,6 +485,7 @@ export class CloseUpStage extends CloseUpScene {
 
   /** Light up one shipment's cargo and dim the rest (null shows all). */
   focusCargo(ref: string | null) {
+    this.marked = ref
     const st = this.stage
     if (!st) return
     st.focus = ref
@@ -466,7 +510,7 @@ export class CloseUpStage extends CloseUpScene {
         st.dist = Math.min(st.dist, this.stageNear(st.spec.kind))
       }
     } else {
-      st.want.copy(this.stageHome(st))
+      st.want.copy(st.start)
       st.dist = Math.max(st.dist, st.home)
     }
     st.tags.forEach(tg => {
@@ -477,15 +521,6 @@ export class CloseUpStage extends CloseUpScene {
   private stageNear(kind: string) {
     return kind === 'FLIGHT' ? 2.0 : kind === 'TRUCK' ? 2.2 : 2.8
   }
-  private stageHome(st: Stage) {
-    const T = this.T,
-      k = st.spec.kind
-    if (k === 'VESSEL') return new T.Vector3(0, 0.45, 0)
-    if (k === 'FLIGHT') return new T.Vector3(0, st.root.position.y, -0.1)
-    if (k === 'TRUCK') return new T.Vector3(0, 0.45, 0)
-    return new T.Vector3(k === 'PORT' || k === 'AIRPORT' ? 0.4 : 0, 0.35, 0.35)
-  }
-
   private kitFor(kind: string, seed: number, vtype?: string | null) {
     const T = this.T
     const vt = vesselType(vtype)

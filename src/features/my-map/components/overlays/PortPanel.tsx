@@ -20,7 +20,14 @@ export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['port
   }
   const zoomIn = () => {
     const twin = p.nb && ['TWIN', d?.cc || '', p.nb.cc, d2?.name || p.nb.name || p.nb.cc, p.nb.code || ''].join('|')
-    setPortCu({ code: p.code, unl: d?.unl || p.code, kind: closeUpKind(p.kind), name: d?.name || p.name, twin })
+    setPortCu({
+      code: p.code,
+      unl: d?.unl || p.code,
+      kind: closeUpKind(p.kind),
+      name: d?.name || p.name,
+      twin,
+      pin: p.kind,
+    })
     setCargoSel(null)
     setCloseUp({ type: 'place', key: 'pin:' + p.code })
   }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CloseUpStage, loadThree } from '../../lib/closeup'
+import { realModels } from '../../lib/realModels'
 import { cargoColors, closeUpPlace, closeUpShips, closeUpSpec } from '../../lib/closeUpOf'
 import type { CloseUpTarget, PortPin } from '../../lib/closeUpOf'
 import { placeKey, type Sel } from '../../lib/map-helpers'
@@ -67,7 +68,7 @@ export function useCloseUp({ target, data, globe, w3Ready, w3El, stageRef, setSe
     loadThree()
       .then(T => {
         if (gone || stageRef.current || !w3El.current) return
-        const st = (stageRef.current = new CloseUpStage(w3El.current, T))
+        const st = (stageRef.current = new CloseUpStage(w3El.current, T, realModels))
         st.onZoomOut = () => {
           leaveRef.current()
         }
