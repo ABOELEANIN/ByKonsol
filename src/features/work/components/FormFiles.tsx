@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { formFileUrl, uploadFormFile } from '../data/files'
 import { C, exo, mono } from '@/shared/ui/kit'
@@ -78,129 +78,152 @@ async function keep(step: string, file: File): Promise<FileRef | string> {
   return refused || { path, name: file.name, size: file.size, type: file.type || '' }
 }
 
-export function FilePicker({
-  f,
-  value,
-  set,
-  ssId,
-  disabled,
-  single,
-}: {
+/** Keeps as many of the chosen files as there is room for, and says what was not kept */
+async function keepAll(step: string, chosen: File[], room: number, max: number) {
+  const added: FileRef[] = []
+  const refused = chosen.length > room ? [`Up to ${max} files`] : []
+  for (const file of chosen.slice(0, room)) {
+    const kept = await keep(step, file)
+    if (typeof kept === 'string') refused.push(kept)
+    else added.push(kept)
+  }
+  return { added, refused }
+}
+
+/** The picture of the first file, when it is one */
+function usePicture(first: FileRef | undefined) {
+  const [picture, setPicture] = useState('')
+  const path = first?.type.startsWith('image/') ? first.path : ''
+  useEffect(() => {
+    if (!path) {
+      setPicture('')
+      return
+    }
+    let live = true // the picture of the file before must not come in after it was replaced
+    formFileUrl(createClient(), path, 600).then(({ data }) => live && setPicture(data?.signedUrl || ''))
+    return () => {
+      live = false
+    }
+  }, [path])
+  return picture
+}
+
+const NotYet = ({ max, single, accept }: { max: number; single?: boolean; accept?: string }) => (
+  <div
+    style={{
+      fontFamily: exo,
+      fontSize: 13,
+      color: C.muted,
+      border: `1px dashed ${C.line}`,
+      borderRadius: 6,
+      padding: '10px 12px',
+    }}
+  >
+    {single ? 'One file, shown inline' : `Up to ${max} files`}
+    {accept ? ` · ${accept}` : ''} — uploaded when the form is filled in
+  </div>
+)
+const Picture = ({ src, name }: { src: string; name: string }) => (
+  <img
+    src={src}
+    alt={name}
+    style={{
+      maxWidth: '100%',
+      maxHeight: 260,
+      objectFit: 'contain',
+      borderRadius: 6,
+      border: `1px solid ${C.border}`,
+      background: C.bg,
+    }}
+  />
+)
+
+type ChooseProps = { busy: boolean; single?: boolean; some: boolean; accept?: string; upload: Upload }
+type Upload = (list: FileList | null) => Promise<void>
+/** The button that opens the files of this device */
+function Choose({ busy, single, some, accept, upload }: ChooseProps) {
+  const one = some ? 'REPLACE FILE' : 'CHOOSE FILE'
+  const what = single ? one : 'ADD FILES'
+  return (
+    <label
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        alignSelf: 'flex-start',
+        cursor: busy ? 'wait' : 'pointer',
+        border: `1px dashed ${C.line}`,
+        borderRadius: 6,
+        padding: '8px 12px',
+        fontFamily: mono,
+        fontSize: 12,
+        letterSpacing: '0.03em',
+        color: C.sec,
+      }}
+    >
+      {busy ? 'UPLOADING…' : what}
+      <input
+        type="file"
+        multiple={!single}
+        accept={accept || (single ? 'image/*,.pdf' : undefined)}
+        disabled={busy}
+        onChange={async e => {
+          const box = e.currentTarget
+          await upload(box.files)
+          box.value = '' // the same file can be chosen again
+        }}
+        style={{ display: 'none' }}
+      />
+    </label>
+  )
+}
+
+type PickerProps = {
   f: FormFieldDef
   value: string
   set: (v: string) => void
   ssId?: string
   disabled?: boolean
   single?: boolean
-}) {
-  const pr = fieldOpts(f)
-  const files = filesIn(value)
+}
+/** Puts files with the step; `max` is 1 for a field of one file, whose file is replaced */
+function useUpload({ set, ssId, single }: PickerProps, files: FileRef[], max: number) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [preview, setPreview] = useState('')
-  const input = useRef<HTMLInputElement>(null)
-  const max = single ? 1 : Number(pr.maxFiles || 10)
-
-  const firstPath = files[0]?.path
-  useEffect(() => {
-    const first = files[0]
-    if (!single || !first || !first.type.startsWith('image/')) {
-      setPreview('')
-      return
-    }
-    let live = true // the picture of the file before must not come in after it was replaced
-    formFileUrl(createClient(), first.path, 600).then(({ data }) => live && setPreview(data?.signedUrl || ''))
-    return () => {
-      live = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sign only when the first file changes
-  }, [single, firstPath])
-
-  async function upload(list: FileList | null) {
+  const kept = single ? [] : files
+  const upload = async (list: FileList | null) => {
     if (!list || !ssId) return
     setErr('')
     setBusy(true)
-    const added: FileRef[] = []
-    const chosen = Array.from(list)
-    const room = Math.max(0, max - (single ? 0 : files.length))
-    const refused = chosen.length > room ? [`Up to ${max} files`] : []
-    for (const file of chosen.slice(0, room)) {
-      const kept = await keep(ssId, file)
-      if (typeof kept === 'string') refused.push(kept)
-      else added.push(kept)
-    }
+    const { added, refused } = await keepAll(ssId, Array.from(list), Math.max(0, max - kept.length), max)
     setBusy(false)
     setErr(refused.join(' · '))
-    if (added.length) set(JSON.stringify(single ? added.slice(0, 1) : [...files, ...added]))
-    if (input.current) input.current.value = ''
+    if (added.length) set(JSON.stringify([...kept, ...added]))
   }
+  return { busy, err, upload, full: kept.length >= max }
+}
 
-  if (!ssId)
-    return (
-      <div
-        style={{
-          fontFamily: exo,
-          fontSize: 13,
-          color: C.muted,
-          border: `1px dashed ${C.line}`,
-          borderRadius: 6,
-          padding: '10px 12px',
-        }}
-      >
-        {single ? 'One file, shown inline' : `Up to ${max} files`}
-        {pr.accept ? ` · ${pr.accept}` : ''} — uploaded when the form is filled in
-      </div>
-    )
+function Preview({ files, single }: { files: FileRef[]; single?: boolean }) {
+  const file = single ? files[0] : undefined
+  const src = usePicture(file)
+  return src && file ? <Picture src={src} name={file.name} /> : null
+}
+
+export function FilePicker(p: PickerProps) {
+  const { value, set, ssId, disabled, single } = p
+  const { accept, maxFiles } = fieldOpts(p.f)
+  const files = filesIn(value)
+  const max = single ? 1 : Number(maxFiles || 10)
+  const { busy, err, upload, full } = useUpload(p, files, max)
+  if (!ssId) return <NotYet max={max} single={single} accept={accept} />
+  const off = disabled || busy
+  const remove = (i: number) => set(JSON.stringify(files.filter((_, j) => j !== i)))
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {single && preview && (
-        <img
-          src={preview}
-          alt={files[0]?.name || ''}
-          style={{
-            maxWidth: '100%',
-            maxHeight: 260,
-            objectFit: 'contain',
-            borderRadius: 6,
-            border: `1px solid ${C.border}`,
-            background: C.bg,
-          }}
-        />
-      )}
-      {files.length > 0 && (
-        <FileList
-          files={files}
-          onRemove={disabled || busy ? undefined : i => set(JSON.stringify(files.filter((_, j) => j !== i)))}
-        />
-      )}
-      {!disabled && (single || files.length < max) && (
-        <label
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            alignSelf: 'flex-start',
-            cursor: busy ? 'wait' : 'pointer',
-            border: `1px dashed ${C.line}`,
-            borderRadius: 6,
-            padding: '8px 12px',
-            fontFamily: mono,
-            fontSize: 12,
-            letterSpacing: '0.03em',
-            color: C.sec,
-          }}
-        >
-          {busy ? 'UPLOADING…' : single && files.length ? 'REPLACE FILE' : single ? 'CHOOSE FILE' : 'ADD FILES'}
-          <input
-            ref={input}
-            type="file"
-            multiple={!single}
-            accept={pr.accept || (single ? 'image/*,.pdf' : undefined)}
-            disabled={busy}
-            onChange={e => upload(e.target.files)}
-            style={{ display: 'none' }}
-          />
-        </label>
+      <Preview files={files} single={single} />
+      {files.length > 0 && <FileList files={files} onRemove={off ? undefined : remove} />}
+      {!disabled && !full && (
+        <Choose busy={busy} single={single} some={files.length > 0} accept={accept} upload={upload} />
       )}
       {err && <div style={{ fontFamily: exo, fontSize: 13, color: C.red }}>{err}</div>}
     </div>

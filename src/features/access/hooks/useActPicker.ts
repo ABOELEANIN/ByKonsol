@@ -4,6 +4,23 @@ import { actAsCustomers, actAsPartiesForV2, actAsPartiesV2 } from '../data/acces
 import { ACT_OPEN, type ActAsState } from '../components/actAsShared'
 import { useAnswer } from './useAnswer'
 
+/** The kind of organization and the customer the window starts with */
+const startOf = (st: ActAsState | null) => ({
+  plat: !!st?.platform,
+  type: st?.types?.[0] || (st?.internal_ok ? 'INT' : ''),
+  customer: st?.manager_customer_id || st?.customer_id,
+})
+
+/** Internal User (INT) is not acting for an organization: there is nothing to list. The portal has to choose a customer first. */
+const hasParties = (type: string, customer: string) => !!type && type !== 'INT' && !!customer
+
+/** The Portal Customers to choose from; the first one until somebody chose */
+function useCustomer(supabase: ReturnType<typeof createClient>, on: boolean, chosen: string | null | undefined) {
+  const ask = useCallback(() => actAsCustomers(supabase), [supabase])
+  const customers = useAnswer(on ? ask : null)
+  return { customers, customer: chosen || customers.rows?.[0]?.customer_id || '' }
+}
+
 /** What is chosen in the ACT AS window: the Portal Customer, the kind of organization and the search, with the lists they give */
 export function useActPicker(st: ActAsState | null) {
   const [supabase] = useState(() => createClient())
@@ -11,12 +28,11 @@ export function useActPicker(st: ActAsState | null) {
   const [picked, setPicked] = useState('')
   const [q, setQ] = useState('')
   const [chosen, setChosen] = useState('')
-  const plat = !!st?.platform
-  const type = picked || st?.types?.[0] || (st?.internal_ok ? 'INT' : '')
+  const start = startOf(st)
+  const { plat } = start
+  const type = picked || start.type
 
-  const askCustomers = useCallback(() => actAsCustomers(supabase), [supabase])
-  const customers = useAnswer(open && plat ? askCustomers : null)
-  const customer = chosen || st?.manager_customer_id || st?.customer_id || customers.rows?.[0]?.customer_id || ''
+  const { customers, customer } = useCustomer(supabase, open && plat, chosen || start.customer)
 
   const askParties = useCallback(
     () =>
@@ -25,7 +41,8 @@ export function useActPicker(st: ActAsState | null) {
         : actAsPartiesV2(supabase, { p_type: type, p_q: q || null }),
     [supabase, plat, customer, type, q],
   )
-  const parties = useAnswer(open && type && type !== 'INT' && (!plat || customer) ? askParties : null, 250)
+  const listed = open && hasParties(type, plat ? customer : 'own')
+  const parties = useAnswer(listed ? askParties : null, 250)
 
   useEffect(() => {
     const h = () => setOpen(true)

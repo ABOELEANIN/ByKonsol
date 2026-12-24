@@ -306,7 +306,7 @@
       "requirement": "Functions stay simple",
       "threshold": "Complexity at most 10, nesting at most 3, or a reason",
       "method": "npm run structure:check (complexity)",
-      "result": "308 over 10 (366 at the start), none over 50 (20 at the start). The sum may not grow",
+      "result": "272 over 10 (366 at the start), none over 50 (20 at the start). The sum may not grow",
       "status": "fail",
       "action": "ENG-008"
     },
@@ -346,7 +346,7 @@
       "requirement": "Unit tests reach the code",
       "threshold": "90% of lines",
       "method": "npm test: vitest --coverage over all of src",
-      "result": "91.3% of 28,961 lines by the unit tests alone (24 Dec)",
+      "result": "91.5% of 29,411 lines by the unit tests alone (24 Dec)",
       "status": "pass",
       "action": "Keep: npm test fails below 89%"
     },
@@ -356,7 +356,7 @@
       "requirement": "Unit tests reach the branches",
       "threshold": "85% of branches",
       "method": "vitest --coverage over all of src",
-      "result": "85.3% of 28,909 branches (24 Dec)",
+      "result": "85.2% of 28,294 branches (24 Dec)",
       "status": "pass",
       "action": "Keep: npm test fails below 83%"
     },

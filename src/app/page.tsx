@@ -20,26 +20,45 @@ const FONTS =
 /** The assistant box texts saved in the website editor. */
 type AssistantText = { enabled?: boolean; title?: string; greeting?: string }
 
-export default async function Landing() {
-  let content: unknown = null,
-    assistant: AssistantText | null = null
+type Saved = { content: unknown; assistant: AssistantText | null }
+/** What the website editor saved; nothing when it cannot be read, so the original design is shown */
+async function savedContent(): Promise<Saved> {
   try {
-    const supabase = await createClient()
-    const { data } = await siteContents(supabase, ['landing', 'assistant'])
-    content = (data || []).find(r => r.key === 'landing')?.content ?? null
-    assistant = ((data || []).find(r => r.key === 'assistant')?.content ?? null) as AssistantText | null
+    const { data } = await siteContents(await createClient(), ['landing', 'assistant'])
+    const of = (key: string): unknown => data?.find(r => r.key === key)?.content ?? null
+    return { content: of('landing'), assistant: of('assistant') as AssistantText | null }
   } catch {
-    /* fall back to the original design */
+    return { content: null, assistant: null }
   }
+}
+/** The language the visitor chose at the gate, or nothing when the gate was not passed yet */
+async function chosenLocale() {
+  try {
+    const kept = await cookies()
+    const chosen = kept.get('byk_lang')?.value
+    return isLocale(chosen) && kept.get('byk_gate')?.value === '1' ? chosen : null
+  } catch {
+    return null
+  }
+}
+
+const GREETING = 'Hi! I can explain how ByKONSOL works and how it helps logistics teams. What would you like to know?'
+type WidgetProps = { saved: AssistantText | null; theme: ReturnType<typeof normalize>['theme'] }
+const Assistant = ({ saved, theme }: WidgetProps) =>
+  saved?.enabled === false ? null : (
+    <AssistantWidget
+      title={saved?.title || 'Ask about ByKONSOL'}
+      theme={theme}
+      greeting={saved?.greeting || GREETING}
+    />
+  )
+
+export default async function Landing() {
+  const { content, assistant } = await savedContent()
   const c = normalize(content)
   const nonce = (await headers()).get('x-nonce') || undefined
-  let chosen: string | undefined
-  let seen = false
-  try {
-    chosen = (await cookies()).get('byk_lang')?.value
-    seen = (await cookies()).get('byk_gate')?.value === '1'
-  } catch {}
-  if (!isLocale(chosen) || !seen)
+  const chosen = await chosenLocale()
+  if (!chosen)
     return (
       <>
         <link rel="stylesheet" href={FONTS} />
@@ -55,16 +74,7 @@ export default async function Landing() {
       </style>
       <LandingView c={c} />
       <LanguageChip locale={chosen} theme={c.theme} nonce={nonce} />
-      {assistant?.enabled !== false && (
-        <AssistantWidget
-          title={assistant?.title || 'Ask about ByKONSOL'}
-          theme={c.theme}
-          greeting={
-            assistant?.greeting ||
-            'Hi! I can explain how ByKONSOL works and how it helps logistics teams. What would you like to know?'
-          }
-        />
-      )}
+      <Assistant saved={assistant} theme={c.theme} />
     </>
   )
 }

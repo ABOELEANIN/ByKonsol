@@ -6,6 +6,7 @@ import { askClaude, type Meter } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { rateKey, rateOk } from '@/features/signup/server'
 import { createAdminClient } from '@/infra/supabase/admin'
+import type { AnyDb } from '@/infra/supabase/types'
 import { asSent, id, readBody, text } from '@/infra/http/input' // eslint-disable-line local/checked-input -- see REQUEST
 import { aiMeter } from '@/features/platform/api'
 import { flowAiKey, flowAiStatus, isSuperAdmin, toolById, shipmentForTool } from '@/features/shipments/api'
@@ -93,15 +94,10 @@ const RUN_SCHEMA = {
   required: ['checks', 'verdict', 'summary'],
 }
 
-async function ask(
-  key: string,
-  model: string,
-  system: string,
-  user: string,
-  name: string,
-  schema: object,
-  meter: Meter,
-) {
+/** Who asks, with which key and model */
+type Asking = { db: Awaited<ReturnType<typeof createClient>>; admin: AnyDb; key: string; model: string }
+type Question = { system: string; user: string; name: string; schema: object }
+async function ask({ key, model }: Asking, { system, user, name, schema }: Question, meter: Meter) {
   const question = {
     model,
     max_tokens: 3000,
@@ -116,6 +112,45 @@ async function ask(
 // current and data are only quoted, cut to length, in the question to the AI
 const REQUEST = { mode: text, prompt: text, toolId: id, shipmentId: id, current: asSent, data: asSent }
 
+type Body = Awaited<ReturnType<typeof readBody<typeof REQUEST>>>
+
+async function draft(a: Asking, { prompt, current }: Body) {
+  const { data: isSA } = await isSuperAdmin(a.db)
+  if (!isSA) return refuse('Only the Portal Super Admin can design tools', 403)
+  if (prompt.length < 8) return refuse('Describe the tool in a sentence or two', 400)
+  const now = current
+    ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(current).slice(0, 8000)}`
+    : ''
+  const question = { system: DRAFT_GUIDE, user: prompt.slice(0, 4000) + now, name: 'tool', schema: DRAFT_SCHEMA }
+  const spec = await ask(a, question, aiMeter(a.admin, null, 'tool-draft'))
+  if (!spec?.name) return refuse('The AI did not return a tool. Try describing it differently.', 502)
+  return NextResponse.json({ ok: true, spec })
+}
+
+type Tool = NonNullable<Awaited<ReturnType<typeof toolById>>['data']>
+function guideOf(tool: Tool) {
+  const checks = (tool.checks || []) as { category?: string; rule?: string }[]
+  const rules = checks.map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'
+  return `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${rules}`
+}
+
+async function check(a: Asking, { toolId, shipmentId, data }: Body) {
+  const { data: tool } = await toolById(a.db, toolId)
+  if (!tool) return refuse('Tool not found', 404)
+  const { data: ship } = await shipmentForTool(a.db, shipmentId)
+  if (!ship) return refuse('Shipment not found', 404)
+  const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(data || {}).slice(0, 20000)}`
+  const question = { system: guideOf(tool), user, name: 'result', schema: RUN_SCHEMA }
+  const result = await ask(a, question, aiMeter(a.admin, ship.tenant_id, 'tool'))
+  if (!result) return refuse('The AI did not return a result', 502)
+  return NextResponse.json({ ok: true, result })
+}
+
+const WORK = new Map<string, (a: Asking, b: Body) => Promise<NextResponse>>([
+  ['draft', draft],
+  ['run', check],
+])
+
 export async function POST(req: NextRequest) {
   const body = await readBody(req, REQUEST, { large: true })
   const supabase = await createClient()
@@ -128,50 +163,12 @@ export async function POST(req: NextRequest) {
   const [{ data: key }, { data: st }] = await Promise.all([flowAiKey(admin), flowAiStatus(supabase)])
   if (!key)
     return refuse('No AI key is saved yet. The Portal Super Admin can add it in AI Logistics Manager › AI KEY.', 400)
-  const model = st?.model || 'claude-sonnet-5-5'
+  const asking = { db: supabase, admin, key: key as string, model: st?.model || 'claude-sonnet-5-5' }
 
+  const work = WORK.get(body.mode)
+  if (!work) return refuse('Unknown request', 400)
   try {
-    if (body.mode === 'draft') {
-      const { data: isSA } = await isSuperAdmin(supabase)
-      if (!isSA) return refuse('Only the Portal Super Admin can design tools', 403)
-      const prompt = body.prompt
-      if (prompt.length < 8) return refuse('Describe the tool in a sentence or two', 400)
-      const current = body.current
-        ? `\n\nThe tool as it is now (improve it, keep what still fits):\n${JSON.stringify(body.current).slice(0, 8000)}`
-        : ''
-      const spec = await ask(
-        key as string,
-        model,
-        DRAFT_GUIDE,
-        prompt.slice(0, 4000) + current,
-        'tool',
-        DRAFT_SCHEMA,
-        aiMeter(admin, null, 'tool-draft'),
-      )
-      if (!spec?.name) return refuse('The AI did not return a tool. Try describing it differently.', 502)
-      return NextResponse.json({ ok: true, spec })
-    }
-
-    if (body.mode === 'run') {
-      const { data: tool } = await toolById(supabase, body.toolId)
-      if (!tool) return refuse('Tool not found', 404)
-      const { data: ship } = await shipmentForTool(supabase, body.shipmentId)
-      if (!ship) return refuse('Shipment not found', 404)
-      const system = `You are the "${tool.name}" tool inside ByKonsol, a logistics portal. Check the answers strictly against the rules. Never invent facts; if something cannot be checked from what is given, mark it NA and say what is missing. Verdict: PASS only if every rule passes, FAIL if any rule fails, REVIEW otherwise.\n\nInstructions:\n${tool.instructions || '(none)'}\n\nRules:\n${((tool.checks || []) as { category?: string; rule?: string }[]).map(c => `- [${c.category}] ${c.rule}`).join('\n') || '(none: judge only by the instructions)'}`
-      const user = `Shipment:\n${JSON.stringify(ship).slice(0, 6000)}\n\nAnswers entered in the tool:\n${JSON.stringify(body.data || {}).slice(0, 20000)}`
-      const out = await ask(
-        key as string,
-        model,
-        system,
-        user,
-        'result',
-        RUN_SCHEMA,
-        aiMeter(admin, ship.tenant_id, 'tool'),
-      )
-      if (!out) return refuse('The AI did not return a result', 502)
-      return NextResponse.json({ ok: true, result: out })
-    }
-    return refuse('Unknown request', 400)
+    return await work(asking, body)
   } catch (e) {
     return refuse(errorText(e) || 'The AI service failed', 502)
   }

@@ -4,13 +4,88 @@ import { flowAutolayout } from '../data/flow'
 import { Badge, Btn, C, mono } from '@/shared/ui/kit'
 import { ago } from './flowShared'
 
+/** Somebody else is editing, or this person may only look */
+function Taken({ lock, takeOver }: { lock: NonNullable<FlowB['lock']>; takeOver: FlowB['takeOver'] }) {
+  return (
+    <div
+      role="status"
+      style={{
+        display: 'flex',
+        gap: 10,
+        alignItems: 'center',
+        padding: '9px 12px',
+        marginBottom: 10,
+        borderRadius: 8,
+        border: `1px solid ${C.amber}55`,
+        background: `${C.amber}12`,
+        fontSize: 13,
+        color: C.sec,
+      }}
+    >
+      <span aria-hidden>🔒</span>
+      <span style={{ flex: 1 }}>
+        {lock.can_edit ? (
+          <>
+            <b style={{ color: C.text }}>{lock.by || 'Someone'}</b> is editing this workflow
+            {lock.since ? ` (since ${ago(lock.since)})` : ''}. You can look around; it refreshes every 30 seconds and
+            unlocks when they leave.
+          </>
+        ) : (
+          'View only: only logistics managers can change workflows.'
+        )}
+      </span>
+      {lock.can_edit && (
+        <Btn small variant="ghost" color={C.amber} onClick={takeOver}>
+          TAKE OVER
+        </Btn>
+      )}
+    </div>
+  )
+}
+
+/** Publishing, and what is only possible once a workflow was published */
+function Publishing({ m }: { m: FlowB }) {
+  const live = !!m.tpl?.flow_version
+  const changed = live && !!m.tpl?.flow_dirty
+  const off = m.busy || m.ro
+  return (
+    <>
+      {changed && (
+        <Btn small variant="ghost" color={C.muted} onClick={m.discard} disabled={off}>
+          DISCARD CHANGES
+        </Btn>
+      )}
+      <Btn small onClick={m.publish} disabled={off || (live && !changed)}>
+        {live ? 'PUBLISH CHANGES' : 'TURN ON · PUBLISH'}
+      </Btn>
+      {live && (
+        <Btn small variant="ghost" color={C.green} onClick={m.startRun}>
+          ▶ START A RUN
+        </Btn>
+      )}
+    </>
+  )
+}
+
+/** A button that is coloured, and says something else, while its part is on */
+const Toggle = (p: { on: boolean; color: string; act: () => void; words: [on: string, off: string] }) => (
+  <Btn small variant="ghost" color={p.on ? p.color : C.sec} onClick={p.act}>
+    {p.words[p.on ? 0 : 1]}
+  </Btn>
+)
+
+/** Red with errors, amber with warnings only */
+function checkColor(errors: number, warns: number) {
+  if (errors) return C.red
+  return warns ? C.amber : C.sec
+}
+
 export default function FlowHeader({ m }: { m: FlowB }) {
   const {
     templateId,
     supabase,
     toast,
     tpl,
-    busy,
     speed,
     fs,
     toggleFs,
@@ -29,9 +104,6 @@ export default function FlowHeader({ m }: { m: FlowB }) {
     fitSoon,
     toggleSpeed,
     check,
-    publish,
-    discard,
-    startRun,
     errors,
     warns,
     status,
@@ -39,41 +111,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
   return (
     <>
       {toast}
-      {lock && !lock.mine && (
-        <div
-          role="status"
-          style={{
-            display: 'flex',
-            gap: 10,
-            alignItems: 'center',
-            padding: '9px 12px',
-            marginBottom: 10,
-            borderRadius: 8,
-            border: `1px solid ${C.amber}55`,
-            background: `${C.amber}12`,
-            fontSize: 13,
-            color: C.sec,
-          }}
-        >
-          <span aria-hidden>🔒</span>
-          <span style={{ flex: 1 }}>
-            {lock.can_edit ? (
-              <>
-                <b style={{ color: C.text }}>{lock.by || 'Someone'}</b> is editing this workflow
-                {lock.since ? ` (since ${ago(lock.since)})` : ''}. You can look around; it refreshes every 30 seconds
-                and unlocks when they leave.
-              </>
-            ) : (
-              'View only: only logistics managers can change workflows.'
-            )}
-          </span>
-          {lock.can_edit && (
-            <Btn small variant="ghost" color={C.amber} onClick={takeOver}>
-              TAKE OVER
-            </Btn>
-          )}
-        </div>
-      )}
+      {lock && !lock.mine && <Taken lock={lock} takeOver={takeOver} />}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
         <Badge color={status.c}>{status.t}</Badge>
         {tpl?.flow_published_at && (
@@ -82,9 +120,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
           </span>
         )}
         <span style={{ flex: 1 }} />
-        <Btn small variant="ghost" color={fs ? C.blue : C.sec} onClick={toggleFs}>
-          {fs ? '⤡ EXIT FULL SCREEN' : '⤢ FULL SCREEN'}
-        </Btn>
+        <Toggle on={fs} color={C.blue} act={toggleFs} words={['⤡ EXIT FULL SCREEN', '⤢ FULL SCREEN']} />
         <Btn small variant="ghost" color={C.purple} disabled={ro} onClick={() => setShowDescribe(true)}>
           ✨ DESCRIBE IT
         </Btn>
@@ -97,9 +133,7 @@ export default function FlowHeader({ m }: { m: FlowB }) {
         <Btn small variant="ghost" color={C.purple} disabled={!lock?.can_edit} onClick={() => setTesting(true)}>
           ▶ TEST RUN
         </Btn>
-        <Btn small variant="ghost" color={replay ? C.blue : C.sec} onClick={() => setPicker(p => !p)}>
-          {replay ? 'REPLAYING…' : 'REPLAY A RUN'}
-        </Btn>
+        <Toggle on={!!replay} color={C.blue} act={() => setPicker(p => !p)} words={['REPLAYING…', 'REPLAY A RUN']} />
         <Btn small variant="ghost" color={C.sec} onClick={() => setShowHistory(true)}>
           HISTORY
         </Btn>
@@ -115,25 +149,11 @@ export default function FlowHeader({ m }: { m: FlowB }) {
         >
           TIDY UP
         </Btn>
-        <Btn small variant="ghost" color={speed ? C.red : C.sec} onClick={toggleSpeed}>
-          {speed ? 'HIDE SPEED' : 'SHOW SPEED'}
-        </Btn>
-        <Btn small variant="ghost" color={errors ? C.red : warns ? C.amber : C.sec} onClick={check}>
+        <Toggle on={!!speed} color={C.red} act={toggleSpeed} words={['HIDE SPEED', 'SHOW SPEED']} />
+        <Btn small variant="ghost" color={checkColor(errors, warns)} onClick={check}>
           CHECK FOR MISTAKES · {errors}✕ {warns}!
         </Btn>
-        {!!tpl?.flow_version && tpl.flow_dirty && (
-          <Btn small variant="ghost" color={C.muted} onClick={discard} disabled={busy || ro}>
-            DISCARD CHANGES
-          </Btn>
-        )}
-        <Btn small onClick={publish} disabled={busy || ro || (!!tpl?.flow_version && !tpl.flow_dirty)}>
-          {tpl?.flow_version ? 'PUBLISH CHANGES' : 'TURN ON · PUBLISH'}
-        </Btn>
-        {!!tpl?.flow_version && (
-          <Btn small variant="ghost" color={C.green} onClick={startRun}>
-            ▶ START A RUN
-          </Btn>
-        )}
+        <Publishing m={m} />
       </div>
     </>
   )
