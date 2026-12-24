@@ -166,4 +166,7 @@ it('shows every level under it, and what to buy', async () => {
   expect(page.text()).toContain('└ FLOUR')
   expect(page.text()).toContain('Evaporate 5%')
   expect(page.text()).toContain('2.1053 KGM')
+  // it was worked out for another quantity
+  await page.fill('QTY TO MAKE', '20')
+  expect(page.text()).not.toContain('2.1053 KGM')
 })

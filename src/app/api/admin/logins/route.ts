@@ -151,11 +151,14 @@ async function mayCreate(supabase: AnyDb, me: Maker, invite: Invite, isCustomer:
   return ok === true
 }
 
-// whether one of the chosen ones is not among those of the organization
-async function foreign(ids: string[] | null | undefined, own: (ids: string[]) => PromiseLike<{ data: unknown }>) {
-  if (!ids?.length) return false
-  const { data } = await own(ids)
-  return ((data as unknown[] | null) || []).length !== ids.length
+const NO_ANSWER = () => refuse('Something went wrong. Please try again.', 503)
+type Answer = PromiseLike<{ data: unknown; error?: unknown }>
+/** Refuses with `why` when one of the chosen ones is not among those of the organization. */
+async function foreign(ids: string[] | null | undefined, own: (ids: string[]) => Answer, why: string) {
+  if (!ids?.length) return null
+  const { data, error } = await own(ids)
+  if (error) return NO_ANSWER()
+  return ((data as unknown[] | null) || []).length === ids.length ? null : refuse(why, 400)
 }
 
 /** Why the person cannot be entered like this: departments, functions and manager must be of their own organization. */
@@ -163,15 +166,21 @@ async function placeProblem(admin: AnyDb, invite: Invite) {
   const { organization_id, department_ids, manager_id } = invite
   // the functions of a waiting invite were looked at when it was made
   const function_ids = invite.id ? null : invite.function_ids
-  if (await foreign(department_ids, ids => departmentsOf(admin, organization_id, ids)))
-    return refuse('A chosen department belongs to another organization', 400)
-  if (await foreign(function_ids, ids => functionsOf(admin, organization_id, ids)))
-    return refuse('A chosen function belongs to another organization', 400)
-  if (manager_id) {
-    const { data: m } = await personOf(admin, manager_id, organization_id)
-    if (!m) return refuse('The manager must work in the same organization', 400)
-  }
-  return null
+  const department = await foreign(
+    department_ids,
+    ids => departmentsOf(admin, organization_id, ids),
+    'A chosen department belongs to another organization',
+  )
+  if (department) return department
+  const fn = await foreign(
+    function_ids,
+    ids => functionsOf(admin, organization_id, ids),
+    'A chosen function belongs to another organization',
+  )
+  if (fn || !manager_id) return fn
+  const { data: m, error } = await personOf(admin, manager_id, organization_id)
+  if (error) return NO_ANSWER()
+  return m ? null : refuse('The manager must work in the same organization', 400)
 }
 
 // writes the username to the invite; a new one comes back as the database wrote it
