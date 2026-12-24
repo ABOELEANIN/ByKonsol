@@ -406,10 +406,15 @@ read | core.tax_id_formats | SLDIXOU
 read | cst.acid | SLDIU
 read | cst.claim | SL
 read | cst.claim_event | SL
+read | cst.claim_file | SL
 read | cst.claim_line | SL
 read | cst.compliance_setting | SL
 read | cst.component_certificate | SL
 read | cst.component_line | SL
+read | cst.component_tax | SL
+read | cst.machine_payment | SL
+read | cst.machine_rule | SLX
+read | cst.machine_stay | SL
 read | cst.custody_count | SL
 read | cst.custody_period | SL
 read | cst.declaration | SLDIU
@@ -432,6 +437,7 @@ read | cst.support_rate | SLX
 read | cst.valuation_rule | SLX
 read | cst.zone_licence | SL
 read | cst.zone_move | SL
+read | cst.return_export | SL
 read | cst.zone_order | SL
 read | cst.zone_licence_goods | SL
 read | data_quality_score | S

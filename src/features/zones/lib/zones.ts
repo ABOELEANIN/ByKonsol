@@ -1,5 +1,6 @@
 // Periods of customs custody, component certificates and valuation rules as the database gives them, with the words of their codes.
 import type { Licence, Unlicensed } from './licences'
+import { taxForms, type Tax, type TaxForm } from './taxes'
 
 type Opt = { value: string; label: string }
 
@@ -71,6 +72,7 @@ export type Certificate = {
   prepared_by: string | null
   approved_by: string | null
   lines: Part[]
+  taxes: Tax[]
   money: {
     foreign_value: number
     local_value: number
@@ -179,6 +181,7 @@ export type CertificateForm = {
   id: string
   regime: string
   lines: PartForm[]
+  taxes: TaxForm[]
 } & Record<
   | 'certificate_no'
   | 'item_code'
@@ -216,6 +219,7 @@ export const certificateForm = (c: Partial<Certificate>, today: string): Certifi
     ...{ id: i + 1, kind: l.kind, item_code: l.item_code, lot_no: text(l.lot_no) },
     ...{ quantity: text(l.quantity), value: text(l.value) },
   })),
+  taxes: taxForms(c.taxes),
 })
 export const withPart = (f: CertificateForm, kind: Part['kind']): CertificateForm => ({
   ...f,

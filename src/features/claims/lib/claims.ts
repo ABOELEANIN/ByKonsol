@@ -1,4 +1,5 @@
 // Guarantees and claims as the database gives them, the words of their codes, and what can be done next with a claim.
+import type { Paper } from './papers'
 import type { Programme } from './programmes'
 
 type Opt = { value: string; label: string }
@@ -73,6 +74,7 @@ export type Claim = {
   written_off: number
   lines: ClaimLine[]
   events: ClaimEvent[]
+  files: Paper[]
 }
 export type Money = {
   currency: string
@@ -113,6 +115,7 @@ export type Home = {
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
   me: string | null
+  organization: string
   is_admin: boolean
   guarantees: Guarantee[]
   claims: Claim[]
@@ -234,6 +237,7 @@ export const DEADLINES: Opt[] = [
   { value: 'GUARANTEE', label: 'Guarantee ends' },
   { value: 'ACID', label: 'ACID number ends' },
   { value: 'CLAIM', label: 'Claim' },
+  { value: 'RETURN', label: 'Goods exported again: release by' },
   { value: 'PROGRAMME', label: 'Support programme: apply by' },
   { value: 'LICENCE', label: 'Licence of a zone ends' },
   { value: 'ORIGIN', label: 'Proof of origin ends' },
@@ -393,6 +397,18 @@ export function withLine(f: ClaimForm, id: string, part: Partial<LineForm> | nul
 
 /** What is left of an import line for this claim; its own amount counts as free, because the save replaces it */
 export const dutyLeft = (l: DutyLine, mine = 0) => Math.max(0, Math.round((l.entitled - l.claimed + mine) * 100) / 100)
+
+/** The claim with everything that is proven and not claimed yet. One claim has one currency: that of its lines, or of the first import. */
+export function withAllDuty(f: ClaimForm, rows: DutyLine[], mine: LineForm[] = []): ClaimForm {
+  const free = rows
+    .map(r => ({ r, left: dutyLeft(r, Number(mine.find(l => l.declaration_line_id === r.line_id)?.amount) || 0) }))
+    .filter(x => x.left > 0)
+  const chosen = rows.find(r => f.lines.some(l => l.declaration_line_id === r.line_id))
+  const currency = (chosen || free[0]?.r)?.currency
+  return free
+    .filter(x => x.r.currency === currency)
+    .reduce((now, x) => withLine(now, x.r.line_id, { amount: String(x.left) }), f)
+}
 
 /** What is left of the value of an export line in a programme */
 export const valueLeft = (l: ExportLine, programme: string, mine = 0) =>

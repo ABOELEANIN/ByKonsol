@@ -195,6 +195,17 @@ what was told, so a day is told once for each step and once after it has passed;
 until the organization chooses others (`cst.compliance_setting.notice_days`). They are a choice, not a rule of law. An organization without a manager
 is told through the portal admins. One organization that fails leaves a warning in the log of the database and is tried again the next day.
 
+## Goods that are exported again unchanged
+
+Foreign goods that leave as they came in get their duty back under a rule of their own (article 37), beside the materials in exported products
+(article 36). `public.fn_rcv_return_save` takes the quantity out of the lot (`goods_services.custody_release`, so it can never be used twice) and
+keeps in `cst.return_export` the export line, why the duty comes back (no local equivalent, or rejected for good) and the paper with which customs
+checked the goods before they left. The last day counts from the payment of the duty, not from the release: `entitlement_scheme.return_months`.
+
+`cst.fn_returns` is the one place that says whether a return proves anything: customs has to release the export by that day. `cst.fn_drawback` adds
+its share to what went into products, never above the whole import. An export line carries no more goods than it says. While the export is not
+released, its last day is among the DEADLINES. A return is taken back by a second row with a reason, not while a claim stands on it.
+
 ## Reports on paper
 
 `public.fn_tad_report` gives temporary admission between two days: opening, received, used, released, destroyed and what is left of each lot, the duty
@@ -241,3 +252,27 @@ What never counts twice, whatever the list says:
 | The same material in two exports           | The balance of the lot                        |
 | The same export in two periods of a zone   | One entry per export line                     |
 | Duty and its refund in the landed cost     | The refund counts when the money was received |
+
+## Papers of a claim
+
+`cst.claim_file` lists the papers of a claim: application, declarations, receipts, proof of exit, letters and so on. The file itself is in the
+private storage bucket `documents`, under `<organization>/claims/<claim>/`. Policies on `storage.objects` let only managers read and send files
+there, and refuse to delete a file that is in the list. `public.fn_rcv_file_save` checks that the file is in the folder of this claim and did
+arrive, and takes its size from the storage. `public.fn_rcv_file_remove` takes a paper out with a reason; the paper, the reason and the file stay.
+A cancelled claim takes no more papers. The app does not read what is in a paper and does not say whether the papers of a claim are complete.
+
+## Taxes beside the duty at a sale from a zone
+
+`cst.component_tax` keeps the taxes of a component certificate in the order in which they are worked out: which tax, its rate, what it is worked
+out on (value for customs, with duty, with duty and the taxes above, or the selling price) and the law or paper that gives the rate. The app
+knows no rate and proposes none. `cst.fn_certificate_taxes` works out the amounts. While a value is unknown, the tax stays empty, and so does
+every tax that counts it. Then the certificate cannot be approved. The approval keeps the amounts, and sending back clears them.
+
+## Machinery released temporarily
+
+`cst.machine_stay` lists the machines that customs released temporarily, each with its import line. `cst.machine_rule` keeps the charge: a
+share of the duty for each month or part of a month, and the most in a year, with its legal source and its days. `cst.fn_machines` works out
+the charge until today, or until the day the machine left. It stays empty while the duty or the rule is unknown. `cst.machine_payment` keeps
+what was paid, as the receipts of customs say. The law does not say from when a year is counted: the app counts from the release. At a final
+release customs takes the charge of that month off the duty; the app does not do that yet. Passenger cars and yachts have another charge and
+are not covered.

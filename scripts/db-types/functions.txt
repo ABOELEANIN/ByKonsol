@@ -290,11 +290,16 @@ fn_pv2_save_site(p jsonb)>json
 fn_queue(p_user uuid DEFAULT NULL::uuid)>TABLE(shipment_step_id uuid, status text, due_at timestamp with time zone, started_at timestamp with time zone, completed_at timestamp with time zone, step_id uuid, step_name text, step_description text, phase_name text, process_name text, shipment_id uuid, shipment_reference text, customer_company_id uuid, customer_company text, department_id uuid, department_name text, record_count bigint, has_form boolean, function_id uuid, function_name text)
 fn_rcv_claim_event_save(p jsonb)>void
 fn_rcv_claim_save(p jsonb)>uuid
+fn_rcv_file_remove(p_id bigint, p_note text)>void
+fn_rcv_file_save(p jsonb)>bigint
 fn_rcv_guarantee_move_save(p jsonb)>void
 fn_rcv_guarantee_save(p jsonb)>uuid
 fn_rcv_home()>jsonb
 fn_rcv_lines(p_kind text)>jsonb
 fn_rcv_payment_save(p jsonb)>void
+fn_rcv_return_save(p jsonb)>bigint
+fn_rcv_return_undo(p_id bigint, p_note text)>bigint
+fn_rcv_returns()>jsonb
 fn_rcv_setting_save(p_two_people boolean)>void
 fn_reg_source_save(p jsonb)>uuid
 fn_recipe_get(p_tenant uuid, p_recipe_id bigint)>jsonb
@@ -348,6 +353,11 @@ fn_submit_record(p_ss uuid, p_data jsonb)>uuid
 fn_table_column_remove(p_id uuid)>boolean
 fn_table_column_save(p_target text, p_label text, p_type text DEFAULT 'text'::text, p_options jsonb DEFAULT '[]'::jsonb, p_required boolean DEFAULT false, p_id uuid DEFAULT NULL::uuid, p_position integer DEFAULT NULL::integer)>uuid
 fn_table_columns(p_target text, p_company uuid DEFAULT NULL::uuid)>jsonb
+fn_tad_machine_remove(p_id uuid, p_note text)>void
+fn_tad_machine_save(p jsonb)>uuid
+fn_tad_machines()>jsonb
+fn_tad_payment_save(p jsonb)>bigint
+fn_tad_payment_undo(p_id bigint, p_note text)>void
 fn_template_create(p_company uuid, p_module uuid, p_name text, p_description text DEFAULT NULL::text, p_copy_from uuid DEFAULT NULL::uuid)>uuid
 fn_template_delete(p_id uuid)>void
 fn_template_step_assignments(p_template uuid)>TABLE(step_id uuid, departments bigint, open_work bigint, form_fields bigint)

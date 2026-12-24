@@ -78,6 +78,12 @@ describe('free and economic zones', () => {
     ...{ made_on: '2026-12-01', currency: 'EGP', manufacturing_cost: 10, operating_cost: 5, selling_price: 100 },
     ...{ rule_id: 'r1', status: 'DRAFT', money: { ...money, duty_product: null } },
     lines: [{ kind: 'FOREIGN', item_code: 'DYE', lot_no: 'USED', quantity: 2, value: 4 }],
+    taxes: [
+      {
+        ...{ place: 1, tax_type: 'EXCISE', base: 'CUSTOMS_VALUE', rate_pct: 4, paper: 'Letter 7' },
+        ...{ base_amount: 50, amount: 2 },
+      },
+    ],
   } as unknown as Certificate
   const HOME: Home = {
     ...{ is_admin: true, on: true, periods: [period, closed], certificates: [certificate], licences: [] },
@@ -219,6 +225,44 @@ describe('free and economic zones', () => {
     await page.fill('REASON', 'Asked customs')
     await page.press('SAVE')
     expect(sent('fn_zone_certificate_step').p).toMatchObject({ id: 'c1', action: 'APPROVE', note: 'Asked customs' })
+  })
+
+  it('taxes beside the duty: each with its rate and its paper, and one that is unknown leaves the sum unknown', async () => {
+    await zones({}, 'COMPONENT CERTIFICATES')
+    await page.press('EDIT')
+    await page.press('+ TAX')
+    const [, second] = page.at.querySelectorAll<HTMLSelectElement>('[aria-label="Tax"]')
+    second.setAttribute('data-second', '')
+    await page.type('VAT', '[data-second]')
+    const last = [...page.at.querySelectorAll('tr')].at(-1)!
+    last.setAttribute('data-row', '')
+    await page.type('WITH_DUTY_AND_TAXES', '[data-row] [aria-label="Worked out on"]')
+    await page.type('9', '[data-row] [aria-label="Rate of the tax"]')
+    await page.type('Law 5', '[data-row] [aria-label="Law or paper of the rate"]')
+    await page.press('SAVE')
+    expect(sent('fn_zone_certificate_save').p).toMatchObject({
+      taxes: [
+        { tax_type: 'EXCISE', base: 'CUSTOMS_VALUE', rate_pct: '4', paper: 'Letter 7' },
+        { tax_type: 'VAT', base: 'WITH_DUTY_AND_TAXES', rate_pct: '9', paper: 'Law 5' },
+      ],
+    })
+    await page.leave()
+    await zones({}, 'COMPONENT CERTIFICATES')
+    await page.press('APPROVE')
+    expect(page.text()).toContain('DUTY AND THE TAXES ENTERED7 EGP')
+    expect(page.text()).toContain('Letter 7')
+    await page.leave()
+    const [tax] = certificate.taxes
+    await zones(
+      { certificates: [{ ...certificate, taxes: [tax, { ...tax, place: 2, amount: null }] }] },
+      'COMPONENT CERTIFICATES',
+    )
+    await page.press('APPROVE')
+    expect(page.text()).toContain('DUTY AND THE TAXES ENTERED— EGP')
+    await page.leave()
+    await zones({ certificates: [{ ...certificate, taxes: [] }] }, 'COMPONENT CERTIFICATES')
+    await page.press('APPROVE')
+    expect(page.text()).toContain('No taxes beside the duty were entered.')
   })
 
   it('an approval without a rule says so', async () => {
@@ -447,7 +491,14 @@ describe('proof of origin', () => {
             { ...rule, rule_set: '*', rule_code: 'R3', group_code: 'FREE_ZONE', measure: 'EQUALS', passed: true },
           ],
         },
-        { scheme_code: 'AFR', name: 'Africa', state: 'NOT_ASSESSED', why: 'No rule for these goods', rules: [] },
+        {
+          scheme_code: 'AFR',
+          name: 'Africa',
+          state: 'NOT_ASSESSED',
+          why: 'No rule for these goods',
+          rules: [],
+          source: { law: 'Annex 2 · 6', url: 'https://example.com/a', confirmed_on: null },
+        },
       ],
     }
     await origin({}, 'COMPARE AGREEMENTS')
@@ -466,6 +517,9 @@ describe('proof of origin', () => {
       'One of these rules is enough',
       'No rule for these goods',
       'DYE · L2',
+      'Annex 2 · 6',
+      'Not confirmed',
+      'No source found',
     ])
       expect(page.text()).toContain(said)
     await page.fill('EX-WORKS VALUE', '800')

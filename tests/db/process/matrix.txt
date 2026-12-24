@@ -417,3 +417,67 @@ Use a price of a contract | again | again: the same price is used once
 Use a price of a contract | breaks off halfway | halfway: use a price of a contract: nothing of it stays
 Use a price of a contract | works afterwards | afterwards: use a price of a contract
 Use a price of a contract | history | who did it: use a price of a contract
+Record goods exported again | works | exported again: 300 of 1,000 released abroad give back 30,000 of 100,000
+Record goods exported again | wrong input | wrong input: goods return without the paper of customs
+Record goods exported again | no right | no right: an internal user records goods exported again
+Record goods exported again | two at once | two at once: the rest of a lot is exported again once
+Record goods exported again | again | again: the same goods are recorded twice
+Record goods exported again | breaks off halfway | halfway: record goods exported again: nothing of it stays
+Record goods exported again | works afterwards | afterwards: record goods exported again
+Record goods exported again | history | who did it: record goods exported again
+Take goods exported again back | works | exported again: taken back: the lot has all of it again and nothing is proven
+Take goods exported again back | wrong input | wrong input: take goods exported again back without a reason
+Take goods exported again back | no right | no right: an internal user takes goods exported again back
+Take goods exported again back | two at once | two at once: goods exported again are taken back once
+Take goods exported again back | again | again: goods exported again are taken back twice
+Take goods exported again back | breaks off halfway | halfway: take goods exported again back: nothing of it stays
+Take goods exported again back | works afterwards | afterwards: take goods exported again back
+Take goods exported again back | history | who did it: take goods exported again back
+Add a paper to a claim | works | claim papers: the claim shows its paper with the size that the storage knows
+Add a paper to a claim | wrong input | wrong input: a paper whose file never arrived
+Add a paper to a claim | no right | no right: an internal user adds a paper to a claim
+Add a paper to a claim | two at once | two at once: one file becomes one paper of a claim
+Add a paper to a claim | again | again: the same file is added twice
+Add a paper to a claim | breaks off halfway | halfway: add a paper to a claim: nothing of it stays
+Add a paper to a claim | works afterwards | afterwards: add a paper to a claim
+Add a paper to a claim | history | who did it: add a paper to a claim
+Take a paper out of a claim | works | claim papers: taken out: the reason and the file stay
+Take a paper out of a claim | wrong input | wrong input: take a paper out without a reason
+Take a paper out of a claim | no right | no right: an internal user takes a paper out of a claim
+Take a paper out of a claim | two at once | two at once: a paper is taken out once
+Take a paper out of a claim | again | again: a paper is taken out twice
+Take a paper out of a claim | breaks off halfway | halfway: take a paper out of a claim: nothing of it stays
+Take a paper out of a claim | works afterwards | afterwards: take a paper out of a claim
+Take a paper out of a claim | history | who did it: take a paper out of a claim
+Add a machine released temporarily | works | machinery: 3 months and a day: 4 started months, 8 % of 1,000
+Add a machine released temporarily | wrong input | wrong input: a machine whose import was not released temporarily
+Add a machine released temporarily | no right | no right: an internal user adds a machine
+Add a machine released temporarily | two at once | two at once: one import line becomes one machine
+Add a machine released temporarily | again | again: the same import line is added twice
+Add a machine released temporarily | breaks off halfway | halfway: add a machine: nothing of it stays
+Add a machine released temporarily | works afterwards | afterwards: add a machine
+Add a machine released temporarily | history | who did it: add a machine
+Take out a machine released temporarily | works | machinery: its import line can be chosen again
+Take out a machine released temporarily | wrong input | wrong input: take a machine out without a reason
+Take out a machine released temporarily | no right | no right: an internal user takes a machine out
+Take out a machine released temporarily | two at once | two at once: a machine is taken out once
+Take out a machine released temporarily | again | again: a machine is taken out twice
+Take out a machine released temporarily | breaks off halfway | halfway: take a machine out: nothing of it stays
+Take out a machine released temporarily | works afterwards | afterwards: take a machine out
+Take out a machine released temporarily | history | who did it: take a machine out
+Record a charge for a machine | works | machinery: what was paid is told beside the charge
+Record a charge for a machine | wrong input | wrong input: a charge without a receipt
+Record a charge for a machine | no right | no right: an internal user records a charge
+Record a charge for a machine | two at once | two at once: one receipt is recorded once for a machine
+Record a charge for a machine | again | again: the same receipt twice
+Record a charge for a machine | breaks off halfway | halfway: record a charge for a machine: nothing of it stays
+Record a charge for a machine | works afterwards | afterwards: record a charge for a machine
+Record a charge for a machine | history | who did it: record a charge for a machine
+Take back a charge for a machine | works | machinery: taken back, it stays in the list with its reason and does not count
+Take back a charge for a machine | wrong input | wrong input: take a charge back without a reason
+Take back a charge for a machine | no right | no right: an internal user takes a charge back
+Take back a charge for a machine | two at once | two at once: a charge is taken back once
+Take back a charge for a machine | again | again: a charge is taken back twice
+Take back a charge for a machine | breaks off halfway | halfway: take back a charge: nothing of it stays
+Take back a charge for a machine | works afterwards | afterwards: take back a charge
+Take back a charge for a machine | history | who did it: take back a charge

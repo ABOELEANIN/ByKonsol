@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { PrintButton } from '@/features/documents/print'
 import { Badge, Btn, C, Empty, Td } from '@/shared/ui/kit'
 import type { Claims } from '../hooks/useClaims'
 import {
@@ -18,6 +19,7 @@ import {
 } from '../lib/claims'
 import { claimFile, claimsFile } from '../lib/files'
 import { downloadCsv } from '@/shared/lib/download'
+import { Papers } from './Papers'
 import { Card, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
 
@@ -88,8 +90,33 @@ function Details({ c, m }: { c: Claim; m: Claims }) {
   )
 }
 
-function Row({ c, m }: { c: Claim; m: Claims }) {
+type Flash = (msg: string, ok?: boolean) => void
+/** What the authority needs to know the claim by, above its lines */
+function Sheet({ c }: { c: Claim }) {
+  const facts: [string, string | null][] = [
+    ['CLAIM', c.claim_no],
+    ['SUPPORT PROGRAMME', c.programme],
+    ['AUTHORITY', c.authority],
+    ['NUMBER OF THE AUTHORITY', c.authority_ref],
+    ['CLAIMED', `${money(c.claimed)} ${c.currency}`],
+  ]
+  return (
+    <p style={{ display: 'flex', gap: 14, flexWrap: 'wrap', color: C.sec, fontSize: 13 }}>
+      {facts.map(
+        ([name, value]) =>
+          value && (
+            <span key={name}>
+              <Word>{name}</Word> <Value>{value}</Value>
+            </span>
+          ),
+      )}
+    </p>
+  )
+}
+
+function Row({ c, m, flash }: { c: Claim; m: Claims; flash: Flash }) {
   const [open, setOpen] = useState(false)
+  const area = useRef<HTMLDivElement>(null)
   return (
     <>
       <tr>
@@ -157,8 +184,13 @@ function Row({ c, m }: { c: Claim; m: Claims }) {
               <Btn small variant="ghost" onClick={() => downloadCsv(`claim-${c.claim_no}`, claimFile(c))}>
                 DOWNLOAD
               </Btn>
+              <PrintButton area={area} title={labelIn(CLAIM_KINDS, c.module)} flash={flash} />
             </div>
-            <Details c={c} m={m} />
+            <div ref={area}>
+              <Sheet c={c} />
+              <Details c={c} m={m} />
+              <Papers c={c} m={m} />
+            </div>
           </td>
         </tr>
       )}
@@ -166,7 +198,7 @@ function Row({ c, m }: { c: Claim; m: Claims }) {
   )
 }
 
-export function ClaimsList({ m, home }: { m: Claims; home: Home }) {
+export function ClaimsList({ m, home, flash }: { m: Claims; home: Home; flash: Flash }) {
   return (
     <Card
       title="CLAIMS"
@@ -199,7 +231,7 @@ export function ClaimsList({ m, home }: { m: Claims; home: Home }) {
           heads={['CLAIM', 'STATUS', 'CLAIMED', 'UNDECIDED', 'APPROVED', 'RECEIVED', 'TO RECEIVE', 'NEXT DAY', '']}
         >
           {home.claims.map(c => (
-            <Row key={c.id} c={c} m={m} />
+            <Row key={c.id} c={c} m={m} flash={flash} />
           ))}
         </Table>
       )}

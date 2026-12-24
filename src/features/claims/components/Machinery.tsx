@@ -1,0 +1,286 @@
+import { useState } from 'react'
+import { downloadCsv } from '@/shared/lib/download'
+import { todayIso } from '@/shared/lib/format'
+import { Btn, C, Empty, Field, Input, Select, Td } from '@/shared/ui/kit'
+import { NoAnswer, Waiting } from '@/shared/ui/NoAnswer'
+import { ReasonButton } from '@/shared/ui/ReasonButton'
+import { Card, grid, Hint, nowrap, num, Table, Value, Word } from '@/shared/ui/register'
+import { useMachines, type Machines } from '../hooks/useMachines'
+import { labelIn, money } from '../lib/claims'
+import {
+  chargeForm,
+  MACHINE_KINDS,
+  machineForm,
+  machinesFile,
+  openCharge,
+  WAYS_OUT,
+  type Machine,
+  type MachineForm,
+  type MachinesHome,
+} from '../lib/machines'
+import { FormWindow } from './parts'
+
+const Amount = ({ n, color }: { n: number | null; color?: string }) => (
+  <Td style={{ ...num, color }}>
+    <Value>{n === null ? '—' : money(n)}</Value>
+  </Td>
+)
+
+function Payments({ x, m }: { x: Machine; m: Machines }) {
+  if (!x.payments.length) return <Hint>No charge was paid yet.</Hint>
+  return (
+    <Table heads={['DAY', 'AMOUNT', 'CUSTOMS RECEIPT', 'BY', '']}>
+      {x.payments.map(p => (
+        <tr key={p.id} style={{ opacity: p.undone_why ? 0.6 : 1 }}>
+          <Td style={nowrap}>
+            <Value>{p.paid_on}</Value>
+          </Td>
+          <Amount n={p.amount} />
+          <Td>
+            <Value>{p.receipt}</Value>
+            {p.undone_why && (
+              <div style={{ color: C.faint, fontSize: 12 }}>
+                <Word>Taken back:</Word> <Value>{p.undone_why}</Value>
+              </div>
+            )}
+          </Td>
+          <Td>
+            <Value>{p.by || ''}</Value>
+          </Td>
+          <Td>
+            {!p.undone_why && <ReasonButton busy={m.busy} label="TAKE BACK" run={note => m.undoPayment(p.id, note)} />}
+          </Td>
+        </tr>
+      ))}
+    </Table>
+  )
+}
+
+function Whereabouts({ x }: { x: Machine }) {
+  return (
+    <Td style={nowrap}>
+      {x.left_on ? (
+        <>
+          <Word>{labelIn(WAYS_OUT, x.left_how || '')}</Word>
+          <div>
+            <Value>
+              {x.left_on} · {x.left_ref}
+            </Value>
+          </div>
+        </>
+      ) : (
+        <Word>In the country</Word>
+      )}
+    </Td>
+  )
+}
+
+function More({ x, m }: { x: Machine; m: Machines }) {
+  return (
+    <>
+      {x.charge === null && (
+        <Hint>The charge is unknown: the import line has no duty, or there is no rule for the day of its release.</Hint>
+      )}
+      {x.note && <Value>{x.note}</Value>}
+      <Payments x={x} m={m} />
+      <div style={{ marginTop: 10 }}>
+        <ReasonButton busy={m.busy} label="TAKE OUT" run={note => m.remove(x.id, note)} />
+      </div>
+    </>
+  )
+}
+
+const share = (x: Machine) => (x.share_pct === null ? '—' : `${Number(x.share_pct)} %`)
+
+function Row({ x, m, open, toggle }: { x: Machine; m: Machines; open: boolean; toggle: () => void }) {
+  const left = openCharge(x)
+  return (
+    <>
+      <tr>
+        <Td style={{ color: C.text }}>
+          <Value>{x.name}</Value>
+          <div style={{ color: C.faint, fontSize: 12 }}>
+            <Word>{labelIn(MACHINE_KINDS, x.kind)}</Word>
+          </div>
+        </Td>
+        <Td style={nowrap}>
+          <Value>
+            {x.declaration_no || '—'} / {x.line_no}
+          </Value>
+          <div>
+            <Value>{x.released_on}</Value>
+          </div>
+        </Td>
+        <Whereabouts x={x} />
+        <Amount n={x.duty} />
+        <Td style={num}>
+          <Value>{x.months ?? '—'}</Value>
+        </Td>
+        <Td style={num}>
+          <Value>{share(x)}</Value>
+        </Td>
+        <Amount n={x.charge} />
+        <Amount n={x.paid} />
+        <Td style={{ ...num, color: left ? C.amber : C.text }}>
+          <Value>
+            {left === null ? '—' : money(left)} {x.currency}
+          </Value>
+        </Td>
+        <Td>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Btn small variant="ghost" onClick={toggle}>
+              {open ? 'CLOSE' : 'OPEN'}
+            </Btn>
+            <Btn small variant="ghost" onClick={() => m.charge.open(chargeForm(x, todayIso()))}>
+              RECORD PAYMENT
+            </Btn>
+            <Btn small variant="ghost" onClick={() => m.machine.open(machineForm(x))}>
+              EDIT
+            </Btn>
+          </div>
+        </Td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={10} style={{ padding: '10px 14px' }}>
+            <More x={x} m={m} />
+          </td>
+        </tr>
+      )}
+    </>
+  )
+}
+
+function LineBox({ f, h, pick }: { f: MachineForm; h: MachinesHome; pick: (line: string) => void }) {
+  return (
+    <Field label="IMPORT LINE" required>
+      <Select
+        value={f.line_id}
+        onChange={pick}
+        placeholder="Choose"
+        options={h.lines.map(l => ({
+          value: l.line_id,
+          label: `${l.declaration_no || '—'} / ${l.line_no} · ${l.description || ''} · ${l.released_on}`,
+        }))}
+      />
+      {!h.lines.length && <Hint>No import was released temporarily yet.</Hint>}
+    </Field>
+  )
+}
+
+function MachineWindow({ m, h }: { m: Machines; h: MachinesHome }) {
+  const { row: f, change, close } = m.machine
+  if (!f) return null
+  const box = (key: 'name' | 'left_on' | 'left_ref' | 'note', max: number, type?: string) => (
+    <Input type={type} maxLength={max} value={f[key]} onChange={e => change(x => ({ ...x, [key]: e.target.value }))} />
+  )
+  return (
+    <FormWindow title={f.id ? 'EDIT MACHINE' : 'NEW MACHINE'} busy={m.busy} close={close} save={() => m.save(f)}>
+      <div style={grid}>
+        {!f.id && <LineBox f={f} h={h} pick={line_id => change(x => ({ ...x, line_id }))} />}
+        <Field label="NAME" required>
+          {box('name', 200)}
+        </Field>
+        <Field label="KIND" required>
+          <Select value={f.kind} onChange={kind => change(x => ({ ...x, kind }))} options={MACHINE_KINDS} />
+        </Field>
+        {f.id && (
+          <>
+            <Field label="HOW IT LEFT">
+              <Select
+                value={f.left_how}
+                onChange={left_how => change(x => ({ ...x, left_how }))}
+                placeholder="In the country"
+                options={WAYS_OUT}
+              />
+            </Field>
+            <Field label="LEFT ON">{box('left_on', 10, 'date')}</Field>
+            <Field label="CUSTOMS DECLARATION">{box('left_ref', 200)}</Field>
+          </>
+        )}
+        <Field label="NOTE">{box('note', 2000)}</Field>
+      </div>
+      <Hint>Passenger cars and yachts have another charge: do not enter them here.</Hint>
+    </FormWindow>
+  )
+}
+
+function ChargeWindow({ m }: { m: Machines }) {
+  const { row: f, change, close } = m.charge
+  if (!f) return null
+  return (
+    <FormWindow title="RECORD PAYMENT" busy={m.busy} close={close} save={() => m.pay(f)}>
+      <div style={grid}>
+        <Field label="DAY">
+          <Input type="date" value={f.paid_on} onChange={e => change(x => ({ ...x, paid_on: e.target.value }))} />
+        </Field>
+        <Field label="AMOUNT" required>
+          <Input
+            type="number"
+            min={0}
+            step="any"
+            value={f.amount}
+            onChange={e => change(x => ({ ...x, amount: e.target.value }))}
+          />
+        </Field>
+        <Field label="CUSTOMS RECEIPT" required>
+          <Input value={f.receipt} maxLength={200} onChange={e => change(x => ({ ...x, receipt: e.target.value }))} />
+        </Field>
+      </div>
+      <Hint>Enter what the receipt of customs says, also when it differs from the charge that the app works out.</Hint>
+    </FormWindow>
+  )
+}
+
+/** Machinery released temporarily: what each month in the country costs, what was paid, and what is open */
+export function Machinery({ flash }: { flash: (msg: string, ok?: boolean) => void }) {
+  const m = useMachines(flash)
+  const [open, setOpen] = useState('')
+  const h = m.home
+  if (!h) return <Waiting why={m.why} again={m.load} />
+  return (
+    <Card
+      title="MACHINERY RELEASED TEMPORARILY"
+      right={
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {h.on && (
+            <Btn small onClick={() => m.machine.open(machineForm())}>
+              + NEW MACHINE
+            </Btn>
+          )}
+          {h.machines.length > 0 && (
+            <Btn small variant="ghost" onClick={() => downloadCsv('machinery', machinesFile(h.machines))}>
+              DOWNLOAD
+            </Btn>
+          )}
+        </div>
+      }
+    >
+      <NoAnswer why={m.why} again={m.load} />
+      <div style={{ padding: '10px 14px' }}>
+        <Hint>
+          Machinery that customs released temporarily pays a share of its duty for each month or part of a month, up to
+          a limit per year. A year is counted from the release.
+        </Hint>
+        {h.unconfirmed && <Hint>The rates come from a law that nobody confirmed yet. See LEGAL SOURCES.</Hint>}
+        {!h.on && <Hint>Switch on Temporary admission in Settings to record machinery.</Hint>}
+      </div>
+      {h.machines.length === 0 ? (
+        <Empty>No machinery yet.</Empty>
+      ) : (
+        <Table
+          heads={[
+            ...['MACHINE', 'IMPORT', 'STATUS', 'DUTY', 'MONTHS', 'SHARE OF THE DUTY'],
+            ...['CHARGE', 'PAID', 'STILL OPEN', ''],
+          ]}
+        >
+          {h.machines.map(x => (
+            <Row key={x.id} x={x} m={m} open={open === x.id} toggle={() => setOpen(open === x.id ? '' : x.id)} />
+          ))}
+        </Table>
+      )}
+      <MachineWindow m={m} h={h} />
+      <ChargeWindow m={m} />
+    </Card>
+  )
+}

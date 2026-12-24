@@ -19,6 +19,31 @@ export const saveNoticeDays = (db: Db, days: number[]) => db.rpc('fn_last_day_se
 export const saveProgramme = (db: Db, p: Json) => db.rpc('fn_programme_save', { p })
 export const saveSource = (db: Db, p: Json) => db.rpc('fn_reg_source_save', { p })
 
+/** public.fn_rcv_returns: goods that were exported again unchanged, and the lots and export lines to choose from */
+export const returnsHome = (db: Db) => db.rpc('fn_rcv_returns')
+export const saveReturn = (db: Db, p: Json) => db.rpc('fn_rcv_return_save', { p })
+export const undoReturn = (db: Db, id: number, note: string) => db.rpc('fn_rcv_return_undo', { p_id: id, p_note: note })
+
+/** public.fn_tad_machines: machinery released temporarily, its charge, its payments, and the import lines to choose from */
+export const machinesHome = (db: Db) => db.rpc('fn_tad_machines')
+export const saveMachine = (db: Db, p: Json) => db.rpc('fn_tad_machine_save', { p })
+export const removeMachine = (db: Db, id: string, note: string) =>
+  db.rpc('fn_tad_machine_remove', { p_id: id, p_note: note })
+export const saveCharge = (db: Db, p: Json) => db.rpc('fn_tad_payment_save', { p })
+export const undoCharge = (db: Db, id: number, note: string) =>
+  db.rpc('fn_tad_payment_undo', { p_id: id, p_note: note })
+
+// The files of the papers: storage bucket documents, <organization>/claims/<claim>/...
+const bucket = (db: Db) => db.storage.from('documents')
+export const sendPaper = (db: Db, path: string, file: File) =>
+  bucket(db).upload(path, file, { contentType: file.type || undefined })
+/** A link to the file that works for 5 minutes */
+export const paperUrl = (db: Db, path: string) => bucket(db).createSignedUrl(path, 300)
+export const deletePaperFile = (db: Db, path: string) => bucket(db).remove([path])
+export const savePaper = (db: Db, p: Json) => db.rpc('fn_rcv_file_save', { p })
+export const removePaper = (db: Db, id: number, note: string) =>
+  db.rpc('fn_rcv_file_remove', { p_id: id, p_note: note })
+
 /** public.fn_tad_report: temporary admission between two days, with its duty and guarantees */
 export const tadReport = (db: Db, from: string, to: string) => db.rpc('fn_tad_report', { p_from: from, p_to: to })
 

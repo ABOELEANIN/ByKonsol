@@ -4,7 +4,7 @@
 
 Goods in a free zone are outside the customs area; what leaves it is counted against what came in.
 
-**7.7 of 10** (before: 2.5). Measured 2026-12-24 on releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**8.7 of 10** (before: 2.5). Measured 2026-12-24 on releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.lot`, `goods_services.custody_balance`, `goods_services.custody_release`, `cst.custody_period`, `cst.custody_count`, `cst.component_certificate`, `cst.component_line`, `cst.valuation_rule`, `cst.zone_licence`, `cst.zone_licence_goods`, `cst.zone_order`, `cst.zone_move`, `cst.last_day_notice`
 - Code: `src/features/zones/`, `src/features/claims/`, `src/features/customs/components/custody/`, `supabase/migrations/20261223233000_guarantees_and_claims.sql`, `supabase/migrations/20261224003000_zone_custody.sql`, `supabase/migrations/20261224063000_programmes_and_licences.sql`, `supabase/migrations/20261224083000_zone_production.sql`
@@ -19,17 +19,17 @@ Goods in a free zone are outside the customs area; what leaves it is counted aga
 
 ## Logic
 
-| Id     | Requirement                                                                            | Status        | Evidence                                                                                                                                                                                                                              | Still open                                      |
-| ------ | -------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| FZN-3  | 1,000 and 500 received less 800 used leaves 700                                        | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                                                                                                                                                |                                                 |
-| FZN-4  | Duty on foreign parts when the product is sold in Egypt                                | PARTIAL       | Component certificate with a valuation rule; without a rule nothing is worked out and nothing is approved                                                                                                                             | No rule for the free zone: the law was not read |
-| FZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                                                 |
+| Id     | Requirement                                                                            | Status        | Evidence                                                                                                                                                                                                                              | Still open               |
+| ------ | -------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| FZN-3  | 1,000 and 500 received less 800 used leaves 700                                        | VERIFIED PASS | 29_claims.sql "V5.0 5"                                                                                                                                                                                                                |                          |
+| FZN-4  | Duty on foreign parts when the product is sold in Egypt                                | PARTIAL       | Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone                                        | Confirmation by a person |
+| FZN-10 | Work in progress, finished goods, scrap and local material have a balance of their own | VERIFIED PASS | cst.zone_order and zone_move, 36_production.sql: "store, work, products and waste add up to the book of customs", "local material has a balance of its own"; tab PRODUCTION on /customs/zones; browser test "free and economic zones" |                          |
 
 ## Regulatory basis
 
-| Id    | Requirement                                          | Status | Evidence                               | Still open   |
-| ----- | ---------------------------------------------------- | ------ | -------------------------------------- | ------------ |
-| FZN-5 | The rules of Investment Law 72 of 2017 have a source | FAILED | The page of the authority did not open | Read the law |
+| Id    | Requirement                                          | Status  | Evidence                                                                                                     | Still open                                                        |
+| ----- | ---------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| FZN-5 | The rules of Investment Law 72 of 2017 have a source | PARTIAL | Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones | Confirmation by a person; which shortage is accepted (article 44) |
 
 ## Automation
 

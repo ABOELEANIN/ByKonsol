@@ -156,10 +156,12 @@ Empty: nobody.
 | cst.acid                                     | SLDIU   | S    | SLDI   | SL     |
 | cst.claim                                    | SL      |      |        |        |
 | cst.claim_event                              | SL      |      |        |        |
+| cst.claim_file                               | SL      |      |        |        |
 | cst.claim_line                               | SL      |      |        |        |
 | cst.compliance_setting                       | SL      |      |        |        |
 | cst.component_certificate                    | SL      |      |        |        |
 | cst.component_line                           | SL      |      |        |        |
+| cst.component_tax                            | SL      |      |        |        |
 | cst.custody_count                            | SL      |      |        |        |
 | cst.custody_period                           | SL      |      |        |        |
 | cst.declaration                              | SLDIU   | S    | SLDI   | SL     |
@@ -169,6 +171,9 @@ Empty: nobody.
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
+| cst.machine_payment                          | SL      |      |        |        |
+| cst.machine_rule                             | SLX     |      |        |        |
+| cst.machine_stay                             | SL      |      |        |        |
 | cst.origin_proof                             | SL      |      |        |        |
 | cst.origin_proof_line                        | SL      |      |        |        |
 | cst.qiz_entry                                | SL      |      |        |        |
@@ -177,6 +182,7 @@ Empty: nobody.
 | cst.qiz_rule                                 | SLX     |      |        |        |
 | cst.reg_source                               | SLX     |      |        |        |
 | cst.regime_pair                              | SLX     |      |        |        |
+| cst.return_export                            | SL      |      |        |        |
 | cst.support_programme                        | SLX     |      |        |        |
 | cst.support_rate                             | SLX     |      |        |        |
 | cst.valuation_rule                           | SLX     |      |        |        |

@@ -2,7 +2,7 @@
   "_about": "Requirements of the owner's programme V5.0 for the eight compliance modules. FUNCTIONAL_SCORECARD.md and MODULE_SCORECARD.md are made from this file by `npm run scorecard`. Never set a status without the evidence named beside it.",
   "measuredAt": "2026-12-24",
   "baseline": "eeaeb7b",
-  "commit": "releases 1 to 7 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences); 8 (production in the zones), 9 (messages before a last day) and 10 (reports to print and export) tested, not live",
+  "commit": "releases 1 to 9 live (guarantees and claims, zones, proof of origin, landed cost, qualified zones, what goes together, programmes and licences, production in the zones, messages before a last day); 10 (reports to print and export), 11 (more ways to divide landed cost) and 12 (goods exported again) tested, not live",
   "target": 100,
   "dimensions": [
     {
@@ -51,55 +51,55 @@
       "weight": 12,
       "status": "partial",
       "evidence": "test:roles 392 scenarios and test:tenant without a problem; register of legal sources",
-      "outstanding": "No source is confirmed by a person"
+      "outstanding": "Every rule has a source, but no person has confirmed one"
     },
     {
       "id": "F-2",
       "requirement": "Phase 2, shared records",
       "weight": 10,
-      "status": "partial",
-      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences",
-      "outstanding": "Documents of a claim"
+      "status": "pass",
+      "evidence": "Declaration lines keep their id; guarantees and claims are kept once for all modules; periods with counts; certificates of parts; support programmes and zone licences; papers of a claim: 41_claim_papers.sql",
+      "outstanding": ""
     },
     {
       "id": "F-3",
       "requirement": "Phase 3, shared services",
       "weight": 18,
-      "status": "partial",
-      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together",
-      "outstanding": "Messages before a last day, documents of a claim"
+      "status": "pass",
+      "evidence": "Guarantees, claims, approval by a second person, deadlines, exposure per currency, which regimes go together, messages before a last day; papers of a claim: 41_claim_papers.sql, claimsPage.test.ts, browser test \"guarantees and claims\"",
+      "outstanding": ""
     },
     {
       "id": "F-4",
       "requirement": "Phase 4, TAD, DRW, FZN and EZN",
       "weight": 18,
-      "status": "partial",
-      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone",
-      "outstanding": "Taxes beside the duty at a sale from a zone"
+      "status": "pass",
+      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone; taxes beside the duty at a sale from a zone: 30_zones.sql \"zone taxes\", browser test \"free and economic zones\"",
+      "outstanding": ""
     },
     {
       "id": "F-5",
       "requirement": "Phase 5, COO, QIZ and EDF",
       "weight": 14,
       "status": "partial",
-      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes",
-      "outstanding": "Confirmed sources of the agreements and the rates"
+      "evidence": "Scenarios 3, 4 and 8; rates and limits of support programmes; one source per agreement, shown beside its result",
+      "outstanding": "A person has to confirm the sources; the decision of the Export Development Fund, the changed protocol with Türkiye and the Agadir rules were not found"
     },
     {
       "id": "F-6",
       "requirement": "Phase 6, landed cost",
       "weight": 8,
-      "status": "partial",
-      "evidence": "Scenario 7: 32_landed.sql and the browser test \"landed cost\"",
-      "outstanding": "Budgeted, quoted and committed cost; division by container and order; reports by supplier, weight and volume"
+      "status": "pass",
+      "evidence": "Scenario 7; budget, estimate, quoted, committed and actual cost; division by container, order and a mix; reports: 32_landed.sql, 39_landed_ways.sql, browser test \"landed cost\"",
+      "outstanding": ""
     },
     {
       "id": "F-7",
       "requirement": "Phase 7, joined-up view",
       "weight": 8,
-      "status": "partial",
-      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; lists to download",
-      "outstanding": "Messages, print"
+      "status": "pass",
+      "evidence": "Overview with money and deadlines per organization; landed cost less the duty that came back; scenario 9; messages before a last day; lists and claims to print and to download",
+      "outstanding": ""
     },
     {
       "id": "F-8",
@@ -190,9 +190,9 @@
           "dimension": "regulatory",
           "requirement": "The yearly charge for machinery released temporarily (article 34) is worked out",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Only recorded as a source",
-          "outstanding": "Calculation and confirmation of the rates"
+          "status": "partial",
+          "evidence": "Tab MACHINERY: charge per started month with the limit per year, payments, and how the machine left; rates kept in cst.machine_rule with their source: 42_machinery.sql, machinery.test.ts, browser test \"machinery released temporarily\"",
+          "outstanding": "A person has to confirm article 34 and from when a year is counted"
         },
         {
           "id": "TAD-8",
@@ -229,7 +229,8 @@
       "files": [
         "src/features/claims/",
         "src/features/customs/components/custody/",
-        "supabase/migrations/20261223233000_guarantees_and_claims.sql"
+        "supabase/migrations/20261223233000_guarantees_and_claims.sql",
+        "supabase/migrations/20261224143000_goods_returned_abroad.sql"
       ],
       "objects": [
         "cst.declaration_tax",
@@ -238,7 +239,8 @@
         "cst.claim_event",
         "goods_services.export_consumption_alloc",
         "goods_services.entitlement_scheme",
-        "cst.regime_pair"
+        "cst.regime_pair",
+        "cst.return_export"
       ],
       "criteria": [
         {
@@ -282,9 +284,9 @@
           "dimension": "logic",
           "requirement": "Foreign goods that are exported again unchanged (article 37)",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Not built",
-          "outstanding": "Own rule and own last day"
+          "status": "pass",
+          "evidence": "cst.return_export, cst.fn_returns, tab EXPORTED AGAIN; 40_returned.sql: \"300 of 1,000 released abroad give back 30,000 of 100,000\", \"the last day is one year after the payment, and is among the deadlines\", \"the same goods never count twice\"",
+          "outstanding": ""
         },
         {
           "id": "DRW-6",
@@ -292,8 +294,8 @@
           "requirement": "The period of 18 months has a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "Customs Law 207 of 2020, article 36, in a translation",
-          "outstanding": "Confirmation; the extra year is not in the scheme EG-DRW"
+          "evidence": "Customs Law 207 of 2020, article 36, in a translation; EG-DRW has 18 months and up to 12 more",
+          "outstanding": "Confirmation by a person"
         },
         {
           "id": "DRW-7",
@@ -309,9 +311,9 @@
           "dimension": "automation",
           "requirement": "The claim fills itself with every line that is proven",
           "before": "fail",
-          "status": "partial",
-          "evidence": "One button per line takes all that is left",
-          "outstanding": "One button for all lines; the form of the authority"
+          "status": "pass",
+          "evidence": "CLAIM ALL THAT IS PROVEN fills every line in one currency; the claim is printed; browser test \"duty back: goods that left again unchanged are recorded, and one button claims all that is proven\"",
+          "outstanding": ""
         },
         {
           "id": "DRW-9",
@@ -376,8 +378,8 @@
           "requirement": "The shares have a source",
           "before": "fail",
           "status": "partial",
-          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %, kept in cst.qiz_rule with their source; a met rule stays conditional until a person confirms it",
-          "outstanding": "How periods are counted, since when the shares hold; talks of 2026 about the Israeli share"
+          "evidence": "trade.gov/qiz-egypt: 35 %, 10.5 % and 11.7 %; the protocol of 2004 (Annex B): per company and calendar quarter, evidence within 15 days",
+          "outstanding": "Confirmation by a person; from which day 10.5 % holds; talks of 2026 about the Israeli share"
         },
         {
           "id": "QIZ-4",
@@ -478,8 +480,8 @@
           "requirement": "Rates, ceilings and conditions have a source",
           "before": "fail",
           "status": "fail",
-          "evidence": "State Information Service: no rate on the page. No source for 40 % local content",
-          "outstanding": "Papers of the Export Development Fund"
+          "evidence": "Newspapers name figures and disagree about free zones; a law firm names 40 % added value for the earlier programme",
+          "outstanding": "Decision of the Export Development Fund with rates, limits and last days"
         },
         {
           "id": "EDF-7",
@@ -571,17 +573,17 @@
           "requirement": "Duty on foreign parts when the product is sold in Egypt",
           "before": "fail",
           "status": "partial",
-          "evidence": "Component certificate with a valuation rule; without a rule nothing is worked out and nothing is approved",
-          "outstanding": "No rule for the free zone: the law was not read"
+          "evidence": "Investment Law 72 of 2017, article 40, as a valuation rule: foreign parts, without operating cost, never more than on the product; 30_zones.sql works out the same basis for the economic zone",
+          "outstanding": "Confirmation by a person"
         },
         {
           "id": "FZN-5",
           "dimension": "regulatory",
           "requirement": "The rules of Investment Law 72 of 2017 have a source",
           "before": "fail",
-          "status": "fail",
-          "evidence": "The page of the authority did not open",
-          "outstanding": "Read the law"
+          "status": "partial",
+          "evidence": "Article 40 in the text of the investment authority; page of customs on shortages and movements in free zones",
+          "outstanding": "Confirmation by a person; which shortage is accepted (article 44)"
         },
         {
           "id": "FZN-6",
@@ -801,7 +803,7 @@
           "before": "fail",
           "status": "partial",
           "evidence": "32_landed.sql \"7: a duty that came back\", \"7: suspended duty\"; a missing duty leaves the total empty",
-          "outstanding": "No accountant has confirmed which costs belong to the goods"
+          "outstanding": "An accountant has to confirm which costs belong to the goods; IAS 2, paragraphs 10 to 17, is in the register, the Egyptian standard was not read"
         },
         {
           "id": "LCM-5",
@@ -928,9 +930,9 @@
           "dimension": "regulatory",
           "requirement": "Every rule of an agreement has a source",
           "before": "fail",
-          "status": "fail",
-          "evidence": "The nine agreements have no entry in the register",
-          "outstanding": "One source per agreement"
+          "status": "partial",
+          "evidence": "Nine agreements with one source each in cst.reg_source (goods_services.origin_scheme.source_id), shown in COMPARE AGREEMENTS; 31_origin.sql \"a rule from a source that nobody confirmed gives a condition\"",
+          "outstanding": "Confirmation by a person; the rules of Agadir and the changed protocol with Türkiye were not read"
         },
         {
           "id": "COO-6",
