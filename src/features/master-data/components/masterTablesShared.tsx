@@ -174,15 +174,18 @@ export function loadXLSX(): Promise<SheetJS> {
       // the browser refuses the file when it is not exactly this version
       s.integrity = 'sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=='
       s.crossOrigin = 'anonymous'
+      // the next import asks for it again
+      const failed = () => {
+        xlsxPromise = null
+        s.remove()
+        bad(new Error('Could not load the Excel reader'))
+      }
       s.onload = () => {
         const x = xlsxOf()
         if (x) ok(x)
-        else bad(new Error('Could not load the Excel reader'))
+        else failed()
       }
-      s.onerror = () => {
-        xlsxPromise = null
-        bad(new Error('Could not load the Excel reader'))
-      }
+      s.onerror = failed
       document.head.appendChild(s)
     })
   return xlsxPromise

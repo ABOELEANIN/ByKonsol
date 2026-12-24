@@ -44,13 +44,8 @@ function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
           <input
             aria-label="External organization name"
             value={o.stakeholder?.name || ''}
-            onChange={e =>
-              edit(x => ({
-                stakeholder: {
-                  ...(x.stakeholder || { tax_id: '', country: 'EG' }),
-                  name: e.target.value,
-                },
-              }))
+            onChange={({ target: { value: name } }) =>
+              edit(x => ({ stakeholder: { ...(x.stakeholder || { tax_id: '', country: 'EG' }), name } }))
             }
             style={{ ...cellIn, minWidth: 160 }}
           />
@@ -69,13 +64,8 @@ function PreviewRow({ m, o }: { m: OrdersM; o: ParsedOrder }) {
             aria-label="External organization tax ID"
             placeholder="Empty = temporary ID"
             value={o.stakeholder?.tax_id || ''}
-            onChange={e =>
-              edit(x => ({
-                stakeholder: {
-                  ...(x.stakeholder || { name: '', country: 'EG' }),
-                  tax_id: e.target.value,
-                },
-              }))
+            onChange={({ target: { value: tax_id } }) =>
+              edit(x => ({ stakeholder: { ...(x.stakeholder || { name: '', country: 'EG' }), tax_id } }))
             }
             style={{ ...cellIn, minWidth: 140 }}
           />
