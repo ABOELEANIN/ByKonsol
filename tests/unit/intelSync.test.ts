@@ -61,6 +61,12 @@ it('rows that cannot be saved make the job fail, with the reason', async () => {
   expect(finished()[0].p_ok).toBe(false)
 })
 
+it('a result that cannot be written down is not called done', async () => {
+  jobs = [job({ connector: 'awc' })]
+  refuse = 'fn_intel_finish_job'
+  expect((await run())[0]).toMatchObject({ ok: false, error: 'full' })
+})
+
 it('jobs that cannot be read are an error, not an empty list', async () => {
   refuse = 'fn_intel_claim_jobs'
   await expect(run()).rejects.toThrow('fn_intel_claim_jobs: full')

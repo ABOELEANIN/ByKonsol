@@ -1,23 +1,11 @@
+import { visitorRead } from '@/infra/supabase/visitorRead'
 import { ICON_NAME, ownIconsCss, type OwnIcon } from '@/shared/lib/ownIcons'
 
 export const OWN_ICONS_TAG = 'own-icons'
 
 /** Reads public.app_icons on the server, as a visitor: the pictures are also on the website. */
-async function read<T>(query: string, seconds: number): Promise<T[]> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-    key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  try {
-    const res = await fetch(`${url}/rest/v1/app_icons?${query}`, {
-      headers: { apikey: key!, Authorization: `Bearer ${key}` },
-      next: { revalidate: seconds, tags: [OWN_ICONS_TAG] },
-      // every page waits for this: rather the built-in pictures than a slow page
-      signal: AbortSignal.timeout(2500),
-    })
-    return res.ok ? await res.json() : []
-  } catch {
-    return []
-  }
-}
+const read = async <T>(query: string, seconds: number) =>
+  (await visitorRead<T>(`app_icons?${query}`, seconds, [OWN_ICONS_TAG])) ?? []
 
 /** Style sheet for the uploaded pictures; ICON LIBRARY refreshes it after a change (api/icons). */
 export const readOwnIconsCss = async () =>

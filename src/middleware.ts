@@ -1,4 +1,5 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -42,7 +43,10 @@ export async function middleware(request: NextRequest) {
   // the token when it is about to end). It only decides where to send the visitor. The database checks the same token
   // for every row, and the app's frame and getMe still ask the sign-in service (src/infra/session/user.ts), so a
   // sign-in that was ended elsewhere stops there.
-  const { data: signedIn } = await supabase.auth.getClaims()
+  let claims = await supabase.auth.getClaims()
+  // no answer (a connection that was closed) is not "signed out": asked once more
+  if (isAuthRetryableFetchError(claims.error)) claims = await supabase.auth.getClaims()
+  const signedIn = claims.data
 
   const path = request.nextUrl.pathname
   const isPublicPage = path.startsWith('/login') || PUBLIC_PAGES.has(path)

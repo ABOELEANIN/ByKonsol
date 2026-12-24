@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/infra/supabase/database.types'
+import { unread } from '@/shared/lib/answers'
 
 type Db = SupabaseClient<Database>
 
@@ -13,7 +14,7 @@ export function companyRows(db: Db, ids?: (string | null | undefined)[]) {
   return db.rpc('fn_companies', list ? { p_ids: list } : {})
 }
 
-/** id -> company row (name, tax_id, country_code, company_type) for the given ids. */
+/** id -> company row (name, tax_id, country_code, company_type) for the given ids; `why` when some could not be read. */
 export async function companyMap(db: Db, ids: (string | null | undefined)[]) {
   const map = new Map<
     string,
@@ -26,5 +27,5 @@ export async function companyMap(db: Db, ids: (string | null | undefined)[]) {
     parts.map(ids => companyRows(db, ids).select('id,name,tax_id,country_code,company_type')),
   )
   for (const c of answers.flatMap(a => a.data || [])) if (c.id) map.set(c.id, { ...c, id: c.id, name: c.name ?? '' })
-  return map
+  return { names: map, why: unread(...answers) }
 }

@@ -20,6 +20,10 @@ export const needed = <T>({ data, error }: { data: T; error: { message: string }
   return data
 }
 
+/** None of these questions may stay without an answer; the ones that were not asked are left out. */
+export const allNeeded = (...answers: ({ error: { message: string } | null } | null)[]) =>
+  answers.forEach(a => a && needed({ data: null, error: a.error }))
+
 /** No such record, an address that cannot be one, or a refusal: for the person there is no such page. Anything else is a failure. */
 const NOT_THERE = ['PGRST116', '22P02', 'P0001', '42501']
 

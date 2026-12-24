@@ -1,4 +1,5 @@
-import { BYK_ICON_SVG, readSiteTab } from '@/lib/siteTab'
+import { readSiteTab } from '@/lib/siteTab.server'
+import { BYK_ICON_SVG } from '@/lib/siteTab'
 
 export const dynamic = 'force-dynamic'
 

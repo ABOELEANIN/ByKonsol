@@ -1,5 +1,5 @@
 {
-  "measuredOn": "2026-12-23",
+  "measuredOn": "2026-12-24",
   "functions": {},
   "rawAccess": {},
   "complexity": {
@@ -251,7 +251,6 @@
     "src/infra/i18n/shown.ts": 1,
     "src/infra/session/me.ts": 36,
     "src/instrumentation.ts": 5,
-    "src/lib/siteTab.ts": 2,
     "src/shared/ui/PortPicker.tsx": 1,
     "src/shared/ui/TableKit.tsx": 5,
     "src/shared/ui/kit.tsx": 12,

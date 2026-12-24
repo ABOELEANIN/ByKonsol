@@ -1,6 +1,6 @@
 // ASC-05 (security framework): rules for temporary passwords set by an admin.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { leakedPassword, TEMP_PASSWORD_RULE, tempPasswordProblem } from '@/shared/lib/password'
+import { leakedPassword, passwordRefusal, TEMP_PASSWORD_RULE, tempPasswordProblem } from '@/shared/lib/password'
 
 describe('tempPasswordProblem', () => {
   it.each(['', 'short1', 'abcdefghijk', '12345678901', '123456@abcd', 'Password123', 'ByKonsol2026x', 'admin12345xy'])(
@@ -11,6 +11,15 @@ describe('tempPasswordProblem', () => {
     expect(tempPasswordProblem(p)).toBeNull(),
   )
 })
+
+it.each([
+  ['New password should be different from the old password.', 'Choose a password you have not used before'],
+  ['Password should be at least 8 characters.', 'Use at least 8 characters, with letters and numbers'],
+  ['Password is known to be weak and easy to guess', 'Use at least 8 characters, with letters and numbers'],
+  ['Auth session missing!', 'Something went wrong. Please try again'],
+])('a refusal of the sign-in service is told in our own words: %s', (said, shown) =>
+  expect(passwordRefusal(said)).toBe(shown),
+)
 
 describe('leakedPassword', () => {
   afterEach(() => vi.unstubAllGlobals())

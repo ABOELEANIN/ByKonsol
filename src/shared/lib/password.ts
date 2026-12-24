@@ -12,6 +12,14 @@ export function tempPasswordProblem(password: string): string | null {
 
 export const LEAKED_PASSWORD = 'This password was found in a data leak. Choose another one'
 
+/** Why the sign-in service did not take a new password, in words that every language has. */
+export const passwordRefusal = (message: string) =>
+  /different from the old/i.test(message)
+    ? 'Choose a password you have not used before'
+    : /weak|characters/i.test(message)
+      ? 'Use at least 8 characters, with letters and numbers'
+      : 'Something went wrong. Please try again'
+
 /**
  * Is this password in the public list of leaked passwords (Have I Been Pwned)? The password never leaves the app: only the
  * first 5 of the 40 characters of its SHA-1 fingerprint are sent, and the answer holds hundreds of fingerprints to compare

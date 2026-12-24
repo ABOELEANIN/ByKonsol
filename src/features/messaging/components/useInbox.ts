@@ -103,8 +103,9 @@ export function useInbox({ companyId, kind }: { companyId: string; kind?: 'perso
       }
       const t = data as Thread
       setScopeRaw(t.user_mailbox_id ? 'personal' : t.mailbox_id || '')
-      const { data: ag } = await agentThreadOf(supabase, t.id)
-      if (ag) setAgents(m => new Map(m).set(t.id, ag as Agent))
+      const agent = await agentThreadOf(supabase, t.id)
+      if (agent.error) toast(errMsg(agent.error), 'error')
+      if (agent.data) setAgents(m => new Map(m).set(t.id, agent.data as Agent))
       openThread(t)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- opens the e-mail named in the address once, when the mailboxes are known
