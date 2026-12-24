@@ -34,7 +34,7 @@ $$;
 create table test.calls (id oid, fn text, variant text, sql text);
 insert into test.calls
 select p.oid, p.oid::regprocedure::text, v,
-  format('select %L || coalesce(left(string_agg(x::text, '' ''), 200000), '''') from (select x from %s(%s) x limit 300) y', '', p.oid::regproc,
+  format('select %L || coalesce(left(string_agg(x::text, '' ''), 2000000), '''') from (select x from %s(%s) x limit 3000) y', '', p.oid::regproc,
     (select string_agg(case v when 'text arguments empty' then case when t in ('text'::regtype, 'jsonb'::regtype) then 'null::' || format_type(t, null) else test.arg(coalesce(p.proargnames[o], ''), t) end
       else test.arg(coalesce(p.proargnames[o], ''), t) end, ', ' order by o)
      from unnest(p.proargtypes::oid[]) with ordinality a (t, o)))
