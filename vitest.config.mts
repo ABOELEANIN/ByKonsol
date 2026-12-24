@@ -15,19 +15,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'json-summary'],
-      // The code where a mistake costs an order or opens a door. Screens are covered by the browser tests, business rules in
-      // the database by tests/db/process. Raise a limit when the coverage grows; never lower one.
-      include: [
-        'src/features/orders/lib/**',
-        'src/features/signup/lib/**',
-        'src/infra/http/**',
-        'src/shared/lib/{format,password,cssSafe}.ts',
-        'src/features/admin/lib/**',
-        'src/features/flows/lib/**',
-        'src/features/work/lib/**',
-        'src/middleware.ts',
-      ],
+      // All code. The goal is 90% of lines and 85% of branches (docs/engineering/TEST_COVERAGE.md); the limits stand a little
+      // below what is reached, so that one new screen does not stop everybody. Raise a limit when the coverage grows; never lower one.
+      include: ['src/**/*.{ts,tsx}'],
       thresholds: {
+        lines: 89,
+        branches: 83,
         'src/features/orders/lib/**': { lines: 80, functions: 80 },
         'src/features/signup/lib/**': { lines: 65, functions: 75 },
         'src/features/flows/lib/**': { lines: 80, functions: 80 },

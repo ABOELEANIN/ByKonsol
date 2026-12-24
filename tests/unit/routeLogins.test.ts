@@ -334,3 +334,49 @@ describe('a new temporary password', () => {
     expect(await answer(await res)).toEqual({ status, ok: false, error: expect.stringMatching(error) })
   })
 })
+
+describe('answers that do not come', () => {
+  const invited = { id: uuid(5), organization_id: NILE, full_name: 'Mona', portal_role: 'stakeholder_user' }
+  it('lists that are empty belong to nobody', async () => {
+    const lists = { departments: null, functions: null }
+    world(person('portal_admin'), 'customer', lists)
+    expect((await answer(await POST(sent(login({ department_ids: [uuid(3)] }))))).error).toMatch(/department/)
+    expect((await answer(await POST(sent(login({ function_ids: [uuid(3)] }))))).error).toMatch(/function/)
+  })
+  it('an invitation that cannot be changed makes no login', async () => {
+    const admin = { portal_invites: invited, 'portal_invites.update': { error: { message: 'no' } } }
+    const db = world(person('portal_admin'), 'customer', admin)
+    expect(await answer(await POST(sent(login({ invite_id: uuid(5) }))))).toEqual({
+      status: 400,
+      ok: false,
+      error: 'no',
+    })
+    expect(db.writes()).not.toContain('auth.createUser')
+  })
+  it('a login that does not come back is told', async () => {
+    world(person('portal_admin'), 'customer', { 'auth.createUser': {} })
+    expect((await answer(await POST(sent(login())))).error).toBe('Could not create the login')
+  })
+  it('functions of the organization go with the invitation', async () => {
+    const db = world(person('portal_admin'), 'customer', { functions: [{ id: uuid(3) }] })
+    expect((await POST(sent(login({ function_ids: [uuid(3), uuid(3)] })))).status).toBe(200)
+    expect(db.last('portal_invites', 'insert')).toMatchObject({ function_ids: [uuid(3)] })
+  })
+  it('a change that is refused anywhere changes nothing', async () => {
+    const user = { id: PERSON, tenant_id: NILE, username: null, portal_role: 'stakeholder_user', is_protected: false }
+    const users = (c: { filters: unknown[][] }) => (c.filters.some(f => f[0] === 'ilike') ? null : user)
+    const change = async (body: object, more: object) => {
+      const db = world(person('portal_admin'), 'customer', { users, ...more })
+      return [await answer(await PATCH(sent({ user_id: PERSON, ...body }, 'PATCH'))), db.writes()] as const
+    }
+    const lost = { error: { message: 'lost' } }
+    expect((await change({ username: 'mona' }, { users: null }))[0].status).toBe(404)
+    expect((await change({ portal_role: 'stakeholder_admin' }, { 'rpc.fn_companies': lost }))[0].error).toBe('lost')
+    const [refused, writes] = await change({ username: 'mona' }, { 'auth.updateUserById': lost })
+    expect([refused.error, writes]).toEqual(['lost', ['auth.updateUserById']])
+    // there was no name before, so there is none to put back
+    expect((await change({ username: 'mona' }, { 'users.update': lost }))[1]).toEqual([
+      ...['auth.updateUserById', 'users.update'],
+    ])
+  })
+})

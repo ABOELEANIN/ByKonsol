@@ -1,7 +1,16 @@
 // Reading a mailbox over IMAP: what is new, folder by folder, so that a run that is cut short goes on where it stopped.
 import { EventEmitter } from 'node:events'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { syncImap, testImap, testSmtp, type ImapJob, type OutMessage } from '@/features/messaging/lib/imap'
+import {
+  friendlyError,
+  imapClient,
+  smtpTransport,
+  syncImap,
+  testImap,
+  testSmtp,
+  type ImapJob,
+  type OutMessage,
+} from '@/features/messaging/lib/imap'
 
 const MAIL = (n: number, more = '') =>
   Buffer.from(
@@ -31,16 +40,26 @@ const MAIL = (n: number, more = '') =>
   )
 const server = vi.hoisted(() => ({
   ...{ folders: {} as Record<string, { uidValidity: number; uidNext: number; mail: Record<number, object> }> },
+  asked: [] as object[],
   ...{ list: [] as object[], did: [] as string[], refuse: null as object | null, smtp: null as object | null },
 }))
 vi.mock('@/features/messaging/lib/mailHost', () => ({
   mailHost: async (_: string, host: string, port: number) => ({ host, port }),
 }))
 vi.mock('nodemailer', () => ({
-  default: { createTransport: () => ({ verify: async () => (server.smtp ? Promise.reject(server.smtp) : true) }) },
+  default: {
+    createTransport: (o: object) => {
+      server.asked.push(o)
+      return { verify: async () => (server.smtp ? Promise.reject(server.smtp) : true) }
+    },
+  },
 }))
 vi.mock('imapflow', () => ({
   ImapFlow: class extends EventEmitter {
+    constructor(o: object) {
+      super()
+      server.asked.push(o)
+    }
     mailbox: (typeof server.folders)[string] | null = null
     connect = async () => {
       if (server.refuse) throw server.refuse
@@ -93,6 +112,7 @@ beforeEach(() => {
   }
   server.list = [{ path: 'INBOX' }, { path: 'Sent', specialUse: '\\Sent' }]
   server.did = []
+  server.asked = []
   server.refuse = server.smtp = null
 })
 
@@ -151,4 +171,67 @@ it('tests the servers of a mailbox and says in words what is wrong', async () =>
   expect(server.did).toContain('close')
   server.smtp = { code: 'ECONNREFUSED' }
   expect(await testSmtp(at)).toEqual({ ok: false, error: 'SMTP: the server refused the connection. Check the port.' })
+})
+
+it('a message with a page, a nameless file and pictures of the text; one that cannot be read; one without a head', async () => {
+  const html = [
+    ...['Subject: Page', 'To: a@x.com', 'To: b@x.com', 'References: <only@x>', 'MIME-Version: 1.0'],
+    ...['Content-Type: multipart/related; boundary=B', '', '--B', 'Content-Type: text/html', '', '<p>Hi</p>', '--B'],
+    ...['Content-Type: image/png', 'Content-ID: <p1>', 'Content-Disposition: inline', '', 'png', '--B'],
+    ...['Content-Type: application/pdf', 'Content-Disposition: attachment', '', 'pdf', '--B--', ''],
+  ].join('\r\n')
+  const envelope = {
+    to: [{}],
+    cc: [{ address: 'C@x.com' }, {}],
+    messageId: '<e@x>',
+    inReplyTo: '<q@x>',
+    date: new Date(0),
+  }
+  server.folders.INBOX = {
+    ...{ uidValidity: 7, uidNext: 5 },
+    mail: {
+      1: { source: Buffer.from(html) },
+      2: { envelope },
+      3: { flags: undefined },
+      4: { source: Buffer.from('') },
+    },
+  }
+  const all = (await read()).saved.flat()
+  expect(all).toHaveLength(4)
+  expect(all[0]).toMatchObject({ html: expect.stringContaining('Hi'), references: ['<only@x>'], from: null })
+  expect(all[0].attachments.some(a => a.name === 'attachment' && a.mime === 'application/pdf')).toBe(true)
+  expect(all[1]).toMatchObject({
+    ...{ key: '<e@x>', in_reply_to: '<q@x>', to: [''], cc: ['c@x.com', ''], subject: null },
+    text: expect.stringContaining('cannot be shown here'),
+  })
+  expect(all[2]).toMatchObject({ seen: false, message_id: null })
+})
+
+it('goes on with the next folder when one cannot be opened, and starts an empty one at its end', async () => {
+  delete server.folders.INBOX
+  server.folders.Sent.uidNext = 0
+  expect((await read()).next.folders).toEqual({ Sent: { uidValidity: '9', lastUid: 0 } })
+})
+
+it.each([
+  [{ authenticationFailed: true }, /IMAP/],
+  [{ message: 'connect ETIMEDOUT' }, /no answer from the server/],
+  [{ response: 'wrong version number' }, /secure connection failed/],
+  [{ responseText: 'odd' }, /^IMAP: odd$/],
+  ['plain words', /^IMAP: plain words$/],
+  [null, /^IMAP: connection failed$/],
+])('says in words what %j means', (e, words) => expect(friendlyError(e)).toMatch(words))
+
+it('signs in with a password or with the pass of Google', async () => {
+  const at = { host: 'mail.example.com', port: 0, user: 'team', secure: true }
+  await imapClient(at)
+  await imapClient({ ...at, accessToken: 'pass' })
+  await smtpTransport({ ...at, accessToken: 'pass' })
+  await smtpTransport({ ...at, secure: false })
+  expect(server.asked).toMatchObject([
+    { port: 993, secure: true, auth: { user: 'team', pass: '' } },
+    { port: 993, auth: { user: 'team', accessToken: 'pass' } },
+    { port: 465, auth: { type: 'OAuth2', user: 'team', accessToken: 'pass' } },
+    { port: 465, secure: false, auth: { user: 'team', pass: '' } },
+  ])
 })

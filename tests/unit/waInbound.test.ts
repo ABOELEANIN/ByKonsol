@@ -109,3 +109,58 @@ it('a message that cannot be saved is not acted on, and the caller hears it', as
   expect(api.waStepAction).not.toHaveBeenCalled()
   expect(meta.sendText).not.toHaveBeenCalled()
 })
+
+describe('messages with little in them', () => {
+  it('without a sender or an id nothing happens', async () => {
+    await handleIncoming(db, message({ from: '' }))
+    await handleIncoming(db, message({ id: '' }))
+    expect(saved).toEqual([])
+  })
+  it('a wrong link code, and one of a person without an organization', async () => {
+    const code = message({ text: { body: 'LINK 123456' } })
+    vi.mocked(api.waConfirmLink).mockReturnValue(answer({ ok: false }))
+    await handleIncoming(db, code)
+    expect(replies()[0]).toMatch(/not valid or has expired/)
+    vi.mocked(api.waConfirmLink).mockReturnValue(answer({ ok: true, user_id: 'u', name: 'N', company: 'C' }))
+    vi.mocked(api.waUserByPhone).mockReturnValue(answer(null))
+    await handleIncoming(db, { ...code, id: 'wamid.2' })
+    expect(replies()[1]).toMatch(/^✓ Linked/)
+  })
+  it('the same message of a stranger is answered once', async () => {
+    vi.mocked(api.waUserByPhone).mockReturnValue(answer(null))
+    const m = message({ text: { body: 'hello' } })
+    await Promise.all([handleIncoming(db, m), handleIncoming(db, m)])
+    expect(replies()).toHaveLength(1)
+  })
+  it('a refused step without a reason, and an answer that did not go out', async () => {
+    vi.mocked(api.waStepAction).mockReturnValue(answer(null))
+    vi.mocked(meta.sendText).mockResolvedValue({ error: 'window closed' })
+    await handleIncoming(db, DONE)
+    expect(replies()[0]).toMatch(/cannot be completed from WhatsApp/)
+    const out = vi.mocked(data.saveReply).mock.calls.at(-1)?.[1]
+    expect(out).toMatchObject({ status: 'failed', error: 'window closed', wa_id: null, sent_at: null })
+  })
+  it('a photo that Meta does not give, or that cannot be stored, is still filed', async () => {
+    vi.mocked(data.lastShipmentOfPhone).mockResolvedValue('ship')
+    vi.mocked(data.shipmentReference).mockResolvedValue(null)
+    vi.mocked(meta.fetchMedia).mockResolvedValue(null)
+    await handleIncoming(db, message({ type: 'image', image: { id: 'media' } }))
+    expect(replies()[0]).toBe('✓ Filed on the shipment.')
+    vi.mocked(meta.fetchMedia).mockResolvedValue({ data: new ArrayBuffer(1), mime: 'image/jpeg' })
+    vi.mocked(data.storeMedia).mockResolvedValue(false)
+    await handleIncoming(db, message({ id: 'wamid.9', type: 'image', image: { id: 'media' } }))
+    expect(saved.map(s => [s.media_id, s.media_path])).toEqual([
+      ['media', undefined],
+      ['media', undefined],
+    ])
+  })
+  it('a text on the shipment of a moment ago needs no answer; without open shipments no example is given', async () => {
+    vi.mocked(data.lastShipmentOfPhone).mockResolvedValue('ship')
+    await handleIncoming(db, message({ text: { body: 'at the gate' } }))
+    expect(replies()).toEqual([])
+    vi.mocked(data.lastShipmentOfPhone).mockResolvedValue(null)
+    vi.mocked(api.waOpenShipments).mockReturnValue(answer(null))
+    await handleIncoming(db, message({ id: 'wamid.3', type: 'audio' }))
+    expect(replies()[0]).toMatch(/send the shipment reference\.$/)
+  })
+})
