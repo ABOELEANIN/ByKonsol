@@ -43,7 +43,6 @@ function ViewButton({
         background: 'transparent',
         width: 32,
         height: 30,
-        fontSize: 18,
         cursor: 'pointer',
         color: '#334155',
         padding: 0,
@@ -61,10 +60,10 @@ export function ViewButtons({ m }: { m: MyMap }) {
     <>
       <Group>
         <ViewButton first name="Zoom in" onClick={() => w3Ref.current?.zoomBy(0.6)}>
-          +
+          <AppIcon name="map-zoom-in" size={22} on="light" />
         </ViewButton>
         <ViewButton name="Zoom out" onClick={() => w3Ref.current?.zoomBy(1.6)}>
-          −
+          <AppIcon name="map-zoom-out" size={22} on="light" />
         </ViewButton>
       </Group>
       <Group>

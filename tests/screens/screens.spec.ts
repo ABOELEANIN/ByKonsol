@@ -5115,7 +5115,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
   await expect(main.getByTestId('icon-shipments')).toContainText('SHIPMENTS')
 
   const card = main.getByTestId('icon-icon-library')
-  await card.getByRole('button', { name: 'UPLOAD' }).click()
+  await card.getByRole('button', { name: 'REPLACE' }).click()
   const window = page.getByRole('dialog')
   const save = window.getByRole('button', { name: 'SAVE FOR EVERYONE' })
   await expect(save).toBeDisabled()
@@ -5140,7 +5140,7 @@ test('icon library: an uploaded picture shows in the menu for everybody, and goe
 
   await page.goto('/platform/icons')
   await card.getByRole('button', { name: 'REMOVE MY PICTURE' }).click()
-  await expect(card.getByRole('button', { name: 'UPLOAD' })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'REMOVE MY PICTURE' })).toBeHidden()
   await expect(page.locator('#byk-own-icons')).not.toContainText('icon-library')
 })
 

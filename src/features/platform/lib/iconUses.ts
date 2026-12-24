@@ -2,6 +2,7 @@
 import { NAV_CATALOG } from '@/features/navigation/catalog'
 import { FIELD_TYPES } from '@/features/work/forms'
 import {
+  COMPLIANCE_ICONS,
   FIELD_ICONS,
   GROUP_ICONS,
   ICON_NAMES,
@@ -47,6 +48,9 @@ const BUTTONS: [IconName, IconUse][] = [
   ['sidebar', { place: 'Side menu' }],
   ['my-profile', { place: 'Page', label: 'MY PROFILE' }],
   ['departments', { place: 'Page', label: 'DEPARTMENTS' }],
+  ['data-quality', { place: 'ADMIN PANEL', label: 'DATA QUALITY' }],
+  ['speed', { place: 'ADMIN PANEL', label: 'SPEED' }],
+  ['engineering-health', { place: 'ADMIN PANEL', label: 'ENGINEERING HEALTH' }],
   ['settings', { place: 'MY MAP', label: 'Settings' }],
   ['map-routes', { place: 'MY MAP', label: 'Routes' }],
   ['map-replay', { place: 'MY MAP', label: 'Replay' }],
@@ -56,6 +60,8 @@ const BUTTONS: [IconName, IconUse][] = [
   ['map-tilt', { place: 'MY MAP', label: 'Tilt the view' }],
   ['map-from-above', { place: 'MY MAP', label: 'View from above' }],
   ['map-home', { place: 'MY MAP', label: 'Back to my country' }],
+  ['map-zoom-in', { place: 'MY MAP', label: 'Zoom in' }],
+  ['map-zoom-out', { place: 'MY MAP', label: 'Zoom out' }],
   ['map-turn-left', { place: 'MY MAP', label: 'Turn left' }],
   ['map-turn-right', { place: 'MY MAP', label: 'Turn right' }],
 ]
@@ -73,6 +79,7 @@ export function iconEntries(): IconEntry[] {
     add(PAGE_ICONS[p.href], { place: 'Side menu', label: p.label })
   for (const g of groups) add(GROUP_ICONS[g.key], { place: 'Side menu', label: g.label })
   for (const [code, name] of Object.entries(MODULE_ICONS)) add(name, { place: 'LOGISTICS MODULES', label: code })
+  for (const [code, name] of Object.entries(COMPLIANCE_ICONS)) add(name, { place: 'COMPLIANCE MODULES', label: code })
   for (const kind of Object.keys(WORKFLOW_ICONS) as (keyof typeof WORKFLOW_ICONS)[])
     add(WORKFLOW_ICONS[kind], { place: 'Workflow editor', label: WORKFLOW_LABELS[kind] })
   for (const f of FIELD_TYPES) add(FIELD_ICONS[f.type], { place: 'Form builder', label: f.label })

@@ -19,6 +19,7 @@ export const ICON_NAMES = [
   'calculated',
   'change-log',
   'condition',
+  'contracts-and-tariffs',
   'corporate-personal-inbox',
   'corporate-shared-inbox',
   'currency',
@@ -27,6 +28,7 @@ export const ICON_NAMES = [
   'dark-mode',
   'dashboard',
   'data-lookup',
+  'data-quality',
   'date',
   'date-and-time',
   'decision',
@@ -38,6 +40,7 @@ export const ICON_NAMES = [
   'dropdown',
   'email-setup',
   'end',
+  'engineering-health',
   'external-organizations',
   'file',
   'foreign-inbound',
@@ -46,6 +49,7 @@ export const ICON_NAMES = [
   'globe',
   'goods-and-services',
   'hyperlink',
+  'icon-library',
   'large-number',
   'ld-lm-management',
   'light-mode',
@@ -63,8 +67,20 @@ export const ICON_NAMES = [
   'map-tilt',
   'map-turn-left',
   'map-turn-right',
+  'map-zoom-in',
+  'map-zoom-out',
   'master-data',
   'menu-layout',
+  'module-coo',
+  'module-cst',
+  'module-drw',
+  'module-edf',
+  'module-ezn',
+  'module-fzn',
+  'module-lcm',
+  'module-qiz',
+  'module-tad',
+  'module-tmp',
   'my-data-at-customers',
   'my-map',
   'my-organization-data',
@@ -98,6 +114,7 @@ export const ICON_NAMES = [
   'short-text',
   'sidebar',
   'sign-out',
+  'speed',
   'step-assignment',
   'step-performance',
   'subflow',
@@ -117,6 +134,7 @@ export const ICON_NAMES = [
   'wecom',
   'wecom-setup',
   'whatsapp',
+  'whatsapp-setup',
   'yes-no',
 ] as const
 type PictureName = (typeof ICON_NAMES)[number]
@@ -124,28 +142,19 @@ type PictureName = (typeof ICON_NAMES)[number]
 /** Icons the app needs and the set does not have yet. The Portal Super Admin sees them in PLATFORM > ICON LIBRARY and
  *  uploads the picture there; it then shows everywhere without a release. New page, button or module without a picture:
  *  add a line here. `standIn` is the picture shown until then (without it: the drawn sign at that place, or nothing). */
+type NeededIcon = { name: string; label: string; place: string; standIn?: PictureName }
 export const NEEDED_ICONS = [
-  { name: 'icon-library', label: 'ICON LIBRARY', place: 'Side menu', standIn: 'file' },
-  { name: 'whatsapp-setup', label: 'WHATSAPP SETUP', place: 'Side menu', standIn: 'whatsapp' },
-  { name: 'contracts-and-tariffs', label: 'CONTRACTS & TARIFFS', place: 'Side menu', standIn: 'file' },
-  { name: 'data-quality', label: 'DATA QUALITY', place: 'ADMIN PANEL', standIn: 'approval' },
-  { name: 'speed', label: 'SPEED', place: 'ADMIN PANEL', standIn: 'step-performance' },
-  { name: 'engineering-health', label: 'ENGINEERING HEALTH', place: 'ADMIN PANEL', standIn: 'pulse' },
-  { name: 'module-cst', label: 'CST', place: 'COMPLIANCE MODULES' },
-  { name: 'module-lcm', label: 'LCM', place: 'COMPLIANCE MODULES' },
-  { name: 'module-edf', label: 'EDF', place: 'COMPLIANCE MODULES' },
-  { name: 'module-qiz', label: 'QIZ', place: 'COMPLIANCE MODULES' },
-  { name: 'module-coo', label: 'COO', place: 'COMPLIANCE MODULES' },
-  { name: 'module-drw', label: 'DRW', place: 'COMPLIANCE MODULES' },
-  { name: 'module-tad', label: 'TAD', place: 'COMPLIANCE MODULES' },
-  { name: 'module-fzn', label: 'FZN', place: 'COMPLIANCE MODULES' },
-  { name: 'module-ezn', label: 'EZN', place: 'COMPLIANCE MODULES' },
-  { name: 'module-tmp', label: 'TMP', place: 'COMPLIANCE MODULES' },
-] as const satisfies readonly { name: string; label: string; place: string; standIn?: PictureName }[]
+  { name: 'customs-claims', label: 'GUARANTEES & CLAIMS', place: 'Side menu', standIn: 'module-edf' },
+  { name: 'customs-zones', label: 'FREE & ECONOMIC ZONES', place: 'Side menu', standIn: 'module-fzn' },
+  { name: 'proof-of-origin', label: 'PROOF OF ORIGIN', place: 'Side menu', standIn: 'module-coo' },
+  { name: 'landed-cost', label: 'LANDED COST', place: 'Side menu', standIn: 'module-lcm' },
+] as const satisfies readonly NeededIcon[]
 
 export type IconName = PictureName | (typeof NEEDED_ICONS)[number]['name']
 
-const STAND_IN = new Map<string, string | null>(NEEDED_ICONS.map(n => [n.name, 'standIn' in n ? n.standIn : null]))
+const STAND_IN = new Map<string, string | null>(
+  (NEEDED_ICONS as readonly NeededIcon[]).map(n => [n.name, n.standIn ?? null]),
+)
 /** The file in public/icons shown for an icon: its own, its stand-in, or null when there is none. */
 export const pictureOf = (name: IconName): string | null => (STAND_IN.has(name) ? STAND_IN.get(name)! : name)
 
@@ -180,10 +189,10 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/truck-route': 'truck-route',
   '/customs': 'customs',
   '/customs/custody': 'custody-and-duty-recovery',
-  '/customs/claims': 'custody-and-duty-recovery',
-  '/customs/zones': 'custody-and-duty-recovery',
-  '/customs/origin': 'custody-and-duty-recovery',
-  '/customs/landed-cost': 'custody-and-duty-recovery',
+  '/customs/claims': 'customs-claims',
+  '/customs/zones': 'customs-zones',
+  '/customs/origin': 'proof-of-origin',
+  '/customs/landed-cost': 'landed-cost',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
   '/organisation': 'organisation',
@@ -232,6 +241,19 @@ export const MODULE_ICONS: Record<string, IconName> = {
   FIN: 'foreign-inbound',
   LOU: 'local-outbound',
   LIN: 'local-inbound',
+}
+
+export const COMPLIANCE_ICONS: Record<string, IconName> = {
+  CST: 'module-cst',
+  LCM: 'module-lcm',
+  EDF: 'module-edf',
+  QIZ: 'module-qiz',
+  COO: 'module-coo',
+  DRW: 'module-drw',
+  TAD: 'module-tad',
+  FZN: 'module-fzn',
+  EZN: 'module-ezn',
+  TMP: 'module-tmp',
 }
 
 /** The kinds of boxes on the workflow drawing board. */
