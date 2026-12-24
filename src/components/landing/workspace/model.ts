@@ -18,7 +18,7 @@ export const NEXT: Record<Status, { status: Status; label: string }> = {
 export const EXTERNALS = { SUPPLIER: 'Supplier', CARRIER: 'Carrier', BROKER: 'Customs broker' } as const
 export type External = keyof typeof EXTERNALS
 export const OWNERS = {
-  ...{ MAYA: 'Maya · Operations', OMAR: 'Omar · Finance', NOUR: 'Nour · Warehouse' },
+  ...{ MAYA: 'Maya · Operations', OMAR: 'Omar · Finance', NOUR: 'Nour · Logistics' },
   ...EXTERNALS,
 } as const
 export type Owner = keyof typeof OWNERS

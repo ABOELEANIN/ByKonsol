@@ -173,8 +173,7 @@ select v.*, 'landing24', 'dict' from (values
 ('Cost example title', 'عنوان مثال التكلفة', 'Maliyet örneği başlığı', 'Titre de l''exemple de coût', 'Título del ejemplo de coste', '成本示例标题', 'Titel des Kostenbeispiels', 'लागत उदाहरण का शीर्षक', 'Título do exemplo de custo', 'コスト例のタイトル', 'Заголовок примера стоимости', '비용 예시 제목'),
 ('Cost example introduction', 'مقدمة مثال التكلفة', 'Maliyet örneği tanıtımı', 'Introduction de l''exemple de coût', 'Introducción del ejemplo de coste', '成本示例简介', 'Einleitung des Kostenbeispiels', 'लागत उदाहरण का परिचय', 'Introdução do exemplo de custo', 'コスト例の紹介文', 'Введение примера стоимости', '비용 예시 소개'),
 ('Questions title', 'عنوان الأسئلة', 'Sorular başlığı', 'Titre des questions', 'Título de las preguntas', '问题标题', 'Titel der Fragen', 'प्रश्नों का शीर्षक', 'Título das perguntas', '質問のタイトル', 'Заголовок вопросов', '질문 제목'),
-('Step text', 'نص الخطوة', 'Adım metni', 'Texte de l''étape', 'Texto del paso', '步骤文字', 'Text des Schritts', 'चरण का पाठ', 'Texto da etapa', '手順の本文', 'Текст шага', '단계 내용'),
-('Warehouse', 'المستودع', 'Depo', 'Entrepôt', 'Almacén', '仓库', 'Lager', 'गोदाम', 'Armazém', '倉庫', 'Склад', '창고')
+('Step text', 'نص الخطوة', 'Adım metni', 'Texte de l''étape', 'Texto del paso', '步骤文字', 'Text des Schritts', 'चरण का पाठ', 'Texto da etapa', '手順の本文', 'Текст шага', '단계 내용')
 ) as v (en, ar, tr, fr, es, zh_cn, de, hi, pt, ja, ru, ko)
 on conflict (en) do update set
   ar = excluded.ar, tr = excluded.tr, fr = excluded.fr, es = excluded.es, zh_cn = excluded.zh_cn, de = excluded.de,
