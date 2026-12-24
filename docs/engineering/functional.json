@@ -74,8 +74,8 @@
       "requirement": "Phase 4, TAD, DRW, FZN and EZN",
       "weight": 18,
       "status": "partial",
-      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences",
-      "outstanding": "Production in a zone, taxes beside the duty at a sale from a zone"
+      "evidence": "Scenarios 1, 2, 5 and 6; periods are counted and closed; licences; production in a zone",
+      "outstanding": "Taxes beside the duty at a sale from a zone"
     },
     {
       "id": "F-5",
@@ -517,7 +517,8 @@
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
         "supabase/migrations/20261224003000_zone_custody.sql",
-        "supabase/migrations/20261224063000_programmes_and_licences.sql"
+        "supabase/migrations/20261224063000_programmes_and_licences.sql",
+        "supabase/migrations/20261224083000_zone_production.sql"
       ],
       "objects": [
         "goods_services.lot",
@@ -529,7 +530,9 @@
         "cst.component_line",
         "cst.valuation_rule",
         "cst.zone_licence",
-        "cst.zone_licence_goods"
+        "cst.zone_licence_goods",
+        "cst.zone_order",
+        "cst.zone_move"
       ],
       "criteria": [
         {
@@ -618,9 +621,9 @@
           "dimension": "logic",
           "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Only goods that came in with an import line are counted. Added on 24 December",
-          "outstanding": "Production in the zone"
+          "status": "pass",
+          "evidence": "cst.zone_order and zone_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/zones; browser test \"free and economic zones\"",
+          "outstanding": ""
         }
       ]
     },
@@ -633,7 +636,8 @@
         "src/features/customs/components/custody/",
         "supabase/migrations/20261223233000_guarantees_and_claims.sql",
         "supabase/migrations/20261224003000_zone_custody.sql",
-        "supabase/migrations/20261224063000_programmes_and_licences.sql"
+        "supabase/migrations/20261224063000_programmes_and_licences.sql",
+        "supabase/migrations/20261224083000_zone_production.sql"
       ],
       "objects": [
         "goods_services.lot",
@@ -645,7 +649,9 @@
         "cst.component_line",
         "cst.valuation_rule",
         "cst.zone_licence",
-        "cst.zone_licence_goods"
+        "cst.zone_licence_goods",
+        "cst.zone_order",
+        "cst.zone_move"
       ],
       "criteria": [
         {
@@ -734,9 +740,9 @@
           "dimension": "logic",
           "requirement": "Work in progress, finished goods, scrap and local material have a balance of their own",
           "before": "fail",
-          "status": "fail",
-          "evidence": "Only goods that came in with an import line are counted. Added on 24 December",
-          "outstanding": "Production in the zone"
+          "status": "pass",
+          "evidence": "cst.zone_order and zone_move, 36_production.sql: \"store, work, products and waste add up to the book of customs\", \"local material has a balance of its own\"; tab PRODUCTION on /customs/zones; browser test \"free and economic zones\"",
+          "outstanding": ""
         }
       ]
     },

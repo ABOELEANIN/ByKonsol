@@ -3,7 +3,7 @@ import { downloadCsv } from '@/shared/lib/download'
 import { Btn, C, Empty, Field, Input, Td } from '@/shared/ui/kit'
 import { Waiting } from '@/shared/ui/NoAnswer'
 import { ReasonButton } from '@/shared/ui/ReasonButton'
-import { Hint, num, Table, Value } from '@/shared/ui/register'
+import { Hint, num, Table, Value, Word } from '@/shared/ui/register'
 import type { Zones } from '../hooks/useZones'
 import {
   countsOf,
@@ -13,11 +13,31 @@ import {
   periodFile,
   qty,
   REGIMES,
+  spread,
   type Counts,
   type Period,
   type PeriodLine,
 } from '../lib/zones'
 import { FormWindow } from './parts'
+
+/** Where the book of a lot is, when it is not all in the store */
+const Spread = ({ l }: { l: PeriodLine }) =>
+  !spread(l) ? null : (
+    <div style={{ color: C.faint, fontSize: 12, fontWeight: 400 }}>
+      {(
+        [
+          ['IN STORE', l.in_store],
+          ['IN WORK', l.in_work],
+          ['IN PRODUCTS', l.in_products],
+          ['SCRAP AND LOSS', l.waste],
+        ] as const
+      ).map(([word, n]) => (
+        <div key={word}>
+          <Word>{word}</Word> <Value>{qty(n)}</Value>
+        </div>
+      ))}
+    </div>
+  )
 
 type Typed = { counted: string; reason: string }
 
@@ -35,6 +55,7 @@ function Lot({ l, at, set }: { l: PeriodLine; at: Typed; set?: (part: Partial<Ty
       {[l.opening, l.received, l.used, l.released, l.destroyed, l.book].map((n, i) => (
         <Td key={i} style={num}>
           <Value>{qty(n)}</Value>
+          {i === 5 && <Spread l={l} />}
         </Td>
       ))}
       <Td style={num}>

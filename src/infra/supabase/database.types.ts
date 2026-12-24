@@ -6373,6 +6373,35 @@ export type Database = {
         }
         Returns: string
       }
+      fn_zone_making: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_zone_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_zone_move_undo: {
+        Args: {
+          p_move: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_zone_order_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_zone_order_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_zone_period_close: {
         Args: {
           p_period: string | null

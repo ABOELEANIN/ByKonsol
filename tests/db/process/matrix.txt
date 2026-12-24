@@ -337,3 +337,35 @@ Keep a licence of a zone | again | again: the same zone licence twice
 Keep a licence of a zone | breaks off halfway | halfway: save a zone licence: nothing of it stays
 Keep a licence of a zone | works afterwards | afterwards: save a zone licence
 Keep a licence of a zone | history | who did it: save a zone licence
+Write a production order of a zone | works | works: a production order knows its bill of material
+Write a production order of a zone | wrong input | wrong input: an order without its product
+Write a production order of a zone | no right | no right: an internal user saves a production order
+Write a production order of a zone | two at once | two at once: two people write the same production order: one is kept
+Write a production order of a zone | again | again: the same production order twice
+Write a production order of a zone | breaks off halfway | halfway: save a production order: nothing of it stays
+Write a production order of a zone | works afterwards | afterwards: save a production order
+Write a production order of a zone | history | who did it: save a production order
+Move material in a zone | works | works: material in work stays in the book of customs
+Move material in a zone | wrong input | wrong input: a movement without a quantity
+Move material in a zone | no right | no right: an internal user moves material
+Move material in a zone | two at once | two at once: two orders never take more than the store has
+Move material in a zone | again | again: the material that is in work is not taken twice
+Move material in a zone | breaks off halfway | halfway: take material into work: nothing of it stays
+Move material in a zone | works afterwards | afterwards: take material into work
+Move material in a zone | history | who did it: take material into work
+Take a movement of a zone back | works | works: a movement that is taken back counts no more and stays in the list
+Take a movement of a zone back | wrong input | wrong input: take a movement back without a reason
+Take a movement of a zone back | no right | no right: an internal user takes a movement back
+Take a movement of a zone back | two at once | two at once: a movement is taken back once
+Take a movement of a zone back | again | again: take a movement back twice
+Take a movement of a zone back | breaks off halfway | halfway: take a movement back: nothing of it stays
+Take a movement of a zone back | works afterwards | afterwards: take a movement back
+Take a movement of a zone back | history | who did it: take a movement back
+Finish a production order | works | works: after the end the material is in the products
+Finish a production order | wrong input | wrong input: finish an order without a quantity
+Finish a production order | no right | no right: an internal user finishes an order
+Finish a production order | two at once | two at once: an order is finished once
+Finish a production order | again | again: finish an order twice
+Finish a production order | breaks off halfway | halfway: finish a production order: nothing of it stays
+Finish a production order | works afterwards | afterwards: finish a production order
+Finish a production order | history | who did it: finish a production order
