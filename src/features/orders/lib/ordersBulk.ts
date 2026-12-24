@@ -51,136 +51,145 @@ function isOurForm(wb: Workbook) {
   return names.includes('header') && names.includes('detail')
 }
 
-/** Reads any supported file into parts the AI can read. Returns form=true when it is the portal's own form. */
-export async function fileToChunks(f: File): Promise<{ form?: boolean; chunks: Chunk[] }> {
-  const name = f.name.toLowerCase()
-  const ext = name.split('.').pop() || ''
-  if (ext === 'xlsx' || ext === 'xlsm') {
-    const ExcelJS = await loadExcel()
-    const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(await f.arrayBuffer())
-    if (isOurForm(wb)) return { form: true, chunks: [] }
-    const chunks: Chunk[] = []
-    wb.eachSheet(ws => {
-      const lines: string[] = []
-      ws.eachRow({ includeEmpty: false }, row => {
-        const cells: string[] = []
-        row.eachCell({ includeEmpty: true }, (c, i) => {
-          cells[i - 1] = oneLine(c.value)
-        })
-        lines.push(cells.map(x => x || '').join('\t'))
+type Parts = { form?: boolean; chunks: Chunk[] }
+async function excelParts(f: File): Promise<Parts> {
+  const ExcelJS = await loadExcel()
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(await f.arrayBuffer())
+  if (isOurForm(wb)) return { form: true, chunks: [] }
+  const chunks: Chunk[] = []
+  wb.eachSheet(ws => {
+    const lines: string[] = []
+    ws.eachRow({ includeEmpty: false }, row => {
+      const cells: string[] = []
+      row.eachCell({ includeEmpty: true }, (c, i) => {
+        cells[i - 1] = oneLine(c.value)
       })
-      for (const c of splitLines(lines)) chunks.push({ text: `Sheet: ${ws.name}\n${c.text}` })
+      lines.push(cells.map(x => x || '').join('\t'))
     })
-    return { chunks }
-  }
-  if (['csv', 'tsv', 'txt', 'json', 'xml', 'md', 'html', 'htm'].includes(ext)) {
-    const t = await f.text()
-    if (ext === 'json' || ext === 'xml')
-      return { chunks: t.length < 100000 ? [{ text: t }] : splitLines(t.split(/\r?\n/), 1) }
-    return { chunks: splitLines(t.split(/\r?\n/)) }
-  }
-  if (ext === 'docx') {
-    const JSZip = (await import('jszip')).default
-    const zip = await JSZip.loadAsync(await f.arrayBuffer())
-    const xml = await zip.file('word/document.xml')?.async('string')
-    if (!xml) throw new Error('This Word file has no readable text')
-    const text = xml
-      .replace(/<w:tab\/>/g, '\t')
-      .replace(/<\/w:tc>/g, '\t')
-      .replace(/<\/w:p>/g, '\n')
-      .replace(/<[^>]+>/g, '')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&apos;/g, "'")
-      .replace(/&amp;/g, '&') // the last one: "&amp;lt;" is the text "&lt;"
-    return { chunks: splitLines(text.split('\n'), 6) }
-  }
-  if (ext === 'pdf' || /\.(png|jpe?g|webp|gif)$/.test(name)) {
+    for (const c of splitLines(lines)) chunks.push({ text: `Sheet: ${ws.name}\n${c.text}` })
+  })
+  return { chunks }
+}
+async function wordParts(f: File): Promise<Parts> {
+  const JSZip = (await import('jszip')).default
+  const zip = await JSZip.loadAsync(await f.arrayBuffer())
+  const xml = await zip.file('word/document.xml')?.async('string')
+  if (!xml) throw new Error('This Word file has no readable text')
+  const text = xml
+    .replace(/<w:tab\/>/g, '\t')
+    .replace(/<\/w:tc>/g, '\t')
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&') // the last one: "&amp;lt;" is the text "&lt;"
+  return { chunks: splitLines(text.split('\n'), 6) }
+}
+async function textParts(f: File): Promise<Parts> {
+  return { chunks: splitLines((await f.text()).split(/\r?\n/)) }
+}
+/** JSON and XML stay in one part while they are small enough to be read whole */
+async function dataParts(f: File): Promise<Parts> {
+  const t = await f.text()
+  return { chunks: t.length < 100000 ? [{ text: t }] : splitLines(t.split(/\r?\n/), 1) }
+}
+const pictureParts =
+  (mediaType: string) =>
+  async (f: File): Promise<Parts> => {
     if (f.size > MAX_BINARY)
       throw new Error('PDFs and pictures can be up to 3.5 MB. Split the file or save it smaller.')
-    const mediaType =
-      ext === 'pdf' ? 'application/pdf' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`
     return { chunks: [{ file: await toB64(f), mediaType }] }
   }
+
+/** How each kind of file is read, by the end of its name */
+const READERS = new Map<string, (f: File) => Promise<Parts>>([
+  ...['xlsx', 'xlsm'].map(e => [e, excelParts] as const),
+  ...['csv', 'tsv', 'txt', 'md', 'html', 'htm'].map(e => [e, textParts] as const),
+  ...['json', 'xml'].map(e => [e, dataParts] as const),
+  ['docx', wordParts],
+  ['pdf', pictureParts('application/pdf')],
+  ...['jpg', 'jpeg'].map(e => [e, pictureParts('image/jpeg')] as const),
+  ...['png', 'webp', 'gif'].map(e => [e, pictureParts(`image/${e}`)] as const),
+])
+
+/** Reads any supported file into parts the AI can read. Returns form=true when it is the portal's own form. */
+export async function fileToChunks(f: File): Promise<Parts> {
+  const ext = /\.([^.]*)$/.exec(f.name.toLowerCase())?.[1] ?? ''
+  const read = READERS.get(ext)
+  if (read) return read(f)
   if (ext === 'xls' || ext === 'doc')
     throw new Error(`Old .${ext} files cannot be read. Open it and save it as .${ext}x, or as CSV or PDF.`)
   throw new Error('This file type is not supported. Use Excel (.xlsx), CSV, text, Word (.docx), PDF or a picture.')
 }
 
+const words = (v: unknown) => String(v || '').trim()
+const code = (v: unknown, letters?: number) => words(v).toUpperCase().slice(0, letters)
+const day = (v: unknown) => String(v || '').slice(0, 10)
+
+/** The order a row belongs to, without its lines. */
+const orderOf = (r: AiRow, row: number): ParsedOrder => ({
+  row,
+  problems: [],
+  order_no: words(r.order_no),
+  order_date: day(r.order_date),
+  incoterm: code(r.incoterm),
+  currency: code(r.currency, 3),
+  stakeholder: {
+    tax_id: words(r.stakeholder_tax_id),
+    name: words(r.stakeholder_name),
+    country: code(r.stakeholder_country, 2) || 'EG',
+  },
+  lines: [],
+})
+const lineOf = (r: AiRow): OrderLineIn => ({
+  line_no: Number(r.line_no) || 0,
+  item_code: words(r.item_code),
+  description_ar: words(r.description_ar),
+  description_en: words(r.description_en),
+  uom: code(r.uom),
+  qty: Number(r.qty),
+  hs_code: words(r.hs_code),
+  unit_price: Number(r.unit_price),
+})
+/** The same line seen twice, as in parts of a file that overlap. */
+const isSame = (a: OrderLineIn, b: OrderLineIn) =>
+  a.item_code === b.item_code &&
+  a.qty === b.qty &&
+  a.unit_price === b.unit_price &&
+  (a.line_no === b.line_no || !b.line_no)
+
+/** Numbers the items 1, 2, 3 when the source had no numbers or repeated them. */
+export function numberLines(o: ParsedOrder) {
+  const nums = o.lines.map(l => l.line_no)
+  if (nums.some(x => !x) || new Set(nums).size !== nums.length)
+    o.lines.forEach((l, i) => {
+      l.line_no = i + 1
+    })
+  o.lines.sort((a, b) => a.line_no - b.line_no)
+}
+
 /** Groups AI rows into orders. The same order number for the same external organization becomes one order. */
 export function rowsToOrders(rows: AiRow[]): ParsedOrder[] {
   const map = new Map<string, ParsedOrder>()
-  let n = 0
   for (const r of rows) {
-    const no = String(r.order_no || '').trim()
-    const tax = String(r.stakeholder_tax_id || '').trim()
-    const party = String(r.stakeholder_name || '').trim()
-    const key = `${no.toUpperCase()}|${(tax || party).toUpperCase()}`
-    let o = map.get(key)
-    if (!o) {
-      o = {
-        row: ++n,
-        problems: [],
-        order_no: no,
-        order_date: String(r.order_date || '').slice(0, 10),
-        incoterm: String(r.incoterm || '')
-          .toUpperCase()
-          .trim(),
-        currency: String(r.currency || '')
-          .toUpperCase()
-          .trim()
-          .slice(0, 3),
-        stakeholder: {
-          tax_id: tax,
-          name: party,
-          country:
-            String(r.stakeholder_country || 'EG')
-              .toUpperCase()
-              .slice(0, 2) || 'EG',
-        },
-        lines: [],
-      }
-      map.set(key, o)
-    }
-    if (!o.order_date && r.order_date) o.order_date = String(r.order_date).slice(0, 10)
-    if (!o.incoterm && r.incoterm) o.incoterm = String(r.incoterm).toUpperCase()
-    if (!o.currency && r.currency) o.currency = String(r.currency).toUpperCase().slice(0, 3)
-    const line: OrderLineIn = {
-      line_no: Number(r.line_no) || 0,
-      item_code: String(r.item_code || '').trim(),
-      description_ar: String(r.description_ar || '').trim(),
-      description_en: String(r.description_en || '').trim(),
-      uom: String(r.uom || '')
-        .toUpperCase()
-        .trim(),
-      qty: Number(r.qty),
-      hs_code: String(r.hs_code || '').trim(),
-      unit_price: Number(r.unit_price),
-    }
-    // The same line seen twice (overlapping parts) is kept once
-    if (
-      !o.lines.some(
-        l =>
-          l.item_code === line.item_code &&
-          l.qty === line.qty &&
-          l.unit_price === line.unit_price &&
-          (l.line_no === line.line_no || !line.line_no),
-      )
-    )
-      o.lines.push(line)
+    const seen = orderOf(r, map.size + 1)
+    const party = words(r.stakeholder_tax_id) || words(r.stakeholder_name)
+    const key = `${seen.order_no}|${party}`.toUpperCase()
+    const o = map.get(key) ?? seen
+    map.set(key, o)
+    // a later row may say what the first one left out
+    o.order_date ||= seen.order_date
+    o.incoterm ||= seen.incoterm
+    o.currency ||= seen.currency
+    const line = lineOf(r)
+    if (!o.lines.some(l => isSame(l, line))) o.lines.push(line)
   }
-  for (const o of Array.from(map.values())) {
-    // Number the items 1, 2, 3 when the source had no numbers or repeated them
-    const nums = o.lines.map(l => l.line_no)
-    if (nums.some(x => !x) || new Set(nums).size !== nums.length)
-      o.lines.forEach((l, i) => {
-        l.line_no = i + 1
-      })
-    o.lines.sort((a, b) => a.line_no - b.line_no)
-  }
-  return Array.from(map.values())
+  const orders = Array.from(map.values())
+  orders.forEach(numberLines)
+  return orders
 }
 
 /** Flat CSV: one row per item with its order's header values. Opens in Excel. */

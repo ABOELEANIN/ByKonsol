@@ -119,23 +119,77 @@ function AssignedTo({
   )
 }
 
-// ─── Row drawer ─────────────────────────────────────────────────────────────
-export function RowDrawer({
-  t,
-  tables,
-  supabase,
-  editRow,
-  setEditRow,
-  canWrite,
-  companies,
-  showCompany,
-  assignable,
-  myTenant,
-  isAdmin,
-  busy,
-  onSave,
-  onDelete,
-}: {
+type Col = Tbl['cols'][number]
+/** The keys of the tables this one refers to, offered as suggestions */
+function useRefKeys(supabase: Db, t: Tbl, tables: Tbl[]) {
+  const [refKeys, setRefKeys] = useState<Record<string, string[]>>({})
+  useEffect(() => {
+    const refs = Array.from(new Set(t.cols.map(c => c.ref).filter(Boolean))) as string[]
+    refs.forEach(async code => {
+      if (code === 'UNL') return // 40,000 places: the place picker searches while you type
+      const rt = tables.find(x => x.code === code)
+      if (!rt) return
+      const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
+      setRefKeys(k => ({ ...k, [code]: ((data || []) as { row_key: string }[]).map(r => r.row_key) }))
+    })
+  }, [t, tables, supabase])
+  return refKeys
+}
+
+type CellProps = {
+  c: Col
+  v: NonNullable<Json>
+  set: (v: Json | undefined) => void
+  canWrite: boolean
+  name: string
+  keys: string[]
+}
+/** The choices of a column that has a fixed list, or nothing */
+function choicesOf(c: Col) {
+  if (c.t === 'yesno')
+    return [
+      { value: 'Y', label: 'Yes (Y)' },
+      { value: 'N', label: 'No (N)' },
+    ]
+  return c.t === 'list' && c.list?.length ? c.list.map(o => ({ value: o, label: o })) : null
+}
+const Typed = ({ c, v, set, canWrite, name, keys }: CellProps) => (
+  <>
+    {c.t === 'image' && !blank(v) && (
+      <div style={{ marginBottom: 6 }}>
+        <Picture src={v} alt={name} />
+      </div>
+    )}
+    <Input
+      value={String(v)}
+      disabled={!canWrite}
+      type={c.t === 'date' ? 'date' : 'text'}
+      inputMode={c.t === 'number' ? 'decimal' : undefined}
+      list={c.ref ? `ref-${c.n}` : undefined}
+      onChange={e => set(e.target.value)}
+    />
+    {c.ref && (
+      <datalist id={`ref-${c.n}`}>
+        {keys.map(k => (
+          <option key={k} value={k} />
+        ))}
+      </datalist>
+    )}
+  </>
+)
+function Cell(p: CellProps) {
+  const { c, v, set, canWrite } = p
+  const options = choicesOf(c)
+  if (options) return <Select value={String(v)} disabled={!canWrite} onChange={set} placeholder="—" options={options} />
+  if (c.ref === 'UNL' && canWrite) return <PortPicker value={String(v)} onChange={set} />
+  return <Typed {...p} />
+}
+function labelOf(c: Col) {
+  if (c.cx) return `${(c.label || c.n).toUpperCase()} · YOUR COLUMN`
+  return c.ref ? `${c.n} → ${c.ref}` : c.n
+}
+
+type Props = {
   t: Tbl
   tables: Tbl[]
   supabase: Db
@@ -150,20 +204,40 @@ export function RowDrawer({
   busy: boolean
   onSave: () => void
   onDelete: () => void
-}) {
-  const [refKeys, setRefKeys] = useState<Record<string, string[]>>({})
+}
+const Buttons = ({ editRow, setEditRow, canWrite, busy, onSave, onDelete }: Props) => (
+  <>
+    {editRow.row && canWrite && (
+      <Btn variant="ghost" color={C.red} disabled={busy} onClick={onDelete}>
+        DELETE
+      </Btn>
+    )}
+    <Btn variant="ghost" color={C.sec} onClick={() => setEditRow(null)}>
+      {canWrite ? 'CANCEL' : 'CLOSE'}
+    </Btn>
+    {canWrite && (
+      <Btn disabled={busy} onClick={onSave}>
+        SAVE
+      </Btn>
+    )}
+  </>
+)
+const Owner = ({ editRow, setEditRow, companies }: Props) => (
+  <Field label="ORGANIZATION" required>
+    <Select
+      value={editRow.tenant}
+      onChange={v => setEditRow({ ...editRow, tenant: v, at: [], ad: [] })} // the ticks belong to the organization before
+      options={companies.map(c => ({ value: c.id, label: c.name }))}
+    />
+  </Field>
+)
+
+// ─── Row drawer ─────────────────────────────────────────────────────────────
+export function RowDrawer(p: Props) {
+  const { t, tables, supabase, editRow, setEditRow, canWrite, showCompany, assignable, myTenant, isAdmin } = p
+  const refKeys = useRefKeys(supabase, t, tables)
   const owner = editRow.tenant || (isAdmin ? '' : myTenant)
-  useEffect(() => {
-    // offer the referenced table's keys as suggestions
-    const refs = Array.from(new Set(t.cols.map(c => c.ref).filter(Boolean))) as string[]
-    refs.forEach(async code => {
-      if (code === 'UNL') return // 40,000 places: the place picker searches while you type
-      const rt = tables.find(x => x.code === code)
-      if (!rt) return
-      const { data } = await mdxPage(supabase, { p_table: rt.id, p_q: '', p_offset: 0, p_limit: 500 })
-      setRefKeys(k => ({ ...k, [code]: ((data || []) as { row_key: string }[]).map(r => r.row_key) }))
-    })
-  }, [t, tables, supabase])
+  const name = editRow.row?.row_key
   const set = (n: string, v: Json | undefined) => setEditRow({ ...editRow, data: { ...editRow.data, [n]: v } })
   return (
     <Drawer
@@ -172,90 +246,21 @@ export function RowDrawer({
       width={520}
       kicker={`${t.code} · ${t.title.toUpperCase()}`}
       title={editRow.row ? editRow.row.row_key : 'New row'}
-      footer={
-        <>
-          {editRow.row && canWrite && (
-            <Btn variant="ghost" color={C.red} disabled={busy} onClick={onDelete}>
-              DELETE
-            </Btn>
-          )}
-          <Btn variant="ghost" color={C.sec} onClick={() => setEditRow(null)}>
-            {canWrite ? 'CANCEL' : 'CLOSE'}
-          </Btn>
-          {canWrite && (
-            <Btn disabled={busy} onClick={onSave}>
-              SAVE
-            </Btn>
-          )}
-        </>
-      }
+      footer={<Buttons {...p} />}
     >
-      {showCompany && (
-        <Field label="ORGANIZATION" required>
-          <Select
-            value={editRow.tenant}
-            onChange={v => setEditRow({ ...editRow, tenant: v, at: [], ad: [] })} // the ticks belong to the organization before
-            options={companies.map(c => ({ value: c.id, label: c.name }))}
+      {showCompany && <Owner {...p} />}
+      {t.cols.map(c => (
+        <Field key={c.n} label={labelOf(c)} required={c.req || t.key_cols.includes(c.n)}>
+          <Cell
+            c={c}
+            v={editRow.data[c.n] ?? ''}
+            set={v => set(c.n, v)}
+            canWrite={canWrite}
+            name={name || c.n}
+            keys={refKeys[c.ref || ''] || []}
           />
         </Field>
-      )}
-      {t.cols.map(c => {
-        const v = editRow.data[c.n] ?? ''
-        const isKey = t.key_cols.includes(c.n)
-        return (
-          <Field
-            key={c.n}
-            label={c.cx ? `${(c.label || c.n).toUpperCase()} · YOUR COLUMN` : `${c.n}${c.ref ? ` → ${c.ref}` : ''}`}
-            required={c.req || isKey}
-          >
-            {c.t === 'yesno' ? (
-              <Select
-                value={String(v)}
-                disabled={!canWrite}
-                onChange={x => set(c.n, x)}
-                placeholder="—"
-                options={[
-                  { value: 'Y', label: 'Yes (Y)' },
-                  { value: 'N', label: 'No (N)' },
-                ]}
-              />
-            ) : c.t === 'list' && c.list?.length ? (
-              <Select
-                value={String(v)}
-                disabled={!canWrite}
-                onChange={x => set(c.n, x)}
-                placeholder="—"
-                options={c.list.map(o => ({ value: o, label: o }))}
-              />
-            ) : c.ref === 'UNL' && canWrite ? (
-              <PortPicker value={String(v)} onChange={x => set(c.n, x)} />
-            ) : (
-              <>
-                {c.t === 'image' && !blank(v) && (
-                  <div style={{ marginBottom: 6 }}>
-                    <Picture src={v} alt={editRow.row?.row_key || c.n} />
-                  </div>
-                )}
-                <Input
-                  value={String(v)}
-                  disabled={!canWrite}
-                  type={c.t === 'date' ? 'date' : 'text'}
-                  inputMode={c.t === 'number' ? 'decimal' : undefined}
-                  list={c.ref ? `ref-${c.n}` : undefined}
-                  onChange={e => set(c.n, e.target.value)}
-                />
-                {c.ref && (
-                  <datalist id={`ref-${c.n}`}>
-                    {(refKeys[c.ref] || []).map(k => (
-                      <option key={k} value={k} />
-                    ))}
-                  </datalist>
-                )}
-              </>
-            )}
-          </Field>
-        )
-      })}
+      ))}
       {assignable && (
         <AssignedTo supabase={supabase} owner={owner} editRow={editRow} setEditRow={setEditRow} canWrite={canWrite} />
       )}

@@ -105,6 +105,83 @@ function StepRow({
   )
 }
 
+type Part = { m: ReturnType<typeof useAssignments> }
+type Tpl = NonNullable<Part['m']['tpl']>
+
+const Totals = ({ tpl, routing }: { tpl: Tpl; routing: Part['m']['routing'] }) => {
+  const totalSteps = routing?.phases.reduce((n, p) => n + p.steps.length, 0) ?? 0
+  const routed = new Set(routing?.assigns.map(a => a.step_id)).size
+  const linked = routing?.linked.length ?? 0
+  const code = tpl.modules?.code || ''
+  return (
+    <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
+      <Badge color={MOD[code] || C.blue}>{code || 'PROCESS'}</Badge>
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
+        {routed} OF {totalSteps} STEPS ROUTED · {linked} LINKED EXTERNAL ORGANIZATION
+        {linked !== 1 ? 'S' : ''}
+      </span>
+    </div>
+  )
+}
+
+/** The steps of each phase, with where each one goes */
+function Phases({ m, tpl }: Part & { tpl: Tpl }) {
+  const { routing, err, busy, assign, unassign } = m
+  const choices = useMemo(
+    () => (routing ? assignmentChoices(tpl.tenant_id, routing.depts, routing.fns, routing.companyNames) : []),
+    [tpl, routing],
+  )
+  if (err)
+    return (
+      <Panel>
+        <div role="alert" style={{ padding: 16, color: C.red, fontSize: 14 }}>
+          {err}
+        </div>
+      </Panel>
+    )
+  if (!routing)
+    return (
+      <Panel>
+        <Empty>LOADING…</Empty>
+      </Panel>
+    )
+  return (
+    <>
+      {routing.phases.map(p => (
+        <Panel
+          key={p.id}
+          id={p.id}
+          title={`PHASE ${p.position} · ${p.name.toUpperCase()}`}
+          style={{ marginBottom: 12 }}
+        >
+          {p.steps.length === 0 ? (
+            <Empty>NO STEPS</Empty>
+          ) : (
+            p.steps.map(s => (
+              <StepRow
+                key={s.id}
+                s={s}
+                phase={p.position}
+                r={routing}
+                owner={tpl.tenant_id}
+                choices={choices}
+                busy={busy}
+                assign={assign}
+                unassign={unassign}
+              />
+            ))
+          )}
+        </Panel>
+      ))}
+      {choices.length === 0 && (
+        <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginTop: 8 }}>
+          NO DEPARTMENTS AVAILABLE — CREATE INTERNAL DEPARTMENTS OR LINK AN EXTERNAL ORGANIZATION FIRST.
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function AssignmentsClient({
   myCompanyId,
   isPlatformAdmin,
@@ -114,15 +191,8 @@ export default function AssignmentsClient({
 }) {
   const { flash, node } = useToast()
   const m = useAssignments(myCompanyId, flash)
-  const { tpls, tplId, setTplId, tpl, routing, companyNames, err, busy, load, assign, unassign } = m
-  const choices = useMemo(
-    () => (tpl && routing ? assignmentChoices(tpl.tenant_id, routing.depts, routing.fns, routing.companyNames) : []),
-    [tpl, routing],
-  )
-  const totalSteps = routing?.phases.reduce((n, p) => n + p.steps.length, 0) ?? 0
-  const routed = new Set(routing?.assigns.map(a => a.step_id)).size
-  const linked = routing?.linked.length ?? 0
-
+  const { tpls, tplId, setTplId, tpl, routing, companyNames, err, load } = m
+  const nameOf = (t: Tpl) => (t.modules?.code ? `${t.modules.code} · ${t.name}` : t.name)
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader
@@ -136,7 +206,7 @@ export default function AssignmentsClient({
             style={{ width: 340 }}
             options={tpls.map(t => ({
               value: t.id,
-              label: `${t.modules?.code ? t.modules.code + ' · ' : ''}${t.name}`,
+              label: nameOf(t),
               group: isPlatformAdmin ? companyNames[t.tenant_id] || 'Organization' : undefined,
             }))}
           />
@@ -153,56 +223,8 @@ export default function AssignmentsClient({
         </Panel>
       ) : (
         <>
-          <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-            <Badge color={MOD[tpl.modules?.code || ''] || C.blue}>{tpl.modules?.code || 'PROCESS'}</Badge>
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.muted, letterSpacing: '0.03em' }}>
-              {routed} OF {totalSteps} STEPS ROUTED · {linked} LINKED EXTERNAL ORGANIZATION
-              {linked !== 1 ? 'S' : ''}
-            </span>
-          </div>
-          {err ? (
-            <Panel>
-              <div role="alert" style={{ padding: 16, color: C.red, fontSize: 14 }}>
-                {err}
-              </div>
-            </Panel>
-          ) : !routing ? (
-            <Panel>
-              <Empty>LOADING…</Empty>
-            </Panel>
-          ) : (
-            routing.phases.map(p => (
-              <Panel
-                key={p.id}
-                id={p.id}
-                title={`PHASE ${p.position} · ${p.name.toUpperCase()}`}
-                style={{ marginBottom: 12 }}
-              >
-                {p.steps.length === 0 ? (
-                  <Empty>NO STEPS</Empty>
-                ) : (
-                  p.steps.map(s => (
-                    <StepRow
-                      key={s.id}
-                      s={s}
-                      phase={p.position}
-                      r={routing}
-                      owner={tpl.tenant_id}
-                      choices={choices}
-                      busy={busy}
-                      assign={assign}
-                      unassign={unassign}
-                    />
-                  ))
-                )}
-              </Panel>
-            ))
-          )}
-          {routing && choices.length === 0 && (
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginTop: 8 }}>
-              NO DEPARTMENTS AVAILABLE — CREATE INTERNAL DEPARTMENTS OR LINK AN EXTERNAL ORGANIZATION FIRST.
-            </div>
-          )}
+          <Totals tpl={tpl} routing={routing} />
+          <Phases m={m} tpl={tpl} />
           <div style={{ marginTop: 10 }}>
             <Btn small variant="ghost" color={C.sec} onClick={load}>
               REFRESH

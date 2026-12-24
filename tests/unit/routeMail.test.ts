@@ -5,7 +5,7 @@ import { answer, fakeDb, sent, type Call } from './support/fakeDb'
 const now = vi.hoisted(() => ({ admin: {}, own: {}, imap: null as object | null, smtp: vi.fn() }))
 vi.mock('@/infra/supabase/server', () => ({ createClient: async () => now.own }))
 vi.mock('@/infra/supabase/admin', () => ({ createAdminClient: () => now.admin }))
-vi.mock('@/features/messaging/mailServer', async original => ({
+vi.mock('@/features/messaging/lib/imap', async original => ({
   ...(await original<object>()),
   imapClient: async () => {
     if (!now.imap) throw new Error('connect ECONNREFUSED')
@@ -21,6 +21,7 @@ const ME = { id: uuid(1) }
 const BOX = uuid(2)
 const FOLDER = uuid(3)
 const THREAD = uuid(4)
+const OTHER = uuid(6)
 const LOGIN = {
   imap_host: 'mail.example.com',
   imap_port: 993,
@@ -395,6 +396,97 @@ describe('sending an e-mail', () => {
       status: 200,
       ok: true,
       warning: expect.stringMatching(/^Sent, but ByKonsol could not file a copy: full/),
+    })
+  })
+})
+
+describe('folders in unusual cases', () => {
+  it('between two folders the received e-mails move, sent ones stay in Sent; a folder that is not on the server yet is made', async () => {
+    const at = (id: unknown) =>
+      id === FOLDER ? folder({ imap_path: null }) : folder({ id: OTHER, name: 'Old', imap_path: 'Old' })
+    const db = world({
+      email_threads: { id: THREAD, folder_id: OTHER, mailbox_id: null, user_mailbox_id: BOX },
+      email_folders: (c: { filters: unknown[][] }) => at(c.filters.flat().find(x => x === FOLDER || x === OTHER)),
+      email_messages: messages,
+    })
+    const server = mailServer(['INBOX', 'Old'], { '<a>': 11, '<b>': 12 })
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
+    expect(server.did).toEqual(['create Customs', 'open Old', 'move 11 to INBOX/Customs'])
+    expect(db.admin.last('email_folders', 'update')).toEqual({ imap_path: 'INBOX/Customs', imap_error: null })
+  })
+  it('refusals of the database keep their own words', async () => {
+    world({ 'email_folders.insert': { error: { message: 'no right' } } })
+    expect((await run({ action: 'create', kind: 'shared', mailbox_id: BOX, name: 'New' })).error).toBe('no right')
+    const taken = { error: { message: 'duplicate', code: '23505' } }
+    world({ email_folders: folder(), 'email_folders.update': taken })
+    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).error).toMatch(/already a folder called/)
+    world({ email_folders: folder(), 'email_folders.update': { error: { message: 'no right' } } })
+    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).error).toBe('no right')
+    world({
+      email_threads: { id: THREAD, folder_id: null, mailbox_id: BOX },
+      email_folders: folder(),
+      'email_threads.update': { error: { message: 'no right' } },
+    })
+    expect((await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).error).toBe('no right')
+    world({})
+    expect((await run({ action: 'delete', id: FOLDER })).status).toBe(404)
+  })
+  it('a conversation without ids of its e-mails moves here, and nothing on the server', async () => {
+    const thread = { id: THREAD, folder_id: null, mailbox_id: BOX, user_mailbox_id: null }
+    world({ email_threads: thread, email_folders: folder(), email_messages: null })
+    const server = mailServer(['INBOX', 'Customs'])
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
+    expect(server.did).toEqual([])
+    world({ email_threads: thread, email_folders: folder(), email_messages: messages })
+    mailServer(['INBOX', 'Customs'])
+    // the e-mail is no longer on the server
+    expect(await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).toEqual({ status: 200, ok: true })
+  })
+})
+
+describe('an e-mail with little in it', () => {
+  const cred = { ...LOGIN, organization_id: uuid(8), email: 'sales@nile.example' }
+  const mine = [{ mailbox_id: BOX, kind: 'personal', is_active: true }]
+  const thread = { id: THREAD, mailbox_id: null, user_mailbox_id: BOX }
+  const mail = { kind: 'personal', mailbox_id: BOX, to: ['a@delta.example'], bcc: [], html: '<p>Hi</p>' }
+  const go = async (body: object, own: object = {}, admin: object = {}) => {
+    const db = world(
+      { 'rpc.fn_email_my_mailboxes': mine, email_threads: thread, ...own },
+      {
+        'rpc.fn_email_smtp_creds': cred,
+        'rpc.fn_email_record_sent': { company: 'C', thread: 'T', message: 'M' },
+        ...admin,
+      },
+    )
+    mailServer(['Sent'])
+    const res = await answer(await SEND(sent({ ...mail, ...body }) as never))
+    return { db, res, kept: db.admin.last('rpc.fn_email_record_sent', 'call') as { p_msg: object } }
+  }
+  it('has a subject all the same, and the plain address of the mailbox', async () => {
+    const { res, kept } = await go({ mode: 'new', cc: ['c@delta.example'], subject: '' })
+    expect(res.ok).toBe(true)
+    expect(kept.p_msg).toMatchObject({ subject: '(no subject)' })
+    expect(String(now.smtp.mock.calls.at(-1)?.[0].raw)).toMatch(/From: sales@nile\.example/)
+  })
+  it('the first answer of a conversation, one without earlier ids, and one that is forwarded', async () => {
+    const reply = { mode: 'reply', thread_id: THREAD, cc: [], subject: 'Re' }
+    const none = { in_reply_to: null, references: [] }
+    expect((await go(reply, { email_messages: null })).kept.p_msg).toMatchObject(none)
+    const last = { email_messages: { message_id_header: '<last>', references_ids: null } }
+    expect((await go(reply, last)).kept.p_msg).toMatchObject({ in_reply_to: '<last>', references: ['<last>'] })
+    expect((await go({ ...reply, mode: 'forward' }, last)).kept.p_msg).toMatchObject(none)
+  })
+  it("a mailbox list that is empty is nobody's, and files that are too large together do not go", async () => {
+    expect((await go({ cc: [] }, { 'rpc.fn_email_my_mailboxes': null })).res.status).toBe(403)
+    const path = `${uuid(8)}/outbox/${ME.id}/big`
+    const attachments = [{ path, name: 'big', mime: '' }]
+    const big = { 'storage.download': () => new Blob([new Uint8Array(21 * 1024 * 1024)]) }
+    expect((await go({ cc: [], attachments }, {}, big)).res.error).toMatch(/over 20 MB/)
+    const small = { 'storage.download': () => new Blob(['x']), 'storage.upload': { error: { message: 'full' } } }
+    const { db, res } = await go({ cc: [], attachments }, {}, small)
+    expect(res.ok).toBe(true)
+    expect(db.admin.last('email_messages', 'update')).toMatchObject({
+      attachments: [{ mime: 'application/octet-stream', storage_path: null }],
     })
   })
 })

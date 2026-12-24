@@ -40,15 +40,36 @@ function DisconnectButton({ onOff }: { onOff: () => void }) {
   )
 }
 
-/** One mailbox: its address and state, or that there is none, and what can be done with it */
-export function MailboxRow({
-  kind,
-  m,
-  title,
-  sub,
-  func,
-  act,
-}: {
+/** The function a mailbox belongs to, or "My mailbox" */
+const Title = ({ title, func }: { title: string; func?: Func }) => (
+  <div style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
+    {title}
+    {func?.module_code && (
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginLeft: 8 }}>{func.module_code}</span>
+    )}
+    {func?.is_active === false && (
+      <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginLeft: 8 }}>FUNCTION SWITCHED OFF</span>
+    )}
+  </div>
+)
+/** The address of the mailbox and why it was not read, or what is said without one */
+const Address = ({ box, sub }: { box: Mailbox | null; sub: string }) => (
+  <>
+    <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 3 }}>{box ? box.email_address : sub}</div>
+    {box?.sync_status === 'error' && box.sync_error && (
+      <div style={{ fontFamily: exo, fontSize: 13, color: C.red, marginTop: 4 }}>{box.sync_error}</div>
+    )}
+  </>
+)
+const State = ({ m }: { m: Mailbox }) => (
+  <>
+    <Badge color={C.indigo}>{providerLabel(m)}</Badge>
+    <StatusChip m={m} />
+    <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>synced {ago(m.last_synced_at)}</span>
+  </>
+)
+
+type RowProps = {
   kind: Kind
   m: Mailbox | null | undefined
   title: string
@@ -56,7 +77,30 @@ export function MailboxRow({
   sub: string
   func?: Func
   act: MailboxActions
-}) {
+}
+
+/** What can be done with a mailbox that is connected */
+function Connected({ kind, m, func, act }: Pick<RowProps, 'kind' | 'func' | 'act'> & { m: Mailbox }) {
+  const write = () => act.compose({ kind, id: m.id, email: m.email_address, label: func?.name || 'My mailbox' })
+  return (
+    <>
+      <Btn small variant="ghost" onClick={write}>
+        COMPOSE
+      </Btn>
+      <Btn small variant="ghost" onClick={() => act.syncNow(kind, m.id)}>
+        SYNC NOW
+      </Btn>
+      <Btn small variant="ghost" onClick={() => act.edit({ kind, func, mailbox: m })}>
+        RECONNECT
+      </Btn>
+      <DisconnectButton onOff={() => act.disconnect(kind, m.id)} />
+    </>
+  )
+}
+
+/** One mailbox: its address and state, or that there is none, and what can be done with it */
+export function MailboxRow({ kind, m, title, sub, func, act }: RowProps) {
+  const box = m?.is_active ? m : null
   return (
     <div
       id={func ? `fn-${func.id}` : 'personal'}
@@ -67,50 +111,22 @@ export function MailboxRow({
         padding: '12px 16px',
         borderBottom: `1px solid ${C.border}`,
         flexWrap: 'wrap',
-        opacity: func && func.is_active === false ? 0.55 : 1,
+        opacity: func?.is_active === false ? 0.55 : 1,
       }}
     >
       <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-        <div style={{ fontFamily: exo, fontSize: 14, color: C.text }}>
-          {title}
-          {func?.module_code && (
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginLeft: 8 }}>{func.module_code}</span>
-          )}
-          {func && func.is_active === false && (
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.amber, marginLeft: 8 }}>FUNCTION SWITCHED OFF</span>
-          )}
-        </div>
-        <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, marginTop: 3 }}>
-          {m?.is_active ? m.email_address : sub}
-        </div>
-        {m?.is_active && m.sync_status === 'error' && m.sync_error && (
-          <div style={{ fontFamily: exo, fontSize: 13, color: C.red, marginTop: 4 }}>{m.sync_error}</div>
-        )}
+        <Title title={title} func={func} />
+        <Address box={box} sub={sub} />
       </div>
-      {m?.is_active && <Badge color={C.indigo}>{providerLabel(m)}</Badge>}
-      <StatusChip m={m} />
-      {m?.is_active && (
-        <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>synced {ago(m.last_synced_at)}</span>
-      )}
+      {box ? <State m={box} /> : <StatusChip m={m} />}
       <div style={{ display: 'flex', gap: 6 }}>
-        {m?.is_active && (
-          <Btn
-            small
-            variant="ghost"
-            onClick={() => act.compose({ kind, id: m.id, email: m.email_address, label: func?.name || 'My mailbox' })}
-          >
-            COMPOSE
+        {box ? (
+          <Connected kind={kind} m={box} func={func} act={act} />
+        ) : (
+          <Btn small onClick={() => act.edit({ kind, func, mailbox: m })}>
+            CONNECT
           </Btn>
         )}
-        {m?.is_active && (
-          <Btn small variant="ghost" onClick={() => act.syncNow(kind, m.id)}>
-            SYNC NOW
-          </Btn>
-        )}
-        <Btn small variant={m?.is_active ? 'ghost' : 'solid'} onClick={() => act.edit({ kind, func, mailbox: m })}>
-          {m?.is_active ? 'RECONNECT' : 'CONNECT'}
-        </Btn>
-        {m?.is_active && <DisconnectButton onOff={() => act.disconnect(kind, m.id)} />}
       </div>
     </div>
   )

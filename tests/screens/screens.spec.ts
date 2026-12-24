@@ -8163,6 +8163,16 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await expect(page.getByText('Port / airport')).toBeVisible()
   await button('Legend').click()
   await expect(page.getByText('Port / airport')).toHaveCount(0)
+  const settings = page.getByRole('button', { name: 'Settings', exact: true })
+  await settings.click()
+  const customs = page.getByRole('button', { name: 'Customs', exact: true })
+  await customs.click() // the settings close, so that the map is seen again
+  await expect(customs).toHaveCount(0)
+  await settings.click()
+  await expect(customs).toHaveAttribute('aria-pressed', 'true')
+  // the open side menu lies over the buttons of the map
+  await button('Open menu').click()
+  await button('SIGN OUT').click({ trial: true })
 })
 
 test('My MAP: another organization never shows the shipments or the filters of the one before', async ({ page }) => {

@@ -6,6 +6,7 @@ import { getMe, usernameToEmail, type PortalRole } from '@/infra/session/me'
 import { createClient } from '@/infra/supabase/server'
 import { createAdminClient } from '@/infra/supabase/admin'
 import { LEAKED_PASSWORD, leakedPassword, tempPasswordProblem } from '@/shared/lib/password'
+import { recordOf } from '@/shared/lib/answers'
 import { ROLE_LABELS } from '@/shared/lib/roleLabel'
 import { companyRows } from '@/infra/session/companies'
 import { id, ifSent, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
@@ -84,140 +85,204 @@ async function idProblem(
   return owner ? refuse(`This ID already belongs to ${owner}`, 409) : null
 }
 
+const USERNAME = /^[A-Za-z0-9._-]{3,40}$/
+const BAD_USERNAME = 'Username: 3–40 letters, digits, dot, dash or underscore'
+
+type Invite = {
+  organization_id: string
+  full_name: string
+  portal_role: PortalRole
+  id?: string
+  national_id: string | null
+  passport_number: string | null
+  nationality: string | null
+  department_ids: string[] | null
+  department_id: string | null
+  manager_id: string | null
+  function_ids?: string[] | null
+} & Record<string, unknown>
+
+/** The person the login is for: a waiting invite, or a new one made from what was typed. */
+async function invited(admin: AnyDb, body: NewLogin): Promise<Invite | Response> {
+  if (body.invite_id) {
+    const { data } = await inviteById(admin, body.invite_id)
+    if (!data) return refuse('Invite not found', 404)
+    return data.accepted_at ? refuse('This person already has a login', 409) : (data as Invite)
+  }
+  const { organization_id, full_name, portal_role } = body
+  if (!organization_id || !full_name || !portal_role)
+    return refuse('Organization, full name and role are required', 400)
+  return {
+    organization_id,
+    full_name,
+    ...personId(body),
+    portal_role,
+    ...deptFields(body),
+    manager_id: body.manager_id || null,
+  }
+}
+
+type Maker = NonNullable<Awaited<ReturnType<typeof getMe>>>
+
+/** Roles only the portal itself gives out. Undefined for the other roles. */
+function portalGives(me: Maker, role: string, isCustomer: boolean) {
+  const gives: Record<string, boolean> = {
+    super_admin: false,
+    portal_admin: me.isSuperAdmin,
+    logistics_director: me.isSuperAdmin && isCustomer,
+    logistics_manager: me.isPlatformAdmin && isCustomer,
+  }
+  return Object.hasOwn(gives, role) ? gives[role] : undefined
+}
+
+/** May this person make a login with this role in this organization? */
+async function mayCreate(supabase: AnyDb, me: Maker, invite: Invite, isCustomer: boolean) {
+  const role = invite.portal_role
+  const given = portalGives(me, role, isCustomer)
+  if (given !== undefined) return given
+  if (me.isPlatformAdmin) return true
+  const ownUser = role === 'stakeholder_user' && invite.organization_id === me.tenant_id
+  if (me.portal_role === 'stakeholder_admin') return ownUser
+  if (me.portal_role !== 'logistics_manager') return false
+  if (invite.organization_id === me.tenant_id) return ownUser
+  // A partner-only company this manager approved, and only until it has its own partner admin.
+  // A company that runs on the portal itself (a Portal Customer) is never managed from outside.
+  const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.organization_id })
+  return ok === true
+}
+
+/** Why the person cannot be entered like this: departments, functions and manager must be of their own organization. */
+async function placeProblem(admin: AnyDb, invite: Invite) {
+  const { organization_id, department_ids, manager_id } = invite
+  // the functions of a waiting invite were looked at when it was made
+  const function_ids = invite.id ? null : invite.function_ids
+  if (department_ids?.length) {
+    const { data: ok } = await departmentsOf(admin, organization_id, department_ids)
+    if ((ok || []).length !== department_ids.length)
+      return refuse('A chosen department belongs to another organization', 400)
+  }
+  if (function_ids?.length) {
+    const { data: ok } = await functionsOf(admin, organization_id, function_ids)
+    if ((ok || []).length !== function_ids.length)
+      return refuse('A chosen function belongs to another organization', 400)
+  }
+  if (manager_id) {
+    const { data: m } = await personOf(admin, manager_id, organization_id)
+    if (!m) return refuse('The manager must work in the same organization', 400)
+  }
+  return null
+}
+
+/** Makes the login. When that fails, the invite is put back as it was. */
+async function createLogin(
+  admin: ReturnType<typeof createAdminClient>,
+  invite: Invite,
+  login: { username: string; password: string; invited_by: string },
+) {
+  const { username, password, invited_by } = login
+  const email = usernameToEmail(username)
+  const isNew = !invite.id
+  const kept = isNew
+    ? await createInvite(admin, { ...invite, email, username, invited_by })
+    : await setInviteLogin(admin, invite.id ?? '', { email, username })
+  if (kept.error) return refuse(kept.error.message, 400)
+  const row = isNew ? (recordOf<Invite>(kept.data) ?? invite) : invite // a new one as the database wrote it
+  const inviteId = row.id ?? ''
+
+  const { data: created, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: row.full_name, username },
+  })
+  if (error || !created?.user) {
+    await (isNew ? deleteInvite(admin, inviteId) : clearInviteEmail(admin, inviteId))
+    return refuse(error?.message || 'Could not create the login', 400)
+  }
+  return NextResponse.json({ ok: true, user_id: created.user.id, username })
+}
+
+/** Why this username and password cannot be given out. */
+async function wordProblem(username: string, password: string) {
+  const weak = USERNAME.test(username) ? tempPasswordProblem(password) : BAD_USERNAME
+  if (weak) return refuse(weak, 400)
+  return (await leakedPassword(password)) ? refuse(LEAKED_PASSWORD, 400) : null
+}
+
 export async function POST(req: Request) {
   const me = await getMe()
   if (!me) return refuse('Not signed in', 401)
 
   const body = await readBody(req, NEW_LOGIN)
   const { username, password } = body
-  if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
-    return refuse('Username: 3–40 letters, digits, dot, dash or underscore', 400)
-  const weak = tempPasswordProblem(password)
-  if (weak) return refuse(weak, 400)
-  if (await leakedPassword(password)) return refuse(LEAKED_PASSWORD, 400)
+  const words = await wordProblem(username, password)
+  if (words) return words
 
   const admin = createAdminClient()
   const supabase = await createClient()
+  const invite = await invited(admin, body)
+  if (invite instanceof Response) return invite
 
-  // Resolve the invite (existing or new)
-  type Invite = {
-    organization_id: string
-    full_name: string
-    portal_role: PortalRole
-    id?: string
-    national_id: string | null
-    passport_number: string | null
-    nationality: string | null
-    department_ids: string[] | null
-    department_id: string | null
-    manager_id: string | null
-    function_ids?: string[] | null
-  } & Record<string, unknown>
-  let invite: Invite
-  let createdInvite = false
-  if (body.invite_id) {
-    const { data } = await inviteById(admin, body.invite_id)
-    if (!data) return refuse('Invite not found', 404)
-    if (data.accepted_at) return refuse('This person already has a login', 409)
-    invite = data as Invite
-  } else {
-    const { organization_id, full_name, portal_role } = body
-    if (!organization_id || !full_name || !portal_role)
-      return refuse('Organization, full name and role are required', 400)
-    invite = {
-      organization_id,
-      full_name,
-      ...personId(body),
-      portal_role,
-      ...deptFields(body),
-      manager_id: body.manager_id || null,
-    }
-  }
-
-  // Permission check
-  const role = invite.portal_role as PortalRole
   const { data: company } = await companyRows(admin, [invite.organization_id])
     .select('id, company_type')
     .eq('id', invite.organization_id)
     .maybeSingle()
   if (!company) return refuse('Organization not found', 404)
+  if (!(await mayCreate(supabase, me, invite, company.company_type === 'customer')))
+    return refuse('You are not allowed to create this login', 403)
 
-  let allowed = false
-  if (role === 'super_admin') allowed = false
-  else if (role === 'portal_admin') allowed = me.isSuperAdmin
-  else if ((role as string) === 'logistics_director') allowed = me.isSuperAdmin && company.company_type === 'customer'
-  else if (role === 'logistics_manager') allowed = me.isPlatformAdmin && company.company_type === 'customer'
-  else if (me.isPlatformAdmin) allowed = true
-  else if (me.portal_role === 'stakeholder_admin')
-    allowed = role === 'stakeholder_user' && invite.organization_id === me.tenant_id
-  else if (me.portal_role === 'logistics_manager') {
-    if (invite.organization_id === me.tenant_id) allowed = role === 'stakeholder_user'
-    else {
-      // A partner-only company this manager approved, and only until it has its own partner admin.
-      // A company that runs on the portal itself (a Portal Customer) is never managed from outside.
-      const { data: ok } = await canManagePartnerCompany(supabase, { p_company: invite.organization_id })
-      allowed = ok === true
-    }
-  }
-  if (!allowed) return refuse('You are not allowed to create this login', 403)
-
-  // The person's ID (country + number) must not belong to someone else
-  if (!body.invite_id && (invite.national_id || invite.passport_number)) {
-    const taken = await idProblem(supabase, invite)
-    if (taken) return taken
-  }
-
-  // Departments must belong to the person's company
-  if (invite.department_ids?.length) {
-    const { data: ok } = await departmentsOf(admin, invite.organization_id, invite.department_ids)
-    if ((ok || []).length !== invite.department_ids.length)
-      return refuse('A chosen department belongs to another organization', 400)
-  }
-
-  // The person's function(s), from the company's Functions list
   if (!body.invite_id) {
+    // The person's ID (country + number) must not belong to someone else
+    const taken = invite.national_id || invite.passport_number ? await idProblem(supabase, invite) : null
+    if (taken) return taken
+    // The person's function(s), from the company's Functions list
     const want = Array.from(new Set(body.function_ids.filter(Boolean)))
-    if (want.length) {
-      const { data: ok } = await functionsOf(admin, invite.organization_id, want)
-      if ((ok || []).length !== want.length) return refuse('A chosen function belongs to another organization', 400)
-    }
     invite.function_ids = want.length ? want : null
   }
+  const misplaced = await placeProblem(admin, invite)
+  if (misplaced) return misplaced
 
-  // The manager must work in the same company
-  if (invite.manager_id) {
-    const { data: m } = await personOf(admin, invite.manager_id, invite.organization_id)
-    if (!m) return refuse('The manager must work in the same organization', 400)
-  }
-
-  // Username must be free
   const { data: taken } = await usernameOwner(admin, username)
   if (taken) return refuse('That username is already in use', 409)
+  return createLogin(admin, invite, { username, password, invited_by: me.id })
+}
 
-  const email = usernameToEmail(username)
-  if (createdInvite === false && !body.invite_id) {
-    const { data, error } = await createInvite(admin, { ...invite, email, username, invited_by: me.id })
-    if (error) return refuse(error.message, 400)
-    invite = data as Invite
-    createdInvite = true
-  } else {
-    const { error } = await setInviteLogin(admin, invite.id ?? '', { email, username })
+type Login = NonNullable<Awaited<ReturnType<typeof loginOwner>>['data']>
+
+/** Why this person cannot be given that role, or null when it is allowed. */
+async function roleProblem(admin: AnyDb, me: Maker, u: Login, to: PortalRole) {
+  const { data: company, error: unread } = await companyRows(admin, [u.tenant_id])
+    .select('company_type')
+    .eq('id', u.tenant_id)
+    .maybeSingle()
+  if (unread) return refuse(unread.message, 400)
+  const either = (role: PortalRole) => u.portal_role === role || to === role
+  if (u.is_protected || either('super_admin')) return refuse('The Super Admin role cannot be changed', 403)
+  if (either('logistics_manager')) return refuse('Use MAKE LM to appoint or replace a Logistics Manager', 400)
+  if (either('portal_admin') && !me.isSuperAdmin)
+    return refuse('Only the Super Admin can add or remove Portal Admins', 403)
+  const okFor =
+    company?.company_type === 'customer'
+      ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
+      : ['stakeholder_admin', 'stakeholder_user']
+  return okFor.includes(to) ? null : refuse('That role does not fit this organization', 400)
+}
+
+/** Writes the change. The sign-in address is changed first, and put back when the person's row refuses. */
+async function saveLogin(admin: ReturnType<typeof createAdminClient>, u: Login, patch: TablesUpdate<'users'>) {
+  if (patch.email) {
+    const { error } = await admin.auth.admin.updateUserById(u.id, {
+      email: patch.email,
+      email_confirm: true,
+      user_metadata: { username: patch.username },
+    })
     if (error) return refuse(error.message, 400)
   }
-
-  const { data: created, error: authErr } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { full_name: invite.full_name, username },
-  })
-  if (authErr || !created?.user) {
-    if (createdInvite) await deleteInvite(admin, invite.id ?? '')
-    else await clearInviteEmail(admin, invite.id ?? '')
-    return refuse(authErr?.message || 'Could not create the login', 400)
-  }
-
-  return NextResponse.json({ ok: true, user_id: created.user.id, username })
+  const { error } = await updateLogin(admin, u.id, patch)
+  if (!error) return NextResponse.json({ ok: true })
+  if (patch.email && u.username)
+    await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })
+  return refuse(error.message, 400)
 }
 
 /**
@@ -229,61 +294,30 @@ export async function PATCH(req: Request) {
   if (!me) return refuse('Not signed in', 401)
   if (!me.isPlatformAdmin) return refuse('Only a Portal Admin can change usernames and roles', 403)
 
-  const body = await readBody(req, { user_id: id, username: ifSent(text), portal_role: text })
+  const { user_id, username, portal_role } = await readBody(req, {
+    user_id: id,
+    username: ifSent(text),
+    portal_role: text,
+  })
   const admin = createAdminClient()
-  const { data: u } = await loginOwner(admin, body.user_id)
+  const { data: u } = await loginOwner(admin, user_id)
   if (!u) return refuse('User not found', 404)
   if (u.is_protected && u.id !== me.id) return refuse('The Super Admin account cannot be changed by other users', 403)
 
   const patch: TablesUpdate<'users'> = {}
-
-  if (body.username !== undefined && body.username !== (u.username || '')) {
-    const username = body.username
-    if (!/^[A-Za-z0-9._-]{3,40}$/.test(username))
-      return refuse('Username: 3–40 letters, digits, dot, dash or underscore', 400)
+  if (username !== undefined && username !== (u.username || '')) {
+    if (!USERNAME.test(username)) return refuse(BAD_USERNAME, 400)
     const { data: taken } = await otherUsernameOwner(admin, username, u.id)
     if (taken) return refuse('That username is already in use', 409)
     patch.username = username
     patch.email = usernameToEmail(username)
   }
-
-  if (body.portal_role && body.portal_role !== u.portal_role) {
-    const to = body.portal_role as PortalRole
-    const { data: company, error: unread } = await companyRows(admin, [u.tenant_id])
-      .select('company_type')
-      .eq('id', u.tenant_id)
-      .maybeSingle()
-    if (unread) return refuse(unread.message, 400)
-    if (u.is_protected || u.portal_role === 'super_admin' || to === 'super_admin')
-      return refuse('The Super Admin role cannot be changed', 403)
-    if (u.portal_role === 'logistics_manager' || to === 'logistics_manager')
-      return refuse('Use MAKE LM to appoint or replace a Logistics Manager', 400)
-    if ((to === 'portal_admin' || u.portal_role === 'portal_admin') && !me.isSuperAdmin)
-      return refuse('Only the Super Admin can add or remove Portal Admins', 403)
-    const okFor =
-      company?.company_type === 'customer'
-        ? ['stakeholder_user', 'portal_admin', ...(me.isSuperAdmin ? ['logistics_director'] : [])]
-        : ['stakeholder_admin', 'stakeholder_user']
-    if (!okFor.includes(to)) return refuse('That role does not fit this organization', 400)
+  if (portal_role && portal_role !== u.portal_role) {
+    const to = portal_role as PortalRole
+    const problem = await roleProblem(admin, me, u, to)
+    if (problem) return problem
     patch.portal_role = to
     patch.role = to === 'stakeholder_user' ? 'OPERATOR' : 'ADMIN'
   }
-
-  if (Object.keys(patch).length === 0) return NextResponse.json({ ok: true })
-
-  if (patch.email) {
-    const { error } = await admin.auth.admin.updateUserById(u.id, {
-      email: patch.email,
-      email_confirm: true,
-      user_metadata: { username: patch.username },
-    })
-    if (error) return refuse(error.message, 400)
-  }
-  const { error } = await updateLogin(admin, u.id, patch)
-  if (error) {
-    if (patch.email && u.username)
-      await admin.auth.admin.updateUserById(u.id, { email: usernameToEmail(u.username), email_confirm: true })
-    return refuse(error.message, 400)
-  }
-  return NextResponse.json({ ok: true })
+  return Object.keys(patch).length ? saveLogin(admin, u, patch) : NextResponse.json({ ok: true })
 }

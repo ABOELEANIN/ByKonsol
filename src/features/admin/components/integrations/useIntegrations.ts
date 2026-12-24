@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import { recordOf, rowsOf } from '@/shared/lib/answers'
 import { useLatest } from '@/shared/lib/useLatest'
@@ -106,6 +106,13 @@ export function useIntegrations() {
     if (tab === 'DATA') loadData()
   }, [tab, kind]) // eslint-disable-line react-hooks/exhaustive-deps -- the other filters wait for the Search button
 
+  // The provider that is on the screen when an answer comes, which may not be the one that was asked about
+  const shown = useRef(open)
+  shown.current = open
+  const readAgain = (code = shown.current?.code) => {
+    if (code && shown.current?.code === code) openProvider(code)
+  }
+
   const post = async (url: string, body: Record<string, unknown>, label: string): Promise<ApiAnswer> => {
     setBusy(label)
     try {
@@ -131,7 +138,7 @@ export function useIntegrations() {
   const testConn = async (code: string) => {
     const j = await post('/api/intel/test', { code }, 'test:' + code)
     if (j.detail !== undefined) flash(`${code}: ${j.detail}`, !!j.ok)
-    if (open?.code === code) openProvider(code)
+    readAgain(code)
     loadProviders()
   }
   const setEnabled = async (p: Provider, enabled: boolean) => {
@@ -146,7 +153,7 @@ export function useIntegrations() {
     if (j?.ok) {
       flash(`${p.provider_name} ${enabled ? 'switched on' : 'switched off'}`, true)
       loadProviders()
-      if (open?.code === p.code) openProvider(p.code)
+      readAgain(p.code)
     }
   }
   const setAll = async (on: boolean) => {
@@ -162,7 +169,7 @@ export function useIntegrations() {
     const j = await post('/api/intel/admin', { action: 'job', job_key, ...patch }, 'job:' + job_key)
     if (j?.ok) {
       loadMonitor()
-      if (open) openProvider(open.code)
+      readAgain()
     }
   }
   const syncNow = async (job_key: string) => {
@@ -174,7 +181,7 @@ export function useIntegrations() {
         r.ok,
       )
     loadMonitor()
-    if (open) openProvider(open.code)
+    readAgain()
   }
   const checkCreds = async () => {
     const j = await post('/api/intel/admin', { action: 'check_credentials' }, 'creds')

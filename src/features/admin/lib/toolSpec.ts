@@ -124,13 +124,11 @@ export function moved<T>(rows: T[], i: number, by: number): T[] {
   return next
 }
 
-/** What is stored, or what is still missing. */
-export function toolRow(t: ToolDraft) {
-  const problem = (text: string) => ({ problem: text, row: null })
-  const name = t.name?.trim()
-  const code = toCode(t.code || t.name || '')
-  if (!name || code.length < 2) return problem('A name and a code are needed')
-  const fields = (t.fields || [])
+const words = (v: string | null | undefined) => v?.trim() || null
+
+/** The fields as they are stored: each with a key, choices only for a list. */
+const storedFields = (fields: ToolField[]) =>
+  fields
     .filter(f => f.label?.trim())
     .map(f => ({
       ...f,
@@ -138,20 +136,36 @@ export function toolRow(t: ToolDraft) {
       label: f.label.trim(),
       options: f.type === 'DROPDOWN' ? (f.options || []).map(o => o.trim()).filter(Boolean) : undefined,
     }))
-  if (new Set(fields.map(f => f.key)).size !== fields.length) return problem('Two fields have the same key')
-  const route = t.kind === 'BUILT_IN' ? (t.route || '').trim() || null : null
-  const url = t.kind === 'LINK' ? (t.url || '').trim() || null : null
-  if (t.kind === 'BUILT_IN' && !route) return problem('A built-in screen needs its route')
+
+/** Where a tool of this kind leads: a built-in screen to its route, a link to its web address. */
+function targetOf(t: ToolDraft) {
+  const route = t.kind === 'BUILT_IN' ? words(t.route) : null
+  const url = t.kind === 'LINK' ? words(t.url) : null
+  let problem = ''
+  if (t.kind === 'BUILT_IN' && !route) problem = 'A built-in screen needs its route'
   if (t.kind === 'LINK' && !/^https?:\/\//.test(url || ''))
-    return problem('A link needs a web address starting with https://')
+    problem = 'A link needs a web address starting with https://'
+  return { route, url, problem }
+}
+
+/** What is stored, or what is still missing. */
+export function toolRow(t: ToolDraft) {
+  const name = words(t.name)
+  const code = toCode(t.code || t.name || '')
+  if (!name || code.length < 2) return { problem: 'A name and a code are needed', row: null }
+  const fields = storedFields(t.fields || [])
+  if (new Set(fields.map(f => f.key)).size !== fields.length)
+    return { problem: 'Two fields have the same key', row: null }
+  const { route, url, problem } = targetOf(t)
+  if (problem) return { problem, row: null }
   const row = {
     ...{ code, name, route, url, fields },
-    description: t.description?.trim() || null,
+    description: words(t.description),
     color: t.color,
     icon: t.icon || ICON,
     status: t.status,
     kind: t.kind,
-    instructions: t.instructions?.trim() || null,
+    instructions: words(t.instructions),
     checks: (t.checks || []).filter(c => c.rule?.trim()),
     modules: t.modules || [],
     show_on_shipment: !!t.show_on_shipment,

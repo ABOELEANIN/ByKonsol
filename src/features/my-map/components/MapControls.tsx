@@ -1,6 +1,7 @@
 'use client'
 import type { MyMap } from './useMyMap'
 import { ColourBy, CountryPicker, PortTypes } from './controls/MapChoices'
+import { PhoneControls } from './controls/PhoneControls'
 import { ToolButtons } from './controls/ToolButtons'
 import { ViewButtons } from './controls/ViewButtons'
 
@@ -14,22 +15,22 @@ function besidePanel({ sel, inCloseUp, portInfo }: MyMap) {
 
 /** In a small window the buttons go below each other, never over the list of shipments */
 function widest(m: MyMap) {
-  if (m.narrow || !m.listOpen || m.inCloseUp) return undefined
+  if (!m.listOpen || m.inCloseUp) return undefined
   return `max(150px, calc(100% - ${besidePanel(m) + LIST_WIDTH + 10}px))`
 }
 
 /** Switches and buttons on the map */
 export default function MapControls({ m }: { m: MyMap }) {
-  const { view, w3Ready, narrow, mapOpt, multi, countries, inCloseUp } = m
+  const { view, w3Ready, narrow, multi, countries, inCloseUp } = m
   const globe = view === '3D' && w3Ready && !inCloseUp
-  const choices = !narrow || mapOpt
+  if (narrow) return <PhoneControls m={m} globe={globe} />
   return (
     <div
       style={{
         position: 'absolute',
         zIndex: 1000,
         top: 10,
-        insetInlineEnd: narrow ? 10 : besidePanel(m),
+        insetInlineEnd: besidePanel(m),
         maxWidth: widest(m),
         display: 'flex',
         flexDirection: 'column',
@@ -37,9 +38,9 @@ export default function MapControls({ m }: { m: MyMap }) {
         gap: 6,
       }}
     >
-      {multi && !inCloseUp && choices && <ColourBy m={m} />}
-      {globe && countries.length > 0 && choices && <CountryPicker m={m} />}
-      {globe && choices && <PortTypes m={m} />}
+      {multi && !inCloseUp && <ColourBy m={m} />}
+      {globe && countries.length > 0 && <CountryPicker m={m} />}
+      {globe && <PortTypes m={m} />}
       <ToolButtons m={m} />
       {globe && <ViewButtons m={m} />}
     </div>

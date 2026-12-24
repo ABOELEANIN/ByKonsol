@@ -72,33 +72,50 @@ export async function imapClient(o: MailAuth) {
   return client
 }
 
+/** What is wrong with a connection, in the order it is looked for. */
+const TROUBLE: { re: RegExp; says: string }[] = [
+  { re: /ENOTFOUND|getaddrinfo/i, says: 'the server name was not found. Check the host.' },
+  { re: /ECONNREFUSED/i, says: 'the server refused the connection. Check the port.' },
+  {
+    re: /timed? ?out|ETIMEDOUT/i,
+    says: 'no answer from the server. Check the host and port, or the server may block outside connections.',
+  },
+]
+const SECURE = {
+  re: /certificate|self.signed|SSL|TLS|wrong version/i,
+  says: 'secure connection failed. Try switching SSL on or off to match the port (993/465 = SSL on, 143/587 = SSL off).',
+}
+/** What is wrong with a sign-in. */
+const SIGN_IN: { re: RegExp; says: string }[] = [
+  {
+    re: /SmtpClientAuthentication is disabled|5\.7\.139|5\.7\.3/i,
+    says: 'Microsoft 365 blocks sending for this mailbox. An admin must switch on "Authenticated SMTP" for it in the Microsoft 365 admin centre (Users → the user → Mail → Manage email apps).',
+  },
+  {
+    re: /XOAUTH|oauth|invalid_grant/i,
+    says: 'the provider refused the sign-in. Reconnect the mailbox in Email Setup.',
+  },
+  {
+    re: /^/,
+    says: 'the server refused the username or password. Gmail and Microsoft 365 need an app password, not your normal password.',
+  },
+]
+const IS_SIGN_IN = /auth|credential|password|login|535|534|invalid user/i
+
+type MailError = Partial<Record<'responseText' | 'response' | 'message' | 'code', string>> & {
+  authenticationFailed?: boolean
+}
+const reasonOf = (e: MailError | null) => String([e?.responseText, e?.response, e?.message, e].find(Boolean) || '')
+
 /** Plain-language explanation of common connection failures. */
 export function friendlyError(err: unknown, what: 'IMAP' | 'SMTP' = 'IMAP'): string {
-  const e = err as {
-    responseText?: string
-    response?: string
-    message?: string
-    code?: string
-    authenticationFailed?: boolean
-  } | null
-  const raw = String(e?.responseText || e?.response || e?.message || e || '')
-  const code = String(e?.code || '')
-  if (e?.authenticationFailed || /auth|credential|password|login|535|534|invalid user/i.test(raw)) {
-    if (/SmtpClientAuthentication is disabled|5\.7\.139|5\.7\.3/i.test(raw))
-      return `${what}: Microsoft 365 blocks sending for this mailbox. An admin must switch on "Authenticated SMTP" for it in the Microsoft 365 admin centre (Users → the user → Mail → Manage email apps).`
-    if (/XOAUTH|oauth|invalid_grant/i.test(raw))
-      return `${what}: the provider refused the sign-in. Reconnect the mailbox in Email Setup.`
-    return `${what}: the server refused the username or password. Gmail and Microsoft 365 need an app password, not your normal password.`
-  }
-  if (code === 'ENOTFOUND' || /ENOTFOUND|getaddrinfo/i.test(raw))
-    return `${what}: the server name was not found. Check the host.`
-  if (code === 'ECONNREFUSED' || /ECONNREFUSED/i.test(raw))
-    return `${what}: the server refused the connection. Check the port.`
-  if (code === 'ETIMEDOUT' || /timed? ?out|ETIMEDOUT/i.test(raw))
-    return `${what}: no answer from the server. Check the host and port, or the server may block outside connections.`
-  if (/certificate|self.signed|SSL|TLS|wrong version/i.test(raw))
-    return `${what}: secure connection failed. Try switching SSL on or off to match the port (993/465 = SSL on, 143/587 = SSL off).`
-  return `${what}: ${raw.slice(0, 200) || 'connection failed'}`
+  const e = err as MailError | null
+  const raw = reasonOf(e)
+  const known =
+    e?.authenticationFailed || IS_SIGN_IN.test(raw)
+      ? SIGN_IN.find(x => x.re.test(raw))
+      : TROUBLE.find(x => x.re.test(raw) || x.re.test(String(e?.code || ''))) || [SECURE].find(x => x.re.test(raw))
+  return `${what}: ${known?.says || raw.slice(0, 200) || 'connection failed'}`
 }
 
 export async function testImap(o: { host: string; port: number; secure: boolean; user: string; password: string }) {
@@ -154,42 +171,136 @@ const tooLarge = (m: FetchMessageObject) => (m.size || 0) > MAX_SOURCE_BYTES
 const isoOf = (...given: (string | Date | undefined)[]) =>
   given.flatMap(d => (d && Number.isFinite(+new Date(d)) ? [new Date(d).toISOString()] : []))[0] ?? null
 
-function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject, p: ParsedMail | null): OutMessage {
-  const env = msg.envelope
-  const messageId = (p?.messageId || env?.messageId || '').trim() || null
-  const files = (p?.attachments || []).filter(
-    a => !a.related && (a.size || a.content?.length || 0) <= MAX_ATTACHMENT_BYTES,
-  )
-  return {
-    key: messageId || `imap:${folder}:${uidValidity}:${msg.uid}`,
-    message_id: messageId,
-    in_reply_to: (p?.inReplyTo || env?.inReplyTo || '').trim() || null,
-    references: ids(p?.references),
-    from: (p?.from?.value?.[0]?.address || env?.from?.[0]?.address || '').toLowerCase() || null,
-    from_name: p?.from?.value?.[0]?.name || env?.from?.[0]?.name || null,
-    to: p ? addrs(p.to) : (env?.to || []).map(x => (x.address || '').toLowerCase()),
-    cc: p ? addrs(p.cc) : (env?.cc || []).map(x => (x.address || '').toLowerCase()),
-    bcc: p ? addrs(p.bcc) : [],
-    subject: p?.subject ?? env?.subject ?? null,
-    html: p && typeof p.html === 'string' ? p.html : null,
-    text:
-      p?.text ??
-      (p
-        ? null
-        : `(This message ${tooLarge(msg) ? 'is too large to show' : 'cannot be shown'} here. Open it in your email app.)`),
-    date: isoOf(p?.date, env?.date, msg.internalDate),
-    seen: !!msg.flags?.has('\\Seen'),
-    folder,
-    attachments: files.map(a => ({
+type Envelope = FetchMessageObject['envelope']
+type Address = { address?: string; name?: string }
+const lower = (x?: Address) => (x?.address || '').toLowerCase()
+const named = (from?: Address, listed?: Address) => ({
+  from: lower(from) || lower(listed) || null,
+  from_name: from?.name || listed?.name || null,
+})
+const plain = (list: Address[] | undefined) => (list || []).map(lower)
+/** Who wrote and who got it. From the message itself, or from what the server lists when it was not read. */
+function peopleOf(env: Envelope, p: ParsedMail | null) {
+  const got = p
+    ? { to: addrs(p.to), cc: addrs(p.cc), bcc: addrs(p.bcc) }
+    : { to: plain(env?.to), cc: plain(env?.cc), bcc: [] }
+  return { ...named(p?.from?.value?.[0], env?.from?.[0]), ...got }
+}
+/** What it says. A message that was not read says why. */
+function wordsOf(msg: FetchMessageObject, p: ParsedMail | null) {
+  if (p) return { html: typeof p.html === 'string' ? p.html : null, text: p.text ?? null }
+  const why = tooLarge(msg) ? 'is too large to show' : 'cannot be shown'
+  return { html: null, text: `(This message ${why} here. Open it in your email app.)` }
+}
+/** Its files, without the pictures inside the text and without files that are too large. */
+const filesOf = (p: ParsedMail | null) =>
+  (p?.attachments || [])
+    .filter(a => !a.related && (a.size || a.content?.length || 0) <= MAX_ATTACHMENT_BYTES)
+    .map(a => ({
       name: a.filename || 'attachment',
       size: a.size || a.content.length,
       mime: a.contentType || 'application/octet-stream',
-    })),
-    _files: files.map(a => ({
-      name: a.filename || 'attachment',
-      mime: a.contentType || 'application/octet-stream',
       content: a.content,
-    })),
+    }))
+
+const NOT_READ: Partial<ParsedMail> = {}
+const NOT_LISTED: NonNullable<Envelope> = {}
+/** What identifies the message, what it answers and what it is about */
+function headOf(env: NonNullable<Envelope>, p: Partial<ParsedMail>) {
+  return {
+    message_id: (p.messageId || env.messageId || '').trim() || null,
+    in_reply_to: (p.inReplyTo || env.inReplyTo || '').trim() || null,
+    references: ids(p.references),
+    subject: p.subject ?? env.subject ?? null,
+  }
+}
+
+function toMessage(folder: string, uidValidity: string, msg: FetchMessageObject, p: ParsedMail | null): OutMessage {
+  const env = msg.envelope ?? NOT_LISTED
+  const head = headOf(env, p ?? NOT_READ)
+  const files = filesOf(p)
+  return {
+    key: head.message_id || `imap:${folder}:${uidValidity}:${msg.uid}`,
+    ...head,
+    ...peopleOf(env, p),
+    ...wordsOf(msg, p),
+    date: isoOf(p?.date, env.date, msg.internalDate),
+    seen: !!msg.flags?.has('\\Seen'),
+    folder,
+    attachments: files.map(({ name, size, mime }) => ({ name, size, mime })),
+    _files: files.map(({ name, mime, content }) => ({ name, mime, content })),
+  }
+}
+
+type FolderState = { uidValidity: string; lastUid: number }
+
+/** The messages to read now: those after the last one that was read, or the newest ones of a folder that is read for the first time. */
+async function newUids(client: ImapFlow, state: FolderState) {
+  if (state.lastUid > 0) {
+    const later = (await client.search({ uid: `${state.lastUid + 1}:*` }, { uid: true })) || []
+    return later
+      .filter(u => u > state.lastUid)
+      .sort((a, b) => a - b)
+      .slice(0, PER_RUN_MAX)
+  }
+  const since = new Date(Date.now() - FIRST_SYNC_DAYS * 86400_000)
+  const recent = (await client.search({ since }, { uid: true })) || []
+  return recent.sort((a, b) => a - b).slice(-FIRST_SYNC_MAX)
+}
+
+/** One message of the open folder, or null when it is gone meanwhile. */
+async function readMessage(client: ImapFlow, folder: string, uidValidity: string, uid: number) {
+  const head = await client.fetchOne(
+    String(uid),
+    { uid: true, flags: true, size: true, envelope: true, internalDate: true },
+    { uid: true },
+  )
+  if (!head) return null
+  if (tooLarge(head)) return toMessage(folder, uidValidity, head, null)
+  const full = await client.fetchOne(String(uid), { source: true }, { uid: true })
+  // one message that cannot be taken apart does not hold back the ones after it
+  const parsed =
+    full && full.source ? await simpleParser(full.source, { skipImageLinks: true }).catch(() => null) : null
+  return toMessage(folder, uidValidity, head, parsed)
+}
+
+/** Reads the new mail of the folder that is open now, and hands it over in batches with how far it got. */
+async function syncFolder(
+  client: ImapFlow,
+  folder: string,
+  known: FolderState | undefined,
+  deadline: number,
+  keep: (state: FolderState, batch: OutMessage[]) => Promise<void>,
+) {
+  const box = client.mailbox
+  if (!box) return
+  const uidValidity = String(box.uidValidity)
+  const state = known?.uidValidity === uidValidity ? known : { uidValidity, lastUid: 0 }
+  const uids = await newUids(client, state)
+  if (!uids.length && !state.lastUid) state.lastUid = Math.max(0, (box.uidNext || 1) - 1)
+
+  let batch: OutMessage[] = []
+  for (const uid of uids) {
+    if (Date.now() > deadline) break
+    const message = await readMessage(client, folder, uidValidity, uid)
+    if (message) batch.push(message)
+    state.lastUid = uid
+    if (batch.length >= 20) {
+      await keep(state, batch)
+      batch = []
+    }
+  }
+  await keep(state, batch)
+}
+
+/** Says goodbye to the server; a server that does not answer is simply left. */
+async function leave(client: ImapFlow) {
+  try {
+    await client.logout()
+  } catch {
+    try {
+      client.close()
+    } catch {}
   }
 }
 
@@ -202,7 +313,8 @@ export async function syncImap(
   deadline: number,
   save: (batch: OutMessage[], cursor: ImapJob['cursor']) => Promise<void>,
 ) {
-  const cursor: ImapJob['cursor'] = { folders: { ...(job.cursor?.folders || {}) } }
+  const folders: Record<string, FolderState> = { ...job.cursor?.folders }
+  const cursor: ImapJob['cursor'] = { folders }
   const client = await imapClient({
     host: job.host,
     port: job.port,
@@ -213,73 +325,21 @@ export async function syncImap(
   })
   await client.connect()
   try {
-    const list = await client.list()
-    const sent = list.find(f => f.specialUse === '\\Sent')?.path
-    const folders = ['INBOX', ...(sent && sent !== 'INBOX' ? [sent] : [])]
-
-    for (const folder of folders) {
+    const sent = (await client.list()).find(f => f.specialUse === '\\Sent')?.path
+    for (const folder of new Set(['INBOX', sent || 'INBOX'])) {
       if (Date.now() > deadline) break
       const lock = await client.getMailboxLock(folder)
       try {
-        const box = client.mailbox
-        if (!box) continue
-        const uidValidity = String(box.uidValidity)
-        let state = cursor.folders![folder]
-        if (!state || state.uidValidity !== uidValidity) state = { uidValidity, lastUid: 0 }
-
-        let uids: number[]
-        if (state.lastUid > 0) {
-          uids = ((await client.search({ uid: `${state.lastUid + 1}:*` }, { uid: true })) || []).filter(
-            u => u > state.lastUid,
-          )
-          uids = uids.sort((a, b) => a - b).slice(0, PER_RUN_MAX)
-        } else {
-          const since = new Date(Date.now() - FIRST_SYNC_DAYS * 86400_000)
-          uids = ((await client.search({ since }, { uid: true })) || []).sort((a, b) => a - b).slice(-FIRST_SYNC_MAX)
-          if (!uids.length) state.lastUid = Math.max(0, (box.uidNext || 1) - 1)
-        }
-
-        let batch: OutMessage[] = []
-        for (const uid of uids) {
-          if (Date.now() > deadline) break
-          const head = await client.fetchOne(
-            String(uid),
-            { uid: true, flags: true, size: true, envelope: true, internalDate: true },
-            { uid: true },
-          )
-          if (!head) {
-            state.lastUid = uid
-            continue
-          }
-          let parsed: ParsedMail | null = null
-          if (!tooLarge(head)) {
-            const full = await client.fetchOne(String(uid), { source: true }, { uid: true })
-            // one message that cannot be taken apart does not hold back the ones after it
-            if (full && full.source)
-              parsed = await simpleParser(full.source, { skipImageLinks: true }).catch(() => null)
-          }
-          batch.push(toMessage(folder, uidValidity, head, parsed))
-          state.lastUid = uid
-          if (batch.length >= 20) {
-            cursor.folders![folder] = { ...state }
-            await save(batch, cursor)
-            batch = []
-          }
-        }
-        cursor.folders![folder] = { ...state }
-        if (batch.length) await save(batch, cursor)
+        await syncFolder(client, folder, folders[folder], deadline, async (state, batch) => {
+          folders[folder] = { ...state }
+          if (batch.length) await save(batch, cursor)
+        })
       } finally {
         lock.release()
       }
     }
   } finally {
-    try {
-      await client.logout()
-    } catch {
-      try {
-        client.close()
-      } catch {}
-    }
+    await leave(client)
   }
   return cursor
 }

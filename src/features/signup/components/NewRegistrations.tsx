@@ -56,6 +56,166 @@ function ExtraOrganizations({ orgs }: { orgs: Registration['extra_orgs'] }) {
   )
 }
 
+type Ask = { id: string; action: 'INFO' | 'REJECT'; reason: string }
+type Decide = (r: Registration, action: Action, reason?: string) => void
+type One = { r: Registration }
+
+const Name = ({ r }: One) => (
+  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+    <span translate="no" style={{ fontFamily: exo, fontSize: 15, fontWeight: 600, color: C.text }}>
+      {r.organization_name}
+      {r.organization_name_local ? ` (${r.organization_name_local})` : ''}
+    </span>
+    <Badge color={r.status === 'HELD' ? C.amber : C.blue}>
+      {r.status === 'HELD' ? 'ON HOLD' : 'WAITING FOR A ROLE'}
+    </Badge>
+  </div>
+)
+const TaxId = ({ r }: One) => (
+  <div style={line}>
+    <span>Tax ID</span> <span translate="no">{r.tax_id}</span>
+    {!r.tax_fits && <TaxWarning />}
+  </div>
+)
+const Modules = ({ codes }: { codes: string[] }) => (
+  <div style={line}>
+    {MODULE_GROUPS.flatMap(g => g.modules)
+      .filter(([c]) => codes.includes(c))
+      .map(([, n], i) => (
+        <Fragment key={n}>
+          {i > 0 && ' · '}
+          <span>{n}</span>
+        </Fragment>
+      ))}
+  </div>
+)
+/** Why a registration waits, or that the organization has a Logistics Manager already */
+const Note = ({ r }: One) => (
+  <>
+    {r.status === 'HELD' && r.hold_reason && (
+      <div style={{ ...line, color: C.amber }}>
+        <span>{HOLD[r.hold_reason]}</span>
+        {r.match && <span translate="no">: {r.match.name}</span>}
+      </div>
+    )}
+    {r.status === 'ACTIVE' && r.manager && (
+      <div style={{ ...line, color: C.amber }}>
+        <span>This organization already has a Logistics Manager</span>
+        <span translate="no">: {r.manager}</span>
+      </div>
+    )}
+  </>
+)
+const About = ({ r }: One) => (
+  <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+    <Name r={r} />
+    <div style={line} translate="no">
+      {[r.country_code, r.city, r.address, r.website].filter(Boolean).join(' · ')}
+    </div>
+    <TaxId r={r} />
+    {r.requested_role && (
+      <div style={line}>
+        <span>Function asked for</span>
+        <span translate="no">: </span>
+        <span style={{ color: C.text }}>{FUNCTIONS.find(([c]) => c === r.requested_role)?.[1]}</span>
+      </div>
+    )}
+    <ExtraOrganizations orgs={r.extra_orgs} />
+    <div style={line} translate="no">
+      {[r.full_name, r.job_title, r.email, r.phone].filter(Boolean).join(' · ')}
+    </div>
+    {r.modules.length > 0 && <Modules codes={r.modules} />}
+    <div style={line} translate="no">
+      {new Date(r.submitted_at).toLocaleString()}
+    </div>
+    <Note r={r} />
+  </div>
+)
+
+type DecideProps = One & { busy: boolean; decide: Decide; setAsk: (ask: Ask) => void }
+/** The function a person gets in an organization that is open */
+const Assign = ({ r, busy, decide }: DecideProps) => (
+  <>
+    {!r.manager && (
+      <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'LM')}>
+        ASSIGN AS LOGISTICS MANAGER
+      </Btn>
+    )}
+    <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'LD')}>
+      ASSIGN AS LOGISTICS DIRECTOR
+    </Btn>
+    <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => decide(r, 'USER')}>
+      KEEP AS INTERNAL USER
+    </Btn>
+  </>
+)
+/** What can become of a registration that is on hold */
+const Settle = ({ r, busy, decide, setAsk }: DecideProps) => (
+  <>
+    {r.match && r.match.account !== 'platform' && (
+      <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'MATCH')}>
+        JOIN THE EXISTING ORGANIZATION
+      </Btn>
+    )}
+    {r.hold_reason !== 'TAX' && (
+      <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'NEW')}>
+        CREATE A NEW ORGANIZATION
+      </Btn>
+    )}
+    <Btn
+      variant="ghost"
+      color={C.blue}
+      disabled={busy}
+      onClick={() => setAsk({ id: r.id, action: 'INFO', reason: '' })}
+    >
+      ASK FOR INFORMATION
+    </Btn>
+  </>
+)
+function Decisions(p: DecideProps) {
+  const { r, busy, setAsk } = p
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {r.status === 'ACTIVE' ? <Assign {...p} /> : <Settle {...p} />}
+      <Btn
+        variant="ghost"
+        color={C.red}
+        disabled={busy}
+        onClick={() => setAsk({ id: r.id, action: 'REJECT', reason: '' })}
+      >
+        REJECT
+      </Btn>
+    </div>
+  )
+}
+
+type ReasonProps = { ask: Ask; setAsk: (ask: Ask | null) => void; busy: boolean; send: (text: string) => void }
+/** The words that go to the person with a question or a refusal */
+const Reason = ({ ask, setAsk, busy, send }: ReasonProps) => (
+  <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+    <Input
+      autoFocus
+      maxLength={1000}
+      value={ask.reason}
+      onChange={e => setAsk({ ...ask, reason: e.target.value })}
+      placeholder={
+        ask.action === 'INFO' ? 'What do you need to know? The person will see it' : 'Why? The person will see it'
+      }
+      style={{ flex: '1 1 260px', width: 'auto' }}
+    />
+    <Btn
+      color={ask.action === 'INFO' ? C.blue : C.red}
+      disabled={busy || !ask.reason.trim()}
+      onClick={() => send(ask.reason)}
+    >
+      {ask.action === 'INFO' ? 'SEND' : 'REJECT'}
+    </Btn>
+    <Btn variant="ghost" color={C.sec} onClick={() => setAsk(null)}>
+      CANCEL
+    </Btn>
+  </div>
+)
+
 export default function NewRegistrations({ onChanged }: { onChanged?: () => void }) {
   const [supabase] = useState(() => createClient())
   const [rows, setRows] = useState<Registration[]>([])
@@ -63,7 +223,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
   const [msg, setMsg] = useState<[string, boolean] | null>(null)
   const [unsent, setUnsent] = useState('')
   const [skipped, setSkipped] = useState<string[]>([])
-  const [ask, setAsk] = useState<{ id: string; action: 'INFO' | 'REJECT'; reason: string } | null>(null)
+  const [ask, setAsk] = useState<Ask | null>(null)
 
   const load = useCallback(async () => {
     const { data, error } = await signupList(supabase)
@@ -118,142 +278,17 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
             <span translate="no">: {skipped.join(', ')}</span>
           </div>
         )}
-        {rows.map(r => {
-          return (
-            <div key={r.id} style={{ padding: '14px 0', borderTop: `1px solid ${C.border}` }}>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
-                    <span translate="no" style={{ fontFamily: exo, fontSize: 15, fontWeight: 600, color: C.text }}>
-                      {r.organization_name}
-                      {r.organization_name_local ? ` (${r.organization_name_local})` : ''}
-                    </span>
-                    <Badge color={r.status === 'HELD' ? C.amber : C.blue}>
-                      {r.status === 'HELD' ? 'ON HOLD' : 'WAITING FOR A ROLE'}
-                    </Badge>
-                  </div>
-                  <div style={line} translate="no">
-                    {[r.country_code, r.city, r.address, r.website].filter(Boolean).join(' · ')}
-                  </div>
-                  <div style={line}>
-                    <span>Tax ID</span> <span translate="no">{r.tax_id}</span>
-                    {!r.tax_fits && <TaxWarning />}
-                  </div>
-                  {r.requested_role && (
-                    <div style={line}>
-                      <span>Function asked for</span>
-                      <span translate="no">: </span>
-                      <span style={{ color: C.text }}>{FUNCTIONS.find(([c]) => c === r.requested_role)?.[1]}</span>
-                    </div>
-                  )}
-                  <ExtraOrganizations orgs={r.extra_orgs} />
-                  <div style={line} translate="no">
-                    {[r.full_name, r.job_title, r.email, r.phone].filter(Boolean).join(' · ')}
-                  </div>
-                  {r.modules.length > 0 && (
-                    <div style={line}>
-                      {MODULE_GROUPS.flatMap(g => g.modules)
-                        .filter(([c]) => r.modules.includes(c))
-                        .map(([, n], i) => (
-                          <Fragment key={n}>
-                            {i > 0 && ' · '}
-                            <span>{n}</span>
-                          </Fragment>
-                        ))}
-                    </div>
-                  )}
-                  <div style={line} translate="no">
-                    {new Date(r.submitted_at).toLocaleString()}
-                  </div>
-                  {r.status === 'HELD' && r.hold_reason && (
-                    <div style={{ ...line, color: C.amber }}>
-                      <span>{HOLD[r.hold_reason]}</span>
-                      {r.match && <span translate="no">: {r.match.name}</span>}
-                    </div>
-                  )}
-                  {r.status === 'ACTIVE' && r.manager && (
-                    <div style={{ ...line, color: C.amber }}>
-                      <span>This organization already has a Logistics Manager</span>
-                      <span translate="no">: {r.manager}</span>
-                    </div>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {r.status === 'ACTIVE' ? (
-                    <>
-                      {!r.manager && (
-                        <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'LM')}>
-                          ASSIGN AS LOGISTICS MANAGER
-                        </Btn>
-                      )}
-                      <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'LD')}>
-                        ASSIGN AS LOGISTICS DIRECTOR
-                      </Btn>
-                      <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => decide(r, 'USER')}>
-                        KEEP AS INTERNAL USER
-                      </Btn>
-                    </>
-                  ) : (
-                    <>
-                      {r.match && r.match.account !== 'platform' && (
-                        <Btn color={C.green} disabled={busy} onClick={() => decide(r, 'MATCH')}>
-                          JOIN THE EXISTING ORGANIZATION
-                        </Btn>
-                      )}
-                      {r.hold_reason !== 'TAX' && (
-                        <Btn color={C.blue} disabled={busy} onClick={() => decide(r, 'NEW')}>
-                          CREATE A NEW ORGANIZATION
-                        </Btn>
-                      )}
-                      <Btn
-                        variant="ghost"
-                        color={C.blue}
-                        disabled={busy}
-                        onClick={() => setAsk({ id: r.id, action: 'INFO', reason: '' })}
-                      >
-                        ASK FOR INFORMATION
-                      </Btn>
-                    </>
-                  )}
-                  <Btn
-                    variant="ghost"
-                    color={C.red}
-                    disabled={busy}
-                    onClick={() => setAsk({ id: r.id, action: 'REJECT', reason: '' })}
-                  >
-                    REJECT
-                  </Btn>
-                </div>
-              </div>
-              {ask?.id === r.id && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                  <Input
-                    autoFocus
-                    maxLength={1000}
-                    value={ask.reason}
-                    onChange={e => setAsk({ ...ask, reason: e.target.value })}
-                    placeholder={
-                      ask.action === 'INFO'
-                        ? 'What do you need to know? The person will see it'
-                        : 'Why? The person will see it'
-                    }
-                    style={{ flex: '1 1 260px', width: 'auto' }}
-                  />
-                  <Btn
-                    color={ask.action === 'INFO' ? C.blue : C.red}
-                    disabled={busy || !ask.reason.trim()}
-                    onClick={() => decide(r, ask.action, ask.reason)}
-                  >
-                    {ask.action === 'INFO' ? 'SEND' : 'REJECT'}
-                  </Btn>
-                  <Btn variant="ghost" color={C.sec} onClick={() => setAsk(null)}>
-                    CANCEL
-                  </Btn>
-                </div>
-              )}
+        {rows.map(r => (
+          <div key={r.id} style={{ padding: '14px 0', borderTop: `1px solid ${C.border}` }}>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <About r={r} />
+              <Decisions r={r} busy={busy} decide={decide} setAsk={setAsk} />
             </div>
-          )
-        })}
+            {ask?.id === r.id && (
+              <Reason ask={ask} setAsk={setAsk} busy={busy} send={text => decide(r, ask.action, text)} />
+            )}
+          </div>
+        ))}
       </div>
     </Panel>
   )

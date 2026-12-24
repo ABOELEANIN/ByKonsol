@@ -19,10 +19,10 @@ export function KpiTiles({ m }: { m: MyMap }) {
   const { narrow } = m
   return (
     <div
-      className="byk-mm-scroll"
+      className="byk-mm-scroll byk-keepgrid"
       style={
         narrow
-          ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, flexShrink: 0 }
+          ? { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(60px, 1fr))', gap: 6, flexShrink: 0 }
           : { display: 'flex', gap: 8, overflowX: 'auto', flexShrink: 0 }
       }
     >
@@ -33,9 +33,14 @@ export function KpiTiles({ m }: { m: MyMap }) {
   )
 }
 
+/** On a phone two rows of four small tiles, so that the map is seen below them */
+const PHONE = { box: { padding: '6px 6px 6px 9px' }, count: 18, name: 10.5 }
+const WIDE = { box: { flex: '1 1 0', padding: '8px 12px' }, count: 22, name: 11 }
+
 function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }) {
   const { kpi, setKpi, kpiCounts, narrow } = m
   const on = kpi === k
+  const size = narrow ? PHONE : WIDE
   const n = kpiCounts[k] || 0
   return (
     <button
@@ -43,13 +48,12 @@ function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }
       onClick={() => setKpi(on ? '' : k)}
       aria-pressed={on}
       style={{
-        flex: narrow ? undefined : '1 1 0',
+        ...size.box,
         minWidth: 0,
         textAlign: 'start',
         cursor: 'pointer',
         fontFamily: font,
         borderRadius: 9,
-        padding: narrow ? '6px 10px' : '8px 12px',
         border: `1px solid ${on ? c : 'var(--byk-border)'}`,
         background: on ? c + '1F' : 'var(--byk-surface)',
         position: 'relative',
@@ -60,7 +64,7 @@ function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }
       <div
         translate="no"
         style={{
-          fontSize: narrow ? 18 : 22,
+          fontSize: size.count,
           fontWeight: 800,
           color: n > 0 && ALERTS.includes(k) ? c : 'var(--byk-text)',
           lineHeight: 1.1,
@@ -70,7 +74,7 @@ function Kpi({ kpi: [k, label, c], m }: { kpi: (typeof KPIS)[number]; m: MyMap }
       </div>
       <div
         style={{
-          fontSize: 11,
+          fontSize: size.name,
           color: on ? c : 'var(--byk-sub)',
           fontWeight: on ? 700 : 500,
           lineHeight: 1.2,

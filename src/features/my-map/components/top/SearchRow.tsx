@@ -144,6 +144,7 @@ function Segments({ value: cur, set, choices }: { value: string; set: (v: string
           onClick={() => set(val)}
           style={{
             padding: '5px 10px',
+            minHeight: 36,
             fontFamily: font,
             fontSize: 12,
             cursor: 'pointer',

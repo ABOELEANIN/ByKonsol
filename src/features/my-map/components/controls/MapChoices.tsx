@@ -46,7 +46,7 @@ export function ColourBy({ m }: { m: MyMap }) {
 
 /** The country whose ports are shown */
 export function CountryPicker({ m }: { m: MyMap }) {
-  const { home, pickCc, setPickCc, setSel, countries, narrow } = m
+  const { home, pickCc, setPickCc, setSel, countries, narrow, setMapOpt } = m
   return (
     <label
       style={{
@@ -71,6 +71,7 @@ export function CountryPicker({ m }: { m: MyMap }) {
         onChange={e => {
           setSel(null)
           setPickCc(e.target.value === home?.home ? '' : e.target.value)
+          if (narrow) setMapOpt(false)
         }}
         aria-label="Country"
         style={{
