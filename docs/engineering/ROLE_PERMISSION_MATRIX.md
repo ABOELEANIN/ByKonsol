@@ -8,7 +8,7 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 
 ## Work
 
-56 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
+59 things people do, tried on the records of one organization. Department Manager and Internal User work in Purchasing there.
 
 ### Orders
 
@@ -19,7 +19,8 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 | save a sales order (work of Sales)                   | yes                | yes               |                    |               |                       |              |                      |
 | cancel a purchase order                              | yes                | yes               | yes                | yes           |                       |              |                      |
 | write in the order table past the functions          |                    |                   |                    |               |                       |              |                      |
-| choose how orders come in, in their own organization |                    | yes               |                    |               | yes                   |              |                      |
+| choose how orders come in, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
+| choose how orders come in, in another organization   | yes                |                   |                    |               | yes                   |              |                      |
 
 ### Shipments
 
@@ -98,15 +99,17 @@ The people of another organization are tried by `npm run test:tenant`: they reac
 | save a declaration                                       |                    | yes               | yes                | yes           |                       |              |                      |
 | delete a declaration                                     | yes                | yes               |                    |               |                       |              |                      |
 | delete an invoice                                        | yes                | yes               |                    |               |                       |              |                      |
-| switch the customs module off, in their own organization |                    | yes               |                    |               | yes                   |              |                      |
+| switch the customs module off, in their own organization | yes                | yes               |                    |               | yes                   |              |                      |
+| switch the customs module on, in another organization    | yes                |                   |                    |               | yes                   |              |                      |
 
 ### Organization
 
-|                                        | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
-| -------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
-| change its tax and register numbers    | yes                | yes               |                    |               |                       |              |                      |
-| change its telephone number            | yes                | yes               |                    |               |                       |              |                      |
-| choose what kind of organization it is | yes                | yes               |                    |               |                       |              |                      |
+|                                          | Portal Super Admin | Logistics Manager | Department Manager | Internal User | External organization | Switched off | Without a department |
+| ---------------------------------------- | ------------------ | ----------------- | ------------------ | ------------- | --------------------- | ------------ | -------------------- |
+| switch mail off, in another organization | yes                |                   |                    |               | yes                   |              |                      |
+| change its tax and register numbers      | yes                | yes               |                    |               |                       |              |                      |
+| change its telephone number              | yes                | yes               |                    |               |                       |              |                      |
+| choose what kind of organization it is   | yes                | yes               |                    |               |                       |              |                      |
 
 ### Platform
 
