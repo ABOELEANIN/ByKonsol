@@ -38,15 +38,16 @@ export function useFlowNotes(p: {
   }
   async function saveNote(a: Ann, patch: Partial<Ann>) {
     if (ro) return
-    if (patch.text !== undefined && patch.text === a.text) return setNoteEdit(null)
+    const close = () => setNoteEdit(id => (id === a.id ? null : id)) // another note may be open by now
+    if (patch.text !== undefined && patch.text === a.text) return close()
     await checkpoint()
     p.setNotes(as => as.map(x => (x.id === a.id ? { ...x, ...patch } : x)))
     const { error } = await updateAnnotation(supabase, a.id, patch)
     if (error) {
       flash(errMsg(error), false)
-      load() // shows what is really saved
+      return load() // shows what is really saved; words that were not saved stay in their box
     }
-    setNoteEdit(null)
+    close()
   }
   return { noteEdit, setNoteEdit, noteText, setNoteText, addNote, saveNote }
 }

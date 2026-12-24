@@ -4,20 +4,35 @@ import { captionStyle, checkStyle } from './stepStyles'
 import ChoiceSelect from './ChoiceSelect'
 import { LSP_ROLES, PARTIES } from '../lib/stepParties'
 
-export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phaseId: string; step: Step }) {
-  const {
-    saving,
-    setEditingStepId,
-    stepDraft,
-    setStepDraft,
-    counts,
-    saveStep,
-    deleteStep,
-    inputStyle,
-    btnPrimary,
-    btnGhost,
-    btnDanger,
-  } = m
+type Props = { m: TplEditor; phaseId: string; step: Step }
+/** What a step can be marked as, with the hint where the word does not say it all */
+const MARKS: ['is_optional' | 'is_external' | 'is_milestone', string, string?][] = [
+  ['is_optional', 'OPTIONAL'],
+  ['is_external', 'EXTERNAL'],
+  ['is_milestone', 'MILESTONE', "Common milestone: every organization on a shared shipment sees this step's status"],
+]
+/** A step that is assigned to a department cannot be deleted yet; the button says so */
+function DeleteStep({ m: { counts, saving, deleteStep, btnDanger }, phaseId, step }: Props) {
+  const assigned = counts[step.id]?.departments || 0
+  return (
+    <button
+      style={{
+        ...btnDanger,
+        opacity: assigned > 0 ? 0.4 : 1,
+      }}
+      title={assigned > 0 ? `Assigned to ${assigned} department(s) — clear assignments first` : 'Delete step'}
+      disabled={saving}
+      onClick={() => deleteStep(phaseId, step.id)}
+    >
+      DELETE
+      {assigned > 0 ? ` (${assigned} ASSIGNED)` : ''}
+    </button>
+  )
+}
+
+export default function StepEditForm({ m, phaseId, step }: Props) {
+  const { saving, setEditingStepId, stepDraft, setStepDraft, saveStep, inputStyle, btnPrimary, btnGhost } = m
+  const put = (part: Partial<typeof stepDraft>) => setStepDraft(d => ({ ...d, ...part }))
   return (
     <div
       style={{
@@ -36,7 +51,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
             style={inputStyle}
             aria-label="Step name"
             value={stepDraft.name || ''}
-            onChange={e => setStepDraft(d => ({ ...d, name: e.target.value }))}
+            onChange={e => put({ name: e.target.value })}
           />
         </div>
         <div>
@@ -45,12 +60,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
             style={inputStyle}
             type="number"
             value={stepDraft.sla_hours ?? ''}
-            onChange={e =>
-              setStepDraft(d => ({
-                ...d,
-                sla_hours: e.target.value ? parseInt(e.target.value) : null,
-              }))
-            }
+            onChange={e => put({ sla_hours: e.target.value ? parseInt(e.target.value) : null })}
             placeholder="e.g. 24"
           />
         </div>
@@ -60,7 +70,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
         <input
           style={inputStyle}
           value={stepDraft.description || ''}
-          onChange={e => setStepDraft(d => ({ ...d, description: e.target.value }))}
+          onChange={e => put({ description: e.target.value })}
         />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -71,7 +81,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
             name="Sender party"
             choices={PARTIES}
             value={stepDraft.sender_party}
-            onChange={v => setStepDraft(d => ({ ...d, sender_party: v }))}
+            onChange={v => put({ sender_party: v })}
           />
         </div>
         <div>
@@ -81,38 +91,17 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
             name="LSP role"
             choices={LSP_ROLES}
             value={stepDraft.lsp_role}
-            onChange={v => setStepDraft(d => ({ ...d, lsp_role: v }))}
+            onChange={v => put({ lsp_role: v })}
           />
         </div>
       </div>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-        <label style={checkStyle}>
-          <input
-            type="checkbox"
-            checked={stepDraft.is_optional || false}
-            onChange={e => setStepDraft(d => ({ ...d, is_optional: e.target.checked }))}
-          />
-          OPTIONAL
-        </label>
-        <label style={checkStyle}>
-          <input
-            type="checkbox"
-            checked={stepDraft.is_external || false}
-            onChange={e => setStepDraft(d => ({ ...d, is_external: e.target.checked }))}
-          />
-          EXTERNAL
-        </label>
-        <label
-          title="Common milestone: every organization on a shared shipment sees this step's status"
-          style={checkStyle}
-        >
-          <input
-            type="checkbox"
-            checked={stepDraft.is_milestone || false}
-            onChange={e => setStepDraft(d => ({ ...d, is_milestone: e.target.checked }))}
-          />
-          MILESTONE
-        </label>
+        {MARKS.map(([key, label, title]) => (
+          <label key={key} title={title} style={checkStyle}>
+            <input type="checkbox" checked={stepDraft[key] || false} onChange={e => put({ [key]: e.target.checked })} />
+            {label}
+          </label>
+        ))}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button
             style={btnPrimary}
@@ -124,22 +113,7 @@ export default function StepEditForm({ m, phaseId, step }: { m: TplEditor; phase
           <button style={btnGhost} onClick={() => setEditingStepId(null)}>
             CANCEL
           </button>
-          <button
-            style={{
-              ...btnDanger,
-              opacity: (counts[step.id]?.departments || 0) > 0 ? 0.4 : 1,
-            }}
-            title={
-              (counts[step.id]?.departments || 0) > 0
-                ? `Assigned to ${counts[step.id].departments} department(s) — clear assignments first`
-                : 'Delete step'
-            }
-            disabled={saving}
-            onClick={() => deleteStep(phaseId, step.id)}
-          >
-            DELETE
-            {(counts[step.id]?.departments || 0) > 0 ? ` (${counts[step.id].departments} ASSIGNED)` : ''}
-          </button>
+          <DeleteStep m={m} phaseId={phaseId} step={step} />
         </div>
       </div>
     </div>

@@ -117,9 +117,10 @@ export function FullSearch({ m }: { m: MyMap }) {
   const { q, setQ, narrow } = m
   return (
     <div
+      data-over-map=""
       style={
         narrow
-          ? { position: 'absolute', zIndex: 1000, top: 10, insetInlineStart: 10, width: 'calc(100% - 170px)' }
+          ? { position: 'absolute', zIndex: 1000, top: 10, insetInlineStart: 10, insetInlineEnd: 110 }
           : {
               position: 'absolute',
               zIndex: 1000,
@@ -136,9 +137,15 @@ export function FullSearch({ m }: { m: MyMap }) {
         onChange={e => setQ(e.target.value)}
         type="search"
         aria-label="Search"
-        placeholder="Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods"
+        placeholder={
+          narrow
+            ? 'Search'
+            : 'Search ACID, reference, vessel, flight, container, B/L, external organization, port or goods'
+        }
         style={{
           width: '100%',
+          boxSizing: 'border-box',
+          ...(narrow ? { height: 44, minHeight: 44 } : {}),
           background: 'rgba(255,255,255,.95)',
           color: '#0F172A',
           border: 'none',
@@ -155,13 +162,13 @@ export function FullSearch({ m }: { m: MyMap }) {
 }
 
 export function MapNote({ m }: { m: MyMap }) {
-  const { note, narrow, listOpen } = m
+  const { note, narrow, listOpen, full } = m
   return (
     <div
       style={{
         position: 'absolute',
         zIndex: 1000,
-        top: 46,
+        top: narrow ? (full ? 106 : 60) : 46,
         insetInlineStart: narrow ? 10 : listOpen ? 312 : 12,
         background: '#FEF3C7',
         color: '#92400E',

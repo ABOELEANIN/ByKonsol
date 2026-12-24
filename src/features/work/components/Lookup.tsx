@@ -23,36 +23,20 @@ const labelOf = (cfg: LookupCfg, r: LookupRow) =>
 
 const searchHint = (cfg: LookupCfg) => (isAppTable(cfg.table) ? 'Search…' : `Search ${cfg.table}…`)
 
-/** Search-as-you-type picker over a table of the app (respects the viewer's access) */
-export function LookupInput({
-  cfg,
-  value,
-  onChange,
-  filterVal,
-  disabled,
-  accent = C.blue,
-}: {
+type PickerProps = {
   cfg: LookupCfg
   value: string
   onChange: (v: string, row: LookupRow | null) => void
   filterVal?: string
   disabled?: boolean
   accent?: string
-}) {
-  const supabase = createClient()
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState(false)
-  const [rows, setRows] = useState<LookupRow[]>([])
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState('')
-  const [label, setLabel] = useState('')
-  const [hi, setHi] = useState(0)
-  const box = useRef<HTMLDivElement>(null)
-  const needsFilter = isFiltered(cfg)
-  const blocked = needsFilter && !filterVal
-  const showKey = cfg.show.join(',')
+}
+type Supabase = ReturnType<typeof createClient>
 
-  // label for the current value
+/** The words that belong to the chosen value */
+function useLabel(supabase: Supabase, cfg: LookupCfg, value: string) {
+  const [label, setLabel] = useState('')
+  const showKey = cfg.show.join(',')
   useEffect(() => {
     if (!value) {
       setLabel('')
@@ -69,15 +53,23 @@ export function LookupInput({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the table and shown columns, not the cfg object
   }, [value, cfg.table, showKey])
 
-  // search
+  return [label, setLabel] as const
+}
+
+/** The rows that fit the typed text, a moment after the last letter */
+function useSearch(supabase: Supabase, cfg: LookupCfg, on: boolean, q: string, filterVal?: string) {
+  const [rows, setRows] = useState<LookupRow[]>([])
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+  const [hi, setHi] = useState(0)
   useEffect(() => {
-    if (!open || blocked) return
+    if (!on) return
     let live = true
     setBusy(true)
     setFailed('')
     setRows([]) // Enter must not choose from the answer to the text before
     const t = setTimeout(async () => {
-      const answer = await findRows(supabase, cfg, { q, filterVal: needsFilter ? filterVal : null })
+      const answer = await findRows(supabase, cfg, { q, filterVal: isFiltered(cfg) ? filterVal : null })
       if (!live) return
       setFailed(unread(answer))
       setRows(rowsOf<LookupRow>(answer.data))
@@ -89,7 +81,21 @@ export function LookupInput({
       clearTimeout(t)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the table and filter value, not the cfg object
-  }, [q, open, cfg.table, filterVal, blocked])
+  }, [q, on, cfg.table, filterVal])
+
+  return { rows, busy, failed, hi, setHi }
+}
+
+/** The picker: what is typed, found and chosen */
+function useLookup({ cfg, value, onChange, filterVal }: PickerProps) {
+  const supabase = createClient()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const blocked = isFiltered(cfg) && !filterVal
+  const [label, setLabel] = useLabel(supabase, cfg, value)
+  const found = useSearch(supabase, cfg, open && !blocked, q, filterVal)
+  const { rows, hi, setHi } = found
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -105,9 +111,102 @@ export function LookupInput({
     setQ('')
     setOpen(false)
   }
+  /** Up and down go through the list, Enter chooses, Escape and Tab close it */
+  const keys: Record<string, (() => void) | undefined> = {
+    ArrowDown: () => setHi(h => Math.min(h + 1, rows.length - 1)),
+    ArrowUp: () => setHi(h => Math.max(h - 1, 0)),
+    Enter: open && rows[hi] ? () => pick(rows[hi]) : undefined,
+  }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const doIt = keys[e.key]
+    if (doIt) {
+      e.preventDefault()
+      doIt()
+    } else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false)
+  }
+  const type = (text: string) => {
+    setQ(text)
+    setOpen(true)
+  }
+  const chosen = label ? `${value} — ${label}` : value
+  const hintText = blocked ? `Choose ${cfg.filter!.field.replace(/_/g, ' ')} first` : searchHint(cfg)
+  return { ...found, box, open, blocked, hintText, pick, type, onKeyDown, shown: open ? q : value && chosen }
+}
+type Lookup = ReturnType<typeof useLookup>
 
+const Clear = ({ pick }: { pick: Lookup['pick'] }) => (
+  <button
+    type="button"
+    aria-label="Clear"
+    onClick={() => pick(null)}
+    style={{
+      background: 'transparent',
+      border: 'none',
+      color: C.muted,
+      cursor: 'pointer',
+      fontSize: 14,
+      padding: 2,
+    }}
+  >
+    ×
+  </button>
+)
+type OptionProps = {
+  r: LookupRow
+  cfg: LookupCfg
+  on: boolean
+  accent: string
+  point: () => void
+  pick: Lookup['pick']
+}
+const Option = ({ r, cfg, on, accent, point, pick }: OptionProps) => (
+  <button
+    type="button"
+    role="option"
+    aria-selected={on}
+    onMouseEnter={point}
+    onMouseDown={e => {
+      e.preventDefault()
+      pick(r)
+    }}
+    style={{
+      display: 'flex',
+      gap: 10,
+      width: '100%',
+      textAlign: 'left',
+      padding: '8px 12px',
+      border: 'none',
+      cursor: 'pointer',
+      background: on ? `${accent}18` : 'transparent',
+      borderBottom: `1px solid ${C.border}`,
+    }}
+  >
+    <span style={{ fontFamily: mono, fontSize: 13, color: accent, minWidth: 70 }}>{valueOf(cfg, r)}</span>
+    <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>{labelOf(cfg, r)}</span>
+  </button>
+)
+function Results({ m, cfg, filterVal, accent }: { m: Lookup; cfg: LookupCfg; filterVal?: string; accent: string }) {
+  const { failed, busy, rows, hi, setHi, pick } = m
+  if (failed)
+    return (
+      <div role="alert" style={hint}>
+        {failed}
+      </div>
+    )
+  if (busy) return <div style={hint}>SEARCHING…</div>
+  if (!rows.length) return <div style={hint}>NO MATCHES{isFiltered(cfg) ? ` FOR ${filterVal}` : ''}</div>
+  return rows.map((r, i) => (
+    <Option key={r.row_key} {...{ r, cfg, accent, pick }} on={i === hi} point={() => setHi(i)} />
+  ))
+}
+
+/** Search-as-you-type picker over a table of the app (respects the viewer's access) */
+export function LookupInput(p: PickerProps) {
+  const { cfg, value, filterVal, disabled, accent = C.blue } = p
+  const m = useLookup(p)
+  const { open, blocked } = m
   return (
-    <div ref={box} style={{ position: 'relative' }}>
+    <div ref={m.box} style={{ position: 'relative' }}>
       <div
         style={{
           display: 'flex',
@@ -127,28 +226,11 @@ export function LookupInput({
         <input
           aria-label="Search"
           disabled={disabled || blocked}
-          value={open ? q : value ? `${value}${label ? ' — ' + label : ''}` : ''}
-          placeholder={blocked ? `Choose ${cfg.filter!.field.replace(/_/g, ' ')} first` : searchHint(cfg)}
-          onFocus={() => {
-            setOpen(true)
-            setQ('')
-          }}
-          onChange={e => {
-            setQ(e.target.value)
-            setOpen(true)
-          }}
-          onKeyDown={e => {
-            if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              setHi(h => Math.min(h + 1, rows.length - 1))
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault()
-              setHi(h => Math.max(h - 1, 0))
-            } else if (e.key === 'Enter' && open && rows[hi]) {
-              e.preventDefault()
-              pick(rows[hi])
-            } else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false)
-          }}
+          value={m.shown}
+          placeholder={m.hintText}
+          onFocus={() => m.type('')}
+          onChange={e => m.type(e.target.value)}
+          onKeyDown={m.onKeyDown}
           style={{
             flex: 1,
             minWidth: 0,
@@ -161,23 +243,7 @@ export function LookupInput({
             padding: '9px 0',
           }}
         />
-        {value && !disabled && (
-          <button
-            type="button"
-            aria-label="Clear"
-            onClick={() => pick(null)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: C.muted,
-              cursor: 'pointer',
-              fontSize: 14,
-              padding: 2,
-            }}
-          >
-            ×
-          </button>
-        )}
+        {value && !disabled && <Clear pick={m.pick} />}
       </div>
       {open && !blocked && (
         <div
@@ -196,44 +262,8 @@ export function LookupInput({
             boxShadow: '0 12px 30px rgba(0,0,0,.35)',
           }}
         >
-          {failed ? (
-            <div role="alert" style={hint}>
-              {failed}
-            </div>
-          ) : busy ? (
-            <div style={hint}>SEARCHING…</div>
-          ) : rows.length === 0 ? (
-            <div style={hint}>NO MATCHES{needsFilter ? ` FOR ${filterVal}` : ''}</div>
-          ) : (
-            rows.map((r, i) => (
-              <button
-                type="button"
-                role="option"
-                aria-selected={i === hi}
-                key={r.row_key}
-                onMouseEnter={() => setHi(i)}
-                onMouseDown={e => {
-                  e.preventDefault()
-                  pick(r)
-                }}
-                style={{
-                  display: 'flex',
-                  gap: 10,
-                  width: '100%',
-                  textAlign: 'left',
-                  padding: '8px 12px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: i === hi ? `${accent}18` : 'transparent',
-                  borderBottom: `1px solid ${C.border}`,
-                }}
-              >
-                <span style={{ fontFamily: mono, fontSize: 13, color: accent, minWidth: 70 }}>{valueOf(cfg, r)}</span>
-                <span style={{ fontFamily: exo, fontSize: 13, color: C.sec }}>{labelOf(cfg, r)}</span>
-              </button>
-            ))
-          )}
-          {rows.length === 30 && <div style={hint}>SHOWING FIRST 30 — TYPE TO NARROW</div>}
+          <Results {...{ m, cfg, filterVal, accent }} />
+          {m.rows.length === 30 && <div style={hint}>SHOWING FIRST 30 — TYPE TO NARROW</div>}
         </div>
       )}
     </div>

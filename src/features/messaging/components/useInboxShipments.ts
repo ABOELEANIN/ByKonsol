@@ -83,7 +83,7 @@ export function useInboxShipments({
       toast(errMsg(error), 'error')
       return
     }
-    loadShipLinks(open.id)
+    if (wanted.current === open.id) loadShipLinks(open.id) // not under another e-mail that was opened meanwhile
     setLinked(s => new Set(s).add(open.id))
     toast('Linked. Every earlier and later email of this conversation is linked too')
   }
@@ -101,7 +101,7 @@ export function useInboxShipments({
     }
     toast('Unlinked from the whole conversation')
     const left = shipLinks.filter(l => l.shipment_id !== sl.shipment_id)
-    setShipLinks(left)
+    if (wanted.current === open.id) setShipLinks(left)
     if (!left.length)
       setLinked(s => {
         const n = new Set(s)

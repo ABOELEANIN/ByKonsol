@@ -129,6 +129,33 @@ describe('lists answered in the browser', () => {
     expect(await codes('a')).toEqual([])
     expect(asked).toEqual([])
   })
+  it('the short lists as they are, and a question that they do not answer goes to the database', async () => {
+    const { ask } = await open()
+    expect(await ask('fn_master_uoms')).toEqual([{ code: 'KG' }])
+    expect(await ask('fn_master_uoms', { p_q: null })).toEqual([{ code: 'KG' }])
+    expect(await ask('fn_partner_list_v2', { p_company: 't' })).toEqual([{ name: 'Delta' }])
+    expect(asked).toEqual([])
+    await ask('fn_master_uoms', { p_q: 'k' })
+    await ask('fn_master_incoterms', { p_q: 'k' })
+    await ask('fn_bom_item_search', { p_tenant: 'another', p_q: 'bolt' })
+    await ask('mdx_lookup')
+    expect(asked).toEqual(['fn_master_uoms', 'fn_master_incoterms', 'fn_bom_item_search', 'mdx_lookup'])
+    expect(await ask('fn_hs_search')).toEqual([])
+    expect(await ask('fn_unlocode_search')).toEqual([])
+    expect(await ask('fn_order_item_search', { p_q: 'bolt', p_limit: 'x' })).not.toEqual([])
+  })
+  it('words inside any value of a row are found the way the database finds them', async () => {
+    const kept = KEPT['fn_cache_mdx:CUR'] as { rows: unknown[] }
+    const odd = cur('XAA', 'Odd', { NOTE: { long: [1, null], a: true }, NONE: null })
+    KEPT['fn_cache_mdx:CUR'] = { ...kept, rows: [...kept.rows, odd] }
+    const { ask } = await open()
+    const codes = async (args: object) =>
+      (await ask<{ row_key: string }[]>('mdx_lookup', { p_code: 'CUR', ...args })).map(r => r.row_key)
+    expect(await codes({ p_q: '"long": [1, null]' })).toEqual(['XAA'])
+    expect(await codes({ p_filter_col: 'NOTE', p_filter_val: '{"a": true, "long": [1, null]}' })).toEqual(['XAA'])
+    expect(await codes({ p_filter_col: 'NONE', p_filter_val: 'x' })).toEqual([])
+    KEPT['fn_cache_mdx:CUR'] = kept
+  })
   it('HS codes: by the first digits, with or without points, or by a word', async () => {
     const { ask } = await open()
     const codes = async (p_q: string) => (await ask('fn_hs_search', { p_q })).map(r => r.code)

@@ -136,6 +136,145 @@ export function theirLabel(kind: Kind) {
     : { who: 'SUPPLIER', doc: 'SO', docLong: 'sales order' }
 }
 
+const th: React.CSSProperties = {
+  padding: '6px 10px',
+  textAlign: 'left',
+  fontFamily: mono,
+  fontSize: 11,
+  color: C.faint,
+  letterSpacing: '0.03em',
+  fontWeight: 400,
+  borderBottom: '1px solid var(--byk-border)',
+  whiteSpace: 'nowrap',
+}
+const td: React.CSSProperties = {
+  padding: '6px 10px',
+  fontFamily: exo,
+  fontSize: 13,
+  color: C.sec,
+  borderBottom: '1px solid var(--byk-border)',
+}
+const right: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
+const bad = (on: boolean): React.CSSProperties => (on ? { color: C.amber, fontWeight: 600 } : {})
+
+type Side = 'linker' | 'owner'
+type RowProps = {
+  r: CmpRow
+  side: Side
+  canEdit: boolean
+  busy: boolean
+  freeMine: string[]
+  mapItem: (theirItem: string, myItem: string) => void
+}
+// From the linker's side "o" is the other company's order and "m" its own; the owner sees it the other way round
+const SIDES = { linker: ['o', 'm'], owner: ['m', 'o'] } as const
+const get = <F extends 'line' | 'item' | 'desc' | 'uom' | 'qty' | 'price'>(r: CmpRow, who: 'o' | 'm', f: F) =>
+  r[`${who}_${f}` as `o_${F}` | `m_${F}`]
+/** What differs between the two lines */
+function flagsOf(r: CmpRow, side: Side) {
+  const [noMine, noTheirs] = side === 'linker' ? [r.missing_mine, r.missing_theirs] : [r.missing_theirs, r.missing_mine]
+  return [
+    noMine && 'NOT IN YOUR ORDER',
+    noTheirs && 'NOT IN THEIR ORDER',
+    r.qty_diff && 'QTY',
+    r.price_diff && 'PRICE',
+    r.uom_diff && 'UOM',
+  ].filter(Boolean) as string[]
+}
+/** Chooses which of the own codes a line of theirs is; the choice is remembered */
+const MatchTo = ({ r, busy, freeMine, mapItem }: RowProps) => (
+  <select
+    aria-label={`Your goods/service for ${r.o_item}`}
+    disabled={busy || freeMine.length === 0}
+    value=""
+    onChange={e => e.target.value && mapItem(r.o_item!, e.target.value)}
+    style={{
+      background: 'var(--byk-bg)',
+      border: '1px solid var(--byk-border)',
+      color: C.text,
+      borderRadius: 5,
+      padding: '3px 6px',
+      fontFamily: exo,
+      fontSize: 13,
+    }}
+  >
+    <option value="">{freeMine.length ? 'Match to your goods/service…' : 'No free goods/service to match'}</option>
+    {freeMine.map(c => (
+      <option key={c} value={c}>
+        {c}
+      </option>
+    ))}
+  </select>
+)
+const Unpair = ({ r, busy, mapItem }: RowProps) => (
+  <button
+    type="button"
+    title="Forget this pairing"
+    onClick={() => mapItem(r.o_item!, '')}
+    disabled={busy}
+    style={{
+      marginLeft: 6,
+      background: 'none',
+      border: 'none',
+      color: C.faint,
+      cursor: 'pointer',
+      fontFamily: mono,
+      fontSize: 12,
+    }}
+  >
+    UNPAIR
+  </button>
+)
+function MyItem(p: RowProps & { item: React.ReactNode }) {
+  const { r, side, canEdit, item } = p
+  const mayMatch = side === 'linker' && canEdit
+  if (mayMatch && r.missing_mine && r.o_item) return <MatchTo {...p} />
+  return (
+    <>
+      {item}
+      {mayMatch && r.via_xref && <Unpair {...p} />}
+    </>
+  )
+}
+const Check = ({ flags }: { flags: string[] }) => (
+  <>
+    {flags.length ? (
+      flags.map(f => (
+        <span key={f} style={{ ...tagStyle(C.amber), marginRight: 4 }}>
+          {f}
+        </span>
+      ))
+    ) : (
+      <span style={tagStyle(C.green)}>MATCH</span>
+    )}
+  </>
+)
+function CompareRow(p: RowProps) {
+  const { r, side } = p
+  const [theirs, mine] = SIDES[side]
+  return (
+    <tr>
+      <td style={{ ...td, ...right }}>{get(r, theirs, 'line')}</td>
+      <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>{get(r, theirs, 'item')}</td>
+      <td style={td}>{get(r, theirs, 'desc') || get(r, mine, 'desc')}</td>
+      <td style={{ ...td, ...right, ...bad(r.qty_diff) }}>
+        {num(get(r, theirs, 'qty'))} {get(r, theirs, 'uom') || ''}
+      </td>
+      <td style={{ ...td, ...right, ...bad(r.price_diff) }}>{money(get(r, theirs, 'price'))}</td>
+      <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>
+        <MyItem {...p} item={get(r, mine, 'item')} />
+      </td>
+      <td style={{ ...td, ...right, ...bad(r.qty_diff) }}>
+        {num(get(r, mine, 'qty'))} {get(r, mine, 'uom') || ''}
+      </td>
+      <td style={{ ...td, ...right, ...bad(r.price_diff) }}>{money(get(r, mine, 'price'))}</td>
+      <td style={td}>
+        <Check flags={flagsOf(r, side)} />
+      </td>
+    </tr>
+  )
+}
+
 /** Where the two orders differ as a whole: the currency and the incoterm. */
 function HeaderDiff({ header, side }: { header: Cmp['header']; side: 'linker' | 'owner' }) {
   if (!header.currency_diff && !header.incoterm_diff) return null
@@ -187,11 +326,6 @@ export function LinkCompare({
     load()
   }, [load])
 
-  // From the linker's side "o" is the other company's order and "m" its own; the owner sees it the other way round
-  const mine = side === 'linker' ? 'm' : 'o'
-  const theirs = side === 'linker' ? 'o' : 'm'
-  const get = <F extends 'line' | 'item' | 'desc' | 'uom' | 'qty' | 'price'>(r: CmpRow, who: 'o' | 'm', f: F) =>
-    r[`${who}_${f}` as `o_${F}` | `m_${F}`]
   const freeMine = (cmp?.lines || []).filter(r => r.missing_theirs && r.m_item).map(r => r.m_item as string)
 
   async function mapItem(theirItem: string, myItem: string) {
@@ -211,26 +345,6 @@ export function LinkCompare({
     onChanged()
   }
 
-  const th: React.CSSProperties = {
-    padding: '6px 10px',
-    textAlign: 'left',
-    fontFamily: mono,
-    fontSize: 11,
-    color: C.faint,
-    letterSpacing: '0.03em',
-    fontWeight: 400,
-    borderBottom: '1px solid var(--byk-border)',
-    whiteSpace: 'nowrap',
-  }
-  const td: React.CSSProperties = {
-    padding: '6px 10px',
-    fontFamily: exo,
-    fontSize: 13,
-    color: C.sec,
-    borderBottom: '1px solid var(--byk-border)',
-  }
-  const right: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
-  const bad = (on: boolean): React.CSSProperties => (on ? { color: C.amber, fontWeight: 600 } : {})
   if (failed) return <NoAnswer why={failed} again={load} />
   if (!cmp) return <div style={{ fontFamily: mono, fontSize: 12, color: C.faint, padding: 8 }}>COMPARING…</div>
   return (
@@ -258,94 +372,9 @@ export function LinkCompare({
             </tr>
           </thead>
           <tbody>
-            {cmp.lines.map((r, i) => {
-              const noTheirs = side === 'linker' ? r.missing_theirs : r.missing_mine
-              const noMine = side === 'linker' ? r.missing_mine : r.missing_theirs
-              const flags = [
-                noMine && 'NOT IN YOUR ORDER',
-                noTheirs && 'NOT IN THEIR ORDER',
-                r.qty_diff && 'QTY',
-                r.price_diff && 'PRICE',
-                r.uom_diff && 'UOM',
-              ].filter(Boolean) as string[]
-              return (
-                <tr key={i}>
-                  <td style={{ ...td, ...right }}>{get(r, theirs, 'line')}</td>
-                  <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>{get(r, theirs, 'item')}</td>
-                  <td style={td}>{get(r, theirs, 'desc') || get(r, mine, 'desc')}</td>
-                  <td style={{ ...td, ...right, ...bad(r.qty_diff) }}>
-                    {num(get(r, theirs, 'qty'))} {get(r, theirs, 'uom') || ''}
-                  </td>
-                  <td style={{ ...td, ...right, ...bad(r.price_diff) }}>{money(get(r, theirs, 'price'))}</td>
-                  <td style={{ ...td, fontFamily: mono, fontSize: 13 }}>
-                    {side === 'linker' && canEdit && r.missing_mine && r.o_item ? (
-                      <select
-                        aria-label={`Your goods/service for ${r.o_item}`}
-                        disabled={busy || freeMine.length === 0}
-                        value=""
-                        onChange={e => e.target.value && mapItem(r.o_item!, e.target.value)}
-                        style={{
-                          background: 'var(--byk-bg)',
-                          border: '1px solid var(--byk-border)',
-                          color: C.text,
-                          borderRadius: 5,
-                          padding: '3px 6px',
-                          fontFamily: exo,
-                          fontSize: 13,
-                        }}
-                      >
-                        <option value="">
-                          {freeMine.length ? 'Match to your goods/service…' : 'No free goods/service to match'}
-                        </option>
-                        {freeMine.map(c => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <>
-                        {get(r, mine, 'item')}
-                        {r.via_xref && side === 'linker' && canEdit && (
-                          <button
-                            type="button"
-                            title="Forget this pairing"
-                            onClick={() => mapItem(r.o_item!, '')}
-                            disabled={busy}
-                            style={{
-                              marginLeft: 6,
-                              background: 'none',
-                              border: 'none',
-                              color: C.faint,
-                              cursor: 'pointer',
-                              fontFamily: mono,
-                              fontSize: 12,
-                            }}
-                          >
-                            UNPAIR
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </td>
-                  <td style={{ ...td, ...right, ...bad(r.qty_diff) }}>
-                    {num(get(r, mine, 'qty'))} {get(r, mine, 'uom') || ''}
-                  </td>
-                  <td style={{ ...td, ...right, ...bad(r.price_diff) }}>{money(get(r, mine, 'price'))}</td>
-                  <td style={td}>
-                    {flags.length ? (
-                      flags.map(f => (
-                        <span key={f} style={{ ...tagStyle(C.amber), marginRight: 4 }}>
-                          {f}
-                        </span>
-                      ))
-                    ) : (
-                      <span style={tagStyle(C.green)}>MATCH</span>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
+            {cmp.lines.map((r, i) => (
+              <CompareRow key={i} {...{ r, side, canEdit, busy, freeMine, mapItem }} />
+            ))}
           </tbody>
         </table>
       </div>

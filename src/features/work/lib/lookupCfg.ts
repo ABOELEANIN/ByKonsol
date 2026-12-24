@@ -18,27 +18,31 @@ export interface LookupCfg {
 /** A table of the app has its schema in its code; a Master Data list has a short code without a dot. */
 export const isAppTable = (code: string) => code.includes('.')
 
+/** The settings as they come from the database: older ones may miss a part */
+type Stored = {
+  table?: unknown
+  value?: string
+  show?: unknown
+  filter?: LookupCfg['filter']
+  fill?: unknown
+  once?: boolean
+}
+const listIn = <T>(v: unknown) => (Array.isArray(v) ? (v as T[]) : [])
+
+const storedIn = (options: unknown): Stored =>
+  options && !Array.isArray(options) && typeof options === 'object' ? options : {}
+
 export function lookupCfg(options: unknown, table?: string | null): LookupCfg | null {
-  const o =
-    options && !Array.isArray(options) && typeof options === 'object'
-      ? (options as {
-          table?: unknown
-          value?: string
-          show?: unknown
-          filter?: LookupCfg['filter']
-          fill?: unknown
-          once?: boolean
-        })
-      : null
-  const t = (o?.table || table || '').toString()
+  const o = storedIn(options)
+  const t = (o.table || table || '').toString()
   if (!t) return null
   return {
     table: t,
-    value: o?.value || '',
-    show: Array.isArray(o?.show) ? (o.show as string[]) : [],
-    filter: o?.filter || null,
-    ...(o?.once ? { once: true } : {}),
-    fill: Array.isArray(o?.fill) ? (o.fill as NonNullable<LookupCfg['fill']>) : [],
+    value: o.value || '',
+    show: listIn<string>(o.show),
+    filter: o.filter || null,
+    ...(o.once ? { once: true } : {}),
+    fill: listIn<{ col: string; field: string }>(o.fill),
   }
 }
 

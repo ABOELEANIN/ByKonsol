@@ -8,221 +8,217 @@ import { boxText } from '../lib/boxText'
 import { speedKey } from '../lib/flowGraph'
 import { BRANCHING, H, KIND, W, branchLabel } from './flowShared'
 
-export default function FlowNodes({ m }: { m: FlowB }) {
-  const { accent, speed, hover, sel, ro, diff, replay, rmap, stepOf, issueFor, title, visible, onDown, slowest } = m
+type Box = FlowB['visible'][number]
+type RunState = FlowB['rmap']['flow'][string]
+type Mark = NonNullable<FlowB['diff']>['marks'][string]
+
+/** The colour of the edge of a box: its state in the run that is replayed, else what needs attention first. */
+function edgeOf(m: FlowB, n: Box, run: RunState | undefined, mark: Mark | undefined, worst: string | null) {
+  if (m.replay) return (run && RUN_COLOR[run.status]) || C.border
+  const reasons: [unknown, string][] = [
+    [m.sel.has(n.id), m.accent],
+    [mark === 'ADDED', C.green],
+    [mark === 'CHANGED', C.amber],
+    [worst, worst || ''],
+    [m.hover === n.id, m.accent],
+    [m.slowest === n.id, C.red],
+  ]
+  return reasons.find(([yes]) => yes)?.[1] ?? `${KIND[n.kind].color}66`
+}
+/** In a replay the boxes that were not reached, or passed over, step back. */
+const shownIn = (run: RunState | undefined) => (!run ? 0.35 : run.status === 'SKIPPED' ? 0.5 : 1)
+const isBusy = (run: RunState | undefined) => run?.status === 'ACTIVE' || run?.status === 'RETRY'
+
+function RunBadge({ n, run }: { n: Box; run: RunState }) {
+  const answered = run.outcome && run.status === 'DONE'
+  return (
+    <Badge color={RUN_COLOR[run.status]}>
+      {RUN_WORD[run.status] || run.status}
+      {answered ? ` · ${branchLabel(n, run.outcome as 'YES' | 'NO')}` : ''} {dur(run.entered_at, run.done_at)}
+    </Badge>
+  )
+}
+
+/** How long the box takes on average, and how many wait in it now. */
+function SpeedBadges({ m, n }: { m: FlowB; n: Box }) {
+  const sp = m.speed?.[speedKey(n)]
+  if (!sp) return null
+  const hours = Number(sp.avg)
   return (
     <>
-      {visible.map(n => {
-        const k = KIND[n.kind],
-          st = stepOf(n),
-          errs = issueFor(n.id)
-        const bad = errs.some(i => i.severity === 'ERROR'),
-          warn = !bad && errs.length > 0
-        const sp = speed?.[speedKey(n)]
-        const picked = sel.has(n.id),
-          mark = diff?.marks[n.id]
-        const rr = replay ? rmap.flow[n.id] : undefined
-        const rcol = rr ? RUN_COLOR[rr.status] : undefined
-        const border = rcol
-          ? rcol
-          : replay
-            ? C.border
-            : picked
-              ? accent
-              : mark === 'ADDED'
-                ? C.green
-                : mark === 'CHANGED'
-                  ? C.amber
-                  : bad
-                    ? C.red
-                    : warn
-                      ? C.amber
-                      : hover === n.id
-                        ? accent
-                        : slowest === n.id
-                          ? C.red
-                          : `${k.color}66`
-        const sub = boxText(n, st, m)
-        const warnSub = /NOT ASSIGNED|nobody|No rule|No web|yet$/.test(sub)
-        return (
-          <div
-            key={n.id}
-            data-node={n.id}
-            onPointerDown={e => onDown(e, 'node', n.id)}
+      {sp.avg != null && (
+        <Badge color={m.slowest === n.id ? C.red : C.sec}>
+          AVG {hours < 1 ? `${Math.round(hours * 60)}M` : `${sp.avg}H`}
+        </Badge>
+      )}
+      {!!sp.running && <Badge color={C.blue}>{sp.running} NOW</Badge>}
+    </>
+  )
+}
+
+const oneLine = { display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
+
+function Problems({ errs, color }: { errs: ReturnType<FlowB['issueFor']>; color: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={errs.map(i => i.message).join('. ')}
+      title={errs.map(i => `• ${i.message}`).join('\n')}
+      style={{
+        position: 'absolute',
+        right: -8,
+        top: -8,
+        minWidth: 18,
+        height: 18,
+        padding: '0 4px',
+        boxSizing: 'border-box',
+        borderRadius: 9,
+        display: 'grid',
+        placeItems: 'center',
+        background: color,
+        color: '#111',
+        fontFamily: mono,
+        fontSize: 12,
+        fontWeight: 700,
+        border: `2px solid ${C.bg}`,
+      }}
+    >
+      {color === C.red ? '!' : '?'}
+      {errs.length > 1 ? errs.length : ''}
+    </span>
+  )
+}
+
+/** Where the arrows leave a box: one point below it, or one for each answer. */
+const WAYS = [
+  { b: 'YES', left: W / 2 - 60, color: C.green, word: W / 2 - 60 - 22 },
+  { b: 'NO', left: W / 2 + 60, color: C.red, word: W / 2 + 60 - 14 },
+] as const
+function WaysOut({ m, n }: { m: FlowB; n: Box }) {
+  const branching = BRANCHING.includes(n.kind)
+  const ways = branching ? WAYS : [{ b: null, left: W / 2, color: m.accent }]
+  return (
+    <>
+      {n.kind !== 'END' &&
+        !m.ro &&
+        ways.map(({ b, left, color }) => (
+          <span
+            key={b || 'out'}
+            title={b ? `Drag to draw the ${branchLabel(n, b)} arrow` : 'Drag to draw an arrow'}
+            onPointerDown={e => m.onDown(e, 'link', n.id, b)}
             style={{
               position: 'absolute',
-              left: n.pos_x - W / 2,
-              top: n.pos_y,
-              width: W,
-              height: H,
-              boxSizing: 'border-box',
-              cursor: 'pointer',
-              userSelect: 'none',
-              background: picked ? `color-mix(in srgb, ${accent} 10%, var(--byk-surface))` : C.surface,
-              border: `${picked || mark ? 2 : 1.5}px solid ${border}`,
-              borderRadius: n.kind === 'START' || n.kind === 'END' ? 30 : 12,
-              padding: '10px 12px',
-              boxShadow: rcol
-                ? `0 0 0 3px ${rcol}22, 0 8px 20px rgba(0,0,0,0.22)`
-                : `0 0 0 1px ${k.color}10, 0 8px 20px rgba(0,0,0,0.22)`,
-              display: 'flex',
-              gap: 10,
-              opacity: replay ? (!rr ? 0.35 : rr.status === 'SKIPPED' ? 0.5 : 1) : 1,
-              animation:
-                rr && (rr.status === 'ACTIVE' || rr.status === 'RETRY')
-                  ? 'bykPulse 1.4s ease-in-out infinite'
-                  : undefined,
+              left: left - 7,
+              top: H - 7,
+              width: 14,
+              height: 14,
+              borderRadius: '50%',
+              cursor: 'crosshair',
+              background: color,
+              border: `2px solid ${C.surface}`,
             }}
-          >
-            <AppIcon name={WORKFLOW_ICONS[n.kind]} size={34} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                <Badge color={k.color}>{k.label}</Badge>
-                {mark && !replay && (
-                  <Badge color={mark === 'ADDED' ? C.green : C.amber}>{mark === 'ADDED' ? 'NEW' : 'CHANGED'}</Badge>
-                )}
-                {rr && (
-                  <Badge color={rcol}>
-                    {RUN_WORD[rr.status] || rr.status}
-                    {rr.outcome && rr.status === 'DONE' ? ` · ${branchLabel(n, rr.outcome as 'YES' | 'NO')}` : ''}{' '}
-                    {dur(rr.entered_at, rr.done_at)}
-                  </Badge>
-                )}
-                {n.config?.pin && (
-                  <span title="Pinned output: test runs reuse it" aria-label="Pinned">
-                    📌
-                  </span>
-                )}
-                {sp?.avg != null && (
-                  <Badge color={slowest === n.id ? C.red : C.sec}>
-                    AVG {Number(sp.avg) < 1 ? `${Math.round(Number(sp.avg) * 60)}M` : `${sp.avg}H`}
-                  </Badge>
-                )}
-                {!!sp?.running && <Badge color={C.blue}>{sp.running} NOW</Badge>}
-              </span>
-              <span
-                style={{
-                  display: 'block',
-                  fontFamily: exo,
-                  fontWeight: 600,
-                  fontSize: 14,
-                  color: C.text,
-                  marginTop: 4,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {title(n)}
-              </span>
-              <span
-                style={{
-                  display: 'block',
-                  fontSize: 12,
-                  color: warnSub ? C.amber : C.faint,
-                  marginTop: 3,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {sub}
-              </span>
-            </span>
-            {errs.length > 0 && (
-              <span
-                role="img"
-                aria-label={errs.map(i => i.message).join('. ')}
-                title={errs.map(i => `• ${i.message}`).join('\n')}
-                style={{
-                  position: 'absolute',
-                  right: -8,
-                  top: -8,
-                  minWidth: 18,
-                  height: 18,
-                  padding: '0 4px',
-                  boxSizing: 'border-box',
-                  borderRadius: 9,
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: bad ? C.red : C.amber,
-                  color: '#111',
-                  fontFamily: mono,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  border: `2px solid ${C.bg}`,
-                }}
-              >
-                {bad ? '!' : '?'}
-                {errs.length > 1 ? errs.length : ''}
-              </span>
-            )}
-            {n.kind !== 'START' && (
-              <span
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  left: W / 2 - 5,
-                  top: -6,
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  background: C.bg,
-                  border: `1.5px solid ${accent}`,
-                }}
-              />
-            )}
-            {n.kind !== 'END' &&
-              !ro &&
-              (BRANCHING.includes(n.kind) ? (['YES', 'NO'] as const) : [null]).map(b => (
-                <span
-                  key={b || 'out'}
-                  title={b ? `Drag to draw the ${branchLabel(n, b)} arrow` : 'Drag to draw an arrow'}
-                  onPointerDown={e => onDown(e, 'link', n.id, b)}
-                  style={{
-                    position: 'absolute',
-                    left: W / 2 + (b === 'YES' ? -60 : b === 'NO' ? 60 : 0) - 7,
-                    top: H - 7,
-                    width: 14,
-                    height: 14,
-                    borderRadius: '50%',
-                    cursor: 'crosshair',
-                    background: b === 'YES' ? C.green : b === 'NO' ? C.red : accent,
-                    border: `2px solid ${C.surface}`,
-                  }}
-                />
-              ))}
-            {BRANCHING.includes(n.kind) && (
-              <>
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: W / 2 - 60 - 22,
-                    top: H + 9,
-                    fontFamily: mono,
-                    fontSize: 11,
-                    color: C.green,
-                  }}
-                >
-                  {branchLabel(n, 'YES')}
-                </span>
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: W / 2 + 60 - 14,
-                    top: H + 9,
-                    fontFamily: mono,
-                    fontSize: 11,
-                    color: C.red,
-                  }}
-                >
-                  {branchLabel(n, 'NO')}
-                </span>
-              </>
-            )}
-          </div>
-        )
-      })}
+          />
+        ))}
+      {branching &&
+        WAYS.map(({ b, word, color }) => (
+          <span key={b} style={{ position: 'absolute', left: word, top: H + 9, fontFamily: mono, fontSize: 11, color }}>
+            {branchLabel(n, b)}
+          </span>
+        ))}
+    </>
+  )
+}
+
+/** The words of a box: what kind it is, its name and what it does. */
+function BoxWords({ m, n, run, mark }: { m: FlowB; n: Box; run?: RunState; mark?: Mark }) {
+  const k = KIND[n.kind]
+  const sub = boxText(n, m.stepOf(n), m)
+  const unfinished = /NOT ASSIGNED|nobody|No rule|No web|yet$/.test(sub)
+  return (
+    <span style={{ flex: 1, minWidth: 0 }}>
+      <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+        <Badge color={k.color}>{k.label}</Badge>
+        {mark && !m.replay && (
+          <Badge color={mark === 'ADDED' ? C.green : C.amber}>{mark === 'ADDED' ? 'NEW' : 'CHANGED'}</Badge>
+        )}
+        {run && <RunBadge n={n} run={run} />}
+        {n.config?.pin && (
+          <span title="Pinned output: test runs reuse it" aria-label="Pinned">
+            📌
+          </span>
+        )}
+        <SpeedBadges m={m} n={n} />
+      </span>
+      <span style={{ ...oneLine, fontFamily: exo, fontWeight: 600, fontSize: 14, color: C.text, marginTop: 4 }}>
+        {m.title(n)}
+      </span>
+      <span style={{ ...oneLine, fontSize: 12, color: unfinished ? C.amber : C.faint, marginTop: 3 }}>{sub}</span>
+    </span>
+  )
+}
+
+function FlowBox({ m, n }: { m: FlowB; n: Box }) {
+  const { accent, replay, onDown } = m
+  const k = KIND[n.kind],
+    errs = m.issueFor(n.id),
+    picked = m.sel.has(n.id),
+    mark = m.diff?.marks[n.id],
+    run = replay ? m.rmap.flow[n.id] : undefined
+  const worst = !errs.length ? null : errs.some(i => i.severity === 'ERROR') ? C.red : C.amber
+  const glow = run && RUN_COLOR[run.status] ? `0 0 0 3px ${RUN_COLOR[run.status]}22` : `0 0 0 1px ${k.color}10`
+  return (
+    <div
+      data-node={n.id}
+      onPointerDown={e => onDown(e, 'node', n.id)}
+      style={{
+        position: 'absolute',
+        left: n.pos_x - W / 2,
+        top: n.pos_y,
+        width: W,
+        height: H,
+        boxSizing: 'border-box',
+        cursor: 'pointer',
+        userSelect: 'none',
+        background: picked ? `color-mix(in srgb, ${accent} 10%, var(--byk-surface))` : C.surface,
+        border: `${picked || mark ? 2 : 1.5}px solid ${edgeOf(m, n, run, mark, worst)}`,
+        borderRadius: ['START', 'END'].includes(n.kind) ? 30 : 12,
+        padding: '10px 12px',
+        boxShadow: `${glow}, 0 8px 20px rgba(0,0,0,0.22)`,
+        display: 'flex',
+        gap: 10,
+        opacity: replay ? shownIn(run) : 1,
+        animation: isBusy(run) ? 'bykPulse 1.4s ease-in-out infinite' : undefined,
+      }}
+    >
+      <AppIcon name={WORKFLOW_ICONS[n.kind]} size={34} />
+      <BoxWords m={m} n={n} run={run} mark={mark} />
+      {worst && <Problems errs={errs} color={worst} />}
+      {n.kind !== 'START' && (
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            left: W / 2 - 5,
+            top: -6,
+            width: 10,
+            height: 10,
+            borderRadius: '50%',
+            background: C.bg,
+            border: `1.5px solid ${accent}`,
+          }}
+        />
+      )}
+      <WaysOut m={m} n={n} />
+    </div>
+  )
+}
+
+export default function FlowNodes({ m }: { m: FlowB }) {
+  return (
+    <>
+      {m.visible.map(n => (
+        <FlowBox key={n.id} m={m} n={n} />
+      ))}
     </>
   )
 }

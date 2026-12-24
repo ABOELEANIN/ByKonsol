@@ -12,47 +12,51 @@ import { filterText, matchingPartners, type DirRow, type ListTab } from '../lib/
 
 type Page = { rows: DirRow[]; total: number | null }
 
-/** One list for the chosen organization, or for all organizations of the director. A refused question is thrown. */
-async function readList(db: Db, tab: ListTab, cos: Co[], co: string, q: string): Promise<Page> {
-  const ids = co ? [co] : cos.map(c => c.id)
-  const text = q.trim()
-  if (tab === 'EXTERNAL ORGANIZATIONS') {
-    const { data, error } = await partnerListV2(db, { p_company: co || null })
-    if (error) throw error
-    const all = matchingPartners(rowsOf<DirRow>(data), q)
-    return { total: all.length, rows: all.slice(0, 500) }
-  }
-  if (tab === 'GOODS & SERVICES') {
-    const { data, error } = await itemsPage(db, {
-      p_tenant: co || null,
-      p_q: text || null,
-      p_type: null,
-      p_status: null,
-      p_offset: 0,
-      p_limit: 200,
-    })
-    if (error) throw error
-    return { total: data?.total ?? 0, rows: rowsOf<DirRow>((data as { rows?: unknown } | null)?.rows) }
-  }
-  if (tab === 'LOCATIONS') {
-    const { data, error } = await directorLocations(db, { p_company: co || null, p_q: text || null })
-    if (error) throw error
-    const all = rowsOf<DirRow>(data)
-    return { total: all.length, rows: all.slice(0, 500) }
-  }
-  if (tab === 'SHIPMENTS') {
-    let r = companiesShipments(db, ids)
-    const s = filterText(q)
-    if (s) r = r.or(`reference.ilike.%${s}%,description.ilike.%${s}%`)
-    const { data, error, count } = await r.order('created_at', { ascending: false }).limit(300)
-    if (error) throw error
+type Question = { cos: Co[]; co: string; q: string }
+type Read = (db: Db, asked: Question) => Promise<Page>
+/** The answer, or the refusal thrown */
+const given = <A extends { error: unknown }>(answer: A): A => {
+  if (answer.error) throw answer.error
+  return answer
+}
+/** All that was found, of which the first 500 are shown */
+const first500 = (all: DirRow[]): Page => ({ total: all.length, rows: all.slice(0, 500) })
+const idsOf = ({ co, cos }: Question) => (co ? [co] : cos.map(c => c.id))
+
+const orders =
+  (table: 'purchase_orders' | 'sales_orders'): Read =>
+  async (db, asked) => {
+    const text = asked.q.trim()
+    let r = companiesOrders(db, table, idsOf(asked))
+    if (text) r = r.ilike('order_no', `%${text}%`)
+    const { data, count } = given(await r.order('order_date', { ascending: false, nullsFirst: false }).limit(300))
     return { total: count, rows: rowsOf<DirRow>(data) }
   }
-  let r = companiesOrders(db, tab === 'PURCHASE ORDERS' ? 'purchase_orders' : 'sales_orders', ids)
-  if (text) r = r.ilike('order_no', `%${text}%`)
-  const { data, error, count } = await r.order('order_date', { ascending: false, nullsFirst: false }).limit(300)
-  if (error) throw error
-  return { total: count, rows: rowsOf<DirRow>(data) }
+
+/** Each list for the chosen organization, or for all organizations of the director */
+const READ: Record<ListTab, Read> = {
+  'EXTERNAL ORGANIZATIONS': async (db, { co, q }) => {
+    const { data } = given(await partnerListV2(db, { p_company: co || null }))
+    return first500(matchingPartners(rowsOf<DirRow>(data), q))
+  },
+  'GOODS & SERVICES': async (db, { co, q }) => {
+    const page = { p_type: null, p_status: null, p_offset: 0, p_limit: 200 }
+    const { data } = given(await itemsPage(db, { p_tenant: co || null, p_q: q.trim() || null, ...page }))
+    return { total: data?.total ?? 0, rows: rowsOf<DirRow>((data as { rows?: unknown } | null)?.rows) }
+  },
+  LOCATIONS: async (db, { co, q }) => {
+    const { data } = given(await directorLocations(db, { p_company: co || null, p_q: q.trim() || null }))
+    return first500(rowsOf<DirRow>(data))
+  },
+  SHIPMENTS: async (db, asked) => {
+    const s = filterText(asked.q)
+    let r = companiesShipments(db, idsOf(asked))
+    if (s) r = r.or(`reference.ilike.%${s}%,description.ilike.%${s}%`)
+    const { data, count } = given(await r.order('created_at', { ascending: false }).limit(300))
+    return { total: count, rows: rowsOf<DirRow>(data) }
+  },
+  'PURCHASE ORDERS': orders('purchase_orders'),
+  'SALES ORDERS': orders('sales_orders'),
 }
 
 const NOTHING: Page = { rows: [], total: null }
@@ -71,7 +75,7 @@ function useList(cos: Co[] | null, tab: Tab, co: string, q: string) {
     setLoading(tab !== 'OVERVIEW' && !!cos)
     if (tab === 'OVERVIEW' || !cos) return
     try {
-      const answer = await readList(supabase, tab, cos, co, q)
+      const answer = await READ[tab](supabase, { cos, co, q })
       if (mine === round.current) setPage(answer)
     } catch (e) {
       if (mine === round.current) setFailed(errMsg(e))

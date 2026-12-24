@@ -1,6 +1,7 @@
 'use client'
 /** Column mapping for large system reports (Oracle, SAP, any ERP export): map once, save, apply to every row in the browser. */
 import type { OrderLineIn, ParsedOrder } from './ordersExcel'
+import { numberLines } from './ordersBulk'
 
 export type FieldKey =
   | 'order_no'
@@ -225,92 +226,93 @@ export type ApplyResult = {
   stats: { rows: number; noOrder: number; noItem: number; duplicates: number; lines: number }
 }
 
+/** Reads one field of a row: the value that was fixed for all, or the text of the mapped column. */
+type Get = (k: FieldKey) => string
+const reader =
+  (map: Mapping, r: string[]): Get =>
+  k => {
+    const s = map.fields[k]
+    if (s?.fixed != null && s.fixed !== '') return s.fixed
+    return s?.col != null ? (r[s.col] ?? '').trim() : ''
+  }
+
+/** The description in both languages; a column with either language goes to the one it is written in. */
+function descriptionsOf(get: Get) {
+  const either = get('description')
+  const isArabic = ARABIC.test(either)
+  return {
+    description_ar: get('description_ar') || (isArabic ? either : ''),
+    description_en: get('description_en') || (isArabic ? '' : either),
+  }
+}
+/** The price of one; worked out from the total when only that is given. */
+function priceOf(get: Get, qty: number) {
+  const price = num(get('unit_price'))
+  const total = num(get('total_price'))
+  return !(price >= 0) && total >= 0 && qty > 0 ? Math.round((total / qty) * 10000) / 10000 : price
+}
+function lineOf(get: Get, map: Mapping): OrderLineIn {
+  const uom = get('uom').toUpperCase()
+  const qty = num(get('qty'))
+  return {
+    line_no: Number.parseInt(get('line_no'), 10) || 0,
+    item_code: get('item_code'),
+    ...descriptionsOf(get),
+    uom: map.uom[uom] ?? uom,
+    qty,
+    hs_code: get('hs_code'),
+    unit_price: priceOf(get, qty),
+  }
+}
+const orderOf = (get: Get, row: number): ParsedOrder => ({
+  row,
+  problems: [],
+  order_no: get('order_no'),
+  order_date: toIsoDate(get('order_date')),
+  incoterm: get('incoterm').toUpperCase(),
+  currency: get('currency').toUpperCase().slice(0, 3),
+  stakeholder: {
+    tax_id: get('stakeholder_tax_id'),
+    name: get('stakeholder_name'),
+    country: (get('stakeholder_country') || 'EG').toUpperCase().slice(0, 2),
+  },
+  lines: [],
+})
+
 /** Turns every row into order lines with the mapping. Rows without an order number are counted and left out. */
 export function applyMapping(rows: string[][], map: Mapping): ApplyResult {
-  const get = (r: string[], k: FieldKey) => {
-    const s = map.fields[k]
-    if (!s) return ''
-    if (s.fixed != null && s.fixed !== '') return s.fixed
-    return s.col != null ? (r[s.col] ?? '').trim() : ''
-  }
   const body = map.headerRow ? rows.slice(1) : rows
   const orders = new Map<string, ParsedOrder>()
   const seen = new Set<string>()
   const stats = { rows: body.length, noOrder: 0, noItem: 0, duplicates: 0, lines: 0 }
-  let n = 0
   for (const r of body) {
-    const no = get(r, 'order_no')
-    if (!no) {
+    const get = reader(map, r)
+    if (!get('order_no')) {
       stats.noOrder++
       continue
     }
-    const code = get(r, 'item_code')
-    if (!code && map.skipNoItemCode) {
+    if (!get('item_code') && map.skipNoItemCode) {
       stats.noItem++
       continue
     }
-    const party = get(r, 'stakeholder_name'),
-      tax = get(r, 'stakeholder_tax_id')
-    let ar = get(r, 'description_ar'),
-      en = get(r, 'description_en')
-    const d = get(r, 'description')
-    if (d) {
-      if (ARABIC.test(d)) ar = ar || d
-      else en = en || d
-    }
-    const rawUom = get(r, 'uom')
-    const qty = num(get(r, 'qty'))
-    let price = num(get(r, 'unit_price'))
-    const total = num(get(r, 'total_price'))
-    if (!(price >= 0) && total >= 0 && qty > 0) price = Math.round((total / qty) * 10000) / 10000
-    const line: OrderLineIn = {
-      line_no: Number.parseInt(get(r, 'line_no'), 10) || 0,
-      item_code: code,
-      description_ar: ar,
-      description_en: en,
-      uom: map.uom[rawUom.toUpperCase()] ?? rawUom.toUpperCase(),
-      qty,
-      hs_code: get(r, 'hs_code'),
-      unit_price: price,
-    }
-    const key = `${no.toUpperCase()}|${(tax || party).toUpperCase()}`
-    const fp = `${key}|${line.line_no}|${code}|${ar}|${en}|${line.uom}|${qty}|${price}`
-    if (seen.has(fp)) {
+    const line = lineOf(get, map)
+    const key = `${get('order_no')}|${get('stakeholder_tax_id') || get('stakeholder_name')}`.toUpperCase()
+    const { line_no, item_code, description_ar, description_en, uom, qty, unit_price } = line
+    const print = [key, line_no, item_code, description_ar, description_en, uom, qty, unit_price].join('|')
+    if (seen.has(print)) {
       stats.duplicates++
       continue
     }
-    seen.add(fp)
-    let o = orders.get(key)
-    if (!o) {
-      o = {
-        row: ++n,
-        problems: [],
-        order_no: no,
-        order_date: toIsoDate(get(r, 'order_date')),
-        incoterm: get(r, 'incoterm').toUpperCase(),
-        currency: get(r, 'currency').toUpperCase().slice(0, 3),
-        stakeholder: {
-          tax_id: tax,
-          name: party,
-          country: (get(r, 'stakeholder_country') || 'EG').toUpperCase().slice(0, 2),
-        },
-        lines: [],
-      }
-      orders.set(key, o)
-    }
-    if (!o.order_date) o.order_date = toIsoDate(get(r, 'order_date'))
+    seen.add(print)
+    const o = orders.get(key) ?? orderOf(get, orders.size + 1)
+    orders.set(key, o)
+    o.order_date ||= toIsoDate(get('order_date'))
     o.lines.push(line)
     stats.lines++
   }
-  for (const o of Array.from(orders.values())) {
-    const nums = o.lines.map(l => l.line_no)
-    if (nums.some(x => !x) || new Set(nums).size !== nums.length)
-      o.lines.forEach((l, i) => {
-        l.line_no = i + 1
-      })
-    o.lines.sort((a, b) => a.line_no - b.line_no)
-  }
-  return { orders: Array.from(orders.values()), stats }
+  const made = Array.from(orders.values())
+  made.forEach(numberLines)
+  return { orders: made, stats }
 }
 
 /** Distinct UOM texts in the mapped column, most used first. */

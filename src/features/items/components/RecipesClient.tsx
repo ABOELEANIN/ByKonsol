@@ -128,45 +128,149 @@ function RecipeRows({
   return <RecipesTable recipes={recipes} onOpen={onOpen} />
 }
 
-export default function RecipesClient({
-  isPlatformAdmin,
-  initialCompany,
-}: {
-  isPlatformAdmin: boolean
-  initialCompany?: string
-}) {
+type Tab = 'recipes' | 'types'
+const TabButton = ({ on, choose, label }: { on: boolean; choose: () => void; label: string }) => (
+  <button
+    onClick={choose}
+    style={{
+      fontFamily: mono,
+      fontSize: 12,
+      letterSpacing: '0.04em',
+      padding: '8px 14px',
+      cursor: 'pointer',
+      background: 'transparent',
+      border: 'none',
+      borderBottom: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
+      color: on ? C.text : C.faint,
+    }}
+  >
+    {label}
+  </button>
+)
+
+/** What is open on this screen: the organization, the tab, and the window of a bill of material or of a type */
+function useScreen(initialCompany?: string) {
   const supabase = useMemo(() => createClient(), [])
-  const { flash, node: toast } = useToast()
   const [company, setCompany] = useState<string>(initialCompany || '')
-  const [tab, setTab] = useState<'recipes' | 'types'>('recipes')
+  const [tab, setTab] = useState<Tab>('recipes')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<{ id: number | null; item?: Any } | null>(null)
   const [typeEdit, setTypeEdit] = useState<Any | null>(null)
   const tenant = company || null
-  const { meta, list, loading, failed, loadMeta, load } = useRecipes(supabase, tenant, q)
+  const found = useRecipes(supabase, tenant, q)
+  return {
+    ...{ supabase, company, setCompany, tab, setTab, q, setQ, open, setOpen, typeEdit, setTypeEdit, tenant },
+    ...{ ...found, w: !!found.meta?.can_write },
+  }
+}
+type Screen = ReturnType<typeof useScreen>
 
-  const noCompany = !meta?.organization_uid
-  const w = !!meta?.can_write
-  const tabBtn = (k: 'recipes' | 'types', label: string) => (
-    <button
-      key={k}
-      onClick={() => setTab(k)}
-      style={{
-        fontFamily: mono,
-        fontSize: 12,
-        letterSpacing: '0.04em',
-        padding: '8px 14px',
-        cursor: 'pointer',
-        background: 'transparent',
-        border: 'none',
-        borderBottom: `2px solid ${tab === k ? '#38BDF8' : 'transparent'}`,
-        color: tab === k ? C.text : C.faint,
-      }}
-    >
-      {label}
-    </button>
+const NewButton = ({ s: { w, tab, setOpen, setTypeEdit } }: { s: Screen }) => {
+  if (!w) return null
+  if (tab === 'types') return <Btn onClick={() => setTypeEdit({} as Any)}>+ NEW TYPE</Btn>
+  return <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>
+}
+
+function Recipes({ s: { q, setQ, loading, list, failed, load, setOpen, w } }: { s: Screen }) {
+  return (
+    <>
+      <Panel>
+        <div
+          style={{
+            padding: '12px 16px',
+            display: 'flex',
+            gap: 10,
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            borderBottom: `1px solid ${C.border}`,
+          }}
+        >
+          <Input
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            placeholder="Search made goods or component…"
+            style={{ width: 320 }}
+          />
+          <span style={{ ...lab, marginLeft: 'auto' }}>
+            {loading ? 'LOADING…' : `${(list.recipes || []).length}`} <span>BILLS OF MATERIAL</span>
+          </span>
+        </div>
+        <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 360px)' }}>
+          <RecipeRows
+            recipes={list.recipes as Any[]}
+            loading={loading}
+            why={failed.list}
+            again={load}
+            onOpen={id => setOpen({ id })}
+          />
+        </div>
+      </Panel>
+      {num(list.missing_total) > 0 && <WithoutRecipe list={list} w={w} onNew={item => setOpen({ id: null, item })} />}
+    </>
   )
+}
+/** The open tab; before that why there is nothing, or that an organization has to be picked */
+function Found({ s }: { s: Screen }) {
+  const { meta, failed, loadMeta, tab, setTypeEdit } = s
+  if (failed.meta || !meta)
+    return (
+      <Panel>
+        <Waiting why={failed.meta} again={loadMeta} />
+      </Panel>
+    )
+  if (!meta.organization_uid)
+    return (
+      <Panel>
+        <Empty>PICK AN ORGANIZATION</Empty>
+      </Panel>
+    )
+  return tab === 'types' ? <TypesTable meta={meta} onOpen={t => setTypeEdit(t)} /> : <Recipes s={s} />
+}
 
+type Flash = ReturnType<typeof useToast>['flash']
+function Windows({ s, flash }: { s: Screen; flash: Flash }) {
+  const { open, setOpen, typeEdit, setTypeEdit, meta, supabase, tenant, load, loadMeta } = s
+  if (!meta) return null
+  return (
+    <>
+      {open && (
+        <RecipeDrawer
+          id={open.id}
+          startItem={open.item}
+          meta={meta}
+          supabase={supabase}
+          flash={flash}
+          tenant={tenant}
+          onClose={() => setOpen(null)}
+          onChanged={(id?: number | null) => {
+            load()
+            if (id !== undefined) setOpen(id === null ? null : { id })
+          }}
+        />
+      )}
+      {typeEdit && (
+        <TypeDrawer
+          row={typeEdit}
+          meta={meta}
+          supabase={supabase}
+          flash={flash}
+          tenant={tenant}
+          onClose={() => setTypeEdit(null)}
+          onSaved={() => {
+            setTypeEdit(null)
+            loadMeta()
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+type Props = { isPlatformAdmin: boolean; initialCompany?: string }
+export default function RecipesClient({ isPlatformAdmin, initialCompany }: Props) {
+  const { flash, node: toast } = useToast()
+  const s = useScreen(initialCompany)
+  const { meta, company, setCompany, tab, setTab } = s
   return (
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       {toast}
@@ -191,95 +295,17 @@ export default function RecipesClient({
             >
               ← GOODS &amp; SERVICES
             </Link>
-            {w && tab === 'recipes' && <Btn onClick={() => setOpen({ id: null })}>+ NEW BILL OF MATERIAL</Btn>}
-            {w && tab === 'types' && <Btn onClick={() => setTypeEdit({} as Any)}>+ NEW TYPE</Btn>}
+            <NewButton s={s} />
           </div>
         }
       />
 
       <div style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${C.border}`, marginBottom: 14 }}>
-        {tabBtn('recipes', 'BILLS OF MATERIAL')}
-        {tabBtn('types', 'GOODS & SERVICES TYPES')}
+        <TabButton on={tab === 'recipes'} choose={() => setTab('recipes')} label="BILLS OF MATERIAL" />
+        <TabButton on={tab === 'types'} choose={() => setTab('types')} label="GOODS & SERVICES TYPES" />
       </div>
-
-      {failed.meta || !meta ? (
-        <Panel>
-          <Waiting why={failed.meta} again={loadMeta} />
-        </Panel>
-      ) : noCompany ? (
-        <Panel>
-          <Empty>PICK AN ORGANIZATION</Empty>
-        </Panel>
-      ) : tab === 'types' ? (
-        <TypesTable meta={meta} onOpen={t => setTypeEdit(t)} />
-      ) : (
-        <>
-          <Panel>
-            <div
-              style={{
-                padding: '12px 16px',
-                display: 'flex',
-                gap: 10,
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              <Input
-                value={q}
-                onChange={e => setQ(e.target.value)}
-                placeholder="Search made goods or component…"
-                style={{ width: 320 }}
-              />
-              <span style={{ ...lab, marginLeft: 'auto' }}>
-                {loading ? 'LOADING…' : `${(list.recipes || []).length}`} <span>BILLS OF MATERIAL</span>
-              </span>
-            </div>
-            <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 360px)' }}>
-              <RecipeRows
-                recipes={list.recipes as Any[]}
-                loading={loading}
-                why={failed.list}
-                again={load}
-                onOpen={id => setOpen({ id })}
-              />
-            </div>
-          </Panel>
-          {num(list.missing_total) > 0 && (
-            <WithoutRecipe list={list} w={w} onNew={item => setOpen({ id: null, item })} />
-          )}
-        </>
-      )}
-
-      {open && meta && (
-        <RecipeDrawer
-          id={open.id}
-          startItem={open.item}
-          meta={meta}
-          supabase={supabase}
-          flash={flash}
-          tenant={tenant}
-          onClose={() => setOpen(null)}
-          onChanged={(id?: number | null) => {
-            load()
-            if (id !== undefined) setOpen(id === null ? null : { id })
-          }}
-        />
-      )}
-      {typeEdit && meta && (
-        <TypeDrawer
-          row={typeEdit}
-          meta={meta}
-          supabase={supabase}
-          flash={flash}
-          tenant={tenant}
-          onClose={() => setTypeEdit(null)}
-          onSaved={() => {
-            setTypeEdit(null)
-            loadMeta()
-          }}
-        />
-      )}
+      <Found s={s} />
+      <Windows s={s} flash={flash} />
     </div>
   )
 }

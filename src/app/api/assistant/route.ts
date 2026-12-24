@@ -7,7 +7,7 @@ import { askAi } from '@/infra/http/aiService'
 import { refuse } from '@/infra/http/refuse'
 import { normalize, type Section } from '@/components/landing/content'
 import { rateKey, rateOk } from '@/features/signup/server'
-import { smtpTransport } from '@/features/messaging/mailServer'
+import { sendRaw } from '@/features/messaging/mailServer'
 import { hasLogin, withToken } from '@/features/messaging/mailServer'
 import { fields, listOf, oneOf, rawText, readBody, text } from '@/infra/http/input'
 import {
@@ -154,16 +154,8 @@ async function alertAdmin(admin: ReturnType<typeof createAdminClient>, to: strin
       messageId: `<${randomUUID()}@${domain}>`,
       headers: { 'X-Mailer': 'ByKonsol' },
     })
-    await (
-      await smtpTransport({
-        host: cred.smtp_host,
-        port: cred.smtp_port,
-        secure: cred.smtp_ssl !== false,
-        user: cred.username,
-        password: cred.password,
-        accessToken,
-      })
-    ).sendMail({ envelope: { from: cred.email, to: [to] }, raw: built.message as Buffer })
+    const failed = await sendRaw(cred, accessToken, [to], built.message as Buffer)
+    if (failed) throw new Error(failed)
     await markWarned(admin, ids)
   } catch (e) {
     await markWarningFailed(admin, ids, errorText(e).slice(0, 300))
@@ -177,16 +169,57 @@ const QUESTION = {
   history: listOf(fields({ role: oneOf('user', 'assistant'), content: rawText })),
 }
 
+type Db = ReturnType<typeof createAdminClient>
+type Answer = Awaited<ReturnType<typeof ask>>
+const says = (reply: string) => NextResponse.json({ ok: true, verdict: 'off_topic', reply })
+
+/** Why this visitor gets no answer now. Counted in the database before the AI is asked, so many questions at the same moment
+ *  cannot slip through together. The visitor comes first: one who is over the limit takes nothing from the others. */
+async function overLimit(admin: Db, visitor: string) {
+  if (!(await rateOk(admin, rateKey('assistant', visitor), PER_HOUR, 60)))
+    return 'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.'
+  if (!(await rateOk(admin, rateKey('assistant-site', 'all'), SITE_PER_DAY, 24 * 60)))
+    return 'The assistant has answered all its questions for today. Please press Request Demo to talk to the team.'
+  return ''
+}
+
+/** The words of one part of the website. */
+function sectionText(sec: Section): unknown[] {
+  const x = sec as Section & Record<string, unknown>
+  const cards = (x.items || x.cards || x.zones || x.modules || []) as Record<string, unknown>[]
+  return [x.title, x.sub, ...cards.map(i => [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '))]
+}
+/** What the assistant knows. The text of the landing page is part of it, so its answers always match the website. */
+async function factsFor(admin: Db, own: string) {
+  const { data: land } = await siteContent(admin, 'landing')
+  const { hero, sections } = normalize(land?.content)
+  const siteText = [hero.title1, hero.title2, hero.sub, ...sections.flatMap(sectionText)].filter(Boolean).join('\n')
+  return `${BASE_KNOWLEDGE}\n${own.slice(0, 20000)}\n\nWEBSITE TEXT:\n${siteText.slice(0, 12000)}`
+}
+
+const gatewayToken = (req: NextRequest) =>
+  req.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY || ''
+
+/** The answer to a question. When the AI cannot be asked, the fixed answers are used. */
+async function answerTo(admin: Db, token: string, own: string, history: Turn[], q: string): Promise<Answer> {
+  if (PROBE.test(q)) return { verdict: 'suspicious', reason: 'matched a probing pattern', reply: REFUSE }
+  let a: Answer
+  try {
+    const facts = await factsFor(admin, own)
+    if (!token) throw new Error('no AI gateway token')
+    a = await ask(admin, token, facts, history, q)
+  } catch (e) {
+    a = { ...fallback(q), reason: `fallback: ${errorText(e).slice(0, 200)}` } as Answer
+  }
+  if (a.verdict === 'suspicious') return { ...a, reply: REFUSE }
+  return a.verdict === 'off_topic' || !a.reply ? { ...a, verdict: 'off_topic', reply: OFF_TOPIC } : a
+}
+
 export async function POST(req: NextRequest) {
   const b = await readBody(req, QUESTION, { max: 64_000 })
   const { q } = b
   if (!q) return refuse('Type a question', 400)
-  if (q.length > MAX_Q)
-    return NextResponse.json({
-      ok: true,
-      verdict: 'off_topic',
-      reply: `Please keep the question under ${MAX_Q} characters.`,
-    })
+  if (q.length > MAX_Q) return says(`Please keep the question under ${MAX_Q} characters.`)
   const admin = createAdminClient()
 
   const { data: s } = await siteContent(admin, 'assistant')
@@ -197,75 +230,13 @@ export async function POST(req: NextRequest) {
     (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
   // Rate-limit per IP only: keying on the user-agent too let a caller reset the limit by rotating it.
   const visitor = hash(ip)
-  // Counted in the database before the AI is asked, so many questions at the same moment cannot slip through together.
-  // The visitor comes first: a visitor who is over the limit takes nothing from the others.
-  if (!(await rateOk(admin, rateKey('assistant', visitor), PER_HOUR, 60)))
-    return NextResponse.json({
-      ok: true,
-      verdict: 'off_topic',
-      reply:
-        'That is a lot of questions for one hour. Please try again later, or press Request Demo to talk to the team.',
-    })
-  if (!(await rateOk(admin, rateKey('assistant-site', 'all'), SITE_PER_DAY, 24 * 60)))
-    return NextResponse.json({
-      ok: true,
-      verdict: 'off_topic',
-      reply: 'The assistant has answered all its questions for today. Please press Request Demo to talk to the team.',
-    })
+  const stop = await overLimit(admin, visitor)
+  if (stop) return says(stop)
 
   const history: Turn[] = b.history
     .flatMap(({ role, content }) => (role && content ? [{ role, content: content.slice(0, 1500) }] : []))
     .slice(-6)
-
-  let verdict: 'answer' | 'off_topic' | 'suspicious' | 'error' = 'answer',
-    reply = '',
-    reason = ''
-  if (PROBE.test(q)) {
-    verdict = 'suspicious'
-    reason = 'matched a probing pattern'
-  } else {
-    // Landing page text is part of the facts, so the assistant always matches the website
-    const { data: land } = await siteContent(admin, 'landing')
-    const lc = normalize(land?.content)
-    const siteText = [
-      lc.hero.title1,
-      lc.hero.title2,
-      lc.hero.sub,
-      ...lc.sections.flatMap((sec): unknown[] => {
-        const x = sec as Section & Record<string, unknown>
-        return [
-          x.title,
-          x.sub,
-          ...((x.items || x.cards || x.zones || x.modules || []) as Record<string, unknown>[]).map(i =>
-            [i.title, i.name, i.text, i.desc].filter(Boolean).join(': '),
-          ),
-        ]
-      }),
-    ]
-      .filter(Boolean)
-      .join('\n')
-    const knowledge = `${BASE_KNOWLEDGE}\n${String(cfg.knowledge || '').slice(0, 20000)}\n\nWEBSITE TEXT:\n${siteText.slice(0, 12000)}`
-    const token =
-      req.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY || ''
-    try {
-      if (!token) throw new Error('no AI gateway token')
-      const a = await ask(admin, token, knowledge, history, q)
-      verdict = a.verdict
-      reply = a.reply
-      reason = a.reason
-    } catch (e) {
-      const f = fallback(q)
-      verdict = f.verdict
-      reply = f.reply
-      reason = `fallback: ${errorText(e).slice(0, 200)}`
-    }
-  }
-  if (verdict === 'off_topic') reply = OFF_TOPIC
-  if (verdict === 'suspicious') reply = REFUSE
-  if (verdict === 'answer' && !reply) {
-    verdict = 'off_topic'
-    reply = OFF_TOPIC
-  }
+  const { verdict, reply, reason } = await answerTo(admin, gatewayToken(req), String(cfg.knowledge || ''), history, q)
 
   await logQuestion(admin, {
     session_id: b.session.slice(0, 64) || randomUUID(),

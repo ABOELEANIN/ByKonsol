@@ -1,20 +1,16 @@
 'use client'
 import type { Db } from '@/infra/supabase/types'
 import { lexLive, runLegalAction } from '../../data/platform'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Btn, C, errMsg, exo, mono, orb } from '@/shared/ui/kit'
 import { NoAnswer } from '@/shared/ui/NoAnswer'
 import { LegalRow } from './legal-shared'
 
-export function EngineCard({
-  supabase,
-  flash,
-  onRunEnded,
-}: {
-  supabase: Db
-  flash: (m: string, ok?: boolean) => void
-  onRunEnded: () => void
-}) {
+type State = 'running' | 'queued' | 'idle'
+type CardProps = { supabase: Db; flash: (m: string, ok?: boolean) => void; onRunEnded: () => void }
+
+/** What the engine does now, asked again every few seconds while it works */
+function useEngine({ supabase, flash, onRunEnded }: CardProps) {
   const [live, setLive] = useState<LegalRow | null>(null)
   const [busy, setBusy] = useState(false)
   const [why, setWhy] = useState('')
@@ -41,23 +37,110 @@ export function EngineCard({
     setLive(data)
     flash(ok)
   }
+  return { live, busy, why, poll, act }
+}
+
+const time = (t: string | null | undefined) =>
+  t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'
+function ago(t: string) {
+  const m = Math.round((Date.now() - new Date(t).getTime()) / 60000)
+  if (m < 1) return 'just now'
+  return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`
+}
+const dayTime = (t: string | null) =>
+  t ? new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+
+const STATES: Record<State, { color: string; title: string }> = {
+  running: { color: C.green, title: 'The engine is working' },
+  queued: { color: C.amber, title: 'Run queued' },
+  idle: { color: C.faint, title: 'The engine is idle' },
+}
+type Live = { live: LegalRow }
+const Working = ({ live: { run } }: Live) => {
+  const r = run || {}
+  return (
+    <>
+      Started {time(r.started_at)} · {r.mode} · {r.items_added} registered · {r.searches} searches · {r.sources_polled}{' '}
+      sources · {r.depth2_added} full-text notes
+    </>
+  )
+}
+const Queued = ({ live }: Live) => (
+  <>
+    Queued {ago(live.requested_at)}. It starts at the next scheduled check: <b>{dayTime(live.next_check_at)}</b>.
+  </>
+)
+const Idle = ({ live }: Live) => (
+  <>
+    {live.run?.finished_at ? (
+      <>
+        Last run finished {ago(live.run.finished_at)} ({live.run.outcome || 'ok'}).{' '}
+      </>
+    ) : (
+      'No runs yet. '
+    )}
+    Next scheduled run: <b>{dayTime(live.next_check_at)}</b>.
+  </>
+)
+const DETAIL: Record<State, (p: Live) => ReactNode> = { running: Working, queued: Queued, idle: Idle }
+
+const STEP: Record<string, string> = { Registered: C.green, Deadline: C.green, Finished: C.purple }
+/** One line of what the engine did; the newest stands out while it works */
+const Activity = ({ a, newest }: { a: LegalRow; newest: boolean }) => (
+  <div
+    style={{
+      display: 'flex',
+      gap: 12,
+      padding: '5px 16px',
+      fontFamily: exo,
+      fontSize: 13,
+      color: newest ? C.text : C.sec,
+      alignItems: 'baseline',
+    }}
+  >
+    <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, width: 46, flexShrink: 0 }}>{time(a.at)}</span>
+    <span
+      style={{
+        width: 120,
+        flexShrink: 0,
+        color: STEP[a.step] ?? C.text,
+      }}
+    >
+      {a.step}
+    </span>
+    <span dir="auto" style={{ wordBreak: 'break-word' }}>
+      {a.detail}
+    </span>
+  </div>
+)
+
+type RunButtonProps = { state: State; busy: boolean; act: (fn: string, ok: string) => void }
+function RunButton({ state, busy, act }: RunButtonProps) {
+  if (state === 'queued')
+    return (
+      <Btn variant="ghost" onClick={() => act('fn_lex_cancel_request', 'Run cancelled')} disabled={busy}>
+        CANCEL
+      </Btn>
+    )
+  return (
+    <Btn onClick={() => act('fn_lex_request_run', 'Run queued')} disabled={busy || state === 'running'}>
+      {state === 'running' ? 'RUNNING…' : 'RUN NOW'}
+    </Btn>
+  )
+}
+
+export function EngineCard(p: CardProps) {
+  const { live, busy, why, poll, act } = useEngine(p)
   if (!live) return <NoAnswer why={why} again={poll} />
-  const r = live.run || {}
-  const state = live.state as 'running' | 'queued' | 'idle'
-  const color = state === 'running' ? C.green : state === 'queued' ? C.amber : C.faint
-  const time = (t: string | null) =>
-    t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'
-  const ago = (t: string) => {
-    const m = Math.round((Date.now() - new Date(t).getTime()) / 60000)
-    return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`
-  }
-  const next = live.next_check_at ? new Date(live.next_check_at) : null
-  const nextText = next ? next.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+  const state = live.state as State
+  const running = state === 'running'
+  const { color, title } = STATES[state] ?? STATES.idle
+  const Detail = DETAIL[state]
   return (
     <div
       style={{
         background: C.surface,
-        border: `1px solid ${state === 'running' ? C.green : C.border}`,
+        border: `1px solid ${running ? C.green : C.border}`,
         borderRadius: 10,
         overflow: 'hidden',
       }}
@@ -77,48 +160,16 @@ export function EngineCard({
             height: 10,
             borderRadius: '50%',
             background: color,
-            animation: state === 'running' ? 'lexpulse 1.4s ease-in-out infinite' : undefined,
+            animation: running ? 'lexpulse 1.4s ease-in-out infinite' : undefined,
           }}
         />
         <div style={{ flex: '1 1 320px' }}>
-          <div style={{ fontFamily: orb, fontSize: 15, color: C.text }}>
-            {state === 'running' ? 'The engine is working' : state === 'queued' ? 'Run queued' : 'The engine is idle'}
-          </div>
+          <div style={{ fontFamily: orb, fontSize: 15, color: C.text }}>{title}</div>
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 3 }}>
-            {state === 'running' && (
-              <>
-                Started {time(r.started_at ?? null)} · {r.mode} · {r.items_added} registered · {r.searches} searches ·{' '}
-                {r.sources_polled} sources · {r.depth2_added} full-text notes
-              </>
-            )}
-            {state === 'queued' && (
-              <>
-                Queued {ago(live.requested_at)}. It starts at the next scheduled check: <b>{nextText}</b>.
-              </>
-            )}
-            {state === 'idle' && (
-              <>
-                {r.finished_at ? (
-                  <>
-                    Last run finished {ago(r.finished_at)} ({r.outcome || 'ok'}).{' '}
-                  </>
-                ) : (
-                  'No runs yet. '
-                )}
-                Next scheduled run: <b>{nextText}</b>.
-              </>
-            )}
+            {Detail && <Detail live={live} />}
           </div>
         </div>
-        {state === 'queued' ? (
-          <Btn variant="ghost" onClick={() => act('fn_lex_cancel_request', 'Run cancelled')} disabled={busy}>
-            CANCEL
-          </Btn>
-        ) : (
-          <Btn onClick={() => act('fn_lex_request_run', 'Run queued')} disabled={busy || state === 'running'}>
-            {state === 'running' ? 'RUNNING…' : 'RUN NOW'}
-          </Btn>
-        )}
+        <RunButton state={state} busy={busy} act={act} />
       </div>
       {live.activity.length > 0 && (
         <div
@@ -128,39 +179,7 @@ export function EngineCard({
           style={{ borderTop: `1px solid ${C.border}`, maxHeight: 260, overflowY: 'auto', padding: '6px 0' }}
         >
           {live.activity.map((a: LegalRow, i: number) => (
-            <div
-              key={a.id}
-              style={{
-                display: 'flex',
-                gap: 12,
-                padding: '5px 16px',
-                fontFamily: exo,
-                fontSize: 13,
-                color: i === 0 && state === 'running' ? C.text : C.sec,
-                alignItems: 'baseline',
-              }}
-            >
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, width: 46, flexShrink: 0 }}>
-                {time(a.at)}
-              </span>
-              <span
-                style={{
-                  width: 120,
-                  flexShrink: 0,
-                  color:
-                    a.step === 'Registered' || a.step === 'Deadline'
-                      ? C.green
-                      : a.step === 'Finished'
-                        ? C.purple
-                        : C.text,
-                }}
-              >
-                {a.step}
-              </span>
-              <span dir="auto" style={{ wordBreak: 'break-word' }}>
-                {a.detail}
-              </span>
-            </div>
+            <Activity key={a.id} a={a} newest={i === 0 && running} />
           ))}
         </div>
       )}

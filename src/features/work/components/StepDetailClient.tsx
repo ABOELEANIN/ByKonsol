@@ -11,6 +11,182 @@ import { buildPayload, missingRequired } from '../lib/formValues'
 import { FieldInput, displayValue } from './FieldInput'
 import { FormGrid, withLayouts } from './FormGrid'
 
+type StepData = ReturnType<typeof useStep>
+type Step = NonNullable<StepData['d']>
+const small = { fontFamily: mono, fontSize: 12 } as const
+const dayOf = (at: string | null | undefined) => (at ? new Date(at).toLocaleString() : '—')
+
+/** Which step this is, for whom, and when it is due. */
+function StepHead({ d }: { d: Step }) {
+  return (
+    <div style={{ padding: '18px 22px', display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+      <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+          <Badge color={C.indigo}>{d.customer_company.toUpperCase()}</Badge>
+          <Badge color={STATUS_COLORS[d.status] || C.sec}>{d.status.replace('_', ' ')}</Badge>
+          {d.departments && <span style={{ ...small, color: C.muted }}>ASSIGNED TO {d.departments.toUpperCase()}</span>}
+        </div>
+        <div style={{ fontFamily: orb, fontWeight: 700, fontSize: 18, color: C.text }}>{d.step_name.toUpperCase()}</div>
+        <div style={{ ...small, color: C.muted, marginTop: 4 }}>
+          {d.process_name} · {d.phase_name} · SHIPMENT {d.shipment_reference}
+        </div>
+        {d.step_description && (
+          <div style={{ fontFamily: exo, fontSize: 14, color: C.sec, marginTop: 10, lineHeight: 1.6 }}>
+            {d.step_description}
+          </div>
+        )}
+      </div>
+      <div style={{ textAlign: 'right', ...small, color: C.muted, lineHeight: 1.8 }}>
+        <div>DUE {dayOf(d.due_at)}</div>
+        <div>STARTED {dayOf(d.started_at)}</div>
+        <div>COMPLETED {dayOf(d.completed_at)}</div>
+      </div>
+    </div>
+  )
+}
+
+type SetStatus = (status: string, outcome?: 'YES' | 'NO') => void
+const WAITS: Record<string, string> = {
+  BLOCKED: 'WAITING FOR EARLIER STEPS',
+  SKIPPED: 'SKIPPED BY THE WORKFLOW',
+}
+
+/** The answer to a question or an approval: the two buttons, and later what was answered. */
+function Decision({
+  done,
+  flow,
+  busy,
+  setStatus,
+}: { done: boolean; busy: boolean; setStatus: SetStatus } & Pick<StepData, 'flow'>) {
+  const isApproval = flow?.kind === 'APPROVAL'
+  const yes = flow?.outcome === 'YES'
+  if (done)
+    return (
+      <Badge color={yes ? C.green : C.red}>
+        {isApproval ? (yes ? 'APPROVED' : 'REJECTED') : `ANSWERED ${flow?.outcome}`}
+      </Badge>
+    )
+  const [ok, no] = isApproval ? ['✓ APPROVE', '✕ REJECT'] : ['✓ YES', '✕ NO']
+  return (
+    <>
+      <Btn color={C.green} disabled={busy} onClick={() => setStatus('COMPLETED', 'YES')}>
+        {ok}
+      </Btn>
+      <Btn color={C.red} disabled={busy} onClick={() => setStatus('COMPLETED', 'NO')}>
+        {no}
+      </Btn>
+    </>
+  )
+}
+
+function StepButtons({
+  d,
+  flow,
+  busy,
+  setStatus,
+}: { d: Step; busy: boolean; setStatus: SetStatus } & Pick<StepData, 'flow'>) {
+  const done = d.status === 'COMPLETED'
+  const isDecision = flow?.kind === 'DECISION' || flow?.kind === 'APPROVAL'
+  const next = done
+    ? { variant: 'ghost' as const, color: C.amber, to: 'IN_PROGRESS', word: 'REOPEN' }
+    : { color: C.green, to: 'COMPLETED', word: 'MARK COMPLETED' }
+  return (
+    <div style={{ padding: '12px 22px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 8 }}>
+      {d.status === 'PENDING' && (
+        <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => setStatus('IN_PROGRESS')}>
+          START
+        </Btn>
+      )}
+      {WAITS[d.status] ? (
+        <span style={{ ...small, color: C.faint }}>{WAITS[d.status]}</span>
+      ) : isDecision ? (
+        <Decision done={done} flow={flow} busy={busy} setStatus={setStatus} />
+      ) : (
+        <Btn variant={next.variant} color={next.color} disabled={busy} onClick={() => setStatus(next.to)}>
+          {next.word}
+        </Btn>
+      )}
+    </div>
+  )
+}
+
+/** The fields of one section of the form. */
+function Section({ name, m, ssId }: { name: string; m: StepData; ssId: string }) {
+  const { d, fields, vals, setVals } = m
+  const own = fields.filter(f => (f.section_name || '') === name)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {name && <div style={{ ...small, color: C.blue, letterSpacing: '0.03em' }}>{name.toUpperCase()}</div>}
+      <FormGrid
+        lays={withLayouts(own.map(f => ({ id: f.id, type: f.field_type, layout: f.layout })))}
+        items={own.map(f => ({
+          id: f.id,
+          title: f.label,
+          node: (
+            <Field
+              label={f.label.toUpperCase()}
+              required={f.is_required && !['AUTO_NUMBER', 'CALCULATED'].includes(f.field_type)}
+            >
+              <FieldInput f={f} fields={fields} vals={vals} setVals={setVals} ssId={ssId} disabled={!d?.can_act} />
+            </Field>
+          ),
+        }))}
+      />
+    </div>
+  )
+}
+
+function StepForm({ m, ssId, busy, submit }: { m: StepData; ssId: string; busy: boolean; submit: () => void }) {
+  const sections = Array.from(new Set(m.fields.map(f => f.section_name || '')))
+  return (
+    <Panel title="FORM">
+      <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {sections.map(sec => (
+          <Section key={sec} name={sec} m={m} ssId={ssId} />
+        ))}
+        {m.d?.can_act ? (
+          <div>
+            <Btn disabled={busy} onClick={submit}>
+              {busy ? 'SUBMITTING…' : 'SUBMIT RECORD'}
+            </Btn>
+          </div>
+        ) : (
+          <div style={{ ...small, color: C.muted }}>VIEW ONLY — THIS STEP IS NOT ASSIGNED TO YOUR DEPARTMENT</div>
+        )}
+      </div>
+    </Panel>
+  )
+}
+
+/** Everything that was submitted for this step. */
+function History({ records, fields }: Pick<StepData, 'records' | 'fields'>) {
+  const byKey = new Map(fields.map(f => [f.field_key, f]))
+  return (
+    <Panel title={`SUBMISSION HISTORY · ${records.length}`}>
+      {records.length === 0 && (
+        <Empty>
+          {fields.length ? 'NO RECORDS SUBMITTED YET' : 'THIS STEP HAS NO FORM — MARK IT COMPLETED WHEN DONE'}
+        </Empty>
+      )}
+      {records.map(r => (
+        <div key={r.id} style={{ padding: '12px 16px', borderBottom: `1px solid ${C.border}` }}>
+          <div style={{ ...small, color: C.muted, marginBottom: 6 }}>
+            {dayOf(r.submitted_at)} · {r.submitted_by_name || '—'}
+          </div>
+          {Object.keys(r.data || {})
+            .filter(k => !k.endsWith('__cur'))
+            .map(k => (
+              <div key={k} style={{ display: 'flex', gap: 10, fontFamily: exo, fontSize: 13, padding: '1px 0' }}>
+                <span style={{ color: C.faint, minWidth: 120 }}>{byKey.get(k)?.label || k}</span>
+                <span style={{ color: C.sec }}>{displayValue(byKey.get(k), r.data, k)}</span>
+              </div>
+            ))}
+        </div>
+      ))}
+    </Panel>
+  )
+}
+
 export default function StepDetailClient({
   shipmentStepId,
   actingAs,
@@ -20,7 +196,8 @@ export default function StepDetailClient({
 }) {
   const supabase = createClient()
   const { flash, node } = useToast()
-  const { d, fields, records, vals, setVals, flow, loading, failed, load } = useStep(shipmentStepId)
+  const step = useStep(shipmentStepId)
+  const { d, fields, records, vals, flow, loading, failed, load } = step
   const [busy, setBusy] = useState(false)
 
   async function submit() {
@@ -51,12 +228,10 @@ export default function StepDetailClient({
     setBusy(false)
     if (error) flash(errMsg(error), false)
     else {
-      flash(statusText(s, outcome, isApproval))
+      flash(statusText(s, outcome, flow?.kind === 'APPROVAL'))
       load(false)
     }
   }
-  const isDecision = flow?.kind === 'DECISION' || flow?.kind === 'APPROVAL'
-  const isApproval = flow?.kind === 'APPROVAL'
 
   if (failed || loading || !d)
     return (
@@ -72,8 +247,6 @@ export default function StepDetailClient({
       </div>
     )
 
-  const sections = Array.from(new Set(fields.map(f => f.section_name || '')))
-  const done = d.status === 'COMPLETED'
   const backHref = `/portal${actingAs ? `?as=${actingAs}` : ''}`
 
   return (
@@ -86,75 +259,8 @@ export default function StepDetailClient({
       </div>
 
       <Panel style={{ marginBottom: 14 }}>
-        <div style={{ padding: '18px 22px', display: 'flex', gap: 20, alignItems: 'flex-start' }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
-              <Badge color={C.indigo}>{d.customer_company.toUpperCase()}</Badge>
-              <Badge color={STATUS_COLORS[d.status] || C.sec}>{d.status.replace('_', ' ')}</Badge>
-              {d.departments && (
-                <span style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>
-                  ASSIGNED TO {d.departments.toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div style={{ fontFamily: orb, fontWeight: 700, fontSize: 18, color: C.text }}>
-              {d.step_name.toUpperCase()}
-            </div>
-            <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginTop: 4 }}>
-              {d.process_name} · {d.phase_name} · SHIPMENT {d.shipment_reference}
-            </div>
-            {d.step_description && (
-              <div style={{ fontFamily: exo, fontSize: 14, color: C.sec, marginTop: 10, lineHeight: 1.6 }}>
-                {d.step_description}
-              </div>
-            )}
-          </div>
-          <div style={{ textAlign: 'right', fontFamily: mono, fontSize: 12, color: C.muted, lineHeight: 1.8 }}>
-            <div>DUE {d.due_at ? new Date(d.due_at).toLocaleString() : '—'}</div>
-            <div>STARTED {d.started_at ? new Date(d.started_at).toLocaleString() : '—'}</div>
-            <div>COMPLETED {d.completed_at ? new Date(d.completed_at).toLocaleString() : '—'}</div>
-          </div>
-        </div>
-        {d.can_act && (
-          <div style={{ padding: '12px 22px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 8 }}>
-            {d.status === 'BLOCKED' && (
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>WAITING FOR EARLIER STEPS</span>
-            )}
-            {d.status === 'SKIPPED' && (
-              <span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>SKIPPED BY THE WORKFLOW</span>
-            )}
-            {d.status === 'PENDING' && (
-              <Btn variant="ghost" color={C.blue} disabled={busy} onClick={() => setStatus('IN_PROGRESS')}>
-                START
-              </Btn>
-            )}
-            {!done && !isDecision && !['BLOCKED', 'SKIPPED'].includes(d.status) && (
-              <Btn color={C.green} disabled={busy} onClick={() => setStatus('COMPLETED')}>
-                MARK COMPLETED
-              </Btn>
-            )}
-            {!done && isDecision && !['BLOCKED', 'SKIPPED'].includes(d.status) && (
-              <>
-                <Btn color={C.green} disabled={busy} onClick={() => setStatus('COMPLETED', 'YES')}>
-                  {isApproval ? '✓ APPROVE' : '✓ YES'}
-                </Btn>
-                <Btn color={C.red} disabled={busy} onClick={() => setStatus('COMPLETED', 'NO')}>
-                  {isApproval ? '✕ REJECT' : '✕ NO'}
-                </Btn>
-              </>
-            )}
-            {done && isDecision && (
-              <Badge color={flow?.outcome === 'YES' ? C.green : C.red}>
-                {isApproval ? (flow?.outcome === 'YES' ? 'APPROVED' : 'REJECTED') : `ANSWERED ${flow?.outcome}`}
-              </Badge>
-            )}
-            {done && !isDecision && (
-              <Btn variant="ghost" color={C.amber} disabled={busy} onClick={() => setStatus('IN_PROGRESS')}>
-                REOPEN
-              </Btn>
-            )}
-          </div>
-        )}
+        <StepHead d={d} />
+        {d.can_act && <StepButtons d={d} flow={flow} busy={busy} setStatus={setStatus} />}
       </Panel>
 
       <div
@@ -165,91 +271,8 @@ export default function StepDetailClient({
           alignItems: 'start',
         }}
       >
-        {fields.length > 0 && (
-          <Panel title="FORM">
-            <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {sections.map(sec => (
-                <div key={sec} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {sec && (
-                    <div style={{ fontFamily: mono, fontSize: 12, color: C.blue, letterSpacing: '0.03em' }}>
-                      {sec.toUpperCase()}
-                    </div>
-                  )}
-                  {(() => {
-                    const sf = fields.filter(f => (f.section_name || '') === sec)
-                    return (
-                      <FormGrid
-                        lays={withLayouts(sf.map(f => ({ id: f.id, type: f.field_type, layout: f.layout })))}
-                        items={sf.map(f => ({
-                          id: f.id,
-                          title: f.label,
-                          node: (
-                            <Field
-                              label={f.label.toUpperCase()}
-                              required={f.is_required && !['AUTO_NUMBER', 'CALCULATED'].includes(f.field_type)}
-                            >
-                              <FieldInput
-                                f={f}
-                                fields={fields}
-                                vals={vals}
-                                setVals={setVals}
-                                ssId={shipmentStepId}
-                                disabled={!d.can_act}
-                              />
-                            </Field>
-                          ),
-                        }))}
-                      />
-                    )
-                  })()}
-                </div>
-              ))}
-              {d.can_act ? (
-                <div>
-                  <Btn disabled={busy} onClick={submit}>
-                    {busy ? 'SUBMITTING…' : 'SUBMIT RECORD'}
-                  </Btn>
-                </div>
-              ) : (
-                <div style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>
-                  VIEW ONLY — THIS STEP IS NOT ASSIGNED TO YOUR DEPARTMENT
-                </div>
-              )}
-            </div>
-          </Panel>
-        )}
-
-        <Panel title={`SUBMISSION HISTORY · ${records.length}`}>
-          {records.length === 0 ? (
-            <Empty>
-              {fields.length ? 'NO RECORDS SUBMITTED YET' : 'THIS STEP HAS NO FORM — MARK IT COMPLETED WHEN DONE'}
-            </Empty>
-          ) : (
-            records.map(r => (
-              <div key={r.id} style={{ padding: '12px 16px', borderBottom: `1px solid ${C.border}` }}>
-                <div style={{ fontFamily: mono, fontSize: 12, color: C.muted, marginBottom: 6 }}>
-                  {new Date(r.submitted_at).toLocaleString()} · {r.submitted_by_name || '—'}
-                </div>
-                {Object.keys(r.data || {})
-                  .filter(k => !k.endsWith('__cur'))
-                  .map(k => (
-                    <div key={k} style={{ display: 'flex', gap: 10, fontFamily: exo, fontSize: 13, padding: '1px 0' }}>
-                      <span style={{ color: C.faint, minWidth: 120 }}>
-                        {fields.find(f => f.field_key === k)?.label || k}
-                      </span>
-                      <span style={{ color: C.sec }}>
-                        {displayValue(
-                          fields.find(f => f.field_key === k),
-                          r.data,
-                          k,
-                        )}
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            ))
-          )}
-        </Panel>
+        {fields.length > 0 && <StepForm m={step} ssId={shipmentStepId} busy={busy} submit={submit} />}
+        <History records={records} fields={fields} />
       </div>
       {node}
     </div>

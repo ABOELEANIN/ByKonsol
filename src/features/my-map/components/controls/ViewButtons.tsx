@@ -4,6 +4,7 @@ import type { MyMap } from '../useMyMap'
 
 const Group = ({ children }: { children: ReactNode }) => (
   <div
+    data-over-map=""
     style={{
       display: 'inline-flex',
       flexDirection: 'column',
@@ -20,11 +21,13 @@ const Group = ({ children }: { children: ReactNode }) => (
 function ViewButton({
   name,
   first,
+  big,
   onClick,
   children,
 }: {
   name: string
   first?: boolean
+  big?: boolean
   onClick: () => void
   children: ReactNode
 }) {
@@ -41,8 +44,9 @@ function ViewButton({
         border: 'none',
         borderTop: first ? 'none' : '1px solid #E2E8F0',
         background: 'transparent',
-        width: 32,
-        height: 30,
+        width: big ? 44 : 32,
+        height: big ? 44 : 30,
+        minHeight: big ? 44 : undefined,
         cursor: 'pointer',
         color: '#334155',
         padding: 0,
@@ -53,65 +57,80 @@ function ViewButton({
   )
 }
 
-/** Zoom, compass, tilt and turn of the globe */
+/** Zoom, compass, tilt and turn of the globe; on a phone the last two are in the settings */
 export function ViewButtons({ m }: { m: MyMap }) {
-  const { w3Ref, home, pickCc, setPickCc, setSel, narrow } = m
+  const { w3Ref, narrow } = m
+  const zoom = (
+    <>
+      <ViewButton first big={narrow} name="Zoom in" onClick={() => w3Ref.current?.zoomBy(0.6)}>
+        <AppIcon name="map-zoom-in" size={22} on="light" />
+      </ViewButton>
+      <ViewButton big={narrow} name="Zoom out" onClick={() => w3Ref.current?.zoomBy(1.6)}>
+        <AppIcon name="map-zoom-out" size={22} on="light" />
+      </ViewButton>
+    </>
+  )
+  if (narrow)
+    return (
+      <Group>
+        {zoom}
+        <Compass m={m} />
+        <HomeButton m={m} />
+      </Group>
+    )
   return (
     <>
+      <Group>{zoom}</Group>
       <Group>
-        <ViewButton first name="Zoom in" onClick={() => w3Ref.current?.zoomBy(0.6)}>
-          <AppIcon name="map-zoom-in" size={22} on="light" />
-        </ViewButton>
-        <ViewButton name="Zoom out" onClick={() => w3Ref.current?.zoomBy(1.6)}>
-          <AppIcon name="map-zoom-out" size={22} on="light" />
-        </ViewButton>
-      </Group>
-      <Group>
-        <ViewButton first name="North up, reset the view" onClick={() => w3Ref.current?.resetView()}>
-          <span
-            ref={el => {
-              w3Ref.current?.setCompass(el)
-            }}
-            style={{
-              display: 'inline-flex',
-              width: 22,
-              height: 22,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <AppIcon name="map-compass" size={22} on="light" />
-          </span>
-        </ViewButton>
+        <Compass m={m} />
         <ViewButton name="Tilt the view" onClick={() => w3Ref.current?.tiltBy(-12)}>
           <AppIcon name="map-tilt" size={22} on="light" />
         </ViewButton>
         <ViewButton name="View from above" onClick={() => w3Ref.current?.tiltBy(12)}>
           <AppIcon name="map-from-above" size={22} on="light" />
         </ViewButton>
-        {home && (
-          <ViewButton
-            name="Back to my country"
-            onClick={() => {
-              setSel(null)
-              if (pickCc && pickCc !== home.home) setPickCc('')
-              else w3Ref.current?.fitHome()
-            }}
-          >
-            <AppIcon name="map-home" size={22} on="light" />
-          </ViewButton>
-        )}
-        {!narrow && (
-          <>
-            <ViewButton name="Turn left" onClick={() => w3Ref.current?.turnBy(-30)}>
-              <AppIcon name="map-turn-left" size={22} on="light" />
-            </ViewButton>
-            <ViewButton name="Turn right" onClick={() => w3Ref.current?.turnBy(30)}>
-              <AppIcon name="map-turn-right" size={22} on="light" />
-            </ViewButton>
-          </>
-        )}
+        <HomeButton m={m} />
+        <ViewButton name="Turn left" onClick={() => w3Ref.current?.turnBy(-30)}>
+          <AppIcon name="map-turn-left" size={22} on="light" />
+        </ViewButton>
+        <ViewButton name="Turn right" onClick={() => w3Ref.current?.turnBy(30)}>
+          <AppIcon name="map-turn-right" size={22} on="light" />
+        </ViewButton>
       </Group>
     </>
+  )
+}
+
+function Compass({ m }: { m: MyMap }) {
+  const { w3Ref, narrow } = m
+  return (
+    <ViewButton first={!narrow} big={narrow} name="North up, reset the view" onClick={() => w3Ref.current?.resetView()}>
+      <span
+        ref={el => {
+          w3Ref.current?.setCompass(el)
+        }}
+        style={{ display: 'inline-flex', width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <AppIcon name="map-compass" size={22} on="light" />
+      </span>
+    </ViewButton>
+  )
+}
+
+function HomeButton({ m }: { m: MyMap }) {
+  const { w3Ref, home, pickCc, setPickCc, setSel, narrow } = m
+  if (!home) return null
+  return (
+    <ViewButton
+      big={narrow}
+      name="Back to my country"
+      onClick={() => {
+        setSel(null)
+        if (pickCc && pickCc !== home.home) setPickCc('')
+        else w3Ref.current?.fitHome()
+      }}
+    >
+      <AppIcon name="map-home" size={22} on="light" />
+    </ViewButton>
   )
 }

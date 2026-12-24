@@ -62,3 +62,40 @@ describe('getMe', () => {
     expect(await getMe()).toMatchObject({ tenant_id: 't2', portal_role: 'stakeholder_admin', actingAsExternal: true })
   })
 })
+
+describe('getMe for somebody who acts as another', () => {
+  it('is empty when nobody is signed in', async () => {
+    now.getUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() })
+    expect(await getMe()).toBeNull()
+  })
+  it('asks nothing about acting for a role that cannot', async () => {
+    world({ users: person('internal_user'), 'rpc.fn_act_as_internal_me': { id: 'x', tenant_id: 't9' } })
+    expect(await getMe()).toMatchObject({ tenant_id: 't1', portal_role: 'internal_user' })
+  })
+  it('an internal person: their name and department, and none of the own rights', async () => {
+    const internal = { id: 'u2', tenant_id: 't2', portal_role: 'internal_user' }
+    const full = { ...internal, full_name: 'Omar', username: 'omar', organization_name: 'Nile', department_id: 'd' }
+    world({ users: person('super_admin'), 'rpc.fn_aal2_ok': true, 'rpc.fn_act_as_internal_me': full })
+    expect(await getMe()).toMatchObject({
+      ...{ full_name: 'Omar', username: 'omar', organization_name: 'Nile', department_id: 'd', tenant_id: 't2' },
+      ...{ isSuperAdmin: false, isPlatformAdmin: false, canBuildProcesses: false, actingAsInternal: true },
+    })
+    world({ users: person('logistics_manager'), 'rpc.fn_act_as_internal_me': internal })
+    expect(await getMe()).toMatchObject({ full_name: 'Test Person', organization_name: '', department_id: null })
+  })
+  it('the manager of an organization, also when it has none yet', async () => {
+    const acting = { act_as_manager_sessions: { customer_id: 't3' } }
+    const mona = { full_name: 'Mona', username: 'mona' }
+    const users = (c: { filters: unknown[][] }) =>
+      c.filters.some(f => f.includes('logistics_manager')) ? mona : person('logistics_director')
+    world({ users, ...acting, 'rpc.fn_companies': [{ id: 't3', name: 'Delta' }] })
+    expect(await getMe()).toMatchObject({
+      ...{ full_name: 'Mona', username: 'mona', organization_name: 'Delta', tenant_id: 't3' },
+      ...{ portal_role: 'logistics_manager', isPlatformAdmin: false },
+    })
+    const none = (c: { filters: unknown[][] }) =>
+      c.filters.some(f => f.includes('logistics_manager')) ? null : person('logistics_director')
+    world({ users: none, ...acting })
+    expect(await getMe()).toMatchObject({ full_name: 'Test Person', organization_name: '', tenant_id: 't3' })
+  })
+})

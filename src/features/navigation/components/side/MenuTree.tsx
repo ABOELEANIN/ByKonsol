@@ -15,13 +15,18 @@ const rgbaOf = (hex: string, a = 0.08) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
 }
 
+/** Room around a page: only its picture when the menu is narrow, further in when it is in a group */
+const placeOf = (open: boolean, inner: boolean): React.CSSProperties => {
+  if (!open) return { padding: '9px 0', justifyContent: 'center' }
+  return { padding: inner ? '7px 16px 7px 38px' : '9px 16px', justifyContent: 'flex-start' }
+}
+
 /** One page of the menu. `parent` is the colour of the group it is in. */
 function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: string | null }) {
   const t = useT()
   const { open } = m
   const active = isActive(m.path, item.href)
   const color = parent ?? '#38BDF8'
-  const nested = !!parent
   return (
     <Link
       href={item.href}
@@ -31,9 +36,7 @@ function MenuLink({ item, m, parent }: { item: NavLink; m: SideMenu; parent: str
         display: 'flex',
         alignItems: 'center',
         gap: 10,
-        padding: open ? (nested ? '7px 16px' : '9px 16px') : '9px 0',
-        paddingLeft: open && nested ? 38 : undefined,
-        justifyContent: open ? 'flex-start' : 'center',
+        ...placeOf(open, !!parent),
         position: 'relative',
         textDecoration: 'none',
         color: active ? color : 'var(--byk-sub)',
@@ -57,62 +60,86 @@ const countLinks = (n: TreeNode): number => (n.type === 'link' ? 1 : n.children.
 const hasActiveIn = (n: TreeNode, act: (href: string) => boolean): boolean =>
   n.type === 'link' ? act(n.item.href) : n.children.some(c => hasActiveIn(c, act))
 
-/** A group with its pages and groups. The group of the page that is open cannot be closed. */
-function MenuNode({ n, depth, parent, m }: { n: TreeNode; depth: number; parent: string | null; m: SideMenu }) {
+type Group = Exclude<TreeNode, { type: 'link' }>
+type HeadProps = { n: Group; inner: boolean; isOpen: boolean; hasActive: boolean; toggle: () => void }
+/** The line of a group that opens and closes it */
+function GroupHead({ n, inner, isOpen, hasActive, toggle }: HeadProps) {
   const t = useT()
-  if (n.type === 'link') return <MenuLink item={n.item} m={m} parent={parent} />
-  const { open } = m
-  const hasActive = hasActiveIn(n, href => isActive(m.path, href))
-  const isOpen = !open || hasActive || (m.openGroups[n.key] ?? false)
+  const closing = isOpen ? t('Collapse') : t('Expand')
+  const icon = GROUP_ICONS[n.key]
+  const size = inner ? { font: 11, icon: 24, box: 12 } : { font: 12, icon: 26, box: 14 }
   return (
-    <div style={{ marginTop: open && depth === 0 ? 4 : 0 }}>
-      {open ? (
-        <button
-          type="button"
-          onClick={() => !hasActive && m.toggleGroup(n.key, isOpen)}
-          aria-expanded={isOpen}
-          title={hasActive ? t('The page you are on is in this group') : isOpen ? t('Collapse') : t('Expand')}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: depth ? '6px 16px 6px 38px' : '8px 16px',
-            background: 'transparent',
-            border: 'none',
-            cursor: hasActive ? 'default' : 'pointer',
-            color: hasActive ? n.color : 'var(--byk-sub)',
-            textAlign: 'start',
-            fontFamily: "'Poppins',sans-serif",
-            fontWeight: 700,
-            fontSize: depth ? 11 : 12,
-            letterSpacing: '0.03em',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <PlusBox open={isOpen} color={hasActive ? n.color : 'var(--byk-dim2)'} size={depth ? 12 : 14} />
-          {GROUP_ICONS[n.key] && <AppIcon name={GROUP_ICONS[n.key]} size={depth ? 24 : 26} />}
-          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(n.label)}</span>
-          {!isOpen && <span style={{ fontWeight: 500, fontSize: 11, color: 'var(--byk-dim2)' }}>{countLinks(n)}</span>}
-        </button>
-      ) : depth === 0 ? (
-        <div style={{ height: 1, background: 'var(--byk-border)', margin: '8px 12px' }} />
-      ) : null}
-      {isOpen && (
-        <div style={{ position: 'relative', marginLeft: open && depth ? 14 : 0 }}>
-          {open && (
-            <div
-              aria-hidden="true"
-              style={{ position: 'absolute', left: 22, top: 2, bottom: 6, width: 1, background: 'var(--byk-border)' }}
-            />
-          )}
-          {n.children.map(c => (
-            <MenuNode key={keyOf(c)} n={c} depth={depth + 1} parent={n.color} m={m} />
-          ))}
-        </div>
-      )}
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={isOpen}
+      title={hasActive ? t('The page you are on is in this group') : closing}
+      style={{
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: inner ? '6px 16px 6px 38px' : '8px 16px',
+        background: 'transparent',
+        border: 'none',
+        cursor: hasActive ? 'default' : 'pointer',
+        color: hasActive ? n.color : 'var(--byk-sub)',
+        textAlign: 'start',
+        fontFamily: "'Poppins',sans-serif",
+        fontWeight: 700,
+        fontSize: size.font,
+        letterSpacing: '0.03em',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <PlusBox open={isOpen} color={hasActive ? n.color : 'var(--byk-dim2)'} size={size.box} />
+      {icon && <AppIcon name={icon} size={size.icon} />}
+      <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(n.label)}</span>
+      {!isOpen && <span style={{ fontWeight: 500, fontSize: 11, color: 'var(--byk-dim2)' }}>{countLinks(n)}</span>}
+    </button>
+  )
+}
+type NodeProps = { depth: number; m: SideMenu }
+const Pages = ({ n, depth, m }: NodeProps & { n: Group }) => (
+  <div style={{ position: 'relative', marginLeft: m.open && depth ? 14 : 0 }}>
+    {m.open && (
+      <div
+        aria-hidden="true"
+        style={{ position: 'absolute', left: 22, top: 2, bottom: 6, width: 1, background: 'var(--byk-border)' }}
+      />
+    )}
+    {n.children.map(c => (
+      <MenuNode key={keyOf(c)} n={c} depth={depth + 1} parent={n.color} m={m} />
+    ))}
+  </div>
+)
+const Line = () => <div style={{ height: 1, background: 'var(--byk-border)', margin: '8px 12px' }} />
+
+/** A group with its pages and groups. The group of the page that is open cannot be closed. */
+function MenuGroup({ n, depth, m }: NodeProps & { n: Group }) {
+  const { open } = m
+  const inner = depth > 0
+  if (!open)
+    return (
+      <div>
+        {!inner && <Line />}
+        <Pages n={n} depth={depth} m={m} />
+      </div>
+    )
+  const hasActive = hasActiveIn(n, href => isActive(m.path, href))
+  const isOpen = hasActive || (m.openGroups[n.key] ?? false)
+  const toggle = () => {
+    if (!hasActive) m.toggleGroup(n.key, isOpen)
+  }
+  return (
+    <div style={{ marginTop: inner ? 0 : 4 }}>
+      <GroupHead {...{ n, inner, isOpen, hasActive, toggle }} />
+      {isOpen && <Pages n={n} depth={depth} m={m} />}
     </div>
   )
+}
+function MenuNode({ n, parent, ...rest }: NodeProps & { n: TreeNode; parent: string | null }) {
+  return n.type === 'link' ? <MenuLink item={n.item} m={rest.m} parent={parent} /> : <MenuGroup n={n} {...rest} />
 }
 
 const keyOf = (n: TreeNode) => (n.type === 'link' ? n.item.href : 'g:' + n.key)
