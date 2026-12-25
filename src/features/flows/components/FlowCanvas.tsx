@@ -75,10 +75,11 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
   const { templateId, setAdding, zoom, pan, boxRef, fs, sel, lock, ro, diff, setDiff, picker, setPicker, replay } = m
   const { ai, onDown, onMove, onUp, onCancel, onWheel, dropNew, centreSlot, addNote, loadReplay, mm } = m
   return (
-    <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+    <div className="byk-flow" style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
       {!ro && <FlowPalette ai={ai} onAdd={k => setAdding({ kind: k, slot: centreSlot() })} onNote={() => addNote()} />}
       <div
         ref={boxRef}
+        className="byk-canvas"
         onPointerDown={e => onDown(e, 'pan')}
         onPointerMove={onMove}
         onPointerUp={onUp}

@@ -63,6 +63,7 @@ export function LoginGroup({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
+          className="byk-org-head"
           style={{
             background: 'transparent',
             border: 'none',

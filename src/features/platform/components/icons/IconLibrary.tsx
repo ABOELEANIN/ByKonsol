@@ -43,6 +43,7 @@ export default function IconLibrary() {
       </h2>
       <div style={{ fontFamily: exo, fontSize: 13, color: C.muted, marginBottom: 12, maxWidth: 820 }}>{hint}</div>
       <ul
+        className="byk-kpi"
         style={{
           listStyle: 'none',
           margin: 0,

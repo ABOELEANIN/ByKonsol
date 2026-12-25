@@ -67,6 +67,7 @@ export function QueueFigures({ m }: { m: Queue }) {
 
   return (
     <div
+      className="byk-kpi"
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))',

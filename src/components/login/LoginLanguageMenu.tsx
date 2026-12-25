@@ -64,6 +64,7 @@ export default function LoginLanguageMenu() {
   return (
     <div
       ref={box}
+      className="byk-sign-top"
       translate="no"
       dir="ltr"
       style={{ position: 'fixed', top: 14, left: 14, zIndex: 50, display: 'flex', gap: 8 }}
@@ -112,7 +113,7 @@ export default function LoginLanguageMenu() {
             aria-label={CHANGE[locale]}
             style={{
               position: 'absolute',
-              top: 36,
+              top: 'calc(100% + 6px)',
               left: 0,
               margin: 0,
               padding: 4,

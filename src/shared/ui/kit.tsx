@@ -87,6 +87,7 @@ function PanelTitle({
 }) {
   return (
     <div
+      className="byk-wrap"
       role="presentation"
       onClick={toggle}
       style={{
@@ -486,6 +487,7 @@ export function Drawer({
         </div>
         {footer && (
           <div
+            className="byk-wrap"
             style={{
               padding: '14px 24px',
               borderTop: `1px solid ${C.border}`,

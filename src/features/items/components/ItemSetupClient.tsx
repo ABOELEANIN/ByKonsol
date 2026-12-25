@@ -99,6 +99,7 @@ export default function ItemSetupClient({
         }
       />
       <div
+        className="byk-tabs"
         style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${C.border}`, marginBottom: 14, flexWrap: 'wrap' }}
       >
         {tabBtn('details', 'GOODS/SERVICE DETAILS')}

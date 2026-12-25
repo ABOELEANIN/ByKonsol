@@ -35,7 +35,7 @@ export default function CompaniesClient({ viewerId, viewerRole }: { viewerId: st
           m.asked ? `${count('customer')} PORTAL CUSTOMERS · ${count('stakeholder')} EXTERNAL ORGANIZATIONS` : undefined
         }
         right={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Btn variant="ghost" color={C.indigo} onClick={() => portal.start()}>
               FROM AN EXTERNAL ORGANIZATION
             </Btn>

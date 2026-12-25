@@ -174,7 +174,7 @@ function CopyTo({ m: { others, copyTo, setCopyTo, busy, copy } }: Part) {
 function PreviewBar({ m: { cur, tlist, v, dirty, actual, setActual } }: Part) {
   const shown = cur ? tlist.find(t => t.key === cur)?.label : 'Organization default (all documents)'
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div className="byk-wrap" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <span style={{ ...lab, color: ACC, fontSize: 12 }}>OUTPUT PREVIEW</span>
       <span style={{ fontFamily: exo, fontSize: 12, color: C.sec }}>
         {shown} · {paperName(v.paper)} · {v.orient === 'landscape' ? 'Landscape' : 'Portrait'}
@@ -230,6 +230,7 @@ const Paper = ({ m: { boxRef, pw, ph, scale, v, mmW, mmH, html } }: Part) => (
           sandbox="allow-same-origin"
           style={{
             width: pw,
+            maxWidth: 'none', // on a phone nothing else is wider than the screen; this page is made smaller as a whole
             height: ph,
             border: 0,
             transform: `scale(${scale})`,

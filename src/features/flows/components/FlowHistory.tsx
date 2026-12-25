@@ -62,6 +62,7 @@ function HistoryRow({ r, readOnly, busy, compare, restore }: RowProps) {
   const version = r.kind !== 'CHANGE'
   return (
     <div
+      className="byk-history-row"
       style={{
         display: 'flex',
         gap: 10,

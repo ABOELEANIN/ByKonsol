@@ -30,7 +30,7 @@ export function CompanyHead({
 }) {
   return (
     <Panel>
-      <div style={{ padding: '16px 20px', display: 'flex', gap: 24, alignItems: 'center' }}>
+      <div className="byk-org-line" style={{ padding: '16px 20px', display: 'flex', gap: 24, alignItems: 'center' }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: orb, fontWeight: 700, fontSize: 16, color: C.text }}>
             {company.name.toUpperCase()}

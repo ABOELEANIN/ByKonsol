@@ -37,7 +37,10 @@ export default function CustodyTabs({ m }: { m: CustodyM }) {
   )
   return (
     <Panel>
-      <div style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+      <div
+        className="byk-tabs"
+        style={{ padding: 12, borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 4, flexWrap: 'wrap' }}
+      >
         {tabBtn('CUS', 'CUSTODY', (homeV.custody || []).length)}
         {tabBtn('ICD', 'IMPORT DECLARATIONS (ICD)')}
         {tabBtn('LOSS', 'LOSS RULES')}

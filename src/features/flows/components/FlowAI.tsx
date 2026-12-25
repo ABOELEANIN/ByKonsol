@@ -888,6 +888,8 @@ function Documents({ company, docs, flash, changed }: DocumentsProps) {
           </Btn>
           <label
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
               cursor: 'pointer',
               fontFamily: mono,
               fontSize: 12,
