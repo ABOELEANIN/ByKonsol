@@ -530,3 +530,18 @@ fn_ica_order_step(p jsonb)>void
 fn_ica_recipes(p_item text)>jsonb
 fn_ica_treatment_save(p jsonb)>uuid
 fn_ica_use_save(p jsonb)>uuid
+fn_ida_capacity(p_year integer)>jsonb
+fn_ida_capacity_save(p jsonb)>uuid
+fn_ida_content_save(p jsonb)>uuid
+fn_ida_content_step(p jsonb)>void
+fn_ida_event_save(p jsonb)>bigint
+fn_ida_home()>jsonb
+fn_ida_licence_save(p jsonb)>uuid
+fn_ida_licence_step(p jsonb)>void
+fn_ida_line_save(p jsonb)>uuid
+fn_ida_need_save(p jsonb)>uuid
+fn_ida_need_step(p jsonb)>void
+fn_ida_plan(p jsonb)>jsonb
+fn_ida_product_save(p jsonb)>uuid
+fn_ida_take_save(p jsonb)>uuid
+fn_ida_take_step(p jsonb)>void

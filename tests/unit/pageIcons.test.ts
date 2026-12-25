@@ -31,6 +31,7 @@ it('every menu page, group and module, and every field type has a picture', () =
     'EZN',
     'FZN',
     'ICA',
+    'IDA',
     'LCM',
     'QIZ',
     'TAD',

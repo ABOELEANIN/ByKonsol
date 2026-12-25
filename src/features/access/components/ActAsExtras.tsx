@@ -230,6 +230,7 @@ export function ActAsButton({ compact }: { compact?: boolean }) {
     <button
       type="button"
       title="Act on behalf of an external organization"
+      aria-label="ACT AS"
       onClick={() => window.dispatchEvent(new Event(ACT_OPEN))}
       style={{
         background: 'transparent',

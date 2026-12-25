@@ -175,6 +175,18 @@ Empty: nobody.
 | cst.declaration_tax                          | SLDIU   | SLDI | SLDI   | SLDI   |
 | cst.guarantee                                | SL      |      |        |        |
 | cst.guarantee_move                           | SL      |      |        |        |
+| cst.ida_capacity                             | SL      |      |        |        |
+| cst.ida_content                              | SL      |      |        |        |
+| cst.ida_content_line                         | SL      |      |        |        |
+| cst.ida_event                                | SL      |      |        |        |
+| cst.ida_licence                              | SL      |      |        |        |
+| cst.ida_line                                 | SL      |      |        |        |
+| cst.ida_need                                 | SL      |      |        |        |
+| cst.ida_need_line                            | SL      |      |        |        |
+| cst.ida_product                              | SL      |      |        |        |
+| cst.ida_product_code                         | SL      |      |        |        |
+| cst.ida_take                                 | SL      |      |        |        |
+| cst.ida_take_move                            | SL      |      |        |        |
 | cst.last_day_notice                          | SL      |      |        |        |
 | cst.loss_kind                                | SLX     |      |        |        |
 | cst.loss_treatment                           | SL      |      |        |        |
