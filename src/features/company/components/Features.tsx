@@ -92,6 +92,7 @@ export function useModulesOff(): string[] {
 /** The modules a page of customs belongs to. */
 const PAGE_MODULES: Record<string, string[]> = {
   '/customs/zones': ['FZN', 'EZN'],
+  '/customs/ica': ['ICA'],
   '/customs/origin': ['COO', 'QIZ'],
   '/customs/landed-cost': ['LCM'],
 }
@@ -267,6 +268,7 @@ const MOD_COLORS: Record<string, string> = {
   FZN: '#06B6D4',
   EZN: '#10B981',
   TMP: '#F59E0B',
+  ICA: '#0EA5E9',
 }
 /** The module's picture, where the badges beside it have pictures too (Settings > SYSTEM shows letters only). */
 const moduleIcon = (code: string, beside: Element) =>

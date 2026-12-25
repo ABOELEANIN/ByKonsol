@@ -96,6 +96,7 @@ export const ICON_NAMES = [
   'module-edf',
   'module-ezn',
   'module-fzn',
+  'module-ica',
   'module-lcm',
   'module-qiz',
   'module-tad',
@@ -218,6 +219,7 @@ export const PAGE_ICONS: Record<string, IconName> = {
   '/customs/claims': 'customs-claims',
   '/customs/zones': 'customs-zones',
   '/customs/origin': 'proof-of-origin',
+  '/customs/ica': 'module-ica',
   '/customs/landed-cost': 'landed-cost',
   '/external-organizations': 'external-organizations',
   '/external-organization-data': 'my-data-at-customers',
@@ -254,6 +256,7 @@ export const GROUP_ICONS: Record<string, IconName> = {
   director: 'director',
   operations: 'operations',
   customs: 'customs',
+  industrial: 'module-ica',
   reports: 'reports',
   data: 'my-organization-data',
   processes: 'process-setup',
@@ -282,6 +285,7 @@ export const COMPLIANCE_ICONS: Record<string, IconName> = {
   FZN: 'module-fzn',
   EZN: 'module-ezn',
   TMP: 'module-tmp',
+  ICA: 'module-ica',
 }
 
 /** The kinds of boxes on the workflow drawing board. */

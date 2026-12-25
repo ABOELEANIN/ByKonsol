@@ -103,6 +103,7 @@ export const MODULE_GROUPS: { title: string; modules: [string, string][] }[] = [
       ['FZN', 'Free Zone Management'],
       ['EZN', 'Economic Zone Management'],
       ['TMP', 'Temporary Import Management'],
+      ['ICA', 'Industrial Control Authority'],
     ],
   },
 ]

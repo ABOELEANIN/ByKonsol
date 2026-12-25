@@ -17,7 +17,7 @@ import type {
   Source,
   Step,
 } from '../lib/claims'
-import { fileProblem, paperPath, type Paper } from '../lib/papers'
+import { fileProblem, paperPath, type Paper } from '@/shared/lib/papers'
 import type { ProgrammeForm } from '../lib/programmes'
 
 export type Tab =
@@ -112,7 +112,7 @@ export function useClaims(flash: (msg: string, ok?: boolean) => void) {
       const problem = fileProblem(file)
       if (problem) return void flash(problem, false)
       return change(async () => {
-        const path = paperPath(home?.organization ?? '', c.id, file.name)
+        const path = paperPath(home?.organization ?? '', 'claims', c.id, file.name)
         const sent = await data.sendPaper(db, path, file)
         if (sent.error) return sent
         const kept = await data.savePaper(db, { claim_id: c.id, kind, file_name: file.name, storage_path: path })

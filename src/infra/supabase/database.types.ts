@@ -3771,6 +3771,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: JsonResult
       }
+      fn_cst_paper_remove: {
+        Args: {
+          p_id: number | null
+          p_note: string | null
+        }
+        Returns: undefined
+      }
+      fn_cst_paper_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
       fn_cst_place_save: {
         Args: {
           p: JsonInput | null
@@ -4455,6 +4468,86 @@ export type Database = {
           p_q: string | null
         }
         Returns: JsonResult
+      }
+      fn_ica_balance: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+          p_by?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ica_compare: {
+        Args: {
+          p_from: string | null
+          p_to: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ica_dispute_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ica_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
+      fn_ica_move_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: number
+      }
+      fn_ica_move_undo: {
+        Args: {
+          p_move: number | null
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      fn_ica_norm_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ica_norm_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ica_order_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ica_order_step: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
+      fn_ica_recipes: {
+        Args: {
+          p_item: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_ica_treatment_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
+      }
+      fn_ica_use_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: string
       }
       fn_intel_all_get: {
         Args: Record<PropertyKey, never>

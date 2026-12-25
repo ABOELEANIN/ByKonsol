@@ -505,3 +505,59 @@ Take extra months back | again | again: take the same months back twice
 Take extra months back | breaks off halfway | halfway: take extra months back: nothing of it stays
 Take extra months back | works afterwards | afterwards: take extra months back
 Take extra months back | history | who did it: take extra months back
+Save consumption figures | works | works: a draft of consumption figures is saved again
+Save consumption figures | wrong input | wrong input: a quantity of 0
+Save consumption figures | no right | no right: an internal user saves consumption figures
+Save consumption figures | two at once | two at once: two people save figures with one number: one is kept
+Save consumption figures | again | again: consumption figures with the same number
+Save consumption figures | breaks off halfway | halfway: save consumption figures: nothing of it stays
+Save consumption figures | works afterwards | afterwards: save consumption figures
+Save consumption figures | history | who did it: save consumption figures
+Add a paper of the authority | works | industrial control: the document of the authority makes the figures accepted and answers the submission
+Add a paper of the authority | wrong input | wrong input: a paper taken out without a reason
+Add a paper of the authority | no right | no right: an internal user adds a paper of the authority
+Add a paper of the authority | two at once | two at once: a paper of the authority is added once
+Add a paper of the authority | again | again: a paper of the authority twice
+Add a paper of the authority | breaks off halfway | halfway: add a paper of the authority: nothing of it stays
+Add a paper of the authority | works afterwards | afterwards: add a paper of the authority
+Add a paper of the authority | history | who did it: add a paper of the authority
+Object to the authority | works | works: a disagreement keeps its steps, its position and its impact
+Object to the authority | wrong input | wrong input: an objection without its paper
+Object to the authority | no right | no right: an internal user objects to the authority
+Object to the authority | two at once | two at once: an objection is made once
+Object to the authority | again | again: the same objection twice
+Object to the authority | breaks off halfway | halfway: object to the authority: nothing of it stays
+Object to the authority | works afterwards | afterwards: object to the authority
+Object to the authority | history | who did it: object to the authority
+Save a production order | works | industrial control: the balance is grouped by batch and by month too
+Save a production order | wrong input | wrong input: an order for nothing
+Save a production order | no right | no right: an internal user saves a production order
+Save a production order | two at once | two at once: two people write one order of the factory: one is kept
+Save a production order | again | again: a production order with the same number
+Save a production order | breaks off halfway | halfway: save a production order: nothing of it stays
+Save a production order | works afterwards | afterwards: save a production order
+Save a production order | history | who did it: save a production order
+Put material into work | works | industrial control: while the order is open, what is left is still in work
+Put material into work | wrong input | wrong input: a movement of 0
+Put material into work | no right | no right: an internal user moves material
+Put material into work | two at once | two at once: two people never take more out of work than is in it
+Put material into work | again | industrial control: a finished order takes no movement
+Put material into work | breaks off halfway | halfway: put material into work: nothing of it stays
+Put material into work | works afterwards | afterwards: put material into work
+Put material into work | history | who did it: put material into work
+Finish a production order | works | industrial control: the mass balance closes and names what is not explained
+Finish a production order | wrong input | wrong input: an order finished without a quantity
+Finish a production order | no right | no right: an internal user finishes a production order
+Finish a production order | two at once | two at once: an order of the factory is finished once
+Finish a production order | again | again: finish a production order twice
+Finish a production order | breaks off halfway | halfway: finish a production order: nothing of it stays
+Finish a production order | works afterwards | afterwards: finish a production order
+Finish a production order | history | who did it: finish a production order
+Take a movement back | works | works: scrap that is taken back is in work again
+Take a movement back | wrong input | wrong input: a movement taken back without a reason
+Take a movement back | no right | no right: an internal user takes a movement back
+Take a movement back | two at once | two at once: a movement of the factory is taken back once
+Take a movement back | again | again: take a movement back twice
+Take a movement back | breaks off halfway | halfway: take a movement back: nothing of it stays
+Take a movement back | works afterwards | afterwards: take a movement back
+Take a movement back | history | who did it: take a movement back

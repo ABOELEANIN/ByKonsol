@@ -72,6 +72,8 @@ fn_contracts()>jsonb
 fn_cst_declaration_get(p_id uuid)>jsonb
 fn_cst_declaration_save(p jsonb)>jsonb
 fn_cst_home()>jsonb
+fn_cst_paper_remove(p_id bigint, p_note text)>void
+fn_cst_paper_save(p jsonb)>bigint
 fn_cst_place_save(p jsonb)>void
 fn_cst_places(p_role text, p_q text DEFAULT ''::text, p_mode text DEFAULT NULL::text, p_limit integer DEFAULT 20)>jsonb
 fn_cst_places_home()>jsonb
@@ -514,3 +516,16 @@ fn_demo_list()>TABLE(id uuid, name text)
 fn_demo_open(p_organization uuid)>text
 fn_demo_reset()>integer
 fn_demo_state()>jsonb
+fn_ica_balance(p_from date, p_to date, p_by text DEFAULT 'ORDER'::text)>jsonb
+fn_ica_compare(p_from date, p_to date)>jsonb
+fn_ica_dispute_save(p jsonb)>void
+fn_ica_home()>jsonb
+fn_ica_move_save(p jsonb)>bigint
+fn_ica_move_undo(p_move bigint, p_reason text)>void
+fn_ica_norm_save(p jsonb)>uuid
+fn_ica_norm_step(p jsonb)>void
+fn_ica_order_save(p jsonb)>uuid
+fn_ica_order_step(p jsonb)>void
+fn_ica_recipes(p_item text)>jsonb
+fn_ica_treatment_save(p jsonb)>uuid
+fn_ica_use_save(p jsonb)>uuid
