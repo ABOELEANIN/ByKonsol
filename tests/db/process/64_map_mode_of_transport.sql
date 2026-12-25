@@ -1,5 +1,7 @@
 -- My MAP filters by mode of transport: sea, air, road, rail and express (owner, 25 Dec 2026).
 reset role;
+-- two codes of Master Data
+insert into md.mot (tenant_id, row_key, mot_code, mode) values (t.id('NILE'), 'MAPDEX', 'DEX', 'Courier/Express'), (t.id('NILE'), 'MAPFRF', 'FRF', 'Road');
 select t.ok('map mode', 'every way to say a mode gives one of the five', (select string_agg(coalesce(ops.fn_mot(m), '-'), ' ' order by n)
   from unnest(array['SEA', 'AIR', 'LAND', 'RAIL', 'EXPRESS', 'FCL', 'GRP', 'DEX', 'FRF', 'Ocean FCL', 'Air freight', 'Truck', 'balloon', null]) with ordinality x(m, n))
   = 'SEA AIR ROAD RAIL EXPRESS SEA ROAD EXPRESS ROAD SEA AIR ROAD - -',
