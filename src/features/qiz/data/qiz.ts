@@ -13,6 +13,8 @@ export const saveFacility = (db: Db, p: Json) => db.rpc('fn_qiz_facility_save', 
 export const saveRule = (db: Db, p: Json) => db.rpc('fn_qiz_rule_save', { p })
 export const savePeriod = (db: Db, p: Json) => db.rpc('fn_qiz_period_save', { p })
 export const saveEntry = (db: Db, p: Json) => db.rpc('fn_qiz_entry_save', { p })
+/** public.fn_qiz_check_save: one answer to one question of an export; the older answers stay. */
+export const saveCheck = (db: Db, p: Json) => db.rpc('fn_qiz_check_save', { p })
 export const removeEntry = (db: Db, id: string) => db.rpc('fn_qiz_entry_remove', { p_id: id })
 export const closePeriod = (db: Db, id: string, note: string) =>
   db.rpc('fn_qiz_period_close', { p_period: id, p_note: note })

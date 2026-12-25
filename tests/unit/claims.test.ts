@@ -23,8 +23,17 @@ import {
 } from '@/features/claims/lib/claims'
 
 const claim = (part: Partial<Claim>) =>
-  ({ claimed: 0, approved: 0, rejected: 0, received: 0, written_off: 0, status: 'SUBMITTED', ...part }) as Claim
-const steps = (status: string) => stepsFor({ status }).map(s => s.action)
+  ({
+    claimed: 0,
+    approved: 0,
+    rejected: 0,
+    received: 0,
+    written_off: 0,
+    recognised: 0,
+    status: 'SUBMITTED',
+    ...part,
+  }) as Claim
+const steps = (status: string, module: Claim['module'] = 'DRW') => stepsFor({ status, module }).map(s => s.action)
 
 describe('claims for duty back and export support', () => {
   it('keeps claimed, approved, refused and received apart', () => {
@@ -35,6 +44,8 @@ describe('claims for duty back and export support', () => {
       150_000, 150_000, 50_000,
     ])
     expect(usualAmount(c, 'APPEAL')).toBe(0)
+    // Finance books what was claimed and not refused, whether it is approved yet or not
+    expect(usualAmount({ ...c, rejected: 20_000, recognised: 400_000 }, 'RECOGNISE')).toBe(80_000)
   })
   it('an appeal is about what was refused', () => {
     const c = claim({ claimed: 100, approved: 60, rejected: 40, status: 'APPEALED' })
@@ -45,6 +56,7 @@ describe('claims for duty back and export support', () => {
     expect(steps('DRAFT')).toEqual(['REVIEW', 'CANCEL'])
     expect(steps('REVIEW')).toEqual(['APPROVE', 'BACK', 'CANCEL'])
     expect(steps('APPROVED')).toEqual(['RECEIVE', 'CLOSE', 'WRITE_OFF'])
+    expect(steps('APPROVED', 'EDF')).toEqual(['RECEIVE', 'RECOGNISE', 'CLOSE', 'WRITE_OFF'])
     expect(steps('REJECTED')).toEqual(['APPEAL', 'CLOSE'])
     expect([...steps('CLOSED'), ...steps('CANCELLED')]).toEqual([])
     expect([stepLabel('REVERSE'), stepLabel('DECIDE'), stepLabel('X')]).toEqual([

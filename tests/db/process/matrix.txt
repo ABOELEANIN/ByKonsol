@@ -809,3 +809,11 @@ Reverse a landed cost adjustment | again | again: reverse a landed cost adjustme
 Reverse a landed cost adjustment | breaks off halfway | halfway: reverse a landed cost adjustment: nothing of it stays
 Reverse a landed cost adjustment | works afterwards | afterwards: reverse a landed cost adjustment
 Reverse a landed cost adjustment | history | who did it: reverse a landed cost adjustment
+Answer a question of a zone export | works | qiz: each question of a zone export has its own answer
+Answer a question of a zone export | wrong input | wrong input: answer a question of a zone export without a basis
+Answer a question of a zone export | no right | no right: a purchaser answers a question of a zone export
+Answer a question of a zone export | two at once | two at once: both answers to a question of a zone export stay, one counts
+Answer a question of a zone export | again | again: a second answer to a question of a zone export counts, the first one stays
+Answer a question of a zone export | breaks off halfway | halfway: answer a question of a zone export: nothing of it stays
+Answer a question of a zone export | works afterwards | afterwards: answer a question of a zone export
+Answer a question of a zone export | history | who did it: answer a question of a zone export

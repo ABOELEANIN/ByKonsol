@@ -51,6 +51,8 @@ function ExportPart({ f, set, home }: Boxes & { home: Home }) {
       </Field>
       <Text f={f} set={set} of="partner" label="BUYER" required />
       <Text f={f} set={set} of="importer" label="IMPORTER" />
+      <Text f={f} set={set} of="consignee" label="CONSIGNEE" />
+      <Text f={f} set={set} of="broker" label="CUSTOMS BROKER" />
       <Text f={f} set={set} of="intermediary" label="COMPANY IN BETWEEN" />
       <Text f={f} set={set} of="sale_ref" label="EVIDENCE OF THE SALE" />
       <Text f={f} set={set} of="transport_ref" label="TRANSPORT DOCUMENT" />

@@ -5923,6 +5923,12 @@ export type Database = {
         }
         Returns: JsonResult
       }
+      fn_qiz_check_save: {
+        Args: {
+          p: JsonInput | null
+        }
+        Returns: undefined
+      }
       fn_qiz_entries: {
         Args: {
           p_period: string | null
@@ -6787,6 +6793,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: { code: string | null; steps: number | null; templates: number | null; runs: number | null }[]
       }
+      fn_tower_home: {
+        Args: Record<PropertyKey, never>
+        Returns: JsonResult
+      }
       fn_tr_audit_list12: {
         Args: {
           p_limit?: number | null
@@ -6799,6 +6809,25 @@ export type Database = {
           p_en: string | null
           p_vals: JsonInput | null
           p_reviewed?: boolean | null
+        }
+        Returns: JsonResult
+      }
+      fn_trace_export: {
+        Args: {
+          p_consumption: number | null
+        }
+        Returns: JsonResult
+      }
+      fn_trace_home: {
+        Args: {
+          p_find?: string | null
+        }
+        Returns: JsonResult
+      }
+      fn_trace_lot: {
+        Args: {
+          p_item: string | null
+          p_lot: string | null
         }
         Returns: JsonResult
       }

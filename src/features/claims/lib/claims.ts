@@ -80,6 +80,8 @@ export type Claim = {
   rejected: number
   received: number
   written_off: number
+  /** Export support that Finance has booked as income */
+  recognised: number
   lines: ClaimLine[]
   events: ClaimEvent[]
   files: Paper[]
@@ -121,7 +123,7 @@ export type Source = {
   note: string | null
 }
 export type Home = {
-  on: { CST: boolean; DRW: boolean; EDF: boolean }
+  on: { CST: boolean; DRW: boolean; EDF: boolean; FNL: boolean }
   two_people: boolean
   /** How many days before a last day the managers get a message; none = no messages */
   notice_days: number[]
@@ -285,7 +287,7 @@ export const DEADLINES: Opt[] = [
 ]
 export const MODULES: Opt[] = [
   { value: 'CST', label: 'Customs' },
-  { value: 'FNL', label: 'Home use' },
+  { value: 'FNL', label: 'Final importation' },
   { value: 'TAD', label: 'Temporary admission' },
   { value: 'DRW', label: 'Drawback' },
   { value: 'QIZ', label: 'QIZ' },
@@ -310,6 +312,8 @@ export type Step = {
   action: string
   label: string
   from: string[]
+  /** Only claims of this kind have the step */
+  only?: ClaimKind
   amount?: string
   refused?: boolean
   reference?: 'must' | 'may'
@@ -353,6 +357,14 @@ const STEPS: Step[] = [
     reference: 'may',
     due: true,
   },
+  {
+    action: 'RECOGNISE',
+    label: 'Record that Finance recognised it',
+    from: [...OPEN, 'APPROVED'],
+    only: 'EDF',
+    amount: 'AMOUNT',
+    reference: 'must',
+  },
   { action: 'CLOSE', label: 'Close the claim', from: ['PART_APPROVED', 'APPROVED', 'REJECTED'], reason: 'may' },
   {
     action: 'WRITE_OFF',
@@ -371,7 +383,8 @@ const STEPS: Step[] = [
     danger: true,
   },
 ]
-export const stepsFor = (c: Pick<Claim, 'status'>) => STEPS.filter(s => s.from.includes(c.status))
+export const stepsFor = (c: Pick<Claim, 'status' | 'module'>) =>
+  STEPS.filter(s => s.from.includes(c.status) && (!s.only || s.only === c.module))
 
 /** Steps of the history that have no window of their own */
 export const stepLabel = (action: string) =>
@@ -382,9 +395,14 @@ export const undecided = (c: Pick<Claim, 'claimed' | 'approved' | 'rejected'>) =
 export const toReceive = (c: Pick<Claim, 'approved' | 'received' | 'written_off'>) =>
   minus(c.approved, [c.received, c.written_off])
 
+/** What Finance can still book as income: never what was refused */
+const toRecognise = (c: Pick<Claim, 'claimed' | 'rejected' | 'recognised'>) =>
+  minus(c.claimed, [c.rejected, c.recognised])
+
 /** The amount a step usually has: all that is still open */
 export const usualAmount = (c: Claim, action: string) => {
   if (action === 'DECIDE') return c.status === 'APPEALED' && undecided(c) === 0 ? c.rejected : undecided(c)
+  if (action === 'RECOGNISE') return toRecognise(c)
   return action === 'RECEIVE' || action === 'WRITE_OFF' ? toReceive(c) : 0
 }
 

@@ -310,5 +310,20 @@
   },
   "names of the steps, causes and treatments of LANDED COST ADJUSTMENTS in the program, and the start of a proposed number; the screen shows their label": {
     "texts": ["NOTIFIED", "TREATED", "POSTED", "RECONCILED", "REASSESSMENT", "MEMO", "LC-{a}"]
+  },
+  "names of the areas, tabs, steps and questions of CONTROL TOWER, MATERIAL TRACE, claims and qualified zones in the program; the screen shows their label": {
+    "texts": [
+      "AREAS",
+      "BALANCES",
+      "FACILITIES",
+      "INDUSTRIAL",
+      "OBLIGATIONS",
+      "OUTSTANDING",
+
+      "RECOGNISE",
+      "RECOVERY",
+      "SUPPORT",
+      "UNSECURED"
+    ]
   }
 }

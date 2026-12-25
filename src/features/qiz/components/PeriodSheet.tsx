@@ -7,6 +7,7 @@ import { Card, Hint, nowrap, num, Table, Value } from '@/shared/ui/register'
 import type { QizPage } from '../hooks/useQiz'
 import {
   CONTENTS,
+  answered,
   ENTRY_STATES,
   entryForm,
   labelIn,
@@ -14,10 +15,12 @@ import {
   ruleName,
   statement,
   STATES,
+  TOPICS,
   type Entry,
   type Period,
 } from '../lib/qiz'
 import { State } from './parts'
+import { Questions } from './Questions'
 
 const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -59,7 +62,7 @@ function Results({ p }: { p: Period }) {
   )
 }
 
-function Row({ e, p, edit }: { e: Entry; p: Period; edit?: () => void }) {
+function Row({ e, p, edit, ask }: { e: Entry; p: Period; edit?: () => void; ask: () => void }) {
   return (
     <tr>
       <Td style={nowrap}>
@@ -90,6 +93,11 @@ function Row({ e, p, edit }: { e: Entry; p: Period; edit?: () => void }) {
         ))}
       </Td>
       <Td>
+        {e.kind === 'EXPORT' && (
+          <Btn small variant="ghost" onClick={ask}>
+            {`QUESTIONS ${answered(e)}/${TOPICS.length}`}
+          </Btn>
+        )}
         {edit && (
           <Btn small variant="ghost" onClick={edit}>
             EDIT
@@ -185,11 +193,18 @@ export function PeriodSheet({ m, p }: { m: QizPage; p: Period }) {
         ) : (
           <Table heads={['DAY', 'WHAT', 'WHO AND INVOICE', 'VALUE', 'STATE', 'STILL MISSING', '']}>
             {entries.map(e => (
-              <Row key={e.id} e={e} p={p} edit={open ? () => m.entry.open(entryForm(p, e.kind, e)) : undefined} />
+              <Row
+                key={e.id}
+                e={e}
+                p={p}
+                ask={() => m.ask(e.id)}
+                edit={open ? () => m.entry.open(entryForm(p, e.kind, e)) : undefined}
+              />
             ))}
           </Table>
         )}
       </Card>
+      {m.asked && <Questions m={m} e={m.asked} open={open} />}
     </>
   )
 }

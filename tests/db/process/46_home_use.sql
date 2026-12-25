@@ -14,6 +14,7 @@ create function t.undo_settle(note text) returns text language sql as $$ select 
 create function t.lotcost(no text) returns jsonb language sql stable security definer as $$ select cst.fn_lot_cost(z.organization_uid, z.item_code, z.lot_no) from goods_services.lot z where z.lot_no = no || '/1' $$;
 set role authenticated;
 select t.as_person('manager');
+do $$ begin perform public.fn_module_save('FNL', true); end $$;
 do $$ begin
   perform t.import('H-1', 1000, 20000, '{"regime": "HOME_USE"}'); perform t.do(t.receive_no('H-1')); perform t.do(t.paid_sql('H-1', 100000));
   perform t.import('H-2', 100, 2000); perform t.do(t.receive_no('H-2')); perform t.do(t.paid_sql('H-2', 5000));

@@ -740,6 +740,26 @@ describe('qualified zones', () => {
     expect(sent('fn_qiz_entry_save').p).toMatchObject({ content: 'ISRAEL', currency: 'ILS', fx_rate: '0.27' })
   })
 
+  it('an export has five questions, each with its own answer and what it stands on', async () => {
+    const checks = [{ topic: 'ORIGIN', answer: 'YES', basis: 'EUR-1', answered_on: '2026-11-02', by: 'Mona' }]
+    const route = { declaration_no: 'ECD-1', pof: 'Cairo', pol: 'Alexandria', pod: null }
+    await qiz({}, [{ ...sale, checks, route }])
+    await page.press('SHOW')
+    await page.press('QUESTIONS 1/5')
+    const shown = () => document.body.textContent
+    for (const word of ['EUR-1 · Mona · 2026-11-02', 'Is the customs value right?', 'No answer yet', 'Alexandria'])
+      expect(shown()).toContain(word)
+    expect(shown()).not.toContain('PORT OF DISCHARGE')
+    await page.fill('ANSWER', 'NO')
+    await page.fill('WHAT IT STANDS ON', 'Another exporter')
+    await page.press('SAVE ANSWER')
+    expect(sent('fn_qiz_check_save').p).toEqual({
+      ...{ entry_id: 'e1', topic: 'ORIGIN', answer: 'NO', basis: 'Another exporter' },
+    })
+    await page.press('CLOSE')
+    expect(shown()).not.toContain('No answer yet')
+  })
+
   it('an entry keeps the declaration it was made from, and can be removed', async () => {
     await qiz()
     await page.press('SHOW')

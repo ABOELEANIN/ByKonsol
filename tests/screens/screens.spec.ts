@@ -35,6 +35,8 @@ const SCREENS: Record<string, string[]> = {
       '/customs/origin',
       '/customs/landed-cost',
       '/customs/cost-adjustments',
+      '/customs/control-tower',
+      '/customs/trace',
       '/my-map',
     ],
     ...[
@@ -6119,6 +6121,55 @@ test.describe('customs with a second person', () => {
     const file = page.waitForEvent('download')
     await main.getByRole('button', { name: 'EXCEL IN ENGLISH' }).click()
     expect((await file).suggestedFilename()).toMatch(/landed-cost-adjustments.*\.xlsx$/)
+  })
+
+  test('material trace and control tower: a lot by its customs regime, and what is open by its own kind', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const form = page.getByRole('dialog')
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+    const no = `T${Date.now() % 1000000}`
+    const icd = (number: string, regime: string) => ({
+      ...{ ...PLACES, decl_type: 'ICD', regime, declaration_no: number, acid_no: '1234567890123456789' },
+      ...{ country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' },
+      ...{ released_at: daysAgo(4), lodged_at: daysAgo(6) },
+      lines: [{ hs_code: '110100', description: 'Yarn', item_code: no, quantity: 50, uom: 'KG', customs_value: 9000 }],
+    })
+    screenSql(`insert into goods_services.goods_services_type (organization_uid, type_code, name_en, name_ar, kind)
+      select core.tenant_org(tenant_id), 'UNSORTED', 'Unsorted', 'Unsorted', 'RAW' from public.users where username = 'manager' on conflict do nothing;
+    insert into goods_services.goods_services (organization_uid, item_code, description, type_code, base_uom, status)
+      select core.tenant_org(tenant_id), '${no}', '${no}', 'UNSORTED', 'KG', 'DRAFT' from public.users where username = 'manager';
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, false) from public.users where username = 'manager';
+    select public.fn_module_save('CST', true),
+      public.fn_cmp_site_save(null, '{"site_code": "TR1", "name_en": "Traced store", "customs_regime": "DOMESTIC"}') is not null,
+      public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}H`, 'HOME_USE'))}'), public.fn_cst_declaration_save('${JSON.stringify(icd(`${no}D`, 'DRAWBACK'))}');
+    select public.fn_cmp_icd_receive(null, id, 'TR1') is not null from cst.declaration where declaration_no in ('${no}H', '${no}D')`)
+    await signIn(page, 'manager')
+    await page.goto('/customs/trace')
+    await main.getByLabel('Material, lot or declaration').fill(`${no}H`)
+    await main.getByRole('button', { name: 'SEARCH', exact: true }).click()
+    const lots = main.locator('tbody tr')
+    await expect(lots).toHaveCount(1)
+    await expect(lots).toContainText('Home use')
+    await lots.getByRole('button', { name: 'SHOW' }).click()
+    for (const word of ['Import declaration', 'Released by customs', 'Received in the store', 'Port of filing'])
+      await expect(form.getByText(word, { exact: true }).first()).toBeVisible()
+    await form.getByRole('button', { name: 'CLOSE', exact: true }).last().click()
+
+    // the same material under two regimes: two balances
+    await main.getByLabel('Material, lot or declaration').fill(no)
+    await main.getByRole('button', { name: 'SEARCH', exact: true }).click()
+    await main.getByRole('button', { name: 'BALANCE BY CUSTOMS REGIME', exact: true }).click()
+    await expect(main.locator('tbody tr', { hasText: no })).toHaveCount(2)
+
+    await page.goto('/customs/control-tower')
+    await expect(main.getByText('CUSTOMS OBLIGATIONS').first()).toBeVisible()
+    await main.getByRole('button', { name: 'PORTS', exact: true }).click()
+    await expect(main.getByText('PORTS OF FILING')).toBeVisible()
+    const file = page.waitForEvent('download')
+    await main.getByRole('button', { name: 'EXCEL IN ENGLISH' }).click()
+    expect((await file).suggestedFilename()).toBe('control-tower-en.xlsx')
   })
 
   test('customs obligations: a payment counts after a second person, and a machine is released for the local market', async ({
