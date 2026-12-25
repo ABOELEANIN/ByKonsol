@@ -4,7 +4,7 @@
 
 All cost of bringing goods in, divided over the goods.
 
-**10.0 of 10** (before: 1.3). Measured 2026-12-24 on releases 1 to 17 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
+**10.0 of 10** (before: 1.3). Measured 2026-12-25 on releases 1 to 18 live, before that at commit `eeaeb7b`. Self-assessed: this is not a certification.
 
 - Tables: `goods_services.landed_charge`, `goods_services.landed_run`, `goods_services.landed_allocation`, `goods_services.charge_type`, `ops.consignment_unit`, `cst.declaration_tax`
 - Code: `src/features/landed/`, `supabase/migrations/20261224023000_landed_cost.sql`, `tests/db/process/32_landed.sql`
