@@ -8631,5 +8631,13 @@
   "{n} follow-up sent": "{n} hatırlatma gönderildi",
   "{n} follow-ups sent": "{n} hatırlatma gönderildi",
   "{n} registry lines": "{n} sicil satırı",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} BAĞLI DIŞ KURULUŞ"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} BAĞLI DIŞ KURULUŞ",
+  "USER MODULE SETTINGS": "KULLANICI MODÜL AYARLARI",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "Her kullanıcının hangi modüllerle çalışacağını seçin. Kapalı olan modül o kullanıcı için kaybolur: menü, süreçler, sevkiyatlar ve adımlar. Hiçbir şey silinmez.",
+  "ALL MODULES": "TÜM MODÜLLER",
+  "NO USERS YET": "HENÜZ KULLANICI YOK",
+  "Saved. Steps of this module are still assigned to this person.": "Kaydedildi. Bu modülün bazı adımları hâlâ bu kişiye atanmış.",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "Bu modül sizin için kapalı. Lojistik Müdürünüz açabilir.",
+  "You cannot choose the modules of this person": "Bu kişinin modüllerini seçemezsiniz",
+  "Unknown module {a}": "Bilinmeyen modül {a}"
 }

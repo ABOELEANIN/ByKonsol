@@ -8,6 +8,7 @@ import type { Db } from '@/infra/supabase/types'
 import { needed } from '@/shared/lib/answers'
 import { createShipment, findProcess, startShipment } from '../data/shipments'
 import { useRouter } from 'next/navigation'
+import { useModulesOff } from '@/features/company/features'
 
 import { getTenantId } from '@/infra/session/tenantClient'
 
@@ -87,10 +88,10 @@ type SetField = (k: keyof typeof EMPTY, v: string) => void
 type Counterparty = { id: string; name: string }
 
 /** Which way the goods go: abroad or at home, out or in */
-function ModuleChoice({ chosen, set }: { chosen: string; set: SetField }) {
+function ModuleChoice({ modules, chosen, set }: { modules: string[]; chosen: string; set: SetField }) {
   return (
     <div style={{ display: 'flex', gap: 10, marginBottom: 28 }}>
-      {MODULES.map(m => (
+      {modules.map(m => (
         <button
           key={m}
           type="button"
@@ -252,6 +253,10 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   /** The shipment that was created but not started: trying again starts it, instead of creating it twice. */
   const created = useRef<{ id: string; as: typeof form } | null>(null)
   const [form, setForm] = useState(EMPTY)
+  const off = useModulesOff()
+  const modules = MODULES.filter(m => !off.includes(m))
+  // the first kind this person may use, until another one is chosen
+  const kind = modules.includes(form.module_code) ? form.module_code : (modules[0] ?? form.module_code)
 
   function set(k: keyof typeof form, v: string) {
     setForm(f => ({ ...f, [k]: v }))
@@ -261,7 +266,7 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
   async function create() {
     const supabase = createClient()
     const tenantId = await getTenantId()
-    const process = await processOf(supabase, tenantId, form.module_code)
+    const process = await processOf(supabase, tenantId, kind)
     const { data: shipment, error: err } = await createShipment(supabase, {
       tenant_id: tenantId,
       module_id: process.module_id,
@@ -290,11 +295,11 @@ export default function NewShipmentForm({ counterparties }: { counterparties: { 
     }
   }
 
-  const color = moduleColor[form.module_code] ?? '#38BDF8'
+  const color = moduleColor[kind] ?? '#38BDF8'
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 680 }}>
-      <ModuleChoice chosen={form.module_code} set={set} />
+      <ModuleChoice modules={modules} chosen={kind} set={set} />
       <div
         style={{
           background: 'var(--byk-surface)',

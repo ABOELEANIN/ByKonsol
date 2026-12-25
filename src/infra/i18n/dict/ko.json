@@ -8631,5 +8631,8 @@
   "{n} follow-up sent": "후속 메일 {n}건 발송됨",
   "{n} follow-ups sent": "후속 메일 {n}건 발송됨",
   "{n} registry lines": "등록 항목 {n}행",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "연결된 외부 조직 {n}개"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "연결된 외부 조직 {n}개",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "이 모듈은 사용자에게 꺼져 있습니다. 물류 관리자가 켤 수 있습니다.",
+  "You cannot choose the modules of this person": "이 사람의 모듈을 선택할 수 없습니다",
+  "Unknown module {a}": "알 수 없는 모듈 {a}"
 }

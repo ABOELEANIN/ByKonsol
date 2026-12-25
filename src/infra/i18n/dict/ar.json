@@ -8631,5 +8631,13 @@
   "{n} follow-up sent": "رسائل المتابعة المرسلة: {n}",
   "{n} follow-ups sent": "رسائل المتابعة المرسلة: {n}",
   "{n} registry lines": "أسطر السجل: {n}",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "المؤسسات الخارجية المرتبطة: {n}"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "المؤسسات الخارجية المرتبطة: {n}",
+  "USER MODULE SETTINGS": "إعدادات وحدات المستخدمين",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "اختر الوحدات التي يعمل بها كل مستخدم. الوحدة المتوقفة تختفي لدى هذا المستخدم: القائمة والعمليات والشحنات والخطوات. لا يُحذف أي شيء.",
+  "ALL MODULES": "كل الوحدات",
+  "NO USERS YET": "لا يوجد مستخدمون بعد",
+  "Saved. Steps of this module are still assigned to this person.": "تم الحفظ. ما زالت هناك خطوات من هذه الوحدة مسندة إلى هذا الشخص.",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "هذه الوحدة متوقفة لديك. يمكن لمدير اللوجستيات لديك تشغيلها.",
+  "You cannot choose the modules of this person": "لا يمكنك اختيار وحدات هذا الشخص",
+  "Unknown module {a}": "وحدة غير معروفة {a}"
 }

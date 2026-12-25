@@ -8631,5 +8631,8 @@
   "{n} follow-up sent": "{n} acompanhamento enviado",
   "{n} follow-ups sent": "{n} acompanhamentos enviados",
   "{n} registry lines": "{n} linhas de registro",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} ORGANIZAÇÕES EXTERNAS VINCULADAS"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} ORGANIZAÇÕES EXTERNAS VINCULADAS",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "Este módulo está desligado para si. O seu gestor de logística pode ligá-lo.",
+  "You cannot choose the modules of this person": "Não pode escolher os módulos desta pessoa",
+  "Unknown module {a}": "Módulo desconhecido {a}"
 }

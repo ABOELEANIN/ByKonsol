@@ -2,3 +2,4 @@
 // download the organization chart.
 export { default as SettingsOrganization } from './components/SettingsOrganization'
 export { default as DataEntrySettings } from './components/DataEntrySettings'
+export { default as UserModuleSettings } from './components/UserModules'

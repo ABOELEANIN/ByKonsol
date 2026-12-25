@@ -20,7 +20,9 @@ export function useCustomsOn() {
     const read = () =>
       modulesGet(createClient(), { p_company: null }).then(({ data }) => {
         if (off || !data) return
-        setOn(!!(data.modules || []).find((m: Mod) => m.code === 'CST' && m.enabled))
+        setOn(
+          !(data.off || []).includes('CST') && !!(data.modules || []).find((m: Mod) => m.code === 'CST' && m.enabled),
+        )
       })
     read()
     window.addEventListener('byk-modules-changed', read)

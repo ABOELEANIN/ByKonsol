@@ -308,6 +308,24 @@ test('the side menu shows how much is saved on this device, in a browser tab too
   ).toBeVisible()
 })
 
+test('a manager switches a module off for one user, and it is gone for that user only', async ({ page, browser }) => {
+  addPerson('um_buyer', 'stakeholder_user', 'purchaser')
+  await signIn(page, 'manager')
+  await page.goto('/settings')
+  await openCards(page, 'USER MODULE SETTINGS')
+  await page.getByRole('button', { name: /^um_buyer/ }).click()
+  await page.getByRole('switch', { name: 'Foreign Inbound, um_buyer' }).click()
+  await expect(page.getByRole('button', { name: /^um_buyer.*OFF: FIN/ })).toBeVisible()
+
+  const theirs = await browser.newPage()
+  await signIn(theirs, 'um_buyer')
+  await theirs.goto('/shipments/new')
+  await expect(theirs.getByRole('button', { name: 'LIN', exact: true })).toBeVisible()
+  await expect(theirs.getByRole('button', { name: 'FIN', exact: true })).toHaveCount(0)
+  await page.goto('/shipments/new')
+  await expect(page.getByRole('button', { name: 'FIN', exact: true })).toBeVisible()
+})
+
 test('an invoice asks for its seller, and the same number is refused', async ({ page }) => {
   await signIn(page, 'manager')
   await page.goto('/customs')
@@ -9593,6 +9611,7 @@ test('SETTINGS: cards that open and close on one page, and the big screens in th
   await openCards(page, 'E-MAIL SETTINGS', 'WHATSAPP SETTINGS', 'WECOM SETTINGS')
   for (const part of [/^GOOGLE SIGN-IN/, /^MY EMAIL/, /^HOW IT WORKS/, /^WECOM CONNECTION/])
     await expect(main.getByText(part)).toBeVisible()
+  await openCards(page, 'USER MODULE SETTINGS')
   await openCards(page, 'DOCUMENT SETTINGS', 'MAIL', 'ORDER ENTRY SETTINGS', 'COMPLIANCE SETTINGS')
   await openCards(page, 'GOODS & SERVICES ENTRY SETTINGS', 'BOM ENTRY SETTINGS')
   await openCards(page, 'EXTERNAL ORGANIZATION ENTRY SETTINGS', 'LOCATIONS & SITES ENTRY SETTINGS')

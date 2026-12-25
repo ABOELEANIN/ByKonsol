@@ -8631,5 +8631,8 @@
   "{n} follow-up sent": "フォローアップ {n} 件送信済み",
   "{n} follow-ups sent": "フォローアップ {n} 件送信済み",
   "{n} registry lines": "登録行 {n} 件",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "連携済み外部組織 {n} 件"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "連携済み外部組織 {n} 件",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "このモジュールはあなたにはオフになっています。物流マネージャーがオンにできます。",
+  "You cannot choose the modules of this person": "この人のモジュールを選ぶことはできません",
+  "Unknown module {a}": "不明なモジュール {a}"
 }

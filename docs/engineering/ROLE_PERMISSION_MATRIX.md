@@ -350,6 +350,7 @@ Empty: nobody.
 | ui_table_layout_defaults                     | SLDIXOU | S    | S      | S      |
 | unit_types                                   | SLDIXOU | S    | S      | S      |
 | user_departments                             | SLDIU   |      |        |        |
+| user_module_settings                         | S       |      |        |        |
 | user_whatsapp                                | S       |      |        |        |
 | users                                        | SLDIU   |      |        |        |
 | wa_messages                                  | SLDIU   |      |        |        |

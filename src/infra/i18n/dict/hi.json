@@ -8631,5 +8631,8 @@
   "{n} follow-up sent": "{n} अनुवर्ती संदेश भेजा गया",
   "{n} follow-ups sent": "{n} अनुवर्ती संदेश भेजे गए",
   "{n} registry lines": "{n} रजिस्टर पंक्तियाँ",
-  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} जुड़े बाहरी संगठन"
+  "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} जुड़े बाहरी संगठन",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "यह मॉड्यूल आपके लिए बंद है। आपके लॉजिस्टिक्स मैनेजर इसे चालू कर सकते हैं।",
+  "You cannot choose the modules of this person": "आप इस व्यक्ति के मॉड्यूल नहीं चुन सकते",
+  "Unknown module {a}": "अज्ञात मॉड्यूल {a}"
 }
