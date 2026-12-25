@@ -8634,5 +8634,10 @@
   "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} जुड़े बाहरी संगठन",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "यह मॉड्यूल आपके लिए बंद है। आपके लॉजिस्टिक्स मैनेजर इसे चालू कर सकते हैं।",
   "You cannot choose the modules of this person": "आप इस व्यक्ति के मॉड्यूल नहीं चुन सकते",
-  "Unknown module {a}": "अज्ञात मॉड्यूल {a}"
+  "Unknown module {a}": "अज्ञात मॉड्यूल {a}",
+  "USER MODULE SETTINGS": "उपयोगकर्ता मॉड्यूल सेटिंग्स",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "चुनें कि हर उपयोगकर्ता किन मॉड्यूल के साथ काम करता है। बंद मॉड्यूल उस उपयोगकर्ता के लिए गायब हो जाता है: मेनू, प्रक्रियाएँ, शिपमेंट और चरण। कुछ भी हटाया नहीं जाता।",
+  "ALL MODULES": "सभी मॉड्यूल",
+  "NO USERS YET": "अभी कोई उपयोगकर्ता नहीं",
+  "Saved. Steps of this module are still assigned to this person.": "सहेजा गया। इस मॉड्यूल के चरण अब भी इस व्यक्ति को सौंपे हुए हैं।"
 }

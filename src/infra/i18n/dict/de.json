@@ -8634,5 +8634,10 @@
   "{n} LINKED EXTERNAL ORGANIZATIONS": "{n} VERKNÜPFTE EXTERNE ORGANISATIONEN",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "Dieses Modul ist für Sie ausgeschaltet. Ihr Logistikleiter kann es einschalten.",
   "You cannot choose the modules of this person": "Sie können die Module dieser Person nicht wählen",
-  "Unknown module {a}": "Unbekanntes Modul {a}"
+  "Unknown module {a}": "Unbekanntes Modul {a}",
+  "USER MODULE SETTINGS": "MODULEINSTELLUNGEN JE BENUTZER",
+  "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "Wählen Sie, mit welchen Modulen jeder Benutzer arbeitet. Ein ausgeschaltetes Modul verschwindet für diesen Benutzer: Menü, Prozesse, Sendungen und Schritte. Nichts wird gelöscht.",
+  "ALL MODULES": "ALLE MODULE",
+  "NO USERS YET": "NOCH KEINE BENUTZER",
+  "Saved. Steps of this module are still assigned to this person.": "Gespeichert. Dieser Person sind noch Schritte dieses Moduls zugewiesen."
 }
