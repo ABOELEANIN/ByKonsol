@@ -175,6 +175,9 @@ q "select t.ok('two at once', 'a certificate is released once', (select sum(qty)
 rule="do \$\$ begin execute t.rule('{\"effective_from\": \"2019-01-01\"}'); end \$\$"
 together platform "$rule" platform "$rule"
 q "select t.ok('two at once', 'two valuation rules never start on the same day', (select count(*) = 1 from cst.valuation_rule where effective_from = '2019-01-01') and $(says 'already a rule'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
+agreed="do \$\$ begin perform t.do(t.origin_rule('T-BOTH', 'CLOTH', '{\"copy\": true, \"rule_code\": \"RACE\"}')); end \$\$"
+together platform "$agreed" platform "$agreed"
+q "select t.ok('two at once', 'a rule of an agreement is added once', (select count(*) = 1 from goods_services.origin_rule where rule_code = 'RACE') and $(says 'holds on some of these days'), '$(tr -d "'" <"$ERR" | head -c 200)')" >/dev/null
 ending() { echo "do \$\$ begin perform public.fn_zone_rule_end((select id from cst.valuation_rule where effective_from = '2019-01-01'), current_date + $1); end \$\$"; }
 together platform "$(ending 1)" platform "$(ending 2)"
 q "select t.ok('two at once', 'two people end a rule: the last answer stays', (select effective_to = current_date + 2 from cst.valuation_rule where effective_from = '2019-01-01') and $([ -s "$ERR" ] && echo false || echo true))" >/dev/null
