@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { BykMark } from '@/components/login/BykMark'
+import { BykMark } from '@/shared/ui/BykMark'
 import { DemoSignIn } from '@/components/login/DemoSignIn'
 import { loginBackground, useLoginContent } from '@/components/login/loginContent'
 import { LoginForm, SignedIn } from '@/components/login/LoginForm'
@@ -58,7 +58,7 @@ export default function LoginPage() {
             {c.logo ? (
               <img src={c.logo} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} />
             ) : (
-              <BykMark />
+              <BykMark size={64} />
             )}
           </div>
           <div

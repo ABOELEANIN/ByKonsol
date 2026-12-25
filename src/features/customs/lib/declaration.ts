@@ -1,5 +1,6 @@
 // The rules of a customs declaration while it is being filled in: its type, its lines and the invoice lines
 // they link to. Every function returns a new declaration.
+import { times } from '@/shared/lib/exact'
 import type { Dec, Line, Link, Num, Opt, PickLine } from './customs'
 
 export const isExport = (d: Pick<Dec, 'decl_type'> | null) => d?.decl_type === 'ECD'
@@ -58,7 +59,7 @@ const allDeclared = (v: PickLine) => Number(v.quantity) > 0 && undeclared(v) ===
 const proposed = (v: PickLine): { quantity: Num | undefined; value: Num | undefined } => {
   const left = undeclared(v)
   if (!left || left === Number(v.quantity)) return { quantity: v.quantity, value: v.line_value }
-  return { quantity: left, value: Math.round((Number(v.line_value) || 0) * (left / Number(v.quantity)) * 100) / 100 }
+  return { quantity: left, value: times(v.line_value, left / Number(v.quantity)) }
 }
 
 const linkTo = (v: PickLine): Link => ({

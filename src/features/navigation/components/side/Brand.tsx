@@ -1,9 +1,9 @@
 'use client'
 import { useT } from '@/infra/i18n/client'
 import CacheSize from '@/shared/ui/CacheSize'
+import { BykMark } from '@/shared/ui/BykMark'
 import { AppIcon } from '@/shared/ui/PageIcon'
 import type { SideMenu } from '../../hooks/useSideMenu'
-import { BykMark } from '../SidebarParts'
 
 const PinButton = ({ m: { pinned, togglePin } }: { m: SideMenu }) => (
   <button

@@ -129,7 +129,7 @@ export default function UserModuleSettings({ company }: { company?: string }) {
   if (m.why && !data) return <NoAnswer why={m.why} again={() => void m.load()} />
   if (!data?.can_edit) return null
   return (
-    <SettingsCard id="user-modules" icon="users" title="USER MODULE SETTINGS">
+    <SettingsCard id="user-modules" icon="user-module-settings" title="USER MODULE SETTINGS">
       <div style={{ ...note, padding: '12px 20px', borderBottom: line }}>
         Choose which modules each user works with. A module that is off disappears for that user: menu, processes,
         shipments and steps. Nothing is deleted.

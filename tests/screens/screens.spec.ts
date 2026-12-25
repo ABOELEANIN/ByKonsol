@@ -4596,7 +4596,8 @@ test('the form of a step: every kind of field, files, a lookup, and what is type
   await page.route('**/storage/v1/object/**', r => {
     const url = r.request().url()
     if (url.includes('/sign/')) return r.fulfill({ status: 404, json: { message: 'Object not found' } })
-    return url.includes('bad')
+    // the address also has a random id of 0-9 and a-f, in which the letters "bad" can stand
+    return url.endsWith('-bad.txt')
       ? r.fulfill({ status: 400, json: { message: 'Not this kind' } })
       : r.fulfill({ json: { Key: 'x' } })
   })
@@ -5780,7 +5781,7 @@ test.describe('customs with a second person', () => {
     const line = { item_code: no, hs_code: '110100', uom: 'KG', customs_value: 1000, origin_country: 'EG' }
     const both = { country_code: 'EG', currency: 'EGP', fx_rate: 1, status: 'RELEASED' }
     const icd = {
-      ...{ ...both, decl_type: 'ICD', regime: 'HOME_USE', declaration_no: no, acid_no: '1234567890123456789' },
+      ...{ ...both, decl_type: 'ICD', regime: 'DRAWBACK', declaration_no: no, acid_no: '1234567890123456789' },
       ...{ released_at: daysAgo(20), lodged_at: daysAgo(21), lines: [{ ...line, quantity: 100 }] },
     }
     const ecd = {

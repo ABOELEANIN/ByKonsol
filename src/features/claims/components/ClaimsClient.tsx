@@ -13,6 +13,7 @@ import { Overview } from './Overview'
 import { PaidDuty, PaymentWindow } from './PaidDuty'
 import { Pairs } from './Pairs'
 import { Programmes, ProgrammeWindow } from './Programmes'
+import { RefusedGoods } from './RefusedGoods'
 import { Reports } from './Reports'
 import { ReturnedGoods } from './ReturnedGoods'
 import { Sources, SourceWindow } from './Sources'
@@ -23,6 +24,7 @@ const TABS: [Tab, string][] = [
   ['GUARANTEES', 'GUARANTEES'],
   ['CLAIMS', 'CLAIMS'],
   ['PAID', 'PAID DUTY'],
+  ['REFUSED', 'REFUSED GOODS'],
   ['RETURNS', 'EXPORTED AGAIN'],
   ['EXTENSIONS', 'EXTRA MONTHS'],
   ['MACHINERY', 'MACHINERY'],
@@ -36,6 +38,7 @@ type Part = { m: Claims; home: Home; flash: (msg: string, ok?: boolean) => void 
 
 /** The tabs that read their own list when they are opened */
 function OwnList({ m, home, flash }: Part) {
+  if (m.tab === 'REFUSED') return <RefusedGoods flash={flash} after={() => void m.load()} />
   if (m.tab === 'RETURNS') return <ReturnedGoods on={home.on.DRW} flash={flash} after={() => void m.load()} />
   if (m.tab === 'EXTENSIONS') return <Extensions flash={flash} after={() => void m.load()} />
   if (m.tab === 'MACHINERY') return <Machinery flash={flash} />
