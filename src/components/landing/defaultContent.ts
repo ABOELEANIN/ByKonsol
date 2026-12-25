@@ -8,7 +8,7 @@ export const DEFAULT_CONTENT: LandingContent = {
   previewRevision: 6,
   nav: {
     cta: {
-      href: `mailto:${CONTACT}?subject=ByKONSOL%20demo%20request`,
+      href: `mailto:${CONTACT}?subject=MyLogistics%20demo%20request`,
       label: 'Request Demo',
     },
     login: {
@@ -261,12 +261,12 @@ export const DEFAULT_CONTENT: LandingContent = {
     },
     {
       id: 'cta',
-      sub: 'ByKONSOL is free for logistics directors and logistics managers. Prefer a guided tour? Choose what you’d like to see and request a demo.',
+      sub: 'MyLogistics is free for logistics directors and logistics managers. Prefer a guided tour? Choose what you’d like to see and request a demo.',
       show: true,
       type: 'cta',
       title: 'Get started free',
       primary: {
-        href: `mailto:${CONTACT}?subject=ByKONSOL%20demo%20request`,
+        href: `mailto:${CONTACT}?subject=MyLogistics%20demo%20request`,
         label: 'Request a Demo',
       },
       navLabel: '',
@@ -277,7 +277,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     },
   ],
   tab: {
-    title: 'ByKONSOL',
+    title: 'MyLogistics',
     icon: '',
   },
   extras: {
@@ -299,8 +299,8 @@ export const DEFAULT_CONTENT: LandingContent = {
       title: 'Access and demos',
       items: [
         {
-          q: 'Who can use ByKONSOL for free?',
-          a: 'ByKONSOL is free for logistics directors and logistics managers.',
+          q: 'Who can use MyLogistics for free?',
+          a: 'MyLogistics is free for logistics directors and logistics managers.',
         },
         {
           q: 'Can we focus on one shipping flow?',

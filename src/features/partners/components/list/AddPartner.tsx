@@ -28,8 +28,8 @@ function TaxFields({ m }: { m: Form }) {
       </div>
       <div style={{ fontSize: 12, color: found ? C.green : C.faint, margin: '6px 0 14px', lineHeight: 1.5 }}>
         {found
-          ? t('Found on ByKONSOL: {name}. It will be linked, not duplicated.', { name: found.name })
-          : t('If an organization with this tax ID already exists on ByKONSOL, it is linked instead of duplicated.')}
+          ? t('Found on MyLogistics: {name}. It will be linked, not duplicated.', { name: found.name })
+          : t('If an organization with this tax ID already exists on MyLogistics, it is linked instead of duplicated.')}
       </div>
     </>
   )

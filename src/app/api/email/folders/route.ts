@@ -192,7 +192,7 @@ async function removeOnServer(db: AnyDb, f: Folder, path: string, threads: { id:
       await c.mailboxDelete(path)
     })
   } catch (e) {
-    return `Deleted in ByKonsol. On the mail server: ${friendlyError(e)}`
+    return `Deleted in MyLogistics. On the mail server: ${friendlyError(e)}`
   }
 }
 
@@ -219,7 +219,7 @@ const doneHere = (what: string, e: unknown, more = {}) =>
   NextResponse.json({
     ok: true,
     ...more,
-    warning: `${what} in ByKonsol, but not on the mail server: ${friendlyError(e)}`,
+    warning: `${what} in MyLogistics, but not on the mail server: ${friendlyError(e)}`,
   })
 
 async function create(w: Work) {

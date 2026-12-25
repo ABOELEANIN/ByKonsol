@@ -150,7 +150,7 @@ export default function SecurityPage() {
     for (const f of all?.all || []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
-      friendlyName: 'ByKONSOL ' + new Date().toISOString().slice(0, 16),
+      friendlyName: 'MyLogistics ' + new Date().toISOString().slice(0, 16),
     })
     setBusy(false)
     if (error || !data) {

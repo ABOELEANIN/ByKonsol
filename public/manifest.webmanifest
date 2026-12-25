@@ -1,7 +1,7 @@
 {
   "id": "/home",
-  "name": "ByKONSOL",
-  "short_name": "ByKONSOL",
+  "name": "MyLogistics",
+  "short_name": "MyLogistics",
   "description": "End-to-end logistics orchestration: FIN · FOU · LIN · LOU",
   "start_url": "/",
   "scope": "/",

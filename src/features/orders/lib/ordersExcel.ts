@@ -140,7 +140,7 @@ export async function buildOrderWorkbook(
   const [ExcelJS, { screenSpeaker }] = await Promise.all([loadExcel(), import('@/infra/i18n/speaker')])
   const say = await screenSpeaker()
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'ByKonsol'
+  wb.creator = 'MyLogistics'
   const hc = HEADER_COLS(kind),
     dc = DETAIL_COLS(kind)
   const h = wb.addWorksheet('Header'),

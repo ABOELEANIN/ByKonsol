@@ -440,7 +440,7 @@ describe('a new external organization', () => {
     await p.fill('Country', 'eg')
     await p.fill('Tax ID', '100200300')
     await wait(420)
-    expect(p.text()).toContain('Found on ByKONSOL: North Mills')
+    expect(p.text()).toContain('Found on MyLogistics: North Mills')
     expect((p.box('Legal name') as HTMLInputElement).disabled).toBe(true)
     await p.fill('Alias', 'North')
     await p.press('role BNK · Portal Team only')

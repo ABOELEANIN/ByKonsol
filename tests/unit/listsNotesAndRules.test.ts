@@ -208,7 +208,7 @@ describe('organizations', () => {
     await p.fill('Local legal name', 'مصنع')
     await p.fill('Tax ID', '123456789')
     await wait(450)
-    expect(p.text()).toContain('Found on ByKONSOL: Yarn Mill')
+    expect(p.text()).toContain('Found on MyLogistics: Yarn Mill')
     expect(p.text()).not.toContain('Local legal name')
     await p.press('GOV · Portal Team only')
     await p.fill('External organization code', 'V9')

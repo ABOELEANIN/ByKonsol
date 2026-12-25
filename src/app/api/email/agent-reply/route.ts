@@ -78,7 +78,7 @@ function stepOf(step: Job['step']) {
 const promptOf = (job: Job) =>
   [
     `Organization: ${job.company}. Team: ${job.function || 'unknown'}.`,
-    `The ByKonsol agent "${job.agent}" asked the team for: ${String(job.intent).replace(/_/g, ' ')}.`,
+    `The MyLogistics agent "${job.agent}" asked the team for: ${String(job.intent).replace(/_/g, ' ')}.`,
     job.shipment ? `Shipment: ${job.shipment}.` : '',
     `Workflow step waiting on this answer: ${stepOf(job.step)}.`,
     `Subject: ${job.subject || ''}`,

@@ -39,7 +39,7 @@ function bannerOf(j: Job) {
   const about = `${escapeHtml(human(j.intent))}${j.kind === 'follow_up' ? ' · follow-up' : ''}`
   return (
     `<div style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:6px;padding:8px 12px;margin:0 0 14px;font:13px Arial,sans-serif;color:#3730a3">` +
-    `🤖 Sent by ByKonsol AI · ${about}<br>` +
+    `🤖 Sent by MyLogistics AI · ${about}<br>` +
     `<span style="color:#4b5563">Reply to this email with your decision${due ? ` before ${escapeHtml(due)}` : ''}. Anyone in this team can answer.</span></div>`
   )
 }
@@ -58,7 +58,7 @@ async function buildMail(admin: Admin, j: Job, cred: Creds) {
   const html = bannerOf(j) + j.body_html
   const text = toText(html)
   const messageId = `<agent.${randomUUID()}@${own.split('@')[1] || 'bykonsol.app'}>`
-  const name = cred.display_name ? `${cred.display_name} (ByKonsol AI)` : 'ByKonsol AI'
+  const name = cred.display_name ? `${cred.display_name} (MyLogistics AI)` : 'MyLogistics AI'
   const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail({
     from: { name, address: own },
     to: own,
@@ -69,7 +69,7 @@ async function buildMail(admin: Admin, j: Job, cred: Creds) {
     inReplyTo: inReplyTo || undefined,
     references: references.length ? references : undefined,
     headers: {
-      'X-Mailer': 'ByKonsol',
+      'X-Mailer': 'MyLogistics',
       'X-ByKonsol-Agent': j.agent_id,
       'X-ByKonsol-Intent': j.intent,
       'Auto-Submitted': 'auto-generated',

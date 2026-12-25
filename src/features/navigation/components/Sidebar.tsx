@@ -72,7 +72,7 @@ export default function Sidebar({ me }: { me: SidebarMe }) {
         zIndex: floats || menu ? 60 : 40,
       }}
     >
-      <PhoneBar title={m.page ? t(m.page.label) : 'KONSOL'} open={menu} onOpen={m.openMenu} opener={m.opener} />
+      <PhoneBar title={m.page ? t(m.page.label) : 'MyLogistics'} open={menu} onOpen={m.openMenu} opener={m.opener} />
       <div className={`byk-scrim${shown}`} onClick={m.closeMenu} aria-hidden="true" />
       <aside
         id="byk-side"

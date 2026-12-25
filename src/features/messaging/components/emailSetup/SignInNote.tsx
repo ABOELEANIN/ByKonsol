@@ -33,12 +33,12 @@ export function GoogleNote({ ready, kind, func, mailbox }: Note) {
         Press <b>Continue to Google</b>, choose the{' '}
         {kind === 'shared'
           ? `Gmail account for ${func?.name || 'this function'}`
-          : 'Gmail account you want in ByKonsol'}
+          : 'Gmail account you want in MyLogistics'}
         , and allow access. No password is stored; you can remove access any time in your Google account.
       </div>
       <div>
-        Google asks to let ByKonsol <b>read, compose, send and delete</b> email. That is the only permission Gmail
-        offers for reading mail and keeping folders in step; ByKonsol does not delete your mail.
+        Google asks to let MyLogistics <b>read, compose, send and delete</b> email. That is the only permission Gmail
+        offers for reading mail and keeping folders in step; MyLogistics does not delete your mail.
       </div>
       {mailbox?.is_active && mailbox.email_address && (
         <div>
@@ -64,13 +64,13 @@ export function MicrosoftNote({ ready, kind, func, mailbox }: Note) {
         Press <b>Continue to Microsoft</b>, sign in with the{' '}
         {kind === 'shared'
           ? `mailbox for ${func?.name || 'this function'}`
-          : 'Outlook or Microsoft 365 account you want in ByKonsol'}
+          : 'Outlook or Microsoft 365 account you want in MyLogistics'}
         , and accept. No password is stored; access can be removed any time from the Microsoft account.
       </div>
       <div>
         For an organization (Microsoft 365) mailbox: if Microsoft says an admin must approve, your IT admin approves
-        ByKonsol once. Sending also needs <b>Authenticated SMTP</b> switched on for the mailbox; ByKonsol tells you
-        plainly if it is off.
+        MyLogistics once. Sending also needs <b>Authenticated SMTP</b> switched on for the mailbox; MyLogistics tells
+        you plainly if it is off.
       </div>
       {mailbox?.is_active && mailbox.email_address && (
         <div>

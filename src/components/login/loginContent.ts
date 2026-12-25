@@ -27,14 +27,14 @@ export interface LoginContent {
 export const DEFAULT_LOGIN: LoginContent = {
   v: 1,
   logo: '',
-  brand: 'ByKONSOL',
+  brand: 'MyLogistics',
   tagline: 'LOGISTICS ORCHESTRATION',
   note: '',
   userLabel: 'USERNAME OR EMAIL',
   userPlaceholder: 'Karim.Ahmed or you@company.com',
   passLabel: 'PASSWORD',
   signIn: 'SIGN IN',
-  footer: 'BYKONSOL · LOGISTICS ORCHESTRATION',
+  footer: 'MYLOGISTICS · LOGISTICS ORCHESTRATION',
   image: '',
   dim: 55,
 }

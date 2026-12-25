@@ -109,7 +109,7 @@ export default function LanguageGate({ theme, suggested }: { theme?: Theme; sugg
             marginBottom: 8,
           }}
         >
-          <span style={{ color: a1 }}>By</span>KONSOL
+          <span style={{ color: a1 }}>My</span>Logistics
         </div>
         <div
           style={{

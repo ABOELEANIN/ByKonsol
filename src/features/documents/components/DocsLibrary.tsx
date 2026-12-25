@@ -44,8 +44,8 @@ export default function DocsLibrary() {
         title="DOCUMENTATION"
         sub={
           canPublish
-            ? 'EVERY BYKONSOL DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION'
-            : 'BYKONSOL GUIDES AND DOCUMENTS SHARED WITH YOU'
+            ? 'EVERY MYLOGISTICS DOCUMENT. TICK A BOX TO PUBLISH A WHOLE DOCUMENT OR ONE SECTION'
+            : 'MYLOGISTICS GUIDES AND DOCUMENTS SHARED WITH YOU'
         }
       />
       {!docs.length ? (

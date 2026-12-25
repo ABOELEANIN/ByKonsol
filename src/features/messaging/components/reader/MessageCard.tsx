@@ -61,7 +61,7 @@ export function MessageCard({ m, msg }: { m: InboxM; msg: Msg }) {
       </div>
       {msg.sent_by_agent && (
         <div style={{ fontFamily: exo, fontSize: 13, color: C.purple, margin: '0 0 6px' }}>
-          <Sign name="ai-agent" /> Written and sent by the ByKonsol AI
+          <Sign name="ai-agent" /> Written and sent by the MyLogistics AI
         </div>
       )}
       <Body m={msg} />

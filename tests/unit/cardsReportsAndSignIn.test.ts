@@ -434,7 +434,7 @@ describe('the card of an organization', () => {
     expect(p.text()).toContain('for this function')
     expect(p.text()).not.toContain('Connected now')
     await p.show({ ready: true, kind: 'personal' })
-    expect(p.text()).toContain('you want in ByKonsol')
+    expect(p.text()).toContain('you want in MyLogistics')
   })
 })
 

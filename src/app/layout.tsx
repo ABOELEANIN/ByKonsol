@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="ByKONSOL" />
+        <meta name="apple-mobile-web-app-title" content="MyLogistics" />
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{

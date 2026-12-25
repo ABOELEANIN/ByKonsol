@@ -132,7 +132,7 @@ describe('the tables of the visitor', () => {
     )
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await page.press('Export CSV')
-    expect(click.mock.contexts[0]).toMatchObject({ download: 'ByKONSOL-table.csv' })
+    expect(click.mock.contexts[0]).toMatchObject({ download: 'MyLogistics-table.csv' })
     expect(saved).toHaveLength(1)
     click.mockRestore()
     vi.unstubAllGlobals()

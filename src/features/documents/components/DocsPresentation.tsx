@@ -75,7 +75,7 @@ function TextSlides({ full, zoom }: { full: Full; zoom: number }) {
         <div className="byk-slide byk-cover">
           <div className="byk-slide-top">
             <span>{t(full.group_title).toUpperCase()}</span>
-            <span>BYKONSOL</span>
+            <span>MYLOGISTICS</span>
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div className="byk-cover-t">{t(full.title)}</div>
@@ -98,7 +98,7 @@ function TextSlides({ full, zoom }: { full: Full; zoom: number }) {
           <div className="byk-slide">
             <div className="byk-slide-top">
               <span>{t(full.title)}</span>
-              <span>BYKONSOL</span>
+              <span>MYLOGISTICS</span>
             </div>
             <div className="byk-slide-h">
               {s.level === 1 && s.heading === 'Introduction' ? t('Introduction') : s.heading}

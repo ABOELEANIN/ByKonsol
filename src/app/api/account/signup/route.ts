@@ -59,7 +59,8 @@ export async function POST(req: NextRequest) {
   const language = isLocale(b.language) ? b.language : 'en'
   if (!isEmail(email) || isPortalAddress(email))
     return refuse('Enter your work email, for example you@company.com', 400)
-  if (!mailReady()) return refuse('ByKonsol cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
+  if (!mailReady())
+    return refuse('MyLogistics cannot send emails yet. Please try again later', 503, { code: 'mail_off' })
   // Hidden field that people never see: only a robot fills it
   if (b.company_fax) return NextResponse.json({ ok: true })
 

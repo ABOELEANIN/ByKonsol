@@ -14,7 +14,7 @@ export function PartnerConnection({ m }: { m: PartnerModel }) {
   return (
     <Section
       title={t('Connection')}
-      note={t('This organization also uses ByKONSOL. Connect to share shipments and documents with it.')}
+      note={t('This organization also uses MyLogistics. Connect to share shipments and documents with it.')}
     >
       {d.connection ? (
         <Badge

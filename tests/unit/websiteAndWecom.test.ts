@@ -184,7 +184,7 @@ it('the keys are saved only when they work, and are then taken out of the form',
   replies['/api/wecom/status'] = { body: { ready: true, setup: { ...setup, callback_ok_at: '2026-12-24T08:00:00Z' } } }
   await page.press('TEST AND SAVE')
   expect(page.text()).toContain('Saved. WeCom is connected.')
-  expect(page.text()).toContain('✓ WeCom reached ByKonsol on')
+  expect(page.text()).toContain('✓ WeCom reached MyLogistics on')
   expect(first<HTMLInputElement>('input[type=password]').value).toBe('')
   expect(asked).toHaveBeenCalledWith('/api/wecom/accounts', expect.anything())
 })

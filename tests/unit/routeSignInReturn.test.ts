@@ -80,7 +80,7 @@ describe('the page of the organization', () => {
     expect(deleted).toEqual(['u1'])
   })
   it.each([
-    [{}, /no ByKonsol account uses mona@nile\.example/],
+    [{}, /no MyLogistics account uses mona@nile\.example/],
     [{ 'rpc.fn_auth_login_for_email': NO }, AGAIN],
     [{ ...KNOWN, users: NO }, AGAIN],
     [{ ...KNOWN, users: { is_active: false } }, /switched off/],

@@ -143,7 +143,7 @@ export const connectedText = (n: number, known: boolean) =>
 export function emptyText(q: string, filter: ThreadFilter, folder: Folder): string {
   if (q) return 'Nothing matches that search.'
   if (filter !== 'all') return 'Nothing matches this filter.'
-  if (folder === 'sent') return 'Nothing sent yet. Emails you send from ByKonsol or Gmail appear here.'
+  if (folder === 'sent') return 'Nothing sent yet. Emails you send from MyLogistics or Gmail appear here.'
   if (folder === 'inbox') return 'No emails in the last 30 days.'
   return 'This folder is empty. Drag emails here from the Inbox.'
 }

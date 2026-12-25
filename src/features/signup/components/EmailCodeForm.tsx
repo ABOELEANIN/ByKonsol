@@ -32,7 +32,7 @@ export default function EmailCodeForm({
     const r = await post(url, { ...body, language: locale })
     setBusy(false)
     if (r.ok) done()
-    else if (r.code === 'mail_off') setMsg(['ByKonsol cannot send emails yet. Please try again later', false])
+    else if (r.code === 'mail_off') setMsg(['MyLogistics cannot send emails yet. Please try again later', false])
     else setMsg([r.error || 'Something went wrong. Please try again', false])
   }
 

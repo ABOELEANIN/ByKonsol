@@ -7,7 +7,7 @@ import type { WorkspaceModel } from './useWorkspace'
 function saveCsv(t: Table) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(csvBlob(tableCsv(t)))
-  link.download = 'ByKONSOL-table.csv'
+  link.download = 'MyLogistics-table.csv'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

@@ -218,7 +218,7 @@ it('the recovery e-mail is confirmed with the code that was sent to it', async (
   await page.type('mona@x.com', 'input[type=email]')
   await page.type('old one', 'input[type=password]')
   await page.press('SEND CODE')
-  expect(page.text()).toContain('ByKonsol cannot send emails yet')
+  expect(page.text()).toContain('MyLogistics cannot send emails yet')
   reply = { body: { ok: true } }
   await page.press('SEND CODE')
   expect(page.text()).toContain('mona@x.com')

@@ -2148,7 +2148,7 @@ test.describe('the shared inbox', () => {
     await expect(page.getByText('There is already a folder called "Offers"')).toBeVisible()
     await name.fill('Quotes')
     await name.press('Enter')
-    await expect(page.getByText(/Folder created in ByKonsol, but not on the mail server/)).toBeVisible()
+    await expect(page.getByText(/Folder created in MyLogistics, but not on the mail server/)).toBeVisible()
     const quotes = nav.getByRole('button', { name: /Quotes/ })
     await expect(quotes).toBeVisible()
 
@@ -2161,12 +2161,12 @@ test.describe('the shared inbox', () => {
     await expect(rename).toHaveValue('Offers')
     await rename.fill('Prices')
     await rename.press('Enter')
-    await expect(page.getByText(/Renamed in ByKonsol, but not on the mail server/)).toBeVisible()
+    await expect(page.getByText(/Renamed in MyLogistics, but not on the mail server/)).toBeVisible()
     const prices = nav.getByRole('button', { name: /Prices/ })
 
     await nav.getByRole('button', { name: /^Inbox/ }).click()
     await mail('Booking 77').dragTo(prices)
-    await expect(page.getByText(/Moved in ByKonsol, but not on the mail server/)).toBeVisible()
+    await expect(page.getByText(/Moved in MyLogistics, but not on the mail server/)).toBeVisible()
     await expect(mail('Booking 77')).toHaveCount(0)
     expect(folderOf('second')).toBe('Prices')
 
@@ -8810,7 +8810,7 @@ test('back from Google: a person of the app goes in, a new one registers, the ot
     expect(new URL(page.url()).pathname).toBe('/login')
   }
   await back('google_off')
-  await expect(alert).toHaveText('This ByKonsol account is switched off. Ask your organization admin.')
+  await expect(alert).toHaveText('This MyLogistics account is switched off. Ask your organization admin.')
   await back('google_new')
   await page.waitForURL('**/onboarding')
   await back('google_known')
@@ -9645,7 +9645,7 @@ test.describe('registering an organization', () => {
       .last()
     const decide = (name: string) => card.getByRole('button', { name, exact: true }).click()
     await desk.getByText(/^NEW REGISTRATIONS/).click()
-    await expect(card.getByText('An organization with this name is already in ByKonsol')).toBeVisible()
+    await expect(card.getByText('An organization with this name is already in MyLogistics')).toBeVisible()
     await decide('ASK FOR INFORMATION')
     await expect(desk.getByRole('button', { name: 'SEND', exact: true })).toBeDisabled()
     await desk.getByPlaceholder('What do you need to know? The person will see it').fill('Which branch is it?')
@@ -10138,7 +10138,7 @@ test("an organization's own columns are made, filled in on an order, changed and
   await panel.getByRole('button', { name: '+ ADD COLUMN' }).click()
   await panel.getByPlaceholder(/^Column name/).fill('Order no')
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
-  await expect(panel.getByText(/already a ByKonsol column/)).toBeVisible()
+  await expect(panel.getByText(/already a MyLogistics column/)).toBeVisible()
   await panel.getByPlaceholder(/^Column name/).fill('Checked')
   await panel.getByLabel('Type').selectOption('yesno')
   await panel.getByRole('button', { name: 'SAVE COLUMN' }).click()
@@ -10937,14 +10937,14 @@ test('the assistant of the website: answers, what it may not answer, and a lost 
       return { name, value, domain: 'localhost', path: '/' }
     }),
   )
-  const ASK = /^Ask (about ByKONSOL|Nile)$/ // another test changes this name
+  const ASK = /^Ask (about MyLogistics|Nile)$/ // another test changes this name
   const asked: { q: string; session: string; history: { role: string; content: string }[] }[] = []
   await page.route('**/api/assistant', r => {
     const body = r.request().postDataJSON()
     asked.push(body)
     if (body.q === 'lost?') return r.abort()
     if (body.q === 'off topic?')
-      return r.fulfill({ json: { reply: 'I only talk about ByKONSOL.', verdict: 'off_topic' } })
+      return r.fulfill({ json: { reply: 'I only talk about MyLogistics.', verdict: 'off_topic' } })
     return r.fulfill({ json: { reply: 'It plans shipments.', verdict: 'answer' } })
   })
   await page.goto('/')
@@ -10955,7 +10955,7 @@ test('the assistant of the website: answers, what it may not answer, and a lost 
   await expect(box.getByRole('button', { name: 'Send' })).toBeDisabled()
   await question.fill('off topic?')
   await question.press('Enter')
-  await expect(box.getByText('I only talk about ByKONSOL.')).toBeVisible()
+  await expect(box.getByText('I only talk about MyLogistics.')).toBeVisible()
   await question.fill('What does it do?')
   await box.getByRole('button', { name: 'Send' }).click()
   await expect(box.getByText('It plans shipments.')).toBeVisible()

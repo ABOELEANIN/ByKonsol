@@ -343,12 +343,12 @@ function ColumnForm({ f, setF, busy, save }: FormProps) {
 }
 const LockedColumns = ({ columns }: { columns: ColInfo['mandatory'] }) => (
   <>
-    <div style={{ ...lab, marginTop: 8 }}>{`BYKONSOL COLUMNS · LOCKED (${columns.length})`}</div>
+    <div style={{ ...lab, marginTop: 8 }}>{`MYLOGISTICS COLUMNS · LOCKED (${columns.length})`}</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {columns.map(m => (
         <span
           key={m.key}
-          title="ByKonsol column: cannot be removed"
+          title="MyLogistics column: cannot be removed"
           style={{
             fontFamily: mono,
             fontSize: 11,
@@ -558,7 +558,7 @@ export default function CompanyColumnsButton({
                 Your organization&apos;s columns
               </div>
               <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, lineHeight: 1.6 }}>
-                ByKonsol columns are locked and cannot be removed. Columns you add here are seen only by your
+                MyLogistics columns are locked and cannot be removed. Columns you add here are seen only by your
                 organization.
               </div>
             </div>

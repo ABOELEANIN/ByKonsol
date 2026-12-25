@@ -9,7 +9,7 @@ type Cta = SectionOf<'cta'>
 /** The address of a demo e-mail with the chosen topic in its text; any other button stays as it is */
 function withTopic(link: Link, topic: string): Link {
   if (!topic || !link.href.startsWith('mailto:')) return link
-  const text = encodeURIComponent(`Please arrange a ByKONSOL demo focused on: ${topic}.`)
+  const text = encodeURIComponent(`Please arrange a MyLogistics demo focused on: ${topic}.`)
   return { ...link, href: `${link.href}${link.href.includes('?') ? '&' : '?'}body=${text}` }
 }
 

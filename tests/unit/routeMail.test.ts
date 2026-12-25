@@ -149,7 +149,9 @@ describe('a folder renamed', () => {
   })
   it('keeps the new name here when the server fails', async () => {
     world({ email_folders: folder() })
-    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).warning).toMatch(/^Renamed in ByKonsol, but/)
+    expect((await run({ action: 'rename', id: FOLDER, name: 'Duties' })).warning).toMatch(
+      /^Renamed in MyLogistics, but/,
+    )
   })
 })
 
@@ -238,7 +240,7 @@ describe('a conversation moved to another folder', () => {
     expect(db.own.writes()).toEqual([])
     world(place(null), { 'rpc.fn_email_smtp_creds': null })
     expect((await run({ action: 'move', thread_id: THREAD, folder_id: FOLDER })).warning).toMatch(
-      /^Moved in ByKonsol, but/,
+      /^Moved in MyLogistics, but/,
     )
   })
 })
@@ -403,7 +405,7 @@ describe('sending an e-mail', () => {
     expect(res).toEqual({
       status: 200,
       ok: true,
-      warning: expect.stringMatching(/^Sent, but ByKonsol could not file a copy: full/),
+      warning: expect.stringMatching(/^Sent, but MyLogistics could not file a copy: full/),
     })
   })
 })

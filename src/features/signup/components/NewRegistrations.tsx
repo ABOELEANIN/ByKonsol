@@ -10,8 +10,8 @@ import { post } from '../lib/post'
 
 type Action = 'NEW' | 'MATCH' | 'INFO' | 'REJECT' | 'LM' | 'LD' | 'USER'
 const HOLD = {
-  TAX: 'An organization with this Tax ID is already in ByKonsol',
-  NAME: 'An organization with this name is already in ByKonsol',
+  TAX: 'An organization with this Tax ID is already in MyLogistics',
+  NAME: 'An organization with this name is already in MyLogistics',
   LIMIT: 'More than 30 organizations registered in one day',
 }
 const DONE: Record<Action, string> = {
@@ -45,7 +45,7 @@ function ExtraOrganizations({ orgs }: { orgs: Registration['extra_orgs'] }) {
             {!o.tax_fits && <TaxWarning />}
             {o.exists && (
               <span style={{ color: C.amber, marginInlineStart: 8 }}>
-                <span>Already in ByKonsol, will not be linked</span>
+                <span>Already in MyLogistics, will not be linked</span>
                 <span translate="no">: {o.exists}</span>
               </span>
             )}
@@ -273,7 +273,7 @@ export default function NewRegistrations({ onChanged }: { onChanged?: () => void
         {skipped.length > 0 && (
           <div style={{ ...line, color: C.amber }}>
             <span>
-              These organizations are already in ByKonsol, so they were not given to the new Logistics Director
+              These organizations are already in MyLogistics, so they were not given to the new Logistics Director
             </span>
             <span translate="no">: {skipped.join(', ')}</span>
           </div>

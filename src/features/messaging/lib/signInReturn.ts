@@ -76,7 +76,7 @@ async function saveMailbox(req: NextRequest, provider: MailProvider, saved: Save
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user || user.id !== saved.uid) throw new Error('Please sign in to ByKonsol again, then retry')
+  if (!user || user.id !== saved.uid) throw new Error('Please sign in to MyLogistics again, then retry')
 
   const token = await tokenFor(provider, req.nextUrl.origin, p.code)
   const { email, name } = await provider.who(token)

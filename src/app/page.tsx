@@ -43,12 +43,13 @@ async function chosenLocale() {
   }
 }
 
-const GREETING = 'Hi! I can explain how ByKONSOL works and how it helps logistics teams. What would you like to know?'
+const GREETING =
+  'Hi! I can explain how MyLogistics works and how it helps logistics teams. What would you like to know?'
 type WidgetProps = { saved: AssistantText | null; theme: ReturnType<typeof normalize>['theme'] }
 const Assistant = ({ saved, theme }: WidgetProps) =>
   saved?.enabled === false ? null : (
     <AssistantWidget
-      title={saved?.title || 'Ask about ByKONSOL'}
+      title={saved?.title || 'Ask about MyLogistics'}
       theme={theme}
       greeting={saved?.greeting || GREETING}
     />

@@ -35,7 +35,7 @@ export const linkKind = (href: string): LinkKind =>
 /** The address of a button for what was chosen. */
 export function linkHref(kind: LinkKind, to: { email: string; section: string; web: string }): string {
   if (kind === 'login') return '/login'
-  if (kind === 'email') return `mailto:${to.email}?subject=ByKONSOL%20demo%20request`
+  if (kind === 'email') return `mailto:${to.email}?subject=MyLogistics%20demo%20request`
   return kind === 'section' ? `#${to.section}` : to.web.trim()
 }
 export const webAddress = (text: string) => /^(https?:\/\/|\/)\S+/.test(text.trim())

@@ -10,14 +10,14 @@ import { loginNoteCookie } from '@/infra/session/loginNote'
 export const dynamic = 'force-dynamic'
 
 const AGAIN = 'Sign-in did not complete. Please try again.'
-const SWITCHED_OFF = 'This ByKonsol account is switched off. Ask your organization admin.'
+const SWITCHED_OFF = 'This MyLogistics account is switched off. Ask your organization admin.'
 
 /** Why the other side sent the person back without a sign-in. */
 const refusedBecause = (d: string) =>
   /provider is not enabled/i.test(d)
     ? 'That sign-in option is not switched on yet.'
     : /signups? not allowed/i.test(d)
-      ? 'New registrations are not open yet. If you already have a ByKonsol account, sign in with your username and password.'
+      ? 'New registrations are not open yet. If you already have a MyLogistics account, sign in with your username and password.'
       : `Sign-in did not complete: ${d}`
 
 /**
@@ -31,7 +31,7 @@ async function handOver(supabase: Awaited<ReturnType<typeof createClient>>, admi
   await admin.auth.admin.deleteUser(sso.id).catch(() => {})
   if (login.error) return AGAIN
   if (!login.data)
-    return `Your organization sign-in worked, but no ByKonsol account uses ${email || 'that email'}. Ask your organization admin to create your login with this email.`
+    return `Your organization sign-in worked, but no MyLogistics account uses ${email || 'that email'}. Ask your organization admin to create your login with this email.`
   const profile = await profileById(admin, login.data as string)
   if (profile.error) return AGAIN
   if (profile.data?.is_active === false) return SWITCHED_OFF

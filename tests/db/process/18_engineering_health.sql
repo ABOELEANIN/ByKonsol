@@ -53,7 +53,7 @@ update audit.outage_mail set posted_at = now() - interval '3 minutes';
 select t.ok('outage mail', 'it is tried again after two minutes', audit.fn_outage_mail_post() = 1);
 create temp table taken as select public.fn_outage_mail_take(key) m from audit.outage_mail;
 select t.ok('outage mail', 'the message goes from the mailbox of the owner',
-  m ->> 'address' = 'owner@example.com' and m ->> 'password' = 'test-only' and m ->> 'subject' like 'ByKonsol does not answer since __:__' and m ->> 'text' like '%Answer: 503%', (m - 'password')::text) from taken;
+  m ->> 'address' = 'owner@example.com' and m ->> 'password' = 'test-only' and m ->> 'subject' like 'MyLogistics does not answer since __:__' and m ->> 'text' like '%Answer: 503%', (m - 'password')::text) from taken;
 select t.ok('outage mail', 'a key works once', public.fn_outage_mail_take((select key from audit.outage_mail)) is null);
 select public.fn_outage_mail_done((select key from audit.outage_mail), 'refused');
 select t.ok('outage mail', 'a refusal is kept and it stays to be sent', error = 'refused' and sent_at is null) from audit.outage_mail;
@@ -67,10 +67,10 @@ select t.ok('outage mail', 'and is not asked for again', audit.fn_outage_mail_po
 insert into net._http_response (id, status_code, timed_out) select request_id, 200, false from audit.uptime_state;
 select audit.fn_uptime_tick();
 select t.ok('outage mail', 'when it is over the second e-mail says so',
-  public.fn_outage_mail_take(key) ->> 'subject' = 'ByKonsol answers again') from audit.outage_mail where kind = 'end';
+  public.fn_outage_mail_take(key) ->> 'subject' = 'MyLogistics answers again') from audit.outage_mail where kind = 'end';
 insert into audit.outage_mail (kind) values ('test');
 select audit.fn_outage_mail_post();
-select t.ok('outage mail', 'the test says that it is a test', public.fn_outage_mail_take(key) ->> 'text' like 'This is a test. ByKonsol works.%') from audit.outage_mail where kind = 'test';
+select t.ok('outage mail', 'the test says that it is a test', public.fn_outage_mail_take(key) ->> 'text' like 'This is a test. MyLogistics works.%') from audit.outage_mail where kind = 'test';
 insert into audit.outage_mail (kind, tries, posted_at) values ('test', 3, now() - interval '1 hour');
 select t.ok('outage mail', 'after three tries it stops', audit.fn_outage_mail_post() = 0);
 select t.ok('outage mail', 'only the function outage-mail may ask', not exists (

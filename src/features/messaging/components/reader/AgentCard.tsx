@@ -12,7 +12,7 @@ function WhatFor({ m, a }: { m: InboxM; a: Agent }) {
   const { refs } = m
   return (
     <span style={{ flex: 1, minWidth: 180, color: C.sec }}>
-      The ByKonsol AI started this email to ask for <b style={{ color: C.text }}>{intentText(a.intent)}</b>
+      The MyLogistics AI started this email to ask for <b style={{ color: C.text }}>{intentText(a.intent)}</b>
       {a.shipment_id && (
         <>
           {' '}

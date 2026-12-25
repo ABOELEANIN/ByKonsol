@@ -113,7 +113,7 @@ describe.each(['google', 'microsoft'] as const)('connecting a mailbox with %s', 
   it.each([
     ['another secret', { state: 'other', code: 'C' }, saved(), /took too long or was opened in another browser/],
     ['no secret at all', { state: '', code: 'C' }, undefined, /took too long/],
-    ['another person', { state: 'S', code: 'C' }, saved({ uid: FN }), /sign in to ByKonsol again/],
+    ['another person', { state: 'S', code: 'C' }, saved({ uid: FN }), /sign in to MyLogistics again/],
     ['a refusal', { error: 'access_denied' }, saved(), /was cancelled/],
     ['another error', { error: 'server_error' }, saved(), /said: server_error/],
   ])('%s: nothing is asked and nothing is saved', async (_, query, cookie, text) => {
@@ -153,7 +153,9 @@ it('an administrator of Microsoft 365 who must approve is named', async () => {
     { error: 'access_denied', error_description: 'Need admin approval\r\nTrace 1' },
     {},
   )
-  expect(problem(to)).toBe('Your Microsoft 365 admin must approve ByKonsol first. Microsoft said: Need admin approval')
+  expect(problem(to)).toBe(
+    'Your Microsoft 365 admin must approve MyLogistics first. Microsoft said: Need admin approval',
+  )
 })
 
 describe('WhatsApp calls', () => {
