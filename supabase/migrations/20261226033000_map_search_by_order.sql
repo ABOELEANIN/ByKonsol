@@ -2,7 +2,7 @@
 -- order number, code, name in every language, HS code, bar code and part number of the Goods & Services.
 -- One row for each shipment: which of the words it has (w, counted from 1) and up to three orders or lines that have them.
 
-create function public.fn_map_order_search(p_words text[], p_company uuid default null, p_lang text default 'en') returns jsonb
+create or replace function public.fn_map_order_search(p_words text[], p_company uuid default null, p_lang text default 'en') returns jsonb
 language plpgsql stable security definer set search_path to ''
 as $function$
 declare v_admin boolean := public.is_platform_admin(); v_dir uuid[] := public.fn_director_companies(); v_scope uuid[]; v_words text[]; v_off uuid[]; r jsonb;
@@ -27,12 +27,25 @@ begin
     union
     select i.shipment_id, l.purchase_order_line_id, l.sales_order_line_id
     from ops.commercial_invoice i join ship on ship.id = i.shipment_id join ops.commercial_invoice_line l on l.invoice_id = i.id
+  ), named as (
+    -- orders a shipment starts from, or its invoice names: with all their lines until the shipment has lines of the order
+    select x.shipment_id, x.po_id, x.so_id from ops.shipment_order x join ship on ship.id = x.shipment_id
+    union
+    select i.shipment_id, i.purchase_order_id, i.sales_order_id from ops.commercial_invoice i join ship on ship.id = i.shipment_id
   ), line as materialized (
     select link.shipment_id, 'PO' as kind, o.order_no, l.line_no, l.item_code, l.description_en, l.description_ar, l.hs_code, l.item_organization_uid, l.item_ref
     from link join public.purchase_order_lines l on l.id = link.po_line_id join public.purchase_orders o on o.id = l.order_id
     union all
     select link.shipment_id, 'SO', o.order_no, l.line_no, l.item_code, l.description_en, l.description_ar, l.hs_code, l.item_organization_uid, l.item_ref
     from link join public.sales_order_lines l on l.id = link.so_line_id join public.sales_orders o on o.id = l.order_id
+    union all
+    select n.shipment_id, 'PO', o.order_no, l.line_no, l.item_code, l.description_en, l.description_ar, l.hs_code, l.item_organization_uid, l.item_ref
+    from named n join public.purchase_orders o on o.id = n.po_id left join public.purchase_order_lines l on l.order_id = o.id
+    where not exists (select 1 from link k join public.purchase_order_lines kl on kl.id = k.po_line_id where k.shipment_id = n.shipment_id and kl.order_id = o.id)
+    union all
+    select n.shipment_id, 'SO', o.order_no, l.line_no, l.item_code, l.description_en, l.description_ar, l.hs_code, l.item_organization_uid, l.item_ref
+    from named n join public.sales_orders o on o.id = n.so_id left join public.sales_order_lines l on l.order_id = o.id
+    where not exists (select 1 from link k join public.sales_order_lines kl on kl.id = k.so_line_id where k.shipment_id = n.shipment_id and kl.order_id = o.id)
   ), goods as materialized (
     select g.organization_uid, g.item_code, goods_services.names(g.organization_uid, g.item_code, g.name_i18n) as names, concat_ws(' ', g.barcode, g.manufacturer_part_no) as codes
     from goods_services.goods_services g

@@ -9382,7 +9382,14 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   })
   const all = [
     ship(1, 'a', {}),
-    ship(2, 'a', { direction: 'EXPORT', mode: 'AIR', module: 'FOU', shipper: 'Rose Export', eta: day(20) }),
+    ship(2, 'a', {
+      direction: 'EXPORT',
+      mode: 'AIR',
+      mots: ['AIR', 'EXPRESS'],
+      module: 'FOU',
+      shipper: 'Rose Export',
+      eta: day(20),
+    }),
     ship(3, 'b', { status: 'AT_CUSTOMS', eta: day(-1), lsp: 'Slow Line' }),
     ship(4, 'b', { status: 'DELIVERED', status_at: day(-1), mode: 'LAND', direction: 'LOCAL' }),
   ]
@@ -9412,8 +9419,18 @@ test('My MAP: search, filters, counts and organizations show the right shipments
   await see(2)
   await expect.soft(button('Export')).toHaveAttribute('aria-pressed', 'true')
   await button('Clear all').click()
-  await button('Land').click()
+  await expect(page.getByRole('group', { name: 'Mode of transport' }).getByRole('button')).toHaveText([
+    'All',
+    'Sea',
+    'Air',
+    'Road',
+    'Rail',
+    'Express',
+  ])
+  await button('Road').click()
   await see(4)
+  await button('Express').click()
+  await see(2)
   await button('Clear all').click()
 
   // the counts, and a click on one of them

@@ -52,6 +52,8 @@ describe('filters of My MAP', () => {
     [{ dir: 'IMPORT' }, true],
     [{ dir: 'EXPORT' }, false],
     [{ mode: 'AIR' }, false],
+    [{ mode: 'SEA' }, true],
+    [{ q: 'sea' }, true],
     [{ load: 'CNS' }, true],
     [{ load: 'FCL' }, false],
     [{ q: 'consolidation' }, true],
@@ -67,6 +69,15 @@ describe('filters of My MAP', () => {
     [{ q: ' lotus ' }, true],
     [{ q: 'nothing' }, false],
   ])('%j gives %s', (f, shown) => expect(passes(s, { ...NONE, ...f })).toBe(shown))
+
+  it('a journey is found under every mode of transport it has', () => {
+    const by = (mode: string, s: Partial<Ship>) => passes(ship('9', s), { ...NONE, mode })
+    expect(by('ROAD', { mots: ['ROAD', 'SEA'] })).toBe(true)
+    expect(by('SEA', { mots: ['ROAD', 'SEA'] })).toBe(true)
+    expect(by('AIR', { mode: 'AIR', mots: ['EXPRESS'] })).toBe(false)
+    expect(by('RAIL', { mode: 'LAND', mots: ['RAIL'] })).toBe(true)
+    expect(by('ROAD', { mode: 'LAND', mots: null })).toBe(true)
+  })
 
   it('the customs layer keeps what is at the border and what misses a document', () => {
     const f = { ...NONE, customs: true }

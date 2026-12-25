@@ -1,7 +1,7 @@
 -- The search of My MAP finds a shipment by its purchase and sales orders and by their lines (owner, 25 Dec 2026).
 reset role;
 select t.as_person('manager');
-select t.ship('MAP-PO'); select t.ship('MAP-SO'); select t.ship('MAP-TEST'); select t.ship('MAP-NONE');
+select t.ship('MAP-PO'); select t.ship('MAP-SO'); select t.ship('MAP-TEST'); select t.ship('MAP-NONE'); select t.ship('MAP-START');
 set session_replication_role = replica;
 update public.shipments set is_test = true where id = t.id('MAP-TEST');
 insert into public.purchase_orders (id, tenant_id, stakeholder_id, order_no, order_date) values (md5('map_po')::uuid, t.id('NILE'), t.id('DELTA'), 'MAPO-77', current_date);
@@ -14,6 +14,12 @@ insert into public.sales_order_lines (id, order_id, tenant_id, line_no, item_cod
 insert into ops.shipment_line (shipment_id, tenant_id, po_line_id, so_line_id, quantity, uom) values
   (t.id('MAP-PO'), t.id('NILE'), md5('map_po1')::uuid, null, 10, 'KG'), (t.id('MAP-PO'), t.id('NILE'), md5('map_po2')::uuid, null, 10, 'KG'),
   (t.id('MAP-SO'), t.id('NILE'), null, md5('map_so1')::uuid, 5, 'KG'), (t.id('MAP-TEST'), t.id('NILE'), md5('map_po1')::uuid, null, 1, 'KG');
+-- starts from an approved order, its goods are not loaded yet
+delete from ops.shipment_order where shipment_id = t.id('MAP-START');
+insert into public.purchase_orders (id, tenant_id, stakeholder_id, order_no, order_date) values (md5('map_start')::uuid, t.id('NILE'), t.id('DELTA'), 'MAPO-99', current_date);
+insert into public.purchase_order_lines (id, order_id, tenant_id, line_no, item_code, description_en, uom, qty, unit_price, line_key) values
+  (md5('map_start1')::uuid, md5('map_start')::uuid, t.id('NILE'), 1, 'YK-ZIP', 'Yellow zip', 'PCS', 10, 1, 'map4');
+insert into ops.shipment_order (shipment_id, tenant_id, po_id) values (t.id('MAP-START'), t.id('NILE'), md5('map_start')::uuid);
 set session_replication_role = origin;
 
 create function t.finds(words text[], lang text default 'en') returns jsonb language sql stable as $$ select public.fn_map_order_search(words, null, lang) $$;
@@ -29,6 +35,7 @@ select t.ok('map search', 'an SO number finds its shipment', t.found_ships('{MAS
 select t.ok('map search', 'a code finds the one line', t.finds('{zq-dye-2}') -> 0 -> 'found' = '[{"kind": "PO", "no": "MAPO-77", "line": 2, "code": "ZQ-DYE-2", "name": "Quartz scarlet"}]', t.finds('{zq-dye-2}')::text);
 select t.ok('map search', 'a name finds the lines of purchase and sales orders', t.found_ships('{quartz}') = 'MAP-PO MAP-SO');
 select t.ok('map search', 'an Arabic name too, shown in Arabic', t.finds('{نيلي}', 'ar') -> 0 -> 'found' -> 0 ->> 'name' = 'صبغة نيلي', t.finds('{نيلي}', 'ar')::text);
+select t.ok('map search', 'the approved order a shipment starts from finds it, by number and by line', t.found_ships('{mapo-99}') = 'MAP-START' and t.found_ships('{yk-zip}') = 'MAP-START', t.finds('{yk-zip}')::text);
 select t.ok('map search', 'an HS code too', t.found_ships('{3204170000}') like '%MAP-PO%');
 select t.ok('map search', 'it tells which words an order has', t.finds('{mapo-77,nowhere,indigo}') -> 0 -> 'w' = '[1, 3]', t.finds('{mapo-77,nowhere,indigo}')::text);
 select t.ok('map search', 'the line with most words comes first', t.finds('{quartz,scarlet}') @> '[{"found": [{"line": 2}]}]' and (select x -> 'found' -> 0 ->> 'line' = '2' from jsonb_array_elements(t.finds('{quartz,scarlet}')) x where x ->> 'id' = t.id('MAP-PO')::text));

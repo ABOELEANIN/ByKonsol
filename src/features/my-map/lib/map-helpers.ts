@@ -2,7 +2,7 @@
 import type * as Leaflet from 'leaflet'
 import type { Ship } from './mapLib'
 import { loadLabel } from '@/shared/lib/loadTypes'
-import { STATUS, DIR_LABEL, MODE_LABEL } from './mapLib'
+import { STATUS, DIR_LABEL, motText } from './mapLib'
 
 export type Sel =
   { type: 'carrier'; key: string } | { type: 'place'; key: string } | { type: 'ship'; id: string } | null
@@ -183,7 +183,7 @@ export function matches(s: Ship, q: string, inOrders?: ReadonlySet<string>) {
     s.lsp,
     STATUS[s.status]?.label,
     DIR_LABEL[s.direction],
-    MODE_LABEL[s.mode],
+    ...motText(s),
     loadLabel(s.load),
     s.status,
   ]

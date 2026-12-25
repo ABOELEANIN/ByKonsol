@@ -122,6 +122,7 @@ describe('journey of a shipment', () => {
   it('understands older words', () => {
     expect(['GRP', 'LTL', 'CNS'].map(modeOf)).toEqual(['LAND', 'LAND', 'SEA'])
     expect(['Air freight', 'TRUCK', 'FCL', null].map(modeOf)).toEqual(['AIR', 'LAND', 'SEA', ''])
+    expect(['RAIL', 'Rail freight', 'EXPRESS', 'Courier'].map(modeOf)).toEqual(['RAIL', 'RAIL', 'EXPRESS', 'EXPRESS'])
   })
   it('keeps a load type only with the way to travel it belongs to', () => {
     expect([loadFor('SEA', 'CNS'), loadFor('LAND', 'CNS'), loadFor('AIR', 'FCL'), loadFor('', 'FTL')]).toEqual([

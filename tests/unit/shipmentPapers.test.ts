@@ -74,6 +74,7 @@ describe('the papers of a shipment', () => {
   })
   it('the transport document follows how the goods travel', () => {
     expect(kinds({ ...papers, mode: 'AIR' })[2]).toBe('air_waybill')
+    expect(kinds({ ...papers, mode: 'EXPRESS' })[2]).toBe('air_waybill')
     expect(kinds({ ...papers, mode: 'LAND' })[2]).toBe('road_consignment_note')
     expect(fact(2, 'ORIGINALS', { ...papers, mode: 'LAND' })).toBeUndefined()
     expect(kinds({ ...papers, mode: null })).not.toContain('bill_of_lading')

@@ -25,6 +25,8 @@ export type Ship = {
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null
   mode: 'SEA' | 'AIR' | 'LAND'
+  /** every mode of transport of its journey: SEA, AIR, ROAD, RAIL, EXPRESS */
+  mots?: string[] | null
   /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
   load?: string | null
   status: string
@@ -117,7 +119,17 @@ export const STATUS: Record<string, { label: string; color: string }> = {
   DELIVERED: { label: 'Delivered', color: '#818CF8' },
 }
 export const DIR_LABEL: Record<string, string> = { IMPORT: 'Import', EXPORT: 'Export', LOCAL: 'Local' }
-export const MODE_LABEL: Record<string, string> = { SEA: 'Sea', AIR: 'Air', LAND: 'Land' }
+/** The modes of transport, as in Master Data (md.mot) */
+export const MOT_LABEL: Record<string, string> = {
+  SEA: 'Sea',
+  AIR: 'Air',
+  ROAD: 'Road',
+  RAIL: 'Rail',
+  EXPRESS: 'Express',
+}
+/** How a shipment travels; a sample has no legs, so it says only by sea, air or land */
+export const motsOf = (s: Ship): string[] => (s.mots?.length ? s.mots : [s.mode === 'LAND' ? 'ROAD' : s.mode])
+export const motText = (s: Ship) => motsOf(s).map(m => MOT_LABEL[m])
 export const KIND_LABEL: Record<string, string> = { VESSEL: 'Vessel', FLIGHT: 'Flight', TRUCK: 'Truck' }
 export const KIND_COLOR: Record<string, string> = { VESSEL: '#38BDF8', FLIGHT: '#A855F7', TRUCK: '#F59E0B' }
 

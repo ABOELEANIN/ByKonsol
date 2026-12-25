@@ -1,5 +1,5 @@
 // What My MAP shows of the shipments it has: filters, counts, and the carriers and places they are on.
-import { catOf } from './mapLib'
+import { catOf, motsOf } from './mapLib'
 import type { Carrier, MapData, Ship } from './mapLib'
 import { loadsAmong } from '@/shared/lib/loadTypes'
 import { matches, placeKey } from './map-helpers'
@@ -10,6 +10,7 @@ const DAY = 86_400_000
 
 export type MapFilter = {
   dir: string
+  /** mode of transport: SEA, AIR, ROAD, RAIL or EXPRESS */
   mode: string
   load: string
   module: string
@@ -50,7 +51,8 @@ const same = (wanted: string, ...values: (string | null | undefined)[]) => !want
 const AT_BORDER = ['ARRIVED', 'AT_CUSTOMS', 'EXPORT_CUSTOMS', 'CLEARED']
 
 /** The right way, by sea, air or land, and the right load type */
-const travels = (s: Ship, f: MapFilter) => same(f.dir, s.direction) && same(f.mode, s.mode) && same(f.load, s.load)
+const travels = (s: Ship, f: MapFilter) =>
+  same(f.dir, s.direction) && same(f.mode, ...motsOf(s)) && same(f.load, s.load)
 
 export const passes = (s: Ship, f: MapFilter) =>
   travels(s, f) &&
