@@ -1,6 +1,7 @@
 // The Excel form for orders: what the empty form asks for, and what the reader makes of every cell.
 import { describe, expect, it, vi } from 'vitest'
-import { buildOrderWorkbook, KIND_LABEL, parseOrderWorkbook, saveBlob } from '@/features/orders/lib/ordersExcel'
+import { buildOrderWorkbook, KIND_LABEL, parseOrderWorkbook } from '@/features/orders/lib/ordersExcel'
+import { saveBlob } from '@/shared/lib/download'
 import type { OrderKind } from '@/features/orders/lib/ordersExcel'
 
 type Cell = string | number | Date | null | object

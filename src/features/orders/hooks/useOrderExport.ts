@@ -2,7 +2,8 @@
 import { errorText } from '@/shared/lib/format'
 import { exportRowsOf, type Lists } from '../lib/importRules'
 import { ordersToCsv } from '../lib/ordersBulk'
-import { KIND_LABEL, buildOrderWorkbook, saveBlob, type OrderKind } from '../lib/ordersExcel'
+import { saveBlob } from '@/shared/lib/download'
+import { KIND_LABEL, buildOrderWorkbook, type OrderKind } from '../lib/ordersExcel'
 import { today, type Order } from '../lib/ordersShared'
 import type { Flash } from './useOrderList'
 

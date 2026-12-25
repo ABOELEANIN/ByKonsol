@@ -1,6 +1,7 @@
 // Order import from ERP exports (R-001): CSV reading and column suggestions.
 import { describe, expect, it } from 'vitest'
-import { looksLikeHeader, parseCsv, suggestFromHeader } from '@/features/orders/lib/ordersMapping'
+import { looksLikeHeader, suggestFromHeader } from '@/features/orders/lib/ordersMapping'
+import { parseCsv } from '@/shared/lib/sheet'
 
 describe('parseCsv', () => {
   it('handles quotes, commas and line breaks inside quotes', () => {

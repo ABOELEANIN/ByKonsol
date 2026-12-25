@@ -19,6 +19,8 @@ export type RecipeProps = {
   onChanged: (id?: number | null) => void
 }
 
+const DONE = { DELETE: 'Draft deleted', RETIRE: 'Bill of material retired', APPROVE: 'Bill of material approved' }
+
 /** The recipe as the fields of the screen hold it: numbers as text */
 const headOf = (r: Any) =>
   ({
@@ -93,7 +95,8 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     }
   }, [id, supabase, tenant, turn])
 
-  const edit = meta.can_write && h.status === 'DRAFT'
+  const byHand = meta.can_write && meta.entry_mode !== 'SOURCE'
+  const edit = byHand && h.status === 'DRAFT'
   const up = (p: Partial<Any>) => setH(x => ({ ...x, ...p }))
   const setLine = (i: number, p: Partial<Line>) => setLines(ls => ls.map((l, k) => (k === i ? { ...l, ...p } : l)))
 
@@ -123,13 +126,13 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     }
     onChanged(rid)
   }
-  async function act(action: 'RETIRE' | 'DELETE') {
+  async function act(action: 'RETIRE' | 'DELETE' | 'APPROVE') {
     setBusy(true)
     const { error } = await recipeStatus(supabase, { p_tenant: tenant, p_recipe_id: id, p_action: action })
     setBusy(false)
     if (error) return flash(errMsg(error), false)
-    flash(action === 'DELETE' ? 'Draft deleted' : 'Bill of material retired')
-    if (action === 'RETIRE') setTurn(n => n + 1)
+    flash(DONE[action])
+    if (action !== 'DELETE') setTurn(n => n + 1)
     onChanged(action === 'DELETE' ? null : id)
   }
   async function newVersion() {
@@ -171,6 +174,7 @@ export function useRecipe({ id, startItem, meta, supabase, flash, tenant, onChan
     loaded,
     why,
     again: () => setTurn(n => n + 1),
+    byHand,
     edit,
     save,
     act,

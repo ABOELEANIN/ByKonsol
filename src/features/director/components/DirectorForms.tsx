@@ -80,7 +80,7 @@ const PLACE: Line[] = [
   { k: 'CITY', label: 'CITY' },
   { k: 'ADDRESS', label: 'ADDRESS' },
 ]
-const SORTS: Record<'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS', Sort> = {
+const SORTS: Record<'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS & SITES', Sort> = {
   'GOODS & SERVICES': {
     title: 'NEW GOODS/SERVICE',
     hint: OWN_COPY,
@@ -105,7 +105,7 @@ const SORTS: Record<'EXTERNAL ORGANIZATIONS' | 'GOODS & SERVICES' | 'LOCATIONS',
         p: { name: v.name, country: v.country, tax: noTax ? '' : v.tax, alias: v.alias, roles: types },
       }),
   },
-  LOCATIONS: {
+  'LOCATIONS & SITES': {
     title: 'NEW LOCATION',
     hint: OWN_COPY,
     lines: PLACE,

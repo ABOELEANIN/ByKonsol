@@ -1,7 +1,7 @@
 'use client'
 import type { OrdersM } from './useOrders'
 import { Btn, C, PageHeader, exo, mono } from '@/shared/ui/kit'
-import { OrderEntryNote } from './OrderEntry'
+import { OrderEntryNote } from './OrderEntryNote'
 import { PendingParties, TemporaryIds } from './OrderParties'
 import { sel } from './orderStyles'
 import { Order, STATUS } from '../lib/ordersShared'

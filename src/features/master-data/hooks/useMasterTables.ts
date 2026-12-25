@@ -5,6 +5,7 @@ import { createClient } from '@/infra/supabase/client'
 import { companyRows } from '@/infra/session/companies'
 import { rowsOf } from '@/shared/lib/answers'
 import { errMsg } from '@/shared/ui/kit'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
 import { useWindow } from '@/shared/ui/useWindow'
 import { refusal } from '@/shared/ui/refusal'
 import { withCompanyCols } from '../components/CompanyColumns'
@@ -81,12 +82,18 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([])
   const [selId, setSelId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [busy, setBusy] = useState(false)
   const form = useWindow<EditRow>()
   const design = useWindow<Tbl>()
   const list = useMasterRows(supabase, selId)
   const { setQ, loadRows } = list
   const sel = tables.find(t => t.id === selId) || null
+
+  const rights = rightsOn(sel, me, levels)
+  // locations & sites come in as the organization chose; every other list by hand
+  const isLocations = sel?.code === 'LOC'
+  const ways = useEntryMode(isLocations ? rights.writeTenant : '', 'LOC', flash)
 
   const loadTables = useCallback(async () => {
     // counting every list takes seconds: the numbers fill in later, the lists do not wait for them
@@ -185,7 +192,12 @@ export function useMasterTables({ me, only, initial, initialQ, flash }: Props) {
       setQ('')
     },
     ...list,
-    ...rightsOn(sel, me, levels),
+    ...rights,
+    canWrite: rights.canWrite && ways.manual,
+    canUpload: isLocations && rights.canWrite && ways.source,
+    entryMode: ways.mode,
+    uploading,
+    setUploading,
     form,
     busy,
     saveRow,

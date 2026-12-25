@@ -4,6 +4,9 @@ import { createClient } from '@/infra/supabase/client'
 import { useRouter } from 'next/navigation'
 import { taxAnswered } from '@/shared/lib/taxId'
 import { NoTaxId } from '@/shared/ui/NoTaxId'
+import { EntryNote } from '@/shared/ui/EntryNote'
+import { useEntryMode } from '@/shared/ui/useEntryMode'
+import { SOURCE_ONLY } from './partnersShared'
 import { companyUpdate, requestStakeholder } from '../data/partners'
 
 /** The partner being edited (core.organizations row fields this form shows). */
@@ -221,7 +224,9 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
 
-  const ready = !!form.name.trim() && (isEdit || taxAnswered({ tax: form.tax_id, none: noTax }))
+  // an organization that reads them from a source only adds none by hand
+  const ways = useEntryMode(isEdit ? '' : tenantId, 'EXT', setErr)
+  const ready = ways.manual && !!form.name.trim() && (isEdit || taxAnswered({ tax: form.tax_id, none: noTax }))
   const update = (part: Partial<Form>) => setForm(f => ({ ...f, ...part }))
 
   async function save() {
@@ -246,6 +251,7 @@ export default function StakeholderForm({ stakeholder, tenantId }: { stakeholder
       }}
       style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
     >
+      <EntryNote mode={ways.manual ? 'BOTH' : 'SOURCE'} manual="" source={SOURCE_ONLY} />
       <Identity {...{ form, update, isEdit, noTax, setNoTax }} />
       <Contact form={form} update={update} />
       <Active form={form} update={update} />

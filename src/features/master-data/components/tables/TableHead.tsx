@@ -4,6 +4,7 @@ import { Badge, Btn, C, Input, exo, mono, orb } from '@/shared/ui/kit'
 import type { MasterTablesM } from '../../hooks/useMasterTables'
 import CompanyColumnsButton from '../CompanyColumns'
 import { LV_COLOR, LV_SHORT, ROLE_COLS, gc, type Me, type Tbl } from '../masterTablesShared'
+import { EntryNote } from '@/shared/ui/EntryNote'
 import { Sign } from '@/shared/ui/Sign'
 
 function whose(sel: Tbl, companyName: (id: string) => string) {
@@ -35,6 +36,32 @@ const Access = ({ access }: { access: Tbl['access'] }) => (
   </div>
 )
 
+/** The search, and what this person may do with the list */
+function Buttons({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }) {
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      <Input value={m.q} onChange={e => m.setQ(e.target.value)} placeholder="Search rows…" style={{ width: 220 }} />
+      {m.canUpload && (
+        <Btn variant="ghost" color={C.blue} onClick={() => m.setUploading(true)}>
+          UPLOAD
+        </Btn>
+      )}
+      {m.canWrite && (
+        <Btn onClick={() => m.form.open({ row: null, data: {}, tenant: m.writeTenant, at: [], ad: [] })}>+ ROW</Btn>
+      )}
+      <CompanyColumnsButton code={sel.code} onChanged={() => void m.loadTables()} />
+      {me.isSuperAdmin && (
+        <Btn
+          variant="ghost"
+          onClick={() => m.design.open({ ...structuredClone(sel), cols: sel.cols.filter(c => !c.cx) })}
+        >
+          <Sign name="edit" /> TABLE
+        </Btn>
+      )}
+    </div>
+  )
+}
+
 /** What the chosen list is, who may do what with it, and its search. */
 export function TableHead({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }) {
   return (
@@ -55,25 +82,18 @@ export function TableHead({ m, sel, me }: { m: MasterTablesM; sel: Tbl; me: Me }
           {m.q ? ' MATCHING' : ''} · {sel.cols.length} COLUMNS
         </div>
         {me.isPlatformAdmin && sel.access && <Access access={sel.access} />}
+        <div style={{ marginTop: 6 }}>
+          <EntryNote
+            mode={m.entryMode}
+            manual="Locations & sites are entered by hand only. Uploading is switched off in Settings."
+            source="Locations & sites are read from a source only. Adding and editing by hand is switched off in Settings."
+          />
+        </div>
         {sel.descr && (
           <div style={{ fontFamily: exo, fontSize: 13, color: C.sec, marginTop: 6, maxWidth: 900 }}>{sel.descr}</div>
         )}
       </div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <Input value={m.q} onChange={e => m.setQ(e.target.value)} placeholder="Search rows…" style={{ width: 220 }} />
-        {m.canWrite && (
-          <Btn onClick={() => m.form.open({ row: null, data: {}, tenant: m.writeTenant, at: [], ad: [] })}>+ ROW</Btn>
-        )}
-        <CompanyColumnsButton code={sel.code} onChanged={() => void m.loadTables()} />
-        {me.isSuperAdmin && (
-          <Btn
-            variant="ghost"
-            onClick={() => m.design.open({ ...structuredClone(sel), cols: sel.cols.filter(c => !c.cx) })}
-          >
-            <Sign name="edit" /> TABLE
-          </Btn>
-        )}
-      </div>
+      <Buttons m={m} sel={sel} me={me} />
     </div>
   )
 }

@@ -19,10 +19,11 @@ import {
   type OnExisting,
   type Preview,
 } from '../lib/importRules'
-import { isFormXlsx, sheetRows } from '../lib/importSheets'
+import { parseCsv, sheetRows } from '@/shared/lib/sheet'
+import { isFormXlsx } from '../lib/importSheets'
 import { fileToChunks, rowsToOrders, type Chunk } from '../lib/ordersBulk'
 import { parseOrderWorkbook, type OrderKind, type ParsedOrder } from '../lib/ordersExcel'
-import { parseCsv, type ApplyResult } from '../lib/ordersMapping'
+import { type ApplyResult } from '../lib/ordersMapping'
 import type { Flash } from './useOrderList'
 
 type Scope = { supabase: Db; kind: OrderKind; company: string; flash: Flash }

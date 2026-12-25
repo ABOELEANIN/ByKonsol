@@ -6,6 +6,18 @@ export const num = (v: unknown) => {
   return isFinite(n) ? n : 0
 }
 
+/** What can be done with a saved bill of material: a draft is approved or deleted, an approved one gets a new version or is retired. */
+export function recipeActions(r: { mayWrite: boolean; byHand: boolean; saved: boolean; status: string }) {
+  const draft = r.mayWrite && r.saved && r.status === 'DRAFT'
+  return {
+    remove: draft,
+    // by hand it is approved together with saving
+    approve: draft && !r.byHand,
+    retire: r.mayWrite && r.status === 'APPROVED',
+    renew: r.byHand && r.saved && r.status !== 'DRAFT',
+  }
+}
+
 export type Line = {
   component_code: string
   description: string

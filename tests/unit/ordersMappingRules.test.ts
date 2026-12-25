@@ -6,12 +6,12 @@ import {
   distinctUoms,
   FIELDS,
   looksLikeHeader,
-  parseCsv,
   signatureOf,
   suggestFromHeader,
   suggestUom,
 } from '@/features/orders/lib/ordersMapping'
 import type { FieldKey, Mapping } from '@/features/orders/lib/ordersMapping'
+import { parseCsv } from '@/shared/lib/sheet'
 
 const COLS: FieldKey[] = [
   'order_no',

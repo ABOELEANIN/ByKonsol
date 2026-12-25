@@ -3,6 +3,7 @@
 import { useT } from '@/infra/i18n/client'
 import { Btn, C, Drawer, Empty } from '@/shared/ui/kit'
 import { pv2Decide } from '../data/partners'
+import { EntryNote } from '@/shared/ui/EntryNote'
 import { PartnerCard } from './PartnerCard'
 import { PartnerCode } from './PartnerCode'
 import { PartnerConfirm } from './PartnerConfirm'
@@ -11,6 +12,7 @@ import { PartnerContacts } from './PartnerContacts'
 import { PartnerIds } from './PartnerIds'
 import { PartnerRoles } from './PartnerRoles'
 import { PartnerSites } from './PartnerSites'
+import { SOURCE_ONLY } from './partnersShared'
 import { usePartner, type PartnerProps } from './usePartner'
 
 export function PartnerDrawer(props: PartnerProps) {
@@ -25,6 +27,8 @@ export function PartnerDrawer(props: PartnerProps) {
     )
   const { d, busy, run, supabase } = m
   const rel = d.relationship
+  // the card and the code come from a file: they are shown, not changed
+  const card = props.byHand ? m : { ...m, d: { ...d, can_edit: false, can_edit_org: false } }
   return (
     <Drawer
       open
@@ -54,9 +58,10 @@ export function PartnerDrawer(props: PartnerProps) {
         ) : undefined
       }
     >
-      <PartnerCard m={m} />
+      <EntryNote mode={props.byHand ? 'BOTH' : 'SOURCE'} manual="" source={t(SOURCE_ONLY)} />
+      <PartnerCard m={card} />
       <PartnerIds m={m} />
-      <PartnerCode m={m} />
+      <PartnerCode m={card} />
       <PartnerRoles m={m} />
       <PartnerSites m={m} />
       <PartnerContacts m={m} />
