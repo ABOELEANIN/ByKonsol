@@ -218,7 +218,7 @@ export default function SuperSettingsClient() {
           >
             <a
               href="/admin/sessions"
-              style={{ alignSelf: 'center', marginRight: 'auto', color: C.blue, fontFamily: exo, fontSize: 13 }}
+              style={{ alignSelf: 'center', marginInlineEnd: 'auto', color: C.blue, fontFamily: exo, fontSize: 13 }}
             >
               SEE OPEN SESSIONS
             </a>

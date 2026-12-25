@@ -60,7 +60,7 @@ export default function CustodyTop({ m }: { m: CustodyM }) {
                     {a.item_code} / {a.lot_no}
                   </span>
                   <span>{nameOf(a)}</span>
-                  <span style={{ marginLeft: 'auto', ...monoTd }}>
+                  <span style={{ marginInlineStart: 'auto', ...monoTd }}>
                     {qty(a.balance_qty)} {a.uom} · {dt(a.deadline)} · {a.scheme_code}
                   </span>
                 </div>

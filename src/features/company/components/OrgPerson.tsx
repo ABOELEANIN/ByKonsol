@@ -52,7 +52,7 @@ const Opened = ({ m, p, editable }: Part) => {
   const { pa, deptsOf, fnsOf, deptItems, fnItems } = m
   const held = p.function_ids || []
   return (
-    <div style={{ margin: '8px 0 2px 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ marginBlock: '8px 2px', marginInline: '24px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
         <div>
           <div style={meta}>USERNAME</div>
@@ -108,7 +108,8 @@ export function OrgPerson({ m, p, k, onDetach, detachTip }: Props) {
     <div
       style={{
         borderTop: `1px solid ${C.border}`,
-        padding: '7px 0 7px 2px',
+        paddingBlock: '7px',
+        paddingInline: '2px 0',
         opacity: p.is_active || p.removed_at ? 1 : 0.6,
       }}
     >

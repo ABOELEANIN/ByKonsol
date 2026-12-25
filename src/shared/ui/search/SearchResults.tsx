@@ -134,7 +134,7 @@ function Find({ m, h, i }: { m: Search; h: Hit; i: number }) {
         padding: '8px 14px',
         cursor: 'pointer',
         background: on ? 'rgba(56,189,248,0.1)' : 'transparent',
-        borderLeft: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
+        borderInlineStart: `2px solid ${on ? '#38BDF8' : 'transparent'}`,
       }}
     >
       <span
@@ -209,8 +209,8 @@ export function SearchResults({ m }: { m: Search }) {
     <div
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
+        insetInlineStart: 0,
+        insetInlineEnd: 0,
         top: 'calc(100% + 6px)',
         background: 'var(--byk-surface)',
         border: '1px solid var(--byk-border)',

@@ -138,7 +138,7 @@ export function theirLabel(kind: Kind) {
 
 const th: React.CSSProperties = {
   padding: '6px 10px',
-  textAlign: 'left',
+  textAlign: 'start',
   fontFamily: mono,
   fontSize: 11,
   color: C.faint,
@@ -154,7 +154,7 @@ const td: React.CSSProperties = {
   color: C.sec,
   borderBottom: '1px solid var(--byk-border)',
 }
-const right: React.CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
+const right: React.CSSProperties = { textAlign: 'end', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
 const bad = (on: boolean): React.CSSProperties => (on ? { color: C.amber, fontWeight: 600 } : {})
 
 type Side = 'linker' | 'owner'

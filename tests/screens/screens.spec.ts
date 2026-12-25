@@ -7599,6 +7599,39 @@ test('the foot of the side menu is one row of icons on a wide screen too, each w
   await expect(page).toHaveURL(/\/profile$/)
 })
 
+test('left and right follow the language: the menu and its button, on a phone and on a wide screen', async ({
+  browser,
+}) => {
+  for (const lang of ['ar', 'en']) {
+    const rtl = lang === 'ar'
+    for (const width of [390, 1300]) {
+      const context = await browser.newContext({ viewport: { width, height: 844 } })
+      await context.addCookies([{ name: 'byk_lang', value: lang, domain: 'localhost', path: '/' }])
+      const page = await context.newPage()
+      await signIn(page, 'manager')
+      await page.goto('/profile')
+      await expect(page.locator('html')).toHaveAttribute('dir', rtl ? 'rtl' : 'ltr')
+      const side = page.locator('#byk-side')
+      if (width === 390) {
+        const button = page.locator('header.byk-topbar button').first()
+        const at = (await button.boundingBox())!
+        expect(at.x + at.width / 2 > width / 2).toBe(rtl)
+        await expect(side).not.toBeInViewport()
+        await button.click()
+      }
+      // the menu lies against the edge where reading starts
+      await expect
+        .poll(async () => {
+          const box = (await side.boundingBox())!
+          return Math.round(rtl ? width - box.x - box.width : box.x)
+        })
+        .toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await context.close()
+    }
+  }
+})
+
 test('side menu: opened groups are remembered, and on a phone the keyboard goes in and out with it', async ({
   page,
 }) => {

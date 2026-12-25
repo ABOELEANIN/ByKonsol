@@ -92,7 +92,7 @@ export function ColumnChooser({
       style={{
         position: 'absolute',
         top: 26,
-        right: 0,
+        insetInlineEnd: 0,
         width: 270,
         maxHeight: '60vh',
         overflow: 'auto',

@@ -46,19 +46,18 @@ export function ApiSwitch({
           background: on ? C.green : C.border,
           transition: 'background .15s',
           flexShrink: 0,
-          direction: 'ltr',
         }}
       >
         <span
           style={{
             position: 'absolute',
             top: 2,
-            left: on ? w - k - 2 : 2,
+            insetInlineStart: on ? w - k - 2 : 2,
             width: k,
             height: k,
             borderRadius: '50%',
             background: '#fff',
-            transition: 'left .15s',
+            transition: 'inset-inline-start .15s',
             boxShadow: '0 1px 2px rgba(0,0,0,.3)',
           }}
         />

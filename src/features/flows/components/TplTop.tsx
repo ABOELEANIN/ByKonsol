@@ -16,7 +16,7 @@ function Flash({ msg }: { msg: TplEditor['msg'] }) {
           style={{
             position: 'fixed',
             top: 20,
-            right: 20,
+            insetInlineEnd: 20,
             zIndex: 999,
             background: msg.ok ? '#16a34a' : '#dc2626',
             color: '#fff',
@@ -74,7 +74,7 @@ function EditHead({ m }: { m: TplEditor }) {
           CANCEL
         </button>
         {!template.is_default && (
-          <button style={{ ...btnDanger, marginLeft: 'auto' }} onClick={deleteTemplate} disabled={saving}>
+          <button style={{ ...btnDanger, marginInlineStart: 'auto' }} onClick={deleteTemplate} disabled={saving}>
             DELETE TEMPLATE
           </button>
         )}

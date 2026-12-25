@@ -61,7 +61,7 @@ function StepRow({ m, r }: { m: Queue; r: QueueRow }) {
         <Badge color={STATUS_COLORS[r.status] || C.sec}>{r.status.replace('_', ' ')}</Badge>
       </Td>
       <Td>{r.has_form ? r.record_count : <span style={{ color: C.faint }}>—</span>}</Td>
-      <Td style={{ textAlign: 'right' }}>
+      <Td style={{ textAlign: 'end' }}>
         <Link
           href={`/portal/${r.shipment_step_id}${m.actingAs ? `?as=${m.actingAs}` : ''}`}
           style={{

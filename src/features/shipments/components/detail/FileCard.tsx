@@ -56,7 +56,7 @@ export default function FileCard({ shipmentId, file }: { shipmentId: string; fil
   return (
     <CollapseCard
       id="shipment-file"
-      style={{ borderLeft: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
+      style={{ borderInlineStart: '3px solid #0EA5E9', padding: '20px 24px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 14 }}
       header={
         <div

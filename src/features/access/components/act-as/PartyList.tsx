@@ -44,6 +44,7 @@ function PartyRow({ r, st, picker, acting }: Props & { r: Party }) {
     >
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
+          dir="auto"
           style={{
             fontFamily: exo,
             fontSize: 14,

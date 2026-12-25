@@ -48,7 +48,7 @@ export function CategoriesTab({ meta, supabase, tenant, flash, reloadMeta }: P) 
             <tbody>
               {rows.map(({ c, depth }) => (
                 <tr key={c.code} {...pressRow(() => setEdit(c))} style={{ cursor: 'pointer' }}>
-                  <Td style={{ fontFamily: mono, color: C.text, paddingLeft: 12 + depth * 22 }}>
+                  <Td style={{ fontFamily: mono, color: C.text, paddingInlineStart: 12 + depth * 22 }}>
                     {depth > 0 ? '└ ' : ''}
                     {c.code}
                   </Td>

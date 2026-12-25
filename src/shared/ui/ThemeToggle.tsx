@@ -42,7 +42,7 @@ export default function ThemeToggle({ floating = false }: { floating?: boolean }
         fontFamily: "'Poppins',sans-serif",
         fontSize: 12,
         letterSpacing: '0.03em',
-        ...(floating ? { position: 'fixed', top: 14, right: 14, zIndex: 50 } : {}),
+        ...(floating ? { position: 'fixed', top: 14, insetInlineEnd: 14, zIndex: 50 } : {}),
       }}
     >
       <AppIcon name={isDark ? 'light-mode' : 'dark-mode'} size={18} />

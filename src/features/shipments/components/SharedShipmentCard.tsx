@@ -173,7 +173,7 @@ function PartyRow({ p, mine }: { p: Party; mine: boolean }) {
           fontSize: 12,
           color,
           minWidth: 110,
-          textAlign: 'right',
+          textAlign: 'end',
         }}
       >
         {state}
@@ -211,7 +211,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
           fontSize: 12,
           color: statusColor[m.status] || 'var(--byk-sub)',
           minWidth: 96,
-          textAlign: 'right',
+          textAlign: 'end',
         }}
       >
         {m.status}
@@ -280,7 +280,7 @@ export default function SharedShipmentCard(p: Props) {
   return (
     <CollapseCard
       id={'shared-' + data.root}
-      style={{ borderLeft: '3px solid #A855F7', padding: '18px 22px', marginBottom: 20 }}
+      style={{ borderInlineStart: '3px solid #A855F7', padding: '18px 22px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 12 }}
       header={
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

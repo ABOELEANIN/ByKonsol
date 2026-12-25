@@ -12,7 +12,7 @@ function Limit({ r }: { r: Row }) {
   )
 }
 
-export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'right' as const }
+export const numTd = { fontFamily: mono, fontSize: 12, textAlign: 'end' as const }
 
 export const monoTd = { fontFamily: mono, fontSize: 12 }
 

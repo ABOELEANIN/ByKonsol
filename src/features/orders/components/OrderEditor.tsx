@@ -54,7 +54,9 @@ export default function OrderEditor({ m }: { m: OrdersM }) {
         title={(draft?.order_no || L.one).toUpperCase()}
         footer={
           <>
-            <span style={{ marginRight: 'auto', fontFamily: mono, fontSize: 13, color: C.text, alignSelf: 'center' }}>
+            <span
+              style={{ marginInlineEnd: 'auto', fontFamily: mono, fontSize: 13, color: C.text, alignSelf: 'center' }}
+            >
               {totalText(draftTotal, draft?.currency)}
             </span>
             <Btn variant="ghost" color={C.muted} onClick={closeDraft}>

@@ -191,16 +191,16 @@ video {
   .byk-side {
     position: fixed !important;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     height: 100dvh !important;
     width: min(300px, 86vw) !important;
     z-index: 80;
-    transform: translateX(-104%);
+    transform: translateX(calc(-104% * var(--byk-flip, 1)));
     transition: transform 0.22s ease !important;
   }
   .byk-side.is-open {
     transform: none;
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.45) !important;
+    box-shadow: calc(10px * var(--byk-flip, 1)) 0 30px rgba(0, 0, 0, 0.45) !important;
   }
   .byk-side nav a {
     min-height: 48px;
@@ -275,7 +275,7 @@ video {
     max-width: 100% !important;
     flex: none !important;
     min-height: auto !important;
-    border-right: none !important;
+    border-inline: none !important;
   }
   .byk-split > aside,
   .byk-split > div:first-child:not(:only-child) {
@@ -324,7 +324,25 @@ button {
   }
 }
 
+/* A name in one line is cut at its own end, English in an Arabic page too, but lies on the side of the page */
+[dir='auto'][style*='ellipsis'] {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 /* ── Right-to-left (Arabic) ───────────────────────────────────────────── */
+/* Styles say start and end, not left and right (docs/adr/0018-reading-direction.md). What has no such word (a shift, a shadow,
+   an arrow) multiplies with --byk-flip. */
+[dir='rtl'] {
+  --byk-flip: -1;
+}
+[dir='ltr'] {
+  --byk-flip: 1;
+}
+.byk-flip {
+  display: inline-block;
+  transform: scaleX(var(--byk-flip, 1));
+}
 html[dir='rtl'] body,
 html[dir='rtl'] input,
 html[dir='rtl'] select,
@@ -349,10 +367,6 @@ html[dir='rtl'] [style*='text-align: right'] {
 html[dir='rtl'] th,
 html[dir='rtl'] td {
   text-align: right;
-}
-/* drawers slide from the left edge */
-html[dir='rtl'] [style*='justify-content: flex-end'][style*='position: fixed'] {
-  justify-content: flex-start !important;
 }
 /* numbers, codes and tax IDs stay left-to-right inside Arabic text */
 html[dir='rtl'] .byk-ltr,
@@ -446,12 +460,12 @@ html:not([data-theme='light']) [style*='; color: var(--byk-muted)'] {
     display: none !important;
   }
   .byk-search input[role='combobox'] {
-    padding-right: 12px !important;
+    padding-inline-end: 12px !important;
     text-overflow: ellipsis;
   }
   .byk-search input[role='combobox'] ~ div[aria-hidden],
   .byk-search div[aria-hidden] {
-    padding-right: 12px !important;
+    padding-inline-end: 12px !important;
   }
 }
 
@@ -666,7 +680,7 @@ html:not([data-theme='light']) [style*='; color: var(--byk-muted)'] {
   .byk-nav-row {
     flex-wrap: wrap;
     row-gap: 6px;
-    margin-left: calc(var(--d, 0) * 10px) !important;
+    margin-inline-start: calc(var(--d, 0) * 10px) !important;
     padding: 8px 6px !important;
   }
   .byk-nav-row .byk-nav-name {
@@ -677,7 +691,7 @@ html:not([data-theme='light']) [style*='; color: var(--byk-muted)'] {
   .byk-nav-row .byk-nav-roles {
     flex-basis: 100%;
     order: 1;
-    padding-left: 22px;
+    padding-inline-start: 22px;
   }
   .byk-nav-row .byk-nav-gap {
     flex-basis: 100%;
@@ -777,6 +791,7 @@ html[data-theme='light'] .byk-icon {
     width: auto !important;
     vertical-align: middle;
   }
+  /* the globe itself is always left to right, so start and end do not turn in it */
   html[dir='rtl'] .byk-globe-credit {
     right: auto;
     left: 10px;

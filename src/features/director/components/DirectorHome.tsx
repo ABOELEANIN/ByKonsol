@@ -87,8 +87,8 @@ function Question({ children }: { children: React.ReactNode }) {
         style={{
           position: 'fixed',
           top: 0,
-          left: 0,
-          right: 0,
+          insetInlineStart: 0,
+          insetInlineEnd: 0,
           height: 3,
           background: 'linear-gradient(90deg,#38BDF8,#6366F1,#A855F7)',
         }}

@@ -60,7 +60,9 @@ export function PortPanel({ m, info }: { m: MyMap; info: NonNullable<MyMap['port
       style={{
         position: 'absolute',
         zIndex: 1001,
-        ...(narrow ? { left: 10, right: 10, bottom: 10 } : { top: 56, insetInlineEnd: 12, width: 300 }),
+        ...(narrow
+          ? { insetInlineStart: 10, insetInlineEnd: 10, bottom: 10 }
+          : { top: 56, insetInlineEnd: 12, width: 300 }),
         background: '#fff',
         borderRadius: 10,
         boxShadow: '0 6px 24px rgba(15,23,42,.25)',

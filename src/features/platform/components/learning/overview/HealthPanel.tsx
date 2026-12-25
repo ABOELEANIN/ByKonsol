@@ -29,7 +29,7 @@ function EmailReading({ h, onPersonal }: { h: Health; onPersonal: (on: boolean) 
       )}
       <label
         style={{
-          marginLeft: 'auto',
+          marginInlineStart: 'auto',
           display: 'flex',
           alignItems: 'center',
           gap: 6,

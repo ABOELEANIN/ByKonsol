@@ -83,6 +83,7 @@ const Balances = ({ rows }: { rows: Any[] }) => (
         <tr key={k}>
           <Td style={{ fontFamily: mono, color: C.text }}>{r.item_code}</Td>
           <Td
+            dir="auto"
             style={{
               fontFamily: exo,
               maxWidth: 300,

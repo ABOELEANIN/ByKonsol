@@ -40,7 +40,7 @@ export function Body({ m }: { m: Msg }) {
   const [h, setH] = useState(120)
   const html =
     m.body_html || `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(m.body_text || '')}</pre>`
-  const doc = `<!doctype html><html><head><base target="_blank"><meta charset="utf-8"><style>body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;background:#fff;word-wrap:break-word}img{max-width:100%;height:auto}blockquote{margin:0 0 0 8px;padding-left:10px;border-left:3px solid #d1d5db;color:#4b5563}</style></head><body>${html}</body></html>`
+  const doc = `<!doctype html><html><head><base target="_blank"><meta charset="utf-8"><style>body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;background:#fff;word-wrap:break-word}img{max-width:100%;height:auto}blockquote{margin:0;margin-inline-start:8px;padding-inline-start:10px;border-inline-start:3px solid #d1d5db;color:#4b5563}</style></head><body dir="auto">${html}</body></html>`
   return (
     <iframe
       title="message"

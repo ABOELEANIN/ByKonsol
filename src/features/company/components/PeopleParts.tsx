@@ -296,7 +296,7 @@ export function Invites({ a }: { a: PeopleAdmin }) {
                 <RoleBadge a={a} role={i.portal_role} />
               </Td>
               <Td style={{ fontFamily: mono, fontSize: 13 }}>{i.username || '—'}</Td>
-              <Td style={{ textAlign: 'right' }}>
+              <Td style={{ textAlign: 'end' }}>
                 <InviteActions a={a} i={i} />
               </Td>
             </tr>

@@ -16,8 +16,8 @@ export function panelBox(narrow: boolean, min: boolean): CSSProperties {
   if (narrow)
     return {
       ...base,
-      left: 0,
-      right: 0,
+      insetInlineStart: 0,
+      insetInlineEnd: 0,
       bottom: 0,
       height: min ? undefined : '58%',
       borderRadius: '14px 14px 0 0',

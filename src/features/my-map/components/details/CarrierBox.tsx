@@ -1,3 +1,4 @@
+import { FromTo } from '@/shared/ui/FromTo'
 import { fmtDate, fmtNum, font, type Carrier } from '../../lib/mapLib'
 import { vehiclePicture } from '../../lib/pins'
 import { carrierState } from '../../lib/shipCard'
@@ -53,7 +54,7 @@ export function CarrierBox({
         </span>
       </div>
       <div translate="no" style={{ fontSize: 13, color: 'var(--byk-text)', marginTop: 6 }}>
-        {c.from || c.from_code} → {c.to || c.to_code}
+        <FromTo from={c.from || c.from_code} to={c.to || c.to_code} />
       </div>
       {c.progress != null && moving && (
         <div

@@ -108,7 +108,7 @@ export function Search({
         keyOf={keyOf}
         pick={pick}
         render={render}
-        style={{ right: 0, marginTop: 2, background: C.bg }}
+        style={{ insetInlineEnd: 0, marginTop: 2, background: C.bg }}
         lineStyle={{ fontFamily: exo, fontSize: 12, color: C.text }}
       />
     </div>

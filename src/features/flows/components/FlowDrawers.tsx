@@ -57,7 +57,7 @@ const Boxes = ({ chosen, choose }: { chosen: Kind; choose: (k: Kind) => void }) 
             display: 'flex',
             gap: 8,
             alignItems: 'center',
-            textAlign: 'left',
+            textAlign: 'start',
             cursor: 'pointer',
             padding: '8px 10px',
             borderRadius: 8,

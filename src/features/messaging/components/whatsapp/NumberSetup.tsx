@@ -69,7 +69,7 @@ const Steps = () => (
   <ol
     style={{
       margin: 0,
-      paddingLeft: 18,
+      paddingInlineStart: 18,
       listStyle: 'decimal',
       display: 'flex',
       flexDirection: 'column',

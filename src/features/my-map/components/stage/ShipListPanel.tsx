@@ -1,3 +1,4 @@
+import { FromTo } from '@/shared/ui/FromTo'
 import { asButton } from '../../lib/asButton'
 import { DIR_LABEL, font, mono, type Ship } from '../../lib/mapLib'
 import { statusOf } from '../../lib/shipCard'
@@ -174,7 +175,7 @@ function ShipRow({ s, m }: { s: Ship; m: MyMap }) {
           textOverflow: 'ellipsis',
         }}
       >
-        {s.carrier_name || '—'} · {s.origin_code} → {s.dest_code}
+        {s.carrier_name || '—'} · <FromTo from={s.origin_code} to={s.dest_code} />
         {admin && s.company ? ` · ${s.company}` : ''}
       </div>
       <PortDaysLine s={s} now={nowMs} />

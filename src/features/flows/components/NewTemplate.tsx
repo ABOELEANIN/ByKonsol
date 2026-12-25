@@ -47,7 +47,7 @@ const chip = (on: boolean, label: string, hint: string, click: () => void) => (
     onClick={click}
     style={{
       flex: 1,
-      textAlign: 'left',
+      textAlign: 'start',
       cursor: 'pointer',
       padding: '10px 12px',
       borderRadius: 6,

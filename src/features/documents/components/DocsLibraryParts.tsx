@@ -111,7 +111,9 @@ function RelCard({ r, on, flip }: { r: LiveRel; on: boolean; flip: () => void })
         >
           {r.comment || ''}
         </span>
-        <span style={{ color: C.faint }}>{on ? '▾' : '▸'}</span>
+        <span className="byk-flip" style={{ color: C.faint }}>
+          {on ? '▾' : '▸'}
+        </span>
       </div>
       {on && (
         <div className="byk-doc" style={{ padding: '0 10px 8px' }}>

@@ -20,7 +20,7 @@ export function FbPalette({
   endDrag: () => void
 }) {
   return (
-    <div style={{ borderRight: `1px solid ${C.border}`, padding: 12, overflowY: 'auto', background: C.bg }}>
+    <div style={{ borderInlineEnd: `1px solid ${C.border}`, padding: 12, overflowY: 'auto', background: C.bg }}>
       <div style={{ fontFamily: mono, fontSize: 11, color: C.faint, letterSpacing: '0.03em', marginBottom: 10 }}>
         FIELD TYPES · DRAG OR CLICK
       </div>
@@ -41,7 +41,7 @@ export function FbPalette({
             alignItems: 'center',
             gap: 9,
             width: '100%',
-            textAlign: 'left',
+            textAlign: 'start',
             padding: '7px 9px',
             marginBottom: 5,
             cursor: 'grab',

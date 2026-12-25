@@ -63,7 +63,7 @@ export function DocsNav({ m }: { m: DocsLibraryModel }) {
               letterSpacing: '0.04em',
               color: active ? C.text : C.muted,
               background: active ? 'rgba(56,189,248,0.10)' : 'transparent',
-              borderLeft: `3px solid ${active ? C.blue : 'transparent'}`,
+              borderInlineStart: `3px solid ${active ? C.blue : 'transparent'}`,
             }}
           >
             {g.no}. {t(g.title).toUpperCase()}

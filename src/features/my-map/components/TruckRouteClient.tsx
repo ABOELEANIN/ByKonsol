@@ -1,6 +1,7 @@
 'use client'
 // TRUCK ROUTE screen (20 Dec 2026): truck distance, driving time and arrival estimate (Valhalla, OpenStreetMap).
 // RPCs: fn_unlocode_search (place picker), fn_truck_shipments (LIN / LOU shipments of the company). API: POST /api/route/truck.
+import { FromTo } from '@/shared/ui/FromTo'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/infra/supabase/client'
 import type { Db } from '@/infra/supabase/types'
@@ -56,7 +57,7 @@ function Answer({ res, depart }: { res: TruckRoute; depart: string }) {
   return (
     <div style={{ padding: 16 }}>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
-        {place(res.from)} → {place(res.to)}
+        <FromTo from={place(res.from)} to={place(res.to)} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 12 }}>
         <div>

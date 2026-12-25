@@ -1,6 +1,7 @@
+import { isRtl } from '@/shared/lib/direction'
 import { useEffect, useRef, useState } from 'react'
 
-type Place = { h: string; top: number; right: number }
+type Place = { h: string; top: number; end: number }
 
 const outside = (r: DOMRect, e: PointerEvent) =>
   e.clientX < r.left - 30 || e.clientX > r.right + 30 || e.clientY < r.top - 40 || e.clientY > r.bottom + 30
@@ -12,7 +13,7 @@ function placeOf(t: HTMLTableElement) {
   return {
     h: t.getAttribute('data-tk') || '',
     top: Math.max(r.top, box.top, 0),
-    right: Math.min(r.right, box.right, window.innerWidth),
+    end: isRtl() ? Math.max(r.left, box.left, 0) : window.innerWidth - Math.min(r.right, box.right, window.innerWidth),
   }
 }
 
@@ -38,7 +39,7 @@ export function useTableUnderPointer(path: string) {
       }
       last.current = t
       const next = placeOf(t)
-      setActive(a => (a && a.h === next.h && a.top === next.top && a.right === next.right ? a : next))
+      setActive(a => (a && a.h === next.h && a.top === next.top && a.end === next.end ? a : next))
     }
     const onScroll = () => {
       if (!openRef.current) setActive(null)

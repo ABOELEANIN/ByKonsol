@@ -198,7 +198,7 @@ const Bar = ({ m: { customers, cust, setCust, me, tab, setTab, rows } }: Part) =
         You are <b style={{ color: C.text }}>{me.prt_name}</b> · external organization code {me.prt_code}
       </span>
     )}
-    <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+    <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 4 }}>
       {CODES.map(k => (
         <button
           key={k}

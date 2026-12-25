@@ -15,11 +15,11 @@ function cssOf(raw: Theme) {
     a3: cssColor(raw.a3, '#34D399'),
   }
   return `
-.byk-as-btn{position:fixed;right:22px;bottom:22px;z-index:60;display:inline-flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:999px;border:1px solid ${theme.a1}55;background:${theme.bg};color:#F1F5F9;font:600 14px 'Exo 2',sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.byk-as-btn{position:fixed;inset-inline-end:22px;bottom:22px;z-index:60;display:inline-flex;align-items:center;gap:10px;padding-block:12px;padding-inline:14px 18px;border-radius:999px;border:1px solid ${theme.a1}55;background:${theme.bg};color:#F1F5F9;font:600 14px 'Exo 2',sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .byk-as-btn:hover{border-color:${theme.a1}}
 .byk-as-btn:focus-visible,.byk-as button:focus-visible,.byk-as textarea:focus-visible{outline:2px solid ${theme.a1};outline-offset:2px}
 .byk-as-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,${theme.a1},${theme.a2},${theme.a3})}
-.byk-as{position:fixed;right:22px;bottom:22px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 44px));display:flex;flex-direction:column;background:${theme.bg};color:#E2E8F0;border:1px solid #1E2A3A;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:'Exo 2',sans-serif;overflow:hidden}
+.byk-as{position:fixed;inset-inline-end:22px;bottom:22px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 44px));display:flex;flex-direction:column;background:${theme.bg};color:#E2E8F0;border:1px solid #1E2A3A;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:'Exo 2',sans-serif;overflow:hidden}
 .byk-as-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #1E2A3A}
 .byk-as-head strong{font-size:15px;flex:1}
 .byk-as-x{background:none;border:0;color:#94A3B8;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}

@@ -145,7 +145,8 @@ export function DeclarationLines({ m, dec, change }: { m: Customs; dec: Dec; cha
                     <td
                       colSpan={12}
                       style={{
-                        padding: '6px 10px 12px 34px',
+                        paddingBlock: '6px 12px',
+                        paddingInline: '34px 10px',
                         background: C.bg,
                         borderBottom: `1px solid ${C.border}`,
                       }}

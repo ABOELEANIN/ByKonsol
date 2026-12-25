@@ -10,7 +10,7 @@ export function MiniMap({ m, mm }: { m: FlowB; mm: NonNullable<FlowB['mm']> }) {
       onPointerDown={e => e.stopPropagation()}
       style={{
         position: 'absolute',
-        left: 10,
+        insetInlineStart: 10,
         bottom: 10,
         padding: 4,
         borderRadius: 8,
@@ -65,7 +65,7 @@ export function ViewTools({ m }: { m: FlowB }) {
   const steps = undoCount ? ` · ${undoCount} step${undoCount > 1 ? 's' : ''}` : ''
   return (
     <div
-      style={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', gap: 4, alignItems: 'center' }}
+      style={{ position: 'absolute', insetInlineEnd: 10, bottom: 10, display: 'flex', gap: 4, alignItems: 'center' }}
       onPointerDown={e => e.stopPropagation()}
     >
       <ToolButton label="↶" onClick={undo} disabled={ro || busy || !undoCount} title={`Undo (Ctrl+Z)${steps}`} />

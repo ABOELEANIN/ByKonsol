@@ -47,7 +47,9 @@ function GroupOfTables({ name, tables: items, m }: { name: string; tables: Tbl[]
       >
         <Chevron collapsed={closed} color={color} size={9} onClick={() => setClosed(!closed)} />
         <span style={{ fontFamily: mono, fontSize: 11, color, letterSpacing: '0.03em' }}>{name.toUpperCase()}</span>
-        <span style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginLeft: 'auto' }}>{items.length}</span>
+        <span style={{ fontFamily: mono, fontSize: 11, color: C.faint, marginInlineStart: 'auto' }}>
+          {items.length}
+        </span>
       </div>
       {!closed &&
         items.map(t => {
@@ -61,10 +63,11 @@ function GroupOfTables({ name, tables: items, m }: { name: string; tables: Tbl[]
                 alignItems: 'center',
                 gap: 8,
                 width: '100%',
-                textAlign: 'left',
-                padding: '6px 12px 6px 28px',
+                textAlign: 'start',
+                paddingBlock: '6px',
+                paddingInline: '28px 12px',
                 border: 'none',
-                borderLeft: `2px solid ${on ? color : 'transparent'}`,
+                borderInlineStart: `2px solid ${on ? color : 'transparent'}`,
                 background: on ? `${color}14` : 'transparent',
                 cursor: 'pointer',
               }}
@@ -116,7 +119,7 @@ export function TableList({ m, me }: { m: MasterTablesM; me: Me }) {
       style={{
         width: 270,
         flexShrink: 0,
-        borderRight: `1px solid ${C.border}`,
+        borderInlineEnd: `1px solid ${C.border}`,
         background: C.surface,
         display: 'flex',
         flexDirection: 'column',

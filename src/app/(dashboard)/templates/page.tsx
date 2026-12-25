@@ -103,7 +103,7 @@ function TemplateCard({ t }: { t: Template }) {
           borderRadius: 10,
           padding: '20px',
           cursor: 'pointer',
-          borderLeft: `3px solid ${accent}`,
+          borderInlineStart: `3px solid ${accent}`,
         }}
       >
         <CardHead t={t} accent={accent} />

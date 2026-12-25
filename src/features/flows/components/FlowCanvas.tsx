@@ -19,6 +19,7 @@ function World({ m }: { m: FlowB }) {
     <div
       style={{
         position: 'absolute',
+        // eslint-disable-next-line local/start-and-end -- the drawing has its own places, the same in every language
         left: 0,
         top: 0,
         transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
@@ -108,8 +109,8 @@ export default function FlowCanvas({ m }: { m: FlowB }) {
         <div
           style={{
             position: 'absolute',
-            left: 10,
-            right: 10,
+            insetInlineStart: 10,
+            insetInlineEnd: 10,
             top: 10,
             display: 'flex',
             flexDirection: 'column',

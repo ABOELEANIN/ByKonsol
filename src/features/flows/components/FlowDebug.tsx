@@ -240,7 +240,7 @@ export function TestDrawer({
         'Tasks are completed with sample form data. Turn off to answer each box yourself from the canvas.',
       )}
       {auto && choices.length > 0 && (
-        <div style={{ display: 'grid', gap: 6, paddingLeft: 24 }}>
+        <div style={{ display: 'grid', gap: 6, paddingInlineStart: 24 }}>
           {choices.map(n => (
             <AnswerRow
               key={n.id}
@@ -282,7 +282,7 @@ function RunLine({ r, on, pick }: { r: RunRow; on: boolean; pick: () => void }) 
         width: '100%',
         gap: 8,
         alignItems: 'center',
-        textAlign: 'left',
+        textAlign: 'start',
         cursor: 'pointer',
         padding: '7px 8px',
         borderRadius: 6,
@@ -366,7 +366,7 @@ export function RunPicker({
       onPointerDown={e => e.stopPropagation()}
       style={{
         position: 'absolute',
-        right: 10,
+        insetInlineEnd: 10,
         top: 48,
         zIndex: 6,
         width: 360,
@@ -403,7 +403,7 @@ export function RunPicker({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          style={{ cursor: 'pointer', border: 'none', background: 'none', color: C.muted, marginLeft: 8 }}
+          style={{ cursor: 'pointer', border: 'none', background: 'none', color: C.muted, marginInlineStart: 8 }}
         >
           ✕
         </button>
@@ -614,7 +614,7 @@ function AiWork({ ai }: { ai: NonNullable<FlowRowData['ai']> }) {
   const cost = ai.cost_usd != null ? ` · ABOUT $${Number(ai.cost_usd).toFixed(4)}` : ''
   return (
     <Field label={`HOW THE AI WORKED${model}${cost}`}>
-      <ol style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+      <ol style={{ margin: 0, paddingInlineStart: 18, display: 'grid', gap: 8 }}>
         {steps.map((st, i) => (
           <AiStepLine key={i} st={st} />
         ))}

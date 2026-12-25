@@ -42,7 +42,7 @@ export function ShipmentFacts({ shipment, detail }: Props) {
   return (
     <CollapseCard
       id="shipment-details"
-      style={{ borderLeft: `3px solid ${color}`, padding: '20px 24px', marginBottom: 20 }}
+      style={{ borderInlineStart: `3px solid ${color}`, padding: '20px 24px', marginBottom: 20 }}
       headerStyle={{ marginBottom: 14 }}
       header={
         <div

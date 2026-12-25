@@ -19,7 +19,7 @@ export const navItem = (active: boolean, over: boolean) => ({
   alignItems: 'center',
   gap: 6,
   width: '100%',
-  textAlign: 'left' as const,
+  textAlign: 'start' as const,
   padding: '7px 10px',
   borderRadius: 6,
   cursor: 'pointer',

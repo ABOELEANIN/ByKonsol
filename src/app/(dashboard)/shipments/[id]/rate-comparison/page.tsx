@@ -14,7 +14,7 @@ function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
       <tr style={{ borderBottom: '1px solid var(--byk-border)' }}>
         <th
           style={{
-            textAlign: 'left',
+            textAlign: 'start',
             padding: '8px 12px',
             fontFamily: "'Poppins',sans-serif",
             fontSize: 12,
@@ -29,7 +29,7 @@ function Offers({ quotes, accent }: { quotes: Quotes; accent: string }) {
           <th
             key={q.id}
             style={{
-              textAlign: 'right',
+              textAlign: 'end',
               padding: '8px 12px',
               fontFamily: "'Poppins',sans-serif",
               fontSize: 12,
@@ -72,7 +72,7 @@ function Totals({ quotes, minTotal }: { quotes: Quotes; minTotal: number | null 
             key={q.id}
             style={{
               padding: '10px 12px',
-              textAlign: 'right',
+              textAlign: 'end',
               fontFamily: "'Poppins',sans-serif",
               fontWeight: 900,
               fontSize: 16,
@@ -130,7 +130,7 @@ function Comparison({ quotes, accent, minTotal, shipmentId }: ComparisonProps) {
                     key={q.id}
                     style={{
                       padding: '8px 12px',
-                      textAlign: 'right',
+                      textAlign: 'end',
                       color: line ? 'var(--byk-text)' : 'var(--byk-muted)',
                       fontFamily: "'Poppins',sans-serif",
                       fontSize: 13,
@@ -148,7 +148,7 @@ function Comparison({ quotes, accent, minTotal, shipmentId }: ComparisonProps) {
           <tr>
             <td style={{ padding: '10px 12px' }}></td>
             {quotes.map(q => (
-              <td key={q.id} style={{ padding: '10px 12px', textAlign: 'right' }}>
+              <td key={q.id} style={{ padding: '10px 12px', textAlign: 'end' }}>
                 <RateComparisonActions
                   quotationId={q.id}
                   shipmentId={shipmentId}

@@ -14,7 +14,7 @@ export const sel: CSSProperties = {
 export const cellIn: CSSProperties = { ...sel, width: '100%', padding: '6px 8px', boxSizing: 'border-box' }
 export const th: CSSProperties = {
   padding: '8px 12px',
-  textAlign: 'left',
+  textAlign: 'start',
   fontFamily: mono,
   fontSize: 11,
   color: C.faint,
@@ -31,7 +31,7 @@ export const td: CSSProperties = {
   borderBottom: '1px solid var(--byk-border)',
   verticalAlign: 'middle',
 }
-export const num: CSSProperties = { textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
+export const num: CSSProperties = { textAlign: 'end', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }
 export const tag = (label: string, color: string) => (
   <span
     style={{
