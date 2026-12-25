@@ -7858,7 +7858,7 @@
   "Name is required": "Name ist erforderlich",
   "Location {a} already exists": "Standort {a} ist bereits vorhanden",
   "Not a party to this shipment": "Sie sind nicht Beteiligter dieser Sendung",
-  "Unknown external organization type": "Unbekannte Art der externen Organisation",
+  "Unknown external organization type": "Unbekannter Typ externer Organisation",
   "Bank, government, NGO and embassy organizations are managed by the Portal Team": "Bank-, Behörden-, NGO- und Botschaftsorganisationen werden vom Portal-Team verwaltet",
   "Unknown country {a}": "Unbekanntes Land {a}",
   "Only the Portal Super Admin can set a Director's organizations": "Nur der Portal-Superadministrator kann die Organisationen eines Direktors festlegen",

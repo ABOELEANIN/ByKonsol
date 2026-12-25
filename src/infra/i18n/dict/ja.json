@@ -8633,7 +8633,7 @@
   "{n} registry lines": "登録行 {n} 件",
   "{n} LINKED EXTERNAL ORGANIZATIONS": "連携済み外部組織 {n} 件",
   "This module is switched off for you. Your Logistics Manager can switch it on.": "このモジュールはあなたにはオフになっています。物流マネージャーがオンにできます。",
-  "You cannot choose the modules of this person": "この人のモジュールを選ぶことはできません",
+  "You cannot choose the modules of this person": "この人のモジュールは選べません",
   "Unknown module {a}": "不明なモジュール {a}",
   "USER MODULE SETTINGS": "ユーザー別モジュール設定",
   "Choose which modules each user works with. A module that is off disappears for that user: menu, processes, shipments and steps. Nothing is deleted.": "各ユーザーが使うモジュールを選びます。オフのモジュールは、そのユーザーのメニュー、プロセス、出荷、ステップに表示されなくなります。何も削除されません。",

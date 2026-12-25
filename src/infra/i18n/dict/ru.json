@@ -8632,7 +8632,7 @@
   "{n} follow-ups sent": "отправлено напоминаний: {n}",
   "{n} registry lines": "строк реестра: {n}",
   "{n} LINKED EXTERNAL ORGANIZATIONS": "СВЯЗАННЫХ ВНЕШНИХ ОРГАНИЗАЦИЙ: {n}",
-  "This module is switched off for you. Your Logistics Manager can switch it on.": "Этот модуль для вас отключён. Ваш менеджер по логистике может его включить.",
+  "This module is switched off for you. Your Logistics Manager can switch it on.": "Этот модуль для вас выключен. Его может включить ваш менеджер по логистике.",
   "You cannot choose the modules of this person": "Вы не можете выбирать модули этого человека",
   "Unknown module {a}": "Неизвестный модуль {a}",
   "USER MODULE SETTINGS": "НАСТРОЙКИ МОДУЛЕЙ ПОЛЬЗОВАТЕЛЕЙ",
