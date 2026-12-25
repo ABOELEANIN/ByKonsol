@@ -30,6 +30,12 @@ export async function sheetRows(f: File, keepEmpty = false): Promise<string[][]>
   return rows
 }
 
+/** A date as Excel counts it: days since 1900, five digits before the point */
+const fromSerial = (t: string) =>
+  /^\d{5}(\.|$)/.test(t) && Number.isFinite(+t)
+    ? new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
+    : ''
+
 // ---------- values ----------
 const MON: Record<string, number> = {
   JAN: 1,
@@ -62,10 +68,7 @@ export function toIsoDate(v: string): string {
     const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]
     return `${y}-${pad(+m[2])}-${pad(+m[1])}`
   }
-  // a date as Excel counts it: days since 1900, five digits before the point
-  if (/^\d{5}(\.|$)/.test(t) && Number.isFinite(+t))
-    return new Date(Math.round((+t - 25569) * 86400000)).toISOString().slice(0, 10)
-  return ''
+  return fromSerial(t)
 }
 
 /** The rows of a chosen file, whatever of the two kinds it is. Empty rows stay, so that a row keeps its number. */
