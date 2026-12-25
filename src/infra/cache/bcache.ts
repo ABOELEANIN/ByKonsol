@@ -216,6 +216,8 @@ export async function clearCache() {
 /* ---------- page settings (show the kept copy at once, refresh behind) ---------- */
 type SetEntry = { ver: number | null; uid: string; ctx: string | null; data: unknown }
 const setBusy = new Map<string, Promise<unknown>>()
+let changes = 0 // how often something was written: an answer asked for before a change is not kept after it
+let clearing: Promise<void> = Promise.resolve() // a page setting is read only after the old copies are gone
 async function sessionUid(): Promise<string | null> {
   try {
     const r = await clientRef?.auth?.getSession?.()
@@ -232,15 +234,16 @@ async function clearSettings() {
 function setRefresh(key: string, uid: string, load: () => Promise<{ ok: boolean; data: unknown }>): Promise<unknown> {
   const busy = setBusy.get(key)
   if (busy) return busy
+  const before = changes
   const p = (async () => {
     const r = await load()
-    if (r.ok) {
+    if (r.ok && before === changes) {
       const e: SetEntry = { ver: me?.v?.['settings'] ?? null, uid, ctx: me?.ctx ?? null, data: r.data }
       mem.set(key, e)
       await idbPut(key, e)
     }
     return r.data
-  })().finally(() => setBusy.delete(key))
+  })().finally(() => setBusy.get(key) === p && setBusy.delete(key))
   setBusy.set(key, p)
   return p
 }
@@ -251,6 +254,7 @@ async function setGet(
   load: () => Promise<{ ok: boolean; data: unknown }>,
 ): Promise<{ hit: boolean; data: unknown }> {
   const uid = await sessionUid()
+  await clearing
   if (!uid) return { hit: false, data: (await load()).data }
   const e = (mem.get(key) as SetEntry | undefined) ?? (await idbGet<SetEntry>(key))
   if (e) mem.set(key, e)
@@ -602,8 +606,16 @@ class Local<T> implements PromiseLike<T> {
 /** Something was written: what is kept may be old now. */
 function forget() {
   dirty = true
+  changes++
   shared.clear()
-  clearSettings().catch(() => {})
+  setBusy.clear()
+  clearing = clearSettings().catch(() => {})
+}
+/** Forgets again when the change is done: what was read while it was on its way may still be the old state. */
+function forgetAfter<T extends PromiseLike<RpcAnswer>>(sent: T): T {
+  const done = sent.then.bind(sent)
+  const then: PromiseLike<RpcAnswer>['then'] = (ok, no) => done(r => (forget(), r)).then(ok, no)
+  return Object.assign(sent, { then })
 }
 
 type Ask = () => PromiseLike<RpcAnswer>
@@ -686,8 +698,8 @@ function layoutFetch(of: Fetch): Fetch {
     const url = urlOf(input)
     if (!SET_TABLE_RE.test(url)) return of(input, init)
     if (methodOf(input, init) !== 'GET') {
-      dirty = true
-      return clearSettings().then(() => of(input, init))
+      forget()
+      return of(input, init).finally(forget)
     }
     const accept = new Headers(init?.headers || undefined).get('Accept') || ''
     try {
@@ -720,8 +732,9 @@ export function wrapClient<C extends object>(client: C): C {
     if (SHARE.has(fn) && plain) return new Local(askTogether(fn, () => orig(fn, args)))
     if (SET_RPC.has(fn) && plain) return new Local(keptSetting(fn, () => orig(fn, args)))
     if (Object.hasOwn(LOCAL, fn) && !opts) return new Local(answerHere(fn, args, () => orig(fn, args)))
-    if (changesData(fn)) forget()
-    return orig(fn, args, opts)
+    if (!changesData(fn)) return orig(fn, args, opts)
+    forget()
+    return forgetAfter(orig(fn, args, opts))
   }
   return client
 }

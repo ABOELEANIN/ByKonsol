@@ -31,7 +31,7 @@ export const forgetShown = () => shown.clear()
 
 /** Texts worth asking for: words, not codes, numbers, addresses of pages or e-mail addresses. */
 export function isTyped(text: string): boolean {
-  if (text.length > 2000 || !/\p{L}/u.test(text)) return false
+  if (text.length > 4000 || !/\p{L}/u.test(text)) return false
   if (/^\S+@\S+$|^(https?:|www\.|\/)\S*$/i.test(text)) return false
   if (/^[\x20-\x7e]+$/.test(text) && !/[A-Za-z]{2}/.test(text)) return false
   return !/^(?=.*\d)[A-Z0-9._/-]+$/.test(text)
