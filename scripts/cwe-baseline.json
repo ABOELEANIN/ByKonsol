@@ -138,14 +138,6 @@
       "code": ["075b909ccc89"]
     },
     {
-      "file": "src/features/intel/lib/connectors/awc.ts",
-      "rule": "security/detect-unsafe-regex",
-      "count": 2,
-      "reason": "Short METAR weather lines from aviationweather.gov; patterns are anchored by spaces and bounded.",
-      "date": "2026-12-23",
-      "code": ["8298b40b787f", "ca38abdd4db9"]
-    },
-    {
       "file": "src/components/landing/AssistantWidget.tsx",
       "rule": "typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml",
       "count": 1,
