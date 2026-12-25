@@ -42,37 +42,39 @@ export default function ContainerTracking() {
     <div style={{ padding: '24px 32px', maxWidth: '100%' }}>
       <PageHeader title="CONTAINER TRACKING" sub="WHERE A CONTAINER IS, AS THE SHIPPING LINE REPORTS IT" />
       <Panel>
-        <form
-          onSubmit={e => {
-            e.preventDefault()
-            run()
-          }}
-          style={{
-            padding: 16,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: 12,
-          }}
-        >
-          <Field label="CONTAINER NUMBER" required>
-            <Input value={typed} placeholder="ABCU1234560" onChange={e => setTyped(e.target.value.toUpperCase())} />
-          </Field>
-          <Field label="SHIPPING LINE CODE">
-            <Input
-              value={line}
-              maxLength={4}
-              placeholder="MSCU, or leave it empty"
-              onChange={e => setLine(e.target.value.toUpperCase())}
-            />
-          </Field>
-          <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-            <Btn type="submit" disabled={busy}>
-              {busy ? 'TRACKING…' : 'TRACK'}
-            </Btn>
+        <div>
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              run()
+            }}
+            style={{
+              padding: 16,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: 12,
+            }}
+          >
+            <Field label="CONTAINER NUMBER" required>
+              <Input value={typed} placeholder="ABCU1234560" onChange={e => setTyped(e.target.value.toUpperCase())} />
+            </Field>
+            <Field label="SHIPPING LINE CODE">
+              <Input
+                value={line}
+                maxLength={4}
+                placeholder="MSCU, or leave it empty"
+                onChange={e => setLine(e.target.value.toUpperCase())}
+              />
+            </Field>
+            <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+              <Btn type="submit" disabled={busy}>
+                {busy ? 'TRACKING…' : 'TRACK'}
+              </Btn>
+            </div>
+          </form>
+          <div style={{ padding: '0 16px 16px', fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+            Every answer costs 2 Panvaya credits, also for the same container. An unknown container costs nothing.
           </div>
-        </form>
-        <div style={{ padding: '0 16px 16px', fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-          Every answer costs 2 Panvaya credits, also for the same container. An unknown container costs nothing.
         </div>
       </Panel>
       {found.map(box => (

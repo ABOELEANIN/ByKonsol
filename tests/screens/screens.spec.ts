@@ -8090,8 +8090,8 @@ test('container tracking: a typing mistake is stopped, a refusal is told, and th
   await track.click()
   const box = main.getByRole('region', { name: 'ABCU1234560' })
   // each time is the time at its own place
-  await expect(box.getByText('11 Dec 2026, 04:00')).toBeVisible()
-  await expect(box.getByText('8 Jan 2027, 06:00 UTC')).toBeVisible()
+  await expect(box.getByText('Dec 11, 2026, 04:00')).toBeVisible()
+  await expect(box.getByText('Jan 8, 2027, 06:00 UTC')).toBeVisible()
   await expect(box.getByRole('row', { name: /Loaded.*EVER ONE.*CONFIRMED/ })).toBeVisible()
   await expect(box.getByRole('row', { name: /Cargo received.*EXPECTED/ })).toBeVisible()
   await expect(box.getByText('3,100 nautical miles to go')).toBeVisible()

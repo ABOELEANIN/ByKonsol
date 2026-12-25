@@ -102,41 +102,45 @@ const EventRow = ({ e }: { e: BoxEvent }) => (
 export const TrackedContainer = ({ box }: { box: Tracked }) => (
   <section aria-label={box.container} style={{ marginTop: 16 }}>
     <Panel>
-      <div style={{ padding: 16 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-          <span style={{ fontFamily: mono, fontSize: 20 }}>{box.container}</span>
-          {box.delivered ? <Badge color={C.green}>DELIVERED</Badge> : <Badge color={C.blue}>ON THE WAY</Badge>}
-          <span style={{ fontSize: 13, color: C.muted }}>{[box.line, box.equipment].filter(Boolean).join(' · ')}</span>
+      <div>
+        <div style={{ padding: 16 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <span style={{ fontFamily: mono, fontSize: 20 }}>{box.container}</span>
+            {box.delivered ? <Badge color={C.green}>DELIVERED</Badge> : <Badge color={C.blue}>ON THE WAY</Badge>}
+            <span style={{ fontSize: 13, color: C.muted }}>
+              {[box.line, box.equipment].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+            {box.stops.map(s => (
+              <StopCard key={s.role} stop={s} />
+            ))}
+          </div>
+          <Position box={box} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          {box.stops.map(s => (
-            <StopCard key={s.role} stop={s} />
-          ))}
-        </div>
-        <Position box={box} />
+        {box.events.length ? (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <Th>LOCAL TIME</Th>
+                  <Th>EVENT</Th>
+                  <Th>PLACE</Th>
+                  <Th>VESSEL</Th>
+                  <Th>STATUS</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {box.events.map((e, i) => (
+                  <EventRow key={i} e={e} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty>THE SHIPPING LINE REPORTED NO EVENTS YET</Empty>
+        )}
       </div>
-      {box.events.length ? (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <Th>LOCAL TIME</Th>
-                <Th>EVENT</Th>
-                <Th>PLACE</Th>
-                <Th>VESSEL</Th>
-                <Th>STATUS</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {box.events.map((e, i) => (
-                <EventRow key={i} e={e} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <Empty>THE SHIPPING LINE REPORTED NO EVENTS YET</Empty>
-      )}
     </Panel>
   </section>
 )
