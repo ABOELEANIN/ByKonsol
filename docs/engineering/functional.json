@@ -177,10 +177,10 @@
         {
           "id": "F-2.5",
           "requirement": "The boundary of the system: inbound starts from an approved material purchase order, outbound from an approved finished goods sales order",
-          "status": "partial",
-          "evidence": "Nothing is in front of an order any more (release 34, ADR 0019). An organization can take orders from its source only: 45_entry_settings.sql. A new external organization of an order is approved by the Logistics Manager: 02_orders.sql. Until release 33 this criterion asked for purchase requests; the owner put them outside the system on 25 December 2026",
+          "status": "pass",
+          "evidence": "A shipment without an approved order is refused, and an order keeps its approval from the ERP: 62_approved_orders.sql; a start signal without one: 62_approved_orders.sql. Nothing is in front of an order any more (release 34, ADR 0019). An organization can take orders from its source only: 45_entry_settings.sql. A new external organization of an order is approved by the Logistics Manager: 02_orders.sql. Until release 33 this criterion asked for purchase requests; the owner put them outside the system on 25 December 2026",
           "acceptance": [],
-          "outstanding": "A shipment without an approved order is not refused, and an order does not keep who approved it upstream and when",
+          "outstanding": "The approval is entered or read from a file; no ERP confirms it yet (F-2.3 and the connection to an ERP are criteria of their own)",
           "since": "v7"
         }
       ]

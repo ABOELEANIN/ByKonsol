@@ -19,6 +19,10 @@ function objectOf(text: string): Record<string, unknown> | null {
   }
 }
 
+// a signal without an approved order is told so; about an unknown link nothing more is said
+const notStarted = (told: { error: string; reason?: 'ORDER' }) =>
+  told.reason === 'ORDER' ? refuse(told.error, 422) : refuse('Unknown or unpublished trigger link', 404)
+
 /**
  * Start signal from another app: POST JSON to /api/flow/trigger/<token>.
  * The same Idempotency-Key header (or "id" / "idempotency_key" field) never starts a second run.
@@ -39,7 +43,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ token: s
     console.error('flow trigger', error?.code)
     return refuse('The workflow could not be started', 500)
   }
-  if (!data.ok) return refuse('Unknown or unpublished trigger link', 404)
+  if (!data.ok) return notStarted(data)
   return NextResponse.json(data, { status: data.duplicate ? 200 : 201 })
 }
 

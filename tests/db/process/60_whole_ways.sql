@@ -11,7 +11,7 @@ create function t.settled_claim(no text, asked numeric, given numeric, received 
   perform t.do(t.step(no, 'REVIEW')); perform t.as_person('approver'); perform t.do(t.step(no, 'APPROVE', '{"note": "Read by our lawyer"}')); perform t.as_person('manager');
   perform t.do(t.step(no, 'SUBMIT', '{"reference": "W-S"}')); perform t.do(t.step(no, 'DECIDE', jsonb_build_object('amount', given, 'reference', 'W-D') || case when asked > given then jsonb_build_object('rejected', asked - given) else '{}' end));
   perform t.do(t.step(no, 'RECEIVE', jsonb_build_object('amount', received, 'reference', 'W-B'))); end $$;
-create function t.order_sql(no text, code text, qty numeric) returns text language sql stable as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('order_no', no, 'order_date', current_date - 60, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
+create function t.order_sql(no text, code text, qty numeric) returns text language sql stable as $$ select format('select public.fn_save_orders(''PO'', %L)', jsonb_build_array(jsonb_build_object('order_no', no, 'order_date', current_date - 60, 'approved_on', current_date - 59, 'approval_ref', 'ERP-' || no, 'currency', 'EGP', 'stakeholder_id', t.id('DELTA'),
   'lines', jsonb_build_array(jsonb_build_object('line_no', 1, 'item_code', code, 'description_en', 'Goods', 'uom', 'KG', 'qty', qty, 'unit_price', 10))))) $$;
 create function t.w_line(k text) returns jsonb language sql stable as $$ select l from jsonb_array_elements(public.fn_order_progress(t.id(k)) -> 'lines') l limit 1 $$;
 

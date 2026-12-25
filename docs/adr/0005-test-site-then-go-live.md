@@ -11,7 +11,7 @@ people and AI threads change the app at once, and the test site uses the live da
 ## Decision
 
 All source lives in this repository. Every change goes on its own branch, passes CI, is deployed to
-https://bykonsol-test.vercel.app, and reaches https://bykonsol.vercel.app only after the owner says
+https://bykonsol-test.vercel.app, and reaches https://bykonsol.app only after the owner says
 "go live", with a database backup run first. Only one change holds the test slot and one the live slot
 at a time.
 

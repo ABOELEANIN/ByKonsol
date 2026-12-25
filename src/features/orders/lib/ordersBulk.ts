@@ -201,6 +201,9 @@ export function ordersToCsv(
     incoterm: string
     currency: string
     status?: string
+    approved_on?: string
+    approved_by?: string
+    approval_ref?: string
     stakeholder_tax: string
     stakeholder_name: string
     stakeholder_country: string
@@ -226,6 +229,9 @@ export function ordersToCsv(
     'Goods/Service Unit Price',
     'Total Goods/Service Price',
     'Unique Key',
+    'Approved On',
+    'Approved By',
+    'Approval Number',
   ]
   const rows = orders.flatMap(o =>
     o.lines.map(l =>
@@ -248,6 +254,9 @@ export function ordersToCsv(
         l.unit_price,
         l.total_price ?? Math.round(l.qty * l.unit_price * 100) / 100,
         l.line_key || '',
+        o.approved_on || '',
+        o.approved_by || '',
+        o.approval_ref || '',
       ]
         .map(csvCell)
         .join(','),

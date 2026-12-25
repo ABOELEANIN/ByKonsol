@@ -17,6 +17,7 @@ declare v uuid;
 begin
   insert into public.shipments (tenant_id, template_id, module_id, reference, incoterm) values (t.id('NILE'), t.id('l_template'), t.id('module'), k, 'FOB') returning id into v;
   perform t.keep(k, v);
+  perform public.fn_shipment_orders_save(v, array[t.id('PO-UP')]);
   perform public.fn_shipment_start(v);
 end $$;
 create function t.done(ship text, step text, answer text default null) returns void language sql as $$

@@ -11,7 +11,6 @@ const TIMEOUT_MS = 15_000
 
 /** Meta keeps v25.0 until July 2028 (developers.facebook.com/docs/graph-api/changelog/versions). */
 export const GRAPH = 'https://graph.facebook.com/v25.0'
-export const SITE = 'https://bykonsol.vercel.app'
 
 /** The keys of the ByKonsol number */
 type WaKeys = {

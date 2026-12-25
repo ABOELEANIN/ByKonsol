@@ -231,6 +231,8 @@ describe('a workflow started by another app', () => {
   it('refuses what is not an object, an unknown link and a broken database', async () => {
     for (const body of ['[1]', 'x', '1']) expect(await start(body)).toEqual({ status: 400, asked: undefined })
     expect((await start('{}', { ok: false })).status).toBe(404)
+    const no = { ok: false, reason: 'ORDER', error: 'Choose the order first.' }
+    expect((await start('{}', no)).status).toBe(422)
     vi.spyOn(console, 'error').mockImplementationOnce(() => {})
     expect((await start('{}', { error: { message: 'down' } })).status).toBe(500)
   })

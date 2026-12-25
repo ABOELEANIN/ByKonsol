@@ -6,7 +6,8 @@ export type Call = { on: string; verb: string; value: unknown; filters: unknown[
 type Failure = { error: { message: string; code?: string } }
 type Answer = unknown | ((call: Call) => unknown)
 
-const isFailure = (x: unknown): x is Failure => !!x && typeof x === 'object' && 'error' in x
+const isFailure = (x: unknown): x is Failure =>
+  !!x && typeof x === 'object' && 'error' in x && typeof x.error !== 'string' // a text is the answer of a function
 const WRITES = ['insert', 'update', 'upsert', 'delete']
 
 /**

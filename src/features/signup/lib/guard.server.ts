@@ -1,15 +1,15 @@
 // Checks shared by the public registration and password routes. Server only.
 import { createHash } from 'node:crypto'
 import type { NextRequest } from 'next/server'
+import { SITE } from '@/infra/http/site'
 
-const LIVE = 'https://bykonsol.vercel.app'
-const HOSTS = [LIVE, 'https://bykonsol-test.vercel.app']
+const HOSTS = [SITE, 'https://bykonsol-test.vercel.app']
 
 /** Where links in e-mails point: one of our own addresses, never a host name taken from the request */
 export function linkOrigin(origin: string, dev = process.env.NODE_ENV !== 'production') {
   if (HOSTS.includes(origin)) return origin
   if (dev && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return origin
-  return LIVE
+  return SITE
 }
 
 /** Rate-limit key: hashed, so the log holds no address */

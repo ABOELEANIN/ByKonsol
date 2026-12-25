@@ -3,6 +3,7 @@ import CurrencySelect from '@/shared/ui/CurrencySelect'
 import { Field, Input } from '@/shared/ui/kit'
 import CompanyColumnsButton, { CompanyFields } from '@/features/master-data/companyColumns'
 import type { Draft } from '../../lib/orderRules'
+import { today } from '../../lib/ordersShared'
 import { cellIn } from '../orderStyles'
 import type { OrdersM } from '../useOrders'
 import { NewPartyForm, PartyField } from './PartyField'
@@ -45,6 +46,31 @@ export function OrderHead({ m, draft }: { m: OrdersM; draft: Draft }) {
         </Field>
         <Field label="CURRENCY">
           <CurrencySelect value={draft.currency} onChange={v => setDraft({ ...draft, currency: v })} style={cellIn} />
+        </Field>
+      </div>
+      <PartTitle title="APPROVAL IN THE ERP" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <Field label="APPROVED ON">
+          <Input
+            type="date"
+            max={today()}
+            value={draft.approved_on}
+            onChange={e => setDraft({ ...draft, approved_on: e.target.value })}
+          />
+        </Field>
+        <Field label="APPROVED BY">
+          <Input
+            value={draft.approved_by}
+            maxLength={200}
+            onChange={e => setDraft({ ...draft, approved_by: e.target.value })}
+          />
+        </Field>
+        <Field label="APPROVAL NUMBER">
+          <Input
+            value={draft.approval_ref}
+            maxLength={200}
+            onChange={e => setDraft({ ...draft, approval_ref: e.target.value })}
+          />
         </Field>
       </div>
       {newParty && <NewPartyForm m={m} newParty={newParty} />}

@@ -5,6 +5,8 @@
  * Never logs secrets: only provider, endpoint, status, time, quota and error text.
  */
 
+import { SITE } from '@/infra/http/site'
+
 type CallLog = {
   provider: string
   endpoint: string
@@ -44,7 +46,7 @@ type RequestOpts = {
   sleep?: (ms: number) => Promise<void>
 }
 
-const UA = 'ByKonsol-Intel/1.0 (+https://bykonsol.vercel.app)'
+const UA = `ByKonsol-Intel/1.0 (+${SITE})`
 const defaultSleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 /** 2^attempt backoff with full jitter, capped. */

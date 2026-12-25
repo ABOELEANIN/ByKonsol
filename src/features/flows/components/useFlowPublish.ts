@@ -56,7 +56,11 @@ export function useFlowPublish(p: {
   async function startRun() {
     const ref = window.prompt('Reference for this run (leave empty to number it automatically):', '')
     if (ref === null) return
-    const { data, error } = await flowStartManual(supabase, { p_template: templateId, p_reference: ref || null })
+    const order = window.prompt('Number of the approved order that the shipment starts from:', '')
+    if (order === null) return
+    const { data, error } = await flowStartManual(supabase, {
+      ...{ p_template: templateId, p_reference: ref || null, p_order: order || null },
+    })
     if (error) return flash(errMsg(error), false)
     router.push(`/shipments/${data}`)
   }

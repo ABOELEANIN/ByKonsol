@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/infra/supabase/server'
 import { refuse } from '@/infra/http/refuse'
-import { SITE } from '@/features/messaging/whatsappServer'
+import { SITE } from '@/infra/http/site'
 import { whatsappStatus } from '@/features/messaging/api'
 
 /** Whether WhatsApp is switched on, and the number people message. Setup details only for platform admins. */

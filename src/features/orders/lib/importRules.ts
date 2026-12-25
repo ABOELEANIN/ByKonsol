@@ -2,6 +2,7 @@
 import type { OrderKind, OrderLineIn, ParsedOrder } from './ordersExcel'
 import type { ApplyResult } from './ordersMapping'
 import type { Chunk } from './ordersBulk'
+import { approvalOf } from './orderRules'
 import type { Opt, Order, Party } from './ordersShared'
 
 export interface Preview {
@@ -75,6 +76,11 @@ function headProblems(o: ParsedOrder, party: Party | undefined, incoterms: Opt[]
     ...partyProblems(o, party),
     ...when(!o.order_no, 'Order number is missing'),
     ...when(!/^\d{4}-\d{2}-\d{2}$/.test(o.order_date || ''), 'Order date is missing or not a date'),
+    ...when(!o.approved_on && !!(o.approved_by || o.approval_ref), 'The day of the approval is missing'),
+    ...when(
+      !!o.approved_on && !o.approved_by && !o.approval_ref,
+      'Who approved the order, or the approval number, is missing',
+    ),
     ...when(!!o.incoterm && !incoterms.some(i => i.code === o.incoterm), `Unknown Incoterm "${o.incoterm}"`),
     ...when(!o.lines.length, 'No goods & services'),
   ]
@@ -120,6 +126,9 @@ export const importPayload = (o: ParsedOrder, kind: OrderKind, onExisting: OnExi
   order_date: o.order_date,
   incoterm: o.incoterm,
   currency: o.currency,
+  approved_on: o.approved_on,
+  approved_by: o.approved_by,
+  approval_ref: o.approval_ref,
   lines: o.lines,
   on_existing: onExisting,
 })
@@ -197,6 +206,7 @@ export const exportRowsOf = (orders: Order[]) =>
     notes: o.notes || '',
     incoterm: o.incoterm || '',
     currency: o.currency || '',
+    ...approvalOf(o),
     stakeholder_tax: o.stakeholders?.tax_id || '',
     stakeholder_name: o.stakeholders?.name || '',
     stakeholder_country: o.stakeholders?.country_code || '',
