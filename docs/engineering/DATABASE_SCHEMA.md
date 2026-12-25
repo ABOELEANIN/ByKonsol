@@ -1,6 +1,6 @@
 # Tables of the customs modules
 
-Schema `cst`, 85 tables, made from the database after release 27. Every column: [dictionary](../data/dictionary.md). Lots, recipes and
+Schema `cst`, 85 tables, made from the database after release 27. Every column with its type: run [`scripts/db-dictionary.sql`](../../scripts/db-dictionary.sql). Lots, recipes and
 landed cost runs are in `goods_services`, shipments, contracts and orders in `ops` and `goods_services`, lists in `md`.
 
 ```mermaid
