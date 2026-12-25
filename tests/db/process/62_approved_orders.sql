@@ -61,7 +61,9 @@ do $$ begin perform t.do(t.up_put('UP-IN', '{UP-1}')); end $$;
 select t.ok('approved orders', 'one of two is taken off', t.up_of('UP-IN') = 'UP-1');
 
 -- goods of an order
+reset role;
 create function t.up_goods(no text, qty numeric) returns text language sql stable security definer as $$ select format('select public.fn_order_ship(%L, %L, %L)', (select id from public.purchase_order_lines where order_id = t.id(no)), t.id('UP-IN'), qty) $$;
+set role authenticated;
 select t.refused('approved orders', 'goods of an order without approval go on no shipment', t.up_goods('UP-2', 5), 'no approval yet');
 do $$ begin perform t.do(t.up_goods('UP-3', 5)); end $$;
 select t.ok('approved orders', 'the order of the goods is an order of the shipment', t.up_of('UP-IN') = 'UP-1 UP-3', t.up_of('UP-IN'));

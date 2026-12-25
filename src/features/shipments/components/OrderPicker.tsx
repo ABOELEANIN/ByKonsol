@@ -32,7 +32,7 @@ function None({ kind }: { kind: 'PO' | 'SO' }) {
   return (
     <div style={{ fontFamily: exo, fontSize: 13, color: C.amber }}>
       <span>{WORDS[kind].none}</span> <span>Enter who approved the order on its page first.</span>{' '}
-      <Link href={KIND_PAGE[kind]} style={{ color: C.blue }}>
+      <Link href={KIND_PAGE[kind]} style={{ color: C.blue, textDecoration: 'underline' }}>
         {WORDS[kind].open}
       </Link>
     </div>

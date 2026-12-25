@@ -101,7 +101,7 @@ begin
   if s.id is null then raise exception 'Shipment not found'; end if;
   if public.fn_shipment_module_off(s.id) then raise exception 'This module is switched off for you. Your Logistics Manager can switch it on.'; end if;
   if not public.fn_has_work() then raise exception 'You have no department, function or step in this organization yet' using errcode = '42501'; end if;
-  if s.status = 'CANCELLED' then raise exception 'This shipment is cancelled'; end if;
+  if 'CANCELLED' in (s.status::text, s.flow_status::text) then raise exception 'This shipment is cancelled'; end if;
   if ops.fn_file_closed(s.id) then raise exception 'The file of this shipment is closed. Open it again first.'; end if;
   v_kind := (select ops.fn_order_kind_of(m.code::text) from public.modules m where m.id = s.module_id);
   if v_kind is null then raise exception 'This kind of shipment has no orders'; end if;
