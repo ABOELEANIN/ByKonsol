@@ -21,6 +21,7 @@ export function useMapFilters(data: MapData | null, liveData: MapData | null, no
   const [dir, setDir] = useState('')
   const [mode, setMode] = useState('')
   const [status, setStatus] = useState('')
+  const [fLoad, setFLoad] = useState('')
   const [fModule, setFModule] = useState('')
   const [fPartner, setFPartner] = useState('')
   const [fLsp, setFLsp] = useState('')
@@ -31,9 +32,19 @@ export function useMapFilters(data: MapData | null, liveData: MapData | null, no
 
   const all = data?.shipments || NONE
   const baseShips = useMemo(() => {
-    const f = { dir, mode, module: fModule, partner: fPartner, lsp: fLsp, port: fPort, customs: cxLayer, q }
+    const f = {
+      dir,
+      mode,
+      load: fLoad,
+      module: fModule,
+      partner: fPartner,
+      lsp: fLsp,
+      port: fPort,
+      customs: cxLayer,
+      q,
+    }
     return all.filter(s => passes(s, f))
-  }, [all, dir, mode, fModule, fPartner, fLsp, fPort, cxLayer, q])
+  }, [all, dir, mode, fLoad, fModule, fPartner, fLsp, fPort, cxLayer, q])
   const ofStatus = useMemo(() => baseShips.filter(s => !status || s.status === status), [baseShips, status])
   const ofKpi = useMemo(() => baseShips.filter(s => inKpi(s, kpi, nowMs)), [baseShips, kpi, nowMs])
   const ships = useMemo(() => ofStatus.filter(s => inKpi(s, kpi, nowMs)), [ofStatus, kpi, nowMs])
@@ -43,6 +54,7 @@ export function useMapFilters(data: MapData | null, liveData: MapData | null, no
 
   /** Another organization has other modules, partners and ports */
   const clearPanel = () => {
+    setFLoad('')
     setFModule('')
     setFPartner('')
     setFLsp('')
@@ -58,7 +70,20 @@ export function useMapFilters(data: MapData | null, liveData: MapData | null, no
   }
   return {
     ...{ q, setQ, dir, setDir, mode, setMode, status, setStatus, kpi, setKpi, cxLayer, setCxLayer },
-    ...{ fModule, setFModule, fPartner, setFPartner, fLsp, setFLsp, fPort, setFPort, filtersOpen, setFiltersOpen },
+    ...{
+      fLoad,
+      setFLoad,
+      fModule,
+      setFModule,
+      fPartner,
+      setFPartner,
+      fLsp,
+      setFLsp,
+      fPort,
+      setFPort,
+      filtersOpen,
+      setFiltersOpen,
+    },
     ...{ ships, carriers, clearPanel, clearFilters },
     places: useMemo(() => placesOf(ships), [ships]),
     flowOf: useMemo(() => flowsOf(ships), [ships]),
@@ -70,6 +95,6 @@ export function useMapFilters(data: MapData | null, liveData: MapData | null, no
       [organizations, baseShips, nowMs],
     ),
     cxMissing: useMemo(() => all.filter(hasMissing).length, [all]),
-    nFilters: [fModule, fPartner, fLsp, fPort].filter(Boolean).length,
+    nFilters: [fLoad, fModule, fPartner, fLsp, fPort].filter(Boolean).length,
   }
 }

@@ -25,6 +25,8 @@ export type Ship = {
   direction: 'IMPORT' | 'EXPORT' | 'LOCAL'
   module: string | null
   mode: 'SEA' | 'AIR' | 'LAND'
+  /** FCL, LCL or CNS by sea, FTL, LTL or GRP by land */
+  load?: string | null
   status: string
   status_at: string | null
   carrier_key: string | null

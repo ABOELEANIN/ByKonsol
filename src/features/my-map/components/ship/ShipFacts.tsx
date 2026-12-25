@@ -1,3 +1,4 @@
+import { loadLabel, loadRule } from '@/shared/lib/loadTypes'
 import { DIR_LABEL, fmtDate, fmtNum, MODE_LABEL, type Ship } from '../../lib/mapLib'
 import { CarrierLink, carrierWord, Row } from './parts'
 
@@ -12,6 +13,7 @@ export function ShipFacts({ s, isAdmin, onCarrier }: { s: Ship; isAdmin: boolean
       <Row k="Reference" v={s.reference} monoV />
       {isAdmin && <Row k="Organization" v={s.company} />}
       <Row k="Flow" v={`${s.module || ''} · ${DIR_LABEL[s.direction]} · ${MODE_LABEL[s.mode]}`} />
+      <Row k="Load type" v={s.load ? <span title={loadRule(s.load)}>{loadLabel(s.load)}</span> : null} words />
       <Row k={carrierWord(s)} v={s.carrier_name ? <CarrierLink s={s} size={12} onCarrier={onCarrier} /> : null} />
       <Row k="Carrier / LSP" v={s.lsp} />
       <Row k="ETD" v={fmtDate(s.etd)} />

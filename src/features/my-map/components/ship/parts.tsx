@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { font, KIND_LABEL, mono, type Ship } from '../../lib/mapLib'
 
 /** One named value; nothing when it is empty */
-export function Row({ k, v, monoV }: { k: string; v: ReactNode; monoV?: boolean }) {
+/** `words`: the value is a text of the app, which is translated; else it is data, which is not */
+export function Row({ k, v, monoV, words }: { k: string; v: ReactNode; monoV?: boolean; words?: boolean }) {
   if (v == null || v === '' || v === '—') return null
   return (
     <div
@@ -10,7 +11,7 @@ export function Row({ k, v, monoV }: { k: string; v: ReactNode; monoV?: boolean 
     >
       <span style={{ width: 118, flexShrink: 0, color: 'var(--byk-sub)' }}>{k}</span>
       <span
-        translate="no"
+        translate={words ? undefined : 'no'}
         style={{ color: 'var(--byk-text)', fontFamily: monoV ? mono : font, wordBreak: 'break-word', minWidth: 0 }}
       >
         {v}

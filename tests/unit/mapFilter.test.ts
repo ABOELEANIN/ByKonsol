@@ -22,11 +22,28 @@ const day = (n: number) => new Date(NOW + n * 86_400_000).toISOString()
 const ship = (id: string, more: Partial<Ship> = {}) =>
   ({ id, organization_id: 'c', reference: id, direction: 'IMPORT', mode: 'SEA', status: 'IN_TRANSIT', ...more }) as Ship
 const carrier = (key: string) => ({ key, kind: 'VESSEL', name: key, lat: 1, lon: 2, state: 'UNDERWAY' }) as Carrier
-const NONE: MapFilter = { dir: '', mode: '', module: '', partner: '', lsp: '', port: '', customs: false, q: '' }
+const NONE: MapFilter = {
+  dir: '',
+  mode: '',
+  load: '',
+  module: '',
+  partner: '',
+  lsp: '',
+  port: '',
+  customs: false,
+  q: '',
+}
 const ids = (list: Ship[]) => list.map(s => s.id)
 
 describe('filters of My MAP', () => {
-  const s = ship('1', { module: 'FIN', shipper: 'Lotus', consignee: 'Nile', lsp: 'Fast', dest_code: 'EGALY' })
+  const s = ship('1', {
+    load: 'CNS',
+    module: 'FIN',
+    shipper: 'Lotus',
+    consignee: 'Nile',
+    lsp: 'Fast',
+    dest_code: 'EGALY',
+  })
 
   it('shows everything without a filter', () => expect(passes(s, NONE)).toBe(true))
 
@@ -34,6 +51,9 @@ describe('filters of My MAP', () => {
     [{ dir: 'IMPORT' }, true],
     [{ dir: 'EXPORT' }, false],
     [{ mode: 'AIR' }, false],
+    [{ load: 'CNS' }, true],
+    [{ load: 'FCL' }, false],
+    [{ q: 'consolidation' }, true],
     [{ module: 'FOU' }, false],
     [{ partner: 'Lotus' }, true],
     [{ partner: 'Nile' }, true],
@@ -140,11 +160,12 @@ describe('what is drawn on My MAP', () => {
 
   it('lists the choices once and in order', () => {
     const c = choicesOf([
-      ship('1', { module: 'FOU', shipper: 'B', consignee: 'A', origin_code: 'X', origin: 'Zeta' }),
+      ship('1', { module: 'FOU', shipper: 'B', consignee: 'A', load: 'LCL', origin_code: 'X', origin: 'Zeta' }),
       ship('2', { module: 'FIN', shipper: 'A', consignee: null as unknown as string, dest_code: 'Y', dest: 'Alpha' }),
     ])
     expect(c).toEqual({
       ...{ mods: ['FIN', 'FOU'], parts: ['A', 'B'], lsps: [] },
+      ...{ loads: [['LCL', 'Less than container load (LCL)']] },
       ports: [
         ['Y', 'Alpha'],
         ['X', 'Zeta'],

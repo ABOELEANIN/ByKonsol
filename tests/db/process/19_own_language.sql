@@ -127,7 +127,7 @@ select coalesce(string_agg(c.table_name || '.' || c.column_name, ' ' order by c.
   inc.destination_unloading inc.duty_basis inc.export_customs inc.export_licence inc.icc_rule inc.import_customs inc.import_duty_tax
   inc.import_licence inc.loading_at_seller inc.main_carriage inc.on_carriage inc.origin_handling inc.origin_loading inc.origin_port_dues
   inc.origin_storage inc.packing inc.pre_carriage inc.rate_as inc.rule_version inc.unloading_at_buyer inc.use_instead irl.desc_has irl.prefix
-  loc.address loc.city loc.mot_list loc.owner_prt loc.parent_loc lty.parent_lty mot.applies_to_mot mot.charge_uom mot.default_equ mot.parent_mot
+  loc.address loc.city loc.mot_list loc.owner_prt loc.parent_loc lty.parent_lty mot.applies_to_mot mot.charge_uom mot.default_equ mot.export_consignees mot.export_shippers mot.import_consignees mot.import_shippers mot.parent_mot mot.part_of
   name_job.en name_job.last_error pay.applies_to pay.legacy pay.s1_mode pay.s1_ref pay.s2_mode pay.s2_ref pay.status pct.flows pct.org_type
   pct.prt_type pdp.brn_name pdp.email pdp.head_pus pdp.pdt_name pdp.phone pdp.prt_name place_name.en place_name.last_error pym.icc_rules rtl.basis
   rtl.cod rtl.col rtl.node rtl.place rtl.to_place sgl.acc_name sgl.cards sgl.seg_cty sgl.seg_flw sgl.seg_mot sgl.seg_spend sgl.seg_svc
